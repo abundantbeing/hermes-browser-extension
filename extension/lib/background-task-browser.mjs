@@ -125,67 +125,24 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
   }
 
 
-  // Approvals for a task-tab switch are bound to this controller's leases, not
-  // to the attached Hermes Control worker. The panel still sends the same grant
-  // and reject messages; those are routed here when the pending request is ours.
+  // A task-tab switch asks under its own command id (`<command>:switch`) so it is a
+  // separate approval from the action it brings the tab forward for. Both belong to
+  // the one background command that is running.
   function sourceCommandId(commandId) {
     return String(commandId || '').endsWith(':switch')
       ? String(commandId).slice(0, -':switch'.length)
       : String(commandId || '');
   }
 
-  function leaseForTab(tabId) {
-    for (const state of sessions.values()) {
-      const lease = state.tabs.get(tabId);
-      if (lease) return lease;
-    }
-    return null;
+  // The approval card and the approval window show the request; this notifies both.
+  function announceApproval(approval, settled) {
+    // An open panel refreshes its card; with no panel open, the approval window asks instead.
+    void browserApi.runtime?.sendMessage({ type: 'HERMES_BACKGROUND_APPROVAL_CHANGED' })?.catch(() => {});
+    approvalSurface?.show(approval, settled);
   }
 
-  function handleApproval(message = {}) {
-    const grant = message?.type === 'HERMES_CONTROLLER_APPROVAL_GRANT';
-    const reject = message?.type === 'HERMES_CONTROLLER_APPROVAL_REJECT';
-    if (!grant && !reject) return null;
-    const store = runtime?.approvals;
-    if (!store?.pending || !store.grant) return null;
-    const approvalId = String(message.approvalId || '').trim();
-    const request = store.pending().find((entry) => entry.approvalId === approvalId);
-    if (!request || request.controllerId !== controllerId) return null;
-    const commandId = String(message.commandId || '').trim();
-    const tabId = Number(message.tabId);
-    const requestedFrame = Number.isInteger(Number(message.frameId)) ? Number(message.frameId) : 0;
-    if (
-      request.commandId !== commandId
-      || request.action !== String(message.action || '').trim()
-      || request.tabId !== tabId
-      || (request.frameId ?? 0) !== requestedFrame
-      || request.documentGeneration !== Number(message.documentGeneration)
-    ) {
-      return { ok: false, error: 'approval_missing' };
-    }
-    const parentId = sourceCommandId(commandId);
-    if (!pending.has(parentId) && !pending.has(commandId)) {
-      store.cancelRequest?.(approvalId, 'approval_cancelled');
-      return { ok: false, error: 'approval_terminal' };
-    }
-    const lease = leaseForTab(tabId);
-    if (!lease) return { ok: false, error: 'lease_required' };
-    if (request.leaseId && request.leaseId !== lease.leaseId) return { ok: false, error: 'approval_mismatch' };
-    if (request.leaseGeneration && request.leaseGeneration !== 1) return { ok: false, error: 'approval_mismatch' };
-    if (Number(lease.document) !== Number(request.documentGeneration)) return { ok: false, error: 'stale_document' };
-    if (reject) {
-      store.cancelRequest?.(approvalId, 'approval_denied');
-      return { ok: true, commandId, cancelled: true };
-    }
-    if (request.state !== 'paused') {
-      store.cancelRequest?.(approvalId, 'approval_cancelled');
-      return { ok: false, error: 'approval_terminal' };
-    }
-    return store.grant(request);
-  }
-
-  // View changes go through the executor so the approval is bound to this tab.
-  // backgroundTask is omitted: that flag refuses the ask instead of showing it.
+  // View changes go through the executor so the approval is bound to this tab, and
+  // ask on the same card (or approval window) as every other background-task request.
   async function approvedFocus(tabId, lease, params, controller, scope) {
     lease.abort = () => controller.abort();
     const approved = await runtime.execute({
@@ -198,6 +155,8 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     }, {
       scope: { ...scope, tabId },
       signal: controller.signal,
+      backgroundTask: true,
+      onApprovalRequest: announceApproval,
       leasedTabIds: [tabId],
       ownedTabIds: [tabId],
       currentWindowId: scope.windowId,
@@ -385,17 +344,8 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
       const result = await runtime.execute({
         ...params, tab_id: id, frame_id: 0, document_generation: lease.document,
       }, {
-        scope, signal,
-        // Active-mode visible actions must be able to ask for their own approval
-        // (a coordinate click) after the tab-switch approval. Background-only
-        // work still refuses those actions.
-        backgroundTask: !(activeTaskTabs && needsVisibleTab(action, args)),
-        leasedTabIds: [id], ownedTabIds: [id],
-        onApprovalRequest: (approval, settled) => {
-          // An open panel refreshes its card; with no panel open, the approval window asks instead.
-          void browserApi.runtime?.sendMessage({ type: 'HERMES_BACKGROUND_APPROVAL_CHANGED' })?.catch(() => {});
-          approvalSurface?.show(approval, settled);
-        },
+        scope, signal, backgroundTask: true, leasedTabIds: [id], ownedTabIds: [id],
+        onApprovalRequest: announceApproval,
         currentWindowId: tab.windowId,
         currentDocumentGeneration: () => lease.document,
         controlHalted: () => signal.aborted || !state.tabs.has(id),
@@ -523,7 +473,7 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     async decideBackgroundApproval(message, approved) {
       if (message.controllerId !== controllerId) return null;
       const request = runtime.approvals.pending().find((entry) => entry.approvalId === message.approvalId);
-      const command = pending.get(message.commandId);
+      const command = pending.get(sourceCommandId(message.commandId));
       if (!request || !command || command.signal.aborted
         || request.state !== 'paused' || request.state !== message.state
         || request.controllerId !== controllerId || request.commandId !== message.commandId
@@ -575,6 +525,5 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
         if (state.tabs.delete(id) && !state.tabs.size) sessions.delete(session);
       }
     },
-    handleApproval,
   };
 }

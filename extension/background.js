@@ -1277,20 +1277,11 @@ browserApi.runtime.onMessage.addListener((message, sender, sendResponse) => {
     sendResponse({ ok: true });
     return false;
   }
-  const controllerType = message?.type;
-  const taskApproval = (
-    (
-      controllerType === CONTROLLER_WORKER_MESSAGES.approvalGrant
-      || controllerType === CONTROLLER_WORKER_MESSAGES.approvalReject
-    ) && isExtensionPageSender(sender, browserApi.runtime)
-  ) ? backgroundTaskBrowser?.handleApproval?.(message) : null;
-  const action = CONTROLLER_WORKER_MESSAGE_TYPES.has(controllerType)
-    ? taskApproval != null
-      ? Promise.resolve(taskApproval)
-      : controllerWorker
-        ? controllerWorker.handleMessage(message, sender)
-        : Promise.resolve({ ok: false, error: 'controller_worker_unavailable' })
-    : WAKE_BACKGROUND_MESSAGE_TYPES.has(controllerType)
+  const action = CONTROLLER_WORKER_MESSAGE_TYPES.has(message?.type)
+    ? controllerWorker
+      ? controllerWorker.handleMessage(message, sender)
+      : Promise.resolve({ ok: false, error: 'controller_worker_unavailable' })
+    : WAKE_BACKGROUND_MESSAGE_TYPES.has(message?.type)
     ? wakeController.handleMessage(message)
     : [CONTEXT_MENU_CONFIG_GET, CONTEXT_MENU_CONFIG_MUTATE, CONTEXT_MENU_REQUEST_CLAIM].includes(message?.type)
       ? contextMenuController.handleMessage(message)

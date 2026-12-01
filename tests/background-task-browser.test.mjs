@@ -400,9 +400,6 @@ function approvalRuntime() {
       if (settings?.browserControlEnabled !== true) {
         return { ok: false, error: { code: 'action_disabled', message: 'Browser control is not enabled with the required permission.' } };
       }
-      if (context.backgroundTask === true && (frame.action === 'browser_tab_activate' || frame.action === 'browser_click')) {
-        return { ok: false, error: { code: 'approval_required', message: 'This action requires a person in a manually attached tab.' } };
-      }
       if (frame.action === 'browser_tab_activate' || (frame.action === 'browser_click' && Number.isFinite(Number(frame.arguments?.x)))) {
         const approval = {
           approvalId: `${frame.command_id}:${frame.action}`,
@@ -417,7 +414,13 @@ function approvalRuntime() {
           action: frame.action,
           state: 'paused',
         };
-        const requested = await approvals.request({ ...approval, reason: frame.action === 'browser_click' ? 'Click at these coordinates?' : 'Switch to this tab?' });
+        // Like the real executor: a background task asks on the card and announces the request.
+        const pendingRequest = approvals.request({ ...approval, reason: frame.action === 'browser_click' ? 'Click at these coordinates?' : 'Switch to this tab?' });
+        if (context.backgroundTask === true) {
+          this.announced = (this.announced || 0) + 1;
+          context.onApprovalRequest?.(approval, pendingRequest);
+        }
+        const requested = await pendingRequest;
         if (!requested?.ok) {
           return { ok: false, error: { code: requested?.error || 'approval_cancelled', message: 'The approval request was cancelled.' } };
         }
@@ -516,12 +519,14 @@ test('active task tab switches are approved through the task controller, not a s
   const request = await waitForPending(runtime.approvals);
   assert.equal(request.action, 'browser_tab_activate');
   assert.equal(request.commandId, 'active-open:switch');
+  assert.equal(runtime.announced, 1, 'the switch asks on the same card and window as other background requests');
+  assert.equal(runtime.calls.at(-1).backgroundTask, true);
   assert.equal(
-    controller.handleApproval({ ...grantMessage(request), approvalId: 'someone-else' }),
+    await controller.decideBackgroundApproval({ ...grantMessage(request), controllerId: 'someone-else' }, true),
     null,
     'a grant for another controller is left alone',
   );
-  const granted = controller.handleApproval(grantMessage(request));
+  const granted = await controller.decideBackgroundApproval(grantMessage(request), true);
   assert.equal(granted.ok, true);
   const createdTab = await opening;
   assert.equal(createdTab.ok, true);
@@ -534,7 +539,7 @@ test('active task tab switches are approved through the task controller, not a s
   const switching = command('active-switch', 'browser_tab_activate', { tab_id: opened.id });
   const switchRequest = await waitForPending(runtime.approvals);
   assert.equal(switchRequest.commandId, 'active-switch:switch');
-  assert.equal(controller.handleApproval(grantMessage(switchRequest)).ok, true);
+  assert.equal((await controller.decideBackgroundApproval(grantMessage(switchRequest), true)).ok, true);
   const activated = await switching;
   assert.equal(activated.ok, true);
   assert.equal(activated.result.status, 'tab-activated');
@@ -591,10 +596,7 @@ test('a denied focus approval still returns the created task tab', async () => {
     return reply.promise;
   })();
   const request = await waitForPending(runtime.approvals);
-  const rejected = controller.handleApproval({
-    ...grantMessage(request),
-    type: 'HERMES_CONTROLLER_APPROVAL_REJECT',
-  });
+  const rejected = await controller.decideBackgroundApproval(grantMessage(request), false);
   assert.equal(rejected.ok, true);
   const createdTab = await opening;
   assert.equal(createdTab.ok, true);
@@ -738,17 +740,17 @@ test('an approved active-mode coordinate click can ask for the click itself', as
   }
   await controller.sync();
   const opening = command('open', 'browser_tab_create', { url: opened.url });
-  assert.equal(controller.handleApproval(grantMessage(await waitForPending(runtime.approvals))).ok, true);
+  assert.equal((await controller.decideBackgroundApproval(grantMessage(await waitForPending(runtime.approvals)), true)).ok, true);
   assert.equal((await opening).ok, true);
 
   const clicking = command('xy-click', 'browser_click', { x: 40, y: 80 });
   const switchRequest = await waitForPending(runtime.approvals);
   assert.equal(switchRequest.action, 'browser_tab_activate');
-  assert.equal(controller.handleApproval(grantMessage(switchRequest)).ok, true);
+  assert.equal((await controller.decideBackgroundApproval(grantMessage(switchRequest), true)).ok, true);
   const clickRequest = await waitForPending(runtime.approvals, 1000, { exceptId: switchRequest.approvalId });
   assert.equal(clickRequest.action, 'browser_click');
   assert.equal(clickRequest.commandId, 'xy-click');
-  assert.equal(controller.handleApproval(grantMessage(clickRequest)).ok, true);
+  assert.equal((await controller.decideBackgroundApproval(grantMessage(clickRequest), true)).ok, true);
   const clicked = await clicking;
   assert.equal(clicked.ok, true);
   assert.equal(clicked.result.status, 'clicked');
