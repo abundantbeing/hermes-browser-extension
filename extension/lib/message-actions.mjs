@@ -1,6 +1,7 @@
 // DOM builder for the per-message action rail (time, restore, edit, copy,
 // copy-as-markdown) and the day divider. All environment access is injected so
 // it runs under linkedom.
+import { messageDisplayText } from './common.mjs';
 import { formatMessageTime, formatMessageTimeFull, normalizeMessageTimestamp } from './message-meta.mjs';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -171,6 +172,21 @@ export function setReadAloudState(rail, state = 'idle', { translate = (s) => s }
   const document = button.ownerDocument;
   if (glyph && document) glyph.replaceWith(icon(document, active ? 'stop' : 'speak'));
   rail.parentElement?.classList?.toggle('is-being-read', active);
+}
+
+// Copy as Markdown: write the stored message text verbatim, so headings,
+// emphasis, lists and code fences survive the paste. The normal Copy writes a
+// rendered payload instead. The clipboard is injected; a missing clipboard, a
+// blank message or a rejected write reports false so the button shows failure.
+export async function copyMarkdownSource({ role = '', content = '', clipboard } = {}) {
+  const source = messageDisplayText(role, content);
+  if (!source.trim() || typeof clipboard?.writeText !== 'function') return false;
+  try {
+    await clipboard.writeText(source);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function setRailCopyEnabled(rail, enabled) {

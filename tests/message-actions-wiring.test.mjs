@@ -57,14 +57,12 @@ test('streaming replies explicitly disable and later enable rail copy', () => {
 });
 
 test('copy-as-markdown is wired from the panel through the shared thread', () => {
-  assert.match(panel, /onCopyMarkdown:\s*\(record\)\s*=>\s*copyMessageMarkdownSource\(record\.role,\s*record\)/);
+  // The panel hands the record and the real clipboard to the shared handler,
+  // whose behavior message-actions.test.mjs runs against a clipboard stub.
+  assert.match(panel, /import\s*\{[^}]*\bcopyMarkdownSource\b[^}]*\}\s*from\s*['"]\.\/lib\/message-actions\.mjs['"]/);
+  assert.match(panel, /onCopyMarkdown:\s*\(record\)\s*=>\s*copyMarkdownSource\(\{\s*role:\s*record\.role,\s*content:\s*record\.content,\s*clipboard:\s*navigator\.clipboard\s*\}\)/);
+  assert.doesNotMatch(panel, /function copyMessageMarkdownSource\(/);
   assert.match(thread, /onCopyMarkdown:\s*\(\)\s*=>\s*onCopyMarkdown\?\.\(record,\s*node\)/);
-  const sourceHandler = panel.slice(
-    panel.indexOf('async function copyMessageMarkdownSource('),
-    panel.indexOf('// ── Edit (A3)'),
-  );
-  assert.match(sourceHandler, /messageDisplayText\(role,\s*record\?\.content\)/);
-  assert.match(sourceHandler, /navigator\.clipboard\.writeText\(source\)/);
 });
 
 test('all six new shared modules participate in syntax verification', () => {

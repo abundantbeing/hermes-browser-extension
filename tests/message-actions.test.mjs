@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
 
-import { buildMessageRail, buildDayDivider, setRailCopyEnabled } from '../extension/lib/message-actions.mjs';
+import {
+  buildMessageRail, buildDayDivider, copyMarkdownSource, setRailCopyEnabled,
+} from '../extension/lib/message-actions.mjs';
 
 function documentFor() {
   return parseHTML('<!doctype html><html><body></body></html>').document;
@@ -208,4 +210,97 @@ test('buildDayDivider returns a separator labelled with the text and is not a .m
   const spans = divider.querySelectorAll('.message-day-divider-label');
   assert.equal(spans.length, 1);
   assert.equal(spans[0].textContent, 'Today');
+});
+// ── Copy as Markdown: the real handler against a clipboard stub ─────────────
+const REPLY_MARKDOWN = [
+  '# Release Notes',
+  '',
+  'This is **bold** and this is `inline code`.',
+  '',
+  '- first item',
+  '- second item',
+  '',
+  '```js',
+  'const answer = 42;',
+  '```',
+].join('\n');
+
+function clipboardStub({ reject = false, throwSync = false } = {}) {
+  const writes = [];
+  return {
+    writes,
+    writeText(text) {
+      if (throwSync) throw new Error('blocked');
+      writes.push(text);
+      return reject ? Promise.reject(new Error('denied')) : Promise.resolve();
+    },
+  };
+}
+
+test('copyMarkdownSource writes the exact reply Markdown and reports success', async () => {
+  const clipboard = clipboardStub();
+  const ok = await copyMarkdownSource({ role: 'assistant', content: REPLY_MARKDOWN, clipboard });
+  assert.equal(ok, true);
+  assert.deepEqual(clipboard.writes, [REPLY_MARKDOWN]);
+});
+
+test('copyMarkdownSource reports failure when the clipboard write rejects or throws', async () => {
+  const rejecting = clipboardStub({ reject: true });
+  assert.equal(await copyMarkdownSource({ role: 'assistant', content: REPLY_MARKDOWN, clipboard: rejecting }), false);
+  assert.deepEqual(rejecting.writes, [REPLY_MARKDOWN]);
+  const throwing = clipboardStub({ throwSync: true });
+  assert.equal(await copyMarkdownSource({ role: 'assistant', content: REPLY_MARKDOWN, clipboard: throwing }), false);
+});
+
+test('copyMarkdownSource never writes an empty or whitespace-only reply', async () => {
+  for (const content of ['', '   \n\t', null, undefined]) {
+    const clipboard = clipboardStub();
+    assert.equal(await copyMarkdownSource({ role: 'assistant', content, clipboard }), false, String(content));
+    assert.deepEqual(clipboard.writes, [], String(content));
+  }
+});
+
+test('copyMarkdownSource fails closed without a usable clipboard', async () => {
+  assert.equal(await copyMarkdownSource({ role: 'assistant', content: REPLY_MARKDOWN }), false);
+  assert.equal(await copyMarkdownSource({ role: 'assistant', content: REPLY_MARKDOWN, clipboard: {} }), false);
+});
+
+test('copyMarkdownSource keeps reply text verbatim but unwraps a user steer to the typed words', async () => {
+  const steer = '[OUT-OF-BAND USER MESSAGE]\nfix the **title**\n[/OUT-OF-BAND USER MESSAGE]';
+  const reply = clipboardStub();
+  assert.equal(await copyMarkdownSource({ role: 'assistant', content: steer, clipboard: reply }), true);
+  assert.deepEqual(reply.writes, [steer]);
+  const user = clipboardStub();
+  assert.equal(await copyMarkdownSource({ role: 'user', content: steer, clipboard: user }), true);
+  assert.deepEqual(user.writes, ['fix the **title**']);
+});
+
+test('the rail button driven by the real handler shows Copied or Copy failed from the clipboard result', async () => {
+  const document = documentFor();
+  const record = { role: 'assistant', content: REPLY_MARKDOWN };
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+  const good = clipboardStub();
+  const okRail = buildMessageRail({
+    document, role: 'assistant', ts: TS, onCopy: () => true,
+    onCopyMarkdown: () => copyMarkdownSource({ ...record, clipboard: good }),
+  });
+  const okButton = okRail.querySelector('.message-action-copy-markdown');
+  okButton.click();
+  await settle();
+  assert.deepEqual(good.writes, [REPLY_MARKDOWN]);
+  assert.ok(okButton.classList.contains('is-copied'));
+  assert.equal(okButton.getAttribute('aria-label'), 'Copied');
+
+  const bad = clipboardStub({ reject: true });
+  const failRail = buildMessageRail({
+    document, role: 'assistant', ts: TS, onCopy: () => true,
+    onCopyMarkdown: () => copyMarkdownSource({ ...record, clipboard: bad }),
+  });
+  const failButton = failRail.querySelector('.message-action-copy-markdown');
+  failButton.click();
+  await settle();
+  assert.ok(failButton.classList.contains('is-copy-failed'));
+  assert.ok(!failButton.classList.contains('is-copied'));
+  assert.equal(failButton.getAttribute('aria-label'), 'Copy failed');
 });
