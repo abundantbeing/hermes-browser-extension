@@ -916,7 +916,7 @@ export function createBrowserControlExecutor({
     // The switch prompt carries a locale key so the card reads in the panel's language.
     async function tabSwitchApproval(args) {
       const label = await namedTabLabel(args);
-      if (!label) return { reason: APPROVAL_MESSAGES['tab-activate'], reasonKey: 'browser_control.switch_view', reasonParams: {} };
+      if (!label) return { reason: APPROVAL_MESSAGES['tab-activate'], reasonKey: 'browser_control.switch_view' };
       return {
         reason: `Switch your view to "${label}"?`,
         reasonKey: 'browser_control.switch_view_to',

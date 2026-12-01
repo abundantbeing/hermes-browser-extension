@@ -364,8 +364,9 @@ test('the status light is on only while Hermes can act on the attached tab, and 
     },
   });
   assert.equal(taskApprovalOff.state, 'approval');
-  assert.equal(taskApprovalOff.detailKey, 'browser_control.switch_view_to');
-  assert.deepEqual(taskApprovalOff.detailParams, { title: 'Example tab' });
+  // The panel formats and translates the reason before the view sees it, so the view shows it as given.
+  assert.equal(taskApprovalOff.detail, 'Switch your view to "Example tab"?');
+  assert.equal(taskApprovalOff.titleKey, 'browser_control.approval_needed');
   assert.equal(browserControlLightState(taskApprovalOff, { enabled: false }), 'off', 'Control off with a task-tab approval: light');
   assert.equal(browserControlLightState(taskApprovalOff), 'on', 'the same approval is on only when Control is enabled');
 });
