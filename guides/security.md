@@ -59,7 +59,9 @@ The technical detail is in [SECURITY.md](../SECURITY.md).
   (hidden, minimized, unresponsive, outdated, or closed), the request opens a small approval window of
   its own (and a badge on the toolbar icon) so it does not time out unseen. A visible panel showing the
   card suppresses that window only while its confirmation stays fresh. A
-  restarted extension worker closes leftover approval windows and clears the badge.
+  restarted extension worker closes leftover approval windows and clears the badge. With **Active task
+  tabs** turned on as well, bringing a task tab forward is its own request on the same card. **Stop** and
+  **Pause** on the card end a running or queued task command and its waiting request.
 - **Opening an ordinary web address still asks first.** Restricted addresses and those carrying key or token
   shapes are refused; everything else waits for **Approve once**.
 - **Background task tabs can be driven by any chat of that Hermes profile,** including chats from messaging apps,

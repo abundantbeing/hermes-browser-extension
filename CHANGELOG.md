@@ -4,7 +4,8 @@
 
 ### Added
 
-- **Active task tabs.** An opt-in switch under Background task tabs. Off, task tabs stay in the background and cannot be switched to. On, Hermes asks before bringing a named task tab and its window forward, then can switch to it. Screenshot, hover, and coordinate clicks use that same approval before they raise the tab. Background task tabs remain the default.
+- **Active task tabs.** An opt-in switch under Background task tabs. Off, task tabs stay in the background and cannot be switched to. On, Hermes asks before bringing a named task tab and its window forward, then can switch to it. Screenshot, hover, and coordinate clicks use that same approval before they raise the tab. The switch asks on the same Approve once card and approval window as other background-task requests. Reject ends the request even if the tab has navigated meanwhile, and an Approve for a page that has since changed ends it instead of leaving the card up. Background task tabs remain the default.
+- **Stop and Pause on the Hermes Control card also end background task tab work.** A running or queued task command, and its waiting request, end at once, including in the short wait after a task tab is brought forward. Pause still holds only attached tabs; a later task command asks again on the card.
 - **A guide to using the extension safely, and a trap page in the tests.** [guides/security.md](./guides/security.md) says plainly what an agent in your browser can and cannot do, what the extension guards against, what it cannot, and a setup that keeps a mistake small; the README and the plugin's install guide point to it before Hermes Control. `npm run test:e2e:trap` reads a page full of hidden instructions in a real headless Chromium with the extension's own page reader and fails if any of them would reach the model.
 
 ### Changed
