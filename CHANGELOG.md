@@ -4,7 +4,7 @@
 
 ### Added
 
-- **Copy as Markdown on replies.** Each Hermes reply has a second copy button beside Copy. Copy pastes the reply as formatted text, so headings, bold, lists and code fences turn into rich text or plain words. Copy as Markdown puts the reply's Markdown source on the clipboard exactly as Hermes wrote it, for Markdown editors, notes apps and chats that read Markdown. Your own messages keep the single Copy, which already copies what you typed. Both buttons stay off while a reply is still streaming.
+- **Copy as Markdown on replies.** Each Hermes reply keeps a single Copy button. Clicking it opens a short menu: **Copy as text** pastes the reply as formatted text, so headings, bold, lists and code fences turn into rich text or plain words; **Copy as Markdown** puts the reply's Markdown source on the clipboard exactly as Hermes wrote it, for Markdown editors, notes apps and chats that read Markdown. Your own messages keep the single Copy, which already copies what you typed. The button stays off while a reply is still streaming.
 - **A guide to using the extension safely, and a trap page in the tests.** [guides/security.md](./guides/security.md) says plainly what an agent in your browser can and cannot do, what the extension guards against, what it cannot, and a setup that keeps a mistake small; the README and the plugin's install guide point to it before Hermes Control. `npm run test:e2e:trap` reads a page full of hidden instructions in a real headless Chromium with the extension's own page reader and fails if any of them would reach the model.
 
 ### Changed

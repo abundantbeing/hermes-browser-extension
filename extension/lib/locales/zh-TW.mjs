@@ -1794,6 +1794,7 @@ export default Object.freeze({
   "ui.show.message.times": "顯示訊息時間",
   "ui.show.message.times.hint": "滑鼠移入或輕觸訊息時顯示其時間。",
   "ui.copy.message": "複製訊息",
+  "ui.copy.as.text": "複製為文字",
   "ui.copy.markdown": "複製為 Markdown",
   "ui.edit.message": "編輯訊息",
   "ui.reply.to.member": "回覆 @{name}",

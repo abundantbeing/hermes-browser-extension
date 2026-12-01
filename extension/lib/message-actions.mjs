@@ -1,6 +1,6 @@
 // DOM builder for the per-message action rail (time, restore, edit, copy,
-// copy-as-markdown) and the day divider. All environment access is injected so
-// it runs under linkedom.
+// and a copy menu on replies) and the day divider. All environment access is
+// injected so it runs under linkedom.
 import { messageDisplayText } from './common.mjs';
 import { formatMessageTime, formatMessageTimeFull, normalizeMessageTimestamp } from './message-meta.mjs';
 
@@ -9,7 +9,6 @@ const RESET_MS = 1600;
 // 24x24 viewBox, 1.6 stroke, round caps. Simple, consistent geometry.
 const ICONS = {
   copy: ['M9 9h10v10H9z', 'M5 15V5h10'],
-  'copy-markdown': ['M6 3h8l4 4v14H6z', 'M14 3v5h4', 'M9 12h6', 'M9 16h6'],
   edit: ['M4 20h4L19 9l-4-4L4 16z', 'M13.5 6.5l4 4'],
   restore: ['M4 12a8 8 0 1 0 2.4-5.7', 'M4 4v5h5'],
   reply: ['M10 6L4 12l6 6', 'M4 12h10a6 6 0 0 1 6 6'],
@@ -49,45 +48,203 @@ function actionButton(document, { kind, label, translate, onClick }) {
   return button;
 }
 
-// One click handler for every copy variant. The label is restored from the
-// variant's own idle text, so "Copy as Markdown" never resets to "Copy message".
+// Show success or failure on a copy button, then restore its idle label.
+function applyCopyFeedback(button, { document, ok, label, translate, kind, timerRef }) {
+  button.classList.remove('is-copied', 'is-copy-failed');
+  button.classList.add(ok ? 'is-copied' : 'is-copy-failed');
+  const state = translate(ok ? 'Copied' : 'Copy failed');
+  button.setAttribute('aria-label', state);
+  button.setAttribute('title', state);
+  button.title = state;
+  const glyph = button.querySelector('svg');
+  if (ok && glyph) glyph.replaceWith(icon(document, 'check'));
+  clearTimeout(timerRef.id);
+  timerRef.id = setTimeout(() => {
+    button.classList.remove('is-copied', 'is-copy-failed');
+    const base = translate(label);
+    button.setAttribute('aria-label', base);
+    button.setAttribute('title', base);
+    button.title = base;
+    const current = button.querySelector('svg');
+    if (current) current.replaceWith(icon(document, kind));
+  }, RESET_MS);
+}
+
+async function runCopyAction(button, { document, onCopy, label, translate, kind, timerRef, generationRef }) {
+  const gen = (generationRef.value += 1);
+  let ok = false;
+  try {
+    ok = (await Promise.resolve(onCopy?.())) === true;
+  } catch {
+    ok = false;
+  }
+  // A newer click superseded this one while it awaited: drop the stale result
+  // so a slow failure can never overwrite a newer success (and vice versa).
+  if (gen !== generationRef.value) return;
+  applyCopyFeedback(button, { document, ok, label, translate, kind, timerRef });
+}
+
 function copyButton(document, { kind, label, translate, onCopy }) {
   const button = actionButton(document, { kind, label, translate, onClick: null });
-  let timer = 0;
-  let generation = 0;
-  button.addEventListener('click', async () => {
+  const timerRef = { id: 0 };
+  const generationRef = { value: 0 };
+  button.addEventListener('click', () => {
     if (button.disabled) return;
-    const gen = (generation += 1);
-    let ok = false;
-    try {
-      ok = (await Promise.resolve(onCopy?.())) === true;
-    } catch {
-      ok = false;
-    }
-    // A newer click superseded this one while it awaited: drop the stale result
-    // so a slow failure can never overwrite a newer success (and vice versa).
-    if (gen !== generation) return;
-    button.classList.remove('is-copied', 'is-copy-failed');
-    button.classList.add(ok ? 'is-copied' : 'is-copy-failed');
-    const state = translate(ok ? 'Copied' : 'Copy failed');
-    button.setAttribute('aria-label', state);
-    button.setAttribute('title', state);
-    button.title = state;
-    const glyph = button.querySelector('svg');
-    if (ok && glyph) glyph.replaceWith(icon(document, 'check'));
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      button.classList.remove('is-copied', 'is-copy-failed');
-      const base = translate(label);
-      button.setAttribute('aria-label', base);
-      button.setAttribute('title', base);
-      button.title = base;
-      const current = button.querySelector('svg');
-      if (current) current.replaceWith(icon(document, kind));
-    }, RESET_MS);
+    void runCopyAction(button, { document, onCopy, label, translate, kind, timerRef, generationRef });
   });
   return button;
 }
+
+function closeCopyMenu(wrap) {
+  const button = wrap?.querySelector?.('.message-action-copy');
+  const menu = wrap?.querySelector?.('.message-copy-menu');
+  if (!menu || menu.hidden) return;
+  menu.hidden = true;
+  menu.classList.remove('is-below');
+  button?.setAttribute('aria-expanded', 'false');
+  wrap._copyMenuCleanup?.();
+  wrap._copyMenuCleanup = null;
+}
+
+function placeCopyMenu(menu) {
+  menu.classList.remove('is-below');
+  const rect = menu.getBoundingClientRect?.();
+  if (rect && rect.top < 8) menu.classList.add('is-below');
+}
+
+// Assistant replies: one Copy button opens a short menu so Copy as text and
+// Copy as Markdown share the rail instead of adding a second icon.
+function copyMenuButton(document, { translate, onCopy, onCopyMarkdown }) {
+  const wrap = document.createElement('div');
+  wrap.className = 'message-copy-wrap';
+  const button = actionButton(document, { kind: 'copy', label: 'Copy message', translate, onClick: null });
+  button.setAttribute('aria-haspopup', 'menu');
+  button.setAttribute('aria-expanded', 'false');
+
+  const menu = document.createElement('div');
+  menu.className = 'message-copy-menu';
+  menu.setAttribute('role', 'menu');
+  menu.hidden = true;
+
+  const makeItem = (label, which) => {
+    const item = document.createElement('button');
+    item.setAttribute('type', 'button');
+    item.type = 'button';
+    item.setAttribute('role', 'menuitem');
+    item.className = `message-copy-menu-item message-copy-menu-item-${which}`;
+    const text = translate(label);
+    item.textContent = text;
+    item.setAttribute('aria-label', text);
+    return item;
+  };
+  const textItem = makeItem('Copy as text', 'text');
+  const markdownItem = makeItem('Copy as Markdown', 'markdown');
+  menu.append(textItem, markdownItem);
+  const items = () => [textItem, markdownItem];
+
+  const timerRef = { id: 0 };
+  const generationRef = { value: 0 };
+
+  function close({ restoreFocus = false } = {}) {
+    const wasOpen = !menu.hidden;
+    closeCopyMenu(wrap);
+    if (wasOpen && restoreFocus) button.focus?.();
+  }
+
+  function open() {
+    if (button.disabled) return;
+    const root = document.querySelectorAll ? document : null;
+    if (root) {
+      for (const other of root.querySelectorAll('.message-copy-wrap')) {
+        if (other !== wrap) closeCopyMenu(other);
+      }
+    }
+    menu.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+    placeCopyMenu(menu);
+    items()[0].focus?.();
+
+    const onDocClick = (event) => {
+      if (!wrap.isConnected) { close({ restoreFocus: false }); return; }
+      if (wrap.contains(event.target)) return;
+      close({ restoreFocus: false });
+    };
+    const onDocKey = (event) => {
+      if (!wrap.isConnected) { close({ restoreFocus: false }); return; }
+      if (event.key === 'Escape') {
+        event.preventDefault?.();
+        close({ restoreFocus: true });
+      }
+    };
+    document.addEventListener('click', onDocClick);
+    document.addEventListener('keydown', onDocKey);
+    wrap._copyMenuCleanup = () => {
+      document.removeEventListener('click', onDocClick);
+      document.removeEventListener('keydown', onDocKey);
+    };
+  }
+
+  button.addEventListener('click', (event) => {
+    event?.stopPropagation?.();
+    if (button.disabled) return;
+    if (menu.hidden) open();
+    else close({ restoreFocus: true });
+  });
+
+  button.addEventListener('keydown', (event) => {
+    if (button.disabled) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault?.();
+      if (menu.hidden) open();
+      if (event.key === 'ArrowUp') items()[items().length - 1].focus?.();
+    }
+  });
+
+  menu.addEventListener('keydown', (event) => {
+    const list = items();
+    const index = Math.max(0, list.indexOf(event.target));
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault?.();
+      const next = event.key === 'ArrowDown'
+        ? list[(index + 1) % list.length]
+        : list[(index - 1 + list.length) % list.length];
+      next.focus?.();
+    } else if (event.key === 'Home') {
+      event.preventDefault?.();
+      list[0].focus?.();
+    } else if (event.key === 'End') {
+      event.preventDefault?.();
+      list[list.length - 1].focus?.();
+    } else if (event.key === 'Escape') {
+      event.preventDefault?.();
+      close({ restoreFocus: true });
+    } else if (event.key === 'Tab') {
+      close({ restoreFocus: false });
+    }
+  });
+
+  async function choose(which) {
+    close({ restoreFocus: true });
+    const onAction = which === 'markdown' ? onCopyMarkdown : onCopy;
+    await runCopyAction(button, {
+      document, onCopy: onAction, label: 'Copy message', translate, kind: 'copy',
+      timerRef, generationRef,
+    });
+  }
+
+  textItem.addEventListener('click', (event) => {
+    event?.stopPropagation?.();
+    void choose('text');
+  });
+  markdownItem.addEventListener('click', (event) => {
+    event?.stopPropagation?.();
+    void choose('markdown');
+  });
+
+  wrap.append(button, menu);
+  return wrap;
+}
+
 
 export function buildMessageRail({
   document, role, ts = null, now = Date.now(), locale, translate = (s) => s,
@@ -133,16 +290,12 @@ export function buildMessageRail({
     rail.append(actionButton(document, { kind: 'reply', label: replyLabel, translate: (text) => text, onClick: onReply }));
   }
 
-  rail.append(copyButton(document, { kind: 'copy', label: 'Copy message', translate, onCopy }));
   // Raw source is only useful for assistant replies: user messages are already
   // stored as the text the user typed, so their normal Copy keeps the source.
   if (!isUser && typeof onCopyMarkdown === 'function') {
-    rail.append(copyButton(document, {
-      kind: 'copy-markdown',
-      label: 'Copy as Markdown',
-      translate,
-      onCopy: onCopyMarkdown,
-    }));
+    rail.append(copyMenuButton(document, { translate, onCopy, onCopyMarkdown }));
+  } else {
+    rail.append(copyButton(document, { kind: 'copy', label: 'Copy message', translate, onCopy }));
   }
 
   // Assistant replies only, and only once the reply is whole: the caller says so.
@@ -190,9 +343,11 @@ export async function copyMarkdownSource({ role = '', content = '', clipboard } 
 }
 
 export function setRailCopyEnabled(rail, enabled) {
-  for (const selector of ['.message-action-copy', '.message-action-copy-markdown']) {
-    const button = rail?.querySelector?.(selector);
-    if (button) button.disabled = !enabled;
+  const button = rail?.querySelector?.('.message-action-copy');
+  if (button) button.disabled = !enabled;
+  if (!enabled) {
+    const wrap = rail?.querySelector?.('.message-copy-wrap');
+    if (wrap) closeCopyMenu(wrap);
   }
 }
 

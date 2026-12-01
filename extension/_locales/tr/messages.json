@@ -5735,6 +5735,10 @@
     "message": "Düzenlenmiş bir uyumluluk raporunu kopyalayın. Belirteçleri, çerezleri, sayfa metnini, seçilen metni, sekme başlıklarını ve tam URL'leri hariç tutar.",
     "description": "Runtime interface message ui.copy.a.redacted.compatibility.report.it.excludes.tokens.cookies.ab0019e3"
   },
+  "runtime_ui_copy_as_text": {
+    "message": "Metin olarak kopyala",
+    "description": "Runtime interface message ui.copy.as.text"
+  },
   "runtime_ui_copy_blocked_select_preview_manually": {
     "message": "Kopyalama engellendi · önizlemeyi manuel olarak seç",
     "description": "Runtime interface message ui.copy.blocked.select.preview.manually"

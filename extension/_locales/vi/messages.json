@@ -5735,6 +5735,10 @@
     "message": "Sao chép báo cáo tương thích đã được biên tập lại. Nó không bao gồm mã thông báo, cookie, văn bản trang, văn bản đã chọn, tiêu đề tab và URLs đầy đủ.",
     "description": "Runtime interface message ui.copy.a.redacted.compatibility.report.it.excludes.tokens.cookies.ab0019e3"
   },
+  "runtime_ui_copy_as_text": {
+    "message": "Sao chép dưới dạng văn bản",
+    "description": "Runtime interface message ui.copy.as.text"
+  },
   "runtime_ui_copy_blocked_select_preview_manually": {
     "message": "Sao chép bị chặn · chọn xem trước thủ công",
     "description": "Runtime interface message ui.copy.blocked.select.preview.manually"

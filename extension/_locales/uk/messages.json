@@ -5735,6 +5735,10 @@
     "message": "Скопіюйте відредагований звіт про сумісність. Це не включає маркери, файли cookie, текст сторінки, виділений текст, заголовки вкладок і повні URL.",
     "description": "Runtime interface message ui.copy.a.redacted.compatibility.report.it.excludes.tokens.cookies.ab0019e3"
   },
+  "runtime_ui_copy_as_text": {
+    "message": "Копіювати як текст",
+    "description": "Runtime interface message ui.copy.as.text"
+  },
   "runtime_ui_copy_blocked_select_preview_manually": {
     "message": "Копіювання заблоковано · виберіть попередній перегляд вручну",
     "description": "Runtime interface message ui.copy.blocked.select.preview.manually"

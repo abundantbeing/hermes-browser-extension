@@ -1794,6 +1794,7 @@ export default Object.freeze({
   "ui.show.message.times": "Tampilkan waktu pesan",
   "ui.show.message.times.hint": "Tampilkan waktu pada pesan Anda saat kursor diarahkan atau disentuh.",
   "ui.copy.message": "Salin pesan",
+  "ui.copy.as.text": "Salin sebagai teks",
   "ui.copy.markdown": "Salin sebagai Markdown",
   "ui.edit.message": "Edit pesan",
   "ui.reply.to.member": "Balas ke @{name}",

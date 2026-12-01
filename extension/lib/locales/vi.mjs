@@ -1794,6 +1794,7 @@ export default Object.freeze({
   "ui.show.message.times": "Hiện thời gian tin nhắn",
   "ui.show.message.times.hint": "Hiện thời gian trên tin nhắn của bạn khi di chuột hoặc chạm vào.",
   "ui.copy.message": "Sao chép tin nhắn",
+  "ui.copy.as.text": "Sao chép dưới dạng văn bản",
   "ui.copy.markdown": "Sao chép dưới dạng Markdown",
   "ui.edit.message": "Chỉnh sửa tin nhắn",
   "ui.reply.to.member": "Trả lời @{name}",

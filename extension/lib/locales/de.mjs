@@ -1794,6 +1794,7 @@ export default Object.freeze({
   "ui.show.message.times": "Nachrichtenzeit anzeigen",
   "ui.show.message.times.hint": "Zeigt die Uhrzeit deiner Nachrichten beim Überfahren oder Antippen.",
   "ui.copy.message": "Nachricht kopieren",
+  "ui.copy.as.text": "Als Text kopieren",
   "ui.copy.markdown": "Als Markdown kopieren",
   "ui.edit.message": "Nachricht bearbeiten",
   "ui.reply.to.member": "Antwort an @{name}",

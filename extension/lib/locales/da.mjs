@@ -1794,6 +1794,7 @@ export default Object.freeze({
   "ui.show.message.times": "Vis beskedtidspunkter",
   "ui.show.message.times.hint": "Vis tiden på dine beskeder, når du holder musen over eller trykker på dem.",
   "ui.copy.message": "Kopiér besked",
+  "ui.copy.as.text": "Kopiér som tekst",
   "ui.copy.markdown": "Kopiér som Markdown",
   "ui.edit.message": "Redigér besked",
   "ui.reply.to.member": "Svar til @{name}",

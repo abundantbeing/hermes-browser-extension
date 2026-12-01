@@ -5735,6 +5735,10 @@
     "message": "Copie um relatório de compatibilidade redigido. Exclui tokens, cookies, texto de página, texto selecionado, títulos de abas e URLs completos.",
     "description": "Runtime interface message ui.copy.a.redacted.compatibility.report.it.excludes.tokens.cookies.ab0019e3"
   },
+  "runtime_ui_copy_as_text": {
+    "message": "Copiar como texto",
+    "description": "Runtime interface message ui.copy.as.text"
+  },
   "runtime_ui_copy_blocked_select_preview_manually": {
     "message": "Cópia bloqueada · selecione a visualização manualmente",
     "description": "Runtime interface message ui.copy.blocked.select.preview.manually"

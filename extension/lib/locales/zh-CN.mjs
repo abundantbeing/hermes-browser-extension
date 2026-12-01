@@ -1793,6 +1793,7 @@ export default Object.freeze({
   "ui.show.message.times": "显示消息时间",
   "ui.show.message.times.hint": "悬停或轻触消息时显示其时间。",
   "ui.copy.message": "复制消息",
+  "ui.copy.as.text": "复制为文本",
   "ui.copy.markdown": "复制为 Markdown",
   "ui.edit.message": "编辑消息",
   "ui.reply.to.member": "回复 @{name}",

@@ -5735,6 +5735,10 @@
     "message": "マスキング済みの互換性レポートをコピーします。トークン、Cookie、ページ本文、選択テキスト、タブタイトル、完全な URL は除外されます。",
     "description": "Runtime interface message ui.copy.a.redacted.compatibility.report.it.excludes.tokens.cookies.ab0019e3"
   },
+  "runtime_ui_copy_as_text": {
+    "message": "テキストとしてコピー",
+    "description": "Runtime interface message ui.copy.as.text"
+  },
   "runtime_ui_copy_blocked_select_preview_manually": {
     "message": "コピーがブロックされました · 手動でプレビューを選択",
     "description": "Runtime interface message ui.copy.blocked.select.preview.manually"

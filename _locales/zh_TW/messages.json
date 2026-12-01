@@ -5735,6 +5735,10 @@
     "message": "複製脫敏的相容性報告。它排除權杖、Cookie、頁面文字、選取文字、分頁標題和完整 URL。",
     "description": "Runtime interface message ui.copy.a.redacted.compatibility.report.it.excludes.tokens.cookies.ab0019e3"
   },
+  "runtime_ui_copy_as_text": {
+    "message": "複製為文字",
+    "description": "Runtime interface message ui.copy.as.text"
+  },
   "runtime_ui_copy_blocked_select_preview_manually": {
     "message": "複製已封鎖 · 請手動選取預覽內容",
     "description": "Runtime interface message ui.copy.blocked.select.preview.manually"

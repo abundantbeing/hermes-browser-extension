@@ -1794,6 +1794,7 @@ export default Object.freeze({
   "ui.show.message.times": "Mesaj saatlerini göster",
   "ui.show.message.times.hint": "Mesajlarınızın saatini üzerine gelince veya dokununca gösterir.",
   "ui.copy.message": "Mesajı kopyala",
+  "ui.copy.as.text": "Metin olarak kopyala",
   "ui.copy.markdown": "Markdown olarak kopyala",
   "ui.edit.message": "Mesajı düzenle",
   "ui.reply.to.member": "@{name} kişisine yanıt ver",

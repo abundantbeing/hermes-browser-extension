@@ -5735,6 +5735,10 @@
     "message": "Skopiuj zredagowany raport zgodności. Nie obejmuje tokenów, plików cookie, tekstu strony, wybranego tekstu, tytułów zakładek i pełnego URLs.",
     "description": "Runtime interface message ui.copy.a.redacted.compatibility.report.it.excludes.tokens.cookies.ab0019e3"
   },
+  "runtime_ui_copy_as_text": {
+    "message": "Kopiuj jako tekst",
+    "description": "Runtime interface message ui.copy.as.text"
+  },
   "runtime_ui_copy_blocked_select_preview_manually": {
     "message": "Kopiowanie zablokowane · wybierz podgląd ręcznie",
     "description": "Runtime interface message ui.copy.blocked.select.preview.manually"
