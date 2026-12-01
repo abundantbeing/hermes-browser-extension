@@ -166,24 +166,26 @@ export function browserControlView({ settings = {}, status = {}, activeTab = nul
   const enabled = settings?.browserControlEnabled === true;
   const pendingApproval = status?.pendingApproval;
   if (pendingApproval) {
-    const reasonKey = String(pendingApproval.reasonKey || '').trim();
+    // A background-task request must be answerable even if attached Control is
+    // off or reconnecting. Pause/Resume/Stop stay available when Control is on
+    // or already paused, so a pending card cannot hide Resume.
+    const controlReady = enabled && status?.connected === true && status?.controlEnabled === true;
+    const background = String(pendingApproval.controllerId || '').startsWith('background-');
     return baseView({
       state: 'approval',
       tone: 'warn',
       title: 'Approval needed',
       titleKey: 'browser_control.approval_needed',
+      // The reason arrives already formatted and translated (formatBrowserControlApprovalReason).
       detail: String(pendingApproval.reason || 'This browser action requires approval.'),
-      ...(reasonKey ? {
-        detailKey: reasonKey,
-        detailParams: pendingApproval.reasonParams && typeof pendingApproval.reasonParams === 'object'
-          ? pendingApproval.reasonParams
-          : {},
-      } : {}),
       canEnable: false,
-      canPause: enabled,
-      canStop: enabled,
+      canPause: controlReady || status?.paused === true,
+      canStop: controlReady,
       canDetach: enabled,
       attention: true,
+      autoOpen: background,
+      // The card auto-opens once per request; a person who closes it is not interrupted again.
+      autoOpenKey: background ? String(pendingApproval.approvalId || '') : '',
     });
   }
   if (support === 'unsupported') return unsupportedView({ enabled });
@@ -324,4 +326,31 @@ export function browserControlView({ settings = {}, status = {}, activeTab = nul
     canStop: Number(status.pendingCommands) > 0,
     canDetach: true,
   });
+}
+
+// Build the visible approval line from a message key when the panel can translate,
+// and prefix a batch step only from the structured step fields so it stays translatable.
+export function formatBrowserControlApprovalReason(pendingApproval, { t, translateText } = {}) {
+  if (!pendingApproval || typeof pendingApproval !== 'object') return '';
+  const fallback = String(pendingApproval.reason || 'This browser action requires approval.');
+  const hasKey = Boolean(pendingApproval.reasonKey) && typeof t === 'function';
+  let body = hasKey
+    ? t(pendingApproval.reasonKey, pendingApproval.reasonParams || {})
+    : (typeof translateText === 'function' ? translateText(fallback) : fallback);
+  const step = Number(pendingApproval.stepNumber);
+  const total = Number(pendingApproval.stepTotal);
+  if (Number.isInteger(step) && step > 0 && Number.isInteger(total) && total > 0) {
+    const prefix = typeof t === 'function'
+      ? t('browser_control.approval.step_prefix', { current: step, total })
+      : `Step ${step} of ${total}:`;
+    body = `${prefix} ${body}`;
+  }
+  if (String(pendingApproval.controllerId || '').startsWith('background-')) {
+    const tab = Number(pendingApproval.tabId);
+    const tabLabel = Number.isInteger(tab) && tab > 0 ? String(tab) : '';
+    return typeof t === 'function'
+      ? t('browser_control.approval.background_task', { tab: tabLabel, reason: body })
+      : (tabLabel ? `Background task tab ${tabLabel}: ${body}` : `Background task tab: ${body}`);
+  }
+  return body;
 }
