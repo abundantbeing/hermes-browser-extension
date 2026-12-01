@@ -53,17 +53,34 @@ test('showTime false renders no time element', () => {
   assert.equal(rail.querySelector('time'), null);
 });
 
-test('assistant rail renders copy and copy-as-markdown, even when canEdit is passed true', () => {
+test('assistant rail renders one Copy button with a text/Markdown menu, even when canEdit is passed true', () => {
   const document = documentFor();
   const rail = buildMessageRail({
     document, role: 'assistant', ts: TS, canEdit: true, canRestore: true, locale: 'en-US',
     onCopy: () => true, onCopyMarkdown: () => true,
   });
-  assert.equal(rail.querySelectorAll('button').length, 2);
   assert.ok(rail.querySelector('.message-action-copy'));
-  assert.ok(rail.querySelector('.message-action-copy-markdown'));
+  assert.equal(rail.querySelector('.message-action-copy-markdown'), null);
+  assert.equal(rail.querySelectorAll('.message-action-copy').length, 1);
+  const menu = rail.querySelector('.message-copy-menu');
+  assert.ok(menu);
+  assert.equal(menu.hidden, true);
+  assert.equal(menu.getAttribute('role'), 'menu');
+  assert.deepEqual(
+    [...menu.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent),
+    ['Copy as text', 'Copy as Markdown'],
+  );
   assert.equal(rail.querySelector('.message-action-edit'), null);
   assert.equal(rail.querySelector('.message-action-restore'), null);
+});
+
+test('user rail has no copy menu', () => {
+  const document = documentFor();
+  const rail = buildMessageRail({
+    document, role: 'user', ts: TS, onCopy: () => true, onCopyMarkdown: () => true,
+  });
+  assert.equal(rail.querySelector('.message-copy-menu'), null);
+  assert.ok(rail.querySelector('.message-action-copy'));
 });
 
 test('every button has type=button, a translated aria-label, and a title', () => {
@@ -86,39 +103,116 @@ test('every button has type=button, a translated aria-label, and a title', () =>
   assert.equal(rail.querySelector('.message-action-copy').getAttribute('aria-label'), 'T:Copy message');
 });
 
-test('copy-as-markdown has its own translated label and idle icon', () => {
+test('copy menu items use translated labels and the trigger keeps Copy message', () => {
   const document = documentFor();
   const translate = (s) => `T:${s}`;
   const rail = buildMessageRail({
     document, role: 'assistant', ts: TS, translate,
     onCopy: () => true, onCopyMarkdown: () => true,
   });
-  const button = rail.querySelector('.message-action-copy-markdown');
-  assert.ok(button);
-  assert.equal(button.getAttribute('aria-label'), 'T:Copy as Markdown');
-  assert.equal(button.getAttribute('title'), 'T:Copy as Markdown');
-  assert.ok(button.querySelector('svg path'));
+  const button = rail.querySelector('.message-action-copy');
+  assert.equal(button.getAttribute('aria-label'), 'T:Copy message');
+  assert.equal(button.getAttribute('aria-haspopup'), 'menu');
+  assert.equal(button.getAttribute('aria-expanded'), 'false');
+  const items = [...rail.querySelectorAll('.message-copy-menu-item')];
+  assert.equal(items[0].textContent, 'T:Copy as text');
+  assert.equal(items[1].textContent, 'T:Copy as Markdown');
 });
 
-test('copy-as-markdown click uses its own handler and resets to its own label', (t) => {
+function keydown(element, key) {
+  const window = element.ownerDocument.defaultView;
+  const event = new window.Event('keydown', { bubbles: true, cancelable: true });
+  Object.defineProperty(event, 'key', { value: key });
+  element.dispatchEvent(event);
+  return event;
+}
+
+test('copy menu opens on click, Escape closes it, and focus returns to Copy', () => {
+  const document = documentFor();
+  const rail = buildMessageRail({
+    document, role: 'assistant', ts: TS, onCopy: () => true, onCopyMarkdown: () => true,
+  });
+  const button = rail.querySelector('.message-action-copy');
+  const menu = rail.querySelector('.message-copy-menu');
+  button.click();
+  assert.equal(menu.hidden, false);
+  assert.equal(button.getAttribute('aria-expanded'), 'true');
+  keydown(menu, 'Escape');
+  assert.equal(menu.hidden, true);
+  assert.equal(button.getAttribute('aria-expanded'), 'false');
+});
+
+test('copy menu closes on an outside click', () => {
+  const document = documentFor();
+  const rail = buildMessageRail({
+    document, role: 'assistant', ts: TS, onCopy: () => true, onCopyMarkdown: () => true,
+  });
+  document.body.append(rail);
+  const menu = rail.querySelector('.message-copy-menu');
+  rail.querySelector('.message-action-copy').click();
+  assert.equal(menu.hidden, false);
+  document.body.dispatchEvent(new document.defaultView.Event('click', { bubbles: true }));
+  assert.equal(menu.hidden, true);
+});
+
+test('arrow keys move between copy menu items', () => {
+  const document = documentFor();
+  const rail = buildMessageRail({
+    document, role: 'assistant', ts: TS, onCopy: () => true, onCopyMarkdown: () => true,
+  });
+  const button = rail.querySelector('.message-action-copy');
+  const menu = rail.querySelector('.message-copy-menu');
+  const [textItem, markdownItem] = menu.querySelectorAll('[role="menuitem"]');
+  keydown(button, 'ArrowDown');
+  assert.equal(menu.hidden, false);
+  const down = keydown(textItem, 'ArrowDown');
+  assert.equal(down.defaultPrevented, true);
+  const up = keydown(markdownItem, 'ArrowUp');
+  assert.equal(up.defaultPrevented, true);
+});
+
+test('choosing Copy as Markdown runs that handler and shows Copied on the Copy button', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const document = documentFor();
-  let calls = 0;
+  let textCalls = 0;
+  let markdownCalls = 0;
   const rail = buildMessageRail({
     document, role: 'assistant', ts: TS,
-    onCopy: () => true,
-    onCopyMarkdown: () => { calls += 1; return true; },
+    onCopy: () => { textCalls += 1; return true; },
+    onCopyMarkdown: () => { markdownCalls += 1; return true; },
   });
-  const button = rail.querySelector('.message-action-copy-markdown');
+  const button = rail.querySelector('.message-action-copy');
+  const menu = rail.querySelector('.message-copy-menu');
   button.click();
-  assert.equal(calls, 1);
+  menu.querySelector('.message-copy-menu-item-markdown').click();
+  assert.equal(markdownCalls, 1);
+  assert.equal(textCalls, 0);
+  assert.equal(menu.hidden, true);
   return Promise.resolve().then(() => {
     assert.ok(button.classList.contains('is-copied'));
     assert.equal(button.getAttribute('aria-label'), 'Copied');
     t.mock.timers.tick(1600);
-    assert.equal(button.getAttribute('aria-label'), 'Copy as Markdown');
-    assert.ok(button.querySelector('svg'));
+    assert.equal(button.getAttribute('aria-label'), 'Copy message');
+    assert.ok(!button.classList.contains('is-copied'));
   });
+});
+
+test('choosing Copy as text runs the rendered-copy handler', async () => {
+  const document = documentFor();
+  let textCalls = 0;
+  let markdownCalls = 0;
+  const rail = buildMessageRail({
+    document, role: 'assistant', ts: TS,
+    onCopy: () => { textCalls += 1; return true; },
+    onCopyMarkdown: () => { markdownCalls += 1; return true; },
+  });
+  const button = rail.querySelector('.message-action-copy');
+  button.click();
+  rail.querySelector('.message-copy-menu-item-text').click();
+  await Promise.resolve();
+  assert.equal(textCalls, 1);
+  assert.equal(markdownCalls, 0);
+  assert.ok(button.classList.contains('is-copied'));
 });
 
 test('copy click: success shows is-copied + Copied, then resets after 1600ms', (t) => {
@@ -174,18 +268,21 @@ test('copy reset race: a stale async result cannot overwrite a newer click state
   assert.ok(!copy.classList.contains('is-copy-failed'));
 });
 
-test('both copy buttons are disabled while streaming via setRailCopyEnabled', () => {
+test('the Copy button is disabled while streaming via setRailCopyEnabled, and an open menu closes', () => {
   const document = documentFor();
   const rail = buildMessageRail({
     document, role: 'assistant', ts: TS,
     onCopy: () => true, onCopyMarkdown: () => true,
   });
+  const button = rail.querySelector('.message-action-copy');
+  const menu = rail.querySelector('.message-copy-menu');
+  button.click();
+  assert.equal(menu.hidden, false);
   setRailCopyEnabled(rail, false);
-  assert.equal(rail.querySelector('.message-action-copy').disabled, true);
-  assert.equal(rail.querySelector('.message-action-copy-markdown').disabled, true);
+  assert.equal(button.disabled, true);
+  assert.equal(menu.hidden, true);
   setRailCopyEnabled(rail, true);
-  assert.equal(rail.querySelector('.message-action-copy').disabled, false);
-  assert.equal(rail.querySelector('.message-action-copy-markdown').disabled, false);
+  assert.equal(button.disabled, false);
 });
 
 test('icons are inline SVG with aria-hidden true', () => {
@@ -285,8 +382,9 @@ test('the rail button driven by the real handler shows Copied or Copy failed fro
     document, role: 'assistant', ts: TS, onCopy: () => true,
     onCopyMarkdown: () => copyMarkdownSource({ ...record, clipboard: good }),
   });
-  const okButton = okRail.querySelector('.message-action-copy-markdown');
+  const okButton = okRail.querySelector('.message-action-copy');
   okButton.click();
+  okRail.querySelector('.message-copy-menu-item-markdown').click();
   await settle();
   assert.deepEqual(good.writes, [REPLY_MARKDOWN]);
   assert.ok(okButton.classList.contains('is-copied'));
@@ -297,8 +395,9 @@ test('the rail button driven by the real handler shows Copied or Copy failed fro
     document, role: 'assistant', ts: TS, onCopy: () => true,
     onCopyMarkdown: () => copyMarkdownSource({ ...record, clipboard: bad }),
   });
-  const failButton = failRail.querySelector('.message-action-copy-markdown');
+  const failButton = failRail.querySelector('.message-action-copy');
   failButton.click();
+  failRail.querySelector('.message-copy-menu-item-markdown').click();
   await settle();
   assert.ok(failButton.classList.contains('is-copy-failed'));
   assert.ok(!failButton.classList.contains('is-copied'));

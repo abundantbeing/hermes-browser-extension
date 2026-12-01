@@ -7,9 +7,9 @@
 // clipboard back with CDP Browser.grantPermissions + navigator.clipboard.
 //
 // Asserts:
-//   - the assistant rail has BOTH the normal copy and the copy-markdown button
-//   - the user rail has NO copy-markdown button
-//   - clicking copy-markdown puts the RAW markdown source on the clipboard
+//   - the assistant rail has one Copy button whose menu includes Copy as Markdown
+//   - the user rail has no copy menu
+//   - choosing Copy as Markdown puts the RAW markdown source on the clipboard
 //     (headings, **bold**, - list, and fenced code blocks intact)
 //   - the button shows the copied (green check) state, then resets its label
 //
@@ -266,22 +266,23 @@ async function main() {
       const rail = last?.querySelector('.message-rail');
       const userRail = document.querySelector('.message-row[data-role="user"] .message-rail');
       return {
-        assistantHasNormalCopy: Boolean(rail?.querySelector('.message-action-copy:not(.message-action-copy-markdown)')),
-        assistantHasMarkdownCopy: Boolean(rail?.querySelector('.message-action-copy-markdown')),
-        userHasMarkdownCopy: Boolean(userRail?.querySelector('.message-action-copy-markdown')),
-        label: rail?.querySelector('.message-action-copy-markdown')?.getAttribute('aria-label') || '',
+        assistantHasNormalCopy: Boolean(rail?.querySelector('.message-action-copy')),
+        assistantHasMarkdownCopy: Boolean(rail?.querySelector('.message-copy-menu-item-markdown')),
+        userHasMarkdownCopy: Boolean(userRail?.querySelector('.message-copy-menu')),
+        label: rail?.querySelector('.message-copy-menu-item-markdown')?.textContent || '',
       };
     })()`);
     assert.equal(results.rail.assistantHasNormalCopy, true, 'assistant rail should keep the normal Copy button');
-    assert.equal(results.rail.assistantHasMarkdownCopy, true, 'assistant rail should have Copy as Markdown');
-    assert.equal(results.rail.userHasMarkdownCopy, false, 'user rail must not have Copy as Markdown');
+    assert.equal(results.rail.assistantHasMarkdownCopy, true, 'assistant rail should have a Copy as Markdown menu item');
+    assert.equal(results.rail.userHasMarkdownCopy, false, 'user rail must not have a copy menu');
 
     // Hover/click the new button and read the clipboard from the page context.
     results.click = await panel.evaluate(`(async () => {
       const rows = [...document.querySelectorAll('.message-row[data-role="assistant"]')];
       const last = rows[rows.length - 1];
-      const button = last.querySelector('.message-action-copy-markdown');
+      const button = last.querySelector('.message-action-copy');
       button.click();
+      last.querySelector('.message-copy-menu-item-markdown').click();
       await new Promise((r) => setTimeout(r, 300));
       let text = '';
       try { text = await navigator.clipboard.readText(); } catch (e) { return { error: String(e) }; }
@@ -299,14 +300,14 @@ async function main() {
     await delay(1800);
     results.reset = await panel.evaluate(`(() => {
       const rows = [...document.querySelectorAll('.message-row[data-role="assistant"]')];
-      const button = rows[rows.length - 1].querySelector('.message-action-copy-markdown');
+      const button = rows[rows.length - 1].querySelector('.message-action-copy');
       return {
         label: button.getAttribute('aria-label') || '',
         copiedClass: button.classList.contains('is-copied'),
       };
     })()`);
     assert.equal(results.reset.copiedClass, false, 'copied state should reset');
-    assert.ok(results.reset.label.includes('Markdown'), 'label should reset to the Markdown copy label');
+    assert.equal(results.reset.label, 'Copy message', 'label should reset to Copy message');
 
     // Screenshot evidence of the rail with the new button. The rail is hidden
     // until hover, so move the pointer over the last assistant row first.
