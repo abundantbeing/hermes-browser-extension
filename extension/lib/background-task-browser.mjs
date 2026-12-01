@@ -488,11 +488,18 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
       }
       if (request.state !== 'paused' || request.state !== message.state) return { ok: false, error: 'approval_missing' };
       const command = pending.get(sourceCommandId(message.commandId));
-      if (!command || command.signal.aborted) return { ok: false, error: 'approval_missing' };
+      if (!command || command.signal.aborted) {
+        // No command is waiting on it any more; clear the card instead of leaving it until timeout.
+        runtime.approvals.cancelRequest(request.approvalId, 'approval_cancelled');
+        return { ok: false, error: 'approval_missing' };
+      }
       const lease = [...sessions.values()].map((state) => state.tabs.get(request.tabId)).find((item) => item?.leaseId === request.leaseId);
       const tab = await getTab(request.tabId);
       if (!lease || !tab || tab.incognito || command.signal.aborted || lease.document !== request.documentGeneration
         || tab.url !== lease.url) {
+        // The page it was asked for is gone, so this request can never be granted. End it now;
+        // the agent gets the refusal and can ask again on the current page.
+        runtime.approvals.cancelRequest(request.approvalId, 'stale_document');
         return { ok: false, error: 'stale_document' };
       }
       return runtime.approvals.grant(request);

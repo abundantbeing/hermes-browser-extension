@@ -835,6 +835,22 @@ test('rejecting a task-tab switch after the tab navigated ends the request and f
   assert.equal((await switching).ok, false);
 });
 
+test('approving a task-tab switch for a page that has gone ends the request instead of leaving it waiting', async () => {
+  const { opened, runtime, ready, command, navigate } = activeTaskFixture();
+  const controller = await ready;
+  const opening = command('open', 'browser_tab_create', { url: opened.url });
+  const request = await waitForPending(runtime.approvals);
+  controller.tabUpdated(opened.id, { status: 'loading', url: navigate('https://example.test/elsewhere') });
+  const granted = await controller.decideBackgroundApproval(grantMessage(request), true);
+  assert.equal(granted.ok, false);
+  assert.equal(granted.error, 'stale_document');
+  assert.equal(runtime.approvals.pending().length, 0, 'a grant for an old page clears the card');
+  const created = await opening;
+  assert.equal(created.ok, true, 'the tab was still created');
+  assert.equal(created.result.focus_error.code, 'stale_document');
+  assert.equal(opened.active, false, 'the tab was not brought forward');
+});
+
 test('a reject that does not match the waiting request leaves it alone', async () => {
   const { opened, runtime, ready, command } = activeTaskFixture();
   const controller = await ready;
