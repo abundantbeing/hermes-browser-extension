@@ -239,6 +239,7 @@ const controllerWorker = typeof browserApi.storage?.local?.set === 'function'
       supportsTabGroups: Boolean(browserApi.tabGroups),
       approvalStore: browserControlRuntime.approvals,
       decideBackgroundApproval: (message, approved) => backgroundTaskBrowser?.decideBackgroundApproval(message, approved),
+      stopBackgroundCommands: () => backgroundTaskBrowser?.stopCommands(),
       getControllerCapabilities: async (settings) => (await browserControlRuntime.status(settings)).capabilities,
       executeBrowserCommand: (frame, context) => browserControlRuntime.execute(frame, context, context.settings),
       releaseTabDebugger: (tabId) => browserControlRuntime.releaseTab(tabId),

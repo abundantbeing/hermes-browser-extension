@@ -237,6 +237,7 @@ async function backgroundHarness() {
     extensionOrigin: 'chrome-extension://fixture',
     approvalStore: approvals,
     decideBackgroundApproval: (message, approved) => browser.decideBackgroundApproval(message, approved),
+    stopBackgroundCommands: () => browser.stopCommands(),
     executeBrowserCommand: async () => ({ ok: true }),
   });
   await worker.boot();
@@ -337,4 +338,39 @@ test('the approval window reads its own request, and a cancelled command can no 
   assert.equal(approvals.pending().length, 0);
   await waitFor(() => windowsClosed.length === 1);
   assert.deepEqual(windowsClosed, [windowsOpened[0].id], 'the cancelled request closes its window');
+});
+
+test('Stop on the Control card ends a background click waiting on its approval', async () => {
+  const { approvals, worker, sessionCommand, clicks: clickCount } = await backgroundHarness();
+  const created = await sessionCommand('session-stop', 'create-stop', 'browser_tab_create', { url: 'https://example.test/files' });
+  const click = sessionCommand('session-stop', 'click-stop', 'browser_click', { ref: '@e1', tab_id: created.result.tab.id });
+  await waitFor(() => approvals.pending().length === 1);
+  const queued = sessionCommand('session-stop', 'click-queued', 'browser_click', { ref: '@e1', tab_id: created.result.tab.id });
+  const stopped = await worker.handleMessage({ type: CONTROLLER_WORKER_MESSAGES.stop }, TRUSTED);
+  assert.equal(stopped.ok, true);
+  assert.equal(stopped.backgroundCancelled, 2, 'the waiting click and the one queued behind it');
+  assert.equal(approvals.pending().length, 0, 'the card has nothing left to show');
+  const result = await click;
+  assert.equal(result.ok, false);
+  assert.equal((await queued).ok, false, 'a queued task command does not run after Stop');
+  assert.equal(clickCount(), 0);
+});
+
+test('Pause on the Control card ends a background request too, without holding later task commands', async () => {
+  const { approvals, worker, sessionCommand, clicks: clickCount } = await backgroundHarness();
+  await worker.handleMessage({ type: CONTROLLER_WORKER_MESSAGES.resume }, TRUSTED);
+  const created = await sessionCommand('session-pause', 'create-pause', 'browser_tab_create', { url: 'https://example.test/files' });
+  const click = sessionCommand('session-pause', 'click-pause', 'browser_click', { ref: '@e1', tab_id: created.result.tab.id });
+  await waitFor(() => approvals.pending().length === 1);
+  await worker.handleMessage({ type: CONTROLLER_WORKER_MESSAGES.pause }, TRUSTED);
+  assert.equal((await click).ok, false);
+  assert.equal(approvals.pending().length, 0);
+  assert.equal(clickCount(), 0);
+  // A new task command still asks on the card: Pause holds attached tabs only.
+  const next = sessionCommand('session-pause', 'click-next', 'browser_click', { ref: '@e1', tab_id: created.result.tab.id });
+  await waitFor(() => approvals.pending().length === 1);
+  const [request] = approvals.pending();
+  assert.equal(request.commandId, 'click-next');
+  assert.equal((await worker.handleMessage({ type: CONTROLLER_WORKER_MESSAGES.approvalReject, ...request }, TRUSTED)).ok, true);
+  assert.equal((await next).ok, false);
 });
