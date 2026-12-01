@@ -9,7 +9,7 @@ export function createMessageThreadUi({
   locale = () => undefined, translate = (text) => text, now = () => Date.now(),
   canRewind = () => false, replyLabelFor = () => '', durationLabelFor = () => '',
   canReadAloud = () => false, readAloudStateFor = () => 'idle',
-  onCopy, onEdit, onRestore, onReply, onReadAloud, onDayDivider,
+  onCopy, onCopyMarkdown, onEdit, onRestore, onReply, onReadAloud, onDayDivider,
 } = {}) {
   let pinnedRow = null;
   let previousTs = null;
@@ -58,8 +58,9 @@ export function createMessageThreadUi({
       readAloudState,
       onReply: () => onReply?.(record, node),
       onReadAloud: () => onReadAloud?.(record, node),
-      onCopy: () => onCopy?.(record, node),
-      onEdit: () => onEdit?.(row, record),
+    onCopy: () => onCopy?.(record, node),
+    onCopyMarkdown: () => onCopyMarkdown?.(record, node),
+    onEdit: () => onEdit?.(row, record),
       onRestore: (event) => onRestore?.(row, record, event.currentTarget),
     });
     setRailCopyEnabled(rail, !streaming);

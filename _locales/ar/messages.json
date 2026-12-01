@@ -5747,6 +5747,10 @@
     "message": "فشل النسخ",
     "description": "Runtime interface message ui.copy.failed"
   },
+  "runtime_ui_copy_markdown": {
+    "message": "نسخ كـ Markdown",
+    "description": "Runtime interface message ui.copy.markdown"
+  },
   "runtime_ui_copy_message": {
     "message": "نسخ الرسالة",
     "description": "Runtime interface message ui.copy.message"

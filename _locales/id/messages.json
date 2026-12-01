@@ -5747,6 +5747,10 @@
     "message": "Penyalinan gagal",
     "description": "Runtime interface message ui.copy.failed"
   },
+  "runtime_ui_copy_markdown": {
+    "message": "Salin sebagai Markdown",
+    "description": "Runtime interface message ui.copy.markdown"
+  },
   "runtime_ui_copy_message": {
     "message": "Salin pesan",
     "description": "Runtime interface message ui.copy.message"

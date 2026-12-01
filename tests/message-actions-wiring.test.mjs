@@ -56,6 +56,17 @@ test('streaming replies explicitly disable and later enable rail copy', () => {
   assert.match(panel, /setRailCopyEnabled\([^;]+true\)/);
 });
 
+test('copy-as-markdown is wired from the panel through the shared thread', () => {
+  assert.match(panel, /onCopyMarkdown:\s*\(record\)\s*=>\s*copyMessageMarkdownSource\(record\.role,\s*record\)/);
+  assert.match(thread, /onCopyMarkdown:\s*\(\)\s*=>\s*onCopyMarkdown\?\.\(record,\s*node\)/);
+  const sourceHandler = panel.slice(
+    panel.indexOf('async function copyMessageMarkdownSource('),
+    panel.indexOf('// ── Edit (A3)'),
+  );
+  assert.match(sourceHandler, /messageDisplayText\(role,\s*record\?\.content\)/);
+  assert.match(sourceHandler, /navigator\.clipboard\.writeText\(source\)/);
+});
+
 test('all six new shared modules participate in syntax verification', () => {
   for (const name of ['message-meta', 'message-actions', 'message-rewind', 'bot-identity', 'group-presence', 'group-member-models']) {
     assert.ok(CHECK_JS.includes(`node --check extension/lib/${name}.mjs`), name);

@@ -5747,6 +5747,10 @@
     "message": "การคัดลอกล้มเหลว",
     "description": "Runtime interface message ui.copy.failed"
   },
+  "runtime_ui_copy_markdown": {
+    "message": "คัดลอกเป็น Markdown",
+    "description": "Runtime interface message ui.copy.markdown"
+  },
   "runtime_ui_copy_message": {
     "message": "คัดลอกข้อความ",
     "description": "Runtime interface message ui.copy.message"

@@ -5747,6 +5747,10 @@
     "message": "복사 실패",
     "description": "Runtime interface message ui.copy.failed"
   },
+  "runtime_ui_copy_markdown": {
+    "message": "Markdown으로 복사",
+    "description": "Runtime interface message ui.copy.markdown"
+  },
   "runtime_ui_copy_message": {
     "message": "메시지 복사",
     "description": "Runtime interface message ui.copy.message"

@@ -5747,6 +5747,10 @@
     "message": "Kopyalama başarısız oldu",
     "description": "Runtime interface message ui.copy.failed"
   },
+  "runtime_ui_copy_markdown": {
+    "message": "Markdown olarak kopyala",
+    "description": "Runtime interface message ui.copy.markdown"
+  },
   "runtime_ui_copy_message": {
     "message": "Mesajı kopyala",
     "description": "Runtime interface message ui.copy.message"

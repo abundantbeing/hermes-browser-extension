@@ -1794,6 +1794,7 @@ export default Object.freeze({
   "ui.show.message.times": "メッセージの時刻を表示",
   "ui.show.message.times.hint": "ホバーまたはタップしたときにメッセージの時刻を表示します。",
   "ui.copy.message": "メッセージをコピー",
+  "ui.copy.markdown": "Markdown としてコピー",
   "ui.edit.message": "メッセージを編集",
   "ui.reply.to.member": "@{name} に返信",
   "ui.restore.checkpoint": "チェックポイントを復元: このメッセージから再実行",

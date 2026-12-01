@@ -5747,6 +5747,10 @@
     "message": "复制失败",
     "description": "Runtime interface message ui.copy.failed"
   },
+  "runtime_ui_copy_markdown": {
+    "message": "复制为 Markdown",
+    "description": "Runtime interface message ui.copy.markdown"
+  },
   "runtime_ui_copy_message": {
     "message": "复制消息",
     "description": "Runtime interface message ui.copy.message"

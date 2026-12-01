@@ -1794,6 +1794,7 @@ export default Object.freeze({
   "ui.show.message.times": "संदेश समय दिखाएँ",
   "ui.show.message.times.hint": "कर्सर ले जाने या टैप करने पर आपके संदेशों पर समय दिखाएँ।",
   "ui.copy.message": "संदेश कॉपी करें",
+  "ui.copy.markdown": "Markdown के रूप में कॉपी करें",
   "ui.edit.message": "संदेश संपादित करें",
   "ui.reply.to.member": "@{name} को उत्तर दें",
   "ui.restore.checkpoint": "चेकपॉइंट पुनर्स्थापित करें: इस संदेश से दोबारा चलाएँ",

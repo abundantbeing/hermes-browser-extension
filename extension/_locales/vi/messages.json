@@ -5747,6 +5747,10 @@
     "message": "Sao chép không thành công",
     "description": "Runtime interface message ui.copy.failed"
   },
+  "runtime_ui_copy_markdown": {
+    "message": "Sao chép dưới dạng Markdown",
+    "description": "Runtime interface message ui.copy.markdown"
+  },
   "runtime_ui_copy_message": {
     "message": "Sao chép tin nhắn",
     "description": "Runtime interface message ui.copy.message"

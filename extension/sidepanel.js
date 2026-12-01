@@ -22902,6 +22902,7 @@ function messageThreadUi() {
   panelMessageThread ||= createMessageThreadUi({
     root: els.messages, document, window, locale: getLocale, translate: translateUiText,
     onCopy: (record, node) => copyMessageRecord(record.role, record, node),
+    onCopyMarkdown: (record) => copyMessageMarkdownSource(record.role, record),
     canReadAloud: () => readAloudRouteOrder(readAloudAvailability()).length > 0,
     readAloudStateFor: (record) => readAloudStateOf(record),
     onReadAloud: (record, node) => { void toggleReadAloud(record, node); },
@@ -22962,6 +22963,20 @@ async function copyMessageRecord(role, record, node) {
       } catch { /* Plain text remains available when rich clipboard is unsupported. */ }
     }
     await navigator.clipboard.writeText(payload.text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Copy the stored reply text verbatim, including Markdown syntax. The normal
+// Copy button writes a rendered/semantic clipboard payload instead; this one is
+// for pasting into editors that want the source.
+async function copyMessageMarkdownSource(role, record) {
+  try {
+    const source = String(messageDisplayText(role, record?.content) ?? '');
+    if (!source) return false;
+    await navigator.clipboard.writeText(source);
     return true;
   } catch {
     return false;

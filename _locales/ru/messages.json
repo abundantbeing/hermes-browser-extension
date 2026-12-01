@@ -5747,6 +5747,10 @@
     "message": "Не удалось скопировать",
     "description": "Runtime interface message ui.copy.failed"
   },
+  "runtime_ui_copy_markdown": {
+    "message": "Копировать как Markdown",
+    "description": "Runtime interface message ui.copy.markdown"
+  },
   "runtime_ui_copy_message": {
     "message": "Копировать сообщение",
     "description": "Runtime interface message ui.copy.message"

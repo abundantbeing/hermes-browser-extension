@@ -1,5 +1,6 @@
-// DOM builder for the per-message action rail (time, restore, edit, copy) and
-// the day divider. All environment access is injected so it runs under linkedom.
+// DOM builder for the per-message action rail (time, restore, edit, copy,
+// copy-as-markdown) and the day divider. All environment access is injected so
+// it runs under linkedom.
 import { formatMessageTime, formatMessageTimeFull, normalizeMessageTimestamp } from './message-meta.mjs';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -7,6 +8,7 @@ const RESET_MS = 1600;
 // 24x24 viewBox, 1.6 stroke, round caps. Simple, consistent geometry.
 const ICONS = {
   copy: ['M9 9h10v10H9z', 'M5 15V5h10'],
+  'copy-markdown': ['M6 3h8l4 4v14H6z', 'M14 3v5h4', 'M9 12h6', 'M9 16h6'],
   edit: ['M4 20h4L19 9l-4-4L4 16z', 'M13.5 6.5l4 4'],
   restore: ['M4 12a8 8 0 1 0 2.4-5.7', 'M4 4v5h5'],
   reply: ['M10 6L4 12l6 6', 'M4 12h10a6 6 0 0 1 6 6'],
@@ -46,11 +48,51 @@ function actionButton(document, { kind, label, translate, onClick }) {
   return button;
 }
 
+// One click handler for every copy variant. The label is restored from the
+// variant's own idle text, so "Copy as Markdown" never resets to "Copy message".
+function copyButton(document, { kind, label, translate, onCopy }) {
+  const button = actionButton(document, { kind, label, translate, onClick: null });
+  let timer = 0;
+  let generation = 0;
+  button.addEventListener('click', async () => {
+    if (button.disabled) return;
+    const gen = (generation += 1);
+    let ok = false;
+    try {
+      ok = (await Promise.resolve(onCopy?.())) === true;
+    } catch {
+      ok = false;
+    }
+    // A newer click superseded this one while it awaited: drop the stale result
+    // so a slow failure can never overwrite a newer success (and vice versa).
+    if (gen !== generation) return;
+    button.classList.remove('is-copied', 'is-copy-failed');
+    button.classList.add(ok ? 'is-copied' : 'is-copy-failed');
+    const state = translate(ok ? 'Copied' : 'Copy failed');
+    button.setAttribute('aria-label', state);
+    button.setAttribute('title', state);
+    button.title = state;
+    const glyph = button.querySelector('svg');
+    if (ok && glyph) glyph.replaceWith(icon(document, 'check'));
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      button.classList.remove('is-copied', 'is-copy-failed');
+      const base = translate(label);
+      button.setAttribute('aria-label', base);
+      button.setAttribute('title', base);
+      button.title = base;
+      const current = button.querySelector('svg');
+      if (current) current.replaceWith(icon(document, kind));
+    }, RESET_MS);
+  });
+  return button;
+}
+
 export function buildMessageRail({
   document, role, ts = null, now = Date.now(), locale, translate = (s) => s,
   showTime = true, canEdit = false, canRestore = false,
   replyLabel = '', durationLabel = '', canReadAloud = false, readAloudState = 'idle',
-  onCopy, onEdit, onRestore, onReply, onReadAloud,
+  onCopy, onCopyMarkdown, onEdit, onRestore, onReply, onReadAloud,
 } = {}) {
   const rail = document.createElement('div');
   rail.className = 'message-rail';
@@ -90,41 +132,17 @@ export function buildMessageRail({
     rail.append(actionButton(document, { kind: 'reply', label: replyLabel, translate: (text) => text, onClick: onReply }));
   }
 
-  const copy = actionButton(document, { kind: 'copy', label: 'Copy message', translate, onClick: null });
-  let timer = 0;
-  let generation = 0;
-  copy.addEventListener('click', async () => {
-    if (copy.disabled) return;
-    const gen = (generation += 1);
-    let ok = false;
-    try {
-      ok = (await Promise.resolve(onCopy?.())) === true;
-    } catch {
-      ok = false;
-    }
-    // A newer click superseded this one while it awaited: drop the stale result
-    // so a slow failure can never overwrite a newer success (and vice versa).
-    if (gen !== generation) return;
-    copy.classList.remove('is-copied', 'is-copy-failed');
-    copy.classList.add(ok ? 'is-copied' : 'is-copy-failed');
-    const state = translate(ok ? 'Copied' : 'Copy failed');
-    copy.setAttribute('aria-label', state);
-    copy.setAttribute('title', state);
-    copy.title = state;
-    const glyph = copy.querySelector('svg');
-    if (ok && glyph) glyph.replaceWith(icon(document, 'check'));
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      copy.classList.remove('is-copied', 'is-copy-failed');
-      const base = translate('Copy message');
-      copy.setAttribute('aria-label', base);
-      copy.setAttribute('title', base);
-      copy.title = base;
-      const current = copy.querySelector('svg');
-      if (current) current.replaceWith(icon(document, 'copy'));
-    }, RESET_MS);
-  });
-  rail.append(copy);
+  rail.append(copyButton(document, { kind: 'copy', label: 'Copy message', translate, onCopy }));
+  // Raw source is only useful for assistant replies: user messages are already
+  // stored as the text the user typed, so their normal Copy keeps the source.
+  if (!isUser && typeof onCopyMarkdown === 'function') {
+    rail.append(copyButton(document, {
+      kind: 'copy-markdown',
+      label: 'Copy as Markdown',
+      translate,
+      onCopy: onCopyMarkdown,
+    }));
+  }
 
   // Assistant replies only, and only once the reply is whole: the caller says so.
   if (!isUser && canReadAloud && typeof onReadAloud === 'function') {
@@ -156,8 +174,10 @@ export function setReadAloudState(rail, state = 'idle', { translate = (s) => s }
 }
 
 export function setRailCopyEnabled(rail, enabled) {
-  const copy = rail?.querySelector?.('.message-action-copy');
-  if (copy) copy.disabled = !enabled;
+  for (const selector of ['.message-action-copy', '.message-action-copy-markdown']) {
+    const button = rail?.querySelector?.(selector);
+    if (button) button.disabled = !enabled;
+  }
 }
 
 export function buildDayDivider({ document, label }) {

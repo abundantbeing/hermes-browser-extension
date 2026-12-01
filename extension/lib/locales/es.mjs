@@ -1794,6 +1794,7 @@ export default Object.freeze({
   "ui.show.message.times": "Mostrar horas de los mensajes",
   "ui.show.message.times.hint": "Muestra la hora en tus mensajes al pasar el cursor o tocarlos.",
   "ui.copy.message": "Copiar mensaje",
+  "ui.copy.markdown": "Copiar como Markdown",
   "ui.edit.message": "Editar mensaje",
   "ui.reply.to.member": "Responder a @{name}",
   "ui.restore.checkpoint": "Restaurar punto de control: volver a ejecutar desde este mensaje",

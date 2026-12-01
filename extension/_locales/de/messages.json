@@ -5747,6 +5747,10 @@
     "message": "Das Kopieren ist fehlgeschlagen",
     "description": "Runtime interface message ui.copy.failed"
   },
+  "runtime_ui_copy_markdown": {
+    "message": "Als Markdown kopieren",
+    "description": "Runtime interface message ui.copy.markdown"
+  },
   "runtime_ui_copy_message": {
     "message": "Nachricht kopieren",
     "description": "Runtime interface message ui.copy.message"
