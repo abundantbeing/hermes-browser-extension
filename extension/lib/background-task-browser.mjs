@@ -473,23 +473,27 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     async decideBackgroundApproval(message, approved) {
       if (message.controllerId !== controllerId) return null;
       const request = runtime.approvals.pending().find((entry) => entry.approvalId === message.approvalId);
-      const command = pending.get(sourceCommandId(message.commandId));
-      if (!request || !command || command.signal.aborted
-        || request.state !== 'paused' || request.state !== message.state
+      if (!request
         || request.controllerId !== controllerId || request.commandId !== message.commandId
         || request.approvalNonce !== message.approvalNonce || request.action !== message.action
         || request.leaseId !== message.leaseId || request.leaseGeneration !== message.leaseGeneration
         || request.tabId !== message.tabId || request.frameId !== message.frameId
         || request.documentGeneration !== message.documentGeneration) return { ok: false, error: 'approval_missing' };
+      // A refusal never acts on the page, so it ends this exact request even after the tab
+      // navigated, the command ended, or the lease went away. Otherwise the request would wait
+      // until timeout and hold the window lock for other tasks in that window.
+      if (!approved) {
+        runtime.approvals.cancelRequest(request.approvalId, 'approval_denied');
+        return { ok: true };
+      }
+      if (request.state !== 'paused' || request.state !== message.state) return { ok: false, error: 'approval_missing' };
+      const command = pending.get(sourceCommandId(message.commandId));
+      if (!command || command.signal.aborted) return { ok: false, error: 'approval_missing' };
       const lease = [...sessions.values()].map((state) => state.tabs.get(request.tabId)).find((item) => item?.leaseId === request.leaseId);
       const tab = await getTab(request.tabId);
       if (!lease || !tab || tab.incognito || command.signal.aborted || lease.document !== request.documentGeneration
         || tab.url !== lease.url) {
         return { ok: false, error: 'stale_document' };
-      }
-      if (!approved) {
-        runtime.approvals.cancelRequest(request.approvalId, 'approval_denied');
-        return { ok: true };
       }
       return runtime.approvals.grant(request);
     },

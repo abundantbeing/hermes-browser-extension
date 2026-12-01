@@ -755,3 +755,94 @@ test('an approved active-mode coordinate click can ask for the click itself', as
   assert.equal(clicked.ok, true);
   assert.equal(clicked.result.status, 'clicked');
 });
+
+function activeTaskFixture() {
+  const opened = { id: 21, windowId: 4, status: 'complete', url: 'https://example.test/', title: 'Example', active: false };
+  const replies = new Map();
+  let receive;
+  const runtime = approvalRuntime();
+  const ready = (async () => {
+    const settings = { connectionTransport: 'local-api', gatewayUrl: 'http://127.0.0.1:8642', apiKey: 'test-key' };
+    const saved = {
+      hermesBrowserSettings: settings,
+      [BACKGROUND_BROWSER_CONSENT]: await backgroundBrowserConsentIdentity(settings),
+      [ACTIVE_TASK_TABS]: true,
+    };
+    const controller = createBackgroundTaskBrowser({
+      browserApi: {
+        storage: { local: { get: async () => ({ ...saved }) } },
+        alarms: { create() {}, clear() {} },
+        windows: {
+          getLastFocused: async () => ({ id: 4, type: 'normal' }),
+          get: async () => ({ id: 4, type: 'normal' }),
+          update: async () => {},
+        },
+        tabs: {
+          create: async () => ({ ...opened }),
+          query: async () => [],
+          group: async () => 2,
+          update: async (id, patch) => ({ ...opened, ...patch }),
+          get: async () => ({ ...opened }),
+        },
+        tabGroups: { update: async () => {} },
+      },
+      connector: {
+        async connect({ onFrame }) {
+          receive = onFrame;
+          return { close() {}, send({ params }) { replies.get(params.command_id).resolve(params); } };
+        },
+      },
+      runtime,
+    });
+    await controller.sync();
+    return controller;
+  })();
+  function command(id, action, args) {
+    const reply = deferred();
+    replies.set(id, reply);
+    receive({ method: 'browser.controller.command', params: {
+      command_id: id, background_session: 'session', action, arguments: args,
+    } });
+    return reply.promise;
+  }
+  function navigate(url) {
+    opened.url = url;
+    return url;
+  }
+  return { opened, runtime, ready, command, navigate };
+}
+
+test('rejecting a task-tab switch after the tab navigated ends the request and frees the window', async () => {
+  const { opened, runtime, ready, command, navigate } = activeTaskFixture();
+  const controller = await ready;
+  const opening = command('open', 'browser_tab_create', { url: opened.url });
+  const request = await waitForPending(runtime.approvals);
+  assert.equal(request.commandId, 'open:switch');
+  // The page moves on while the card waits: the lease's document advances.
+  controller.tabUpdated(opened.id, { status: 'loading', url: navigate('https://example.test/next') });
+  const rejected = await controller.decideBackgroundApproval(grantMessage(request), false);
+  assert.equal(rejected.ok, true, 'a refusal is never stale');
+  assert.equal(runtime.approvals.pending().length, 0, 'the request is gone, not left until timeout');
+  const created = await opening;
+  assert.equal(created.ok, true);
+  assert.equal(created.result.focus_error.code, 'approval_denied');
+
+  // The window lock was released: the next switch in the same window asks at once.
+  const switching = command('switch-after-reject', 'browser_tab_activate', { tab_id: opened.id });
+  const next = await waitForPending(runtime.approvals, 200);
+  assert.equal(next.commandId, 'switch-after-reject:switch');
+  assert.equal((await controller.decideBackgroundApproval(grantMessage(next), false)).ok, true);
+  assert.equal((await switching).ok, false);
+});
+
+test('a reject that does not match the waiting request leaves it alone', async () => {
+  const { opened, runtime, ready, command } = activeTaskFixture();
+  const controller = await ready;
+  const opening = command('open', 'browser_tab_create', { url: opened.url });
+  const request = await waitForPending(runtime.approvals);
+  const wrongNonce = await controller.decideBackgroundApproval({ ...grantMessage(request), approvalNonce: 'other' }, false);
+  assert.equal(wrongNonce.ok, false);
+  assert.equal(runtime.approvals.pending().length, 1, 'only the exact request can be refused');
+  assert.equal((await controller.decideBackgroundApproval(grantMessage(request), false)).ok, true);
+  assert.equal((await opening).result.focus_error.code, 'approval_denied');
+});
