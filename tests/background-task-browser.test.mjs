@@ -862,3 +862,39 @@ test('a reject that does not match the waiting request leaves it alone', async (
   assert.equal((await controller.decideBackgroundApproval(grantMessage(request), false)).ok, true);
   assert.equal((await opening).result.focus_error.code, 'approval_denied');
 });
+
+test('Stop during the wait after a task-tab switch keeps the screenshot from running', async () => {
+  const { opened, runtime, ready, command } = activeTaskFixture();
+  const controller = await ready;
+  const opening = command('open', 'browser_tab_create', { url: opened.url });
+  assert.equal((await controller.decideBackgroundApproval(grantMessage(await waitForPending(runtime.approvals)), true)).ok, true);
+  assert.equal((await opening).ok, true);
+
+  const shot = command('shot', 'browser_screenshot', {});
+  const switchRequest = await waitForPending(runtime.approvals);
+  assert.equal(switchRequest.commandId, 'shot:switch');
+  assert.equal((await controller.decideBackgroundApproval(grantMessage(switchRequest), true)).ok, true);
+  // The tab is forward and the command waits briefly for it to paint: Stop lands here.
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(controller.stopCommands().cancelled, 1);
+  const result = await shot;
+  assert.equal(result.ok, false);
+  assert.equal(runtime.calls.some((call) => call.action === 'browser_screenshot'), false, 'nothing is captured after Stop');
+});
+
+test('Stop ends a waiting task-tab request and every command queued behind it', async () => {
+  const { opened, runtime, ready, command } = activeTaskFixture();
+  const controller = await ready;
+  const opening = command('open', 'browser_tab_create', { url: opened.url });
+  await waitForPending(runtime.approvals);
+  const queued = command('queued', 'browser_tab_activate', { tab_id: opened.id });
+  assert.equal(controller.stopCommands().cancelled, 2);
+  assert.equal(runtime.approvals.pending().length, 0);
+  const created = await opening;
+  assert.equal(created.ok, true, 'the created tab is still reported');
+  assert.ok(created.result.focus_error, 'but it was not brought forward');
+  const after = await queued;
+  assert.equal(after.ok, false);
+  assert.equal(after.error.code, 'cancelled');
+  assert.equal(runtime.calls.filter((call) => call.commandId === 'queued:switch').length, 0);
+});

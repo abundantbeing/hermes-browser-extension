@@ -504,6 +504,19 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
       }
       return runtime.approvals.grant(request);
     },
+    /** Ends every running or queued task command and its waiting requests, for Stop and Pause. */
+    stopCommands() {
+      let cancelled = 0;
+      for (const controller of pending.values()) {
+        if (controller.signal.aborted) continue;
+        controller.abort();
+        cancelled += 1;
+      }
+      for (const request of runtime.approvals?.pending?.() || []) {
+        if (request.controllerId === controllerId) runtime.approvals.cancelRequest(request.approvalId, 'approval_cancelled');
+      }
+      return { cancelled };
+    },
     settingsChanged(changes) {
       const change = changes.hermesBrowserSettings;
       if (changes[ACTIVE_TASK_TABS] || changes[BACKGROUND_BROWSER_CONSENT] || changes[SAVED_CONNECTION_SECRETS_STORAGE_KEY] || (change && (
