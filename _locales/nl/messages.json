@@ -9354,5 +9354,65 @@
   "runtime_webapp_try_again": {
     "message": "Opnieuw controleren",
     "description": "Runtime interface message webapp.try_again"
+  },
+  "runtime_yolo_badge_title": {
+    "message": "Hermes YOLO-modus staat aan: gewone stappen lopen zonder te vragen.",
+    "description": "Runtime interface message yolo.badge_title"
+  },
+  "runtime_yolo_chip": {
+    "message": "YOLO",
+    "description": "Runtime interface message yolo.chip"
+  },
+  "runtime_yolo_chip_title": {
+    "message": "YOLO-modus staat aan. Klik om hem uit te zetten.",
+    "description": "Runtime interface message yolo.chip_title"
+  },
+  "runtime_yolo_dialog_go": {
+    "message": "Ga YOLO",
+    "description": "Runtime interface message yolo.dialog_go"
+  },
+  "runtime_yolo_dialog_skips": {
+    "message": "Geen goedkeuringskaart voor klikken, typen, velden invullen, opties kiezen, pagina's openen, nieuwe tabbladen, tabbladgroepen en slepen.",
+    "description": "Runtime interface message yolo.dialog_skips"
+  },
+  "runtime_yolo_dialog_still": {
+    "message": "Vraagt nog steeds bij knoppen om in te dienen, te verzenden, te betalen of te verwijderen, Enter, plakken, tabbladen wisselen of sluiten, dialoogvensters, uploads en ontwikkelaarstools. Velden voor wachtwoorden, kaarten en codes blijven geblokkeerd.",
+    "description": "Runtime interface message yolo.dialog_still"
+  },
+  "runtime_yolo_dialog_title": {
+    "message": "YOLO-modus aanzetten?",
+    "description": "Runtime interface message yolo.dialog_title"
+  },
+  "runtime_yolo_help": {
+    "message": "Hermes klikt, typt, vult in, kiest opties en opent pagina's en tabbladen zonder te vragen. Verzenden, betalingen, plakken, dialoogvensters en gevoelige velden vragen nog steeds of blijven geblokkeerd.",
+    "description": "Runtime interface message yolo.help"
+  },
+  "runtime_yolo_kicker": {
+    "message": "YOLO-MODUS",
+    "description": "Runtime interface message yolo.kicker"
+  },
+  "runtime_yolo_label": {
+    "message": "Goedkeuring overslaan voor gewone stappen",
+    "description": "Runtime interface message yolo.label"
+  },
+  "runtime_yolo_resets": {
+    "message": "Gaat vanzelf uit wanneer de browser sluit.",
+    "description": "Runtime interface message yolo.resets"
+  },
+  "runtime_yolo_save_error": {
+    "message": "Kon de YOLO-modus niet wijzigen.",
+    "description": "Runtime interface message yolo.save_error"
+  },
+  "runtime_yolo_state_off": {
+    "message": "UIT",
+    "description": "Runtime interface message yolo.state_off"
+  },
+  "runtime_yolo_state_on": {
+    "message": "AAN",
+    "description": "Runtime interface message yolo.state_on"
+  },
+  "runtime_yolo_warning": {
+    "message": "Tekst op de pagina kan proberen Hermes te sturen (promptinjectie). Zet dit alleen aan terwijl Hermes werkt op sites die je vertrouwt.",
+    "description": "Runtime interface message yolo.warning"
   }
 }

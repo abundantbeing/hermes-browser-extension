@@ -9354,5 +9354,65 @@
   "runtime_webapp_try_again": {
     "message": "Comprobar de nuevo",
     "description": "Runtime interface message webapp.try_again"
+  },
+  "runtime_yolo_badge_title": {
+    "message": "El modo YOLO de Hermes está activado: los pasos comunes se ejecutan sin preguntar.",
+    "description": "Runtime interface message yolo.badge_title"
+  },
+  "runtime_yolo_chip": {
+    "message": "YOLO",
+    "description": "Runtime interface message yolo.chip"
+  },
+  "runtime_yolo_chip_title": {
+    "message": "El modo YOLO está activado. Haz clic para desactivarlo.",
+    "description": "Runtime interface message yolo.chip_title"
+  },
+  "runtime_yolo_dialog_go": {
+    "message": "Modo YOLO",
+    "description": "Runtime interface message yolo.dialog_go"
+  },
+  "runtime_yolo_dialog_skips": {
+    "message": "Sin tarjeta de aprobación para clics, escritura, rellenar campos, elegir opciones, abrir páginas, pestañas nuevas, grupos de pestañas y arrastres.",
+    "description": "Runtime interface message yolo.dialog_skips"
+  },
+  "runtime_yolo_dialog_still": {
+    "message": "Sigue preguntando por botones de enviar, mandar, pagar o eliminar, Enter, pegar, cambiar o cerrar pestañas, diálogos, subidas y herramientas de desarrollo. Los campos de contraseña, tarjeta y código siguen bloqueados.",
+    "description": "Runtime interface message yolo.dialog_still"
+  },
+  "runtime_yolo_dialog_title": {
+    "message": "¿Activar el modo YOLO?",
+    "description": "Runtime interface message yolo.dialog_title"
+  },
+  "runtime_yolo_help": {
+    "message": "Hermes hace clic, escribe, rellena, elige opciones y abre páginas y pestañas sin preguntar. Envíos, pagos, pegar, diálogos y campos sensibles siguen preguntando o permanecen bloqueados.",
+    "description": "Runtime interface message yolo.help"
+  },
+  "runtime_yolo_kicker": {
+    "message": "MODO YOLO",
+    "description": "Runtime interface message yolo.kicker"
+  },
+  "runtime_yolo_label": {
+    "message": "Omitir aprobaciones en pasos comunes",
+    "description": "Runtime interface message yolo.label"
+  },
+  "runtime_yolo_resets": {
+    "message": "Se desactiva solo al cerrar el navegador.",
+    "description": "Runtime interface message yolo.resets"
+  },
+  "runtime_yolo_save_error": {
+    "message": "No se pudo cambiar el modo YOLO.",
+    "description": "Runtime interface message yolo.save_error"
+  },
+  "runtime_yolo_state_off": {
+    "message": "NO",
+    "description": "Runtime interface message yolo.state_off"
+  },
+  "runtime_yolo_state_on": {
+    "message": "SÍ",
+    "description": "Runtime interface message yolo.state_on"
+  },
+  "runtime_yolo_warning": {
+    "message": "El texto de la página puede intentar dirigir a Hermes (inyección de prompts). Actívalo solo mientras Hermes trabaje en sitios de confianza.",
+    "description": "Runtime interface message yolo.warning"
   }
 }

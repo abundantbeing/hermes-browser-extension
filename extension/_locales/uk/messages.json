@@ -9354,5 +9354,65 @@
   "runtime_webapp_try_again": {
     "message": "Перевірити знову",
     "description": "Runtime interface message webapp.try_again"
+  },
+  "runtime_yolo_badge_title": {
+    "message": "Режим YOLO в Hermes увімкнено: звичайні кроки виконуються без запитань.",
+    "description": "Runtime interface message yolo.badge_title"
+  },
+  "runtime_yolo_chip": {
+    "message": "YOLO",
+    "description": "Runtime interface message yolo.chip"
+  },
+  "runtime_yolo_chip_title": {
+    "message": "Режим YOLO увімкнено. Натисніть, щоб вимкнути.",
+    "description": "Runtime interface message yolo.chip_title"
+  },
+  "runtime_yolo_dialog_go": {
+    "message": "Погнали YOLO",
+    "description": "Runtime interface message yolo.dialog_go"
+  },
+  "runtime_yolo_dialog_skips": {
+    "message": "Без картки підтвердження для натискань, введення тексту, заповнення полів, вибору варіантів, відкриття сторінок, нових вкладок, груп вкладок і перетягування.",
+    "description": "Runtime interface message yolo.dialog_skips"
+  },
+  "runtime_yolo_dialog_still": {
+    "message": "І далі питає про кнопки надсилання, публікації, оплати чи видалення, Enter, вставлення, перемикання чи закриття вкладок, діалоги, завантаження файлів та інструменти розробника. Поля паролів, карток і кодів лишаються заблокованими.",
+    "description": "Runtime interface message yolo.dialog_still"
+  },
+  "runtime_yolo_dialog_title": {
+    "message": "Увімкнути режим YOLO?",
+    "description": "Runtime interface message yolo.dialog_title"
+  },
+  "runtime_yolo_help": {
+    "message": "Hermes натискає, вводить текст, заповнює поля, вибирає варіанти та відкриває сторінки й вкладки, не питаючи. Надсилання форм, платежі, вставлення, діалоги та чутливі поля й далі потребують підтвердження або лишаються заблокованими.",
+    "description": "Runtime interface message yolo.help"
+  },
+  "runtime_yolo_kicker": {
+    "message": "РЕЖИМ YOLO",
+    "description": "Runtime interface message yolo.kicker"
+  },
+  "runtime_yolo_label": {
+    "message": "Пропускати підтвердження звичайних кроків",
+    "description": "Runtime interface message yolo.label"
+  },
+  "runtime_yolo_resets": {
+    "message": "Вимикається сам, коли браузер закривається.",
+    "description": "Runtime interface message yolo.resets"
+  },
+  "runtime_yolo_save_error": {
+    "message": "Не вдалося змінити режим YOLO.",
+    "description": "Runtime interface message yolo.save_error"
+  },
+  "runtime_yolo_state_off": {
+    "message": "ВИМК",
+    "description": "Runtime interface message yolo.state_off"
+  },
+  "runtime_yolo_state_on": {
+    "message": "УВІМК",
+    "description": "Runtime interface message yolo.state_on"
+  },
+  "runtime_yolo_warning": {
+    "message": "Текст на сторінці може намагатися керувати Hermes (prompt injection). Вмикайте це, лише поки Hermes працює на сайтах, яким ви довіряєте.",
+    "description": "Runtime interface message yolo.warning"
   }
 }

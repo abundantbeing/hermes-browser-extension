@@ -9354,5 +9354,65 @@
   "runtime_webapp_try_again": {
     "message": "다시 확인",
     "description": "Runtime interface message webapp.try_again"
+  },
+  "runtime_yolo_badge_title": {
+    "message": "Hermes YOLO 모드 켜짐: 일반 단계는 묻지 않고 실행됩니다.",
+    "description": "Runtime interface message yolo.badge_title"
+  },
+  "runtime_yolo_chip": {
+    "message": "YOLO",
+    "description": "Runtime interface message yolo.chip"
+  },
+  "runtime_yolo_chip_title": {
+    "message": "YOLO 모드가 켜져 있습니다. 클릭하면 꺼집니다.",
+    "description": "Runtime interface message yolo.chip_title"
+  },
+  "runtime_yolo_dialog_go": {
+    "message": "YOLO 가자",
+    "description": "Runtime interface message yolo.dialog_go"
+  },
+  "runtime_yolo_dialog_skips": {
+    "message": "클릭, 입력, 필드 채우기, 옵션 선택, 페이지 열기, 새 탭, 탭 그룹, 드래그에는 승인 카드가 없습니다.",
+    "description": "Runtime interface message yolo.dialog_skips"
+  },
+  "runtime_yolo_dialog_still": {
+    "message": "제출, 보내기, 결제, 삭제 버튼, Enter, 붙여넣기, 탭 전환 또는 닫기, 대화상자, 업로드, 개발자 도구는 여전히 묻습니다. 비밀번호, 카드, 코드 필드는 계속 차단됩니다.",
+    "description": "Runtime interface message yolo.dialog_still"
+  },
+  "runtime_yolo_dialog_title": {
+    "message": "YOLO 모드를 켤까요?",
+    "description": "Runtime interface message yolo.dialog_title"
+  },
+  "runtime_yolo_help": {
+    "message": "Hermes가 묻지 않고 클릭, 입력, 채우기, 옵션 선택, 페이지 및 탭 열기를 합니다. 제출, 결제, 붙여넣기, 대화상자, 민감한 필드는 여전히 묻거나 차단됩니다.",
+    "description": "Runtime interface message yolo.help"
+  },
+  "runtime_yolo_kicker": {
+    "message": "YOLO 모드",
+    "description": "Runtime interface message yolo.kicker"
+  },
+  "runtime_yolo_label": {
+    "message": "일반 단계의 승인 건너뛰기",
+    "description": "Runtime interface message yolo.label"
+  },
+  "runtime_yolo_resets": {
+    "message": "브라우저를 닫으면 자동으로 꺼집니다.",
+    "description": "Runtime interface message yolo.resets"
+  },
+  "runtime_yolo_save_error": {
+    "message": "YOLO 모드를 변경할 수 없습니다.",
+    "description": "Runtime interface message yolo.save_error"
+  },
+  "runtime_yolo_state_off": {
+    "message": "끔",
+    "description": "Runtime interface message yolo.state_off"
+  },
+  "runtime_yolo_state_on": {
+    "message": "켬",
+    "description": "Runtime interface message yolo.state_on"
+  },
+  "runtime_yolo_warning": {
+    "message": "페이지 텍스트가 Hermes를 조종하려 할 수 있습니다(프롬프트 인젝션). Hermes가 신뢰하는 사이트에서 작업할 때만 켜세요.",
+    "description": "Runtime interface message yolo.warning"
   }
 }

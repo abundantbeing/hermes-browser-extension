@@ -9354,5 +9354,65 @@
   "runtime_webapp_try_again": {
     "message": "Periksa lagi",
     "description": "Runtime interface message webapp.try_again"
+  },
+  "runtime_yolo_badge_title": {
+    "message": "Mode YOLO Hermes aktif: langkah biasa berjalan tanpa bertanya.",
+    "description": "Runtime interface message yolo.badge_title"
+  },
+  "runtime_yolo_chip": {
+    "message": "YOLO",
+    "description": "Runtime interface message yolo.chip"
+  },
+  "runtime_yolo_chip_title": {
+    "message": "Mode YOLO aktif. Klik untuk mematikannya.",
+    "description": "Runtime interface message yolo.chip_title"
+  },
+  "runtime_yolo_dialog_go": {
+    "message": "Gas YOLO",
+    "description": "Runtime interface message yolo.dialog_go"
+  },
+  "runtime_yolo_dialog_skips": {
+    "message": "Tanpa kartu persetujuan untuk klik, mengetik, mengisi kolom, memilih opsi, membuka halaman, tab baru, grup tab, dan seret.",
+    "description": "Runtime interface message yolo.dialog_skips"
+  },
+  "runtime_yolo_dialog_still": {
+    "message": "Tetap bertanya untuk tombol kirim, ajukan, bayar, atau hapus, Enter, tempel, berpindah atau menutup tab, dialog, unggahan, dan alat pengembang. Kolom kata sandi, kartu, dan kode tetap diblokir.",
+    "description": "Runtime interface message yolo.dialog_still"
+  },
+  "runtime_yolo_dialog_title": {
+    "message": "Aktifkan mode YOLO?",
+    "description": "Runtime interface message yolo.dialog_title"
+  },
+  "runtime_yolo_help": {
+    "message": "Hermes mengklik, mengetik, mengisi, memilih opsi, serta membuka halaman dan tab tanpa bertanya. Pengiriman formulir, pembayaran, tempel, dialog, dan kolom sensitif tetap bertanya atau tetap diblokir.",
+    "description": "Runtime interface message yolo.help"
+  },
+  "runtime_yolo_kicker": {
+    "message": "MODE YOLO",
+    "description": "Runtime interface message yolo.kicker"
+  },
+  "runtime_yolo_label": {
+    "message": "Lewati persetujuan untuk langkah biasa",
+    "description": "Runtime interface message yolo.label"
+  },
+  "runtime_yolo_resets": {
+    "message": "Mati sendiri saat browser ditutup.",
+    "description": "Runtime interface message yolo.resets"
+  },
+  "runtime_yolo_save_error": {
+    "message": "Tidak dapat mengubah mode YOLO.",
+    "description": "Runtime interface message yolo.save_error"
+  },
+  "runtime_yolo_state_off": {
+    "message": "MATI",
+    "description": "Runtime interface message yolo.state_off"
+  },
+  "runtime_yolo_state_on": {
+    "message": "AKTIF",
+    "description": "Runtime interface message yolo.state_on"
+  },
+  "runtime_yolo_warning": {
+    "message": "Teks halaman bisa mencoba mengarahkan Hermes (injeksi prompt). Aktifkan hanya saat Hermes bekerja di situs yang Anda percaya.",
+    "description": "Runtime interface message yolo.warning"
   }
 }

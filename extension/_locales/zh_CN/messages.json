@@ -9354,5 +9354,65 @@
   "runtime_webapp_try_again": {
     "message": "重新检查",
     "description": "Runtime interface message webapp.try_again"
+  },
+  "runtime_yolo_badge_title": {
+    "message": "Hermes YOLO 模式已开启：普通步骤无需询问即可运行。",
+    "description": "Runtime interface message yolo.badge_title"
+  },
+  "runtime_yolo_chip": {
+    "message": "YOLO",
+    "description": "Runtime interface message yolo.chip"
+  },
+  "runtime_yolo_chip_title": {
+    "message": "YOLO 模式已开启。点击即可关闭。",
+    "description": "Runtime interface message yolo.chip_title"
+  },
+  "runtime_yolo_dialog_go": {
+    "message": "冲 YOLO",
+    "description": "Runtime interface message yolo.dialog_go"
+  },
+  "runtime_yolo_dialog_skips": {
+    "message": "点击、输入、填写字段、选择选项、打开页面、新标签页、标签页分组和拖动都不再显示批准卡片。",
+    "description": "Runtime interface message yolo.dialog_skips"
+  },
+  "runtime_yolo_dialog_still": {
+    "message": "提交、发送、付款或删除按钮、Enter、粘贴、切换或关闭标签页、对话框、上传和开发者工具仍会询问。密码、银行卡和验证码字段仍被阻止。",
+    "description": "Runtime interface message yolo.dialog_still"
+  },
+  "runtime_yolo_dialog_title": {
+    "message": "开启 YOLO 模式？",
+    "description": "Runtime interface message yolo.dialog_title"
+  },
+  "runtime_yolo_help": {
+    "message": "Hermes 无需询问即可点击、输入、填写、选择选项以及打开页面和标签页。提交、付款、粘贴、对话框和敏感字段仍会询问或保持阻止。",
+    "description": "Runtime interface message yolo.help"
+  },
+  "runtime_yolo_kicker": {
+    "message": "YOLO 模式",
+    "description": "Runtime interface message yolo.kicker"
+  },
+  "runtime_yolo_label": {
+    "message": "跳过普通步骤的批准",
+    "description": "Runtime interface message yolo.label"
+  },
+  "runtime_yolo_resets": {
+    "message": "关闭浏览器时自动关闭。",
+    "description": "Runtime interface message yolo.resets"
+  },
+  "runtime_yolo_save_error": {
+    "message": "无法更改 YOLO 模式。",
+    "description": "Runtime interface message yolo.save_error"
+  },
+  "runtime_yolo_state_off": {
+    "message": "关",
+    "description": "Runtime interface message yolo.state_off"
+  },
+  "runtime_yolo_state_on": {
+    "message": "开",
+    "description": "Runtime interface message yolo.state_on"
+  },
+  "runtime_yolo_warning": {
+    "message": "页面文字可能试图操纵 Hermes（提示注入）。只在 Hermes 处理你信任的网站时开启。",
+    "description": "Runtime interface message yolo.warning"
   }
 }
