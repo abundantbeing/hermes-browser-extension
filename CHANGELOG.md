@@ -25,6 +25,8 @@
 
 - **Cloud and remote-dashboard setup help describe per-connection page-context consent.** Settings no longer calls Hermes Cloud or a keyless remote dashboard Chat-only: the help says page context stays off until you approve **Share page context with this connection** for that exact account or connection. Both messages are now translated in all 21 languages.
 
+- **The Hermes plugin reads `profile.yaml` through the published `hermes_yaml.safe_load`.** It imported the whole `hermes_yaml` module, which `hermes plugins validate` lists as a private core import; Hermes publishes only `hermes_yaml:safe_load` and `hermes_yaml:safe_dump` to plugins. The validator's private-import list drops from 8 entries to 7 on Hermes 0.23.5 and on `main`. Bot titles, shapes, colors and pictures in the profile roster are unchanged.
+
 ### Fixed
 
 - **Hermes Control attaches on current Hermes again.** Registration resolved the API server's session store with `_ensure_session_db_async`, which no current Hermes provides: 0.23.3 and `main` expose `_ensure_store_async` and hand the handle out through `gateway.platforms.api_server_store.adapter_persistence`, the route core itself uses in `_get_existing_session_or_404`. Every attach therefore answered 503 `session_db_unavailable` and the panel stayed on "RECONNECTING — Session database unavailable" while the database was healthy. The lookup now tries the legacy opener first, then opens the store and reads through `adapter_persistence`, keeping the fail-closed contract: no store, a missing module or any error still refuses the registration.
