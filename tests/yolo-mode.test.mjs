@@ -192,6 +192,7 @@ test('YOLO badge syncs run one at a time, so the last change paints last', async
     painted.push(seen);
   });
   const first = sync();
+  await new Promise((resolve) => setTimeout(resolve, 0));
   stored = false;
   const second = sync();
   await new Promise((resolve) => setTimeout(resolve, 0));
