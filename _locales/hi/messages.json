@@ -5735,6 +5735,10 @@
     "message": "संशोधित संगतता रिपोर्ट की प्रतिलिपि बनाएँ। इसमें टोकन, कुकीज़, पेज टेक्स्ट, चयनित टेक्स्ट, टैब शीर्षक और पूर्ण URL शामिल नहीं हैं।",
     "description": "Runtime interface message ui.copy.a.redacted.compatibility.report.it.excludes.tokens.cookies.ab0019e3"
   },
+  "runtime_ui_copy_as_text": {
+    "message": "टेक्स्ट के रूप में कॉपी करें",
+    "description": "Runtime interface message ui.copy.as.text"
+  },
   "runtime_ui_copy_blocked_select_preview_manually": {
     "message": "कॉपी अवरुद्ध · मैन्युअल रूप से पूर्वावलोकन चुनें",
     "description": "Runtime interface message ui.copy.blocked.select.preview.manually"
@@ -5746,6 +5750,10 @@
   "runtime_ui_copy_failed": {
     "message": "प्रतिलिपि विफल",
     "description": "Runtime interface message ui.copy.failed"
+  },
+  "runtime_ui_copy_markdown": {
+    "message": "Markdown के रूप में कॉपी करें",
+    "description": "Runtime interface message ui.copy.markdown"
   },
   "runtime_ui_copy_message": {
     "message": "संदेश कॉपी करें",

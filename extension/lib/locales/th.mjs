@@ -1794,6 +1794,8 @@ export default Object.freeze({
   "ui.show.message.times": "แสดงเวลาข้อความ",
   "ui.show.message.times.hint": "แสดงเวลาบนข้อความของคุณเมื่อวางเมาส์หรือแตะ",
   "ui.copy.message": "คัดลอกข้อความ",
+  "ui.copy.as.text": "คัดลอกเป็นข้อความ",
+  "ui.copy.markdown": "คัดลอกเป็น Markdown",
   "ui.edit.message": "แก้ไขข้อความ",
   "ui.reply.to.member": "ตอบกลับ @{name}",
   "ui.restore.checkpoint": "กู้คืนจุดตรวจสอบ: เรียกใช้อีกครั้งจากข้อความนี้",

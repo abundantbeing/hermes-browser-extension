@@ -819,7 +819,7 @@ import {
 } from './lib/legacy-session-fork.mjs';
 import { buildCleanClipboardPayload, writeAssistantClipboardEvent } from './lib/assistant-clipboard.mjs';
 import { normalizeMessageTimestamp } from './lib/message-meta.mjs';
-import { setRailCopyEnabled } from './lib/message-actions.mjs';
+import { copyMarkdownSource, setRailCopyEnabled } from './lib/message-actions.mjs';
 import { createMessageThreadUi } from './lib/message-thread-ui.mjs';
 import {
   createBrowserSpeech,
@@ -22902,6 +22902,7 @@ function messageThreadUi() {
   panelMessageThread ||= createMessageThreadUi({
     root: els.messages, document, window, locale: getLocale, translate: translateUiText,
     onCopy: (record, node) => copyMessageRecord(record.role, record, node),
+    onCopyMarkdown: (record) => copyMarkdownSource({ role: record.role, content: record.content, clipboard: navigator.clipboard }),
     canReadAloud: () => readAloudRouteOrder(readAloudAvailability()).length > 0,
     readAloudStateFor: (record) => readAloudStateOf(record),
     onReadAloud: (record, node) => { void toggleReadAloud(record, node); },

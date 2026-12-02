@@ -5735,6 +5735,10 @@
     "message": "Kopiér en redigeret kompatibilitetsrapport. Det udelukker tokens, cookies, sidetekst, valgt tekst, fanetitler og fuld URLs.",
     "description": "Runtime interface message ui.copy.a.redacted.compatibility.report.it.excludes.tokens.cookies.ab0019e3"
   },
+  "runtime_ui_copy_as_text": {
+    "message": "Kopiér som tekst",
+    "description": "Runtime interface message ui.copy.as.text"
+  },
   "runtime_ui_copy_blocked_select_preview_manually": {
     "message": "Kopiér blokeret · vælg forhåndsvisning manuelt",
     "description": "Runtime interface message ui.copy.blocked.select.preview.manually"
@@ -5746,6 +5750,10 @@
   "runtime_ui_copy_failed": {
     "message": "Kopiering mislykkedes",
     "description": "Runtime interface message ui.copy.failed"
+  },
+  "runtime_ui_copy_markdown": {
+    "message": "Kopiér som Markdown",
+    "description": "Runtime interface message ui.copy.markdown"
   },
   "runtime_ui_copy_message": {
     "message": "Kopiér besked",

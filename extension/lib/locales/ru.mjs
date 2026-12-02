@@ -1794,6 +1794,8 @@ export default Object.freeze({
   "ui.show.message.times": "Показывать время сообщений",
   "ui.show.message.times.hint": "Показывает время на ваших сообщениях при наведении или нажатии.",
   "ui.copy.message": "Копировать сообщение",
+  "ui.copy.as.text": "Копировать как текст",
+  "ui.copy.markdown": "Копировать как Markdown",
   "ui.edit.message": "Изменить сообщение",
   "ui.reply.to.member": "Ответить @{name}",
   "ui.restore.checkpoint": "Восстановить контрольную точку: повторить с этого сообщения",

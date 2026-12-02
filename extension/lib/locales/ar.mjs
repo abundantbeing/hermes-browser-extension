@@ -1794,6 +1794,8 @@ export default Object.freeze({
   "ui.show.message.times": "إظهار أوقات الرسائل",
   "ui.show.message.times.hint": "يعرض الوقت على رسائلك عند التمرير أو اللمس.",
   "ui.copy.message": "نسخ الرسالة",
+  "ui.copy.as.text": "نسخ كنص",
+  "ui.copy.markdown": "نسخ كـ Markdown",
   "ui.edit.message": "تحرير الرسالة",
   "ui.reply.to.member": "رد على @{name}",
   "ui.restore.checkpoint": "استعادة نقطة التحقق: أعد التشغيل من هذه الرسالة",
