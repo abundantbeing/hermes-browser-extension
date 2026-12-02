@@ -73,7 +73,7 @@ import {
   BACKGROUND_BROWSER_ALARM, BACKGROUND_BROWSER_CONSENT, createBackgroundTaskBrowser,
 } from './lib/background-task-browser.mjs';
 import { BACKGROUND_APPROVAL_GET, BACKGROUND_APPROVAL_VISIBLE, createBackgroundApprovalSurface } from './lib/background-approval-surface.mjs';
-import { applyYoloToolbarBadge, readYoloMode, yoloModeBadge, yoloModeChange } from './lib/yolo-mode.mjs';
+import { applyYoloToolbarBadge, readYoloMode, serialYoloBadgeSync, yoloModeBadge, yoloModeChange } from './lib/yolo-mode.mjs';
 import {
   createBrowserControlArtifactClient,
   createBrowserControlArtifactHttpTransport,
@@ -221,11 +221,11 @@ const backgroundTaskBrowser = approvalSurface
     })
   : null;
 const yoloToolbarState = {};
-async function syncYoloBadge() {
+const syncYoloBadge = serialYoloBadgeSync(async () => {
   const badge = yoloModeBadge(await readYoloMode(browserApi.storage?.session), (key) => t(key));
   if (approvalSurface) await approvalSurface.setIdleBadge(badge);
   else await applyYoloToolbarBadge(browserApi.action, badge, yoloToolbarState);
-}
+});
 void syncYoloBadge().catch(() => {});
 subscribeLocale(() => { void syncYoloBadge().catch(() => {}); });
 browserApi.storage?.onChanged?.addListener?.((changes, areaName) => {
