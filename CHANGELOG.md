@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-02
+
 ### Added
 
 - **Copy as Markdown on replies.** Each Hermes reply keeps a single Copy button. Clicking it opens a short menu: **Copy as text** pastes the reply as formatted text, so headings, bold, lists and code fences turn into rich text or plain words; **Copy as Markdown** puts the reply's Markdown source on the clipboard exactly as Hermes wrote it, for Markdown editors, notes apps and chats that read Markdown. Your own messages keep the single Copy, which already copies what you typed. The button stays off while a reply is still streaming.
