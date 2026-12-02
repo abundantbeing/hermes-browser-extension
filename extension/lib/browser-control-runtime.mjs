@@ -105,7 +105,7 @@ export function createBrowserControlRuntime({
       artifacts,
       now,
       developerMode: settings?.browserControlDeveloperMode === true,
-      yoloMode: await yoloModeOn(),
+      readYoloMode: yoloModeOn,
       cdpPolicy: settings?.browserControlCdpPolicy || null,
     });
   }

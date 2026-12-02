@@ -1,6 +1,7 @@
 import {
   BROWSER_CONTROL_RISKS,
   applyYoloMode,
+  yoloModeCandidate,
   classifyBrowserControlAction,
 } from './browser-control-safety.mjs';
 import { isNavigationKey, resolveKeyPress } from './browser-control-keys.mjs';
@@ -640,7 +641,7 @@ export function createBrowserControlExecutor({
   now = Date.now,
   defaultDeadlineMs = 30_000,
   developerMode = false,
-  yoloMode = false,
+  readYoloMode = null,
   cdpPolicy = null,
 } = {}) {
   if (!adapter?.contract || typeof adapter.execute !== 'function') throw new TypeError('Browser control adapter is required.');
@@ -651,7 +652,6 @@ export function createBrowserControlExecutor({
   }
   const boundedDefaultDeadline = Math.max(1, Number(defaultDeadlineMs) || 1);
   const boundedDeveloperMode = developerMode === true;
-  const boundedYoloMode = yoloMode === true;
   const boundedCdpPolicy = cdpPolicy && typeof cdpPolicy === 'object'
     ? {
       allow: Array.isArray(cdpPolicy.allow) ? cdpPolicy.allow.map((method) => compact(method, 200)).filter(Boolean) : [],
@@ -928,6 +928,20 @@ export function createBrowserControlExecutor({
     // One action under the full rule set: ref resolution, page probe,
     // classification, approval, origin re-check and the adapter call. A batch
     // runs every step through this same path.
+    async function yoloModeReading(policy, { action, target, destination, signal }) {
+      if (typeof readYoloMode !== 'function' || !yoloModeCandidate(policy, action)) return { enabled: false };
+      try {
+        if ((await readYoloMode()) !== true) return { enabled: false };
+        if (!target && !destination) return { enabled: true };
+        if (typeof adapter.describeTarget !== 'function') return { enabled: false };
+        const describe = (node) => (node ? adapter.describeTarget({ scope, signal, target: node }) : null);
+        const [liveTarget, liveDestination] = await Promise.all([describe(target), describe(destination)]);
+        return { enabled: true, live: { target: liveTarget, destination: liveDestination } };
+      } catch {
+        return { enabled: false };
+      }
+    }
+
     async function runAction(action, args, { approvalId: stepApprovalId = '', approvalNonce: stepApprovalNonce = '', step = null } = {}) {
       let target = null;
       let destination = null;
@@ -970,7 +984,7 @@ export function createBrowserControlExecutor({
       }
       if (controller.signal.aborted) return errorOutcome(terminalCode || 'cancelled', terminalMessage || 'The command was cancelled.');
 
-      const policy = applyYoloMode(classifyBrowserControlAction({
+      const classified = classifyBrowserControlAction({
         action,
         arguments: args,
         target: target || {},
@@ -980,7 +994,10 @@ export function createBrowserControlExecutor({
         ...(action === 'browser_press' ? { focused: pageState.focused } : {}),
         developerMode: boundedDeveloperMode,
         allowLocalDocuments: Boolean(context?.allowLocalDocuments ?? context?.settings?.allowLocalDocuments),
-      }), { action, target, destination, enabled: boundedYoloMode });
+      });
+      const yolo = await yoloModeReading(classified, { action, target, destination, signal: controller.signal });
+      if (controller.signal.aborted) return errorOutcome(terminalCode || 'cancelled', terminalMessage || 'The command was cancelled.');
+      const policy = applyYoloMode(classified, { action, target, destination, ...yolo });
       if (policy.risk === BROWSER_CONTROL_RISKS.BLOCKED) {
         return errorOutcome(
           'sensitive_action_blocked',
