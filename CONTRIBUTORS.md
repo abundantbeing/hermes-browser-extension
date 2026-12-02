@@ -43,3 +43,5 @@ Thanks to everyone who has contributed to Hermes Browser Extension.
 | [costadaniel94](https://github.com/costadaniel94) | Named profiles on a multiplexed gateway reaching the plugin, reported in [issue #159](https://github.com/abundantbeing/hermes-browser-extension/issues/159). |
 | [laffy-999](https://github.com/laffy-999) | Plugin broker state shared across profile module copies, reported in [issue #158](https://github.com/abundantbeing/hermes-browser-extension/issues/158). |
 | [KensonPlayz](https://github.com/KensonPlayz) | The Firefox parity roadmap behind the Firefox guide and its limits, reported in [issue #149](https://github.com/abundantbeing/hermes-browser-extension/issues/149). |
+| [hillerliao](https://github.com/hillerliao) | Copy as Markdown on replies, from [PR #201](https://github.com/abundantbeing/hermes-browser-extension/pull/201). |
+| [aboodAJ](https://github.com/aboodAJ) | Background task tabs take clicks and read the live page, from [PR #183](https://github.com/abundantbeing/hermes-browser-extension/pull/183). |
