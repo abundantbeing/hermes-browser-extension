@@ -70,7 +70,10 @@ The technical detail is in [SECURITY.md](../SECURITY.md).
   Buttons whose label reads like submit, send, pay or delete, a click on a control Hermes cannot name or at bare
   page coordinates (it cannot tell what is there), the Enter key, paste, switching or closing tabs, dialogs,
   uploads, developer tools, leaving a page with unsaved edits for another site, and any step whose target looks
-  like a password, card or code field still ask. Everything that is blocked stays blocked. A red **YOLO** chip
+  like a password, card or code field still ask. Before it skips a card, the extension reads the target control
+  again as the page shows it now and checks the switch again for every step of a batch, so a button that has
+  since turned into Submit, or a switch you just turned off, brings the card back; when the browser cannot
+  read the control again (Firefox), the card stays. Everything that is blocked stays blocked. A red **YOLO** chip
   sits in the panel header and the toolbar icon reads YOLO; one click on the chip turns it off. The switch is
   kept in the browser's session storage only, so closing the browser or reloading or updating the extension
   turns it off, and neither Hermes, the gateway nor a page can read or set it. Page text can still try to
