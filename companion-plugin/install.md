@@ -169,7 +169,7 @@ the API server (the listener the extension already pairs with, normally
 ```text
 GET /api/plugins/hermes-browser-extension/status
 { "object": "hermes.browser_companion.status", "plugin": "hermes-browser-extension",
-  "version": "0.4.1", "profile": "default", "tools": [...], "hooks": [...],
+  "version": "0.4.2", "profile": "default", "tools": [...], "hooks": [...],
   "routes": ["/api/plugins/hermes-browser-extension/actions",
              "/api/plugins/hermes-browser-extension/context",
              "/api/plugins/hermes-browser-extension/context/status",

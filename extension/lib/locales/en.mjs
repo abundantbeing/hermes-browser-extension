@@ -1800,6 +1800,8 @@ export default Object.freeze({
   "ui.show.message.times": "Show message times",
   "ui.show.message.times.hint": "Show the time on your messages when you hover or tap them.",
   "ui.copy.message": "Copy message",
+  "ui.copy.as.text": "Copy as text",
+  "ui.copy.markdown": "Copy as Markdown",
   "ui.edit.message": "Edit message",
   "ui.reply.to.member": "Reply to @{name}",
   "ui.restore.checkpoint": "Restore checkpoint: rerun from this prompt",

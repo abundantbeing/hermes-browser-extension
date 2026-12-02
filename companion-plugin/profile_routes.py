@@ -60,8 +60,8 @@ def _bot_metadata(home):
     try:
         if not _inside(home, path) or not path.is_file() or path.stat().st_size > MAX_PROFILE_FILE:
             return {}, {}
-        import hermes_yaml as yaml
-        data = yaml.safe_load(path.read_text(encoding="utf-8-sig")) or {}
+        from hermes_yaml import safe_load
+        data = safe_load(path.read_text(encoding="utf-8-sig")) or {}
         meta = data.get("ui_meta", {}) if isinstance(data, dict) else {}
         bot = meta.get("hermes-bots", {}) if isinstance(meta, dict) else {}
         bot = bot if isinstance(bot, dict) else {}

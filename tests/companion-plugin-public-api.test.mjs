@@ -26,6 +26,19 @@ test('the plugin uses no private Hermes route, plugin-manager or request-profile
   }
 });
 
+test('the plugin reads YAML only through the hermes_yaml names Hermes publishes to plugins', () => {
+  const published = new Set(['safe_load', 'safe_dump']);
+  for (const [name, source] of pluginSources) {
+    assert.doesNotMatch(source, /^\s*import\s+hermes_yaml\b/m, `${name} imports the whole hermes_yaml module`);
+    for (const match of source.matchAll(/^\s*from\s+hermes_yaml\s+import\s+([^\n]+)$/gm)) {
+      const names = match[1].replace(/[()]/g, '').split(',').map((part) => part.trim().split(/\s+as\s+/)[0]).filter(Boolean);
+      for (const imported of names) {
+        assert.ok(published.has(imported), `${name} imports hermes_yaml.${imported}, which Hermes does not publish`);
+      }
+    }
+  }
+});
+
 function runPython(script) {
   const result = spawnSync(process.env.PYTHON || 'python3', ['-c', script], {
     cwd: process.cwd(),

@@ -1263,12 +1263,13 @@ async function main() {
     assert.equal(firstClick.params.ok, true, JSON.stringify(firstClick.params));
     await waitFor(() => replacementPage.evaluate(`phase6State.clicks === 1`));
 
-    // Now the panel is the showing tab and the attached tab is hidden. Clicks and
-    // scrolls still work (Chrome would hold a mouseMoved or wheel event for a
-    // hidden tab and the action would hang), and actions that cannot work
-    // report it instead of waiting.
+    // Now the panel is the showing tab and the attached tab is in the background. Clicks and
+    // scrolls still work (Chrome would drop or hold mouse and wheel input for a hidden tab), and
+    // actions that cannot work report it instead of waiting. The adapter's focus emulation makes
+    // the page report itself visible while Hermes acts on it, so the page's own visibilityState
+    // is not the signal here: the tab must simply no longer be the active tab of its window.
     await panel.call('Page.bringToFront');
-    await waitFor(() => replacementPage.evaluate(`document.visibilityState === 'hidden'`));
+    await waitFor(() => page.evaluate(`chrome.tabs.get(${replacementTabId})`).then((value) => value?.active === false));
     const hiddenClick = await sendCommand('cmd-phase6-hidden-click', 'browser_click', { ref: replacementButtonRef.ref }, replacementTarget);
     assert.equal(hiddenClick.params.ok, true, JSON.stringify(hiddenClick.params));
     await waitFor(() => replacementPage.evaluate(`phase6State.clicks === 2`));

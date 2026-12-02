@@ -1800,6 +1800,8 @@ export default Object.freeze({
   "ui.show.message.times": "메시지 시간 표시",
   "ui.show.message.times.hint": "마우스를 올리거나 탭할 때 메시지에 시간을 표시합니다.",
   "ui.copy.message": "메시지 복사",
+  "ui.copy.as.text": "텍스트로 복사",
+  "ui.copy.markdown": "Markdown으로 복사",
   "ui.edit.message": "메시지 편집",
   "ui.reply.to.member": "@{name}에게 답장",
   "ui.restore.checkpoint": "체크포인트 복원: 이 메시지부터 다시 실행",

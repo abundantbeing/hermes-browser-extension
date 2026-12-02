@@ -1800,6 +1800,8 @@ export default Object.freeze({
   "ui.show.message.times": "Berichttijden tonen",
   "ui.show.message.times.hint": "Toont de tijd op je berichten wanneer je eroverheen gaat of erop tikt.",
   "ui.copy.message": "Bericht kopiëren",
+  "ui.copy.as.text": "Kopiëren als tekst",
+  "ui.copy.markdown": "Kopiëren als Markdown",
   "ui.edit.message": "Bericht bewerken",
   "ui.reply.to.member": "Antwoord aan @{name}",
   "ui.restore.checkpoint": "Controlepunt herstellen: opnieuw uitvoeren vanaf dit bericht",

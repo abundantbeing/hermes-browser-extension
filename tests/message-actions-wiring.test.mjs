@@ -56,8 +56,24 @@ test('streaming replies explicitly disable and later enable rail copy', () => {
   assert.match(panel, /setRailCopyEnabled\([^;]+true\)/);
 });
 
+test('copy-as-markdown is wired from the panel through the shared thread', () => {
+  // The panel hands the record and the real clipboard to the shared handler,
+  // whose behavior message-actions.test.mjs runs against a clipboard stub.
+  assert.match(panel, /import\s*\{[^}]*\bcopyMarkdownSource\b[^}]*\}\s*from\s*['"]\.\/lib\/message-actions\.mjs['"]/);
+  assert.match(panel, /onCopyMarkdown:\s*\(record\)\s*=>\s*copyMarkdownSource\(\{\s*role:\s*record\.role,\s*content:\s*record\.content,\s*clipboard:\s*navigator\.clipboard\s*\}\)/);
+  assert.doesNotMatch(panel, /function copyMessageMarkdownSource\(/);
+  assert.match(thread, /onCopyMarkdown:\s*\(\)\s*=>\s*onCopyMarkdown\?\.\(record,\s*node\)/);
+});
+
 test('all six new shared modules participate in syntax verification', () => {
   for (const name of ['message-meta', 'message-actions', 'message-rewind', 'bot-identity', 'group-presence', 'group-member-models']) {
     assert.ok(CHECK_JS.includes(`node --check extension/lib/${name}.mjs`), name);
   }
+});
+
+test('the copy menu uses the matched paper and ink pair, not the theme menu background', () => {
+  const block = css.match(/\.message-copy-menu\s*\{[^}]*\}/)?.[0] || '';
+  assert.match(block, /background:\s*var\(--hermes-paper\)/);
+  assert.match(block, /color:\s*var\(--hermes-ink\)/);
+  assert.doesNotMatch(block, /--hermes-menu-bg/);
 });

@@ -5759,6 +5759,10 @@
     "message": "คัดลอกรายงานความเข้ากันได้ที่แก้ไขแล้ว โดยไม่รวมโทเค็น คุกกี้ ข้อความหน้า ข้อความที่เลือก ชื่อแท็บ และ URLs แบบเต็ม",
     "description": "Runtime interface message ui.copy.a.redacted.compatibility.report.it.excludes.tokens.cookies.ab0019e3"
   },
+  "runtime_ui_copy_as_text": {
+    "message": "คัดลอกเป็นข้อความ",
+    "description": "Runtime interface message ui.copy.as.text"
+  },
   "runtime_ui_copy_blocked_select_preview_manually": {
     "message": "คัดลอกถูกบล็อก · เลือกดูตัวอย่างด้วยตนเอง",
     "description": "Runtime interface message ui.copy.blocked.select.preview.manually"
@@ -5770,6 +5774,10 @@
   "runtime_ui_copy_failed": {
     "message": "การคัดลอกล้มเหลว",
     "description": "Runtime interface message ui.copy.failed"
+  },
+  "runtime_ui_copy_markdown": {
+    "message": "คัดลอกเป็น Markdown",
+    "description": "Runtime interface message ui.copy.markdown"
   },
   "runtime_ui_copy_message": {
     "message": "คัดลอกข้อความ",
