@@ -68,6 +68,7 @@ test('whole panes of instant controls, and nothing else, are excluded as live', 
   assert.deepEqual(single.sort(), [
     'agentHostInput', 'agentPortsInput', 'agentSchemeInput', 'backgroundTaskBrowserInput', 'browserContextConsentInput',
     'browserControlScopeInput', 'gatewayModeInput', 'gmailCaptureEnabledInput', 'inlineAssistSiteInput', 'inlineAssistSitesValue', 'pageContextExcludedOriginsInput', 'pageContextOnPrivateNetworksInput', 'profileSelect', 'savedConnectionNameInput',
+    'yoloModeInput',
   ]);
 });
 
