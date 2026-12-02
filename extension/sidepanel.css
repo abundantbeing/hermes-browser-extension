@@ -2074,6 +2074,218 @@ body.startup-active .startup-actions #startupConnectButton:not([hidden]):focus-v
   font: calc(11px * var(--hermes-text-zoom, 1))/1.55 var(--hermes-font-mono);
 }
 
+.yolo-mode-setting {
+  --yolo-hot: var(--hermes-danger, #d51f4e);
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--hermes-line-strong);
+  border-radius: var(--radius);
+  background: var(--hermes-paper);
+  color: var(--hermes-ink);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.yolo-mode-setting[hidden] { display: none; }
+.yolo-mode-toggle {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+.yolo-mode-toggle:focus-within {
+  outline: 2px solid rgba(var(--hermes-accent-rgb), 0.5);
+  outline-offset: 4px;
+}
+.yolo-mode-toggle:has(input:disabled) { cursor: progress; }
+.yolo-mode-mark {
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius);
+  color: var(--hermes-accent);
+  background: rgba(var(--hermes-accent-rgb), 0.08);
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+.yolo-mode-mark svg { width: 24px; height: 24px; }
+.yolo-mode-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.yolo-mode-kicker {
+  color: var(--hermes-accent);
+  font: 500 calc(20px * var(--hermes-text-zoom, 1))/1.25 var(--hermes-font-display);
+  font-synthesis: none;
+  letter-spacing: var(--hermes-display-tracking);
+  line-height: var(--hermes-display-line-height, 1.25);
+  text-transform: uppercase;
+}
+.yolo-mode-copy strong {
+  color: var(--hermes-ink);
+  font: 650 calc(12px * var(--hermes-text-zoom, 1))/1.3 var(--hermes-font-ui);
+  font-synthesis: none;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.yolo-mode-copy small {
+  color: var(--hermes-muted);
+  font: 400 calc(11.5px * var(--hermes-text-zoom, 1))/1.45 var(--hermes-font-ui);
+}
+.yolo-mode-state {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 26px;
+  padding: 4px 8px;
+  border: 1px solid var(--hermes-line-strong);
+  color: var(--hermes-muted);
+  background: rgba(var(--hermes-ink-rgb), 0.05);
+  font: 700 calc(11px * var(--hermes-text-zoom, 1))/1 var(--hermes-font-ui);
+  font-synthesis: none;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.yolo-mode-toggle .settings-switch {
+  width: 40px;
+  height: 22px;
+}
+.yolo-mode-toggle .settings-switch::after {
+  top: 4px;
+  left: 4px;
+  width: 12px;
+  height: 12px;
+}
+.yolo-mode-warning {
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--hermes-warning);
+  background: color-mix(in srgb, var(--hermes-warning) 10%, transparent);
+  color: var(--hermes-ink);
+  font: calc(11px * var(--hermes-text-zoom, 1))/1.5 var(--hermes-font-mono);
+}
+.yolo-mode-status:empty { display: none; }
+.yolo-mode-status {
+  color: var(--hermes-danger);
+  font: 400 calc(11.5px * var(--hermes-text-zoom, 1))/1.45 var(--hermes-font-ui);
+}
+.yolo-mode-setting[data-yolo="on"] {
+  border-color: var(--yolo-hot);
+  box-shadow: inset 0 0 0 1px var(--yolo-hot);
+  background:
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--yolo-hot) 12%, transparent) 0 10px, transparent 10px 20px),
+    var(--hermes-paper);
+  background-size: 28.28px 28.28px, auto;
+  animation: yolo-hazard 1.4s linear infinite;
+}
+.yolo-mode-setting[data-yolo="on"] .yolo-mode-kicker { color: var(--yolo-hot); }
+.yolo-mode-setting[data-yolo="on"] .yolo-mode-mark {
+  border-color: var(--yolo-hot);
+  color: var(--hermes-paper);
+  background: var(--yolo-hot);
+  animation: yolo-zap 420ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.yolo-mode-setting[data-yolo="on"] .yolo-mode-state {
+  border-color: var(--yolo-hot);
+  color: var(--hermes-paper);
+  background: var(--yolo-hot);
+}
+.yolo-mode-toggle:has(input:checked) .yolo-mode-toggle .settings-switch {
+  border-color: var(--yolo-hot);
+  background: var(--yolo-hot);
+}
+.yolo-mode-toggle:has(input:checked) .yolo-mode-toggle .settings-switch::after {
+  transform: translateX(18px);
+  background: var(--hermes-paper);
+}
+.yolo-mode-chip {
+  --yolo-hot: var(--hermes-danger, #d51f4e);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 34px;
+  padding: 0 9px;
+  border-color: var(--yolo-hot);
+  color: var(--hermes-paper);
+  background: var(--yolo-hot);
+  font: 700 calc(10px * var(--hermes-text-zoom, 1))/1 var(--hermes-font-ui);
+  font-synthesis: none;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  animation: yolo-glow 2.4s ease-in-out infinite;
+}
+.yolo-mode-chip[hidden] { display: none; }
+.yolo-mode-chip svg { display: block; width: 14px; height: 14px; }
+.yolo-mode-chip:hover,
+.yolo-mode-chip:focus-visible {
+  border-color: var(--yolo-hot);
+  color: var(--yolo-hot);
+  background: var(--hermes-paper);
+}
+.yolo-mode-dialog { --yolo-hot: var(--hermes-danger, #d51f4e); }
+.yolo-mode-card { border-color: var(--yolo-hot); }
+.yolo-mode-card .yolo-mode-kicker { color: var(--yolo-hot); }
+.yolo-mode-dialog-body {
+  display: grid;
+  gap: 10px;
+}
+.yolo-mode-dialog-line {
+  position: relative;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--hermes-ink);
+  font: 400 calc(12px * var(--hermes-text-zoom, 1))/1.5 var(--hermes-font-ui);
+}
+.yolo-mode-dialog-line::before {
+  content: "";
+  position: absolute;
+  top: 0.45em;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--hermes-accent);
+}
+.yolo-mode-dialog-line[data-line="skip"]::before {
+  border-color: var(--yolo-hot);
+  background: var(--yolo-hot);
+}
+.yolo-mode-go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-color: var(--yolo-hot);
+  color: var(--hermes-paper);
+  background: var(--yolo-hot);
+}
+.yolo-mode-go:hover,
+.yolo-mode-go:focus-visible {
+  border-color: var(--yolo-hot);
+  color: var(--yolo-hot);
+  background: var(--hermes-paper);
+}
+@keyframes yolo-hazard {
+  to { background-position: 28.28px 0, 0 0; }
+}
+@keyframes yolo-zap {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.18) rotate(-6deg); }
+  100% { transform: scale(1); }
+}
+@keyframes yolo-glow {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--yolo-hot) 0%, transparent); }
+  50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--yolo-hot) 28%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yolo-mode-setting[data-yolo="on"],
+  .yolo-mode-setting[data-yolo="on"] .yolo-mode-mark,
+  .yolo-mode-chip { animation: none; }
+}
+
 .browser-control-strip[hidden] { display: none; }
 /* Attached-tab status inside the Hermes Control dialog. Tone (ok / warn / neutral)
    tints the border; everything reads from theme tokens so it holds in every theme. */
@@ -12382,6 +12594,10 @@ html[dir="rtl"] .update-change-group h3,
 html[dir="rtl"] .user-file-kind,
 html[dir="rtl"] .voice-activity strong,
 html[dir="rtl"] .web-settings-dialog #settingsTitle,
+html[dir="rtl"] .yolo-mode-chip,
+html[dir="rtl"] .yolo-mode-copy strong,
+html[dir="rtl"] .yolo-mode-kicker,
+html[dir="rtl"] .yolo-mode-state,
 html[dir="rtl"] :is(.settings-dialog, .add-connection-card) .conn-mode-title,
 html[dir="rtl"] :lang(ja) .task-stack-status,
 html[dir="rtl"] :lang(ja) .task-stack-summary,
