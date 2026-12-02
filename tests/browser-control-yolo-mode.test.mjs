@@ -6,6 +6,7 @@ import {
   YOLO_MODE_ALLOWED_APPROVALS,
   applyYoloMode,
   classifyBrowserControlAction,
+  yoloModeCandidate,
 } from '../extension/lib/browser-control-safety.mjs';
 
 const ORDINARY = Object.freeze([
@@ -74,7 +75,12 @@ function classify(fixture) {
 }
 
 function yolo(fixture, enabled) {
-  return applyYoloMode(classify(fixture), { action: fixture.action, target: fixture.target, enabled });
+  return applyYoloMode(classify(fixture), {
+    action: fixture.action,
+    target: fixture.target,
+    live: { target: fixture.target },
+    enabled,
+  });
 }
 
 test('YOLO mode skips the approval card for every ordinary page action on the allow-list', () => {
@@ -121,15 +127,21 @@ test('YOLO mode keeps asking when the target looks sensitive or consequential ev
   ];
   for (const target of sensitiveTargets) {
     const policy = { risk: BROWSER_CONTROL_RISKS.APPROVAL, reason: 'unlabelled-target' };
-    assert.deepEqual(applyYoloMode(policy, { action: 'browser_type', target, enabled: true }), policy, JSON.stringify(target));
+    assert.deepEqual(applyYoloMode(policy, { action: 'browser_type', target, live: { target }, enabled: true }), policy, JSON.stringify(target));
   }
   const drag = classifyBrowserControlAction({ action: 'browser_drag', target: { role: 'button', name: 'Delete' } });
-  assert.deepEqual(applyYoloMode(drag, { action: 'browser_drag', target: { role: 'button', name: 'Delete' }, enabled: true }), drag);
+  assert.deepEqual(applyYoloMode(drag, {
+    action: 'browser_drag',
+    target: { role: 'button', name: 'Delete' },
+    live: { target: { role: 'button', name: 'Delete' } },
+    enabled: true,
+  }), drag);
   const dropOnTrash = classifyBrowserControlAction({ action: 'browser_drag', target: { role: 'listitem', name: 'Report' } });
   assert.deepEqual(applyYoloMode(dropOnTrash, {
     action: 'browser_drag',
     target: { role: 'listitem', name: 'Report' },
     destination: { role: 'button', name: 'Remove' },
+    live: { target: { role: 'listitem', name: 'Report' }, destination: { role: 'button', name: 'Remove' } },
     enabled: true,
   }), dropOnTrash);
 });
@@ -150,4 +162,40 @@ test('YOLO mode allow-list names only ordinary actions and reasons', () => {
     const policy = { risk: BROWSER_CONTROL_RISKS.APPROVAL, reason: 'page-changing-action' };
     assert.deepEqual(applyYoloMode(policy, { action, enabled: true }), policy, action);
   }
+});
+
+test('YOLO mode judges the control as it is now, and keeps asking when it cannot read it', () => {
+  const policy = { risk: BROWSER_CONTROL_RISKS.APPROVAL, reason: 'page-changing-action' };
+  const stored = { role: 'button', name: 'Next' };
+  const skip = { risk: BROWSER_CONTROL_RISKS.SAFE, reason: 'yolo-mode' };
+  assert.deepEqual(applyYoloMode(policy, { action: 'browser_click', target: stored, live: { target: stored }, enabled: true }), skip);
+  assert.deepEqual(applyYoloMode(policy, { action: 'browser_click', target: stored, enabled: true }), policy, 'no live read');
+  assert.deepEqual(applyYoloMode(policy, { action: 'browser_click', target: stored, live: { target: null }, enabled: true }), policy);
+  assert.deepEqual(applyYoloMode(policy, {
+    action: 'browser_click', target: stored, live: { target: { role: 'button', name: 'Submit order' } }, enabled: true,
+  }), policy, 'a Next button that became Submit');
+  assert.deepEqual(applyYoloMode(policy, {
+    action: 'browser_click', target: stored, live: { target: { role: 'button', name: '' } }, enabled: true,
+  }), policy, 'a button that lost its name');
+  assert.deepEqual(applyYoloMode(policy, {
+    action: 'browser_type', target: { role: 'textbox', name: 'Notes' }, live: { target: { role: 'textbox', name: 'Notes', inputType: 'password' } }, enabled: true,
+  }), policy, 'a field that turned into a password field');
+  const drag = { risk: BROWSER_CONTROL_RISKS.APPROVAL, reason: 'drag-action' };
+  const item = { role: 'listitem', name: 'Report' };
+  const folder = { role: 'listitem', name: 'Archive' };
+  assert.deepEqual(applyYoloMode(drag, { action: 'browser_drag', target: item, destination: folder, live: { target: item }, enabled: true }), drag);
+  assert.deepEqual(applyYoloMode(drag, {
+    action: 'browser_drag', target: item, destination: folder, live: { target: item, destination: folder }, enabled: true,
+  }), { risk: BROWSER_CONTROL_RISKS.SAFE, reason: 'yolo-mode' });
+  const navigate = classifyBrowserControlAction({ action: 'browser_navigate', arguments: { url: 'https://example.test/' } });
+  assert.deepEqual(applyYoloMode(navigate, { action: 'browser_navigate', enabled: true }), skip, 'nothing to read for a navigation');
+});
+
+test('only an allow-listed approval is worth a live read', () => {
+  assert.equal(yoloModeCandidate({ risk: BROWSER_CONTROL_RISKS.APPROVAL, reason: 'page-changing-action' }, 'browser_click'), true);
+  assert.equal(yoloModeCandidate({ risk: BROWSER_CONTROL_RISKS.APPROVAL, reason: 'consequential-action' }, 'browser_click'), false);
+  assert.equal(yoloModeCandidate({ risk: BROWSER_CONTROL_RISKS.APPROVAL, reason: 'coordinate-click' }, 'browser_click'), false);
+  assert.equal(yoloModeCandidate({ risk: BROWSER_CONTROL_RISKS.BLOCKED, reason: 'page-changing-action' }, 'browser_click'), false);
+  assert.equal(yoloModeCandidate({ risk: BROWSER_CONTROL_RISKS.SAFE }, 'browser_snapshot'), false);
+  assert.equal(yoloModeCandidate({ risk: BROWSER_CONTROL_RISKS.APPROVAL, reason: 'page-changing-action' }, 'constructor'), false);
 });

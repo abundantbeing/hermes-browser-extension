@@ -337,11 +337,26 @@ function yoloProtectedTarget(node) {
     || APPROVAL_LABEL_RE.test(targetDescriptor(node));
 }
 
-export function applyYoloMode(policy, { action = '', target = null, destination = null, enabled = false } = {}) {
-  if (enabled !== true || policy?.risk !== BROWSER_CONTROL_RISKS.APPROVAL) return policy;
-  const allowed = YOLO_MODE_ALLOWED_APPROVALS.get(compact(action));
-  if (!allowed?.includes(policy.reason)) return policy;
-  if (yoloProtectedTarget(target) || yoloProtectedTarget(destination)) return policy;
+export function yoloModeCandidate(policy, action = '') {
+  if (policy?.risk !== BROWSER_CONTROL_RISKS.APPROVAL) return false;
+  return Boolean(YOLO_MODE_ALLOWED_APPROVALS.get(compact(action))?.includes(policy.reason));
+}
+
+function liveCounterpart(stored, live) {
+  if (!stored || typeof stored !== 'object') return { ok: true, node: null };
+  if (!live || typeof live !== 'object') return { ok: false, node: null };
+  return { ok: true, node: live };
+}
+
+export function applyYoloMode(policy, {
+  action = '', target = null, destination = null, live = null, enabled = false,
+} = {}) {
+  if (enabled !== true || !yoloModeCandidate(policy, action)) return policy;
+  const liveTarget = liveCounterpart(target, live?.target);
+  const liveDestination = liveCounterpart(destination, live?.destination);
+  if (!liveTarget.ok || !liveDestination.ok) return policy;
+  if ([target, destination, liveTarget.node, liveDestination.node].some(yoloProtectedTarget)) return policy;
+  if (compact(action) === 'browser_click' && liveTarget.node && !accessibleName(liveTarget.node)) return policy;
   return decision(BROWSER_CONTROL_RISKS.SAFE, 'yolo-mode');
 }
 
