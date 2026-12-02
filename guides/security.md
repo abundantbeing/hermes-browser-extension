@@ -51,7 +51,8 @@ The technical detail is in [SECURITY.md](../SECURITY.md).
 - **Reading is not an action.** Hermes can read what is on an attached tab without asking, including other content
   you are signed in to on that site.
 - **A remembered approval for one click does not cover the next.** Each page-changing action asks again
-  (**Approve once**). There is no “remember this tab or site” grant for Hermes Control actions. Background
+  (**Approve once**) unless you turn on YOLO mode (below). There is no “remember this tab or site” grant for
+  Hermes Control actions. Background
   task tabs, which you opt into separately, use the same **Approve once** card for an action that would
   change the page. The card names the background task tab. Each grant covers that one action only; a
   rejection or timeout leaves the page unchanged and returns a refusal to the agent. Opening a new task
@@ -61,7 +62,19 @@ The technical detail is in [SECURITY.md](../SECURITY.md).
   card suppresses that window only while its confirmation stays fresh. A
   restarted extension worker closes leftover approval windows and clears the badge.
 - **Opening an ordinary web address still asks first.** Restricted addresses and those carrying key or token
-  shapes are refused; everything else waits for **Approve once**.
+  shapes are refused; everything else waits for **Approve once**, unless YOLO mode is on.
+- **YOLO mode skips the Approve once card for ordinary steps, and only for them.** It is off by default and sits
+  on the Hermes Control card under Settings > Permissions & Control; turning it on asks you to confirm first.
+  While it is on, clicks, typing, filling fields, picking options, opening ordinary addresses and new tabs,
+  grouping tabs and drags run without a card, in attached tabs and background task tabs alike. Buttons whose
+  label reads like submit, send, pay or delete, the Enter key, paste, switching or closing tabs, dialogs,
+  uploads, developer tools, leaving a page with unsaved edits for another site, and any step whose target looks
+  like a password, card or code field still ask. Everything that is blocked stays blocked. A red **YOLO** chip
+  sits in the panel header and the toolbar icon reads YOLO; one click on the chip turns it off. The switch is
+  kept in the browser's session storage only, so closing the browser or reloading or updating the extension
+  turns it off, and neither Hermes, the gateway nor a page can read or set it. Page text can still try to
+  steer the model, so YOLO mode gives up the last check before each ordinary step for speed: use it on sites
+  you trust.
 - **Background task tabs can be driven by any chat of that Hermes profile,** including chats from messaging apps,
   once you turn the setting on. It is off by default.
 
@@ -71,7 +84,8 @@ The technical detail is in [SECURITY.md](../SECURITY.md).
    Keep your email, bank and work accounts in another profile.
 2. **Start without Hermes Control.** Share pages one at a time, and not from tabs signed in to work systems.
 3. **Use a model on your own machine** for anything private, or leave those pages unshared.
-4. **Keep Hermes' own approvals on.** Do not run Hermes with `--yolo` while it can read pages.
+4. **Keep Hermes' own approvals on.** Do not run Hermes with `--yolo` while it can read pages. The extension's
+   YOLO mode is the same trade for browser steps: leave it off on sites you do not trust.
 5. **Keep the API key long and the gateway on this machine.** Reach a remote gateway over an SSH tunnel or a
    private network, not an open port.
 6. **Leave Background task tabs off** unless you need chats from other apps to use the browser.
