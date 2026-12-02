@@ -104,16 +104,20 @@ export function createBackgroundApprovalSurface({
   const waiting = new Map();
   const confirmedAt = new Map();
   let defaultTitle = null;
+  let idleBadge = null;
   let signalChain = Promise.resolve();
 
   async function applySignal() {
     const action = browserApi?.action;
     if (!action?.setBadgeText) return;
-    if (waiting.size) {
+    const badge = waiting.size
+      ? { text: String(waiting.size), color: BADGE_COLOR, title: translate('browser_control.approval_waiting') }
+      : idleBadge;
+    if (badge) {
       if (defaultTitle === null && action.getTitle) defaultTitle = String(await action.getTitle({}) ?? '');
-      await action.setBadgeBackgroundColor?.({ color: BADGE_COLOR });
-      await action.setBadgeText({ text: String(waiting.size) });
-      await action.setTitle?.({ title: translate('browser_control.approval_waiting') });
+      await action.setBadgeBackgroundColor?.({ color: badge.color });
+      await action.setBadgeText({ text: badge.text });
+      await action.setTitle?.({ title: badge.title });
       return;
     }
     await action.setBadgeText({ text: '' });
@@ -222,6 +226,10 @@ export function createBackgroundApprovalSurface({
       confirmedAt.set(id, Number(now()));
     },
     waitingCount: () => waiting.size,
+    setIdleBadge(badge) {
+      idleBadge = badge && typeof badge === 'object' ? badge : null;
+      return signal();
+    },
   };
 }
 
