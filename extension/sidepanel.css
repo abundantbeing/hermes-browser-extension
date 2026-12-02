@@ -2086,6 +2086,7 @@ body.startup-active .startup-actions #startupConnectButton:not([hidden]):focus-v
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 .yolo-mode-setting[hidden] { display: none; }
+.settings-dialog .yolo-mode-toggle,
 .yolo-mode-toggle {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
@@ -2132,6 +2133,8 @@ body.startup-active .startup-actions #startupConnectButton:not([hidden]):focus-v
 }
 .yolo-mode-copy small {
   color: var(--hermes-muted);
+  letter-spacing: normal;
+  text-transform: none;
   font: 400 calc(11.5px * var(--hermes-text-zoom, 1))/1.45 var(--hermes-font-ui);
 }
 .yolo-mode-state {
@@ -2193,11 +2196,11 @@ body.startup-active .startup-actions #startupConnectButton:not([hidden]):focus-v
   color: var(--hermes-paper);
   background: var(--yolo-hot);
 }
-.yolo-mode-toggle:has(input:checked) .yolo-mode-toggle .settings-switch {
+.yolo-mode-toggle:has(input:checked) .settings-switch {
   border-color: var(--yolo-hot);
   background: var(--yolo-hot);
 }
-.yolo-mode-toggle:has(input:checked) .yolo-mode-toggle .settings-switch::after {
+.yolo-mode-toggle:has(input:checked) .settings-switch::after {
   transform: translateX(18px);
   background: var(--hermes-paper);
 }

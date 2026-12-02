@@ -173,3 +173,12 @@ test('a failed write leaves YOLO mode off and says so', async () => {
   assert.equal(document.getElementById('yoloModeStatus').textContent, 't:yolo.save_error');
   assert.equal(document.getElementById('yoloModeChip').hidden, true);
 });
+
+test('the YOLO switch styles reach the switch and beat the Settings label reset', async () => {
+  const css = readFileSync(new URL('../extension/sidepanel.css', import.meta.url), 'utf8');
+  assert.equal(css.includes('.yolo-mode-toggle .yolo-mode-toggle'), false);
+  assert.match(css, /\.yolo-mode-toggle:has\(input:checked\) \.settings-switch \{[^}]*background: var\(--yolo-hot\)/);
+  assert.match(css, /\.yolo-mode-toggle:has\(input:checked\) \.settings-switch::after \{[^}]*translateX\(18px\)/);
+  assert.match(css, /\.settings-dialog \.yolo-mode-toggle,\n\.yolo-mode-toggle \{\n  display: grid;/);
+  assert.match(css, /\.yolo-mode-copy small \{[^}]*text-transform: none;/);
+});
