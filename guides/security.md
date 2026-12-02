@@ -65,9 +65,10 @@ The technical detail is in [SECURITY.md](../SECURITY.md).
   shapes are refused; everything else waits for **Approve once**, unless YOLO mode is on.
 - **YOLO mode skips the Approve once card for ordinary steps, and only for them.** It is off by default and sits
   on the Hermes Control card under Settings > Permissions & Control; turning it on asks you to confirm first.
-  While it is on, clicks, typing, filling fields, picking options, opening ordinary addresses and new tabs,
-  grouping tabs and drags run without a card, in attached tabs and background task tabs alike. Buttons whose
-  label reads like submit, send, pay or delete, the Enter key, paste, switching or closing tabs, dialogs,
+  While it is on, clicks on named controls, typing, filling fields, picking options, opening ordinary addresses
+  and new tabs, grouping tabs and drags run without a card, in attached tabs and background task tabs alike.
+  Buttons whose label reads like submit, send, pay or delete, a click on a control Hermes cannot name or at bare
+  page coordinates (it cannot tell what is there), the Enter key, paste, switching or closing tabs, dialogs,
   uploads, developer tools, leaving a page with unsaved edits for another site, and any step whose target looks
   like a password, card or code field still ask. Everything that is blocked stays blocked. A red **YOLO** chip
   sits in the panel header and the toolbar icon reads YOLO; one click on the chip turns it off. The switch is
