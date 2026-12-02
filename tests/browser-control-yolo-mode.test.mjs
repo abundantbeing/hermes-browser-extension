@@ -1,0 +1,153 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import {
+  BROWSER_CONTROL_RISKS,
+  YOLO_MODE_ALLOWED_APPROVALS,
+  applyYoloMode,
+  classifyBrowserControlAction,
+} from '../extension/lib/browser-control-safety.mjs';
+
+const ORDINARY = Object.freeze([
+  { action: 'browser_click', target: { role: 'button', name: 'Search' }, reason: 'page-changing-action' },
+  { action: 'browser_click', target: { role: 'button' }, reason: 'unlabelled-target' },
+  { action: 'browser_click', arguments: { x: 20, y: 30 }, reason: 'coordinate-click' },
+  { action: 'browser_type', arguments: { text: 'ordinary words' }, target: { role: 'textbox', name: 'Search' }, reason: 'page-changing-action' },
+  { action: 'browser_type', arguments: { text: 'ordinary words' }, target: { role: 'textbox' }, reason: 'unlabelled-target' },
+  { action: 'browser_fill', arguments: { value: 'Copenhagen' }, target: { role: 'textbox', name: 'City' }, reason: 'page-changing-action' },
+  { action: 'browser_fill', arguments: { value: 'Copenhagen' }, target: { role: 'textbox' }, reason: 'unlabelled-target' },
+  { action: 'browser_select', arguments: { value: 'blue' }, target: { role: 'combobox', name: 'Colour' }, reason: 'page-changing-action' },
+  { action: 'browser_select', arguments: { value: 'blue' }, target: { role: 'combobox' }, reason: 'unlabelled-target' },
+  { action: 'browser_navigate', arguments: { url: 'https://example.test/next' }, reason: 'page-changing-action' },
+  { action: 'browser_tab_create', arguments: { url: 'https://example.test/new' }, reason: 'page-changing-action' },
+  { action: 'browser_tab_group', arguments: { tab_ids: [7, 8] }, reason: 'page-changing-action' },
+  { action: 'browser_tab_ungroup', arguments: { tab_ids: [7, 8] }, reason: 'page-changing-action' },
+  { action: 'browser_drag', target: { role: 'slider', name: 'Volume' }, reason: 'drag-action' },
+]);
+
+const PROTECTED_APPROVALS = Object.freeze([
+  { action: 'browser_click', target: { role: 'button', name: 'Submit order' }, reason: 'consequential-action' },
+  { action: 'browser_click', target: { role: 'button', name: 'Delete account' }, reason: 'consequential-action' },
+  { action: 'browser_press', arguments: { key: 'Enter' }, focused: { role: 'textbox', name: 'Search' }, reason: 'submission-key' },
+  { action: 'browser_press', arguments: { key: 'v', modifiers: ['Control'] }, focused: { role: 'textbox', name: 'Notes' }, reason: 'clipboard-paste' },
+  { action: 'browser_press', arguments: { key: 'a' }, reason: 'unknown-focus' },
+  { action: 'browser_press', arguments: { key: ' ' }, reason: 'activation-key' },
+  { action: 'browser_press', arguments: { key: 'a' }, focused: { role: 'generic', name: 'Canvas' }, reason: 'opaque-focus' },
+  { action: 'browser_press', arguments: { key: 'a' }, focused: { role: 'textbox', name: 'Card', inFrame: true }, reason: 'framed-focus' },
+  { action: 'browser_press', arguments: { key: ' ' }, focused: { role: 'button', name: 'Next' }, reason: 'page-changing-action' },
+  { action: 'browser_press', arguments: { key: ' ' }, focused: { role: 'button' }, reason: 'unlabelled-target' },
+  { action: 'browser_tab_activate', arguments: { tab_id: 7 }, reason: 'tab-activate' },
+  { action: 'browser_tab_close', arguments: { tab_id: 7 }, reason: 'tab-close' },
+  { action: 'browser_dialog', arguments: { message: 'Leave this page?' }, reason: 'dialog-action' },
+  { action: 'browser_dialog', arguments: { message: 'Delete this file permanently?' }, reason: 'dialog-consequence' },
+  { action: 'browser_console', reason: 'console-metadata' },
+  { action: 'browser_network_requests', reason: 'network-metadata' },
+  { action: 'browser_response_body', arguments: { request_id: 'r1' }, reason: 'response-body' },
+  { action: 'browser_pdf', reason: 'pdf-generation' },
+  { action: 'browser_upload', arguments: { artifact_id: 'a1' }, reason: 'file-upload' },
+  { action: 'browser_evaluate', arguments: { code: '1+1' }, developerMode: true, reason: 'evaluate-code' },
+  { action: 'browser_cdp', arguments: { method: 'Page.reload' }, developerMode: true, reason: 'cdp-command' },
+  {
+    action: 'browser_navigate',
+    arguments: { url: 'https://other.test/' },
+    currentUrl: 'https://example.test/form',
+    hasUnsavedContent: true,
+    reason: 'cross-origin-unsaved-content',
+  },
+]);
+
+const BLOCKED = Object.freeze([
+  { action: 'browser_type', arguments: { text: 'hunter2' }, target: { role: 'textbox', name: 'Password', inputType: 'password' }, reason: 'sensitive-credential-field' },
+  { action: 'browser_type', arguments: { text: '4111' }, target: { role: 'textbox', name: 'Card number' }, reason: 'sensitive-payment-field' },
+  { action: 'browser_fill', arguments: { value: '123456' }, target: { role: 'textbox', name: 'Verification code' }, reason: 'sensitive-mfa-field' },
+  { action: 'browser_type', arguments: { text: 'x' }, target: { role: 'textbox', name: 'Notes', sensitive: true }, reason: 'sensitive-field' },
+  { action: 'browser_type', arguments: { text: 'sk-abcdefghijklmnopqrstuvwxyz123456' }, target: { role: 'textbox', name: 'Notes' }, reason: 'secret-text' },
+  { action: 'browser_navigate', arguments: { url: 'chrome://settings/' }, reason: 'restricted_url' },
+  { action: 'browser_click', target: { role: 'button', name: 'Search' }, currentUrl: 'chrome://settings/', reason: 'restricted_current_page' },
+  { action: 'browser_evaluate', arguments: { code: '1+1' }, reason: 'developer-mode-required' },
+  { action: 'browser_teleport', reason: 'unsupported-action' },
+]);
+
+function classify(fixture) {
+  const { reason, ...input } = fixture;
+  return classifyBrowserControlAction(input);
+}
+
+function yolo(fixture, enabled) {
+  return applyYoloMode(classify(fixture), { action: fixture.action, target: fixture.target, enabled });
+}
+
+test('YOLO mode skips the approval card for every ordinary page action on the allow-list', () => {
+  for (const fixture of ORDINARY) {
+    const before = classify(fixture);
+    assert.deepEqual(before, { risk: BROWSER_CONTROL_RISKS.APPROVAL, reason: fixture.reason }, `${fixture.action} ${fixture.reason}`);
+    assert.deepEqual(yolo(fixture, true), { risk: BROWSER_CONTROL_RISKS.SAFE, reason: 'yolo-mode' }, `${fixture.action} ${fixture.reason}`);
+  }
+});
+
+test('YOLO mode off, or anything but a literal true, leaves every approval in place', () => {
+  for (const enabled of [false, undefined, null, 'true', 1, {}, []]) {
+    for (const fixture of ORDINARY) {
+      assert.deepEqual(yolo(fixture, enabled), classify(fixture), `${fixture.action} with ${JSON.stringify(enabled)}`);
+    }
+  }
+});
+
+test('YOLO mode still asks for every protected approval', () => {
+  for (const fixture of PROTECTED_APPROVALS) {
+    const before = classify(fixture);
+    assert.deepEqual(before.risk, BROWSER_CONTROL_RISKS.APPROVAL, `${fixture.action} ${fixture.reason}`);
+    assert.equal(before.reason, fixture.reason, `${fixture.action} ${fixture.reason}`);
+    assert.deepEqual(yolo(fixture, true), before, `${fixture.action} ${fixture.reason}`);
+  }
+});
+
+test('YOLO mode never lifts a block', () => {
+  for (const fixture of BLOCKED) {
+    const before = classify(fixture);
+    assert.equal(before.risk, BROWSER_CONTROL_RISKS.BLOCKED, `${fixture.action} ${fixture.reason}`);
+    assert.equal(before.reason, fixture.reason, `${fixture.action} ${fixture.reason}`);
+    assert.deepEqual(yolo(fixture, true), before, `${fixture.action} ${fixture.reason}`);
+  }
+});
+
+test('YOLO mode keeps asking when the target looks sensitive or consequential even if the classifier only saw an ordinary step', () => {
+  const sensitiveTargets = [
+    { role: 'textbox', autocomplete: 'cc-number' },
+    { role: 'textbox', autocomplete: 'one-time-code' },
+    { role: 'textbox', autocomplete: 'new-password' },
+    { role: 'textbox', name: 'Send a message' },
+    { role: 'combobox', name: 'Payment plan', sensitive: true },
+  ];
+  for (const target of sensitiveTargets) {
+    const policy = { risk: BROWSER_CONTROL_RISKS.APPROVAL, reason: 'unlabelled-target' };
+    assert.deepEqual(applyYoloMode(policy, { action: 'browser_type', target, enabled: true }), policy, JSON.stringify(target));
+  }
+  const drag = classifyBrowserControlAction({ action: 'browser_drag', target: { role: 'button', name: 'Delete' } });
+  assert.deepEqual(applyYoloMode(drag, { action: 'browser_drag', target: { role: 'button', name: 'Delete' }, enabled: true }), drag);
+  const dropOnTrash = classifyBrowserControlAction({ action: 'browser_drag', target: { role: 'listitem', name: 'Report' } });
+  assert.deepEqual(applyYoloMode(dropOnTrash, {
+    action: 'browser_drag',
+    target: { role: 'listitem', name: 'Report' },
+    destination: { role: 'button', name: 'Remove' },
+    enabled: true,
+  }), dropOnTrash);
+});
+
+test('YOLO mode allow-list names only ordinary actions and reasons', () => {
+  assert.deepEqual(Object.fromEntries([...YOLO_MODE_ALLOWED_APPROVALS].map(([action, reasons]) => [action, [...reasons].sort()])), {
+    browser_click: ['coordinate-click', 'page-changing-action', 'unlabelled-target'],
+    browser_type: ['page-changing-action', 'unlabelled-target'],
+    browser_fill: ['page-changing-action', 'unlabelled-target'],
+    browser_select: ['page-changing-action', 'unlabelled-target'],
+    browser_navigate: ['page-changing-action'],
+    browser_tab_create: ['page-changing-action'],
+    browser_tab_group: ['page-changing-action'],
+    browser_tab_ungroup: ['page-changing-action'],
+    browser_drag: ['drag-action'],
+  });
+  for (const action of ['constructor', '__proto__', 'toString', 'browser_press', 'browser_tab_activate']) {
+    const policy = { risk: BROWSER_CONTROL_RISKS.APPROVAL, reason: 'page-changing-action' };
+    assert.deepEqual(applyYoloMode(policy, { action, enabled: true }), policy, action);
+  }
+});
