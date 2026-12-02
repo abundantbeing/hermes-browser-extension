@@ -545,6 +545,10 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
       }
       const lease = [...sessions.values()].map((state) => state.tabs.get(request.tabId)).find((item) => item?.leaseId === request.leaseId);
       const tab = await getTab(request.tabId);
+      if (lease?.first && !lease.first.url && tab && tab.url !== lease.url) {
+        lease.first.url = true;
+        lease.url = tab.url;
+      }
       if (!lease || !tab || tab.incognito || command.signal.aborted || lease.document !== request.documentGeneration
         || tab.url !== lease.url) {
         // The page it was asked for is gone, so this request can never be granted. End it now;

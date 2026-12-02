@@ -1054,3 +1054,26 @@ test('a task tab closed after the card is up ends the card and frees the window 
   assert.equal((await opening).ok, false);
   assert.equal(runtime.approvals.pending().length, 0, 'the card is not left until timeout');
 });
+
+test('the first commit of a new task tab is accepted even when its event was missed, a later one is not', async () => {
+  const { opened, runtime, ready, command, navigate } = activeTaskFixture();
+  const controller = await ready;
+  opened.status = 'loading';
+  const opening = command('missed-open', 'browser_tab_create', { url: opened.url });
+  const request = await waitForPending(runtime.approvals, 3000);
+  navigate('https://example.test/committed');
+  const granted = await controller.decideBackgroundApproval(grantMessage(request), true);
+  assert.equal(granted.ok, true, 'the first navigation of the new tab is the page the card was for');
+  opened.status = 'complete';
+  assert.equal((await opening).result.focus_error, undefined);
+
+  opened.active = false;
+  opened.status = 'loading';
+  const again = command('missed-switch', 'browser_tab_activate', { tab_id: opened.id });
+  const second = await waitForPending(runtime.approvals, 3000);
+  navigate('https://example.test/moved-on');
+  const stale = await controller.decideBackgroundApproval(grantMessage(second), true);
+  assert.equal(stale.ok, false);
+  assert.equal(stale.error, 'stale_document');
+  assert.equal((await again).ok, false);
+});
