@@ -55,6 +55,16 @@ test('a named profile keeps the plain address, because the extension adds /p/<pr
   }
 });
 
+test('troubleshooting does not promise named-bot plugin routes under /p/<bot>/ before Hermes serves them', () => {
+  const section = troubleshooting.slice(troubleshooting.indexOf('### Hermes Control says it is not available on this Hermes'), troubleshooting.indexOf('### The plugin is reported as an older copy'));
+  assert.doesNotMatch(section, /are on `\/p\/<bot>\/api\/plugins\/\.\.\.` as well as the plain paths/);
+  assert.match(section, /plain paths only/);
+  assert.match(section, /NousResearch\/hermes-agent#147703/);
+  assert.match(section, /use the default bot for Hermes Control/);
+  assert.match(pluginDocs, /plain paths only/);
+  assert.match(pluginDocs, /NousResearch\/hermes-agent#147703/);
+});
+
 test('named profiles document the one saved key must match the listener key', () => {
   for (const [name, text] of [['connection-guide.md', guide], ['agent-setup.md', agent]]) {
     assert.match(text, /one.*key|stores \*\*one\*\* key/i, name);
