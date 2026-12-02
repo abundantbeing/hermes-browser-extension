@@ -318,6 +318,33 @@ export function classifyBrowserControlAction({
   return decision(BROWSER_CONTROL_RISKS.SAFE);
 }
 
+export const YOLO_MODE_ALLOWED_APPROVALS = new Map([
+  ['browser_click', Object.freeze(['page-changing-action', 'unlabelled-target', 'coordinate-click'])],
+  ['browser_type', Object.freeze(['page-changing-action', 'unlabelled-target'])],
+  ['browser_fill', Object.freeze(['page-changing-action', 'unlabelled-target'])],
+  ['browser_select', Object.freeze(['page-changing-action', 'unlabelled-target'])],
+  ['browser_navigate', Object.freeze(['page-changing-action'])],
+  ['browser_tab_create', Object.freeze(['page-changing-action'])],
+  ['browser_tab_group', Object.freeze(['page-changing-action'])],
+  ['browser_tab_ungroup', Object.freeze(['page-changing-action'])],
+  ['browser_drag', Object.freeze(['drag-action'])],
+]);
+
+function yoloProtectedTarget(node) {
+  if (!node || typeof node !== 'object') return false;
+  return node.sensitive === true
+    || Boolean(focusedFieldRefusal(node))
+    || APPROVAL_LABEL_RE.test(targetDescriptor(node));
+}
+
+export function applyYoloMode(policy, { action = '', target = null, destination = null, enabled = false } = {}) {
+  if (enabled !== true || policy?.risk !== BROWSER_CONTROL_RISKS.APPROVAL) return policy;
+  const allowed = YOLO_MODE_ALLOWED_APPROVALS.get(compact(action));
+  if (!allowed?.includes(policy.reason)) return policy;
+  if (yoloProtectedTarget(target) || yoloProtectedTarget(destination)) return policy;
+  return decision(BROWSER_CONTROL_RISKS.SAFE, 'yolo-mode');
+}
+
 // Identity of what the person is approving. Each field is bounded the same
 // way when a request is stored and when it is consumed, so a long label can
 // never make a legitimate approval miss its own key.
