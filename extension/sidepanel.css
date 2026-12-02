@@ -9850,7 +9850,7 @@ body.hide-message-times .message-time { display: none; }
   padding: 4px;
   border: 1px solid var(--hermes-line-strong);
   border-radius: 10px;
-  background: var(--hermes-menu-bg, var(--hermes-paper));
+  background: var(--hermes-paper);
   color: var(--hermes-ink);
   box-shadow: 0 8px 24px rgba(var(--hermes-shadow-rgb, 0, 0, 0), 0.28);
   display: grid;

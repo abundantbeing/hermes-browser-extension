@@ -70,3 +70,10 @@ test('all six new shared modules participate in syntax verification', () => {
     assert.ok(CHECK_JS.includes(`node --check extension/lib/${name}.mjs`), name);
   }
 });
+
+test('the copy menu uses the matched paper and ink pair, not the theme menu background', () => {
+  const block = css.match(/\.message-copy-menu\s*\{[^}]*\}/)?.[0] || '';
+  assert.match(block, /background:\s*var\(--hermes-paper\)/);
+  assert.match(block, /color:\s*var\(--hermes-ink\)/);
+  assert.doesNotMatch(block, /--hermes-menu-bg/);
+});
