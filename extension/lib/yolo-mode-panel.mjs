@@ -27,6 +27,7 @@ export function createYoloModePanel({
 
   let on = false;
   let busy = false;
+  let revision = 0;
   const focusHold = holdFocusInside(root, ui.dialog, () => ui.confirm);
 
   function render() {
@@ -47,6 +48,7 @@ export function createYoloModePanel({
     render();
     try {
       on = await writeYoloMode(storageSession, next === true);
+      revision += 1;
       if (ui.status) ui.status.textContent = '';
     } catch {
       on = await readYoloMode(storageSession);
@@ -97,12 +99,16 @@ export function createYoloModePanel({
   storageEvents?.addListener?.((changes, area) => {
     const next = yoloModeChange(changes, area);
     if (next === null) return;
+    revision += 1;
     on = next;
     render();
   });
 
   async function refresh() {
-    on = await readYoloMode(storageSession);
+    const seen = revision;
+    const value = await readYoloMode(storageSession);
+    if (seen !== revision) return;
+    on = value;
     render();
   }
 

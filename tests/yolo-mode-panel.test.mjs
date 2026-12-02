@@ -182,3 +182,19 @@ test('the YOLO switch styles reach the switch and beat the Settings label reset'
   assert.match(css, /\.settings-dialog \.yolo-mode-toggle,\n\.yolo-mode-toggle \{\n  display: grid;/);
   assert.match(css, /\.yolo-mode-copy small \{[^}]*text-transform: none;/);
 });
+
+test('a slow first read never overwrites a newer YOLO change', async () => {
+  const { document } = parseHTML(html);
+  const session = sessionArea({ [YOLO_MODE_STORAGE_KEY]: true });
+  let release;
+  const held = new Promise((resolve) => { release = resolve; });
+  const realGet = session.area.get;
+  session.area.get = async (key) => { const value = await realGet(key); await held; return value; };
+  const panel = createYoloModePanel({ root: document, storageSession: session.area, storageEvents: session.events });
+  session.emit({ [YOLO_MODE_STORAGE_KEY]: { oldValue: true } }, 'session');
+  assert.equal(panel.isOn(), false);
+  release();
+  await flush();
+  assert.equal(panel.isOn(), false, 'the stale true from the first read is dropped');
+  assert.equal(document.getElementById('yoloModeChip').hidden, true);
+});
