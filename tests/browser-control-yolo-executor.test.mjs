@@ -79,11 +79,12 @@ test('YOLO mode on runs ordinary clicks, typing and navigation with no approval 
   assert.deepEqual(effects, ['browser_click', 'browser_type', 'browser_navigate']);
 });
 
-test('YOLO mode on still asks before a submit button or the Enter key', async () => {
+test('YOLO mode on still asks before a submit button, the Enter key, or a click it cannot name', async () => {
   const { approvals, executor, effects } = setup({ yoloMode: true });
   for (const command of [
     frame('browser_click', { ref: '@e2' }),
     frame('browser_press', { key: 'Enter' }),
+    frame('browser_click', { x: 10, y: 10 }),
   ]) {
     const { settled, running, pending } = await settlesWithoutApproval(executor, approvals, command);
     assert.equal(settled, false, command.action);
@@ -130,14 +131,14 @@ function chromiumApi() {
   };
 }
 
-async function runtimeClickWaits(readYoloMode) {
+async function runtimeNavigateWaits(readYoloMode) {
   const runtime = createBrowserControlRuntime({
     browserApi: chromiumApi(),
     product: { id: 'chrome', engine: 'chromium', label: 'Google Chrome' },
     ...(readYoloMode ? { readYoloMode } : {}),
   });
   const running = runtime.execute(
-    { ...frame('browser_click', { x: 10, y: 10, yolo_mode: true }), yolo_mode: true },
+    { ...frame('browser_navigate', { url: 'https://example.test/next', yolo_mode: true }), yolo_mode: true },
     { scope: { ...scope, leaseGeneration: 1 }, yoloMode: true, settings: { yoloMode: true } },
     { browserControlEnabled: true, yoloMode: true },
   );
@@ -150,9 +151,9 @@ async function runtimeClickWaits(readYoloMode) {
 }
 
 test('the runtime reads YOLO mode from its own extension reader, never from the frame, context or settings', async () => {
-  assert.equal(await runtimeClickWaits(), 1);
-  assert.equal(await runtimeClickWaits(async () => false), 1);
-  assert.equal(await runtimeClickWaits(async () => 'true'), 1);
-  assert.equal(await runtimeClickWaits(async () => { throw new Error('storage unavailable'); }), 1);
-  assert.equal(await runtimeClickWaits(async () => true), 0);
+  assert.equal(await runtimeNavigateWaits(), 1);
+  assert.equal(await runtimeNavigateWaits(async () => false), 1);
+  assert.equal(await runtimeNavigateWaits(async () => 'true'), 1);
+  assert.equal(await runtimeNavigateWaits(async () => { throw new Error('storage unavailable'); }), 1);
+  assert.equal(await runtimeNavigateWaits(async () => true), 0);
 });

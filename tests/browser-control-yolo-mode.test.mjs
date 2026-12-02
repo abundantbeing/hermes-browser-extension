@@ -10,8 +10,6 @@ import {
 
 const ORDINARY = Object.freeze([
   { action: 'browser_click', target: { role: 'button', name: 'Search' }, reason: 'page-changing-action' },
-  { action: 'browser_click', target: { role: 'button' }, reason: 'unlabelled-target' },
-  { action: 'browser_click', arguments: { x: 20, y: 30 }, reason: 'coordinate-click' },
   { action: 'browser_type', arguments: { text: 'ordinary words' }, target: { role: 'textbox', name: 'Search' }, reason: 'page-changing-action' },
   { action: 'browser_type', arguments: { text: 'ordinary words' }, target: { role: 'textbox' }, reason: 'unlabelled-target' },
   { action: 'browser_fill', arguments: { value: 'Copenhagen' }, target: { role: 'textbox', name: 'City' }, reason: 'page-changing-action' },
@@ -26,6 +24,8 @@ const ORDINARY = Object.freeze([
 ]);
 
 const PROTECTED_APPROVALS = Object.freeze([
+  { action: 'browser_click', arguments: { x: 20, y: 30 }, reason: 'coordinate-click' },
+  { action: 'browser_click', target: { role: 'button' }, reason: 'unlabelled-target' },
   { action: 'browser_click', target: { role: 'button', name: 'Submit order' }, reason: 'consequential-action' },
   { action: 'browser_click', target: { role: 'button', name: 'Delete account' }, reason: 'consequential-action' },
   { action: 'browser_press', arguments: { key: 'Enter' }, focused: { role: 'textbox', name: 'Search' }, reason: 'submission-key' },
@@ -136,7 +136,7 @@ test('YOLO mode keeps asking when the target looks sensitive or consequential ev
 
 test('YOLO mode allow-list names only ordinary actions and reasons', () => {
   assert.deepEqual(Object.fromEntries([...YOLO_MODE_ALLOWED_APPROVALS].map(([action, reasons]) => [action, [...reasons].sort()])), {
-    browser_click: ['coordinate-click', 'page-changing-action', 'unlabelled-target'],
+    browser_click: ['page-changing-action'],
     browser_type: ['page-changing-action', 'unlabelled-target'],
     browser_fill: ['page-changing-action', 'unlabelled-target'],
     browser_select: ['page-changing-action', 'unlabelled-target'],
