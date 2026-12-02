@@ -535,6 +535,38 @@ test('Chromium adapter targetBounds reuses the action session instead of attachi
   assert.equal(await adapter.targetBounds({ scope, signal: openSignal(), target: null }), null);
 });
 
+test('Chromium adapter describeTarget reads one control as it is now through the action session', async () => {
+  const { createChromiumCdpAdapter } = await adaptersModule();
+  const { api, calls, handlers } = chromiumApis();
+  const nodes = new Map([
+    [44, [{ nodeId: '9', backendDOMNodeId: 44, role: { value: 'button' }, name: { value: 'Submit order' }, ignored: false }]],
+    [45, [{
+      nodeId: '10',
+      backendDOMNodeId: 45,
+      role: { value: 'textbox' },
+      name: { value: 'Card number' },
+      properties: [{ name: 'autocomplete', value: { value: 'cc-number' } }, { name: 'protected', value: { value: true } }],
+      ignored: false,
+    }]],
+    [46, [{ nodeId: '11', backendDOMNodeId: 46, role: { value: 'button' }, name: { value: 'Hidden' }, ignored: true }]],
+  ]);
+  handlers['Accessibility.getPartialAXTree'] = ({ backendNodeId }) => ({ nodes: nodes.get(backendNodeId) || [] });
+  const adapter = createChromiumCdpAdapter({ browserApi: api });
+  assert.deepEqual(
+    await adapter.describeTarget({ scope, signal: openSignal(), target: { backendDOMNodeId: 44 } }),
+    { role: 'button', name: 'Submit order' },
+  );
+  const card = await adapter.describeTarget({ scope, signal: openSignal(), target: { backendDOMNodeId: 45 } });
+  assert.equal(card.name, 'Card number');
+  assert.equal(card.inputType, 'password');
+  assert.equal(await adapter.describeTarget({ scope, signal: openSignal(), target: { backendDOMNodeId: 46 } }), null);
+  assert.equal(await adapter.describeTarget({ scope, signal: openSignal(), target: { backendDOMNodeId: 47 } }), null);
+  assert.equal(await adapter.describeTarget({ scope, signal: openSignal(), target: null }), null);
+  const reads = calls.filter((call) => call[0] === 'command' && call[2] === 'Accessibility.getPartialAXTree');
+  assert.deepEqual(reads.map((call) => call[3]), [44, 45, 46, 47].map((backendNodeId) => ({ backendNodeId, fetchRelatives: false })));
+  assert.equal(countCalls(calls, 'attach'), 1);
+});
+
 test('Chromium adapter detaches an idle session after the idle window and re-attaches on demand', async () => {
   const { createChromiumCdpAdapter } = await adaptersModule();
   const { api, calls } = chromiumApis();

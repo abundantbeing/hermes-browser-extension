@@ -484,6 +484,20 @@ function axStateFlags(node, properties, role) {
   return flags;
 }
 
+function describedAxNode(rawNodes = [], backendNodeId = 0) {
+  const node = rawNodes.find((candidate) => Number(candidate?.backendDOMNodeId) === backendNodeId);
+  if (!node || node.ignored === true) return null;
+  const role = compact(axValue(node.role), 80).toLowerCase();
+  const properties = Array.isArray(node.properties) ? node.properties : [];
+  const autocomplete = compact(axProperty(properties, 'autocomplete'), 120);
+  return {
+    role,
+    name: compact(axValue(node.name), 500),
+    ...(autocomplete ? { autocomplete } : {}),
+    ...axStateFlags(node, properties, role),
+  };
+}
+
 // Chrome exposes what is typed into a field as StaticText children of the field
 // itself. Those nodes are the field's value, so the page text skips everything
 // below a text field, an editable region, or a protected (password) field.
@@ -2423,6 +2437,15 @@ function createChromiumCdpAdapter({
         await enable('DOM');
         await send('DOM.scrollIntoViewIfNeeded', { backendNodeId });
         return quadRect(await send('DOM.getBoxModel', { backendNodeId }));
+      });
+    },
+    async describeTarget({ scope = {}, signal, target = null } = {}) {
+      const backendNodeId = Number(target?.backendDOMNodeId);
+      if (!Number.isInteger(backendNodeId) || backendNodeId <= 0) return null;
+      return withSession(scope, signal, async ({ send, enable }) => {
+        await enable('Accessibility');
+        const tree = await send('Accessibility.getPartialAXTree', { backendNodeId, fetchRelatives: false });
+        return describedAxNode(Array.isArray(tree?.nodes) ? tree.nodes : [], backendNodeId);
       });
     },
     execute,
