@@ -64,14 +64,17 @@ hermes plugins list
 ```
 
 Both commands install the same plugin. The catalog name installs the commit the
-Hermes plugin catalog pinned, which can lag a release by a few days. The
-repository URL installs the newest commit.
+Hermes plugin catalog pinned (`hermes plugins info hermes-browser-extension` shows its
+version), which can lag a release; a catalog copy older than 0.4.2 cannot attach Hermes
+Control on Hermes 0.23.5 and newer. The repository URL installs the newest commit, and
+is the only form Hermes 0.22.x accepts.
 
 For a named profile, put `-p <name>` before `plugins` (`--profile <name>` after the
 command also works). Install it for each profile you chat with, then restart the
 gateway once. Already on 0.4.0?
-Update it the same way (`hermes plugins update hermes-browser-extension --profile <name>`,
-or the install command with `--force`), because Background task tabs need the
+Update it the same way (`hermes plugins update hermes-browser-extension --profile <name>`;
+for a catalog copy, `hermes plugins remove` and then the URL install, because Hermes
+refuses `--force` over a catalog copy), because Background task tabs need the
 0.4.1 plugin. Then, in the extension,
 open **Settings › About & Diagnostics**: the plugin's row says whether it is
 loaded, its version and its tools. To use Hermes Control, turn it on in the
