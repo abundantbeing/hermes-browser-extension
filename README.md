@@ -189,7 +189,18 @@ Install the plugin on the machine that runs Hermes, then restart the gateway. Fo
 ```bash
 hermes plugins install hermes-browser-extension --enable
 hermes gateway restart
+hermes plugins list
 ```
+
+The catalog name installs the commit the Hermes catalog pinned (`hermes plugins info hermes-browser-extension` shows its Version). While that is plugin 0.4.1, it loads on Hermes 0.23.5 and newer but Hermes Control cannot attach: registration answers 503 *Session database unavailable*. If `hermes plugins list` shows 0.4.1 there, replace it with this repository's copy:
+
+```bash
+hermes plugins remove hermes-browser-extension
+hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable
+hermes gateway restart
+```
+
+Hermes 0.22.x has no plugin catalog, so use the repository URL there from the start.
 
 Then turn Hermes Control on under **Settings > Permissions & Control**. [companion-plugin/README.md](./companion-plugin/README.md) lists what the plugin needs and how to get its newest version.
 
