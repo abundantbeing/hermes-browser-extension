@@ -25,13 +25,14 @@ Two things that are **not** needed on stock Hermes:
 
 Do this on the machine that runs Hermes.
 
-1. Check for an existing key:
+1. Check for an existing key and its length:
 
    ```bash
    hermes config get API_SERVER_KEY
+   hermes config get API_SERVER_KEY --raw | tr -d '\n' | wc -c
    ```
 
-   Reuse a key that is already set and at least 16 characters long. `hermes config set` **replaces** the key: other clients, scripts and extensions that still use the old value lose access after you restart the gateway. Generate a new key only when you intend that rotation.
+   The first command masks the value (`99e9...674b`, or `***` for a short one), so it shows only whether a key exists (`Config key not set: API_SERVER_KEY` means none). The second prints the real length without printing the key; on PowerShell, `(hermes config get API_SERVER_KEY --raw).Trim().Length` does the same. Reuse a key that is already set and at least 16 characters long. `hermes config set` **replaces** the key: other clients, scripts and extensions that still use the old value lose access after you restart the gateway. Generate a new key only when you intend that rotation.
 
 2. If you need a new key, make one of 32 or more random characters:
 
