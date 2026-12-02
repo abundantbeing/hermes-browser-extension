@@ -422,15 +422,21 @@ def _rejection(error: ControllerRejected) -> str:
     return _failure("rejected", str(detail or "The browser refused the action."))
 
 
+def _approval_tool_call_id_variable() -> Any:
+    try:
+        from approval.context import _approval_tool_call_id
+    except ImportError:
+        from tools.approval_context import _approval_tool_call_id
+    return _approval_tool_call_id
+
+
 def _tool_call_id(passed: Any = None) -> Optional[str]:
     """The id of the tool call being run; the extension keys a cancel by it. A Hermes that passes
     handlers ``tool_call_id`` gives it directly; an older one has it only in its approval context."""
     if isinstance(passed, str) and passed.strip():
         return passed.strip()
     try:
-        from tools.approval_context import _approval_tool_call_id
-
-        return _approval_tool_call_id.get() or None
+        return _approval_tool_call_id_variable().get() or None
     except Exception:
         return None
 
