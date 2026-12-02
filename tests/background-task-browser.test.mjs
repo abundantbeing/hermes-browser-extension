@@ -774,7 +774,7 @@ function activeTaskFixture() {
         alarms: { create() {}, clear() {} },
         windows: {
           getLastFocused: async () => ({ id: 4, type: 'normal' }),
-          get: async () => ({ id: 4, type: 'normal' }),
+          get: async () => ({ id: 4, type: 'normal', }),
           update: async () => {},
         },
         tabs: {
@@ -898,3 +898,49 @@ test('Stop ends a waiting task-tab request and every command queued behind it', 
   assert.equal(after.error.code, 'cancelled');
   assert.equal(runtime.calls.filter((call) => call.commandId === 'queued:switch').length, 0);
 });
+
+test('the task-tab switch asks while a slow page is still loading, and survives its navigation', async () => {
+  const { opened, runtime, ready, command, navigate } = activeTaskFixture();
+  const controller = await ready;
+  opened.status = 'loading';
+  const opening = command('slow-open', 'browser_tab_create', { url: opened.url });
+  const request = await waitForPending(runtime.approvals, 3000);
+  assert.equal(request.commandId, 'slow-open:switch');
+  assert.equal(opened.status, 'loading', 'the card is up before the page finished loading');
+  controller.tabUpdated(opened.id, { status: 'loading', url: navigate('https://example.test/landed') });
+  opened.status = 'complete';
+  const granted = await controller.decideBackgroundApproval(grantMessage(request), true);
+  assert.equal(granted.ok, true, 'the first navigation of a new task tab does not void the request');
+  const created = await opening;
+  assert.equal(created.ok, true);
+  assert.equal(created.result.focus_error, undefined);
+  assert.equal(created.result.tab.url, 'https://example.test/landed');
+});
+
+test('a task-tab switch waits for the person longer than the page load takes', async () => {
+  const { opened, runtime, ready, command } = activeTaskFixture();
+  const controller = await ready;
+  opened.status = 'loading';
+  const opening = command('wait-open', 'browser_tab_create', { url: opened.url });
+  const request = await waitForPending(runtime.approvals, 3000);
+  opened.status = 'complete';
+  await new Promise((resolve) => setTimeout(resolve, 150));
+  assert.equal(runtime.approvals.pending().length, 1, 'the card stays up after the load ends');
+  assert.equal((await controller.decideBackgroundApproval(grantMessage(request), true)).ok, true);
+  assert.equal((await opening).result.focus_error, undefined);
+});
+
+test('Stop while the switch card waits during a page load leaves no leased tab behind', async () => {
+  const { opened, runtime, ready, command } = activeTaskFixture();
+  const controller = await ready;
+  opened.status = 'loading';
+  const opening = command('stop-open', 'browser_tab_create', { url: opened.url });
+  await waitForPending(runtime.approvals, 3000);
+  assert.equal(controller.stopCommands().cancelled, 1);
+  const created = await opening;
+  assert.equal(created.ok, false);
+  assert.equal(runtime.approvals.pending().length, 0);
+  const listed = await command('after-stop', 'browser_tabs', {});
+  assert.deepEqual(listed.result?.tabs || [], [], 'a stopped create leaves no leased tab behind');
+});
+

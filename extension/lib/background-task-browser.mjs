@@ -10,6 +10,7 @@ export const BACKGROUND_BROWSER_CONSENT = 'hermesBackgroundBrowserConsent';
 export const BACKGROUND_BROWSER_ALARM = 'hermes-background-browser-reconnect';
 // Opt-in. Off keeps Background task tabs in the background and refuses tab switches.
 export const ACTIVE_TASK_TABS = 'hermesActiveTaskTabs';
+const TITLE_GRACE_MS = 1_000;
 
 function backgroundBrowserGateway(settings = {}) {
   try {
@@ -205,7 +206,7 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     return groupId;
   }
 
-  async function createTab(state, rawUrl, signal) {
+  async function createTab(state, rawUrl, signal, raise = null) {
     const destination = validateBrowserControlUrl(rawUrl);
     if (!destination.ok) return failure('restricted_url', 'The destination is restricted.');
     const owner = state.lastTab ? await getTab(state.lastTab) : null;
@@ -217,20 +218,42 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     }
     signal.throwIfAborted();
     const tab = await tabs.create({ windowId: window.id, url: 'about:blank', active: false });
+    const previousLastTab = state.lastTab;
     try {
       signal.throwIfAborted();
       state.groupId = await groupTab(state, tab, signal);
       signal.throwIfAborted();
       const updated = await tabs.update(tab.id, { url: destination.url });
-      const { timedOut } = await waitForLoad(tab.id, {
+      const lease = { document: 1, leaseId: crypto.randomUUID(), url: updated.url || 'about:blank', initial: true };
+      state.tabs.set(tab.id, lease);
+      state.lastTab = tab.id;
+      const loading = waitForLoad(tab.id, {
         signal, startUrl: 'about:blank', sawLoading: updated.status === 'loading', timeoutMs: 10_000,
       });
+      const raising = raise
+        ? Promise.race([loading.catch(() => {}), waitFor(TITLE_GRACE_MS, signal).catch(() => {})])
+          .then(() => {
+            signal.throwIfAborted();
+            return raise(tab.id, lease, window.id);
+          })
+          .then((value) => ({ value }), (error) => ({ error }))
+        : null;
+      const { timedOut } = await loading;
       const loaded = await tabs.get(tab.id);
       signal.throwIfAborted();
-      state.tabs.set(tab.id, { document: 1, leaseId: crypto.randomUUID(), url: loaded.url });
-      state.lastTab = tab.id;
-      return { ok: true, result: { tab: { ...tabView(loaded), loading: timedOut || loaded.status === 'loading' }, groupId: state.groupId } };
+      lease.url = loaded.url;
+      delete lease.initial;
+      const settled = raising ? await raising : null;
+      if (settled?.error) throw settled.error;
+      return {
+        ok: true,
+        raised: settled?.value,
+        result: { tab: { ...tabView(loaded), loading: timedOut || loaded.status === 'loading' }, groupId: state.groupId },
+      };
     } catch (error) {
+      state.tabs.get(tab.id)?.abort?.();
+      state.tabs.delete(tab.id);
+      state.lastTab = previousLastTab;
       await tabs.remove(tab.id).catch(() => {});
       throw error;
     }
@@ -260,31 +283,40 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
       return failure('group_changed', 'Chrome tabs opened by Hermes are grouped automatically.');
     }
     if (action === 'browser_tab_create' || (action === 'browser_navigate' && !state.tabs.size && args.tab_id == null)) {
-      const result = await createTab(state, args.url, signal);
+      const raise = activeTaskTabs
+        ? (createdId, lease, windowId) => {
+          sessions.set(sessionId, state);
+          return withWindowLock(windowId, () => approvedFocus(createdId, lease, params, controller, {
+            controllerId, leaseOwnerId: controllerId, leaseId: lease.leaseId, leaseGeneration: 1,
+            tabId: createdId, frameId: 0, documentGeneration: lease.document, windowId,
+          }));
+        }
+        : null;
+      let created;
+      try {
+        created = await createTab(state, args.url, signal, raise);
+      } catch (error) {
+        if (!state.tabs.size && sessions.get(sessionId) === state) sessions.delete(sessionId);
+        throw error;
+      }
+      const { raised, ...result } = created;
       if (result.ok) {
         sessions.set(sessionId, state);
-        if (activeTaskTabs) {
+        if (raise) {
           const createdId = result.result.tab.id;
           const lease = state.tabs.get(createdId);
-          const createdTab = await getTab(createdId);
-          if (lease && createdTab) {
-            const raised = await withWindowLock(createdTab.windowId, () => approvedFocus(createdId, lease, params, controller, {
-              controllerId, leaseOwnerId: controllerId, leaseId: lease.leaseId, leaseGeneration: 1,
-              tabId: createdId, frameId: 0, documentGeneration: lease.document, windowId: createdTab.windowId,
-            }));
-            delete lease.abort;
-            if (!raised?.ok) {
-              return {
-                ok: true,
-                result: {
-                  ...result.result,
-                  focus_error: raised?.error || { code: 'approval_required', message: 'The tab was created, but bringing it forward was not approved.' },
-                },
-              };
-            }
-            const shown = await getTab(createdId);
-            if (shown) result.result.tab = { ...tabView(shown), loading: result.result.tab.loading };
+          if (lease) delete lease.abort;
+          if (!raised?.ok) {
+            return {
+              ok: true,
+              result: {
+                ...result.result,
+                focus_error: raised?.error || { code: 'approval_required', message: 'The tab was created, but bringing it forward was not approved.' },
+              },
+            };
           }
+          const shown = await getTab(createdId);
+          if (shown) result.result.tab = { ...tabView(shown), loading: result.result.tab.loading };
         }
       }
       return result;
@@ -495,6 +527,7 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
       }
       const lease = [...sessions.values()].map((state) => state.tabs.get(request.tabId)).find((item) => item?.leaseId === request.leaseId);
       const tab = await getTab(request.tabId);
+      if (lease?.initial && tab) lease.url = tab.url;
       if (!lease || !tab || tab.incognito || command.signal.aborted || lease.document !== request.documentGeneration
         || tab.url !== lease.url) {
         // The page it was asked for is gone, so this request can never be granted. End it now;
@@ -538,7 +571,7 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
       for (const state of sessions.values()) {
         const lease = state.tabs.get(id);
         if (lease) {
-          lease.document += 1;
+          if (!lease.initial) lease.document += 1;
           if (change.url !== undefined) lease.url = change.url;
         }
       }
