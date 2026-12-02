@@ -1,5 +1,6 @@
 import {
   BROWSER_CONTROL_RISKS,
+  applyYoloMode,
   classifyBrowserControlAction,
 } from './browser-control-safety.mjs';
 import { isNavigationKey, resolveKeyPress } from './browser-control-keys.mjs';
@@ -639,6 +640,7 @@ export function createBrowserControlExecutor({
   now = Date.now,
   defaultDeadlineMs = 30_000,
   developerMode = false,
+  yoloMode = false,
   cdpPolicy = null,
 } = {}) {
   if (!adapter?.contract || typeof adapter.execute !== 'function') throw new TypeError('Browser control adapter is required.');
@@ -649,6 +651,7 @@ export function createBrowserControlExecutor({
   }
   const boundedDefaultDeadline = Math.max(1, Number(defaultDeadlineMs) || 1);
   const boundedDeveloperMode = developerMode === true;
+  const boundedYoloMode = yoloMode === true;
   const boundedCdpPolicy = cdpPolicy && typeof cdpPolicy === 'object'
     ? {
       allow: Array.isArray(cdpPolicy.allow) ? cdpPolicy.allow.map((method) => compact(method, 200)).filter(Boolean) : [],
@@ -967,7 +970,7 @@ export function createBrowserControlExecutor({
       }
       if (controller.signal.aborted) return errorOutcome(terminalCode || 'cancelled', terminalMessage || 'The command was cancelled.');
 
-      const policy = classifyBrowserControlAction({
+      const policy = applyYoloMode(classifyBrowserControlAction({
         action,
         arguments: args,
         target: target || {},
@@ -977,7 +980,7 @@ export function createBrowserControlExecutor({
         ...(action === 'browser_press' ? { focused: pageState.focused } : {}),
         developerMode: boundedDeveloperMode,
         allowLocalDocuments: Boolean(context?.allowLocalDocuments ?? context?.settings?.allowLocalDocuments),
-      });
+      }), { action, target, destination, enabled: boundedYoloMode });
       if (policy.risk === BROWSER_CONTROL_RISKS.BLOCKED) {
         return errorOutcome(
           'sensitive_action_blocked',
