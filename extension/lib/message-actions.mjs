@@ -2,7 +2,7 @@
 // and a copy menu on replies) and the day divider. All environment access is
 // injected so it runs under linkedom.
 import { messageDisplayText } from './common.mjs';
-import { containsAdaptiveBlocks, stripAdaptiveFences } from './adaptive-ui.mjs';
+import { splitAdaptiveSegments } from './adaptive-ui.mjs';
 import { formatMessageTime, formatMessageTimeFull, normalizeMessageTimestamp } from './message-meta.mjs';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -332,11 +332,29 @@ export function setReadAloudState(rail, state = 'idle', { translate = (s) => s }
 // emphasis, lists and code fences survive the paste (Vivid UI blocks excepted). The normal Copy writes a
 // rendered payload instead. The clipboard is injected; a missing clipboard, a
 // blank message or a rejected write reports false so the button shows failure.
+// Cuts only the Vivid UI fences out of a reply. Everything else stays exactly as
+// written, so indented code keeps its indentation; only the blank lines the cut
+// leaves behind are dropped.
+function withoutAdaptiveBlocks(text) {
+  const blocks = splitAdaptiveSegments(text, { streaming: false }).filter((segment) => segment.kind === 'ui');
+  if (!blocks.length) return text;
+  const source = String(text).replace(/\r\n/g, '\n');
+  const kept = [];
+  let cursor = 0;
+  for (const block of blocks) {
+    const start = Number(String(block.id).slice(1));
+    kept.push(source.slice(cursor, start));
+    cursor = start + block.raw.length;
+  }
+  kept.push(source.slice(cursor));
+  return kept.map((part) => part.replace(/^\n+|\n+$/g, '')).filter((part) => part.trim()).join('\n\n');
+}
+
 export async function copyMarkdownSource({ role = '', content = '', clipboard } = {}) {
   let source = messageDisplayText(role, content);
   // Vivid UI blocks are structured JSON the panel draws as cards; the reply's own
   // prose and code fences are the Markdown. A reply without blocks copies verbatim.
-  if (role !== 'user' && containsAdaptiveBlocks(source)) source = stripAdaptiveFences(source);
+  if (role !== 'user') source = withoutAdaptiveBlocks(source);
   if (!source.trim() || typeof clipboard?.writeText !== 'function') return false;
   try {
     await clipboard.writeText(source);

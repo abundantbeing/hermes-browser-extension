@@ -507,3 +507,15 @@ test('every message record a stored tool-call turn shows copies only its visible
     assert.ok(!everything.includes(leak), `copied text must not contain ${leak}`);
   }
 });
+
+test('copyMarkdownSource keeps the indentation of everything it does not remove', async () => {
+  const code = 'Steps:\n\n- run it\n\n    ```python\n    if ok:\n        print(1)\n    ```';
+  const withBlock = `${code}\n\n\`\`\`hermes-ui\n${HAUI_BLOCK}\n\`\`\`\n`;
+  const first = clipboardStub();
+  assert.equal(await copyMarkdownSource({ role: 'assistant', content: withBlock, clipboard: first }), true);
+  assert.deepEqual(first.writes, [code]);
+  const indentedLead = '    indented first line\n\n```hermes-ui\n' + HAUI_BLOCK + '\n```\n\nAfter.';
+  const second = clipboardStub();
+  assert.equal(await copyMarkdownSource({ role: 'assistant', content: indentedLead, clipboard: second }), true);
+  assert.deepEqual(second.writes, ['    indented first line\n\nAfter.']);
+});
