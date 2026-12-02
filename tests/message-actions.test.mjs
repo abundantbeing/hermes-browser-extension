@@ -519,3 +519,29 @@ test('copyMarkdownSource keeps the indentation of everything it does not remove'
   assert.equal(await copyMarkdownSource({ role: 'assistant', content: indentedLead, clipboard: second }), true);
   assert.deepEqual(second.writes, ['    indented first line\n\nAfter.']);
 });
+
+test('copy menu listens for outside clicks in the capture phase, so a control that stops propagation still dismisses it', () => {
+  // linkedom has no capture phase, so assert the registration and drive the registered listener.
+  const document = documentFor();
+  const added = [];
+  const removed = [];
+  const add = document.addEventListener.bind(document);
+  const remove = document.removeEventListener.bind(document);
+  document.addEventListener = (type, listener, options) => { added.push({ type, listener, options }); return add(type, listener, options); };
+  document.removeEventListener = (type, listener, options) => { removed.push({ type, listener, options }); return remove(type, listener, options); };
+  const rail = buildMessageRail({
+    document, role: 'assistant', ts: TS, onCopy: () => true, onCopyMarkdown: () => true,
+  });
+  document.body.append(rail);
+  const other = document.createElement('button');
+  document.body.append(other);
+  const menu = rail.querySelector('.message-copy-menu');
+  rail.querySelector('.message-action-copy').click();
+  assert.equal(menu.hidden, false);
+  const click = added.find((entry) => entry.type === 'click');
+  assert.ok(click && (click.options === true || click.options?.capture === true), 'document click listener is a capture listener');
+  click.listener({ target: other });
+  assert.equal(menu.hidden, true);
+  const gone = removed.find((entry) => entry.type === 'click' && entry.listener === click.listener);
+  assert.ok(gone && (gone.options === true || gone.options?.capture === true), 'the listener is removed with the same capture flag');
+});

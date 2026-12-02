@@ -177,10 +177,11 @@ function copyMenuButton(document, { translate, onCopy, onCopyMarkdown }) {
         close({ restoreFocus: true });
       }
     };
-    document.addEventListener('click', onDocClick);
+    // Capture, so a click on another action (which stops propagation) still dismisses the menu.
+    document.addEventListener('click', onDocClick, true);
     document.addEventListener('keydown', onDocKey);
     wrap._copyMenuCleanup = () => {
-      document.removeEventListener('click', onDocClick);
+      document.removeEventListener('click', onDocClick, true);
       document.removeEventListener('keydown', onDocKey);
     };
   }
