@@ -784,7 +784,11 @@ function activeTaskFixture() {
           query: async () => [],
           group: async () => 2,
           update: async (id, patch) => ({ ...opened, ...patch }),
-          get: async () => ({ ...opened }),
+          get: async () => {
+            if (opened.gone) throw new Error('No tab with id');
+            return { ...opened };
+          },
+          remove: async () => { opened.removed = true; },
         },
         tabGroups: { update: async () => {} },
       },
@@ -1007,4 +1011,46 @@ test('the command budget leaves the full approval wait, and still ends before th
   assert.equal(created.ok, true);
   assert.equal(created.result.focus_error.code, 'cancelled', 'the command ends before the plugin\'s 35 s wait');
   assert.equal(runtime.approvals.pending().length, 0);
+});
+
+test('a second navigation while the switch card waits voids that card', async () => {
+  const { opened, runtime, ready, command, navigate } = activeTaskFixture();
+  const controller = await ready;
+  opened.status = 'loading';
+  const opening = command('renav-open', 'browser_tab_create', { url: opened.url });
+  const request = await waitForPending(runtime.approvals, 3000);
+  controller.tabUpdated(opened.id, { status: 'loading', url: navigate('https://example.test/first') });
+  controller.tabUpdated(opened.id, { url: navigate('https://example.test/replacement') });
+  const granted = await controller.decideBackgroundApproval(grantMessage(request), true);
+  assert.equal(granted.ok, false);
+  assert.equal(granted.error, 'stale_document', 'only the first navigation of a new tab is absorbed');
+  opened.status = 'complete';
+  assert.equal((await opening).result.focus_error.code, 'stale_document');
+  assert.equal(opened.active, false);
+});
+
+test('a task tab closed while its page loads never opens a switch card', async () => {
+  const { opened, runtime, ready, command } = activeTaskFixture();
+  await ready;
+  opened.status = 'loading';
+  const opening = command('closed-open', 'browser_tab_create', { url: opened.url });
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  opened.gone = true;
+  const created = await opening;
+  assert.equal(created.ok, false);
+  await new Promise((resolve) => setTimeout(resolve, 1300));
+  assert.equal(runtime.approvals.pending().length, 0, 'no card for a tab that no longer exists');
+  assert.equal(runtime.calls.some((call) => call.commandId === 'closed-open:switch'), false);
+  assert.equal(opened.removed, true);
+});
+
+test('a task tab closed after the card is up ends the card and frees the window lock', async () => {
+  const { opened, runtime, ready, command } = activeTaskFixture();
+  await ready;
+  opened.status = 'loading';
+  const opening = command('late-open', 'browser_tab_create', { url: opened.url });
+  await waitForPending(runtime.approvals, 3000);
+  opened.gone = true;
+  assert.equal((await opening).ok, false);
+  assert.equal(runtime.approvals.pending().length, 0, 'the card is not left until timeout');
 });

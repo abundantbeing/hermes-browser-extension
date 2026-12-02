@@ -153,6 +153,7 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
 
   async function approvedFocus(tabId, lease, params, controller, scope) {
     lease.abort = () => controller.abort();
+    if (controller.signal.aborted) return failure('cancelled', 'The background command was cancelled.');
     if (await isInFront(await getTab(tabId))) return { ok: true, alreadyInFront: true };
     const approved = await runtime.execute({
       action: 'browser_tab_activate',
@@ -227,22 +228,24 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     signal.throwIfAborted();
     const tab = await tabs.create({ windowId: window.id, url: 'about:blank', active: false });
     const previousLastTab = state.lastTab;
+    const stop = new AbortController();
     try {
       signal.throwIfAborted();
       state.groupId = await groupTab(state, tab, signal);
       signal.throwIfAborted();
       const updated = await tabs.update(tab.id, { url: destination.url });
-      const lease = { document: 1, leaseId: crypto.randomUUID(), url: updated.url || 'about:blank', initial: true };
+      const lease = { document: 1, leaseId: crypto.randomUUID(), url: updated.url || 'about:blank', first: { status: false, url: false } };
       state.tabs.set(tab.id, lease);
       state.lastTab = tab.id;
       const loading = waitForLoad(tab.id, {
         signal, startUrl: 'about:blank', sawLoading: updated.status === 'loading', timeoutMs: 10_000,
       });
       const raising = raise
-        ? Promise.race([loading.catch(() => {}), waitFor(TITLE_GRACE_MS, signal).catch(() => {})])
+        ? Promise.race([loading, waitFor(TITLE_GRACE_MS, signal)])
           .then(() => {
             signal.throwIfAborted();
-            return raise(tab.id, lease, window.id);
+            stop.signal.throwIfAborted();
+            return raise(tab.id, lease, window.id, stop.signal);
           })
           .then((value) => ({ value }), (error) => ({ error }))
         : null;
@@ -250,7 +253,7 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
       const loaded = await tabs.get(tab.id);
       signal.throwIfAborted();
       lease.url = loaded.url;
-      delete lease.initial;
+      delete lease.first;
       const settled = raising ? await raising : null;
       if (settled?.error) throw settled.error;
       return {
@@ -259,6 +262,7 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
         result: { tab: { ...tabView(loaded), loading: timedOut || loaded.status === 'loading' }, groupId: state.groupId },
       };
     } catch (error) {
+      stop.abort();
       state.tabs.get(tab.id)?.abort?.();
       state.tabs.delete(tab.id);
       state.lastTab = previousLastTab;
@@ -292,9 +296,15 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     }
     if (action === 'browser_tab_create' || (action === 'browser_navigate' && !state.tabs.size && args.tab_id == null)) {
       const raise = activeTaskTabs
-        ? (createdId, lease, windowId) => {
+        ? (createdId, lease, windowId, stopSignal) => {
           sessions.set(sessionId, state);
-          return withWindowLock(windowId, () => approvedFocus(createdId, lease, params, controller, {
+          const branch = new AbortController();
+          const end = () => branch.abort();
+          for (const source of [controller.signal, stopSignal]) {
+            if (source.aborted) end();
+            else source.addEventListener('abort', end, { once: true });
+          }
+          return withWindowLock(windowId, () => approvedFocus(createdId, lease, params, branch, {
             controllerId, leaseOwnerId: controllerId, leaseId: lease.leaseId, leaseGeneration: 1,
             tabId: createdId, frameId: 0, documentGeneration: lease.document, windowId,
           }));
@@ -535,7 +545,6 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
       }
       const lease = [...sessions.values()].map((state) => state.tabs.get(request.tabId)).find((item) => item?.leaseId === request.leaseId);
       const tab = await getTab(request.tabId);
-      if (lease?.initial && tab) lease.url = tab.url;
       if (!lease || !tab || tab.incognito || command.signal.aborted || lease.document !== request.documentGeneration
         || tab.url !== lease.url) {
         // The page it was asked for is gone, so this request can never be granted. End it now;
@@ -579,7 +588,14 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
       for (const state of sessions.values()) {
         const lease = state.tabs.get(id);
         if (lease) {
-          if (!lease.initial) lease.document += 1;
+          const first = lease.first;
+          const startsLoading = change.status === 'loading';
+          if (first && (change.url === undefined || !first.url) && (!startsLoading || !first.status)) {
+            if (change.url !== undefined) first.url = true;
+            if (startsLoading) first.status = true;
+          } else {
+            lease.document += 1;
+          }
           if (change.url !== undefined) lease.url = change.url;
         }
       }
