@@ -319,7 +319,7 @@ export function classifyBrowserControlAction({
 }
 
 export const YOLO_MODE_ALLOWED_APPROVALS = new Map([
-  ['browser_click', Object.freeze(['page-changing-action', 'unlabelled-target', 'coordinate-click'])],
+  ['browser_click', Object.freeze(['page-changing-action'])],
   ['browser_type', Object.freeze(['page-changing-action', 'unlabelled-target'])],
   ['browser_fill', Object.freeze(['page-changing-action', 'unlabelled-target'])],
   ['browser_select', Object.freeze(['page-changing-action', 'unlabelled-target'])],
