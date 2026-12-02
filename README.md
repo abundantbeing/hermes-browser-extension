@@ -157,7 +157,16 @@ npm run build
 
 On Windows, `Setup_Hermes_Browser_Extension.cmd --clip` builds the extension, opens your default browser's extensions page and copies your Hermes key to the clipboard (without `--clip` it does not touch the clipboard).
 
-After pulling updates, run `npm run build` again and click **Reload** on the Hermes Browser Extension card.
+`npm run build` regenerates `extension/lib/hermes-context-registry-data.mjs` from your installed Hermes, so `git status` shows that one tracked file as modified after every build. Discard it before you update, or `git pull` stops with *Your local changes would be overwritten* whenever a release refreshes that file:
+
+```bash
+git checkout -- extension/lib/hermes-context-registry-data.mjs
+git pull
+npm install
+npm run build
+```
+
+Then click **Reload** on the Hermes Browser Extension card.
 
 **Firefox**
 
