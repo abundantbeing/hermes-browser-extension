@@ -1,4 +1,4 @@
-import test from 'node:test';
+import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ACTIVE_TASK_TABS, BACKGROUND_BROWSER_CONSENT, backgroundBrowserConsentIdentity, createBackgroundTaskBrowser,
@@ -415,6 +415,7 @@ function approvalRuntime() {
           state: 'paused',
         };
         // Like the real executor: a background task asks on the card and announces the request.
+        context.signal?.addEventListener?.('abort', () => approvals.cancelRequest(approval.approvalId, 'cancelled'), { once: true });
         const pendingRequest = approvals.request({ ...approval, reason: frame.action === 'browser_click' ? 'Click at these coordinates?' : 'Switch to this tab?' });
         if (context.backgroundTask === true) {
           this.announced = (this.announced || 0) + 1;
@@ -944,3 +945,21 @@ test('Stop while the switch card waits during a page load leaves no leased tab b
   assert.deepEqual(listed.result?.tabs || [], [], 'a stopped create leaves no leased tab behind');
 });
 
+test('the command budget leaves the full approval wait, and still ends before the plugin gives up', async (t) => {
+  const { opened, runtime, ready, command } = activeTaskFixture();
+  await ready;
+  t.after(() => mock.timers.reset());
+  mock.timers.enable({ apis: ['setTimeout'] });
+  const settle = () => new Promise((resolve) => setImmediate(resolve));
+  const opening = command('budget-open', 'browser_tab_create', { url: opened.url });
+  for (let i = 0; i < 20 && !runtime.approvals.pending().length; i += 1) await settle();
+  assert.equal(runtime.approvals.pending().length, 1);
+  mock.timers.tick(29_000);
+  await settle();
+  assert.equal(runtime.approvals.pending().length, 1, 'the card is still waiting after the old 28 s limit');
+  mock.timers.tick(4_500);
+  const created = await opening;
+  assert.equal(created.ok, true);
+  assert.equal(created.result.focus_error.code, 'cancelled', 'the command ends before the plugin\'s 35 s wait');
+  assert.equal(runtime.approvals.pending().length, 0);
+});

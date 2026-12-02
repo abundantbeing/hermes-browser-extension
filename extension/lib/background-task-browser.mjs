@@ -10,6 +10,7 @@ export const BACKGROUND_BROWSER_CONSENT = 'hermesBackgroundBrowserConsent';
 export const BACKGROUND_BROWSER_ALARM = 'hermes-background-browser-reconnect';
 // Opt-in. Off keeps Background task tabs in the background and refuses tab switches.
 export const ACTIVE_TASK_TABS = 'hermesActiveTaskTabs';
+const COMMAND_BUDGET_MS = 33_000;
 const TITLE_GRACE_MS = 1_000;
 
 function backgroundBrowserGateway(settings = {}) {
@@ -408,7 +409,7 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     if (frame.method !== CONTROLLER_METHODS.command || pending.has(id)) return;
     const controller = new AbortController();
     pending.set(id, controller);
-    const timer = setTimeout(() => controller.abort(), 28_000);
+    const timer = setTimeout(() => controller.abort(), COMMAND_BUDGET_MS);
     const sessionId = params.background_session;
     const queue = (sessionQueues.get(sessionId) || Promise.resolve()).then(async () => {
       let outcome;
