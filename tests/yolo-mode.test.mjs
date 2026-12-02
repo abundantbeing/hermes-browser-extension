@@ -7,6 +7,7 @@ import {
   YOLO_MODE_STORAGE_KEY,
   applyYoloToolbarBadge,
   readYoloMode,
+  serialYoloBadgeSync,
   writeYoloMode,
   yoloModeBadge,
   yoloModeChange,
@@ -179,4 +180,29 @@ test('the background approval badge shows YOLO while idle and the waiting count 
   await flush();
   assert.equal(calls.badge.at(-1), '');
   assert.equal(calls.titles.at(-1), 'Open Hermes');
+});
+
+test('YOLO badge syncs run one at a time, so the last change paints last', async () => {
+  const painted = [];
+  let stored = true;
+  const gates = [];
+  const sync = serialYoloBadgeSync(async () => {
+    const seen = stored;
+    await new Promise((resolve) => gates.push(resolve));
+    painted.push(seen);
+  });
+  const first = sync();
+  stored = false;
+  const second = sync();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(gates.length, 1, 'the second sync waits for the first');
+  gates.shift()();
+  await first;
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  gates.shift()();
+  await second;
+  assert.deepEqual(painted, [true, false]);
+  const failing = serialYoloBadgeSync(async () => { throw new Error('badge'); });
+  await assert.rejects(failing());
+  await assert.rejects(failing(), 'a failed sync never jams the next one');
 });

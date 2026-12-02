@@ -52,3 +52,12 @@ export async function applyYoloToolbarBadge(action, badge, state = {}) {
     state.defaultTitle = null;
   }
 }
+
+export function serialYoloBadgeSync(sync) {
+  let chain = Promise.resolve();
+  return () => {
+    const run = chain.then(() => sync());
+    chain = run.catch(() => {});
+    return run;
+  };
+}
