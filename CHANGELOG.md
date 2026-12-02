@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- **YOLO mode for Hermes Control ([#200](https://github.com/abundantbeing/hermes-browser-extension/issues/200)).** A switch on the Hermes Control card under Settings > Permissions & Control lets ordinary steps run without the **Approve once** card: click, type, fill, select, navigate, open, group or ungroup tabs, drag, an unnamed control, and a click at page coordinates. It is off by default and asks you to confirm before it turns on. Buttons that read like submit, send, pay or delete, the Enter key, paste, switching or closing tabs, dialogs, uploads, developer tools, leaving unsaved edits for another site, and targets that look like a password, card or code field still ask; everything blocked stays blocked. It covers attached tabs and background task tabs. While it is on, a red **YOLO** chip in the panel header turns it off in one click and the toolbar icon reads YOLO. It lives in the browser's session storage only, so it turns off when the browser closes or the extension reloads, and Hermes, the gateway and pages can neither read nor set it. It needs no new permission and works with any Hermes and plugin version that runs Hermes Control.
+
 ## [0.4.2] - 2026-12-02
 
 ### Added
