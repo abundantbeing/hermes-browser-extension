@@ -39,13 +39,16 @@ hermes gateway restart
 
   ```bash
   # macOS, Linux, WSL
+  old=$(hermes gateway status | grep -o 'PID: [0-9]*' | head -1)
   nohup hermes gateway run --replace --quiet > /dev/null 2>&1 &
-  sleep 5
-  for i in $(seq 1 30); do curl -sf http://127.0.0.1:8642/health && break; sleep 2; done
-  hermes gateway status
+  for i in $(seq 1 30); do
+    sleep 2
+    now=$(hermes gateway status | grep -o 'PID: [0-9]*' | head -1)
+    [ -n "$now" ] && [ "$now" != "$old" ] && curl -sf http://127.0.0.1:8642/health && break
+  done
   ```
 
-  The first `/health` can still be answered by the old gateway until `--replace` has stopped it, so wait a few seconds, then confirm that `hermes gateway status` lists a single running PID. On native Windows there is no `nohup`: open a second PowerShell window and run `hermes gateway run --replace` there.
+  The loop waits until the gateway's PID differs from the one before the replace and `/health` answers, so a reply from the old gateway cannot pass for the new one. On native Windows there is no `nohup`: open a second PowerShell window and run `hermes gateway run --replace` there.
 
   `--replace` stops the running gateway first. The gateway writes its own log under the Hermes home (`logs/gateway.log`), so nothing needs to be redirected to a shared directory such as `/tmp`. With a service (`hermes gateway install`), `hermes gateway restart` returns normally. Every restart in the steps below follows this rule.
 
