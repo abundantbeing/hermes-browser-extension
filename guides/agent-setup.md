@@ -110,7 +110,18 @@ If they want Hermes to operate their tabs, install the plugin on the Hermes mach
 hermes plugins install hermes-browser-extension --enable
 hermes -p <profile> plugins install hermes-browser-extension --enable
 hermes gateway restart
+hermes plugins list
 ```
+
+Read the version `hermes plugins list` shows for `hermes-browser-extension`. The catalog name installs the commit the catalog pinned, and `hermes plugins info hermes-browser-extension` shows that version. A catalog copy older than 0.4.2 loads on Hermes 0.23.5 and newer, but Hermes Control cannot attach on it: registration answers 503 *Session database unavailable*. When the version is older than 0.4.2, or the bare name is refused as "not in the Hermes plugin catalog" (Hermes 0.22.x has no catalog), install this repository's copy and restart again (ask first):
+
+```bash
+hermes plugins remove hermes-browser-extension
+hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable
+hermes gateway restart
+```
+
+Use `--profile <profile>` on both commands for a named profile. `hermes plugins install … --force` is refused over a catalog copy ("is pinned"), so remove it first.
 
 Then tell the person:
 1. Press **Test connection**.
