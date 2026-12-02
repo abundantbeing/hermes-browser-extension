@@ -286,10 +286,12 @@ hermes -p <profile> plugins install hermes-browser-extension --enable   # a name
 hermes gateway restart
 ```
 
-The name installs the version pinned in the Hermes plugin catalog. To get the newest version from this repository, for example for Background task tabs, which need plugin 0.4.1, install it from the repository URL:
+The name installs the version pinned in the Hermes plugin catalog (`hermes plugins info hermes-browser-extension` shows it). While that is 0.4.1, Hermes Control cannot attach on Hermes 0.23.5 and newer (registration answers 503 *Session database unavailable*), and Background task tabs need 0.4.1 or newer. Hermes 0.22.x has no plugin catalog. In those cases install the newest version from this repository's URL. Hermes refuses `--force` over a catalog copy (*is pinned*), so remove the catalog copy first:
 
 ```bash
-hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --force
+hermes plugins remove hermes-browser-extension
+hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable
+hermes gateway restart
 ```
 
 Then press **Test connection** and turn Hermes Control on under **Settings > Permissions & Control**. Settings > About & Diagnostics shows whether the plugin is loaded. [companion-plugin/install.md](../companion-plugin/install.md) has the details.

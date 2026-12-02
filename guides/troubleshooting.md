@@ -71,6 +71,18 @@ A frame on the attached page is on a restricted address, has moved to one since 
 
 Hermes builds from October 24, 2026 on (canary, and every release after 0.22.5) no longer carry extension control themselves; the extension's Hermes plugin brings it back. Install it for the profile you chat with, `hermes plugins install hermes-browser-extension --enable` (for a named bot, `hermes -p <name> plugins install hermes-browser-extension --enable`), restart the gateway, then press **Test connection** and turn Hermes Control on again. Settings > About & Diagnostics shows whether the plugin is loaded. On a gateway that serves several bots at one address, install the plugin for each bot and restart once. The plugin adds its status and Hermes Control routes at their plain paths only, for the profile that registered them. A named bot with its own gateway address gets them there. On a shared address, a named bot's Hermes Control and plugin status need Hermes to serve that bot's own plugin routes under `/p/<bot>/api/plugins/...` ([NousResearch/hermes-agent#147703](https://github.com/NousResearch/hermes-agent/pull/147703)); until your Hermes has that, those requests answer 404 *Unknown or unconfigured profile*, so use the default bot for Hermes Control there. Chat with named bots is unaffected. See [companion-plugin/README.md](../companion-plugin/README.md).
 
+### Hermes Control never attaches and Hermes answers "Session database unavailable"
+
+The plugin copy cannot find the gateway's session store. A plugin older than 0.4.2 does this on Hermes 0.23.5 and newer: it loads and the status route answers, but registering a controller returns 503 `session_db_unavailable`. The Hermes plugin catalog can still pin 0.4.1, so a plain `hermes plugins install hermes-browser-extension --enable` lands on it (`hermes plugins list` shows the version). Replace it with this repository's copy and restart the gateway:
+
+```bash
+hermes plugins remove hermes-browser-extension
+hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable
+hermes gateway restart
+```
+
+Use `--profile <name>` on both commands for a named bot. Press **Test connection** afterwards and attach a tab again.
+
 ### The plugin is reported as an older copy under its old name
 
 Before 0.4.0 the plugin was called `hermes-browser-companion`, and its control tools were named `browser_*`, which Hermes' own Camofox plugin also uses. Remove the old copy and install the new one: `hermes plugins remove hermes-browser-companion`, then `hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable` (each with `--profile <name>` for a named bot), and restart the gateway.
