@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 from unittest.mock import patch
 
 try:
@@ -140,6 +140,28 @@ console.log(JSON.stringify(result.profiles.map(row => row.name)));'''
             self.assertEqual(meta, {'hermes-bots': {'title': 'Worker', 'color': 'blue'}})
             self.assertEqual(revisions, {'hermes-bots': 4})
             self.assertNotIn('private-value', json.dumps(meta))
+
+    def test_bot_metadata_reads_through_the_published_safe_load_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            (home / 'profile.yaml').write_text('fixture')
+            data = {'ui_meta': {'hermes-bots': {'title': 'Worker', 'shape': 'circle'}}, '_ui_meta_revisions': {'hermes-bots': 2}}
+            published_only = ModuleType('hermes_yaml')
+            published_only.safe_load = lambda _: data
+            with patch.dict(sys.modules, {'hermes_yaml': published_only}):
+                meta, revisions = profile_routes._bot_metadata(home)
+            self.assertEqual(meta, {'hermes-bots': {'title': 'Worker', 'shape': 'circle'}})
+            self.assertEqual(revisions, {'hermes-bots': 2})
+
+    def test_bot_metadata_is_empty_when_hermes_yaml_cannot_be_imported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            (home / 'profile.yaml').write_text('ui_meta: {}')
+            with patch.dict(sys.modules, {'hermes_yaml': None}):
+                self.assertEqual(profile_routes._bot_metadata(home), ({}, {}))
+            without_safe_load = ModuleType('hermes_yaml')
+            with patch.dict(sys.modules, {'hermes_yaml': without_safe_load}):
+                self.assertEqual(profile_routes._bot_metadata(home), ({}, {}))
 
     def test_large_profile_file_keeps_small_bot_fields(self):
         with tempfile.TemporaryDirectory() as tmp:
