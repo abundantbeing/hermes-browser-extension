@@ -62,6 +62,13 @@ hermes plugins install https://github.com/abundantbeing/hermes-browser-extension
 hermes plugins list --profile <profile>
 ```
 
+The catalog copy is the commit the Hermes catalog pinned, and `hermes plugins info
+hermes-browser-extension` shows its version. On Hermes 0.23.5 and newer a catalog copy
+older than 0.4.2 loads, but Hermes Control cannot attach: registration answers 503
+`session_db_unavailable`, because that copy cannot find the gateway's session store.
+Hermes 0.22.x has no plugin catalog, so the bare name is refused there ("not in the
+Hermes plugin catalog"); use the repository URL.
+
 `--enable` adds the plugin to that profile's `plugins.enabled` and nothing
 else; leave it off to install disabled and run
 `hermes plugins enable hermes-browser-extension --profile <profile>` later.
@@ -106,9 +113,17 @@ capabilities. Those may still require a Dashboard and separate authorization.
 
 ```bash
 hermes plugins update hermes-browser-extension --profile <profile>
-# or, for a copy that has no install record, or to move to another commit:
+# a copy that came from the repository URL, to move to another commit:
 hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --force [--ref <sha>] --profile <profile>
+# a copy that came from the catalog, to move past the catalog's pin:
+hermes plugins remove hermes-browser-extension --profile <profile>
+hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile <profile>
 ```
+
+`update` moves a catalog copy only to the commit the catalog pinned ("already at
+catalog pin"), and Hermes refuses `--force` over a catalog copy ("is pinned"; it asks for
+`--ref <40-character sha>`), so removing it and installing from the URL is the way past
+the pin.
 
 Then restart that profile's gateway once. A stale copy keeps its old tools and
 hooks until then; `hermes plugins list` and `--list` above show the installed
