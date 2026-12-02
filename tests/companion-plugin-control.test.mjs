@@ -1303,6 +1303,59 @@ print(json.dumps({"passed": passed, "blank": blank, "missing": json.loads(missin
   assert.equal(data.none.code, 'no_browser');
 });
 
+test('the tool call id comes from approval.context on current Hermes and tools.approval_context on 0.23.5 and earlier', () => {
+  const out = runPython(`${PRELUDE}
+import contextvars, types
+
+def hermes_with(**modules):
+    saved = {name: sys.modules.get(name, KeyError) for name in ("approval", "approval.context", "tools", "tools.approval_context")}
+    for name in saved:
+        sys.modules[name] = None
+    for dotted, value in modules.items():
+        package, child = dotted.split("__")
+        variable = contextvars.ContextVar(dotted)
+        variable.set(value)
+        parent = types.ModuleType(package)
+        parent.__path__ = []
+        module = types.ModuleType(package + "." + child)
+        module._approval_tool_call_id = variable
+        setattr(parent, child, module)
+        sys.modules[package] = parent
+        sys.modules[package + "." + child] = module
+    return saved
+
+def restore(saved):
+    for name, value in saved.items():
+        if value is KeyError:
+            sys.modules.pop(name, None)
+        else:
+            sys.modules[name] = value
+
+def read_with(**modules):
+    saved = hermes_with(**modules)
+    try:
+        return contextvars.copy_context().run(tools._tool_call_id)
+    finally:
+        restore(saved)
+
+print(json.dumps({
+    "current": read_with(approval__context="call-current"),
+    "older": read_with(tools__approval_context="call-older"),
+    "both": read_with(approval__context="call-current", tools__approval_context="call-older"),
+    "neither": read_with(),
+    "empty": read_with(approval__context=""),
+    "passed_wins": tools._tool_call_id("call-from-hermes"),
+}))
+`);
+  const data = JSON.parse(out);
+  assert.equal(data.current, 'call-current', 'current Hermes: approval.context');
+  assert.equal(data.older, 'call-older', 'Hermes 0.23.5 and earlier: tools.approval_context');
+  assert.equal(data.both, 'call-current', 'approval.context is preferred when both names import');
+  assert.equal(data.neither, null);
+  assert.equal(data.empty, null);
+  assert.equal(data.passed_wins, 'call-from-hermes');
+});
+
 test('the background registration requires the companion tab tools', () => {
   const out = runPython(`${PRELUDE}${SKIP_GUARD}
 async def main():
