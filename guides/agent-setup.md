@@ -38,11 +38,11 @@ hermes gateway restart
 - Run `hermes gateway status` before the first restart. When it says `Running manually, not as a system service`, the person started the gateway with `hermes gateway run`, and `hermes gateway restart` does not return: it stops that gateway and starts the new one in the foreground of your command, so your shell stays blocked on it. Start it detached instead, and wait for `/health`:
 
   ```bash
-  nohup hermes gateway run --replace --quiet > /tmp/hermes-gateway.log 2>&1 &
+  nohup hermes gateway run --replace --quiet > /dev/null 2>&1 &
   curl http://127.0.0.1:8642/health
   ```
 
-  `--replace` stops the running gateway first. With a service (`hermes gateway install`), `hermes gateway restart` returns normally. Every restart in the steps below follows this rule.
+  `--replace` stops the running gateway first. The gateway writes its own log under the Hermes home (`logs/gateway.log`), so nothing needs to be redirected to a shared directory such as `/tmp`. With a service (`hermes gateway install`), `hermes gateway restart` returns normally. Every restart in the steps below follows this rule.
 
 Then check the API server:
 
