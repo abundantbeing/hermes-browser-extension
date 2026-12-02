@@ -2,6 +2,7 @@
 // and a copy menu on replies) and the day divider. All environment access is
 // injected so it runs under linkedom.
 import { messageDisplayText } from './common.mjs';
+import { containsAdaptiveBlocks, stripAdaptiveFences } from './adaptive-ui.mjs';
 import { formatMessageTime, formatMessageTimeFull, normalizeMessageTimestamp } from './message-meta.mjs';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -327,12 +328,15 @@ export function setReadAloudState(rail, state = 'idle', { translate = (s) => s }
   rail.parentElement?.classList?.toggle('is-being-read', active);
 }
 
-// Copy as Markdown: write the stored message text verbatim, so headings,
-// emphasis, lists and code fences survive the paste. The normal Copy writes a
+// Copy as Markdown: write the stored message text as written, so headings,
+// emphasis, lists and code fences survive the paste (Vivid UI blocks excepted). The normal Copy writes a
 // rendered payload instead. The clipboard is injected; a missing clipboard, a
 // blank message or a rejected write reports false so the button shows failure.
 export async function copyMarkdownSource({ role = '', content = '', clipboard } = {}) {
-  const source = messageDisplayText(role, content);
+  let source = messageDisplayText(role, content);
+  // Vivid UI blocks are structured JSON the panel draws as cards; the reply's own
+  // prose and code fences are the Markdown. A reply without blocks copies verbatim.
+  if (role !== 'user' && containsAdaptiveBlocks(source)) source = stripAdaptiveFences(source);
   if (!source.trim() || typeof clipboard?.writeText !== 'function') return false;
   try {
     await clipboard.writeText(source);

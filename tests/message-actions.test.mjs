@@ -5,6 +5,8 @@ import { parseHTML } from 'linkedom';
 import {
   buildMessageRail, buildDayDivider, copyMarkdownSource, setRailCopyEnabled,
 } from '../extension/lib/message-actions.mjs';
+import { groupToolHistoryMessages } from '../extension/lib/tool-call-group.mjs';
+import { sessionToolDisplayMessages } from '../extension/lib/live-session-attach.mjs';
 
 function documentFor() {
   return parseHTML('<!doctype html><html><body></body></html>').document;
@@ -402,4 +404,106 @@ test('the rail button driven by the real handler shows Copied or Copy failed fro
   assert.ok(failButton.classList.contains('is-copy-failed'));
   assert.ok(!failButton.classList.contains('is-copied'));
   assert.equal(failButton.getAttribute('aria-label'), 'Copy failed');
+});
+
+// ── Copy as Markdown never carries structured payloads ──────────────────────
+const HAUI_BLOCK = JSON.stringify({
+  schema: 'hermes.adaptive-ui', version: 1,
+  blocks: [{ type: 'stat', id: 'pop', label: 'Population', value: '305,227' }],
+}, null, 2);
+
+test('copyMarkdownSource drops Vivid UI blocks and keeps the reply prose and ordinary code fences', async () => {
+  const reply = [
+    'Aarhus has about 305,227 people.',
+    '',
+    '```hermes-ui',
+    HAUI_BLOCK,
+    '```',
+    '',
+    '```js',
+    'const answer = 42;',
+    '```',
+  ].join('\n');
+  const clipboard = clipboardStub();
+  assert.equal(await copyMarkdownSource({ role: 'assistant', content: reply, clipboard }), true);
+  assert.deepEqual(clipboard.writes, ['Aarhus has about 305,227 people.\n\n```js\nconst answer = 42;\n```']);
+  assert.ok(!clipboard.writes[0].includes('hermes.adaptive-ui'));
+  assert.ok(!clipboard.writes[0].includes('hermes-ui'));
+});
+
+test('copyMarkdownSource also drops a json fence that names the Vivid UI schema, but keeps other json fences', async () => {
+  const schemaJson = ['Done.', '', '```json', HAUI_BLOCK, '```'].join('\n');
+  const first = clipboardStub();
+  assert.equal(await copyMarkdownSource({ role: 'assistant', content: schemaJson, clipboard: first }), true);
+  assert.deepEqual(first.writes, ['Done.']);
+  const plainJson = 'Config:\n\n```json\n{ "port": 8642 }\n```';
+  const second = clipboardStub();
+  assert.equal(await copyMarkdownSource({ role: 'assistant', content: plainJson, clipboard: second }), true);
+  assert.deepEqual(second.writes, [plainJson], 'a user-visible json code block is the answer, not a payload');
+});
+
+test('copyMarkdownSource keeps a reply without Vivid UI blocks byte for byte', async () => {
+  const reply = '  # Title  \r\n\r\nSome **bold** text.\n\n\n- a\n- b\n';
+  const clipboard = clipboardStub();
+  assert.equal(await copyMarkdownSource({ role: 'assistant', content: reply, clipboard }), true);
+  assert.deepEqual(clipboard.writes, [reply]);
+});
+
+test('copyMarkdownSource writes nothing for a reply that is only a Vivid UI block', async () => {
+  const clipboard = clipboardStub();
+  assert.equal(await copyMarkdownSource({ role: 'assistant', content: `\`\`\`hermes-ui\n${HAUI_BLOCK}\n\`\`\``, clipboard }), false);
+  assert.deepEqual(clipboard.writes, []);
+});
+
+// Stored history rows in the shape Hermes returns them (GET /api/sessions/:id/messages):
+// string content, tool calls on the assistant row, tool output on a role:tool row,
+// reasoning in its own fields, and a user turn wrapped in the browser-turn envelope.
+function historyRows() {
+  const envelope = JSON.stringify({
+    protocol: 'hermes.browser.turn.v2',
+    human_input: { source: 'composer', text: 'Open the Aarhus article and tell me its first sentence.' },
+    response_style: { id: 'vivid', name: 'Vivid UI', source: 'user_setting', required: true, contract: 'Response style: Vivid UI. ...' },
+    browser_context: { delivery: 'full', payload: { protocol: 'hermes.browser.context.v1', pageContext: { text: 'PAGE TEXT THAT MUST NOT BE COPIED' } } },
+    attachment_context: { items: [] },
+    source_receipt: { id: 'r1' },
+  });
+  return [
+    { role: 'user', content: envelope, display_kind: null, tool_calls: [], reasoning: '' },
+    {
+      role: 'assistant', content: 'Opening the article now.', display_kind: null,
+      reasoning: '**Planning the click**',
+      tool_calls: [{ id: 'call_1', type: 'function', function: { name: 'tab_click', arguments: '{"target":"Aarhus"}' } }],
+    },
+    {
+      role: 'tool', tool_call_id: 'call_1', tool_name: 'tab_click', display_kind: null,
+      content: '{"status": "clicked", "navigated": true, "url": "https://en.wikipedia.org/wiki/Aarhus"}',
+    },
+    { role: 'assistant', content: '', display_kind: null, reasoning_content: 'thinking about the answer', tool_calls: [{ id: 'call_2', type: 'function', function: { name: 'tab_read', arguments: '{}' } }] },
+    { role: 'tool', tool_call_id: 'call_2', tool_name: 'tab_read', content: '{"success": true, "text": "TOOL RESULT TEXT"}' },
+    {
+      role: 'assistant', display_kind: null, reasoning: '',
+      content: '# Aarhus\n\nFirst sentence: **Aarhus** is the second-largest city in Denmark.\n\n```hermes-ui\n' + HAUI_BLOCK + '\n```\n',
+    },
+  ];
+}
+
+test('every message record a stored tool-call turn shows copies only its visible text, never tool JSON', async () => {
+  const shown = groupToolHistoryMessages(sessionToolDisplayMessages(historyRows()))
+    .filter((record) => record.role === 'user' || record.role === 'assistant');
+  assert.deepEqual(shown.map((record) => record.role), ['user', 'assistant', 'assistant']);
+  const copied = [];
+  for (const record of shown) {
+    const clipboard = clipboardStub();
+    assert.equal(await copyMarkdownSource({ role: record.role, content: record.content, clipboard }), true);
+    copied.push(clipboard.writes[0]);
+  }
+  assert.deepEqual(copied, [
+    'Open the Aarhus article and tell me its first sentence.',
+    'Opening the article now.',
+    '# Aarhus\n\nFirst sentence: **Aarhus** is the second-largest city in Denmark.',
+  ]);
+  const everything = copied.join('\n');
+  for (const leak of ['tool_call', 'call_1', 'tab_click', '"status"', 'TOOL RESULT', 'PAGE TEXT', 'protocol', 'Planning the click', 'thinking about', 'hermes.adaptive-ui']) {
+    assert.ok(!everything.includes(leak), `copied text must not contain ${leak}`);
+  }
 });
