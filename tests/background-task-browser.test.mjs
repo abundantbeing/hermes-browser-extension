@@ -758,6 +758,7 @@ test('an approved active-mode coordinate click can ask for the click itself', as
 });
 
 function activeTaskFixture() {
+  const windowState = {};
   const opened = { id: 21, windowId: 4, status: 'complete', url: 'https://example.test/', title: 'Example', active: false };
   const replies = new Map();
   let receive;
@@ -775,7 +776,7 @@ function activeTaskFixture() {
         alarms: { create() {}, clear() {} },
         windows: {
           getLastFocused: async () => ({ id: 4, type: 'normal' }),
-          get: async () => ({ id: 4, type: 'normal', }),
+          get: async () => ({ id: 4, type: 'normal', ...windowState }),
           update: async () => {},
         },
         tabs: {
@@ -810,7 +811,7 @@ function activeTaskFixture() {
     opened.url = url;
     return url;
   }
-  return { opened, runtime, ready, command, navigate };
+  return { opened, runtime, ready, command, navigate, windowState };
 }
 
 test('rejecting a task-tab switch after the tab navigated ends the request and frees the window', async () => {
@@ -943,6 +944,50 @@ test('Stop while the switch card waits during a page load leaves no leased tab b
   assert.equal(runtime.approvals.pending().length, 0);
   const listed = await command('after-stop', 'browser_tabs', {});
   assert.deepEqual(listed.result?.tabs || [], [], 'a stopped create leaves no leased tab behind');
+});
+
+test('a task tab that is already in front is not asked about again, one that is not still is', async () => {
+  const { opened, runtime, ready, command, windowState } = activeTaskFixture();
+  const controller = await ready;
+  const opening = command('open', 'browser_tab_create', { url: opened.url });
+  assert.equal((await controller.decideBackgroundApproval(grantMessage(await waitForPending(runtime.approvals)), true)).ok, true);
+  assert.equal((await opening).ok, true);
+
+  opened.active = true;
+  windowState.focused = true;
+  for (const [id, action, args] of [
+    ['front-shot', 'browser_screenshot', {}],
+    ['front-hover', 'browser_hover', { x: 5, y: 6 }],
+    ['front-activate', 'browser_tab_activate', { tab_id: opened.id }],
+  ]) {
+    const result = await command(id, action, args);
+    assert.equal(result.ok, true, `${action} runs without a card while the tab is in front`);
+    assert.equal(runtime.approvals.pending().length, 0);
+    assert.equal(runtime.calls.some((call) => call.commandId === `${id}:switch`), false);
+  }
+
+  opened.active = false;
+  const shot = command('away-shot', 'browser_screenshot', {});
+  const request = await waitForPending(runtime.approvals);
+  assert.equal(request.commandId, 'away-shot:switch', 'a tab the person moved away from asks again');
+  assert.equal((await controller.decideBackgroundApproval(grantMessage(request), false)).ok, true);
+  assert.equal((await shot).ok, false);
+
+  opened.active = true;
+  windowState.focused = false;
+  const unfocused = command('blurred-shot', 'browser_screenshot', {});
+  const blurred = await waitForPending(runtime.approvals);
+  assert.equal(blurred.commandId, 'blurred-shot:switch', 'an active tab in a window that is not in front still asks');
+  assert.equal((await controller.decideBackgroundApproval(grantMessage(blurred), false)).ok, true);
+  await unfocused;
+
+  windowState.focused = true;
+  windowState.state = 'minimized';
+  const minimized = command('min-shot', 'browser_screenshot', {});
+  const hidden = await waitForPending(runtime.approvals);
+  assert.equal(hidden.commandId, 'min-shot:switch');
+  assert.equal((await controller.decideBackgroundApproval(grantMessage(hidden), false)).ok, true);
+  await minimized;
 });
 
 test('the command budget leaves the full approval wait, and still ends before the plugin gives up', async (t) => {

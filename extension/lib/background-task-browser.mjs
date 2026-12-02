@@ -145,8 +145,15 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
 
   // View changes go through the executor so the approval is bound to this tab, and
   // ask on the same card (or approval window) as every other background-task request.
+  async function isInFront(tab) {
+    if (tab?.active !== true) return false;
+    const window = await windows.get(tab.windowId).catch(() => null);
+    return Boolean(window && window.type === 'normal' && window.focused === true && window.state !== 'minimized');
+  }
+
   async function approvedFocus(tabId, lease, params, controller, scope) {
     lease.abort = () => controller.abort();
+    if (await isInFront(await getTab(tabId))) return { ok: true, alreadyInFront: true };
     const approved = await runtime.execute({
       action: 'browser_tab_activate',
       arguments: { tab_id: tabId },
@@ -368,7 +375,7 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
       if (activeTaskTabs && needsVisibleTab(action, args)) {
         const raised = await approvedFocus(id, lease, params, controller, scope);
         if (!raised?.ok) return raised;
-        await waitFor(300, signal);
+        if (!raised.alreadyInFront) await waitFor(300, signal);
         if (signal.aborted || !state.tabs.has(id)) {
           return failure('lease_not_owned', 'The task tab is no longer available.');
         }
