@@ -179,7 +179,7 @@ test('the YOLO switch styles reach the switch and beat the Settings label reset'
   assert.equal(css.includes('.yolo-mode-toggle .yolo-mode-toggle'), false);
   assert.match(css, /\.yolo-mode-toggle:has\(input:checked\) \.settings-switch \{[^}]*background: var\(--yolo-hot\)/);
   assert.match(css, /\.yolo-mode-toggle:has\(input:checked\) \.settings-switch::after \{[^}]*translateX\(18px\)/);
-  assert.match(css, /\.settings-dialog \.yolo-mode-toggle,\n\.yolo-mode-toggle \{\n  display: grid;/);
+  assert.match(css, /\.settings-dialog \.yolo-mode-toggle,\n\.yolo-mode-toggle \{\n {2}display: grid;/);
   assert.match(css, /\.yolo-mode-copy small \{[^}]*text-transform: none;/);
 });
 
