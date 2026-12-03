@@ -253,11 +253,16 @@ function measureLabels(button, rect) {
   return labels;
 }
 
+function hasArea(rect) {
+  return Math.round(rect.width) >= 1 && Math.round(rect.height) >= 1;
+}
+
 // The button as it is now, with the colours of an earlier measurement: on leave
 // the pointer is off the button, so the colours cannot be read again, but a
 // resize or zoom since enter may have moved the label or changed the size.
 function remeasure(spec, button) {
   const rect = button.getBoundingClientRect();
+  if (!hasArea(rect)) return null;
   const labels = measureLabels(button, rect);
   if (!labels || (!labels.length && !button.querySelector('svg'))) return null;
   const first = labels[0] || { text: '', font: '', letterSpacing: '0px', tx: 0, baseline: 0 };
@@ -294,6 +299,7 @@ export function specFor(button, origin, quiet, seed) {
   const hoverBg = style.backgroundColor;
   const hoverFg = style.color;
   const hoverBorder = style.borderTopColor;
+  if (!hasArea(rect)) return null;
   const labels = measureLabels(button, rect);
   if (!labels || (!labels.length && !button.querySelector('svg'))) return null; // a wrapped label stays on the static hover
   const first = labels[0] || { text: '', font: '', letterSpacing: '0px', tx: 0, baseline: 0 };
