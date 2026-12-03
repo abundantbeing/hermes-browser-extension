@@ -39,10 +39,10 @@ through a few tools. The plugin version is the `version` in `plugin.yaml`.
   Chromium-based browsers only.
 - For chat and context, nothing in `API_SERVER_CORS_ORIGINS` for current extension
   builds: they remove the `Origin` header Hermes refuses from what they send to the
-  gateway. Hermes Control is the exception: its socket is a WebSocket handshake, which
-  keeps the extension's `chrome-extension://<id>` origin, and Hermes answers it 403
-  unless that origin is listed there. The panel names the line when the socket is
-  refused. The Firefox add-on 0.4.1 and browsers that ignore extension network rules
+  gateway. Hermes Control is the exception: its live connection starts with a browser
+  handshake that keeps the extension's `chrome-extension://<id>` origin, and Hermes
+  answers it 403 unless that origin is listed there. The panel names the line when
+  the connection is refused. The Firefox add-on 0.4.1 and browsers that ignore extension network rules
   need it for everything.
 - Nothing to install beyond the plugin: it declares no Python dependencies.
 

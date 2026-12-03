@@ -24,7 +24,7 @@ The plugin gives Hermes two things:
 | **The Hermes Browser Extension**, connected to that Hermes | Everything |
 | **This plugin**, installed and enabled for every Hermes profile the extension talks to, then that profile's gateway restarted | Hermes Control on Hermes builds without built-in extension control (canary builds from Oct 24, 2026, and every release after 0.22.5); the browser-context tools on any Hermes |
 | **A Chromium-based browser** (Chrome, Edge, Brave, Comet, Arc, ...) | Hermes Control. Firefox gets a restricted Hermes Control (read, navigate, scroll, screenshots, tabs; no clicks or typing, since it has no debugger API), see [guides/firefox.md](../guides/firefox.md) |
-| **The extension's address in `API_SERVER_CORS_ORIGINS`** (`chrome-extension://<id>`) | Required for Hermes Control: Chrome keeps the origin on the Control WebSocket handshake and Hermes answers 403 without it. For chat and context only the Firefox add-on 0.4.1 and browsers that ignore extension network rules need it; current builds remove the `Origin` header Hermes refuses. When it is needed, the panel names the exact line to add |
+| **The extension's address in `API_SERVER_CORS_ORIGINS`** (`chrome-extension://<id>`) | Required for Hermes Control: Chrome keeps the origin on the Control connection's opening handshake and Hermes answers 403 without it. For chat and context only the Firefox add-on 0.4.1 and browsers that ignore extension network rules need it; current builds remove the `Origin` header Hermes refuses. When it is needed, the panel names the exact line to add |
 
 Hermes 0.22.5 and earlier still carry Hermes Control in Hermes itself; where it is
 switched on, the extension uses that, this plugin registers no `tab_*` tools, and it
