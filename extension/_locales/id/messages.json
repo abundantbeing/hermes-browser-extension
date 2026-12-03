@@ -4451,6 +4451,18 @@
     "message": "Alamat sumber model ini tidak valid: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
   },
+  "runtime_settings_test_button_failed": {
+    "message": "GAGAL",
+    "description": "Runtime interface message settings.test.button.failed"
+  },
+  "runtime_settings_test_button_online": {
+    "message": "TERHUBUNG",
+    "description": "Runtime interface message settings.test.button.online"
+  },
+  "runtime_settings_test_button_testing": {
+    "message": "MENGUJI",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
   "runtime_settings_test_connected": {
     "message": "Koneksi berfungsi. Hermes menjawab.",
     "description": "Runtime interface message settings.test.connected"

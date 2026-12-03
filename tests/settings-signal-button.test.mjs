@@ -35,17 +35,17 @@ test('the result word is spoken and shown while the test runs and for a moment a
   const reveal = css.match(/\.settings-connection-test\.is-testing \.settings-connection-test-label,[\s\S]*?\{([^}]*)\}/)?.[1] || '';
   assert.match(reveal, /position:\s*static/);
   assert.match(reveal, /overflow:\s*visible/);
-  assert.match(js, /setTestConnectionButtonLabel\(ok \? 'ONLINE' : 'FAILED'\)/);
-  assert.match(js, /setTestConnectionButtonLabel\('TEST'\)/);
+  assert.match(js, /setTestConnectionButtonLabel\(ok \? 'online' : 'failed'\)/);
+  assert.match(js, /setTestConnectionButtonLabel\('idle'\)/);
 });
 
 test('a finished test writes its result under the Settings title, in the same line Save uses', () => {
-  const announce = js.match(/function announceTestConnectionResult\(ok\) \{[\s\S]*?\n\}\n/)?.[0] || '';
-  assert.match(announce, /setSettingsSaveNote\('saved', t\('settings\.test\.connected'\)\)/);
-  assert.match(announce, /setSettingsSaveNote\('warn', t\('settings\.test\.failed', \{ detail \}\)\)/);
+  const announce = js.match(/function announceTestConnectionResult\(ok, detail = ''\) \{[\s\S]*?\n\}\n/)?.[0] || '';
+  assert.match(announce, /testConnectionResultNote\(ok, \{/);
+  assert.match(announce, /setSettingsSaveNote\(note\.kind, t\(note\.key, note\.params\)\)/);
   assert.match(announce, /currentConnectionTroubleshooting\(\)/);
-  const flash = js.match(/function flashTestConnectionResult\(ok\) \{[\s\S]*?\n\}\n/)?.[0] || '';
-  assert.match(flash, /announceTestConnectionResult\(ok\)/);
+  const flash = js.match(/function flashTestConnectionResult\(ok, \{[\s\S]*?\n\}\n/)?.[0] || '';
+  assert.match(flash, /announceTestConnectionResult\(ok, detail\)/);
 });
 
 test('both result lines exist in every locale with the detail placeholder kept', async () => {

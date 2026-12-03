@@ -4451,6 +4451,18 @@
     "message": "以下模型來源位址無效：{sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
   },
+  "runtime_settings_test_button_failed": {
+    "message": "失敗",
+    "description": "Runtime interface message settings.test.button.failed"
+  },
+  "runtime_settings_test_button_online": {
+    "message": "在線",
+    "description": "Runtime interface message settings.test.button.online"
+  },
+  "runtime_settings_test_button_testing": {
+    "message": "測試中",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
   "runtime_settings_test_connected": {
     "message": "連線正常，Hermes 已回應。",
     "description": "Runtime interface message settings.test.connected"

@@ -448,6 +448,11 @@ import {
   ticketFailureHelp,
 } from './lib/dashboard-bridge.mjs';
 import {
+  createSettingsEditClock,
+  testConnectionButtonLabelKey,
+  testConnectionResultNote,
+} from './lib/connection-test-result.mjs';
+import {
   deriveStartupView,
   initialStartupReadiness,
   reduceStartupReadiness,
@@ -3323,6 +3328,8 @@ function renderSettingsEditedMarkers() {
 // The line under the Settings title says what Save is for until it is pressed,
 // then what that Save did.
 let settingsSaveNote = { kind: 'idle', text: '' };
+// A Test connection result is dropped when the form changed while it ran.
+const settingsEditClock = createSettingsEditClock();
 
 function renderSettingsSaveStatus() {
   const el = els.settingsSaveStatus;
@@ -3337,6 +3344,7 @@ function setSettingsSaveNote(kind, text = '') {
 }
 
 function handleSettingsFormEdit(event) {
+  settingsEditClock.edited();
   renderSettingsEditedMarkers();
   // The last Save's result is stale once something that needs Save changes again.
   const stale = !['idle', 'saving'].includes(settingsSaveNote.kind);
@@ -6427,7 +6435,7 @@ function applyConnectionMode(value) {
     resetConnectButtonIdle();
     if (els.testConnectionButton) {
       setTestConnectionBusy(false);
-      setTestConnectionButtonLabel('TEST');
+      setTestConnectionButtonLabel('idle');
       els.testConnectionButton.classList.remove('success', 'error');
     }
   }
@@ -30526,12 +30534,11 @@ function connectionTestButtons() {
   return [els.testConnectionButton, els.startupTestConnectionButton].filter(Boolean);
 }
 
-function setTestConnectionButtonLabel(label) {
+// state: idle, testing, online or failed; the words come from the catalog.
+function setTestConnectionButtonLabel(state) {
   for (const button of connectionTestButtons()) {
     const target = button.querySelector('.settings-connection-test-label');
-    const nextLabel = button === els.startupTestConnectionButton && label === 'TEST'
-      ? 'TEST CONNECTION'
-      : label;
+    const nextLabel = t(testConnectionButtonLabelKey(state, { startup: button === els.startupTestConnectionButton }));
     if (target) target.textContent = nextLabel;
     else button.textContent = nextLabel;
     if (button.dataset.tip) button.dataset.tip = nextLabel;
@@ -30560,33 +30567,36 @@ function setTestConnectionBusy(busy) {
     button.setAttribute('aria-busy', String(Boolean(busy)));
   }
   if (busy) {
-    setTestConnectionButtonLabel('TESTING');
+    setTestConnectionButtonLabel('testing');
     renderTestConnectionSignal('searching');
   }
 }
 
-function announceTestConnectionResult(ok) {
-  if (ok) {
-    setSettingsSaveNote('saved', t('settings.test.connected'));
-    return;
-  }
-  const detail = currentConnectionTroubleshooting() || connectionProbeDetail || translateUiText('Not connected to Hermes');
-  setSettingsSaveNote('warn', t('settings.test.failed', { detail }));
+function announceTestConnectionResult(ok, detail = '') {
+  const note = testConnectionResultNote(ok, {
+    detail,
+    troubleshooting: ok ? '' : currentConnectionTroubleshooting(),
+    probeDetail: connectionProbeDetail,
+    fallback: translateUiText('Not connected to Hermes'),
+  });
+  setSettingsSaveNote(note.kind, t(note.key, note.params));
 }
 
-function flashTestConnectionResult(ok) {
+// detail: the reason a failed test knows (a refused write, a rejected Save).
+// isCurrent: false once the form changed after the test started; the note then stays cleared.
+function flashTestConnectionResult(ok, { detail = '', isCurrent = () => true } = {}) {
   clearTimeout(testConnectionFlashTimer);
   for (const button of connectionTestButtons()) {
     button.classList.remove('is-testing', 'success', 'error');
     button.classList.add(ok ? 'success' : 'error');
     button.setAttribute('aria-busy', 'false');
   }
-  setTestConnectionButtonLabel(ok ? 'ONLINE' : 'FAILED');
+  setTestConnectionButtonLabel(ok ? 'online' : 'failed');
   renderTestConnectionSignal(ok ? 'strong' : 'lost');
-  announceTestConnectionResult(ok);
+  if (isCurrent()) announceTestConnectionResult(ok, detail);
   testConnectionFlashTimer = setTimeout(() => {
     for (const button of connectionTestButtons()) button.classList.remove('success', 'error');
-    setTestConnectionButtonLabel('TEST');
+    setTestConnectionButtonLabel('idle');
     renderTestConnectionSignal();
   }, 2600);
 }
@@ -30594,12 +30604,13 @@ function flashTestConnectionResult(ok) {
 async function testConnection() {
   clearTimeout(testConnectionFlashTimer);
   for (const button of connectionTestButtons()) button.classList.remove('success', 'error');
+  const resultIsCurrent = settingsEditClock.start();
   setTestConnectionBusy(true);
   try {
     await saveSettingsFromForm();
   } catch (error) {
     setTestConnectionBusy(false);
-    flashTestConnectionResult(false);
+    flashTestConnectionResult(false, { detail: error?.message || String(error), isCurrent: resultIsCurrent });
     throw error;
   }
   const generation = connectionController.begin({
@@ -30614,17 +30625,23 @@ async function testConnection() {
   const action = connectionActionForSettings(settings);
   if (action === CONNECTION_ACTIONS.CLOUD_ACTIVE_TAB_ATTACH || action === CONNECTION_ACTIONS.REMOTE_DASHBOARD_ATTACH) {
     let connected = false;
+    let attachDetail = '';
     try {
       await connectTicketTransport({ cloud: action === CONNECTION_ACTIONS.CLOUD_ACTIVE_TAB_ATTACH });
       connected = isConnected();
+    } catch (error) {
+      attachDetail = error?.message || String(error);
+      throw error;
     } finally {
       setTestConnectionBusy(false);
-      flashTestConnectionResult(connected);
+      flashTestConnectionResult(connected, { detail: connected ? '' : attachDetail, isCurrent: resultIsCurrent });
     }
     return;
   }
   markConnectionProbe('connecting', normalizeGatewayUrl(settings.gatewayUrl));
   let ok = false;
+  let failureDetail = '';
+  let caughtDetail = '';
   try {
     if (isRemoteWsMode()) {
       // The dashboard's REST surface (including /api/status) is CORS-blocked
@@ -30710,12 +30727,13 @@ async function testConnection() {
         // pairing already ran the full canonical readiness cascade.
         await connectApiWithPairing();
         if (!isConnected()) {
+          const pairingDetail = 'Pairing was not completed. Approve the Hermes Browser Extension\'s request in the opened tab, then test again.';
           setTestConnectionBusy(false);
-          flashTestConnectionResult(false);
-          throw new Error('Pairing was not completed. Approve the Hermes Browser Extension\'s request in the opened tab, then test again.');
+          flashTestConnectionResult(false, { detail: translateUiText(pairingDetail), isCurrent: resultIsCurrent });
+          throw new Error(pairingDetail);
         }
         setTestConnectionBusy(false);
-        flashTestConnectionResult(true);
+        flashTestConnectionResult(true, { isCurrent: resultIsCurrent });
         return;
       }
     }
@@ -30738,12 +30756,9 @@ async function testConnection() {
     const originRefusal = dashboardAttached ? null : await probeApiOriginRefusal();
     if (!connectionController.isCurrent(generation)) return;
     if (originRefusal) {
-      setStatus(
-        'warn',
-        'Hermes will refuse messages from this browser',
-        `Hermes answers this browser's reads but refuses its messages: ${originRefusal.origin} is not in ${CORS_ORIGINS_SETTING}. Add this line to the Hermes .env file, then restart the gateway: ${originRefusal.envLine}`,
-        { translateDetail: false },
-      );
+      const refusalDetail = `Hermes answers this browser's reads but refuses its messages: ${originRefusal.origin} is not in ${CORS_ORIGINS_SETTING}. Add this line to the Hermes .env file, then restart the gateway: ${originRefusal.envLine}`;
+      setStatus('warn', 'Hermes will refuse messages from this browser', refusalDetail, { translateDetail: false });
+      failureDetail = refusalDetail;
     }
 
     settings = { ...settings, lastConnectionTestedAt: Date.now() };
@@ -30753,6 +30768,7 @@ async function testConnection() {
     // Reads work, but every message would be refused: not a green test.
     ok = !originRefusal;
   } catch (error) {
+    caughtDetail = error?.message || String(error);
     const diagnostic = classifyGatewayError(error, { url: normalizeGatewayUrl(settings.gatewayUrl) });
     if (!connectionController.transition(generation, CONNECTION_STATES.ERROR, { errorKind: diagnostic.kind })) return;
     if (error?.remoteDiagnostic && applyRemoteDiagnostic(error.remoteDiagnostic, { statusKind: 'error' })) {
@@ -30776,7 +30792,7 @@ async function testConnection() {
   } finally {
     if (connectionController.isCurrent(generation)) {
       setTestConnectionBusy(false);
-      flashTestConnectionResult(ok);
+      flashTestConnectionResult(ok, { detail: ok ? '' : failureDetail || currentConnectionTroubleshooting() || caughtDetail, isCurrent: resultIsCurrent });
     }
   }
 }

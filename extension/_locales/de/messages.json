@@ -4451,6 +4451,18 @@
     "message": "Diese Modellquellen-Adressen sind ungültig: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
   },
+  "runtime_settings_test_button_failed": {
+    "message": "FEHLGESCHLAGEN",
+    "description": "Runtime interface message settings.test.button.failed"
+  },
+  "runtime_settings_test_button_online": {
+    "message": "VERBUNDEN",
+    "description": "Runtime interface message settings.test.button.online"
+  },
+  "runtime_settings_test_button_testing": {
+    "message": "TEST LÄUFT",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
   "runtime_settings_test_connected": {
     "message": "Die Verbindung funktioniert. Hermes hat geantwortet.",
     "description": "Runtime interface message settings.test.connected"

@@ -4451,6 +4451,18 @@
     "message": "次のモデルソースのアドレスは無効です: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
   },
+  "runtime_settings_test_button_failed": {
+    "message": "失敗",
+    "description": "Runtime interface message settings.test.button.failed"
+  },
+  "runtime_settings_test_button_online": {
+    "message": "オンライン",
+    "description": "Runtime interface message settings.test.button.online"
+  },
+  "runtime_settings_test_button_testing": {
+    "message": "テスト中",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
   "runtime_settings_test_connected": {
     "message": "接続できました。Hermesが応答しました。",
     "description": "Runtime interface message settings.test.connected"

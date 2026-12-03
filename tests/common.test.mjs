@@ -4420,8 +4420,8 @@ test('settings header owns the animated connection test control', () => {
   assert.doesNotMatch(css, /settings-connection-orbit/, 'the signal bars climb while testing; they never spin');
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?settings-connection-test/);
   assert.match(source, /function setTestConnectionBusy\(busy\)/);
-  assert.match(source, /setTestConnectionButtonLabel\('TESTING'\)/);
-  assert.match(source, /setTestConnectionButtonLabel\(ok \? 'ONLINE' : 'FAILED'\)/);
+  assert.match(source, /setTestConnectionButtonLabel\('testing'\)/);
+  assert.match(source, /setTestConnectionButtonLabel\(ok \? 'online' : 'failed'\)/);
 });
 
 test('agentDiscoveryAppliesToMode is false only in remote-dashboard mode', () => {
