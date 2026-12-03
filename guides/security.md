@@ -68,7 +68,9 @@ The technical detail is in [SECURITY.md](../SECURITY.md).
   While it is on, clicks on named controls, typing, filling fields, picking options, opening ordinary addresses
   and new tabs, grouping tabs and drags run without a card, in attached tabs and background task tabs alike.
   Buttons whose label reads like submit, send, pay or delete, or like confirm, place order, book, donate,
-  sign out, unsubscribe, accept, share, follow or vote, or that show a price, a click on a control Hermes cannot name or at bare
+  sign out, unsubscribe, accept, share, follow or vote, or that show a price (the same words are checked in
+  the Latin-script languages the extension ships, and any click or drag on a control whose name uses another
+  script, such as Cyrillic, Arabic, Chinese, Japanese, Korean, Thai or Devanagari, always asks), a click on a control Hermes cannot name or at bare
   page coordinates (it cannot tell what is there), the Enter key, paste, switching or closing tabs, dialogs,
   uploads, developer tools, leaving a page with unsaved edits for another site, and any step whose target looks
   like a password, card or code field still ask. Before it skips a card, the extension reads the target control
