@@ -17,6 +17,7 @@ import {
   CONTROLLER_METHODS,
   CONTROLLER_ROUTES,
   CONTROLLER_SESSION_PENDING,
+  CONTROLLER_SOCKET_REFUSED_PREFIX,
   CONTROLLER_UNSUPPORTED_GATEWAY,
   CONTROLLER_TRANSPORT_FAMILIES,
   controllerRegistrationFor,
@@ -215,10 +216,12 @@ function openControllerSocket({
 
 const REFUSED_BEFORE_OPEN = /closed before open \(code 1006\)/;
 
+const EXTENSION_ORIGIN = /^(?:chrome|moz)-extension:\/\/[^\s/]+$/;
+
 function refusedSocketError(error, extensionOrigin) {
   if (!REFUSED_BEFORE_OPEN.test(String(error?.message || ''))) return error;
-  const origin = String(extensionOrigin || '').startsWith('chrome-extension://') ? extensionOrigin : 'chrome-extension://<extension-id>';
-  const hint = new Error(`Control socket refused. Add ${origin} to API_SERVER_CORS_ORIGINS and restart the gateway.`);
+  const origin = EXTENSION_ORIGIN.test(String(extensionOrigin || '')) ? extensionOrigin : "this extension's origin";
+  const hint = new Error(`${CONTROLLER_SOCKET_REFUSED_PREFIX} Add ${origin} to API_SERVER_CORS_ORIGINS and restart the gateway.`);
   hint.cause = error;
   return hint;
 }

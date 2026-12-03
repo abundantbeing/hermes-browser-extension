@@ -52,6 +52,8 @@ export const CONTROLLER_UNSUPPORTED_GATEWAY = 'unsupported_gateway';
  */
 export const CONTROLLER_SESSION_PENDING = 'session_pending';
 
+export const CONTROLLER_SOCKET_REFUSED_PREFIX = 'Control socket refused.';
+
 // Every entry must be an action the Chromium adapter implements
 // (CHROMIUM_ACTIONS in browser-controller-adapter.mjs); a drift test pins it.
 // browser_batch is run by the executor itself: every step goes through the same

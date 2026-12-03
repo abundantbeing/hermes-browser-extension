@@ -49,7 +49,7 @@ function connectWith(code, options = {}) {
 
 test('a socket the gateway refuses after a successful register names the origin to list', async () => {
   await assert.rejects(connectWith(1006, { extensionOrigin: ORIGIN }), (error) => {
-    assert.match(error.message, new RegExp(ORIGIN));
+    assert.ok(error.message.includes(ORIGIN));
     assert.match(error.message, /API_SERVER_CORS_ORIGINS/);
     assert.match(error.message, /restart/i);
     assert.ok(error.message.length <= 140, `fits the panel's 140 character detail: ${error.message.length}`);
