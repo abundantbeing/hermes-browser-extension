@@ -16,9 +16,16 @@ function setup({ reduced = false, forced = false, hover = true } = {}) {
   let nextId = 1;
   const makeCtx = () => new Proxy({}, {
     get(target, prop) {
-      if (prop === 'measureText') return () => ({ fontBoundingBoxAscent: 14, actualBoundingBoxAscent: 12, actualBoundingBoxDescent: 0 });
-      if (prop === 'createImageData') return (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) });
+      // A method a test set on the context wins over the built-in fakes.
       if (prop in target) return target[prop];
+      if (prop === 'measureText') return () => ({ fontBoundingBoxAscent: 14, actualBoundingBoxAscent: 12, actualBoundingBoxDescent: 0 });
+      if (prop === 'createImageData') {
+        return (w, h) => {
+          // A real canvas throws on a zero width or height; so does this one.
+          if (!w || !h) throw new RangeError('createImageData source width or height is zero');
+          return { data: new Uint8ClampedArray(w * h * 4) };
+        };
+      }
       return () => {};
     },
     set(target, prop, value) { target[prop] = value; return true; },
@@ -326,6 +333,13 @@ test('a button with no area never gets a canvas, so createImageData is never ask
   assert.doesNotThrow(() => env.over());
   assert.equal(env.live().length, 0, 'no canvas is laid over a collapsed button');
   assert.equal(imageDataCalls, 0);
+  // The spy is live: the same button with an area does reach createImageData.
+  env.out();
+  env.button.getBoundingClientRect = () => ({ left: 20, top: 100, width: 240, height: 44 });
+  env.over();
+  let t = 9000;
+  while (t < 9000 + IN_MS + 80) { t += 16; env.frame(t); }
+  assert.ok(imageDataCalls > 0, 'the canvas spy counts real calls');
   teardownGlobals();
 });
 
