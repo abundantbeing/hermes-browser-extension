@@ -67,7 +67,8 @@ The technical detail is in [SECURITY.md](../SECURITY.md).
   on the Hermes Control card under Settings > Permissions & Control; turning it on asks you to confirm first.
   While it is on, clicks on named controls, typing, filling fields, picking options, opening ordinary addresses
   and new tabs, grouping tabs and drags run without a card, in attached tabs and background task tabs alike.
-  Buttons whose label reads like submit, send, pay or delete, a click on a control Hermes cannot name or at bare
+  Buttons whose label reads like submit, send, pay or delete, or like confirm, place order, book, donate,
+  sign out, unsubscribe, accept, share, follow or vote, or that show a price, a click on a control Hermes cannot name or at bare
   page coordinates (it cannot tell what is there), the Enter key, paste, switching or closing tabs, dialogs,
   uploads, developer tools, leaving a page with unsaved edits for another site, and any step whose target looks
   like a password, card or code field still ask. Before it skips a card, the extension reads the target control
