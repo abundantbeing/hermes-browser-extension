@@ -207,7 +207,7 @@ test('YOLO mode keeps asking for checkout, account and public buttons the approv
     'Sign out', 'Log out', 'Sign up', 'Cancel subscription', 'Unsubscribe', 'Accept all', 'I agree', 'Authorize app',
     'Grant access', 'Allow', 'Share', 'Archive', 'Leave group', 'Block user', 'Complete', 'Finish', 'Proceed',
     'Enroll', 'Redeem', 'Renew', 'Upgrade plan', 'Deactivate', 'Follow', 'Like', 'Vote', 'Discard draft', 'Empty trash',
-    'Erase', 'Withdraw', 'Continue - $49.99', '€12,00', 'Total 1,200 USD', 'Pay 120 TRY', 'EUR 5', '1.200,50 DKK',
+    'Erase', 'Withdraw', 'Continue - $49.99', '€12,00', 'Total 1,200 USD', 'Pay 120 TRY', 'EUR 5', '1.200,50 DKK', 'Lanjutkan - Rp. 50.000', '199,- kr.', '25.– CHF',
   ]) {
     const target = { role: 'button', name };
     assert.deepEqual(applyYoloMode(policy, { action: 'browser_click', target, live: { target }, enabled: true }), policy, name);
