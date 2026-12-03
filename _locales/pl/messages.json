@@ -4451,6 +4451,26 @@
     "message": "Te adresy źródeł modeli są nieprawidłowe: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
   },
+  "runtime_settings_test_button_failed": {
+    "message": "BŁĄD",
+    "description": "Runtime interface message settings.test.button.failed"
+  },
+  "runtime_settings_test_button_online": {
+    "message": "POŁĄCZONO",
+    "description": "Runtime interface message settings.test.button.online"
+  },
+  "runtime_settings_test_button_testing": {
+    "message": "TESTOWANIE",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
+  "runtime_settings_test_connected": {
+    "message": "Połączenie działa. Hermes odpowiedział.",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "Test połączenia nie powiódł się: {detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
   "runtime_settings_transcript_auto": {
     "message": "Automatycznie",
     "description": "Runtime interface message settings.transcript.auto"

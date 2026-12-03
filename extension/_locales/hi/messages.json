@@ -4451,6 +4451,26 @@
     "message": "ये मॉडल स्रोत पते मान्य नहीं हैं: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
   },
+  "runtime_settings_test_button_failed": {
+    "message": "विफल",
+    "description": "Runtime interface message settings.test.button.failed"
+  },
+  "runtime_settings_test_button_online": {
+    "message": "ऑनलाइन",
+    "description": "Runtime interface message settings.test.button.online"
+  },
+  "runtime_settings_test_button_testing": {
+    "message": "जाँच हो रही है",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
+  "runtime_settings_test_connected": {
+    "message": "कनेक्शन काम कर रहा है। Hermes ने जवाब दिया।",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "कनेक्शन टेस्ट विफल रहा: {detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
   "runtime_settings_transcript_auto": {
     "message": "स्वचालित",
     "description": "Runtime interface message settings.transcript.auto"

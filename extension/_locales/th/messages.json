@@ -4451,6 +4451,26 @@
     "message": "ที่อยู่แหล่งโมเดลเหล่านี้ไม่ถูกต้อง: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
   },
+  "runtime_settings_test_button_failed": {
+    "message": "ล้มเหลว",
+    "description": "Runtime interface message settings.test.button.failed"
+  },
+  "runtime_settings_test_button_online": {
+    "message": "ออนไลน์",
+    "description": "Runtime interface message settings.test.button.online"
+  },
+  "runtime_settings_test_button_testing": {
+    "message": "กำลังทดสอบ",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
+  "runtime_settings_test_connected": {
+    "message": "การเชื่อมต่อใช้งานได้ Hermes ตอบกลับแล้ว",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "การทดสอบการเชื่อมต่อล้มเหลว: {detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
   "runtime_settings_transcript_auto": {
     "message": "อัตโนมัติ",
     "description": "Runtime interface message settings.transcript.auto"

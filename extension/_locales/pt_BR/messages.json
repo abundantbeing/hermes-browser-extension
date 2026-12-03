@@ -4451,6 +4451,26 @@
     "message": "Estes endereços de fontes de modelos não são válidos: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
   },
+  "runtime_settings_test_button_failed": {
+    "message": "FALHOU",
+    "description": "Runtime interface message settings.test.button.failed"
+  },
+  "runtime_settings_test_button_online": {
+    "message": "CONECTADO",
+    "description": "Runtime interface message settings.test.button.online"
+  },
+  "runtime_settings_test_button_testing": {
+    "message": "TESTANDO",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
+  "runtime_settings_test_connected": {
+    "message": "A conexão funciona. O Hermes respondeu.",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "O teste de conexão falhou: {detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
   "runtime_settings_transcript_auto": {
     "message": "Automático",
     "description": "Runtime interface message settings.transcript.auto"

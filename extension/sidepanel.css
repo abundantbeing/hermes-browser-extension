@@ -5541,6 +5541,16 @@ button.active-profile-indicator {
 #testConnectionButton:hover .settings-connection-test-icon,
 #testConnectionButton:focus-visible .settings-connection-test-icon { color: currentColor; opacity: 1; }
 .secondary { background: var(--hermes-paper); color: var(--hermes-ink); }
+.settings-connection-test.is-testing .settings-connection-test-label,
+.settings-connection-test.success .settings-connection-test-label,
+.settings-connection-test.error .settings-connection-test-label {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+}
 #testConnectionButton.success {
   background: rgba(var(--hermes-accent-rgb), 0.18);
   color: var(--hermes-ink);
