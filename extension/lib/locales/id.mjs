@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Hermes menolak koneksi Control. Tambahkan origin ekstensi ini ke API_SERVER_CORS_ORIGINS di .env Hermes, lalu mulai ulang gateway. Settings > Support diagnostics > Copy Diagnostics menampilkan origin tersebut.",
   "browser_control.background_label": "Tab tugas latar belakang",
   "browser_control.background_help": "Izinkan tugas pada profil Hermes lokal ini, termasuk dari aplikasi pesan, membuka dan mengontrol grup tab Chrome miliknya tanpa perlu melampirkan tab.",
   "browser_control.background_save_error": "Izin browser latar belakang tidak dapat disimpan.",

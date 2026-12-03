@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Hermes refused the Control connection. Add this extension's origin to API_SERVER_CORS_ORIGINS in the Hermes .env and restart the gateway. Settings > Support diagnostics > Copy Diagnostics lists the origin.",
   "browser_control.background_label": "Background task tabs",
   "browser_control.background_help": "Allow tasks on this local Hermes profile, including messaging apps, to open and control their own Chrome tab groups without Attach.",
   "browser_control.background_save_error": "Could not save background browser authorization.",

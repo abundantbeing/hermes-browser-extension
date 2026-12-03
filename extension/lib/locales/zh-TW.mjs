@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Hermes 拒絕了 Control 連線。請將此擴充功能的 origin 加入 Hermes 的 .env 中的 API_SERVER_CORS_ORIGINS,然後重新啟動閘道。Settings > Support diagnostics > Copy Diagnostics 會列出該 origin。",
   "browser_control.background_label": "背景工作分頁",
   "browser_control.background_help": "允許此本機 Hermes 設定檔的工作（包括通訊應用程式）開啟並控制自己的 Chrome 分頁群組，無需逐次連接。",
   "browser_control.background_save_error": "無法儲存背景瀏覽器授權。",

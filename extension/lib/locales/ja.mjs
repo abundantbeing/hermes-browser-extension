@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Hermes が Control 接続を拒否しました。この拡張機能のオリジンを Hermes の .env にある API_SERVER_CORS_ORIGINS に追加し、ゲートウェイを再起動してください。オリジンは Settings > Support diagnostics > Copy Diagnostics で確認できます。",
   "browser_control.background_label": "バックグラウンドタスクのタブ",
   "browser_control.background_help": "メッセージアプリを含む、このローカル Hermes プロファイルのタスクに、接続操作なしで専用の Chrome タブグループを開いて操作することを許可します。",
   "browser_control.background_save_error": "バックグラウンドブラウザーの許可を保存できませんでした。",

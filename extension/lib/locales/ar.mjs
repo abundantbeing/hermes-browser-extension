@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "رفض Hermes اتصال التحكم. أضف أصل هذا الامتداد إلى API_SERVER_CORS_ORIGINS في ملف .env الخاص بـ Hermes ثم أعد تشغيل البوابة. يعرض Settings > Support diagnostics > Copy Diagnostics هذا الأصل.",
   "browser_control.background_label": "علامات تبويب المهام في الخلفية",
   "browser_control.background_help": "اسمح لمهام ملف Hermes المحلي، بما فيها مهام تطبيقات المراسلة، بفتح مجموعات علامات تبويب Chrome الخاصة بها والتحكم فيها دون إرفاق.",
   "browser_control.background_save_error": "تعذر حفظ إذن المتصفح في الخلفية.",

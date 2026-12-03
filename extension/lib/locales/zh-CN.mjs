@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Hermes 拒绝了 Control 连接。请将此扩展的 origin 添加到 Hermes 的 .env 中的 API_SERVER_CORS_ORIGINS,然后重启网关。Settings > Support diagnostics > Copy Diagnostics 会列出该 origin。",
   "browser_control.background_label": "后台任务标签页",
   "browser_control.background_help": "允许此本机 Hermes 配置中的任务（包括飞书等消息应用）创建和控制自己的 Chrome 标签组，无需逐次 Attach。",
   "browser_control.background_save_error": "无法保存后台浏览器授权。",

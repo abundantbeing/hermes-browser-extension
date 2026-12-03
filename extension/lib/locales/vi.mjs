@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Hermes đã từ chối kết nối Control. Hãy thêm origin của tiện ích này vào API_SERVER_CORS_ORIGINS trong .env của Hermes rồi khởi động lại gateway. Settings > Support diagnostics > Copy Diagnostics hiển thị origin này.",
   "browser_control.background_label": "Thẻ tác vụ nền",
   "browser_control.background_help": "Cho phép tác vụ trên hồ sơ Hermes cục bộ này, kể cả từ ứng dụng nhắn tin, mở và điều khiển nhóm thẻ Chrome riêng mà không cần gắn thẻ.",
   "browser_control.background_save_error": "Không thể lưu quyền điều khiển trình duyệt ở chế độ nền.",
