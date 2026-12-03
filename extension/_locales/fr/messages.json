@@ -3176,7 +3176,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "Hermes sur un autre ordinateur, un serveur ou Hermes Cloud ? Choisissez Configuration manuelle pour configurer cette connexion.",
+    "message": "Si “Connectez-vous à Hermes” ne parvient pas à s'associer, ou si Hermes tourne sur un autre ordinateur, un serveur ou Hermes Cloud, choisissez Configuration manuelle et saisissez vous-même l'adresse et la clé API.",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {

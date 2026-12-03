@@ -3176,7 +3176,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "Hermes 在另一台電腦、伺服器或 Hermes Cloud 上？選擇「手動設定」來設定該連線。",
+    "message": "如果 “連線到 Hermes” 無法配對，或 Hermes 執行於另一台電腦、伺服器或 Hermes Cloud，請選擇手動設定，並自行輸入位址與 API 金鑰。",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {
