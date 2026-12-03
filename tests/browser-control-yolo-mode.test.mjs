@@ -181,8 +181,8 @@ test('YOLO mode judges the control as it is now, and keeps asking when it cannot
     action: 'browser_type', target: { role: 'textbox', name: 'Notes' }, live: { target: { role: 'textbox', name: 'Notes', inputType: 'password' } }, enabled: true,
   }), policy, 'a field that turned into a password field');
   const drag = { risk: BROWSER_CONTROL_RISKS.APPROVAL, reason: 'drag-action' };
-  const item = { role: 'listitem', name: 'Report' };
-  const folder = { role: 'listitem', name: 'Archive' };
+  const item = { role: 'listitem', name: 'Draft notes' };
+  const folder = { role: 'listitem', name: 'Projects' };
   assert.deepEqual(applyYoloMode(drag, { action: 'browser_drag', target: item, destination: folder, live: { target: item }, enabled: true }), drag);
   assert.deepEqual(applyYoloMode(drag, {
     action: 'browser_drag', target: item, destination: folder, live: { target: item, destination: folder }, enabled: true,
@@ -198,4 +198,27 @@ test('only an allow-listed approval is worth a live read', () => {
   assert.equal(yoloModeCandidate({ risk: BROWSER_CONTROL_RISKS.BLOCKED, reason: 'page-changing-action' }, 'browser_click'), false);
   assert.equal(yoloModeCandidate({ risk: BROWSER_CONTROL_RISKS.SAFE }, 'browser_snapshot'), false);
   assert.equal(yoloModeCandidate({ risk: BROWSER_CONTROL_RISKS.APPROVAL, reason: 'page-changing-action' }, 'constructor'), false);
+});
+
+test('YOLO mode keeps asking for checkout, account and public buttons the approval word list does not name', () => {
+  const policy = { risk: BROWSER_CONTROL_RISKS.APPROVAL, reason: 'page-changing-action' };
+  for (const name of [
+    'Confirm', 'Place order', 'Confirm purchase', 'Purchase', 'Order now', 'Book now', 'Reserve table', 'Donate',
+    'Sign out', 'Log out', 'Sign up', 'Cancel subscription', 'Unsubscribe', 'Accept all', 'I agree', 'Authorize app',
+    'Grant access', 'Allow', 'Share', 'Archive', 'Leave group', 'Block user', 'Complete', 'Finish', 'Proceed',
+    'Enroll', 'Redeem', 'Renew', 'Upgrade plan', 'Deactivate', 'Follow', 'Like', 'Vote', 'Discard draft', 'Empty trash',
+    'Erase', 'Withdraw', 'Continue - $49.99', '€12,00', 'Total 1,200 USD',
+  ]) {
+    const target = { role: 'button', name };
+    assert.deepEqual(applyYoloMode(policy, { action: 'browser_click', target, live: { target }, enabled: true }), policy, name);
+    const ordinary = { role: 'button', name: 'Search' };
+    const drag = { risk: BROWSER_CONTROL_RISKS.APPROVAL, reason: 'drag-action' };
+    assert.deepEqual(applyYoloMode(drag, {
+      action: 'browser_drag', target: ordinary, destination: target, live: { target: ordinary, destination: target }, enabled: true,
+    }), drag, `drop on ${name}`);
+  }
+  for (const name of ['Search', 'Next', 'Previous page', 'Open menu', 'Show more', 'Filters', 'Settings', 'Close']) {
+    const target = { role: 'button', name };
+    assert.equal(applyYoloMode(policy, { action: 'browser_click', target, live: { target }, enabled: true }).reason, 'yolo-mode', name);
+  }
 });

@@ -330,11 +330,17 @@ export const YOLO_MODE_ALLOWED_APPROVALS = new Map([
   ['browser_drag', Object.freeze(['drag-action'])],
 ]);
 
+const YOLO_CONSEQUENTIAL_RE = /\b(?:confirm|purchase|order|book|reserve|donate|sign.?out|log.?out|sign.?up|register|cancel|unsubscribe|accept|agree|authori[sz]e|grant|allow|share|archive|leave|block|report|complete|finish|finali[sz]e|proceed|enrol+|claim|redeem|renew|upgrade|downgrade|activate|deactivate|follow|unfollow|like|vote|rsvp|discard|empty|erase|wipe|trash|destroy|terminate|withdraw|deposit)\b/i;
+const YOLO_PRICE_RE = /[$€£¥₹₩₽¢]|\b(?:usd|eur|gbp|jpy|dkk|sek|nok|chf|cad|aud)\b/i;
+
 function yoloProtectedTarget(node) {
   if (!node || typeof node !== 'object') return false;
+  const descriptor = targetDescriptor(node);
   return node.sensitive === true
     || Boolean(focusedFieldRefusal(node))
-    || APPROVAL_LABEL_RE.test(targetDescriptor(node));
+    || APPROVAL_LABEL_RE.test(descriptor)
+    || YOLO_CONSEQUENTIAL_RE.test(descriptor)
+    || YOLO_PRICE_RE.test(descriptor);
 }
 
 export function yoloModeCandidate(policy, action = '') {
