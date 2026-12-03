@@ -43,6 +43,10 @@ const ACTIONABLE_AX_ROLES = new Set([
   'menuitem', 'option', 'radio', 'searchbox', 'slider', 'spinbutton', 'switch',
   'tab', 'textbox', 'treeitem', 'image', 'img', 'figure', 'graphics-symbol',
 ]);
+const PRESSABLE_AX_ROLES = new Set([
+  'button', 'checkbox', 'combobox', 'gridcell', 'link', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'option',
+  'radio', 'searchbox', 'slider', 'spinbutton', 'switch', 'tab', 'textbox', 'treeitem', 'popupbutton', 'togglebutton',
+]);
 const INPUT_AX_ROLES = new Set([
   'checkbox', 'combobox', 'listbox', 'radio', 'searchbox', 'slider', 'spinbutton', 'switch', 'textbox',
 ]);
@@ -1339,15 +1343,16 @@ function createChromiumCdpAdapter({
     if (!Number.isInteger(hitNodeId) || hitNodeId <= 0) return false;
     if (hitNodeId === backendNodeId) return true;
     try {
-      const root = (await send('DOM.describeNode', { backendNodeId, depth: -1, pierce: true }))?.node;
-      const stack = root ? [root] : [];
-      while (stack.length) {
-        const node = stack.pop();
-        if (Number(node?.backendNodeId) === hitNodeId) return true;
-        for (const key of ['children', 'shadowRoots', 'pseudoElements']) {
-          if (Array.isArray(node?.[key])) stack.push(...node[key]);
-        }
-        if (node?.contentDocument) stack.push(node.contentDocument);
+      const nodes = (await send('Accessibility.getPartialAXTree', { backendNodeId: hitNodeId, fetchRelatives: true }))?.nodes;
+      const list = Array.isArray(nodes) ? nodes : [];
+      const byId = new Map(list.map((node) => [String(node?.nodeId), node]));
+      let node = list.find((candidate) => Number(candidate?.backendDOMNodeId) === hitNodeId);
+      const seen = new Set();
+      while (node && !seen.has(node)) {
+        seen.add(node);
+        if (Number(node.backendDOMNodeId) === backendNodeId) return true;
+        if (node.ignored !== true && PRESSABLE_AX_ROLES.has(compact(axValue(node.role), 80).toLowerCase())) return false;
+        node = node.parentId === undefined ? null : byId.get(String(node.parentId));
       }
       return false;
     } catch (error) {

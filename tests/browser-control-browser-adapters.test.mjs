@@ -1055,9 +1055,14 @@ test('Chromium exactTarget click presses nothing unless the point is on the chec
   chromium.handlers['DOM.getNodeForLocation'] = () => ({ backendNodeId: hits.length ? hits.shift() : 44 });
   chromium.handlers['DOM.resolveNode'] = ({ backendNodeId }) => ({ object: { objectId: `object-${backendNodeId}` } });
   chromium.handlers['Runtime.callFunctionOn'] = () => ({ result: { value: true } });
-  chromium.handlers['DOM.describeNode'] = ({ backendNodeId, depth }) => (depth === -1 && backendNodeId === 44
-    ? { node: { backendNodeId: 44, nodeName: 'BUTTON', children: [{ backendNodeId: 49, nodeName: 'SPAN', children: [{ backendNodeId: 50, nodeName: '#text' }] }] } }
-    : { node: { backendNodeId, nodeName: 'DIV' } });
+  const host = { nodeId: '1', backendDOMNodeId: 44, role: { value: 'button' }, name: { value: 'Search' }, parentId: '0' };
+  const page = { nodeId: '0', backendDOMNodeId: 1, role: { value: 'RootWebArea' } };
+  const axAround = {
+    50: [page, host, { nodeId: '2', backendDOMNodeId: 49, role: { value: 'generic' }, ignored: true, parentId: '1' }, { nodeId: '3', backendDOMNodeId: 50, role: { value: 'image' }, parentId: '2' }],
+    51: [page, host, { nodeId: '4', backendDOMNodeId: 51, role: { value: 'button' }, name: { value: 'Pay now' }, parentId: '1' }],
+    99: [page, { nodeId: '5', backendDOMNodeId: 99, role: { value: 'StaticText' }, name: { value: 'Pay' }, parentId: '6' }, { nodeId: '6', backendDOMNodeId: 98, role: { value: 'button' }, name: { value: 'Pay' }, parentId: '0' }],
+  };
+  chromium.handlers['Accessibility.getPartialAXTree'] = ({ backendNodeId }) => ({ nodes: axAround[backendNodeId] || [] });
   const adapter = createChromiumCdpAdapter({ browserApi: chromium.api });
   const context = { scope, signal: openSignal(), target: clickTarget, exactTarget: true };
   const pressed = () => mouseEvents(chromium.calls).filter((event) => event.type === 'mousePressed').length;
@@ -1065,8 +1070,12 @@ test('Chromium exactTarget click presses nothing unless the point is on the chec
   hits = [99];
   await assert.rejects(adapter.execute('browser_click', { ref: '@e1' }, context), { code: 'yolo_target_unverified' });
   assert.equal(mouseEvents(chromium.calls).length, 0, 'a Pay button covering the control is never touched, even when page script says it is inside');
-  const subtreeReads = chromium.calls.filter((call) => call[2] === 'DOM.describeNode' && call[3].depth === -1);
-  assert.deepEqual(subtreeReads[0][3], { backendNodeId: 44, depth: -1, pierce: true });
+  const ancestry = chromium.calls.filter((call) => call[2] === 'Accessibility.getPartialAXTree');
+  assert.deepEqual(ancestry[0][3], { backendNodeId: 99, fetchRelatives: true });
+
+  hits = [51];
+  await assert.rejects(adapter.execute('browser_click', { ref: '@e1' }, context), { code: 'yolo_target_unverified' });
+  assert.equal(mouseEvents(chromium.calls).length, 0, 'a Pay now button inside the Search host is its own control');
 
   hits = [44, 44, 99];
   await assert.rejects(adapter.execute('browser_click', { ref: '@e1' }, context), { code: 'yolo_target_unverified' });
@@ -1078,7 +1087,7 @@ test('Chromium exactTarget click presses nothing unless the point is on the chec
   assert.equal(pressed(), 0);
 
   chromium.handlers['DOM.getNodeForLocation'] = () => ({ backendNodeId: 50 });
-  assert.deepEqual(await adapter.execute('browser_click', { ref: '@e1' }, context), { status: 'clicked' }, 'a child of the control is the control');
+  assert.deepEqual(await adapter.execute('browser_click', { ref: '@e1' }, context), { status: 'clicked' }, 'an icon inside the control is the control');
   assert.equal(pressed(), 1);
   chromium.handlers['DOM.getNodeForLocation'] = () => ({ backendNodeId: 99 });
   chromium.handlers['Runtime.callFunctionOn'] = () => ({ result: { value: false } });
