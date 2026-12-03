@@ -1951,22 +1951,29 @@ body.startup-active .startup-actions #startupConnectButton:not([hidden]):focus-v
   letter-spacing: var(--hermes-display-tracking);
   text-transform: uppercase;
   line-height: var(--hermes-display-line-height, 1.25);}
+.browser-control-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.browser-control-status-caption {
+  color: var(--hermes-muted);
+  font: 500 calc(10px * var(--hermes-text-zoom, 1))/1 var(--hermes-font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
 .browser-control-state {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 7px;
-  min-width: 76px;
-  min-height: 32px;
-  padding: 6px 12px;
-  border: 1px solid var(--hermes-line-strong);
-  background: rgba(var(--hermes-ink-rgb), 0.05);
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--hermes-muted);
   font: 650 calc(12px * var(--hermes-text-zoom, 1))/1 var(--hermes-font-ui);
   font-synthesis: none;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  text-align: center;
 }
 .browser-control-state::before {
   content: "";
@@ -1993,9 +2000,7 @@ body.startup-active .startup-actions #startupConnectButton:not([hidden]):focus-v
 }
 .browser-control-state[data-state="active"],
 .browser-control-state[data-state="ready"] {
-  border-color: var(--hermes-accent);
   color: var(--hermes-accent);
-  background: rgba(var(--hermes-accent-rgb), 0.14);
 }
 .browser-control-state[data-state="active"]::before,
 .browser-control-state[data-state="ready"]::before {
@@ -2009,7 +2014,7 @@ body.startup-active .startup-actions #startupConnectButton:not([hidden]):focus-v
 .browser-control-state[data-state="unattached"],
 .browser-control-state[data-state="preparing"],
 .browser-control-state[data-state="paused"],
-.browser-control-state[data-state="approval"] { border-color: var(--hermes-muted); color: var(--hermes-ink); }
+.browser-control-state[data-state="approval"] { color: var(--hermes-ink); }
 .browser-control-config {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -12189,6 +12194,7 @@ html[dir="rtl"] .browser-control-dialog .browser-control-light,
 html[dir="rtl"] .browser-control-field > span,
 html[dir="rtl"] .browser-control-kicker,
 html[dir="rtl"] .browser-control-state,
+html[dir="rtl"] .browser-control-status-caption,
 html[dir="rtl"] .browser-control-tabs legend,
 html[dir="rtl"] .compatibility-row strong,
 html[dir="rtl"] .compatibility-title,
