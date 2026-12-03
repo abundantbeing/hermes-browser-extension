@@ -68,7 +68,7 @@ The technical detail is in [SECURITY.md](../SECURITY.md).
   While it is on, clicks on named controls, typing, filling fields, picking options, opening ordinary addresses
   and new tabs, grouping tabs and drags run without a card, in attached tabs and background task tabs alike.
   Buttons whose label reads like submit, send, pay or delete, or like confirm, place order, book, donate,
-  sign out, unsubscribe, accept, share, follow or vote, or that show a price (the same words are checked in
+  sign out, unsubscribe, accept, share, follow, vote, bid, join, unlock, tip or rent, or that show a price (the same words are checked in
   the Latin-script languages the extension ships, and any click or drag on a control whose name uses another
   script, such as Cyrillic, Arabic, Chinese, Japanese, Korean, Thai or Devanagari, always asks), a click on a control Hermes cannot name or at bare
   page coordinates (it cannot tell what is there), the Enter key, paste, switching or closing tabs, dialogs,
@@ -77,8 +77,9 @@ The technical detail is in [SECURITY.md](../SECURITY.md).
   again as the page shows it now and checks the switch again for every step of a batch, so a button that has
   since turned into Submit, or a switch you just turned off, brings the card back; when the browser cannot
   read the control again (Firefox), the card stays. A click or drag that runs without a card presses only when
-  the point under the pointer is that control (or inside it); if something else covers it, nothing is pressed
-  and the card comes back. Everything that is blocked stays blocked. A red **YOLO** chip
+  the point under the pointer is that control (or inside it, with no other control in between) and its label,
+  read again right before the press, is still ordinary; if something else covers it or it was renamed, nothing is
+  pressed and the card comes back. Everything that is blocked stays blocked. A red **YOLO** chip
   sits in the panel header and the toolbar icon reads YOLO; one click on the chip turns it off. The switch is
   kept in the browser's session storage only, so closing the browser or reloading or updating the extension
   turns it off, and neither Hermes, the gateway nor a page can read or set it. Page text can still try to
