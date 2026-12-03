@@ -394,6 +394,7 @@ export default Object.freeze({
   "browser_control.unsupported": "Hermes-Steuerung ist bei diesem Hermes nicht verfügbar",
   "browser_control.unsupported_detail": "Dafür ist ein Hermes mit Steuerung über die Browsererweiterung nötig.",
   "browser_control.status_on": "An",
+  "browser_control.status_caption": "Status",
   "browser_control.stop": "Stoppen",
   "browser_control.task_set": "Aufgabensatz",
   "browser_control.this_tab": "Dieser Tab",

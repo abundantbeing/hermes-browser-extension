@@ -394,6 +394,7 @@ export default Object.freeze({
   "browser_control.unsupported": "O controle do Hermes não está disponível neste Hermes",
   "browser_control.unsupported_detail": "É preciso um Hermes com controle pela extensão do navegador.",
   "browser_control.status_on": "Ligado",
+  "browser_control.status_caption": "Status",
   "browser_control.stop": "Parar",
   "browser_control.task_set": "Conjunto de tarefas",
   "browser_control.this_tab": "Esta aba",

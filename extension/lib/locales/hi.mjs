@@ -394,6 +394,7 @@ export default Object.freeze({
   "browser_control.unsupported": "इस Hermes पर Hermes नियंत्रण उपलब्ध नहीं है",
   "browser_control.unsupported_detail": "इसके लिए ब्राउज़र एक्सटेंशन नियंत्रण वाला Hermes चाहिए।",
   "browser_control.status_on": "चालू",
+  "browser_control.status_caption": "स्थिति",
   "browser_control.stop": "रोकें",
   "browser_control.task_set": "कार्य सेट",
   "browser_control.this_tab": "यह टैब",

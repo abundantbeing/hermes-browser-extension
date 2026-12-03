@@ -394,6 +394,7 @@ export default Object.freeze({
   "browser_control.unsupported": "Điều khiển Hermes không khả dụng trên Hermes này",
   "browser_control.unsupported_detail": "Cần một Hermes hỗ trợ điều khiển qua tiện ích mở rộng trình duyệt.",
   "browser_control.status_on": "Bật",
+  "browser_control.status_caption": "Trạng thái",
   "browser_control.stop": "Dừng",
   "browser_control.task_set": "Tập tác vụ",
   "browser_control.this_tab": "Tab này",

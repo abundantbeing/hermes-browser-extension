@@ -394,6 +394,7 @@ export default Object.freeze({
   "browser_control.unsupported": "تحكم Hermes غير متاح في هذا الـ Hermes",
   "browser_control.unsupported_detail": "يتطلب Hermes يدعم التحكم عبر إضافة المتصفح.",
   "browser_control.status_on": "تشغيل",
+  "browser_control.status_caption": "الحالة",
   "browser_control.stop": "إيقاف",
   "browser_control.task_set": "مجموعة المهام",
   "browser_control.this_tab": "هذا التبويب",
