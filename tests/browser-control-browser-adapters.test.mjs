@@ -1048,6 +1048,57 @@ test('Chromium click reports obscured when another element covers the point and 
   assert.deepEqual(await adapter.execute('browser_click', { ref: '@e1' }, context), { status: 'clicked' });
 });
 
+test('Chromium exactTarget click presses nothing unless the point is on the checked control', async () => {
+  const { createChromiumCdpAdapter } = await adaptersModule();
+  const chromium = chromiumApis();
+  let hits = [];
+  chromium.handlers['DOM.getNodeForLocation'] = () => ({ backendNodeId: hits.length ? hits.shift() : 44 });
+  chromium.handlers['DOM.resolveNode'] = ({ backendNodeId }) => ({ object: { objectId: `object-${backendNodeId}` } });
+  chromium.handlers['Runtime.callFunctionOn'] = ({ arguments: [hit] }) => ({ result: { value: hit.objectId === 'object-50' } });
+  const adapter = createChromiumCdpAdapter({ browserApi: chromium.api });
+  const context = { scope, signal: openSignal(), target: clickTarget, exactTarget: true };
+  const pressed = () => mouseEvents(chromium.calls).filter((event) => event.type === 'mousePressed').length;
+
+  hits = [99];
+  await assert.rejects(adapter.execute('browser_click', { ref: '@e1' }, context), { code: 'yolo_target_unverified' });
+  assert.equal(mouseEvents(chromium.calls).length, 0, 'a Pay button covering the control is never touched');
+
+  hits = [44, 44, 99];
+  await assert.rejects(adapter.execute('browser_click', { ref: '@e1' }, context), { code: 'yolo_target_unverified' });
+  assert.equal(pressed(), 0, 'a cover that slides in after the pointer moved is not pressed');
+
+  chromium.handlers['DOM.getNodeForLocation'] = () => { throw new Error('hit test unavailable'); };
+  await assert.rejects(adapter.execute('browser_click', { ref: '@e1' }, context), { code: 'yolo_target_unverified' });
+  await assert.rejects(adapter.execute('browser_click', { x: 5, y: 5 }, { scope, signal: openSignal(), exactTarget: true }), { code: 'yolo_target_unverified' });
+  assert.equal(pressed(), 0);
+
+  chromium.handlers['DOM.getNodeForLocation'] = () => ({ backendNodeId: 50 });
+  assert.deepEqual(await adapter.execute('browser_click', { ref: '@e1' }, context), { status: 'clicked' }, 'a child of the control is the control');
+  assert.equal(pressed(), 1);
+  chromium.handlers['DOM.getNodeForLocation'] = () => ({ backendNodeId: 99 });
+  assert.deepEqual(
+    await adapter.execute('browser_click', { ref: '@e1' }, { scope, signal: openSignal(), target: clickTarget }),
+    { status: 'clicked', obscured: true },
+    'an approved click keeps today\'s behaviour',
+  );
+});
+
+test('Chromium exactTarget drag drops nothing on a control covering the destination', async () => {
+  const { createChromiumCdpAdapter } = await adaptersModule();
+  const chromium = chromiumApis();
+  chromium.handlers['DOM.getNodeForLocation'] = ({ x }) => ({ backendNodeId: x === 20 ? 44 : 99 });
+  chromium.handlers['DOM.getBoxModel'] = ({ backendNodeId }) => (backendNodeId === 44
+    ? { model: { content: [10, 20, 30, 20, 30, 40, 10, 40] } }
+    : { model: { content: [100, 20, 120, 20, 120, 40, 100, 40] } });
+  chromium.handlers['DOM.resolveNode'] = ({ backendNodeId }) => ({ object: { objectId: `object-${backendNodeId}` } });
+  chromium.handlers['Runtime.callFunctionOn'] = () => ({ result: { value: false } });
+  const adapter = createChromiumCdpAdapter({ browserApi: chromium.api });
+  await assert.rejects(adapter.execute('browser_drag', { ref: '@e1', to_ref: '@e2' }, {
+    scope, signal: openSignal(), target: clickTarget, destination: { backendDOMNodeId: 45 }, exactTarget: true,
+  }), { code: 'yolo_target_unverified' });
+  assert.equal(mouseEvents(chromium.calls).filter((event) => event.type === 'mousePressed').length, 0);
+});
+
 test('Chromium click never fails because the hit test failed', async () => {
   const { createChromiumCdpAdapter } = await adaptersModule();
   const chromium = chromiumApis();

@@ -1334,6 +1334,36 @@ function createChromiumCdpAdapter({
     }
   }
 
+  async function hitInsideTarget(send, signal, backendNodeId, hitNodeId) {
+    if (!Number.isInteger(backendNodeId) || backendNodeId <= 0) return false;
+    if (!Number.isInteger(hitNodeId) || hitNodeId <= 0) return false;
+    if (hitNodeId === backendNodeId) return true;
+    try {
+      const targetObject = String((await send('DOM.resolveNode', { backendNodeId }))?.object?.objectId || '');
+      const hitObject = String((await send('DOM.resolveNode', { backendNodeId: hitNodeId }))?.object?.objectId || '');
+      if (!targetObject || !hitObject) return false;
+      const contained = await send('Runtime.callFunctionOn', {
+        objectId: targetObject,
+        functionDeclaration: CONTAINS_NODE_FUNCTION,
+        arguments: [{ objectId: hitObject }],
+        returnByValue: true,
+      });
+      return contained?.result?.value === true;
+    } catch (error) {
+      if (abortError(signal)) throw error;
+      return false;
+    }
+  }
+
+  async function assertExactHit(send, signal, backendNodeId, hitNodeId) {
+    if (!(await hitInsideTarget(send, signal, backendNodeId, hitNodeId))) {
+      throw codedError(
+        'yolo_target_unverified',
+        'Hermes could not confirm that the point under the pointer is the checked control, so nothing was pressed without approval.',
+      );
+    }
+  }
+
   // Where a frame stands in the page, from what the browser itself reports (never from page script, which a
   // page can answer for): the addresses of the documents from the outermost child frame down to it, and the
   // element that owns the innermost one (0 for the page itself).
@@ -1999,7 +2029,9 @@ function createChromiumCdpAdapter({
     return url;
   }
 
-  async function runWithSession(action, args, scope, signal, target, destination, { allowLocalDocuments = false, expectedFocus = null } = {}) {
+  async function runWithSession(action, args, scope, signal, target, destination, {
+    allowLocalDocuments = false, expectedFocus = null, exactTarget = false,
+  } = {}) {
     return withSession(scope, signal, async (session) => {
       const { send, enable } = session;
       const framing = action === 'browser_snapshot' ? {} : await assertFramedTargetsReadable(send, enable, signal, { target, destination });
@@ -2019,7 +2051,10 @@ function createChromiumCdpAdapter({
           await enable('DOM');
           point = await nodeCenter(send, backendNodeId);
           hitNodeId = await checkedHit(send, enable, signal, point, framing.target);
+          if (exactTarget) await assertExactHit(send, signal, backendNodeId, hitNodeId);
           obscured = await pointIsObscured(send, signal, backendNodeId, hitNodeId);
+        } else if (exactTarget) {
+          await assertExactHit(send, signal, backendNodeId, 0);
         } else {
           point = pointForArgs(args);
           hitNodeId = await checkedHit(send, enable, signal, point, undefined);
@@ -2044,9 +2079,11 @@ function createChromiumCdpAdapter({
         // The checks above ran page script, which can move things. The frame under the point is judged again as
         // the last step before the pointer moves, and once more before it presses, with nothing of ours running
         // in the page in between.
-        await checkedHit(send, enable, signal, point, backendNodeId > 0 ? framing.target : undefined);
+        const moveHit = await checkedHit(send, enable, signal, point, backendNodeId > 0 ? framing.target : undefined);
+        if (exactTarget) await assertExactHit(send, signal, backendNodeId, moveHit);
         await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point, button: 'none', buttons: 0 });
-        await checkedHit(send, enable, signal, point, backendNodeId > 0 ? framing.target : undefined);
+        const pressHit = await checkedHit(send, enable, signal, point, backendNodeId > 0 ? framing.target : undefined);
+        if (exactTarget) await assertExactHit(send, signal, backendNodeId, pressHit);
         await pressAndRelease(session, point, modifierFields, async () => {
           await send('Input.dispatchMouseEvent', { type: 'mousePressed', ...point, button: 'left', buttons: 1, clickCount: 1, ...modifierFields });
         }, async () => {
@@ -2067,12 +2104,14 @@ function createChromiumCdpAdapter({
         const destinationNodeId = Number(destination?.backendDOMNodeId);
         if (!Number.isInteger(destinationNodeId) || destinationNodeId <= 0) throw new Error('The destination ref has no DOM node.');
         const destinationPoint = await nodeCenter(send, destinationNodeId);
-        await checkedHit(send, enable, signal, destinationPoint, framing.destination);
+        const destinationHit = await checkedHit(send, enable, signal, destinationPoint, framing.destination);
+        if (exactTarget && action === 'browser_drag') await assertExactHit(send, signal, destinationNodeId, destinationHit);
         // Scrolling to the destination can move the source, so its point is read again (without scrolling back,
         // which could undo the destination's scroll) and judged right before the press. A source that is now
         // covered by another element is not pressed: the approval was for the source ref, not for what sits there.
         const pressPoint = quadCenter(await send('DOM.getBoxModel', { backendNodeId: sourceNodeId }));
         const pressHit = await checkedHit(send, enable, signal, pressPoint, framing.target);
+        if (exactTarget) await assertExactHit(send, signal, sourceNodeId, pressHit);
         if (await pointIsObscured(send, signal, sourceNodeId, pressHit)) {
           throw new Error('The drag source moved or was covered after scrolling to the destination, so nothing was pressed. Take a new snapshot and try again.');
         }
@@ -2262,7 +2301,7 @@ function createChromiumCdpAdapter({
 
   async function execute(action, args = {}, {
     scope = {}, signal, target = null, destination = null, leasedTabIds = [], ownedTabIds = [], currentWindowId = null,
-    allowLocalDocuments = false, expectedFocus = null,
+    allowLocalDocuments = false, expectedFocus = null, exactTarget = false,
   } = {}) {
     if (!contract.actions.includes(action)) throw new Error(`Action ${action} is not supported by the Chromium adapter.`);
     assertNotAborted(signal);
@@ -2302,7 +2341,9 @@ function createChromiumCdpAdapter({
     }
     if (action === 'browser_navigate') return navigate(args, scope, signal);
     if (action === 'browser_back') return goBack(scope, signal);
-    return runWithSession(action, args, scope, signal, target, destination, { allowLocalDocuments, expectedFocus });
+    return runWithSession(action, args, scope, signal, target, destination, {
+      allowLocalDocuments, expectedFocus, exactTarget: exactTarget === true,
+    });
   }
 
   // Waits for the page to react to an action. Never throws: any failure is
