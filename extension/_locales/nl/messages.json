@@ -1543,6 +1543,10 @@
     "message": "Wacht",
     "description": "Runtime interface message browser_control.state_waiting"
   },
+  "runtime_browser_control_status_caption": {
+    "message": "Status",
+    "description": "Runtime interface message browser_control.status_caption"
+  },
   "runtime_browser_control_status_on": {
     "message": "Aan",
     "description": "Runtime interface message browser_control.status_on"
