@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createControllerConnector } from '../extension/lib/controller-connector.mjs';
-import { CONTROLLER_ROUTES } from '../extension/lib/controller-protocol.mjs';
+import { CONTROLLER_ROUTES, CONTROLLER_SOCKET_REFUSED_PREFIX } from '../extension/lib/controller-protocol.mjs';
 
 const PLUGIN_REGISTER = 'http://127.0.0.1:8642/api/plugins/hermes-browser-extension/control/register';
 const CORE_REGISTER = 'http://127.0.0.1:8642/v1/browser-control/register';
@@ -57,8 +57,27 @@ test('a socket the gateway refuses after a successful register names the origin 
   });
 });
 
-test('without a known origin the hint names the placeholder form', async () => {
-  await assert.rejects(connectWith(1006, { extensionOrigin: '' }), /chrome-extension:\/\/<extension-id>/);
+test('a Firefox origin is kept, never replaced by a Chromium one', async () => {
+  const origin = 'moz-extension://5b1c0f5e-3a35-4c3c-9d0b-5f6f3b1b9a11';
+  await assert.rejects(connectWith(1006, { extensionOrigin: origin }), (error) => {
+    assert.ok(error.message.includes(origin));
+    assert.doesNotMatch(error.message, /chrome-extension/);
+    return true;
+  });
+});
+
+test('without a known origin the hint says so instead of guessing a browser', async () => {
+  for (const extensionOrigin of ['', 'https://example.test', undefined]) {
+    await assert.rejects(connectWith(1006, { extensionOrigin }), (error) => {
+      assert.match(error.message, /Add this extension's origin to API_SERVER_CORS_ORIGINS/);
+      assert.doesNotMatch(error.message, /chrome-extension|moz-extension/);
+      return true;
+    });
+  }
+});
+
+test('the refusal message starts with the prefix the panel recognizes', async () => {
+  await assert.rejects(connectWith(1006, { extensionOrigin: ORIGIN }), (error) => error.message.startsWith(CONTROLLER_SOCKET_REFUSED_PREFIX));
 });
 
 test('a socket that closes with another code keeps its own message', async () => {
