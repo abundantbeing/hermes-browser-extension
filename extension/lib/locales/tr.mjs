@@ -1970,6 +1970,8 @@ export default Object.freeze({
   "settings.save.saved_connected": "Kaydedildi. Hermes bağlı.",
   "settings.save.saved_offline": "Kaydedildi, ancak Hermes’e ulaşılamadı: {detail}",
   "settings.save.failed": "Kaydedilmedi: {detail}",
+  "settings.test.connected": "Bağlantı çalışıyor. Hermes yanıt verdi.",
+  "settings.test.failed": "Bağlantı testi başarısız oldu: {detail}",
   "settings.save.ports_invalid": "Aracı portları, virgülle ayrılmış 1 ile 65535 arasında sayılar olmalıdır.",
   "settings.save.sources_invalid": "Bu model kaynağı adresleri geçerli değil: {sources}",
   "projects.tab.label": "Oturum görünümü",

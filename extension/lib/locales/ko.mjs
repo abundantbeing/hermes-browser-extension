@@ -1970,6 +1970,8 @@ export default Object.freeze({
   "settings.save.saved_connected": "저장했습니다. Hermes에 연결되어 있습니다.",
   "settings.save.saved_offline": "저장했지만 Hermes에 연결할 수 없습니다: {detail}",
   "settings.save.failed": "저장하지 못했습니다: {detail}",
+  "settings.test.connected": "연결이 정상입니다. Hermes가 응답했습니다.",
+  "settings.test.failed": "연결 테스트에 실패했습니다: {detail}",
   "settings.save.ports_invalid": "에이전트 포트는 1~65535 사이의 숫자여야 하며 쉼표로 구분합니다.",
   "settings.save.sources_invalid": "다음 모델 소스 주소가 올바르지 않습니다: {sources}",
   "projects.tab.label": "세션 보기",

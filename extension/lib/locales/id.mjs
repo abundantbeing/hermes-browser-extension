@@ -1970,6 +1970,8 @@ export default Object.freeze({
   "settings.save.saved_connected": "Tersimpan. Hermes terhubung.",
   "settings.save.saved_offline": "Tersimpan, tetapi Hermes tidak dapat dijangkau: {detail}",
   "settings.save.failed": "Tidak tersimpan: {detail}",
+  "settings.test.connected": "Koneksi berfungsi. Hermes menjawab.",
+  "settings.test.failed": "Uji koneksi gagal: {detail}",
   "settings.save.ports_invalid": "Port agen harus berupa angka dari 1 sampai 65535, dipisahkan koma.",
   "settings.save.sources_invalid": "Alamat sumber model ini tidak valid: {sources}",
   "projects.tab.label": "Tampilan sesi",

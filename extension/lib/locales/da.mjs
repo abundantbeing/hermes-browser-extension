@@ -1970,6 +1970,8 @@ export default Object.freeze({
   "settings.save.saved_connected": "Gemt. Hermes er forbundet.",
   "settings.save.saved_offline": "Gemt, men Hermes kunne ikke nås: {detail}",
   "settings.save.failed": "Ikke gemt: {detail}",
+  "settings.test.connected": "Forbindelsen virker. Hermes svarede.",
+  "settings.test.failed": "Forbindelsestesten mislykkedes: {detail}",
   "settings.save.ports_invalid": "Agentporte skal være tal fra 1 til 65535, adskilt af kommaer.",
   "settings.save.sources_invalid": "Disse modelkildeadresser er ikke gyldige: {sources}",
   "projects.tab.label": "Sessionsvisning",

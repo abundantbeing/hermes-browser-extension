@@ -1970,6 +1970,8 @@ export default Object.freeze({
   "settings.save.saved_connected": "บันทึกแล้ว Hermes เชื่อมต่ออยู่",
   "settings.save.saved_offline": "บันทึกแล้ว แต่ไม่สามารถเชื่อมต่อ Hermes ได้: {detail}",
   "settings.save.failed": "ยังไม่ได้บันทึก: {detail}",
+  "settings.test.connected": "การเชื่อมต่อใช้งานได้ Hermes ตอบกลับแล้ว",
+  "settings.test.failed": "การทดสอบการเชื่อมต่อล้มเหลว: {detail}",
   "settings.save.ports_invalid": "พอร์ตของเอเจนต์ต้องเป็นตัวเลขตั้งแต่ 1 ถึง 65535 คั่นด้วยจุลภาค",
   "settings.save.sources_invalid": "ที่อยู่แหล่งโมเดลเหล่านี้ไม่ถูกต้อง: {sources}",
   "projects.tab.label": "มุมมองเซสชัน",

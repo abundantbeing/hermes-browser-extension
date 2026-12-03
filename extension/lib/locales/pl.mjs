@@ -1970,6 +1970,8 @@ export default Object.freeze({
   "settings.save.saved_connected": "Zapisano. Hermes jest połączony.",
   "settings.save.saved_offline": "Zapisano, ale nie udało się połączyć z Hermes: {detail}",
   "settings.save.failed": "Nie zapisano: {detail}",
+  "settings.test.connected": "Połączenie działa. Hermes odpowiedział.",
+  "settings.test.failed": "Test połączenia nie powiódł się: {detail}",
   "settings.save.ports_invalid": "Porty agentów muszą być liczbami od 1 do 65535, oddzielonymi przecinkami.",
   "settings.save.sources_invalid": "Te adresy źródeł modeli są nieprawidłowe: {sources}",
   "projects.tab.label": "Widok sesji",

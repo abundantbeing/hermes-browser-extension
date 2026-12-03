@@ -1970,6 +1970,8 @@ export default Object.freeze({
   "settings.save.saved_connected": "تم الحفظ. Hermes متصل.",
   "settings.save.saved_offline": "تم الحفظ، لكن تعذّر الوصول إلى Hermes: {detail}",
   "settings.save.failed": "لم يتم الحفظ: {detail}",
+  "settings.test.connected": "الاتصال يعمل. ردّ Hermes.",
+  "settings.test.failed": "فشل اختبار الاتصال: {detail}",
   "settings.save.ports_invalid": "يجب أن تكون منافذ الوكلاء أرقامًا من 1 إلى 65535، مفصولة بفواصل.",
   "settings.save.sources_invalid": "عناوين مصادر النماذج هذه غير صالحة: {sources}",
   "projects.tab.label": "عرض الجلسات",

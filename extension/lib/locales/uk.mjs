@@ -1970,6 +1970,8 @@ export default Object.freeze({
   "settings.save.saved_connected": "Збережено. Hermes підключено.",
   "settings.save.saved_offline": "Збережено, але зв’язатися з Hermes не вдалося: {detail}",
   "settings.save.failed": "Не збережено: {detail}",
+  "settings.test.connected": "З'єднання працює. Hermes відповів.",
+  "settings.test.failed": "Перевірка з'єднання не вдалася: {detail}",
   "settings.save.ports_invalid": "Порти агентів мають бути числами від 1 до 65535, розділеними комами.",
   "settings.save.sources_invalid": "Ці адреси джерел моделей недійсні: {sources}",
   "projects.tab.label": "Вигляд сеансів",

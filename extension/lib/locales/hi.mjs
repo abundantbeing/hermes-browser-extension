@@ -1970,6 +1970,8 @@ export default Object.freeze({
   "settings.save.saved_connected": "सहेज लिया गया। Hermes से कनेक्ट है।",
   "settings.save.saved_offline": "सहेज लिया गया, लेकिन Hermes तक पहुँचा नहीं जा सका: {detail}",
   "settings.save.failed": "सहेजा नहीं गया: {detail}",
+  "settings.test.connected": "कनेक्शन काम कर रहा है। Hermes ने जवाब दिया।",
+  "settings.test.failed": "कनेक्शन टेस्ट विफल रहा: {detail}",
   "settings.save.ports_invalid": "एजेंट पोर्ट 1 से 65535 तक की संख्याएँ होने चाहिए, अल्पविराम से अलग किए हुए।",
   "settings.save.sources_invalid": "ये मॉडल स्रोत पते मान्य नहीं हैं: {sources}",
   "projects.tab.label": "सत्र दृश्य",

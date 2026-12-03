@@ -1970,6 +1970,8 @@ export default Object.freeze({
   "settings.save.saved_connected": "Salvato. Hermes è connesso.",
   "settings.save.saved_offline": "Salvato, ma Hermes non è raggiungibile: {detail}",
   "settings.save.failed": "Non salvato: {detail}",
+  "settings.test.connected": "La connessione funziona. Hermes ha risposto.",
+  "settings.test.failed": "Test di connessione non riuscito: {detail}",
   "settings.save.ports_invalid": "Le porte degli agenti devono essere numeri da 1 a 65535, separati da virgole.",
   "settings.save.sources_invalid": "Questi indirizzi di origine dei modelli non sono validi: {sources}",
   "projects.tab.label": "Vista delle sessioni",

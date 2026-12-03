@@ -1970,6 +1970,8 @@ export default Object.freeze({
   "settings.save.saved_connected": "Đã lưu. Hermes đã kết nối.",
   "settings.save.saved_offline": "Đã lưu, nhưng không thể kết nối tới Hermes: {detail}",
   "settings.save.failed": "Chưa lưu: {detail}",
+  "settings.test.connected": "Kết nối hoạt động. Hermes đã phản hồi.",
+  "settings.test.failed": "Kiểm tra kết nối thất bại: {detail}",
   "settings.save.ports_invalid": "Cổng của tác tử phải là số từ 1 đến 65535, phân tách bằng dấu phẩy.",
   "settings.save.sources_invalid": "Các địa chỉ nguồn mô hình này không hợp lệ: {sources}",
   "projects.tab.label": "Chế độ xem phiên",
