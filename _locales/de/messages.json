@@ -3176,7 +3176,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "Hermes auf einem anderen Computer, einem Server oder Hermes Cloud? Wähle die manuelle Einrichtung, um diese Verbindung einzurichten.",
+    "message": "Wenn sich “Stellen Sie eine Verbindung zu Hermes her” nicht koppeln lässt oder Hermes auf einem anderen Computer oder einem Server läuft, wähle Manuelle Einrichtung und gib Adresse und API-Schlüssel ein. Für Hermes Cloud wähle Manuelle Einrichtung, dann Hermes Cloud, und öffne den Tab deines angemeldeten Agenten; ein API-Schlüssel ist nicht nötig.",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {

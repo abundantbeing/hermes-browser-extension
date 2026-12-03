@@ -3176,7 +3176,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "هل يعمل Hermes على جهاز آخر أو خادم أو Hermes Cloud؟ اختر الإعداد اليدوي لإعداد هذا الاتصال.",
+    "message": "إذا تعذّر الاقتران عبر “تواصل مع Hermes”، أو كان Hermes يعمل على جهاز كمبيوتر آخر أو خادم، فاختر الإعداد اليدوي وأدخل عنوانه ومفتاح API. أما Hermes Cloud، فاختر الإعداد اليدوي ثم Hermes Cloud، وافتح علامة تبويب الوكيل الذي سجّلت الدخول إليه؛ لا حاجة إلى مفتاح API.",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {

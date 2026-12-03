@@ -1933,7 +1933,7 @@ export default Object.freeze({
   "onboarding.connect.later": "Später verbinden",
   "onboarding.connect.connected": "Mit Hermes verbunden",
   "onboarding.connect.not_paired": "Noch nicht verbunden",
-  "onboarding.connect.other_hint": "Hermes auf einem anderen Computer, einem Server oder Hermes Cloud? Wähle die manuelle Einrichtung, um diese Verbindung einzurichten.",
+  "onboarding.connect.other_hint": "Wenn sich “Stellen Sie eine Verbindung zu Hermes her” nicht koppeln lässt oder Hermes auf einem anderen Computer oder einem Server läuft, wähle Manuelle Einrichtung und gib Adresse und API-Schlüssel ein. Für Hermes Cloud wähle Manuelle Einrichtung, dann Hermes Cloud, und öffne den Tab deines angemeldeten Agenten; ein API-Schlüssel ist nicht nötig.",
   "onboarding.preview.user": "Diese Seite zusammenfassen",
   "onboarding.preview.lead": "Drei Dinge fallen auf dieser Seite auf.",
   "onboarding.preview.point_1": "Sie lädt doppelt so schnell",

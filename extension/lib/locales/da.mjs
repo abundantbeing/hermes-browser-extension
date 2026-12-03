@@ -1933,7 +1933,7 @@ export default Object.freeze({
   "onboarding.connect.later": "Forbind senere",
   "onboarding.connect.connected": "Forbundet til Hermes",
   "onboarding.connect.not_paired": "Ikke forbundet endnu",
-  "onboarding.connect.other_hint": "Kører Hermes på en anden computer, en server eller Hermes Cloud? Vælg manuel opsætning for at sætte den forbindelse op.",
+  "onboarding.connect.other_hint": "Hvis “Opret forbindelse til Hermes” ikke kan parre, eller hvis Hermes kører på en anden computer eller en server, så vælg Manuel opsætning og indtast dens adresse og API-nøgle. Til Hermes Cloud vælger du Manuel opsætning, derefter Hermes Cloud, og åbner fanen med din agent, hvor du er logget ind; der skal ikke bruges en API-nøgle.",
   "onboarding.preview.user": "Opsummer denne side",
   "onboarding.preview.lead": "Tre ting skiller sig ud på denne side.",
   "onboarding.preview.point_1": "Den indlæses dobbelt så hurtigt",

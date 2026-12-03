@@ -3176,7 +3176,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "Hermes อยู่บนคอมพิวเตอร์เครื่องอื่น เซิร์ฟเวอร์ หรือ Hermes Cloud ใช่ไหม เลือกการตั้งค่าด้วยตนเองเพื่อตั้งค่าการเชื่อมต่อนั้น",
+    "message": "หาก “เชื่อมต่อกับ Hermes” จับคู่ไม่สำเร็จ หรือ Hermes ทำงานบนคอมพิวเตอร์เครื่องอื่นหรือเซิร์ฟเวอร์ ให้เลือกการตั้งค่าด้วยตนเอง แล้วกรอกที่อยู่และคีย์ API สำหรับ Hermes Cloud ให้เลือกการตั้งค่าด้วยตนเอง แล้วเลือก Hermes Cloud และเปิดแท็บเอเจนต์ที่ลงชื่อเข้าใช้แล้ว ไม่ต้องใช้คีย์ API",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {

@@ -3176,7 +3176,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "Hermes başka bir bilgisayarda, bir sunucuda veya Hermes Cloud'da mı? O bağlantıyı kurmak için Elle kurulum'u seçin.",
+    "message": "“Hermes'e bağlanın” eşleşemiyorsa ya da Hermes başka bir bilgisayarda veya bir sunucuda çalışıyorsa, Manuel kurulum seçin ve adresini ile API anahtarını girin. Hermes Cloud için Manuel kurulum, ardından Hermes Cloud seçin ve oturum açılmış ajan sekmenizi açın; API anahtarı gerekmez.",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {

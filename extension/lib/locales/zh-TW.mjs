@@ -1933,7 +1933,7 @@ export default Object.freeze({
   "onboarding.connect.later": "稍後連線",
   "onboarding.connect.connected": "已連線至 Hermes",
   "onboarding.connect.not_paired": "尚未連線",
-  "onboarding.connect.other_hint": "Hermes 在另一台電腦、伺服器或 Hermes Cloud 上？選擇「手動設定」來設定該連線。",
+  "onboarding.connect.other_hint": "如果 “連線到 Hermes” 無法配對，或 Hermes 執行於另一台電腦或伺服器，請選擇手動設定，並輸入它的位址與 API 金鑰。使用 Hermes Cloud 時，請選擇手動設定，再選 Hermes Cloud，然後開啟已登入的代理程式分頁；不需要 API 金鑰。",
   "onboarding.preview.user": "摘要這個頁面",
   "onboarding.preview.lead": "這個頁面有三點值得注意。",
   "onboarding.preview.point_1": "載入速度快一倍",
