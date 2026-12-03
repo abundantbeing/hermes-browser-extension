@@ -106,11 +106,14 @@ There are four steps. Step 1 happens on the machine that runs Hermes; the rest h
 
 Hermes serves the API the extension talks to once `API_SERVER_KEY` is set. It refuses a key shorter than 16 characters, even on `127.0.0.1`.
 
-1. Check whether a key is already set:
+1. Check whether a key is already set, and how long it is:
 
    ```bash
    hermes config get API_SERVER_KEY
+   hermes config get API_SERVER_KEY --raw | tr -d '\n' | wc -c
    ```
+
+   The first command masks the value (`99e9...674b`, or `***` for a short one), so it can tell you only whether a key exists: `Config key not set: API_SERVER_KEY` means none. The second prints the real length without printing the key, and a usable key is 16 or more. On PowerShell, `(hermes config get API_SERVER_KEY --raw).Trim().Length` does the same.
 
 2. If the value is missing or shorter than 16 characters, set one:
 

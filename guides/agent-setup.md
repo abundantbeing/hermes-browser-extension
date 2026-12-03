@@ -21,9 +21,12 @@ For Hermes Cloud, skip to the [connection guide's Hermes Cloud section](./connec
 
 ```bash
 hermes config get API_SERVER_KEY
+hermes config get API_SERVER_KEY --raw | tr -d '\n' | wc -c
 ```
 
-Reuse the key when `hermes config get API_SERVER_KEY` already returns 16 or more characters. Only set a new one when the key is missing, too short, or the person asked to rotate it; warn them that rotation invalidates every other client still on the old key.
+The first command masks the value (`99e9...674b`, or `***` for a short one): it shows only whether a key exists (`Config key not set: API_SERVER_KEY` means none), never its length. The second prints the real length without printing the key. On PowerShell, use `(hermes config get API_SERVER_KEY --raw).Trim().Length`.
+
+Reuse the key when that length is 16 or more. Only set a new one when the key is missing, too short, or the person asked to rotate it; warn them that rotation invalidates every other client still on the old key.
 
 If it is unset or shorter than 16 characters, set one and restart the gateway:
 
