@@ -3176,7 +3176,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "Hvis “Opret forbindelse til Hermes” ikke kan parre, eller hvis Hermes kører på en anden computer, en server eller Hermes Cloud, så vælg Manuel opsætning og indtast adressen og API-nøglen selv.",
+    "message": "Hvis “Opret forbindelse til Hermes” ikke kan parre, eller hvis Hermes kører på en anden computer eller en server, så vælg Manuel opsætning og indtast dens adresse og API-nøgle. Til Hermes Cloud vælger du Manuel opsætning, derefter Hermes Cloud, og åbner fanen med din agent, hvor du er logget ind; der skal ikke bruges en API-nøgle.",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {

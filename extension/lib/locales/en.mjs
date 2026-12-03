@@ -1933,7 +1933,7 @@ export default Object.freeze({
   "onboarding.connect.later": "Connect later",
   "onboarding.connect.connected": "Connected to Hermes",
   "onboarding.connect.not_paired": "Not connected yet",
-  "onboarding.connect.other_hint": "If “Connect to Hermes” cannot pair, or Hermes runs on another computer, a server or Hermes Cloud, choose “Manual setup” and enter the address and API key yourself.",
+  "onboarding.connect.other_hint": "If “Connect to Hermes” cannot pair, or Hermes runs on another computer or a server, choose “Manual setup” and enter its address and API key. For Hermes Cloud, choose “Manual setup”, then “Hermes Cloud”, and open your signed-in agent tab; no API key is needed.",
   "onboarding.preview.user": "Summarise this page",
   "onboarding.preview.lead": "Three things stand out on this page.",
   "onboarding.preview.point_1": "It loads twice as fast",

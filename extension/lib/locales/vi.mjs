@@ -1933,7 +1933,7 @@ export default Object.freeze({
   "onboarding.connect.later": "Kết nối sau",
   "onboarding.connect.connected": "Đã kết nối với Hermes",
   "onboarding.connect.not_paired": "Chưa kết nối",
-  "onboarding.connect.other_hint": "Nếu “Kết nối với Hermes” không ghép nối được, hoặc Hermes chạy trên máy tính khác, máy chủ hay Hermes Cloud, hãy chọn Thiết lập thủ công và tự nhập địa chỉ cùng khóa API.",
+  "onboarding.connect.other_hint": "Nếu “Kết nối với Hermes” không ghép nối được, hoặc Hermes chạy trên máy tính khác hay máy chủ, hãy chọn Thiết lập thủ công và nhập địa chỉ cùng khóa API của nó. Với Hermes Cloud, hãy chọn Thiết lập thủ công, rồi Hermes Cloud, và mở thẻ tác tử đã đăng nhập của bạn; không cần khóa API.",
   "onboarding.preview.user": "Tóm tắt trang này",
   "onboarding.preview.lead": "Có ba điểm nổi bật trên trang này.",
   "onboarding.preview.point_1": "Tải nhanh gấp đôi",

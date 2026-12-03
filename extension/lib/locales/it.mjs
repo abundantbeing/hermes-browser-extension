@@ -1933,7 +1933,7 @@ export default Object.freeze({
   "onboarding.connect.later": "Connetti più tardi",
   "onboarding.connect.connected": "Connesso a Hermes",
   "onboarding.connect.not_paired": "Non ancora connesso",
-  "onboarding.connect.other_hint": "Se “Connettersi a Hermes” non riesce ad associarsi, oppure Hermes gira su un altro computer, un server o Hermes Cloud, scegli Configurazione manuale e inserisci tu l'indirizzo e la chiave API.",
+  "onboarding.connect.other_hint": "Se “Connettersi a Hermes” non riesce ad associarsi, oppure Hermes gira su un altro computer o un server, scegli Configurazione manuale e inserisci l'indirizzo e la chiave API. Per Hermes Cloud, scegli Configurazione manuale, poi Hermes Cloud, e apri la scheda del tuo agente con l'accesso effettuato; non serve alcuna chiave API.",
   "onboarding.preview.user": "Riassumi questa pagina",
   "onboarding.preview.lead": "Tre cose risaltano in questa pagina.",
   "onboarding.preview.point_1": "Si carica due volte più velocemente",

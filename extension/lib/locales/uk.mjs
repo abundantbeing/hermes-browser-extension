@@ -1933,7 +1933,7 @@ export default Object.freeze({
   "onboarding.connect.later": "Підключити пізніше",
   "onboarding.connect.connected": "Підключено до Hermes",
   "onboarding.connect.not_paired": "Ще не підключено",
-  "onboarding.connect.other_hint": "Якщо “Підключитися до Hermes” не вдається спарувати, або Hermes працює на іншому комп'ютері, сервері чи в Hermes Cloud, виберіть Ручне налаштування й введіть адресу та ключ API самостійно.",
+  "onboarding.connect.other_hint": "Якщо “Підключитися до Hermes” не вдається спарувати, або Hermes працює на іншому комп'ютері чи сервері, виберіть Ручне налаштування й введіть його адресу та ключ API. Для Hermes Cloud виберіть Ручне налаштування, потім Hermes Cloud, і відкрийте вкладку агента, у якому ви ввійшли; ключ API не потрібен.",
   "onboarding.preview.user": "Стисло перекажи цю сторінку",
   "onboarding.preview.lead": "На цій сторінці вирізняються три речі.",
   "onboarding.preview.point_1": "Вона завантажується вдвічі швидше",

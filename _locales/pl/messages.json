@@ -3176,7 +3176,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "Jeśli “Połącz się z Hermes” nie może się sparować albo Hermes działa na innym komputerze, serwerze lub w Hermes Cloud, wybierz Konfiguracja ręczna i wpisz adres oraz klucz API samodzielnie.",
+    "message": "Jeśli “Połącz się z Hermes” nie może się sparować albo Hermes działa na innym komputerze lub serwerze, wybierz Konfiguracja ręczna i wpisz jego adres oraz klucz API. W przypadku Hermes Cloud wybierz Konfiguracja ręczna, potem Hermes Cloud, i otwórz kartę zalogowanego agenta; klucz API nie jest potrzebny.",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {

@@ -3176,7 +3176,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "Se “Connettersi a Hermes” non riesce ad associarsi, oppure Hermes gira su un altro computer, un server o Hermes Cloud, scegli Configurazione manuale e inserisci tu l'indirizzo e la chiave API.",
+    "message": "Se “Connettersi a Hermes” non riesce ad associarsi, oppure Hermes gira su un altro computer o un server, scegli Configurazione manuale e inserisci l'indirizzo e la chiave API. Per Hermes Cloud, scegli Configurazione manuale, poi Hermes Cloud, e apri la scheda del tuo agente con l'accesso effettuato; non serve alcuna chiave API.",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {

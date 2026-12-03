@@ -3176,7 +3176,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "如果 “连接到 Hermes” 无法配对，或者 Hermes 运行在另一台电脑、服务器或 Hermes Cloud 上，请选择手动设置，并自行输入地址和 API 密钥。",
+    "message": "如果 “连接到 Hermes” 无法配对，或者 Hermes 运行在另一台电脑或服务器上，请选择手动设置，并输入它的地址和 API 密钥。使用 Hermes Cloud 时，请选择手动设置，再选 Hermes Cloud，然后打开已登录的智能体标签页；无需 API 密钥。",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {

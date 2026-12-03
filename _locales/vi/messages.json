@@ -3176,7 +3176,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "Nếu “Kết nối với Hermes” không ghép nối được, hoặc Hermes chạy trên máy tính khác, máy chủ hay Hermes Cloud, hãy chọn Thiết lập thủ công và tự nhập địa chỉ cùng khóa API.",
+    "message": "Nếu “Kết nối với Hermes” không ghép nối được, hoặc Hermes chạy trên máy tính khác hay máy chủ, hãy chọn Thiết lập thủ công và nhập địa chỉ cùng khóa API của nó. Với Hermes Cloud, hãy chọn Thiết lập thủ công, rồi Hermes Cloud, và mở thẻ tác tử đã đăng nhập của bạn; không cần khóa API.",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {

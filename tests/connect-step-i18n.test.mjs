@@ -121,3 +121,22 @@ test('the Connect step hint tells local users too that Manual setup is the way o
     assert.ok(hint.includes(catalog['ui.connect.to.hermes']), `${locale.id} names the Connect button as it is labelled`);
   }
 });
+
+test('the Connect step hint keeps the address and API key for API connections and gives Hermes Cloud its signed-in tab', async () => {
+  const english = await loadLocaleMessages('en');
+  const hint = english['onboarding.connect.other_hint'];
+  const sentences = hint.split(/(?<=\.)\s+/);
+  const keySentence = sentences.find((sentence) => /address and API key/.test(sentence));
+  assert.ok(keySentence, 'one sentence asks for the address and API key');
+  assert.doesNotMatch(keySentence, /Hermes Cloud/, 'Hermes Cloud is not told to enter an address or API key');
+  const cloudSentence = sentences.find((sentence) => /Hermes Cloud/.test(sentence));
+  assert.ok(cloudSentence, 'Hermes Cloud gets its own steps');
+  assert.match(cloudSentence, /signed-in agent tab/);
+  assert.match(cloudSentence, /no API key/);
+  for (const locale of SUPPORTED_LOCALES) {
+    const catalog = await loadLocaleMessages(locale.id);
+    const localized = catalog['onboarding.connect.other_hint'];
+    assert.ok(localized.includes(catalog['ui.manual.setup']), `${locale.id} names Manual setup as it is labelled`);
+    assert.ok(localized.includes(catalog['ui.hermes.cloud.preview']), `${locale.id} names the Hermes Cloud mode as it is labelled`);
+  }
+});

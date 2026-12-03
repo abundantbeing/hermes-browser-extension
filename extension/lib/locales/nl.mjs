@@ -1933,7 +1933,7 @@ export default Object.freeze({
   "onboarding.connect.later": "Later verbinden",
   "onboarding.connect.connected": "Verbonden met Hermes",
   "onboarding.connect.not_paired": "Nog niet verbonden",
-  "onboarding.connect.other_hint": "Als “Maak verbinding met Hermes” niet kan koppelen, of Hermes op een andere computer, een server of Hermes Cloud draait, kies dan Handmatige installatie en voer het adres en de API-sleutel zelf in.",
+  "onboarding.connect.other_hint": "Als “Maak verbinding met Hermes” niet kan koppelen, of Hermes op een andere computer of een server draait, kies dan Handmatige installatie en voer het adres en de API-sleutel in. Kies voor Hermes Cloud Handmatige installatie, dan Hermes Cloud, en open het tabblad van je ingelogde agent; een API-sleutel is niet nodig.",
   "onboarding.preview.user": "Vat deze pagina samen",
   "onboarding.preview.lead": "Drie dingen vallen op deze pagina op.",
   "onboarding.preview.point_1": "Hij laadt twee keer zo snel",
