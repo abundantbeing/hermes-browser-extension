@@ -11,8 +11,12 @@ export const TEST_CONNECTION_LABEL_KEYS = Object.freeze({
 const STARTUP_IDLE_LABEL_KEY = 'ui.test.connection.f7dafbab';
 
 export function testConnectionButtonLabelKey(state, { startup = false } = {}) {
-  if (state === 'idle' && startup) return STARTUP_IDLE_LABEL_KEY;
-  return TEST_CONNECTION_LABEL_KEYS[state] || TEST_CONNECTION_LABEL_KEYS.idle;
+  switch (state) {
+    case 'testing': return TEST_CONNECTION_LABEL_KEYS.testing;
+    case 'online': return TEST_CONNECTION_LABEL_KEYS.online;
+    case 'failed': return TEST_CONNECTION_LABEL_KEYS.failed;
+    default: return startup ? STARTUP_IDLE_LABEL_KEY : TEST_CONNECTION_LABEL_KEYS.idle;
+  }
 }
 
 // The note a finished test leaves. A failure names the actual reason when the test
