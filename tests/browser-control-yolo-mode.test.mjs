@@ -207,7 +207,8 @@ test('YOLO mode keeps asking for checkout, account and public buttons the approv
     'Sign out', 'Log out', 'Sign up', 'Cancel subscription', 'Unsubscribe', 'Accept all', 'I agree', 'Authorize app',
     'Grant access', 'Allow', 'Share', 'Archive', 'Leave group', 'Block user', 'Complete', 'Finish', 'Proceed',
     'Enroll', 'Redeem', 'Renew', 'Upgrade plan', 'Deactivate', 'Follow', 'Like', 'Vote', 'Discard draft', 'Empty trash',
-    'Erase', 'Withdraw', 'Continue - $49.99', '€12,00', 'Total 1,200 USD', 'Pay 120 TRY', 'EUR 5', '1.200,50 DKK', 'Lanjutkan - Rp. 50.000', '199,- kr.', '25.– CHF',
+    'Erase', 'Withdraw', 'Place bid', 'Bid now', 'Join Premium', 'Unlock chapter', 'Tip creator', 'Pledge', 'Sponsor',
+    'Rent movie', 'Hire now', 'Top up', 'Top-up balance', 'Continue - $49.99', '€12,00', 'Total 1,200 USD', 'Pay 120 TRY', 'EUR 5', '1.200,50 DKK', 'Lanjutkan - Rp. 50.000', '199,- kr.', '25.– CHF',
   ]) {
     const target = { role: 'button', name };
     assert.deepEqual(applyYoloMode(policy, { action: 'browser_click', target, live: { target }, enabled: true }), policy, name);
@@ -234,6 +235,11 @@ test('YOLO mode keeps asking for buy, pay and delete buttons in the languages He
     'Acquista ora', 'Paga', 'Elimina', 'Prenota', 'Finalizar compra', 'Excluir', 'Sair',
     'Bestellen', 'Betalen', 'Verwijderen', 'Uitloggen', 'Køb nu', 'Betal', 'Slet', 'Log ud',
     'Kup teraz', 'Zapłać', 'Usuń', 'Wyloguj', 'Satın al', 'Öde', 'Sipariş ver', 'Sil',
+    'Bieten', 'Gebot abgeben', 'Beitreten', 'Freischalten', 'Trinkgeld geben', 'Mieten', 'Aufladen',
+    'Enchérir', 'Rejoindre', 'Débloquer', 'Louer', 'Recharger', 'Pujar', 'Unirse', 'Desbloquear', 'Alquilar', 'Recargar',
+    'Sblocca', 'Noleggia', 'Ricarica', 'Dar lance', 'Alugar', 'Recarregar', 'Bieden', 'Ontgrendelen', 'Huren', 'Opwaarderen',
+    'Byd', 'Lås op', 'Lej', 'Licytuj', 'Dołącz', 'Odblokuj', 'Wynajmij', 'Doładuj', 'Teklif ver', 'Kilidi aç', 'Kirala',
+    'Gabung', 'Sewa', 'Isi ulang', 'Đấu giá', 'Mở khóa', 'Nạp tiền', 'Thuê',
     'Beli sekarang', 'Bayar', 'Hapus', 'Keluar', 'Mua ngay', 'Thanh toán', 'Đặt hàng', 'Xóa',
     '199 kr', '49 zł', 'Rp 50.000', '120 ₺', '99.000 ₫',
     'Оплатить', 'Купить', 'Оплатити', '購入する', '支付', '결제', 'ادفع', 'ชำระเงิน', 'भुगतान करें',

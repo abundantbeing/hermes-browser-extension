@@ -330,7 +330,7 @@ export const YOLO_MODE_ALLOWED_APPROVALS = new Map([
   ['browser_drag', Object.freeze(['drag-action'])],
 ]);
 
-const YOLO_CONSEQUENTIAL_RE = /\b(?:confirm|purchase|order|book|reserve|donate|sign.?out|log.?out|sign.?up|register|cancel|unsubscribe|accept|agree|authori[sz]e|grant|allow|share|archive|leave|block|report|complete|finish|finali[sz]e|proceed|enrol+|claim|redeem|renew|upgrade|downgrade|activate|deactivate|follow|unfollow|like|vote|rsvp|discard|empty|erase|wipe|trash|destroy|terminate|withdraw|deposit)\b/i;
+const YOLO_CONSEQUENTIAL_RE = /\b(?:confirm|purchase|order|book|reserve|donate|sign.?out|log.?out|sign.?up|register|cancel|unsubscribe|accept|agree|authori[sz]e|grant|allow|share|archive|leave|block|report|complete|finish|finali[sz]e|proceed|enrol+|claim|redeem|renew|upgrade|downgrade|activate|deactivate|follow|unfollow|like|vote|rsvp|discard|empty|erase|wipe|trash|destroy|terminate|withdraw|deposit|bid|bids|join|unlock|tip|pledge|sponsor|rent|hire|top.?up)\b/i;
 const YOLO_CURRENCY_CODES = 'usd|eur|gbp|jpy|dkk|sek|nok|chf|cad|aud|pln|try|idr|vnd|brl|inr|rub|uah|krw|cny|thb|kr\\.?|zł|rp';
 const YOLO_PRICE_RE = new RegExp(
   `[$€£¥₹₩₽¢₺₫₴฿]|\\p{N}[\\p{N}.,'\\s]*[-–—.,:]*\\s*(?:${YOLO_CURRENCY_CODES})(?![\\p{L}\\p{N}])|(?<![\\p{L}\\p{N}])(?:${YOLO_CURRENCY_CODES})[.:]?\\s*\\p{N}`,
@@ -350,6 +350,17 @@ const YOLO_LOCAL_CONSEQUENTIAL_RE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${[
   'køb', 'bestil', 'betal', 'slet', 'bekræft', 'log ud', 'udgiv',
   'kup', 'kupuję', 'zamów', 'zamawiam', 'zapłać', 'płacę', 'usuń', 'wyślij', 'potwierdź', 'zarezerwuj', 'wyloguj', 'subskrybuj', 'opublikuj',
   'satın al', 'öde', 'ödeme', 'sipariş\\p{L}*', 'sil', 'gönder', 'onayla', 'rezervasyon', 'çıkış yap', 'abone ol', 'yayınla',
+  'biet\\p{L}*', 'gebot\\p{L}*', 'beitreten', 'freischalt\\p{L}*', 'trinkgeld', 'miet\\p{L}*', 'aufladen',
+  'enchér\\p{L}*', 'rejoindre', 'débloqu\\p{L}*', 'pourboire', 'louer', 'recharg\\p{L}*',
+  'puj\\p{L}*', 'unirse', 'desbloque\\p{L}*', 'propina', 'alquil\\p{L}*', 'recarg\\p{L}*',
+  'unisciti', 'sblocca', 'mancia', 'noleggi\\p{L}*', 'ricaric\\p{L}*',
+  'dar lance', 'lance', 'gorjeta', 'alug\\p{L}*', 'recarreg\\p{L}*',
+  'bieden', 'bod', 'lid worden', 'ontgrendel\\p{L}*', 'fooi', 'huren', 'opwaarder\\p{L}*',
+  'byd', 'bud', 'bliv medlem', 'lås op', 'drikkepenge', 'lej', 'lej\\p{L}*',
+  'licytuj', 'dołącz', 'odblokuj', 'napiwek', 'wynajmij', 'doładuj',
+  'teklif ver', 'katıl', 'kilidi aç', 'bahşiş', 'kirala', 'bakiye yükle',
+  'tawar', 'gabung', 'buka kunci', 'sewa', 'isi ulang',
+  'đấu giá', 'tham gia', 'mở khóa', 'mở khoá', 'tiền boa', 'thuê', 'nạp tiền',
   'beli', 'bayar', 'pesan', 'hapus', 'kirim', 'konfirmasi', 'keluar', 'langganan', 'terbitkan',
   'mua', 'thanh toán', 'đặt hàng', 'đặt chỗ', 'đặt phòng', 'xóa', 'xoá', 'gửi', 'xác nhận', 'đăng xuất', 'đăng ký',
 ].join('|')})(?![\\p{L}\\p{N}])`, 'iu');
@@ -368,6 +379,11 @@ function yoloProtectedTarget(node) {
 
 function yoloUnreadablePress(node) {
   return Boolean(node) && YOLO_NON_LATIN_LETTER_RE.test(accessibleName(node));
+}
+
+export function yoloPressStillOrdinary(node) {
+  if (!node || typeof node !== 'object' || !accessibleName(node)) return false;
+  return !yoloProtectedTarget(node) && !yoloUnreadablePress(node);
 }
 
 export function yoloModeCandidate(policy, action = '') {
