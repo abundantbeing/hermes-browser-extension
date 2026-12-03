@@ -337,7 +337,7 @@ test('setup fills the panel after the startup screen settles, with no chat chrom
   assert.match(open, /includeConnect = !isConnected\(\)/, 'a paired panel, or a rerun from Settings once paired, skips Connect');
   assert.match(open, /getBoundingClientRect/, 'the logo flies up from the startup screen');
   assert.match(js, /onConnect: \(\) => \{\s*connectToHermes\(\)/, 'the Connect step pairs through the same code as the pop-up');
-  assert.match(js, /onManualSetup: \(\) => openSettingsDialog\(\{ pane: 'connections' \}\)/, 'Manual setup opens Settings > Connections');
+  assert.match(js, /onManualSetup: \(\) => openSettingsDialog\(\{ pane: 'connections', field: 'apiKeyInput' \}\)/, 'Manual setup opens Settings > Connections at the API key field');
 });
 
 test('Skip and finish both mark setup done and play the way into the chat', () => {
@@ -506,7 +506,7 @@ test('the panel never opens Settings over setup after a failed Connect, and open
   assert.equal(inSetup.failure, 'The reason.');
   assert.deepEqual(inSetup.renders, ['render'], 'setup redraws with the reason');
   const outside = run(false);
-  assert.deepEqual(JSON.parse(JSON.stringify(outside.opened)), [{ pane: 'connections' }], 'the pop-up path still opens Settings > Connections');
+  assert.deepEqual(JSON.parse(JSON.stringify(outside.opened)), [{ pane: 'connections', field: 'apiKeyInput' }], 'the pop-up path opens Settings > Connections at the API key field');
   assert.equal(outside.failure, '');
 });
 
@@ -549,4 +549,11 @@ test('the failed Connect step is drawn with the error edge and an emphasised Man
   const css = fs.readFileSync(new URL('../extension/sidepanel.css', import.meta.url), 'utf8');
   assert.match(css, /\.onboarding-connect\.is-failed \{ border-color: var\(--startup-error\); \}/);
   assert.match(css, /\.onboarding-connect\.is-failed \[data-onboarding-manual\] \{[^}]*font-weight: 600;/);
+});
+
+test('Settings scrolls a requested field into view only when it is shown, so a hidden field cannot swallow the focus', () => {
+  const js = fs.readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
+  const show = js.match(/function showSettingsPane\([\s\S]*?\n\}\n/)?.[0] || '';
+  assert.match(show, /if \(fieldEl && paneEl\.contains\(fieldEl\) && !fieldEl\.closest\('\[hidden\]'\)\) \{[\s\S]*?scrollIntoView\(\{ block: 'center'[\s\S]*?fieldEl\.focus\(/);
+  assert.match(show, /paneEl\.querySelector\('\.settings-pane-title'\)\?\.focus/, 'a hidden field falls back to the pane title');
 });
