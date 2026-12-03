@@ -1,7 +1,8 @@
 import { validateBrowserControlUrl } from './browser-control-safety.mjs';
-import { CONTROLLER_SESSION_PENDING, CONTROLLER_UNSUPPORTED_GATEWAY } from './controller-protocol.mjs';
+import { CONTROLLER_SESSION_PENDING, CONTROLLER_SOCKET_REFUSED_PREFIX, CONTROLLER_UNSUPPORTED_GATEWAY } from './controller-protocol.mjs';
 import { isGatewayAuthRejection, isGatewayControlKeyUnconfigured, isMissingGatewayCredential } from './connection-modes.mjs';
 
+const SOCKET_REFUSED_DETAIL = "Hermes refused the Control connection. Add this extension's origin to API_SERVER_CORS_ORIGINS in the Hermes .env and restart the gateway. Settings > Support diagnostics > Copy Diagnostics lists the origin.";
 const CONTROL_SCOPES = new Set(['this-tab', 'selected-tabs', 'task-set']);
 
 const ACTION_LABELS = Object.freeze({
@@ -218,6 +219,8 @@ export function browserControlView({ settings = {}, status = {}, activeTab = nul
     } else if (failure?.reason === 'connect_failed' && isGatewayAuthRejection(failure.detail)) {
       canAuthorize = true;
       detail = "Hermes rejected this browser's saved control token. Authorize again to restore control.";
+    } else if (failure?.reason === 'connect_failed' && String(failure?.detail || '').startsWith(CONTROLLER_SOCKET_REFUSED_PREFIX)) {
+      detail = SOCKET_REFUSED_DETAIL;
     } else if (failure?.reason === 'connect_failed' && failure?.detail) {
       detail = `Could not reach the controller. ${String(failure.detail).slice(0, 140)}`;
     }
