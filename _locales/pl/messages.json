@@ -4451,6 +4451,14 @@
     "message": "Te adresy źródeł modeli są nieprawidłowe: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
   },
+  "runtime_settings_test_connected": {
+    "message": "Połączenie działa. Hermes odpowiedział.",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "Test połączenia nie powiódł się: {detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
   "runtime_settings_transcript_auto": {
     "message": "Automatycznie",
     "description": "Runtime interface message settings.transcript.auto"

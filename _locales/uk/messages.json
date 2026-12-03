@@ -4451,6 +4451,14 @@
     "message": "Ці адреси джерел моделей недійсні: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
   },
+  "runtime_settings_test_connected": {
+    "message": "З'єднання працює. Hermes відповів.",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "Перевірка з'єднання не вдалася: {detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
   "runtime_settings_transcript_auto": {
     "message": "Автоматично",
     "description": "Runtime interface message settings.transcript.auto"

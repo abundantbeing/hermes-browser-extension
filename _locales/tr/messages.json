@@ -4451,6 +4451,14 @@
     "message": "Bu model kaynağı adresleri geçerli değil: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
   },
+  "runtime_settings_test_connected": {
+    "message": "Bağlantı çalışıyor. Hermes yanıt verdi.",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "Bağlantı testi başarısız oldu: {detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
   "runtime_settings_transcript_auto": {
     "message": "Otomatik",
     "description": "Runtime interface message settings.transcript.auto"
