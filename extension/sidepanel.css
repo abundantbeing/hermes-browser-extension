@@ -1939,11 +1939,19 @@ body.startup-active .startup-actions #startupConnectButton:not([hidden]):focus-v
   gap: 6px;
   min-width: 0;
 }
+/* The Status readout moves below the title when both do not fit on one line
+   (narrow panel, large text, long labels such as Russian); the title never shrinks to nothing. */
 .browser-control-title-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 6px 12px;
+  min-width: 0;
+}
+.browser-control-title-row > h5 {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .browser-control-kicker {color: var(--hermes-accent);
   font: 500 calc(16px * var(--hermes-text-zoom, 1))/1.25 var(--hermes-font-display);
@@ -1953,8 +1961,11 @@ body.startup-active .startup-actions #startupConnectButton:not([hidden]):focus-v
   line-height: var(--hermes-display-line-height, 1.25);}
 .browser-control-status {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 4px 8px;
+  max-width: 100%;
+  min-width: 0;
 }
 .browser-control-status-caption {
   color: var(--hermes-muted);
