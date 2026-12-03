@@ -371,6 +371,7 @@ export default Object.freeze({
   "browser_control.unsupported": "此 Hermes 不支持 Hermes 控制",
   "browser_control.unsupported_detail": "需要支持浏览器扩展控制的 Hermes。",
   "browser_control.status_on": "开启",
+  "browser_control.status_caption": "状态",
   "browser_control.stop": "停止",
   "browser_control.task_set": "任务集",
   "browser_control.this_tab": "此标签页",

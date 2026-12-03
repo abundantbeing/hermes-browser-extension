@@ -394,6 +394,7 @@ export default Object.freeze({
   "browser_control.unsupported": "この Hermes では Hermes の制御は利用できません",
   "browser_control.unsupported_detail": "ブラウザ拡張機能による制御に対応した Hermes が必要です。",
   "browser_control.status_on": "オン",
+  "browser_control.status_caption": "状態",
   "browser_control.stop": "停止",
   "browser_control.task_set": "タスクセット",
   "browser_control.this_tab": "このタブ",

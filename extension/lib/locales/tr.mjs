@@ -394,6 +394,7 @@ export default Object.freeze({
   "browser_control.unsupported": "Hermes Kontrolü bu Hermes'te kullanılamıyor",
   "browser_control.unsupported_detail": "Tarayıcı uzantısı kontrolünü destekleyen bir Hermes gerekir.",
   "browser_control.status_on": "Açık",
+  "browser_control.status_caption": "Durum",
   "browser_control.stop": "Durdur",
   "browser_control.task_set": "Görev seti",
   "browser_control.this_tab": "Bu sekme",

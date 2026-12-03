@@ -394,6 +394,7 @@ export default Object.freeze({
   "browser_control.unsupported": "Sterowanie Hermes nie jest dostępne w tym Hermes",
   "browser_control.unsupported_detail": "Wymaga Hermes ze sterowaniem przez rozszerzenie przeglądarki.",
   "browser_control.status_on": "Włączone",
+  "browser_control.status_caption": "Stan",
   "browser_control.stop": "Zatrzymaj",
   "browser_control.task_set": "Zestaw zadań",
   "browser_control.this_tab": "Ta karta",

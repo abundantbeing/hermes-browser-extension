@@ -394,6 +394,7 @@ export default Object.freeze({
   "browser_control.unsupported": "Управление Hermes недоступно в этом Hermes",
   "browser_control.unsupported_detail": "Нужен Hermes с управлением через расширение браузера.",
   "browser_control.status_on": "Включено",
+  "browser_control.status_caption": "Состояние",
   "browser_control.stop": "Остановить",
   "browser_control.task_set": "Набор задач",
   "browser_control.this_tab": "Эта вкладка",

@@ -394,6 +394,7 @@ export default Object.freeze({
   "browser_control.unsupported": "การควบคุมของ Hermes ไม่พร้อมใช้งานบน Hermes นี้",
   "browser_control.unsupported_detail": "ต้องใช้ Hermes ที่รองรับการควบคุมผ่านส่วนขยายเบราว์เซอร์",
   "browser_control.status_on": "เปิด",
+  "browser_control.status_caption": "สถานะ",
   "browser_control.stop": "หยุด",
   "browser_control.task_set": "ชุดงาน",
   "browser_control.this_tab": "แท็บนี้",

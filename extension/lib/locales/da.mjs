@@ -394,6 +394,7 @@ export default Object.freeze({
   "browser_control.unsupported": "Hermes-styring er ikke tilgængelig på denne Hermes",
   "browser_control.unsupported_detail": "Det kræver en Hermes med styring via browserudvidelsen.",
   "browser_control.status_on": "Til",
+  "browser_control.status_caption": "Status",
   "browser_control.stop": "Stop",
   "browser_control.task_set": "Opgavesæt",
   "browser_control.this_tab": "Denne fane",
