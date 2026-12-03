@@ -1054,14 +1054,19 @@ test('Chromium exactTarget click presses nothing unless the point is on the chec
   let hits = [];
   chromium.handlers['DOM.getNodeForLocation'] = () => ({ backendNodeId: hits.length ? hits.shift() : 44 });
   chromium.handlers['DOM.resolveNode'] = ({ backendNodeId }) => ({ object: { objectId: `object-${backendNodeId}` } });
-  chromium.handlers['Runtime.callFunctionOn'] = ({ arguments: [hit] }) => ({ result: { value: hit.objectId === 'object-50' } });
+  chromium.handlers['Runtime.callFunctionOn'] = () => ({ result: { value: true } });
+  chromium.handlers['DOM.describeNode'] = ({ backendNodeId, depth }) => (depth === -1 && backendNodeId === 44
+    ? { node: { backendNodeId: 44, nodeName: 'BUTTON', children: [{ backendNodeId: 49, nodeName: 'SPAN', children: [{ backendNodeId: 50, nodeName: '#text' }] }] } }
+    : { node: { backendNodeId, nodeName: 'DIV' } });
   const adapter = createChromiumCdpAdapter({ browserApi: chromium.api });
   const context = { scope, signal: openSignal(), target: clickTarget, exactTarget: true };
   const pressed = () => mouseEvents(chromium.calls).filter((event) => event.type === 'mousePressed').length;
 
   hits = [99];
   await assert.rejects(adapter.execute('browser_click', { ref: '@e1' }, context), { code: 'yolo_target_unverified' });
-  assert.equal(mouseEvents(chromium.calls).length, 0, 'a Pay button covering the control is never touched');
+  assert.equal(mouseEvents(chromium.calls).length, 0, 'a Pay button covering the control is never touched, even when page script says it is inside');
+  const subtreeReads = chromium.calls.filter((call) => call[2] === 'DOM.describeNode' && call[3].depth === -1);
+  assert.deepEqual(subtreeReads[0][3], { backendNodeId: 44, depth: -1, pierce: true });
 
   hits = [44, 44, 99];
   await assert.rejects(adapter.execute('browser_click', { ref: '@e1' }, context), { code: 'yolo_target_unverified' });
@@ -1076,6 +1081,7 @@ test('Chromium exactTarget click presses nothing unless the point is on the chec
   assert.deepEqual(await adapter.execute('browser_click', { ref: '@e1' }, context), { status: 'clicked' }, 'a child of the control is the control');
   assert.equal(pressed(), 1);
   chromium.handlers['DOM.getNodeForLocation'] = () => ({ backendNodeId: 99 });
+  chromium.handlers['Runtime.callFunctionOn'] = () => ({ result: { value: false } });
   assert.deepEqual(
     await adapter.execute('browser_click', { ref: '@e1' }, { scope, signal: openSignal(), target: clickTarget }),
     { status: 'clicked', obscured: true },
@@ -1091,7 +1097,7 @@ test('Chromium exactTarget drag drops nothing on a control covering the destinat
     ? { model: { content: [10, 20, 30, 20, 30, 40, 10, 40] } }
     : { model: { content: [100, 20, 120, 20, 120, 40, 100, 40] } });
   chromium.handlers['DOM.resolveNode'] = ({ backendNodeId }) => ({ object: { objectId: `object-${backendNodeId}` } });
-  chromium.handlers['Runtime.callFunctionOn'] = () => ({ result: { value: false } });
+  chromium.handlers['Runtime.callFunctionOn'] = () => ({ result: { value: true } });
   const adapter = createChromiumCdpAdapter({ browserApi: chromium.api });
   await assert.rejects(adapter.execute('browser_drag', { ref: '@e1', to_ref: '@e2' }, {
     scope, signal: openSignal(), target: clickTarget, destination: { backendDOMNodeId: 45 }, exactTarget: true,

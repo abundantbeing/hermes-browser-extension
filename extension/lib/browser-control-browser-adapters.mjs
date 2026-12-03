@@ -1339,16 +1339,17 @@ function createChromiumCdpAdapter({
     if (!Number.isInteger(hitNodeId) || hitNodeId <= 0) return false;
     if (hitNodeId === backendNodeId) return true;
     try {
-      const targetObject = String((await send('DOM.resolveNode', { backendNodeId }))?.object?.objectId || '');
-      const hitObject = String((await send('DOM.resolveNode', { backendNodeId: hitNodeId }))?.object?.objectId || '');
-      if (!targetObject || !hitObject) return false;
-      const contained = await send('Runtime.callFunctionOn', {
-        objectId: targetObject,
-        functionDeclaration: CONTAINS_NODE_FUNCTION,
-        arguments: [{ objectId: hitObject }],
-        returnByValue: true,
-      });
-      return contained?.result?.value === true;
+      const root = (await send('DOM.describeNode', { backendNodeId, depth: -1, pierce: true }))?.node;
+      const stack = root ? [root] : [];
+      while (stack.length) {
+        const node = stack.pop();
+        if (Number(node?.backendNodeId) === hitNodeId) return true;
+        for (const key of ['children', 'shadowRoots', 'pseudoElements']) {
+          if (Array.isArray(node?.[key])) stack.push(...node[key]);
+        }
+        if (node?.contentDocument) stack.push(node.contentDocument);
+      }
+      return false;
     } catch (error) {
       if (abortError(signal)) throw error;
       return false;
