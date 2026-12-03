@@ -73,7 +73,9 @@ The technical detail is in [SECURITY.md](../SECURITY.md).
   like a password, card or code field still ask. Before it skips a card, the extension reads the target control
   again as the page shows it now and checks the switch again for every step of a batch, so a button that has
   since turned into Submit, or a switch you just turned off, brings the card back; when the browser cannot
-  read the control again (Firefox), the card stays. Everything that is blocked stays blocked. A red **YOLO** chip
+  read the control again (Firefox), the card stays. A click or drag that runs without a card presses only when
+  the point under the pointer is that control (or inside it); if something else covers it, nothing is pressed
+  and the card comes back. Everything that is blocked stays blocked. A red **YOLO** chip
   sits in the panel header and the toolbar icon reads YOLO; one click on the chip turns it off. The switch is
   kept in the browser's session storage only, so closing the browser or reloading or updating the extension
   turns it off, and neither Hermes, the gateway nor a page can read or set it. Page text can still try to
