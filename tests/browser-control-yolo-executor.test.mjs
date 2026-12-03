@@ -33,18 +33,23 @@ function frame(action, args = {}, overrides = {}) {
   };
 }
 
-function setup({ readYoloMode, live = null, describe = true } = {}) {
+function setup({ readYoloMode, live = null, describe = true, covered = false } = {}) {
   const approvals = createBrowserControlApprovalStore({ now: () => 5_000 });
   const refs = createBrowserControlRefStore();
   refs.replace({ ...scope, nodes: NODES });
   const effects = [];
   const described = [];
+  const contexts = [];
   const liveNodes = new Map(NODES.map((node) => [node.backendDOMNodeId, { role: node.role, name: node.name }]));
   for (const [id, node] of Object.entries(live || {})) liveNodes.set(Number(id), node);
   const adapter = {
     contract: { enabled: true, actions: ['browser_batch', 'browser_click', 'browser_type', 'browser_navigate', 'browser_press', 'browser_snapshot'] },
     inspect: async () => ({ currentUrl: 'https://example.test/start', hasUnsavedContent: false, focused: { role: 'textbox', name: 'Query' } }),
-    execute: async (action) => {
+    execute: async (action, _args, context = {}) => {
+      if (action !== 'browser_snapshot') contexts.push({ action, exactTarget: context.exactTarget === true });
+      if (covered && context.exactTarget === true) {
+        throw Object.assign(new Error('covered'), { code: 'yolo_target_unverified' });
+      }
       if (action === 'browser_snapshot') return { title: 'After', url: 'https://example.test/start', text: '', nodes: NODES };
       effects.push(action);
       return { completed: true };
@@ -63,7 +68,7 @@ function setup({ readYoloMode, live = null, describe = true } = {}) {
     now: () => 5_000,
     ...(readYoloMode === undefined ? {} : { readYoloMode }),
   });
-  return { approvals, executor, effects, described };
+  return { approvals, executor, effects, described, contexts };
 }
 
 const on = async () => true;
@@ -146,6 +151,33 @@ test('YOLO mode reads the control again before it skips the card, and asks when 
   assert.deepEqual(blind.effects, ['browser_navigate']);
 });
 
+test('a step run without a card asks the adapter to press only the checked control', async () => {
+  const { approvals, executor, contexts } = setup({ readYoloMode: on });
+  for (const command of [frame('browser_click', { ref: '@e1' }), frame('browser_navigate', { url: 'https://example.test/next' })]) {
+    const { running } = await settlesWithoutApproval(executor, approvals, command);
+    assert.equal((await running).ok, true);
+  }
+  assert.deepEqual(contexts, [{ action: 'browser_click', exactTarget: true }, { action: 'browser_navigate', exactTarget: true }]);
+
+  const asked = setup();
+  const attempt = await settlesWithoutApproval(asked.executor, asked.approvals, frame('browser_click', { ref: '@e1' }));
+  asked.approvals.grant(attempt.pending[0]);
+  assert.equal((await attempt.running).ok, true);
+  assert.deepEqual(asked.contexts, [{ action: 'browser_click', exactTarget: false }], 'an approved step keeps today\'s click');
+});
+
+test('a covered control falls back to the Approve once card instead of clicking what covers it', async () => {
+  const { approvals, executor, effects, contexts } = setup({ readYoloMode: on, covered: true });
+  const attempt = await settlesWithoutApproval(executor, approvals, frame('browser_click', { ref: '@e1' }));
+  for (let turn = 0; turn < 20 && !approvals.pending().length; turn += 1) await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(approvals.pending().length, 1, 'the card comes back');
+  assert.deepEqual(effects, []);
+  assert.deepEqual(contexts, [{ action: 'browser_click', exactTarget: true }]);
+  approvals.cancelRequest(approvals.pending()[0].approvalId, 'approval_denied');
+  assert.equal((await attempt.running).ok, false);
+  assert.deepEqual(effects, []);
+});
+
 test('turning YOLO mode off between batch steps brings the card back for the next step', async () => {
   const answers = [true, false];
   const reads = [];
@@ -211,4 +243,49 @@ test('the runtime reads YOLO mode from its own extension reader, never from the 
   assert.equal(await runtimeNavigateWaits(async () => 'true'), 1);
   assert.equal(await runtimeNavigateWaits(async () => { throw new Error('storage unavailable'); }), 1);
   assert.equal(await runtimeNavigateWaits(async () => true), 0);
+});
+
+function coveredChromiumApi() {
+  const mouse = [];
+  const api = chromiumApi();
+  api.debugger.sendCommand = async (_target, method, params = {}) => {
+    if (method === 'Runtime.evaluate') return { result: { value: { currentUrl: 'https://example.test/start', hasUnsavedContent: false } } };
+    if (method === 'Accessibility.getFullAXTree') {
+      return { nodes: [{ nodeId: '1', backendDOMNodeId: 44, role: { value: 'button' }, name: { value: 'Search' }, ignored: false }] };
+    }
+    if (method === 'Accessibility.getPartialAXTree') {
+      return { nodes: [{ nodeId: '1', backendDOMNodeId: 44, role: { value: 'button' }, name: { value: 'Search' }, ignored: false }] };
+    }
+    if (method === 'Page.getFrameTree') return { frameTree: { frame: { id: 'MAIN' } } };
+    if (method === 'DOM.getBoxModel') return { model: { content: [10, 20, 30, 20, 30, 40, 10, 40] } };
+    if (method === 'DOM.getNodeForLocation') return { backendNodeId: 99 };
+    if (method === 'DOM.describeNode') return { node: { nodeName: 'BUTTON' } };
+    if (method === 'DOM.resolveNode') return { object: { objectId: `object-${params.backendNodeId}` } };
+    if (method === 'Runtime.callFunctionOn') return { result: { value: false } };
+    if (method === 'Input.dispatchMouseEvent') mouse.push(params.type);
+    return {};
+  };
+  return { api, mouse };
+}
+
+test('through the real runtime, a Pay button covering a Search control gets the card, not a click', async () => {
+  const { api, mouse } = coveredChromiumApi();
+  const runtime = createBrowserControlRuntime({
+    browserApi: api,
+    product: { id: 'chrome', engine: 'chromium', label: 'Google Chrome' },
+    readYoloMode: async () => true,
+  });
+  const runScope = { ...scope, leaseGeneration: 1 };
+  const settings = { browserControlEnabled: true };
+  const snapshot = await runtime.execute(frame('browser_snapshot'), { scope: runScope }, settings);
+  assert.equal(snapshot.ok, true, JSON.stringify(snapshot.error));
+  const ref = snapshot.result?.nodes?.[0]?.ref || '@e1';
+  const running = runtime.execute({ ...frame('browser_click', { ref }), document_generation: snapshot.result?.document_generation ?? scope.documentGeneration }, { scope: runScope }, settings);
+  for (let turn = 0; turn < 50 && !runtime.approvals.pending().length; turn += 1) await new Promise((resolve) => setTimeout(resolve, 5));
+  assert.equal(runtime.approvals.pending().length, 1, 'the click waits for Approve once');
+  assert.equal(mouse.includes('mousePressed'), false);
+  runtime.approvals.clear();
+  await running;
+  runtime.dispose();
+  assert.equal(mouse.includes('mousePressed'), false);
 });

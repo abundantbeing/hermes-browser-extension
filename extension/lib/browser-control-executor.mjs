@@ -942,7 +942,9 @@ export function createBrowserControlExecutor({
       }
     }
 
-    async function runAction(action, args, { approvalId: stepApprovalId = '', approvalNonce: stepApprovalNonce = '', step = null } = {}) {
+    async function runAction(action, args, {
+      approvalId: stepApprovalId = '', approvalNonce: stepApprovalNonce = '', step = null, yolo: yoloAllowed = true,
+    } = {}) {
       let target = null;
       let destination = null;
       if (['browser_click', 'browser_drag', 'browser_fill', 'browser_hover', 'browser_scroll_to', 'browser_select', 'browser_type'].includes(action) && args.ref) {
@@ -995,7 +997,9 @@ export function createBrowserControlExecutor({
         developerMode: boundedDeveloperMode,
         allowLocalDocuments: Boolean(context?.allowLocalDocuments ?? context?.settings?.allowLocalDocuments),
       });
-      const yolo = await yoloModeReading(classified, { action, target, destination, signal: controller.signal });
+      const yolo = yoloAllowed
+        ? await yoloModeReading(classified, { action, target, destination, signal: controller.signal })
+        : { enabled: false };
       if (controller.signal.aborted) return errorOutcome(terminalCode || 'cancelled', terminalMessage || 'The command was cancelled.');
       const policy = applyYoloMode(classified, { action, target, destination, ...yolo });
       if (policy.risk === BROWSER_CONTROL_RISKS.BLOCKED) {
@@ -1150,19 +1154,29 @@ export function createBrowserControlExecutor({
         artifact = downloaded.artifact;
       }
 
-      const value = await adapter.execute(action, args, {
-        signal: controller.signal,
-        scope,
-        target,
-        destination,
-        deadlineAt,
-        leasedTabIds: [...ownedTabs],
-        ownedTabIds: [...controllerOwnedTabs],
-        currentWindowId: Number(currentWindowId) || null,
-        allowLocalDocuments: Boolean(context?.allowLocalDocuments ?? context?.settings?.allowLocalDocuments),
-        ...(action === 'browser_press' && pageState.focused && !isNavigationPress(args) ? { expectedFocus: pageState.focused } : {}),
-        ...(artifact ? { artifact } : {}),
-      });
+      const skippedCard = policy.reason === 'yolo-mode';
+      let value;
+      try {
+        value = await adapter.execute(action, args, {
+          signal: controller.signal,
+          scope,
+          target,
+          destination,
+          deadlineAt,
+          leasedTabIds: [...ownedTabs],
+          ownedTabIds: [...controllerOwnedTabs],
+          currentWindowId: Number(currentWindowId) || null,
+          allowLocalDocuments: Boolean(context?.allowLocalDocuments ?? context?.settings?.allowLocalDocuments),
+          ...(action === 'browser_press' && pageState.focused && !isNavigationPress(args) ? { expectedFocus: pageState.focused } : {}),
+          ...(artifact ? { artifact } : {}),
+          ...(skippedCard ? { exactTarget: true } : {}),
+        });
+      } catch (error) {
+        if (!skippedCard || error?.code !== 'yolo_target_unverified' || controller.signal.aborted) throw error;
+        return runAction(action, args, {
+          approvalId: stepApprovalId, approvalNonce: stepApprovalNonce, step, yolo: false,
+        });
+      }
       if (controller.signal.aborted) return errorOutcome(terminalCode || 'cancelled', terminalMessage || 'The command was cancelled.');
 
       if (action === 'browser_console') {
