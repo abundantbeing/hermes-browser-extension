@@ -300,7 +300,7 @@ Then press **Test connection** and turn Hermes Control on under **Settings > Per
 
 ## Hermes Control needs the origin
 
-Hermes Control opens a WebSocket to the gateway. Chrome does not apply the extension's header rule to a WebSocket handshake (checked in Chrome for Testing 157 with a service worker and an extension page), so that handshake always carries `Origin: chrome-extension://<id>`, and Hermes answers a bare 403 to an origin it does not list. The side panel then says *Control socket refused* and names the line to add; Chrome's extension error log shows `WebSocket connection … failed: Error during WebSocket handshake: Unexpected response code: 403`. Chat keeps working.
+Hermes Control opens a WebSocket to the gateway. Chrome does not apply the extension's header rule to a WebSocket handshake (checked in Chrome for Testing 157 with a service worker and an extension page), so that handshake always carries `Origin: chrome-extension://<id>`, and Hermes answers a bare 403 to an origin it does not list. The side panel then says Hermes refused the Control connection and to add the extension's origin to `API_SERVER_CORS_ORIGINS` (**Copy Diagnostics** lists it as **Extension origin**); Chrome's extension error log shows `WebSocket connection … failed: Error during WebSocket handshake: Unexpected response code: 403`. Chat keeps working.
 
 Add the extension's origin as described below, restart the gateway, and press **Test connection**. A Hermes Control connection that already had the origin listed is unaffected.
 
