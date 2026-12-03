@@ -38,6 +38,22 @@ hermes gateway restart
 - On native Windows without `openssl`, use the PowerShell lines in the [connection guide](./connection-guide.md#step-1-give-hermes-an-api-key), which turn 32 random bytes into 64 hex characters.
 - `hermes config env-path` shows the `.env` file.
 - Restarting the gateway briefly interrupts every bot and chat on it. **Ask the person before you restart.**
+- Run `hermes gateway status` before the first restart. When it says `Running manually, not as a system service`, the person started the gateway with `hermes gateway run`, and `hermes gateway restart` does not return: it stops that gateway and starts the new one in the foreground of your command, so your shell stays blocked on it. Start it detached instead, and wait for `/health`:
+
+  ```bash
+  # macOS, Linux, WSL
+  old=$(hermes gateway status | grep -o 'PID: [0-9]*' | head -1)
+  nohup hermes gateway run --replace --quiet > /dev/null 2>&1 &
+  for i in $(seq 1 30); do
+    sleep 2
+    now=$(hermes gateway status | grep -o 'PID: [0-9]*' | head -1)
+    [ -n "$now" ] && [ "$now" != "$old" ] && curl -sf http://127.0.0.1:8642/health && break
+  done
+  ```
+
+  The loop waits until the gateway's PID differs from the one before the replace and `/health` answers, so a reply from the old gateway cannot pass for the new one. On native Windows there is no `nohup`: open a second PowerShell window and run `hermes gateway run --replace` there.
+
+  `--replace` stops the running gateway first. The gateway writes its own log under the Hermes home (`logs/gateway.log`), so nothing needs to be redirected to a shared directory such as `/tmp`. With a service (`hermes gateway install`), `hermes gateway restart` returns normally. Every restart in the steps below follows this rule.
 
 Then check the API server:
 

@@ -132,7 +132,7 @@ Hermes serves the API the extension talks to once `API_SERVER_KEY` is set. It re
    curl http://127.0.0.1:8642/health
    ```
 
-   Use `hermes gateway run` instead of `restart` if you run Hermes in the foreground. The `curl` line should answer with a small JSON status.
+   Use `hermes gateway run` instead of `restart` if you run Hermes in the foreground. If `hermes gateway status` says `Running manually, not as a system service`, `restart` stops the running gateway and then keeps running as the new one in your terminal; use `hermes gateway run --replace`, from a second terminal or with `nohup … &`, to swap it without tying up a shell. The `curl` line should answer with a small JSON status.
 
 To read the saved key, run `hermes config get API_SERVER_KEY --raw` in your own terminal. Keep it private; paste it into the extension in step 3.
 
