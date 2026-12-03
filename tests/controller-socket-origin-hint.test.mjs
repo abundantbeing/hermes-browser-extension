@@ -52,7 +52,7 @@ test('a socket the gateway refuses after a successful register names the origin 
     assert.match(error.message, new RegExp(ORIGIN));
     assert.match(error.message, /API_SERVER_CORS_ORIGINS/);
     assert.match(error.message, /restart/i);
-    assert.ok(error.message.length <= 130, `fits the panel's 140 character detail: ${error.message.length}`);
+    assert.ok(error.message.length <= 140, `fits the panel's 140 character detail: ${error.message.length}`);
     return true;
   });
 });
