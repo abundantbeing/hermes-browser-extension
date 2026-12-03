@@ -1523,6 +1523,10 @@
     "message": "Mostrar a aba que o Hermes está usando",
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "O Hermes recusou a conexão do Control. Adicione a origem desta extensão a API_SERVER_CORS_ORIGINS no .env do Hermes e reinicie o gateway. Settings > Support diagnostics > Copy Diagnostics mostra a origem.",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
+  },
   "runtime_browser_control_state_active": {
     "message": "Ativo",
     "description": "Runtime interface message browser_control.state_active"

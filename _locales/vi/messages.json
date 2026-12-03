@@ -1523,6 +1523,10 @@
     "message": "Hiển thị thẻ mà Hermes đang dùng",
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "Hermes đã từ chối kết nối Control. Hãy thêm origin của tiện ích này vào API_SERVER_CORS_ORIGINS trong .env của Hermes rồi khởi động lại gateway. Settings > Support diagnostics > Copy Diagnostics hiển thị origin này.",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
+  },
   "runtime_browser_control_state_active": {
     "message": "Đang hoạt động",
     "description": "Runtime interface message browser_control.state_active"

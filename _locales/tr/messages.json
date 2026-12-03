@@ -1523,6 +1523,10 @@
     "message": "Hermes'in kullandığı sekmeyi göster",
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "Hermes Control bağlantısını reddetti. Bu uzantının origin değerini Hermes'in .env dosyasındaki API_SERVER_CORS_ORIGINS'e ekleyin ve ağ geçidini yeniden başlatın. Origin değeri Settings > Support diagnostics > Copy Diagnostics içinde görünür.",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
+  },
   "runtime_browser_control_state_active": {
     "message": "Etkin",
     "description": "Runtime interface message browser_control.state_active"

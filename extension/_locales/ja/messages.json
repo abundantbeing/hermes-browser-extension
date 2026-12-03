@@ -1523,6 +1523,10 @@
     "message": "Hermes が使用しているタブを表示",
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "Hermes が Control 接続を拒否しました。この拡張機能のオリジンを Hermes の .env にある API_SERVER_CORS_ORIGINS に追加し、ゲートウェイを再起動してください。オリジンは Settings > Support diagnostics > Copy Diagnostics で確認できます。",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
+  },
   "runtime_browser_control_state_active": {
     "message": "アクティブ",
     "description": "Runtime interface message browser_control.state_active"

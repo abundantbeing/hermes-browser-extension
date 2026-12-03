@@ -1523,6 +1523,10 @@
     "message": "Toon het tabblad dat Hermes gebruikt",
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "Hermes heeft de Control-verbinding geweigerd. Voeg de oorsprong van deze extensie toe aan API_SERVER_CORS_ORIGINS in de .env van Hermes en herstart de gateway. Settings > Support diagnostics > Copy Diagnostics toont de oorsprong.",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
+  },
   "runtime_browser_control_state_active": {
     "message": "Actief",
     "description": "Runtime interface message browser_control.state_active"

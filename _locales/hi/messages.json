@@ -1523,6 +1523,10 @@
     "message": "वह टैब दिखाएँ जिसका Hermes उपयोग कर रहा है",
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "Hermes ने Control कनेक्शन अस्वीकार कर दिया। इस एक्सटेंशन का origin Hermes की .env में API_SERVER_CORS_ORIGINS में जोड़ें और गेटवे को पुनः आरंभ करें। Settings > Support diagnostics > Copy Diagnostics में यह origin दिखता है।",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
+  },
   "runtime_browser_control_state_active": {
     "message": "सक्रिय",
     "description": "Runtime interface message browser_control.state_active"
