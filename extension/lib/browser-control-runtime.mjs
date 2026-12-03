@@ -28,6 +28,7 @@ export function createBrowserControlRuntime({
   approvalStore = undefined,
   refStore = undefined,
   artifactClientFactory = undefined,
+  readYoloMode = async () => false,
 } = {}) {
   if (!browserApi?.tabs) throw new TypeError('Browser tabs API is required.');
   const engine = String(product?.engine || '').trim();
@@ -77,6 +78,14 @@ export function createBrowserControlRuntime({
     return disabledStatus('disabled');
   }
 
+  async function yoloModeOn() {
+    try {
+      return (await readYoloMode()) === true;
+    } catch {
+      return false;
+    }
+  }
+
   async function executor(settings = {}) {
     const current = await status(settings);
     if (!current.enabled) return null;
@@ -96,6 +105,7 @@ export function createBrowserControlRuntime({
       artifacts,
       now,
       developerMode: settings?.browserControlDeveloperMode === true,
+      readYoloMode: yoloModeOn,
       cdpPolicy: settings?.browserControlCdpPolicy || null,
     });
   }

@@ -9354,5 +9354,65 @@
   "runtime_webapp_try_again": {
     "message": "Tjek igen",
     "description": "Runtime interface message webapp.try_again"
+  },
+  "runtime_yolo_badge_title": {
+    "message": "Hermes YOLO-tilstand er slået til: almindelige trin kører uden at spørge.",
+    "description": "Runtime interface message yolo.badge_title"
+  },
+  "runtime_yolo_chip": {
+    "message": "YOLO",
+    "description": "Runtime interface message yolo.chip"
+  },
+  "runtime_yolo_chip_title": {
+    "message": "YOLO-tilstand er slået til. Klik for at slå den fra.",
+    "description": "Runtime interface message yolo.chip_title"
+  },
+  "runtime_yolo_dialog_go": {
+    "message": "Kør YOLO",
+    "description": "Runtime interface message yolo.dialog_go"
+  },
+  "runtime_yolo_dialog_skips": {
+    "message": "Intet godkendelseskort for klik, skrivning, udfyldning af felter, valg af muligheder, åbning af sider, nye faner, fanegrupper og træk.",
+    "description": "Runtime interface message yolo.dialog_skips"
+  },
+  "runtime_yolo_dialog_still": {
+    "message": "Spørger stadig ved knapper til at indsende, sende, betale eller slette, Enter, indsæt, skift eller lukning af faner, dialoger, uploads og udviklerværktøjer. Felter til adgangskoder, kort og koder forbliver blokeret.",
+    "description": "Runtime interface message yolo.dialog_still"
+  },
+  "runtime_yolo_dialog_title": {
+    "message": "Slå YOLO-tilstand til?",
+    "description": "Runtime interface message yolo.dialog_title"
+  },
+  "runtime_yolo_help": {
+    "message": "Hermes klikker, skriver, udfylder, vælger muligheder og åbner sider og faner uden at spørge. Indsendelser, betalinger, indsæt, dialoger og følsomme felter spørger stadig eller forbliver blokeret.",
+    "description": "Runtime interface message yolo.help"
+  },
+  "runtime_yolo_kicker": {
+    "message": "YOLO-TILSTAND",
+    "description": "Runtime interface message yolo.kicker"
+  },
+  "runtime_yolo_label": {
+    "message": "Spring godkendelser over for almindelige trin",
+    "description": "Runtime interface message yolo.label"
+  },
+  "runtime_yolo_resets": {
+    "message": "Slår sig selv fra, når browseren lukkes.",
+    "description": "Runtime interface message yolo.resets"
+  },
+  "runtime_yolo_save_error": {
+    "message": "YOLO-tilstand kunne ikke ændres.",
+    "description": "Runtime interface message yolo.save_error"
+  },
+  "runtime_yolo_state_off": {
+    "message": "FRA",
+    "description": "Runtime interface message yolo.state_off"
+  },
+  "runtime_yolo_state_on": {
+    "message": "TIL",
+    "description": "Runtime interface message yolo.state_on"
+  },
+  "runtime_yolo_warning": {
+    "message": "Tekst på siden kan forsøge at styre Hermes (prompt injection). Slå det kun til, mens Hermes arbejder på websteder, du stoler på.",
+    "description": "Runtime interface message yolo.warning"
   }
 }

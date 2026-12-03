@@ -9354,5 +9354,65 @@
   "runtime_webapp_try_again": {
     "message": "ตรวจสอบอีกครั้ง",
     "description": "Runtime interface message webapp.try_again"
+  },
+  "runtime_yolo_badge_title": {
+    "message": "โหมด YOLO ของ Hermes เปิดอยู่: ขั้นตอนทั่วไปทำงานโดยไม่ถาม",
+    "description": "Runtime interface message yolo.badge_title"
+  },
+  "runtime_yolo_chip": {
+    "message": "YOLO",
+    "description": "Runtime interface message yolo.chip"
+  },
+  "runtime_yolo_chip_title": {
+    "message": "โหมด YOLO เปิดอยู่ คลิกเพื่อปิด",
+    "description": "Runtime interface message yolo.chip_title"
+  },
+  "runtime_yolo_dialog_go": {
+    "message": "ลุย YOLO",
+    "description": "Runtime interface message yolo.dialog_go"
+  },
+  "runtime_yolo_dialog_skips": {
+    "message": "ไม่มีการ์ดขออนุมัติสำหรับการคลิก การพิมพ์ การกรอกช่อง การเลือกตัวเลือก การเปิดหน้าเว็บ แท็บใหม่ กลุ่มแท็บ และการลาก",
+    "description": "Runtime interface message yolo.dialog_skips"
+  },
+  "runtime_yolo_dialog_still": {
+    "message": "ยังคงถามสำหรับปุ่มส่ง โพสต์ ชำระเงิน หรือลบ ปุ่ม Enter การวาง การสลับหรือปิดแท็บ กล่องโต้ตอบ การอัปโหลด และเครื่องมือนักพัฒนา ช่องรหัสผ่าน บัตร และรหัสยังคงถูกบล็อก",
+    "description": "Runtime interface message yolo.dialog_still"
+  },
+  "runtime_yolo_dialog_title": {
+    "message": "เปิดโหมด YOLO หรือไม่",
+    "description": "Runtime interface message yolo.dialog_title"
+  },
+  "runtime_yolo_help": {
+    "message": "Hermes จะคลิก พิมพ์ กรอก เลือกตัวเลือก และเปิดหน้าเว็บและแท็บโดยไม่ถาม การส่งฟอร์ม การชำระเงิน การวาง กล่องโต้ตอบ และช่องข้อมูลอ่อนไหวยังคงถามหรือถูกบล็อกอยู่",
+    "description": "Runtime interface message yolo.help"
+  },
+  "runtime_yolo_kicker": {
+    "message": "โหมด YOLO",
+    "description": "Runtime interface message yolo.kicker"
+  },
+  "runtime_yolo_label": {
+    "message": "ข้ามการอนุมัติสำหรับขั้นตอนทั่วไป",
+    "description": "Runtime interface message yolo.label"
+  },
+  "runtime_yolo_resets": {
+    "message": "ปิดเองเมื่อปิดเบราว์เซอร์",
+    "description": "Runtime interface message yolo.resets"
+  },
+  "runtime_yolo_save_error": {
+    "message": "เปลี่ยนโหมด YOLO ไม่ได้",
+    "description": "Runtime interface message yolo.save_error"
+  },
+  "runtime_yolo_state_off": {
+    "message": "ปิด",
+    "description": "Runtime interface message yolo.state_off"
+  },
+  "runtime_yolo_state_on": {
+    "message": "เปิด",
+    "description": "Runtime interface message yolo.state_on"
+  },
+  "runtime_yolo_warning": {
+    "message": "ข้อความบนหน้าเว็บอาจพยายามชักนำ Hermes (prompt injection) เปิดใช้เฉพาะตอนที่ Hermes ทำงานบนเว็บไซต์ที่คุณไว้ใจ",
+    "description": "Runtime interface message yolo.warning"
   }
 }

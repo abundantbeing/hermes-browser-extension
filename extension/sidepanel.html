@@ -36,6 +36,9 @@
           <svg class="web-view-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="globe"><path d="M6 2h12v2H6zm0 18h12v2H6zM4 4h2v2H4zm5 0h2v2H9zm0 14h2v2H9zm4 0h2v2h-2zM7 6h2v12H7zm8 0h2v12h-2zm-2-2h2v2h-2zm7 0h-2v2h2zM2 6h2v12H2zm20 0h-2v12h2zM4 18h2v2H4zm16 0h-2v2h2z"/><path d="M3 11h18v2H3z"/></svg>
           <span class="sr-only" data-i18n="webapp.open_title">Open Hermes Web</span>
         </button>
+        <button id="yoloModeChip" class="settings-button yolo-mode-chip" type="button" hidden title="YOLO mode is on. Click to turn it off." aria-label="YOLO mode is on. Click to turn it off." data-i18n-title="yolo.chip_title" data-i18n-aria-label="yolo.chip_title">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="zap"><path d="M4 13h8v6h2v2h-2v2h-2v-8H2v-4h2v2Zm12 6h-2v-2h2v2Zm2-2h-2v-2h2v2Zm2-2h-2v-2h2v2Zm-6-6h8v4h-2v-2h-8V5h-2V3h2V1h2v8Zm-8 2H4V9h2v2Zm2-2H6V7h2v2Zm2-2H8V5h2v2Z"/></svg><span data-i18n="yolo.chip">YOLO</span>
+        </button>
         <button id="settingsButton" class="settings-button icon-button" type="button" title="Settings" aria-label="Open settings" data-i18n-title="ui.settings" data-i18n-aria-label="ui.open.settings">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="settings-cog"><path d="M4 20h3v-2h4v4h2v-4h4v2h-2v4H9v-4H7v2H2v-5h2v3Zm18 2h-5v-2h3v-3h2v5ZM6 11H2v2h4v4H4v-2H0V9h4V7h2v4Zm14-2h4v6h-4v2h-2v-4h4v-2h-4V7h2v2Zm-6 7h-4v-2h4v2Zm-4-2H8v-4h2v4Zm6 0h-2v-4h2v4Zm-2-4h-4V8h4v2ZM7 4H4v3H2V2h5v2Zm8 0h2V2h5v5h-2V4h-3v2h-4V2h-2v4H7V4h2V0h6v4Z"/></svg>
           <span class="sr-only" data-i18n="ui.settings">Settings</span>
@@ -1434,6 +1437,21 @@
                 <button id="firefoxScreenshotButton" class="browser-control-action secondary" type="button" data-i18n-runtime data-i18n="firefox_screenshots.allow">Allow screenshots on Firefox</button>
               </div>
             </div>
+            <div id="yoloModeSetting" class="yolo-mode-setting" data-yolo="off" hidden>
+              <label class="yolo-mode-toggle">
+                <span class="yolo-mode-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="zap"><path d="M4 13h8v6h2v2h-2v2h-2v-8H2v-4h2v2Zm12 6h-2v-2h2v2Zm2-2h-2v-2h2v2Zm2-2h-2v-2h2v2Zm-6-6h8v4h-2v-2h-8V5h-2V3h2V1h2v8Zm-8 2H4V9h2v2Zm2-2H6V7h2v2Zm2-2H8V5h2v2Z"/></svg></span>
+                <span class="yolo-mode-copy">
+                  <span class="yolo-mode-kicker" data-i18n="yolo.kicker">YOLO MODE</span>
+                  <strong id="yoloModeLabel" data-i18n="yolo.label">Skip approvals for ordinary steps</strong>
+                  <small id="yoloModeHelp" data-i18n="yolo.help">Hermes clicks, types, fills, picks options and opens pages and tabs without asking. Submits, payments, paste, dialogs and sensitive fields still ask or stay blocked.</small>
+                </span>
+                <span id="yoloModeState" class="yolo-mode-state" data-state="off" data-i18n-runtime>OFF</span>
+                <input id="yoloModeInput" data-settings-live class="settings-switch-input" type="checkbox" role="switch" aria-labelledby="yoloModeLabel" aria-describedby="yoloModeHelp yoloModeWarning" />
+                <span class="settings-switch" aria-hidden="true"></span>
+              </label>
+              <p id="yoloModeWarning" class="yolo-mode-warning" data-i18n="yolo.warning">Page text can try to steer Hermes (prompt injection). Turn this on only while Hermes works on sites you trust.</p>
+              <small id="yoloModeStatus" class="yolo-mode-status" role="status" data-i18n-runtime></small>
+            </div>
             <div class="browser-control-card-actions">
               <button id="browserControlEnableButton" class="browser-control-action" type="button" data-i18n="browser_control.enable">Enable control</button>
               <button id="browserControlDetachButton" class="browser-control-action secondary" type="button" hidden data-i18n="browser_control.turn_off">Turn off</button>
@@ -1906,6 +1924,29 @@
             <button id="addConnectionAnyway" type="button" data-i18n="addconn.add_anyway" hidden>Add without testing</button>
           </div>
           <button id="addConnectionOpenAddress" type="button" data-i18n="addconn.open_address" hidden>Open address</button>
+        </div>
+      </div>
+    </section>
+    <section id="yoloModeDialog" class="profile-switch-dialog add-connection-dialog yolo-mode-dialog" role="dialog" aria-modal="true" aria-labelledby="yoloModeDialogTitle" aria-describedby="yoloModeDialogSkips yoloModeDialogStill yoloModeDialogWarning" tabindex="-1" hidden>
+      <div class="profile-switch-card add-connection-card yolo-mode-card">
+        <div class="add-connection-head">
+          <div class="add-connection-heading">
+            <span class="yolo-mode-kicker" data-i18n="yolo.kicker">YOLO MODE</span>
+            <h2 id="yoloModeDialogTitle" data-i18n="yolo.dialog_title">Turn on YOLO mode?</h2>
+          </div>
+          <button id="yoloModeClose" class="add-connection-icon" type="button" aria-label="Close" title="Close" data-i18n-aria-label="ui.close" data-i18n-title="ui.close">&times;</button>
+        </div>
+        <div class="add-connection-body yolo-mode-dialog-body">
+          <p id="yoloModeDialogSkips" class="yolo-mode-dialog-line" data-line="skip" data-i18n="yolo.dialog_skips">No approval card for clicks, typing, filling fields, picking options, opening pages, new tabs, tab groups and drags.</p>
+          <p id="yoloModeDialogStill" class="yolo-mode-dialog-line" data-line="still" data-i18n="yolo.dialog_still">Still asks for submit, send, pay or delete buttons, Enter, paste, switching or closing tabs, dialogs, uploads and developer tools. Password, card and code fields stay blocked.</p>
+          <p id="yoloModeDialogWarning" class="yolo-mode-warning" data-i18n="yolo.warning">Page text can try to steer Hermes (prompt injection). Turn this on only while Hermes works on sites you trust.</p>
+          <p class="add-connection-hint" data-i18n="yolo.resets">Turns itself off when the browser closes.</p>
+        </div>
+        <div class="add-connection-footer">
+          <div class="add-connection-actions">
+            <button id="yoloModeCancel" type="button" data-i18n="ui.cancel">Cancel</button>
+            <button id="yoloModeConfirm" class="primary yolo-mode-go" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="zap"><path d="M4 13h8v6h2v2h-2v2h-2v-8H2v-4h2v2Zm12 6h-2v-2h2v2Zm2-2h-2v-2h2v2Zm2-2h-2v-2h2v2Zm-6-6h8v4h-2v-2h-8V5h-2V3h2V1h2v8Zm-8 2H4V9h2v2Zm2-2H6V7h2v2Zm2-2H8V5h2v2Z"/></svg><span data-i18n="yolo.dialog_go">Go YOLO</span></button>
+          </div>
         </div>
       </div>
     </section>

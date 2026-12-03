@@ -9354,5 +9354,65 @@
   "runtime_webapp_try_again": {
     "message": "Vérifier à nouveau",
     "description": "Runtime interface message webapp.try_again"
+  },
+  "runtime_yolo_badge_title": {
+    "message": "Mode YOLO de Hermes activé : les étapes ordinaires s’exécutent sans demander.",
+    "description": "Runtime interface message yolo.badge_title"
+  },
+  "runtime_yolo_chip": {
+    "message": "YOLO",
+    "description": "Runtime interface message yolo.chip"
+  },
+  "runtime_yolo_chip_title": {
+    "message": "Le mode YOLO est activé. Cliquez pour le désactiver.",
+    "description": "Runtime interface message yolo.chip_title"
+  },
+  "runtime_yolo_dialog_go": {
+    "message": "Go YOLO",
+    "description": "Runtime interface message yolo.dialog_go"
+  },
+  "runtime_yolo_dialog_skips": {
+    "message": "Aucune carte d’approbation pour les clics, la saisie, le remplissage de champs, le choix d’options, l’ouverture de pages, les nouveaux onglets, les groupes d’onglets et les glisser-déposer.",
+    "description": "Runtime interface message yolo.dialog_skips"
+  },
+  "runtime_yolo_dialog_still": {
+    "message": "Demande toujours pour les boutons envoyer, soumettre, payer ou supprimer, Entrée, coller, changer ou fermer un onglet, les boîtes de dialogue, les envois de fichiers et les outils de développement. Les champs de mot de passe, de carte et de code restent bloqués.",
+    "description": "Runtime interface message yolo.dialog_still"
+  },
+  "runtime_yolo_dialog_title": {
+    "message": "Activer le mode YOLO ?",
+    "description": "Runtime interface message yolo.dialog_title"
+  },
+  "runtime_yolo_help": {
+    "message": "Hermes clique, saisit, remplit, choisit des options et ouvre des pages et des onglets sans demander. Les envois, paiements, collages, boîtes de dialogue et champs sensibles demandent toujours ou restent bloqués.",
+    "description": "Runtime interface message yolo.help"
+  },
+  "runtime_yolo_kicker": {
+    "message": "MODE YOLO",
+    "description": "Runtime interface message yolo.kicker"
+  },
+  "runtime_yolo_label": {
+    "message": "Ignorer les approbations pour les étapes ordinaires",
+    "description": "Runtime interface message yolo.label"
+  },
+  "runtime_yolo_resets": {
+    "message": "Se désactive à la fermeture du navigateur.",
+    "description": "Runtime interface message yolo.resets"
+  },
+  "runtime_yolo_save_error": {
+    "message": "Impossible de modifier le mode YOLO.",
+    "description": "Runtime interface message yolo.save_error"
+  },
+  "runtime_yolo_state_off": {
+    "message": "OFF",
+    "description": "Runtime interface message yolo.state_off"
+  },
+  "runtime_yolo_state_on": {
+    "message": "ON",
+    "description": "Runtime interface message yolo.state_on"
+  },
+  "runtime_yolo_warning": {
+    "message": "Le texte de la page peut tenter de piloter Hermes (injection de prompt). Ne l’activez que lorsque Hermes travaille sur des sites de confiance.",
+    "description": "Runtime interface message yolo.warning"
   }
 }

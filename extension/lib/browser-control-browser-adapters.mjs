@@ -6,6 +6,7 @@ import { resolveKeyPress } from './browser-control-keys.mjs';
 import { controlToolName } from './control-tool-names.mjs';
 import { FRAME_TEXT_SHARE, MAX_FRAME_NODES, frameChainReadable, frameUrlReadable, readableChildFrames } from './browser-control-frames.mjs';
 import { MAX_INLINE_SCREENSHOT_CHARS } from './screenshot-limits.mjs';
+import { yoloPressStillOrdinary } from './browser-control-safety.mjs';
 
 const CDP_VERSION = '1.3';
 const DEFAULT_IDLE_DETACH_MS = 60_000;
@@ -42,6 +43,10 @@ const ACTIONABLE_AX_ROLES = new Set([
   'button', 'checkbox', 'combobox', 'dialog', 'gridcell', 'link', 'listbox',
   'menuitem', 'option', 'radio', 'searchbox', 'slider', 'spinbutton', 'switch',
   'tab', 'textbox', 'treeitem', 'image', 'img', 'figure', 'graphics-symbol',
+]);
+const PRESSABLE_AX_ROLES = new Set([
+  'button', 'checkbox', 'combobox', 'gridcell', 'link', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'option',
+  'radio', 'searchbox', 'slider', 'spinbutton', 'switch', 'tab', 'textbox', 'treeitem', 'popupbutton', 'togglebutton',
 ]);
 const INPUT_AX_ROLES = new Set([
   'checkbox', 'combobox', 'listbox', 'radio', 'searchbox', 'slider', 'spinbutton', 'switch', 'textbox',
@@ -482,6 +487,20 @@ function axStateFlags(node, properties, role) {
   if (selected !== undefined) flags.selected = axFlag(selected);
   if (INPUT_AX_ROLES.has(role) && compact(axValue(node.value), 1)) flags.hasValue = true;
   return flags;
+}
+
+function describedAxNode(rawNodes = [], backendNodeId = 0) {
+  const node = rawNodes.find((candidate) => Number(candidate?.backendDOMNodeId) === backendNodeId);
+  if (!node || node.ignored === true) return null;
+  const role = compact(axValue(node.role), 80).toLowerCase();
+  const properties = Array.isArray(node.properties) ? node.properties : [];
+  const autocomplete = compact(axProperty(properties, 'autocomplete'), 120);
+  return {
+    role,
+    name: compact(axValue(node.name), 500),
+    ...(autocomplete ? { autocomplete } : {}),
+    ...axStateFlags(node, properties, role),
+  };
 }
 
 // Chrome exposes what is typed into a field as StaticText children of the field
@@ -1320,6 +1339,48 @@ function createChromiumCdpAdapter({
     }
   }
 
+  async function hitInsideTarget(send, signal, backendNodeId, hitNodeId) {
+    if (!Number.isInteger(backendNodeId) || backendNodeId <= 0) return false;
+    if (!Number.isInteger(hitNodeId) || hitNodeId <= 0) return false;
+    if (hitNodeId === backendNodeId) return true;
+    try {
+      const nodes = (await send('Accessibility.getPartialAXTree', { backendNodeId: hitNodeId, fetchRelatives: true }))?.nodes;
+      const list = Array.isArray(nodes) ? nodes : [];
+      const byId = new Map(list.map((node) => [String(node?.nodeId), node]));
+      let node = list.find((candidate) => Number(candidate?.backendDOMNodeId) === hitNodeId);
+      const seen = new Set();
+      while (node && !seen.has(node)) {
+        seen.add(node);
+        if (Number(node.backendDOMNodeId) === backendNodeId) return true;
+        if (node.ignored !== true && PRESSABLE_AX_ROLES.has(compact(axValue(node.role), 80).toLowerCase())) return false;
+        node = node.parentId === undefined ? null : byId.get(String(node.parentId));
+      }
+      return false;
+    } catch (error) {
+      if (abortError(signal)) throw error;
+      return false;
+    }
+  }
+
+  async function assertExactHit(send, signal, backendNodeId, hitNodeId) {
+    let ordinary = false;
+    if (await hitInsideTarget(send, signal, backendNodeId, hitNodeId)) {
+      try {
+        const tree = await send('Accessibility.getPartialAXTree', { backendNodeId, fetchRelatives: false });
+        ordinary = yoloPressStillOrdinary(describedAxNode(Array.isArray(tree?.nodes) ? tree.nodes : [], backendNodeId));
+      } catch (error) {
+        if (abortError(signal)) throw error;
+      }
+    }
+    if (!ordinary) {
+      throw codedError(
+        'yolo_target_unverified',
+        'Hermes could not confirm that the point under the pointer is the checked control, so nothing was pressed without approval.',
+      );
+    }
+  }
+
+
   // Where a frame stands in the page, from what the browser itself reports (never from page script, which a
   // page can answer for): the addresses of the documents from the outermost child frame down to it, and the
   // element that owns the innermost one (0 for the page itself).
@@ -1985,7 +2046,9 @@ function createChromiumCdpAdapter({
     return url;
   }
 
-  async function runWithSession(action, args, scope, signal, target, destination, { allowLocalDocuments = false, expectedFocus = null } = {}) {
+  async function runWithSession(action, args, scope, signal, target, destination, {
+    allowLocalDocuments = false, expectedFocus = null, exactTarget = false,
+  } = {}) {
     return withSession(scope, signal, async (session) => {
       const { send, enable } = session;
       const framing = action === 'browser_snapshot' ? {} : await assertFramedTargetsReadable(send, enable, signal, { target, destination });
@@ -2005,7 +2068,10 @@ function createChromiumCdpAdapter({
           await enable('DOM');
           point = await nodeCenter(send, backendNodeId);
           hitNodeId = await checkedHit(send, enable, signal, point, framing.target);
+          if (exactTarget) await assertExactHit(send, signal, backendNodeId, hitNodeId);
           obscured = await pointIsObscured(send, signal, backendNodeId, hitNodeId);
+        } else if (exactTarget) {
+          await assertExactHit(send, signal, backendNodeId, 0);
         } else {
           point = pointForArgs(args);
           hitNodeId = await checkedHit(send, enable, signal, point, undefined);
@@ -2030,9 +2096,11 @@ function createChromiumCdpAdapter({
         // The checks above ran page script, which can move things. The frame under the point is judged again as
         // the last step before the pointer moves, and once more before it presses, with nothing of ours running
         // in the page in between.
-        await checkedHit(send, enable, signal, point, backendNodeId > 0 ? framing.target : undefined);
+        const moveHit = await checkedHit(send, enable, signal, point, backendNodeId > 0 ? framing.target : undefined);
+        if (exactTarget) await assertExactHit(send, signal, backendNodeId, moveHit);
         await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point, button: 'none', buttons: 0 });
-        await checkedHit(send, enable, signal, point, backendNodeId > 0 ? framing.target : undefined);
+        const pressHit = await checkedHit(send, enable, signal, point, backendNodeId > 0 ? framing.target : undefined);
+        if (exactTarget) await assertExactHit(send, signal, backendNodeId, pressHit);
         await pressAndRelease(session, point, modifierFields, async () => {
           await send('Input.dispatchMouseEvent', { type: 'mousePressed', ...point, button: 'left', buttons: 1, clickCount: 1, ...modifierFields });
         }, async () => {
@@ -2053,12 +2121,14 @@ function createChromiumCdpAdapter({
         const destinationNodeId = Number(destination?.backendDOMNodeId);
         if (!Number.isInteger(destinationNodeId) || destinationNodeId <= 0) throw new Error('The destination ref has no DOM node.');
         const destinationPoint = await nodeCenter(send, destinationNodeId);
-        await checkedHit(send, enable, signal, destinationPoint, framing.destination);
+        const destinationHit = await checkedHit(send, enable, signal, destinationPoint, framing.destination);
+        if (exactTarget && action === 'browser_drag') await assertExactHit(send, signal, destinationNodeId, destinationHit);
         // Scrolling to the destination can move the source, so its point is read again (without scrolling back,
         // which could undo the destination's scroll) and judged right before the press. A source that is now
         // covered by another element is not pressed: the approval was for the source ref, not for what sits there.
         const pressPoint = quadCenter(await send('DOM.getBoxModel', { backendNodeId: sourceNodeId }));
         const pressHit = await checkedHit(send, enable, signal, pressPoint, framing.target);
+        if (exactTarget) await assertExactHit(send, signal, sourceNodeId, pressHit);
         if (await pointIsObscured(send, signal, sourceNodeId, pressHit)) {
           throw new Error('The drag source moved or was covered after scrolling to the destination, so nothing was pressed. Take a new snapshot and try again.');
         }
@@ -2248,7 +2318,7 @@ function createChromiumCdpAdapter({
 
   async function execute(action, args = {}, {
     scope = {}, signal, target = null, destination = null, leasedTabIds = [], ownedTabIds = [], currentWindowId = null,
-    allowLocalDocuments = false, expectedFocus = null,
+    allowLocalDocuments = false, expectedFocus = null, exactTarget = false,
   } = {}) {
     if (!contract.actions.includes(action)) throw new Error(`Action ${action} is not supported by the Chromium adapter.`);
     assertNotAborted(signal);
@@ -2288,7 +2358,9 @@ function createChromiumCdpAdapter({
     }
     if (action === 'browser_navigate') return navigate(args, scope, signal);
     if (action === 'browser_back') return goBack(scope, signal);
-    return runWithSession(action, args, scope, signal, target, destination, { allowLocalDocuments, expectedFocus });
+    return runWithSession(action, args, scope, signal, target, destination, {
+      allowLocalDocuments, expectedFocus, exactTarget: exactTarget === true,
+    });
   }
 
   // Waits for the page to react to an action. Never throws: any failure is
@@ -2423,6 +2495,15 @@ function createChromiumCdpAdapter({
         await enable('DOM');
         await send('DOM.scrollIntoViewIfNeeded', { backendNodeId });
         return quadRect(await send('DOM.getBoxModel', { backendNodeId }));
+      });
+    },
+    async describeTarget({ scope = {}, signal, target = null } = {}) {
+      const backendNodeId = Number(target?.backendDOMNodeId);
+      if (!Number.isInteger(backendNodeId) || backendNodeId <= 0) return null;
+      return withSession(scope, signal, async ({ send, enable }) => {
+        await enable('Accessibility');
+        const tree = await send('Accessibility.getPartialAXTree', { backendNodeId, fetchRelatives: false });
+        return describedAxNode(Array.isArray(tree?.nodes) ? tree.nodes : [], backendNodeId);
       });
     },
     execute,

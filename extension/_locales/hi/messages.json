@@ -9354,5 +9354,65 @@
   "runtime_webapp_try_again": {
     "message": "फिर से जाँचें",
     "description": "Runtime interface message webapp.try_again"
+  },
+  "runtime_yolo_badge_title": {
+    "message": "Hermes YOLO मोड चालू है: सामान्य चरण बिना पूछे चलते हैं।",
+    "description": "Runtime interface message yolo.badge_title"
+  },
+  "runtime_yolo_chip": {
+    "message": "YOLO",
+    "description": "Runtime interface message yolo.chip"
+  },
+  "runtime_yolo_chip_title": {
+    "message": "YOLO मोड चालू है। बंद करने के लिए क्लिक करें।",
+    "description": "Runtime interface message yolo.chip_title"
+  },
+  "runtime_yolo_dialog_go": {
+    "message": "YOLO चालू करें",
+    "description": "Runtime interface message yolo.dialog_go"
+  },
+  "runtime_yolo_dialog_skips": {
+    "message": "क्लिक, टाइपिंग, फ़ील्ड भरने, विकल्प चुनने, पेज खोलने, नए टैब, टैब समूह और ड्रैग के लिए कोई मंज़ूरी कार्ड नहीं।",
+    "description": "Runtime interface message yolo.dialog_skips"
+  },
+  "runtime_yolo_dialog_still": {
+    "message": "सबमिट, भेजें, भुगतान या हटाएँ बटन, Enter, पेस्ट, टैब बदलने या बंद करने, डायलॉग, अपलोड और डेवलपर टूल के लिए अब भी पूछता है। पासवर्ड, कार्ड और कोड फ़ील्ड ब्लॉक रहते हैं।",
+    "description": "Runtime interface message yolo.dialog_still"
+  },
+  "runtime_yolo_dialog_title": {
+    "message": "YOLO मोड चालू करें?",
+    "description": "Runtime interface message yolo.dialog_title"
+  },
+  "runtime_yolo_help": {
+    "message": "Hermes बिना पूछे क्लिक करता है, टाइप करता है, फ़ील्ड भरता है, विकल्प चुनता है और पेज व टैब खोलता है। सबमिट, भुगतान, पेस्ट, डायलॉग और संवेदनशील फ़ील्ड अब भी पूछते हैं या ब्लॉक रहते हैं।",
+    "description": "Runtime interface message yolo.help"
+  },
+  "runtime_yolo_kicker": {
+    "message": "YOLO मोड",
+    "description": "Runtime interface message yolo.kicker"
+  },
+  "runtime_yolo_label": {
+    "message": "सामान्य चरणों के लिए मंज़ूरी छोड़ें",
+    "description": "Runtime interface message yolo.label"
+  },
+  "runtime_yolo_resets": {
+    "message": "ब्राउज़र बंद होने पर अपने-आप बंद हो जाता है।",
+    "description": "Runtime interface message yolo.resets"
+  },
+  "runtime_yolo_save_error": {
+    "message": "YOLO मोड बदला नहीं जा सका।",
+    "description": "Runtime interface message yolo.save_error"
+  },
+  "runtime_yolo_state_off": {
+    "message": "बंद",
+    "description": "Runtime interface message yolo.state_off"
+  },
+  "runtime_yolo_state_on": {
+    "message": "चालू",
+    "description": "Runtime interface message yolo.state_on"
+  },
+  "runtime_yolo_warning": {
+    "message": "पेज का टेक्स्ट Hermes को भटकाने की कोशिश कर सकता है (प्रॉम्प्ट इंजेक्शन)। इसे तभी चालू करें जब Hermes भरोसेमंद साइटों पर काम कर रहा हो।",
+    "description": "Runtime interface message yolo.warning"
   }
 }

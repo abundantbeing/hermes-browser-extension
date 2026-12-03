@@ -760,6 +760,7 @@ import {
 import { CONNECTION_ACTIONS, connectionActionForSettings, unsavedGatewayUrlForConnect } from './lib/connection-dispatch.mjs';
 import { createAddConnectionDialog } from './lib/add-connection-dialog.mjs';
 import { createDeleteConnectionDialog } from './lib/delete-connection-dialog.mjs';
+import { createYoloModePanel } from './lib/yolo-mode-panel.mjs';
 import { connectionHeadersAsObject, extensionInitiatorHost, newProbeMarker, withProbeHeaderIsolation } from './lib/connection-headers.mjs';
 import { SYNC_GATEWAY_RULES_MESSAGE, newPendingPairingRegistrationId, withDraftOriginRule } from './lib/gateway-origin-rule.mjs';
 import { probeConnection } from './lib/probe-connection.mjs';
@@ -1010,6 +1011,14 @@ function initBackgroundTaskBrowserSetting() {
   void render().catch(() => {});
 }
 initBackgroundTaskBrowserSetting();
+
+const yoloModePanel = createYoloModePanel({
+  root: document,
+  storageSession: browserApi.storage?.session,
+  storageEvents: browserApi.storage?.onChanged,
+  translate: (key) => t(key),
+});
+subscribeLocale(() => yoloModePanel?.render());
 const dashboardFetch = createBackgroundLoopbackFetch({
   sendMessage: (message) => browserApi.runtime.sendMessage(message),
   fetchFn: globalThis.fetch?.bind(globalThis),

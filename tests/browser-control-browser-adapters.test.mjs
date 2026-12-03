@@ -535,6 +535,38 @@ test('Chromium adapter targetBounds reuses the action session instead of attachi
   assert.equal(await adapter.targetBounds({ scope, signal: openSignal(), target: null }), null);
 });
 
+test('Chromium adapter describeTarget reads one control as it is now through the action session', async () => {
+  const { createChromiumCdpAdapter } = await adaptersModule();
+  const { api, calls, handlers } = chromiumApis();
+  const nodes = new Map([
+    [44, [{ nodeId: '9', backendDOMNodeId: 44, role: { value: 'button' }, name: { value: 'Submit order' }, ignored: false }]],
+    [45, [{
+      nodeId: '10',
+      backendDOMNodeId: 45,
+      role: { value: 'textbox' },
+      name: { value: 'Card number' },
+      properties: [{ name: 'autocomplete', value: { value: 'cc-number' } }, { name: 'protected', value: { value: true } }],
+      ignored: false,
+    }]],
+    [46, [{ nodeId: '11', backendDOMNodeId: 46, role: { value: 'button' }, name: { value: 'Hidden' }, ignored: true }]],
+  ]);
+  handlers['Accessibility.getPartialAXTree'] = ({ backendNodeId }) => ({ nodes: nodes.get(backendNodeId) || [] });
+  const adapter = createChromiumCdpAdapter({ browserApi: api });
+  assert.deepEqual(
+    await adapter.describeTarget({ scope, signal: openSignal(), target: { backendDOMNodeId: 44 } }),
+    { role: 'button', name: 'Submit order' },
+  );
+  const card = await adapter.describeTarget({ scope, signal: openSignal(), target: { backendDOMNodeId: 45 } });
+  assert.equal(card.name, 'Card number');
+  assert.equal(card.inputType, 'password');
+  assert.equal(await adapter.describeTarget({ scope, signal: openSignal(), target: { backendDOMNodeId: 46 } }), null);
+  assert.equal(await adapter.describeTarget({ scope, signal: openSignal(), target: { backendDOMNodeId: 47 } }), null);
+  assert.equal(await adapter.describeTarget({ scope, signal: openSignal(), target: null }), null);
+  const reads = calls.filter((call) => call[0] === 'command' && call[2] === 'Accessibility.getPartialAXTree');
+  assert.deepEqual(reads.map((call) => call[3]), [44, 45, 46, 47].map((backendNodeId) => ({ backendNodeId, fetchRelatives: false })));
+  assert.equal(countCalls(calls, 'attach'), 1);
+});
+
 test('Chromium adapter detaches an idle session after the idle window and re-attaches on demand', async () => {
   const { createChromiumCdpAdapter } = await adaptersModule();
   const { api, calls } = chromiumApis();
@@ -1014,6 +1046,107 @@ test('Chromium click reports obscured when another element covers the point and 
 
   chromium.handlers['DOM.getNodeForLocation'] = () => ({ backendNodeId: 44 });
   assert.deepEqual(await adapter.execute('browser_click', { ref: '@e1' }, context), { status: 'clicked' });
+});
+
+test('Chromium exactTarget click presses nothing unless the point is on the checked control', async () => {
+  const { createChromiumCdpAdapter } = await adaptersModule();
+  const chromium = chromiumApis();
+  let hits = [];
+  chromium.handlers['DOM.getNodeForLocation'] = () => ({ backendNodeId: hits.length ? hits.shift() : 44 });
+  chromium.handlers['DOM.resolveNode'] = ({ backendNodeId }) => ({ object: { objectId: `object-${backendNodeId}` } });
+  chromium.handlers['Runtime.callFunctionOn'] = () => ({ result: { value: true } });
+  const host = { nodeId: '1', backendDOMNodeId: 44, role: { value: 'button' }, name: { value: 'Search' }, parentId: '0' };
+  const page = { nodeId: '0', backendDOMNodeId: 1, role: { value: 'RootWebArea' } };
+  const axAround = {
+    44: [host],
+    50: [page, host, { nodeId: '2', backendDOMNodeId: 49, role: { value: 'generic' }, ignored: true, parentId: '1' }, { nodeId: '3', backendDOMNodeId: 50, role: { value: 'image' }, parentId: '2' }],
+    51: [page, host, { nodeId: '4', backendDOMNodeId: 51, role: { value: 'button' }, name: { value: 'Pay now' }, parentId: '1' }],
+    99: [page, { nodeId: '5', backendDOMNodeId: 99, role: { value: 'StaticText' }, name: { value: 'Pay' }, parentId: '6' }, { nodeId: '6', backendDOMNodeId: 98, role: { value: 'button' }, name: { value: 'Pay' }, parentId: '0' }],
+  };
+  chromium.handlers['Accessibility.getPartialAXTree'] = ({ backendNodeId }) => ({ nodes: axAround[backendNodeId] || [] });
+  const adapter = createChromiumCdpAdapter({ browserApi: chromium.api });
+  const context = { scope, signal: openSignal(), target: clickTarget, exactTarget: true };
+  const pressed = () => mouseEvents(chromium.calls).filter((event) => event.type === 'mousePressed').length;
+
+  hits = [99];
+  await assert.rejects(adapter.execute('browser_click', { ref: '@e1' }, context), { code: 'yolo_target_unverified' });
+  assert.equal(mouseEvents(chromium.calls).length, 0, 'a Pay button covering the control is never touched, even when page script says it is inside');
+  const ancestry = chromium.calls.filter((call) => call[2] === 'Accessibility.getPartialAXTree');
+  assert.deepEqual(ancestry[0][3], { backendNodeId: 99, fetchRelatives: true });
+
+  hits = [51];
+  await assert.rejects(adapter.execute('browser_click', { ref: '@e1' }, context), { code: 'yolo_target_unverified' });
+  assert.equal(mouseEvents(chromium.calls).length, 0, 'a Pay now button inside the Search host is its own control');
+
+  hits = [44, 44, 99];
+  await assert.rejects(adapter.execute('browser_click', { ref: '@e1' }, context), { code: 'yolo_target_unverified' });
+  assert.equal(pressed(), 0, 'a cover that slides in after the pointer moved is not pressed');
+
+  chromium.handlers['DOM.getNodeForLocation'] = () => { throw new Error('hit test unavailable'); };
+  await assert.rejects(adapter.execute('browser_click', { ref: '@e1' }, context), { code: 'yolo_target_unverified' });
+  await assert.rejects(adapter.execute('browser_click', { x: 5, y: 5 }, { scope, signal: openSignal(), exactTarget: true }), { code: 'yolo_target_unverified' });
+  assert.equal(pressed(), 0);
+
+  chromium.handlers['DOM.getNodeForLocation'] = () => ({ backendNodeId: 50 });
+  assert.deepEqual(await adapter.execute('browser_click', { ref: '@e1' }, context), { status: 'clicked' }, 'an icon inside the control is the control');
+  assert.equal(pressed(), 1);
+  chromium.handlers['DOM.getNodeForLocation'] = () => ({ backendNodeId: 99 });
+  chromium.handlers['Runtime.callFunctionOn'] = () => ({ result: { value: false } });
+  assert.deepEqual(
+    await adapter.execute('browser_click', { ref: '@e1' }, { scope, signal: openSignal(), target: clickTarget }),
+    { status: 'clicked', obscured: true },
+    'an approved click keeps today\'s behaviour',
+  );
+});
+
+test('Chromium exactTarget click reads the control again right before it presses, so a renamed button is not pressed', async () => {
+  const { createChromiumCdpAdapter } = await adaptersModule();
+  const chromium = chromiumApis();
+  chromium.handlers['DOM.getNodeForLocation'] = () => ({ backendNodeId: 44 });
+  const names = ['Search', 'Search', 'Place order'];
+  chromium.handlers['Accessibility.getPartialAXTree'] = ({ backendNodeId }) => ({
+    nodes: backendNodeId === 44
+      ? [{ nodeId: '1', backendDOMNodeId: 44, role: { value: 'button' }, name: { value: names.length > 1 ? names.shift() : names[0] } }]
+      : [],
+  });
+  const adapter = createChromiumCdpAdapter({ browserApi: chromium.api });
+  await assert.rejects(
+    adapter.execute('browser_click', { ref: '@e1' }, { scope, signal: openSignal(), target: clickTarget, exactTarget: true }),
+    { code: 'yolo_target_unverified' },
+  );
+  assert.equal(mouseEvents(chromium.calls).filter((event) => event.type === 'mousePressed').length, 0);
+  const reads = chromium.calls.filter((call) => call[2] === 'Accessibility.getPartialAXTree');
+  assert.deepEqual(reads.at(-1)[3], { backendNodeId: 44, fetchRelatives: false });
+
+  for (const name of ['', 'Оплатить', 'Pay 9 USD']) {
+    names.splice(0, names.length, name);
+    await assert.rejects(
+      adapter.execute('browser_click', { ref: '@e1' }, { scope, signal: openSignal(), target: clickTarget, exactTarget: true }),
+      { code: 'yolo_target_unverified' },
+      name,
+    );
+  }
+  names.splice(0, names.length, 'Search');
+  assert.deepEqual(
+    await adapter.execute('browser_click', { ref: '@e1' }, { scope, signal: openSignal(), target: clickTarget, exactTarget: true }),
+    { status: 'clicked' },
+  );
+});
+
+test('Chromium exactTarget drag drops nothing on a control covering the destination', async () => {
+  const { createChromiumCdpAdapter } = await adaptersModule();
+  const chromium = chromiumApis();
+  chromium.handlers['DOM.getNodeForLocation'] = ({ x }) => ({ backendNodeId: x === 20 ? 44 : 99 });
+  chromium.handlers['DOM.getBoxModel'] = ({ backendNodeId }) => (backendNodeId === 44
+    ? { model: { content: [10, 20, 30, 20, 30, 40, 10, 40] } }
+    : { model: { content: [100, 20, 120, 20, 120, 40, 100, 40] } });
+  chromium.handlers['DOM.resolveNode'] = ({ backendNodeId }) => ({ object: { objectId: `object-${backendNodeId}` } });
+  chromium.handlers['Runtime.callFunctionOn'] = () => ({ result: { value: true } });
+  const adapter = createChromiumCdpAdapter({ browserApi: chromium.api });
+  await assert.rejects(adapter.execute('browser_drag', { ref: '@e1', to_ref: '@e2' }, {
+    scope, signal: openSignal(), target: clickTarget, destination: { backendDOMNodeId: 45 }, exactTarget: true,
+  }), { code: 'yolo_target_unverified' });
+  assert.equal(mouseEvents(chromium.calls).filter((event) => event.type === 'mousePressed').length, 0);
 });
 
 test('Chromium click never fails because the hit test failed', async () => {

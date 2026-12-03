@@ -9354,5 +9354,65 @@
   "runtime_webapp_try_again": {
     "message": "تحقّق مرة أخرى",
     "description": "Runtime interface message webapp.try_again"
+  },
+  "runtime_yolo_badge_title": {
+    "message": "وضع YOLO في Hermes قيد التشغيل: تعمل الخطوات العادية دون سؤال.",
+    "description": "Runtime interface message yolo.badge_title"
+  },
+  "runtime_yolo_chip": {
+    "message": "YOLO",
+    "description": "Runtime interface message yolo.chip"
+  },
+  "runtime_yolo_chip_title": {
+    "message": "وضع YOLO قيد التشغيل. انقر لإيقافه.",
+    "description": "Runtime interface message yolo.chip_title"
+  },
+  "runtime_yolo_dialog_go": {
+    "message": "انطلق YOLO",
+    "description": "Runtime interface message yolo.dialog_go"
+  },
+  "runtime_yolo_dialog_skips": {
+    "message": "لا بطاقة موافقة للنقرات والكتابة وملء الحقول واختيار الخيارات وفتح الصفحات وعلامات التبويب الجديدة ومجموعات علامات التبويب والسحب.",
+    "description": "Runtime interface message yolo.dialog_skips"
+  },
+  "runtime_yolo_dialog_still": {
+    "message": "لا يزال يسأل عن أزرار الإرسال والنشر والدفع والحذف، وEnter، واللصق، وتبديل علامات التبويب أو إغلاقها، ومربعات الحوار، والرفع، وأدوات المطوّرين. تبقى حقول كلمات المرور والبطاقات والرموز محظورة.",
+    "description": "Runtime interface message yolo.dialog_still"
+  },
+  "runtime_yolo_dialog_title": {
+    "message": "هل تريد تشغيل وضع YOLO؟",
+    "description": "Runtime interface message yolo.dialog_title"
+  },
+  "runtime_yolo_help": {
+    "message": "ينقر Hermes ويكتب ويملأ الحقول ويختار الخيارات ويفتح الصفحات وعلامات التبويب دون أن يسأل. لا يزال الإرسال والمدفوعات واللصق ومربعات الحوار والحقول الحساسة تطلب الموافقة أو تبقى محظورة.",
+    "description": "Runtime interface message yolo.help"
+  },
+  "runtime_yolo_kicker": {
+    "message": "وضع YOLO",
+    "description": "Runtime interface message yolo.kicker"
+  },
+  "runtime_yolo_label": {
+    "message": "تخطَّ الموافقات للخطوات العادية",
+    "description": "Runtime interface message yolo.label"
+  },
+  "runtime_yolo_resets": {
+    "message": "يتوقف تلقائيًا عند إغلاق المتصفح.",
+    "description": "Runtime interface message yolo.resets"
+  },
+  "runtime_yolo_save_error": {
+    "message": "تعذّر تغيير وضع YOLO.",
+    "description": "Runtime interface message yolo.save_error"
+  },
+  "runtime_yolo_state_off": {
+    "message": "إيقاف",
+    "description": "Runtime interface message yolo.state_off"
+  },
+  "runtime_yolo_state_on": {
+    "message": "تشغيل",
+    "description": "Runtime interface message yolo.state_on"
+  },
+  "runtime_yolo_warning": {
+    "message": "قد يحاول نص الصفحة توجيه Hermes (حقن الأوامر). فعّل هذا فقط أثناء عمل Hermes على مواقع تثق بها.",
+    "description": "Runtime interface message yolo.warning"
   }
 }
