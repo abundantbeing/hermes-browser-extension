@@ -30563,6 +30563,15 @@ function setTestConnectionBusy(busy) {
   }
 }
 
+function announceTestConnectionResult(ok) {
+  if (ok) {
+    setSettingsSaveNote('saved', t('settings.test.connected'));
+    return;
+  }
+  const detail = currentConnectionTroubleshooting() || connectionProbeDetail || translateUiText('Not connected to Hermes');
+  setSettingsSaveNote('warn', t('settings.test.failed', { detail }));
+}
+
 function flashTestConnectionResult(ok) {
   clearTimeout(testConnectionFlashTimer);
   for (const button of connectionTestButtons()) {
@@ -30572,6 +30581,7 @@ function flashTestConnectionResult(ok) {
   }
   setTestConnectionButtonLabel(ok ? 'ONLINE' : 'FAILED');
   renderTestConnectionSignal(ok ? 'strong' : 'lost');
+  announceTestConnectionResult(ok);
   testConnectionFlashTimer = setTimeout(() => {
     for (const button of connectionTestButtons()) button.classList.remove('success', 'error');
     setTestConnectionButtonLabel('TEST');
