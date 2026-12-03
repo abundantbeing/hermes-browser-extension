@@ -140,7 +140,7 @@ On Windows:
 - PowerShell has no `openssl`. The [connection guide](./guides/connection-guide.md#step-1-give-hermes-an-api-key) has a PowerShell line that makes a key.
 - `Copy_Hermes_Browser_API_Key.cmd` in this repository copies the saved key to the clipboard.
 
-You do not need to add the extension to `API_SERVER_CORS_ORIGINS`. Hermes refuses requests that carry an `Origin` header it doesn't list, and the extension removes that header from its own requests to your gateway.
+You do not need to add the extension to `API_SERVER_CORS_ORIGINS`. Hermes refuses requests that carry an `Origin` header it doesn't list, and the extension removes that header from its own requests to your gateway. Hermes Control is the exception: its socket is a WebSocket, and Chrome does not apply the extension's header rule to a WebSocket handshake, so the socket always carries the extension's `chrome-extension://<id>` origin. Until Hermes accepts that socket without it, Control needs the origin in `API_SERVER_CORS_ORIGINS`. Chat, page context and sessions work without it; if you turn on Hermes Control, add the extension's origin (the panel names it when the Control socket is refused; it is also in **Settings > Support diagnostics > Copy Diagnostics** as **Extension origin**) and restart the gateway.
 
 ### 2. Install the extension
 
