@@ -6,6 +6,7 @@ import { resolveKeyPress } from './browser-control-keys.mjs';
 import { controlToolName } from './control-tool-names.mjs';
 import { FRAME_TEXT_SHARE, MAX_FRAME_NODES, frameChainReadable, frameUrlReadable, readableChildFrames } from './browser-control-frames.mjs';
 import { MAX_INLINE_SCREENSHOT_CHARS } from './screenshot-limits.mjs';
+import { yoloPressStillOrdinary } from './browser-control-safety.mjs';
 
 const CDP_VERSION = '1.3';
 const DEFAULT_IDLE_DETACH_MS = 60_000;
@@ -1362,13 +1363,23 @@ function createChromiumCdpAdapter({
   }
 
   async function assertExactHit(send, signal, backendNodeId, hitNodeId) {
-    if (!(await hitInsideTarget(send, signal, backendNodeId, hitNodeId))) {
+    let ordinary = false;
+    if (await hitInsideTarget(send, signal, backendNodeId, hitNodeId)) {
+      try {
+        const tree = await send('Accessibility.getPartialAXTree', { backendNodeId, fetchRelatives: false });
+        ordinary = yoloPressStillOrdinary(describedAxNode(Array.isArray(tree?.nodes) ? tree.nodes : [], backendNodeId));
+      } catch (error) {
+        if (abortError(signal)) throw error;
+      }
+    }
+    if (!ordinary) {
       throw codedError(
         'yolo_target_unverified',
         'Hermes could not confirm that the point under the pointer is the checked control, so nothing was pressed without approval.',
       );
     }
   }
+
 
   // Where a frame stands in the page, from what the browser itself reports (never from page script, which a
   // page can answer for): the addresses of the documents from the outermost child frame down to it, and the

@@ -1058,6 +1058,7 @@ test('Chromium exactTarget click presses nothing unless the point is on the chec
   const host = { nodeId: '1', backendDOMNodeId: 44, role: { value: 'button' }, name: { value: 'Search' }, parentId: '0' };
   const page = { nodeId: '0', backendDOMNodeId: 1, role: { value: 'RootWebArea' } };
   const axAround = {
+    44: [host],
     50: [page, host, { nodeId: '2', backendDOMNodeId: 49, role: { value: 'generic' }, ignored: true, parentId: '1' }, { nodeId: '3', backendDOMNodeId: 50, role: { value: 'image' }, parentId: '2' }],
     51: [page, host, { nodeId: '4', backendDOMNodeId: 51, role: { value: 'button' }, name: { value: 'Pay now' }, parentId: '1' }],
     99: [page, { nodeId: '5', backendDOMNodeId: 99, role: { value: 'StaticText' }, name: { value: 'Pay' }, parentId: '6' }, { nodeId: '6', backendDOMNodeId: 98, role: { value: 'button' }, name: { value: 'Pay' }, parentId: '0' }],
@@ -1095,6 +1096,40 @@ test('Chromium exactTarget click presses nothing unless the point is on the chec
     await adapter.execute('browser_click', { ref: '@e1' }, { scope, signal: openSignal(), target: clickTarget }),
     { status: 'clicked', obscured: true },
     'an approved click keeps today\'s behaviour',
+  );
+});
+
+test('Chromium exactTarget click reads the control again right before it presses, so a renamed button is not pressed', async () => {
+  const { createChromiumCdpAdapter } = await adaptersModule();
+  const chromium = chromiumApis();
+  chromium.handlers['DOM.getNodeForLocation'] = () => ({ backendNodeId: 44 });
+  const names = ['Search', 'Search', 'Place order'];
+  chromium.handlers['Accessibility.getPartialAXTree'] = ({ backendNodeId }) => ({
+    nodes: backendNodeId === 44
+      ? [{ nodeId: '1', backendDOMNodeId: 44, role: { value: 'button' }, name: { value: names.length > 1 ? names.shift() : names[0] } }]
+      : [],
+  });
+  const adapter = createChromiumCdpAdapter({ browserApi: chromium.api });
+  await assert.rejects(
+    adapter.execute('browser_click', { ref: '@e1' }, { scope, signal: openSignal(), target: clickTarget, exactTarget: true }),
+    { code: 'yolo_target_unverified' },
+  );
+  assert.equal(mouseEvents(chromium.calls).filter((event) => event.type === 'mousePressed').length, 0);
+  const reads = chromium.calls.filter((call) => call[2] === 'Accessibility.getPartialAXTree');
+  assert.deepEqual(reads.at(-1)[3], { backendNodeId: 44, fetchRelatives: false });
+
+  for (const name of ['', 'Оплатить', 'Pay 9 USD']) {
+    names.splice(0, names.length, name);
+    await assert.rejects(
+      adapter.execute('browser_click', { ref: '@e1' }, { scope, signal: openSignal(), target: clickTarget, exactTarget: true }),
+      { code: 'yolo_target_unverified' },
+      name,
+    );
+  }
+  names.splice(0, names.length, 'Search');
+  assert.deepEqual(
+    await adapter.execute('browser_click', { ref: '@e1' }, { scope, signal: openSignal(), target: clickTarget, exactTarget: true }),
+    { status: 'clicked' },
   );
 });
 
