@@ -107,3 +107,17 @@ test('connectApiWithPairing builds its status text from the catalog, not from En
     assert.ok(!prompt.includes(literal), `updateConnectionPrompt no longer hard-codes ${literal}`);
   }
 });
+
+test('the Connect step hint tells local users too that Manual setup is the way on, in all 21 locales', async () => {
+  const english = await loadLocaleMessages('en');
+  assert.match(english['onboarding.connect.other_hint'], /cannot pair/);
+  assert.match(english['onboarding.connect.other_hint'], /Manual setup/);
+  assert.doesNotMatch(english['onboarding.connect.other_hint'], /^Hermes on another computer/);
+  for (const locale of SUPPORTED_LOCALES) {
+    const catalog = await loadLocaleMessages(locale.id);
+    const hint = catalog['onboarding.connect.other_hint'];
+    assert.equal(typeof hint, 'string', `${locale.id} has the hint`);
+    if (locale.id !== 'en') assert.notEqual(hint, english['onboarding.connect.other_hint'], `${locale.id} is translated`);
+    assert.ok(hint.includes(catalog['ui.connect.to.hermes']), `${locale.id} names the Connect button as it is labelled`);
+  }
+});
