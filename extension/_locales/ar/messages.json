@@ -1523,6 +1523,10 @@
     "message": "عرض علامة التبويب التي يستخدمها Hermes",
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "رفض Hermes اتصال التحكم. أضف أصل هذا الامتداد إلى API_SERVER_CORS_ORIGINS في ملف .env الخاص بـ Hermes ثم أعد تشغيل البوابة. يعرض Settings > Support diagnostics > Copy Diagnostics هذا الأصل.",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
+  },
   "runtime_browser_control_state_active": {
     "message": "نشط",
     "description": "Runtime interface message browser_control.state_active"

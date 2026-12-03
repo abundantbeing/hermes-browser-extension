@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Hermes rechazó la conexión de Control. Añade el origen de esta extensión a API_SERVER_CORS_ORIGINS en el .env de Hermes y reinicia la gateway. Settings > Support diagnostics > Copy Diagnostics muestra el origen.",
   "browser_control.background_label": "Pestañas de tareas en segundo plano",
   "browser_control.background_help": "Permite que las tareas de este perfil local de Hermes, incluidas las de apps de mensajería, abran y controlen sus propios grupos de pestañas de Chrome sin vincularlos.",
   "browser_control.background_save_error": "No se pudo guardar la autorización del navegador en segundo plano.",

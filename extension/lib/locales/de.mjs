@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Hermes hat die Control-Verbindung abgelehnt. Füge den Ursprung dieser Erweiterung in der .env von Hermes zu API_SERVER_CORS_ORIGINS hinzu und starte das Gateway neu. Settings > Support diagnostics > Copy Diagnostics zeigt den Ursprung an.",
   "browser_control.background_label": "Hintergrund-Tabs für Aufgaben",
   "browser_control.background_help": "Aufgaben dieses lokalen Hermes-Profils, auch aus Messenger-Apps, dürfen eigene Chrome-Tabgruppen ohne vorheriges Anhängen öffnen und steuern.",
   "browser_control.background_save_error": "Die Berechtigung für den Hintergrundbrowser konnte nicht gespeichert werden.",

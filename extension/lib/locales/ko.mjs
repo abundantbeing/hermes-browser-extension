@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Hermes가 Control 연결을 거부했습니다. 이 확장 프로그램의 origin을 Hermes의 .env에 있는 API_SERVER_CORS_ORIGINS에 추가하고 게이트웨이를 다시 시작하세요. Settings > Support diagnostics > Copy Diagnostics에서 origin을 확인할 수 있습니다.",
   "browser_control.background_label": "백그라운드 작업 탭",
   "browser_control.background_help": "메시지 앱에서 시작한 작업을 포함하여 이 로컬 Hermes 프로필의 작업이 연결 없이 자체 Chrome 탭 그룹을 열고 제어하도록 허용합니다.",
   "browser_control.background_save_error": "백그라운드 브라우저 권한을 저장하지 못했습니다.",

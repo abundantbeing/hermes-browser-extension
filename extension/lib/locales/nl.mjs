@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Hermes heeft de Control-verbinding geweigerd. Voeg de oorsprong van deze extensie toe aan API_SERVER_CORS_ORIGINS in de .env van Hermes en herstart de gateway. Settings > Support diagnostics > Copy Diagnostics toont de oorsprong.",
   "browser_control.background_label": "Achtergrondtabbladen voor taken",
   "browser_control.background_help": "Sta taken op dit lokale Hermes-profiel, ook vanuit berichtenapps, toe hun eigen Chrome-tabbladgroepen te openen en te bedienen zonder ze te koppelen.",
   "browser_control.background_save_error": "De toestemming voor de achtergrondbrowser kon niet worden opgeslagen.",

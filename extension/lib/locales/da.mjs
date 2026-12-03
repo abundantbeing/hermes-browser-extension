@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Hermes afviste Control-forbindelsen. Tilføj denne udvidelses oprindelse til API_SERVER_CORS_ORIGINS i Hermes' .env, og genstart gatewayen. Settings > Support diagnostics > Copy Diagnostics viser oprindelsen.",
   "browser_control.background_label": "Baggrundsfaner til opgaver",
   "browser_control.background_help": "Tillad opgaver på denne lokale Hermes-profil, også fra beskedapps, at åbne og styre egne Chrome-fanegrupper uden tilknytning.",
   "browser_control.background_save_error": "Tilladelsen til baggrundsbrowseren kunne ikke gemmes.",

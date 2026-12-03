@@ -1523,6 +1523,10 @@
     "message": "Afficher l’onglet qu’utilise Hermes",
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "Hermes a refusé la connexion Control. Ajoutez l'origine de cette extension à API_SERVER_CORS_ORIGINS dans le .env de Hermes, puis redémarrez la passerelle. Settings > Support diagnostics > Copy Diagnostics affiche l'origine.",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
+  },
   "runtime_browser_control_state_active": {
     "message": "Actif",
     "description": "Runtime interface message browser_control.state_active"

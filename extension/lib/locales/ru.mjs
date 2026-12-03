@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Hermes отклонил соединение Control. Добавьте origin этого расширения в API_SERVER_CORS_ORIGINS в файле .env Hermes и перезапустите шлюз. Origin показан в Settings > Support diagnostics > Copy Diagnostics.",
   "browser_control.background_label": "Вкладки фоновых задач",
   "browser_control.background_help": "Разрешить задачам этого локального профиля Hermes, в том числе из мессенджеров, открывать собственные группы вкладок Chrome и управлять ими без подключения вкладок.",
   "browser_control.background_save_error": "Не удалось сохранить разрешение для фонового браузера.",

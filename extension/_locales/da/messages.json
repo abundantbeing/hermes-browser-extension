@@ -1523,6 +1523,10 @@
     "message": "Vis den fane Hermes bruger",
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "Hermes afviste Control-forbindelsen. Tilføj denne udvidelses oprindelse til API_SERVER_CORS_ORIGINS i Hermes' .env, og genstart gatewayen. Settings > Support diagnostics > Copy Diagnostics viser oprindelsen.",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
+  },
   "runtime_browser_control_state_active": {
     "message": "Aktiv",
     "description": "Runtime interface message browser_control.state_active"

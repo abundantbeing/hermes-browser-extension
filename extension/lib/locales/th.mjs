@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Hermes ปฏิเสธการเชื่อมต่อ Control ให้เพิ่ม origin ของส่วนขยายนี้ลงใน API_SERVER_CORS_ORIGINS ในไฟล์ .env ของ Hermes แล้วรีสตาร์ตเกตเวย์ ดู origin ได้ที่ Settings > Support diagnostics > Copy Diagnostics",
   "browser_control.background_label": "แท็บงานเบื้องหลัง",
   "browser_control.background_help": "อนุญาตให้งานในโปรไฟล์ Hermes ภายในเครื่องนี้ รวมถึงงานจากแอปส่งข้อความ เปิดและควบคุมกลุ่มแท็บ Chrome ของตัวเองได้โดยไม่ต้องแนบแท็บ",
   "browser_control.background_save_error": "บันทึกสิทธิ์ของเบราว์เซอร์เบื้องหลังไม่ได้",

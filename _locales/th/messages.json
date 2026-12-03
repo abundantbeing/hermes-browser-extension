@@ -1523,6 +1523,10 @@
     "message": "แสดงแท็บที่ Hermes กำลังใช้งาน",
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "Hermes ปฏิเสธการเชื่อมต่อ Control ให้เพิ่ม origin ของส่วนขยายนี้ลงใน API_SERVER_CORS_ORIGINS ในไฟล์ .env ของ Hermes แล้วรีสตาร์ตเกตเวย์ ดู origin ได้ที่ Settings > Support diagnostics > Copy Diagnostics",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
+  },
   "runtime_browser_control_state_active": {
     "message": "ทำงานอยู่",
     "description": "Runtime interface message browser_control.state_active"

@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Hermes odrzucił połączenie Control. Dodaj origin tego rozszerzenia do API_SERVER_CORS_ORIGINS w pliku .env Hermesa i uruchom bramę ponownie. Settings > Support diagnostics > Copy Diagnostics pokazuje ten origin.",
   "browser_control.background_label": "Karty zadań w tle",
   "browser_control.background_help": "Zezwól zadaniom tego lokalnego profilu Hermes, w tym zadaniom z komunikatorów, otwierać i obsługiwać własne grupy kart Chrome bez dołączania.",
   "browser_control.background_save_error": "Nie udało się zapisać uprawnienia do pracy przeglądarki w tle.",

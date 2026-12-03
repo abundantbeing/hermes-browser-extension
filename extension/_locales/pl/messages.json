@@ -1523,6 +1523,10 @@
     "message": "Pokaż kartę, której używa Hermes",
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "Hermes odrzucił połączenie Control. Dodaj origin tego rozszerzenia do API_SERVER_CORS_ORIGINS w pliku .env Hermesa i uruchom bramę ponownie. Settings > Support diagnostics > Copy Diagnostics pokazuje ten origin.",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
+  },
   "runtime_browser_control_state_active": {
     "message": "Aktywne",
     "description": "Runtime interface message browser_control.state_active"

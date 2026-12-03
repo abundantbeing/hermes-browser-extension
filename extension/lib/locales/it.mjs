@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Hermes ha rifiutato la connessione Control. Aggiungi l'origine di questa estensione a API_SERVER_CORS_ORIGINS nel .env di Hermes e riavvia il gateway. Settings > Support diagnostics > Copy Diagnostics mostra l'origine.",
   "browser_control.background_label": "Schede delle attività in background",
   "browser_control.background_help": "Consenti alle attività di questo profilo Hermes locale, anche da app di messaggistica, di aprire e controllare i propri gruppi di schede Chrome senza collegarli.",
   "browser_control.background_save_error": "Impossibile salvare l’autorizzazione del browser in background.",

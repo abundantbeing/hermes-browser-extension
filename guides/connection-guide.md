@@ -11,7 +11,9 @@ The extension talks to the **Hermes API server**, the HTTP API that Hermes' gate
 
 Hermes turns the API server on as soon as `API_SERVER_KEY` is set, and it refuses to start the API server without a key of at least 16 characters. That is true on `127.0.0.1` too. A missing or short key is the most common reason nothing answers.
 
-You do **not** need to add the extension to `API_SERVER_CORS_ORIGINS` any more:
+You do **not** need to add the extension to `API_SERVER_CORS_ORIGINS` for chat, page context and sessions any more. **Hermes Control still needs it** (see [Hermes Control needs the origin](#hermes-control-needs-the-origin)).
+
+For chat, page context and sessions:
 - The extension removes the `Origin` header from its own API requests to the gateway you connected, which is the header Hermes refuses unless it is listed.
 - Builds from source after this change do this, and so will the next release.
 - The Firefox add-on 0.4.1 and browsers that ignore extension network rules (see [If a message is refused with a 403](#if-a-message-is-refused-with-a-403)) still need the line.
@@ -295,6 +297,12 @@ hermes gateway restart
 ```
 
 Then press **Test connection** and turn Hermes Control on under **Settings > Permissions & Control**. Settings > About & Diagnostics shows whether the plugin is loaded. [companion-plugin/install.md](../companion-plugin/install.md) has the details.
+
+## Hermes Control needs the origin
+
+Hermes Control opens a WebSocket to the gateway. Chrome does not apply the extension's header rule to a WebSocket handshake (checked in Chrome for Testing 157 with a service worker and an extension page), so that handshake always carries `Origin: chrome-extension://<id>`, and Hermes answers a bare 403 to an origin it does not list. The side panel then says Hermes refused the Control connection and to add the extension's origin to `API_SERVER_CORS_ORIGINS` (**Copy Diagnostics** lists it as **Extension origin**); Chrome's extension error log shows `WebSocket connection … failed: Error during WebSocket handshake: Unexpected response code: 403`. Chat keeps working.
+
+Add the extension's origin as described below, restart the gateway, and press **Test connection**. A Hermes Control connection that already had the origin listed is unaffected.
 
 ## If a message is refused with a 403
 

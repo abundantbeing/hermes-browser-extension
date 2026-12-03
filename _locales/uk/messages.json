@@ -1523,6 +1523,10 @@
     "message": "Показати вкладку, яку використовує Hermes",
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "Hermes відхилив з'єднання Control. Додайте origin цього розширення до API_SERVER_CORS_ORIGINS у файлі .env Hermes і перезапустіть шлюз. Origin показано в Settings > Support diagnostics > Copy Diagnostics.",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
+  },
   "runtime_browser_control_state_active": {
     "message": "Активно",
     "description": "Runtime interface message browser_control.state_active"

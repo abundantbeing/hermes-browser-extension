@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **Hermes Control now says what to change when Hermes refuses its socket.** Chrome keeps the extension's `Origin` on the Control WebSocket handshake, so Hermes answers a bare 403 unless the extension's origin is in `API_SERVER_CORS_ORIGINS`, which chat does not need. The panel used to say only *Controller WebSocket closed before open (code 1006)*. It now tells you to add the extension's origin and restart the gateway, in every language, and the README, connection guide, agent setup guide, troubleshooting and plugin docs say that Control needs the entry.
+
 ## [0.4.2] - 2026-12-02
 
 ### Added

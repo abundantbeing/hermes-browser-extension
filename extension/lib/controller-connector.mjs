@@ -17,6 +17,7 @@ import {
   CONTROLLER_METHODS,
   CONTROLLER_ROUTES,
   CONTROLLER_SESSION_PENDING,
+  CONTROLLER_SOCKET_REFUSED_PREFIX,
   CONTROLLER_UNSUPPORTED_GATEWAY,
   CONTROLLER_TRANSPORT_FAMILIES,
   controllerRegistrationFor,
@@ -213,6 +214,18 @@ function openControllerSocket({
   });
 }
 
+const REFUSED_BEFORE_OPEN = /closed before open \(code 1006\)/;
+
+const EXTENSION_ORIGIN = /^(?:chrome|moz)-extension:\/\/[^\s/]+$/;
+
+function refusedSocketError(error, extensionOrigin) {
+  if (!REFUSED_BEFORE_OPEN.test(String(error?.message || ''))) return error;
+  const origin = EXTENSION_ORIGIN.test(String(extensionOrigin || '')) ? extensionOrigin : "this extension's origin";
+  const hint = new Error(`${CONTROLLER_SOCKET_REFUSED_PREFIX} Add ${origin} to API_SERVER_CORS_ORIGINS and restart the gateway.`);
+  hint.cause = error;
+  return hint;
+}
+
 export function createControllerConnector({
   fetchImpl = globalThis.fetch?.bind(globalThis),
   WebSocketImpl = globalThis.WebSocket,
@@ -221,6 +234,7 @@ export function createControllerConnector({
   mintDashboardTicket = mintWsTicket,
   connectTimeoutMs = DEFAULT_CONNECT_TIMEOUT_MS,
   keepAliveMs = DEFAULT_KEEPALIVE_MS,
+  extensionOrigin = globalThis.location?.origin,
 } = {}) {
   // One registration against one gateway route (Hermes core's or the companion
   // plugin's). Resolves to the ticket and the socket path to open; a 404 or 405 is
@@ -309,6 +323,8 @@ export function createControllerConnector({
       onClose,
       timeoutMs: connectTimeoutMs,
       keepAliveMs,
+    }).catch((error) => {
+      throw refusedSocketError(error, extensionOrigin);
     });
     // The route decides the names the model's control tools have (control-tool-names.mjs).
     return { ...connection, route: registered.route };

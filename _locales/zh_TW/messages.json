@@ -1523,6 +1523,10 @@
     "message": "顯示 Hermes 正在使用的分頁",
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "Hermes 拒絕了 Control 連線。請將此擴充功能的 origin 加入 Hermes 的 .env 中的 API_SERVER_CORS_ORIGINS,然後重新啟動閘道。Settings > Support diagnostics > Copy Diagnostics 會列出該 origin。",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
+  },
   "runtime_browser_control_state_active": {
     "message": "進行中",
     "description": "Runtime interface message browser_control.state_active"
