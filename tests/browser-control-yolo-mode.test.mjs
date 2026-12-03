@@ -222,3 +222,32 @@ test('YOLO mode keeps asking for checkout, account and public buttons the approv
     assert.equal(applyYoloMode(policy, { action: 'browser_click', target, live: { target }, enabled: true }).reason, 'yolo-mode', name);
   }
 });
+
+test('YOLO mode keeps asking for buy, pay and delete buttons in the languages Hermes ships, and for clicks it cannot read in English letters', () => {
+  const policy = { risk: BROWSER_CONTROL_RISKS.APPROVAL, reason: 'page-changing-action' };
+  const drag = { risk: BROWSER_CONTROL_RISKS.APPROVAL, reason: 'drag-action' };
+  const ordinary = { role: 'listitem', name: 'Notes' };
+  for (const name of [
+    'Jetzt kaufen', 'Zahlungspflichtig bestellen', 'Bezahlen', 'Löschen', 'Abmelden', 'Kündigen',
+    'Commander', 'Payer', 'Supprimer', 'Envoyer', 'Réserver', 'Se déconnecter',
+    'Comprar', 'Pagar', 'Eliminar', 'Enviar', 'Cerrar sesión', 'Realizar pedido',
+    'Acquista ora', 'Paga', 'Elimina', 'Prenota', 'Finalizar compra', 'Excluir', 'Sair',
+    'Bestellen', 'Betalen', 'Verwijderen', 'Uitloggen', 'Køb nu', 'Betal', 'Slet', 'Log ud',
+    'Kup teraz', 'Zapłać', 'Usuń', 'Wyloguj', 'Satın al', 'Öde', 'Sipariş ver', 'Sil',
+    'Beli sekarang', 'Bayar', 'Hapus', 'Keluar', 'Mua ngay', 'Thanh toán', 'Đặt hàng', 'Xóa',
+    '199 kr', '49 zł', 'Rp 50.000', '120 ₺', '99.000 ₫',
+    'Оплатить', 'Купить', 'Оплатити', '購入する', '支付', '결제', 'ادفع', 'ชำระเงิน', 'भुगतान करें',
+  ]) {
+    const target = { role: 'button', name };
+    assert.deepEqual(applyYoloMode(policy, { action: 'browser_click', target, live: { target }, enabled: true }), policy, name);
+    assert.deepEqual(applyYoloMode(drag, {
+      action: 'browser_drag', target: ordinary, destination: target, live: { target: ordinary, destination: target }, enabled: true,
+    }), drag, `drop on ${name}`);
+  }
+  for (const name of ['Weiter', 'Suche', 'Suivant', 'Página siguiente', 'Volgende', 'Dalej', 'Cari', 'Tìm kiếm', 'Next page']) {
+    const target = { role: 'button', name };
+    assert.equal(applyYoloMode(policy, { action: 'browser_click', target, live: { target }, enabled: true }).reason, 'yolo-mode', name);
+  }
+  const field = { role: 'textbox', name: 'Поиск' };
+  assert.equal(applyYoloMode(policy, { action: 'browser_type', target: field, live: { target: field }, enabled: true }).reason, 'yolo-mode', 'typing is not a press');
+});
