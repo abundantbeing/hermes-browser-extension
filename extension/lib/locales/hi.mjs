@@ -1933,7 +1933,7 @@ export default Object.freeze({
   "onboarding.connect.later": "बाद में कनेक्ट करें",
   "onboarding.connect.connected": "Hermes से कनेक्ट है",
   "onboarding.connect.not_paired": "अभी कनेक्ट नहीं है",
-  "onboarding.connect.other_hint": "Hermes किसी दूसरे कंप्यूटर, सर्वर या Hermes Cloud पर है? वह कनेक्शन सेट करने के लिए मैनुअल सेटअप चुनें।",
+  "onboarding.connect.other_hint": "अगर “Hermes से कनेक्ट करें” पेयर नहीं हो पाता, या Hermes किसी दूसरे कंप्यूटर, सर्वर या Hermes Cloud पर चलता है, तो मैन्युअल सेटअप चुनें और पता व API कुंजी खुद दर्ज करें।",
   "onboarding.preview.user": "इस पेज का सारांश दो",
   "onboarding.preview.lead": "इस पेज पर तीन बातें खास हैं।",
   "onboarding.preview.point_1": "यह दोगुनी तेज़ी से लोड होता है",

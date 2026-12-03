@@ -1933,7 +1933,7 @@ export default Object.freeze({
   "onboarding.connect.later": "나중에 연결",
   "onboarding.connect.connected": "Hermes에 연결됨",
   "onboarding.connect.not_paired": "아직 연결되지 않음",
-  "onboarding.connect.other_hint": "다른 컴퓨터, 서버 또는 Hermes Cloud의 Hermes인가요? 수동 설정을 선택해 그 연결을 설정하세요.",
+  "onboarding.connect.other_hint": "“Hermes에 연결”로 페어링되지 않거나 Hermes가 다른 컴퓨터, 서버 또는 Hermes Cloud에서 실행 중이면 수동 설정을 선택하고 주소와 API 키를 직접 입력하세요.",
   "onboarding.preview.user": "이 페이지 요약해 줘",
   "onboarding.preview.lead": "이 페이지에서 눈에 띄는 점 세 가지.",
   "onboarding.preview.point_1": "두 배 빠르게 로드됨",

@@ -1932,7 +1932,7 @@ export default Object.freeze({
   "onboarding.connect.later": "稍后连接",
   "onboarding.connect.connected": "已连接 Hermes",
   "onboarding.connect.not_paired": "尚未连接",
-  "onboarding.connect.other_hint": "Hermes 在另一台电脑、服务器或 Hermes Cloud 上？选择“手动设置”来设置该连接。",
+  "onboarding.connect.other_hint": "如果 “连接到 Hermes” 无法配对，或者 Hermes 运行在另一台电脑、服务器或 Hermes Cloud 上，请选择手动设置，并自行输入地址和 API 密钥。",
   "onboarding.preview.user": "总结这个页面",
   "onboarding.preview.lead": "这个页面有三点值得注意。",
   "onboarding.preview.point_1": "加载速度快一倍",

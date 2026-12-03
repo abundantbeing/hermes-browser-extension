@@ -1933,7 +1933,7 @@ export default Object.freeze({
   "onboarding.connect.later": "Hubungkan nanti",
   "onboarding.connect.connected": "Terhubung ke Hermes",
   "onboarding.connect.not_paired": "Belum terhubung",
-  "onboarding.connect.other_hint": "Hermes di komputer lain, server, atau Hermes Cloud? Pilih Penyiapan manual untuk menyiapkan koneksi itu.",
+  "onboarding.connect.other_hint": "Jika “Hubungkan ke Hermes” tidak bisa memasangkan, atau Hermes berjalan di komputer lain, server, atau Hermes Cloud, pilih Pengaturan manual dan masukkan alamat serta kunci API sendiri.",
   "onboarding.preview.user": "Ringkas halaman ini",
   "onboarding.preview.lead": "Tiga hal menonjol di halaman ini.",
   "onboarding.preview.point_1": "Dimuat dua kali lebih cepat",

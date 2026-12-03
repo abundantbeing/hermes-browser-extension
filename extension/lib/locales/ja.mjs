@@ -1933,7 +1933,7 @@ export default Object.freeze({
   "onboarding.connect.later": "あとで接続",
   "onboarding.connect.connected": "Hermesに接続済み",
   "onboarding.connect.not_paired": "まだ接続されていません",
-  "onboarding.connect.other_hint": "別のコンピューター、サーバー、またはHermes CloudのHermesですか？手動セットアップを選んでその接続を設定してください。",
+  "onboarding.connect.other_hint": "「Hermes に接続」でペアリングできない場合や、Hermesが別のコンピューター、サーバー、Hermes Cloudで動いている場合は、手動セットアップを選び、アドレスとAPIキーを自分で入力してください。",
   "onboarding.preview.user": "このページを要約して",
   "onboarding.preview.lead": "このページで目立つ点は3つです。",
   "onboarding.preview.point_1": "読み込みが2倍速い",

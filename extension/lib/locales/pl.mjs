@@ -1933,7 +1933,7 @@ export default Object.freeze({
   "onboarding.connect.later": "Połącz później",
   "onboarding.connect.connected": "Połączono z Hermes",
   "onboarding.connect.not_paired": "Jeszcze nie połączono",
-  "onboarding.connect.other_hint": "Hermes na innym komputerze, serwerze lub w Hermes Cloud? Wybierz konfigurację ręczną, aby skonfigurować to połączenie.",
+  "onboarding.connect.other_hint": "Jeśli “Połącz się z Hermes” nie może się sparować albo Hermes działa na innym komputerze, serwerze lub w Hermes Cloud, wybierz Konfiguracja ręczna i wpisz adres oraz klucz API samodzielnie.",
   "onboarding.preview.user": "Podsumuj tę stronę",
   "onboarding.preview.lead": "Na tej stronie wyróżniają się trzy rzeczy.",
   "onboarding.preview.point_1": "Ładuje się dwa razy szybciej",
