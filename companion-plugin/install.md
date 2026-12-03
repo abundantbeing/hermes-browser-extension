@@ -41,7 +41,7 @@ through a few tools. The plugin version is the `version` in `plugin.yaml`.
   builds: they remove the `Origin` header Hermes refuses from what they send to the
   gateway. Hermes Control is the exception: its live connection starts with a browser
   handshake that keeps the extension's `chrome-extension://<id>` origin, and Hermes
-  answers it 403 unless that origin is listed there. The panel names the line when
+  answers it 403 unless that origin is listed there. The panel says what to add when
   the connection is refused. The Firefox add-on 0.4.1 and browsers that ignore extension network rules
   need it for everything.
 - Nothing to install beyond the plugin: it declares no Python dependencies.
