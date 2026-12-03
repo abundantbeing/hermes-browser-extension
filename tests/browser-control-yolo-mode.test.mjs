@@ -207,7 +207,7 @@ test('YOLO mode keeps asking for checkout, account and public buttons the approv
     'Sign out', 'Log out', 'Sign up', 'Cancel subscription', 'Unsubscribe', 'Accept all', 'I agree', 'Authorize app',
     'Grant access', 'Allow', 'Share', 'Archive', 'Leave group', 'Block user', 'Complete', 'Finish', 'Proceed',
     'Enroll', 'Redeem', 'Renew', 'Upgrade plan', 'Deactivate', 'Follow', 'Like', 'Vote', 'Discard draft', 'Empty trash',
-    'Erase', 'Withdraw', 'Continue - $49.99', '€12,00', 'Total 1,200 USD',
+    'Erase', 'Withdraw', 'Continue - $49.99', '€12,00', 'Total 1,200 USD', 'Pay 120 TRY', 'EUR 5', '1.200,50 DKK',
   ]) {
     const target = { role: 'button', name };
     assert.deepEqual(applyYoloMode(policy, { action: 'browser_click', target, live: { target }, enabled: true }), policy, name);
@@ -217,7 +217,7 @@ test('YOLO mode keeps asking for checkout, account and public buttons the approv
       action: 'browser_drag', target: ordinary, destination: target, live: { target: ordinary, destination: target }, enabled: true,
     }), drag, `drop on ${name}`);
   }
-  for (const name of ['Search', 'Next', 'Previous page', 'Open menu', 'Show more', 'Filters', 'Settings', 'Close']) {
+  for (const name of ['Search', 'Next', 'Previous page', 'Open menu', 'Show more', 'Filters', 'Settings', 'Close', 'Try again', 'Try another option', 'Kr. history', 'RP points']) {
     const target = { role: 'button', name };
     assert.equal(applyYoloMode(policy, { action: 'browser_click', target, live: { target }, enabled: true }).reason, 'yolo-mode', name);
   }
