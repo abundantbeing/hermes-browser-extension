@@ -831,7 +831,7 @@ test('rejecting a task-tab switch after the tab navigated ends the request and f
   assert.equal(runtime.approvals.pending().length, 0, 'the request is gone, not left until timeout');
   const created = await opening;
   assert.equal(created.ok, true);
-  assert.equal(created.result.focus_error.code, 'approval_denied');
+  assert.equal(created.result.focus_error.code, 'stale_document');
 
   // The window lock was released: the next switch in the same window asks at once.
   const switching = command('switch-after-reject', 'browser_tab_activate', { tab_id: opened.id });
@@ -1020,10 +1020,11 @@ test('a second navigation while the switch card waits voids that card', async ()
   const opening = command('renav-open', 'browser_tab_create', { url: opened.url });
   const request = await waitForPending(runtime.approvals, 3000);
   controller.tabUpdated(opened.id, { status: 'loading', url: navigate('https://example.test/first') });
-  controller.tabUpdated(opened.id, { url: navigate('https://example.test/replacement') });
+  controller.tabUpdated(opened.id, { status: 'loading', url: navigate('https://example.test/replacement') });
+  assert.equal(runtime.approvals.pending().length, 0, 'a later navigation ends the card instead of reusing it');
   const granted = await controller.decideBackgroundApproval(grantMessage(request), true);
   assert.equal(granted.ok, false);
-  assert.equal(granted.error, 'stale_document', 'only the first navigation of a new tab is absorbed');
+  assert.equal(granted.error, 'stale_document');
   opened.status = 'complete';
   assert.equal((await opening).result.focus_error.code, 'stale_document');
   assert.equal(opened.active, false);

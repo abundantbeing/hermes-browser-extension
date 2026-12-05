@@ -240,14 +240,20 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
       const loading = waitForLoad(tab.id, {
         signal, startUrl: 'about:blank', sawLoading: updated.status === 'loading', timeoutMs: 10_000,
       });
+      loading.catch(() => stop.abort());
       const raising = raise
-        ? Promise.race([loading, waitFor(TITLE_GRACE_MS, signal)])
-          .then(() => {
-            signal.throwIfAborted();
-            stop.signal.throwIfAborted();
+        ? Promise.race([
+          loading.then(() => 'loaded', () => 'failed'),
+          waitFor(TITLE_GRACE_MS, signal).then(() => 'grace'),
+        ]).then((winner) => {
+          if (winner === 'failed') throw signal.reason || new Error('load failed');
+          signal.throwIfAborted();
+          stop.signal.throwIfAborted();
+          return getTab(tab.id).then((current) => {
+            if (!current) throw signal.reason || new Error('tab closed');
             return raise(tab.id, lease, window.id, stop.signal);
-          })
-          .then((value) => ({ value }), (error) => ({ error }))
+          });
+        }).then((value) => ({ value }), (error) => ({ error }))
         : null;
       const { timedOut } = await loading;
       const loaded = await tabs.get(tab.id);
@@ -264,6 +270,11 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     } catch (error) {
       stop.abort();
       state.tabs.get(tab.id)?.abort?.();
+      for (const request of runtime.approvals?.pending?.() || []) {
+        if (request.controllerId === controllerId && request.tabId === tab.id) {
+          runtime.approvals.cancelRequest(request.approvalId, 'approval_cancelled');
+        }
+      }
       state.tabs.delete(tab.id);
       state.lastTab = previousLastTab;
       await tabs.remove(tab.id).catch(() => {});
@@ -523,6 +534,18 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     async decideBackgroundApproval(message, approved) {
       if (message.controllerId !== controllerId) return null;
       const request = runtime.approvals.pending().find((entry) => entry.approvalId === message.approvalId);
+      if (!request) {
+        // A later navigation may already have ended the card. A refusal still succeeds;
+        // an approval of a page that moved on is stale, not a missing click.
+        if (!approved) return { ok: true };
+        const moved = [...sessions.values()]
+          .map((state) => state.tabs.get(message.tabId))
+          .find((item) => item?.leaseId === message.leaseId);
+        if (moved && moved.document !== message.documentGeneration) {
+          return { ok: false, error: 'stale_document' };
+        }
+        return { ok: false, error: 'approval_missing' };
+      }
       if (!request
         || request.controllerId !== controllerId || request.commandId !== message.commandId
         || request.approvalNonce !== message.approvalNonce || request.action !== message.action
@@ -545,7 +568,9 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
       }
       const lease = [...sessions.values()].map((state) => state.tabs.get(request.tabId)).find((item) => item?.leaseId === request.leaseId);
       const tab = await getTab(request.tabId);
-      if (lease?.first && !lease.first.url && tab && tab.url !== lease.url) {
+      // Chrome can commit the opening address before the lease sees the event. Accept that
+      // one missed first navigation. A page that has already moved on is not that commit.
+      if (lease?.first && !lease.first.url && tab && tab.url !== lease.url && lease.document === request.documentGeneration) {
         lease.first.url = true;
         lease.url = tab.url;
       }
@@ -594,19 +619,34 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
         if (lease) {
           const first = lease.first;
           const startsLoading = change.status === 'loading';
-          if (first && (change.url === undefined || !first.url) && (!startsLoading || !first.status)) {
-            if (change.url !== undefined) first.url = true;
+          const urlChange = change.url !== undefined;
+          // Only the first address and the first loading start of a new tab are the page
+          // the switch card named. Any later navigation is a different page.
+          if (first && urlChange && !first.url) {
+            first.url = true;
             if (startsLoading) first.status = true;
+          } else if (first && startsLoading && !first.status && !urlChange) {
+            first.status = true;
           } else {
             lease.document += 1;
+            for (const request of runtime.approvals?.pending?.() || []) {
+              if (request.controllerId === controllerId && request.tabId === id) {
+                runtime.approvals.cancelRequest(request.approvalId, 'stale_document');
+              }
+            }
           }
-          if (change.url !== undefined) lease.url = change.url;
+          if (urlChange) lease.url = change.url;
         }
       }
     },
     releaseTab(id) {
       for (const [session, state] of sessions) {
         state.tabs.get(id)?.abort?.();
+        for (const request of runtime.approvals?.pending?.() || []) {
+          if (request.controllerId === controllerId && request.tabId === id) {
+            runtime.approvals.cancelRequest(request.approvalId, 'approval_cancelled');
+          }
+        }
         if (state.tabs.delete(id) && !state.tabs.size) sessions.delete(session);
       }
     },
