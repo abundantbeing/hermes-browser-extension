@@ -1891,6 +1891,18 @@ test('normalizeHermesModels applies curated context fallback when provider rows 
   assert.equal(models[0].contextTokens, 1000000);
 });
 
+test('normalizeHermesModels resolves MiniMax M4 while respecting reported context', () => {
+  const rows = [
+    { id: 'minimax:MiniMax-M4' },
+    { id: 'minimax/m4' },
+    { id: 'minimax:MiniMax-M2.7' },
+  ];
+  const models = normalizeHermesModels({ data: rows }, rows[0].id);
+  assert.deepEqual(models.map((model) => model.contextTokens), [1000000, 1000000, 204800]);
+  const reported = { id: 'minimax:MiniMax-M4', context_length: 32000 };
+  assert.equal(normalizeHermesModels({ data: [reported] }, reported.id)[0].contextTokens, 32000);
+});
+
 test('normalizeHermesModels keeps Haiku 5.5 at 1M across provider spellings and Haiku 4.5 at 200k', () => {
   const rows = [
     { id: 'anthropic::claude-haiku-5.5', rawModelId: 'claude-haiku-5.5', label: 'Haiku 5.5', provider: 'anthropic', context_length: 0 },
