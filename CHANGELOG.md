@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- The model picker now shows a 1,000,000-token context window for MiniMax M4 when the gateway omits the limit.
+
 ## [0.4.2] - 2026-12-02
 
 ### Added

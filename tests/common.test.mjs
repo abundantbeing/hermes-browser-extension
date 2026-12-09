@@ -1896,10 +1896,11 @@ test('normalizeHermesModels resolves MiniMax M4 while respecting reported contex
     { id: 'minimax:MiniMax-M4' },
     { id: 'minimax/m4' },
     { id: 'minimax:MiniMax-M2.7' },
-    { id: 'custom/m4', context_length: 32000 },
   ];
   const models = normalizeHermesModels({ data: rows }, rows[0].id);
-  assert.deepEqual(models.map((model) => model.contextTokens), [1000000, 1000000, 204800, 32000]);
+  assert.deepEqual(models.map((model) => model.contextTokens), [1000000, 1000000, 204800]);
+  const reported = { id: 'minimax:MiniMax-M4', context_length: 32000 };
+  assert.equal(normalizeHermesModels({ data: [reported] }, reported.id)[0].contextTokens, 32000);
 });
 
 test('normalizeHermesModels keeps Haiku 5.5 at 1M across provider spellings and Haiku 4.5 at 200k', () => {
