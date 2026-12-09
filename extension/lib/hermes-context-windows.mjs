@@ -45,6 +45,8 @@ export const DISPLAY_CONTEXT_ALIASES = Object.freeze({
   'step-3.7-flash': 262_144,
   'step-3.5-flash': 262_144,
   'step-3': 262_144,
+  'minimax-m4': 1_000_000,
+  'minimax/m4': 1_000_000,
   'mimo-v2.6-pro': 1_048_576,
   'mimo-v2.6-flash': 1_048_576,
   'mimo-v2-6-pro': 1_048_576,
