@@ -170,7 +170,6 @@ export function browserControlView({ settings = {}, status = {}, activeTab = nul
     // off or reconnecting. Pause/Resume/Stop stay available when Control is on
     // or already paused, so a pending card cannot hide Resume.
     const controlReady = enabled && status?.connected === true && status?.controlEnabled === true;
-    const background = String(pendingApproval.controllerId || '').startsWith('background-');
     return baseView({
       state: 'approval',
       tone: 'warn',
@@ -181,9 +180,10 @@ export function browserControlView({ settings = {}, status = {}, activeTab = nul
       canStop: controlReady,
       canDetach: enabled,
       attention: true,
-      autoOpen: background,
+      // Every request opens the card: a foreground approval left behind the launcher times out unseen.
+      autoOpen: true,
       // The card auto-opens once per request; a person who closes it is not interrupted again.
-      autoOpenKey: background ? String(pendingApproval.approvalId || '') : '',
+      autoOpenKey: String(pendingApproval.approvalId || ''),
     });
   }
   if (support === 'unsupported') return unsupportedView({ enabled });
