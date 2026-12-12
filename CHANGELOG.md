@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Hermes Control now opens the approval card once per foreground request, even when the dialog is closed. You still need to click **Approve once** to allow the action. ([#218](https://github.com/abundantbeing/hermes-browser-extension/issues/218))
+
 ## [0.4.2] - 2026-12-02
 
 ### Added
