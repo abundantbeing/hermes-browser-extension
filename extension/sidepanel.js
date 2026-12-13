@@ -323,6 +323,7 @@ import { SESSION_MENU_TABS, SESSION_MENU_TAB_KEY, normalizeSessionMenuTab } from
 import { friendlyModelName } from './lib/model-friendly-name.mjs';
 import { classicThinkingFace, createToolCallGroup, updateToolCallGroup, groupToolHistoryMessages, mergeToolCallActivity, setToolCallGroupTime } from './lib/tool-call-group.mjs';
 import { emptyTurnReasoning, formatTurnDuration, liveTurnStartedAt, reduceTurnReasoning, replyTextAfterCommentary, storedTurnSummaries, turnReasoningFromRestEvent } from './lib/turn-activity.mjs';
+import { pendingSteerFromRestEvent } from './lib/rest-pending-steer.mjs';
 import { bindDashboardReasoning, ensureSessionShowsReasoning } from './lib/turn-reasoning-socket.mjs';
 import { discoverLiveSessions, readIdleRowSubagents, readLiveAttachSnapshot, rosterAfterFailure, rosterStopTarget, sessionIsLiveFromStatus, shouldAttachLiveSession, sessionToolDisplayMessages, sessionLiveRoster } from './lib/live-session-attach.mjs';
 import { appendUserImageAttachments, extractHistoryMediaAttachments, normalizeUserImageAttachments, preserveUserImageAttachments, rawGeneratedImageCandidatesFromResult, resolveImageSource, resolvedGeneratedImageSources, resolvedGeneratedImageSourcesFromMessages } from './lib/image-render.mjs';
@@ -27736,10 +27737,16 @@ async function readSseResponse(response, onDelta, onTool, { signal, onRun, onSte
   let streamTextState = { text: '', finalized: false };
   let sawRunStarted = false;
   let sawTerminal = false;
+  let returnedSteer = '';
 
   async function processBlock(block) {
     const event = parseSseBlock(block);
     const data = event.json || {};
+    const leftoverSteer = pendingSteerFromRestEvent(event.type, data);
+    if (leftoverSteer && leftoverSteer !== returnedSteer) {
+      returnedSteer = leftoverSteer;
+      onSteerQueued?.(leftoverSteer);
+    }
     const delivery = botChatDeliveryFrame(event.type, data);
     if (delivery) onDelivery?.(delivery);
     if (event.type === 'run.queued' && delivery) {
