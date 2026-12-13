@@ -23716,6 +23716,31 @@ async function showStoredTurnReasoning({ sessionId, reply, node }) {
 // refusal is only treated as that case after the session row confirms such a
 // source; any other permission error falls through to the usual failure text.
 // Returns true when the failure was explained here.
+function offerForeignAppSessionRecovery(streamView) {
+  const message = t('session.foreign_source');
+  streamView.update(message);
+  streamView.node.appendChild(createSessionRecoveryActions({
+    document,
+    actions: [{ id: 'new-chat', label: t('session.legacy_new_chat'), run: startFreshBrowserDraft }],
+  }));
+  scrollMessageStreamToBottom();
+  setStatus('warn', t('session.foreign_source_title'), message, { translateTitle: false, translateDetail: false });
+  return true;
+}
+
+async function startFreshBrowserDraft() {
+  try {
+    await beginHermesBrowserDraft();
+    await loadSessions({ quiet: true });
+    els.input?.focus?.({ preventScroll: true });
+    setStatus('ok', 'New Hermes Browser Extension draft', 'Saved when you send the first message.');
+    return true;
+  } catch (error) {
+    setStatus('error', 'Could not create session', error?.message || String(error), { translateDetail: false });
+    return false;
+  }
+}
+
 async function offerLegacySessionRecovery({ sessionId, resendText, resendAttachments, streamView } = {}) {
   const id = String(sessionId || '').trim();
   if (!id || !streamView?.node) return false;
@@ -23728,18 +23753,8 @@ async function offerLegacySessionRecovery({ sessionId, resendText, resendAttachm
   }
   const plan = planSourceRefusalRecovery({ session: row, forkAdvertised: gatewayCapabilities.sessionFork === true });
   if (plan.kind === 'unrelated') return false;
-  const startNewChat = async () => {
-    try {
-      await beginHermesBrowserDraft();
-      await loadSessions({ quiet: true });
-      els.input?.focus?.({ preventScroll: true });
-      setStatus('ok', 'New Hermes Browser Extension draft', 'Saved when you send the first message.');
-      return true;
-    } catch (error) {
-      setStatus('error', 'Could not create session', error?.message || String(error), { translateDetail: false });
-      return false;
-    }
-  };
+  if (plan.kind === 'foreign') return offerForeignAppSessionRecovery(streamView);
+  const startNewChat = startFreshBrowserDraft;
   const actions = [];
   if (plan.kind === 'fork') {
     actions.push({
