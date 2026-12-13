@@ -115,3 +115,12 @@ test('source labels are stable and user-facing', () => {
   assert.equal(foreignSessionSourceLabel({ source: 'api' }), 'API');
   assert.equal(foreignSessionSourceLabel({ source: 'cli' }), 'CLI');
 });
+
+test('chats from Hermes Desktop, the TUI and scheduled jobs carry a readable source name', () => {
+  assert.equal(foreignSessionSourceLabel({ source: 'local' }), 'Hermes Desktop, TUI or CLI');
+  assert.equal(foreignSessionSourceLabel({ source: 'gui' }), 'Hermes Desktop');
+  assert.equal(foreignSessionSourceLabel({ source: 'desktop' }), 'Hermes Desktop');
+  assert.equal(foreignSessionSourceLabel({ source: 'tui' }), 'TUI');
+  assert.equal(foreignSessionSourceLabel({ source: 'cron' }), 'Scheduled job');
+  assert.equal(foreignSessionSourceLabel({ source: 'bot_room' }), 'Bot room');
+});
