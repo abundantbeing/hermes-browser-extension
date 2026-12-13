@@ -207,3 +207,44 @@ test('a reclaimer removes only a guard it owns', async (t) => {
   assert.equal(fs.existsSync(guard), false);
   removeOwnedFile(guard, 'mine');
 });
+
+test('the scripts lint rule refuses an exclusive file opened empty, through fs or a named import', async () => {
+  const { ESLint } = await import('eslint');
+  const eslint = new ESLint();
+  const lint = async (code) => {
+    const [result] = await eslint.lintText(code, { filePath: 'scripts/lint-probe.mjs' });
+    return result.messages.filter((message) => message.ruleId === 'no-restricted-syntax').length;
+  };
+  assert.equal(await lint("import fs from 'node:fs';\nfs.openSync('a.lock', 'wx');\n"), 1);
+  assert.equal(await lint("import { openSync } from 'node:fs';\nopenSync('a.lock', 'wx');\n"), 1);
+  assert.equal(await lint("import fs from 'node:fs';\nfs.openSync('a.txt', 'r');\n"), 0);
+});
+
+test('while a dead owner is reclaimed the lock and guard never exist empty and the lock never disappears', async (t) => {
+  const directory = temporary(t);
+  const filename = path.join(directory, 'ledger.json');
+  const lock = `${filename}.lock`;
+  const guard = `${lock}.reclaim`;
+  const departed = spawn(process.execPath, ['-e', '']);
+  await new Promise((resolve) => departed.once('exit', resolve));
+  fs.writeFileSync(lock, JSON.stringify({ pid: departed.pid, token: 'departed' }));
+  const seen = [];
+  const watch = (name) => {
+    const original = fs[name];
+    t.mock.method(fs, name, function watched(...args) {
+      const result = original.apply(this, args);
+      for (const file of [lock, guard]) {
+        if (fs.existsSync(file) && fs.statSync(file).size === 0) seen.push(`${path.basename(file)} empty after ${name}`);
+      }
+      if (!fs.existsSync(lock)) seen.push(`lock missing after ${name}`);
+      return result;
+    });
+  };
+  for (const name of ['openSync', 'closeSync', 'writeFileSync', 'linkSync', 'renameSync', 'unlinkSync', 'rmSync']) watch(name);
+  const { acquireReviewLock } = await import('../scripts/hermes-review-queue.mjs');
+  const release = acquireReviewLock(filename);
+  t.mock.restoreAll();
+  assert.deepEqual(seen, []);
+  assert.equal(JSON.parse(fs.readFileSync(lock, 'utf8')).pid, process.pid);
+  release();
+});
