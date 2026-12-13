@@ -206,6 +206,34 @@ print(json.dumps({"tools": len(ctx.tools), "tab_tools": sum(name in control.TOOL
   assert.equal(data.factories, 0);
 });
 
+test('a refused seam keeps the profile screenshot folder, so saved screenshots still expire', () => {
+  const out = runPython(`${PRELUDE}
+import tempfile
+control = sys.modules[module.__name__ + ".control_tools"]
+data_dir = pathlib.Path(tempfile.mkdtemp())
+
+class State:
+    def __init__(self):
+        self.data_dir = data_dir
+        self.values = {}
+    def get(self, key, default=None):
+        return self.values.get(key, default)
+    def set(self, key, value):
+        self.values[key] = value
+
+seen = {}
+for mode in ("refuse", "queue"):
+    ctx = Ctx(platform_handler=mode)
+    ctx.state = State()
+    module.register(ctx)
+    seen[mode] = str(control._screenshot_directory())
+print(json.dumps({"seen": seen, "expected": str(data_dir / "control-screenshots")}))
+`);
+  const data = JSON.parse(out);
+  assert.equal(data.seen.refuse, data.expected);
+  assert.equal(data.seen.queue, data.expected);
+});
+
 test('a context without the seam, or a listener without a router, registers nothing and raises nothing', () => {
   const out = runPython(`${PRELUDE}
 ctx = Ctx(platform_handler="absent")
@@ -231,4 +259,10 @@ print(json.dumps(bad))
   assert.match(data.profile, /^[A-Za-z0-9_.-]{1,64}$/);
   assert.match(data.version, /^[A-Za-z0-9_.-]{1,64}$/);
   assert.deepEqual(data.tools, ['a', 'b']);
+});
+
+test('the plugin points Hermes Control at a profile only through configure_profile, which keeps its screenshot folder', () => {
+  const pluginInit = readFileSync('companion-plugin/__init__.py', 'utf8');
+  assert.doesNotMatch(pluginInit, /control_tools\.configure\(/);
+  assert.match(pluginInit, /control_tools\.configure_profile\(broker=broker, profile=profile, data_dir=data_dir\)/);
 });
