@@ -32,10 +32,16 @@ export function foreignSessionSourceLabel(session = {}) {
   const known = {
     api: 'API',
     api_server: 'API',
+    bot_room: 'Bot room',
     cli: 'CLI',
+    cron: 'Scheduled job',
     dashboard: 'Dashboard',
+    desktop: 'Hermes Desktop',
+    gui: 'Hermes Desktop',
     hermes_browser: 'Hermes Browser Extension',
     hermes_web: 'Hermes Web',
+    local: 'Hermes Desktop, TUI or CLI',
+    tui: 'TUI',
     webui: 'Hermes Web',
   };
   return known[source] || label || 'another Hermes surface';
