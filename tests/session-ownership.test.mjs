@@ -124,3 +124,11 @@ test('chats from Hermes Desktop, the TUI and scheduled jobs carry a readable sou
   assert.equal(foreignSessionSourceLabel({ source: 'cron' }), 'Scheduled job');
   assert.equal(foreignSessionSourceLabel({ source: 'bot_room' }), 'Bot room');
 });
+
+test('the session list groups Desktop, TUI and scheduled chats under the same readable names', async () => {
+  const { normalizeHermesSessions } = await import('../extension/lib/common.mjs');
+  const rows = ['local', 'gui', 'desktop', 'tui', 'cron', 'bot_room'].map((source, index) => ({ id: `row-${index}`, source }));
+  const labels = normalizeHermesSessions({ data: rows }).map((session) => session.sourceLabel);
+  assert.deepEqual(labels, ['Hermes Desktop, TUI or CLI', 'Hermes Desktop', 'Hermes Desktop', 'TUI', 'Scheduled job', 'Bot room']);
+  for (const [index, label] of labels.entries()) assert.equal(label, foreignSessionSourceLabel(rows[index]));
+});
