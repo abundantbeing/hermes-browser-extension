@@ -116,19 +116,26 @@ test('source labels are stable and user-facing', () => {
   assert.equal(foreignSessionSourceLabel({ source: 'cli' }), 'CLI');
 });
 
-test('chats from Hermes Desktop, the TUI and scheduled jobs carry a readable source name', () => {
-  assert.equal(foreignSessionSourceLabel({ source: 'local' }), 'Hermes Desktop, TUI or CLI');
+test('chats from Hermes Desktop, the TUI, cron and Telegram carry a readable source name', () => {
+  assert.equal(foreignSessionSourceLabel({ source: 'local' }), 'Hermes Desktop / TUI / CLI');
   assert.equal(foreignSessionSourceLabel({ source: 'gui' }), 'Hermes Desktop');
   assert.equal(foreignSessionSourceLabel({ source: 'desktop' }), 'Hermes Desktop');
   assert.equal(foreignSessionSourceLabel({ source: 'tui' }), 'TUI');
-  assert.equal(foreignSessionSourceLabel({ source: 'cron' }), 'Scheduled job');
-  assert.equal(foreignSessionSourceLabel({ source: 'bot_room' }), 'Bot room');
+  assert.equal(foreignSessionSourceLabel({ source: 'cron' }), 'Cron');
+  assert.equal(foreignSessionSourceLabel({ source: 'bot_room' }), 'Bot Room');
+  assert.equal(foreignSessionSourceLabel({ source: 'Telegram' }), 'Telegram');
 });
 
-test('the session list groups Desktop, TUI and scheduled chats under the same readable names', async () => {
+test('the session list groups Desktop, TUI and cron chats under the same readable names', async () => {
   const { normalizeHermesSessions } = await import('../extension/lib/common.mjs');
   const rows = ['local', 'gui', 'desktop', 'tui', 'cron', 'bot_room'].map((source, index) => ({ id: `row-${index}`, source }));
   const labels = normalizeHermesSessions({ data: rows }).map((session) => session.sourceLabel);
-  assert.deepEqual(labels, ['Hermes Desktop, TUI or CLI', 'Hermes Desktop', 'Hermes Desktop', 'TUI', 'Scheduled job', 'Bot room']);
+  assert.deepEqual(labels, ['Hermes Desktop / TUI / CLI', 'Hermes Desktop', 'Hermes Desktop', 'TUI', 'Cron', 'Bot Room']);
   for (const [index, label] of labels.entries()) assert.equal(label, foreignSessionSourceLabel(rows[index]));
+});
+
+test('source names are product names, so the same words serve every language', () => {
+  for (const source of ['local', 'gui', 'desktop', 'tui', 'cli', 'cron', 'bot_room', 'telegram', 'api_server', 'dashboard']) {
+    assert.doesNotMatch(foreignSessionSourceLabel({ source }), /\b(?:or|and|job|room)\b/);
+  }
 });
