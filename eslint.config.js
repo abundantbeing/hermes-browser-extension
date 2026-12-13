@@ -149,6 +149,18 @@ export default [
   },
 
   {
+    files: ['scripts/**/*.mjs'],
+    rules: {
+      'no-restricted-syntax': ['error',
+        {
+          selector: 'CallExpression[callee.property.name="openSync"][arguments.1.value=/x/]',
+          message: 'An exclusive file opened empty can be read before it is written: build it in a staged file and link it into place (createWithContent in scripts/hermes-review-queue.mjs).',
+        },
+      ],
+    },
+  },
+
+  {
     ignores: [
       'dist/',
       'artifacts/',
