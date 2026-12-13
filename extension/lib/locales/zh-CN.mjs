@@ -605,6 +605,8 @@ export default Object.freeze({
   "session.legacy_continue_copy": "在副本中继续",
   "session.legacy_copying": "正在复制聊天…",
   "session.legacy_new_chat": "开始新聊天",
+  "session.foreign_source": "此对话是在浏览器之外开始的，位于 Hermes Desktop、TUI 或 CLI 中。Hermes 只接受来自那里的新消息，因此你的消息未发送。请在这里开始新对话以继续。你的消息仍在输入框中。",
+  "session.foreign_source_title": "对话属于另一个 Hermes 应用",
   "session.long_shared_notice": "This session has {count} messages. Long shared sessions can fall out of sync with other Hermes clients, such as the desktop app, the CLI, or Hermes Web, that write to the same session, so replies can arrive late or out of order. Start a new chat when you can.",
   "session.rename_named": "重命名会话 {title}",
   "session.row_model": "模型：{model}",

@@ -629,6 +629,8 @@ export default Object.freeze({
   "session.legacy_continue_copy": "コピーで続ける",
   "session.legacy_copying": "チャットをコピー中…",
   "session.legacy_new_chat": "新しいチャットを始める",
+  "session.foreign_source": "このチャットはブラウザの外、Hermes Desktop、TUI、または CLI で開始されました。Hermes はこのチャットへの新しいメッセージをそこでしか受け付けないため、メッセージは送信されませんでした。続けるには、ここで新しいチャットを始めてください。メッセージは入力欄に残っています。",
+  "session.foreign_source_title": "別の Hermes アプリのチャットです",
   "session.long_shared_notice": "This session has {count} messages. Long shared sessions can fall out of sync with other Hermes clients, such as the desktop app, the CLI, or Hermes Web, that write to the same session, so replies can arrive late or out of order. Start a new chat when you can.",
   "session.rename_named": "セッション {title} の名前を変更",
   "session.row_model": "モデル: {model}",

@@ -629,6 +629,8 @@ export default Object.freeze({
   "session.legacy_continue_copy": "Lanjutkan di salinan",
   "session.legacy_copying": "Menyalin obrolan…",
   "session.legacy_new_chat": "Mulai obrolan baru",
+  "session.foreign_source": "Chat ini dimulai di luar browser, di Hermes Desktop, TUI, atau CLI. Hermes hanya menerima pesan baru di sana, jadi pesan Anda tidak terkirim. Mulai chat baru di sini untuk melanjutkan. Pesan Anda masih ada di kotak.",
+  "session.foreign_source_title": "Chat milik aplikasi Hermes lain",
   "session.long_shared_notice": "This session has {count} messages. Long shared sessions can fall out of sync with other Hermes clients, such as the desktop app, the CLI, or Hermes Web, that write to the same session, so replies can arrive late or out of order. Start a new chat when you can.",
   "session.rename_named": "Ganti nama sesi {title}",
   "session.row_model": "Model: {model}",
