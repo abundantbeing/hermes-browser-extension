@@ -190,14 +190,17 @@ test('the route never reads the context store, a session, a turn or a secret', (
   assert.match(code, /plugin\.yaml/);
 });
 
-test('a runtime that refuses the seam (plugin host isolation) still loads every tool, hook and skill', () => {
+test('a runtime that refuses the seam (plugin host isolation) loads the context tools, hooks and skill but no tab_* tool', () => {
   const out = runPython(`${PRELUDE}
 ctx = Ctx(platform_handler="refuse")
 module.register(ctx)
-print(json.dumps({"tools": len(ctx.tools), "hooks": ctx.hooks, "skills": ctx.skills, "factories": len(ctx.factories)}))
+control = sys.modules[module.__name__ + ".control_tools"]
+print(json.dumps({"tools": len(ctx.tools), "tab_tools": sum(name in control.TOOL_NAMES for name in ctx.tools),
+                  "hooks": ctx.hooks, "skills": ctx.skills, "factories": len(ctx.factories)}))
 `);
   const data = JSON.parse(out);
-  assert.equal(data.tools, 27);
+  assert.equal(data.tools, 7);
+  assert.equal(data.tab_tools, 0);
   assert.deepEqual(data.hooks, ['pre_llm_call', 'pre_tool_call', 'post_tool_call']);
   assert.deepEqual(data.skills, ['hermes-browser-extension']);
   assert.equal(data.factories, 0);
