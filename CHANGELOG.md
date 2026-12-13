@@ -8,7 +8,7 @@
 
 ### Fixed
 
-- **Sending into a Hermes Desktop chat now says why it did not go through.** Hermes takes new messages in a chat that Hermes Desktop, the TUI or the CLI started only from there, and refuses a message from the panel. The panel showed a bare permission error. It now says where the chat belongs, keeps your message in the box, and offers **Start a new chat**. It never offers to copy such a chat. The session list names these chats by where they came from (Hermes Desktop, TUI, CLI, Scheduled job, Bot room) in place of "another Hermes surface".
+- **Sending into a chat another Hermes app started now says why it did not go through.** Hermes takes new messages in a chat that Hermes Desktop, the TUI, the CLI, cron or a messaging app started only from there, and refuses a message from the panel. The panel showed a bare permission error. It now names where the chat started, keeps your message in the box, and offers **Start a new chat**. It never offers to copy such a chat. The session list and the ownership notice name these chats the same way (Hermes Desktop, TUI, CLI, Cron, Bot Room) in place of "Local", "Gui" or "another Hermes surface".
 
 ## [0.4.2] - 2026-12-02
 
