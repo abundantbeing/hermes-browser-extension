@@ -6,6 +6,7 @@ import { parseHTML } from 'linkedom';
 import english from '../extension/lib/locales/en.mjs';
 import { normalizeGatewayCapabilities } from '../extension/lib/capabilities.mjs';
 import { encodeSessionId, normalizeHermesSessions } from '../extension/lib/common.mjs';
+import { foreignSessionSourceLabel } from '../extension/lib/session-ownership.mjs';
 import { hermesRequestError } from '../extension/lib/turn-recovery.mjs';
 import {
   LEGACY_FORKS_MAX,
@@ -95,13 +96,13 @@ test('a chat that Hermes Desktop, the TUI or the CLI started gets a new chat, ne
 });
 
 test('the panel answers a refused Desktop chat with the new-chat offer and its own words', () => {
-  assert.match(source, /if \(plan\.kind === 'foreign'\) return offerForeignAppSessionRecovery\(streamView\);/);
+  assert.match(source, /if \(plan\.kind === 'foreign'\) return offerForeignAppSessionRecovery\(streamView, plan\.source\);/);
   const start = source.indexOf('function offerForeignAppSessionRecovery(');
   const body = source.slice(start, source.indexOf('\n}\n', start));
-  assert.match(body, /t\('session\.foreign_source'\)/);
+  assert.match(body, /t\('session\.foreign_source', \{ source: foreignSessionSourceLabel\(\{ source \}\) \}\)/);
   assert.match(body, /t\('session\.foreign_source_title'\)/);
   assert.doesNotMatch(body, /continueInSessionCopy|legacy_continue_copy/);
-  assert.match(english['session.foreign_source'], /Hermes Desktop, the TUI or the CLI/);
+  assert.match(english['session.foreign_source'], /started in \{source\}/);
   assert.match(english['session.foreign_source'], /Your message is still in the box\./);
 });
 
@@ -303,7 +304,8 @@ function panelHarness({ sessionRow, forkAdvertised = true, forkStatus = 201 }) {
     scrollMessageStreamToBottom() {},
     addMessage: (role, text) => calls.messages.push([role, text]),
     setStatus: (...args) => calls.statuses.push(args),
-    t: (key) => english[key] || key,
+    t: (key, params = {}) => String(english[key] || key).replace(/\{(\w+)\}/g, (_, name) => params[name] ?? `{${name}}`),
+    foreignSessionSourceLabel,
     createSessionRecoveryActions,
     planSourceRefusalRecovery,
     continueInSessionCopy,
@@ -364,7 +366,7 @@ test('without an advertised fork the person is told the chat is old and offered 
 test('a refused Desktop chat is explained, keeps the draft and offers only a new chat, even with fork advertised', async () => {
   const h = panelHarness({ sessionRow: { session: { id: 'desk-1', source: 'local' } }, forkAdvertised: true });
   assert.equal(await h.context.offer({ ...args(h.streamView), sessionId: 'desk-1' }), true);
-  assert.equal(h.streamView.updated, english['session.foreign_source']);
+  assert.equal(h.streamView.updated, english['session.foreign_source'].replace('{source}', 'Hermes Desktop / TUI / CLI'));
   const buttons = [...h.bubble.querySelectorAll('button')];
   assert.deepEqual(buttons.map((button) => button.textContent), ['Start a new chat']);
   assert.equal(h.calls.statuses.at(-1)[0], 'warn');
@@ -375,6 +377,15 @@ test('a refused Desktop chat is explained, keeps the draft and offers only a new
   assert.equal(h.calls.fetch.some((call) => call[1].endsWith('/fork')), false, 'a Desktop chat is never forked');
   assert.equal(h.calls.asked.length, 0);
   assert.equal(h.input.value, 'my question', 'the draft stays in the box');
+});
+
+test('a refused cron or Telegram chat is named for where it started, not as a Desktop chat', async () => {
+  for (const [source, label] of [['cron', 'Cron'], ['telegram', 'Telegram']]) {
+    const h = panelHarness({ sessionRow: { session: { id: `${source}-1`, source } }, forkAdvertised: true });
+    assert.equal(await h.context.offer({ ...args(h.streamView), sessionId: `${source}-1` }), true);
+    assert.match(h.streamView.updated, new RegExp(`started in ${label}\\.`));
+    assert.doesNotMatch(h.streamView.updated, /Hermes Desktop/);
+  }
 });
 
 test('a failed fork says so, sends nothing and leaves the offer available', async () => {
