@@ -678,6 +678,7 @@ import {
 } from './lib/context-consent.mjs';
 import {
   SESSION_SURFACE_SOURCES,
+  foreignSessionSourceLabel,
   isSidePanelSessionId,
   requiresSessionOwnershipConfirmation,
   sessionOwnershipNotice,
@@ -23728,7 +23729,7 @@ async function offerLegacySessionRecovery({ sessionId, resendText, resendAttachm
   }
   const plan = planSourceRefusalRecovery({ session: row, forkAdvertised: gatewayCapabilities.sessionFork === true });
   if (plan.kind === 'unrelated') return false;
-  if (plan.kind === 'foreign') return offerForeignAppSessionRecovery(streamView);
+  if (plan.kind === 'foreign') return offerForeignAppSessionRecovery(streamView, plan.source);
   const startNewChat = startFreshBrowserDraft;
   const actions = [];
   if (plan.kind === 'fork') {
@@ -23782,8 +23783,8 @@ async function offerLegacySessionRecovery({ sessionId, resendText, resendAttachm
   return true;
 }
 
-function offerForeignAppSessionRecovery(streamView) {
-  const message = t('session.foreign_source');
+function offerForeignAppSessionRecovery(streamView, source) {
+  const message = t('session.foreign_source', { source: foreignSessionSourceLabel({ source }) });
   streamView.update(message);
   streamView.node.appendChild(createSessionRecoveryActions({
     document,
