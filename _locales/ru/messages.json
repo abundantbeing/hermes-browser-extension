@@ -4088,7 +4088,7 @@
     "description": "Runtime interface message session.copy_id_for"
   },
   "runtime_session_foreign_source": {
-    "message": "Этот чат начат вне браузера: в Hermes Desktop, TUI или CLI. Hermes принимает в нём новые сообщения только оттуда, поэтому ваше сообщение не отправлено. Начните здесь новый чат, чтобы продолжить. Ваше сообщение осталось в поле ввода.",
+    "message": "Этот чат начат в {source}. Hermes принимает в нём новые сообщения только оттуда, поэтому ваше сообщение не отправлено. Начните здесь новый чат, чтобы продолжить. Ваше сообщение осталось в поле ввода.",
     "description": "Runtime interface message session.foreign_source"
   },
   "runtime_session_foreign_source_title": {

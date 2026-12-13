@@ -4088,7 +4088,7 @@
     "description": "Runtime interface message session.copy_id_for"
   },
   "runtime_session_foreign_source": {
-    "message": "بدأت هذه المحادثة خارج المتصفح، في Hermes Desktop أو TUI أو CLI. يقبل Hermes الرسائل الجديدة فيها من هناك فقط، لذلك لم تُرسل رسالتك. ابدأ محادثة جديدة هنا للمتابعة. رسالتك ما زالت في المربع.",
+    "message": "بدأت هذه المحادثة في {source}. يقبل Hermes الرسائل الجديدة فيها من هناك فقط، لذلك لم تُرسل رسالتك. ابدأ محادثة جديدة هنا للمتابعة. رسالتك ما زالت في المربع.",
     "description": "Runtime interface message session.foreign_source"
   },
   "runtime_session_foreign_source_title": {

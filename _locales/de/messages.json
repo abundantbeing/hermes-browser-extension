@@ -4088,7 +4088,7 @@
     "description": "Runtime interface message session.copy_id_for"
   },
   "runtime_session_foreign_source": {
-    "message": "Dieser Chat wurde außerhalb des Browsers gestartet, in Hermes Desktop, der TUI oder der CLI. Hermes nimmt neue Nachrichten darin nur dort an, deshalb wurde deine Nachricht nicht gesendet. Starte hier einen neuen Chat, um weiterzumachen. Deine Nachricht steht noch im Eingabefeld.",
+    "message": "Dieser Chat wurde in {source} gestartet. Hermes nimmt neue Nachrichten darin nur dort an, deshalb wurde deine Nachricht nicht gesendet. Starte hier einen neuen Chat, um weiterzumachen. Deine Nachricht steht noch im Eingabefeld.",
     "description": "Runtime interface message session.foreign_source"
   },
   "runtime_session_foreign_source_title": {

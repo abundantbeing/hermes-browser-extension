@@ -4088,7 +4088,7 @@
     "description": "Runtime interface message session.copy_id_for"
   },
   "runtime_session_foreign_source": {
-    "message": "Chat ini dimulai di luar browser, di Hermes Desktop, TUI, atau CLI. Hermes hanya menerima pesan baru di sana, jadi pesan Anda tidak terkirim. Mulai chat baru di sini untuk melanjutkan. Pesan Anda masih ada di kotak.",
+    "message": "Chat ini dimulai di {source}. Hermes hanya menerima pesan baru di sana, jadi pesan Anda tidak terkirim. Mulai chat baru di sini untuk melanjutkan. Pesan Anda masih ada di kotak.",
     "description": "Runtime interface message session.foreign_source"
   },
   "runtime_session_foreign_source_title": {

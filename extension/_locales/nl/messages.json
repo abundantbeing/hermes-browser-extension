@@ -4088,7 +4088,7 @@
     "description": "Runtime interface message session.copy_id_for"
   },
   "runtime_session_foreign_source": {
-    "message": "Deze chat is buiten de browser gestart, in Hermes Desktop, de TUI of de CLI. Hermes neemt daarin alleen daar nieuwe berichten aan, dus je bericht is niet verzonden. Start hier een nieuwe chat om verder te gaan. Je bericht staat nog in het invoerveld.",
+    "message": "Deze chat is gestart in {source}. Hermes neemt daarin alleen daar nieuwe berichten aan, dus je bericht is niet verzonden. Start hier een nieuwe chat om verder te gaan. Je bericht staat nog in het invoerveld.",
     "description": "Runtime interface message session.foreign_source"
   },
   "runtime_session_foreign_source_title": {

@@ -4088,7 +4088,7 @@
     "description": "Runtime interface message session.copy_id_for"
   },
   "runtime_session_foreign_source": {
-    "message": "Bu sohbet tarayıcının dışında, Hermes Desktop, TUI veya CLI'da başlatıldı. Hermes bu sohbete yeni mesajları yalnızca oradan alır, bu yüzden mesajınız gönderilmedi. Devam etmek için burada yeni bir sohbet başlatın. Mesajınız hâlâ kutuda.",
+    "message": "Bu sohbet {source} içinde başlatıldı. Hermes bu sohbete yeni mesajları yalnızca oradan alır, bu yüzden mesajınız gönderilmedi. Devam etmek için burada yeni bir sohbet başlatın. Mesajınız hâlâ kutuda.",
     "description": "Runtime interface message session.foreign_source"
   },
   "runtime_session_foreign_source_title": {
