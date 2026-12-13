@@ -4087,6 +4087,14 @@
     "message": "คัดลอก ID เซสชันสำหรับ {title}",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "แชตนี้เริ่มนอกเบราว์เซอร์ ใน Hermes Desktop, TUI หรือ CLI Hermes รับข้อความใหม่ในแชตนี้จากที่นั่นเท่านั้น ข้อความของคุณจึงไม่ได้ส่ง เริ่มแชตใหม่ที่นี่เพื่อทำต่อ ข้อความของคุณยังอยู่ในช่อง",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "แชตนี้เป็นของแอป Hermes อื่น",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "คุยต่อในสำเนา",
     "description": "Runtime interface message session.legacy_continue_copy"

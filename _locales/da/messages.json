@@ -4087,6 +4087,14 @@
     "message": "Kopiér sessions-id for {title}",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "Denne chat blev startet uden for browseren, i Hermes Desktop, TUI eller CLI. Hermes tager kun imod nye beskeder i den derfra, så din besked blev ikke sendt. Start en ny chat her for at fortsætte. Din besked står stadig i feltet.",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "Chatten hører til en anden Hermes-app",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "Fortsæt i en kopi",
     "description": "Runtime interface message session.legacy_continue_copy"

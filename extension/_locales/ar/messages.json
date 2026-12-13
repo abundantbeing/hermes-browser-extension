@@ -4087,6 +4087,14 @@
     "message": "نسخ معرّف الجلسة لـ {title}",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "بدأت هذه المحادثة خارج المتصفح، في Hermes Desktop أو TUI أو CLI. يقبل Hermes الرسائل الجديدة فيها من هناك فقط، لذلك لم تُرسل رسالتك. ابدأ محادثة جديدة هنا للمتابعة. رسالتك ما زالت في المربع.",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "المحادثة تابعة لتطبيق Hermes آخر",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "المتابعة في نسخة",
     "description": "Runtime interface message session.legacy_continue_copy"

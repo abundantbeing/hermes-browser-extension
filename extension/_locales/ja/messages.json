@@ -4087,6 +4087,14 @@
     "message": "{title} のセッション ID をコピー",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "このチャットはブラウザの外、Hermes Desktop、TUI、または CLI で開始されました。Hermes はこのチャットへの新しいメッセージをそこでしか受け付けないため、メッセージは送信されませんでした。続けるには、ここで新しいチャットを始めてください。メッセージは入力欄に残っています。",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "別の Hermes アプリのチャットです",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "コピーで続ける",
     "description": "Runtime interface message session.legacy_continue_copy"

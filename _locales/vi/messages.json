@@ -4087,6 +4087,14 @@
     "message": "Sao chép ID phiên cho {title}",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "Cuộc trò chuyện này được bắt đầu bên ngoài trình duyệt, trong Hermes Desktop, TUI hoặc CLI. Hermes chỉ nhận tin nhắn mới trong đó từ nơi đó, nên tin nhắn của bạn chưa được gửi. Hãy bắt đầu cuộc trò chuyện mới ở đây để tiếp tục. Tin nhắn của bạn vẫn còn trong ô.",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "Cuộc trò chuyện thuộc ứng dụng Hermes khác",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "Tiếp tục trong bản sao",
     "description": "Runtime interface message session.legacy_continue_copy"

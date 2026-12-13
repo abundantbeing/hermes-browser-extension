@@ -4087,6 +4087,14 @@
     "message": "Скопировать идентификатор сеанса для {title}",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "Этот чат начат вне браузера: в Hermes Desktop, TUI или CLI. Hermes принимает в нём новые сообщения только оттуда, поэтому ваше сообщение не отправлено. Начните здесь новый чат, чтобы продолжить. Ваше сообщение осталось в поле ввода.",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "Чат принадлежит другому приложению Hermes",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "Продолжить в копии",
     "description": "Runtime interface message session.legacy_continue_copy"

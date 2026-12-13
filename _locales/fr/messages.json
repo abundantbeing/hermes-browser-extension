@@ -4087,6 +4087,14 @@
     "message": "Copier l'ID de session pour {title}",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "Ce chat a été lancé hors du navigateur, dans Hermes Desktop, la TUI ou la CLI. Hermes n’y accepte de nouveaux messages que depuis là-bas, votre message n’a donc pas été envoyé. Lancez un nouveau chat ici pour continuer. Votre message est toujours dans la zone de saisie.",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "Le chat appartient à une autre app Hermes",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "Continuer dans une copie",
     "description": "Runtime interface message session.legacy_continue_copy"

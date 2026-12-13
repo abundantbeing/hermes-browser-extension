@@ -4087,6 +4087,14 @@
     "message": "複製 {title} 的工作階段 ID",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "這段對話是在瀏覽器之外開始的，位於 Hermes Desktop、TUI 或 CLI 中。Hermes 只接受來自那裡的新訊息，因此你的訊息未送出。請在這裡開始新對話以繼續。你的訊息仍在輸入框中。",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "對話屬於另一個 Hermes 應用程式",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "在副本中繼續",
     "description": "Runtime interface message session.legacy_continue_copy"

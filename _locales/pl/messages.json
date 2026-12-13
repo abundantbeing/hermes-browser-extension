@@ -4087,6 +4087,14 @@
     "message": "Skopiuj identyfikator sesji dla {title}",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "Ten czat rozpoczęto poza przeglądarką, w Hermes Desktop, TUI lub CLI. Hermes przyjmuje w nim nowe wiadomości tylko stamtąd, więc Twoja wiadomość nie została wysłana. Rozpocznij tutaj nowy czat, aby kontynuować. Twoja wiadomość nadal jest w polu.",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "Czat należy do innej aplikacji Hermes",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "Kontynuuj w kopii",
     "description": "Runtime interface message session.legacy_continue_copy"

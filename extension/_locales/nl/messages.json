@@ -4087,6 +4087,14 @@
     "message": "Sessie-ID kopiëren voor {title}",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "Deze chat is buiten de browser gestart, in Hermes Desktop, de TUI of de CLI. Hermes neemt daarin alleen daar nieuwe berichten aan, dus je bericht is niet verzonden. Start hier een nieuwe chat om verder te gaan. Je bericht staat nog in het invoerveld.",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "Chat hoort bij een andere Hermes-app",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "Doorgaan in een kopie",
     "description": "Runtime interface message session.legacy_continue_copy"

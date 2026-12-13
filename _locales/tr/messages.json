@@ -4087,6 +4087,14 @@
     "message": "{title} için oturum kimliğini kopyala",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "Bu sohbet tarayıcının dışında, Hermes Desktop, TUI veya CLI'da başlatıldı. Hermes bu sohbete yeni mesajları yalnızca oradan alır, bu yüzden mesajınız gönderilmedi. Devam etmek için burada yeni bir sohbet başlatın. Mesajınız hâlâ kutuda.",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "Sohbet başka bir Hermes uygulamasına ait",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "Kopyada devam et",
     "description": "Runtime interface message session.legacy_continue_copy"

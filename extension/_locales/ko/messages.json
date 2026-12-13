@@ -4087,6 +4087,14 @@
     "message": "{title}의 세션 ID 복사",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "이 채팅은 브라우저 밖, Hermes Desktop, TUI 또는 CLI에서 시작되었습니다. Hermes는 이 채팅의 새 메시지를 그곳에서만 받으므로 메시지가 전송되지 않았습니다. 계속하려면 여기서 새 채팅을 시작하세요. 메시지는 입력란에 그대로 있습니다.",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "다른 Hermes 앱의 채팅입니다",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "사본에서 계속",
     "description": "Runtime interface message session.legacy_continue_copy"

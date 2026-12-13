@@ -4087,6 +4087,14 @@
     "message": "{title} के लिए सत्र आईडी कॉपी करें",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "यह चैट ब्राउज़र के बाहर, Hermes Desktop, TUI या CLI में शुरू हुई थी। Hermes इसमें नए संदेश केवल वहीं से लेता है, इसलिए आपका संदेश नहीं भेजा गया। आगे बढ़ने के लिए यहाँ नई चैट शुरू करें। आपका संदेश अभी भी बॉक्स में है।",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "चैट किसी दूसरे Hermes ऐप की है",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "प्रति में जारी रखें",
     "description": "Runtime interface message session.legacy_continue_copy"

@@ -4087,6 +4087,14 @@
     "message": "Salin ID sesi untuk {title}",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "Chat ini dimulai di luar browser, di Hermes Desktop, TUI, atau CLI. Hermes hanya menerima pesan baru di sana, jadi pesan Anda tidak terkirim. Mulai chat baru di sini untuk melanjutkan. Pesan Anda masih ada di kotak.",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "Chat milik aplikasi Hermes lain",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "Lanjutkan di salinan",
     "description": "Runtime interface message session.legacy_continue_copy"
