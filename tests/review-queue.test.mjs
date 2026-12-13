@@ -160,3 +160,19 @@ test('simultaneous processes recovering a dead owner cannot overlap their critic
   assert.ok(records.some((r) => r.granted));
   assert.equal(fs.existsSync(`${filename}.lock`), false);
 });
+
+test('the lock and its reclaim guard never exist empty and leave no staged file behind', async (t) => {
+  const directory = temporary(t);
+  const filename = path.join(directory, 'ledger.json');
+  const departed = spawn(process.execPath, ['-e', '']);
+  await new Promise((resolve) => departed.once('exit', resolve));
+  fs.writeFileSync(`${filename}.lock`, JSON.stringify({ pid: departed.pid, token: 'departed' }));
+  const { acquireReviewLock } = await import('../scripts/hermes-review-queue.mjs');
+  const release = acquireReviewLock(filename);
+  const owner = JSON.parse(fs.readFileSync(`${filename}.lock`, 'utf8'));
+  assert.equal(owner.pid, process.pid);
+  assert.equal(fs.existsSync(`${filename}.lock.reclaim`), false);
+  assert.deepEqual(fs.readdirSync(directory).filter((name) => name.endsWith('.tmp')), []);
+  release();
+  assert.equal(fs.existsSync(`${filename}.lock`), false);
+});
