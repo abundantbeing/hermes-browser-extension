@@ -361,6 +361,22 @@ test('without an advertised fork the person is told the chat is old and offered 
   assert.equal(h.calls.asked.length, 0);
 });
 
+test('a refused Desktop chat is explained, keeps the draft and offers only a new chat, even with fork advertised', async () => {
+  const h = panelHarness({ sessionRow: { session: { id: 'desk-1', source: 'local' } }, forkAdvertised: true });
+  assert.equal(await h.context.offer({ ...args(h.streamView), sessionId: 'desk-1' }), true);
+  assert.equal(h.streamView.updated, english['session.foreign_source']);
+  const buttons = [...h.bubble.querySelectorAll('button')];
+  assert.deepEqual(buttons.map((button) => button.textContent), ['Start a new chat']);
+  assert.equal(h.calls.statuses.at(-1)[0], 'warn');
+  assert.equal(h.calls.statuses.at(-1)[1], english['session.foreign_source_title']);
+  buttons[0].dispatchEvent(new h.context.document.defaultView.Event('click'));
+  await settle();
+  assert.equal(h.calls.drafts, 1);
+  assert.equal(h.calls.fetch.some((call) => call[1].endsWith('/fork')), false, 'a Desktop chat is never forked');
+  assert.equal(h.calls.asked.length, 0);
+  assert.equal(h.input.value, 'my question', 'the draft stays in the box');
+});
+
 test('a failed fork says so, sends nothing and leaves the offer available', async () => {
   const h = panelHarness({ sessionRow: { session: { id: 'x', source: 'hermes_browser' } }, forkStatus: 500 });
   await h.context.offer(args(h.streamView));
