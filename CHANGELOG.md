@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **Connected background task tabs no longer read as permission to use them.** While Background task tabs are on, the Hermes plugin tells the agent before each turn that the tabs are connected. That note used to tell the agent to open pages with them, which an agent could read as the person's go-ahead even when the person had told it to ask first. It now says the tabs act in the person's own signed-in browser, that being connected is not permission, and to ask first when the person has not asked for browser work. The bundled skill says the same. ([#220](https://github.com/abundantbeing/hermes-browser-extension/issues/220))
+
 ## [0.4.2] - 2026-12-02
 
 ### Added

@@ -86,6 +86,16 @@ def _context_notice(status: dict[str, Any]) -> str:
     )
 
 
+BACKGROUND_TABS_NOTICE = (
+    "Chrome Background task tabs are connected for this session. They open and act on pages in the "
+    "person's own signed-in browser. Being connected is not permission: follow the person's instructions "
+    "and any rule they set about their browser, and ask before using these tabs when they have not asked "
+    "for browser work. When browser work is wanted, tab_create opens a page in a background group, then "
+    "tab_snapshot and the other tab_* tools act in it. Report tool errors directly instead of switching "
+    "to a different browser."
+)
+
+
 def _block() -> dict[str, str]:
     return {"action": "block", "message": _UNAVAILABLE_MESSAGE}
 
@@ -111,12 +121,7 @@ def pre_llm_call(**kwargs: Any) -> dict[str, str] | None:
             status = store.adopt_upload_for_owner(message, owner)
         notices = [_context_notice(status)] if status.get("available") else []
         if control_tools.background_browser_available(owner.session_id, kwargs):
-            notices.append(
-                "Chrome Background task tabs are available for this session. For interactive browser tasks, "
-                "use tab_create to open the page, followed by tab_snapshot and other tab_* tools. "
-                "The extension creates a background group automatically. Report tool errors directly "
-                "without switching to a different browser."
-            )
+            notices.append(BACKGROUND_TABS_NOTICE)
         return {"context": "\n".join(notices)} if notices else None
     except Exception:
         return None
