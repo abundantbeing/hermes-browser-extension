@@ -323,7 +323,7 @@ import { SESSION_MENU_TABS, SESSION_MENU_TAB_KEY, normalizeSessionMenuTab } from
 import { friendlyModelName } from './lib/model-friendly-name.mjs';
 import { classicThinkingFace, createToolCallGroup, updateToolCallGroup, groupToolHistoryMessages, mergeToolCallActivity, setToolCallGroupTime } from './lib/tool-call-group.mjs';
 import { emptyTurnReasoning, formatTurnDuration, liveTurnStartedAt, reduceTurnReasoning, replyTextAfterCommentary, storedTurnSummaries, turnReasoningFromRestEvent } from './lib/turn-activity.mjs';
-import { pendingSteerFromRestEvent } from './lib/rest-pending-steer.mjs';
+import { parkUnusedSteer, pendingSteerFromRestEvent, takeParkedSteer } from './lib/rest-pending-steer.mjs';
 import { bindDashboardReasoning, ensureSessionShowsReasoning } from './lib/turn-reasoning-socket.mjs';
 import { discoverLiveSessions, readIdleRowSubagents, readLiveAttachSnapshot, rosterAfterFailure, rosterStopTarget, sessionIsLiveFromStatus, shouldAttachLiveSession, sessionToolDisplayMessages, sessionLiveRoster } from './lib/live-session-attach.mjs';
 import { appendUserImageAttachments, extractHistoryMediaAttachments, normalizeUserImageAttachments, preserveUserImageAttachments, rawGeneratedImageCandidatesFromResult, resolveImageSource, resolvedGeneratedImageSources, resolvedGeneratedImageSourcesFromMessages } from './lib/image-render.mjs';
@@ -1783,6 +1783,8 @@ let activeRunId = '';
 let activeRunControl = null;
 let runControlGeneration = 0;
 let pendingSteerText = '';
+const returnedSteerDrafts = new Set();
+const parkedUnusedSteers = new Map();
 let completionSettlePending = false;
 let sideQuestionCardState = null;
 let sideQuestionSequence = 0;
@@ -7478,6 +7480,7 @@ function restoreBackendQueuedSteerDraft(text) {
   const steerText = String(text || '').trim();
   if (!steerText) return false;
   pendingSteerText = '';
+  returnedSteerDrafts.add(steerText);
   const currentDraft = String(els.input?.value || '').trim();
   if (els.input && !currentDraft) {
     els.input.value = steerText;
@@ -7554,9 +7557,11 @@ async function steerCurrentDraft() {
   const text = els.input.value.trim();
   if (!text) return false;
   const requestId = sessionLoadRequestId;
+  returnedSteerDrafts.delete(text);
   try {
     const sent = await sendSteerText(text);
     if (!sent) return false;
+    if (returnedSteerDrafts.delete(text)) return true;
     if (requestId !== sessionLoadRequestId) return true;
     if (els.input.value.trim() === text) els.input.value = '';
     renderSkillSuggestions();
@@ -7580,15 +7585,18 @@ async function steerQueuedTurn() {
   const requestId = sessionLoadRequestId;
   const text = queuedTurnSteerText(next);
   if (!text) return false;
+  returnedSteerDrafts.delete(text);
   try {
     const sent = await sendSteerText(text);
     if (!sent) return false;
+    const returned = returnedSteerDrafts.delete(text);
     if (queuedTurn !== next) return true;
     if (next.attachments?.length) queuedTurn = { ...next, text: '' };
     else queuedTurn = null;
     if (requestId !== sessionLoadRequestId) return true;
     renderQueueNotice();
     renderSteerNotice();
+    if (returned) return true;
     setStatus('ok', 'Steer sent to active run', 'Hermes will consume the queued text if the current turn reaches an injection point.');
     els.input.focus();
     return true;
@@ -21026,6 +21034,7 @@ async function openHermesSession(selectedSession) {
   void attachLiveSessionIfRunning(liveSessionId, { scopeRevisionId });
   setStatus(loaded ? 'ok' : 'warn', loaded ? 'Session opened' : 'Session opened without history', `${session.sourceLabel || session.source || 'Hermes'} · ${session.id}`, { translateDetail: false });
   void hydrateRestSubagentSnapshot(session.id);
+  restoreBackendQueuedSteerDraft(takeParkedSteer(parkedUnusedSteers, String(settings.sessionId || '').trim()));
   return true;
 }
 
@@ -29568,7 +29577,10 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
             if (promptRunId && activeRunId === promptRunId) activeRunId = '';
             promptRunId = '';
           },
-          onSteerQueued: (payload) => { if (runIsViewed()) restoreBackendQueuedSteerDraft(payload); },
+          onSteerQueued: (payload) => {
+            if (runIsViewed()) restoreBackendQueuedSteerDraft(payload);
+            else parkUnusedSteer(parkedUnusedSteers, runSessionId, payload);
+          },
           onPrompt: (type, data) => {
             if (!runControlGenerationMatches(turnRunControlGeneration, runControlGeneration)) return;
             promptPoller?.activity();
