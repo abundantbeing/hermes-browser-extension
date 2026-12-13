@@ -12,6 +12,7 @@ import {
   LEGACY_FORKS_STORAGE_KEY,
   continueInSessionCopy,
   createSessionRecoveryActions,
+  foreignAppSessionSource,
   isSessionSourceRefusal,
   legacySessionSource,
   planSourceRefusalRecovery,
@@ -76,6 +77,32 @@ test('only a session stored under a source the gate refuses is offered a copy', 
   assert.deepEqual(planSourceRefusalRecovery({ session: { session: { source: 'hermes_browser' } }, forkAdvertised: false }), { kind: 'new-chat', source: 'hermes_browser' });
   assert.equal(planSourceRefusalRecovery({ session: { session: { source: 'api_server' } }, forkAdvertised: true }).kind, 'unrelated');
   assert.equal(planSourceRefusalRecovery({ session: null, forkAdvertised: true }).kind, 'unrelated');
+});
+
+test('a chat that Hermes Desktop, the TUI or the CLI started gets a new chat, never a copy', () => {
+  assert.equal(foreignAppSessionSource({ session: { id: 'desk-1', source: 'local' } }), 'local');
+  assert.equal(foreignAppSessionSource({ id: 'desk-2', source: 'Desktop' }), 'desktop');
+  assert.equal(foreignAppSessionSource({ session: { id: 'cli-1', source: 'cli' } }), 'cli');
+  assert.equal(foreignAppSessionSource({ session: { id: 'x', source: 'api_server' } }), '');
+  assert.equal(foreignAppSessionSource({ session: { id: 'x', source: 'bot_room' } }), '');
+  assert.equal(foreignAppSessionSource({ session: { id: 'x', source: 'local', title: 'Bot Chat' } }), '');
+  assert.equal(foreignAppSessionSource({ session: { id: 'hermes-browser-extension-old', source: 'cli' } }), '');
+  assert.equal(foreignAppSessionSource({ session: { id: 'x', source: 'hermes_browser' } }), '');
+  assert.equal(foreignAppSessionSource(null), '');
+
+  assert.deepEqual(planSourceRefusalRecovery({ session: { session: { id: 'desk-1', source: 'local' } }, forkAdvertised: true }), { kind: 'foreign', source: 'local' });
+  assert.deepEqual(planSourceRefusalRecovery({ session: { session: { id: 'desk-1', source: 'gui' } }, forkAdvertised: false }), { kind: 'foreign', source: 'gui' });
+});
+
+test('the panel answers a refused Desktop chat with the new-chat offer and its own words', () => {
+  assert.match(source, /if \(plan\.kind === 'foreign'\) return offerForeignAppSessionRecovery\(streamView\);/);
+  const start = source.indexOf('function offerForeignAppSessionRecovery(');
+  const body = source.slice(start, source.indexOf('\n}\n', start));
+  assert.match(body, /t\('session\.foreign_source'\)/);
+  assert.match(body, /t\('session\.foreign_source_title'\)/);
+  assert.doesNotMatch(body, /continueInSessionCopy|legacy_continue_copy/);
+  assert.match(english['session.foreign_source'], /Hermes Desktop, the TUI or the CLI/);
+  assert.match(english['session.foreign_source'], /Your message is still in the box\./);
 });
 
 test('fork support comes from the gateway capabilities, not a guess', () => {
