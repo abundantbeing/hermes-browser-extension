@@ -3360,10 +3360,15 @@ function normalizeSessionSourceLabel(source = '') {
   const special = {
     api: 'API',
     api_server: 'API',
-    hermes_browser: 'Hermes Browser Extension',
-    telegram: 'Telegram',
-    desktop: 'Desktop',
+    bot_room: 'Bot room',
     cli: 'CLI',
+    cron: 'Scheduled job',
+    desktop: 'Hermes Desktop',
+    gui: 'Hermes Desktop',
+    hermes_browser: 'Hermes Browser Extension',
+    local: 'Hermes Desktop, TUI or CLI',
+    telegram: 'Telegram',
+    tui: 'TUI',
   };
   const lower = raw.toLowerCase();
   if (special[lower]) return special[lower];
