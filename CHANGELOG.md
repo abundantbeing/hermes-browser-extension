@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **Plugin host isolation no longer lists Hermes Control tools that cannot work.** With `plugins.isolation: host`, Hermes refuses the plugin's API server routes, so the extension can never attach a browser and every `tab_*` tool could only answer `no_browser`. The plugin now leaves those tools out in that mode, so the agent does not try them. The browser context tools, hooks and skill load as before.
+
 ## [0.4.2] - 2026-12-02
 
 ### Added
