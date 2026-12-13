@@ -555,11 +555,16 @@ def core_extension_control_on() -> bool:
         return False
 
 
+def configure_profile(*, broker: Optional[ControlBroker] = None, profile: str = "default", data_dir: Any = None) -> None:
+    """``configure()`` for a loaded profile: its broker, and its own screenshot folder under ``data_dir``."""
+    configure(broker=broker, profile=profile, screenshot_dir=Path(data_dir) / "control-screenshots" if data_dir else None)
+
+
 def register_control_tools(ctx: Any, *, broker: Optional[ControlBroker] = None, profile: str = "default", data_dir: Any = None) -> bool:
     """Register every Hermes Control tool under its tab_* name; those names belong to no Hermes core tool
     and no other catalog plugin. Where core's own extension control is on, register none (they could
     only answer no_browser) and return False. Decided once at load, so the tool list never changes."""
-    configure(broker=broker, profile=profile, screenshot_dir=Path(data_dir) / "control-screenshots" if data_dir else None)
+    configure_profile(broker=broker, profile=profile, data_dir=data_dir)
     if core_extension_control_on():
         logger.info("Hermes Control: this Hermes carries extension control itself; the tab_* tools are not registered")
         return False
