@@ -629,7 +629,7 @@ export default Object.freeze({
   "session.legacy_continue_copy": "คุยต่อในสำเนา",
   "session.legacy_copying": "กำลังทำสำเนาแชท…",
   "session.legacy_new_chat": "เริ่มแชทใหม่",
-  "session.foreign_source": "แชตนี้เริ่มนอกเบราว์เซอร์ ใน Hermes Desktop, TUI หรือ CLI Hermes รับข้อความใหม่ในแชตนี้จากที่นั่นเท่านั้น ข้อความของคุณจึงไม่ได้ส่ง เริ่มแชตใหม่ที่นี่เพื่อทำต่อ ข้อความของคุณยังอยู่ในช่อง",
+  "session.foreign_source": "แชตนี้เริ่มใน {source} Hermes รับข้อความใหม่ในแชตนี้จากที่นั่นเท่านั้น ข้อความของคุณจึงไม่ได้ส่ง เริ่มแชตใหม่ที่นี่เพื่อทำต่อ ข้อความของคุณยังอยู่ในช่อง",
   "session.foreign_source_title": "แชตนี้เป็นของแอป Hermes อื่น",
   "session.long_shared_notice": "This session has {count} messages. Long shared sessions can fall out of sync with other Hermes clients, such as the desktop app, the CLI, or Hermes Web, that write to the same session, so replies can arrive late or out of order. Start a new chat when you can.",
   "session.rename_named": "เปลี่ยนชื่อเซสชัน {title}",

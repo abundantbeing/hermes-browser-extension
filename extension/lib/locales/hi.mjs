@@ -629,7 +629,7 @@ export default Object.freeze({
   "session.legacy_continue_copy": "प्रति में जारी रखें",
   "session.legacy_copying": "चैट की प्रति बन रही है…",
   "session.legacy_new_chat": "नई चैट शुरू करें",
-  "session.foreign_source": "यह चैट ब्राउज़र के बाहर, Hermes Desktop, TUI या CLI में शुरू हुई थी। Hermes इसमें नए संदेश केवल वहीं से लेता है, इसलिए आपका संदेश नहीं भेजा गया। आगे बढ़ने के लिए यहाँ नई चैट शुरू करें। आपका संदेश अभी भी बॉक्स में है।",
+  "session.foreign_source": "यह चैट {source} में शुरू हुई थी। Hermes इसमें नए संदेश केवल वहीं से लेता है, इसलिए आपका संदेश नहीं भेजा गया। आगे बढ़ने के लिए यहाँ नई चैट शुरू करें। आपका संदेश अभी भी बॉक्स में है।",
   "session.foreign_source_title": "चैट किसी दूसरे Hermes ऐप की है",
   "session.long_shared_notice": "This session has {count} messages. Long shared sessions can fall out of sync with other Hermes clients, such as the desktop app, the CLI, or Hermes Web, that write to the same session, so replies can arrive late or out of order. Start a new chat when you can.",
   "session.rename_named": "सत्र {title} का नाम बदलें",

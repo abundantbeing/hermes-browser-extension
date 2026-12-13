@@ -629,7 +629,7 @@ export default Object.freeze({
   "session.legacy_continue_copy": "在副本中繼續",
   "session.legacy_copying": "正在複製聊天…",
   "session.legacy_new_chat": "開始新聊天",
-  "session.foreign_source": "這段對話是在瀏覽器之外開始的，位於 Hermes Desktop、TUI 或 CLI 中。Hermes 只接受來自那裡的新訊息，因此你的訊息未送出。請在這裡開始新對話以繼續。你的訊息仍在輸入框中。",
+  "session.foreign_source": "這段對話是在 {source} 中開始的。Hermes 只接受來自那裡的新訊息，因此你的訊息未送出。請在這裡開始新對話以繼續。你的訊息仍在輸入框中。",
   "session.foreign_source_title": "對話屬於另一個 Hermes 應用程式",
   "session.long_shared_notice": "This session has {count} messages. Long shared sessions can fall out of sync with other Hermes clients, such as the desktop app, the CLI, or Hermes Web, that write to the same session, so replies can arrive late or out of order. Start a new chat when you can.",
   "session.rename_named": "重新命名工作階段 {title}",

@@ -629,7 +629,7 @@ export default Object.freeze({
   "session.legacy_continue_copy": "Tiếp tục trong bản sao",
   "session.legacy_copying": "Đang sao chép cuộc trò chuyện…",
   "session.legacy_new_chat": "Bắt đầu cuộc trò chuyện mới",
-  "session.foreign_source": "Cuộc trò chuyện này được bắt đầu bên ngoài trình duyệt, trong Hermes Desktop, TUI hoặc CLI. Hermes chỉ nhận tin nhắn mới trong đó từ nơi đó, nên tin nhắn của bạn chưa được gửi. Hãy bắt đầu cuộc trò chuyện mới ở đây để tiếp tục. Tin nhắn của bạn vẫn còn trong ô.",
+  "session.foreign_source": "Cuộc trò chuyện này được bắt đầu trong {source}. Hermes chỉ nhận tin nhắn mới trong đó từ nơi đó, nên tin nhắn của bạn chưa được gửi. Hãy bắt đầu cuộc trò chuyện mới ở đây để tiếp tục. Tin nhắn của bạn vẫn còn trong ô.",
   "session.foreign_source_title": "Cuộc trò chuyện thuộc ứng dụng Hermes khác",
   "session.long_shared_notice": "This session has {count} messages. Long shared sessions can fall out of sync with other Hermes clients, such as the desktop app, the CLI, or Hermes Web, that write to the same session, so replies can arrive late or out of order. Start a new chat when you can.",
   "session.rename_named": "Đổi tên phiên {title}",

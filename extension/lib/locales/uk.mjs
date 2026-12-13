@@ -629,7 +629,7 @@ export default Object.freeze({
   "session.legacy_continue_copy": "Продовжити в копії",
   "session.legacy_copying": "Копіювання чату…",
   "session.legacy_new_chat": "Розпочати новий чат",
-  "session.foreign_source": "Цей чат почато поза браузером: у Hermes Desktop, TUI або CLI. Hermes приймає в ньому нові повідомлення лише звідти, тому ваше повідомлення не надіслано. Почніть тут новий чат, щоб продовжити. Ваше повідомлення лишилося в полі введення.",
+  "session.foreign_source": "Цей чат почато в {source}. Hermes приймає в ньому нові повідомлення лише звідти, тому ваше повідомлення не надіслано. Почніть тут новий чат, щоб продовжити. Ваше повідомлення лишилося в полі введення.",
   "session.foreign_source_title": "Чат належить іншому застосунку Hermes",
   "session.long_shared_notice": "This session has {count} messages. Long shared sessions can fall out of sync with other Hermes clients, such as the desktop app, the CLI, or Hermes Web, that write to the same session, so replies can arrive late or out of order. Start a new chat when you can.",
   "session.rename_named": "Перейменувати сеанс {title}",

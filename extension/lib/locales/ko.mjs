@@ -629,7 +629,7 @@ export default Object.freeze({
   "session.legacy_continue_copy": "사본에서 계속",
   "session.legacy_copying": "채팅 복사 중…",
   "session.legacy_new_chat": "새 채팅 시작",
-  "session.foreign_source": "이 채팅은 브라우저 밖, Hermes Desktop, TUI 또는 CLI에서 시작되었습니다. Hermes는 이 채팅의 새 메시지를 그곳에서만 받으므로 메시지가 전송되지 않았습니다. 계속하려면 여기서 새 채팅을 시작하세요. 메시지는 입력란에 그대로 있습니다.",
+  "session.foreign_source": "이 채팅은 {source}에서 시작되었습니다. Hermes는 이 채팅의 새 메시지를 그곳에서만 받으므로 메시지가 전송되지 않았습니다. 계속하려면 여기서 새 채팅을 시작하세요. 메시지는 입력란에 그대로 있습니다.",
   "session.foreign_source_title": "다른 Hermes 앱의 채팅입니다",
   "session.long_shared_notice": "This session has {count} messages. Long shared sessions can fall out of sync with other Hermes clients, such as the desktop app, the CLI, or Hermes Web, that write to the same session, so replies can arrive late or out of order. Start a new chat when you can.",
   "session.rename_named": "세션 {title} 이름 바꾸기",

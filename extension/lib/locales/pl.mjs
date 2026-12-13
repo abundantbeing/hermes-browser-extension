@@ -629,7 +629,7 @@ export default Object.freeze({
   "session.legacy_continue_copy": "Kontynuuj w kopii",
   "session.legacy_copying": "Kopiowanie czatu…",
   "session.legacy_new_chat": "Rozpocznij nowy czat",
-  "session.foreign_source": "Ten czat rozpoczęto poza przeglądarką, w Hermes Desktop, TUI lub CLI. Hermes przyjmuje w nim nowe wiadomości tylko stamtąd, więc Twoja wiadomość nie została wysłana. Rozpocznij tutaj nowy czat, aby kontynuować. Twoja wiadomość nadal jest w polu.",
+  "session.foreign_source": "Ten czat rozpoczęto w {source}. Hermes przyjmuje w nim nowe wiadomości tylko stamtąd, więc Twoja wiadomość nie została wysłana. Rozpocznij tutaj nowy czat, aby kontynuować. Twoja wiadomość nadal jest w polu.",
   "session.foreign_source_title": "Czat należy do innej aplikacji Hermes",
   "session.long_shared_notice": "This session has {count} messages. Long shared sessions can fall out of sync with other Hermes clients, such as the desktop app, the CLI, or Hermes Web, that write to the same session, so replies can arrive late or out of order. Start a new chat when you can.",
   "session.rename_named": "Zmień nazwę sesji {title}",
