@@ -114,6 +114,31 @@ function replaceWithContent(target, body) {
   catch (error) { fs.rmSync(staged, { force: true }); throw error; }
 }
 
+function readRecord(file) {
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); }
+  catch (error) { if (error.code === 'ENOENT' || error instanceof SyntaxError) return null; throw error; }
+}
+
+export function takeOverDeadGuard(guard, judged) {
+  const stolen = stagedPath(guard);
+  try { fs.renameSync(guard, stolen); }
+  catch (error) { if (error.code === 'ENOENT') return; throw error; }
+  try {
+    const taken = readRecord(stolen);
+    if (taken?.token === judged?.token && taken?.pid === judged?.pid) return;
+    try { fs.linkSync(stolen, guard); }
+    catch (error) {
+      if (error.code === 'EEXIST') throw new Error('Review lock recovery was contended; refusing to run');
+      throw error;
+    }
+  } finally { fs.rmSync(stolen, { force: true }); }
+}
+
+export function removeOwnedFile(file, token) {
+  const owner = readRecord(file);
+  if (owner?.token === token && owner.pid === process.pid) fs.rmSync(file, { force: true });
+}
+
 export function acquireReviewLock(filename) {
   fs.mkdirSync(path.dirname(filename), { recursive: true });
   const lock = `${filename}.lock`;
@@ -157,7 +182,7 @@ export function acquireReviewLock(filename) {
         try { process.kill(guardOwner.pid, 0); guardAlive = true; } catch (probe) { guardAlive = probe.code !== 'ESRCH'; }
       }
       if (guardAlive) { spin(); continue; }
-      try { fs.unlinkSync(guard); } catch { spin(); }
+      takeOverDeadGuard(guard, guardOwner);
     }
   }
   let failure = null;
@@ -170,7 +195,7 @@ export function acquireReviewLock(filename) {
     replaceWithContent(lock, ownerRecord());
   } catch (error) { failure = error; }
   finally {
-    try { fs.unlinkSync(guard); } catch (e) { if (e.code !== 'ENOENT' && !failure) failure = e; }
+    try { removeOwnedFile(guard, token); } catch (e) { if (!failure) failure = e; }
   }
   if (failure) throw failure;
   return release;
