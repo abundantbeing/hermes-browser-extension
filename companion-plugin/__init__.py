@@ -171,7 +171,7 @@ def register(ctx) -> None:
         routes=(*status_route.ROUTE_PATHS, *control_routes.ROUTE_PATHS, *profile_routes.ROUTE_PATHS),
     )
     if status_route.route_seam_refused(ctx, routes_queued):
-        control_tools.configure(broker=broker, profile=profile)
+        control_tools.configure_profile(broker=broker, profile=profile, data_dir=data_dir)
         control_listed = False
     else:
         control_listed = control_tools.register_control_tools(ctx, broker=broker, profile=profile, data_dir=data_dir)
