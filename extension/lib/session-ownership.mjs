@@ -25,26 +25,30 @@ export function sessionMessageCount(session = {}) {
   return null;
 }
 
+const SESSION_SOURCE_LABELS = Object.freeze({
+  api: 'API',
+  api_server: 'API',
+  bot_room: 'Bot Room',
+  cli: 'CLI',
+  cron: 'Cron',
+  dashboard: 'Dashboard',
+  desktop: 'Hermes Desktop',
+  gui: 'Hermes Desktop',
+  hermes_browser: 'Hermes Browser Extension',
+  hermes_web: 'Hermes Web',
+  local: 'Hermes Desktop / TUI / CLI',
+  telegram: 'Telegram',
+  tui: 'TUI',
+  webui: 'Hermes Web',
+});
+
+export function knownSessionSourceLabel(source = '') {
+  return SESSION_SOURCE_LABELS[normalized(source)] || '';
+}
+
 export function foreignSessionSourceLabel(session = {}) {
   const value = sessionObject(session);
-  const source = normalized(value.source);
-  const label = clean(value.sourceLabel || value.source);
-  const known = {
-    api: 'API',
-    api_server: 'API',
-    bot_room: 'Bot room',
-    cli: 'CLI',
-    cron: 'Scheduled job',
-    dashboard: 'Dashboard',
-    desktop: 'Hermes Desktop',
-    gui: 'Hermes Desktop',
-    hermes_browser: 'Hermes Browser Extension',
-    hermes_web: 'Hermes Web',
-    local: 'Hermes Desktop, TUI or CLI',
-    tui: 'TUI',
-    webui: 'Hermes Web',
-  };
-  return known[source] || label || 'another Hermes surface';
+  return knownSessionSourceLabel(value.source) || clean(value.sourceLabel || value.source) || 'another Hermes surface';
 }
 
 // Ids the side panel's surfaces mint: its own chats and Hermes Assist drafts
