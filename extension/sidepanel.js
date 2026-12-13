@@ -23716,31 +23716,6 @@ async function showStoredTurnReasoning({ sessionId, reply, node }) {
 // refusal is only treated as that case after the session row confirms such a
 // source; any other permission error falls through to the usual failure text.
 // Returns true when the failure was explained here.
-function offerForeignAppSessionRecovery(streamView) {
-  const message = t('session.foreign_source');
-  streamView.update(message);
-  streamView.node.appendChild(createSessionRecoveryActions({
-    document,
-    actions: [{ id: 'new-chat', label: t('session.legacy_new_chat'), run: startFreshBrowserDraft }],
-  }));
-  scrollMessageStreamToBottom();
-  setStatus('warn', t('session.foreign_source_title'), message, { translateTitle: false, translateDetail: false });
-  return true;
-}
-
-async function startFreshBrowserDraft() {
-  try {
-    await beginHermesBrowserDraft();
-    await loadSessions({ quiet: true });
-    els.input?.focus?.({ preventScroll: true });
-    setStatus('ok', 'New Hermes Browser Extension draft', 'Saved when you send the first message.');
-    return true;
-  } catch (error) {
-    setStatus('error', 'Could not create session', error?.message || String(error), { translateDetail: false });
-    return false;
-  }
-}
-
 async function offerLegacySessionRecovery({ sessionId, resendText, resendAttachments, streamView } = {}) {
   const id = String(sessionId || '').trim();
   if (!id || !streamView?.node) return false;
@@ -23805,6 +23780,31 @@ async function offerLegacySessionRecovery({ sessionId, resendText, resendAttachm
     translateDetail: false,
   });
   return true;
+}
+
+function offerForeignAppSessionRecovery(streamView) {
+  const message = t('session.foreign_source');
+  streamView.update(message);
+  streamView.node.appendChild(createSessionRecoveryActions({
+    document,
+    actions: [{ id: 'new-chat', label: t('session.legacy_new_chat'), run: startFreshBrowserDraft }],
+  }));
+  scrollMessageStreamToBottom();
+  setStatus('warn', t('session.foreign_source_title'), message, { translateTitle: false, translateDetail: false });
+  return true;
+}
+
+async function startFreshBrowserDraft() {
+  try {
+    await beginHermesBrowserDraft();
+    await loadSessions({ quiet: true });
+    els.input?.focus?.({ preventScroll: true });
+    setStatus('ok', 'New Hermes Browser Extension draft', 'Saved when you send the first message.');
+    return true;
+  } catch (error) {
+    setStatus('error', 'Could not create session', error?.message || String(error), { translateDetail: false });
+    return false;
+  }
 }
 
 // A gateway still running pre-update code cannot be fixed from the panel's own
