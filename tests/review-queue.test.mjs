@@ -176,3 +176,34 @@ test('the lock and its reclaim guard never exist empty and leave no staged file 
   release();
   assert.equal(fs.existsSync(`${filename}.lock`), false);
 });
+
+test('a dead reclaim guard is taken over once, and a guard that changed since it was judged is put back', async (t) => {
+  const { takeOverDeadGuard } = await import('../scripts/hermes-review-queue.mjs');
+  const directory = temporary(t);
+  const guard = path.join(directory, 'ledger.json.lock.reclaim');
+  const dead = { pid: 2147483646, token: 'dead' };
+  fs.writeFileSync(guard, JSON.stringify(dead));
+  takeOverDeadGuard(guard, dead);
+  assert.equal(fs.existsSync(guard), false);
+  takeOverDeadGuard(guard, dead);
+  assert.equal(fs.existsSync(guard), false, 'a second taker that judged the same owner finds nothing to take');
+
+  const live = { pid: process.pid, token: 'live' };
+  fs.writeFileSync(guard, JSON.stringify(live));
+  takeOverDeadGuard(guard, dead);
+  assert.deepEqual(JSON.parse(fs.readFileSync(guard, 'utf8')), live, 'a guard that is no longer the judged one stays');
+  assert.deepEqual(fs.readdirSync(directory).filter((name) => name.endsWith('.tmp')), []);
+});
+
+test('a reclaimer removes only a guard it owns', async (t) => {
+  const { removeOwnedFile } = await import('../scripts/hermes-review-queue.mjs');
+  const directory = temporary(t);
+  const guard = path.join(directory, 'ledger.json.lock.reclaim');
+  fs.writeFileSync(guard, JSON.stringify({ pid: process.pid, token: 'someone-else' }));
+  removeOwnedFile(guard, 'mine');
+  assert.equal(fs.existsSync(guard), true);
+  fs.writeFileSync(guard, JSON.stringify({ pid: process.pid, token: 'mine' }));
+  removeOwnedFile(guard, 'mine');
+  assert.equal(fs.existsSync(guard), false);
+  removeOwnedFile(guard, 'mine');
+});
