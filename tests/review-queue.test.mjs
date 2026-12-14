@@ -181,6 +181,21 @@ test('reclaiming a dead owner leaves only the new lock behind, with no claim or 
   assert.deepEqual(lockFiles(directory), []);
 });
 
+test('a guard left by the old lock design is cleared only once its owner is dead', async (t) => {
+  const { acquireReviewLock } = await import('../scripts/hermes-review-queue.mjs');
+  const directory = temporary(t);
+  const filename = path.join(directory, 'ledger.json');
+  const gone = await departedOwner();
+  fs.writeFileSync(`${filename}.lock`, JSON.stringify({ pid: gone, token: 'departed' }));
+  fs.writeFileSync(`${filename}.lock.reclaim`, JSON.stringify({ pid: process.pid, token: 'still-here' }));
+  acquireReviewLock(filename)();
+  assert.equal(fs.existsSync(`${filename}.lock.reclaim`), true);
+  fs.writeFileSync(`${filename}.lock`, JSON.stringify({ pid: gone, token: 'departed' }));
+  fs.writeFileSync(`${filename}.lock.reclaim`, JSON.stringify({ pid: gone, token: 'old-reclaimer' }));
+  acquireReviewLock(filename)();
+  assert.deepEqual(lockFiles(directory), []);
+});
+
 test('a claim left by a dead reclaimer is passed on, and every claim is cleared once the lock is replaced', async (t) => {
   const { reclaimDeadOwner } = await import('../scripts/hermes-review-queue.mjs');
   const directory = temporary(t);
