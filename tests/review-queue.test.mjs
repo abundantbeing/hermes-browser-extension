@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
@@ -197,13 +198,13 @@ test('a guard left by the old lock design is cleared only once its owner is dead
 });
 
 test('a claim left by a dead reclaimer is passed on, and every claim is cleared once the lock is replaced', async (t) => {
-  const { reclaimDeadOwner } = await import('../scripts/hermes-review-queue.mjs');
+  const { reclaimDeadOwner, reclaimClaimPath } = await import('../scripts/hermes-review-queue.mjs');
   const directory = temporary(t);
   const lock = path.join(directory, 'ledger.json.lock');
   const gone = await departedOwner();
   fs.writeFileSync(lock, JSON.stringify({ pid: gone, token: 'departed' }));
-  fs.writeFileSync(`${lock}.reclaim.departed`, JSON.stringify({ pid: gone, token: 'crashed' }));
-  fs.writeFileSync(`${lock}.reclaim.departed.crashed`, JSON.stringify({ pid: gone, token: 'also-crashed' }));
+  fs.writeFileSync(reclaimClaimPath(lock, ['departed']), JSON.stringify({ pid: gone, token: 'crashed' }));
+  fs.writeFileSync(reclaimClaimPath(lock, ['departed', 'crashed']), JSON.stringify({ pid: gone, token: 'also-crashed' }));
   const mine = JSON.stringify({ pid: process.pid, token: 'mine' });
   assert.equal(reclaimDeadOwner(lock, 'departed', mine), 'replaced');
   assert.deepEqual(JSON.parse(fs.readFileSync(lock, 'utf8')), { pid: process.pid, token: 'mine' });
@@ -211,34 +212,73 @@ test('a claim left by a dead reclaimer is passed on, and every claim is cleared 
 });
 
 test('a live reclaimer is waited for, and its claim and the dead lock are left alone', async (t) => {
-  const { reclaimDeadOwner, acquireReviewLock } = await import('../scripts/hermes-review-queue.mjs');
+  const { reclaimDeadOwner, reclaimClaimPath, acquireReviewLock } = await import('../scripts/hermes-review-queue.mjs');
   const directory = temporary(t);
   const filename = path.join(directory, 'ledger.json');
   const lock = `${filename}.lock`;
   const dead = JSON.stringify({ pid: await departedOwner(), token: 'departed' });
   const live = JSON.stringify({ pid: process.pid, token: 'live' });
   fs.writeFileSync(lock, dead);
-  fs.writeFileSync(`${lock}.reclaim.departed`, live);
+  fs.writeFileSync(reclaimClaimPath(lock, ['departed']), live);
   assert.equal(reclaimDeadOwner(lock, 'departed', JSON.stringify({ pid: process.pid, token: 'mine' })), 'wait');
   assert.throws(() => acquireReviewLock(filename, { waitMs: 30 }), /timed out/);
   assert.equal(fs.readFileSync(lock, 'utf8'), dead);
-  assert.equal(fs.readFileSync(`${lock}.reclaim.departed`, 'utf8'), live);
+  assert.equal(fs.readFileSync(reclaimClaimPath(lock, ['departed']), 'utf8'), live);
 });
 
 test('a stale reclaimer never touches a lock that has moved on, even when it wins a claim', async (t) => {
-  const { reclaimDeadOwner } = await import('../scripts/hermes-review-queue.mjs');
+  const { reclaimDeadOwner, reclaimClaimPath } = await import('../scripts/hermes-review-queue.mjs');
   const directory = temporary(t);
   const lock = path.join(directory, 'ledger.json.lock');
   const gone = await departedOwner();
   const current = JSON.stringify({ pid: process.pid, token: 'live-holder' });
   fs.writeFileSync(lock, current);
-  fs.writeFileSync(`${lock}.reclaim.departed`, JSON.stringify({ pid: gone, token: 'crashed' }));
+  fs.writeFileSync(reclaimClaimPath(lock, ['departed']), JSON.stringify({ pid: gone, token: 'crashed' }));
   assert.equal(reclaimDeadOwner(lock, 'departed', JSON.stringify({ pid: process.pid, token: 'stale' })), 'lost');
   assert.equal(fs.readFileSync(lock, 'utf8'), current);
   assert.deepEqual(lockFiles(directory), ['ledger.json.lock']);
   assert.equal(reclaimDeadOwner(lock, 'departed', JSON.stringify({ pid: process.pid, token: 'stale' })), 'lost');
   assert.equal(fs.readFileSync(lock, 'utf8'), current);
   assert.deepEqual(lockFiles(directory), ['ledger.json.lock']);
+});
+
+test('a failed swap gives up only its own claim, so the dead claims ahead of it still guard the lock', async (t) => {
+  const { reclaimDeadOwner, reclaimClaimPath } = await import('../scripts/hermes-review-queue.mjs');
+  const directory = temporary(t);
+  const lock = path.join(directory, 'ledger.json.lock');
+  const gone = await departedOwner();
+  const dead = JSON.stringify({ pid: gone, token: 'departed' });
+  const root = reclaimClaimPath(lock, ['departed']);
+  fs.writeFileSync(lock, dead);
+  fs.writeFileSync(root, JSON.stringify({ pid: gone, token: 'crashed' }));
+  const rename = fs.renameSync;
+  t.mock.method(fs, 'renameSync', function failing(from, to) {
+    if (to === lock) throw Object.assign(new Error('disk full'), { code: 'ENOSPC' });
+    return rename.call(this, from, to);
+  });
+  assert.throws(() => reclaimDeadOwner(lock, 'departed', JSON.stringify({ pid: process.pid, token: 'mine' })), /disk full/);
+  t.mock.restoreAll();
+  assert.equal(fs.readFileSync(lock, 'utf8'), dead);
+  assert.equal(fs.existsSync(root), true);
+  assert.equal(fs.existsSync(reclaimClaimPath(lock, ['departed', 'crashed'])), false);
+  assert.deepEqual(fs.readdirSync(directory).filter((name) => name.endsWith('.tmp')), []);
+});
+
+test('claim names stay short after many dead reclaimers with full-length tokens', async (t) => {
+  const { reclaimDeadOwner, reclaimClaimPath } = await import('../scripts/hermes-review-queue.mjs');
+  const directory = temporary(t);
+  const lock = path.join(directory, `${'review-watch-state-for-a-long-repository-name'.repeat(2)}.json.lock`);
+  const gone = await departedOwner();
+  const tokens = Array.from({ length: 8 }, () => crypto.randomUUID());
+  fs.writeFileSync(lock, JSON.stringify({ pid: gone, token: tokens[0] }));
+  for (let depth = 1; depth < tokens.length; depth += 1) {
+    const claim = reclaimClaimPath(lock, tokens.slice(0, depth));
+    assert.ok(path.basename(claim).length < 160);
+    fs.writeFileSync(claim, JSON.stringify({ pid: gone, token: tokens[depth] }));
+  }
+  assert.equal(reclaimDeadOwner(lock, tokens[0], JSON.stringify({ pid: process.pid, token: crypto.randomUUID() })), 'replaced');
+  assert.equal(JSON.parse(fs.readFileSync(lock, 'utf8')).pid, process.pid);
+  assert.deepEqual(lockFiles(directory), [path.basename(lock)]);
 });
 
 test('an owner token that cannot name a claim file is refused', async (t) => {
@@ -274,6 +314,19 @@ test('the scripts lint rule refuses removing or renaming a lock, guard or claim 
   assert.equal(await lint("import fs from 'node:fs';\nconst reclaimClaim = 'a';\nfs.rmSync(reclaimClaim, { force: true });\n"), 1);
   assert.equal(await lint("import fs from 'node:fs';\nfunction removeIfOwned(file, lock) { fs.rmSync(lock); }\nremoveIfOwned('a', 'b');\n"), 0);
   assert.equal(await lint("import fs from 'node:fs';\nconst staged = 'a';\nfs.renameSync(staged, 'b');\n"), 0);
+});
+
+test('the scripts lint rule keeps claim names fixed-length and never clears the whole claim chain unconditionally', async () => {
+  const { ESLint } = await import('eslint');
+  const eslint = new ESLint();
+  const lint = async (code) => {
+    const [result] = await eslint.lintText(code, { filePath: 'scripts/lint-probe.mjs' });
+    return result.messages.filter((message) => message.ruleId === 'no-restricted-syntax').length;
+  };
+  assert.equal(await lint("export const name = (lock, chain) => `${lock}.reclaim.${chain.join('.')}`;\n"), 1);
+  assert.equal(await lint("export function reclaimClaimPath(lock, digest) { return `${lock}.reclaim.${digest}`; }\n"), 0);
+  assert.equal(await lint("export const go = (removeClaims, claims) => removeClaims(claims);\n"), 1);
+  assert.equal(await lint("export const go = (removeClaims, claims, settled) => removeClaims(settled ? claims : claims.slice(-1));\n"), 0);
 });
 
 test('while a dead owner is reclaimed no lock or claim exists empty and the lock never disappears', async (t) => {
