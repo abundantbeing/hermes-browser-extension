@@ -21049,6 +21049,7 @@ async function openHermesSession(selectedSession) {
       transport: sessionTransport,
     }),
     restMadeChat: isSidePanelSessionId(session.id),
+    ownedByAnotherApp: sessionOwnedByAnotherApp(session),
   });
   let dashboardTransport = openTransport.dashboard;
   activeConversationTransport = dashboardTransport ? 'dashboard-ws' : 'rest';

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
 
 import {
   CONTEXT_SCOPE_MODES,
@@ -275,6 +276,116 @@ test('conversation snapshots restore non-pinned identity without copying connect
   assert.equal(restored.settings.sessionId, 'global-session');
   assert.equal(restored.activeSessionRuntime.sessionId, 'global-session');
   assert.equal(restored.transport, 'dashboard-ws');
+});
+
+test('a chat Hermes Desktop, the TUI or the CLI started opens over the Hermes Web socket, with REST as the fallback', async () => {
+  const { chooseOpenSessionTransport } = await import('../extension/lib/context-scope-transition.mjs');
+  assert.deepEqual(chooseOpenSessionTransport({ activeTransport: 'rest', ownedByAnotherApp: true }), { dashboard: true, restFallback: true });
+  assert.deepEqual(chooseOpenSessionTransport({ activeTransport: 'dashboard-ws', ownedByAnotherApp: true }), { dashboard: true, restFallback: false });
+  assert.deepEqual(chooseOpenSessionTransport({ activeTransport: 'rest', remoteWsMode: true, ownedByAnotherApp: true }), { dashboard: true, restFallback: false });
+  assert.deepEqual(chooseOpenSessionTransport({ activeTransport: 'rest', forceRest: true, ownedByAnotherApp: true }), { dashboard: false, restFallback: false }, 'a caller that found no socket keeps REST');
+  assert.deepEqual(chooseOpenSessionTransport({ activeTransport: 'rest', ownedByAnotherApp: false }), { dashboard: false, restFallback: false });
+});
+
+test('opening a chat tells the transport choice whether another Hermes app owns it', () => {
+  const source = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
+  assert.match(source, /chooseOpenSessionTransport\(\{[\s\S]*?ownedByAnotherApp: sessionOwnedByAnotherApp\(session\),[\s\S]*?\}\);/);
+});
+
+test('the lint rule makes every transport choice say whether another Hermes app owns the chat', async () => {
+  const { ESLint } = await import('eslint');
+  const lint = async (code) => {
+    const [result] = await new ESLint().lintText(code, { filePath: 'extension/lint-probe.js' });
+    return result.messages.filter((message) => message.ruleId === 'no-restricted-syntax').length;
+  };
+  assert.equal(await lint('export const pick = (chooseOpenSessionTransport) => chooseOpenSessionTransport({ activeTransport: \'rest\' });\n'), 1);
+  assert.equal(await lint('export const pick = (chooseOpenSessionTransport, owned) => chooseOpenSessionTransport({ activeTransport: \'rest\', ownedByAnotherApp: owned });\n'), 0);
+});
+
+async function openSessionThroughThePanel(session, { socketOpens }) {
+  const { chooseOpenSessionTransport } = await import('../extension/lib/context-scope-transition.mjs');
+  const { sessionOwnedByAnotherApp } = await import('../extension/lib/common.mjs');
+  const { isSidePanelSessionId } = await import('../extension/lib/session-ownership.mjs');
+  const source = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
+  const start = source.indexOf('async function openHermesSession(');
+  const open = source.slice(start, source.indexOf('\n}\n', start) + 2);
+  const calls = [];
+  const connection = { client: { readyState: 1 }, baseUrl: 'http://127.0.0.1:9119' };
+  const panel = {
+    scopeRevision: { current: () => 1, isCurrent: () => true },
+    chooseOpenSessionTransport,
+    sessionOwnedByAnotherApp,
+    isSidePanelSessionId,
+    isRemoteWsMode: () => false,
+    isNamedHermesProfile: () => false,
+    shouldUseBotDashboardTransport: () => false,
+    shouldPreserveDashboardTransport: () => false,
+    safeActiveProfile: () => '',
+    sessionLineage: { resolve: (id) => id },
+    readLegacyForks: async () => ({}),
+    resolveLegacyFork: () => null,
+    liveSessionRows: new Map(),
+    liveSessionRosterScope: '',
+    liveSessionScopeKey: () => 'scope',
+    normalizeHermesSessions: ({ sessions }) => sessions,
+    sessionFieldsFromRuntime: () => ({}),
+    readSessionRuntimeViaSocket: async () => null,
+    takeParkedSteer: () => '',
+    ensureActiveDashboardWsConnection: async () => {
+      calls.push('socket');
+      if (!socketOpens) throw new Error('desktop-dashboard-not-found');
+      return connection;
+    },
+    establishGatewaySession: async ({ storedSessionId }) => {
+      calls.push(['session.resume', storedSessionId]);
+      return { liveId: 'live-desk', storedId: storedSessionId, profile: '', runtime: null };
+    },
+    loadSessionMessages: async (id, { transport }) => {
+      calls.push(['history', id, transport]);
+      return true;
+    },
+    settings: {},
+    availableSessions: [],
+    sessionLoadRequestId: 0,
+    activeGroupGeneration: 0,
+    activeConversationTransport: 'rest',
+    activeDashboardWsConnection: null,
+  };
+  const inert = new Proxy(function inert() {}, {
+    get: (_target, key) => (key === 'then' ? undefined : key === Symbol.toPrimitive ? () => '' : inert),
+    set: () => true,
+    apply: () => inert,
+  });
+  const scope = new Proxy(panel, {
+    has: (target, key) => typeof key === 'string' && (key in target || !(key in globalThis)),
+    get: (target, key) => (key in target ? Reflect.get(target, key) : key === Symbol.unscopables ? undefined : inert),
+    set: (target, key, value) => Reflect.set(target, key, value),
+  });
+  const openHermesSession = vm.runInNewContext(`with (scope) { (${open}); }`, { scope });
+  const opened = await openHermesSession(session);
+  return { opened, calls, transport: panel.activeConversationTransport, sessionId: panel.settings.sessionId };
+}
+
+test('opening a Desktop chat resumes it over the Hermes Web socket and loads its history by the live id', async () => {
+  const result = await openSessionThroughThePanel({ id: 'desk-1', source: 'local', title: 'Trip planning' }, { socketOpens: true });
+  assert.equal(result.opened, true);
+  assert.deepEqual(result.calls, ['socket', ['session.resume', 'desk-1'], ['history', 'live-desk', 'dashboard-ws']]);
+  assert.equal(result.transport, 'dashboard-ws');
+  assert.equal(result.sessionId, 'desk-1');
+});
+
+test('opening a Desktop chat with no reachable socket falls back to REST instead of failing', async () => {
+  const result = await openSessionThroughThePanel({ id: 'desk-1', source: 'local', title: 'Trip planning' }, { socketOpens: false });
+  assert.equal(result.opened, true);
+  assert.deepEqual(result.calls, ['socket', ['history', 'desk-1', 'rest']]);
+  assert.equal(result.transport, 'rest');
+  assert.equal(result.sessionId, 'desk-1');
+});
+
+test('opening a chat this panel made never dials the socket for it', async () => {
+  const result = await openSessionThroughThePanel({ id: 'hermes-browser-extension-1765700000000-abcd', source: 'api_server', title: 'Browser chat' }, { socketOpens: true });
+  assert.deepEqual(result.calls, [['history', 'hermes-browser-extension-1765700000000-abcd', 'rest']]);
+  assert.equal(result.transport, 'rest');
 });
 
 test('a running chat this panel made over REST opens over REST; only the roster ever falls back to it', async () => {
