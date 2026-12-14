@@ -154,12 +154,28 @@ def register(ctx) -> None:
     )
 
     # ── Hermes Control tools ───────────────────────────────────────────
-    # Always listed (no attach-dependent check, so the tool list never changes mid-conversation),
-    # except on a Hermes whose own extension control is on: the extension attaches to that instead.
     broker = get_control_broker(profile)
-    control_listed = control_tools.register_control_tools(ctx, broker=broker, profile=profile, data_dir=data_dir)
-    listed_tools = TOOL_NAMES if control_listed else tuple(name for name in TOOL_NAMES if name not in control_tools.TOOL_NAMES)
     version = status_route.plugin_version()
+    without_control = tuple(name for name in TOOL_NAMES if name not in control_tools.TOOL_NAMES)
+    planned_tools = without_control if control_tools.core_extension_control_on() else TOOL_NAMES
+    routes_queued = status_route.register_status_route(
+        ctx,
+        tools=planned_tools,
+        hooks=HOOK_NAMES,
+        version=version,
+        wire_extra=_chain(
+            context_routes.make_wire_extra(name),
+            control_routes.make_wire_extra(name),
+            profile_routes.make_wire_extra(),
+        ),
+        routes=(*status_route.ROUTE_PATHS, *control_routes.ROUTE_PATHS, *profile_routes.ROUTE_PATHS),
+    )
+    if status_route.route_seam_refused(ctx, routes_queued):
+        control_tools.configure_profile(broker=broker, profile=profile, data_dir=data_dir)
+        control_listed = False
+    else:
+        control_listed = control_tools.register_control_tools(ctx, broker=broker, profile=profile, data_dir=data_dir)
+    listed_tools = TOOL_NAMES if control_listed else without_control
     profile_registry.register_listener_profile(
         profile=profile,
         store=store,
@@ -173,25 +189,6 @@ def register(ctx) -> None:
     ctx.register_hook("pre_llm_call", hooks.pre_llm_call)
     ctx.register_hook("pre_tool_call", hooks.pre_tool_call)
     ctx.register_hook("post_tool_call", hooks.post_tool_call)
-
-    # ── Routes ─────────────────────────────────────────────────────────
-    # The readiness route, the browser-context side channel (context status,
-    # context upload, declarative actions) and the Hermes Control routes, all
-    # authenticated by the API server's own check and wired by one factory;
-    # skipped (never fatal) where Hermes refuses the seam. See status_route.py,
-    # context_routes.py and control_routes.py.
-    status_route.register_status_route(
-        ctx,
-        tools=listed_tools,
-        hooks=HOOK_NAMES,
-        version=version,
-        wire_extra=_chain(
-            context_routes.make_wire_extra(name),
-            control_routes.make_wire_extra(name),
-            profile_routes.make_wire_extra(),
-        ),
-        routes=(*status_route.ROUTE_PATHS, *control_routes.ROUTE_PATHS, *profile_routes.ROUTE_PATHS),
-    )
 
     # ── Bundled skill ──────────────────────────────────────────────────
     skills_dir = Path(__file__).resolve().parent / "skills"
