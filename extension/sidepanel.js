@@ -11402,6 +11402,7 @@ async function syncSessionModelOptions({
   } catch (error) {
     if (optionVersion !== modelOptionSelectionVersion) return { state: 'stale' };
     if (sessionId !== settings.sessionId) return { state: 'stale' };
+    if (error?.code === 'foreign_session') return { state: 'pending' };
     if (keepDraftModelPickPending(error, sessionId, { detail: 'Thinking, effort, and Fast mode' })) return { state: 'pending' };
     return rollBackModelOptionPick(error, { previousOptions, previousPreferredModelOptions, previousSessionModelOptionBindings });
   }
@@ -11772,7 +11773,7 @@ function applySelectedModel(selectedId, { persist = true, keepOpen = false } = {
 
 async function requestSessionModelLock(selected = currentSelectedModel(), { sessionId = settings.sessionId } = {}) {
   if (!sessionId) throw new Error('No active Hermes session for model lock.');
-  if (sessionBelongsToAnotherApp(sessionId)) {
+  if (await sessionIsOwnedByAnotherApp(sessionId)) {
     const error = new Error('This chat belongs to another Hermes app, so its model is left as it is.');
     error.code = 'foreign_session';
     throw error;
@@ -11800,6 +11801,19 @@ async function requestSessionModelLock(selected = currentSelectedModel(), { sess
 function sessionBelongsToAnotherApp(sessionId = settings.sessionId) {
   const id = String(sessionId || '').trim();
   return Boolean(id) && sessionOwnedByAnotherApp(availableSessions.find((session) => session.id === id));
+}
+
+async function sessionIsOwnedByAnotherApp(sessionId) {
+  if (sessionBelongsToAnotherApp(sessionId)) return true;
+  const response = await apiFetch(`/api/sessions/${encodeSessionId(sessionId)}`, { method: 'GET' });
+  if (response.status === 404) return false;
+  const payload = await readJsonResponse(response).catch(() => null);
+  if (!response.ok) {
+    const error = new Error(`Could not read this chat to check which Hermes app owns it (${response.status}).`);
+    error.httpStatus = response.status;
+    throw error;
+  }
+  return sessionOwnedByAnotherApp(payload?.session || payload?.data || payload);
 }
 
 // The gateway has no session for a draft until the first message creates it,
@@ -12020,6 +12034,7 @@ async function syncSessionModelLock(selected, { previousId = '', previousBinding
     return { state: 'pending', payload };
   } catch (error) {
     if (!isCurrent()) return { state: 'stale' };
+    if (error?.code === 'foreign_session') return { state: 'pending', payload: null };
     if (keepDraftModelPickPending(error, settings.sessionId, { detail: requestedDetail || modelDisplayName(selected) || settings.model })) {
       return { state: 'pending', payload: null };
     }
@@ -12071,6 +12086,7 @@ async function ensureActiveSessionModelLockOrThrow() {
     if (payload?.runtime && typeof payload.runtime === 'object') applyPendingModelRuntimeAck(payload.runtime);
     return true;
   } catch (error) {
+    if (error?.code === 'foreign_session') return true;
     setStatus('error', 'Model lock failed', t('status.model_lock_failed_detail', { error: error?.message || error }), { translateDetail: false });
     throw error;
   }
