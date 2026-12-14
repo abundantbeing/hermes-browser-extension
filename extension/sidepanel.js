@@ -22040,7 +22040,7 @@ function showSessionOwnershipNotice(session = {}, userText = '', turnAttachments
   const newButton = els.sessionOwnershipNotice.querySelector('[data-session-ownership-action="new-browser"]');
   if (newButton) newButton.textContent = notice.newChatLabel;
   const continueButton = els.sessionOwnershipNotice.querySelector('[data-session-ownership-action="continue"]');
-  if (continueButton) continueButton.textContent = notice.continueLabel;
+  if (continueButton) continueButton.textContent = t('ui.continue.here.in.panel');
   els.sessionOwnershipNotice.hidden = false;
   newButton?.focus();
 }

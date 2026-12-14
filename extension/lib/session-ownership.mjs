@@ -105,6 +105,5 @@ export function sessionOwnershipNotice({ session = {}, expectedSource = '' } = {
     title: `${sourceLabel} session selected`,
     detail: `${countDetail} Two apps writing to the same session can overwrite or reorder each other’s updates. Start a new chat, or continue here intentionally.`,
     newChatLabel,
-    continueLabel: `Continue in ${sourceLabel}`,
   });
 }
