@@ -551,9 +551,36 @@ test('the failed Connect step is drawn with the error edge and an emphasised Man
   assert.match(css, /\.onboarding-connect\.is-failed \[data-onboarding-manual\] \{[^}]*font-weight: 600;/);
 });
 
-test('Settings scrolls a requested field into view only when it is shown, so a hidden field cannot swallow the focus', () => {
-  const js = fs.readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
-  const show = js.match(/function showSettingsPane\([\s\S]*?\n\}\n/)?.[0] || '';
-  assert.match(show, /if \(fieldEl && paneEl\.contains\(fieldEl\) && !fieldEl\.closest\('\[hidden\]'\)\) \{[\s\S]*?scrollIntoView\(\{ block: 'center'[\s\S]*?fieldEl\.focus\(/);
-  assert.match(show, /paneEl\.querySelector\('\.settings-pane-title'\)\?\.focus/, 'a hidden field falls back to the pane title');
+test('Settings scrolls a requested field into view only when it is shown, so a hidden field cannot swallow the focus', async () => {
+  const vm = await import('node:vm');
+  const html = fs.readFileSync(new URL('../extension/sidepanel.html', import.meta.url), 'utf8');
+  const run = (hideKeyField) => {
+    const { document } = parseHTML(html);
+    document.getElementById('settingsDialog').hidden = false;
+    document.getElementById('apiKeyField').hidden = hideKeyField;
+    const frames = [];
+    const calls = [];
+    for (const el of document.querySelectorAll('*')) {
+      el.scrollIntoView = () => calls.push(`scroll:${el.id}`);
+      el.focus = () => calls.push(`focus:${el.id}`);
+    }
+    document.getElementById('settingsDialog').scrollTo = () => {};
+    const context = {
+      document,
+      els: { settingsForm: document.getElementById('settingsForm'), settingsDialog: document.getElementById('settingsDialog') },
+      settingsActivePane: '',
+      SETTINGS_PANES: ['connections'],
+      requestAnimationFrame: (cb) => frames.push(cb),
+      refreshAccountOffer: async () => {},
+      updateSettingsBackToTop: () => {},
+      renderSettingsEditedMarkers: () => {},
+    };
+    vm.createContext(context);
+    vm.runInContext(sidepanelFunction('showSettingsPane'), context);
+    vm.runInContext("showSettingsPane('connections', { field: 'apiKeyInput' })", context);
+    for (const cb of frames.splice(0)) cb();
+    return calls;
+  };
+  assert.deepEqual(run(false), ['scroll:apiKeyInput', 'focus:apiKeyInput'], 'a shown key field is scrolled to the center and focused');
+  assert.deepEqual(run(true), ['focus:settingsPaneTitle-connections'], 'a hidden key field leaves focus on the pane title');
 });
