@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
 
 import {
   CONTEXT_SCOPE_MODES,
@@ -275,6 +276,30 @@ test('conversation snapshots restore non-pinned identity without copying connect
   assert.equal(restored.settings.sessionId, 'global-session');
   assert.equal(restored.activeSessionRuntime.sessionId, 'global-session');
   assert.equal(restored.transport, 'dashboard-ws');
+});
+
+test('a chat Hermes Desktop, the TUI or the CLI started opens over the Hermes Web socket, with REST as the fallback', async () => {
+  const { chooseOpenSessionTransport } = await import('../extension/lib/context-scope-transition.mjs');
+  assert.deepEqual(chooseOpenSessionTransport({ activeTransport: 'rest', ownedByAnotherApp: true }), { dashboard: true, restFallback: true });
+  assert.deepEqual(chooseOpenSessionTransport({ activeTransport: 'dashboard-ws', ownedByAnotherApp: true }), { dashboard: true, restFallback: false });
+  assert.deepEqual(chooseOpenSessionTransport({ activeTransport: 'rest', remoteWsMode: true, ownedByAnotherApp: true }), { dashboard: true, restFallback: false });
+  assert.deepEqual(chooseOpenSessionTransport({ activeTransport: 'rest', forceRest: true, ownedByAnotherApp: true }), { dashboard: false, restFallback: false }, 'a caller that found no socket keeps REST');
+  assert.deepEqual(chooseOpenSessionTransport({ activeTransport: 'rest', ownedByAnotherApp: false }), { dashboard: false, restFallback: false });
+});
+
+test('opening a chat tells the transport choice whether another Hermes app owns it', () => {
+  const source = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
+  assert.match(source, /chooseOpenSessionTransport\(\{[\s\S]*?ownedByAnotherApp: sessionOwnedByAnotherApp\(session\),[\s\S]*?\}\);/);
+});
+
+test('the lint rule makes every transport choice say whether another Hermes app owns the chat', async () => {
+  const { ESLint } = await import('eslint');
+  const lint = async (code) => {
+    const [result] = await new ESLint().lintText(code, { filePath: 'extension/lint-probe.js' });
+    return result.messages.filter((message) => message.ruleId === 'no-restricted-syntax').length;
+  };
+  assert.equal(await lint('export const pick = (chooseOpenSessionTransport) => chooseOpenSessionTransport({ activeTransport: \'rest\' });\n'), 1);
+  assert.equal(await lint('export const pick = (chooseOpenSessionTransport, owned) => chooseOpenSessionTransport({ activeTransport: \'rest\', ownedByAnotherApp: owned });\n'), 0);
 });
 
 test('a running chat this panel made over REST opens over REST; only the roster ever falls back to it', async () => {
