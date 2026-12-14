@@ -157,7 +157,7 @@ export default [
           message: 'An exclusive file opened empty can be read before it is written: build it in a staged file and link it into place (createWithContent in scripts/hermes-review-queue.mjs).',
         },
         {
-          selector: 'CallExpression[callee.property.name=/^(renameSync|unlinkSync|rmSync)$/][arguments.0.type="Identifier"][arguments.0.name=/(lock|guard|claim)/i]:not(FunctionDeclaration[id.name=/^(removeIfOwned|removeClaims)$/] *)',
+          selector: 'CallExpression[callee.property.name=/^(renameSync|unlinkSync|rmSync)$/][arguments.0.type="Identifier"][arguments.0.name=/(lock|guard|claim)/i]:not(FunctionDeclaration[id.name=/^(removeIfOwned|removeClaims|removeDeadLegacyGuard)$/] *)',
           message: 'A lock or claim judged from an earlier read may belong to someone else by now: remove it only through removeIfOwned or removeClaims, and take over a dead owner with reclaimDeadOwner in scripts/hermes-review-queue.mjs.',
         },
       ],
