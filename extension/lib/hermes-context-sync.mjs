@@ -12,28 +12,57 @@ let lastAttempt = 0;
 let pending = null;
 
 // Parse literal metadata only. Never evaluate or execute downloaded Python.
-function assignment(source, name, open, close) {
+function assignment(source, name, open) {
   const start = new RegExp(`^${name}(?:\\s*:[^=\\n]+)?\\s*=\\s*${open}`, 'm').exec(source);
-  if (!start) return null;
-  const rest = source.slice(start.index + start[0].length);
-  const end = rest.indexOf(close);
-  return end < 0 ? null : rest.slice(0, end).replace(/#[^\n]*/g, '');
+  return start ? topLevelItems(source, start.index + start[0].length) : null;
+}
+
+function topLevelItems(source, from) {
+  const items = [];
+  let item = '';
+  let depth = 0;
+  let quote = '';
+  for (let index = from; index < source.length; index += 1) {
+    const char = source[index];
+    if (quote) {
+      item += char;
+      if (char === '\\') item += source[++index] ?? '';
+      else if (char === quote) quote = '';
+    } else if (char === '#') {
+      const end = source.indexOf('\n', index);
+      if (end < 0) return null;
+      index = end - 1;
+    } else if ('([{'.includes(char)) {
+      depth += 1;
+      item += char;
+    } else if (')]}'.includes(char) && depth === 0) {
+      return [...items, item].map(part => part.trim()).filter(Boolean);
+    } else if (')]}'.includes(char)) {
+      depth -= 1;
+      item += char;
+    } else if (char === ',' && depth === 0) {
+      items.push(item);
+      item = '';
+    } else {
+      if (char === '"' || char === "'") quote = char;
+      item += char;
+    }
+  }
+  return null;
 }
 
 function numericTable(source, name) {
-  const body = assignment(source, name, '\\{', '}');
   const result = {};
-  if (body === null) return result;
-  const entry = /["']([^"'\n]+)["']\s*:\s*(\d[\d_]*)\s*(?=,|$)/g;
-  for (const match of body.matchAll(entry)) {
-    const value = Number(match[2].replaceAll('_', ''));
-    if (value > 0 && value <= MAX_TOKENS && !RESERVED_KEYS.includes(match[1])) result[match[1]] = value;
+  for (const item of assignment(source, name, '\\{') ?? []) {
+    const match = /^["']([^"'\n]+)["']\s*:\s*(\d[\d_]*)$/.exec(item);
+    const value = Number(match?.[2].replaceAll('_', ''));
+    if (match && value > 0 && value <= MAX_TOKENS && !RESERVED_KEYS.includes(match[1])) result[match[1]] = value;
   }
   return result;
 }
 
-function stringList(body) {
-  return body === null ? [] : [...body.matchAll(/["']([^"'\n]+)["']/g)].map(match => match[1]);
+function stringList(items) {
+  return (items ?? []).map(item => /^["']([^"'\n]+)["']$/.exec(item)?.[1]).filter(Boolean);
 }
 
 function numberConstant(source, name, fallback) {
@@ -46,12 +75,12 @@ export function parseHermesContextRegistry(source) {
   if (typeof source !== 'string' || source.length > 1_000_000) throw new Error('Invalid Hermes metadata source');
   const defaults = numericTable(source, 'DEFAULT_CONTEXT_LENGTHS');
   if (!Object.keys(defaults).length) throw new Error('Missing Hermes metadata: DEFAULT_CONTEXT_LENGTHS');
-  const snapshotBases = stringList(assignment(source, '_CODEX_900K_SNAPSHOT_BASES', '\\(', ')'));
-  const eligibleBases = [...new Set([...snapshotBases, ...stringList(assignment(source, '_CODEX_900K_ELIGIBLE_BASES', 'frozenset\\(\\{', '}'))])];
+  const snapshotBases = stringList(assignment(source, '_CODEX_900K_SNAPSHOT_BASES', '\\('));
+  const eligibleBases = [...new Set([...snapshotBases, ...stringList(assignment(source, '_CODEX_900K_ELIGIBLE_BASES', 'frozenset\\(\\{'))])];
   const fallback = Number(/^CONTEXT_PROBE_TIERS\s*=\s*\[\s*(\d[\d_]*)/m.exec(source)?.[1]?.replaceAll('_', ''));
   return {
     defaults,
-    boundaryPrefixes: stringList(assignment(source, '_BOUNDARY_MATCHED_KEY_PREFIXES', '\\(', ')')),
+    boundaryPrefixes: stringList(assignment(source, '_BOUNDARY_MATCHED_KEY_PREFIXES', '\\(')),
     codex: numericTable(source, '_CODEX_OAUTH_CONTEXT_FALLBACK'),
     eligibleBases,
     snapshotBases,

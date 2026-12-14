@@ -164,3 +164,18 @@ _BOUNDARY_MATCHED_KEY_PREFIXES = ("solar-",)
   assert.equal(window('solar-mini4'), 524288);
   assert.equal(window('glm-4'), 128000);
 });
+
+test('computed values with nested brackets are skipped without hiding later models', () => {
+  const registry = parseHermesContextRegistry(`
+DEFAULT_CONTEXT_LENGTHS = {
+    "minimax": 204800,
+    "computed": lookup({"limit": 123456}, [1, 2]),
+    "minimax-m4": 1000000,  # a } in a comment
+    "odd}key": 5, "tuple": (1, 2),
+}
+_CODEX_900K_SNAPSHOT_BASES = ("gpt-next-sol", helper("x)"), "gpt-next-luna")
+`);
+  assert.deepEqual(registry.defaults, { minimax: 204800, 'minimax-m4': 1000000, 'odd}key': 5 });
+  assert.deepEqual(registry.snapshotBases, ['gpt-next-sol', 'gpt-next-luna']);
+  assert.equal(contextFromHermesRegistry({ id: 'MiniMax-M4' }, registry), 1000000);
+});
