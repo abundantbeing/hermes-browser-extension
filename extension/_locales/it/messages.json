@@ -4451,14 +4451,6 @@
     "message": "Questi indirizzi di origine dei modelli non sono validi: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
   },
-  "runtime_settings_test_button_failed": {
-    "message": "NON RIUSCITO",
-    "description": "Runtime interface message settings.test.button.failed"
-  },
-  "runtime_settings_test_button_online": {
-    "message": "IN LINEA",
-    "description": "Runtime interface message settings.test.button.online"
-  },
   "runtime_settings_test_button_testing": {
     "message": "TEST IN CORSO",
     "description": "Runtime interface message settings.test.button.testing"

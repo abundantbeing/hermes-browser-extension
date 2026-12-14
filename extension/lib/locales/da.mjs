@@ -1974,8 +1974,6 @@ export default Object.freeze({
   "settings.test.failed": "Forbindelsestesten mislykkedes: {detail}",
   "settings.test.key_rejected": "Hermes afviste API-nøglen (HTTP {status}). Tjek, at den matcher API_SERVER_KEY.",
   "settings.test.button.testing": "TESTER",
-  "settings.test.button.online": "FORBUNDET",
-  "settings.test.button.failed": "MISLYKKEDES",
   "settings.save.ports_invalid": "Agentporte skal være tal fra 1 til 65535, adskilt af kommaer.",
   "settings.save.sources_invalid": "Disse modelkildeadresser er ikke gyldige: {sources}",
   "projects.tab.label": "Sessionsvisning",

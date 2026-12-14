@@ -1974,8 +1974,6 @@ export default Object.freeze({
   "settings.test.failed": "فشل اختبار الاتصال: {detail}",
   "settings.test.key_rejected": "رفض Hermes مفتاح API ‏(HTTP {status}). تأكد من أنه يطابق API_SERVER_KEY.",
   "settings.test.button.testing": "جارٍ الاختبار",
-  "settings.test.button.online": "متصل",
-  "settings.test.button.failed": "فشل",
   "settings.save.ports_invalid": "يجب أن تكون منافذ الوكلاء أرقامًا من 1 إلى 65535، مفصولة بفواصل.",
   "settings.save.sources_invalid": "عناوين مصادر النماذج هذه غير صالحة: {sources}",
   "projects.tab.label": "عرض الجلسات",

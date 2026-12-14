@@ -1974,8 +1974,6 @@ export default Object.freeze({
   "settings.test.failed": "कनेक्शन टेस्ट विफल रहा: {detail}",
   "settings.test.key_rejected": "Hermes ने API कुंजी अस्वीकार कर दी (HTTP {status})। जाँचें कि यह API_SERVER_KEY से मेल खाती है।",
   "settings.test.button.testing": "जाँच हो रही है",
-  "settings.test.button.online": "ऑनलाइन",
-  "settings.test.button.failed": "विफल",
   "settings.save.ports_invalid": "एजेंट पोर्ट 1 से 65535 तक की संख्याएँ होने चाहिए, अल्पविराम से अलग किए हुए।",
   "settings.save.sources_invalid": "ये मॉडल स्रोत पते मान्य नहीं हैं: {sources}",
   "projects.tab.label": "सत्र दृश्य",

@@ -1974,8 +1974,6 @@ export default Object.freeze({
   "settings.test.failed": "Перевірка з'єднання не вдалася: {detail}",
   "settings.test.key_rejected": "Hermes відхилив API-ключ (HTTP {status}). Перевірте, що він збігається з API_SERVER_KEY.",
   "settings.test.button.testing": "ПЕРЕВІРКА",
-  "settings.test.button.online": "У МЕРЕЖІ",
-  "settings.test.button.failed": "ПОМИЛКА",
   "settings.save.ports_invalid": "Порти агентів мають бути числами від 1 до 65535, розділеними комами.",
   "settings.save.sources_invalid": "Ці адреси джерел моделей недійсні: {sources}",
   "projects.tab.label": "Вигляд сеансів",

@@ -1974,8 +1974,6 @@ export default Object.freeze({
   "settings.test.failed": "Test połączenia nie powiódł się: {detail}",
   "settings.test.key_rejected": "Hermes odrzucił klucz API (HTTP {status}). Sprawdź, czy zgadza się z API_SERVER_KEY.",
   "settings.test.button.testing": "TESTOWANIE",
-  "settings.test.button.online": "POŁĄCZONO",
-  "settings.test.button.failed": "BŁĄD",
   "settings.save.ports_invalid": "Porty agentów muszą być liczbami od 1 do 65535, oddzielonymi przecinkami.",
   "settings.save.sources_invalid": "Te adresy źródeł modeli są nieprawidłowe: {sources}",
   "projects.tab.label": "Widok sesji",

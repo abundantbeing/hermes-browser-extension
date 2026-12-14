@@ -1974,8 +1974,6 @@ export default Object.freeze({
   "settings.test.failed": "接続テストに失敗しました: {detail}",
   "settings.test.key_rejected": "HermesがAPIキーを拒否しました (HTTP {status})。API_SERVER_KEY と一致しているか確認してください。",
   "settings.test.button.testing": "テスト中",
-  "settings.test.button.online": "オンライン",
-  "settings.test.button.failed": "失敗",
   "settings.save.ports_invalid": "エージェントのポートは、カンマ区切りの 1〜65535 の数字にしてください。",
   "settings.save.sources_invalid": "次のモデルソースのアドレスは無効です: {sources}",
   "projects.tab.label": "セッション表示",

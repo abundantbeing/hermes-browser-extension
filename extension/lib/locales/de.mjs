@@ -1974,8 +1974,6 @@ export default Object.freeze({
   "settings.test.failed": "Verbindungstest fehlgeschlagen: {detail}",
   "settings.test.key_rejected": "Hermes hat den API-Schlüssel abgelehnt (HTTP {status}). Prüfe, ob er mit API_SERVER_KEY übereinstimmt.",
   "settings.test.button.testing": "TEST LÄUFT",
-  "settings.test.button.online": "VERBUNDEN",
-  "settings.test.button.failed": "FEHLGESCHLAGEN",
   "settings.save.ports_invalid": "Agent-Ports müssen Zahlen von 1 bis 65535 sein, durch Kommas getrennt.",
   "settings.save.sources_invalid": "Diese Modellquellen-Adressen sind ungültig: {sources}",
   "projects.tab.label": "Sitzungsansicht",

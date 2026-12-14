@@ -1974,8 +1974,6 @@ export default Object.freeze({
   "settings.test.failed": "การทดสอบการเชื่อมต่อล้มเหลว: {detail}",
   "settings.test.key_rejected": "Hermes ปฏิเสธคีย์ API (HTTP {status}) ตรวจสอบว่าตรงกับ API_SERVER_KEY",
   "settings.test.button.testing": "กำลังทดสอบ",
-  "settings.test.button.online": "ออนไลน์",
-  "settings.test.button.failed": "ล้มเหลว",
   "settings.save.ports_invalid": "พอร์ตของเอเจนต์ต้องเป็นตัวเลขตั้งแต่ 1 ถึง 65535 คั่นด้วยจุลภาค",
   "settings.save.sources_invalid": "ที่อยู่แหล่งโมเดลเหล่านี้ไม่ถูกต้อง: {sources}",
   "projects.tab.label": "มุมมองเซสชัน",

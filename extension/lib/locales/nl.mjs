@@ -1974,8 +1974,6 @@ export default Object.freeze({
   "settings.test.failed": "Verbindingstest mislukt: {detail}",
   "settings.test.key_rejected": "Hermes heeft de API-sleutel geweigerd (HTTP {status}). Controleer of die overeenkomt met API_SERVER_KEY.",
   "settings.test.button.testing": "TESTEN",
-  "settings.test.button.online": "VERBONDEN",
-  "settings.test.button.failed": "MISLUKT",
   "settings.save.ports_invalid": "Agentpoorten moeten getallen van 1 tot 65535 zijn, gescheiden door komma’s.",
   "settings.save.sources_invalid": "Deze modelbronadressen zijn ongeldig: {sources}",
   "projects.tab.label": "Sessieweergave",

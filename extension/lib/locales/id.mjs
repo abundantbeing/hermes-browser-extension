@@ -1974,8 +1974,6 @@ export default Object.freeze({
   "settings.test.failed": "Uji koneksi gagal: {detail}",
   "settings.test.key_rejected": "Hermes menolak kunci API (HTTP {status}). Pastikan kunci itu sama dengan API_SERVER_KEY.",
   "settings.test.button.testing": "MENGUJI",
-  "settings.test.button.online": "TERHUBUNG",
-  "settings.test.button.failed": "GAGAL",
   "settings.save.ports_invalid": "Port agen harus berupa angka dari 1 sampai 65535, dipisahkan koma.",
   "settings.save.sources_invalid": "Alamat sumber model ini tidak valid: {sources}",
   "projects.tab.label": "Tampilan sesi",

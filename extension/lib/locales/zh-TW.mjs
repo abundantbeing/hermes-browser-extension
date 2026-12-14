@@ -1974,8 +1974,6 @@ export default Object.freeze({
   "settings.test.failed": "連線測試失敗：{detail}",
   "settings.test.key_rejected": "Hermes 拒絕了 API 金鑰（HTTP {status}）。請確認它與 API_SERVER_KEY 相符。",
   "settings.test.button.testing": "測試中",
-  "settings.test.button.online": "在線",
-  "settings.test.button.failed": "失敗",
   "settings.save.ports_invalid": "代理程式連接埠必須是 1 到 65535 之間的數字，以逗號分隔。",
   "settings.save.sources_invalid": "以下模型來源位址無效：{sources}",
   "projects.tab.label": "工作階段檢視",

@@ -1974,8 +1974,6 @@ export default Object.freeze({
   "settings.test.failed": "Bağlantı testi başarısız oldu: {detail}",
   "settings.test.key_rejected": "Hermes API anahtarını reddetti (HTTP {status}). API_SERVER_KEY ile eşleştiğini kontrol edin.",
   "settings.test.button.testing": "TEST EDİLİYOR",
-  "settings.test.button.online": "ÇEVRİMİÇİ",
-  "settings.test.button.failed": "BAŞARISIZ",
   "settings.save.ports_invalid": "Aracı portları, virgülle ayrılmış 1 ile 65535 arasında sayılar olmalıdır.",
   "settings.save.sources_invalid": "Bu model kaynağı adresleri geçerli değil: {sources}",
   "projects.tab.label": "Oturum görünümü",

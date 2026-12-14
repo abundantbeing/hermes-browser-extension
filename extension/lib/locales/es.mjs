@@ -1974,8 +1974,6 @@ export default Object.freeze({
   "settings.test.failed": "La prueba de conexión falló: {detail}",
   "settings.test.key_rejected": "Hermes rechazó la clave de API (HTTP {status}). Comprueba que coincide con API_SERVER_KEY.",
   "settings.test.button.testing": "PROBANDO",
-  "settings.test.button.online": "EN LÍNEA",
-  "settings.test.button.failed": "FALLÓ",
   "settings.save.ports_invalid": "Los puertos de los agentes deben ser números del 1 al 65535, separados por comas.",
   "settings.save.sources_invalid": "Estas direcciones de fuentes de modelos no son válidas: {sources}",
   "projects.tab.label": "Vista de sesiones",

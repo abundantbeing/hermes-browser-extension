@@ -1974,8 +1974,6 @@ export default Object.freeze({
   "settings.test.failed": "Kiểm tra kết nối thất bại: {detail}",
   "settings.test.key_rejected": "Hermes đã từ chối khóa API (HTTP {status}). Hãy kiểm tra khóa có khớp với API_SERVER_KEY không.",
   "settings.test.button.testing": "ĐANG KIỂM TRA",
-  "settings.test.button.online": "TRỰC TUYẾN",
-  "settings.test.button.failed": "THẤT BẠI",
   "settings.save.ports_invalid": "Cổng của tác tử phải là số từ 1 đến 65535, phân tách bằng dấu phẩy.",
   "settings.save.sources_invalid": "Các địa chỉ nguồn mô hình này không hợp lệ: {sources}",
   "projects.tab.label": "Chế độ xem phiên",

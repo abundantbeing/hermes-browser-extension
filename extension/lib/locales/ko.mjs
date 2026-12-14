@@ -1974,8 +1974,6 @@ export default Object.freeze({
   "settings.test.failed": "연결 테스트에 실패했습니다: {detail}",
   "settings.test.key_rejected": "Hermes가 API 키를 거부했습니다 (HTTP {status}). API_SERVER_KEY와 일치하는지 확인하세요.",
   "settings.test.button.testing": "테스트 중",
-  "settings.test.button.online": "온라인",
-  "settings.test.button.failed": "실패",
   "settings.save.ports_invalid": "에이전트 포트는 1~65535 사이의 숫자여야 하며 쉼표로 구분합니다.",
   "settings.save.sources_invalid": "다음 모델 소스 주소가 올바르지 않습니다: {sources}",
   "projects.tab.label": "세션 보기",
