@@ -1,5 +1,6 @@
 import js from '@eslint/js';
 import security from 'eslint-plugin-security';
+import modelLockRecheck from './scripts/eslint-rules/model-lock-recheck.mjs';
 
 export default [
   {
@@ -130,7 +131,9 @@ export default [
   },
   {
     files: ['extension/**/*.js', 'extension/**/*.mjs'],
+    plugins: { hbe: { rules: { 'model-lock-recheck': modelLockRecheck } } },
     rules: {
+      'hbe/model-lock-recheck': 'error',
       'no-restricted-syntax': ['error',
         {
           selector: 'Literal[value=/scrollbar-gutter/], TemplateElement[value.raw=/scrollbar-gutter/]',
@@ -143,6 +146,46 @@ export default [
         {
           selector: 'CallExpression[callee.name="setTarget"] > MemberExpression.arguments[object.name="document"][property.name="activeElement"]',
           message: 'document.activeElement stops at a shadow root host: follow shadowRoot.activeElement down to the field.',
+        },
+        {
+          selector: 'CallExpression[callee.name="apiFetch"] > TemplateLiteral[quasis.1.value.raw="/model"]:not(FunctionDeclaration[id.name="requestSessionModelLock"] *)',
+          message: 'Write a session model lock only through requestSessionModelLock, which leaves chats another Hermes app owns untouched.',
+        },
+        {
+          selector: 'FunctionDeclaration[id.name="requestSessionModelLock"] CallExpression[callee.name="sessionBelongsToAnotherApp"]',
+          message: 'The local session list can miss a chat or hold a restored row: before writing a model lock, ask Hermes who owns the chat with sessionIsOwnedByAnotherApp.',
+        },
+        {
+          selector: 'FunctionDeclaration[id.name="ensureActiveSessionModelLockOrThrow"] CallExpression[callee.name="ensureActiveSessionModelLockOrThrow"]',
+          message: 'A send whose pick or connection changed must stop, not retry: a retry can follow a new gateway or chat with the old draft.',
+        },
+        {
+          selector: 'FunctionDeclaration[id.name="executeNativeBrowserCommand"] CallExpression[callee.name="beginHermesBrowserDraft"]:not(IfStatement[test.callee.name="isBotModeEngaged"] > BlockStatement.alternate *)',
+          message: 'A command that opens a new chat must check isBotModeEngaged() first and offer openBotModeLeaveDialog(); a draft opened directly hides behind the bot.',
+        },
+      ],
+    },
+  },
+
+  {
+    files: ['scripts/**/*.mjs'],
+    rules: {
+      'no-restricted-syntax': ['error',
+        {
+          selector: 'CallExpression[callee.property.name="openSync"][arguments.1.value=/x/], CallExpression[callee.name="openSync"][arguments.1.value=/x/]',
+          message: 'An exclusive file opened empty can be read before it is written: build it in a staged file and link it into place (createWithContent in scripts/hermes-review-queue.mjs).',
+        },
+        {
+          selector: 'CallExpression[callee.property.name=/^(renameSync|unlinkSync|rmSync)$/][arguments.0.type="Identifier"][arguments.0.name=/(lock|guard|claim)/i]:not(FunctionDeclaration[id.name=/^(removeIfOwned|removeClaims|removeDeadLegacyGuard)$/] *)',
+          message: 'A lock or claim judged from an earlier read may belong to someone else by now: remove it only through removeIfOwned or removeClaims, and take over a dead owner with reclaimDeadOwner in scripts/hermes-review-queue.mjs.',
+        },
+        {
+          selector: 'TemplateLiteral[quasis.0.value.raw=/\\.reclaim\\./]:not(FunctionDeclaration[id.name="reclaimClaimPath"] *), TemplateLiteral[quasis.1.value.raw=/\\.reclaim\\./]:not(FunctionDeclaration[id.name="reclaimClaimPath"] *)',
+          message: 'Build reclaim claim names only with reclaimClaimPath, so a chain of dead owners can never grow a name past the filesystem limit.',
+        },
+        {
+          selector: 'CallExpression[callee.name="removeClaims"]:not([arguments.0.type="ConditionalExpression"])',
+          message: 'Clear the claims ahead of yours only once the lock is replaced or has moved on: pass `settled ? claims : claims.slice(-1)`.',
         },
       ],
     },

@@ -205,9 +205,10 @@ GET /api/plugins/hermes-browser-extension/status
   the route answers 401; it never answers anonymously.
 - It is wired through Hermes' documented `register_platform_handler("api_server", ...)`
   seam. With `plugins.isolation: host` Hermes refuses that seam; the plugin then
-  loads without the route (tools and hooks are unaffected) and the extension
-  falls back to the gateway's `/v1/toolsets` list to tell "loaded" from "not
-  loaded".
+  loads without the route and without the `tab_*` tools, which could only answer
+  `no_browser` there. The browser context tools, hooks and skill still load, and
+  the extension falls back to the gateway's `/v1/toolsets` list to tell "loaded"
+  from "not loaded".
 - The plugin adds its routes at their plain paths only, through the router's public
   API, and never adds `/p/<profile>/…` routes or reorders Hermes' own. Each
   profile's `register()` binds its routes to that profile (`ctx.profile_name`).

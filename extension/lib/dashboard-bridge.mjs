@@ -530,6 +530,27 @@ export function sessionMutationFence(snapshot, requestId = globalThis.crypto?.ra
   };
 }
 
+export function renameFailureDetail(value) {
+  if (value === null || value === undefined || value === '') return '';
+  if (typeof value === 'string') return value;
+  if (typeof value.message === 'string' && value.message) return value.message;
+  try {
+    return JSON.stringify(value).slice(0, 300);
+  } catch {
+    return String(value);
+  }
+}
+
+export function summarizeRenameFailures(failures = []) {
+  return failures
+    .map((entry) => {
+      const reason = String(entry?.reason || 'unknown');
+      const detail = renameFailureDetail(entry?.detail);
+      return detail ? `${reason} (${detail})` : reason;
+    })
+    .join('; ');
+}
+
 // Rename a session by executing the first-party PATCH inside the trusted
 // signed-in dashboard tab (the extension origin is CORS-rejected by the
 // dashboard; the tab is same-origin and carries the session cookie).
