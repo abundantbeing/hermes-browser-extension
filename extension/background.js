@@ -70,7 +70,7 @@ import {
 } from './lib/controller-service-worker.mjs';
 import { createBrowserControlRuntime } from './lib/browser-control-runtime.mjs';
 import {
-  BACKGROUND_BROWSER_ALARM, BACKGROUND_BROWSER_CONSENT, createBackgroundTaskBrowser,
+  BACKGROUND_BROWSER_ALARM, BACKGROUND_BROWSER_CONSENT, ACTIVE_TASK_TABS, createBackgroundTaskBrowser,
 } from './lib/background-task-browser.mjs';
 import { BACKGROUND_APPROVAL_GET, BACKGROUND_APPROVAL_VISIBLE, createBackgroundApprovalSurface } from './lib/background-approval-surface.mjs';
 import {
@@ -239,6 +239,7 @@ const controllerWorker = typeof browserApi.storage?.local?.set === 'function'
       supportsTabGroups: Boolean(browserApi.tabGroups),
       approvalStore: browserControlRuntime.approvals,
       decideBackgroundApproval: (message, approved) => backgroundTaskBrowser?.decideBackgroundApproval(message, approved),
+      stopBackgroundCommands: () => backgroundTaskBrowser?.stopCommands(),
       getControllerCapabilities: async (settings) => (await browserControlRuntime.status(settings)).capabilities,
       executeBrowserCommand: (frame, context) => browserControlRuntime.execute(frame, context, context.settings),
       releaseTabDebugger: (tabId) => browserControlRuntime.releaseTab(tabId),
@@ -1178,7 +1179,7 @@ browserApi.tabs?.onRemoved?.addListener?.((tabId) => {
 });
 browserApi.storage?.onChanged?.addListener?.((changes, areaName) => {
   if (areaName !== 'local') return;
-  if (changes.hermesBrowserSettings || changes[SAVED_CONNECTION_SECRETS_STORAGE_KEY] || changes[BACKGROUND_BROWSER_CONSENT]) {
+  if (changes.hermesBrowserSettings || changes[SAVED_CONNECTION_SECRETS_STORAGE_KEY] || changes[BACKGROUND_BROWSER_CONSENT] || changes[ACTIVE_TASK_TABS]) {
     backgroundTaskBrowser?.settingsChanged(changes).catch(() => {});
   }
   contextMenuController.handleStorageChanged(changes, areaName)
