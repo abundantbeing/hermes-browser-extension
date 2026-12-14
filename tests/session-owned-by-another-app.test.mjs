@@ -48,3 +48,13 @@ test('the lint rule makes a model write recheck the pick after its last await', 
   assert.equal(await lint(`${head}  return apiFetch(id);\n}\n`), 1);
   assert.equal(await lint(`${head}  if (modelLockPickIdentity() !== picked) return null;\n  return apiFetch(id);\n}\n`), 0);
 });
+
+test('the lint rule keeps a stale send from retrying itself', async () => {
+  const { ESLint } = await import('eslint');
+  const lint = async (code) => {
+    const [result] = await new ESLint().lintText(code, { filePath: 'extension/lint-probe.js' });
+    return result.messages.filter((message) => message.ruleId === 'no-restricted-syntax').length;
+  };
+  assert.equal(await lint('export async function ensureActiveSessionModelLockOrThrow(lock) {\n  try { return await lock(); } catch { return ensureActiveSessionModelLockOrThrow(lock); }\n}\n'), 1);
+  assert.equal(await lint('export async function ensureActiveSessionModelLockOrThrow(lock) {\n  return lock();\n}\n'), 0);
+});
