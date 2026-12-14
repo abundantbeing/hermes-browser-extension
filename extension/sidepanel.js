@@ -8105,6 +8105,8 @@ async function executeNativeBrowserCommand(parsedCommand) {
   if (action === 'new-session' || action === 'reset-session') {
     if (sending) {
       setStatus('warn', 'Current run is still active', 'Use /stop before starting a clean session.');
+    } else if (isBotModeEngaged()) {
+      openBotModeLeaveDialog();
     } else {
       await persistBrowserIntroSeen();
       await beginHermesBrowserDraft();

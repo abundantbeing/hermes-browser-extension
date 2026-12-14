@@ -152,6 +152,10 @@ export default [
           selector: 'FunctionDeclaration[id.name="requestSessionModelLock"] CallExpression[callee.name="sessionBelongsToAnotherApp"]',
           message: 'The local session list can miss a chat or hold a restored row: before writing a model lock, ask Hermes who owns the chat with sessionIsOwnedByAnotherApp.',
         },
+        {
+          selector: 'FunctionDeclaration[id.name="executeNativeBrowserCommand"] CallExpression[callee.name="beginHermesBrowserDraft"]:not(IfStatement[test.callee.name="isBotModeEngaged"] > BlockStatement.alternate *)',
+          message: 'A command that opens a new chat must check isBotModeEngaged() first and offer openBotModeLeaveDialog(); a draft opened directly hides behind the bot.',
+        },
       ],
     },
   },
