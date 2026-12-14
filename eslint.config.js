@@ -144,6 +144,10 @@ export default [
           selector: 'CallExpression[callee.name="setTarget"] > MemberExpression.arguments[object.name="document"][property.name="activeElement"]',
           message: 'document.activeElement stops at a shadow root host: follow shadowRoot.activeElement down to the field.',
         },
+        {
+          selector: 'FunctionDeclaration[id.name="executeNativeBrowserCommand"] CallExpression[callee.name="beginHermesBrowserDraft"]:not(IfStatement[test.callee.name="isBotModeEngaged"] > BlockStatement.alternate *)',
+          message: 'A command that opens a new chat must check isBotModeEngaged() first and offer openBotModeLeaveDialog(); a draft opened directly hides behind the bot.',
+        },
       ],
     },
   },
