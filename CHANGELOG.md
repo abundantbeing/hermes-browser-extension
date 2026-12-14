@@ -10,7 +10,7 @@
 
 ### Fixed
 
-- **Sending into a chat another Hermes app started now says why it did not go through.** Hermes takes new messages in a chat that Hermes Desktop, the TUI, the CLI, cron or a messaging app started only from there, and refuses a message from the panel. The panel showed a bare permission error. It now names where the chat started, keeps your message in the box, and offers **Start a new chat**. It never offers to copy such a chat. The session list and the ownership notice name these chats the same way (Hermes Desktop, TUI, CLI, Cron, Bot Room) in place of "Local", "Gui" or "another Hermes surface".
+- **Sending into a chat another Hermes app started now says why it did not go through.** Hermes takes new messages in a chat that Hermes Desktop, the TUI, the CLI, cron or a messaging app started only from there, and refuses a message from the panel. The panel showed a bare permission error. It now names where the chat started, keeps your message in the box, and offers **Start a new chat**, which first asks to leave Bot Mode when a bot is open. It never offers to copy such a chat. The session list and the ownership notice name these chats the same way (Hermes Desktop, TUI, CLI, Cron, Bot Room) in place of "Local", "Gui" or "another Hermes surface".
 
 - **A steer Hermes did not get to use comes back to the composer.** On a REST connection, a steer sent while Hermes was working could be left unused when the turn ended, and the panel dropped it without a word even though its status line promised the text would return. Hermes hands that text back when the turn ends, and the panel now puts it back in the composer with a note, so you can send it again.
 
