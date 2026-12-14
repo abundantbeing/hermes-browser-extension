@@ -7,7 +7,7 @@ import {
   apiKeyProbeVerdict,
   createSettingsEditClock,
   testConnectionButtonLabelKey,
-  testConnectionResultNote,
+  testConnectionResultTip,
 } from '../extension/lib/connection-test-result.mjs';
 import { SUPPORTED_LOCALES, loadLocaleMessages } from '../extension/lib/i18n-registry.mjs';
 
@@ -16,17 +16,17 @@ const fnBody = (name) => js.match(new RegExp(`(?:async )?function ${name}\\([\\s
 
 test('reads work but Hermes refuses writes: the note carries the refusal, not the gateway address', () => {
   const refusal = 'Hermes answers this browser\'s reads but refuses its messages: chrome-extension://abc is not in API_SERVER_CORS_ORIGINS.';
-  const note = testConnectionResultNote(false, {
+  const note = testConnectionResultTip(false, {
     detail: refusal,
-    troubleshooting: '', // still connected, so there is nothing to troubleshoot
+    troubleshooting: '',
     probeDetail: 'http://127.0.0.1:8642',
     fallback: 'Not connected to Hermes',
   });
-  assert.deepEqual(note, { kind: 'warn', key: 'settings.test.failed', params: { detail: refusal } });
+  assert.deepEqual(note, { key: 'settings.test.failed', params: { detail: refusal } });
 });
 
 test('Save rejected before the test: the note carries the save error', () => {
-  const note = testConnectionResultNote(false, {
+  const note = testConnectionResultTip(false, {
     detail: 'Agent ports must be numbers from 1 to 65535, separated by commas.',
     troubleshooting: 'Start Hermes Gateway.',
     probeDetail: 'http://127.0.0.1:8642',
@@ -36,10 +36,10 @@ test('Save rejected before the test: the note carries the save error', () => {
 });
 
 test('no explicit reason: troubleshooting, then the probe detail, then the fallback', () => {
-  assert.equal(testConnectionResultNote(false, { troubleshooting: 'T', probeDetail: 'P', fallback: 'F' }).params.detail, 'T');
-  assert.equal(testConnectionResultNote(false, { probeDetail: 'P', fallback: 'F' }).params.detail, 'P');
-  assert.equal(testConnectionResultNote(false, { fallback: 'F' }).params.detail, 'F');
-  assert.deepEqual(testConnectionResultNote(true, { detail: 'ignored' }), { kind: 'saved', key: 'settings.test.connected', params: {} });
+  assert.equal(testConnectionResultTip(false, { troubleshooting: 'T', probeDetail: 'P', fallback: 'F' }).params.detail, 'T');
+  assert.equal(testConnectionResultTip(false, { probeDetail: 'P', fallback: 'F' }).params.detail, 'P');
+  assert.equal(testConnectionResultTip(false, { fallback: 'F' }).params.detail, 'F');
+  assert.deepEqual(testConnectionResultTip(true, { detail: 'ignored' }), { key: 'settings.test.connected', params: {} });
 });
 
 test('an edit while the test runs makes its result stale', () => {

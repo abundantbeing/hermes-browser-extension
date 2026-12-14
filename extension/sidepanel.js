@@ -453,7 +453,7 @@ import {
   apiKeyProbeVerdict,
   createSettingsEditClock,
   testConnectionButtonLabelKey,
-  testConnectionResultNote,
+  testConnectionResultTip,
 } from './lib/connection-test-result.mjs';
 import {
   deriveStartupView,
@@ -1285,6 +1285,7 @@ const els = {
   settingsForm: $('#settingsForm'),
   saveSettingsTopButton: $('#saveSettingsTopButton'),
   testConnectionButton: $('#testConnectionButton'),
+  testConnectionAnnouncement: $('#testConnectionAnnouncement'),
   versionLabel: $('#versionLabel'),
   checkUpdatesButton: $('#checkUpdatesButton'),
   reviewUpdateButton: $('#reviewUpdateButton'),
@@ -3333,7 +3334,6 @@ function renderSettingsEditedMarkers() {
 // The line under the Settings title says what Save is for until it is pressed,
 // then what that Save did.
 let settingsSaveNote = { kind: 'idle', text: '' };
-// A Test connection result is dropped when the form changed while it ran.
 const settingsEditClock = createSettingsEditClock();
 
 function renderSettingsSaveStatus() {
@@ -3350,6 +3350,7 @@ function setSettingsSaveNote(kind, text = '') {
 
 function handleSettingsFormEdit(event) {
   settingsEditClock.edited();
+  renderTestConnectionTip();
   renderSettingsEditedMarkers();
   // The last Save's result is stale once something that needs Save changes again.
   const stale = !['idle', 'saving'].includes(settingsSaveNote.kind);
@@ -30649,18 +30650,21 @@ function setTestConnectionBusy(busy) {
   }
 }
 
+function renderTestConnectionTip(text = '') {
+  if (els.testConnectionButton) els.testConnectionButton.title = text || t('ui.test.the.current.hermes.connection');
+  if (els.testConnectionAnnouncement) els.testConnectionAnnouncement.textContent = text;
+}
+
 function announceTestConnectionResult(ok, detail = '') {
-  const note = testConnectionResultNote(ok, {
+  const tip = testConnectionResultTip(ok, {
     detail,
     troubleshooting: ok ? '' : currentConnectionTroubleshooting(),
     probeDetail: connectionProbeDetail,
     fallback: translateUiText('Not connected to Hermes'),
   });
-  setSettingsSaveNote(note.kind, t(note.key, note.params));
+  renderTestConnectionTip(t(tip.key, tip.params));
 }
 
-// detail: the reason a failed test knows (a refused write, a rejected Save).
-// isCurrent: false once the form changed after the test started; the note then stays cleared.
 function flashTestConnectionResult(ok, { detail = '', isCurrent = () => true } = {}) {
   clearTimeout(testConnectionFlashTimer);
   for (const button of connectionTestButtons()) {
@@ -30682,6 +30686,7 @@ async function testConnection() {
   clearTimeout(testConnectionFlashTimer);
   for (const button of connectionTestButtons()) button.classList.remove('success', 'error');
   const resultIsCurrent = settingsEditClock.start();
+  renderTestConnectionTip();
   setTestConnectionBusy(true);
   try {
     await saveSettingsFromForm();

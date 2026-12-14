@@ -39,11 +39,20 @@ test('a finished test swaps the glyph for a check or an alert icon, with no word
   assert.doesNotMatch(js, /setTestConnectionButtonLabel\(ok \?/);
 });
 
-test('a finished test writes its result under the Settings title, in the same line Save uses', () => {
+test('a finished test puts its result in the button tooltip and a polite live region, not under the Settings title', () => {
   const announce = js.match(/function announceTestConnectionResult\(ok, detail = ''\) \{[\s\S]*?\n\}\n/)?.[0] || '';
-  assert.match(announce, /testConnectionResultNote\(ok, \{/);
-  assert.match(announce, /setSettingsSaveNote\(note\.kind, t\(note\.key, note\.params\)\)/);
-  assert.match(announce, /currentConnectionTroubleshooting\(\)/);
+  assert.match(announce, /testConnectionResultTip\(ok, \{/);
+  assert.match(announce, /renderTestConnectionTip\(t\(tip\.key, tip\.params\)\)/);
+  assert.doesNotMatch(announce, /setSettingsSaveNote/);
+  const tip = js.match(/function renderTestConnectionTip\(text = ''\) \{[\s\S]*?\n\}\n/)?.[0] || '';
+  assert.match(tip, /els\.testConnectionButton\.title = text \|\| t\('ui\.test\.the\.current\.hermes\.connection'\)/);
+  assert.match(tip, /els\.testConnectionAnnouncement\.textContent = text/);
+  assert.match(html, /<\/button>\s*<span id="testConnectionAnnouncement" class="sr-only" role="status" aria-live="polite"><\/span>/);
+  assert.doesNotMatch(button, /role="status"/);
+  const edit = js.match(/function handleSettingsFormEdit\(event\) \{[\s\S]*?\n\}\n/)?.[0] || '';
+  assert.match(edit, /renderTestConnectionTip\(\);/, 'an edit clears the old result from the tooltip');
+  const run = js.match(/async function testConnection\(\) \{[\s\S]*?\n\}\n/)?.[0] || '';
+  assert.ok(run.indexOf('renderTestConnectionTip();') < run.indexOf('setTestConnectionBusy(true);'), 'a new test clears the old result first');
   const flash = js.match(/function flashTestConnectionResult\(ok, \{[\s\S]*?\n\}\n/)?.[0] || '';
   assert.match(flash, /announceTestConnectionResult\(ok, detail\)/);
 });
