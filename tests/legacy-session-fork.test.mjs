@@ -272,9 +272,9 @@ const helperSource = source.slice(
   source.indexOf("// A gateway still running pre-update code cannot be fixed from the panel's own"),
 );
 
-function panelHarness({ sessionRow, forkAdvertised = true, forkStatus = 201 }) {
+function panelHarness({ sessionRow, forkAdvertised = true, forkStatus = 201, botMode = false }) {
   const { document } = parseHTML('<body><div id="bubble"></div><textarea id="input"></textarea></body>');
-  const calls = { fetch: [], opened: [], asked: [], drafts: 0, statuses: [], messages: [] };
+  const calls = { fetch: [], opened: [], asked: [], drafts: 0, statuses: [], messages: [], leaveDialogs: 0 };
   const bubble = document.getElementById('bubble');
   const input = document.getElementById('input');
   input.value = 'my question';
@@ -300,6 +300,8 @@ function panelHarness({ sessionRow, forkAdvertised = true, forkStatus = 201 }) {
     openHermesSession: async (session) => { calls.opened.push(session); return true; },
     askHermes: async (text, files, options) => { calls.asked.push([text, files, options]); return true; },
     beginHermesBrowserDraft: async () => { calls.drafts += 1; return true; },
+    isBotModeEngaged: () => botMode,
+    openBotModeLeaveDialog: () => { calls.leaveDialogs += 1; },
     loadSessions: async () => {},
     renderAttachments() {},
     persistCurrentComposerDraft() {},
@@ -396,6 +398,18 @@ test('a refused Desktop chat titled Bot Chat is explained, keeps the draft and i
   assert.equal(h.input.value, 'my question', 'the draft stays in the box');
 });
 
+test('in Bot Mode, Start a new chat asks to leave Bot Mode instead of opening a chat behind the bot', async () => {
+  const h = panelHarness({ sessionRow: { session: { id: 'desk-bot', source: 'local', title: 'Bot Chat' } }, botMode: true });
+  assert.equal(await h.context.offer({ ...args(h.streamView), sessionId: 'desk-bot' }), true);
+  const [button] = h.bubble.querySelectorAll('button');
+  button.dispatchEvent(new h.context.document.defaultView.Event('click'));
+  await settle();
+  assert.equal(h.calls.leaveDialogs, 1);
+  assert.equal(h.calls.drafts, 0, 'no regular chat is opened while the bot is still showing');
+  assert.equal(button.disabled, false, 'the offer stays usable if the person stays in Bot Mode');
+  assert.equal(h.input.value, 'my question');
+});
+
 test('the lint rule keeps the Bot Chat title out of the other-app check', async () => {
   const { ESLint } = await import('eslint');
   const [result] = await new ESLint().lintText(
@@ -403,6 +417,16 @@ test('the lint rule keeps the Bot Chat title out of the other-app check', async 
     { filePath: 'extension/lib/lint-probe.mjs' },
   );
   assert.equal(result.messages.filter((message) => message.ruleId === 'no-restricted-syntax').length, 1);
+});
+
+test('the lint rule sends a recovery offer through the Bot Mode-aware new-chat helper', async () => {
+  const { ESLint } = await import('eslint');
+  const lint = async (code) => {
+    const [result] = await new ESLint().lintText(code, { filePath: 'extension/lib/lint-probe.mjs' });
+    return result.messages.filter((message) => message.ruleId === 'no-restricted-syntax').length;
+  };
+  assert.equal(await lint('export async function offerThingRecovery(beginHermesBrowserDraft) { await beginHermesBrowserDraft(); }\n'), 1);
+  assert.equal(await lint('export async function offerThingRecovery(startFreshBrowserDraft) { await startFreshBrowserDraft(); }\n'), 0);
 });
 
 test('a refused cron or Telegram chat is named for where it started, not as a Desktop chat', async () => {
