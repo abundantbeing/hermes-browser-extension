@@ -35,6 +35,12 @@ DEFAULT_RECEIPT_LIMIT = 8
 DEFAULT_UPLOAD_TTL_SECONDS = 300.0
 DEFAULT_MAX_UPLOAD_SESSIONS = 20
 _DURABLE_RECEIPTS_KEY = "receipts_v1"
+# The exact fields one persisted receipt row may carry. Anything else (args, results, page text)
+# is a forbidden field and drops the row on read rather than reaching a caller.
+_DURABLE_RECEIPT_KEYS = frozenset({
+    "tool_name", "ok", "duration_ms", "controller_id",
+    "tab_id", "document_generation", "observed_at",
+})
 _MAX_BCP_TURN_CHARS = 64_000
 _MAX_IDENTIFIER_CHARS = 256
 
@@ -376,44 +382,70 @@ class BrowserContextStore:
             return DEFAULT_RECEIPT_LIMIT
 
     @staticmethod
-    def _validate_durable_receipts(value: Any) -> list[dict[str, Any]]:
+    def _valid_durable_receipt_row(row: Any) -> Optional[dict[str, Any]]:
+        """One validated row as a deep copy, or ``None`` when the row cannot be trusted."""
+        if not isinstance(row, dict) or set(row) != {"owner", "receipt"}:
+            return None
+        owner = row.get("owner")
+        receipt = row.get("receipt")
+        if not isinstance(owner, str) or len(owner) != 64 or not isinstance(receipt, dict):
+            return None
+        if set(receipt) != _DURABLE_RECEIPT_KEYS:
+            return None
+        if (
+            not isinstance(receipt["tool_name"], str)
+            or not isinstance(receipt["ok"], bool)
+            or isinstance(receipt["duration_ms"], bool)
+            or not isinstance(receipt["duration_ms"], int)
+            or not isinstance(receipt["controller_id"], str)
+            or isinstance(receipt["tab_id"], bool)
+            or not isinstance(receipt["tab_id"], int)
+            or isinstance(receipt["document_generation"], bool)
+            or not isinstance(receipt["document_generation"], int)
+            or isinstance(receipt["observed_at"], bool)
+            or not isinstance(receipt["observed_at"], (int, float))
+        ):
+            return None
+        return deepcopy(row)
+
+    @classmethod
+    def _validate_durable_receipts(cls, value: Any, *, strict: bool = True) -> list[dict[str, Any]]:
+        """Every row of the persisted receipt state that validates; ``strict`` says what damage does.
+
+        Persisted state is written by one version and read back by whatever starts next, so an
+        interrupted write, a downgrade or a schema change can leave a row this build cannot read.
+
+        ``strict`` is for ``configure_durable_state``, the one read at registration: it raises, so
+        a damaged state stays visible and untouched for whoever has to look at it instead of being
+        quietly replaced with fresh receipts. The runtime paths (recording and reading receipts)
+        are not strict — a row that appeared after a clean start must not make every later tool
+        receipt raise — so they skip it, and the next recorded receipt writes the cleaned list back.
+        Either way nothing unvalidated is returned: rows are re-validated deep copies, and a row
+        carrying a field outside the receipt schema (args, results, page text) is dropped like any
+        other bad row.
+        """
         if value is None:
             return []
         if not isinstance(value, list):
-            raise RuntimeError("Malformed durable companion receipt state: root must be a list")
+            if strict:
+                raise RuntimeError("Malformed durable companion receipt state: root must be a list")
+            return []
         rows: list[dict[str, Any]] = []
-        receipt_keys = {
-            "tool_name", "ok", "duration_ms", "controller_id",
-            "tab_id", "document_generation", "observed_at",
-        }
-        for row in value:
-            if not isinstance(row, dict) or set(row) != {"owner", "receipt"}:
-                raise RuntimeError("Malformed durable companion receipt state: invalid row")
-            owner = row.get("owner")
-            receipt = row.get("receipt")
-            if not isinstance(owner, str) or len(owner) != 64 or not isinstance(receipt, dict):
-                raise RuntimeError("Malformed durable companion receipt state: invalid owner or receipt")
-            if set(receipt) != receipt_keys:
-                raise RuntimeError("Malformed durable companion receipt state: forbidden receipt field")
-            if (
-                not isinstance(receipt["tool_name"], str)
-                or not isinstance(receipt["ok"], bool)
-                or isinstance(receipt["duration_ms"], bool)
-                or not isinstance(receipt["duration_ms"], int)
-                or not isinstance(receipt["controller_id"], str)
-                or isinstance(receipt["tab_id"], bool)
-                or not isinstance(receipt["tab_id"], int)
-                or isinstance(receipt["document_generation"], bool)
-                or not isinstance(receipt["document_generation"], int)
-                or isinstance(receipt["observed_at"], bool)
-                or not isinstance(receipt["observed_at"], (int, float))
-            ):
-                raise RuntimeError("Malformed durable companion receipt state: invalid receipt type")
-            rows.append(deepcopy(row))
+        for item in value:
+            row = cls._valid_durable_receipt_row(item)
+            if row is None:
+                if strict:
+                    raise RuntimeError("Malformed durable companion receipt state: invalid row")
+                continue
+            rows.append(row)
         return rows
 
     def configure_durable_state(self, state: Any, *, enabled: bool, receipt_limit: Any = 8) -> None:
-        """Attach Hermes-owned profile state after validating it without mutation."""
+        """Attach Hermes-owned profile state after validating it without mutation.
+
+        A damaged state raises here and is left exactly as found — the caller decides whether the
+        plugin runs without durable receipts (``register()`` does) or refuses outright.
+        """
         rows = self._validate_durable_receipts(state.get(_DURABLE_RECEIPTS_KEY, default=[]))
         self._durable_state = state
         self._durable_receipts_enabled = enabled is True
@@ -687,7 +719,8 @@ class BrowserContextStore:
             }
             if self._durable_receipts_enabled and self._durable_state is not None:
                 rows = self._validate_durable_receipts(
-                    self._durable_state.get(_DURABLE_RECEIPTS_KEY, default=[])
+                    self._durable_state.get(_DURABLE_RECEIPTS_KEY, default=[]),
+                    strict=False,
                 )
                 rows.append({"owner": _owner_fingerprint(owner), "receipt": receipt})
                 self._durable_state.set(_DURABLE_RECEIPTS_KEY, rows[-self._receipt_limit :])
@@ -697,7 +730,8 @@ class BrowserContextStore:
         if not self._durable_receipts_enabled or self._durable_state is None:
             return []
         rows = self._validate_durable_receipts(
-            self._durable_state.get(_DURABLE_RECEIPTS_KEY, default=[])
+            self._durable_state.get(_DURABLE_RECEIPTS_KEY, default=[]),
+            strict=False,
         )
         bounded = self._normalize_receipt_limit(limit)
         owner_key = _owner_fingerprint(owner)

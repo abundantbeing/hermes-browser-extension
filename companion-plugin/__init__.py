@@ -18,11 +18,14 @@ and act only in the browser of the session that attached it, while it is attache
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 from . import context_routes, control_routes, control_tools, hooks, profile_registry, profile_routes, status_route, tools
 from .context_store import BrowserContextStore
 from .control_broker import get_control_broker
+
+logger = logging.getLogger(__name__)
 
 # Module ``STORE`` is the default-profile instance (single-profile gateways and tests).
 STORE = BrowserContextStore()
@@ -72,11 +75,21 @@ def register(ctx) -> None:
 
     state = getattr(ctx, "state", None)
     if state is not None:
-        store.configure_durable_state(
-            state,
-            enabled=durable_receipts is True,
-            receipt_limit=receipt_limit,
-        )
+        try:
+            store.configure_durable_state(
+                state,
+                enabled=durable_receipts is True,
+                receipt_limit=receipt_limit,
+            )
+        except RuntimeError as error:
+            # Damaged persisted receipts must not take the plugin down. The store refuses the state
+            # and leaves it exactly as found (so the damage stays inspectable); this profile then
+            # runs with memory-only receipts, and the reason is in the log.
+            logger.warning(
+                "hermes-browser-extension: durable receipts disabled for profile %r: %s",
+                name,
+                error,
+            )
     # Phase 8 Task 31: metadata-only rotation journal, persisted under the
     # plugin's profile-scoped data dir (mode 0600 where supported) when one
     # exists, memory-only otherwise.
