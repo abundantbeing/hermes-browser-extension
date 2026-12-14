@@ -31,3 +31,8 @@ export function createSettingsEditClock() {
     },
   };
 }
+
+export function startupDockTip(button, fallback = '') {
+  const result = button?.id === 'startupTestConnectionButton' ? button.dataset?.testConnectionResult : '';
+  return result || fallback;
+}

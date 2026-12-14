@@ -6,6 +6,7 @@ import {
   TEST_CONNECTION_LABEL_KEYS,
   apiKeyProbeVerdict,
   createSettingsEditClock,
+  startupDockTip,
   testConnectionButtonLabelKey,
   testConnectionResultTip,
 } from '../extension/lib/connection-test-result.mjs';
@@ -111,4 +112,20 @@ test('the rejected key reason exists in every locale, translated, with the statu
     assert.match(catalog['settings.test.key_rejected'] || '', /\{status\}/, locale.id);
     if (locale.id !== 'en') assert.notEqual(catalog['settings.test.key_rejected'], english['settings.test.key_rejected'], `${locale.id} translated`);
   }
+});
+
+test('a startup redraw keeps the last Test connection result in the dock tooltip', () => {
+  const button = { id: 'startupTestConnectionButton', dataset: { testConnectionResult: 'Connection test failed: Hermes rejected the API key (HTTP 401).' } };
+  assert.equal(startupDockTip(button, 'TEST CONNECTION'), 'Connection test failed: Hermes rejected the API key (HTTP 401).');
+  assert.equal(startupDockTip({ id: 'startupTestConnectionButton', dataset: {} }, 'TEST CONNECTION'), 'TEST CONNECTION');
+  assert.equal(startupDockTip({ id: 'settingsButton', dataset: { testConnectionResult: 'ignored' } }, 'Settings'), 'Settings');
+});
+
+test('the startup screen and the test result share that dock tooltip', async () => {
+  const { readFileSync } = await import('node:fs');
+  const startup = readFileSync(new URL('../extension/lib/startup-screen.mjs', import.meta.url), 'utf8');
+  assert.match(startup, /import \{ startupDockTip \} from '\.\/connection-test-result\.mjs';/);
+  assert.match(startup, /const tip = startupDockTip\(button, button\.dataset\.startupTitle \|\| button\.getAttribute\('aria-label'\) \|\| button\.textContent\.trim\(\)\);/);
+  assert.match(js, /startupButton\.dataset\.testConnectionResult = text;/);
+  assert.match(js, /delete startupButton\.dataset\.testConnectionResult;/);
 });

@@ -30729,6 +30729,10 @@ function renderTestConnectionTip(text = '') {
   testConnectionTipText = text;
   if (els.testConnectionButton) els.testConnectionButton.title = text || t('ui.test.the.current.hermes.connection');
   const startupButton = els.startupTestConnectionButton;
+  if (startupButton) {
+    if (text) startupButton.dataset.testConnectionResult = text;
+    else delete startupButton.dataset.testConnectionResult;
+  }
   if (startupButton?.dataset.tip) startupButton.dataset.tip = text || t(testConnectionButtonLabelKey('idle', { startup: true }));
   if (els.testConnectionAnnouncement) els.testConnectionAnnouncement.textContent = text;
 }
