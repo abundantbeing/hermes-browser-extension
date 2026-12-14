@@ -19,6 +19,8 @@
 
 ### Fixed
 
+- **Sending into a chat another Hermes app started no longer stops at the Shared Session prompt.** Before the first message in a chat that Hermes Desktop, the TUI, the CLI or another app started, the panel asked whether to start a new chat or continue. A chat from Hermes Desktop, the TUI or the CLI now continues in the panel over the Hermes Web socket, and where no socket is reachable the panel explains why the message was refused. The prompt and its New chat and Continue buttons are gone.
+
 - **Chats from Hermes Desktop, the TUI and the CLI continue in the panel.** Hermes takes new messages in those chats only over its Web socket, the connection Desktop itself uses, and the panel opened them over the REST API, which refuses them. The panel now opens such a chat over the Hermes Web socket whenever it can reach it, so you keep chatting where you left off. When no socket is reachable, the chat opens over REST as before.
 
 - **Sending into a chat another Hermes app started no longer changes that chat's model.** Hermes refuses a message from the panel in a chat that Hermes Desktop, the TUI, the CLI, cron or a messaging app started, but the panel first saved its own model choice into that chat, so the chat could open in the other app with a different model. The panel now asks Hermes who owns the chat before saving a model, and leaves the model of such chats alone, whether you send, pick a model or change Thinking, effort or Fast mode. A model you picked earlier can no longer overwrite a newer pick while that check runs.
