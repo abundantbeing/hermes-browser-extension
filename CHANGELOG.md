@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Active task tabs.** An opt-in switch under Background task tabs. Off, task tabs stay in the background and cannot be switched to. On, Hermes asks before bringing a named task tab and its window forward, then can switch to it. Screenshot, hover, and coordinate clicks use that same approval before they raise the tab. The switch asks on the same Approve once card and approval window as other background-task requests. Reject ends the request even if the tab has navigated meanwhile, and an Approve for a page that has since changed ends it instead of leaving the card up. Background task tabs remain the default. A tab that is already the active tab of a focused window is not asked about again, so screenshot and hover on a task tab you are looking at do not repeat the card; a tab you moved away from asks again, and nothing is remembered.
+- **Stop and Pause on the Hermes Control card also end background task tab work.** A running or queued task command, and its waiting request, end at once, including in the short wait after a task tab is brought forward. Pause still holds only attached tabs; a later task command asks again on the card.
+
 ### Changed
 
 - **Plugin host isolation no longer lists Hermes Control tools that cannot work.** With `plugins.isolation: host`, Hermes refuses the plugin's API server routes, so the extension can never attach a browser and every `tab_*` tool could only answer `no_browser`. The plugin now leaves those tools out in that mode, so the agent does not try them. The browser context tools, hooks and skill load as before.
@@ -15,6 +20,10 @@
 - **/new and /reset in Bot Mode ask to leave Bot Mode first.** Typing `/new` or `/reset` while a bot was open started a regular chat but kept the bot on screen, so the next messages went to a chat the bot view did not show. They now open the same Leave Bot Mode dialog as the New chat button.
 
 - **A steer Hermes did not get to use comes back to the composer.** On a REST connection, a steer sent while Hermes was working could be left unused when the turn ended, and the panel dropped it without a word even though its status line promised the text would return. Hermes hands that text back when the turn ends, and the panel now puts it back in the composer with a note, so you can send it again.
+
+- **Task-tab approval copy is translated, and the Control light stays off when Control is off.** The approval dialog's "Approval needed" and "Switch your view to …" lines, and the Hermes Control card's off-state detail, are in all 21 languages. A waiting task-tab approval no longer lights Hermes Control as On while Control itself is off.
+
+- **The task-tab switch card appears at once and keeps its full wait.** Opening a task tab waited up to 10 s for the page to load before asking, and the 28 s command limit ran over that load and the approval together, so a slow page delayed the card and could end the request as a cancel before it was answered. The card is now requested within 1 s of opening the tab, the command limit is 33 s (under the 35 s the plugin waits), and the first navigation of a new task tab no longer voids the request.
 
 ## [0.4.2] - 2026-12-02
 
