@@ -3596,7 +3596,7 @@ function showSettingsPane(pane, { field = '', focus = true } = {}) {
   }
   const paneEl = document.getElementById(`settingsPane-${settingsActivePane}`);
   const fieldEl = field ? document.getElementById(field) : null;
-  if (fieldEl && paneEl.contains(fieldEl)) {
+  if (fieldEl && paneEl.contains(fieldEl) && !fieldEl.closest('[hidden]')) {
     requestAnimationFrame(() => {
       fieldEl.scrollIntoView({ block: 'center', behavior: 'auto' });
       fieldEl.focus({ preventScroll: true });
@@ -19038,7 +19038,7 @@ function ensureOnboardingFlow() {
         setStatus('warn', 'Connect failed', error?.message || String(error), { translateDetail: false });
       });
     },
-    onManualSetup: () => openSettingsDialog({ pane: 'connections' }),
+    onManualSetup: () => openSettingsDialog({ pane: 'connections', field: 'apiKeyInput' }),
     onFinish: ({ reason }) => { void completeOnboarding(reason); },
     onReveal: () => revealPanelAfterOnboarding(),
     onExited: () => settlePanelAfterOnboarding(),
@@ -29087,7 +29087,7 @@ function offerManualSetup(reason = '') {
     onboardingFlow.render();
     return;
   }
-  openSettingsDialog({ pane: 'connections' });
+  openSettingsDialog({ pane: 'connections', field: 'apiKeyInput' });
 }
 
 async function connectApiWithPairing() {
