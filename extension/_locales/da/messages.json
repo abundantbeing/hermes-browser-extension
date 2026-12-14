@@ -4111,6 +4111,14 @@
     "message": "Kopiér sessions-id for {title}",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "Denne chat blev startet i {source}. Hermes afviste denne besked fra panelet, så din besked blev ikke sendt. Start en ny chat her for at fortsætte. Din besked står stadig i feltet.",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "Chatten hører til en anden Hermes-app",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "Fortsæt i en kopi",
     "description": "Runtime interface message session.legacy_continue_copy"
@@ -4474,6 +4482,22 @@
   "runtime_settings_save_sources_invalid": {
     "message": "Disse modelkildeadresser er ikke gyldige: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
+  },
+  "runtime_settings_test_button_testing": {
+    "message": "TESTER",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
+  "runtime_settings_test_connected": {
+    "message": "Forbindelsen virker. Hermes svarede.",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "Forbindelsestesten mislykkedes: {detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes afviste API-nøglen (HTTP {status}). Tjek, at den matcher API_SERVER_KEY.",
+    "description": "Runtime interface message settings.test.key_rejected"
   },
   "runtime_settings_transcript_auto": {
     "message": "Automatisk",
@@ -5726,6 +5750,10 @@
   "runtime_ui_continue_here": {
     "message": "Fortsæt her",
     "description": "Runtime interface message ui.continue.here"
+  },
+  "runtime_ui_continue_here_in_panel": {
+    "message": "Fortsæt her i panelet",
+    "description": "Runtime interface message ui.continue.here.in.panel"
   },
   "runtime_ui_control_the_field_launcher_and_where_assist_runs_by_default": {
     "message": "Styr feltstarteren og hvor Assist kører som standard.",

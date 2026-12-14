@@ -4111,6 +4111,14 @@
     "message": "Copier l'ID de session pour {title}",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "Ce chat a été lancé dans {source}. Hermes a refusé ce message depuis le panneau, votre message n’a donc pas été envoyé. Lancez un nouveau chat ici pour continuer. Votre message est toujours dans la zone de saisie.",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "Le chat appartient à une autre app Hermes",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "Continuer dans une copie",
     "description": "Runtime interface message session.legacy_continue_copy"
@@ -4474,6 +4482,22 @@
   "runtime_settings_save_sources_invalid": {
     "message": "Ces adresses de sources de modèles ne sont pas valides : {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
+  },
+  "runtime_settings_test_button_testing": {
+    "message": "TEST EN COURS",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
+  "runtime_settings_test_connected": {
+    "message": "La connexion fonctionne. Hermes a répondu.",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "Le test de connexion a échoué : {detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes a refusé la clé d’API (HTTP {status}). Vérifiez qu’elle correspond à API_SERVER_KEY.",
+    "description": "Runtime interface message settings.test.key_rejected"
   },
   "runtime_settings_transcript_auto": {
     "message": "Automatique",
@@ -5726,6 +5750,10 @@
   "runtime_ui_continue_here": {
     "message": "Continuez ici",
     "description": "Runtime interface message ui.continue.here"
+  },
+  "runtime_ui_continue_here_in_panel": {
+    "message": "Continuer ici dans le panneau",
+    "description": "Runtime interface message ui.continue.here.in.panel"
   },
   "runtime_ui_control_the_field_launcher_and_where_assist_runs_by_default": {
     "message": "Contrôlez le lanceur de terrain et l'endroit où Assist s'exécute par défaut.",

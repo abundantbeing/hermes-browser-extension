@@ -98,7 +98,6 @@ test('ownership copy states source, exact blast radius, and overwrite/reorder ri
   assert.match(notice.detail, /already contains 2 messages/);
   assert.match(notice.detail, /Two apps writing to the same session can overwrite or reorder each other’s updates/);
   assert.equal(notice.newChatLabel, 'New chat');
-  assert.equal(notice.continueLabel, 'Continue in Hermes Web');
 
   const unknown = sessionOwnershipNotice({
     session: { id: 'external-1', source: 'external' },
@@ -114,4 +113,43 @@ test('source labels are stable and user-facing', () => {
   assert.equal(foreignSessionSourceLabel({ source: 'webui' }), 'Hermes Web');
   assert.equal(foreignSessionSourceLabel({ source: 'api' }), 'API');
   assert.equal(foreignSessionSourceLabel({ source: 'cli' }), 'CLI');
+});
+
+test('chats from Hermes Desktop, the TUI, cron and Telegram carry a readable source name', () => {
+  assert.equal(foreignSessionSourceLabel({ source: 'local' }), 'Hermes Desktop / TUI / CLI');
+  assert.equal(foreignSessionSourceLabel({ source: 'gui' }), 'Hermes Desktop');
+  assert.equal(foreignSessionSourceLabel({ source: 'desktop' }), 'Hermes Desktop');
+  assert.equal(foreignSessionSourceLabel({ source: 'tui' }), 'TUI');
+  assert.equal(foreignSessionSourceLabel({ source: 'cron' }), 'Cron');
+  assert.equal(foreignSessionSourceLabel({ source: 'bot_room' }), 'Bot Room');
+  assert.equal(foreignSessionSourceLabel({ source: 'Telegram' }), 'Telegram');
+});
+
+test('the session list groups Desktop, TUI and cron chats under the same readable names', async () => {
+  const { normalizeHermesSessions } = await import('../extension/lib/common.mjs');
+  const rows = ['local', 'gui', 'desktop', 'tui', 'cron', 'bot_room'].map((source, index) => ({ id: `row-${index}`, source }));
+  const labels = normalizeHermesSessions({ data: rows }).map((session) => session.sourceLabel);
+  assert.deepEqual(labels, ['Hermes Desktop / TUI / CLI', 'Hermes Desktop', 'Hermes Desktop', 'TUI', 'Cron', 'Bot Room']);
+  for (const [index, label] of labels.entries()) assert.equal(label, foreignSessionSourceLabel(rows[index]));
+});
+
+test('source names are product names, so the same words serve every language', () => {
+  for (const source of ['local', 'gui', 'desktop', 'tui', 'cli', 'cron', 'bot_room', 'telegram', 'api_server', 'dashboard']) {
+    assert.doesNotMatch(foreignSessionSourceLabel({ source }), /\b(?:or|and|job|room)\b/);
+  }
+});
+
+test('the refused-chat notice no longer says Hermes takes messages only there, in every language', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { readdirSync } = await import('node:fs');
+  const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
+  const localeDir = new URL('../extension/lib/locales/', import.meta.url);
+  const locales = readdirSync(localeDir).filter((name) => name.endsWith('.mjs'));
+  assert.equal(locales.length, 21);
+  for (const name of locales) {
+    const messages = (await import(new URL(name, localeDir))).default;
+    assert.doesNotMatch(messages['session.foreign_source'], /only there/, name + ' no longer says Hermes takes messages only there');
+  }
+  const english = (await import(new URL('en.mjs', localeDir))).default;
+  assert.match(english['session.foreign_source'], /Hermes refused this message from the panel/);
 });

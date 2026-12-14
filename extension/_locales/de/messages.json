@@ -4111,6 +4111,14 @@
     "message": "Sitzungs-ID für {title} kopieren",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "Dieser Chat wurde in {source} gestartet. Hermes hat diese Nachricht aus dem Panel abgelehnt, deshalb wurde deine Nachricht nicht gesendet. Starte hier einen neuen Chat, um weiterzumachen. Deine Nachricht steht noch im Eingabefeld.",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "Chat gehört zu einer anderen Hermes-App",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "In einer Kopie fortsetzen",
     "description": "Runtime interface message session.legacy_continue_copy"
@@ -4474,6 +4482,22 @@
   "runtime_settings_save_sources_invalid": {
     "message": "Diese Modellquellen-Adressen sind ungültig: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
+  },
+  "runtime_settings_test_button_testing": {
+    "message": "TEST LÄUFT",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
+  "runtime_settings_test_connected": {
+    "message": "Die Verbindung funktioniert. Hermes hat geantwortet.",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "Verbindungstest fehlgeschlagen: {detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes hat den API-Schlüssel abgelehnt (HTTP {status}). Prüfe, ob er mit API_SERVER_KEY übereinstimmt.",
+    "description": "Runtime interface message settings.test.key_rejected"
   },
   "runtime_settings_transcript_auto": {
     "message": "Automatisch",
@@ -5726,6 +5750,10 @@
   "runtime_ui_continue_here": {
     "message": "Fahren Sie hier fort",
     "description": "Runtime interface message ui.continue.here"
+  },
+  "runtime_ui_continue_here_in_panel": {
+    "message": "Hier im Panel fortfahren",
+    "description": "Runtime interface message ui.continue.here.in.panel"
   },
   "runtime_ui_control_the_field_launcher_and_where_assist_runs_by_default": {
     "message": "Steuern Sie den Feldwerfer und den Ort, an dem Assist standardmäßig ausgeführt wird.",
