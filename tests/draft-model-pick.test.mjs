@@ -52,6 +52,7 @@ function panel({ sessionId = DEFAULT_ID, sessions = [], lockAnswer = NOT_FOUND, 
     DEFAULT_SETTINGS: common.DEFAULT_SETTINGS,
     isUnsavedBrowserDraftSession: common.isUnsavedBrowserDraftSession,
     isModelLockDraftMiss: common.isModelLockDraftMiss,
+    sessionOwnedByAnotherApp: common.sessionOwnedByAnotherApp,
     shouldRequireModelLock: common.shouldRequireModelLock,
     modelRuntimeAckState: common.modelRuntimeAckState,
     updateBrowserModelScope: common.updateBrowserModelScope,
@@ -192,4 +193,24 @@ test('a selected-model failure leaves New chat reachable on the startup card', (
   assert.match(source, /els\.newSessionButton\.disabled = view\.visible && !startupOffersNewChat\(\)/);
   const css = readFileSync(path.join(root, 'extension/sidepanel.css'), 'utf8');
   assert.match(css, /body\.startup-active \.startup-actions #newSessionButton \{/);
+});
+
+const DESKTOP_CHAT = { id: 'desk-1', source: 'local', title: 'Desktop chat' };
+const ACCEPTED = { status: 200, body: { object: 'hermes.session.model_lock', runtime: { provider: 'xai', model: 'grok-4.7', model_lock: 'accepted' } } };
+
+test('a chat another Hermes app owns never gets the browser model written into it', async () => {
+  const tab = panel({ sessionId: DESKTOP_CHAT.id, sessions: [DESKTOP_CHAT], lockAnswer: ACCEPTED });
+  assert.equal((await pick(tab)).state, 'pending');
+  assert.equal(await tab.context.ensureActiveSessionModelLockOrThrow(), true, 'the send goes on, so Hermes can refuse it and the panel can explain');
+  await assert.rejects(tab.context.requestSessionModelLock(GROK, { sessionId: DESKTOP_CHAT.id }), (error) => error.code === 'foreign_session');
+  assert.deepEqual(tab.calls, [], 'no model lock request reached the gateway');
+  assert.deepEqual(tab.statuses, []);
+});
+
+test('chats the panel may write to still get their model locked', async () => {
+  for (const row of [{ id: 'api-1', source: 'api_server' }, { id: 'bot-1', source: 'bot_room' }, { id: 'hermes-browser-extension-1', source: 'hermes_browser' }]) {
+    const tab = panel({ sessionId: row.id, sessions: [row], lockAnswer: ACCEPTED });
+    assert.equal(await tab.context.ensureActiveSessionModelLockOrThrow(), true);
+    assert.equal(tab.calls.filter((call) => call.method === 'POST' && call.url.endsWith('/model')).length, 1, row.source);
+  }
 });
