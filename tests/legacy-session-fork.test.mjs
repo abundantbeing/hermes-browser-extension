@@ -86,7 +86,9 @@ test('a chat that Hermes Desktop, the TUI or the CLI started gets a new chat, ne
   assert.equal(foreignAppSessionSource({ session: { id: 'cli-1', source: 'cli' } }), 'cli');
   assert.equal(foreignAppSessionSource({ session: { id: 'x', source: 'api_server' } }), '');
   assert.equal(foreignAppSessionSource({ session: { id: 'x', source: 'bot_room' } }), '');
-  assert.equal(foreignAppSessionSource({ session: { id: 'x', source: 'local', title: 'Bot Chat' } }), '');
+  assert.equal(foreignAppSessionSource({ session: { id: 'x', source: 'local', title: 'Bot Chat' } }), 'local');
+  assert.equal(foreignAppSessionSource({ session: { id: 'x', source: 'local', root_title: 'Bot Chat', title: 'Bot Chat #2' } }), 'local');
+  assert.equal(foreignAppSessionSource({ session: { id: 'x', source: 'bot_room', title: 'Bot Chat' } }), '');
   assert.equal(foreignAppSessionSource({ session: { id: 'hermes-browser-extension-old', source: 'cli' } }), '');
   assert.equal(foreignAppSessionSource({ session: { id: 'x', source: 'hermes_browser' } }), '');
   assert.equal(foreignAppSessionSource(null), '');
@@ -377,6 +379,30 @@ test('a refused Desktop chat is explained, keeps the draft and offers only a new
   assert.equal(h.calls.fetch.some((call) => call[1].endsWith('/fork')), false, 'a Desktop chat is never forked');
   assert.equal(h.calls.asked.length, 0);
   assert.equal(h.input.value, 'my question', 'the draft stays in the box');
+});
+
+test('a refused Desktop chat titled Bot Chat is explained, keeps the draft and is never forked or changed', async () => {
+  const h = panelHarness({ sessionRow: { session: { id: 'desk-bot', source: 'local', title: 'Bot Chat' } }, forkAdvertised: true });
+  assert.equal(await h.context.offer({ ...args(h.streamView), sessionId: 'desk-bot' }), true);
+  assert.equal(h.streamView.updated, english['session.foreign_source'].replace('{source}', 'Hermes Desktop / TUI / CLI'));
+  const buttons = [...h.bubble.querySelectorAll('button')];
+  assert.deepEqual(buttons.map((button) => button.textContent), ['Start a new chat']);
+  buttons[0].dispatchEvent(new h.context.document.defaultView.Event('click'));
+  await settle();
+  assert.equal(h.calls.drafts, 1);
+  assert.deepEqual(h.calls.fetch.filter((call) => call[0] !== 'GET'), [], 'nothing is sent to the original chat');
+  assert.equal(h.calls.fetch.some((call) => call[1].endsWith('/fork')), false);
+  assert.equal(h.calls.asked.length, 0);
+  assert.equal(h.input.value, 'my question', 'the draft stays in the box');
+});
+
+test('the lint rule keeps the Bot Chat title out of the other-app check', async () => {
+  const { ESLint } = await import('eslint');
+  const [result] = await new ESLint().lintText(
+    "const BOT_CHAT_TITLE = 'Bot Chat';\nexport function foreignAppSessionSource(row) { return row.title === BOT_CHAT_TITLE ? '' : row.source; }\n",
+    { filePath: 'extension/lib/lint-probe.mjs' },
+  );
+  assert.equal(result.messages.filter((message) => message.ruleId === 'no-restricted-syntax').length, 1);
 });
 
 test('a refused cron or Telegram chat is named for where it started, not as a Desktop chat', async () => {
