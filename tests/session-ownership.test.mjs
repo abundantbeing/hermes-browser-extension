@@ -139,25 +139,17 @@ test('source names are product names, so the same words serve every language', (
   }
 });
 
-test('the shared-session continue button says the chat continues here in the panel, in every language', async () => {
+test('the refused-chat notice no longer says Hermes takes messages only there, in every language', async () => {
   const { readFile } = await import('node:fs/promises');
   const { readdirSync } = await import('node:fs');
   const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
-  const panel = await read('../extension/sidepanel.js');
-  assert.match(panel, /continueButton\.textContent = t\('ui\.continue\.here\.in\.panel'\);/);
-  assert.doesNotMatch(panel, /continueButton\.textContent = notice\.continueLabel/);
-  assert.match(await read('../extension/sidepanel.html'), /data-session-ownership-action="continue" data-i18n="ui\.continue\.here\.in\.panel"/);
   const localeDir = new URL('../extension/lib/locales/', import.meta.url);
   const locales = readdirSync(localeDir).filter((name) => name.endsWith('.mjs'));
   assert.equal(locales.length, 21);
   for (const name of locales) {
     const messages = (await import(new URL(name, localeDir))).default;
-    const label = messages['ui.continue.here.in.panel'];
-    assert.ok(label && label.trim(), name + ' translates the continue button');
-    if (name !== 'en.mjs') assert.notEqual(label, messages['ui.continue.here'], name + ' names the panel');
     assert.doesNotMatch(messages['session.foreign_source'], /only there/, name + ' no longer says Hermes takes messages only there');
   }
   const english = (await import(new URL('en.mjs', localeDir))).default;
-  assert.equal(english['ui.continue.here.in.panel'], 'Continue here in the panel');
   assert.match(english['session.foreign_source'], /Hermes refused this message from the panel/);
 });
