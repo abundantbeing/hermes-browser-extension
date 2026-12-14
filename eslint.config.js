@@ -163,6 +163,10 @@ export default [
           selector: 'FunctionDeclaration[id.name="executeNativeBrowserCommand"] CallExpression[callee.name="beginHermesBrowserDraft"]:not(IfStatement[test.callee.name="isBotModeEngaged"] > BlockStatement.alternate *)',
           message: 'A command that opens a new chat must check isBotModeEngaged() first and offer openBotModeLeaveDialog(); a draft opened directly hides behind the bot.',
         },
+        {
+          selector: 'CallExpression[callee.name="chooseOpenSessionTransport"] > ObjectExpression:not(:has(> Property[key.name="ownedByAnotherApp"]))',
+          message: 'Pass ownedByAnotherApp: a chat Hermes Desktop, the TUI or the CLI started can only be continued over the Hermes Web socket.',
+        },
       ],
     },
   },
