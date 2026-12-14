@@ -30681,6 +30681,7 @@ async function consumePendingOpenSessionRequest() {
 }
 
 let testConnectionFlashTimer = null;
+let testConnectionTipText = '';
 
 function connectionTestButtons() {
   return [els.testConnectionButton, els.startupTestConnectionButton].filter(Boolean);
@@ -30692,7 +30693,7 @@ function setTestConnectionButtonLabel(state) {
     const nextLabel = t(testConnectionButtonLabelKey(state, { startup: button === els.startupTestConnectionButton }));
     if (target) target.textContent = nextLabel;
     else button.textContent = nextLabel;
-    if (button.dataset.tip) button.dataset.tip = nextLabel;
+    if (button.dataset.tip) button.dataset.tip = testConnectionTipText || nextLabel;
   }
 }
 
@@ -30724,7 +30725,10 @@ function setTestConnectionBusy(busy) {
 }
 
 function renderTestConnectionTip(text = '') {
+  testConnectionTipText = text;
   if (els.testConnectionButton) els.testConnectionButton.title = text || t('ui.test.the.current.hermes.connection');
+  const startupButton = els.startupTestConnectionButton;
+  if (startupButton?.dataset.tip) startupButton.dataset.tip = text || t(testConnectionButtonLabelKey('idle', { startup: true }));
   if (els.testConnectionAnnouncement) els.testConnectionAnnouncement.textContent = text;
 }
 

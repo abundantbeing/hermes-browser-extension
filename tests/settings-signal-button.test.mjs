@@ -31,9 +31,9 @@ test('a finished test swaps the glyph for a check or an alert icon, with no word
   assert.match(button, /class="settings-connection-test-result"[^>]*data-icon="check"/);
   assert.match(button, /class="settings-connection-test-result"[^>]*data-icon="square-alert"/);
   assert.match(css, /\.settings-connection-test-result \{[^}]*display: none/);
-  assert.match(css, /#testConnectionButton\.success \.settings-connection-test-icon,\s*#testConnectionButton\.error \.settings-connection-test-icon \{ display: none; \}/);
-  assert.match(css, /#testConnectionButton\.success \.settings-connection-test-result\[data-icon="check"\] \{ display: block; color: var\(--hermes-accent/);
-  assert.match(css, /#testConnectionButton\.error \.settings-connection-test-result\[data-icon="square-alert"\] \{ display: block; color: var\(--hermes-danger/);
+  assert.match(css, /#testConnectionButton\.success \.settings-connection-test-icon,\s*#testConnectionButton\.error \.settings-connection-test-icon,[^{]*\{ display: none; \}/);
+  assert.match(css, /#testConnectionButton\.success \.settings-connection-test-result\[data-icon="check"\],[^{]*\{ display: block; color: var\(--hermes-accent/);
+  assert.match(css, /#testConnectionButton\.error \.settings-connection-test-result\[data-icon="square-alert"\],[^{]*\{ display: block; color: var\(--hermes-danger/);
   assert.doesNotMatch(css, /\.settings-connection-test\.(is-testing|success|error) \.settings-connection-test-label/, 'the word never leaves sr-only');
   assert.match(js, /setTestConnectionButtonLabel\('idle'\)/);
   assert.doesNotMatch(js, /setTestConnectionButtonLabel\(ok \?/);
@@ -47,7 +47,7 @@ test('a finished test puts its result in the button tooltip and a polite live re
   const tip = js.match(/function renderTestConnectionTip\(text = ''\) \{[\s\S]*?\n\}\n/)?.[0] || '';
   assert.match(tip, /els\.testConnectionButton\.title = text \|\| t\('ui\.test\.the\.current\.hermes\.connection'\)/);
   assert.match(tip, /els\.testConnectionAnnouncement\.textContent = text/);
-  assert.match(html, /<\/button>\s*<span id="testConnectionAnnouncement" class="sr-only" role="status" aria-live="polite"><\/span>/);
+  assert.match(html, /<body>\s*<span id="testConnectionAnnouncement" class="sr-only" role="status" aria-live="polite"><\/span>/, 'the live region sits outside Settings so the startup screen announces too');
   assert.doesNotMatch(button, /role="status"/);
   const edit = js.match(/function handleSettingsFormEdit\(event\) \{[\s\S]*?\n\}\n/)?.[0] || '';
   assert.match(edit, /renderTestConnectionTip\(\);/, 'an edit clears the old result from the tooltip');
@@ -69,4 +69,17 @@ test('both result lines exist in every locale with the detail placeholder kept',
       assert.notEqual(catalog['settings.test.failed'], english['settings.test.failed'], `${locale.id} translated`);
     }
   }
+});
+
+test('the startup Test connection button shows the same result icons and keeps the result in its dock tooltip', () => {
+  const startup = (html.match(/<button id="startupTestConnectionButton"[\s\S]*?<\/button>/) || [''])[0];
+  assert.match(startup, /class="settings-connection-test-result"[^>]*data-icon="check"/);
+  assert.match(startup, /class="settings-connection-test-result"[^>]*data-icon="square-alert"/);
+  assert.match(css, /#startupTestConnectionButton\.success svg\[data-icon="cellular-signal-3"\]/);
+  assert.match(css, /#startupTestConnectionButton\.success \.settings-connection-test-result\[data-icon="check"\]/);
+  assert.match(css, /#startupTestConnectionButton\.error \.settings-connection-test-result\[data-icon="square-alert"\]/);
+  const tip = js.match(/function renderTestConnectionTip\(text = ''\) \{[\s\S]*?\n\}\n/)?.[0] || '';
+  assert.match(tip, /testConnectionTipText = text;/);
+  assert.match(tip, /startupButton\?\.dataset\.tip\) startupButton\.dataset\.tip = text \|\| t\(testConnectionButtonLabelKey\('idle', \{ startup: true \}\)\)/);
+  assert.match(js, /if \(button\.dataset\.tip\) button\.dataset\.tip = testConnectionTipText \|\| nextLabel;/, 'the flash reset keeps the result in the tip');
 });
