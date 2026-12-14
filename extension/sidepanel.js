@@ -23806,6 +23806,10 @@ function offerForeignAppSessionRecovery(streamView, source) {
 }
 
 async function startFreshBrowserDraft() {
+  if (isBotModeEngaged()) {
+    openBotModeLeaveDialog();
+    return false;
+  }
   try {
     await beginHermesBrowserDraft();
     await loadSessions({ quiet: true });
