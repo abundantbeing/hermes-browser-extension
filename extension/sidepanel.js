@@ -868,7 +868,7 @@ import { applyModelOptionPick, switchSessionModel } from './lib/session-runtime-
 import { INLINE_SITE_CONTEXT_STORAGE_KEY, explicitSiteCaptureAction, inlineSiteForHost, inlineSiteFromInput, inlineSiteLabel, isGmailThreadUrl, normalizeInlineSiteContextPreferences } from './lib/site-adapters.mjs';
 import { SURFACE_KINDS } from './lib/surface-protocol.mjs';
 import { resolveBrowserApi } from './lib/browser-api.mjs';
-import { BACKGROUND_BROWSER_CONSENT, backgroundBrowserConsentIdentity } from './lib/background-task-browser.mjs';
+import { BACKGROUND_BROWSER_CONSENT, ACTIVE_TASK_TABS, backgroundBrowserConsentIdentity } from './lib/background-task-browser.mjs';
 import { createBackgroundApprovalVisibleHeartbeat } from './lib/background-approval-surface.mjs';
 import { detectBrowserProduct, probeBrowserCapabilities, browserSpeechCloudFallbackAllowed } from './lib/browser-runtime.mjs';
 import { controllerAdapterContractFor } from './lib/browser-controller-adapter.mjs';
@@ -1015,6 +1015,77 @@ function initBackgroundTaskBrowserSetting() {
   void render().catch(() => {});
 }
 initBackgroundTaskBrowserSetting();
+
+function initActiveTaskTabsSetting() {
+  const row = document.getElementById('activeTaskTabsSetting');
+  const input = document.getElementById('activeTaskTabsInput');
+  const status = document.getElementById('activeTaskTabsStatus');
+  const storage = browserApi.storage?.local;
+  if (!row || !input || !status || !storage || !browserApi.tabGroups || !browserApi.debugger) return;
+
+  async function gatewaySupportsTasks(connection) {
+    try {
+      const url = new URL(connection.gatewayUrl);
+      url.pathname = url.pathname.replace(/\/+$/, '') + controllerProfilePath(COMPANION_STATUS_PATH, connection.activeProfile);
+      url.search = '';
+      url.hash = '';
+      const response = await fetch(url, {
+        headers: { Authorization: `Bearer ${connection.apiKey}` },
+        redirect: 'error',
+        cache: 'no-store',
+        signal: AbortSignal.timeout(5000),
+      });
+      return response.ok && companionSupportsBackgroundTasks(parseCompanionStatusPayload(await response.json()));
+    } catch {
+      return false;
+    }
+  }
+
+  let renderRevision = 0;
+  async function render() {
+    const revision = ++renderRevision;
+    const stored = await storage.get([
+      'hermesBrowserSettings', SAVED_CONNECTION_SECRETS_STORAGE_KEY, BACKGROUND_BROWSER_CONSENT, ACTIVE_TASK_TABS,
+    ]);
+    const connection = await hydrateHermesBrowserSettingsFromStorage(stored);
+    const consentIdentity = await backgroundBrowserConsentIdentity(connection);
+    if (revision !== renderRevision) return;
+    const available = Boolean(consentIdentity) && await gatewaySupportsTasks(connection);
+    if (revision !== renderRevision) return;
+    row.hidden = !available && stored[ACTIVE_TASK_TABS] !== true;
+    input.checked = stored[ACTIVE_TASK_TABS] === true;
+    input.disabled = !available && stored[ACTIVE_TASK_TABS] !== true;
+    if (available) status.textContent = '';
+    else if (!row.hidden) status.textContent = t('browser_control.background_unavailable');
+  }
+
+  input.addEventListener('change', async () => {
+    const checked = input.checked;
+    input.disabled = true;
+    try {
+      if (checked) await storage.set({ [ACTIVE_TASK_TABS]: true });
+      else await storage.remove(ACTIVE_TASK_TABS);
+      status.textContent = '';
+    } catch {
+      status.textContent = t('browser_control.active_tabs_save_error');
+      input.checked = !checked;
+      input.disabled = false;
+      return;
+    }
+    await render().catch(() => {});
+  });
+  browserApi.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && (
+      changes.hermesBrowserSettings || changes[SAVED_CONNECTION_SECRETS_STORAGE_KEY]
+      || changes[BACKGROUND_BROWSER_CONSENT] || changes[ACTIVE_TASK_TABS]
+    )) {
+      void render().catch(() => {});
+    }
+  });
+  subscribeLocale(() => { void render().catch(() => {}); });
+  void render().catch(() => {});
+}
+initActiveTaskTabsSetting();
 const dashboardFetch = createBackgroundLoopbackFetch({
   sendMessage: (message) => browserApi.runtime.sendMessage(message),
   fetchFn: globalThis.fetch?.bind(globalThis),
@@ -3516,7 +3587,7 @@ function showSettingsPane(pane, { field = '', focus = true } = {}) {
   }
   const paneEl = document.getElementById(`settingsPane-${settingsActivePane}`);
   const fieldEl = field ? document.getElementById(field) : null;
-  if (fieldEl && paneEl.contains(fieldEl)) {
+  if (fieldEl && paneEl.contains(fieldEl) && !fieldEl.closest('[hidden]')) {
     requestAnimationFrame(() => {
       fieldEl.scrollIntoView({ block: 'center', behavior: 'auto' });
       fieldEl.focus({ preventScroll: true });
@@ -3794,8 +3865,10 @@ function renderBrowserControl() {
   });
   const enabled = settings.browserControlEnabled === true;
   const paused = browserControlStatus?.paused === true;
-  const lightState = browserControlLightState(view, { paused });
-  const statusLine = browserControlStatusLine({ title: translateUiText(view.title), detail: translateUiText(view.detail) });
+  const lightState = browserControlLightState(view, { paused, enabled });
+  const viewTitle = view.titleKey ? t(view.titleKey, view.titleParams || {}) : translateUiText(view.title);
+  const viewDetail = view.detailKey ? t(view.detailKey, view.detailParams || {}) : translateUiText(view.detail);
+  const statusLine = browserControlStatusLine({ title: viewTitle, detail: viewDetail });
 
   const stateKey = {
     off: 'browser_control.state_off',
@@ -3811,7 +3884,7 @@ function renderBrowserControl() {
   }[view.state] || 'browser_control.state_off';
   els.browserControlState.textContent = t(stateKey).toUpperCase();
   els.browserControlState.dataset.state = view.state;
-  els.browserControlCardDetail.textContent = translateUiText(view.detail);
+  els.browserControlCardDetail.textContent = viewDetail;
   els.browserControlScopeInput.value = ['this-tab', 'selected-tabs', 'task-set'].includes(settings.browserControlScope)
     ? settings.browserControlScope
     : 'this-tab';
@@ -3830,7 +3903,7 @@ function renderBrowserControl() {
     canChangeScope: enabled && browserControlStatus?.connected === true && browserControlStatus?.controlEnabled === true
       && !browserControlStatus?.activeAction && !browserControlStatus?.pendingCommands
       && !browserControlStatus?.pendingApproval && !browserControlStatus?.pendingApprovals && !browserControlStatus?.scopeChanging,
-    view: { ...view, title: translateUiText(view.title), detail: translateUiText(view.detail) },
+    view: { ...view, title: viewTitle, detail: viewDetail },
     help: {
       'show-tab': t('browser_control.help_show_tab'),
       attach: t('browser_control.help_attach'), off: t('browser_control.help_off'),
@@ -3846,8 +3919,8 @@ function renderBrowserControl() {
   els.browserControlStrip.dataset.tone = view.tone;
   // The title and detail stay in the DOM for screen readers; the window shows the detail only when the person must act.
   els.browserControlStrip.dataset.attention = String(view.attention === true);
-  els.browserControlStripTitle.textContent = translateUiText(view.title);
-  els.browserControlStripDetail.textContent = translateUiText(view.detail);
+  els.browserControlStripTitle.textContent = viewTitle;
+  els.browserControlStripDetail.textContent = viewDetail;
   if (els.browserControlLight) els.browserControlLight.dataset.state = lightState;
   if (els.browserControlLightWord) {
     els.browserControlLightWord.textContent = t(lightState === 'on' ? 'browser_control.status_on' : 'browser_control.state_off');
@@ -18956,7 +19029,7 @@ function ensureOnboardingFlow() {
         setStatus('warn', 'Connect failed', error?.message || String(error), { translateDetail: false });
       });
     },
-    onManualSetup: () => openSettingsDialog({ pane: 'connections' }),
+    onManualSetup: () => openSettingsDialog({ pane: 'connections', field: 'apiKeyInput' }),
     onFinish: ({ reason }) => { void completeOnboarding(reason); },
     onReveal: () => revealPanelAfterOnboarding(),
     onExited: () => settlePanelAfterOnboarding(),
@@ -20967,6 +21040,7 @@ async function openHermesSession(selectedSession) {
       transport: sessionTransport,
     }),
     restMadeChat: isSidePanelSessionId(session.id),
+    ownedByAnotherApp: sessionOwnedByAnotherApp(session),
   });
   let dashboardTransport = openTransport.dashboard;
   activeConversationTransport = dashboardTransport ? 'dashboard-ws' : 'rest';
@@ -29024,7 +29098,7 @@ function offerManualSetup(reason = '') {
     onboardingFlow.render();
     return;
   }
-  openSettingsDialog({ pane: 'connections' });
+  openSettingsDialog({ pane: 'connections', field: 'apiKeyInput' });
 }
 
 async function connectApiWithPairing() {

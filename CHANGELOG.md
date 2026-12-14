@@ -2,7 +2,16 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Active task tabs.** An opt-in switch under Background task tabs. Off, task tabs stay in the background and cannot be switched to. On, Hermes asks before bringing a named task tab and its window forward, then can switch to it. Screenshot, hover, and coordinate clicks use that same approval before they raise the tab. The switch asks on the same Approve once card and approval window as other background-task requests. Reject ends the request even if the tab has navigated meanwhile, and an Approve for a page that has since changed ends it instead of leaving the card up. Background task tabs remain the default. A tab that is already the active tab of a focused window is not asked about again, so screenshot and hover on a task tab you are looking at do not repeat the card; a tab you moved away from asks again, and nothing is remembered.
+- **Stop and Pause on the Hermes Control card also end background task tab work.** A running or queued task command, and its waiting request, end at once, including in the short wait after a task tab is brought forward. Pause still holds only attached tabs; a later task command asks again on the card.
+
 ### Changed
+
+- **Manual setup now opens Settings > Connections at the API key field.** Choosing Manual setup from the Connect step, including after a failed Connect, opened Settings > Connections scrolled to the top, so the API key field sat at the bottom edge of the panel. Settings now scrolls that field to the center and puts the cursor in it. If the key field is hidden, as it is for Hermes Cloud, the pane title keeps focus as before.
+
+- **The Connect step says Manual setup is also the way in when "Connect to Hermes" cannot pair.** The hint under the buttons used to describe only another computer, a server or Hermes Cloud, so someone whose Hermes runs on the same computer but would not pair read it as not meant for them. It now starts with that case, then covers the remote ones, and gives Hermes Cloud its own steps. In all 21 languages.
 
 - **Plugin host isolation no longer lists Hermes Control tools that cannot work.** With `plugins.isolation: host`, Hermes refuses the plugin's API server routes, so the extension can never attach a browser and every `tab_*` tool could only answer `no_browser`. The plugin now leaves those tools out in that mode, so the agent does not try them. The browser context tools, hooks and skill load as before.
 
@@ -10,13 +19,19 @@
 
 ### Fixed
 
-- **Sending into a chat another Hermes app started now says why it did not go through.** Hermes takes new messages in a chat that Hermes Desktop, the TUI, the CLI, cron or a messaging app started only from there, and refuses a message from the panel. The panel showed a bare permission error. It now names where the chat started, keeps your message in the box, and offers **Start a new chat**, which first asks to leave Bot Mode when a bot is open. It never offers to copy such a chat. The session list and the ownership notice name these chats the same way (Hermes Desktop, TUI, CLI, Cron, Bot Room) in place of "Local", "Gui" or "another Hermes surface".
+- **Chats from Hermes Desktop, the TUI and the CLI continue in the panel.** Hermes takes new messages in those chats only over its Web socket, the connection Desktop itself uses, and the panel opened them over the REST API, which refuses them. The panel now opens such a chat over the Hermes Web socket whenever it can reach it, so you keep chatting where you left off. When no socket is reachable, the chat opens over REST as before.
+
+- **A chat another Hermes app started says why a message did not go through.** Where the panel has no Hermes Web socket to reach, for example a remote gateway connected with only an API key, Hermes refuses a message from the panel in a chat that Hermes Desktop, the TUI, the CLI, cron or a messaging app started, and the panel showed a bare permission error. It now names where the chat started, keeps your message in the box, and offers **Start a new chat**, which first asks to leave Bot Mode when a bot is open. It never offers to copy such a chat. The session list and the ownership notice name these chats the same way (Hermes Desktop, TUI, CLI, Cron, Bot Room) in place of "Local", "Gui" or "another Hermes surface".
 
 - **Sending into a chat another Hermes app started no longer changes that chat's model.** Hermes refuses a message from the panel in a chat that Hermes Desktop, the TUI, the CLI, cron or a messaging app started, but the panel first saved its own model choice into that chat, so the chat could open in the other app with a different model. The panel now asks Hermes who owns the chat before saving a model, and leaves the model of such chats alone, whether you send, pick a model or change Thinking, effort or Fast mode. A model you picked earlier can no longer overwrite a newer pick while that check runs.
 
 - **/new and /reset in Bot Mode ask to leave Bot Mode first.** Typing `/new` or `/reset` while a bot was open started a regular chat but kept the bot on screen, so the next messages went to a chat the bot view did not show. They now open the same Leave Bot Mode dialog as the New chat button.
 
 - **A steer Hermes did not get to use comes back to the composer.** On a REST connection, a steer sent while Hermes was working could be left unused when the turn ended, and the panel dropped it without a word even though its status line promised the text would return. Hermes hands that text back when the turn ends, and the panel now puts it back in the composer with a note, so you can send it again.
+
+- **Task-tab approval copy is translated, and the Control light stays off when Control is off.** The approval dialog's "Approval needed" and "Switch your view to …" lines, and the Hermes Control card's off-state detail, are in all 21 languages. A waiting task-tab approval no longer lights Hermes Control as On while Control itself is off.
+
+- **The task-tab switch card appears at once and keeps its full wait.** Opening a task tab waited up to 10 s for the page to load before asking, and the 28 s command limit ran over that load and the approval together, so a slow page delayed the card and could end the request as a cancel before it was answered. The card is now requested within 1 s of opening the tab, the command limit is 33 s (under the 35 s the plugin waits), and the first navigation of a new task tab no longer voids the request.
 
 ## [0.4.2] - 2026-12-02
 
