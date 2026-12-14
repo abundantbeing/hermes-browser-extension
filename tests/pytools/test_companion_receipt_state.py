@@ -240,6 +240,34 @@ class DamagedReceiptStateTests(unittest.TestCase):
         self.assertEqual(state.data['receipts_v1'], damaged)
         self.assertEqual(store.receipts_for_owner(owner()), [])
 
+    def test_a_clean_reload_rearms_the_store_without_an_intermediate_detach(self):
+        """No detach before configure when state is present: a concurrent receipt is not dropped."""
+        original = PLUGIN.STORE
+        self.addCleanup(setattr, PLUGIN, 'STORE', original)
+        state = FakeState()
+        PLUGIN.register(FakeContext(state=state))
+        store = PLUGIN.STORE
+        calls = []
+        real_configure = store.configure_durable_state
+        real_detach = store.detach_durable_state
+
+        def configure(*args, **kwargs):
+            calls.append('configure')
+            return real_configure(*args, **kwargs)
+
+        def detach():
+            calls.append('detach')
+            return real_detach()
+
+        store.configure_durable_state = configure
+        store.detach_durable_state = detach
+        self.addCleanup(setattr, store, 'configure_durable_state', real_configure)
+        self.addCleanup(setattr, store, 'detach_durable_state', real_detach)
+
+        PLUGIN.register(FakeContext(state=state))
+
+        self.assertEqual(calls, ['configure'])
+
     def test_a_reload_without_state_is_memory_only(self):
         """The catalog validator's recording context has no state; it must not keep the old binding."""
         original = PLUGIN.STORE

@@ -74,13 +74,16 @@ def register(ctx) -> None:
     STORE = store
 
     state = getattr(ctx, "state", None)
-    # A reload reuses the store (the default-profile singleton or the per-profile registry), so a
-    # durable binding from the previous registration must not survive this one. Without state (the
-    # catalog validator's recording context) the profile is memory-only; with state,
-    # configure_durable_state re-arms the store only after validating that state.
-    store.detach_durable_state()
-    if state is not None:
+    if state is None:
+        # The catalog validator's recording context has no state, so receipts are memory-only. A
+        # reused store (the default-profile singleton or the per-profile registry) must not keep
+        # the durable binding from the previous registration.
+        store.detach_durable_state()
+    else:
         try:
+            # All-or-nothing under the store lock: a clean reload re-arms the store in one step
+            # (a concurrent receipt is neither dropped nor torn), and a refused or failed state
+            # leaves the store detached before the error leaves.
             store.configure_durable_state(
                 state,
                 enabled=durable_receipts is True,
