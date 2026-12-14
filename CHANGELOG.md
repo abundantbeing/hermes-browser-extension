@@ -9,6 +9,10 @@
 
 ### Changed
 
+- **Manual setup now opens Settings > Connections at the API key field.** Choosing Manual setup from the Connect step, including after a failed Connect, opened Settings > Connections scrolled to the top, so the API key field sat at the bottom edge of the panel. Settings now scrolls that field to the center and puts the cursor in it. If the key field is hidden, as it is for Hermes Cloud, the pane title keeps focus as before.
+
+- **The Connect step says Manual setup is also the way in when "Connect to Hermes" cannot pair.** The hint under the buttons used to describe only another computer, a server or Hermes Cloud, so someone whose Hermes runs on the same computer but would not pair read it as not meant for them. It now starts with that case, then covers the remote ones, and gives Hermes Cloud its own steps. In all 21 languages.
+
 - **Plugin host isolation no longer lists Hermes Control tools that cannot work.** With `plugins.isolation: host`, Hermes refuses the plugin's API server routes, so the extension can never attach a browser and every `tab_*` tool could only answer `no_browser`. The plugin now leaves those tools out in that mode, so the agent does not try them. The browser context tools, hooks and skill load as before.
 
 - **Connected background task tabs no longer read as permission to use them.** While Background task tabs are on, the Hermes plugin tells the agent before each turn that the tabs are connected. That note used to tell the agent to open pages with them, which an agent could read as the person's go-ahead even when the person had told it to ask first. It now says the tabs act in the person's own signed-in browser, that being connected is not permission, and to ask first when the person has not asked for browser work. The bundled skill says the same. ([#220](https://github.com/abundantbeing/hermes-browser-extension/issues/220))
