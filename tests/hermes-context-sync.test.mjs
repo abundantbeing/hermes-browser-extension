@@ -127,8 +127,9 @@ test('Codex -900k variants follow the Hermes 1.0 extended-window rule', () => {
   assert.equal(codex('gpt-next-astra-900k'), 900000);
   assert.equal(codex('gpt-next-mini-900k'), 272000);
   assert.equal(codex('gpt-next-sol-900k', { max_context_window: 872000 }), 872000);
-  assert.equal(codex('gpt-next-mini-900k', { max_context_window: 872000 }), 872000);
-  assert.equal(codex('gpt-next-sol-900k', { max_context_window: 400000 }), 500000);
+  assert.equal(codex('gpt-next-mini-900k', { max_context_window: 872000 }), 272000);
+  assert.equal(codex('gpt-next-mini-900k', { context_window: 272000, max_context_window: 872000 }), 872000);
+  assert.equal(codex('gpt-next-sol-900k', { max_context_window: 400000 }), 400000);
 });
 
 test('a live refresh from Hermes 1.0 metadata replaces the bundled snapshot', async () => {
@@ -178,4 +179,16 @@ _CODEX_900K_SNAPSHOT_BASES = ("gpt-next-sol", helper("x)"), "gpt-next-luna")
   assert.deepEqual(registry.defaults, { minimax: 204800, 'minimax-m4': 1000000, 'odd}key': 5 });
   assert.deepEqual(registry.snapshotBases, ['gpt-next-sol', 'gpt-next-luna']);
   assert.equal(contextFromHermesRegistry({ id: 'MiniMax-M4' }, registry), 1000000);
+});
+
+test('a Codex -900k window never exceeds the catalog ceiling, even when the static fallback is higher', () => {
+  const ceiling = extra => contextFromHermesRegistry({ id: 'gpt-6.1-sol-900k', provider: 'openai-codex', ...extra });
+  assert.ok(ceiling({ max_context_window: 400000 }) <= 400000);
+  assert.equal(ceiling({ max_context_window: 400000 }), 400000);
+  assert.equal(ceiling({ max_context_window: 872000 }), 872000);
+  assert.equal(ceiling({ context_window: 272000, max_context_window: 872000 }), 872000);
+  assert.equal(ceiling({ context_window: 500000, max_context_window: 400000 }), 400000);
+  assert.equal(ceiling({ context_window: 500000, max_context_window: 872000 }), 872000);
+  assert.equal(ceiling({}), 900000);
+  assert.equal(contextFromHermesRegistry({ id: 'gpt-6.1-sol', provider: 'openai-codex', max_context_window: 400000 }), 500000);
 });

@@ -125,10 +125,20 @@ export function contextFromHermesRegistry(model = {}, data = registry) {
     const base = variant ? bare.slice(0, -data.suffix.length) : bare;
     const eligible = data.eligibleBases.includes(base) || data.snapshotBases.some(key => base.startsWith(key + '-') && /^\d{4}-\d{2}-\d{2}$/.test(base.slice(key.length + 1)));
     const advertised = longest(data.codex, base, data.boundaryPrefixes);
-    if (!variant || !advertised) return advertised;
+    if (!variant) return advertised;
+    const catalogBase = Number(model.context_window || model.contextWindow || 0);
     const ceiling = Number(model.max_context_window || model.maxContextWindow || 0);
-    if (ceiling > 0) return Math.max(advertised, Math.min(data.cap, ceiling));
-    return eligible && advertised >= data.floor && advertised < data.cap ? data.cap : advertised;
+    const baseWindow = catalogBase > 0 ? catalogBase : advertised;
+    if (!baseWindow) return advertised;
+    let extended = null;
+    if (catalogBase > 0 && ceiling > 0) {
+      const window = Math.min(data.cap, ceiling);
+      extended = window > catalogBase ? window : null;
+    } else if (eligible && (!(baseWindow > 0) || (baseWindow >= data.floor && baseWindow < data.cap))) {
+      extended = data.cap;
+    }
+    const result = extended ?? baseWindow;
+    return ceiling > 0 ? Math.min(result, ceiling) : result;
   }
   // Legacy display aliases only fill gaps; exact Agent keys win conflicts.
   return longest({ ...DISPLAY_CONTEXT_ALIASES, ...data.defaults }, identity, data.boundaryPrefixes);
