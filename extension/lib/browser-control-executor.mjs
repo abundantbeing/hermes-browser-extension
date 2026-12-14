@@ -900,26 +900,33 @@ export function createBrowserControlExecutor({
     // approval is bound to the tab id, not to this text.
     // A switch or a close names the tab it is about: the card is shown on whichever tab carries the
     // command, which need not be the one switched to or closed.
-    async function namedTabReason(args, generic, ask) {
+    async function namedTabLabel(args) {
       const targetTabId = Number(args.tab_id);
-      if (typeof adapter.inspect !== 'function' || !Number.isInteger(targetTabId) || targetTabId <= 0) return generic;
+      if (typeof adapter.inspect !== 'function' || !Number.isInteger(targetTabId) || targetTabId <= 0) return '';
       try {
         const info = await adapter.inspect({
           tabId: targetTabId, frameId: 0, signal: controller.signal, light: true,
         });
-        const label = tabSwitchLabel(info?.title, info?.currentUrl);
-        return label ? ask(label) : generic;
+        return tabSwitchLabel(info?.title, info?.currentUrl) || '';
       } catch {
-        return generic;
+        return '';
       }
     }
 
-    function tabSwitchReason(args) {
-      return namedTabReason(args, APPROVAL_MESSAGES['tab-activate'], (label) => `Switch your view to "${label}"?`);
+    // The switch prompt carries a locale key so the card reads in the panel's language.
+    async function tabSwitchApproval(args) {
+      const label = await namedTabLabel(args);
+      if (!label) return { reason: APPROVAL_MESSAGES['tab-activate'], reasonKey: 'browser_control.switch_view' };
+      return {
+        reason: `Switch your view to "${label}"?`,
+        reasonKey: 'browser_control.switch_view_to',
+        reasonParams: { title: label },
+      };
     }
 
-    function tabCloseReason(args) {
-      return namedTabReason(args, APPROVAL_MESSAGES['tab-close'], (label) => `Close the tab "${label}"?`);
+    async function tabCloseReason(args) {
+      const label = await namedTabLabel(args);
+      return label ? `Close the tab "${label}"?` : APPROVAL_MESSAGES['tab-close'];
     }
 
     // One action under the full rule set: ref resolution, page probe,
@@ -1025,9 +1032,16 @@ export function createBrowserControlExecutor({
         let consumed = approvals.consume(approval);
         if (!consumed.ok) {
           if (action === 'browser_tab_activate' || action === 'browser_tab_close') {
-            approvalReason = await (action === 'browser_tab_activate' ? tabSwitchReason(args) : tabCloseReason(args));
-            approvalReasonKey = '';
-            approvalReasonParams = {};
+            if (action === 'browser_tab_activate') {
+              const named = await tabSwitchApproval(args);
+              approvalReason = named.reason;
+              approvalReasonKey = named.reasonKey;
+              approvalReasonParams = named.reasonParams;
+            } else {
+              approvalReason = await tabCloseReason(args);
+              approvalReasonKey = '';
+              approvalReasonParams = {};
+            }
             // A cancel that landed during the title read must not leave a request behind.
             if (controller.signal.aborted) {
               return errorOutcome(terminalCode || 'cancelled', terminalMessage || 'The command was cancelled.');
