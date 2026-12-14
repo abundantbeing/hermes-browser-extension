@@ -27,16 +27,16 @@ test('the signal glyph shows the live connection state in theme colours', () => 
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?#testConnectionButton/);
 });
 
-test('the result word is spoken and shown while the test runs and for a moment after it, then goes back to the glyph alone', () => {
-  assert.match(button, /class="settings-connection-test-label sr-only" role="status" aria-live="polite"/);
-  for (const state of ['is-testing', 'success', 'error']) {
-    assert.match(css, new RegExp(`\\.settings-connection-test\\.${state} \\.settings-connection-test-label`), `${state} shows the word`);
-  }
-  const reveal = css.match(/\.settings-connection-test\.is-testing \.settings-connection-test-label,[\s\S]*?\{([^}]*)\}/)?.[1] || '';
-  assert.match(reveal, /position:\s*static/);
-  assert.match(reveal, /overflow:\s*visible/);
-  assert.match(js, /setTestConnectionButtonLabel\(ok \? 'online' : 'failed'\)/);
+test('a finished test swaps the glyph for a check or an alert icon, with no word on screen', () => {
+  assert.match(button, /class="settings-connection-test-result"[^>]*data-icon="check"/);
+  assert.match(button, /class="settings-connection-test-result"[^>]*data-icon="square-alert"/);
+  assert.match(css, /\.settings-connection-test-result \{[^}]*display: none/);
+  assert.match(css, /#testConnectionButton\.success \.settings-connection-test-icon,\s*#testConnectionButton\.error \.settings-connection-test-icon \{ display: none; \}/);
+  assert.match(css, /#testConnectionButton\.success \.settings-connection-test-result\[data-icon="check"\] \{ display: block; color: var\(--hermes-accent/);
+  assert.match(css, /#testConnectionButton\.error \.settings-connection-test-result\[data-icon="square-alert"\] \{ display: block; color: var\(--hermes-danger/);
+  assert.doesNotMatch(css, /\.settings-connection-test\.(is-testing|success|error) \.settings-connection-test-label/, 'the word never leaves sr-only');
   assert.match(js, /setTestConnectionButtonLabel\('idle'\)/);
+  assert.doesNotMatch(js, /setTestConnectionButtonLabel\(ok \?/);
 });
 
 test('a finished test writes its result under the Settings title, in the same line Save uses', () => {

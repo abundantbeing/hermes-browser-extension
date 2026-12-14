@@ -30612,7 +30612,6 @@ function connectionTestButtons() {
   return [els.testConnectionButton, els.startupTestConnectionButton].filter(Boolean);
 }
 
-// state: idle, testing, online or failed; the words come from the catalog.
 function setTestConnectionButtonLabel(state) {
   for (const button of connectionTestButtons()) {
     const target = button.querySelector('.settings-connection-test-label');
@@ -30669,7 +30668,7 @@ function flashTestConnectionResult(ok, { detail = '', isCurrent = () => true } =
     button.classList.add(ok ? 'success' : 'error');
     button.setAttribute('aria-busy', 'false');
   }
-  setTestConnectionButtonLabel(ok ? 'online' : 'failed');
+  setTestConnectionButtonLabel('idle');
   renderTestConnectionSignal(ok ? 'strong' : 'lost');
   if (isCurrent()) announceTestConnectionResult(ok, detail);
   testConnectionFlashTimer = setTimeout(() => {

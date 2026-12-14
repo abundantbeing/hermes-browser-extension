@@ -53,27 +53,19 @@ test('an edit while the test runs makes its result stale', () => {
   assert.equal(clock.start()(), true, 'a test started after the edit is current');
 });
 
-test('the button states come from the catalog and are translated in every locale', async () => {
+test('the button names only idle and testing, both from the catalog and translated in every locale', async () => {
   const english = await loadLocaleMessages('en');
+  assert.deepEqual(Object.keys(TEST_CONNECTION_LABEL_KEYS), ['idle', 'testing']);
   assert.equal(testConnectionButtonLabelKey('idle'), 'ui.test.984816fd');
   assert.equal(testConnectionButtonLabelKey('idle', { startup: true }), 'ui.test.connection.f7dafbab');
-  for (const state of ['testing', 'online', 'failed']) {
-    assert.equal(testConnectionButtonLabelKey(state, { startup: true }), TEST_CONNECTION_LABEL_KEYS[state]);
-  }
+  assert.equal(testConnectionButtonLabelKey('testing', { startup: true }), TEST_CONNECTION_LABEL_KEYS.testing);
   assert.equal(english[TEST_CONNECTION_LABEL_KEYS.testing], 'TESTING');
-  assert.equal(english[TEST_CONNECTION_LABEL_KEYS.online], 'ONLINE');
-  assert.equal(english[TEST_CONNECTION_LABEL_KEYS.failed], 'FAILED');
   for (const locale of SUPPORTED_LOCALES) {
     const catalog = await loadLocaleMessages(locale.id);
     for (const key of Object.values(TEST_CONNECTION_LABEL_KEYS)) {
-      assert.equal(typeof catalog[key], 'string', `${locale.id} ${key}`);
-      assert.ok(catalog[key].length > 0, `${locale.id} ${key}`);
+      assert.ok(typeof catalog[key] === 'string' && catalog[key].length > 0, locale.id + ' ' + key);
     }
-    if (locale.id !== 'en') {
-      for (const state of ['testing', 'online', 'failed']) {
-        assert.notEqual(catalog[TEST_CONNECTION_LABEL_KEYS[state]], english[TEST_CONNECTION_LABEL_KEYS[state]], `${locale.id} translates ${state}`);
-      }
-    }
+    if (locale.id !== 'en') assert.notEqual(catalog[TEST_CONNECTION_LABEL_KEYS.testing], english[TEST_CONNECTION_LABEL_KEYS.testing], locale.id + ' translates testing');
   }
 });
 
