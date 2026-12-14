@@ -4475,6 +4475,22 @@
     "message": "次のモデルソースのアドレスは無効です: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
   },
+  "runtime_settings_test_button_testing": {
+    "message": "テスト中",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
+  "runtime_settings_test_connected": {
+    "message": "接続できました。Hermesが応答しました。",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "接続テストに失敗しました: {detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
+  "runtime_settings_test_key_rejected": {
+    "message": "HermesがAPIキーを拒否しました (HTTP {status})。API_SERVER_KEY と一致しているか確認してください。",
+    "description": "Runtime interface message settings.test.key_rejected"
+  },
   "runtime_settings_transcript_auto": {
     "message": "自動",
     "description": "Runtime interface message settings.transcript.auto"

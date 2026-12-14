@@ -4475,6 +4475,22 @@
     "message": "Alamat sumber model ini tidak valid: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
   },
+  "runtime_settings_test_button_testing": {
+    "message": "MENGUJI",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
+  "runtime_settings_test_connected": {
+    "message": "Koneksi berfungsi. Hermes menjawab.",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "Uji koneksi gagal: {detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes menolak kunci API (HTTP {status}). Pastikan kunci itu sama dengan API_SERVER_KEY.",
+    "description": "Runtime interface message settings.test.key_rejected"
+  },
   "runtime_settings_transcript_auto": {
     "message": "Otomatis",
     "description": "Runtime interface message settings.transcript.auto"

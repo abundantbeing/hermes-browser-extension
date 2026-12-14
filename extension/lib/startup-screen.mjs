@@ -3,6 +3,7 @@
 // name and detail in the middle. sidepanel.js owns when the screen shows; this
 // module only paints it from deriveStartupView().
 
+import { startupDockTip } from './connection-test-result.mjs';
 import { createLogoVeil } from './startup-logo-veil.mjs';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -342,7 +343,7 @@ export function createStartupScreen({ root, meander, count, state, label, detail
           delete button.dataset.tip;
           continue;
         }
-        const tip = button.dataset.startupTitle || button.getAttribute('aria-label') || button.textContent.trim();
+        const tip = startupDockTip(button, button.dataset.startupTitle || button.getAttribute('aria-label') || button.textContent.trim());
         if (tip) button.dataset.tip = tip;
       } else if (button.dataset.startupTitle) {
         button.title = button.dataset.startupTitle;
