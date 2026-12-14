@@ -686,6 +686,7 @@ import {
 } from './lib/context-consent.mjs';
 import {
   SESSION_SURFACE_SOURCES,
+  foreignSessionSourceLabel,
   isSidePanelSessionId,
   requiresSessionOwnershipConfirmation,
   sessionOwnershipNotice,
@@ -22049,7 +22050,7 @@ function showSessionOwnershipNotice(session = {}, userText = '', turnAttachments
   const newButton = els.sessionOwnershipNotice.querySelector('[data-session-ownership-action="new-browser"]');
   if (newButton) newButton.textContent = notice.newChatLabel;
   const continueButton = els.sessionOwnershipNotice.querySelector('[data-session-ownership-action="continue"]');
-  if (continueButton) continueButton.textContent = notice.continueLabel;
+  if (continueButton) continueButton.textContent = t('ui.continue.here.in.panel');
   els.sessionOwnershipNotice.hidden = false;
   newButton?.focus();
 }
@@ -23880,18 +23881,8 @@ async function offerLegacySessionRecovery({ sessionId, resendText, resendAttachm
   }
   const plan = planSourceRefusalRecovery({ session: row, forkAdvertised: gatewayCapabilities.sessionFork === true });
   if (plan.kind === 'unrelated') return false;
-  const startNewChat = async () => {
-    try {
-      await beginHermesBrowserDraft();
-      await loadSessions({ quiet: true });
-      els.input?.focus?.({ preventScroll: true });
-      setStatus('ok', 'New Hermes Browser Extension draft', 'Saved when you send the first message.');
-      return true;
-    } catch (error) {
-      setStatus('error', 'Could not create session', error?.message || String(error), { translateDetail: false });
-      return false;
-    }
-  };
+  if (plan.kind === 'foreign') return offerForeignAppSessionRecovery(streamView, plan.source);
+  const startNewChat = startFreshBrowserDraft;
   const actions = [];
   if (plan.kind === 'fork') {
     actions.push({
@@ -23942,6 +23933,35 @@ async function offerLegacySessionRecovery({ sessionId, resendText, resendAttachm
     translateDetail: false,
   });
   return true;
+}
+
+function offerForeignAppSessionRecovery(streamView, source) {
+  const message = t('session.foreign_source', { source: foreignSessionSourceLabel({ source }) });
+  streamView.update(message);
+  streamView.node.appendChild(createSessionRecoveryActions({
+    document,
+    actions: [{ id: 'new-chat', label: t('session.legacy_new_chat'), run: startFreshBrowserDraft }],
+  }));
+  scrollMessageStreamToBottom();
+  setStatus('warn', t('session.foreign_source_title'), message, { translateTitle: false, translateDetail: false });
+  return true;
+}
+
+async function startFreshBrowserDraft() {
+  if (isBotModeEngaged()) {
+    openBotModeLeaveDialog();
+    return false;
+  }
+  try {
+    await beginHermesBrowserDraft();
+    await loadSessions({ quiet: true });
+    els.input?.focus?.({ preventScroll: true });
+    setStatus('ok', 'New Hermes Browser Extension draft', 'Saved when you send the first message.');
+    return true;
+  } catch (error) {
+    setStatus('error', 'Could not create session', error?.message || String(error), { translateDetail: false });
+    return false;
+  }
 }
 
 // A gateway still running pre-update code cannot be fixed from the panel's own

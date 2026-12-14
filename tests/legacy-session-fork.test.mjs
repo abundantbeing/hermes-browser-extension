@@ -6,12 +6,14 @@ import { parseHTML } from 'linkedom';
 import english from '../extension/lib/locales/en.mjs';
 import { normalizeGatewayCapabilities } from '../extension/lib/capabilities.mjs';
 import { encodeSessionId, normalizeHermesSessions } from '../extension/lib/common.mjs';
+import { foreignSessionSourceLabel } from '../extension/lib/session-ownership.mjs';
 import { hermesRequestError } from '../extension/lib/turn-recovery.mjs';
 import {
   LEGACY_FORKS_MAX,
   LEGACY_FORKS_STORAGE_KEY,
   continueInSessionCopy,
   createSessionRecoveryActions,
+  foreignAppSessionSource,
   isSessionSourceRefusal,
   legacySessionSource,
   planSourceRefusalRecovery,
@@ -76,6 +78,34 @@ test('only a session stored under a source the gate refuses is offered a copy', 
   assert.deepEqual(planSourceRefusalRecovery({ session: { session: { source: 'hermes_browser' } }, forkAdvertised: false }), { kind: 'new-chat', source: 'hermes_browser' });
   assert.equal(planSourceRefusalRecovery({ session: { session: { source: 'api_server' } }, forkAdvertised: true }).kind, 'unrelated');
   assert.equal(planSourceRefusalRecovery({ session: null, forkAdvertised: true }).kind, 'unrelated');
+});
+
+test('a chat that Hermes Desktop, the TUI or the CLI started gets a new chat, never a copy', () => {
+  assert.equal(foreignAppSessionSource({ session: { id: 'desk-1', source: 'local' } }), 'local');
+  assert.equal(foreignAppSessionSource({ id: 'desk-2', source: 'Desktop' }), 'desktop');
+  assert.equal(foreignAppSessionSource({ session: { id: 'cli-1', source: 'cli' } }), 'cli');
+  assert.equal(foreignAppSessionSource({ session: { id: 'x', source: 'api_server' } }), '');
+  assert.equal(foreignAppSessionSource({ session: { id: 'x', source: 'bot_room' } }), '');
+  assert.equal(foreignAppSessionSource({ session: { id: 'x', source: 'local', title: 'Bot Chat' } }), 'local');
+  assert.equal(foreignAppSessionSource({ session: { id: 'x', source: 'local', root_title: 'Bot Chat', title: 'Bot Chat #2' } }), 'local');
+  assert.equal(foreignAppSessionSource({ session: { id: 'x', source: 'bot_room', title: 'Bot Chat' } }), '');
+  assert.equal(foreignAppSessionSource({ session: { id: 'hermes-browser-extension-old', source: 'cli' } }), '');
+  assert.equal(foreignAppSessionSource({ session: { id: 'x', source: 'hermes_browser' } }), '');
+  assert.equal(foreignAppSessionSource(null), '');
+
+  assert.deepEqual(planSourceRefusalRecovery({ session: { session: { id: 'desk-1', source: 'local' } }, forkAdvertised: true }), { kind: 'foreign', source: 'local' });
+  assert.deepEqual(planSourceRefusalRecovery({ session: { session: { id: 'desk-1', source: 'gui' } }, forkAdvertised: false }), { kind: 'foreign', source: 'gui' });
+});
+
+test('the panel answers a refused Desktop chat with the new-chat offer and its own words', () => {
+  assert.match(source, /if \(plan\.kind === 'foreign'\) return offerForeignAppSessionRecovery\(streamView, plan\.source\);/);
+  const start = source.indexOf('function offerForeignAppSessionRecovery(');
+  const body = source.slice(start, source.indexOf('\n}\n', start));
+  assert.match(body, /t\('session\.foreign_source', \{ source: foreignSessionSourceLabel\(\{ source \}\) \}\)/);
+  assert.match(body, /t\('session\.foreign_source_title'\)/);
+  assert.doesNotMatch(body, /continueInSessionCopy|legacy_continue_copy/);
+  assert.match(english['session.foreign_source'], /started in \{source\}/);
+  assert.match(english['session.foreign_source'], /Your message is still in the box\./);
 });
 
 test('fork support comes from the gateway capabilities, not a guess', () => {
@@ -242,9 +272,9 @@ const helperSource = source.slice(
   source.indexOf("// A gateway still running pre-update code cannot be fixed from the panel's own"),
 );
 
-function panelHarness({ sessionRow, forkAdvertised = true, forkStatus = 201 }) {
+function panelHarness({ sessionRow, forkAdvertised = true, forkStatus = 201, botMode = false }) {
   const { document } = parseHTML('<body><div id="bubble"></div><textarea id="input"></textarea></body>');
-  const calls = { fetch: [], opened: [], asked: [], drafts: 0, statuses: [], messages: [] };
+  const calls = { fetch: [], opened: [], asked: [], drafts: 0, statuses: [], messages: [], leaveDialogs: 0 };
   const bubble = document.getElementById('bubble');
   const input = document.getElementById('input');
   input.value = 'my question';
@@ -270,13 +300,16 @@ function panelHarness({ sessionRow, forkAdvertised = true, forkStatus = 201 }) {
     openHermesSession: async (session) => { calls.opened.push(session); return true; },
     askHermes: async (text, files, options) => { calls.asked.push([text, files, options]); return true; },
     beginHermesBrowserDraft: async () => { calls.drafts += 1; return true; },
+    isBotModeEngaged: () => botMode,
+    openBotModeLeaveDialog: () => { calls.leaveDialogs += 1; },
     loadSessions: async () => {},
     renderAttachments() {},
     persistCurrentComposerDraft() {},
     scrollMessageStreamToBottom() {},
     addMessage: (role, text) => calls.messages.push([role, text]),
     setStatus: (...args) => calls.statuses.push(args),
-    t: (key) => english[key] || key,
+    t: (key, params = {}) => String(english[key] || key).replace(/\{(\w+)\}/g, (_, name) => params[name] ?? `{${name}}`),
+    foreignSessionSourceLabel,
     createSessionRecoveryActions,
     planSourceRefusalRecovery,
     continueInSessionCopy,
@@ -332,6 +365,77 @@ test('without an advertised fork the person is told the chat is old and offered 
   assert.equal(h.calls.drafts, 1);
   assert.equal(h.calls.fetch.some((call) => call[1].endsWith('/fork')), false, 'no fork is attempted');
   assert.equal(h.calls.asked.length, 0);
+});
+
+test('a refused Desktop chat is explained, keeps the draft and offers only a new chat, even with fork advertised', async () => {
+  const h = panelHarness({ sessionRow: { session: { id: 'desk-1', source: 'local' } }, forkAdvertised: true });
+  assert.equal(await h.context.offer({ ...args(h.streamView), sessionId: 'desk-1' }), true);
+  assert.equal(h.streamView.updated, english['session.foreign_source'].replace('{source}', 'Hermes Desktop / TUI / CLI'));
+  const buttons = [...h.bubble.querySelectorAll('button')];
+  assert.deepEqual(buttons.map((button) => button.textContent), ['Start a new chat']);
+  assert.equal(h.calls.statuses.at(-1)[0], 'warn');
+  assert.equal(h.calls.statuses.at(-1)[1], english['session.foreign_source_title']);
+  buttons[0].dispatchEvent(new h.context.document.defaultView.Event('click'));
+  await settle();
+  assert.equal(h.calls.drafts, 1);
+  assert.equal(h.calls.fetch.some((call) => call[1].endsWith('/fork')), false, 'a Desktop chat is never forked');
+  assert.equal(h.calls.asked.length, 0);
+  assert.equal(h.input.value, 'my question', 'the draft stays in the box');
+});
+
+test('a refused Desktop chat titled Bot Chat is explained, keeps the draft and is never forked or changed', async () => {
+  const h = panelHarness({ sessionRow: { session: { id: 'desk-bot', source: 'local', title: 'Bot Chat' } }, forkAdvertised: true });
+  assert.equal(await h.context.offer({ ...args(h.streamView), sessionId: 'desk-bot' }), true);
+  assert.equal(h.streamView.updated, english['session.foreign_source'].replace('{source}', 'Hermes Desktop / TUI / CLI'));
+  const buttons = [...h.bubble.querySelectorAll('button')];
+  assert.deepEqual(buttons.map((button) => button.textContent), ['Start a new chat']);
+  buttons[0].dispatchEvent(new h.context.document.defaultView.Event('click'));
+  await settle();
+  assert.equal(h.calls.drafts, 1);
+  assert.deepEqual(h.calls.fetch.filter((call) => call[0] !== 'GET'), [], 'nothing is sent to the original chat');
+  assert.equal(h.calls.fetch.some((call) => call[1].endsWith('/fork')), false);
+  assert.equal(h.calls.asked.length, 0);
+  assert.equal(h.input.value, 'my question', 'the draft stays in the box');
+});
+
+test('in Bot Mode, Start a new chat asks to leave Bot Mode instead of opening a chat behind the bot', async () => {
+  const h = panelHarness({ sessionRow: { session: { id: 'desk-bot', source: 'local', title: 'Bot Chat' } }, botMode: true });
+  assert.equal(await h.context.offer({ ...args(h.streamView), sessionId: 'desk-bot' }), true);
+  const [button] = h.bubble.querySelectorAll('button');
+  button.dispatchEvent(new h.context.document.defaultView.Event('click'));
+  await settle();
+  assert.equal(h.calls.leaveDialogs, 1);
+  assert.equal(h.calls.drafts, 0, 'no regular chat is opened while the bot is still showing');
+  assert.equal(button.disabled, false, 'the offer stays usable if the person stays in Bot Mode');
+  assert.equal(h.input.value, 'my question');
+});
+
+test('the lint rule keeps the Bot Chat title out of the other-app check', async () => {
+  const { ESLint } = await import('eslint');
+  const [result] = await new ESLint().lintText(
+    "const BOT_CHAT_TITLE = 'Bot Chat';\nexport function foreignAppSessionSource(row) { return row.title === BOT_CHAT_TITLE ? '' : row.source; }\n",
+    { filePath: 'extension/lib/lint-probe.mjs' },
+  );
+  assert.equal(result.messages.filter((message) => message.ruleId === 'no-restricted-syntax').length, 1);
+});
+
+test('the lint rule sends a recovery offer through the Bot Mode-aware new-chat helper', async () => {
+  const { ESLint } = await import('eslint');
+  const lint = async (code) => {
+    const [result] = await new ESLint().lintText(code, { filePath: 'extension/lib/lint-probe.mjs' });
+    return result.messages.filter((message) => message.ruleId === 'no-restricted-syntax').length;
+  };
+  assert.equal(await lint('export async function offerThingRecovery(beginHermesBrowserDraft) { await beginHermesBrowserDraft(); }\n'), 1);
+  assert.equal(await lint('export async function offerThingRecovery(startFreshBrowserDraft) { await startFreshBrowserDraft(); }\n'), 0);
+});
+
+test('a refused cron or Telegram chat is named for where it started, not as a Desktop chat', async () => {
+  for (const [source, label] of [['cron', 'Cron'], ['telegram', 'Telegram']]) {
+    const h = panelHarness({ sessionRow: { session: { id: `${source}-1`, source } }, forkAdvertised: true });
+    assert.equal(await h.context.offer({ ...args(h.streamView), sessionId: `${source}-1` }), true);
+    assert.match(h.streamView.updated, new RegExp(`started in ${label}\\.`));
+    assert.doesNotMatch(h.streamView.updated, /Hermes Desktop/);
+  }
 });
 
 test('a failed fork says so, sends nothing and leaves the offer available', async () => {

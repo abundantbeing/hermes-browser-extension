@@ -4111,6 +4111,14 @@
     "message": "{title}의 세션 ID 복사",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "이 채팅은 {source}에서 시작되었습니다. Hermes가 패널에서 보낸 이 메시지를 거부하여 메시지가 전송되지 않았습니다. 계속하려면 여기서 새 채팅을 시작하세요. 메시지는 입력란에 그대로 있습니다.",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "다른 Hermes 앱의 채팅입니다",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "사본에서 계속",
     "description": "Runtime interface message session.legacy_continue_copy"
@@ -5742,6 +5750,10 @@
   "runtime_ui_continue_here": {
     "message": "여기서 계속",
     "description": "Runtime interface message ui.continue.here"
+  },
+  "runtime_ui_continue_here_in_panel": {
+    "message": "여기 패널에서 계속",
+    "description": "Runtime interface message ui.continue.here.in.panel"
   },
   "runtime_ui_control_the_field_launcher_and_where_assist_runs_by_default": {
     "message": "필드 런처와 Assist의 기본 실행 위치를 제어합니다.",
