@@ -4111,6 +4111,14 @@
     "message": "Copiar ID da sessão para {title}",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "Este chat foi iniciado em {source}. O Hermes recusou esta mensagem do painel, então sua mensagem não foi enviada. Inicie um novo chat aqui para continuar. Sua mensagem ainda está na caixa.",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "O chat pertence a outro app do Hermes",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "Continuar em uma cópia",
     "description": "Runtime interface message session.legacy_continue_copy"
@@ -4474,6 +4482,22 @@
   "runtime_settings_save_sources_invalid": {
     "message": "Estes endereços de fontes de modelos não são válidos: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
+  },
+  "runtime_settings_test_button_testing": {
+    "message": "TESTANDO",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
+  "runtime_settings_test_connected": {
+    "message": "A conexão funciona. O Hermes respondeu.",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "O teste de conexão falhou: {detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
+  "runtime_settings_test_key_rejected": {
+    "message": "O Hermes recusou a chave de API (HTTP {status}). Verifique se ela corresponde a API_SERVER_KEY.",
+    "description": "Runtime interface message settings.test.key_rejected"
   },
   "runtime_settings_transcript_auto": {
     "message": "Automático",
@@ -5726,6 +5750,10 @@
   "runtime_ui_continue_here": {
     "message": "Continuar aqui",
     "description": "Runtime interface message ui.continue.here"
+  },
+  "runtime_ui_continue_here_in_panel": {
+    "message": "Continuar aqui no painel",
+    "description": "Runtime interface message ui.continue.here.in.panel"
   },
   "runtime_ui_control_the_field_launcher_and_where_assist_runs_by_default": {
     "message": "Controle o iniciador de campo e onde o Assist é executado por padrão.",

@@ -4111,6 +4111,14 @@
     "message": "{title} के लिए सत्र आईडी कॉपी करें",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "यह चैट {source} में शुरू हुई थी। Hermes ने पैनल से यह संदेश अस्वीकार कर दिया, इसलिए आपका संदेश नहीं भेजा गया। आगे बढ़ने के लिए यहाँ नई चैट शुरू करें। आपका संदेश अभी भी बॉक्स में है।",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "चैट किसी दूसरे Hermes ऐप की है",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "प्रति में जारी रखें",
     "description": "Runtime interface message session.legacy_continue_copy"
@@ -4474,6 +4482,22 @@
   "runtime_settings_save_sources_invalid": {
     "message": "ये मॉडल स्रोत पते मान्य नहीं हैं: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
+  },
+  "runtime_settings_test_button_testing": {
+    "message": "जाँच हो रही है",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
+  "runtime_settings_test_connected": {
+    "message": "कनेक्शन काम कर रहा है। Hermes ने जवाब दिया।",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "कनेक्शन टेस्ट विफल रहा: {detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes ने API कुंजी अस्वीकार कर दी (HTTP {status})। जाँचें कि यह API_SERVER_KEY से मेल खाती है।",
+    "description": "Runtime interface message settings.test.key_rejected"
   },
   "runtime_settings_transcript_auto": {
     "message": "स्वचालित",
@@ -5726,6 +5750,10 @@
   "runtime_ui_continue_here": {
     "message": "यहां जारी रखें",
     "description": "Runtime interface message ui.continue.here"
+  },
+  "runtime_ui_continue_here_in_panel": {
+    "message": "यहाँ पैनल में जारी रखें",
+    "description": "Runtime interface message ui.continue.here.in.panel"
   },
   "runtime_ui_control_the_field_launcher_and_where_assist_runs_by_default": {
     "message": "फ़ील्ड लॉन्चर को नियंत्रित करें और जहां असिस्ट डिफ़ॉल्ट रूप से चलता है।",

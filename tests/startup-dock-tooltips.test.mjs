@@ -44,7 +44,7 @@ test('Connect keeps "Connect to Hermes" as its accessible name and has no duplic
 
 test('the startup dock drops the tooltip on labelled buttons and keeps it on icon buttons', () => {
   const screen = readFileSync(new URL('../extension/lib/startup-screen.mjs', import.meta.url), 'utf8');
-  assert.match(screen, /if \(hasVisibleLabel\(button\)\) \{\s*delete button\.dataset\.tip;\s*continue;\s*\}\s*const tip = button\.dataset\.startupTitle \|\| button\.getAttribute\('aria-label'\)/);
+  assert.match(screen, /if \(hasVisibleLabel\(button\)\) \{\s*delete button\.dataset\.tip;\s*continue;\s*\}\s*const tip = startupDockTip\(button, button\.dataset\.startupTitle \|\| button\.getAttribute\('aria-label'\)/);
   assert.equal(hasVisibleLabel({ childNodes: [{ nodeType: 3, textContent: '  ' }] }), false);
   assert.equal(hasVisibleLabel({ childNodes: [{ nodeType: 3, textContent: 'Go' }] }), true);
   const hidden = { nodeType: 1, tagName: 'SPAN', classList: { contains: () => false }, getAttribute: (n) => (n === 'aria-hidden' ? 'true' : null), textContent: 'x' };
