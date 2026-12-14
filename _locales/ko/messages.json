@@ -4483,6 +4483,22 @@
     "message": "다음 모델 소스 주소가 올바르지 않습니다: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
   },
+  "runtime_settings_test_button_testing": {
+    "message": "테스트 중",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
+  "runtime_settings_test_connected": {
+    "message": "연결이 정상입니다. Hermes가 응답했습니다.",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "연결 테스트에 실패했습니다: {detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes가 API 키를 거부했습니다 (HTTP {status}). API_SERVER_KEY와 일치하는지 확인하세요.",
+    "description": "Runtime interface message settings.test.key_rejected"
+  },
   "runtime_settings_transcript_auto": {
     "message": "자동",
     "description": "Runtime interface message settings.transcript.auto"

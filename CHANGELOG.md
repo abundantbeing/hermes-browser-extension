@@ -19,6 +19,8 @@
 
 ### Fixed
 
+- **Test connection fails on a wrong API key, and shows its result as an icon.** Hermes answers /health without a key, so Settings > Test connection used to pass with any key. It now also asks /v1/models, which Hermes guards with the key, and a refused key fails with the reason. The button stays icon-only: a check or an alert replaces the signal glyph for a moment, and hovering the button shows what the test found. ([#217](https://github.com/abundantbeing/hermes-browser-extension/pull/217))
+
 - **Chats from Hermes Desktop, the TUI and the CLI continue in the panel.** Hermes takes new messages in those chats only over its Web socket, the connection Desktop itself uses, and the panel opened them over the REST API, which refuses them. The panel now opens such a chat over the Hermes Web socket whenever it can reach it, so you keep chatting where you left off. When no socket is reachable, the chat opens over REST as before.
 
 - **A chat another Hermes app started says why a message did not go through.** Where the panel has no Hermes Web socket to reach, for example a remote gateway connected with only an API key, Hermes refuses a message from the panel in a chat that Hermes Desktop, the TUI, the CLI, cron or a messaging app started, and the panel showed a bare permission error. It now names where the chat started, keeps your message in the box, and offers **Start a new chat**, which first asks to leave Bot Mode when a bot is open. It never offers to copy such a chat. The session list and the ownership notice name these chats the same way (Hermes Desktop, TUI, CLI, Cron, Bot Room) in place of "Local", "Gui" or "another Hermes surface".

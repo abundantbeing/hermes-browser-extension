@@ -4483,6 +4483,22 @@
     "message": "Diese Modellquellen-Adressen sind ungültig: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
   },
+  "runtime_settings_test_button_testing": {
+    "message": "TEST LÄUFT",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
+  "runtime_settings_test_connected": {
+    "message": "Die Verbindung funktioniert. Hermes hat geantwortet.",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "Verbindungstest fehlgeschlagen: {detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes hat den API-Schlüssel abgelehnt (HTTP {status}). Prüfe, ob er mit API_SERVER_KEY übereinstimmt.",
+    "description": "Runtime interface message settings.test.key_rejected"
+  },
   "runtime_settings_transcript_auto": {
     "message": "Automatisch",
     "description": "Runtime interface message settings.transcript.auto"

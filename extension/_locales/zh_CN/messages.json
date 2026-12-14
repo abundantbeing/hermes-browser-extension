@@ -4483,6 +4483,22 @@
     "message": "以下模型来源地址无效：{sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
   },
+  "runtime_settings_test_button_testing": {
+    "message": "测试中",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
+  "runtime_settings_test_connected": {
+    "message": "连接正常，Hermes 已响应。",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "连接测试失败：{detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes 拒绝了 API 密钥（HTTP {status}）。请检查它是否与 API_SERVER_KEY 一致。",
+    "description": "Runtime interface message settings.test.key_rejected"
+  },
   "runtime_settings_transcript_auto": {
     "message": "自动",
     "description": "Runtime interface message settings.transcript.auto"
