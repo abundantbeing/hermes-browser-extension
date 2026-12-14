@@ -283,3 +283,26 @@ test('a Thinking, effort or Fast pick on a Desktop chat stays pending with no wr
   await optionPick(writable, 'api-1');
   assert.equal(modelWrites(writable).length, 1, 'an API chat still gets its options written');
 });
+
+test('a send whose pick changed during the ownership read locks the newer pick, with no new message', async () => {
+  let reads = 0;
+  const tab = panel({
+    sessionId: 'api-4',
+    sessions: [],
+    lockAnswer: ACCEPTED,
+    rowAnswer: (context) => {
+      reads += 1;
+      if (reads === 2) context.modelSelectionVersion += 1;
+      return { status: 200, body: { session: { id: 'api-4', source: 'api_server' } } };
+    },
+  });
+  assert.equal(await tab.context.ensureActiveSessionModelLockOrThrow(), true);
+  assert.equal(modelWrites(tab).length, 1, 'only the newer pick is written');
+  assert.equal(tab.statuses.some((status) => status.kind === 'error'), false);
+});
+
+test('an unreadable chat stops the model write with the existing model lock error', async () => {
+  const tab = panel({ sessionId: 'api-5', sessions: [], lockAnswer: ACCEPTED, rowAnswer: { status: 503, body: {} } });
+  await assert.rejects(tab.context.requestSessionModelLock(GROK, { sessionId: 'api-5' }), /Hermes model lock failed \(503\)/);
+  assert.deepEqual(modelWrites(tab), []);
+});
