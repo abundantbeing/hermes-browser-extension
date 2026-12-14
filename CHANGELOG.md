@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- **Sending into a chat another Hermes app started no longer changes that chat's model.** Hermes refuses a message from the panel in a chat that Hermes Desktop, the TUI, the CLI, cron or a messaging app started, but the panel first saved its own model choice into that chat, so the chat could open in the other app with a different model. The panel now leaves the model of such chats alone, both when you send and when you pick a model.
+
 - **A steer Hermes did not get to use comes back to the composer.** On a REST connection, a steer sent while Hermes was working could be left unused when the turn ended, and the panel dropped it without a word even though its status line promised the text would return. Hermes hands that text back when the turn ends, and the panel now puts it back in the composer with a note, so you can send it again.
 
 ## [0.4.2] - 2026-12-02
