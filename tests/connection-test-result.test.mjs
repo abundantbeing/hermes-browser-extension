@@ -63,9 +63,9 @@ test('the button names only idle and testing, both from the catalog and translat
   for (const locale of SUPPORTED_LOCALES) {
     const catalog = await loadLocaleMessages(locale.id);
     for (const key of Object.values(TEST_CONNECTION_LABEL_KEYS)) {
-      assert.ok(typeof catalog[key] === 'string' && catalog[key].length > 0, locale.id + ' ' + key);
+      assert.ok(typeof catalog[key] === 'string' && catalog[key].length > 0, `${locale.id} ${key}`);
     }
-    if (locale.id !== 'en') assert.notEqual(catalog[TEST_CONNECTION_LABEL_KEYS.testing], english[TEST_CONNECTION_LABEL_KEYS.testing], locale.id + ' translates testing');
+    if (locale.id !== 'en') assert.notEqual(catalog[TEST_CONNECTION_LABEL_KEYS.testing], english[TEST_CONNECTION_LABEL_KEYS.testing], `${locale.id} translates testing`);
   }
 });
 
@@ -95,7 +95,7 @@ test('a key Hermes refuses on an authenticated route fails the test; other answe
 
 test('Test connection checks the API key on /v1/models, since /health answers without one', () => {
   const run = fnBody('testConnection');
-  const probe = run.match(/if \(!dashboardAttached && hermesGatewayKey\(\)\) \{[\s\S]*?\n    \}\n/)?.[0] || '';
+  const probe = run.match(/if \(!dashboardAttached && hermesGatewayKey\(\)\) \{[\s\S]*?\n {4}\}\n/)?.[0] || '';
   assert.match(probe, /apiFetch\('\/v1\/models', \{ method: 'GET', cache: 'no-store' \}\)\.catch\(\(\) => null\)/);
   assert.match(probe, /apiKeyProbeVerdict\(keyProbe\.status\) === 'rejected'/);
   assert.match(probe, /failureDetail = t\('settings\.test\.key_rejected', \{ status: keyProbe\.status \}\)/);
