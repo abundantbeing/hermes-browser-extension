@@ -83,3 +83,10 @@ test('the startup Test connection button shows the same result icons and keeps t
   assert.match(tip, /startupButton\?\.dataset\.tip\) startupButton\.dataset\.tip = text \|\| t\(testConnectionButtonLabelKey\('idle', \{ startup: true \}\)\)/);
   assert.match(js, /if \(button\.dataset\.tip\) button\.dataset\.tip = testConnectionTipText \|\| nextLabel;/, 'the flash reset keeps the result in the tip');
 });
+
+test('a long result wraps inside the panel in the startup dock tooltip', () => {
+  const rule = css.match(/\.startup-actions #startupTestConnectionButton\[data-tip\]::after \{([^}]*)\}/)?.[1] || '';
+  assert.match(rule, /max-width: min\(280px, calc\(100vw - 96px\)\)/);
+  assert.match(rule, /white-space: normal/);
+  assert.match(rule, /overflow-wrap: anywhere/);
+});

@@ -1503,6 +1503,12 @@ body.startup-active .topbar {
 }
 .startup-actions [data-tip]:hover::after,
 .startup-actions [data-tip]:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+.startup-actions #startupTestConnectionButton[data-tip]::after {
+  width: max-content;
+  max-width: min(280px, calc(100vw - 96px));
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 body.startup-active .startup-actions #settingsButton {
   display: grid;
   place-items: center;
