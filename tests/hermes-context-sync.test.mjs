@@ -149,3 +149,18 @@ test('the bundled snapshot carries the windows Hermes main ships for new models'
   ];
   assert.deepEqual(normalizeHermesModels(rows, rows[0].id).map(model => model.contextTokens), [1000000, 1050000, 1000000, 900000]);
 });
+
+test('model ids match Hermes keys the way Hermes does: dotted versions and boundary families', () => {
+  const registry = parseHermesContextRegistry(`
+DEFAULT_CONTEXT_LENGTHS = {"glm-5.3": 1048576, "glm": 128000, "solar-pro3": 131072, "solar-mini": 32768, "solar-": 524288}
+_BOUNDARY_MATCHED_KEY_PREFIXES = ("solar-",)
+`);
+  assert.deepEqual(registry.boundaryPrefixes, ['solar-']);
+  const window = id => contextFromHermesRegistry({ id }, registry);
+  assert.equal(window('z-ai/glm-5-3'), 1048576);
+  assert.equal(window('glm-5.3'), 1048576);
+  assert.equal(window('upstage/solar-pro-3'), 131072);
+  assert.equal(window('solar-mini'), 32768);
+  assert.equal(window('solar-mini4'), 524288);
+  assert.equal(window('glm-4'), 128000);
+});

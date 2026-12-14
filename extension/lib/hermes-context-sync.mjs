@@ -51,6 +51,7 @@ export function parseHermesContextRegistry(source) {
   const fallback = Number(/^CONTEXT_PROBE_TIERS\s*=\s*\[\s*(\d[\d_]*)/m.exec(source)?.[1]?.replaceAll('_', ''));
   return {
     defaults,
+    boundaryPrefixes: stringList(assignment(source, '_BOUNDARY_MATCHED_KEY_PREFIXES', '\\(', ')')),
     codex: numericTable(source, '_CODEX_OAUTH_CONTEXT_FALLBACK'),
     eligibleBases,
     snapshotBases,
@@ -68,8 +69,20 @@ function keySpecificity(key = '') {
   return (versioned ? 1_000 : 0) + String(key).length;
 }
 
-function longest(table, value) {
-  const key = Object.keys(table).sort((left, right) => keySpecificity(right) - keySpecificity(left)).find(key => value.includes(key));
+function escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function keyMatches(key, value, boundaryPrefixes) {
+  if (!boundaryPrefixes.some(prefix => key.startsWith(prefix))) return value.includes(key) || value.replaceAll('.', '-').includes(key.replaceAll('.', '-'));
+  const generation = new RegExp(`((?:${boundaryPrefixes.map(escapeRegExp).join('|')})[a-z]+)-(\\d{1,2})(?=[-:.@]|$)`, 'g');
+  const folded = value.replace(generation, '$1$2');
+  if (key.endsWith('-')) return new RegExp(`^${escapeRegExp(key)}[a-z]`).test(folded.split('/').pop());
+  return new RegExp(`${escapeRegExp(key)}(?:[-:.@]|$)`).test(folded);
+}
+
+function longest(table, value, boundaryPrefixes = []) {
+  const key = Object.keys(table).sort((left, right) => keySpecificity(right) - keySpecificity(left)).find(key => keyMatches(key, value, boundaryPrefixes));
   return key ? table[key] : 0;
 }
 
@@ -82,14 +95,14 @@ export function contextFromHermesRegistry(model = {}, data = registry) {
     const variant = bare.endsWith(data.suffix);
     const base = variant ? bare.slice(0, -data.suffix.length) : bare;
     const eligible = data.eligibleBases.includes(base) || data.snapshotBases.some(key => base.startsWith(key + '-') && /^\d{4}-\d{2}-\d{2}$/.test(base.slice(key.length + 1)));
-    const advertised = longest(data.codex, base);
+    const advertised = longest(data.codex, base, data.boundaryPrefixes);
     if (!variant || !advertised) return advertised;
     const ceiling = Number(model.max_context_window || model.maxContextWindow || 0);
     if (ceiling > 0) return Math.max(advertised, Math.min(data.cap, ceiling));
     return eligible && advertised >= data.floor && advertised < data.cap ? data.cap : advertised;
   }
   // Legacy display aliases only fill gaps; exact Agent keys win conflicts.
-  return longest({ ...DISPLAY_CONTEXT_ALIASES, ...data.defaults }, identity);
+  return longest({ ...DISPLAY_CONTEXT_ALIASES, ...data.defaults }, identity, data.boundaryPrefixes);
 }
 
 function tokenTable(value) {
@@ -98,7 +111,7 @@ function tokenTable(value) {
 
 function validRegistry(value) {
   return Boolean(value) && tokenTable(value.defaults) && Object.keys(value.defaults).length > 0 && tokenTable(value.codex)
-    && ['eligibleBases', 'snapshotBases'].every(key => Array.isArray(value[key]) && value[key].every(s => typeof s === 'string'))
+    && ['eligibleBases', 'snapshotBases', 'boundaryPrefixes'].every(key => Array.isArray(value[key]) && value[key].every(s => typeof s === 'string'))
     && typeof value.suffix === 'string' && value.suffix.length > 0
     && ['cap', 'floor', 'fallback'].every(key => Number.isFinite(value[key]) && value[key] > 0 && value[key] <= MAX_TOKENS);
 }

@@ -137,6 +137,9 @@ export default Object.freeze({
     "mimo-v2-flash": 262144,
     "zai-org/GLM-5": 202752
   },
+  "boundaryPrefixes": [
+    "solar-"
+  ],
   "codex": {
     "gpt-6.2-astra": 272000,
     "gpt-6.2-sol": 500000,
