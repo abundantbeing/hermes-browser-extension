@@ -116,89 +116,84 @@ function replaceWithContent(target, body) {
 
 function readRecord(file) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); }
-  catch (error) { if (error.code === 'ENOENT' || error instanceof SyntaxError) return null; throw error; }
+  catch (error) { if (error.code === 'ENOENT') return null; if (error instanceof SyntaxError) return {}; throw error; }
 }
 
-export function takeOverDeadGuard(guard, judged) {
-  const stolen = stagedPath(guard);
-  try { fs.renameSync(guard, stolen); }
-  catch (error) { if (error.code === 'ENOENT') return; throw error; }
-  try {
-    const taken = readRecord(stolen);
-    if (taken?.token === judged?.token && taken?.pid === judged?.pid) return;
-    try { fs.linkSync(stolen, guard); }
-    catch (error) {
-      if (error.code === 'EEXIST') throw new Error('Review lock recovery was contended; refusing to run');
-      throw error;
-    }
-  } finally { fs.rmSync(stolen, { force: true }); }
+const OWNER_TOKEN = /^[A-Za-z0-9-]{1,64}$/;
+const CLAIM_DEPTH = 8;
+
+function validOwner(owner) {
+  return Number.isSafeInteger(owner?.pid) && owner.pid > 0 && typeof owner.token === 'string' && OWNER_TOKEN.test(owner.token);
 }
 
-export function removeOwnedFile(file, token) {
+function ownerAlive(owner) {
+  if (!validOwner(owner)) return false;
+  try { process.kill(owner.pid, 0); return true; } catch (probe) { return probe.code !== 'ESRCH'; }
+}
+
+function removeIfOwned(file, token) {
   const owner = readRecord(file);
   if (owner?.token === token && owner.pid === process.pid) fs.rmSync(file, { force: true });
 }
 
-export function acquireReviewLock(filename) {
+function removeClaims(claims) {
+  for (const claim of [...claims].reverse()) fs.rmSync(claim, { force: true });
+}
+
+export function reclaimDeadOwner(lock, deadToken, record) {
+  if (!OWNER_TOKEN.test(deadToken)) throw new Error('Review lock owner invalid');
+  const chain = [deadToken];
+  const claims = [];
+  for (;;) {
+    if (chain.length > CLAIM_DEPTH) throw new Error('Review lock recovery left too many dead claims; refusing to run');
+    const claim = `${lock}.reclaim.${chain.join('.')}`;
+    try {
+      createWithContent(claim, record);
+      claims.push(claim);
+      break;
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+    }
+    const holder = readRecord(claim);
+    if (holder === null) return 'lost';
+    if (ownerAlive(holder)) return 'wait';
+    if (!validOwner(holder)) throw new Error('Review lock claim invalid');
+    claims.push(claim);
+    chain.push(holder.token);
+  }
+  try {
+    if (readRecord(lock)?.token !== deadToken) return 'lost';
+    replaceWithContent(lock, record);
+    return 'replaced';
+  } finally {
+    removeClaims(claims);
+  }
+}
+
+export function acquireReviewLock(filename, { waitMs = 15_000 } = {}) {
   fs.mkdirSync(path.dirname(filename), { recursive: true });
   const lock = `${filename}.lock`;
   const token = crypto.randomUUID();
   const ownerRecord = () => JSON.stringify({ pid: process.pid, token, started: new Date().toISOString() });
-  const release = () => {
-    try {
-      const owner = JSON.parse(fs.readFileSync(lock, 'utf8'));
-      if (owner.token === token && owner.pid === process.pid) fs.unlinkSync(lock);
-    } catch (error) { if (error.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error; }
-  };
-  try {
-    createWithContent(lock, ownerRecord());
-    return release;
-  } catch (error) {
-    if (error.code !== 'EEXIST') throw error;
-  }
-  const guard = `${lock}.reclaim`;
+  const release = () => removeIfOwned(lock, token);
   const spin = () => { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5); };
-  const deadline = Date.now() + 15_000;
+  const deadline = Date.now() + waitMs;
   for (;;) {
     try {
-      createWithContent(guard, ownerRecord());
-      break;
-    } catch (guardError) {
-      if (guardError.code !== 'EEXIST') throw guardError;
-      if (Date.now() >= deadline) throw new Error('Review lock recovery timed out waiting for the reclaim guard');
-      if (!fs.existsSync(lock)) {
-        try {
-          createWithContent(lock, ownerRecord());
-          return release;
-        } catch (lockError) {
-          if (lockError.code === 'EEXIST') { spin(); continue; }
-          throw lockError;
-        }
-      }
-      let guardOwner = null;
-      try { guardOwner = JSON.parse(fs.readFileSync(guard, 'utf8')); } catch { guardOwner = null; }
-      let guardAlive = false;
-      if (Number.isSafeInteger(guardOwner?.pid) && guardOwner.pid > 0) {
-        try { process.kill(guardOwner.pid, 0); guardAlive = true; } catch (probe) { guardAlive = probe.code !== 'ESRCH'; }
-      }
-      if (guardAlive) { spin(); continue; }
-      takeOverDeadGuard(guard, guardOwner);
+      createWithContent(lock, ownerRecord());
+      return release;
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
     }
+    const owner = readRecord(lock);
+    if (owner === null) continue;
+    if (!validOwner(owner)) throw new Error('Review lock owner invalid');
+    if (ownerAlive(owner)) throw new Error('Review watcher is already running');
+    const outcome = reclaimDeadOwner(lock, owner.token, ownerRecord());
+    if (outcome === 'replaced') return release;
+    if (Date.now() >= deadline) throw new Error('Review lock recovery timed out waiting for another reclaimer');
+    spin();
   }
-  let failure = null;
-  try {
-    const owner = JSON.parse(fs.readFileSync(lock, 'utf8'));
-    if (!Number.isSafeInteger(owner.pid) || owner.pid < 1) throw new Error('Review lock owner invalid');
-    let alive = true;
-    try { process.kill(owner.pid, 0); } catch (probe) { if (probe.code === 'ESRCH') alive = false; }
-    if (alive) throw new Error('Review watcher is already running');
-    replaceWithContent(lock, ownerRecord());
-  } catch (error) { failure = error; }
-  finally {
-    try { removeOwnedFile(guard, token); } catch (e) { if (!failure) failure = e; }
-  }
-  if (failure) throw failure;
-  return release;
 }
 
 export function selectReviewTargets(targets, state, { now = Date.now(), limit, signature, shouldReview }) {
