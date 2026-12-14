@@ -11372,7 +11372,10 @@ async function syncSessionModelOptions({
     return { state: 'pending' };
   }
   const supportsLock = Boolean(gatewayCapabilities?.sessionModelLock || gatewayCapabilities?.endpoints?.session_model_lock);
-  if (sessionBelongsToAnotherApp(sessionId)) return { state: 'pending' };
+  if (supportsLock && await sessionIsOwnedByAnotherApp(sessionId).catch(() => false)) {
+    return optionVersion === modelOptionSelectionVersion && sessionId === settings.sessionId ? { state: 'pending' } : { state: 'stale' };
+  }
+  if (optionVersion !== modelOptionSelectionVersion || sessionId !== settings.sessionId) return { state: 'stale' };
   if (!supportsLock) {
     setStatus('warn', 'Hermes model options pending', 'The connected runtime will receive these options on the next turn, but does not expose an acknowledgement endpoint.');
     return { state: 'pending' };
@@ -11404,6 +11407,7 @@ async function syncSessionModelOptions({
   } catch (error) {
     if (optionVersion !== modelOptionSelectionVersion) return { state: 'stale' };
     if (sessionId !== settings.sessionId) return { state: 'stale' };
+    if (error?.code === 'stale_pick') return { state: 'stale' };
     if (error?.code === 'foreign_session') return { state: 'pending' };
     if (keepDraftModelPickPending(error, sessionId, { detail: 'Thinking, effort, and Fast mode' })) return { state: 'pending' };
     return rollBackModelOptionPick(error, { previousOptions, previousPreferredModelOptions, previousSessionModelOptionBindings });
@@ -11775,9 +11779,15 @@ function applySelectedModel(selectedId, { persist = true, keepOpen = false } = {
 
 async function requestSessionModelLock(selected = currentSelectedModel(), { sessionId = settings.sessionId } = {}) {
   if (!sessionId) throw new Error('No active Hermes session for model lock.');
+  const pickedFor = modelLockPickIdentity();
   if (await sessionIsOwnedByAnotherApp(sessionId)) {
     const error = new Error('This chat belongs to another Hermes app, so its model is left as it is.');
     error.code = 'foreign_session';
+    throw error;
+  }
+  if (modelLockPickIdentity() !== pickedFor) {
+    const error = new Error('A newer model choice or connection replaced this one before it was saved.');
+    error.code = 'stale_pick';
     throw error;
   }
   const response = await apiFetch(`/api/sessions/${encodeSessionId(sessionId)}/model`, {
@@ -11803,6 +11813,17 @@ async function requestSessionModelLock(selected = currentSelectedModel(), { sess
 function sessionBelongsToAnotherApp(sessionId = settings.sessionId) {
   const id = String(sessionId || '').trim();
   return Boolean(id) && sessionOwnedByAnotherApp(availableSessions.find((session) => session.id === id));
+}
+
+function modelLockPickIdentity() {
+  return JSON.stringify([
+    modelSelectionVersion,
+    modelOptionSelectionVersion,
+    settings.connectionTransport,
+    settings.gatewayUrl,
+    settings.activeProfile,
+    settings.sessionId,
+  ]);
 }
 
 async function sessionIsOwnedByAnotherApp(sessionId) {
@@ -11998,7 +12019,10 @@ async function syncSessionModelLock(selected, { previousId = '', previousBinding
     return { state: 'pending', payload: null };
   }
   const supportsLock = Boolean(gatewayCapabilities?.sessionModelLock || gatewayCapabilities?.endpoints?.session_model_lock);
-  if (sessionBelongsToAnotherApp()) return { state: 'pending', payload: null };
+  if (supportsLock && settings.sessionId && await sessionIsOwnedByAnotherApp(viewedId).catch(() => false)) {
+    return isCurrent() ? { state: 'pending', payload: null } : { state: 'stale' };
+  }
+  if (!isCurrent()) return { state: 'stale' };
   if (!supportsLock || !settings.sessionId) {
     setStatus(
       'warn',
@@ -12036,6 +12060,7 @@ async function syncSessionModelLock(selected, { previousId = '', previousBinding
     return { state: 'pending', payload };
   } catch (error) {
     if (!isCurrent()) return { state: 'stale' };
+    if (error?.code === 'stale_pick') return { state: 'stale' };
     if (error?.code === 'foreign_session') return { state: 'pending', payload: null };
     if (keepDraftModelPickPending(error, settings.sessionId, { detail: requestedDetail || modelDisplayName(selected) || settings.model })) {
       return { state: 'pending', payload: null };
@@ -12073,13 +12098,13 @@ async function ensureActiveSessionModelLockOrThrow() {
   if (!needsLock) return true;
   const supportsLock = Boolean(gatewayCapabilities?.sessionModelLock || gatewayCapabilities?.endpoints?.session_model_lock);
   if (!supportsLock) return true;
-  if (sessionBelongsToAnotherApp()) return true;
   if (usesDashboardWsChatTransport()) {
     const connection = await ensureActiveDashboardWsConnection();
     await ensureRemoteWsSession(connection);
     return true;
   }
   if (!settings.sessionId) return true;
+  if (await sessionIsOwnedByAnotherApp(settings.sessionId).catch(() => false)) return true;
   try {
     setStatus('warn', 'Model lock pending', 'Hermes has not acknowledged this session/model pair yet. Retrying lock before sending.');
     const payload = await requestSessionModelLock(selected);
