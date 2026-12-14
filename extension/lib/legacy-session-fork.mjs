@@ -67,7 +67,6 @@ export function foreignAppSessionSource(payload) {
   const row = sessionRowOf(payload);
   const source = String(row?.source || '').trim().toLowerCase();
   if (!source || REST_TURN_SOURCES.includes(source)) return '';
-  if (String(row?.root_title || row?.title || '').trim() === BOT_CHAT_TITLE) return '';
   if (isHermesBrowserOwnedSession({ id: row?.id, source })) return '';
   return source;
 }
