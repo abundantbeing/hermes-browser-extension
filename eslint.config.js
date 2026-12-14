@@ -148,6 +148,10 @@ export default [
           selector: 'CallExpression[callee.name="apiFetch"] > TemplateLiteral[quasis.1.value.raw="/model"]:not(FunctionDeclaration[id.name="requestSessionModelLock"] *)',
           message: 'Write a session model lock only through requestSessionModelLock, which leaves chats another Hermes app owns untouched.',
         },
+        {
+          selector: 'FunctionDeclaration[id.name="requestSessionModelLock"] CallExpression[callee.name="sessionBelongsToAnotherApp"]',
+          message: 'The local session list can miss a chat or hold a restored row: before writing a model lock, ask Hermes who owns the chat with sessionIsOwnedByAnotherApp.',
+        },
       ],
     },
   },

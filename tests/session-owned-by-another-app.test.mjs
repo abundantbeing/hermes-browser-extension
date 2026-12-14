@@ -27,3 +27,13 @@ test('the lint rule sends every session model lock through requestSessionModelLo
   assert.equal(await lint('export async function pin(apiFetch, id) { await apiFetch(`/api/sessions/${id}/model`, { method: \'POST\' }); }\n'), 1);
   assert.equal(await lint('export async function requestSessionModelLock(apiFetch, id) { await apiFetch(`/api/sessions/${id}/model`, { method: \'POST\' }); }\n'), 0);
 });
+
+test('the lint rule makes the model lock ask Hermes who owns the chat, not the local list', async () => {
+  const { ESLint } = await import('eslint');
+  const lint = async (code) => {
+    const [result] = await new ESLint().lintText(code, { filePath: 'extension/lint-probe.js' });
+    return result.messages.filter((message) => message.ruleId === 'no-restricted-syntax').length;
+  };
+  assert.equal(await lint('export async function requestSessionModelLock(sessionBelongsToAnotherApp, id) { if (sessionBelongsToAnotherApp(id)) return null; }\n'), 1);
+  assert.equal(await lint('export async function requestSessionModelLock(sessionIsOwnedByAnotherApp, id) { if (await sessionIsOwnedByAnotherApp(id)) return null; }\n'), 0);
+});
