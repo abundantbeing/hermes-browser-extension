@@ -12,11 +12,11 @@ So the halves are pinned separately:
   contract, unchanged). The call is all-or-nothing under the store lock: any failure (malformed
   state, a failing ``state.get`` or trim ``state.set``) leaves the store detached, so a store
   reused by the next start cannot write over the damage with a stale or half-configured binding.
-* ``register()`` survives it: the plugin registers as usual and that profile runs with memory-only
+* ``register()`` survives it: the plugin registers as usual and that profile runs without saved
   receipts, with the reason in the log. It catches only :class:`MalformedDurableReceiptState`; a
   failing host state backend (OSError, or a plain RuntimeError from get/set) still propagates and
-  leaves the store detached. A registration without state (the catalog validator's recording
-  context) detaches too, so a previous binding does not leak into a memory-only reload.
+  leaves the store detached. A registration without state (older hosts, test doubles) detaches
+  too, so a previous binding does not leak into a later registration.
 * The runtime receipt paths are not strict: a row that appears after a clean start is skipped, so
   one bad row cannot make every later tool receipt raise, and the next recorded receipt writes the
   cleaned list back. Nothing unvalidated is ever returned, and a row carrying a field outside the
@@ -184,7 +184,7 @@ class DamagedReceiptStateTests(unittest.TestCase):
         self.assertIn('browser_context_status', ctx.tools)
         self.assertEqual(ctx.hooks, ['pre_llm_call', 'pre_tool_call', 'post_tool_call'])
         self.assertIn('hermes-browser-extension', ctx.skills)
-        # memory-only receipts: the damaged state is neither served nor rewritten
+        # no saved receipts: the damaged state is neither served nor rewritten
         self.assertEqual(state.data, {'receipts_v1': {'controller_id': 'forged'}})
 
     def test_register_enables_durable_receipts_on_a_clean_state(self):
@@ -204,8 +204,8 @@ class DamagedReceiptStateTests(unittest.TestCase):
         The store outlives one ``register()``. When the next start finds the persisted receipts
         damaged, ``configure_durable_state`` raises and leaves them untouched — but the store still
         carried the durable binding from the first start, so the next tool receipt wrote a cleaned
-        list over the damage. The damage must stay exactly as found, and the profile must run with
-        memory-only receipts.
+        list over the damage. The damage must stay exactly as found, and the profile must run
+        without saved receipts.
         """
         original = PLUGIN.STORE
         self.addCleanup(setattr, PLUGIN, 'STORE', original)

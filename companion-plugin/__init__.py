@@ -60,8 +60,8 @@ def register(ctx) -> None:
     global STORE
     durable_receipts = ctx.get_config("durable_receipts", default=True)
     receipt_limit = ctx.get_config("receipt_limit", default=8)
-    # The live PluginContext always has `state`; the catalog validator's
-    # recording context does not, so a missing one means memory-only receipts.
+    # The live PluginContext always has `state`; a context without one (older hosts,
+    # test doubles) runs without saved receipts.
     try:
         profile = getattr(ctx, "profile_name", "default")
     except Exception:
@@ -75,7 +75,7 @@ def register(ctx) -> None:
 
     state = getattr(ctx, "state", None)
     if state is None:
-        # The catalog validator's recording context has no state, so receipts are memory-only. A
+        # A context without `state` (older hosts, test doubles) runs without saved receipts. A
         # reused store (the default-profile singleton or the per-profile registry) must not keep
         # the durable binding from the previous registration.
         store.detach_durable_state()
@@ -93,7 +93,7 @@ def register(ctx) -> None:
             # Damaged persisted receipts must not take the plugin down. The store refuses the state
             # and leaves it exactly as found (so the damage stays inspectable), and stays detached
             # (configure_durable_state detaches on any failure), so no later receipt can write over
-            # the damage. This profile then runs with memory-only receipts, and the reason is in
+            # the damage. This profile then runs without saved receipts, and the reason is in
             # the log. Only this malformed-state error is swallowed; a failing host state backend
             # (OSError, or a plain RuntimeError from get/set) still surfaces.
             logger.warning(
