@@ -344,12 +344,18 @@ class ControlBroker:
                 if self.principal_conflict(scope):
                     raise PrincipalConflict("the session is held by another principal")
                 existing = self._controller_for_identity_locked(scope)
+                # The lane is one principal, profile and session — not one transport. A controller
+                # that attached over another transport (the local connection left offline when the
+                # panel moved to the remote API, or the reverse) is still in this lane, so it is a
+                # sibling to terminalize here. Leaving it behind makes the lane hold two scopes,
+                # and then ``scope_for_session`` answers ``None`` for good and every ``tab_*`` call
+                # fails as ambiguous while the browser is attached and healthy.
                 lane_scopes = [
                     other
                     for other in self._controllers
                     if not _same_scope_identity(other, scope)
-                    and (other.principal_id, other.profile_id, other.session_id, other.transport_family)
-                    == (scope.principal_id, scope.profile_id, scope.session_id, scope.transport_family)
+                    and (other.principal_id, other.profile_id, other.session_id)
+                    == (scope.principal_id, scope.profile_id, scope.session_id)
                 ]
                 if existing is None and not lane_scopes:
                     self._controllers[scope] = _Controller(scope=scope, send=send, owner=owner)
