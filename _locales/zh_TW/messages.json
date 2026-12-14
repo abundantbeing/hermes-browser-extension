@@ -4471,6 +4471,10 @@
     "message": "連線測試失敗：{detail}",
     "description": "Runtime interface message settings.test.failed"
   },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes 拒絕了 API 金鑰（HTTP {status}）。請確認它與 API_SERVER_KEY 相符。",
+    "description": "Runtime interface message settings.test.key_rejected"
+  },
   "runtime_settings_transcript_auto": {
     "message": "自動",
     "description": "Runtime interface message settings.transcript.auto"

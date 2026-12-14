@@ -4471,6 +4471,10 @@
     "message": "Test połączenia nie powiódł się: {detail}",
     "description": "Runtime interface message settings.test.failed"
   },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes odrzucił klucz API (HTTP {status}). Sprawdź, czy zgadza się z API_SERVER_KEY.",
+    "description": "Runtime interface message settings.test.key_rejected"
+  },
   "runtime_settings_transcript_auto": {
     "message": "Automatycznie",
     "description": "Runtime interface message settings.transcript.auto"

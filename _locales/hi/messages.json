@@ -4471,6 +4471,10 @@
     "message": "कनेक्शन टेस्ट विफल रहा: {detail}",
     "description": "Runtime interface message settings.test.failed"
   },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes ने API कुंजी अस्वीकार कर दी (HTTP {status})। जाँचें कि यह API_SERVER_KEY से मेल खाती है।",
+    "description": "Runtime interface message settings.test.key_rejected"
+  },
   "runtime_settings_transcript_auto": {
     "message": "स्वचालित",
     "description": "Runtime interface message settings.transcript.auto"

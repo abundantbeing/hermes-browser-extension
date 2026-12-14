@@ -1972,6 +1972,7 @@ export default Object.freeze({
   "settings.save.failed": "Non enregistré : {detail}",
   "settings.test.connected": "La connexion fonctionne. Hermes a répondu.",
   "settings.test.failed": "Le test de connexion a échoué : {detail}",
+  "settings.test.key_rejected": "Hermes a refusé la clé d’API (HTTP {status}). Vérifiez qu’elle correspond à API_SERVER_KEY.",
   "settings.test.button.testing": "TEST EN COURS",
   "settings.test.button.online": "EN LIGNE",
   "settings.test.button.failed": "ÉCHEC",

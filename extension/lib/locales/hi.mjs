@@ -1972,6 +1972,7 @@ export default Object.freeze({
   "settings.save.failed": "सहेजा नहीं गया: {detail}",
   "settings.test.connected": "कनेक्शन काम कर रहा है। Hermes ने जवाब दिया।",
   "settings.test.failed": "कनेक्शन टेस्ट विफल रहा: {detail}",
+  "settings.test.key_rejected": "Hermes ने API कुंजी अस्वीकार कर दी (HTTP {status})। जाँचें कि यह API_SERVER_KEY से मेल खाती है।",
   "settings.test.button.testing": "जाँच हो रही है",
   "settings.test.button.online": "ऑनलाइन",
   "settings.test.button.failed": "विफल",

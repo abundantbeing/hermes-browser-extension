@@ -450,6 +450,7 @@ import {
   ticketFailureHelp,
 } from './lib/dashboard-bridge.mjs';
 import {
+  apiKeyProbeVerdict,
   createSettingsEditClock,
   testConnectionButtonLabelKey,
   testConnectionResultNote,
@@ -30792,6 +30793,21 @@ async function testConnection() {
         dashboardAttached = true;
       } else {
         throw new Error(`${response.status}: ${text}`);
+      }
+    }
+    if (!dashboardAttached && hermesGatewayKey()) {
+      const keyProbe = await apiFetch('/v1/models', { method: 'GET', cache: 'no-store' }).catch(() => null);
+      if (!connectionController.isCurrent(generation)) return;
+      if (keyProbe && apiKeyProbeVerdict(keyProbe.status) === 'rejected') {
+        const dashboard = isRemoteMode() ? null : await activateLocalDashboardTransport({ timeoutMs: 5_000 });
+        if (dashboard) {
+          dashboardAttached = true;
+        } else {
+          failureDetail = t('settings.test.key_rejected', { status: keyProbe.status });
+          const keyError = new Error(`${keyProbe.status}: ${failureDetail}`);
+          keyError.httpStatus = keyProbe.status;
+          throw keyError;
+        }
       }
     }
     if (!dashboardAttached) {

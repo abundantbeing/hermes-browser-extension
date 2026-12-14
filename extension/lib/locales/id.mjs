@@ -1972,6 +1972,7 @@ export default Object.freeze({
   "settings.save.failed": "Tidak tersimpan: {detail}",
   "settings.test.connected": "Koneksi berfungsi. Hermes menjawab.",
   "settings.test.failed": "Uji koneksi gagal: {detail}",
+  "settings.test.key_rejected": "Hermes menolak kunci API (HTTP {status}). Pastikan kunci itu sama dengan API_SERVER_KEY.",
   "settings.test.button.testing": "MENGUJI",
   "settings.test.button.online": "TERHUBUNG",
   "settings.test.button.failed": "GAGAL",

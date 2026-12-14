@@ -4471,6 +4471,10 @@
     "message": "فشل اختبار الاتصال: {detail}",
     "description": "Runtime interface message settings.test.failed"
   },
+  "runtime_settings_test_key_rejected": {
+    "message": "رفض Hermes مفتاح API ‏(HTTP {status}). تأكد من أنه يطابق API_SERVER_KEY.",
+    "description": "Runtime interface message settings.test.key_rejected"
+  },
   "runtime_settings_transcript_auto": {
     "message": "تلقائي",
     "description": "Runtime interface message settings.transcript.auto"

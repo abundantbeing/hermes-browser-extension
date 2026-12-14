@@ -1972,6 +1972,7 @@ export default Object.freeze({
   "settings.save.failed": "Kaydedilmedi: {detail}",
   "settings.test.connected": "Bağlantı çalışıyor. Hermes yanıt verdi.",
   "settings.test.failed": "Bağlantı testi başarısız oldu: {detail}",
+  "settings.test.key_rejected": "Hermes API anahtarını reddetti (HTTP {status}). API_SERVER_KEY ile eşleştiğini kontrol edin.",
   "settings.test.button.testing": "TEST EDİLİYOR",
   "settings.test.button.online": "ÇEVRİMİÇİ",
   "settings.test.button.failed": "BAŞARISIZ",

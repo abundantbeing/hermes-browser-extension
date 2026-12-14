@@ -4471,6 +4471,10 @@
     "message": "Kiểm tra kết nối thất bại: {detail}",
     "description": "Runtime interface message settings.test.failed"
   },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes đã từ chối khóa API (HTTP {status}). Hãy kiểm tra khóa có khớp với API_SERVER_KEY không.",
+    "description": "Runtime interface message settings.test.key_rejected"
+  },
   "runtime_settings_transcript_auto": {
     "message": "Tự động",
     "description": "Runtime interface message settings.transcript.auto"

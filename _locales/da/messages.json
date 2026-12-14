@@ -4471,6 +4471,10 @@
     "message": "Forbindelsestesten mislykkedes: {detail}",
     "description": "Runtime interface message settings.test.failed"
   },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes afviste API-nøglen (HTTP {status}). Tjek, at den matcher API_SERVER_KEY.",
+    "description": "Runtime interface message settings.test.key_rejected"
+  },
   "runtime_settings_transcript_auto": {
     "message": "Automatisk",
     "description": "Runtime interface message settings.transcript.auto"

@@ -4471,6 +4471,10 @@
     "message": "Перевірка з'єднання не вдалася: {detail}",
     "description": "Runtime interface message settings.test.failed"
   },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes відхилив API-ключ (HTTP {status}). Перевірте, що він збігається з API_SERVER_KEY.",
+    "description": "Runtime interface message settings.test.key_rejected"
+  },
   "runtime_settings_transcript_auto": {
     "message": "Автоматично",
     "description": "Runtime interface message settings.transcript.auto"

@@ -4,6 +4,7 @@ import test from 'node:test';
 
 import {
   TEST_CONNECTION_LABEL_KEYS,
+  apiKeyProbeVerdict,
   createSettingsEditClock,
   testConnectionButtonLabelKey,
   testConnectionResultNote,
@@ -90,4 +91,32 @@ test('sidepanel wires the helpers: no English state words, failure detail passed
   assert.match(run, /failureDetail = refusalDetail;/, 'an origin refusal keeps its reason');
   assert.match(run, /flashTestConnectionResult\(ok, \{ detail: ok \? '' : failureDetail \|\| currentConnectionTroubleshooting\(\) \|\| caughtDetail, isCurrent: resultIsCurrent \}\)/);
   assert.match(fnBody('handleSettingsFormEdit'), /settingsEditClock\.edited\(\);/);
+});
+
+test('a key Hermes refuses on an authenticated route fails the test; other answers leave the verdict to the rest of the test', () => {
+  assert.equal(apiKeyProbeVerdict(401), 'rejected');
+  assert.equal(apiKeyProbeVerdict(403), 'rejected');
+  for (const status of [200, 404, 405, 500, 502, 0, undefined]) {
+    assert.equal(apiKeyProbeVerdict(status), 'accepted', String(status));
+  }
+});
+
+test('Test connection checks the API key on /v1/models, since /health answers without one', () => {
+  const run = fnBody('testConnection');
+  const probe = run.match(/if \(!dashboardAttached && hermesGatewayKey\(\)\) \{[\s\S]*?\n    \}\n/)?.[0] || '';
+  assert.match(probe, /apiFetch\('\/v1\/models', \{ method: 'GET', cache: 'no-store' \}\)\.catch\(\(\) => null\)/);
+  assert.match(probe, /apiKeyProbeVerdict\(keyProbe\.status\) === 'rejected'/);
+  assert.match(probe, /failureDetail = t\('settings\.test\.key_rejected', \{ status: keyProbe\.status \}\)/);
+  assert.match(probe, /keyError\.httpStatus = keyProbe\.status;\s*throw keyError;/);
+  assert.ok(run.indexOf(probe) < run.indexOf('await loadGatewayCapabilities('), 'the key is checked before the capability fallback swallows a 401');
+});
+
+test('the rejected key reason exists in every locale, translated, with the status kept', async () => {
+  const english = await loadLocaleMessages('en');
+  assert.match(english['settings.test.key_rejected'], /\{status\}/);
+  for (const locale of SUPPORTED_LOCALES) {
+    const catalog = await loadLocaleMessages(locale.id);
+    assert.match(catalog['settings.test.key_rejected'] || '', /\{status\}/, locale.id);
+    if (locale.id !== 'en') assert.notEqual(catalog['settings.test.key_rejected'], english['settings.test.key_rejected'], `${locale.id} translated`);
+  }
 });

@@ -4471,6 +4471,10 @@
     "message": "La prueba de conexión falló: {detail}",
     "description": "Runtime interface message settings.test.failed"
   },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes rechazó la clave de API (HTTP {status}). Comprueba que coincide con API_SERVER_KEY.",
+    "description": "Runtime interface message settings.test.key_rejected"
+  },
   "runtime_settings_transcript_auto": {
     "message": "Automático",
     "description": "Runtime interface message settings.transcript.auto"

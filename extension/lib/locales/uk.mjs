@@ -1972,6 +1972,7 @@ export default Object.freeze({
   "settings.save.failed": "Не збережено: {detail}",
   "settings.test.connected": "З'єднання працює. Hermes відповів.",
   "settings.test.failed": "Перевірка з'єднання не вдалася: {detail}",
+  "settings.test.key_rejected": "Hermes відхилив API-ключ (HTTP {status}). Перевірте, що він збігається з API_SERVER_KEY.",
   "settings.test.button.testing": "ПЕРЕВІРКА",
   "settings.test.button.online": "У МЕРЕЖІ",
   "settings.test.button.failed": "ПОМИЛКА",

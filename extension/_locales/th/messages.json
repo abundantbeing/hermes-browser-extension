@@ -4471,6 +4471,10 @@
     "message": "การทดสอบการเชื่อมต่อล้มเหลว: {detail}",
     "description": "Runtime interface message settings.test.failed"
   },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes ปฏิเสธคีย์ API (HTTP {status}) ตรวจสอบว่าตรงกับ API_SERVER_KEY",
+    "description": "Runtime interface message settings.test.key_rejected"
+  },
   "runtime_settings_transcript_auto": {
     "message": "อัตโนมัติ",
     "description": "Runtime interface message settings.transcript.auto"

@@ -4471,6 +4471,10 @@
     "message": "Bağlantı testi başarısız oldu: {detail}",
     "description": "Runtime interface message settings.test.failed"
   },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes API anahtarını reddetti (HTTP {status}). API_SERVER_KEY ile eşleştiğini kontrol edin.",
+    "description": "Runtime interface message settings.test.key_rejected"
+  },
   "runtime_settings_transcript_auto": {
     "message": "Otomatik",
     "description": "Runtime interface message settings.transcript.auto"

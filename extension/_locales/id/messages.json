@@ -4471,6 +4471,10 @@
     "message": "Uji koneksi gagal: {detail}",
     "description": "Runtime interface message settings.test.failed"
   },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes menolak kunci API (HTTP {status}). Pastikan kunci itu sama dengan API_SERVER_KEY.",
+    "description": "Runtime interface message settings.test.key_rejected"
+  },
   "runtime_settings_transcript_auto": {
     "message": "Otomatis",
     "description": "Runtime interface message settings.transcript.auto"

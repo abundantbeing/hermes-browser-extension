@@ -33,6 +33,10 @@ export function testConnectionResultNote(ok, { detail = '', troubleshooting = ''
 
 // Counts Settings form edits so a test can tell whether the form changed after it
 // started: its result then belongs to an address the form no longer shows.
+export function apiKeyProbeVerdict(status) {
+  return status === 401 || status === 403 ? 'rejected' : 'accepted';
+}
+
 export function createSettingsEditClock() {
   let revision = 0;
   return {

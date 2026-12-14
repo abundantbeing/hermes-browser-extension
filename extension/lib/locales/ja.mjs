@@ -1972,6 +1972,7 @@ export default Object.freeze({
   "settings.save.failed": "保存できませんでした: {detail}",
   "settings.test.connected": "接続できました。Hermesが応答しました。",
   "settings.test.failed": "接続テストに失敗しました: {detail}",
+  "settings.test.key_rejected": "HermesがAPIキーを拒否しました (HTTP {status})。API_SERVER_KEY と一致しているか確認してください。",
   "settings.test.button.testing": "テスト中",
   "settings.test.button.online": "オンライン",
   "settings.test.button.failed": "失敗",

@@ -1972,6 +1972,7 @@ export default Object.freeze({
   "settings.save.failed": "Niet opgeslagen: {detail}",
   "settings.test.connected": "De verbinding werkt. Hermes heeft geantwoord.",
   "settings.test.failed": "Verbindingstest mislukt: {detail}",
+  "settings.test.key_rejected": "Hermes heeft de API-sleutel geweigerd (HTTP {status}). Controleer of die overeenkomt met API_SERVER_KEY.",
   "settings.test.button.testing": "TESTEN",
   "settings.test.button.online": "VERBONDEN",
   "settings.test.button.failed": "MISLUKT",

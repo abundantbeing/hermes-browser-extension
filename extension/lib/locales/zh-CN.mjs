@@ -1971,6 +1971,7 @@ export default Object.freeze({
   "settings.save.failed": "未保存：{detail}",
   "settings.test.connected": "连接正常，Hermes 已响应。",
   "settings.test.failed": "连接测试失败：{detail}",
+  "settings.test.key_rejected": "Hermes 拒绝了 API 密钥（HTTP {status}）。请检查它是否与 API_SERVER_KEY 一致。",
   "settings.test.button.testing": "测试中",
   "settings.test.button.online": "在线",
   "settings.test.button.failed": "失败",

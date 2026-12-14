@@ -1972,6 +1972,7 @@ export default Object.freeze({
   "settings.save.failed": "Chưa lưu: {detail}",
   "settings.test.connected": "Kết nối hoạt động. Hermes đã phản hồi.",
   "settings.test.failed": "Kiểm tra kết nối thất bại: {detail}",
+  "settings.test.key_rejected": "Hermes đã từ chối khóa API (HTTP {status}). Hãy kiểm tra khóa có khớp với API_SERVER_KEY không.",
   "settings.test.button.testing": "ĐANG KIỂM TRA",
   "settings.test.button.online": "TRỰC TUYẾN",
   "settings.test.button.failed": "THẤT BẠI",
