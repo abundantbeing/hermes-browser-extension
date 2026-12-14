@@ -284,21 +284,29 @@ test('a Thinking, effort or Fast pick on a Desktop chat stays pending with no wr
   assert.equal(modelWrites(writable).length, 1, 'an API chat still gets its options written');
 });
 
-test('a send whose pick changed during the ownership read locks the newer pick, with no new message', async () => {
-  let reads = 0;
-  const tab = panel({
-    sessionId: 'api-4',
-    sessions: [],
-    lockAnswer: ACCEPTED,
-    rowAnswer: (context) => {
-      reads += 1;
-      if (reads === 2) context.modelSelectionVersion += 1;
-      return { status: 200, body: { session: { id: 'api-4', source: 'api_server' } } };
-    },
-  });
-  assert.equal(await tab.context.ensureActiveSessionModelLockOrThrow(), true);
-  assert.equal(modelWrites(tab).length, 1, 'only the newer pick is written');
-  assert.equal(tab.statuses.some((status) => status.kind === 'error'), false);
+test('a send whose model, options or connection changed during the ownership read stops, with no write and no message', async () => {
+  const changes = [
+    (context) => { context.modelSelectionVersion += 1; },
+    (context) => { context.modelOptionSelectionVersion += 1; },
+    (context) => { context.settings.gatewayUrl = 'http://other-gateway.example:8642'; },
+    (context) => { context.settings.activeProfile = 'riku'; },
+  ];
+  for (const change of changes) {
+    let reads = 0;
+    const tab = panel({
+      sessionId: 'api-4',
+      sessions: [],
+      lockAnswer: ACCEPTED,
+      rowAnswer: (context) => {
+        reads += 1;
+        if (reads === 2) change(context);
+        return { status: 200, body: { session: { id: 'api-4', source: 'api_server' } } };
+      },
+    });
+    await assert.rejects(tab.context.ensureActiveSessionModelLockOrThrow(), (error) => error.code === 'stale_pick');
+    assert.deepEqual(modelWrites(tab), [], 'nothing is written to either chat or gateway');
+    assert.equal(tab.statuses.some((status) => status.kind === 'error'), false);
+  }
 });
 
 test('an unreadable chat stops the model write with the existing model lock error', async () => {
