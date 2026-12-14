@@ -276,6 +276,13 @@ export function isHermesBrowserOwnedSession(session = {}) {
   return source === DEFAULT_SETTINGS.sessionSource || isSidePanelSessionId(session?.id);
 }
 
+export function sessionOwnedByAnotherApp(session = null) {
+  const source = String(session?.source || '').trim().toLowerCase();
+  if (!source || source === 'sessions') return false;
+  if (REST_TURN_SOURCES.includes(source)) return false;
+  return !isHermesBrowserOwnedSession(session);
+}
+
 export function requiresForeignSessionConfirmation(session = {}, approvedSessionIds = []) {
   const sessionId = String(session?.id || '').trim();
   if (!sessionId) return false;

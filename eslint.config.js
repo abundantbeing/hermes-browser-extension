@@ -1,5 +1,6 @@
 import js from '@eslint/js';
 import security from 'eslint-plugin-security';
+import modelLockRecheck from './scripts/eslint-rules/model-lock-recheck.mjs';
 
 export default [
   {
@@ -130,7 +131,9 @@ export default [
   },
   {
     files: ['extension/**/*.js', 'extension/**/*.mjs'],
+    plugins: { hbe: { rules: { 'model-lock-recheck': modelLockRecheck } } },
     rules: {
+      'hbe/model-lock-recheck': 'error',
       'no-restricted-syntax': ['error',
         {
           selector: 'Literal[value=/scrollbar-gutter/], TemplateElement[value.raw=/scrollbar-gutter/]',
@@ -151,6 +154,22 @@ export default [
         {
           selector: 'FunctionDeclaration[id.name=/Recovery$/] CallExpression[callee.name="beginHermesBrowserDraft"]',
           message: 'A recovery offer opens a new chat through startFreshBrowserDraft, which leaves Bot Mode first; a draft opened directly hides behind the bot.',
+        },
+        {
+          selector: 'CallExpression[callee.name="apiFetch"] > TemplateLiteral[quasis.1.value.raw="/model"]:not(FunctionDeclaration[id.name="requestSessionModelLock"] *)',
+          message: 'Write a session model lock only through requestSessionModelLock, which leaves chats another Hermes app owns untouched.',
+        },
+        {
+          selector: 'FunctionDeclaration[id.name="requestSessionModelLock"] CallExpression[callee.name="sessionBelongsToAnotherApp"]',
+          message: 'The local session list can miss a chat or hold a restored row: before writing a model lock, ask Hermes who owns the chat with sessionIsOwnedByAnotherApp.',
+        },
+        {
+          selector: 'FunctionDeclaration[id.name="ensureActiveSessionModelLockOrThrow"] CallExpression[callee.name="ensureActiveSessionModelLockOrThrow"]',
+          message: 'A send whose pick or connection changed must stop, not retry: a retry can follow a new gateway or chat with the old draft.',
+        },
+        {
+          selector: 'FunctionDeclaration[id.name="executeNativeBrowserCommand"] CallExpression[callee.name="beginHermesBrowserDraft"]:not(IfStatement[test.callee.name="isBotModeEngaged"] > BlockStatement.alternate *)',
+          message: 'A command that opens a new chat must check isBotModeEngaged() first and offer openBotModeLeaveDialog(); a draft opened directly hides behind the bot.',
         },
       ],
     },

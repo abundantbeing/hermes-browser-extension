@@ -12,6 +12,10 @@
 
 - **Sending into a chat another Hermes app started now says why it did not go through.** Hermes takes new messages in a chat that Hermes Desktop, the TUI, the CLI, cron or a messaging app started only from there, and refuses a message from the panel. The panel showed a bare permission error. It now names where the chat started, keeps your message in the box, and offers **Start a new chat**, which first asks to leave Bot Mode when a bot is open. It never offers to copy such a chat. The session list and the ownership notice name these chats the same way (Hermes Desktop, TUI, CLI, Cron, Bot Room) in place of "Local", "Gui" or "another Hermes surface".
 
+- **Sending into a chat another Hermes app started no longer changes that chat's model.** Hermes refuses a message from the panel in a chat that Hermes Desktop, the TUI, the CLI, cron or a messaging app started, but the panel first saved its own model choice into that chat, so the chat could open in the other app with a different model. The panel now asks Hermes who owns the chat before saving a model, and leaves the model of such chats alone, whether you send, pick a model or change Thinking, effort or Fast mode. A model you picked earlier can no longer overwrite a newer pick while that check runs.
+
+- **/new and /reset in Bot Mode ask to leave Bot Mode first.** Typing `/new` or `/reset` while a bot was open started a regular chat but kept the bot on screen, so the next messages went to a chat the bot view did not show. They now open the same Leave Bot Mode dialog as the New chat button.
+
 - **A steer Hermes did not get to use comes back to the composer.** On a REST connection, a steer sent while Hermes was working could be left unused when the turn ended, and the panel dropped it without a word even though its status line promised the text would return. Hermes hands that text back when the turn ends, and the panel now puts it back in the composer with a note, so you can send it again.
 
 ## [0.4.2] - 2026-12-02
