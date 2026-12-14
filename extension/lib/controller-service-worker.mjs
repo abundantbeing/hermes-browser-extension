@@ -328,6 +328,8 @@ export function createControllerServiceWorker({
   executeBrowserCommand = undefined,
   approvalStore = undefined,
   decideBackgroundApproval = undefined,
+  // Stop and Pause also end background task tab commands and their approval requests.
+  stopBackgroundCommands = undefined,
   getControllerCapabilities = undefined,
   getTab = undefined,
   releaseTabDebugger = undefined,
@@ -1558,6 +1560,7 @@ export function createControllerServiceWorker({
         // the debugger alone left it to attach again and carry on.
         stopTurnReads();
         lifecycle.cancelAll();
+        stopBackgroundTasks();
       }
       await withSavedConnectionsLock(async () => {
         const stored = await storageArea.get(['hermesBrowserSettings', SAVED_CONNECTION_SECRETS_STORAGE_KEY]);
@@ -1620,11 +1623,23 @@ export function createControllerServiceWorker({
     return { ...status(), paused: settings.browserControlPaused };
   }
 
+  // The Control card shows a background task's request with the same Pause and Stop buttons,
+  // so they must end that task's work too, not only commands on attached tabs. Background
+  // tasks are not held: Pause is a hold for attached tabs only.
+  function stopBackgroundTasks() {
+    try {
+      return stopBackgroundCommands?.()?.cancelled || 0;
+    } catch {
+      return 0;
+    }
+  }
+
   async function stopCommands() {
     stopTurnReads();
     const stopped = lifecycle.cancelAll();
+    const backgroundCancelled = stopBackgroundTasks();
     await persist();
-    return { ...stopped, pendingCommands: lifecycle.pendingCount() };
+    return { ...stopped, backgroundCancelled, pendingCommands: lifecycle.pendingCount() };
   }
 
   async function detachControl() {
