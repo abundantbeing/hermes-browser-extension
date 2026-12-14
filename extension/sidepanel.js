@@ -11781,12 +11781,12 @@ async function requestSessionModelLock(selected = currentSelectedModel(), { sess
   if (!sessionId) throw new Error('No active Hermes session for model lock.');
   const pickedFor = modelLockPickIdentity();
   if (await sessionIsOwnedByAnotherApp(sessionId)) {
-    const error = new Error('This chat belongs to another Hermes app, so its model is left as it is.');
+    const error = new Error('foreign_session');
     error.code = 'foreign_session';
     throw error;
   }
   if (modelLockPickIdentity() !== pickedFor) {
-    const error = new Error('A newer model choice or connection replaced this one before it was saved.');
+    const error = new Error('stale_pick');
     error.code = 'stale_pick';
     throw error;
   }
@@ -11832,7 +11832,7 @@ async function sessionIsOwnedByAnotherApp(sessionId) {
   if (response.status === 404) return false;
   const payload = await readJsonResponse(response).catch(() => null);
   if (!response.ok) {
-    const error = new Error(`Could not read this chat to check which Hermes app owns it (${response.status}).`);
+    const error = new Error(payload?.error?.message || payload?.error || `Hermes model lock failed (${response.status})`);
     error.httpStatus = response.status;
     throw error;
   }
@@ -12087,7 +12087,7 @@ async function syncSessionModelLock(selected, { previousId = '', previousBinding
   }
 }
 
-async function ensureActiveSessionModelLockOrThrow() {
+async function ensureActiveSessionModelLockOrThrow({ retried = false } = {}) {
   const selected = currentSelectedModel();
   const needsLock = shouldRequireModelLock({
     provider: currentModelProviderSlug(),
@@ -12114,6 +12114,7 @@ async function ensureActiveSessionModelLockOrThrow() {
     return true;
   } catch (error) {
     if (error?.code === 'foreign_session') return true;
+    if (error?.code === 'stale_pick' && !retried) return ensureActiveSessionModelLockOrThrow({ retried: true });
     setStatus('error', 'Model lock failed', t('status.model_lock_failed_detail', { error: error?.message || error }), { translateDetail: false });
     throw error;
   }
