@@ -144,6 +144,10 @@ export default [
           selector: 'CallExpression[callee.name="setTarget"] > MemberExpression.arguments[object.name="document"][property.name="activeElement"]',
           message: 'document.activeElement stops at a shadow root host: follow shadowRoot.activeElement down to the field.',
         },
+        {
+          selector: 'CallExpression[callee.name="apiFetch"] > TemplateLiteral[quasis.1.value.raw="/model"]:not(FunctionDeclaration[id.name="requestSessionModelLock"] *)',
+          message: 'Write a session model lock only through requestSessionModelLock, which leaves chats another Hermes app owns untouched.',
+        },
       ],
     },
   },
