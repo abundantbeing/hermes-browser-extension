@@ -12087,7 +12087,7 @@ async function syncSessionModelLock(selected, { previousId = '', previousBinding
   }
 }
 
-async function ensureActiveSessionModelLockOrThrow({ retried = false } = {}) {
+async function ensureActiveSessionModelLockOrThrow() {
   const selected = currentSelectedModel();
   const needsLock = shouldRequireModelLock({
     provider: currentModelProviderSlug(),
@@ -12114,7 +12114,7 @@ async function ensureActiveSessionModelLockOrThrow({ retried = false } = {}) {
     return true;
   } catch (error) {
     if (error?.code === 'foreign_session') return true;
-    if (error?.code === 'stale_pick' && !retried) return ensureActiveSessionModelLockOrThrow({ retried: true });
+    if (error?.code === 'stale_pick') throw error;
     setStatus('error', 'Model lock failed', t('status.model_lock_failed_detail', { error: error?.message || error }), { translateDetail: false });
     throw error;
   }
