@@ -153,6 +153,30 @@ export default [
   },
 
   {
+    files: ['scripts/**/*.mjs'],
+    rules: {
+      'no-restricted-syntax': ['error',
+        {
+          selector: 'CallExpression[callee.property.name="openSync"][arguments.1.value=/x/], CallExpression[callee.name="openSync"][arguments.1.value=/x/]',
+          message: 'An exclusive file opened empty can be read before it is written: build it in a staged file and link it into place (createWithContent in scripts/hermes-review-queue.mjs).',
+        },
+        {
+          selector: 'CallExpression[callee.property.name=/^(renameSync|unlinkSync|rmSync)$/][arguments.0.type="Identifier"][arguments.0.name=/(lock|guard|claim)/i]:not(FunctionDeclaration[id.name=/^(removeIfOwned|removeClaims|removeDeadLegacyGuard)$/] *)',
+          message: 'A lock or claim judged from an earlier read may belong to someone else by now: remove it only through removeIfOwned or removeClaims, and take over a dead owner with reclaimDeadOwner in scripts/hermes-review-queue.mjs.',
+        },
+        {
+          selector: 'TemplateLiteral[quasis.0.value.raw=/\\.reclaim\\./]:not(FunctionDeclaration[id.name="reclaimClaimPath"] *), TemplateLiteral[quasis.1.value.raw=/\\.reclaim\\./]:not(FunctionDeclaration[id.name="reclaimClaimPath"] *)',
+          message: 'Build reclaim claim names only with reclaimClaimPath, so a chain of dead owners can never grow a name past the filesystem limit.',
+        },
+        {
+          selector: 'CallExpression[callee.name="removeClaims"]:not([arguments.0.type="ConditionalExpression"])',
+          message: 'Clear the claims ahead of yours only once the lock is replaced or has moved on: pass `settled ? claims : claims.slice(-1)`.',
+        },
+      ],
+    },
+  },
+
+  {
     ignores: [
       'dist/',
       'artifacts/',

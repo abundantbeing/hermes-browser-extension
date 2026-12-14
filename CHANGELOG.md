@@ -4,11 +4,15 @@
 
 ### Changed
 
+- **Plugin host isolation no longer lists Hermes Control tools that cannot work.** With `plugins.isolation: host`, Hermes refuses the plugin's API server routes, so the extension can never attach a browser and every `tab_*` tool could only answer `no_browser`. The plugin now leaves those tools out in that mode, so the agent does not try them. The browser context tools, hooks and skill load as before.
+
 - **Connected background task tabs no longer read as permission to use them.** While Background task tabs are on, the Hermes plugin tells the agent before each turn that the tabs are connected. That note used to tell the agent to open pages with them, which an agent could read as the person's go-ahead even when the person had told it to ask first. It now says the tabs act in the person's own signed-in browser, that being connected is not permission, and to ask first when the person has not asked for browser work. The bundled skill says the same. ([#220](https://github.com/abundantbeing/hermes-browser-extension/issues/220))
 
 ### Fixed
 
 - **Sending into a chat another Hermes app started now says why it did not go through.** Hermes takes new messages in a chat that Hermes Desktop, the TUI, the CLI, cron or a messaging app started only from there, and refuses a message from the panel. The panel showed a bare permission error. It now names where the chat started, keeps your message in the box, and offers **Start a new chat**. It never offers to copy such a chat. The session list and the ownership notice name these chats the same way (Hermes Desktop, TUI, CLI, Cron, Bot Room) in place of "Local", "Gui" or "another Hermes surface".
+
+- **A steer Hermes did not get to use comes back to the composer.** On a REST connection, a steer sent while Hermes was working could be left unused when the turn ended, and the panel dropped it without a word even though its status line promised the text would return. Hermes hands that text back when the turn ends, and the panel now puts it back in the composer with a note, so you can send it again.
 
 ## [0.4.2] - 2026-12-02
 
