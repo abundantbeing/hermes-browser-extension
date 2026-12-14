@@ -172,12 +172,17 @@ export function reclaimDeadOwner(lock, deadToken, record) {
     claims.push(claim);
     chain.push(holder.token);
   }
+  let settled = false;
   try {
-    if (readRecord(lock)?.token !== deadToken) return 'lost';
+    if (readRecord(lock)?.token !== deadToken) {
+      settled = true;
+      return 'lost';
+    }
     replaceWithContent(lock, record);
+    settled = true;
     return 'replaced';
   } finally {
-    removeClaims(claims);
+    removeClaims(settled ? claims : claims.slice(-1));
   }
 }
 
