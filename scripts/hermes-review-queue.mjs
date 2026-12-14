@@ -146,13 +146,18 @@ function removeDeadLegacyGuard(lock) {
   if (holder !== null && !ownerAlive(holder)) fs.rmSync(guard, { force: true });
 }
 
+export function reclaimClaimPath(lock, chain) {
+  const digest = crypto.createHash('sha256').update(chain.join('\n')).digest('hex').slice(0, 32);
+  return `${lock}.reclaim.${digest}`;
+}
+
 export function reclaimDeadOwner(lock, deadToken, record) {
   if (!OWNER_TOKEN.test(deadToken)) throw new Error('Review lock owner invalid');
   const chain = [deadToken];
   const claims = [];
   for (;;) {
     if (chain.length > CLAIM_DEPTH) throw new Error('Review lock recovery left too many dead claims; refusing to run');
-    const claim = `${lock}.reclaim.${chain.join('.')}`;
+    const claim = reclaimClaimPath(lock, chain);
     try {
       createWithContent(claim, record);
       claims.push(claim);
