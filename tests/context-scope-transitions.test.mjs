@@ -358,10 +358,10 @@ async function openSessionThroughThePanel(session, { socketOpens }) {
   });
   const scope = new Proxy(panel, {
     has: (target, key) => typeof key === 'string' && (key in target || !(key in globalThis)),
-    get: (target, key) => (key in target ? target[key] : key === Symbol.unscopables ? undefined : inert),
-    set: (target, key, value) => { target[key] = value; return true; },
+    get: (target, key) => (key in target ? Reflect.get(target, key) : key === Symbol.unscopables ? undefined : inert),
+    set: (target, key, value) => Reflect.set(target, key, value),
   });
-  const openHermesSession = new Function('scope', 'with (scope) { return (' + open + '); }')(scope);
+  const openHermesSession = vm.runInNewContext(`with (scope) { (${open}); }`, { scope });
   const opened = await openHermesSession(session);
   return { opened, calls, transport: panel.activeConversationTransport, sessionId: panel.settings.sessionId };
 }
