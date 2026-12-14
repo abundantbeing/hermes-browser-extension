@@ -124,6 +124,7 @@ import {
   agentDiscoveryAppliesToMode,
   agentDiscoveryModeNote,
   interceptChatLinkClick,
+  sessionOwnedByAnotherApp,
 } from './lib/common.mjs';
 import {
   buildRegisteredPageScriptDefinition,
@@ -11369,6 +11370,7 @@ async function syncSessionModelOptions({
     return { state: 'pending' };
   }
   const supportsLock = Boolean(gatewayCapabilities?.sessionModelLock || gatewayCapabilities?.endpoints?.session_model_lock);
+  if (sessionBelongsToAnotherApp(sessionId)) return { state: 'pending' };
   if (!supportsLock) {
     setStatus('warn', 'Hermes model options pending', 'The connected runtime will receive these options on the next turn, but does not expose an acknowledgement endpoint.');
     return { state: 'pending' };
@@ -11770,6 +11772,11 @@ function applySelectedModel(selectedId, { persist = true, keepOpen = false } = {
 
 async function requestSessionModelLock(selected = currentSelectedModel(), { sessionId = settings.sessionId } = {}) {
   if (!sessionId) throw new Error('No active Hermes session for model lock.');
+  if (sessionBelongsToAnotherApp(sessionId)) {
+    const error = new Error('This chat belongs to another Hermes app, so its model is left as it is.');
+    error.code = 'foreign_session';
+    throw error;
+  }
   const response = await apiFetch(`/api/sessions/${encodeSessionId(sessionId)}/model`, {
     method: 'POST',
     body: JSON.stringify({
@@ -11788,6 +11795,11 @@ async function requestSessionModelLock(selected = currentSelectedModel(), { sess
     throw error;
   }
   return payload;
+}
+
+function sessionBelongsToAnotherApp(sessionId = settings.sessionId) {
+  const id = String(sessionId || '').trim();
+  return Boolean(id) && sessionOwnedByAnotherApp(availableSessions.find((session) => session.id === id));
 }
 
 // The gateway has no session for a draft until the first message creates it,
@@ -11970,6 +11982,7 @@ async function syncSessionModelLock(selected, { previousId = '', previousBinding
     return { state: 'pending', payload: null };
   }
   const supportsLock = Boolean(gatewayCapabilities?.sessionModelLock || gatewayCapabilities?.endpoints?.session_model_lock);
+  if (sessionBelongsToAnotherApp()) return { state: 'pending', payload: null };
   if (!supportsLock || !settings.sessionId) {
     setStatus(
       'warn',
@@ -12043,6 +12056,7 @@ async function ensureActiveSessionModelLockOrThrow() {
   if (!needsLock) return true;
   const supportsLock = Boolean(gatewayCapabilities?.sessionModelLock || gatewayCapabilities?.endpoints?.session_model_lock);
   if (!supportsLock) return true;
+  if (sessionBelongsToAnotherApp()) return true;
   if (usesDashboardWsChatTransport()) {
     const connection = await ensureActiveDashboardWsConnection();
     await ensureRemoteWsSession(connection);
