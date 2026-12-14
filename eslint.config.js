@@ -144,6 +144,10 @@ export default [
           selector: 'CallExpression[callee.name="setTarget"] > MemberExpression.arguments[object.name="document"][property.name="activeElement"]',
           message: 'document.activeElement stops at a shadow root host: follow shadowRoot.activeElement down to the field.',
         },
+        {
+          selector: 'FunctionDeclaration[id.name="foreignAppSessionSource"] Identifier[name="BOT_CHAT_TITLE"]',
+          message: 'A chat another Hermes app owns is refused whatever its title: the Bot Chat title only guards forking, so keep it out of foreignAppSessionSource.',
+        },
       ],
     },
   },
