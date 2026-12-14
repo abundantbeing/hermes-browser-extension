@@ -679,10 +679,7 @@ import {
   persistContextConsentDecision,
 } from './lib/context-consent.mjs';
 import {
-  SESSION_SURFACE_SOURCES,
   isSidePanelSessionId,
-  requiresSessionOwnershipConfirmation,
-  sessionOwnershipNotice,
 } from './lib/session-ownership.mjs';
 import { longSessionNoticeDue, rememberLongSessionNotice, LONG_SESSION_NOTICE_THRESHOLD } from './lib/long-session-notice.mjs';
 import {
@@ -1186,11 +1183,8 @@ const els = {
   localDocumentApprovalDetail: $('#localDocumentApprovalDetail'),
   localDocumentApproveButton: $('#localDocumentApproveButton'),
   localDocumentDismissButton: $('#localDocumentDismissButton'),
-  sessionOwnershipNotice: $('#sessionOwnershipNotice'),
   contextMenuRouteNotice: $('#contextMenuRouteNotice'),
   contextMenuRememberRoute: $('#contextMenuRememberRoute'),
-  sessionOwnershipTitle: $('#sessionOwnershipTitle'),
-  sessionOwnershipDetail: $('#sessionOwnershipDetail'),
   profileSwitchDialog: $('#profileSwitchDialog'),
   profileSwitchTitle: $('#profileSwitchTitle'),
   profileSwitchDetail: $('#profileSwitchDetail'),
@@ -1824,8 +1818,6 @@ let projectsConnectError = '';
 // Set to a PROJECTS_UNAVAILABLE reason when the connection could work but is blocked by one thing the
 // person can fix (today: Hermes Web's sign-in), so the drawer says that instead of a generic reason.
 let projectsBlockedReason = '';
-const approvedForeignSessionIds = new Set();
-let pendingForeignTurn = null;
 let pendingContextMenuRequest = null;
 let sending = false;
 // The model fields of the turn being sent, when they are not the chat's own: a Hermes Assist turn runs on
@@ -7828,7 +7820,7 @@ async function flushQueuedTurnForSession(sessionId, scopeRevisionId) {
   // recursively auto-submitting the same draft. A refused send keeps it.
   next.autoSend = false;
   const accepted = await askHermes(next.text, next.attachments || [], {preserveComposer:true});
-  if (queuedTurn === next && (accepted !== false || (pendingForeignTurn?.sessionId === sessionId && pendingForeignTurn.userText === next.text))) queuedTurn = null;
+  if (queuedTurn === next && accepted !== false) queuedTurn = null;
   renderQueueNotice();
   return accepted !== false;
 }
@@ -16023,8 +16015,6 @@ async function openBotGroupChat(row) {
   }
 }
 
-
-
 // A room Hermes runs itself (hosted-group-room.mjs) keeps its own log from the moment it took over:
 // that log's messages follow the panel's older rows for the room, and nothing is mirrored back into
 // the synced projection.
@@ -21976,15 +21966,6 @@ function isHermesBrowserSession(session = {}) {
   return String(session.source || '').toLowerCase() === DEFAULT_SETTINGS.sessionSource;
 }
 
-function activeSessionForSend() {
-  const sessionId = String(settings.sessionId || '').trim();
-  if (!sessionId) return null;
-  return availableSessions.find((session) => session.id === sessionId) || {
-    id: sessionId,
-    title: settings.sessionTitle || sessionId,
-    source: DEFAULT_SETTINGS.sessionSource,
-  };
-}
 
 function dismissLocalDocumentApprovalNotice() {
   if (!els.localDocumentApprovalNotice) return;
@@ -22014,89 +21995,6 @@ function renderLocalDocumentApproval(tab = currentContext?.activeTab) {
   els.localDocumentApprovalTitle.textContent = `Local document · ${fileName}`;
   els.localDocumentApprovalDetail.textContent = t('browser_control.local_document_detail');
   els.localDocumentApprovalNotice.hidden = false;
-}
-
-function dismissSessionOwnershipNotice() {
-  pendingForeignTurn = null;
-  if (!els.sessionOwnershipNotice) return;
-  els.sessionOwnershipNotice.hidden = true;
-}
-
-function showSessionOwnershipNotice(session = {}, userText = '', turnAttachments = []) {
-  if (!els.sessionOwnershipNotice) return;
-  const notice = sessionOwnershipNotice({
-    session,
-    expectedSource: SESSION_SURFACE_SOURCES.SIDE_PANEL,
-  });
-  pendingForeignTurn = {
-    sessionId: String(session.id || ''),
-    userText: String(userText || ''),
-    attachments: [...turnAttachments],
-    fromComposer: String(userText || '').trim() === els.input.value.trim(),
-  };
-  els.sessionOwnershipTitle.textContent = notice.title;
-  els.sessionOwnershipDetail.textContent = notice.detail;
-  const newButton = els.sessionOwnershipNotice.querySelector('[data-session-ownership-action="new-browser"]');
-  if (newButton) newButton.textContent = notice.newChatLabel;
-  const continueButton = els.sessionOwnershipNotice.querySelector('[data-session-ownership-action="continue"]');
-  if (continueButton) continueButton.textContent = notice.continueLabel;
-  els.sessionOwnershipNotice.hidden = false;
-  newButton?.focus();
-}
-
-function guardForeignSessionSend(userText, turnAttachments) {
-  // Bot Mode sessions are created and owned by this panel in the current
-  // engagement (openBotProfile -> createHermesBrowserSession). The ownership
-  // guard is a foreign-surface protection; it must never block the active
-  // bot's own chat.
-  if (document.body.classList.contains('bot-mode-engaged') && settings.botModeSelectedProfile) return true;
-  const session = activeSessionForSend();
-  if (!requiresSessionOwnershipConfirmation({
-    session,
-    expectedSource: SESSION_SURFACE_SOURCES.SIDE_PANEL,
-    approvedSessionIds: approvedForeignSessionIds,
-  })) {
-    dismissSessionOwnershipNotice();
-    return true;
-  }
-  showSessionOwnershipNotice(session, userText, turnAttachments);
-  return false;
-}
-
-async function handleSessionOwnershipDecision(event) {
-  const button = event.target.closest('[data-session-ownership-action]');
-  if (!button) return;
-  const session = activeSessionForSend();
-  const pendingTurn = pendingForeignTurn;
-  if (!session || !pendingTurn || session.id !== pendingTurn.sessionId) {
-    dismissSessionOwnershipNotice();
-    return;
-  }
-
-  const userText = pendingTurn.userText;
-  const turnAttachments = pendingTurn.attachments;
-  if (!userText && !turnAttachments.length) {
-    dismissSessionOwnershipNotice();
-    return;
-  }
-
-  const buttons = Array.from(els.sessionOwnershipNotice.querySelectorAll('button'));
-  for (const actionButton of buttons) actionButton.disabled = true;
-  try {
-    if (button.dataset.sessionOwnershipAction === 'continue') {
-      approvedForeignSessionIds.add(session.id);
-      dismissSessionOwnershipNotice();
-      await askHermes(userText, turnAttachments);
-      return;
-    }
-    dismissSessionOwnershipNotice();
-    await beginHermesBrowserDraft({ focus: false });
-    await askHermes(userText, turnAttachments);
-  } catch (error) {
-    setStatus('error', 'Could not change session', error?.message || String(error), { translateDetail: false });
-  } finally {
-    for (const actionButton of buttons) actionButton.disabled = false;
-  }
 }
 
 async function ensureDefaultBrowserSession({ focus = false, scopeRevisionId = scopeRevision.current() } = {}) {
@@ -29306,7 +29204,6 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
       return false;
     }
   }
-  if (!guardForeignSessionSend(userText, turnAttachments)) return false;
   const autoTitle = turnOptions.disableAutoTitle ? '' : autoTitleForCurrentTurn(userText);
   const turnRunControlGeneration = ++runControlGeneration;
   activeRunControl = beginRunControl({ transport: dashboardTransport ? 'dashboard-ws' : 'rest' });
@@ -32372,7 +32269,6 @@ function bindEvents() {
   els.localDocumentDismissButton?.addEventListener('click', () => {
     dismissLocalDocumentApprovalNotice();
   });
-  els.sessionOwnershipNotice?.addEventListener('click', handleSessionOwnershipDecision);
   els.composer.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (activeGroupProjection) {
@@ -32457,7 +32353,6 @@ function bindEvents() {
     handleComposerDrop(event).catch((error) => addMessage('system', `Drop attach failed: ${error?.message || String(error)}`));
   });
   els.input.addEventListener('input', () => {
-    if (pendingForeignTurn?.fromComposer) dismissSessionOwnershipNotice();
     renderContextWindow();
     renderSkillSuggestions();
     updateComposerBusyState();
