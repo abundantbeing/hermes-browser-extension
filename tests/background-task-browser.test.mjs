@@ -1,4 +1,5 @@
 import test, { mock } from 'node:test';
+import { setImmediate } from 'node:timers';
 import assert from 'node:assert/strict';
 import {
   ACTIVE_TASK_TABS, BACKGROUND_BROWSER_CONSENT, backgroundBrowserConsentIdentity, createBackgroundTaskBrowser,
