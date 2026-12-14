@@ -400,10 +400,12 @@ class ControlBroker:
                         reserved = True
 
                 # A hard replacement, not a recoverable reconnect: terminalize the
-                # lane siblings before inserting, so a session lookup stays unique.
+                # lane siblings before inserting, so a session lookup stays unique. The
+                # internal detach is used so the replacement is announced once, by this
+                # attach() call's finally, and a listener never sees a false offline flip.
                 if lane_scopes:
                     for lane_scope in lane_scopes:
-                        self.detach(lane_scope, notify_controller=True, keep_binding=True)
+                        self._detach(lane_scope, notify_controller=True, keep_binding=True)
                     continue
 
                 if existing is None:
@@ -513,6 +515,10 @@ class ControlBroker:
             with self._lock:
                 if self._controllers.get(scope) is not controller or (owner is not _OWNER_UNSET and controller.owner != owner):
                     return
+                # A controller that already lost its transport has nowhere to send a cancel frame:
+                # writing to the closed transport only logs a misleading error. Its pending
+                # commands are still resolved below.
+                was_connected = controller.connected
                 self._controllers.pop(scope, None)
                 pendings = self._pending_for_scope_locked(scope)
                 for pending in pendings:
@@ -525,7 +531,7 @@ class ControlBroker:
                     self._reconcile_binding_locked((scope.profile_id, scope.session_id))
             # Hold the old generation's send lock through cancellation, so a
             # command frame can never overtake its terminal cancel frame.
-            if notify_controller:
+            if notify_controller and was_connected:
                 self._emit_cancel_frames(controller, pendings)
 
     # -- commands -----------------------------------------------------------
