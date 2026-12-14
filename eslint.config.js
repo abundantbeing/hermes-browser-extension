@@ -1,5 +1,6 @@
 import js from '@eslint/js';
 import security from 'eslint-plugin-security';
+import modelLockRecheck from './scripts/eslint-rules/model-lock-recheck.mjs';
 
 export default [
   {
@@ -130,7 +131,9 @@ export default [
   },
   {
     files: ['extension/**/*.js', 'extension/**/*.mjs'],
+    plugins: { hbe: { rules: { 'model-lock-recheck': modelLockRecheck } } },
     rules: {
+      'hbe/model-lock-recheck': 'error',
       'no-restricted-syntax': ['error',
         {
           selector: 'Literal[value=/scrollbar-gutter/], TemplateElement[value.raw=/scrollbar-gutter/]',

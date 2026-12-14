@@ -37,3 +37,14 @@ test('the lint rule makes the model lock ask Hermes who owns the chat, not the l
   assert.equal(await lint('export async function requestSessionModelLock(sessionBelongsToAnotherApp, id) { if (sessionBelongsToAnotherApp(id)) return null; }\n'), 1);
   assert.equal(await lint('export async function requestSessionModelLock(sessionIsOwnedByAnotherApp, id) { if (await sessionIsOwnedByAnotherApp(id)) return null; }\n'), 0);
 });
+
+test('the lint rule makes a model write recheck the pick after its last await', async () => {
+  const { ESLint } = await import('eslint');
+  const lint = async (code) => {
+    const [result] = await new ESLint().lintText(code, { filePath: 'extension/lint-probe.js' });
+    return result.messages.filter((message) => message.ruleId === 'hbe/model-lock-recheck').length;
+  };
+  const head = 'export async function requestSessionModelLock(apiFetch, sessionIsOwnedByAnotherApp, modelLockPickIdentity, id) {\n  const picked = modelLockPickIdentity();\n  if (await sessionIsOwnedByAnotherApp(id)) return null;\n';
+  assert.equal(await lint(`${head}  return apiFetch(id);\n}\n`), 1);
+  assert.equal(await lint(`${head}  if (modelLockPickIdentity() !== picked) return null;\n  return apiFetch(id);\n}\n`), 0);
+});
