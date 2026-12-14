@@ -1,0 +1,29 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { sessionOwnedByAnotherApp } from '../extension/lib/common.mjs';
+
+test('chats Hermes Desktop, the TUI, the CLI, cron or a messaging app started belong to that app', () => {
+  for (const source of ['local', 'gui', 'desktop', 'tui', 'cli', 'cron', 'telegram', 'Desktop']) {
+    assert.equal(sessionOwnedByAnotherApp({ id: `x-${source}`, source }), true, source);
+  }
+});
+
+test('API server, Bot Room, browser-owned and unknown chats are not another app\'s', () => {
+  assert.equal(sessionOwnedByAnotherApp({ id: 'a', source: 'api_server' }), false);
+  assert.equal(sessionOwnedByAnotherApp({ id: 'b', source: 'bot_room' }), false);
+  assert.equal(sessionOwnedByAnotherApp({ id: 'c', source: 'hermes_browser' }), false);
+  assert.equal(sessionOwnedByAnotherApp({ id: 'hermes-browser-extension-1', source: 'cli' }), false);
+  assert.equal(sessionOwnedByAnotherApp({ id: 'd', source: 'sessions' }), false, 'the list\'s placeholder for a missing source');
+  assert.equal(sessionOwnedByAnotherApp({ id: 'e' }), false);
+  assert.equal(sessionOwnedByAnotherApp(null), false);
+});
+
+test('the lint rule sends every session model lock through requestSessionModelLock', async () => {
+  const { ESLint } = await import('eslint');
+  const lint = async (code) => {
+    const [result] = await new ESLint().lintText(code, { filePath: 'extension/lint-probe.js' });
+    return result.messages.filter((message) => message.ruleId === 'no-restricted-syntax').length;
+  };
+  assert.equal(await lint('export async function pin(apiFetch, id) { await apiFetch(`/api/sessions/${id}/model`, { method: \'POST\' }); }\n'), 1);
+  assert.equal(await lint('export async function requestSessionModelLock(apiFetch, id) { await apiFetch(`/api/sessions/${id}/model`, { method: \'POST\' }); }\n'), 0);
+});
