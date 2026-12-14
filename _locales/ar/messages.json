@@ -4112,7 +4112,7 @@
     "description": "Runtime interface message session.copy_id_for"
   },
   "runtime_session_foreign_source": {
-    "message": "بدأت هذه المحادثة في {source}. يقبل Hermes الرسائل الجديدة فيها من هناك فقط، لذلك لم تُرسل رسالتك. ابدأ محادثة جديدة هنا للمتابعة. رسالتك ما زالت في المربع.",
+    "message": "بدأت هذه المحادثة في {source}. رفض Hermes هذه الرسالة من اللوحة، لذلك لم تُرسل رسالتك. ابدأ محادثة جديدة هنا للمتابعة. رسالتك ما زالت في المربع.",
     "description": "Runtime interface message session.foreign_source"
   },
   "runtime_session_foreign_source_title": {
@@ -5734,6 +5734,10 @@
   "runtime_ui_continue_here": {
     "message": "استمر هنا",
     "description": "Runtime interface message ui.continue.here"
+  },
+  "runtime_ui_continue_here_in_panel": {
+    "message": "تابع هنا في اللوحة",
+    "description": "Runtime interface message ui.continue.here.in.panel"
   },
   "runtime_ui_control_the_field_launcher_and_where_assist_runs_by_default": {
     "message": "تحكم في مشغّل الحقل ومكان تشغيل Assist افتراضيًا.",

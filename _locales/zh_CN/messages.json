@@ -4112,7 +4112,7 @@
     "description": "Runtime interface message session.copy_id_for"
   },
   "runtime_session_foreign_source": {
-    "message": "此对话是在 {source} 中开始的。Hermes 只接受来自那里的新消息，因此你的消息未发送。请在这里开始新对话以继续。你的消息仍在输入框中。",
+    "message": "此对话是在 {source} 中开始的。Hermes 拒绝了来自面板的这条消息，因此你的消息未发送。请在这里开始新对话以继续。你的消息仍在输入框中。",
     "description": "Runtime interface message session.foreign_source"
   },
   "runtime_session_foreign_source_title": {
@@ -5734,6 +5734,10 @@
   "runtime_ui_continue_here": {
     "message": "在此继续",
     "description": "Runtime interface message ui.continue.here"
+  },
+  "runtime_ui_continue_here_in_panel": {
+    "message": "在此面板中继续",
+    "description": "Runtime interface message ui.continue.here.in.panel"
   },
   "runtime_ui_control_the_field_launcher_and_where_assist_runs_by_default": {
     "message": "控制字段启动器以及 Assist 默认运行位置。",

@@ -4112,7 +4112,7 @@
     "description": "Runtime interface message session.copy_id_for"
   },
   "runtime_session_foreign_source": {
-    "message": "Este chat foi iniciado em {source}. O Hermes só aceita novas mensagens nele por lá, então sua mensagem não foi enviada. Inicie um novo chat aqui para continuar. Sua mensagem ainda está na caixa.",
+    "message": "Este chat foi iniciado em {source}. O Hermes recusou esta mensagem do painel, então sua mensagem não foi enviada. Inicie um novo chat aqui para continuar. Sua mensagem ainda está na caixa.",
     "description": "Runtime interface message session.foreign_source"
   },
   "runtime_session_foreign_source_title": {
@@ -5734,6 +5734,10 @@
   "runtime_ui_continue_here": {
     "message": "Continuar aqui",
     "description": "Runtime interface message ui.continue.here"
+  },
+  "runtime_ui_continue_here_in_panel": {
+    "message": "Continuar aqui no painel",
+    "description": "Runtime interface message ui.continue.here.in.panel"
   },
   "runtime_ui_control_the_field_launcher_and_where_assist_runs_by_default": {
     "message": "Controle o iniciador de campo e onde o Assist é executado por padrão.",

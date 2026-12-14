@@ -4112,7 +4112,7 @@
     "description": "Runtime interface message session.copy_id_for"
   },
   "runtime_session_foreign_source": {
-    "message": "Этот чат начат в {source}. Hermes принимает в нём новые сообщения только оттуда, поэтому ваше сообщение не отправлено. Начните здесь новый чат, чтобы продолжить. Ваше сообщение осталось в поле ввода.",
+    "message": "Этот чат начат в {source}. Hermes отклонил это сообщение из панели, поэтому ваше сообщение не отправлено. Начните здесь новый чат, чтобы продолжить. Ваше сообщение осталось в поле ввода.",
     "description": "Runtime interface message session.foreign_source"
   },
   "runtime_session_foreign_source_title": {
@@ -5734,6 +5734,10 @@
   "runtime_ui_continue_here": {
     "message": "Продолжить здесь",
     "description": "Runtime interface message ui.continue.here"
+  },
+  "runtime_ui_continue_here_in_panel": {
+    "message": "Продолжить здесь в панели",
+    "description": "Runtime interface message ui.continue.here.in.panel"
   },
   "runtime_ui_control_the_field_launcher_and_where_assist_runs_by_default": {
     "message": "Управляйте панелью запуска полей и местом, где Assist запускается по умолчанию.",

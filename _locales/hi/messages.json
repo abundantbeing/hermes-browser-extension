@@ -4112,7 +4112,7 @@
     "description": "Runtime interface message session.copy_id_for"
   },
   "runtime_session_foreign_source": {
-    "message": "यह चैट {source} में शुरू हुई थी। Hermes इसमें नए संदेश केवल वहीं से लेता है, इसलिए आपका संदेश नहीं भेजा गया। आगे बढ़ने के लिए यहाँ नई चैट शुरू करें। आपका संदेश अभी भी बॉक्स में है।",
+    "message": "यह चैट {source} में शुरू हुई थी। Hermes ने पैनल से यह संदेश अस्वीकार कर दिया, इसलिए आपका संदेश नहीं भेजा गया। आगे बढ़ने के लिए यहाँ नई चैट शुरू करें। आपका संदेश अभी भी बॉक्स में है।",
     "description": "Runtime interface message session.foreign_source"
   },
   "runtime_session_foreign_source_title": {
@@ -5734,6 +5734,10 @@
   "runtime_ui_continue_here": {
     "message": "यहां जारी रखें",
     "description": "Runtime interface message ui.continue.here"
+  },
+  "runtime_ui_continue_here_in_panel": {
+    "message": "यहाँ पैनल में जारी रखें",
+    "description": "Runtime interface message ui.continue.here.in.panel"
   },
   "runtime_ui_control_the_field_launcher_and_where_assist_runs_by_default": {
     "message": "फ़ील्ड लॉन्चर को नियंत्रित करें और जहां असिस्ट डिफ़ॉल्ट रूप से चलता है।",

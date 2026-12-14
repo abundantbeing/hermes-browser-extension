@@ -4112,7 +4112,7 @@
     "description": "Runtime interface message session.copy_id_for"
   },
   "runtime_session_foreign_source": {
-    "message": "Bu sohbet {source} içinde başlatıldı. Hermes bu sohbete yeni mesajları yalnızca oradan alır, bu yüzden mesajınız gönderilmedi. Devam etmek için burada yeni bir sohbet başlatın. Mesajınız hâlâ kutuda.",
+    "message": "Bu sohbet {source} içinde başlatıldı. Hermes panelden gelen bu mesajı reddetti, bu yüzden mesajınız gönderilmedi. Devam etmek için burada yeni bir sohbet başlatın. Mesajınız hâlâ kutuda.",
     "description": "Runtime interface message session.foreign_source"
   },
   "runtime_session_foreign_source_title": {
@@ -5734,6 +5734,10 @@
   "runtime_ui_continue_here": {
     "message": "Buradan devam edin",
     "description": "Runtime interface message ui.continue.here"
+  },
+  "runtime_ui_continue_here_in_panel": {
+    "message": "Burada panelde devam et",
+    "description": "Runtime interface message ui.continue.here.in.panel"
   },
   "runtime_ui_control_the_field_launcher_and_where_assist_runs_by_default": {
     "message": "Alan başlatıcıyı ve Assist'in varsayılan olarak nerede çalışacağını kontrol edin.",
