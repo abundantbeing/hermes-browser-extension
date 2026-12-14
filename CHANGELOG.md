@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- **Chats from Hermes Desktop, the TUI and the CLI continue in the panel.** Hermes takes new messages in those chats only over its Web socket, the connection Desktop itself uses, and the panel opened them over the REST API, which refuses them. The panel now opens such a chat over the Hermes Web socket whenever it can reach it, so you keep chatting where you left off. When no socket is reachable, the chat opens over REST as before.
+
 - **Sending into a chat another Hermes app started no longer changes that chat's model.** Hermes refuses a message from the panel in a chat that Hermes Desktop, the TUI, the CLI, cron or a messaging app started, but the panel first saved its own model choice into that chat, so the chat could open in the other app with a different model. The panel now asks Hermes who owns the chat before saving a model, and leaves the model of such chats alone, whether you send, pick a model or change Thinking, effort or Fast mode. A model you picked earlier can no longer overwrite a newer pick while that check runs.
 
 - **/new and /reset in Bot Mode ask to leave Bot Mode first.** Typing `/new` or `/reset` while a bot was open started a regular chat but kept the bot on screen, so the next messages went to a chat the bot view did not show. They now open the same Leave Bot Mode dialog as the New chat button.
