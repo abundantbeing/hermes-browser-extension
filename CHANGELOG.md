@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- **Test connection fails on a wrong API key, and shows its result as an icon.** Hermes answers /health without a key, so Settings > Test connection used to pass with any key. It now also asks /v1/models, which Hermes guards with the key, and a refused key fails with the reason. The button stays icon-only: a check or an alert replaces the signal glyph for a moment, and hovering the button shows what the test found. ([#217](https://github.com/abundantbeing/hermes-browser-extension/pull/217))
+
 - **Sending into a chat another Hermes app started no longer changes that chat's model.** Hermes refuses a message from the panel in a chat that Hermes Desktop, the TUI, the CLI, cron or a messaging app started, but the panel first saved its own model choice into that chat, so the chat could open in the other app with a different model. The panel now asks Hermes who owns the chat before saving a model, and leaves the model of such chats alone, whether you send, pick a model or change Thinking, effort or Fast mode. A model you picked earlier can no longer overwrite a newer pick while that check runs.
 
 - **/new and /reset in Bot Mode ask to leave Bot Mode first.** Typing `/new` or `/reset` while a bot was open started a regular chat but kept the bot on screen, so the next messages went to a chat the bot view did not show. They now open the same Leave Bot Mode dialog as the New chat button.
