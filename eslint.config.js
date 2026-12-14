@@ -148,6 +148,10 @@ export default [
           selector: 'FunctionDeclaration[id.name="foreignAppSessionSource"] Identifier[name="BOT_CHAT_TITLE"]',
           message: 'A chat another Hermes app owns is refused whatever its title: the Bot Chat title only guards forking, so keep it out of foreignAppSessionSource.',
         },
+        {
+          selector: 'FunctionDeclaration[id.name=/Recovery$/] CallExpression[callee.name="beginHermesBrowserDraft"]',
+          message: 'A recovery offer opens a new chat through startFreshBrowserDraft, which leaves Bot Mode first; a draft opened directly hides behind the bot.',
+        },
       ],
     },
   },
