@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- **/new and /reset in Bot Mode ask to leave Bot Mode first.** Typing `/new` or `/reset` while a bot was open started a regular chat but kept the bot on screen, so the next messages went to a chat the bot view did not show. They now open the same Leave Bot Mode dialog as the New chat button.
+
 - **A steer Hermes did not get to use comes back to the composer.** On a REST connection, a steer sent while Hermes was working could be left unused when the turn ended, and the panel dropped it without a word even though its status line promised the text would return. Hermes hands that text back when the turn ends, and the panel now puts it back in the composer with a note, so you can send it again.
 
 ## [0.4.2] - 2026-12-02
