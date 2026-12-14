@@ -9,7 +9,8 @@ of the plugin from Hermes on every start.
 So the halves are pinned separately:
 
 * ``configure_durable_state`` still refuses damaged state and leaves it untouched (upstream
-  contract, unchanged).
+  contract, unchanged), and a refused call detaches the store, so a store reused by the next
+  start cannot write over the damage with its stale binding.
 * ``register()`` survives it: the plugin registers as usual and that profile runs with memory-only
   receipts, with the reason in the log.
 * The runtime receipt paths are not strict: a row that appears after a clean start is skipped, so
@@ -149,6 +150,40 @@ class DamagedReceiptStateTests(unittest.TestCase):
 
         PLUGIN.STORE.record_tool_receipt(owner(), tool_name='tab_click', ok=True, duration_ms=18)
         self.assertEqual(len(state.data['receipts_v1']), 1)
+
+    def test_a_reloaded_profile_does_not_write_over_damaged_state(self):
+        """A named profile reload reuses the store; the refused reconfiguration must detach it.
+
+        The store outlives one ``register()``. When the next start finds the persisted receipts
+        damaged, ``configure_durable_state`` raises and leaves them untouched — but the store still
+        carried the durable binding from the first start, so the next tool receipt wrote a cleaned
+        list over the damage. The damage must stay exactly as found, and the profile must run with
+        memory-only receipts.
+        """
+        original = PLUGIN.STORE
+        self.addCleanup(setattr, PLUGIN, 'STORE', original)
+        state = FakeState()
+        PLUGIN.register(FakeContext(state=state))
+        store = PLUGIN.STORE
+        damaged = [{'owner': 'x'}]
+        state.set('receipts_v1', damaged)
+
+        PLUGIN.register(FakeContext(state=state))
+        store.record_tool_receipt(owner(), tool_name='tab_click', ok=True, duration_ms=18)
+
+        self.assertEqual(state.data['receipts_v1'], damaged)
+        self.assertEqual(store.receipts_for_owner(owner()), [])
+
+    def test_a_refused_configuration_leaves_no_durable_binding_armed(self):
+        self.store.configure_durable_state(self.state, enabled=True, receipt_limit=8)
+        self.state.set('receipts_v1', {'controller_id': 'forged'})
+
+        with self.assertRaises(RuntimeError):
+            self.store.configure_durable_state(self.state, enabled=True, receipt_limit=8)
+
+        self.store.record_tool_receipt(owner(), tool_name='tab_click', ok=True, duration_ms=18)
+        self.assertEqual(self.state.data, {'receipts_v1': {'controller_id': 'forged'}})
+        self.assertEqual(self.store.receipts_for_owner(owner()), [])
 
     def test_a_row_that_appears_later_is_skipped_and_healed_on_the_next_write(self):
         self.store.configure_durable_state(self.state, enabled=True, receipt_limit=8)

@@ -440,13 +440,26 @@ class BrowserContextStore:
             rows.append(row)
         return rows
 
+    def detach_durable_state(self) -> None:
+        """Stop using durable receipts without reading or writing the persisted state."""
+        with self._lock:
+            self._durable_state = None
+            self._durable_receipts_enabled = False
+
     def configure_durable_state(self, state: Any, *, enabled: bool, receipt_limit: Any = 8) -> None:
         """Attach Hermes-owned profile state after validating it without mutation.
 
         A damaged state raises here and is left exactly as found — the caller decides whether the
-        plugin runs without durable receipts (``register()`` does) or refuses outright.
+        plugin runs without durable receipts (``register()`` does) or refuses outright. The store
+        is detached before the error leaves this method: the same store is configured again on a
+        profile reload, and a binding kept from the previous start would let the next tool receipt
+        write a cleaned list over the damage this call left untouched.
         """
-        rows = self._validate_durable_receipts(state.get(_DURABLE_RECEIPTS_KEY, default=[]))
+        try:
+            rows = self._validate_durable_receipts(state.get(_DURABLE_RECEIPTS_KEY, default=[]))
+        except RuntimeError:
+            self.detach_durable_state()
+            raise
         self._durable_state = state
         self._durable_receipts_enabled = enabled is True
         self._receipt_limit = self._normalize_receipt_limit(receipt_limit)

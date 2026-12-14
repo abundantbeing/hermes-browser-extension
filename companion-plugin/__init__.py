@@ -83,8 +83,10 @@ def register(ctx) -> None:
             )
         except RuntimeError as error:
             # Damaged persisted receipts must not take the plugin down. The store refuses the state
-            # and leaves it exactly as found (so the damage stays inspectable); this profile then
-            # runs with memory-only receipts, and the reason is in the log.
+            # and leaves it exactly as found (so the damage stays inspectable), and drops the
+            # durable binding it may carry from an earlier registration, so no later receipt can
+            # write over the damage. This profile then runs with memory-only receipts, and the
+            # reason is in the log.
             logger.warning(
                 "hermes-browser-extension: durable receipts disabled for profile %r: %s",
                 name,
