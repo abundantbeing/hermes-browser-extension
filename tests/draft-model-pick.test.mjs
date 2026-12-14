@@ -80,7 +80,8 @@ function panel({ sessionId = DEFAULT_ID, sessions = [], lockAnswer = NOT_FOUND, 
     apiFetch: async (url, init = {}) => {
       calls.push({ url, method: init.method || 'GET' });
       if (rowAnswer && (init.method || 'GET') === 'GET') {
-        return { ok: rowAnswer.status >= 200 && rowAnswer.status < 300, status: rowAnswer.status, payload: rowAnswer.body };
+        const row = typeof rowAnswer === 'function' ? rowAnswer(context) : rowAnswer;
+        return { ok: row.status >= 200 && row.status < 300, status: row.status, payload: row.body };
       }
       const answer = typeof lockAnswer === 'function' ? lockAnswer({ createdSessions }) : lockAnswer;
       return { ok: answer.status >= 200 && answer.status < 300, status: answer.status, payload: answer.body };
@@ -237,7 +238,22 @@ test('a Desktop chat the local list does not know yet is checked with Hermes bef
     assert.deepEqual(modelWrites(tab), [], 'restored or unlisted, the Desktop chat keeps its model');
     assert.equal(tab.context.settings.model, GROK.id, 'the pick is not rolled back');
     assert.equal(tab.statuses.some((status) => status.kind === 'error'), false);
+    assert.equal(tab.statuses.some((status) => /pending/i.test(status.title)), false, 'no waiting status for a write that is skipped');
   }
+});
+
+test('a pick that went stale while its chat was being checked is never written over a newer choice', async () => {
+  const newerPickDuringRead = (context) => {
+    context.modelSelectionVersion += 1;
+    return { status: 200, body: { session: { id: 'api-3', source: 'api_server' } } };
+  };
+  const tab = panel({ sessionId: 'api-3', sessions: [], lockAnswer: ACCEPTED, rowAnswer: newerPickDuringRead });
+  await assert.rejects(tab.context.requestSessionModelLock(GROK, { sessionId: 'api-3' }), (error) => error.code === 'stale_pick');
+  assert.deepEqual(modelWrites(tab), []);
+  const picked = panel({ sessionId: 'api-3', sessions: [], lockAnswer: ACCEPTED, rowAnswer: newerPickDuringRead });
+  assert.equal((await pick(picked)).state, 'stale');
+  assert.deepEqual(modelWrites(picked), []);
+  assert.equal(picked.statuses.some((status) => status.kind === 'error'), false);
 });
 
 test('a chat Hermes reports as its own API chat is still locked after the ownership read', async () => {
@@ -261,7 +277,7 @@ test('a Thinking, effort or Fast pick on a Desktop chat stays pending with no wr
     assert.equal((await optionPick(tab, DESKTOP_CHAT.id)).state, 'pending');
     assert.deepEqual(modelWrites(tab), []);
     assert.equal(tab.context.settings.reasoningEffort, 'high', 'the pick is not rolled back');
-    assert.deepEqual(tab.statuses.filter((status) => status.kind === 'error'), []);
+    assert.deepEqual(tab.statuses, [], 'no waiting status for a write that is skipped');
   }
   const writable = panel({ sessionId: 'api-1', sessions: [{ id: 'api-1', source: 'api_server' }], lockAnswer: ACCEPTED });
   await optionPick(writable, 'api-1');
