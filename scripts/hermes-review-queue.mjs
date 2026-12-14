@@ -140,6 +140,12 @@ function removeClaims(claims) {
   for (const claim of [...claims].reverse()) fs.rmSync(claim, { force: true });
 }
 
+function removeDeadLegacyGuard(lock) {
+  const guard = `${lock}.reclaim`;
+  const holder = readRecord(guard);
+  if (holder !== null && !ownerAlive(holder)) fs.rmSync(guard, { force: true });
+}
+
 export function reclaimDeadOwner(lock, deadToken, record) {
   if (!OWNER_TOKEN.test(deadToken)) throw new Error('Review lock owner invalid');
   const chain = [deadToken];
@@ -190,7 +196,10 @@ export function acquireReviewLock(filename, { waitMs = 15_000 } = {}) {
     if (!validOwner(owner)) throw new Error('Review lock owner invalid');
     if (ownerAlive(owner)) throw new Error('Review watcher is already running');
     const outcome = reclaimDeadOwner(lock, owner.token, ownerRecord());
-    if (outcome === 'replaced') return release;
+    if (outcome === 'replaced') {
+      removeDeadLegacyGuard(lock);
+      return release;
+    }
     if (Date.now() >= deadline) throw new Error('Review lock recovery timed out waiting for another reclaimer');
     spin();
   }
