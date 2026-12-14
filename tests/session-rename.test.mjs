@@ -6,7 +6,9 @@ import { WS_METHODS } from '../extension/lib/gateway-ws.mjs';
 import {
   dashboardSessionUrl,
   renameSessionInPage,
+  renameFailureDetail,
   renameSessionViaTab,
+  summarizeRenameFailures,
 } from '../extension/lib/dashboard-bridge.mjs';
 
 const read = (path) => readFileSync(new URL(`../extension/${path}`, import.meta.url), 'utf8');
@@ -98,7 +100,8 @@ test('sidepanel renames through the session.title RPC with exact params, then RE
   );
   // A rename that cannot be confirmed throws (no fake local "saved" state).
   assert.match(main, /throw new Error\(message\)/);
-  assert.match(main, /console\.warn\('\[Hermes Browser\] Session rename was not confirmed by Hermes:', failures\)/);
+  assert.match(main, /console\.warn\(`\[Hermes Browser\] Session rename was not confirmed by Hermes: \$\{summarizeRenameFailures\(failures\)\}`\)/);
+  assert.doesNotMatch(main, /not confirmed by Hermes:', failures/);
   assert.match(source, /function sessionRenameFailureMessage\(failures = \[\]\)/);
   assert.match(source, /Hermes did not confirm the rename/);
 });
@@ -305,4 +308,41 @@ test('sessionMutationFence: the snapshot revision and a request id, nothing for 
   const local = panel.slice(panel.indexOf('async function renameSessionViaDashboardRest('), panel.indexOf('function sessionRenameFailureMessage('));
   assert.match(local, /\/mutation-snapshot\$\{query\}/);
   assert.match(local, /\.\.\.sessionMutationFence\(snapshot\)/);
+});
+
+test('rename failures log as readable text, never as [object Object]', () => {
+  const failures = [
+    { ok: false, reason: 'session-not-live' },
+    { ok: false, reason: 'rest-404', detail: { code: 'session_not_found', message: '' } },
+    { ok: false, reason: 'rest-409', detail: { message: 'mutation_identity_required' } },
+    { ok: false, reason: 'dashboard-rest-409', detail: 'client_upgrade_required' },
+  ];
+  const text = summarizeRenameFailures(failures);
+  assert.equal(
+    text,
+    'session-not-live; rest-404 ({"code":"session_not_found","message":""}); rest-409 (mutation_identity_required); dashboard-rest-409 (client_upgrade_required)',
+  );
+  assert.doesNotMatch(text, /\[object Object\]/);
+  assert.equal(summarizeRenameFailures([]), '');
+  assert.equal(summarizeRenameFailures([{}]), 'unknown');
+});
+
+test('renameFailureDetail flattens strings, messages, objects and errors', () => {
+  assert.equal(renameFailureDetail(''), '');
+  assert.equal(renameFailureDetail(undefined), '');
+  assert.equal(renameFailureDetail('plain'), 'plain');
+  assert.equal(renameFailureDetail(new Error('boom')), 'boom');
+  assert.equal(renameFailureDetail({ message: 'm' }), 'm');
+  assert.equal(renameFailureDetail({ a: 1 }), '{"a":1}');
+  assert.equal(renameFailureDetail({ a: 'x'.repeat(500) }).length, 300);
+  const circular = {};
+  circular.self = circular;
+  assert.doesNotThrow(() => renameFailureDetail(circular));
+});
+
+test('the REST rename path reports the gateway error as text', () => {
+  const source = read('sidepanel.js');
+  const body = functionBody(source, 'renameSessionViaGatewayRest');
+  assert.match(body, /detail: renameFailureDetail\(payload\?\.error\)/);
+  assert.doesNotMatch(body, /payload\?\.error\?\.message \|\| payload\?\.error/);
 });

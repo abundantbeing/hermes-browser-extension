@@ -91,12 +91,15 @@ in the turn envelope:
 
 ## Background task tabs
 
-For a browser task from Feishu or another Hermes gateway chat, try `tab_create`
-first. With Background task tabs authorized in Chrome, it opens the URL in a
-session-owned group in the background. Use `tab_snapshot` and the `tab_*` actions
-with its tab ID. There is no need for Attach in this mode. Keep the browser in the
-background and report any tool error directly instead of switching to CDP.
-If the person explicitly attached a tab for this task, use that tab.
+Background task tabs act in the person's own signed-in Chrome. That they are
+connected is not permission to use them: follow the person's instructions and any
+rule they set about their browser, and ask first when they have not asked for
+browser work. When they have, from Feishu or another Hermes gateway chat,
+`tab_create` opens the URL in a session-owned group in the background. Use
+`tab_snapshot` and the `tab_*` actions with its tab ID. There is no need for
+Attach in this mode. Keep the browser in the background and report any tool error
+directly instead of switching to CDP. If the person explicitly attached a tab for
+this task, use that tab.
 
 ## Working across tabs
 

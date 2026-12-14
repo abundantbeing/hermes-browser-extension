@@ -106,11 +106,14 @@ There are four steps. Step 1 happens on the machine that runs Hermes; the rest h
 
 Hermes serves the API the extension talks to once `API_SERVER_KEY` is set. It refuses a key shorter than 16 characters, even on `127.0.0.1`.
 
-1. Check whether a key is already set:
+1. Check whether a key is already set, and how long it is:
 
    ```bash
    hermes config get API_SERVER_KEY
+   hermes config get API_SERVER_KEY --raw | tr -d '\n' | wc -c
    ```
+
+   The first command masks the value (`99e9...674b`, or `***` for a short one), so it can tell you only whether a key exists: `Config key not set: API_SERVER_KEY` means none. The second prints the real length without printing the key, and a usable key is 16 or more. On PowerShell, `(hermes config get API_SERVER_KEY --raw).Trim().Length` does the same.
 
 2. If the value is missing or shorter than 16 characters, set one:
 
@@ -129,7 +132,7 @@ Hermes serves the API the extension talks to once `API_SERVER_KEY` is set. It re
    curl http://127.0.0.1:8642/health
    ```
 
-   Use `hermes gateway run` instead of `restart` if you run Hermes in the foreground. The `curl` line should answer with a small JSON status.
+   Use `hermes gateway run` instead of `restart` if you run Hermes in the foreground. If `hermes gateway status` says `Running manually, not as a system service`, `restart` stops the running gateway and then keeps running as the new one in your terminal; use `hermes gateway run --replace`, from a second terminal or with `nohup … &`, to swap it without tying up a shell. The `curl` line should answer with a small JSON status.
 
 To read the saved key, run `hermes config get API_SERVER_KEY --raw` in your own terminal. Keep it private; paste it into the extension in step 3.
 
@@ -157,7 +160,16 @@ npm run build
 
 On Windows, `Setup_Hermes_Browser_Extension.cmd --clip` builds the extension, opens your default browser's extensions page and copies your Hermes key to the clipboard (without `--clip` it does not touch the clipboard).
 
-After pulling updates, run `npm run build` again and click **Reload** on the Hermes Browser Extension card.
+`npm run build` regenerates `extension/lib/hermes-context-registry-data.mjs` from your installed Hermes, so `git status` shows that one tracked file as modified after every build. Discard it before you update, or `git pull` stops with *Your local changes would be overwritten* whenever a release refreshes that file:
+
+```bash
+git checkout -- extension/lib/hermes-context-registry-data.mjs
+git pull
+npm install
+npm run build
+```
+
+Then click **Reload** on the Hermes Browser Extension card.
 
 **Firefox**
 
@@ -189,7 +201,18 @@ Install the plugin on the machine that runs Hermes, then restart the gateway. Fo
 ```bash
 hermes plugins install hermes-browser-extension --enable
 hermes gateway restart
+hermes plugins list
 ```
+
+The catalog name installs the commit the Hermes catalog pinned (`hermes plugins info hermes-browser-extension` shows its Version). While that is plugin 0.4.1, it loads on Hermes 0.23.5 and newer but Hermes Control cannot attach: registration answers 503 *Session database unavailable*. If `hermes plugins list` shows 0.4.1 there, replace it with this repository's copy:
+
+```bash
+hermes plugins remove hermes-browser-extension
+hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable
+hermes gateway restart
+```
+
+Hermes 0.22.x has no plugin catalog, so use the repository URL there from the start.
 
 Then turn Hermes Control on under **Settings > Permissions & Control**. [companion-plugin/README.md](./companion-plugin/README.md) lists what the plugin needs and how to get its newest version.
 
