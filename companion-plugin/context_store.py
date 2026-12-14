@@ -46,6 +46,15 @@ _MAX_IDENTIFIER_CHARS = 256
 
 _UNAVAILABLE = {"available": False, "reason": "Browser context unavailable."}
 
+
+class MalformedDurableReceiptState(RuntimeError):
+    """Persisted companion receipt state this build cannot read (strict validation only).
+
+    ``register()`` catches only this subclass, so a ``RuntimeError`` raised by the host's state
+    backend (a failing ``get`` or ``set``) still surfaces like any other backend error instead of
+    being reported as damaged receipt state.
+    """
+
 # Browser-supplied metadata that is copied into diagnostics, receipts and the
 # journal must look like an opaque identifier: a UUID, a hex hash or a short
 # slug.  The extension redacts the whole envelope before sending it, but this
@@ -335,6 +344,10 @@ class BrowserContextStore:
     _records: OrderedDict[str, BrowserContextRecord] = field(default_factory=OrderedDict, init=False, repr=False)
     _events: list[_StoredEvent] = field(default_factory=list, init=False, repr=False)
     _uploads: OrderedDict[tuple[str, str, str], _UploadedContext] = field(default_factory=OrderedDict, init=False, repr=False)
+    # Host-provided profile state (Hermes' profile-scoped KV). Assumed to be a plain local mapping
+    # that never calls back into this store: its ``get``/``set`` are invoked while ``_lock`` is
+    # held (configure, record, receipts). If it ever becomes a remote or callback-based store,
+    # the lock-internal I/O has to be revisited.
     _durable_state: Any = field(default=None, init=False, repr=False)
     _durable_receipts_enabled: bool = field(default=False, init=False, repr=False)
     _receipt_limit: int = field(default=DEFAULT_RECEIPT_LIMIT, init=False, repr=False)
@@ -415,9 +428,10 @@ class BrowserContextStore:
         Persisted state is written by one version and read back by whatever starts next, so an
         interrupted write, a downgrade or a schema change can leave a row this build cannot read.
 
-        ``strict`` is for ``configure_durable_state``, the one read at registration: it raises, so
-        a damaged state stays visible and untouched for whoever has to look at it instead of being
-        quietly replaced with fresh receipts. The runtime paths (recording and reading receipts)
+        ``strict`` is for ``configure_durable_state``, the one read at registration: it raises
+        :class:`MalformedDurableReceiptState` (a ``RuntimeError``), so a damaged state stays
+        visible and untouched for whoever has to look at it instead of being quietly replaced
+        with fresh receipts. The runtime paths (recording and reading receipts)
         are not strict — a row that appeared after a clean start must not make every later tool
         receipt raise — so they skip it, and the next recorded receipt writes the cleaned list back.
         Either way nothing unvalidated is returned: rows are re-validated deep copies, and a row
@@ -428,14 +442,16 @@ class BrowserContextStore:
             return []
         if not isinstance(value, list):
             if strict:
-                raise RuntimeError("Malformed durable companion receipt state: root must be a list")
+                raise MalformedDurableReceiptState(
+                    "Malformed durable companion receipt state: root must be a list")
             return []
         rows: list[dict[str, Any]] = []
         for item in value:
             row = cls._valid_durable_receipt_row(item)
             if row is None:
                 if strict:
-                    raise RuntimeError("Malformed durable companion receipt state: invalid row")
+                    raise MalformedDurableReceiptState(
+                        "Malformed durable companion receipt state: invalid row")
                 continue
             rows.append(row)
         return rows

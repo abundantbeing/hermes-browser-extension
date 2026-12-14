@@ -13,8 +13,10 @@ So the halves are pinned separately:
   state, a failing ``state.get`` or trim ``state.set``) leaves the store detached, so a store
   reused by the next start cannot write over the damage with a stale or half-configured binding.
 * ``register()`` survives it: the plugin registers as usual and that profile runs with memory-only
-  receipts, with the reason in the log. A registration without state (the catalog validator's
-  recording context) detaches too, so a previous binding does not leak into a memory-only reload.
+  receipts, with the reason in the log. It catches only :class:`MalformedDurableReceiptState`; a
+  failing host state backend (OSError, or a plain RuntimeError from get/set) still propagates and
+  leaves the store detached. A registration without state (the catalog validator's recording
+  context) detaches too, so a previous binding does not leak into a memory-only reload.
 * The runtime receipt paths are not strict: a row that appears after a clean start is skipped, so
   one bad row cannot make every later tool receipt raise, and the next recorded receipt writes the
   cleaned list back. Nothing unvalidated is ever returned, and a row carrying a field outside the
@@ -167,6 +169,7 @@ class DamagedReceiptStateTests(unittest.TestCase):
             self.store.configure_durable_state(self.state, enabled=True, receipt_limit=8)
 
         self.assertIn('Malformed durable companion receipt state', str(raised.exception))
+        self.assertIsInstance(raised.exception, context_store.MalformedDurableReceiptState)
         self.assertEqual(self.state.data, {'receipts_v1': {'controller_id': 'forged'}})
 
     def test_register_keeps_the_plugin_when_receipt_state_is_damaged(self):
@@ -319,7 +322,7 @@ class DamagedReceiptStateTests(unittest.TestCase):
         self.assertEqual(self.store.receipts_for_owner(owner()), [])
 
     def test_register_propagates_a_state_read_error_and_stays_detached(self):
-        """Only a malformed-state RuntimeError is swallowed; other state errors still surface."""
+        """Only a malformed-state error is swallowed; other state errors still surface."""
         original = PLUGIN.STORE
         self.addCleanup(setattr, PLUGIN, 'STORE', original)
         state = FakeState()
@@ -332,6 +335,42 @@ class DamagedReceiptStateTests(unittest.TestCase):
 
         store.record_tool_receipt(owner(), tool_name='tab_click', ok=True, duration_ms=18)
         self.assertEqual(state.data, {})
+        self.assertEqual(store.receipts_for_owner(owner()), [])
+
+    def test_register_propagates_a_state_backend_runtime_error_and_stays_detached(self):
+        """A backend RuntimeError is not malformed state; it must not be reported as one."""
+        original = PLUGIN.STORE
+        self.addCleanup(setattr, PLUGIN, 'STORE', original)
+        state = FakeState()
+        PLUGIN.register(FakeContext(state=state))
+        store = PLUGIN.STORE
+        failing = FailingGetState(RuntimeError('state backend unavailable'))
+
+        with self.assertRaises(RuntimeError) as raised:
+            PLUGIN.register(FakeContext(state=failing))
+
+        self.assertNotIsInstance(raised.exception, context_store.MalformedDurableReceiptState)
+        store.record_tool_receipt(owner(), tool_name='tab_click', ok=True, duration_ms=18)
+        self.assertEqual(state.data, {})
+        self.assertEqual(store.receipts_for_owner(owner()), [])
+
+    def test_register_propagates_a_trim_runtime_error_and_stays_detached(self):
+        """A RuntimeError from the trim write is a backend failure, not damaged state."""
+        original = PLUGIN.STORE
+        self.addCleanup(setattr, PLUGIN, 'STORE', original)
+        state = FakeState()
+        PLUGIN.register(FakeContext(state=state))
+        store = PLUGIN.STORE
+        rows = [valid_row(owner(turn=f't{index}')) for index in range(3)]
+        failing = FailingSetState(RuntimeError('state backend unavailable'), {'receipts_v1': rows})
+
+        with self.assertRaises(RuntimeError) as raised:
+            PLUGIN.register(FakeContext(state=failing, config={'receipt_limit': 2}))
+
+        self.assertNotIsInstance(raised.exception, context_store.MalformedDurableReceiptState)
+        store.record_tool_receipt(owner(), tool_name='tab_click', ok=True, duration_ms=18)
+        self.assertEqual(state.data, {})
+        self.assertEqual(failing.data['receipts_v1'], rows)
         self.assertEqual(store.receipts_for_owner(owner()), [])
 
     def test_receipts_read_waits_for_detach_and_never_sees_a_cleared_binding(self):

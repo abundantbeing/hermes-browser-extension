@@ -22,7 +22,7 @@ import logging
 from pathlib import Path
 
 from . import context_routes, control_routes, control_tools, hooks, profile_registry, profile_routes, status_route, tools
-from .context_store import BrowserContextStore
+from .context_store import BrowserContextStore, MalformedDurableReceiptState
 from .control_broker import get_control_broker
 
 logger = logging.getLogger(__name__)
@@ -89,12 +89,13 @@ def register(ctx) -> None:
                 enabled=durable_receipts is True,
                 receipt_limit=receipt_limit,
             )
-        except RuntimeError as error:
+        except MalformedDurableReceiptState as error:
             # Damaged persisted receipts must not take the plugin down. The store refuses the state
             # and leaves it exactly as found (so the damage stays inspectable), and stays detached
             # (configure_durable_state detaches on any failure), so no later receipt can write over
             # the damage. This profile then runs with memory-only receipts, and the reason is in
-            # the log.
+            # the log. Only this malformed-state error is swallowed; a failing host state backend
+            # (OSError, or a plain RuntimeError from get/set) still surfaces.
             logger.warning(
                 "hermes-browser-extension: durable receipts disabled for profile %r: %s",
                 name,
