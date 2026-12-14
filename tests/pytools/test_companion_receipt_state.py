@@ -9,18 +9,23 @@ of the plugin from Hermes on every start.
 So the halves are pinned separately:
 
 * ``configure_durable_state`` still refuses damaged state and leaves it untouched (upstream
-  contract, unchanged), and a refused call detaches the store, so a store reused by the next
-  start cannot write over the damage with its stale binding.
+  contract, unchanged). The call is all-or-nothing under the store lock: any failure (malformed
+  state, a failing ``state.get`` or trim ``state.set``) leaves the store detached, so a store
+  reused by the next start cannot write over the damage with a stale or half-configured binding.
 * ``register()`` survives it: the plugin registers as usual and that profile runs with memory-only
-  receipts, with the reason in the log.
+  receipts, with the reason in the log. A registration without state (the catalog validator's
+  recording context) detaches too, so a previous binding does not leak into a memory-only reload.
 * The runtime receipt paths are not strict: a row that appears after a clean start is skipped, so
   one bad row cannot make every later tool receipt raise, and the next recorded receipt writes the
   cleaned list back. Nothing unvalidated is ever returned, and a row carrying a field outside the
   receipt schema (args, results, page text) is dropped like any other bad row.
+* Reads, records and reconfigurations are mutually exclusive: a concurrent reader or recorder sees
+  either the previous binding or the new one, never a torn combination.
 """
 import hashlib
 import importlib.util
 import sys
+import threading
 import unittest
 from pathlib import Path
 
@@ -53,6 +58,45 @@ class FakeState:
 
     def set(self, key, value):
         self.data[key] = value
+
+
+class FailingGetState(FakeState):
+    """A state whose read fails (OSError, ValueError, ...)."""
+
+    def __init__(self, error, values=None):
+        super().__init__(values)
+        self.error = error
+
+    def get(self, key, default=None):
+        raise self.error
+
+
+class FailingSetState(FakeState):
+    """A state whose trim write fails."""
+
+    def __init__(self, error, values=None):
+        super().__init__(values)
+        self.error = error
+
+    def set(self, key, value):
+        raise self.error
+
+
+class BlockingState(FakeState):
+    """A state that can hold one ``get`` until the test releases it."""
+
+    def __init__(self, values=None):
+        super().__init__(values)
+        self.block_next_get = False
+        self.get_entered = threading.Event()
+        self.get_release = threading.Event()
+
+    def get(self, key, default=None):
+        if self.block_next_get:
+            self.block_next_get = False
+            self.get_entered.set()
+            self.get_release.wait(5.0)
+        return super().get(key, default)
 
 
 class FakeContext:
@@ -151,8 +195,8 @@ class DamagedReceiptStateTests(unittest.TestCase):
         PLUGIN.STORE.record_tool_receipt(owner(), tool_name='tab_click', ok=True, duration_ms=18)
         self.assertEqual(len(state.data['receipts_v1']), 1)
 
-    def test_a_reloaded_profile_does_not_write_over_damaged_state(self):
-        """A named profile reload reuses the store; the refused reconfiguration must detach it.
+    def test_a_reloaded_default_profile_does_not_write_over_damaged_state(self):
+        """The default-profile singleton is reused by ``register()``; a refusal must detach it.
 
         The store outlives one ``register()``. When the next start finds the persisted receipts
         damaged, ``configure_durable_state`` raises and leaves them untouched — but the store still
@@ -174,6 +218,42 @@ class DamagedReceiptStateTests(unittest.TestCase):
         self.assertEqual(state.data['receipts_v1'], damaged)
         self.assertEqual(store.receipts_for_owner(owner()), [])
 
+    def test_a_reloaded_named_profile_does_not_write_over_damaged_state(self):
+        """The per-profile registry hands the same store to the next ``register()`` as well."""
+        original = PLUGIN.STORE
+        self.addCleanup(setattr, PLUGIN, 'STORE', original)
+        registry = PLUGIN.profile_registry
+        name = 'reload-fixture'
+        self.addCleanup(registry._registry.pop, registry._listener_key(name), None)
+        state = FakeState()
+        PLUGIN.register(FakeContext(state=state, profile=name))
+        store = registry.ensure_context_store(name)
+        self.addCleanup(store.close)
+        self.assertIs(PLUGIN.STORE, store)
+        damaged = [{'owner': 'x'}]
+        state.set('receipts_v1', damaged)
+
+        PLUGIN.register(FakeContext(state=state, profile=name))
+        self.assertIs(registry.ensure_context_store(name), store)
+        store.record_tool_receipt(owner(), tool_name='tab_click', ok=True, duration_ms=18)
+
+        self.assertEqual(state.data['receipts_v1'], damaged)
+        self.assertEqual(store.receipts_for_owner(owner()), [])
+
+    def test_a_reload_without_state_is_memory_only(self):
+        """The catalog validator's recording context has no state; it must not keep the old binding."""
+        original = PLUGIN.STORE
+        self.addCleanup(setattr, PLUGIN, 'STORE', original)
+        state = FakeState()
+        PLUGIN.register(FakeContext(state=state))
+        store = PLUGIN.STORE
+
+        PLUGIN.register(FakeContext(state=None))
+        store.record_tool_receipt(owner(), tool_name='tab_click', ok=True, duration_ms=18)
+
+        self.assertEqual(state.data, {})
+        self.assertEqual(store.receipts_for_owner(owner()), [])
+
     def test_a_refused_configuration_leaves_no_durable_binding_armed(self):
         self.store.configure_durable_state(self.state, enabled=True, receipt_limit=8)
         self.state.set('receipts_v1', {'controller_id': 'forged'})
@@ -183,6 +263,157 @@ class DamagedReceiptStateTests(unittest.TestCase):
 
         self.store.record_tool_receipt(owner(), tool_name='tab_click', ok=True, duration_ms=18)
         self.assertEqual(self.state.data, {'receipts_v1': {'controller_id': 'forged'}})
+        self.assertEqual(self.store.receipts_for_owner(owner()), [])
+
+    def test_a_failing_trim_write_leaves_no_durable_binding_armed(self):
+        """Validation passed, then trimming the rows failed: no half-configured binding may remain."""
+        self.store.configure_durable_state(self.state, enabled=True, receipt_limit=8)
+        rows = [valid_row(owner(turn=f't{index}')) for index in range(3)]
+        failing = FailingSetState(RuntimeError('state write failed'), {'receipts_v1': rows})
+
+        with self.assertRaises(RuntimeError):
+            self.store.configure_durable_state(failing, enabled=True, receipt_limit=2)
+
+        self.store.record_tool_receipt(owner(), tool_name='tab_click', ok=True, duration_ms=18)
+        self.assertEqual(self.state.data, {})
+        self.assertEqual(failing.data['receipts_v1'], rows)
+        self.assertEqual(self.store.receipts_for_owner(owner()), [])
+
+    def test_a_state_read_error_leaves_no_durable_binding_armed(self):
+        self.store.configure_durable_state(self.state, enabled=True, receipt_limit=8)
+        failing = FailingGetState(OSError('state read failed'))
+
+        with self.assertRaises(OSError):
+            self.store.configure_durable_state(failing, enabled=True, receipt_limit=8)
+
+        self.store.record_tool_receipt(owner(), tool_name='tab_click', ok=True, duration_ms=18)
+        self.assertEqual(self.state.data, {})
+        self.assertEqual(self.store.receipts_for_owner(owner()), [])
+
+    def test_register_propagates_a_state_read_error_and_stays_detached(self):
+        """Only a malformed-state RuntimeError is swallowed; other state errors still surface."""
+        original = PLUGIN.STORE
+        self.addCleanup(setattr, PLUGIN, 'STORE', original)
+        state = FakeState()
+        PLUGIN.register(FakeContext(state=state))
+        store = PLUGIN.STORE
+        failing = FailingGetState(OSError('state read failed'))
+
+        with self.assertRaises(OSError):
+            PLUGIN.register(FakeContext(state=failing))
+
+        store.record_tool_receipt(owner(), tool_name='tab_click', ok=True, duration_ms=18)
+        self.assertEqual(state.data, {})
+        self.assertEqual(store.receipts_for_owner(owner()), [])
+
+    def test_receipts_read_waits_for_detach_and_never_sees_a_cleared_binding(self):
+        state = BlockingState()
+        self.store.configure_durable_state(state, enabled=True, receipt_limit=8)
+        self.store.record_tool_receipt(owner(), tool_name='tab_click', ok=True, duration_ms=18)
+        state.block_next_get = True
+        result = {}
+
+        def read():
+            try:
+                result['rows'] = self.store.receipts_for_owner(owner())
+            except BaseException as error:  # noqa: BLE001 - reported by the assertions below
+                result['error'] = error
+
+        reader = threading.Thread(target=read, daemon=True)
+        reader.start()
+        self.assertTrue(state.get_entered.wait(5.0), 'reader never entered the state read')
+
+        detached = threading.Event()
+
+        def detach():
+            self.store.detach_durable_state()
+            detached.set()
+
+        detacher = threading.Thread(target=detach, daemon=True)
+        detacher.start()
+        # the reader holds the lock across its check and read, so detach must wait for it
+        self.assertFalse(detached.wait(0.2), 'detach cleared the binding under a live read')
+
+        state.get_release.set()
+        reader.join(5.0)
+        detacher.join(5.0)
+        self.assertNotIn('error', result)
+        self.assertEqual(len(result.get('rows', [])), 1)
+        self.assertTrue(detached.is_set())
+
+    def test_a_record_waits_for_a_reconfiguration_instead_of_writing_the_old_state(self):
+        old_state = BlockingState()
+        self.store.configure_durable_state(old_state, enabled=True, receipt_limit=8)
+        new_state = BlockingState()
+        new_state.block_next_get = True
+        configured = threading.Event()
+
+        def configure():
+            self.store.configure_durable_state(new_state, enabled=True, receipt_limit=8)
+            configured.set()
+
+        configurer = threading.Thread(target=configure, daemon=True)
+        configurer.start()
+        self.assertTrue(new_state.get_entered.wait(5.0), 'configure never entered validation')
+
+        recorded = threading.Event()
+
+        def record():
+            self.store.record_tool_receipt(owner(), tool_name='tab_click', ok=True, duration_ms=18)
+            recorded.set()
+
+        recorder = threading.Thread(target=record, daemon=True)
+        recorder.start()
+        # the recorder must not write through the old binding while configure is validating
+        self.assertFalse(recorded.wait(0.2), 'a record ran inside a reconfiguration')
+        self.assertEqual(old_state.data, {})
+
+        new_state.get_release.set()
+        configurer.join(5.0)
+        recorder.join(5.0)
+        self.assertTrue(configured.is_set())
+        self.assertEqual(old_state.data, {})
+        self.assertEqual(len(new_state.data.get('receipts_v1', [])), 1)
+
+    def test_a_record_waits_for_a_failed_reconfiguration_and_then_writes_nothing(self):
+        old_state = BlockingState()
+        self.store.configure_durable_state(old_state, enabled=True, receipt_limit=8)
+        entered = threading.Event()
+        release = threading.Event()
+
+        class BlockingFailState(FakeState):
+            def get(self, key, default=None):
+                entered.set()
+                release.wait(5.0)
+                raise OSError('state read failed')
+
+        configured = {}
+
+        def configure():
+            try:
+                self.store.configure_durable_state(BlockingFailState(), enabled=True, receipt_limit=8)
+            except OSError as error:
+                configured['error'] = error
+
+        configurer = threading.Thread(target=configure, daemon=True)
+        configurer.start()
+        self.assertTrue(entered.wait(5.0), 'configure never entered validation')
+
+        recorded = threading.Event()
+
+        def record():
+            self.store.record_tool_receipt(owner(), tool_name='tab_click', ok=True, duration_ms=18)
+            recorded.set()
+
+        recorder = threading.Thread(target=record, daemon=True)
+        recorder.start()
+        self.assertFalse(recorded.wait(0.2), 'a record ran inside a failing reconfiguration')
+
+        release.set()
+        configurer.join(5.0)
+        recorder.join(5.0)
+        self.assertIn('error', configured)
+        self.assertEqual(old_state.data, {})
         self.assertEqual(self.store.receipts_for_owner(owner()), [])
 
     def test_a_row_that_appears_later_is_skipped_and_healed_on_the_next_write(self):

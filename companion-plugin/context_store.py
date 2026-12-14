@@ -450,21 +450,28 @@ class BrowserContextStore:
         """Attach Hermes-owned profile state after validating it without mutation.
 
         A damaged state raises here and is left exactly as found — the caller decides whether the
-        plugin runs without durable receipts (``register()`` does) or refuses outright. The store
-        is detached before the error leaves this method: the same store is configured again on a
-        profile reload, and a binding kept from the previous start would let the next tool receipt
-        write a cleaned list over the damage this call left untouched.
+        plugin runs without durable receipts (``register()`` does) or refuses outright. The whole
+        call runs under the store lock and is all-or-nothing: on any failure (malformed state, a
+        failing ``state.get`` or trim ``state.set``) the store is left detached, so a binding from
+        an earlier registration never stays armed and no half-configured binding is visible. A
+        reader or recorder running concurrently sees either the previous binding or the new one,
+        never a mix.
         """
-        try:
-            rows = self._validate_durable_receipts(state.get(_DURABLE_RECEIPTS_KEY, default=[]))
-        except RuntimeError:
-            self.detach_durable_state()
-            raise
-        self._durable_state = state
-        self._durable_receipts_enabled = enabled is True
-        self._receipt_limit = self._normalize_receipt_limit(receipt_limit)
-        if len(rows) > self._receipt_limit:
-            state.set(_DURABLE_RECEIPTS_KEY, rows[-self._receipt_limit :])
+        with self._lock:
+            try:
+                rows = self._validate_durable_receipts(state.get(_DURABLE_RECEIPTS_KEY, default=[]))
+                limit = self._normalize_receipt_limit(receipt_limit)
+                if len(rows) > limit:
+                    state.set(_DURABLE_RECEIPTS_KEY, rows[-limit:])
+                self._durable_state = state
+                self._durable_receipts_enabled = enabled is True
+                self._receipt_limit = limit
+            except BaseException:
+                # Detach while still holding the lock the failed attempt took, so a concurrent
+                # record can never observe the old binding between the failure and the detach.
+                self._durable_state = None
+                self._durable_receipts_enabled = False
+                raise
 
     def configure_journal(self, data_dir: Any = None, *, max_rows: Any = 500) -> None:
         """Attach the metadata-only rotation journal (Phase 8 Task 31).
@@ -740,15 +747,16 @@ class BrowserContextStore:
             return deepcopy(receipt)
 
     def receipts_for_owner(self, owner: ContextOwner, limit: Any = 8) -> list[dict[str, Any]]:
-        if not self._durable_receipts_enabled or self._durable_state is None:
-            return []
-        rows = self._validate_durable_receipts(
-            self._durable_state.get(_DURABLE_RECEIPTS_KEY, default=[]),
-            strict=False,
-        )
-        bounded = self._normalize_receipt_limit(limit)
-        owner_key = _owner_fingerprint(owner)
-        return [deepcopy(row["receipt"]) for row in rows if row["owner"] == owner_key][-bounded:]
+        with self._lock:
+            if not self._durable_receipts_enabled or self._durable_state is None:
+                return []
+            rows = self._validate_durable_receipts(
+                self._durable_state.get(_DURABLE_RECEIPTS_KEY, default=[]),
+                strict=False,
+            )
+            bounded = self._normalize_receipt_limit(limit)
+            owner_key = _owner_fingerprint(owner)
+            return [deepcopy(row["receipt"]) for row in rows if row["owner"] == owner_key][-bounded:]
 
     def consume_for_owner(self, context_id: str, owner: ContextOwner) -> dict[str, Any] | None:
         """Atomically consume ``context_id`` only for its exact trusted owner."""

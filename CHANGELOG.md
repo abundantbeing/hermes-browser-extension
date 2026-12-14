@@ -19,7 +19,7 @@
 
 ### Fixed
 
-- **Damaged saved browser receipts no longer remove the plugin, and are no longer written over.** One unreadable saved receipt row made the Hermes plugin fail to register, so every browser context and Hermes Control tool, hook and route disappeared from Hermes until the saved state was cleared by hand. The plugin now registers, says why in the log, and runs that profile with memory-only receipts. When a profile reload finds the saved receipts damaged, the damage stays exactly as found instead of the next tool receipt writing over it.
+- **Damaged saved browser receipts no longer remove the plugin.** One unreadable saved receipt row made the Hermes plugin fail to register, so every browser context and Hermes Control tool, hook and route disappeared from Hermes until the saved state was cleared by hand. The plugin now registers, says why in the log, and runs that profile with memory-only receipts. A reload that refuses damaged saved receipts leaves them as found: the plugin drops the durable receipt binding carried over from the previous registration, so later tool receipts for that profile stay in memory and do not rewrite the saved rows.
 
 - **Sending into a chat another Hermes app started no longer stops at the Shared Session prompt.** Before the first message in a chat that Hermes Desktop, the TUI, the CLI or another app started, the panel asked whether to start a new chat or continue. A chat from Hermes Desktop, the TUI or the CLI now continues in the panel over the Hermes Web socket, and where no socket is reachable the panel explains why the message was refused. The prompt and its New chat and Continue buttons are gone.
 

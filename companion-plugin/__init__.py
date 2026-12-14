@@ -74,6 +74,11 @@ def register(ctx) -> None:
     STORE = store
 
     state = getattr(ctx, "state", None)
+    # A reload reuses the store (the default-profile singleton or the per-profile registry), so a
+    # durable binding from the previous registration must not survive this one. Without state (the
+    # catalog validator's recording context) the profile is memory-only; with state,
+    # configure_durable_state re-arms the store only after validating that state.
+    store.detach_durable_state()
     if state is not None:
         try:
             store.configure_durable_state(
@@ -83,10 +88,10 @@ def register(ctx) -> None:
             )
         except RuntimeError as error:
             # Damaged persisted receipts must not take the plugin down. The store refuses the state
-            # and leaves it exactly as found (so the damage stays inspectable), and drops the
-            # durable binding it may carry from an earlier registration, so no later receipt can
-            # write over the damage. This profile then runs with memory-only receipts, and the
-            # reason is in the log.
+            # and leaves it exactly as found (so the damage stays inspectable), and stays detached
+            # (configure_durable_state detaches on any failure), so no later receipt can write over
+            # the damage. This profile then runs with memory-only receipts, and the reason is in
+            # the log.
             logger.warning(
                 "hermes-browser-extension: durable receipts disabled for profile %r: %s",
                 name,
