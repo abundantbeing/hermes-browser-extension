@@ -124,6 +124,7 @@ import {
   agentDiscoveryAppliesToMode,
   agentDiscoveryModeNote,
   interceptChatLinkClick,
+  sessionOwnedByAnotherApp,
 } from './lib/common.mjs';
 import {
   buildRegisteredPageScriptDefinition,
@@ -323,6 +324,7 @@ import { SESSION_MENU_TABS, SESSION_MENU_TAB_KEY, normalizeSessionMenuTab } from
 import { friendlyModelName } from './lib/model-friendly-name.mjs';
 import { classicThinkingFace, createToolCallGroup, updateToolCallGroup, groupToolHistoryMessages, mergeToolCallActivity, setToolCallGroupTime } from './lib/tool-call-group.mjs';
 import { emptyTurnReasoning, formatTurnDuration, liveTurnStartedAt, reduceTurnReasoning, replyTextAfterCommentary, storedTurnSummaries, turnReasoningFromRestEvent } from './lib/turn-activity.mjs';
+import { parkUnusedSteer, pendingSteerFromRestEvent, takeParkedSteer } from './lib/rest-pending-steer.mjs';
 import { bindDashboardReasoning, ensureSessionShowsReasoning } from './lib/turn-reasoning-socket.mjs';
 import { discoverLiveSessions, readIdleRowSubagents, readLiveAttachSnapshot, rosterAfterFailure, rosterStopTarget, sessionIsLiveFromStatus, shouldAttachLiveSession, sessionToolDisplayMessages, sessionLiveRoster } from './lib/live-session-attach.mjs';
 import { appendUserImageAttachments, extractHistoryMediaAttachments, normalizeUserImageAttachments, preserveUserImageAttachments, rawGeneratedImageCandidatesFromResult, resolveImageSource, resolvedGeneratedImageSources, resolvedGeneratedImageSourcesFromMessages } from './lib/image-render.mjs';
@@ -1782,6 +1784,8 @@ let activeRunId = '';
 let activeRunControl = null;
 let runControlGeneration = 0;
 let pendingSteerText = '';
+const returnedSteerDrafts = new Set();
+const parkedUnusedSteers = new Map();
 let completionSettlePending = false;
 let sideQuestionCardState = null;
 let sideQuestionSequence = 0;
@@ -7477,6 +7481,7 @@ function restoreBackendQueuedSteerDraft(text) {
   const steerText = String(text || '').trim();
   if (!steerText) return false;
   pendingSteerText = '';
+  returnedSteerDrafts.add(steerText);
   const currentDraft = String(els.input?.value || '').trim();
   if (els.input && !currentDraft) {
     els.input.value = steerText;
@@ -7553,9 +7558,11 @@ async function steerCurrentDraft() {
   const text = els.input.value.trim();
   if (!text) return false;
   const requestId = sessionLoadRequestId;
+  returnedSteerDrafts.delete(text);
   try {
     const sent = await sendSteerText(text);
     if (!sent) return false;
+    if (returnedSteerDrafts.delete(text)) return true;
     if (requestId !== sessionLoadRequestId) return true;
     if (els.input.value.trim() === text) els.input.value = '';
     renderSkillSuggestions();
@@ -7579,15 +7586,18 @@ async function steerQueuedTurn() {
   const requestId = sessionLoadRequestId;
   const text = queuedTurnSteerText(next);
   if (!text) return false;
+  returnedSteerDrafts.delete(text);
   try {
     const sent = await sendSteerText(text);
     if (!sent) return false;
+    const returned = returnedSteerDrafts.delete(text);
     if (queuedTurn !== next) return true;
     if (next.attachments?.length) queuedTurn = { ...next, text: '' };
     else queuedTurn = null;
     if (requestId !== sessionLoadRequestId) return true;
     renderQueueNotice();
     renderSteerNotice();
+    if (returned) return true;
     setStatus('ok', 'Steer sent to active run', 'Hermes will consume the queued text if the current turn reaches an injection point.');
     els.input.focus();
     return true;
@@ -8095,6 +8105,8 @@ async function executeNativeBrowserCommand(parsedCommand) {
   if (action === 'new-session' || action === 'reset-session') {
     if (sending) {
       setStatus('warn', 'Current run is still active', 'Use /stop before starting a clean session.');
+    } else if (isBotModeEngaged()) {
+      openBotModeLeaveDialog();
     } else {
       await persistBrowserIntroSeen();
       await beginHermesBrowserDraft();
@@ -11360,6 +11372,10 @@ async function syncSessionModelOptions({
     return { state: 'pending' };
   }
   const supportsLock = Boolean(gatewayCapabilities?.sessionModelLock || gatewayCapabilities?.endpoints?.session_model_lock);
+  if (supportsLock && await sessionIsOwnedByAnotherApp(sessionId).catch(() => false)) {
+    return optionVersion === modelOptionSelectionVersion && sessionId === settings.sessionId ? { state: 'pending' } : { state: 'stale' };
+  }
+  if (optionVersion !== modelOptionSelectionVersion || sessionId !== settings.sessionId) return { state: 'stale' };
   if (!supportsLock) {
     setStatus('warn', 'Hermes model options pending', 'The connected runtime will receive these options on the next turn, but does not expose an acknowledgement endpoint.');
     return { state: 'pending' };
@@ -11391,6 +11407,8 @@ async function syncSessionModelOptions({
   } catch (error) {
     if (optionVersion !== modelOptionSelectionVersion) return { state: 'stale' };
     if (sessionId !== settings.sessionId) return { state: 'stale' };
+    if (error?.code === 'stale_pick') return { state: 'stale' };
+    if (error?.code === 'foreign_session') return { state: 'pending' };
     if (keepDraftModelPickPending(error, sessionId, { detail: 'Thinking, effort, and Fast mode' })) return { state: 'pending' };
     return rollBackModelOptionPick(error, { previousOptions, previousPreferredModelOptions, previousSessionModelOptionBindings });
   }
@@ -11761,6 +11779,17 @@ function applySelectedModel(selectedId, { persist = true, keepOpen = false } = {
 
 async function requestSessionModelLock(selected = currentSelectedModel(), { sessionId = settings.sessionId } = {}) {
   if (!sessionId) throw new Error('No active Hermes session for model lock.');
+  const pickedFor = modelLockPickIdentity();
+  if (await sessionIsOwnedByAnotherApp(sessionId)) {
+    const error = new Error('foreign_session');
+    error.code = 'foreign_session';
+    throw error;
+  }
+  if (modelLockPickIdentity() !== pickedFor) {
+    const error = new Error('stale_pick');
+    error.code = 'stale_pick';
+    throw error;
+  }
   const response = await apiFetch(`/api/sessions/${encodeSessionId(sessionId)}/model`, {
     method: 'POST',
     body: JSON.stringify({
@@ -11779,6 +11808,35 @@ async function requestSessionModelLock(selected = currentSelectedModel(), { sess
     throw error;
   }
   return payload;
+}
+
+function sessionBelongsToAnotherApp(sessionId = settings.sessionId) {
+  const id = String(sessionId || '').trim();
+  return Boolean(id) && sessionOwnedByAnotherApp(availableSessions.find((session) => session.id === id));
+}
+
+function modelLockPickIdentity() {
+  return JSON.stringify([
+    modelSelectionVersion,
+    modelOptionSelectionVersion,
+    settings.connectionTransport,
+    settings.gatewayUrl,
+    settings.activeProfile,
+    settings.sessionId,
+  ]);
+}
+
+async function sessionIsOwnedByAnotherApp(sessionId) {
+  if (sessionBelongsToAnotherApp(sessionId)) return true;
+  const response = await apiFetch(`/api/sessions/${encodeSessionId(sessionId)}`, { method: 'GET' });
+  if (response.status === 404) return false;
+  const payload = await readJsonResponse(response).catch(() => null);
+  if (!response.ok) {
+    const error = new Error(payload?.error?.message || payload?.error || `Hermes model lock failed (${response.status})`);
+    error.httpStatus = response.status;
+    throw error;
+  }
+  return sessionOwnedByAnotherApp(payload?.session || payload?.data || payload);
 }
 
 // The gateway has no session for a draft until the first message creates it,
@@ -11961,6 +12019,10 @@ async function syncSessionModelLock(selected, { previousId = '', previousBinding
     return { state: 'pending', payload: null };
   }
   const supportsLock = Boolean(gatewayCapabilities?.sessionModelLock || gatewayCapabilities?.endpoints?.session_model_lock);
+  if (supportsLock && settings.sessionId && await sessionIsOwnedByAnotherApp(viewedId).catch(() => false)) {
+    return isCurrent() ? { state: 'pending', payload: null } : { state: 'stale' };
+  }
+  if (!isCurrent()) return { state: 'stale' };
   if (!supportsLock || !settings.sessionId) {
     setStatus(
       'warn',
@@ -11998,6 +12060,8 @@ async function syncSessionModelLock(selected, { previousId = '', previousBinding
     return { state: 'pending', payload };
   } catch (error) {
     if (!isCurrent()) return { state: 'stale' };
+    if (error?.code === 'stale_pick') return { state: 'stale' };
+    if (error?.code === 'foreign_session') return { state: 'pending', payload: null };
     if (keepDraftModelPickPending(error, settings.sessionId, { detail: requestedDetail || modelDisplayName(selected) || settings.model })) {
       return { state: 'pending', payload: null };
     }
@@ -12040,6 +12104,7 @@ async function ensureActiveSessionModelLockOrThrow() {
     return true;
   }
   if (!settings.sessionId) return true;
+  if (await sessionIsOwnedByAnotherApp(settings.sessionId).catch(() => false)) return true;
   try {
     setStatus('warn', 'Model lock pending', 'Hermes has not acknowledged this session/model pair yet. Retrying lock before sending.');
     const payload = await requestSessionModelLock(selected);
@@ -12048,6 +12113,8 @@ async function ensureActiveSessionModelLockOrThrow() {
     if (payload?.runtime && typeof payload.runtime === 'object') applyPendingModelRuntimeAck(payload.runtime);
     return true;
   } catch (error) {
+    if (error?.code === 'foreign_session') return true;
+    if (error?.code === 'stale_pick') throw error;
     setStatus('error', 'Model lock failed', t('status.model_lock_failed_detail', { error: error?.message || error }), { translateDetail: false });
     throw error;
   }
@@ -21025,6 +21092,7 @@ async function openHermesSession(selectedSession) {
   void attachLiveSessionIfRunning(liveSessionId, { scopeRevisionId });
   setStatus(loaded ? 'ok' : 'warn', loaded ? 'Session opened' : 'Session opened without history', `${session.sourceLabel || session.source || 'Hermes'} · ${session.id}`, { translateDetail: false });
   void hydrateRestSubagentSnapshot(session.id);
+  restoreBackendQueuedSteerDraft(takeParkedSteer(parkedUnusedSteers, String(settings.sessionId || '').trim()));
   return true;
 }
 
@@ -27736,10 +27804,16 @@ async function readSseResponse(response, onDelta, onTool, { signal, onRun, onSte
   let streamTextState = { text: '', finalized: false };
   let sawRunStarted = false;
   let sawTerminal = false;
+  let returnedSteer = '';
 
   async function processBlock(block) {
     const event = parseSseBlock(block);
     const data = event.json || {};
+    const leftoverSteer = pendingSteerFromRestEvent(event.type, data);
+    if (leftoverSteer && leftoverSteer !== returnedSteer) {
+      returnedSteer = leftoverSteer;
+      onSteerQueued?.(leftoverSteer);
+    }
     const delivery = botChatDeliveryFrame(event.type, data);
     if (delivery) onDelivery?.(delivery);
     if (event.type === 'run.queued' && delivery) {
@@ -29561,7 +29635,10 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
             if (promptRunId && activeRunId === promptRunId) activeRunId = '';
             promptRunId = '';
           },
-          onSteerQueued: (payload) => { if (runIsViewed()) restoreBackendQueuedSteerDraft(payload); },
+          onSteerQueued: (payload) => {
+            if (runIsViewed()) restoreBackendQueuedSteerDraft(payload);
+            else parkUnusedSteer(parkedUnusedSteers, runSessionId, payload);
+          },
           onPrompt: (type, data) => {
             if (!runControlGenerationMatches(turnRunControlGeneration, runControlGeneration)) return;
             promptPoller?.activity();

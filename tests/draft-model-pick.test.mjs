@@ -29,7 +29,7 @@ const DEFAULT_ID = common.DEFAULT_SETTINGS.sessionId;
 const DRAFT_ID = 'hermes-browser-extension-20261029120000-abc123';
 const NOT_FOUND = { status: 404, body: { error: { message: 'Session not found: x', code: 'session_not_found' } } };
 
-function panel({ sessionId = DEFAULT_ID, sessions = [], lockAnswer = NOT_FOUND, createdSessions = null } = {}) {
+function panel({ sessionId = DEFAULT_ID, sessions = [], lockAnswer = NOT_FOUND, createdSessions = null, rowAnswer = null } = {}) {
   const calls = [];
   const statuses = [];
   const writes = [];
@@ -52,6 +52,7 @@ function panel({ sessionId = DEFAULT_ID, sessions = [], lockAnswer = NOT_FOUND, 
     DEFAULT_SETTINGS: common.DEFAULT_SETTINGS,
     isUnsavedBrowserDraftSession: common.isUnsavedBrowserDraftSession,
     isModelLockDraftMiss: common.isModelLockDraftMiss,
+    sessionOwnedByAnotherApp: common.sessionOwnedByAnotherApp,
     shouldRequireModelLock: common.shouldRequireModelLock,
     modelRuntimeAckState: common.modelRuntimeAckState,
     updateBrowserModelScope: common.updateBrowserModelScope,
@@ -71,13 +72,24 @@ function panel({ sessionId = DEFAULT_ID, sessions = [], lockAnswer = NOT_FOUND, 
       writes.push(await packedHermesBrowserSettingsWrite(structuredClone(next), null));
     },
     browserApi: { storage: { local: { set: async (value) => { writes.push(value); } } } },
+    modelOptionSelectionVersion: 1,
+    modelOptionsRuntimeAckState: common.modelOptionsRuntimeAckState,
+    authoritySessionConnection: () => null,
+    isRemoteWsMode: () => false,
+    fetchAcknowledgedSessionModelOptions: async () => null,
     apiFetch: async (url, init = {}) => {
       calls.push({ url, method: init.method || 'GET' });
+      if (rowAnswer && (init.method || 'GET') === 'GET') {
+        const row = typeof rowAnswer === 'function' ? rowAnswer(context) : rowAnswer;
+        return { ok: row.status >= 200 && row.status < 300, status: row.status, payload: row.body };
+      }
       const answer = typeof lockAnswer === 'function' ? lockAnswer({ createdSessions }) : lockAnswer;
       return { ok: answer.status >= 200 && answer.status < 300, status: answer.status, payload: answer.body };
     },
   });
   vm.runInContext([
+    between('async function syncSessionModelOptions(', '// A pick Hermes did not take'),
+    between('async function rollBackModelOptionPick(', '// The dashboard socket a session authority runs'),
     between('async function requestSessionModelLock(', 'async function syncSessionModelLock('),
     between('async function syncSessionModelLock(', 'async function ensureActiveSessionModelLockOrThrow('),
     between('async function ensureActiveSessionModelLockOrThrow(', 'function renderModelRefreshState('),
@@ -151,8 +163,9 @@ test('#130: the first send applies the pending pick once the session exists', as
     lockAnswer: { status: 200, body: { runtime: { provider: 'xai', model: 'grok-4.7', model_lock: 'accepted' } } },
   });
   assert.equal(await tab.context.ensureActiveSessionModelLockOrThrow(), true);
-  assert.equal(tab.calls.length, 1);
-  assert.match(tab.calls[0].url, /\/api\/sessions\/hermes-browser-extension\/model$/);
+  const writes = tab.calls.filter((call) => call.method === 'POST');
+  assert.equal(writes.length, 1);
+  assert.match(writes[0].url, /\/api\/sessions\/hermes-browser-extension\/model$/);
   assert.equal(tab.context.pendingModelRuntimeAck, null, 'the acknowledgement cleared the pending pick');
   assert.equal(tab.statuses.at(-1).title, 'Hermes model confirmed');
 });
@@ -192,4 +205,112 @@ test('a selected-model failure leaves New chat reachable on the startup card', (
   assert.match(source, /els\.newSessionButton\.disabled = view\.visible && !startupOffersNewChat\(\)/);
   const css = readFileSync(path.join(root, 'extension/sidepanel.css'), 'utf8');
   assert.match(css, /body\.startup-active \.startup-actions #newSessionButton \{/);
+});
+
+const DESKTOP_CHAT = { id: 'desk-1', source: 'local', title: 'Desktop chat' };
+const ACCEPTED = { status: 200, body: { object: 'hermes.session.model_lock', runtime: { provider: 'xai', model: 'grok-4.7', model_lock: 'accepted' } } };
+
+test('a chat another Hermes app owns never gets the browser model written into it', async () => {
+  const tab = panel({ sessionId: DESKTOP_CHAT.id, sessions: [DESKTOP_CHAT], lockAnswer: ACCEPTED });
+  assert.equal((await pick(tab)).state, 'pending');
+  assert.equal(await tab.context.ensureActiveSessionModelLockOrThrow(), true, 'the send goes on, so Hermes can refuse it and the panel can explain');
+  await assert.rejects(tab.context.requestSessionModelLock(GROK, { sessionId: DESKTOP_CHAT.id }), (error) => error.code === 'foreign_session');
+  assert.deepEqual(tab.calls, [], 'no model lock request reached the gateway');
+  assert.deepEqual(tab.statuses, []);
+});
+
+test('chats the panel may write to still get their model locked', async () => {
+  for (const row of [{ id: 'api-1', source: 'api_server' }, { id: 'bot-1', source: 'bot_room' }, { id: 'hermes-browser-extension-1', source: 'hermes_browser' }]) {
+    const tab = panel({ sessionId: row.id, sessions: [row], lockAnswer: ACCEPTED });
+    assert.equal(await tab.context.ensureActiveSessionModelLockOrThrow(), true);
+    assert.equal(tab.calls.filter((call) => call.method === 'POST' && call.url.endsWith('/model')).length, 1, row.source);
+  }
+});
+
+const DESKTOP_ROW = { status: 200, body: { object: 'hermes.session', session: { id: 'desk-1', source: 'local' } } };
+const modelWrites = (tab) => tab.calls.filter((call) => call.method === 'POST' && call.url.endsWith('/model'));
+
+test('a Desktop chat the local list does not know yet is checked with Hermes before any model write', async () => {
+  for (const sessions of [[], [{ id: 'desk-1', source: 'hermes_browser' }]]) {
+    const tab = panel({ sessionId: 'desk-1', sessions, lockAnswer: ACCEPTED, rowAnswer: DESKTOP_ROW });
+    assert.equal((await pick(tab)).state, 'pending');
+    assert.equal(await tab.context.ensureActiveSessionModelLockOrThrow(), true);
+    assert.deepEqual(modelWrites(tab), [], 'restored or unlisted, the Desktop chat keeps its model');
+    assert.equal(tab.context.settings.model, GROK.id, 'the pick is not rolled back');
+    assert.equal(tab.statuses.some((status) => status.kind === 'error'), false);
+    assert.equal(tab.statuses.some((status) => /pending/i.test(status.title)), false, 'no waiting status for a write that is skipped');
+  }
+});
+
+test('a pick that went stale while its chat was being checked is never written over a newer choice', async () => {
+  const newerPickDuringRead = (context) => {
+    context.modelSelectionVersion += 1;
+    return { status: 200, body: { session: { id: 'api-3', source: 'api_server' } } };
+  };
+  const tab = panel({ sessionId: 'api-3', sessions: [], lockAnswer: ACCEPTED, rowAnswer: newerPickDuringRead });
+  await assert.rejects(tab.context.requestSessionModelLock(GROK, { sessionId: 'api-3' }), (error) => error.code === 'stale_pick');
+  assert.deepEqual(modelWrites(tab), []);
+  const picked = panel({ sessionId: 'api-3', sessions: [], lockAnswer: ACCEPTED, rowAnswer: newerPickDuringRead });
+  assert.equal((await pick(picked)).state, 'stale');
+  assert.deepEqual(modelWrites(picked), []);
+  assert.equal(picked.statuses.some((status) => status.kind === 'error'), false);
+});
+
+test('a chat Hermes reports as its own API chat is still locked after the ownership read', async () => {
+  const tab = panel({ sessionId: 'api-2', sessions: [], lockAnswer: ACCEPTED, rowAnswer: { status: 200, body: { session: { id: 'api-2', source: 'api_server' } } } });
+  assert.equal(await tab.context.ensureActiveSessionModelLockOrThrow(), true);
+  assert.equal(modelWrites(tab).length, 1);
+});
+
+test('a Thinking, effort or Fast pick on a Desktop chat stays pending with no write, rollback or status', async () => {
+  const optionPick = (tab, sessionId) => tab.context.syncSessionModelOptions({
+    sessionId,
+    optionVersion: 1,
+    requestedOptions: { thinkingEnabled: true, reasoningEffort: 'high', fastMode: false },
+    previousOptions: { thinkingEnabled: false, reasoningEffort: 'medium', fastMode: false },
+    previousPreferredModelOptions: null,
+    previousSessionModelOptionBindings: {},
+  });
+  for (const [sessions, rowAnswer] of [[[DESKTOP_CHAT], null], [[], DESKTOP_ROW]]) {
+    const tab = panel({ sessionId: DESKTOP_CHAT.id, sessions, lockAnswer: ACCEPTED, rowAnswer });
+    tab.context.settings.reasoningEffort = 'high';
+    assert.equal((await optionPick(tab, DESKTOP_CHAT.id)).state, 'pending');
+    assert.deepEqual(modelWrites(tab), []);
+    assert.equal(tab.context.settings.reasoningEffort, 'high', 'the pick is not rolled back');
+    assert.deepEqual(tab.statuses, [], 'no waiting status for a write that is skipped');
+  }
+  const writable = panel({ sessionId: 'api-1', sessions: [{ id: 'api-1', source: 'api_server' }], lockAnswer: ACCEPTED });
+  await optionPick(writable, 'api-1');
+  assert.equal(modelWrites(writable).length, 1, 'an API chat still gets its options written');
+});
+
+test('a send whose model, options or connection changed during the ownership read stops, with no write and no message', async () => {
+  const changes = [
+    (context) => { context.modelSelectionVersion += 1; },
+    (context) => { context.modelOptionSelectionVersion += 1; },
+    (context) => { context.settings.gatewayUrl = 'http://other-gateway.example:8642'; },
+    (context) => { context.settings.activeProfile = 'riku'; },
+  ];
+  for (const change of changes) {
+    let reads = 0;
+    const tab = panel({
+      sessionId: 'api-4',
+      sessions: [],
+      lockAnswer: ACCEPTED,
+      rowAnswer: (context) => {
+        reads += 1;
+        if (reads === 2) change(context);
+        return { status: 200, body: { session: { id: 'api-4', source: 'api_server' } } };
+      },
+    });
+    await assert.rejects(tab.context.ensureActiveSessionModelLockOrThrow(), (error) => error.code === 'stale_pick');
+    assert.deepEqual(modelWrites(tab), [], 'nothing is written to either chat or gateway');
+    assert.equal(tab.statuses.some((status) => status.kind === 'error'), false);
+  }
+});
+
+test('an unreadable chat stops the model write with the existing model lock error', async () => {
+  const tab = panel({ sessionId: 'api-5', sessions: [], lockAnswer: ACCEPTED, rowAnswer: { status: 503, body: {} } });
+  await assert.rejects(tab.context.requestSessionModelLock(GROK, { sessionId: 'api-5' }), /Hermes model lock failed \(503\)/);
+  assert.deepEqual(modelWrites(tab), []);
 });

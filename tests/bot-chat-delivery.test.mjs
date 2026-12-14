@@ -14,6 +14,7 @@ import { isPromptEventName } from '../extension/lib/gateway-prompts.mjs';
 import { normalizeBrowserRuntimeEvent, reduceAssistantStreamText } from '../extension/lib/runtime-events.mjs';
 import english from '../extension/lib/locales/en.mjs';
 import { emptyTurnReasoning, formatTurnDuration, liveTurnStartedAt, reduceTurnReasoning, replyTextAfterCommentary, turnReasoningFromRestEvent } from '../extension/lib/turn-activity.mjs';
+import { pendingSteerFromRestEvent } from '../extension/lib/rest-pending-steer.mjs';
 import { bindDashboardReasoning, ensureSessionShowsReasoning } from '../extension/lib/turn-reasoning-socket.mjs';
 
 const source = await readFile(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
@@ -91,6 +92,7 @@ function loadReader() {
     subagentGatewayEventFromSse: () => null,
     ingestSubagentGatewayEvent: () => {},
     turnReasoningFromRestEvent,
+    pendingSteerFromRestEvent,
     replyTextAfterCommentary,
   };
   vm.createContext(context);
@@ -261,4 +263,28 @@ test('the bot chat shows the earlier messages read-only and loads them only when
   assert.match(source, /function renderBotChatIntro\(row = null\) \{\s*renderActiveProfileIndicator\(\);\s*renderBotChatEarlier\(\);/);
   assert.match(source, /els\.botChatEarlier\?\.addEventListener\('toggle'/);
   assert.match(english['bot_mode.earlier_messages'], /\{name\}/);
+});
+
+test('a steer the turn never used reaches the composer once, from the first terminal event that carries it', async () => {
+  const readSseResponse = loadReader();
+  const returned = [];
+  const text = await readSseResponse(sseResponse([
+    ['run.started', { run_id: 'run_steer', session_id: 's1' }],
+    ['assistant.delta', { delta: 'Done.' }],
+    ['assistant.completed', { content: 'Done.', pending_steer: 'also check the footer', session_id: 's1' }],
+    ['run.completed', { pending_steer: 'also check the footer', session_id: 's1' }],
+  ]), () => {}, null, { onSteerQueued: (steer) => returned.push(steer) });
+  assert.equal(text, 'Done.');
+  assert.deepEqual(returned, ['also check the footer']);
+});
+
+test('a turn that used every steer returns nothing to the composer', async () => {
+  const readSseResponse = loadReader();
+  const returned = [];
+  await readSseResponse(sseResponse([
+    ['run.started', { run_id: 'run_plain', session_id: 's1' }],
+    ['assistant.completed', { content: 'Done.', session_id: 's1' }],
+    ['run.completed', { session_id: 's1' }],
+  ]), () => {}, null, { onSteerQueued: (steer) => returned.push(steer) });
+  assert.deepEqual(returned, []);
 });
