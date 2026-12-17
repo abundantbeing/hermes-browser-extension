@@ -39,7 +39,11 @@ TOOL_NAMES = (
     "browser_text_utility",
     *control_tools.TOOL_NAMES,
 )
-HOOK_NAMES = ("pre_llm_call", "pre_tool_call", "post_tool_call")
+HOOK_NAMES = (
+    "pre_llm_call", "pre_tool_call", "post_tool_call",
+    # A chat that ends gives up its background task tabs and their grant.
+    "on_session_finalize", "on_session_reset", "on_session_delete",
+)
 
 
 def _chain(*wires):
@@ -189,6 +193,9 @@ def register(ctx) -> None:
     ctx.register_hook("pre_llm_call", hooks.pre_llm_call)
     ctx.register_hook("pre_tool_call", hooks.pre_tool_call)
     ctx.register_hook("post_tool_call", hooks.post_tool_call)
+    ctx.register_hook("on_session_finalize", control_tools.end_background_chat)
+    ctx.register_hook("on_session_reset", control_tools.end_background_chat)
+    ctx.register_hook("on_session_delete", control_tools.end_background_chat)
 
     # ── Bundled skill ──────────────────────────────────────────────────
     skills_dir = Path(__file__).resolve().parent / "skills"

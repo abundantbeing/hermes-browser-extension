@@ -201,7 +201,7 @@ print(json.dumps({"tools": len(ctx.tools), "tab_tools": sum(name in control.TOOL
   const data = JSON.parse(out);
   assert.equal(data.tools, 7);
   assert.equal(data.tab_tools, 0);
-  assert.deepEqual(data.hooks, ['pre_llm_call', 'pre_tool_call', 'post_tool_call']);
+  assert.deepEqual(data.hooks, ['pre_llm_call', 'pre_tool_call', 'post_tool_call', 'on_session_finalize', 'on_session_reset', 'on_session_delete']);
   assert.deepEqual(data.skills, ['hermes-browser-extension']);
   assert.equal(data.factories, 0);
 });

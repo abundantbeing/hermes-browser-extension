@@ -159,7 +159,7 @@ for tool in ctx.tools:
     assert schema["name"] == tool["name"]
     assert isinstance(schema.get("description"), str) and schema["description"]
     assert schema["parameters"]["type"] == "object"
-assert [name for name, _callback in ctx.hooks] == ["pre_llm_call", "pre_tool_call", "post_tool_call"]
+assert [name for name, _callback in ctx.hooks] == ["pre_llm_call", "pre_tool_call", "post_tool_call", "on_session_finalize", "on_session_reset", "on_session_delete"]
 assert ctx.skills and ctx.skills[0][0] == "hermes-browser-extension"
 assert ctx.config_reads == [("durable_receipts", True), ("receipt_limit", 8)]
 `;

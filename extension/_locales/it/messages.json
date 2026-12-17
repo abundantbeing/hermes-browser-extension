@@ -1288,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Consenti alle attività di questo profilo Hermes locale, anche da app di messaggistica, di aprire e controllare i propri gruppi di schede Chrome senza collegarli.",
+    "message": "Consenti a una chat Hermes su questo profilo locale di aprire e controllare il proprio gruppo di schede Chrome senza Attach. La prima chat che lo usa lo mantiene finché quella chat non termina o finché non disattivi questa opzione.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Schede delle attività in background",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "In uso da una chat Hermes. Le altre chat vengono rifiutate finché non termina o finché non disattivi questa opzione.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "Impossibile salvare l’autorizzazione del browser in background.",

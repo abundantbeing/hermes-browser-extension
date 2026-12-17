@@ -1288,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Autoriser les tâches de ce profil Hermes local, y compris celles des applications de messagerie, à ouvrir et à contrôler leurs propres groupes d’onglets Chrome sans les rattacher.",
+    "message": "Autorise une seule conversation Hermes de ce profil local à ouvrir et contrôler son propre groupe d’onglets Chrome sans Attach. La première conversation qui l’utilise le garde jusqu’à sa fin ou jusqu’à ce que vous désactiviez cette option.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Onglets de tâches en arrière-plan",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "Utilisé par une conversation Hermes. Les autres conversations sont refusées jusqu’à sa fin ou jusqu’à ce que vous désactiviez cette option.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "Impossible d’enregistrer l’autorisation du navigateur en arrière-plan.",

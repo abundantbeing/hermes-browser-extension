@@ -91,6 +91,8 @@ CONTROL_CAPABILITIES = frozenset({NOOP_CAPABILITY, *CONTROL_ACTIONS})
 #: ``browser.controller.result`` and may send ``cancel``, ``heartbeat`` or ``detach``.
 FRAME_COMMAND = "browser.controller.command"
 FRAME_CANCEL = "browser.controller.cancel"
+#: Tells a background controller that a Hermes chat ended; its tabs and its grant end with it.
+FRAME_SESSION_ENDED = "browser.controller.session_ended"
 
 
 def protocol_supported(value: Any) -> bool:
@@ -553,6 +555,22 @@ class ControlBroker:
         if not pending.ok:
             raise ControllerRejected(f"controller rejected command {command_id!r}", pending.result)
         return pending.result
+
+    def notify(self, scope: ControllerScope, frame: dict) -> bool:
+        """Send one fire-and-forget frame to a connected controller; ``False`` when it is offline or the send fails."""
+        controller = self._live_controller(scope)
+        if controller is None:
+            return False
+        with controller.send_lock:
+            with self._lock:
+                if self._controller_for_identity_locked(scope) is not controller or not controller.connected:
+                    return False
+            try:
+                controller.send(frame)
+            except Exception:
+                logger.debug("could not send %r to %r", frame.get("method"), scope, exc_info=True)
+                return False
+        return True
 
     def complete(self, command_id: str, *, scope: Optional[ControllerScope] = None, ok: bool, result: Any = None) -> bool:
         """Resolve a pending command by id; ``False`` when none is pending. Safe inside the send callback."""

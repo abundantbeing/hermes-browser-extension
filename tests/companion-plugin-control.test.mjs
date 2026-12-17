@@ -1664,3 +1664,41 @@ asyncio.run(main())
 `);
   if (!skipped(JSON.parse(out))) assert.deepEqual(JSON.parse(out), { passed: true });
 });
+
+test('the background controller hears which chat ended, and a compressed chat keeps its first id', () => {
+  const out = runPython(`${PRELUDE}${SKIP_GUARD}
+async def main():
+    client, broker, _ = await make(adapter=StoreAdapter({"seg-2", "other-chat"}), listed_tools=("tab_create",))
+    lineage = {"seg-2": ["seg-1", "chat-root"]}
+    tools._compression_ancestors = lambda session_id, profile: lineage.get(session_id, [])
+    async with client:
+        background = broker_module.BACKGROUND_SESSION
+        ws, _ = await attach(client, broker, session=background, caps=["browser_tab_create"])
+        task = asyncio.create_task(call("browser_tab_create", {"url": "https://example.com"}, session="seg-2"))
+        frame = await ws.receive_json(timeout=5)
+        # The grant belongs to the chat, so a compression continuation answers as the same chat.
+        assert frame["params"]["background_session"] == "chat-root", frame
+        await ws.send_json({"method": "browser.controller.result", "params": {
+            "command_id": frame["params"]["command_id"], "ok": True, "result": {"tab": {"id": 7}}
+        }})
+        await task
+        await asyncio.to_thread(tools.end_background_chat, session_id="seg-2", profile_name="luxord")
+        ended = await ws.receive_json(timeout=5)
+        assert ended == {"method": "browser.controller.session_ended",
+                         "params": {"background_session": "chat-root"}}, ended
+        # A hook call without a trusted session id sends nothing.
+        await asyncio.to_thread(tools.end_background_chat, session_id="", profile_name="luxord")
+        await asyncio.to_thread(tools.end_background_chat, session_id="other-chat", profile_name="luxord")
+        ended = await ws.receive_json(timeout=5)
+        assert ended["params"]["background_session"] == "other-chat", ended
+        await ws.close()
+    print(json.dumps({"passed": True, "hooks": sorted(module.HOOK_NAMES)}))
+asyncio.run(main())
+`);
+  const data = JSON.parse(out);
+  if (skipped(data)) return;
+  assert.equal(data.passed, true);
+  for (const hook of ['on_session_finalize', 'on_session_reset', 'on_session_delete']) {
+    assert.ok(data.hooks.includes(hook), `${hook} ends the chat's background grant`);
+  }
+});

@@ -1288,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Mesajlaşma uygulamalarından gelenler de dahil olmak üzere bu yerel Hermes profilindeki görevlerin, sekme bağlamadan kendi Chrome sekme gruplarını açmasına ve yönetmesine izin verin.",
+    "message": "Bu yerel profildeki tek bir Hermes sohbetinin Attach olmadan kendi Chrome sekme grubunu açıp kontrol etmesine izin verin. Onu ilk kullanan sohbet, sohbet bitene veya bunu kapatana kadar elinde tutar.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Arka plan görev sekmeleri",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "Bir Hermes sohbeti tarafından kullanılıyor. O sohbet bitene veya bunu kapatana kadar diğer sohbetler reddedilir.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "Arka plan tarayıcı izni kaydedilemedi.",

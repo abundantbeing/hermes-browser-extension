@@ -264,34 +264,35 @@ async function backgroundHarness() {
 test('a background click waits on the card, runs only after handleMessage grant, and stays blocked when rejected', async () => {
   const { approvals, worker, notifications, windowsOpened, windowsClosed, badge, sessionCommand, clicks: clickCount } = await backgroundHarness();
   const createdA = await sessionCommand('session-a', 'create-a', 'browser_tab_create', { url: 'https://example.test/files' });
-  const createdB = await sessionCommand('session-b', 'create-b', 'browser_tab_create', { url: 'https://example.test/other' });
   assert.equal(createdA.ok, true, 'tab_create on the background path still does not wait for approval');
-  assert.equal(createdB.ok, true);
+  const createdB = await sessionCommand('session-b', 'create-b', 'browser_tab_create', { url: 'https://example.test/other' });
+  assert.equal(createdB.error.code, 'grant_other_chat', 'the grant belongs to the chat that used it first');
   const tabA = createdA.result.tab.id;
-  const tabB = createdB.result.tab.id;
 
   const firstClick = sessionCommand('session-a', 'click-continue', 'browser_click', { ref: '@e1', tab_id: tabA });
-  const secondClick = sessionCommand('session-b', 'click-later', 'browser_click', { ref: '@e1', tab_id: tabB });
-  await waitFor(() => approvals.pending().length >= 2);
-  const queued = approvals.pending();
-  assert.equal(queued.length, 2, 'concurrent background approvals from different sessions stay queued');
-  assert.match(queued[0].controllerId, /^background-/);
-  assert.equal(queued[0].action, 'browser_click');
-  assert.equal(queued[0].reasonKey, 'browser_control.approval.click');
+  await waitFor(() => approvals.pending().length >= 1);
+  const [first] = approvals.pending();
+  assert.match(first.controllerId, /^background-/);
+  assert.equal(first.action, 'browser_click');
+  assert.equal(first.reasonKey, 'browser_control.approval.click');
   assert.equal(clickCount(), 0);
   assert.equal(notifications.some((message) => message?.type === 'HERMES_BACKGROUND_APPROVAL_CHANGED'), true);
 
   const grant = await worker.handleMessage({
     type: CONTROLLER_WORKER_MESSAGES.approvalGrant,
-    ...queued[0],
+    ...first,
   }, TRUSTED);
   assert.equal(grant.ok, true, 'grant must work while manual Control is paused');
-  const granted = queued[0].tabId === tabA ? firstClick : secondClick;
-  const remainingClick = queued[0].tabId === tabA ? secondClick : firstClick;
-  assert.equal((await granted).ok, true);
+  assert.equal((await firstClick).ok, true);
   assert.equal(clickCount(), 1);
+
+  const createdA2 = await sessionCommand('session-a', 'create-a2', 'browser_tab_create', { url: 'https://example.test/other' });
+  assert.equal(createdA2.ok, true);
+  const secondClick = sessionCommand('session-a', 'click-later', 'browser_click', { ref: '@e1', tab_id: createdA2.result.tab.id });
+  await waitFor(() => approvals.pending().some((item) => item.approvalId !== first.approvalId));
   const remaining = approvals.pending();
-  assert.equal(remaining.length, 1, 'approving the first request must not strand the next');
+  assert.equal(remaining.length, 1, 'the next request asks on its own card');
+  const queued = [first, remaining[0]];
   const stale = await worker.handleMessage({
     type: CONTROLLER_WORKER_MESSAGES.approvalGrant,
     ...remaining[0],
@@ -303,7 +304,7 @@ test('a background click waits on the card, runs only after handleMessage grant,
     ...remaining[0],
   }, TRUSTED);
   assert.equal(reject.ok, true);
-  const denied = await remainingClick;
+  const denied = await secondClick;
   assert.equal(denied.ok, false);
   assert.equal(denied.error.code, 'approval_denied');
   assert.equal(clickCount(), 1);

@@ -44,6 +44,7 @@ from .control_broker import (
     ControllerRejected,
     ControllerTimeout,
     ControllerUnavailable,
+    FRAME_SESSION_ENDED,
     get_control_broker,
 )
 from .control_schemas import CONTROL_SCHEMAS, TOOL_NAMES as TOOL_FOR_ACTION
@@ -235,6 +236,27 @@ def _session_lane_scopes(broker: ControlBroker, profile: str, session_id: str) -
         if scopes:
             return scopes
     return []
+
+
+def _background_chat(session_id: str, profile: str) -> str:
+    """The id background task tabs know a chat by: its first session, so compression keeps the same chat."""
+    ancestors = _compression_ancestors(session_id, profile)
+    return ancestors[-1] if ancestors else session_id
+
+
+def end_background_chat(**kwargs: Any) -> None:
+    """Session-end hook: tell the background controller this chat ended, so its tabs and grant end too."""
+    try:
+        session_id = _trusted_identifier(kwargs.get("session_id"))
+        if not session_id or session_id == BACKGROUND_SESSION:
+            return
+        profile = _profile_for_control(kwargs)
+        broker = _broker(kwargs)
+        frame = {"method": FRAME_SESSION_ENDED, "params": {"background_session": _background_chat(session_id, profile)}}
+        for scope in broker.lane_scopes(profile_id=profile, session_id=BACKGROUND_SESSION):
+            broker.notify(scope, frame)
+    except Exception:  # a hook never raises into Hermes
+        logger.debug("could not end the background chat", exc_info=True)
 
 
 def background_browser_available(session_id: str, kwargs: dict[str, Any]) -> bool:
@@ -517,7 +539,7 @@ def run_control_action(action: str, args: Any, kwargs: Optional[dict[str, Any]] 
             )
         result = broker.dispatch(
             background_scopes[0], action=action, arguments=values, tool_call_id=tool_call_id,
-            background_session=session_id,
+            background_session=_background_chat(session_id, profile),
         )
     except ControllerUnavailable:
         return _failure("browser_unavailable", f"The browser for this session went offline before {tool} ran.")
