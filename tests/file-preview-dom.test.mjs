@@ -160,3 +160,89 @@ test('Escape still closes the preview after focus has left it, and Tab brings fo
   ctx.document.body.dispatchEvent(later);
   assert.equal(later.defaultPrevented, false);
 });
+
+function deferred() {
+  let resolve;
+  const promise = new Promise((done) => { resolve = done; });
+  return { promise, resolve };
+}
+
+test('the sheet shows its loading state while the file is still being checked, then takes the size and buttons it learns', async () => {
+  const dom = new JSDOM('<!doctype html><html><body></body></html>');
+  const check = deferred();
+  const preview = createFilePreview({
+    documentRef: dom.window.document,
+    plan: artifactActionPlan('/tmp/notes.txt', { readable: true }),
+    prepare: () => check.promise,
+    load: async () => ({ blob: new Blob(['hello']) }),
+  });
+  dom.window.document.body.append(preview.element);
+  assert.equal(preview.element.dataset.previewState, 'loading');
+  assert.equal(preview.element.querySelector('.file-preview-status').textContent, 'Loading preview…');
+  assert.equal(preview.element.querySelectorAll('[data-preview-action]').length, 0);
+  check.resolve({ size: 2048, actions: { save: async () => {} } });
+  assert.equal(await preview.ready, 'ready');
+  assert.match(preview.element.querySelector('.file-preview-meta').textContent, /2/);
+  assert.deepEqual([...preview.element.querySelectorAll('[data-preview-action]')].map((b) => b.dataset.previewAction), ['save']);
+});
+
+test('a size check that finds the file too large stops before the file is read', async () => {
+  const dom = new JSDOM('<!doctype html><html><body></body></html>');
+  let loads = 0;
+  const preview = createFilePreview({
+    documentRef: dom.window.document,
+    plan: artifactActionPlan('/tmp/notes.txt', { readable: true }),
+    prepare: async () => ({ size: 26 * 1024 * 1024 }),
+    load: async () => { loads += 1; return { blob: new Blob(['x']) }; },
+  });
+  dom.window.document.body.append(preview.element);
+  assert.equal(await preview.ready, 'details');
+  assert.equal(loads, 0);
+  assert.match(preview.element.querySelector('.file-preview-status').textContent, /too large/);
+});
+
+test('closing the sheet during the size check never reads the file', async () => {
+  const dom = new JSDOM('<!doctype html><html><body></body></html>');
+  const check = deferred();
+  let loads = 0;
+  const preview = createFilePreview({
+    documentRef: dom.window.document,
+    plan: artifactActionPlan('/tmp/notes.txt', { readable: true }),
+    prepare: () => check.promise,
+    load: async () => { loads += 1; return { blob: new Blob(['x']) }; },
+  });
+  dom.window.document.body.append(preview.element);
+  preview.close();
+  check.resolve({ size: 1 });
+  assert.equal(await preview.ready, 'closed');
+  assert.equal(loads, 0);
+});
+
+test('closing the sheet while the file loads makes no blob URL and draws nothing', async () => {
+  const dom = new JSDOM('<!doctype html><html><body></body></html>');
+  globalThis.Blob = dom.window.Blob;
+  const bytes = deferred();
+  const made = [];
+  const preview = createFilePreview({
+    documentRef: dom.window.document,
+    plan: artifactActionPlan('/tmp/photo.png', { readable: true }),
+    load: () => bytes.promise,
+    createObjectUrl: () => { made.push('blob:y'); return 'blob:y'; },
+    revokeObjectUrl: () => {},
+  });
+  dom.window.document.body.append(preview.element);
+  preview.close();
+  bytes.resolve({ blob: new dom.window.Blob(['png'], { type: 'image/png' }) });
+  assert.equal(await preview.ready, 'closed');
+  assert.deepEqual(made, []);
+  assert.equal(preview.element.querySelector('img'), null);
+});
+
+test('closing a PDF frees the blob URL the frame was showing', async () => {
+  const ctx = setup('/tmp/report.pdf');
+  assert.equal(await ctx.preview.ready, 'ready');
+  assert.deepEqual(ctx.urls.made, ['blob:x']);
+  ctx.preview.element.querySelector('.file-preview-close').click();
+  assert.deepEqual(ctx.urls.revoked, ['blob:x']);
+  assert.equal(ctx.preview.element.isConnected, false);
+});

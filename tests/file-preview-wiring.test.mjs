@@ -52,6 +52,7 @@ function previewFunction(name) {
 function previewHarness({ blob = null } = {}) {
   const probes = [];
   const sheets = [];
+  const appended = [];
   const context = {
     activeFilePreview: null,
     filePreviewRequest: 0,
@@ -69,9 +70,13 @@ function previewHarness({ blob = null } = {}) {
     Blob,
     URL,
     console,
-    document: { body: { append() {} } },
+    document: { body: { append(element) { appended.push(element); } } },
     createFilePreview: (options) => {
-      const sheet = { options, open: true, ready: Promise.resolve('ready'), focus() {} };
+      const sheet = { options, open: true, element: { name: options.plan.name }, focus() {} };
+      sheet.ready = (async () => {
+        sheet.prepared = options.prepare ? await options.prepare(options.plan) : null;
+        return sheet.open ? 'ready' : 'closed';
+      })();
       sheet.close = () => { sheet.open = false; options.onClose(); };
       sheets.push(sheet);
       return sheet;
@@ -79,7 +84,7 @@ function previewHarness({ blob = null } = {}) {
   };
   vm.createContext(context);
   vm.runInContext(`${previewFunction('openArtifactPreview')}\n${previewFunction('openUserFilePreview')}\nthis.openArtifactPreview = openArtifactPreview; this.openUserFilePreview = openUserFilePreview;`, context);
-  return { context, probes, sheets };
+  return { context, probes, sheets, appended };
 }
 
 test('two previews asked for at once leave only the newer sheet, whichever size check ends first', async () => {
@@ -89,8 +94,11 @@ test('two previews asked for at once leave only the newer sheet, whichever size 
   probes[1]({ ok: true, size: 2 });
   probes[0]({ ok: true, size: 1 });
   await Promise.all([first, second]);
-  assert.deepEqual(sheets.map((sheet) => sheet.options.plan.name), ['b.txt']);
-  sheets[0].close();
+  assert.deepEqual(sheets.filter((sheet) => sheet.open).map((sheet) => sheet.options.plan.name), ['b.txt']);
+  assert.equal(sheets[0].prepared, null);
+  assert.equal(sheets[1].prepared.size, 2);
+  assert.equal(context.activeFilePreview, sheets[1]);
+  sheets[1].close();
   assert.equal(context.activeFilePreview, null);
 });
 
@@ -100,16 +108,16 @@ test('an attached file opened while a file card checks its size wins over that c
   await context.openUserFilePreview({ name: 'notes.txt', isText: true });
   probes[0]({ ok: true, size: 1 });
   await card;
-  assert.deepEqual(sheets.map((sheet) => sheet.options.plan.name), ['notes.txt']);
-  assert.equal(context.activeFilePreview, sheets[0]);
+  assert.deepEqual(sheets.filter((sheet) => sheet.open).map((sheet) => sheet.options.plan.name), ['notes.txt']);
+  assert.equal(context.activeFilePreview, sheets[1]);
 });
 
 test('an attached file whose original is gone shows its saved excerpt, with no way to open or save the file', async () => {
   const { context, sheets } = previewHarness();
   await context.openUserFilePreview({ name: 'notes.txt', isText: true, text: 'the saved part' });
   const [sheet] = sheets;
-  assert.equal(sheet.options.mode, 'text');
-  assert.deepEqual(Object.keys(sheet.options.actions), []);
+  assert.equal(sheet.prepared.mode, 'text');
+  assert.deepEqual(Object.keys(sheet.prepared.actions), []);
   const loaded = await sheet.options.load();
   assert.equal(await loaded.blob.text(), 'the saved part');
   assert.equal(loaded.notice, 'attachments.file_unavailable');
@@ -119,4 +127,21 @@ test('an attached file with no original and no excerpt says it is unavailable', 
   const { context, sheets } = previewHarness();
   await context.openUserFilePreview({ name: 'photo.png' });
   await assert.rejects(sheets[0].options.load(), /attachments\.file_unavailable/);
+});
+
+test('the preview sheet shows at once, before the size check or the attachment read finishes', async () => {
+  const { context, probes, sheets, appended } = previewHarness();
+  const pending = context.openArtifactPreview({ source: '/tmp/a.txt', name: 'a.txt' });
+  assert.equal(sheets.length, 1);
+  assert.deepEqual(appended, [sheets[0].element]);
+  assert.equal(probes.length, 1);
+  probes[0]({ ok: true, size: 7 });
+  await pending;
+  assert.equal(sheets[0].prepared.size, 7);
+});
+
+test('an attached file that is still on this device gets open, split and save in its preview', async () => {
+  const { context, sheets } = previewHarness({ blob: new Blob(['hi']) });
+  await context.openUserFilePreview({ name: 'notes.txt', isText: true });
+  assert.deepEqual(Object.keys(sheets[0].prepared.actions), ['openTab', 'split', 'save']);
 });
