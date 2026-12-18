@@ -288,6 +288,7 @@ test('resolveArtifactFileSource fetches the file with the session header and ret
     url: 'blob:http://127.0.0.1:8765/fake-object-1',
     transport: 'dashboard-file-download',
     size: 4,
+    blob,
   });
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, `${BASE_URL}/api/files/download?path=${encodeURIComponent(PDF_PATH)}`);

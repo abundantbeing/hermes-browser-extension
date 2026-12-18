@@ -234,7 +234,7 @@ export async function resolveArtifactFileSource(pathRef, {
     if (!(blob.size > 0)) return { ok: false, reason: 'empty-file' };
     const objectUrl = objectUrlForBlob(blob, createObjectUrl);
     if (!objectUrl) return { ok: false, reason: 'object-url-unavailable' };
-    return { ok: true, url: objectUrl, transport: 'dashboard-file-download', size: blob.size };
+    return { ok: true, url: objectUrl, transport: 'dashboard-file-download', size: blob.size, blob };
   } catch (error) {
     return { ok: false, reason: failureReason(error, 'file-read-failed') };
   }
