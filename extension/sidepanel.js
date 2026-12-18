@@ -342,7 +342,8 @@ import { captureBotTabScreenshot, collectBotPageContext, queryPanelActiveTab } f
 import { MAX_TURN_SCREENSHOTS } from './lib/screenshot-limits.mjs';
 import { settleGroupComposer } from './lib/group-composer-settle.mjs';
 import { describeGroupContextOutcome, groupBrowserContextAllowed, prepareBotBrowserTurn } from './lib/bot-browser-turn.mjs';
-import { hydrateArtifactCards, setArtifactCardBusy, setArtifactCardNote } from './lib/artifact-card.mjs';
+import { artifactFileChipMarkup, hydrateArtifactCards, setArtifactCardBusy, setArtifactCardNote } from './lib/artifact-card.mjs';
+import { isVideoGenerationTool, videoAspectClass, videoGenerationOutcome } from './lib/video-generation.mjs';
 import { pickSidecarArt, sidecarArtCssValue } from './lib/sidecar-art.mjs';
 import { createBackgroundArtRotation, isFirstRunStorage } from './lib/background-art.mjs';
 import { createStartupScreen } from './lib/startup-screen.mjs';
@@ -22668,6 +22669,147 @@ function renderImageGenPlaceholder(activity = {}) {
   return root;
 }
 
+function renderVideoGenPlaceholder(activity = {}) {
+  const root = document.createElement('div');
+  const visualSeed = imageVisualSeed(activity);
+  const variant = diffusionVariantForSeed(visualSeed);
+  const shape = videoAspectClass(activity.aspectRatio);
+  root.className = `video-gen-placeholder video-gen-placeholder-${shape}`;
+  root.dataset.toolName = activity.rawName || 'video_generate';
+  root.dataset.toolStatus = activity.status || 'progress';
+  root.setAttribute('role', 'status');
+  root.setAttribute('aria-live', 'polite');
+  root.setAttribute('aria-label', translateUiText('Hermes is generating a video'));
+  const canvas = document.createElement('canvas');
+  canvas.className = 'image-gen-diffusion-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  const vhs = document.createElement('div');
+  vhs.className = 'image-gen-vhs';
+  vhs.setAttribute('aria-hidden', 'true');
+  configureImageVhsLayer(vhs, variant);
+  const strip = document.createElement('div');
+  strip.className = 'video-gen-strip';
+  strip.setAttribute('aria-hidden', 'true');
+  const chrome = document.createElement('div');
+  chrome.className = 'image-gen-chrome';
+  const title = document.createElement('strong');
+  title.textContent = translateUiText('Hermes video synthesis');
+  const meta = document.createElement('span');
+  meta.className = 'video-gen-meta';
+  meta.textContent = t('image.meta_active', { aspectRatio: activity.aspectRatio || shape });
+  chrome.append(title, meta);
+  const status = document.createElement('div');
+  status.className = 'image-gen-status';
+  const phaseTrack = document.createElement('div');
+  phaseTrack.className = 'image-gen-phase-track';
+  for (const phase of ['STORYBOARD', 'MOTION', 'FRAMES', 'ENCODING']) {
+    const phaseLabel = document.createElement('span');
+    phaseLabel.textContent = translateUiText(phase);
+    phaseTrack.appendChild(phaseLabel);
+  }
+  const pulse = document.createElement('span');
+  pulse.className = 'image-gen-pulse';
+  pulse.setAttribute('aria-hidden', 'true');
+  pulse.append(document.createElement('i'), document.createElement('i'), document.createElement('i'));
+  status.append(phaseTrack, pulse);
+  root.append(canvas, vhs, strip, chrome, status);
+  const diffusion = createDiffusionCanvas(canvas, { aspectRatio: shape, seed: visualSeed });
+  root._start = () => diffusion.start();
+  root._dispose = () => diffusion.stop();
+  return root;
+}
+
+function videoGenerationPlaceholders(node) {
+  return [...(node?.querySelectorAll?.('.message-tool-activity .video-gen-placeholder') || [])];
+}
+
+function dropRunningVideoPlaceholders(node) {
+  for (const placeholder of videoGenerationPlaceholders(node)) {
+    placeholder._dispose?.();
+    placeholder.remove();
+  }
+}
+
+function openGeneratedVideoLink(url) {
+  void openArtifactUrlInTab(url).catch((error) => setStatus('warn', translateUiText('Generated video'), String(error?.message || error)));
+}
+
+function generatedVideoCard(outcome) {
+  if (!outcome.remote) {
+    const holder = document.createElement('div');
+    holder.innerHTML = artifactFileChipMarkup(outcome.video);
+    return holder.firstElementChild;
+  }
+  const card = document.createElement('section');
+  card.className = 'artifact-card generated-video-link';
+  card.dataset.artifactFamily = 'media';
+  const head = document.createElement('div');
+  head.className = 'artifact-card-head';
+  const badge = document.createElement('span');
+  badge.className = 'artifact-card-kind';
+  badge.setAttribute('aria-hidden', 'true');
+  badge.textContent = 'VIDEO';
+  const copy = document.createElement('div');
+  copy.className = 'artifact-card-copy';
+  const name = document.createElement('strong');
+  name.className = 'artifact-card-name';
+  name.textContent = translateUiText('Generated video');
+  const source = document.createElement('small');
+  source.className = 'artifact-card-source';
+  source.textContent = new URL(outcome.video).host;
+  source.title = outcome.video;
+  copy.append(name, source);
+  head.append(badge, copy);
+  const actions = document.createElement('div');
+  actions.className = 'artifact-card-actions';
+  const open = document.createElement('button');
+  open.type = 'button';
+  open.className = 'artifact-card-action artifact-card-action-primary';
+  open.textContent = translateUiText('Open video');
+  open.addEventListener('click', () => openGeneratedVideoLink(outcome.video));
+  actions.append(open);
+  card.append(head, actions);
+  return card;
+}
+
+function setVideoGenerationActivity(node, activity) {
+  const key = String(activity.activityId || '').trim();
+  const outcome = videoGenerationOutcome(activity);
+  const cards = videoGenerationPlaceholders(node);
+  let placeholder = (key ? cards.find((item) => item.dataset.activityKey === key) : cards.at(-1)) || null;
+  if (!placeholder) {
+    if (outcome.state !== 'running') return;
+    let slot = node.querySelector('.message-tool-activity');
+    if (!slot) {
+      slot = document.createElement('div');
+      slot.className = 'message-tool-activity';
+      const content = node.querySelector('.message-content');
+      if (content?.nextSibling) node.insertBefore(slot, content.nextSibling);
+      else node.appendChild(slot);
+    }
+    placeholder = renderVideoGenPlaceholder(activity);
+    placeholder.dataset.activityKey = key;
+    slot.appendChild(placeholder);
+    placeholder._start?.();
+  }
+  placeholder.dataset.toolStatus = activity.status || 'progress';
+  if (outcome.state === 'running') {
+    scrollMessageStreamToBottom();
+    return;
+  }
+  placeholder._dispose?.();
+  const card = outcome.state === 'ready' ? generatedVideoCard(outcome) : null;
+  if (card) {
+    placeholder.replaceWith(card);
+    if (!outcome.remote) void hydrateArtifactFileCards(card.parentElement, { scanText: false });
+  } else {
+    placeholder.remove();
+  }
+  const slot = node.querySelector('.message-tool-activity');
+  if (slot && !slot.childElementCount) slot.remove();
+  scrollMessageStreamToBottom();
+}
+
 function renderToolActivity(activity = {}) {
   if (!activity.history && /image_generate/i.test(activity.rawName || '')) return renderImageGenPlaceholder(activity);
   const category = activity.category || 'meta';
@@ -22713,7 +22855,12 @@ function renderToolActivity(activity = {}) {
 function setToolActivity(node, activity = null, { settle = false } = {}) {
   if (!node) return;
   if (!activity) {
+    dropRunningVideoPlaceholders(node);
     dropUnrevealedImagePlaceholders(node, { settle });
+    return;
+  }
+  if (!activity.history && isVideoGenerationTool(activity.rawName)) {
+    setVideoGenerationActivity(node, activity);
     return;
   }
   // Ordinary tool calls never belong in the bubble; only image generations do.
