@@ -419,7 +419,31 @@
     return reader(document);
   }
 
+  function currentYoutubeVideoId() {
+    try {
+      const url = new URL(location.href);
+      const fromQuery = url.searchParams.get('v');
+      if (fromQuery) return fromQuery;
+      const match = url.pathname.match(/^\/(?:shorts|live|embed)\/([^/?#]+)/);
+      return match ? match[1] : '';
+    } catch (_error) {
+      return '';
+    }
+  }
+
+  function stillOnYoutubeVideo(videoId) {
+    const current = currentYoutubeVideoId();
+    return !videoId || !current || current === videoId;
+  }
+
+  async function youtubeTranscriptCaptureAllowed() {
+    const refresh = globalThis.hermesRefreshPageScriptPolicy;
+    if (typeof refresh === 'function' && !(await refresh().catch(() => false))) return false;
+    return pageContextCaptureAllowedForCurrentLocation() && !pageContextCaptureUrlBlocked();
+  }
+
   async function collectYoutubeTranscript(videoId = '') {
+    if (!stillOnYoutubeVideo(videoId)) return { ok: false, reason: 'video_changed', source: 'page-dom' };
     if (videoId && youtubeTranscriptCache?.videoId === videoId) return youtubeTranscriptCache.result;
     const failures = [];
     for (const [attempt, source] of [[fetchCaptionTrack, 'page-dom'], [readTranscriptPanel, 'page-transcript']]) {
@@ -429,6 +453,7 @@
       } catch (error) {
         result = { ok: false, reason: error?.message || String(error), source };
       }
+      if (!stillOnYoutubeVideo(videoId)) return { ok: false, reason: 'video_changed', source };
       if (result?.ok && result.segments?.length) {
         const transcript = { ...result, text: result.text || result.segments.map((segment) => segment.text).join('\n') };
         if (videoId) youtubeTranscriptCache = { videoId, result: transcript };
@@ -721,7 +746,10 @@
       return true;
     }
     if (message?.type === 'HERMES_GET_YOUTUBE_TRANSCRIPT_DOM') {
-      collectYoutubeTranscript(typeof message.videoId === 'string' ? message.videoId : '')
+      youtubeTranscriptCaptureAllowed()
+        .then((allowed) => (allowed
+          ? collectYoutubeTranscript(typeof message.videoId === 'string' ? message.videoId : '')
+          : { ok: false, reason: 'page_context_capture_refused', source: 'page-dom' }))
         .then(sendResponse)
         .catch((error) => sendResponse({ ok: false, reason: error?.message || String(error), source: 'page-dom' }));
       return true;
