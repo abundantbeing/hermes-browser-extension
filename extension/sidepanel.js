@@ -331,12 +331,12 @@ import { appendUserImageAttachments, extractHistoryMediaAttachments, normalizeUs
 import { createRestFollowState, messageCountFromSessionPayload, restFollowDue, restFollowStep } from './lib/session-follow.mjs';
 import { collectSessionPages, DASHBOARD_SESSION_MAX_PAGES, DASHBOARD_SESSION_PAGE_LIMIT } from './lib/session-paging.mjs';
 import { CORS_ORIGINS_SETTING, materializeSessionRoute, restSessionCreateSource, sessionRouteError, sessionRouteOriginRefusal } from './lib/session-materialization.mjs';
-import { createUserFileAttachment, createPageContextAttachment, appendUserFileAttachments, stageUserFiles, attachmentFileContext, attachmentSourceKey, rememberUserFileAttachments, restoreUserFileAttachments, openUserFileAttachment, downloadUserFileAttachment } from './lib/user-file-attachments.mjs';
+import { createUserFileAttachment, createPageContextAttachment, appendUserFileAttachments, stageUserFiles, attachmentFileContext, attachmentSourceKey, rememberUserFileAttachments, restoreUserFileAttachments, readUserFileAttachment, downloadUserFileAttachment } from './lib/user-file-attachments.mjs';
 import { mediaDisplayName, mediaSourcePlan, probeArtifactFileSource, resolveArtifactDownloadSource, resolveArtifactFileSource } from './lib/media-source.mjs';
 import { createGatewayMediaReader } from './lib/media-data-cache.mjs';
 import { isFinishedImageStatus, pickImageGenerationCard, planImageReveals } from './lib/image-reveal-plan.mjs';
 import { classifyMediaKind, resolveMediaFetchPlan } from './lib/media-persistence.mjs';
-import { artifactActionPlan, artifactFailureNotice } from './lib/artifact-actions.mjs';
+import { artifactActionPlan, artifactFailureNotice, artifactPreviewMode } from './lib/artifact-actions.mjs';
 import { revealArtifactOnComputer } from './lib/artifact-folder.mjs';
 import { captureBotTabScreenshot, collectBotPageContext, queryPanelActiveTab } from './lib/bot-browser-capture.mjs';
 import { MAX_TURN_SCREENSHOTS } from './lib/screenshot-limits.mjs';
@@ -10323,7 +10323,7 @@ function renderAttachments() {
     label.textContent = attachment.localPath ? `${attachment.label} · saved` : attachment.label;
     if (attachment.kind === 'file') {
       label.type = 'button'; label.className = 'attachment-open';
-      label.addEventListener('click', () => { void openUserFileAttachment(attachment, { translate: t }).catch(() => setStatus('warn', t('ui.file'), t('attachments.file_unavailable'))); });
+      label.addEventListener('click', () => { void openUserFilePreview(attachment).catch(() => setStatus('warn', t('ui.file'), t('attachments.file_unavailable'))); });
     }
 
     const close = document.createElement('button');
@@ -21810,9 +21810,13 @@ async function openArtifactInSplitView(plan) {
   const result = await resolveArtifactFileSource(plan.source, { baseUrl, token });
   if (!result.ok) throw new Error(artifactFailureNotice(result.reason));
   scheduleArtifactBlobRevoke(result.url);
+  await openUrlInSplitView(result.url);
+}
+
+async function openUrlInSplitView(url) {
   const windowsApi = browserApi?.windows;
   if (!windowsApi?.create) {
-    await openArtifactUrlInTab(result.url);
+    await openArtifactUrlInTab(url);
     return;
   }
   const bounds = splitViewBounds(window.screen);
@@ -21825,7 +21829,42 @@ async function openArtifactInSplitView(plan) {
   } catch (error) {
     console.debug('[Hermes] split view could not move this window', error);
   }
-  await windowsApi.create({ url: result.url, type: 'normal', focused: true, ...bounds.file });
+  await windowsApi.create({ url, type: 'normal', focused: true, ...bounds.file });
+}
+
+async function openUserFilePreview(item) {
+  activeFilePreview?.close();
+  const plan = artifactActionPlan(item.name || item.label);
+  const textLike = item.isText && artifactPreviewMode(plan.kind) === 'details';
+  const load = async () => {
+    try { return await readUserFileAttachment(item); }
+    catch (error) { throw new Error(t(error?.uiKey || 'attachments.file_unavailable')); }
+  };
+  const openBlob = async (open) => {
+    const { blob } = await load();
+    const url = URL.createObjectURL(plan.mime && blob.type !== plan.mime ? new Blob([blob], { type: plan.mime }) : blob);
+    scheduleArtifactBlobRevoke(url);
+    await open(url);
+  };
+  const preview = createFilePreview({
+    plan,
+    mode: textLike ? 'text' : '',
+    size: item.size || null,
+    labels: filePreviewLabels(),
+    load,
+    renderMarkdown: renderMarkdownSafe,
+    sanitizeHtml,
+    actions: {
+      openTab: () => openBlob(openArtifactUrlInTab),
+      split: () => openBlob(openUrlInSplitView),
+      save: () => downloadUserFileAttachment(item),
+    },
+    onClose: () => { if (activeFilePreview === preview) activeFilePreview = null; },
+  });
+  activeFilePreview = preview;
+  document.body.append(preview.element);
+  preview.focus();
+  await preview.ready;
 }
 
 async function openArtifactPreview(plan) {
@@ -23505,7 +23544,7 @@ function addMessage(role, content, {
     });
     appendUserFileAttachments(node.querySelector('.message-content'), attachments, {
       translate: t,
-      onOpen: (item) => { void openUserFileAttachment(item, { translate: t }).catch(() => setStatus('warn', t('ui.file'), t('attachments.file_unavailable'))); },
+      onOpen: (item) => { void openUserFilePreview(item).catch(() => setStatus('warn', t('ui.file'), t('attachments.file_unavailable'))); },
       onDownload: (item) => { void downloadUserFileAttachment(item).catch(() => setStatus('warn', t('ui.file'), t('attachments.file_unavailable'))); },
     });
   }
