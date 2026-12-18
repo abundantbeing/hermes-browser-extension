@@ -74,3 +74,14 @@ test('the model list keeps the Persistent mark from the catalog row', async () =
   assert.equal(astra.persistentReasoning, true);
   assert.equal(Object.hasOwn(sol, 'persistentReasoning'), false);
 });
+
+test('Persistent from Hermes is shown as Persistent, and sent only where the model offers it', async () => {
+  const common = await import('../extension/lib/common.mjs');
+  assert.equal(common.normalizeReasoningEffort('persistent'), 'persistent');
+  assert.equal(common.reasoningEffortLabel('persistent'), 'Persistent');
+  assert.equal(common.reasoningEffortShortLabel('persistent'), 'Persist');
+  assert.equal(common.normalizeAcknowledgedModelOptions({ reasoning: { enabled: true, effort: 'persistent' } }).reasoningEffort, 'persistent');
+  assert.equal(common.buildHermesModelOptions({ reasoningEffort: 'persistent' }, { persistentReasoning: true }).reasoning_effort, 'persistent');
+  assert.deepEqual(common.buildHermesModelOptions({ reasoningEffort: 'persistent' }, { rawModelId: 'gpt-6.1-sol' }).reasoning, { enabled: true, effort: 'ultra' });
+  assert.equal(common.buildHermesModelOptions({ reasoningEffort: 'persistent', thinkingEnabled: false }).reasoning_effort, 'none');
+});
