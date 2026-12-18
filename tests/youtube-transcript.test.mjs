@@ -1,8 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import { parseTimedTextXml } from '../extension/lib/transcript.mjs';
 import { buildBrowserContextPayload, buildBrowserContextReceipt } from '../extension/lib/browser-context-protocol.mjs';
+import {
+  YOUTUBE_TRANSCRIPT_OPEN_SELECTOR, YOUTUBE_TRANSCRIPT_PANEL_SELECTOR, YOUTUBE_TRANSCRIPT_SEGMENT_SELECTOR,
+  YOUTUBE_TRANSCRIPT_TEXT_SELECTOR, YOUTUBE_TRANSCRIPT_TIMESTAMP_SELECTOR, readYoutubeTranscriptPanel,
+  transcriptTimestampSeconds,
+} from '../extension/lib/youtube-transcript-page.mjs';
 
 const SRV3 = '<?xml version="1.0" encoding="utf-8" ?><timedtext format="3"><body>'
   + '<p t="1200" d="2500"><s>hello</s><s t="300"> big</s> world</p>'
@@ -49,4 +55,92 @@ test('a transcript with text still reaches Hermes and reads yes', () => {
   assert.equal(receipt.items.find((item) => item.label === 'YouTube transcript').value, 'yes');
   const empty = buildBrowserContextReceipt({ context: { pageContext: { text: 'Video' } } });
   assert.equal(empty.items.find((item) => item.label === 'YouTube transcript').value, 'no');
+});
+
+function fakeNode({ text = '', children = {}, attributes = {}, onClick } = {}) {
+  return {
+    textContent: text,
+    attributes: { ...attributes },
+    clicks: 0,
+    querySelector(selector) { return children[selector] || null; },
+    querySelectorAll() { return []; },
+    getAttribute(name) { return this.attributes[name] ?? null; },
+    setAttribute(name, value) { this.attributes[name] = value; },
+    click() { this.clicks += 1; onClick?.(); },
+  };
+}
+
+function segmentNode(stamp, text) {
+  return fakeNode({
+    text: `${stamp}${text}`,
+    children: {
+      [YOUTUBE_TRANSCRIPT_TIMESTAMP_SELECTOR]: fakeNode({ text: stamp }),
+      [YOUTUBE_TRANSCRIPT_TEXT_SELECTOR]: fakeNode({ text }),
+    },
+  });
+}
+
+function fakeYoutubePage({ shown = [], loadOnOpen = [], openButton = true } = {}) {
+  let segments = shown;
+  const close = fakeNode();
+  const panel = fakeNode({
+    attributes: { visibility: shown.length ? 'ENGAGEMENT_PANEL_VISIBILITY_EXPANDED' : 'ENGAGEMENT_PANEL_VISIBILITY_HIDDEN' },
+    children: { '#visibility-button button': close },
+  });
+  const open = fakeNode({
+    onClick() {
+      segments = loadOnOpen;
+      panel.attributes.visibility = 'ENGAGEMENT_PANEL_VISIBILITY_EXPANDED';
+    },
+  });
+  const doc = {
+    querySelector(selector) {
+      if (selector === YOUTUBE_TRANSCRIPT_OPEN_SELECTOR) return openButton ? open : null;
+      if (selector === YOUTUBE_TRANSCRIPT_PANEL_SELECTOR) return panel;
+      return null;
+    },
+    querySelectorAll(selector) { return selector === YOUTUBE_TRANSCRIPT_SEGMENT_SELECTOR ? segments : []; },
+  };
+  return { doc, open, close };
+}
+
+const instant = { sleep: async () => {}, waitMs: 0 };
+
+test('an open YouTube transcript panel is read as is, with its timestamps', async () => {
+  const { doc, open } = fakeYoutubePage({ shown: [segmentNode('0:04', ' Hello  there '), segmentNode('1:02:03', 'Later')] });
+  const result = await readYoutubeTranscriptPanel(doc, instant);
+  assert.deepEqual(result, {
+    ok: true,
+    source: 'page-transcript',
+    language: '',
+    segments: [
+      { start: 4, duration: 0, text: 'Hello there' },
+      { start: 3723, duration: 0, text: 'Later' },
+    ],
+  });
+  assert.equal(open.clicks, 0, 'an open panel is not touched');
+});
+
+test('a closed transcript panel is opened, read and closed again', async () => {
+  const { doc, open, close } = fakeYoutubePage({ loadOnOpen: [segmentNode('0:10', 'From the panel')] });
+  const result = await readYoutubeTranscriptPanel(doc, { sleep: async () => {}, waitMs: 1_000 });
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.segments, [{ start: 10, duration: 0, text: 'From the panel' }]);
+  assert.equal(open.clicks, 1);
+  assert.equal(close.clicks, 1, 'the panel the reader opened is closed again');
+});
+
+test('a video without a transcript says why, and a panel that never fills is closed', async () => {
+  const none = fakeYoutubePage({ openButton: false });
+  assert.deepEqual(await readYoutubeTranscriptPanel(none.doc, instant), { ok: false, reason: 'no_transcript_panel', source: 'page-transcript' });
+  const empty = fakeYoutubePage();
+  assert.deepEqual(await readYoutubeTranscriptPanel(empty.doc, instant), { ok: false, reason: 'empty_transcript_panel', source: 'page-transcript' });
+  assert.equal(empty.close.clicks, 1);
+});
+
+test('timestamps read as seconds', () => {
+  assert.equal(transcriptTimestampSeconds('0:00'), 0);
+  assert.equal(transcriptTimestampSeconds('12:34'), 754);
+  assert.equal(transcriptTimestampSeconds('1:00:00'), 3600);
+  assert.equal(transcriptTimestampSeconds('soon'), 0);
 });
