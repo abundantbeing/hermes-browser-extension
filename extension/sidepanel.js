@@ -1819,6 +1819,7 @@ let botModeRoster = [];
 // Its avatars are read from the same place.
 let botModeRosterSource = '';
 let botModeRosterGeneration = 0;
+let panelNavigationGeneration = 0;
 let rosterRetryCount = 0;
 // Group chats are kept in their own roster, separated from agent profiles.
 // Synced rows (dashboard / gateway) remain in memory for the current Bot Mode
@@ -16993,6 +16994,7 @@ async function listCanonicalBotChatViaGateway(profileName) {
 }
 
 async function openBotProfile(row) {
+  panelNavigationGeneration += 1;
   // Bot Mode deck navigation is panel-owned: a stale UNCONFIRMED run-control
   // from a previous failed attempt must never wedge the deck open forever.
   if (!sending && activeRunControl && activeRunControl.phase !== 'terminal') {
@@ -20862,6 +20864,7 @@ function makeBrowserSessionTitle(date = new Date()) {
 }
 
 async function beginHermesBrowserDraft({ title = makeBrowserSessionTitle(), focus = true, scopeRevisionId = scopeRevision.current() } = {}) {
+  panelNavigationGeneration += 1;
   if (!scopeRevision.isCurrent(scopeRevisionId)) return false;
   detachLiveSession();
   sessionLoadRequestId += 1;
@@ -21118,6 +21121,7 @@ function renderSessionHistoryLoading(session = {}) {
 }
 
 async function openHermesSession(selectedSession) {
+  panelNavigationGeneration += 1;
   const { scopeRevisionId = scopeRevision.current() } = arguments[1] || {};
   if (!scopeRevision.isCurrent(scopeRevisionId)) return false;
   // Leaving a live run is allowed: the gateway keeps running it and its reply
@@ -31224,11 +31228,17 @@ async function consumePendingAgentPick({ waitMs = 15_000 } = {}) {
   } catch { return; }
   const pick = readAgentPick(raw, { activeConnectionId: agentMenuActiveConnectionId() });
   if (!pick) return;
+  const navigation = panelNavigationGeneration;
+  const scope = scopeRevision.current();
+  const connectionId = agentMenuActiveConnectionId();
+  const superseded = () => navigation !== panelNavigationGeneration || !scopeRevision.isCurrent(scope) || connectionId !== agentMenuActiveConnectionId();
   const deadline = Date.now() + waitMs;
   let row = null;
   while (!(row = botModeRoster.find((entry) => entry.profileName === pick.profileName)) && Date.now() < deadline) {
     await new Promise((resolve) => setTimeout(resolve, 250));
+    if (superseded()) return;
   }
+  if (superseded()) return;
   if (!row) {
     setStatus('warn', 'Agent not found', `${pick.profileName} is not on this Hermes connection.`, { translateDetail: false });
     return;
