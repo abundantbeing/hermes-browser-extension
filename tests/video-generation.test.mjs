@@ -43,3 +43,10 @@ test('a refusal or a broken result is a failure, and a running call stays runnin
   assert.equal(isFinishedVideoStatus('done'), true);
   assert.equal(isFinishedVideoStatus('progress'), false);
 });
+
+test('a result with a video but no success flag is still a finished video', () => {
+  const outcome = videoGenerationOutcome({ status: 'completed', result: { video: '/home/example/.hermes/cache/videos/clip.mp4' } });
+  assert.equal(outcome.state, 'ready');
+  assert.equal(outcome.video, '/home/example/.hermes/cache/videos/clip.mp4');
+  assert.deepEqual(videoGenerationOutcome({ status: 'completed', result: { success: false, video: '/home/example/clip.mp4' } }), { state: 'failed', error: '' });
+});
