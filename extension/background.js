@@ -1061,8 +1061,8 @@ async function getYoutubeTranscript({ videoId, tabId, provider = 'default' } = {
 
   const attempts = [];
   if (/^https?:\/\//i.test(mode)) attempts.push(() => fetchUserConfiguredTranscript(cleanVideoId, mode));
-  attempts.push(() => fetchDefaultTimedTextTranscript(cleanVideoId));
   attempts.push(() => fetchDomTranscript(tabId, cleanVideoId));
+  attempts.push(() => fetchDefaultTimedTextTranscript(cleanVideoId));
 
   const failures = [];
   for (const attempt of attempts) {

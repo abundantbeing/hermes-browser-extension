@@ -144,3 +144,12 @@ test('timestamps read as seconds', () => {
   assert.equal(transcriptTimestampSeconds('1:00:00'), 3600);
   assert.equal(transcriptTimestampSeconds('soon'), 0);
 });
+
+test('the content script asks the page for the transcript before the retired timedtext endpoint', () => {
+  const background = readFileSync(new URL('../extension/background.js', import.meta.url), 'utf8');
+  const order = background.slice(background.indexOf('async function getYoutubeTranscript('));
+  assert.ok(order.indexOf('fetchDomTranscript(tabId, cleanVideoId)') < order.indexOf('fetchDefaultTimedTextTranscript(cleanVideoId)'));
+  const content = readFileSync(new URL('../extension/content.js', import.meta.url), 'utf8');
+  assert.match(content, /captionTracks\(videoId\)/);
+  assert.match(content, /videoDetails\?\.videoId/);
+});
