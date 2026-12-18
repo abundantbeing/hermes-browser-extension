@@ -1775,3 +1775,33 @@ print(json.dumps({"sent": sent}))
   assert.equal(sent[0], 'chat-early');
   assert.ok(sent.includes('chat-late'), JSON.stringify(sent));
 });
+
+test('a chat that works again after it ended is not reported as ended on the next attach', () => {
+  const out = runPython(`${PRELUDE}
+B = broker_module
+tools._compression_ancestors = lambda session_id, profile: []
+background = B.ControllerScope(principal_id="p", profile_id="luxord", session_id=B.BACKGROUND_SESSION,
+                               controller_id="bg", browser_profile_id="bp", transport_family="local-api",
+                               capabilities=frozenset(("controller.noop", "browser_tab_create")))
+broker = B.get_control_broker("luxord")
+broker.reset()
+sent = []
+def send(frame):
+    sent.append(frame)
+    if frame["method"] == "browser.controller.command":
+        params = frame["params"]
+        threading.Thread(target=broker.complete, args=(params["command_id"],),
+                         kwargs={"ok": True, "result": {}}).start()
+broker.attach(background, send)
+tools.end_background_chat(session_id="chat-a", profile_name="luxord")
+broker.dispatch(background, action="browser_tab_create", arguments={}, background_session="chat-a")
+broker.disconnect(background)
+sent.clear()
+broker.attach(background, send)
+replayed = [frame["params"]["background_session"] for frame in sent
+            if frame["method"] == "browser.controller.session_ended"]
+broker.reset()
+print(json.dumps({"replayed": replayed}))
+`);
+  assert.deepEqual(JSON.parse(out).replayed, []);
+});

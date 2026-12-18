@@ -583,6 +583,10 @@ class ControlBroker:
                     raise ControllerUnavailable(f"controller for scope {scope!r} detached before dispatch")
                 pending.scope = controller.scope
                 self._pending[command_id] = pending
+                if background_session and scope.session_id == BACKGROUND_SESSION:
+                    ended = self._ended_background_chats.get(str(scope.profile_id or "").strip(), [])
+                    if background_session in ended:
+                        ended.remove(background_session)
             try:
                 controller.send(frame)
             except Exception:
