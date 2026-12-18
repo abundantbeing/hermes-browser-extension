@@ -8,6 +8,7 @@ import { emptyTurnReasoning, formatTurnDuration, liveTurnStartedAt, reduceTurnRe
 import { bindDashboardReasoning, ensureSessionShowsReasoning } from '../extension/lib/turn-reasoning-socket.mjs';
 import { sessionIsLiveFromStatus } from '../extension/lib/live-session-attach.mjs';
 import { resolveMessageResponseStyle, responsePresentationFromSettings } from '../extension/lib/response-presentation.mjs';
+import { isVideoGenerationTool } from '../extension/lib/video-generation.mjs';
 
 const source = await readFile(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
 const updaterSource = source.slice(source.indexOf('function createStreamingMessageUpdater('), source.indexOf('// A gateway still running pre-update code'));
@@ -29,6 +30,7 @@ test('a live updater restores accumulated text and tool activity after its DOM n
     requestAnimationFrame: () => 1,
     cancelAnimationFrame: () => {},
     setMessageContent: (node, text) => painted.set(node, text),
+    isVideoGenerationTool,
     setToolActivity: (node, activity) => tools.set(node, activity),
     activeImageGenerationPlaceholder: () => null,
     settleTurnImages: async () => {},
@@ -67,6 +69,7 @@ test('disposing a live updater paints text that was still waiting for its frame'
     requestAnimationFrame: (callback) => { nextFrame += 1; frames.set(nextFrame, callback); return nextFrame; },
     cancelAnimationFrame: (id) => { frames.delete(id); },
     setMessageContent: (_node, text) => painted.push(text),
+    isVideoGenerationTool,
     setToolActivity: () => {},
     activeImageGenerationPlaceholder: () => null,
     settleTurnImages: async () => {},
