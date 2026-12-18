@@ -820,8 +820,10 @@ import {
   continueInSessionCopy,
   createSessionRecoveryActions,
   isSessionSourceRefusal,
+  hermesRefusesForeignRestTurns,
   planSourceRefusalRecovery,
   readLegacyForks,
+  readOnlyForeignChatSource,
   rememberLegacyFork,
   resolveLegacyFork,
 } from './lib/legacy-session-fork.mjs';
@@ -1184,6 +1186,10 @@ const els = {
   contextScopeButton: $('#contextScopeButton'),
   contextScopeLabel: $('#contextScopeLabel'),
   contextScopeMenu: $('#contextScopeMenu'),
+  foreignChatNotice: $('#foreignChatNotice'),
+  foreignChatNoticeTitle: $('#foreignChatNoticeTitle'),
+  foreignChatNoticeDetail: $('#foreignChatNoticeDetail'),
+  foreignChatNewChatButton: $('#foreignChatNewChatButton'),
   localDocumentApprovalNotice: $('#localDocumentApprovalNotice'),
   agentPromptCard: $('#agentPromptCard'),
   localDocumentApprovalTitle: $('#localDocumentApprovalTitle'),
@@ -7138,7 +7144,31 @@ function currentComposerDraftState() {
   return state;
 }
 
+function readOnlyForeignChat() {
+  const id = String(settings.sessionId || '').trim();
+  if (!id || activeGroupProjection) return '';
+  const gatewayRefuses = gatewayQuirks.isUnsupported(settings.gatewayUrl, GATEWAY_QUIRK.FOREIGN_CHAT_REST_TURN)
+    || hermesRefusesForeignRestTurns(gatewayCapabilities.raw?.version || gatewayCapabilities.raw?.hermes_version);
+  return readOnlyForeignChatSource(availableSessions.find((session) => session.id === id), {
+    transport: activeConversationTransport,
+    gatewayRefuses,
+  });
+}
+
+function renderForeignChatNotice(source) {
+  if (!els.foreignChatNotice) return;
+  els.foreignChatNotice.hidden = !source;
+  els.composerDropZone?.classList.toggle('read-only-chat', Boolean(source));
+  if (els.input) els.input.readOnly = Boolean(source);
+  if (!source) return;
+  const label = foreignSessionSourceLabel({ source });
+  els.foreignChatNoticeTitle.textContent = t('session.read_only_title', { source: label });
+  els.foreignChatNoticeDetail.textContent = t('session.read_only_detail', { source: label });
+}
+
 function updateComposerBusyState() {
+  const foreignSource = readOnlyForeignChat();
+  renderForeignChatNotice(foreignSource);
   const turnRunning = viewedSessionIsRunning();
   if (turnRunning && !readAloudTurnWasRunning) readAloudPlayer.turnStarted();
   readAloudTurnWasRunning = turnRunning;
@@ -7154,10 +7184,13 @@ function updateComposerBusyState() {
   if (startupBlocking) {
     [els.inlineSendButton, els.stopButton, els.queueButton, els.steerButton, els.voiceButton].filter(Boolean).forEach((button) => { button.disabled = true; });
   }
+  if (foreignSource) {
+    [els.inlineSendButton, els.queueButton, els.steerButton, els.voiceButton].filter(Boolean).forEach((button) => { button.disabled = true; });
+  }
   els.composerDropZone?.classList.toggle('busy-draft', state.busyDraft);
   els.composerDropZone?.classList.toggle('can-steer', state.busyDraft && !state.controls.steer.hidden);
   if (els.sendButton) {
-    els.sendButton.disabled = startupBlocking || state.mainButton.disabled;
+    els.sendButton.disabled = startupBlocking || Boolean(foreignSource) || state.mainButton.disabled;
     // Unpaired once the startup screen is gone: "Connect first" stays live and
     // opens the connect pop-up (bindConnectDialog).
     if (!isConnected() && !document.body.classList.contains('startup-active')) els.sendButton.disabled = false;
@@ -23834,6 +23867,7 @@ async function offerLegacySessionRecovery({ sessionId, resendText, resendAttachm
 }
 
 function offerForeignAppSessionRecovery(streamView, source) {
+  void gatewayQuirks.markUnsupported(settings.gatewayUrl, GATEWAY_QUIRK.FOREIGN_CHAT_REST_TURN).then(updateComposerBusyState);
   const message = t('session.foreign_source', { source: foreignSessionSourceLabel({ source }) });
   streamView.update(message);
   streamView.node.appendChild(createSessionRecoveryActions({
@@ -29200,6 +29234,11 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
     return false;
   }
 
+  if (readOnlyForeignChat()) {
+    updateComposerBusyState();
+    els.foreignChatNewChatButton?.focus?.({ preventScroll: true });
+    return false;
+  }
   const dashboardTransport = usesDashboardWsChatTransport();
   releaseBackgroundLocalRun();
   if (sending) return false;
@@ -32340,6 +32379,10 @@ function bindEvents() {
       showOperationToast({ kind: 'warn', title: t('browser_control.toast_attach_failed'), detail: error?.message || String(error) });
     }
   });
+  els.foreignChatNewChatButton?.addEventListener('click', () => {
+    void startFreshBrowserDraft();
+  });
+  void gatewayQuirks.load().then(updateComposerBusyState).catch(() => {});
   els.localDocumentDismissButton?.addEventListener('click', () => {
     dismissLocalDocumentApprovalNotice();
   });

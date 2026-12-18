@@ -4159,6 +4159,18 @@
     "message": "Hermes refused this browser origin",
     "description": "Runtime interface message session.origin_refused_title"
   },
+  "runtime_session_read_only_detail": {
+    "message": "Hermes bu sohbete yeni mesajları yalnızca {source} üzerinden alır. Burada okuyabilir veya panelde devam etmek için yeni bir sohbet başlatabilirsiniz.",
+    "description": "Runtime interface message session.read_only_detail"
+  },
+  "runtime_session_read_only_kicker": {
+    "message": "BURADA YALNIZCA OKUNUR",
+    "description": "Runtime interface message session.read_only_kicker"
+  },
+  "runtime_session_read_only_title": {
+    "message": "{source} içinde başlatıldı",
+    "description": "Runtime interface message session.read_only_title"
+  },
   "runtime_session_rename_named": {
     "message": "{title} oturumunu yeniden adlandır",
     "description": "Runtime interface message session.rename_named"

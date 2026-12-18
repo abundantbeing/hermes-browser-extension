@@ -4159,6 +4159,18 @@
     "message": "Hermes refused this browser origin",
     "description": "Runtime interface message session.origin_refused_title"
   },
+  "runtime_session_read_only_detail": {
+    "message": "Hermes приймає нові повідомлення в цьому чаті лише з {source}. Тут його можна читати або почати новий чат, щоб продовжити в панелі.",
+    "description": "Runtime interface message session.read_only_detail"
+  },
+  "runtime_session_read_only_kicker": {
+    "message": "ТУТ ЛИШЕ ДЛЯ ЧИТАННЯ",
+    "description": "Runtime interface message session.read_only_kicker"
+  },
+  "runtime_session_read_only_title": {
+    "message": "Розпочато в {source}",
+    "description": "Runtime interface message session.read_only_title"
+  },
   "runtime_session_rename_named": {
     "message": "Перейменувати сеанс {title}",
     "description": "Runtime interface message session.rename_named"

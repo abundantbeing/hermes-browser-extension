@@ -4976,6 +4976,7 @@ textarea, input, select {
 }
 textarea { resize: vertical; min-height: 76px; max-height: 28vh; padding: 10px 68px 34px 36px; line-height: 1.35; }
 #promptInput { display: block; padding-bottom: 44px; }
+.composer-input-wrap.read-only-chat #promptInput { cursor: default; opacity: 0.6; }
 .composer-input-wrap.busy-draft.can-steer textarea { padding-right: 98px; }
 input, select { padding: 9px; margin-top: 6px; }
 textarea::placeholder, input::placeholder { color: rgba(var(--hermes-ink-rgb),0.48); }

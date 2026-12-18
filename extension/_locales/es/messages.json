@@ -4159,6 +4159,18 @@
     "message": "Hermes refused this browser origin",
     "description": "Runtime interface message session.origin_refused_title"
   },
+  "runtime_session_read_only_detail": {
+    "message": "Hermes solo acepta mensajes nuevos en este chat desde {source}. Puedes leerlo aquí o iniciar un chat nuevo para seguir en el panel.",
+    "description": "Runtime interface message session.read_only_detail"
+  },
+  "runtime_session_read_only_kicker": {
+    "message": "SOLO LECTURA AQUÍ",
+    "description": "Runtime interface message session.read_only_kicker"
+  },
+  "runtime_session_read_only_title": {
+    "message": "Iniciado en {source}",
+    "description": "Runtime interface message session.read_only_title"
+  },
   "runtime_session_rename_named": {
     "message": "Cambiar nombre de la sesión {title}",
     "description": "Runtime interface message session.rename_named"

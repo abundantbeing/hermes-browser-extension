@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+import { BOT_CHAT_TITLE } from '../extension/lib/bot-canonical-session.mjs';
+import { GATEWAY_QUIRK } from '../extension/lib/gateway-quirks.mjs';
+import { hermesRefusesForeignRestTurns, readOnlyForeignChatSource } from '../extension/lib/legacy-session-fork.mjs';
+
+const refusing = { transport: 'rest', gatewayRefuses: true };
+
+test('a chat another Hermes app started is read only over REST on a gateway that refuses such turns', () => {
+  assert.equal(readOnlyForeignChatSource({ id: 'desk-1', source: 'local' }, refusing), 'local');
+  assert.equal(readOnlyForeignChatSource({ session: { id: 'cli-1', source: 'cli' } }, refusing), 'cli');
+  assert.equal(readOnlyForeignChatSource({ id: 'tg-1', source: 'telegram' }, refusing), 'telegram');
+});
+
+test('the panel keeps chats it can send into writable', () => {
+  assert.equal(readOnlyForeignChatSource({ id: 'desk-1', source: 'local' }, { transport: 'dashboard-ws', gatewayRefuses: true }), '');
+  assert.equal(readOnlyForeignChatSource({ id: 'desk-1', source: 'local' }, { transport: 'rest', gatewayRefuses: false }), '');
+  assert.equal(readOnlyForeignChatSource({ id: 'api-1', source: 'api_server' }, refusing), '');
+  assert.equal(readOnlyForeignChatSource({ id: 'room-1', source: 'bot_room' }, refusing), '');
+  assert.equal(readOnlyForeignChatSource({ id: 'hermes-browser-extension-1-a', source: 'local' }, refusing), '');
+  assert.equal(readOnlyForeignChatSource({ id: 'bot-1', source: 'local', title: BOT_CHAT_TITLE }, refusing), '');
+  assert.equal(readOnlyForeignChatSource(null, refusing), '');
+});
+
+test('Hermes 0.23 and later refuse REST turns in other apps\' chats; older or unknown versions are not assumed to', () => {
+  for (const version of ['0.23.0', 'v0.23.6', '1.0.0', 'v1.0.6', '1.1.0-canary', '2.0']) {
+    assert.equal(hermesRefusesForeignRestTurns(version), true, version);
+  }
+  for (const version of ['0.22.9', 'v0.21.0', '', 'unknown', null, undefined]) {
+    assert.equal(hermesRefusesForeignRestTurns(version), false, String(version));
+  }
+});
+
+test('a refusal is remembered per gateway, and the composer refuses before sending', () => {
+  assert.equal(GATEWAY_QUIRK.FOREIGN_CHAT_REST_TURN, 'foreign-chat-rest-turn');
+  const panel = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
+  const recovery = panel.slice(panel.indexOf('function offerForeignAppSessionRecovery('));
+  assert.match(recovery.slice(0, 400), /markUnsupported\(settings\.gatewayUrl, GATEWAY_QUIRK\.FOREIGN_CHAT_REST_TURN\)/);
+  const ask = panel.slice(panel.indexOf('async function askHermes('));
+  assert.ok(ask.indexOf('readOnlyForeignChat()') < ask.indexOf('usesDashboardWsChatTransport()'));
+  const html = readFileSync(new URL('../extension/sidepanel.html', import.meta.url), 'utf8');
+  assert.match(html, /id="foreignChatNotice"[^>]*hidden/);
+});
