@@ -28,6 +28,10 @@ test('timed text in the srv1 shape still parses as before', () => {
     parseTimedTextXml('<transcript><text start="1.2" dur="2">hello &amp; world</text></transcript>'),
     [{ start: 1.2, duration: 2, text: 'hello & world' }],
   );
+  assert.deepEqual(
+    parseTimedTextXml('<transcript><text start="3" dur="1"><![CDATA[hello <b>world</b> & more]]></text></transcript>'),
+    [{ start: 3, duration: 1, text: 'hello <b>world</b> & more' }],
+  );
 });
 
 test('an empty caption body parses to no segments', () => {
