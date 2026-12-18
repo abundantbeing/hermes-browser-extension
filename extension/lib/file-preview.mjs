@@ -197,7 +197,7 @@ export function createFilePreview({
       const raw = await blob.text();
       const { text: shown, truncated } = previewText(raw, mode);
       if (mode === 'markdown') {
-        const article = make('div', 'file-preview-markdown');
+        const article = make('div', 'file-preview-markdown message-content');
         article.innerHTML = renderMarkdown(shown);
         body.append(article);
       } else if (mode === 'page') {
