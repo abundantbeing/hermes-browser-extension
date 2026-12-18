@@ -183,6 +183,8 @@ def register(ctx) -> None:
         ),
         routes=(*status_route.ROUTE_PATHS, *control_routes.ROUTE_PATHS, *profile_routes.ROUTE_PATHS),
     )
+    if data_dir:
+        broker.configure_background_state(profile, Path(data_dir) / "background-chats.json")
     if status_route.route_seam_refused(ctx, routes_queued):
         control_tools.configure_profile(broker=broker, profile=profile, data_dir=data_dir)
         control_listed = False
