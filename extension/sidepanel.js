@@ -21910,6 +21910,14 @@ async function openUrlInSplitView(url) {
   await windowsApi.create({ url, type: 'normal', focused: true, ...bounds.file });
 }
 
+async function saveUserFileFromPreview(item) {
+  try {
+    await downloadUserFileAttachment(item);
+  } catch (error) {
+    throw new Error(error?.uiKey ? t(error.uiKey) : String(error?.message || error || t('attachments.file_unavailable')));
+  }
+}
+
 async function openUserFilePreview(item) {
   const request = ++filePreviewRequest;
   activeFilePreview?.close();
@@ -21938,7 +21946,7 @@ async function openUserFilePreview(item) {
       actions: retained ? {
         openTab: () => openBlob(openArtifactUrlInTab),
         split: () => openBlob(openUrlInSplitView),
-        save: () => downloadUserFileAttachment(item),
+        save: () => saveUserFileFromPreview(item),
       } : {},
     };
   };
