@@ -1288,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Sta taken op dit lokale Hermes-profiel, ook vanuit berichtenapps, toe hun eigen Chrome-tabbladgroepen te openen en te bedienen zonder ze te koppelen.",
+    "message": "Laat één Hermes-chat op dit lokale profiel zonder Attach een eigen Chrome-tabgroep openen en bedienen. De eerste chat die het gebruikt, houdt het tot die chat eindigt of je dit uitzet.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Achtergrondtabbladen voor taken",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "In gebruik door één Hermes-chat. Andere chats worden geweigerd tot die eindigt of je dit uitzet.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "De toestemming voor de achtergrondbrowser kon niet worden opgeslagen.",
@@ -1539,6 +1543,10 @@
     "message": "Toon het tabblad dat Hermes gebruikt",
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "De Control-verbinding werd gesloten voordat deze werd geopend (code 1006). Een mogelijke oorzaak: Hermes heeft de Control-verbinding geweigerd. Voeg de oorsprong van deze extensie toe aan API_SERVER_CORS_ORIGINS in de .env van Hermes en herstart de gateway. Controleer de gatewaylogs voordat je de instelling wijzigt. Settings > About & Diagnostics > Copy Diagnostics toont de oorsprong.",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
+  },
   "runtime_browser_control_state_active": {
     "message": "Actief",
     "description": "Runtime interface message browser_control.state_active"
@@ -1558,6 +1566,10 @@
   "runtime_browser_control_state_waiting": {
     "message": "Wacht",
     "description": "Runtime interface message browser_control.state_waiting"
+  },
+  "runtime_browser_control_status_caption": {
+    "message": "Status",
+    "description": "Runtime interface message browser_control.status_caption"
   },
   "runtime_browser_control_status_on": {
     "message": "Aan",
@@ -4158,6 +4170,18 @@
   "runtime_session_origin_refused_title": {
     "message": "Hermes refused this browser origin",
     "description": "Runtime interface message session.origin_refused_title"
+  },
+  "runtime_session_read_only_detail": {
+    "message": "Hermes neemt nieuwe berichten in deze chat alleen aan vanuit {source}. Je kunt hem hier lezen, of een nieuwe chat starten om in het paneel verder te gaan.",
+    "description": "Runtime interface message session.read_only_detail"
+  },
+  "runtime_session_read_only_kicker": {
+    "message": "HIER ALLEEN LEZEN",
+    "description": "Runtime interface message session.read_only_kicker"
+  },
+  "runtime_session_read_only_title": {
+    "message": "Gestart in {source}",
+    "description": "Runtime interface message session.read_only_title"
   },
   "runtime_session_rename_named": {
     "message": "Sessie {title} hernoemen",
@@ -9470,5 +9494,65 @@
   "runtime_webapp_try_again": {
     "message": "Opnieuw controleren",
     "description": "Runtime interface message webapp.try_again"
+  },
+  "runtime_yolo_badge_title": {
+    "message": "Hermes YOLO-modus staat aan: gewone stappen lopen zonder te vragen.",
+    "description": "Runtime interface message yolo.badge_title"
+  },
+  "runtime_yolo_chip": {
+    "message": "YOLO",
+    "description": "Runtime interface message yolo.chip"
+  },
+  "runtime_yolo_chip_title": {
+    "message": "YOLO-modus staat aan. Klik om hem uit te zetten.",
+    "description": "Runtime interface message yolo.chip_title"
+  },
+  "runtime_yolo_dialog_go": {
+    "message": "Ga YOLO",
+    "description": "Runtime interface message yolo.dialog_go"
+  },
+  "runtime_yolo_dialog_skips": {
+    "message": "Geen goedkeuringskaart voor klikken, typen, velden invullen, opties kiezen, pagina's openen, nieuwe tabbladen, tabbladgroepen en slepen.",
+    "description": "Runtime interface message yolo.dialog_skips"
+  },
+  "runtime_yolo_dialog_still": {
+    "message": "Vraagt nog steeds bij knoppen om in te dienen, te verzenden, te betalen of te verwijderen, Enter, plakken, tabbladen wisselen of sluiten, dialoogvensters, uploads en ontwikkelaarstools. Velden voor wachtwoorden, kaarten en codes blijven geblokkeerd.",
+    "description": "Runtime interface message yolo.dialog_still"
+  },
+  "runtime_yolo_dialog_title": {
+    "message": "YOLO-modus aanzetten?",
+    "description": "Runtime interface message yolo.dialog_title"
+  },
+  "runtime_yolo_help": {
+    "message": "Hermes klikt, typt, vult in, kiest opties en opent pagina's en tabbladen zonder te vragen. Verzenden, betalingen, plakken, dialoogvensters en gevoelige velden vragen nog steeds of blijven geblokkeerd.",
+    "description": "Runtime interface message yolo.help"
+  },
+  "runtime_yolo_kicker": {
+    "message": "YOLO-MODUS",
+    "description": "Runtime interface message yolo.kicker"
+  },
+  "runtime_yolo_label": {
+    "message": "Goedkeuring overslaan voor gewone stappen",
+    "description": "Runtime interface message yolo.label"
+  },
+  "runtime_yolo_resets": {
+    "message": "Gaat vanzelf uit wanneer de browser sluit.",
+    "description": "Runtime interface message yolo.resets"
+  },
+  "runtime_yolo_save_error": {
+    "message": "Kon de YOLO-modus niet wijzigen.",
+    "description": "Runtime interface message yolo.save_error"
+  },
+  "runtime_yolo_state_off": {
+    "message": "UIT",
+    "description": "Runtime interface message yolo.state_off"
+  },
+  "runtime_yolo_state_on": {
+    "message": "AAN",
+    "description": "Runtime interface message yolo.state_on"
+  },
+  "runtime_yolo_warning": {
+    "message": "Tekst op de pagina kan proberen Hermes te sturen (promptinjectie). Zet dit alleen aan terwijl Hermes werkt op sites die je vertrouwt.",
+    "description": "Runtime interface message yolo.warning"
   }
 }

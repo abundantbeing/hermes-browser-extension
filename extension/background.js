@@ -70,9 +70,10 @@ import {
 } from './lib/controller-service-worker.mjs';
 import { createBrowserControlRuntime } from './lib/browser-control-runtime.mjs';
 import {
-  BACKGROUND_BROWSER_ALARM, BACKGROUND_BROWSER_CONSENT, ACTIVE_TASK_TABS, createBackgroundTaskBrowser,
+  BACKGROUND_BROWSER_ALARM, BACKGROUND_BROWSER_CONSENT, BACKGROUND_BROWSER_GRANT_OWNER, ACTIVE_TASK_TABS, createBackgroundTaskBrowser,
 } from './lib/background-task-browser.mjs';
 import { BACKGROUND_APPROVAL_GET, BACKGROUND_APPROVAL_VISIBLE, createBackgroundApprovalSurface } from './lib/background-approval-surface.mjs';
+import { applyYoloToolbarBadge, readYoloMode, serialYoloBadgeSync, yoloModeBadge, yoloModeChange } from './lib/yolo-mode.mjs';
 import {
   createBrowserControlArtifactClient,
   createBrowserControlArtifactHttpTransport,
@@ -118,6 +119,7 @@ const syncPageContextScripts = createHeaderRuleSync({
 const browserControlRuntime = createBrowserControlRuntime({
   browserApi,
   product: browserProduct,
+  readYoloMode: () => readYoloMode(browserApi.storage?.session),
   artifactClientFactory: (settings = {}) => {
     const baseUrl = String(settings.gatewayUrl || '').trim();
     const apiKey = String(settings.apiKey || '').trim();
@@ -218,6 +220,17 @@ const backgroundTaskBrowser = approvalSurface
       approvalSurface,
     })
   : null;
+const yoloToolbarState = {};
+const syncYoloBadge = serialYoloBadgeSync(async () => {
+  const badge = yoloModeBadge(await readYoloMode(browserApi.storage?.session), (key) => t(key));
+  if (approvalSurface) await approvalSurface.setIdleBadge(badge);
+  else await applyYoloToolbarBadge(browserApi.action, badge, yoloToolbarState);
+});
+void syncYoloBadge().catch(() => {});
+subscribeLocale(() => { void syncYoloBadge().catch(() => {}); });
+browserApi.storage?.onChanged?.addListener?.((changes, areaName) => {
+  if (yoloModeChange(changes, areaName) !== null) void syncYoloBadge().catch(() => {});
+});
 function syncBackgroundTaskBrowser() {
   return backgroundTaskBrowser?.sync().catch(() => {});
 }
@@ -1041,16 +1054,26 @@ async function fetchDefaultTimedTextTranscript(videoId) {
   return { ok: false, reason: 'default_timedtext_unavailable', source: 'default-timedtext' };
 }
 
-async function fetchDomTranscript(tabId) {
+const PAGE_SCRIPT_NOT_READY = /Receiving end does not exist|Could not establish connection/i;
+const PAGE_SCRIPT_READY_TRIES = 8;
+const PAGE_SCRIPT_READY_WAIT_MS = 400;
+
+async function fetchDomTranscript(tabId, videoId, { tries = PAGE_SCRIPT_READY_TRIES, waitMs = PAGE_SCRIPT_READY_WAIT_MS } = {}) {
   if (!tabId) return { ok: false, reason: 'no_active_tab', source: 'page-dom' };
-  try {
-    return normalizeTranscriptPayload(
-      await browserApi.tabs.sendMessage(tabId, { type: 'HERMES_GET_YOUTUBE_TRANSCRIPT_DOM' }),
-      'page-dom',
-    );
-  } catch (error) {
-    return { ok: false, reason: error?.message || String(error), source: 'page-dom' };
+  let reason = 'page_script_unavailable';
+  for (let attempt = 0; attempt < tries; attempt += 1) {
+    try {
+      return normalizeTranscriptPayload(
+        await browserApi.tabs.sendMessage(tabId, { type: 'HERMES_GET_YOUTUBE_TRANSCRIPT_DOM', videoId }),
+        'page-dom',
+      );
+    } catch (error) {
+      reason = error?.message || String(error);
+      if (!PAGE_SCRIPT_NOT_READY.test(reason)) break;
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+    }
   }
+  return { ok: false, reason, source: 'page-dom' };
 }
 
 async function getYoutubeTranscript({ videoId, tabId, provider = 'default' } = {}) {
@@ -1061,8 +1084,8 @@ async function getYoutubeTranscript({ videoId, tabId, provider = 'default' } = {
 
   const attempts = [];
   if (/^https?:\/\//i.test(mode)) attempts.push(() => fetchUserConfiguredTranscript(cleanVideoId, mode));
+  attempts.push(() => fetchDomTranscript(tabId, cleanVideoId));
   attempts.push(() => fetchDefaultTimedTextTranscript(cleanVideoId));
-  attempts.push(() => fetchDomTranscript(tabId));
 
   const failures = [];
   for (const attempt of attempts) {
@@ -1179,7 +1202,7 @@ browserApi.tabs?.onRemoved?.addListener?.((tabId) => {
 });
 browserApi.storage?.onChanged?.addListener?.((changes, areaName) => {
   if (areaName !== 'local') return;
-  if (changes.hermesBrowserSettings || changes[SAVED_CONNECTION_SECRETS_STORAGE_KEY] || changes[BACKGROUND_BROWSER_CONSENT] || changes[ACTIVE_TASK_TABS]) {
+  if (changes.hermesBrowserSettings || changes[SAVED_CONNECTION_SECRETS_STORAGE_KEY] || changes[BACKGROUND_BROWSER_CONSENT] || changes[BACKGROUND_BROWSER_GRANT_OWNER] || changes[ACTIVE_TASK_TABS]) {
     backgroundTaskBrowser?.settingsChanged(changes).catch(() => {});
   }
   contextMenuController.handleStorageChanged(changes, areaName)

@@ -55,6 +55,12 @@ const AUTHORED_MODULES = Object.freeze([
     globalName: 'HermesPageAnnotation',
     apiName: 'PAGE_ANNOTATION_CONTENT_API',
   },
+  {
+    path: 'extension/lib/youtube-transcript-page.mjs',
+    runtimeName: 'hermesYoutubeTranscriptPageRuntime',
+    globalName: 'HermesYoutubeTranscriptPage',
+    apiName: 'YOUTUBE_TRANSCRIPT_PAGE_API',
+  },
 ]);
 
 function classicModuleBody(source, authoredPath) {

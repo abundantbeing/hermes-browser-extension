@@ -7,6 +7,9 @@ import { safeNetworkUrl } from './browser-control-executor.mjs';
 import { redactSensitiveText } from './browser-context-protocol.mjs';
 
 export const BACKGROUND_BROWSER_CONSENT = 'hermesBackgroundBrowserConsent';
+export const BACKGROUND_BROWSER_GRANT_OWNER = 'hermesBackgroundBrowserGrantOwner';
+export const BACKGROUND_SESSION_ENDED_METHOD = 'browser.controller.session_ended';
+export const BACKGROUND_BROWSER_REVOKED_OWNER = 'hermesBackgroundBrowserRevokedOwner';
 export const BACKGROUND_BROWSER_ALARM = 'hermes-background-browser-reconnect';
 // Opt-in. Off keeps Background task tabs in the background and refuses tab switches.
 export const ACTIVE_TASK_TABS = 'hermesActiveTaskTabs';
@@ -81,6 +84,90 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
   const windowLocks = new Map();
   // Read at connect time. Off is the original background-tab behavior.
   let activeTaskTabs = false;
+  let grant = null;
+  let grantOwner = null;
+  let grantOwnerSaved = false;
+  let revokedOwner = null;
+  const pendingSessions = new Map();
+
+  async function claimGrant(sessionId) {
+    if (!grant) return false;
+    if (grantOwner && grantOwner !== sessionId) return false;
+    if (grantOwner === sessionId && grantOwnerSaved) return true;
+    const claimedGrant = grant;
+    grantOwner = sessionId;
+    try {
+      await storage.local.set?.({ [BACKGROUND_BROWSER_GRANT_OWNER]: { grant: claimedGrant, session: sessionId } });
+    } catch {
+      return false;
+    }
+    if (grant !== claimedGrant || grantOwner !== sessionId) {
+      const stored = (await storage.local.get?.(BACKGROUND_BROWSER_GRANT_OWNER)?.catch?.(() => ({})))?.[BACKGROUND_BROWSER_GRANT_OWNER];
+      if (stored?.grant === claimedGrant && stored?.session === sessionId && grantOwner !== sessionId) {
+        await storage.local.remove?.(BACKGROUND_BROWSER_GRANT_OWNER)?.catch?.(() => {});
+      }
+      return false;
+    }
+    grantOwnerSaved = true;
+    return true;
+  }
+
+  async function releaseSession(sessionId) {
+    for (const [id, session] of pendingSessions) {
+      if (session === sessionId) pending.get(id)?.abort();
+    }
+    const state = sessions.get(sessionId);
+    if (!state) return;
+    sessions.delete(sessionId);
+    for (const id of state.tabs.keys()) {
+      state.tabs.get(id)?.abort?.();
+      for (const request of runtime.approvals?.pending?.() || []) {
+        if (request.controllerId === controllerId && request.tabId === id) {
+          runtime.approvals.cancelRequest(request.approvalId, 'approval_cancelled');
+        }
+      }
+      await runtime.releaseTab?.(id);
+    }
+  }
+
+  async function sessionEnded(sessionId) {
+    if (typeof sessionId !== 'string' || !sessionId) return;
+    const held = Boolean(grant) && grantOwner === sessionId;
+    const ended = held ? { grant, session: sessionId } : null;
+    if (held) {
+      revokedOwner = ended;
+      grantOwner = null;
+      grant = null;
+      grantOwnerSaved = false;
+    }
+    if (ended) await revokeEndedOwner(ended);
+    await releaseSession(sessionId);
+  }
+
+  async function revokeEndedOwner(ended) {
+    const saved = await storage.local.get?.(BACKGROUND_BROWSER_GRANT_OWNER)?.catch?.(() => null);
+    const stored = saved?.[BACKGROUND_BROWSER_GRANT_OWNER];
+    if (saved && (stored?.grant !== ended.grant || stored?.session !== ended.session)) {
+      if (revokedOwner === ended) revokedOwner = null;
+      await storage.session?.remove?.(BACKGROUND_BROWSER_REVOKED_OWNER)?.catch?.(() => {});
+      return true;
+    }
+    try {
+      await storage.local.remove?.([BACKGROUND_BROWSER_CONSENT, BACKGROUND_BROWSER_GRANT_OWNER]);
+    } catch {
+      await storage.session?.set?.({ [BACKGROUND_BROWSER_REVOKED_OWNER]: ended })?.catch?.(() => {});
+      return false;
+    }
+    if (revokedOwner === ended) revokedOwner = null;
+    await storage.session?.remove?.(BACKGROUND_BROWSER_REVOKED_OWNER)?.catch?.(() => {});
+    return true;
+  }
+
+  async function savedRevokedOwner() {
+    if (revokedOwner) return revokedOwner;
+    const saved = await storage.session?.get?.(BACKGROUND_BROWSER_REVOKED_OWNER)?.catch?.(() => ({}));
+    return saved?.[BACKGROUND_BROWSER_REVOKED_OWNER] || null;
+  }
 
   function taskCapabilities() {
     return activeTaskTabs
@@ -288,6 +375,17 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     if (typeof sessionId !== 'string' || !sessionId || sessionId.length > 256) {
       return failure('no_session', 'The background command has no Hermes session.');
     }
+    if (!(await claimGrant(sessionId))) {
+      if (grant && grantOwner === sessionId) {
+        return failure('grant_not_saved', 'Chrome could not save which chat owns Background task tabs. Try again.');
+      }
+      return failure(
+        'grant_other_chat',
+        'Background task tabs are granted to another Hermes chat. Only the chat that first used them after '
+        + 'they were turned on can open or drive task tabs. Ask the person to finish that chat or to turn '
+        + 'Background task tabs off and on again for this one. Do not retry.',
+      );
+    }
     const state = sessions.get(sessionId) || { tabs: new Map(), groupId: null, lastTab: null };
     signal.throwIfAborted();
     if (action === 'browser_tabs') {
@@ -428,8 +526,10 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
 
   function onFrame(frame, socket, connectionRevision) {
     const params = frame?.params || {};
+    if (connectionRevision !== revision) return;
+    if (frame?.method === BACKGROUND_SESSION_ENDED_METHOD) return sessionEnded(params.background_session);
     const id = params.command_id;
-    if (!id || connectionRevision !== revision) return;
+    if (!id) return;
     if (frame.method === CONTROLLER_METHODS.cancel) {
       pending.get(id)?.abort();
       return;
@@ -437,6 +537,7 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     if (frame.method !== CONTROLLER_METHODS.command || pending.has(id)) return;
     const controller = new AbortController();
     pending.set(id, controller);
+    pendingSessions.set(id, params.background_session);
     const timer = setTimeout(() => controller.abort(), COMMAND_BUDGET_MS);
     const sessionId = params.background_session;
     const queue = (sessionQueues.get(sessionId) || Promise.resolve()).then(async () => {
@@ -451,6 +552,7 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
       } finally {
         clearTimeout(timer);
         pending.delete(id);
+        pendingSessions.delete(id);
       }
       await socket()?.send({ method: CONTROLLER_METHODS.result, params: { command_id: id, ...outcome } });
     }).catch(() => {}).finally(() => {
@@ -470,14 +572,28 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     const readRevision = revision;
     const saved = await storage.local.get([
       'hermesBrowserSettings', SAVED_CONNECTION_SECRETS_STORAGE_KEY, BACKGROUND_BROWSER_CONSENT,
-      ACTIVE_TASK_TABS,
+      ACTIVE_TASK_TABS, BACKGROUND_BROWSER_GRANT_OWNER,
     ]);
     const settings = await hydrateHermesBrowserSettingsFromStorage(saved);
     const consentIdentity = await backgroundBrowserConsentIdentity(settings);
     if (readRevision !== revision) return;
     activeTaskTabs = saved[ACTIVE_TASK_TABS] === true;
-    const enabled = consentIdentity && saved[BACKGROUND_BROWSER_CONSENT] === consentIdentity;
+    const savedOwner = saved[BACKGROUND_BROWSER_GRANT_OWNER];
+    const consented = Boolean(consentIdentity && saved[BACKGROUND_BROWSER_CONSENT] === consentIdentity);
+    const revoked = consented ? await savedRevokedOwner() : null;
+    if (readRevision !== revision) return;
+    const stillRevoked = Boolean(revoked && savedOwner?.grant === revoked.grant && savedOwner?.session === revoked.session);
+    if (stillRevoked) await revokeEndedOwner(revoked);
+    if (readRevision !== revision) return;
+    const enabled = consented && !stillRevoked;
     const nextRoute = enabled ? consentIdentity : null;
+    const nextOwner = enabled && savedOwner?.grant === consentIdentity && typeof savedOwner.session === 'string'
+      ? savedOwner.session : null;
+    if (nextRoute !== grant || nextOwner) {
+      grantOwner = nextOwner;
+      grantOwnerSaved = Boolean(nextOwner);
+    }
+    grant = nextRoute;
     if (nextRoute !== route) {
       const releaseSessions = sessionRoute !== undefined && nextRoute !== sessionRoute;
       if (releaseSessions) {
@@ -493,6 +609,7 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
       if (releaseSessions || sessionRoute === undefined) sessionRoute = nextRoute;
     }
     if (!enabled) {
+      if (savedOwner && !stillRevoked) await storage.local.remove?.(BACKGROUND_BROWSER_GRANT_OWNER)?.catch?.(() => {});
       await alarms.clear(BACKGROUND_BROWSER_ALARM);
       return;
     }
@@ -597,6 +714,17 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
       return { cancelled };
     },
     settingsChanged(changes) {
+      const consentChange = changes[BACKGROUND_BROWSER_CONSENT];
+      const ownerChange = changes[BACKGROUND_BROWSER_GRANT_OWNER];
+      if ((consentChange && consentChange.newValue == null) || (ownerChange && ownerChange.newValue == null)) {
+        grantOwner = null;
+        grantOwnerSaved = false;
+      }
+      if (consentChange && consentChange.newValue == null) {
+        grant = null;
+        revokedOwner = null;
+        void storage.session?.remove?.(BACKGROUND_BROWSER_REVOKED_OWNER)?.catch?.(() => {});
+      }
       const change = changes.hermesBrowserSettings;
       if (changes[ACTIVE_TASK_TABS] || changes[BACKGROUND_BROWSER_CONSENT] || changes[SAVED_CONNECTION_SECRETS_STORAGE_KEY] || (change && (
         backgroundBrowserGateway(change.oldValue) !== backgroundBrowserGateway(change.newValue)

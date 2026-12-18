@@ -1288,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Mesajlaşma uygulamalarından gelenler de dahil olmak üzere bu yerel Hermes profilindeki görevlerin, sekme bağlamadan kendi Chrome sekme gruplarını açmasına ve yönetmesine izin verin.",
+    "message": "Bu yerel profildeki tek bir Hermes sohbetinin Attach olmadan kendi Chrome sekme grubunu açıp kontrol etmesine izin verin. Onu ilk kullanan sohbet, sohbet bitene veya bunu kapatana kadar elinde tutar.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Arka plan görev sekmeleri",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "Bir Hermes sohbeti tarafından kullanılıyor. O sohbet bitene veya bunu kapatana kadar diğer sohbetler reddedilir.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "Arka plan tarayıcı izni kaydedilemedi.",
@@ -1539,6 +1543,10 @@
     "message": "Hermes'in kullandığı sekmeyi göster",
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "Control bağlantısı açılmadan önce kapandı (kod 1006). Olası nedenlerden biri: Hermes Control bağlantısını reddetti. Bu uzantının origin değerini Hermes'in .env dosyasındaki API_SERVER_CORS_ORIGINS'e ekleyin ve ağ geçidini yeniden başlatın. Ayarı değiştirmeden önce ağ geçidi günlüklerini kontrol edin. Origin değeri Settings > About & Diagnostics > Copy Diagnostics içinde görünür.",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
+  },
   "runtime_browser_control_state_active": {
     "message": "Etkin",
     "description": "Runtime interface message browser_control.state_active"
@@ -1558,6 +1566,10 @@
   "runtime_browser_control_state_waiting": {
     "message": "Bekliyor",
     "description": "Runtime interface message browser_control.state_waiting"
+  },
+  "runtime_browser_control_status_caption": {
+    "message": "Durum",
+    "description": "Runtime interface message browser_control.status_caption"
   },
   "runtime_browser_control_status_on": {
     "message": "Açık",
@@ -4158,6 +4170,18 @@
   "runtime_session_origin_refused_title": {
     "message": "Hermes refused this browser origin",
     "description": "Runtime interface message session.origin_refused_title"
+  },
+  "runtime_session_read_only_detail": {
+    "message": "Hermes bu sohbete yeni mesajları yalnızca {source} üzerinden alır. Burada okuyabilir veya panelde devam etmek için yeni bir sohbet başlatabilirsiniz.",
+    "description": "Runtime interface message session.read_only_detail"
+  },
+  "runtime_session_read_only_kicker": {
+    "message": "BURADA YALNIZCA OKUNUR",
+    "description": "Runtime interface message session.read_only_kicker"
+  },
+  "runtime_session_read_only_title": {
+    "message": "{source} içinde başlatıldı",
+    "description": "Runtime interface message session.read_only_title"
   },
   "runtime_session_rename_named": {
     "message": "{title} oturumunu yeniden adlandır",
@@ -9470,5 +9494,65 @@
   "runtime_webapp_try_again": {
     "message": "Yeniden denetle",
     "description": "Runtime interface message webapp.try_again"
+  },
+  "runtime_yolo_badge_title": {
+    "message": "Hermes YOLO modu açık: sıradan adımlar sormadan çalışır.",
+    "description": "Runtime interface message yolo.badge_title"
+  },
+  "runtime_yolo_chip": {
+    "message": "YOLO",
+    "description": "Runtime interface message yolo.chip"
+  },
+  "runtime_yolo_chip_title": {
+    "message": "YOLO modu açık. Kapatmak için tıklayın.",
+    "description": "Runtime interface message yolo.chip_title"
+  },
+  "runtime_yolo_dialog_go": {
+    "message": "YOLO'la",
+    "description": "Runtime interface message yolo.dialog_go"
+  },
+  "runtime_yolo_dialog_skips": {
+    "message": "Tıklama, yazma, alan doldurma, seçenek seçme, sayfa açma, yeni sekme, sekme grupları ve sürükleme için onay kartı yok.",
+    "description": "Runtime interface message yolo.dialog_skips"
+  },
+  "runtime_yolo_dialog_still": {
+    "message": "Gönder, ilet, öde veya sil düğmeleri, Enter, yapıştırma, sekme değiştirme veya kapatma, iletişim kutuları, yüklemeler ve geliştirici araçları için yine sorar. Parola, kart ve kod alanları engelli kalır.",
+    "description": "Runtime interface message yolo.dialog_still"
+  },
+  "runtime_yolo_dialog_title": {
+    "message": "YOLO modu açılsın mı?",
+    "description": "Runtime interface message yolo.dialog_title"
+  },
+  "runtime_yolo_help": {
+    "message": "Hermes sormadan tıklar, yazar, doldurur, seçenek seçer ve sayfalarla sekmeleri açar. Gönderimler, ödemeler, yapıştırma, iletişim kutuları ve hassas alanlar yine sorar veya engelli kalır.",
+    "description": "Runtime interface message yolo.help"
+  },
+  "runtime_yolo_kicker": {
+    "message": "YOLO MODU",
+    "description": "Runtime interface message yolo.kicker"
+  },
+  "runtime_yolo_label": {
+    "message": "Sıradan adımlarda onayı atla",
+    "description": "Runtime interface message yolo.label"
+  },
+  "runtime_yolo_resets": {
+    "message": "Tarayıcı kapanınca kendiliğinden kapanır.",
+    "description": "Runtime interface message yolo.resets"
+  },
+  "runtime_yolo_save_error": {
+    "message": "YOLO modu değiştirilemedi.",
+    "description": "Runtime interface message yolo.save_error"
+  },
+  "runtime_yolo_state_off": {
+    "message": "KAPALI",
+    "description": "Runtime interface message yolo.state_off"
+  },
+  "runtime_yolo_state_on": {
+    "message": "AÇIK",
+    "description": "Runtime interface message yolo.state_on"
+  },
+  "runtime_yolo_warning": {
+    "message": "Sayfadaki metin Hermes'i yönlendirmeye çalışabilir (prompt injection). Bunu yalnızca Hermes güvendiğiniz sitelerde çalışırken açın.",
+    "description": "Runtime interface message yolo.warning"
   }
 }

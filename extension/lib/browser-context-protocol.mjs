@@ -257,9 +257,16 @@ function formatTranscriptTimestamp(seconds = 0) {
   return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
 }
 
+function unavailableTranscriptReason(reason) {
+  return String(reason).split('; ').map((part) => {
+    const colon = part.indexOf(':');
+    return colon > 0 ? `${part.slice(0, colon)}:${redactSensitiveText(part.slice(colon + 1))}` : redactSensitiveText(part);
+  }).join('; ');
+}
+
 export function formatYoutubeTranscript(transcript = null, maxChars = 12_000) {
   if (!transcript || typeof transcript !== 'object') return '';
-  if (transcript.ok === false) return transcript.reason ? `(transcript unavailable: ${transcript.reason})` : '';
+  if (transcript.ok === false) return transcript.reason ? `(transcript unavailable: ${unavailableTranscriptReason(transcript.reason)})` : '';
   const source = transcript.source ? `Source: ${transcript.source}` : '';
   const language = transcript.language ? `Language: ${transcript.language}` : '';
   const header = [source, language].filter(Boolean).join(' · ');
@@ -335,6 +342,23 @@ function normalizeAttachment(attachment = {}) {
   };
 }
 
+function protocolYoutubeTranscript(pageContext, limit) {
+  const transcript = pageContext?.youtubeTranscript || pageContext?.transcript;
+  if (transcript && typeof transcript === 'object') return clampText(formatYoutubeTranscript(transcript, limit), limit);
+  return typeof transcript === 'string' ? transcript : '';
+}
+
+function transcriptReceiptValue(pageContext = {}) {
+  const transcript = pageContext.youtubeTranscript || pageContext.transcript;
+  if (transcript && typeof transcript === 'object') {
+    if (transcript.ok === false) return 'unavailable';
+    return boolLabel(Boolean(transcript.text || transcript.segments?.length), 'yes', 'no');
+  }
+  const text = typeof transcript === 'string' ? transcript.trim() : '';
+  if (text.startsWith('(transcript unavailable')) return 'unavailable';
+  return boolLabel(Boolean(text), 'yes', 'no');
+}
+
 function normalizeProtocolPageContext(pageContext = {}, settings = DEFAULT_BROWSER_CONTEXT_PROTOCOL_SETTINGS) {
   const mergedSettings = protocolSettings(settings);
   const normalLimit = contextCharLimit(mergedSettings.contextDepth);
@@ -347,9 +371,7 @@ function normalizeProtocolPageContext(pageContext = {}, settings = DEFAULT_BROWS
     text: mergedSettings.includePageText
       ? clampText(redactSensitiveText(normalizeReadableWhitespace(pageContext?.text || '')), normalLimit)
       : '',
-    youtubeTranscript: pageContext?.youtubeTranscript?.ok
-      ? clampText(formatYoutubeTranscript(pageContext.youtubeTranscript, normalLimit), normalLimit)
-      : (pageContext?.youtubeTranscript || pageContext?.transcript || ''),
+    youtubeTranscript: protocolYoutubeTranscript(pageContext, normalLimit),
     extraction: { ...normalizeExtractionMetadata(pageContext), truncated: Boolean(normalizeExtractionMetadata(pageContext)?.truncated) || (mergedSettings.includePageText && String(pageContext?.text || '').length > normalLimit) },
     siteAdapter: normalizeSiteAdapterMetadata(pageContext),
     meta: {
@@ -424,9 +446,7 @@ export function browserContextPayloadHash({ activeTab = {}, selectedTabs = [], p
     pageText: mergedSettings.includePageText
       ? clampText(redactSensitiveText(normalizeReadableWhitespace(pageContext?.text || '')), 20_000)
       : '',
-    youtubeTranscript: pageContext?.youtubeTranscript?.ok
-      ? clampText(formatYoutubeTranscript(pageContext.youtubeTranscript, 20_000), 20_000)
-      : '',
+    youtubeTranscript: protocolYoutubeTranscript(pageContext, 20_000),
     extraction: normalizeExtractionMetadata(pageContext),
     siteAdapter: normalizeSiteAdapterMetadata(pageContext),
     meta: {
@@ -612,7 +632,7 @@ export function buildBrowserContextReceipt({ context = {}, attachments = [], set
     },
     {
       label: 'YouTube transcript',
-      value: boolLabel(Boolean(pageContext.youtubeTranscript || pageContext.transcript), 'yes', 'no'),
+      value: transcriptReceiptValue(pageContext),
     },
     {
       label: 'Open tabs in window',

@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
 import { MODEL_EFFORTS, escapeHtml, normalizeFastMode, normalizeReasoningEffort } from '../extension/lib/common.mjs';
+import { reasoningEffortForModel, reasoningEffortOptions } from '../extension/lib/model-runtime-options.mjs';
 import { createI18nRuntime, LOCALE_STORAGE_KEY } from '../extension/lib/i18n.mjs';
 import { loadLocaleMessages } from '../extension/lib/i18n-registry.mjs';
 
@@ -38,7 +39,7 @@ function run(name, globals, document) {
 // Words that read the same in some languages (German "Minimal", "Max", "Ultra") are left out.
 const ENGLISH_CONTROL_TEXT = /\b(?:Options|Bot options|Hermes Assist options|Thinking|Fast|Medium|Extra High|Steer this subagent|Stop this subagent|Not accepting steer|Open generated image for closer inspection|Hermes is thinking)\b/;
 
-async function renderOptionsMenu(locale, target) {
+async function renderOptionsMenu(locale, target, model = { id: 'gpt-5.5' }) {
   const { runtime, messages } = await localeRuntime(locale);
   const { document } = new JSDOM('<!doctype html><body><div id="list"></div></body>').window;
   const list = document.getElementById('list');
@@ -49,6 +50,9 @@ async function renderOptionsMenu(locale, target) {
     inlineAssistRuntimeOptions: () => ({ thinkingEnabled: true, fastMode: false, reasoningEffort: 'medium' }),
     currentRoomMemberRuntimeOptions: () => ({ state: 'ok', thinkingEnabled: true, fastMode: false, reasoningEffort: 'medium' }),
     MODEL_EFFORTS,
+    reasoningEffortForModel,
+    reasoningEffortOptions,
+    currentSelectedModel: () => model,
     normalizeFastMode,
     normalizeReasoningEffort,
     escapeHtml,
@@ -80,6 +84,16 @@ test('the model options menu keeps its English wording in English', async () => 
   assert.equal(list.querySelector('.model-options-heading').textContent, 'Options');
   assert.deepEqual([...list.querySelectorAll('.model-toggle-option span')].map((node) => node.textContent), ['Thinking', 'Fast']);
   assert.equal(list.querySelector('[data-effort="medium"] span').textContent, 'Medium');
+});
+
+test('a model that offers persistent reasoning adds Persistent to the chat menu, in the panel language', async () => {
+  const astra = { id: 'gpt-6.3-astra', persistentReasoning: true };
+  const { list, messages } = await renderOptionsMenu('de', 'chat', astra);
+  const efforts = [...list.querySelectorAll('.model-effort-option')].map((node) => node.dataset.effort);
+  assert.equal(efforts.at(-1), 'persistent');
+  assert.equal(list.querySelector('[data-effort="persistent"] span').textContent, messages['settings.models.effort.persistent']);
+  const assist = await renderOptionsMenu('en', 'assist', astra);
+  assert.equal(assist.list.querySelector('[data-effort="persistent"]'), null, 'Hermes Assist keeps the seven levels');
 });
 
 test('the thinking indicator announces itself in the panel language', async () => {

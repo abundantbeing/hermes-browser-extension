@@ -1288,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Разрешить задачам этого локального профиля Hermes, в том числе из мессенджеров, открывать собственные группы вкладок Chrome и управлять ими без подключения вкладок.",
+    "message": "Разрешить одному чату Hermes в этом локальном профиле открывать собственную группу вкладок Chrome и управлять ею без Attach. Первый чат, который этим воспользуется, сохраняет доступ, пока не завершится или пока вы не отключите этот параметр.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Вкладки фоновых задач",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "Используется одним чатом Hermes. Другие чаты отклоняются, пока он не завершится или вы не отключите этот параметр.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "Не удалось сохранить разрешение для фонового браузера.",
@@ -1539,6 +1543,10 @@
     "message": "Показать вкладку, которую использует Hermes",
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "Соединение Control закрылось, не успев открыться (код 1006). Одна из возможных причин: Hermes отклонил соединение Control. Добавьте origin этого расширения в API_SERVER_CORS_ORIGINS в файле .env Hermes и перезапустите шлюз. Перед изменением настройки проверьте журналы шлюза. Origin показан в Settings > About & Diagnostics > Copy Diagnostics.",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
+  },
   "runtime_browser_control_state_active": {
     "message": "Активно",
     "description": "Runtime interface message browser_control.state_active"
@@ -1558,6 +1566,10 @@
   "runtime_browser_control_state_waiting": {
     "message": "Ожидание",
     "description": "Runtime interface message browser_control.state_waiting"
+  },
+  "runtime_browser_control_status_caption": {
+    "message": "Состояние",
+    "description": "Runtime interface message browser_control.status_caption"
   },
   "runtime_browser_control_status_on": {
     "message": "Включено",
@@ -4158,6 +4170,18 @@
   "runtime_session_origin_refused_title": {
     "message": "Hermes refused this browser origin",
     "description": "Runtime interface message session.origin_refused_title"
+  },
+  "runtime_session_read_only_detail": {
+    "message": "Hermes принимает новые сообщения в этом чате только из {source}. Здесь его можно читать или начать новый чат, чтобы продолжить в панели.",
+    "description": "Runtime interface message session.read_only_detail"
+  },
+  "runtime_session_read_only_kicker": {
+    "message": "ЗДЕСЬ ТОЛЬКО ЧТЕНИЕ",
+    "description": "Runtime interface message session.read_only_kicker"
+  },
+  "runtime_session_read_only_title": {
+    "message": "Начат в {source}",
+    "description": "Runtime interface message session.read_only_title"
   },
   "runtime_session_rename_named": {
     "message": "Переименовать сеанс {title}",
@@ -9470,5 +9494,65 @@
   "runtime_webapp_try_again": {
     "message": "Проверить снова",
     "description": "Runtime interface message webapp.try_again"
+  },
+  "runtime_yolo_badge_title": {
+    "message": "Режим YOLO в Hermes включён: обычные шаги выполняются без вопросов.",
+    "description": "Runtime interface message yolo.badge_title"
+  },
+  "runtime_yolo_chip": {
+    "message": "YOLO",
+    "description": "Runtime interface message yolo.chip"
+  },
+  "runtime_yolo_chip_title": {
+    "message": "Режим YOLO включён. Нажмите, чтобы выключить.",
+    "description": "Runtime interface message yolo.chip_title"
+  },
+  "runtime_yolo_dialog_go": {
+    "message": "Погнали YOLO",
+    "description": "Runtime interface message yolo.dialog_go"
+  },
+  "runtime_yolo_dialog_skips": {
+    "message": "Без карточки подтверждения для нажатий, ввода текста, заполнения полей, выбора вариантов, открытия страниц, новых вкладок, групп вкладок и перетаскивания.",
+    "description": "Runtime interface message yolo.dialog_skips"
+  },
+  "runtime_yolo_dialog_still": {
+    "message": "По-прежнему спрашивает про кнопки отправки, публикации, оплаты или удаления, Enter, вставку, переключение или закрытие вкладок, диалоги, загрузку файлов и инструменты разработчика. Поля паролей, карт и кодов остаются заблокированными.",
+    "description": "Runtime interface message yolo.dialog_still"
+  },
+  "runtime_yolo_dialog_title": {
+    "message": "Включить режим YOLO?",
+    "description": "Runtime interface message yolo.dialog_title"
+  },
+  "runtime_yolo_help": {
+    "message": "Hermes нажимает, вводит текст, заполняет поля, выбирает варианты и открывает страницы и вкладки, не спрашивая. Отправка форм, платежи, вставка, диалоги и чувствительные поля по-прежнему требуют подтверждения или остаются заблокированными.",
+    "description": "Runtime interface message yolo.help"
+  },
+  "runtime_yolo_kicker": {
+    "message": "РЕЖИМ YOLO",
+    "description": "Runtime interface message yolo.kicker"
+  },
+  "runtime_yolo_label": {
+    "message": "Пропускать подтверждение обычных шагов",
+    "description": "Runtime interface message yolo.label"
+  },
+  "runtime_yolo_resets": {
+    "message": "Выключается сам при закрытии браузера.",
+    "description": "Runtime interface message yolo.resets"
+  },
+  "runtime_yolo_save_error": {
+    "message": "Не удалось изменить режим YOLO.",
+    "description": "Runtime interface message yolo.save_error"
+  },
+  "runtime_yolo_state_off": {
+    "message": "ВЫКЛ",
+    "description": "Runtime interface message yolo.state_off"
+  },
+  "runtime_yolo_state_on": {
+    "message": "ВКЛ",
+    "description": "Runtime interface message yolo.state_on"
+  },
+  "runtime_yolo_warning": {
+    "message": "Текст на странице может пытаться управлять Hermes (prompt injection). Включайте это, только пока Hermes работает на сайтах, которым вы доверяете.",
+    "description": "Runtime interface message yolo.warning"
   }
 }

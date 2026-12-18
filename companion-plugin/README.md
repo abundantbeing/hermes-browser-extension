@@ -24,7 +24,7 @@ The plugin gives Hermes two things:
 | **The Hermes Browser Extension**, connected to that Hermes | Everything |
 | **This plugin**, installed and enabled for every Hermes profile the extension talks to, then that profile's gateway restarted | Hermes Control on Hermes builds without built-in extension control (canary builds from Oct 24, 2026, and every release after 0.22.5); the browser-context tools on any Hermes |
 | **A Chromium-based browser** (Chrome, Edge, Brave, Comet, Arc, ...) | Hermes Control. Firefox gets a restricted Hermes Control (read, navigate, scroll, screenshots, tabs; no clicks or typing, since it has no debugger API), see [guides/firefox.md](../guides/firefox.md) |
-| **The extension's address in `API_SERVER_CORS_ORIGINS`** (`chrome-extension://<id>`) | Only the Firefox add-on 0.4.1 and browsers that ignore extension network rules. Current builds remove the `Origin` header Hermes refuses. When it is needed, the panel names the exact line to add |
+| **The extension's address in `API_SERVER_CORS_ORIGINS`** (`chrome-extension://<id>`) | Required for Hermes Control: Chrome keeps the origin on the Control connection's opening handshake and Hermes answers 403 without it. For chat and context only the Firefox add-on 0.4.1 and browsers that ignore extension network rules need it; current builds remove the `Origin` header Hermes refuses. When it is needed, the panel says to add it, and Copy Diagnostics lists the origin |
 
 Hermes 0.22.5 and earlier still carry Hermes Control in Hermes itself; where it is
 switched on, the extension uses that, this plugin registers no `tab_*` tools, and it
@@ -112,8 +112,14 @@ For a paired local Chromium gateway with the companion plugin’s tab tools, ena
 in the Hermes Control card under **Settings > Permissions & Control**. With the browser open, gateway chats
 such as Feishu can use `tab_create` to open a page without Attach. The first page
 opens an independent background group, and later pages from the same Hermes
-session join it. Existing tabs and tabs from other sessions are outside its
-scope. Use individual page actions in this mode. Use manual Attach for batches and actions that require the foreground or an approval.
+session join it. Existing tabs are outside its scope. The grant belongs to the
+first chat that uses it after it is turned on: other chats get
+`grant_other_chat`. A chat continued through context compression keeps it.
+When that chat ends (`on_session_finalize`, the chat `/new` closed in
+`on_session_reset`, or each chat `on_session_delete` removes), the plugin tells
+the extension, which releases the chat's tabs and turns **Background task
+tabs** off. A browser that is offline then hears it when it attaches again. A
+gateway restart does not end the chat. Use individual page actions in this mode. Use manual Attach for batches and actions that require the foreground or an approval.
 
 Turn off **Background task tabs** to revoke the background connection. Chrome
 may leave task tabs open after revocation or an extension restart. A new worker
