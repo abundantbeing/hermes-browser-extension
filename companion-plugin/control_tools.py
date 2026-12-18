@@ -44,7 +44,6 @@ from .control_broker import (
     ControllerRejected,
     ControllerTimeout,
     ControllerUnavailable,
-    FRAME_SESSION_ENDED,
     get_control_broker,
 )
 from .control_schemas import CONTROL_SCHEMAS, TOOL_NAMES as TOOL_FOR_ACTION
@@ -252,10 +251,7 @@ def end_background_chat(**kwargs: Any) -> None:
             return
         profile = _profile_for_control(kwargs)
         broker = _broker(kwargs)
-        frame = {"method": FRAME_SESSION_ENDED, "params": {"background_session": _background_chat(session_id, profile)}}
-        broker.record_background_chat_end(profile, frame["params"]["background_session"])
-        for scope in broker.lane_scopes(profile_id=profile, session_id=BACKGROUND_SESSION):
-            broker.notify(scope, frame)
+        broker.end_background_chat(profile, _background_chat(session_id, profile))
     except Exception:  # a hook never raises into Hermes
         logger.debug("could not end the background chat", exc_info=True)
 

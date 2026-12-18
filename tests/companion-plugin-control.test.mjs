@@ -1741,3 +1741,37 @@ print(json.dumps(seen))
   assert.deepEqual(data.replayed_on_new_attach, ['chat-a', 'chat-b']);
   assert.deepEqual(data.other_session_frames, []);
 });
+
+test('a chat that ends while the background browser is attaching still reaches it', () => {
+  const out = runPython(`${PRELUDE}
+B = broker_module
+tools._compression_ancestors = lambda session_id, profile: []
+background = B.ControllerScope(principal_id="p", profile_id="luxord", session_id=B.BACKGROUND_SESSION,
+                               controller_id="bg", browser_profile_id="bp", transport_family="local-api",
+                               capabilities=frozenset(("controller.noop", "browser_tab_create")))
+broker = B.get_control_broker("luxord")
+broker.reset()
+tools.end_background_chat(session_id="chat-early", profile_name="luxord")
+sent = []
+late = {}
+def send(frame):
+    sent.append(frame["params"]["background_session"])
+    if "thread" not in late:
+        late["thread"] = threading.Thread(
+            target=tools.end_background_chat, kwargs={"session_id": "chat-late", "profile_name": "luxord"})
+        late["thread"].start()
+        deadline = time.time() + 5
+        while time.time() < deadline:
+            with broker._lock:
+                if "chat-late" in broker._ended_background_chats.get("luxord", []):
+                    break
+            time.sleep(0.01)
+broker.attach(background, send)
+late["thread"].join(timeout=5)
+broker.reset()
+print(json.dumps({"sent": sent}))
+`);
+  const sent = JSON.parse(out).sent;
+  assert.equal(sent[0], 'chat-early');
+  assert.ok(sent.includes('chat-late'), JSON.stringify(sent));
+});

@@ -208,6 +208,10 @@ class _PendingCommand:
     result: Any = None
 
 
+def _session_ended_frame(chat: str) -> dict:
+    return {"method": FRAME_SESSION_ENDED, "params": {"background_session": chat}}
+
+
 def _cancel_frame(pending: _PendingCommand) -> dict:
     return {"method": FRAME_CANCEL, "params": {"command_id": pending.command_id, "tool_call_id": pending.tool_call_id}}
 
@@ -381,17 +385,13 @@ class ControlBroker:
                         created = _Controller(scope=scope, send=send, owner=owner, connected=False)
                         self._controllers[scope] = created
                         self._bind_locked(scope)
-                        ended = self._ended_background_frames_locked(scope)
                     elif lane_scopes and not reserved:
                         self._reserve_lane_locked(key, scope)
                         reserved = True
 
                 if created is not None:
                     with created.send_lock:
-                        self._flush_ended_background_chats(scope, send, ended)
-                        with self._lock:
-                            if self._controllers.get(scope) is created:
-                                created.connected = True
+                        self._connect_after_ended_chats(created, scope, send)
                     return
 
                 # A hard replacement, not a recoverable reconnect: terminalize the
@@ -425,27 +425,32 @@ class ControlBroker:
                             if self._controllers.get(scope) is existing:
                                 existing.deferred_cancels = deferred[index:][-MAX_DEFERRED_CANCELS:]
                         raise ConnectionError("browser controller reconnect could not flush deferred cancels")
-                    with self._lock:
-                        ended = self._ended_background_frames_locked(scope)
-                    self._flush_ended_background_chats(scope, send, ended)
-                    with self._lock:
-                        if self._controllers.get(scope) is existing:
-                            existing.connected = True
-                            self._bind_locked(scope)
+                    self._connect_after_ended_chats(existing, scope, send)
                     return
         finally:
             if reserved:
                 self._release_lane(key)
 
-    def _flush_ended_background_chats(
-        self, scope: ControllerScope, send: Callable[[dict], None], frames: list[dict],
+    def _connect_after_ended_chats(
+        self, controller: _Controller, scope: ControllerScope, send: Callable[[dict], None],
     ) -> None:
-        for frame in frames:
-            try:
-                send(frame)
-            except Exception:
-                logger.debug("could not replay an ended background chat to %r", scope, exc_info=True)
-                raise ConnectionError("browser controller attach could not replay ended background chats") from None
+        """Tell an attaching background controller every chat that ended, then mark it connected in the same step."""
+        told: set[str] = set()
+        while True:
+            with self._lock:
+                untold = [chat for chat in self._ended_chats_locked(scope) if chat not in told]
+                if not untold:
+                    if self._controllers.get(scope) is controller:
+                        controller.connected = True
+                        self._bind_locked(scope)
+                    return
+            for chat in untold:
+                try:
+                    send(_session_ended_frame(chat))
+                except Exception:
+                    logger.debug("could not tell %r that a background chat ended", scope, exc_info=True)
+                    raise ConnectionError("browser controller attach could not report ended background chats") from None
+                told.add(chat)
 
     def select(self, scope: ControllerScope, capability: str) -> Optional[_Controller]:
         """The connected controller matching identity whose *current* negotiated set holds ``capability``.
@@ -612,37 +617,37 @@ class ControlBroker:
             raise ControllerRejected(f"controller rejected command {command_id!r}", pending.result)
         return pending.result
 
-    def record_background_chat_end(self, profile_id: Optional[str], chat: str) -> None:
-        """Remember an ended chat per profile so a background controller that is offline or not yet attached hears it on attach."""
+    def end_background_chat(self, profile_id: Optional[str], chat: str) -> None:
+        """Tell the profile's background controllers that ``chat`` ended; one offline or not yet attached hears it on attach."""
         key = str(profile_id or "").strip()
+        chat = str(chat or "").strip()
+        if not key or not chat:
+            return
         with self._lock:
-            chats = self._ended_background_chats.setdefault(key, [])
-            if chat in chats:
-                chats.remove(chat)
-            chats.append(chat)
-            del chats[:-MAX_ENDED_BACKGROUND_CHATS]
+            ended = self._ended_background_chats.setdefault(key, [])
+            if chat in ended:
+                ended.remove(chat)
+            ended.append(chat)
+            del ended[:-MAX_ENDED_BACKGROUND_CHATS]
+            controllers = [
+                controller for scope, controller in self._controllers.items()
+                if scope.profile_id == key and scope.session_id == BACKGROUND_SESSION
+            ]
+        frame = _session_ended_frame(chat)
+        for controller in controllers:
+            with controller.send_lock:
+                with self._lock:
+                    if self._controllers.get(controller.scope) is not controller or not controller.connected:
+                        continue
+                try:
+                    controller.send(frame)
+                except Exception:
+                    logger.debug("could not tell %r that a background chat ended", controller.scope, exc_info=True)
 
-    def _ended_background_frames_locked(self, scope: ControllerScope) -> list[dict]:
+    def _ended_chats_locked(self, scope: ControllerScope) -> list[str]:
         if scope.session_id != BACKGROUND_SESSION:
             return []
-        chats = self._ended_background_chats.get(str(scope.profile_id or "").strip(), [])
-        return [{"method": FRAME_SESSION_ENDED, "params": {"background_session": chat}} for chat in chats]
-
-    def notify(self, scope: ControllerScope, frame: dict) -> bool:
-        """Send one fire-and-forget frame to a connected controller; ``False`` when it is offline or the send fails."""
-        controller = self._live_controller(scope)
-        if controller is None:
-            return False
-        with controller.send_lock:
-            with self._lock:
-                if self._controller_for_identity_locked(scope) is not controller or not controller.connected:
-                    return False
-            try:
-                controller.send(frame)
-            except Exception:
-                logger.debug("could not send %r to %r", frame.get("method"), scope, exc_info=True)
-                return False
-        return True
+        return list(self._ended_background_chats.get(str(scope.profile_id or "").strip(), []))
 
     def complete(self, command_id: str, *, scope: Optional[ControllerScope] = None, ok: bool, result: Any = None) -> bool:
         """Resolve a pending command by id; ``False`` when none is pending. Safe inside the send callback."""
@@ -731,6 +736,7 @@ class ControlBroker:
             self._tickets.clear()
             self._bindings.clear()
             self._reserved_lanes.clear()
+            self._ended_background_chats.clear()
             # Pending entries whose controller a concurrent teardown removed.
             for pending in list(self._pending.values()):
                 self._resolve_pending(pending, cancelled=True)
