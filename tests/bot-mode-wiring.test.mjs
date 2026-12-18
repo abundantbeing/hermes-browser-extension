@@ -12,20 +12,19 @@ const [sidepanelHtml, sidepanelCss, sidepanelSource, commonSource] = await Promi
   read('extension/lib/common.mjs'),
 ]);
 
-test('Bot Mode is off by default and has no visible Agent Deck product wording', () => {
-  assert.match(commonSource, /botModeEnabled:\s*false/);
+test('Bot Mode is always on, with no setting to turn it off, and has no visible Agent Deck product wording', () => {
+  assert.doesNotMatch(commonSource, /botModeEnabled/);
+  assert.doesNotMatch(sidepanelSource, /botModeEnabled/);
+  assert.doesNotMatch(sidepanelHtml, /botModeEnabledInput|botModeSettingsStatus/);
   for (const source of [sidepanelHtml, sidepanelSource]) {
     assert.doesNotMatch(source, /Agent Deck/i);
   }
 });
 
-test('Profiles always load; cron and PetDex stay Bot-Mode-gated', () => {
-  // Profiles are a shared Hermes runtime surface: the Settings Active-profile
-  // selector and regular (non-Bot) sessions need the verified roster even
-  // with Bot Mode off. Only the Bot Mode deck UI is gated behind the toggle.
+test('Profiles, cron jobs and PetDex load without a Bot Mode switch', () => {
   assert.match(sidepanelSource, /async function loadProfiles\(\{ quiet = false, allowDashboardTrust = !quiet \} = \{\}\) \{\s*\/\/ Profiles load regardless of Bot Mode/);
-  assert.match(sidepanelSource, /async function loadCronJobs\(\{ quiet = false \} = \{\}\) \{\s*if \(settings\.botModeEnabled !== true\) return/);
-  assert.match(sidepanelSource, /async function ensurePetGallery\(\) \{\s*if \(settings\.botModeEnabled !== true\) return/);
+  assert.match(sidepanelSource, /async function loadCronJobs\(\{ quiet = false \} = \{\}\) \{\s*if \(botModeCronJobsLoading\) return/);
+  assert.match(sidepanelSource, /async function ensurePetGallery\(\) \{\s*if \(petGalleryLoading\) return/);
 
 });
 
@@ -58,8 +57,8 @@ test('profile avatars hydrate from overrides and pet cache even when Bot Mode is
   assert.match(sidepanelSource, /scheduleRosterRetry/);
 });
 
-test('side panel exposes an opt-in Bot Mode settings control and roster overlay', () => {
-  for (const id of ['botModeButton', 'botModePanel', 'botModeSearch', 'botModeRoster', 'botModeStatus', 'botModeEnabledInput']) {
+test('side panel exposes the Bot Mode roster overlay', () => {
+  for (const id of ['botModeButton', 'botModePanel', 'botModeSearch', 'botModeRoster', 'botModeStatus']) {
     assert.match(sidepanelHtml, new RegExp(`id=["']${id}["']`));
   }
   assert.match(sidepanelCss, /\.bot-mode-panel/);
@@ -174,7 +173,7 @@ test('regular profile changes show a context choice and panel boot does not resu
   assert.match(sidepanelSource, /if \(!sameProfile && !viaBotMode\)/);
   assert.match(sidepanelSource, /function renderBotChatIntro\(row = null\)/);
   assert.match(sidepanelSource, /const isBotChatSession = document\.body\.classList\.contains\('bot-mode-engaged'\)/);
-  assert.match(sidepanelSource, /if \(!activeRow \|\| settings\.botModeEnabled !== true \|\| !isBotChatSession\)/);
+  assert.match(sidepanelSource, /if \(!activeRow \|\| !isBotChatSession\)/);
   const newSessionHandler = sidepanelSource.slice(
     sidepanelSource.indexOf('els.newSessionButton.addEventListener'),
     sidepanelSource.indexOf('els.createSessionButton.addEventListener'),

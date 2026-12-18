@@ -77,7 +77,6 @@ export const DEFAULT_SETTINGS = Object.freeze({
   sessionTitle: 'Hermes Browser Extension',
   sessionSource: 'hermes_browser',
   activeProfile: '',
-  botModeEnabled: false,
   botModeDisplayDensity: 'comfortable',
   botModeActivityNotifications: true,
   botModeSelectedProfile: '',

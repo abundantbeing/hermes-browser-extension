@@ -125,14 +125,13 @@ function renderHarness({ roster, note }) {
   const calls = { settings: [], opened: [] };
   const context = {
     document,
-    settings: { botModeEnabled: true, botModeDisplayDensity: 'comfortable' },
+    settings: { botModeDisplayDensity: 'comfortable' },
     botModeRoster: roster,
     botModeRosterNote: note,
     els: {
       botModeRoster: document.getElementById('botModeRoster'),
       botModeButton: document.getElementById('botModeButton'),
       botModePanel: document.getElementById('botModePanel'),
-      botModeSettingsStatus: null,
       botModeStatus: document.createElement('span'),
     },
     botProfileDisplayName: (row) => row.displayName,

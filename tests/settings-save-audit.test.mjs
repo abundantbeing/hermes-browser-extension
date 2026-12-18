@@ -36,7 +36,7 @@ const SAVE_READERS = functionSource('saveSettingsFromForm');
 const LIVE_HANDLERS = [
   'textZoomInput', 'fontProfileSelect', 'customFontFamilyInput', 'languageSelect',
   'profileSelect', 'agentHostInput', 'agentSchemeInput', 'agentPortsInput',
-  'botModeEnabledInput', 'botModeDisplayDensity', 'botModeAnimateAvatars',
+  'botModeDisplayDensity', 'botModeAnimateAvatars',
   'browserControlScopeInput', 'browserContextConsentInput', 'gmailCaptureEnabledInput',
 ];
 
@@ -130,7 +130,6 @@ const PERSISTED = [
   ['agentSchemeInput', 'value', 'https', 'agentDiscoveryScheme', 'https'],
   ['agentPortsInput', 'value', '9001, 9002', 'agentPorts', [9001, 9002]],
   ['customModelSourcesInput', 'value', 'http://192.168.1.4:1234/v1', 'customModelSources', ['http://192.168.1.4:1234/v1/models']],
-  ['botModeEnabledInput', 'checked', true, 'botModeEnabled', true],
   ['botModeDisplayDensity', 'value', 'compact', 'botModeDisplayDensity', 'compact'],
   ['botModeAnimateAvatars', 'value', 'on', 'botModeAnimateAvatars', true],
   ['gmailCaptureEnabledInput', 'checked', true, 'gmailCaptureEnabled', true],
@@ -199,7 +198,6 @@ test('a saved connection mode and wake word take effect through the follow-up ac
     h.els.gatewayUrlInput.value = 'https://hermes.example.com';
     h.els.apiKeyInput.value = 'sk-remote';
     h.els.wakeWordEnabledInput.checked = true;
-    h.els.botModeEnabledInput.checked = false;
     await h.save();
     const saved = h.store.hermesBrowserSettings;
     assert.equal(saved.connectionMode, 'remote');

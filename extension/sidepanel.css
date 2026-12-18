@@ -8382,7 +8382,6 @@ select,
 @media (prefers-reduced-motion: reduce) {
   .subagent-stack-item.running .subagent-stack-pulse { box-shadow: none; }
 }
-.bot-mode-toggle-card { margin: 2px 0 8px; }
 .agent-roster-preview { display: grid; gap: 4px; margin-top: 8px; }
 .agent-roster-preview-row { display: grid; grid-template-columns: 26px minmax(0,1fr) auto; gap: 8px; align-items: center; padding: 6px 8px; border: 1px solid var(--hermes-line); background: var(--hermes-paper); }
 .agent-roster-preview-row .bot-mode-avatar { width: 24px; height: 24px; border-radius: 7px; box-shadow: 0 0 0 1px var(--hermes-ink); }
@@ -8429,8 +8428,6 @@ select,
   image-rendering: pixelated;
 }
 .bot-mode-pet-name { width: 100%; font: 500 calc(11px * var(--hermes-text-zoom, 1))/1.2 var(--hermes-font-ui); color: var(--hermes-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
-.bot-mode-toggle-card .bot-mode-toggle-copy { display: block; min-width: 0; }
-.bot-mode-toggle-card .bot-mode-toggle-copy small { display: block; margin-top: 4px; color: var(--hermes-muted); font-size: calc(9.5px * var(--hermes-text-zoom, 1)); line-height: 1.45; text-transform: none; letter-spacing: 0; }
 .settings-dialog label.bot-mode-density-row {
   display: grid;
   gap: 12px;
