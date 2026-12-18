@@ -1095,6 +1095,7 @@ const TOOL_LABELS = Object.freeze({
   x_search: 'Checking X',
   vision_analyze: 'Reading image',
   image_generate: 'Generating image',
+  video_generate: 'Generating video',
   text_to_speech: 'Rendering voice',
   todo: 'Updating plan',
   memory: 'Saving memory',
@@ -1129,6 +1130,7 @@ export function toolLabelForName(name = '', category = toolCategoryForName(name)
   if (/navigate|back/i.test(rawName)) return 'Navigating browser';
   if (/console/i.test(rawName)) return 'Reading console';
   if (/image_generate/i.test(rawName)) return 'Generating image';
+  if (/video_generate/i.test(rawName)) return 'Generating video';
   if (/vision|image/i.test(rawName)) return 'Reading image';
   if (/write/i.test(rawName)) return 'Writing file';
   if (/patch|edit/i.test(rawName)) return 'Patching file';
