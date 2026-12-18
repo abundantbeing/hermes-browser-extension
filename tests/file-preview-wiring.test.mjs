@@ -40,7 +40,7 @@ test('only a PDF the panel itself holds is framed, and only media the panel itse
 test('a file you sent opens in the same preview, from the chat and from the composer', () => {
   assert.match(sidepanel, /onOpen: \(item\) => \{ void openUserFilePreview\(item\)/);
   assert.match(sidepanel, /label\.addEventListener\('click', \(\) => \{ void openUserFilePreview\(attachment\)/);
-  assert.match(sidepanel, /openTab: \(\) => openBlob\(openArtifactUrlInTab\),\s*split: \(\) => openBlob\(openUrlInSplitView\),\s*save: \(\) => downloadUserFileAttachment\(item\),/);
+  assert.match(sidepanel, /openTab: \(\) => openBlob\(openArtifactUrlInTab\),\s*split: \(\) => openBlob\(openUrlInSplitView\),\s*save: \(\) => saveUserFileFromPreview\(item\),/);
   assert.doesNotMatch(sidepanel, /openUserFileAttachment\(/);
 });
 
@@ -50,7 +50,7 @@ function previewFunction(name) {
   return sidepanel.slice(start, sidepanel.indexOf('\n}\n', start) + 2);
 }
 
-function previewHarness({ blob = null } = {}) {
+function previewHarness({ blob = null, download = async () => {} } = {}) {
   const probes = [];
   const sheets = [];
   const appended = [];
@@ -66,8 +66,8 @@ function previewHarness({ blob = null } = {}) {
     renderMarkdownSafe: (value) => value,
     sanitizeHtml: (value) => value,
     openArtifactCardInBrowser() {}, openArtifactInSplitView() {}, openArtifactCardOnComputer() {}, saveArtifactCardFile() {},
-    openArtifactUrlInTab() {}, openUrlInSplitView() {}, downloadUserFileAttachment() {}, scheduleArtifactBlobRevoke() {},
-    t: (key) => key,
+    openArtifactUrlInTab() {}, openUrlInSplitView() {}, downloadUserFileAttachment: download, scheduleArtifactBlobRevoke() {},
+    t: (key) => `translated:${key}`,
     Blob,
     URL,
     console,
@@ -84,7 +84,7 @@ function previewHarness({ blob = null } = {}) {
     },
   };
   vm.createContext(context);
-  vm.runInContext(`${previewFunction('openArtifactPreview')}\n${previewFunction('openUserFilePreview')}\nthis.openArtifactPreview = openArtifactPreview; this.openUserFilePreview = openUserFilePreview;`, context);
+  vm.runInContext(`${previewFunction('saveUserFileFromPreview')}\n${previewFunction('openArtifactPreview')}\n${previewFunction('openUserFilePreview')}\nthis.openArtifactPreview = openArtifactPreview; this.openUserFilePreview = openUserFilePreview;`, context);
   return { context, probes, sheets, appended };
 }
 
@@ -121,13 +121,13 @@ test('an attached file whose original is gone shows its saved excerpt, with no w
   assert.deepEqual(Object.keys(sheet.prepared.actions), []);
   const loaded = await sheet.options.load();
   assert.equal(await loaded.blob.text(), 'the saved part');
-  assert.equal(loaded.notice, 'attachments.file_unavailable');
+  assert.equal(loaded.notice, 'translated:attachments.file_unavailable');
 });
 
 test('an attached file with no original and no excerpt says it is unavailable', async () => {
   const { context, sheets } = previewHarness();
   await context.openUserFilePreview({ name: 'photo.png' });
-  await assert.rejects(sheets[0].options.load(), /attachments\.file_unavailable/);
+  await assert.rejects(sheets[0].options.load(), /translated:attachments\.file_unavailable/);
 });
 
 test('the preview sheet shows at once, before the size check or the attachment read finishes', async () => {
@@ -145,4 +145,17 @@ test('an attached file that is still on this device gets open, split and save in
   const { context, sheets } = previewHarness({ blob: new Blob(['hi']) });
   await context.openUserFilePreview({ name: 'notes.txt', isText: true });
   assert.deepEqual(Object.keys(sheets[0].prepared.actions), ['openTab', 'split', 'save']);
+});
+
+test('a failed save from the preview shows a translated reason, not a message key', async () => {
+  const keyed = Object.assign(new Error('attachments.file_unavailable'), { uiKey: 'attachments.file_unavailable' });
+  const { context, sheets } = previewHarness({ blob: new Blob(['hi']), download: async () => { throw keyed; } });
+  await context.openUserFilePreview({ name: 'notes.txt', isText: true });
+  await assert.rejects(sheets[0].prepared.actions.save(), { message: 'translated:attachments.file_unavailable' });
+});
+
+test('a browser error on save from the preview is passed on as it reads', async () => {
+  const { context, sheets } = previewHarness({ blob: new Blob(['hi']), download: async () => { throw new Error('Download blocked'); } });
+  await context.openUserFilePreview({ name: 'notes.txt', isText: true });
+  await assert.rejects(sheets[0].prepared.actions.save(), { message: 'Download blocked' });
 });
