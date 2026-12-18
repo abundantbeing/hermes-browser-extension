@@ -26,3 +26,10 @@ test('a drawn style hides the line lane and thumb but never the range', () => {
   assert.doesNotMatch(css, /data-effort-style[^{]*\.effort-control-range \{[^}]*display: none/);
   assert.match(css, /@media \(forced-colors: active\) \{[\s\S]*\.effort-control-canvas \{ display: none; \}|\.effort-control-sparks, \.effort-control-canvas \{ display: none; \}/);
 });
+
+test('the saved effort picker card shows as chosen', () => {
+  const panelCss = readFileSync(new URL('../extension/sidepanel.css', import.meta.url), 'utf8');
+  assert.match(panelCss, /\.effort-picker-choice\[aria-checked="true"\] \.settings-choice-mark \{[^}]*background: var\(--hermes-primary-bg\)/);
+  assert.match(panelCss, /\.effort-picker-choice\[aria-checked="true"\] \.settings-choice-mark::after \{ content: "";/);
+  assert.match(panelCss, /\.settings-dialog \.effort-picker-choice\[aria-checked="true"\] \{[^}]*border-color/);
+});
