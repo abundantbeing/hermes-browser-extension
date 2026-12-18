@@ -1806,6 +1806,90 @@ print(json.dumps({"replayed": replayed}))
   assert.deepEqual(JSON.parse(out).replayed, []);
 });
 
+test('a chat that ends while the background browser is offline is still reported after a gateway restart', () => {
+  const out = runPython(`${PRELUDE}
+import tempfile, pathlib
+B = broker_module
+background = B.ControllerScope(principal_id="p", profile_id="luxord", session_id=B.BACKGROUND_SESSION,
+                               controller_id="bg", browser_profile_id="bp", transport_family="local-api",
+                               capabilities=frozenset(("controller.noop", "browser_tab_create")))
+def ended(frames):
+    return [frame["params"]["background_session"] for frame in frames
+            if frame["method"] == "browser.controller.session_ended"]
+folder = pathlib.Path(tempfile.mkdtemp())
+state = folder / "background-chats.json"
+before = B.ControlBroker()
+before.configure_background_state("luxord", state)
+before.end_background_chat("luxord", "chat-a")
+after = B.ControlBroker()
+after.configure_background_state("luxord", state)
+frames = []
+after.attach(background, frames.append)
+mode = oct(state.stat().st_mode & 0o777)
+after.reset()
+state.write_text("not json")
+damaged = B.ControlBroker()
+damaged.configure_background_state("luxord", state)
+print(json.dumps({"replayed": ended(frames), "mode": mode, "damaged": damaged._ended_background_chats.get("luxord", [])}))
+`);
+  const data = JSON.parse(out);
+  assert.deepEqual(data.replayed, ['chat-a']);
+  assert.equal(data.mode, '0o600');
+  assert.deepEqual(data.damaged, []);
+});
+
+test('many ended chats never push out a chat that used the background browser', () => {
+  const out = runPython(`${PRELUDE}
+B = broker_module
+background = B.ControllerScope(principal_id="p", profile_id="luxord", session_id=B.BACKGROUND_SESSION,
+                               controller_id="bg", browser_profile_id="bp", transport_family="local-api",
+                               capabilities=frozenset(("controller.noop", "browser_tab_create")))
+broker = B.ControlBroker()
+def send(frame):
+    if frame["method"] == "browser.controller.command":
+        threading.Thread(target=broker.complete, args=(frame["params"]["command_id"],),
+                         kwargs={"ok": True, "result": {}}).start()
+broker.attach(background, send)
+broker.dispatch(background, action="browser_tab_create", arguments={}, background_session="owner")
+broker.detach(background)
+broker.end_background_chat("luxord", "owner")
+for index in range(B.MAX_ENDED_BACKGROUND_CHATS + 100):
+    broker.end_background_chat("luxord", f"other-{index}")
+kept = broker._ended_background_chats["luxord"]
+print(json.dumps({"owner_kept": "owner" in kept, "size": len(kept), "limit": B.MAX_ENDED_BACKGROUND_CHATS}))
+`);
+  const data = JSON.parse(out);
+  assert.equal(data.owner_kept, true);
+  assert.equal(data.size, data.limit);
+});
+
+test('a refused command from an ended chat keeps the ending for a browser that is still offline', () => {
+  const out = runPython(`${PRELUDE}
+B = broker_module
+background = B.ControllerScope(principal_id="p", profile_id="luxord", session_id=B.BACKGROUND_SESSION,
+                               controller_id="bg", browser_profile_id="bp", transport_family="local-api",
+                               capabilities=frozenset(("controller.noop", "browser_tab_create")))
+broker = B.ControlBroker()
+def send(frame):
+    if frame["method"] == "browser.controller.command":
+        threading.Thread(target=broker.complete, args=(frame["params"]["command_id"],),
+                         kwargs={"ok": False, "result": {"error": {"code": "grant_other_chat"}}}).start()
+broker.end_background_chat("luxord", "chat-a")
+broker.attach(background, send)
+refused = False
+try:
+    broker.dispatch(background, action="browser_tab_create", arguments={}, background_session="chat-a")
+except B.ControllerRejected:
+    refused = True
+kept = "chat-a" in broker._ended_background_chats.get("luxord", [])
+broker.reset()
+print(json.dumps({"refused": refused, "kept": kept}))
+`);
+  const data = JSON.parse(out);
+  assert.equal(data.refused, true);
+  assert.equal(data.kept, true);
+});
+
 test('each session hook ends the chat that actually ended, and a gateway restart ends none', () => {
   const out = runPython(`${PRELUDE}
 B = broker_module
