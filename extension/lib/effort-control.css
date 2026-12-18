@@ -122,8 +122,7 @@ html[data-hermes-font-profile="signature"] .effort-control-value {
   image-rendering: pixelated;
   pointer-events: none;
 }
-.effort-control:not([data-effort-style="line"]) .effort-control-lane,
-.effort-control:not([data-effort-style="line"]) .effort-control-sparks { display: none; }
+.effort-control:not([data-effort-style="line"]) :is(.effort-control-lane, .effort-control-sparks) { display: none; }
 .effort-control:not([data-effort-style="line"]) .effort-control-range::-webkit-slider-thumb { opacity: 0; }
 .effort-control:not([data-effort-style="line"]) .effort-control-range::-moz-range-thumb { opacity: 0; }
 .effort-control-range:focus-visible { outline: 2px solid var(--effort-ink); outline-offset: 1px; }
