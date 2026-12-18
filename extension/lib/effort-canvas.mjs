@@ -374,6 +374,7 @@ export function createEffortCanvas({ documentRef = globalThis.document, kind = '
   let motion = { kind, count, pos: index / Math.max(1, count - 1), target: index / Math.max(1, count - 1), vel: 0, t: 0, flash: 0, sparks: [], ripples: [], still: isStill() };
   let palette = effortPalette();
   let frame = 0;
+  let waiting = 0;
   let last = 0;
   let themeObserver = null;
 
@@ -405,7 +406,9 @@ export function createEffortCanvas({ documentRef = globalThis.document, kind = '
   };
   const stop = () => {
     if (frame) view.cancelAnimationFrame?.(frame);
+    if (waiting) view.cancelAnimationFrame?.(waiting);
     frame = 0;
+    waiting = 0;
     themeObserver?.disconnect();
     themeObserver = null;
   };
@@ -423,7 +426,11 @@ export function createEffortCanvas({ documentRef = globalThis.document, kind = '
     if (!motion.still) frame = view.requestAnimationFrame?.(tick) || 0;
   };
   const start = () => {
-    if (!canvas.isConnected || frame) return;
+    if (!canvas.isConnected) {
+      if (!waiting) waiting = view.requestAnimationFrame?.(() => { waiting = 0; if (canvas.isConnected) start(); }) || 0;
+      return;
+    }
+    if (frame) return;
     if (!themeObserver && typeof view.MutationObserver === 'function') {
       themeObserver = new view.MutationObserver(() => { readPalette(); if (motion.still) paint(); });
       themeObserver.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-hermes-theme', 'data-hermes-mode', 'style', 'class'] });
