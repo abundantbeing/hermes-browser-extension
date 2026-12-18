@@ -159,7 +159,7 @@ for tool in ctx.tools:
     assert schema["name"] == tool["name"]
     assert isinstance(schema.get("description"), str) and schema["description"]
     assert schema["parameters"]["type"] == "object"
-assert [name for name, _callback in ctx.hooks] == ["pre_llm_call", "pre_tool_call", "post_tool_call"]
+assert [name for name, _callback in ctx.hooks] == ["pre_llm_call", "pre_tool_call", "post_tool_call", "on_session_finalize", "on_session_reset", "on_session_delete"]
 assert ctx.skills and ctx.skills[0][0] == "hermes-browser-extension"
 assert ctx.config_reads == [("durable_receipts", True), ("receipt_limit", 8)]
 `;
@@ -580,6 +580,60 @@ test('no network, route, or browser-control capability in companion plugin files
   const combined = pluginFiles.filter((file) => !server.includes(file)).map((file) => readFileSync(file, 'utf8')).join('\n');
   assert.doesNotMatch(combined, /\brequests\b|urllib\.request|\bhttpx\b|\baiohttp\b|\bsocket\b|\bwebsocket\b|\bsubprocess\b/);
   assert.doesNotMatch(combined, /register_api_route|api_server_route\s*[:=]\s*true|ALLOW_API_SERVER_ROUTES\s*=\s*True|nativeMessaging\s*[:=]\s*true|chrome\.debugger/i);
+});
+
+test('a plugin re-wire on a frozen router registers nothing again and raises nothing', () => {
+  const out = runPluginPython(`${pluginImportHarness}
+import importlib
+try:
+    import aiohttp
+except ImportError:
+    stub = types.ModuleType("aiohttp")
+    stub.web = types.SimpleNamespace(json_response=None, Response=None)
+    sys.modules["aiohttp"] = stub
+routes = importlib.import_module("companion_plugin.profile_routes")
+
+class Resource:
+    def __init__(self, path):
+        self.canonical = path
+
+class Route:
+    def __init__(self, path):
+        self.resource = Resource(path)
+
+class FrozenAfterBoot:
+    def __init__(self):
+        self.paths = []
+        self.frozen = False
+    def routes(self):
+        return [Route(path) for path in self.paths]
+    def add_get(self, path, handler):
+        if self.frozen:
+            raise RuntimeError("Cannot register a resource into frozen router.")
+        self.paths.append(path)
+
+router = FrozenAfterBoot()
+wire = routes.make_wire_extra()
+wire(router, object())
+booted = list(router.paths)
+router.frozen = True
+wire(router, object())
+print(json.dumps({"booted": booted, "after": router.paths}))
+`);
+  const data = JSON.parse(out.trim().split('\n').pop());
+  assert.deepEqual(data.booted, [
+    '/api/plugins/hermes-browser-extension/profiles',
+    '/api/plugins/hermes-browser-extension/profiles/{name}/avatar',
+  ]);
+  assert.deepEqual(data.after, data.booted);
+});
+
+test('plugin routes are added only through the guarded listener helpers', () => {
+  const routeFiles = listFilesRecursive('companion-plugin')
+    .filter((file) => file.endsWith('.py') && !file.endsWith('/listener_routes.py'));
+  for (const file of routeFiles) {
+    assert.doesNotMatch(readFileSync(file, 'utf8'), /\brouter\.add_(get|post)\(/, `${file} must use add_get_route or add_post_route`);
+  }
 });
 
 test('install.md documents the plugin correctly', () => {

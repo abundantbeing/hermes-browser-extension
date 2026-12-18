@@ -1288,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Mesajlaşma uygulamalarından gelenler de dahil olmak üzere bu yerel Hermes profilindeki görevlerin, sekme bağlamadan kendi Chrome sekme gruplarını açmasına ve yönetmesine izin verin.",
+    "message": "Bu yerel profildeki tek bir Hermes sohbetinin Attach olmadan kendi Chrome sekme grubunu açıp kontrol etmesine izin verin. Onu ilk kullanan sohbet, sohbet bitene veya bunu kapatana kadar elinde tutar.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Arka plan görev sekmeleri",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "Bir Hermes sohbeti tarafından kullanılıyor. O sohbet bitene veya bunu kapatana kadar diğer sohbetler reddedilir.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "Arka plan tarayıcı izni kaydedilemedi.",
@@ -1562,6 +1566,10 @@
   "runtime_browser_control_state_waiting": {
     "message": "Bekliyor",
     "description": "Runtime interface message browser_control.state_waiting"
+  },
+  "runtime_browser_control_status_caption": {
+    "message": "Durum",
+    "description": "Runtime interface message browser_control.status_caption"
   },
   "runtime_browser_control_status_on": {
     "message": "Açık",
@@ -4162,6 +4170,18 @@
   "runtime_session_origin_refused_title": {
     "message": "Hermes refused this browser origin",
     "description": "Runtime interface message session.origin_refused_title"
+  },
+  "runtime_session_read_only_detail": {
+    "message": "Hermes bu sohbete yeni mesajları yalnızca {source} üzerinden alır. Burada okuyabilir veya panelde devam etmek için yeni bir sohbet başlatabilirsiniz.",
+    "description": "Runtime interface message session.read_only_detail"
+  },
+  "runtime_session_read_only_kicker": {
+    "message": "BURADA YALNIZCA OKUNUR",
+    "description": "Runtime interface message session.read_only_kicker"
+  },
+  "runtime_session_read_only_title": {
+    "message": "{source} içinde başlatıldı",
+    "description": "Runtime interface message session.read_only_title"
   },
   "runtime_session_rename_named": {
     "message": "{title} oturumunu yeniden adlandır",

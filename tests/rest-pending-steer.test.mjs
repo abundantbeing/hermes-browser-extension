@@ -55,7 +55,7 @@ test('the run parks an unused steer for its own chat and opening that chat bring
   assert.match(sidepanelSource, /if \(runIsViewed\(\)\) restoreBackendQueuedSteerDraft\(payload\);\s*else parkUnusedSteer\(parkedUnusedSteers, runSessionId, payload\);/);
   const start = sidepanelSource.indexOf('async function openHermesSession(');
   const body = sidepanelSource.slice(start, sidepanelSource.indexOf('\n}\n', start));
-  assert.match(body, /restoreBackendQueuedSteerDraft\(takeParkedSteer\(parkedUnusedSteers, String\(settings\.sessionId \|\| ''\)\.trim\(\)\)\);\s*return true;\s*$/);
+  assert.match(body, /restoreBackendQueuedSteerDraft\(takeParkedSteer\(parkedUnusedSteers, String\(settings\.sessionId \|\| ''\)\.trim\(\)\)\);\s*updateComposerBusyState\(\);\s*return true;\s*$/);
 });
 
 function functionSource(name) {

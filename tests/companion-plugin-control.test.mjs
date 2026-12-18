@@ -1664,3 +1664,302 @@ asyncio.run(main())
 `);
   if (!skipped(JSON.parse(out))) assert.deepEqual(JSON.parse(out), { passed: true });
 });
+
+test('the background controller hears which chat ended, and a compressed chat keeps its first id', () => {
+  const out = runPython(`${PRELUDE}${SKIP_GUARD}
+async def main():
+    client, broker, _ = await make(adapter=StoreAdapter({"seg-2", "other-chat"}), listed_tools=("tab_create",))
+    lineage = {"seg-2": ["seg-1", "chat-root"]}
+    tools._compression_ancestors = lambda session_id, profile: lineage.get(session_id, [])
+    async with client:
+        background = broker_module.BACKGROUND_SESSION
+        ws, _ = await attach(client, broker, session=background, caps=["browser_tab_create"])
+        task = asyncio.create_task(call("browser_tab_create", {"url": "https://example.com"}, session="seg-2"))
+        frame = await ws.receive_json(timeout=5)
+        assert frame["params"]["background_session"] == "chat-root", frame
+        await ws.send_json({"method": "browser.controller.result", "params": {
+            "command_id": frame["params"]["command_id"], "ok": True, "result": {"tab": {"id": 7}}
+        }})
+        await task
+        await asyncio.to_thread(tools.end_background_chat, session_id="seg-2", profile_name="luxord")
+        ended = await ws.receive_json(timeout=5)
+        assert ended == {"method": "browser.controller.session_ended",
+                         "params": {"background_session": "chat-root"}}, ended
+        await asyncio.to_thread(tools.end_background_chat, session_id="", profile_name="luxord")
+        await asyncio.to_thread(tools.end_background_chat, session_id="other-chat", profile_name="luxord")
+        ended = await ws.receive_json(timeout=5)
+        assert ended["params"]["background_session"] == "other-chat", ended
+        await ws.close()
+    print(json.dumps({"passed": True, "hooks": sorted(module.HOOK_NAMES)}))
+asyncio.run(main())
+`);
+  const data = JSON.parse(out);
+  if (skipped(data)) return;
+  assert.equal(data.passed, true);
+  for (const hook of ['on_session_finalize', 'on_session_reset', 'on_session_delete']) {
+    assert.ok(data.hooks.includes(hook), `${hook} ends the chat's background grant`);
+  }
+});
+
+test('a chat that ends while the background browser is offline is reported when it attaches again', () => {
+  const out = runPython(`${PRELUDE}
+B = broker_module
+tools._compression_ancestors = lambda session_id, profile: []
+def scope(session):
+    return B.ControllerScope(principal_id="p", profile_id="luxord", session_id=session, controller_id="bg",
+                             browser_profile_id="bp", transport_family="local-api",
+                             capabilities=frozenset(("controller.noop", "browser_tab_create")))
+def ended(frames):
+    return [frame["params"]["background_session"] for frame in frames
+            if frame["method"] == "browser.controller.session_ended"]
+background = scope(B.BACKGROUND_SESSION)
+broker = B.get_control_broker("luxord")
+broker.reset()
+seen = {}
+first = []
+broker.attach(background, first.append)
+broker.disconnect(background)
+tools.end_background_chat(session_id="chat-a", profile_name="luxord")
+seen["sent_while_offline"] = list(first)
+again = []
+broker.attach(background, again.append)
+seen["replayed_on_reconnect"] = ended(again)
+broker.detach(background)
+tools.end_background_chat(session_id="chat-b", profile_name="luxord")
+fresh = []
+broker.attach(background, fresh.append)
+seen["replayed_on_new_attach"] = ended(fresh)
+other = []
+broker.attach(scope("sess-A"), other.append)
+seen["other_session_frames"] = other
+broker.reset()
+print(json.dumps(seen))
+`);
+  const data = JSON.parse(out);
+  assert.deepEqual(data.sent_while_offline, []);
+  assert.deepEqual(data.replayed_on_reconnect, ['chat-a']);
+  assert.deepEqual(data.replayed_on_new_attach, ['chat-a', 'chat-b']);
+  assert.deepEqual(data.other_session_frames, []);
+});
+
+test('a chat that ends while the background browser is attaching still reaches it', () => {
+  const out = runPython(`${PRELUDE}
+B = broker_module
+tools._compression_ancestors = lambda session_id, profile: []
+background = B.ControllerScope(principal_id="p", profile_id="luxord", session_id=B.BACKGROUND_SESSION,
+                               controller_id="bg", browser_profile_id="bp", transport_family="local-api",
+                               capabilities=frozenset(("controller.noop", "browser_tab_create")))
+broker = B.get_control_broker("luxord")
+broker.reset()
+tools.end_background_chat(session_id="chat-early", profile_name="luxord")
+sent = []
+late = {}
+def send(frame):
+    sent.append(frame["params"]["background_session"])
+    if "thread" not in late:
+        late["thread"] = threading.Thread(
+            target=tools.end_background_chat, kwargs={"session_id": "chat-late", "profile_name": "luxord"})
+        late["thread"].start()
+        deadline = time.time() + 5
+        while time.time() < deadline:
+            with broker._lock:
+                if "chat-late" in broker._ended_background_chats.get("luxord", []):
+                    break
+            time.sleep(0.01)
+broker.attach(background, send)
+late["thread"].join(timeout=5)
+broker.reset()
+print(json.dumps({"sent": sent}))
+`);
+  const sent = JSON.parse(out).sent;
+  assert.equal(sent[0], 'chat-early');
+  assert.ok(sent.includes('chat-late'), JSON.stringify(sent));
+});
+
+test('a chat that works again after it ended is not reported as ended on the next attach', () => {
+  const out = runPython(`${PRELUDE}
+B = broker_module
+tools._compression_ancestors = lambda session_id, profile: []
+background = B.ControllerScope(principal_id="p", profile_id="luxord", session_id=B.BACKGROUND_SESSION,
+                               controller_id="bg", browser_profile_id="bp", transport_family="local-api",
+                               capabilities=frozenset(("controller.noop", "browser_tab_create")))
+broker = B.get_control_broker("luxord")
+broker.reset()
+sent = []
+def send(frame):
+    sent.append(frame)
+    if frame["method"] == "browser.controller.command":
+        params = frame["params"]
+        threading.Thread(target=broker.complete, args=(params["command_id"],),
+                         kwargs={"ok": True, "result": {}}).start()
+broker.attach(background, send)
+tools.end_background_chat(session_id="chat-a", profile_name="luxord")
+broker.dispatch(background, action="browser_tab_create", arguments={}, background_session="chat-a")
+broker.disconnect(background)
+sent.clear()
+broker.attach(background, send)
+replayed = [frame["params"]["background_session"] for frame in sent
+            if frame["method"] == "browser.controller.session_ended"]
+broker.reset()
+print(json.dumps({"replayed": replayed}))
+`);
+  assert.deepEqual(JSON.parse(out).replayed, []);
+});
+
+test('a chat that ends while the background browser is offline is still reported after a gateway restart', () => {
+  const out = runPython(`${PRELUDE}
+import tempfile, pathlib
+B = broker_module
+background = B.ControllerScope(principal_id="p", profile_id="luxord", session_id=B.BACKGROUND_SESSION,
+                               controller_id="bg", browser_profile_id="bp", transport_family="local-api",
+                               capabilities=frozenset(("controller.noop", "browser_tab_create")))
+def ended(frames):
+    return [frame["params"]["background_session"] for frame in frames
+            if frame["method"] == "browser.controller.session_ended"]
+folder = pathlib.Path(tempfile.mkdtemp())
+state = folder / "background-chats.json"
+before = B.ControlBroker()
+before.configure_background_state("luxord", state)
+before.end_background_chat("luxord", "chat-a")
+after = B.ControlBroker()
+after.configure_background_state("luxord", state)
+frames = []
+after.attach(background, frames.append)
+mode = oct(state.stat().st_mode & 0o777)
+after.reset()
+state.write_text("not json")
+damaged = B.ControlBroker()
+damaged.configure_background_state("luxord", state)
+print(json.dumps({"replayed": ended(frames), "mode": mode, "damaged": damaged._ended_background_chats.get("luxord", [])}))
+`);
+  const data = JSON.parse(out);
+  assert.deepEqual(data.replayed, ['chat-a']);
+  assert.equal(data.mode, '0o600');
+  assert.deepEqual(data.damaged, []);
+});
+
+test('many ended chats never push out a chat that used the background browser', () => {
+  const out = runPython(`${PRELUDE}
+B = broker_module
+background = B.ControllerScope(principal_id="p", profile_id="luxord", session_id=B.BACKGROUND_SESSION,
+                               controller_id="bg", browser_profile_id="bp", transport_family="local-api",
+                               capabilities=frozenset(("controller.noop", "browser_tab_create")))
+broker = B.ControlBroker()
+def send(frame):
+    if frame["method"] == "browser.controller.command":
+        threading.Thread(target=broker.complete, args=(frame["params"]["command_id"],),
+                         kwargs={"ok": True, "result": {}}).start()
+broker.attach(background, send)
+broker.dispatch(background, action="browser_tab_create", arguments={}, background_session="owner")
+broker.detach(background)
+broker.end_background_chat("luxord", "owner")
+for index in range(B.MAX_ENDED_BACKGROUND_CHATS + 100):
+    broker.end_background_chat("luxord", f"other-{index}")
+kept = broker._ended_background_chats["luxord"]
+print(json.dumps({"owner_kept": "owner" in kept, "size": len(kept), "limit": B.MAX_ENDED_BACKGROUND_CHATS}))
+`);
+  const data = JSON.parse(out);
+  assert.equal(data.owner_kept, true);
+  assert.equal(data.size, data.limit);
+});
+
+test('a refused command from an ended chat keeps the ending for a browser that is still offline', () => {
+  const out = runPython(`${PRELUDE}
+B = broker_module
+background = B.ControllerScope(principal_id="p", profile_id="luxord", session_id=B.BACKGROUND_SESSION,
+                               controller_id="bg", browser_profile_id="bp", transport_family="local-api",
+                               capabilities=frozenset(("controller.noop", "browser_tab_create")))
+broker = B.ControlBroker()
+def send(frame):
+    if frame["method"] == "browser.controller.command":
+        threading.Thread(target=broker.complete, args=(frame["params"]["command_id"],),
+                         kwargs={"ok": False, "result": {"error": {"code": "grant_other_chat"}}}).start()
+broker.end_background_chat("luxord", "chat-a")
+broker.attach(background, send)
+refused = False
+try:
+    broker.dispatch(background, action="browser_tab_create", arguments={}, background_session="chat-a")
+except B.ControllerRejected:
+    refused = True
+kept = "chat-a" in broker._ended_background_chats.get("luxord", [])
+broker.reset()
+print(json.dumps({"refused": refused, "kept": kept}))
+`);
+  const data = JSON.parse(out);
+  assert.equal(data.refused, true);
+  assert.equal(data.kept, true);
+});
+
+test('an ended chat is still reported when its profile or compression history cannot be read', () => {
+  const out = runPython(`${PRELUDE}
+B = broker_module
+background = B.ControllerScope(principal_id="p", profile_id="luxord", session_id=B.BACKGROUND_SESSION,
+                               controller_id="bg", browser_profile_id="bp", transport_family="local-api",
+                               capabilities=frozenset(("controller.noop", "browser_tab_create")))
+broker = B.get_control_broker("luxord")
+broker.reset()
+frames = []
+broker.attach(background, frames.append)
+def broken_history(session_id, profile):
+    raise RuntimeError("state.db is locked")
+tools._compression_ancestors = broken_history
+tools.end_deleted_background_chats(session_id="gone-1", deleted_ids=["gone-2"], profile_name="luxord")
+original = tools._profile_for_control
+def broken_profile(kwargs):
+    if not kwargs.get("profile_name"):
+        raise RuntimeError("no runtime scope")
+    return original(kwargs)
+tools._profile_for_control = broken_profile
+tools.configure(broker=broker, profile="luxord")
+tools.end_background_chat(session_id="gone-3")
+tools._profile_for_control = original
+ended = [frame["params"]["background_session"] for frame in frames
+         if frame["method"] == "browser.controller.session_ended"]
+broker.reset()
+print(json.dumps({"ended": ended}))
+`);
+  assert.deepEqual(JSON.parse(out).ended, ['gone-1', 'gone-2', 'gone-3']);
+});
+
+test('each session hook ends the chat that actually ended, and a gateway restart ends none', () => {
+  const out = runPython(`${PRELUDE}
+B = broker_module
+tools._compression_ancestors = lambda session_id, profile: []
+background = B.ControllerScope(principal_id="p", profile_id="luxord", session_id=B.BACKGROUND_SESSION,
+                               controller_id="bg", browser_profile_id="bp", transport_family="local-api",
+                               capabilities=frozenset(("controller.noop", "browser_tab_create")))
+broker = B.get_control_broker("luxord")
+broker.reset()
+frames = []
+broker.attach(background, frames.append)
+def take():
+    names = [frame["params"]["background_session"] for frame in frames]
+    frames.clear()
+    return names
+seen = {}
+tools.end_reset_background_chat(session_id="opened-by-new", old_session_id="closed-by-new", profile_name="luxord")
+seen["reset"] = take()
+tools.end_reset_background_chat(session_id="opened-by-new", profile_name="luxord")
+seen["reset_without_old"] = take()
+tools.end_background_chat(session_id="running", platform="gateway", reason="shutdown", profile_name="luxord")
+seen["gateway_shutdown"] = take()
+tools.end_background_chat(session_id="cli-chat", platform="cli", reason="shutdown", profile_name="luxord")
+seen["cli_exit"] = take()
+tools.end_deleted_background_chats(session_id="gone-1", deleted_ids=["gone-1", "gone-2"], profile="luxord")
+seen["deleted"] = take()
+tools.end_background_chat(session_id=B.BACKGROUND_SESSION, profile_name="luxord")
+seen["background_itself"] = take()
+broker.reset()
+print(json.dumps({**seen, "hooks": sorted(module.HOOK_NAMES)}))
+`);
+  const data = JSON.parse(out);
+  assert.deepEqual(data.reset, ['closed-by-new'], 'the reset hook names the new chat in session_id; the old one ended');
+  assert.deepEqual(data.reset_without_old, []);
+  assert.deepEqual(data.gateway_shutdown, [], 'a chat survives a gateway restart');
+  assert.deepEqual(data.cli_exit, ['cli-chat']);
+  assert.deepEqual(data.deleted, ['gone-1', 'gone-2']);
+  assert.deepEqual(data.background_itself, []);
+  for (const hook of ['on_session_finalize', 'on_session_reset', 'on_session_delete']) {
+    assert.ok(data.hooks.includes(hook), `${hook} ends the chat's background grant`);
+  }
+});

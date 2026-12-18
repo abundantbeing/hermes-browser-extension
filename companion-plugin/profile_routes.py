@@ -11,6 +11,7 @@ import json
 import logging
 from pathlib import Path
 
+from .listener_routes import add_get_route
 from .status_route import BASE_PATH, authorize
 
 logger = logging.getLogger(__name__)
@@ -154,6 +155,6 @@ def make_wire_extra():
             data, mime = found
             return web.Response(body=data, content_type=mime, headers={"Cache-Control": "no-store"})
 
-        router.add_get(ROSTER_PATH, profiles)
-        router.add_get(AVATAR_PATH, avatar)
+        add_get_route(router, ROSTER_PATH, profiles)
+        add_get_route(router, AVATAR_PATH, avatar)
     return wire
