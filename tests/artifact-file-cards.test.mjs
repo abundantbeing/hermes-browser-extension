@@ -78,6 +78,8 @@ const KIND_MATRIX = [
   ['C:\\Users\\Jaybo\\Documents\\clip.mp4', 'video', 'video/mp4', true],
   ['C:\\Users\\Jaybo\\Documents\\voice.mp3', 'audio', 'audio/mpeg', true],
   ['C:\\Users\\Jaybo\\Documents\\plain.txt', 'text', 'text/plain', true],
+  ['C:\\Users\\Jaybo\\Documents\\train.py', 'code', 'text/plain', true],
+  ['/home/jaybo/app/main.ts', 'code', 'text/plain', true],
   ['C:\\Users\\Jaybo\\Documents\\backup.zip', 'archive', 'application/zip', false],
   ['C:\\Users\\Jaybo\\Documents\\book.xlsx', 'sheet', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', false],
   ['C:\\Users\\Jaybo\\Documents\\brief.docx', 'document', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', false],

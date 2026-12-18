@@ -13,6 +13,15 @@ test('every returned file leads with Preview, even one the browser cannot open',
   assert.equal(blocked.actions[0].enabled, false);
 });
 
+test('code files Hermes writes are read as text', () => {
+  for (const file of ['/tmp/train.py', '/tmp/app.ts', '/tmp/style.css', '/tmp/run.sh', '/tmp/q.sql']) {
+    const plan = artifactActionPlan(file, { readable: true });
+    assert.equal(plan.kind, 'code', file);
+    assert.equal(plan.badge, 'CODE', file);
+    assert.equal(artifactPreviewMode(plan.kind), 'text', file);
+  }
+});
+
 test('each kind of file gets the preview that fits it', () => {
   const modes = Object.fromEntries(['markdown', 'pdf', 'html', 'image', 'video', 'audio', 'text', 'csv', 'json', 'sheet', 'document', 'presentation', 'archive', 'binary', ''].map((kind) => [kind || 'unknown', artifactPreviewMode(kind)]));
   assert.deepEqual(modes, {
