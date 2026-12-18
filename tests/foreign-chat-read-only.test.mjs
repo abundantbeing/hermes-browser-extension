@@ -43,7 +43,12 @@ test('a refusal is remembered per gateway, and the composer refuses before sendi
   assert.ok(offer.indexOf('const refusingGateway = settings.gatewayUrl;') < offer.indexOf('await apiFetch('), 'the gateway is read before the session read waits');
   assert.match(offer.slice(0, 1600), /offerForeignAppSessionRecovery\(streamView, plan\.source, refusingGateway\)/);
   const ask = panel.slice(panel.indexOf('async function askHermes('));
-  assert.ok(ask.indexOf('readOnlyForeignChat()') < ask.indexOf('usesDashboardWsChatTransport()'));
+  const guard = ask.indexOf('if (readOnlyForeignChat()) {');
+  const transport = ask.indexOf('usesDashboardWsChatTransport()');
+  assert.ok(guard > 0, 'askHermes refuses a read-only chat');
+  assert.ok(transport > 0);
+  assert.ok(guard < transport, 'the refusal comes before any transport is picked');
+  assert.match(ask.slice(guard, guard + 240), /return false;/);
   const html = readFileSync(new URL('../extension/sidepanel.html', import.meta.url), 'utf8');
   assert.match(html, /id="foreignChatNotice"[^>]*hidden/);
 });
