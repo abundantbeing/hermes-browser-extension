@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Połączenie Control zostało zamknięte, zanim zostało otwarte (kod 1006). Jedna z możliwych przyczyn: Hermes odrzucił połączenie Control. Dodaj origin tego rozszerzenia do API_SERVER_CORS_ORIGINS w pliku .env Hermesa i uruchom bramę ponownie. Sprawdź logi bramy, zanim zmienisz ustawienie. Settings > About & Diagnostics > Copy Diagnostics pokazuje ten origin.",
   "browser_control.background_label": "Karty zadań w tle",
   "browser_control.active_tabs_label": "Aktywne karty zadań",
   "browser_control.active_tabs_help": "Alternatywa dla kart w tle. Po zatwierdzeniu wskazanej karty karty zadań otwierają się na pierwszym planie, a Hermes może na nie przełączać. Pozostaw wyłączone, aby karty zadań w tle zostały w tle.",

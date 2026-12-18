@@ -1539,6 +1539,10 @@
     "message": "Pokaż kartę, której używa Hermes",
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "Połączenie Control zostało zamknięte, zanim zostało otwarte (kod 1006). Jedna z możliwych przyczyn: Hermes odrzucił połączenie Control. Dodaj origin tego rozszerzenia do API_SERVER_CORS_ORIGINS w pliku .env Hermesa i uruchom bramę ponownie. Sprawdź logi bramy, zanim zmienisz ustawienie. Settings > About & Diagnostics > Copy Diagnostics pokazuje ten origin.",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
+  },
   "runtime_browser_control_state_active": {
     "message": "Aktywne",
     "description": "Runtime interface message browser_control.state_active"

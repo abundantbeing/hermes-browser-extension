@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "La connexion Control s'est fermée avant de s'ouvrir (code 1006). Cause possible : Hermes a refusé la connexion Control. Ajoutez l'origine de cette extension à API_SERVER_CORS_ORIGINS dans le .env de Hermes, puis redémarrez la passerelle. Consultez les journaux de la passerelle avant de modifier le réglage. Settings > About & Diagnostics > Copy Diagnostics affiche l'origine.",
   "browser_control.background_label": "Onglets de tâches en arrière-plan",
   "browser_control.active_tabs_label": "Onglets de tâches actifs",
   "browser_control.active_tabs_help": "Alternative aux onglets en arrière-plan. Après votre approbation de l’onglet indiqué, les onglets de tâches s’ouvrent au premier plan et Hermes peut basculer vers eux. Laissez cette option désactivée pour garder les onglets de tâches en arrière-plan.",

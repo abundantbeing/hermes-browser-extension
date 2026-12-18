@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Control 连接在打开之前就已关闭（代码 1006）。可能的原因之一：Hermes 拒绝了 Control 连接。请将此扩展的 origin 添加到 Hermes 的 .env 中的 API_SERVER_CORS_ORIGINS,然后重启网关。更改设置前，请先查看网关日志。Settings > About & Diagnostics > Copy Diagnostics 会列出该 origin。",
   "browser_control.background_label": "后台任务标签页",
   "browser_control.active_tabs_label": "前台任务标签页",
   "browser_control.active_tabs_help": "后台标签页的替代方案。你批准指定标签页后，任务标签页会在前台打开，Hermes 可以切换到它们。若要让后台任务标签页留在后台，请关闭此选项。",

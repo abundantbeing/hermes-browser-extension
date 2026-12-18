@@ -1539,6 +1539,10 @@
     "message": "Mostra la scheda che Hermes sta usando",
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "La connessione Control si è chiusa prima di aprirsi (codice 1006). Una possibile causa: Hermes ha rifiutato la connessione Control. Aggiungi l'origine di questa estensione a API_SERVER_CORS_ORIGINS nel .env di Hermes e riavvia il gateway. Controlla i log del gateway prima di modificare l'impostazione. Settings > About & Diagnostics > Copy Diagnostics mostra l'origine.",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
+  },
   "runtime_browser_control_state_active": {
     "message": "Attivo",
     "description": "Runtime interface message browser_control.state_active"

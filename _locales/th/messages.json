@@ -1539,6 +1539,10 @@
     "message": "แสดงแท็บที่ Hermes กำลังใช้งาน",
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "การเชื่อมต่อ Control ถูกปิดก่อนที่จะเปิด (รหัส 1006) สาเหตุที่เป็นไปได้ประการหนึ่ง: Hermes ปฏิเสธการเชื่อมต่อ Control ให้เพิ่ม origin ของส่วนขยายนี้ลงใน API_SERVER_CORS_ORIGINS ในไฟล์ .env ของ Hermes แล้วรีสตาร์ตเกตเวย์ ตรวจสอบบันทึกของเกตเวย์ก่อนเปลี่ยนการตั้งค่า ดู origin ได้ที่ Settings > About & Diagnostics > Copy Diagnostics",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
+  },
   "runtime_browser_control_state_active": {
     "message": "ทำงานอยู่",
     "description": "Runtime interface message browser_control.state_active"

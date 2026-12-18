@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Control 接続は開く前に閉じられました（コード 1006）。考えられる原因の一つ: Hermes が Control 接続を拒否しました。この拡張機能のオリジンを Hermes の .env にある API_SERVER_CORS_ORIGINS に追加し、ゲートウェイを再起動してください。設定を変更する前に、ゲートウェイのログを確認してください。オリジンは Settings > About & Diagnostics > Copy Diagnostics で確認できます。",
   "browser_control.background_label": "バックグラウンドタスクのタブ",
   "browser_control.active_tabs_label": "アクティブタスクのタブ",
   "browser_control.active_tabs_help": "バックグラウンドタブの代替です。指定したタブを承認すると、タスクのタブが前面に開き、Hermes はそれらに切り替えられます。バックグラウンドタスクのタブを背面のままにするには、この設定をオフにしてください。",
