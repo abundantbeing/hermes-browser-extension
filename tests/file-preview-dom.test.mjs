@@ -139,3 +139,21 @@ test('links in a previewed HTML file open in a new tab and never move the panel 
   assert.equal(click('frag'), true);
   assert.equal(ctx.dom.window.location.href, 'about:blank');
 });
+
+test('Escape still closes the preview after focus has left it, and Tab brings focus back in', async () => {
+  const ctx = setup('/tmp/notes.txt');
+  assert.equal(await ctx.preview.ready, 'ready');
+  ctx.document.activeElement.blur();
+  assert.equal(ctx.document.activeElement, ctx.document.body);
+  const tab = new ctx.dom.window.KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+  ctx.document.body.dispatchEvent(tab);
+  assert.equal(tab.defaultPrevented, true);
+  assert.ok(ctx.preview.element.contains(ctx.document.activeElement));
+  ctx.opener.focus();
+  ctx.opener.dispatchEvent(new ctx.dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  assert.equal(ctx.preview.element.isConnected, false);
+  assert.deepEqual(ctx.closed, [true]);
+  const later = new ctx.dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+  ctx.document.body.dispatchEvent(later);
+  assert.equal(later.defaultPrevented, false);
+});
