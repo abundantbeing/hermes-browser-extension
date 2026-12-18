@@ -130,10 +130,14 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
 
   async function sessionEnded(sessionId) {
     if (typeof sessionId !== 'string' || !sessionId) return;
+    const held = Boolean(grant) && grantOwner === sessionId;
+    if (held) {
+      grantOwner = null;
+      grant = null;
+      grantOwnerSaved = false;
+    }
     await releaseSession(sessionId);
-    if (!grant || grantOwner !== sessionId) return;
-    grantOwner = null;
-    grant = null;
+    if (!held) return;
     try {
       await storage.local.remove?.([BACKGROUND_BROWSER_CONSENT, BACKGROUND_BROWSER_GRANT_OWNER]);
     } catch {

@@ -21,6 +21,7 @@ async function harness(initial = () => ({})) {
   let nextTab = 40;
   const created = [];
   const released = [];
+  let hold = null;
   const replies = new Map();
   let receive;
   const browserApi = {
@@ -63,7 +64,7 @@ async function harness(initial = () => ({})) {
     },
     runtime: {
       execute: async () => ({ ok: true, result: { status: 'done' } }),
-      releaseTab: async (id) => { released.push(id); },
+      releaseTab: async (id) => { released.push(id); if (hold) await hold; },
     },
   });
   await controller.sync();
@@ -77,7 +78,7 @@ async function harness(initial = () => ({})) {
     } });
     return reply.promise;
   }
-  return { controller, saved, consent, created, released, command, frame: (value) => receive(value) };
+  return { controller, saved, consent, created, released, command, holdRelease: (promise) => { hold = promise; }, frame: (value) => receive(value) };
 }
 
 test('the background tab grant belongs to the first chat that uses it; another chat is refused', async () => {
@@ -205,4 +206,23 @@ test('a failed owner save refuses the chat, and a retry that saves lets it throu
   const retried = await command('chat-a');
   assert.equal(retried.ok, true);
   assert.deepEqual(saved[BACKGROUND_BROWSER_GRANT_OWNER], { grant: consent, session: 'chat-a' });
+});
+
+test('a command from the ended chat that arrives while its tabs are released is refused', async () => {
+  const h = await harness();
+  const { created, command, frame, released } = h;
+  const opened = await command('chat-a', 'browser_tab_create', { url: 'https://example.test/' });
+  assert.equal(opened.ok, true);
+
+  const gate = deferred();
+  h.holdRelease(gate.promise);
+  const ending = frame({ method: SESSION_ENDED, params: { background_session: 'chat-a' } });
+  while (!released.length) await new Promise((resolve) => setTimeout(resolve, 1));
+  const late = command('chat-a', 'browser_tab_create', { url: 'https://example.test/late' });
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  gate.resolve();
+  await ending;
+  const reply = await late;
+  assert.equal(reply.ok, false);
+  assert.equal(created.length, 1, 'the ended chat must not open another tab');
 });
