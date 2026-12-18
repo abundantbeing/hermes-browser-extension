@@ -98,7 +98,7 @@ test('every returned-file kind maps to its viewability, MIME type, and action li
     const ids = plan.actions.map((action) => action.id);
     assert.deepEqual(
       ids,
-      viewable ? ['open', 'open-on-computer', 'save'] : ['open-on-computer', 'save'],
+      viewable ? ['preview', 'open', 'open-on-computer', 'save'] : ['preview', 'open-on-computer', 'save'],
       `${kind} actions`,
     );
     if (!viewable) {
@@ -408,30 +408,30 @@ test('a viewable file gets a leading type token, a de-emphasised extension, the 
   assert.equal(meta.title, PDF_PATH);
   assert.equal(card.getAttribute('title'), null, 'the card root carries no title of its own');
   assert.equal(card.dataset.artifactReveal, 'enter', 'a freshly built card is marked for the short reveal');
-  assert.deepEqual(actionIds(card), ['open', 'open-on-computer', 'save']);
+  assert.deepEqual(actionIds(card), ['preview', 'open', 'open-on-computer', 'save']);
   assert.equal(buttons(card).every((button) => button.disabled === false), true);
   assert.equal(card.querySelector('.artifact-card-note'), null, 'a readable card has no note');
 
   // The first action of the plan is the primary tile, the rest are outlined.
   const primary = card.querySelector(`.${ARTIFACT_CARD_PRIMARY_CLASS}`);
-  assert.equal(primary.dataset.artifactAction, 'open');
+  assert.equal(primary.dataset.artifactAction, 'preview');
   assert.equal(buttons(card).filter((button) => button.classList.contains(ARTIFACT_CARD_PRIMARY_CLASS)).length, 1);
   assert.equal(card.querySelector(`[data-artifact-action="save"]`).classList.contains(ARTIFACT_CARD_PRIMARY_CLASS), false);
 
   const clicked = [];
   const wired = buildArtifactFileCard(document, plan, {
-    handlers: { open: (receivedPlan, receivedCard) => clicked.push([receivedPlan.source, receivedCard === wired]) },
+    handlers: { preview: (receivedPlan, receivedCard) => clicked.push([receivedPlan.source, receivedCard === wired]) },
   });
   buttons(wired)[0].click();
   assert.deepEqual(clicked, [[PDF_PATH, true]]);
 });
 
-test('a kind the browser cannot preview leads with Open on computer instead of Open', () => {
+test('a kind the browser cannot open still leads with Preview, and has no Open', () => {
   const card = buildArtifactFileCard(document, artifactActionPlan('C:\\a\\book.xlsx', { readable: true }), { size: 2048 });
   assert.equal(card.dataset.artifactFamily, 'sheet');
   const primary = card.querySelector(`.${ARTIFACT_CARD_PRIMARY_CLASS}`);
-  assert.equal(primary.dataset.artifactAction, 'open-on-computer');
-  assert.equal(primary.textContent, 'Open on computer');
+  assert.equal(primary.dataset.artifactAction, 'preview');
+  assert.equal(primary.textContent, 'Preview');
   assert.equal(card.querySelector(`[data-artifact-action="open"]`), null);
   assert.equal(card.querySelector('.artifact-card-source').textContent, 'On this computer · 2 KB');
   assert.equal(card.querySelector('.artifact-card-name-ext').textContent, '.xlsx');
@@ -449,11 +449,11 @@ test('file names split into a base and an extension without losing a character',
 
 test('a file the browser cannot preview offers no Open button at all', () => {
   const spreadsheet = buildArtifactFileCard(document, artifactActionPlan('C:\\a\\book.xlsx', { readable: true }));
-  assert.deepEqual(actionIds(spreadsheet), ['open-on-computer', 'save']);
+  assert.deepEqual(actionIds(spreadsheet), ['preview', 'open-on-computer', 'save']);
   assert.equal(spreadsheet.querySelector('[data-artifact-action="open"]'), null);
 
   const archive = buildArtifactFileCard(document, artifactActionPlan('C:\\a\\bundle.zip', { readable: true }));
-  assert.deepEqual(actionIds(archive), ['open-on-computer', 'save']);
+  assert.deepEqual(actionIds(archive), ['preview', 'open-on-computer', 'save']);
 });
 
 test('an unreadable card is disabled, dashed, and explains itself', () => {
@@ -526,7 +526,7 @@ test('hydration upgrades the chip into the live card with the seeded plan', asyn
   assert.equal(root.querySelectorAll('.artifact-card-pending').length, 0);
   const card = root.querySelector('.artifact-card');
   assert.equal(card.dataset.artifactState, 'ready');
-  assert.deepEqual(actionIds(card), ['open', 'open-on-computer', 'save']);
+  assert.deepEqual(actionIds(card), ['preview', 'open', 'open-on-computer', 'save']);
   assert.equal(card.getAttribute('title'), null);
   assert.match(card.textContent, /quarterly-report\.pdf/);
   assert.match(card.textContent, /2 KB/);
@@ -543,7 +543,7 @@ test('hydration fails honestly when the file cannot be resolved', async () => {
 
   const card = root.querySelector('.artifact-card');
   assert.equal(card.dataset.artifactState, 'unreadable');
-  assert.deepEqual(actionIds(card), ['open-on-computer', 'save']);
+  assert.deepEqual(actionIds(card), ['preview', 'open-on-computer', 'save']);
   assert.equal(buttons(card).every((button) => button.disabled === true), true);
   assert.match(card.querySelector('.artifact-card-note').textContent, /HTTP 403/);
 
@@ -564,7 +564,7 @@ test('a card stranded before the dashboard answered heals itself once the file i
   await hydrateArtifactCards(root, { buildPlan: async () => ({ plan: readable, size: 8 }) });
   const healed = root.querySelector('.artifact-card');
   assert.equal(healed.dataset.artifactState, 'ready');
-  assert.deepEqual(actionIds(healed), ['open', 'open-on-computer', 'save']);
+  assert.deepEqual(actionIds(healed), ['preview', 'open', 'open-on-computer', 'save']);
   assert.equal(buttons(healed).every((button) => button.disabled === false), true);
   assert.equal(root.querySelectorAll('.artifact-card').length, 1);
 });
@@ -603,7 +603,7 @@ test('hydration also works on a message body rendered before it is appended', as
     buildPlan: async (filePath) => ({ plan: artifactActionPlan(filePath, { readable: true }) }),
   });
   assert.equal(placed, 1);
-  assert.deepEqual(actionIds(detached.querySelector('.artifact-card')), ['open', 'open-on-computer', 'save']);
+  assert.deepEqual(actionIds(detached.querySelector('.artifact-card')), ['preview', 'open', 'open-on-computer', 'save']);
 });
 
 test('hydration never floods a message: the per-root card budget is respected', async () => {

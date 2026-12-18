@@ -178,6 +178,7 @@ export function artifactOpenOnComputerPolicy(pathRef) {
 export const ARTIFACT_ACTION_IDS = Object.freeze(['open', 'open-on-computer', 'save']);
 
 const ARTIFACT_ACTION_LABELS = Object.freeze({
+  preview: 'Preview',
   open: 'Open',
   'open-on-computer': 'Open on computer',
   save: 'Save',
@@ -262,6 +263,22 @@ export function artifactMimeForExtension(extension = '') {
  * @param {string} kind
  * @returns {boolean}
  */
+const PREVIEW_MODES = Object.freeze({
+  markdown: 'markdown',
+  pdf: 'frame',
+  html: 'page',
+  image: 'image',
+  video: 'video',
+  audio: 'audio',
+  text: 'text',
+  csv: 'text',
+  json: 'json',
+});
+
+export function artifactPreviewMode(kind = '') {
+  return PREVIEW_MODES[String(kind || '')] || 'details';
+}
+
 export function isInlineViewableKind(kind = '') {
   return VIEWABLE_KINDS.has(String(kind || ''));
 }
@@ -383,7 +400,7 @@ export function artifactActionPlan(pathRef, { readable = null, reason = '' } = {
   const readableState = readable === true ? true : readable === false ? false : null;
   const blocked = readableState === false;
   const notice = blocked ? artifactFailureNotice(reason) : '';
-  const actions = [];
+  const actions = [actionEntry('preview', !blocked, blocked ? notice : '')];
   if (descriptor.viewable) {
     actions.push(actionEntry('open', !blocked, blocked ? notice : ''));
   }

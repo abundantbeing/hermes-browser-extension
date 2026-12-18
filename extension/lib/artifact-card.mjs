@@ -19,6 +19,7 @@ export const ARTIFACT_CARD_REVEAL_ATTRIBUTE = 'data-artifact-reveal';
 export const ARTIFACT_CARD_PRIMARY_CLASS = 'artifact-card-action-primary';
 
 const DEFAULT_LABELS = Object.freeze({
+  preview: 'Preview',
   open: 'Open',
   'open-on-computer': 'Open on computer',
   save: 'Save',
