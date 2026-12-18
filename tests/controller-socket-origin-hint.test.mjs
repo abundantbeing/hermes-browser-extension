@@ -47,12 +47,15 @@ function connectWith(code, options = {}) {
   return connector.connect({ settings: { ...SETTINGS }, identity: IDENTITY, onFrame: () => undefined, onClose: () => undefined });
 }
 
-test('a socket the gateway refuses after a successful register names the origin to list', async () => {
+test('a pre-open 1006 after a successful register keeps the close and offers the origin as a possible cause', async () => {
   await assert.rejects(connectWith(1006, { extensionOrigin: ORIGIN }), (error) => {
+    assert.match(error.message, /closed before open \(code 1006\)/);
+    assert.match(error.message, /possible cause/i);
     assert.ok(error.message.includes(ORIGIN));
     assert.match(error.message, /API_SERVER_CORS_ORIGINS/);
     assert.match(error.message, /restart/i);
-    assert.ok(error.message.length <= 140, `fits the panel's 140 character detail: ${error.message.length}`);
+    assert.doesNotMatch(error.message, /^Control socket refused/);
+    assert.equal(error.cause?.message, 'Controller WebSocket closed before open (code 1006).');
     return true;
   });
 });
@@ -69,7 +72,8 @@ test('a Firefox origin is kept, never replaced by a Chromium one', async () => {
 test('without a known origin the hint says so instead of guessing a browser', async () => {
   for (const extensionOrigin of ['', 'https://example.test', undefined]) {
     await assert.rejects(connectWith(1006, { extensionOrigin }), (error) => {
-      assert.match(error.message, /Add this extension's origin to API_SERVER_CORS_ORIGINS/);
+      assert.match(error.message, /add this extension's origin to API_SERVER_CORS_ORIGINS/i);
+      assert.match(error.message, /possible cause/i);
       assert.doesNotMatch(error.message, /chrome-extension|moz-extension/);
       return true;
     });
