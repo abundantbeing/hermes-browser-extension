@@ -265,11 +265,8 @@ export function artifactMimeForExtension(extension = '') {
  */
 const PREVIEW_MODES = Object.freeze({
   markdown: 'markdown',
-  pdf: 'frame',
   html: 'page',
   image: 'image',
-  video: 'video',
-  audio: 'audio',
   text: 'text',
   csv: 'text',
   json: 'json',
