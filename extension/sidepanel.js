@@ -22850,24 +22850,52 @@ function generatedVideoCard(outcome) {
   return card;
 }
 
+function videoActivitySlot(node) {
+  let slot = node.querySelector('.message-tool-activity');
+  if (!slot) {
+    slot = document.createElement('div');
+    slot.className = 'message-tool-activity';
+    const content = node.querySelector('.message-content');
+    if (content?.nextSibling) node.insertBefore(slot, content.nextSibling);
+    else node.appendChild(slot);
+  }
+  return slot;
+}
+
+function shownVideoCard(node, outcome) {
+  const slot = node.querySelector('.message-tool-activity');
+  const path = outcome.remote ? '' : artifactActionPlan(outcome.video).source;
+  return [...(slot?.children || [])].find((card) => card.dataset?.videoSource === outcome.video
+    || (path && card.getAttribute?.('data-artifact-path') === path)) || null;
+}
+
+function placeFinishedVideo(node, outcome, placeholder = null) {
+  const card = shownVideoCard(node, outcome) ? null : generatedVideoCard(outcome);
+  if (card) {
+    card.dataset.videoSource = outcome.video;
+    if (placeholder) placeholder.replaceWith(card);
+    else videoActivitySlot(node).appendChild(card);
+    if (!outcome.remote) void hydrateArtifactFileCards(card.parentElement, { scanText: false });
+  } else {
+    placeholder?.remove();
+  }
+}
+
 function setVideoGenerationActivity(node, activity) {
   const key = String(activity.activityId || '').trim();
   const outcome = videoGenerationOutcome(activity);
   const cards = videoGenerationPlaceholders(node);
   let placeholder = (key ? cards.find((item) => item.dataset.activityKey === key) : cards.at(-1)) || null;
   if (!placeholder) {
-    if (outcome.state !== 'running') return;
-    let slot = node.querySelector('.message-tool-activity');
-    if (!slot) {
-      slot = document.createElement('div');
-      slot.className = 'message-tool-activity';
-      const content = node.querySelector('.message-content');
-      if (content?.nextSibling) node.insertBefore(slot, content.nextSibling);
-      else node.appendChild(slot);
+    if (outcome.state === 'ready') {
+      placeFinishedVideo(node, outcome);
+      scrollMessageStreamToBottom();
+      return;
     }
+    if (outcome.state !== 'running') return;
     placeholder = renderVideoGenPlaceholder(activity);
     placeholder.dataset.activityKey = key;
-    slot.appendChild(placeholder);
+    videoActivitySlot(node).appendChild(placeholder);
     placeholder._start?.();
   }
   placeholder.dataset.toolStatus = activity.status || 'progress';
@@ -22876,13 +22904,8 @@ function setVideoGenerationActivity(node, activity) {
     return;
   }
   placeholder._dispose?.();
-  const card = outcome.state === 'ready' ? generatedVideoCard(outcome) : null;
-  if (card) {
-    placeholder.replaceWith(card);
-    if (!outcome.remote) void hydrateArtifactFileCards(card.parentElement, { scanText: false });
-  } else {
-    placeholder.remove();
-  }
+  if (outcome.state === 'ready') placeFinishedVideo(node, outcome, placeholder);
+  else placeholder.remove();
   const slot = node.querySelector('.message-tool-activity');
   if (slot && !slot.childElementCount) slot.remove();
   scrollMessageStreamToBottom();
