@@ -268,6 +268,13 @@ def end_reset_background_chat(**kwargs: Any) -> None:
     _end_background_chats(kwargs, (kwargs.get("old_session_id"),))
 
 
+def end_deleted_background_chats(**kwargs: Any) -> None:
+    """``on_session_delete``: every removed or archived chat ends its background task tabs and grant."""
+    deleted = kwargs.get("deleted_ids")
+    ids = (kwargs.get("session_id"), *(deleted if isinstance(deleted, (list, tuple)) else ()))
+    _end_background_chats(kwargs, dict.fromkeys(ids))
+
+
 def background_browser_available(session_id: str, kwargs: dict[str, Any]) -> bool:
     """Whether this session can use the opted-in background controller."""
     if core_extension_control_on():
