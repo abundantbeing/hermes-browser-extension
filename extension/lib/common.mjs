@@ -3283,6 +3283,7 @@ export function normalizeHermesModels(payload = {}, selectedModel = DEFAULT_SETT
       ...(typeof item !== 'string' && item.hermesContextTokens > 0 ? { hermesContextTokens: item.hermesContextTokens } : {}),
       fast: typeof item === 'string' ? undefined : item.fast,
       reasoning: typeof item === 'string' ? undefined : item.reasoning,
+      ...(typeof item !== 'string' && item.persistentReasoning === true ? { persistentReasoning: true } : {}),
       authenticated: typeof item === 'string' ? undefined : item.authenticated,
       available: typeof item === 'string' ? undefined : item.available,
       ...(typeof item !== 'string' && typeof item.current === 'boolean' ? { current: item.current } : {}),

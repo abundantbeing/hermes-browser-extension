@@ -62,3 +62,15 @@ test('a saved Persistent effort is kept, and sent as Ultra to a model that does 
   assert.equal(reasoningEffortForModel('persistent', null), 'ultra');
   assert.equal(reasoningEffortForModel('high', {}), 'high');
 });
+
+test('the model list keeps the Persistent mark from the catalog row', async () => {
+  const { normalizeHermesModels } = await import('../extension/lib/common.mjs');
+  const [astra, sol] = normalizeHermesModels({
+    data: [
+      { id: 'gpt-6.3-astra', provider: 'openai-codex', persistentReasoning: true },
+      { id: 'gpt-6.1-sol', provider: 'openai-codex', persistentReasoning: 'yes' },
+    ],
+  }, 'openai-codex::gpt-6.3-astra');
+  assert.equal(astra.persistentReasoning, true);
+  assert.equal(Object.hasOwn(sol, 'persistentReasoning'), false);
+});
