@@ -22,5 +22,6 @@ test('the model menu offers Persistent only for the main chat on a model that of
 
 test('Settings keeps a Persistent card hidden until the selected model offers it', () => {
   assert.match(html, /data-runtime-effort="persistent" hidden>/);
-  assert.match(sidepanel, /persistentCard\.hidden = !modelOffersPersistentReasoning\(currentSelectedModel\(\)\);/);
+  assert.match(sidepanel, /const offersPersistent = modelOffersPersistentReasoning\(runtimeModel\);/);
+  assert.match(sidepanel, /if \(card\.dataset\.runtimeEffort === 'persistent'\) card\.hidden = !offersPersistent;/);
 });

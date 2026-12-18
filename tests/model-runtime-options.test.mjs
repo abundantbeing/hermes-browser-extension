@@ -3,11 +3,14 @@ import test from 'node:test';
 import {
   MODEL_REASONING_EFFORTS,
   PERSISTENT_REASONING_EFFORT,
+  REASONING_EFFORT_CHOICES,
   modelOffersPersistentReasoning,
+  modelOptionsForModel,
   modelRuntimeCapabilities,
   modelRuntimeOptionsPayload,
   normalizeModelRuntimeOptions,
   reasoningEffortForModel,
+  reasoningEffortMovesWithModel,
   reasoningEffortOptions,
 } from '../extension/lib/model-runtime-options.mjs';
 
@@ -31,13 +34,11 @@ test('model runtime controls respect explicitly unavailable capabilities without
     reasoning: false,
     thinking: false,
     fast: false,
-    persistent: false,
   });
   assert.deepEqual(modelRuntimeCapabilities({}), {
     reasoning: true,
     thinking: true,
     fast: true,
-    persistent: false,
   });
 });
 
@@ -50,8 +51,6 @@ test('Persistent is offered only for a model Hermes marks with persistent reason
   assert.deepEqual(reasoningEffortOptions(astra).map((option) => option.value),
     [...MODEL_REASONING_EFFORTS.map((option) => option.value), 'persistent']);
   assert.equal(reasoningEffortOptions(relayAstra), MODEL_REASONING_EFFORTS);
-  assert.equal(modelRuntimeCapabilities(astra).persistent, true);
-  assert.equal(modelRuntimeCapabilities({ ...astra, reasoning: false }).persistent, false);
   assert.equal(PERSISTENT_REASONING_EFFORT.label, 'Persistent');
 });
 
@@ -84,4 +83,26 @@ test('Persistent from Hermes is shown as Persistent, and sent only where the mod
   assert.equal(common.buildHermesModelOptions({ reasoningEffort: 'persistent' }, { persistentReasoning: true }).reasoning_effort, 'persistent');
   assert.deepEqual(common.buildHermesModelOptions({ reasoningEffort: 'persistent' }, { rawModelId: 'gpt-6.1-sol' }).reasoning, { enabled: true, effort: 'ultra' });
   assert.equal(common.buildHermesModelOptions({ reasoningEffort: 'persistent', thinkingEnabled: false }).reasoning_effort, 'none');
+});
+
+test('options sent for a model carry the effort that model accepts', () => {
+  const saved = { thinkingEnabled: true, reasoningEffort: 'persistent', fastMode: true, serviceTier: 'priority' };
+  assert.deepEqual(modelOptionsForModel(saved, {}), { ...saved, reasoningEffort: 'ultra' });
+  assert.equal(modelOptionsForModel(saved, { persistentReasoning: true }), saved);
+  assert.equal(modelOptionsForModel(null, {}), null);
+  assert.equal(saved.reasoningEffort, 'persistent');
+});
+
+test('a model switch moves the effort only when one model offers Persistent and the other does not', () => {
+  const atlas = { persistentReasoning: true };
+  assert.equal(reasoningEffortMovesWithModel('persistent', atlas, {}), true);
+  assert.equal(reasoningEffortMovesWithModel('persistent', {}, atlas), true);
+  assert.equal(reasoningEffortMovesWithModel('persistent', {}, null), false);
+  assert.equal(reasoningEffortMovesWithModel('high', atlas, {}), false);
+});
+
+test('one frozen list holds every effort, Persistent last', () => {
+  assert.ok(Object.isFrozen(REASONING_EFFORT_CHOICES));
+  assert.deepEqual(REASONING_EFFORT_CHOICES.map((option) => option.value), [...MODEL_REASONING_EFFORTS.map((option) => option.value), 'persistent']);
+  assert.equal(reasoningEffortOptions({ persistentReasoning: true }), REASONING_EFFORT_CHOICES);
 });

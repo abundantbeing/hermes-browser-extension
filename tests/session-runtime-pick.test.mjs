@@ -206,3 +206,9 @@ test('a new chat shows and sends the panel default model and effort, not the cha
   assert.match(draft, /thinkingEnabled: preferredOptions\.thinkingEnabled,\s*reasoningEffort: preferredOptions\.reasoningEffort \|\| settings\.reasoningEffort,\s*fastMode: preferredOptions\.fastMode,/);
   assert.match(draft, /renderModelOptions\(availableModels\);\s*renderMessagesFromStorage\(\);/);
 });
+
+test('a session running Persistent reads back as Persistent', () => {
+  const runtime = sessionRuntimeFromSnapshot(snapshot({ model: 'atlas', reasoning_effort: 'persistent', fast: false }));
+  assert.deepEqual(runtime.modelOptions, { reasoning: { enabled: true, effort: 'persistent' }, fast: false });
+  assert.equal(resolveAcknowledgedSessionModelOptions({ sessionOptions: runtime.modelOptions }).reasoningEffort, 'persistent');
+});

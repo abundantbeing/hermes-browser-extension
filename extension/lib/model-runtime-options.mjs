@@ -10,20 +10,30 @@ export const MODEL_REASONING_EFFORTS = Object.freeze([
 
 export const PERSISTENT_REASONING_EFFORT = Object.freeze({ value: 'persistent', label: 'Persistent' });
 
-const VALID_REASONING_EFFORTS = new Set([...MODEL_REASONING_EFFORTS, PERSISTENT_REASONING_EFFORT].map((option) => option.value));
+export const REASONING_EFFORT_CHOICES = Object.freeze([...MODEL_REASONING_EFFORTS, PERSISTENT_REASONING_EFFORT]);
+
+const VALID_REASONING_EFFORTS = new Set(REASONING_EFFORT_CHOICES.map((option) => option.value));
 
 export function modelOffersPersistentReasoning(model = {}) {
   return model?.persistentReasoning === true;
 }
 
 export function reasoningEffortOptions(model = {}) {
-  return modelOffersPersistentReasoning(model)
-    ? Object.freeze([...MODEL_REASONING_EFFORTS, PERSISTENT_REASONING_EFFORT])
-    : MODEL_REASONING_EFFORTS;
+  return modelOffersPersistentReasoning(model) ? REASONING_EFFORT_CHOICES : MODEL_REASONING_EFFORTS;
 }
 
 export function reasoningEffortForModel(effort, model = {}) {
   return effort === PERSISTENT_REASONING_EFFORT.value && !modelOffersPersistentReasoning(model) ? 'ultra' : effort;
+}
+
+export function modelOptionsForModel(options, model) {
+  if (!options || typeof options !== 'object') return options;
+  const reasoningEffort = reasoningEffortForModel(options.reasoningEffort, model);
+  return reasoningEffort === options.reasoningEffort ? options : { ...options, reasoningEffort };
+}
+
+export function reasoningEffortMovesWithModel(effort, fromModel, toModel) {
+  return reasoningEffortForModel(effort, fromModel) !== reasoningEffortForModel(effort, toModel);
 }
 
 export function normalizeModelRuntimeOptions(value = {}) {
@@ -58,6 +68,5 @@ export function modelRuntimeCapabilities(model = {}) {
     reasoning: supportsReasoning,
     thinking: supportsReasoning,
     fast: model?.fast !== false && model?.supportsFast !== false,
-    persistent: supportsReasoning && modelOffersPersistentReasoning(model),
   };
 }

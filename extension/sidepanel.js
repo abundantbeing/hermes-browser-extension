@@ -279,7 +279,7 @@ import {
 import { mountBrandedSelect } from './lib/branded-select.mjs';
 import { OVERLAY_SCROLLBAR_CSS, installOverlayScrollbars } from './lib/overlay-scrollbar.mjs';
 import { EFFORT_PRESENTATION_STORAGE_KEY, EFFORT_STYLE_STORAGE_KEY, createEffortControl, effortPickerChoice, effortPickerPreferences } from './lib/effort-control.mjs';
-import { modelOffersPersistentReasoning, reasoningEffortForModel, reasoningEffortOptions } from './lib/model-runtime-options.mjs';
+import { modelOffersPersistentReasoning, modelOptionsForModel, reasoningEffortForModel, reasoningEffortMovesWithModel, reasoningEffortOptions } from './lib/model-runtime-options.mjs';
 import { probeSignatureFonts } from './lib/font-availability.mjs';
 import { refreshHermesContextRegistry } from './lib/hermes-context-sync.mjs';
 import { GATEWAY_MODEL_CONTEXT_STORAGE_KEY, gatewayModelContext } from './lib/gateway-model-context.mjs';
@@ -3493,13 +3493,14 @@ function renderSettingsModelSummary() {
   }
   const thinking = settings.thinkingEnabled !== false;
   const fast = normalizeFastMode(settings.fastMode);
-  const effort = reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), currentSelectedModel());
-  const persistentCard = document.querySelector('[data-runtime-effort="persistent"]');
-  if (persistentCard) persistentCard.hidden = !modelOffersPersistentReasoning(currentSelectedModel());
+  const runtimeModel = currentSelectedModel();
+  const effort = reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), runtimeModel);
+  const offersPersistent = modelOffersPersistentReasoning(runtimeModel);
   for (const toggle of document.querySelectorAll('[data-runtime-toggle]')) {
     toggle.setAttribute('aria-checked', String(toggle.dataset.runtimeToggle === 'fast' ? fast : thinking));
   }
   for (const card of document.querySelectorAll('[data-runtime-effort]')) {
+    if (card.dataset.runtimeEffort === 'persistent') card.hidden = !offersPersistent;
     card.setAttribute('aria-checked', String(card.dataset.runtimeEffort === effort));
   }
   const countEl = document.getElementById('settingsModelCatalogCount');
@@ -11483,10 +11484,28 @@ function setModelRuntimeOption(key, value) {
   void syncSessionModelOptions({
     sessionId: settings.sessionId,
     optionVersion: modelOptionSelectionVersion,
-    requestedOptions: scope.extensionPreferredModelOptions,
+    requestedOptions: modelOptionsForModel(scope.extensionPreferredModelOptions, currentSelectedModel()),
     previousOptions,
     previousPreferredModelOptions,
     previousSessionModelOptionBindings,
+  });
+}
+
+function resyncModelOptionsAfterModelSwitch({ sessionId, version } = {}) {
+  if (sessionId !== settings.sessionId || version !== modelSelectionVersion || !authoritySessionConnection(sessionId)) return null;
+  const options = resolveBrowserEffectiveModelOptions({
+    sessionId,
+    sessionModelOptionBindings: settings.sessionModelOptionBindings,
+    extensionPreferredModelOptions: settings.extensionPreferredModelOptions,
+  });
+  if (options?.thinkingEnabled === false) return null;
+  return syncSessionModelOptions({
+    sessionId,
+    optionVersion: modelOptionSelectionVersion,
+    requestedOptions: modelOptionsForModel(options, currentSelectedModel()),
+    previousOptions: options,
+    previousPreferredModelOptions: settings.extensionPreferredModelOptions,
+    previousSessionModelOptionBindings: { ...(settings.sessionModelOptionBindings || {}) },
   });
 }
 
@@ -11902,6 +11921,7 @@ function closeModelSwitchDialog() {
 function applySelectedModel(selectedId, { persist = true, keepOpen = false } = {}) {
   const previousId = settings.model;
   const previousBinding = currentEffectiveModelBinding();
+  const previousModel = persist ? currentSelectedModel() : null;
   const nextId = selectedId || DEFAULT_SETTINGS.model;
   const listed = availableModels.find((model) => model.id === nextId);
   if (listed?.source === 'external') {
@@ -11956,12 +11976,19 @@ function applySelectedModel(selectedId, { persist = true, keepOpen = false } = {
     };
     const status = modelRuntimeStatus(selected);
     const requestedDetail = `${modelProviderLabel(selected)} · ${modelDisplayName(selected)}`;
-    void syncSessionModelLock(selected, {
+    const lock = syncSessionModelLock(selected, {
       previousId,
       previousBinding,
       requestedDetail,
       statusDetail: status.detail,
     });
+    if (reasoningEffortMovesWithModel(normalizeReasoningEffort(settings.reasoningEffort), previousModel, selected)) {
+      const sessionId = settings.sessionId;
+      const version = modelSelectionVersion;
+      void Promise.resolve(lock).then((result) => (
+        result?.state === 'confirmed' || result?.state === 'pending' ? resyncModelOptionsAfterModelSwitch({ sessionId, version }) : null
+      )).catch(() => undefined);
+    }
   }
 }
 
