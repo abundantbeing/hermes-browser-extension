@@ -141,6 +141,7 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     try {
       await storage.local.remove?.([BACKGROUND_BROWSER_CONSENT, BACKGROUND_BROWSER_GRANT_OWNER]);
     } catch {
+      return;
     }
   }
 
