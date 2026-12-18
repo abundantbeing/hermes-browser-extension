@@ -4827,6 +4827,10 @@
     "message": "Approve document access",
     "description": "Runtime interface message ui.approve_document_access"
   },
+  "runtime_ui_artifact_open_on_computer": {
+    "message": "Openen op computer",
+    "description": "Runtime interface message ui.artifact.open_on_computer"
+  },
   "runtime_ui_artifact_open_on_computer_blocked": {
     "message": "\"{name}\" is a program or script, so it cannot be opened from here. Save it instead and check it before running it.",
     "description": "Runtime interface message ui.artifact.open_on_computer.blocked"
@@ -6282,6 +6286,42 @@
   "runtime_ui_file": {
     "message": "Bestand",
     "description": "Runtime interface message ui.file"
+  },
+  "runtime_ui_file_preview_close": {
+    "message": "Voorbeeld sluiten",
+    "description": "Runtime interface message ui.file_preview.close"
+  },
+  "runtime_ui_file_preview_failed": {
+    "message": "Dit bestand kan niet worden getoond.",
+    "description": "Runtime interface message ui.file_preview.failed"
+  },
+  "runtime_ui_file_preview_loading": {
+    "message": "Voorbeeld laden…",
+    "description": "Runtime interface message ui.file_preview.loading"
+  },
+  "runtime_ui_file_preview_no_preview": {
+    "message": "Dit soort bestand heeft geen voorbeeld in het paneel.",
+    "description": "Runtime interface message ui.file_preview.no_preview"
+  },
+  "runtime_ui_file_preview_open_tab": {
+    "message": "Openen in nieuw tabblad",
+    "description": "Runtime interface message ui.file_preview.open_tab"
+  },
+  "runtime_ui_file_preview_split": {
+    "message": "Gesplitste weergave",
+    "description": "Runtime interface message ui.file_preview.split"
+  },
+  "runtime_ui_file_preview_title": {
+    "message": "Bestandsvoorbeeld",
+    "description": "Runtime interface message ui.file_preview.title"
+  },
+  "runtime_ui_file_preview_too_large": {
+    "message": "Dit bestand is te groot voor een voorbeeld in het paneel.",
+    "description": "Runtime interface message ui.file_preview.too_large"
+  },
+  "runtime_ui_file_preview_truncated": {
+    "message": "De eerste {count} tekens worden getoond.",
+    "description": "Runtime interface message ui.file_preview.truncated"
   },
   "runtime_ui_files": {
     "message": "▧ Bestanden...",
