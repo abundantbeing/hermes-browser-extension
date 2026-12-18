@@ -16,7 +16,8 @@ Rules it keeps:
   ``SESSION_BINDING_GRACE_SECONDS`` without a live controller. While it holds,
   another principal is refused at register and again at attach
   (``principal_conflict``); its controller is never replaced. A same-principal
-  controller may replace the bound one.
+  controller may replace the bound one, and that replacement keeps the lane
+  reserved for the principal while it has no controller between the two.
 * ``select`` matches every stable identity field and the controller's *current*
   capability set, so a caller never reaches a capability the extension dropped.
 * ``dispatch`` blocks for the controller's answer; ``complete`` resolves a command
@@ -229,6 +230,7 @@ class ControlBroker:
         self._controllers: dict[ControllerScope, _Controller] = {}
         self._pending: dict[str, _PendingCommand] = {}
         self._bindings: dict[tuple, _Binding] = {}
+        self._reserved_lanes: dict[tuple, int] = {}
         self._ended_background_chats: dict[str, list[str]] = {}
         self._presence_listeners: list[Callable[[bool], None]] = []
 
@@ -294,6 +296,8 @@ class ControlBroker:
         binding = self._bindings.get(key)
         if binding is None:
             return
+        if self._reserved_lanes.get(key):
+            return
         mine = [c for scope, c in self._controllers.items() if (scope.profile_id, scope.session_id) == key and scope.principal_id == binding.principal_id]
         if not mine:
             del self._bindings[key]
@@ -301,6 +305,21 @@ class ControlBroker:
             binding.expires_at = None
         elif binding.expires_at is None:
             binding.expires_at = self._clock() + SESSION_BINDING_GRACE_SECONDS
+
+    def _reserve_lane_locked(self, key: tuple, scope: ControllerScope) -> None:
+        """Hold the lane's binding for a same-principal replacement, counting concurrent holders."""
+        self._reserved_lanes[key] = self._reserved_lanes.get(key, 0) + 1
+        self._bind_locked(scope)
+
+    def _release_lane(self, key: tuple) -> None:
+        """Drop one replacement reservation; the last one reconciles the binding again."""
+        with self._lock:
+            count = self._reserved_lanes.get(key, 0)
+            if count <= 1:
+                self._reserved_lanes.pop(key, None)
+            else:
+                self._reserved_lanes[key] = count - 1
+            self._reconcile_binding_locked(key)
 
     def _purge_bindings_locked(self) -> None:
         """Drop the bindings whose grace ended, with the offline controllers they kept. A binding no live
@@ -342,72 +361,84 @@ class ControlBroker:
             self._announce_presence(before)
 
     def _attach(self, scope: ControllerScope, send: Callable[[dict], None], *, owner: Any = None) -> None:
-        while True:
-            created = None
-            with self._lock:
-                if self.principal_conflict(scope):
-                    raise PrincipalConflict("the session is held by another principal")
-                existing = self._controller_for_identity_locked(scope)
-                lane_scopes = [
-                    other
-                    for other in self._controllers
-                    if not _same_scope_identity(other, scope)
-                    and (other.principal_id, other.profile_id, other.session_id, other.transport_family)
-                    == (scope.principal_id, scope.profile_id, scope.session_id, scope.transport_family)
-                ]
-                if existing is None and not lane_scopes:
-                    created = _Controller(scope=scope, send=send, owner=owner, connected=False)
-                    self._controllers[scope] = created
-                    self._bind_locked(scope)
-                    ended = self._ended_background_frames_locked(scope)
-
-            if created is not None:
-                with created.send_lock:
-                    self._flush_ended_background_chats(created, scope, send, ended)
-                    with self._lock:
-                        if self._controllers.get(scope) is created:
-                            created.connected = True
-                return
-
-            # A hard replacement, not a recoverable reconnect: terminalize the
-            # lane siblings before inserting, so a session lookup stays unique.
-            if lane_scopes:
-                for lane_scope in lane_scopes:
-                    self.detach(lane_scope, notify_controller=True, keep_binding=True)
-                continue
-
-            with existing.send_lock:
+        key = (scope.profile_id, scope.session_id)
+        reserved = False
+        try:
+            while True:
+                created = None
                 with self._lock:
-                    if self._controllers.get(existing.scope) is not existing:
-                        continue
-                    self._controllers.pop(existing.scope, None)
-                    existing.scope, existing.send, existing.owner, existing.connected = scope, send, owner, False
-                    for pending in self._pending_for_scope_locked(scope):
-                        pending.scope = scope
-                    deferred, existing.deferred_cancels = existing.deferred_cancels, []
-                    self._controllers[scope] = existing
+                    if self.principal_conflict(scope):
+                        raise PrincipalConflict("the session is held by another principal")
+                    existing = self._controller_for_identity_locked(scope)
+                    lane_scopes = [
+                        other
+                        for other in self._controllers
+                        if not _same_scope_identity(other, scope)
+                        and (other.principal_id, other.profile_id, other.session_id)
+                        == (scope.principal_id, scope.profile_id, scope.session_id)
+                    ]
+                    if existing is None and not lane_scopes:
+                        created = _Controller(scope=scope, send=send, owner=owner, connected=False)
+                        self._controllers[scope] = created
+                        self._bind_locked(scope)
+                        ended = self._ended_background_frames_locked(scope)
+                    elif lane_scopes and not reserved:
+                        self._reserve_lane_locked(key, scope)
+                        reserved = True
 
-                for index, frame in enumerate(deferred):
-                    try:
-                        send(frame)
-                        continue
-                    except Exception:
-                        logger.exception("failed to flush deferred browser-controller cancel")
+                if created is not None:
+                    with created.send_lock:
+                        self._flush_ended_background_chats(scope, send, ended)
+                        with self._lock:
+                            if self._controllers.get(scope) is created:
+                                created.connected = True
+                    return
+
+                # A hard replacement, not a recoverable reconnect: terminalize the
+                # lane siblings before inserting, so a session lookup stays unique.
+                if lane_scopes:
+                    for lane_scope in lane_scopes:
+                        self._detach(lane_scope, notify_controller=True, keep_binding=True)
+                    continue
+
+                if existing is None:
+                    continue
+
+                with existing.send_lock:
+                    with self._lock:
+                        if self._controllers.get(existing.scope) is not existing:
+                            continue
+                        self._controllers.pop(existing.scope, None)
+                        existing.scope, existing.send, existing.owner, existing.connected = scope, send, owner, False
+                        for pending in self._pending_for_scope_locked(scope):
+                            pending.scope = scope
+                        deferred, existing.deferred_cancels = existing.deferred_cancels, []
+                        self._controllers[scope] = existing
+
+                    for index, frame in enumerate(deferred):
+                        try:
+                            send(frame)
+                            continue
+                        except Exception:
+                            logger.exception("failed to flush deferred browser-controller cancel")
+                        with self._lock:
+                            if self._controllers.get(scope) is existing:
+                                existing.deferred_cancels = deferred[index:][-MAX_DEFERRED_CANCELS:]
+                        raise ConnectionError("browser controller reconnect could not flush deferred cancels")
+                    with self._lock:
+                        ended = self._ended_background_frames_locked(scope)
+                    self._flush_ended_background_chats(scope, send, ended)
                     with self._lock:
                         if self._controllers.get(scope) is existing:
-                            existing.deferred_cancels = deferred[index:][-MAX_DEFERRED_CANCELS:]
-                    raise ConnectionError("browser controller reconnect could not flush deferred cancels")
-                with self._lock:
-                    ended = self._ended_background_frames_locked(scope)
-                self._flush_ended_background_chats(existing, scope, send, ended)
-                with self._lock:
-                    if self._controllers.get(scope) is existing:
-                        existing.connected = True
-                        self._bind_locked(scope)
-                return
+                            existing.connected = True
+                            self._bind_locked(scope)
+                    return
+        finally:
+            if reserved:
+                self._release_lane(key)
 
     def _flush_ended_background_chats(
-        self, controller: _Controller, scope: ControllerScope, send: Callable[[dict], None], frames: list[dict],
+        self, scope: ControllerScope, send: Callable[[dict], None], frames: list[dict],
     ) -> None:
         for frame in frames:
             try:
@@ -489,6 +520,7 @@ class ControlBroker:
             with self._lock:
                 if self._controllers.get(scope) is not controller or (owner is not _OWNER_UNSET and controller.owner != owner):
                     return
+                was_connected = controller.connected
                 self._controllers.pop(scope, None)
                 pendings = self._pending_for_scope_locked(scope)
                 for pending in pendings:
@@ -501,7 +533,7 @@ class ControlBroker:
                     self._reconcile_binding_locked((scope.profile_id, scope.session_id))
             # Hold the old generation's send lock through cancellation, so a
             # command frame can never overtake its terminal cancel frame.
-            if notify_controller:
+            if notify_controller and was_connected:
                 self._emit_cancel_frames(controller, pendings)
 
     # -- commands -----------------------------------------------------------
@@ -698,6 +730,7 @@ class ControlBroker:
         with self._lock:
             self._tickets.clear()
             self._bindings.clear()
+            self._reserved_lanes.clear()
             # Pending entries whose controller a concurrent teardown removed.
             for pending in list(self._pending.values()):
                 self._resolve_pending(pending, cancelled=True)
