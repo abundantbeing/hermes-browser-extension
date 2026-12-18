@@ -5275,6 +5275,12 @@ function webappHintKey(hint = '') {
   return '';
 }
 
+function hermesWebChatId() {
+  if (activeGroupProjection) return '';
+  if (!messages.some((message) => message?.role === 'assistant')) return '';
+  return String(settings.sessionId || '').trim();
+}
+
 async function openHermesWeb() {
   if (webappOpening) return;
   webappOpening = true;
@@ -5290,6 +5296,7 @@ async function openHermesWeb() {
       credentials: webappCredentialStore(),
       tickets: webappGatewayTickets(),
       opener: hermesWebOpener(),
+      sessionId: hermesWebChatId(),
     });
     if (result.status === 'opened' && webappHintKey(result.hint)) {
       showOperationToast({
