@@ -493,6 +493,11 @@ function extensionSuffixCandidate(value = '') {
     if (!candidate) return '';
     if (hasKnownArtifactExtension(candidate)) return candidate;
   }
+  if (cut <= 0) return '';
+  for (let keep = 1; keep < tokens.length; keep += 1) {
+    const candidate = stripTrailingPunctuation(tokens.slice(0, keep).join(' '));
+    if (candidate && hasKnownArtifactExtension(candidate)) return candidate;
+  }
   return '';
 }
 

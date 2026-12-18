@@ -680,3 +680,12 @@ test('the side panel styles the card, its disabled state, and its unreadable bou
   assert.match(sidepanelHover, /background: var\(--hermes-primary-bg, var\(--hermes-ink\)\)/);
   assert.doesNotMatch(sidepanelHover, /255,\s*255,\s*255|#fff/i);
 });
+test('two paths in one sentence both get a card, however much prose sits between them', () => {
+  const text = 'Done. The plan is in /home/jon/notes/launch-plan.md and the theme check is in /home/jon/notes/contrast.csv.';
+  assert.deepEqual(extractArtifactPaths(text, { limit: 5 }).map((entry) => entry.source), [
+    '/home/jon/notes/launch-plan.md',
+    '/home/jon/notes/contrast.csv',
+  ]);
+  assert.deepEqual(extractArtifactPaths('Wrote C:\\work\\a.docx, which the team asked for yesterday, and C:\\work\\b.xlsx', { limit: 5 }).map((entry) => entry.name), ['a.docx', 'b.xlsx']);
+  assert.deepEqual(extractArtifactPaths('See /Users/me/My Docs/report final.pdf for details', { limit: 5 }).map((entry) => entry.source), ['/Users/me/My Docs/report final.pdf']);
+});
