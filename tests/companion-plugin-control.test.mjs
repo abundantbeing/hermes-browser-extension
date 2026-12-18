@@ -1805,3 +1805,46 @@ print(json.dumps({"replayed": replayed}))
 `);
   assert.deepEqual(JSON.parse(out).replayed, []);
 });
+
+test('each session hook ends the chat that actually ended, and a gateway restart ends none', () => {
+  const out = runPython(`${PRELUDE}
+B = broker_module
+tools._compression_ancestors = lambda session_id, profile: []
+background = B.ControllerScope(principal_id="p", profile_id="luxord", session_id=B.BACKGROUND_SESSION,
+                               controller_id="bg", browser_profile_id="bp", transport_family="local-api",
+                               capabilities=frozenset(("controller.noop", "browser_tab_create")))
+broker = B.get_control_broker("luxord")
+broker.reset()
+frames = []
+broker.attach(background, frames.append)
+def take():
+    names = [frame["params"]["background_session"] for frame in frames]
+    frames.clear()
+    return names
+seen = {}
+tools.end_reset_background_chat(session_id="opened-by-new", old_session_id="closed-by-new", profile_name="luxord")
+seen["reset"] = take()
+tools.end_reset_background_chat(session_id="opened-by-new", profile_name="luxord")
+seen["reset_without_old"] = take()
+tools.end_background_chat(session_id="running", platform="gateway", reason="shutdown", profile_name="luxord")
+seen["gateway_shutdown"] = take()
+tools.end_background_chat(session_id="cli-chat", platform="cli", reason="shutdown", profile_name="luxord")
+seen["cli_exit"] = take()
+tools.end_deleted_background_chats(session_id="gone-1", deleted_ids=["gone-1", "gone-2"], profile="luxord")
+seen["deleted"] = take()
+tools.end_background_chat(session_id=B.BACKGROUND_SESSION, profile_name="luxord")
+seen["background_itself"] = take()
+broker.reset()
+print(json.dumps({**seen, "hooks": sorted(module.HOOK_NAMES)}))
+`);
+  const data = JSON.parse(out);
+  assert.deepEqual(data.reset, ['closed-by-new'], 'the reset hook names the new chat in session_id; the old one ended');
+  assert.deepEqual(data.reset_without_old, []);
+  assert.deepEqual(data.gateway_shutdown, [], 'a chat survives a gateway restart');
+  assert.deepEqual(data.cli_exit, ['cli-chat']);
+  assert.deepEqual(data.deleted, ['gone-1', 'gone-2']);
+  assert.deepEqual(data.background_itself, []);
+  for (const hook of ['on_session_finalize', 'on_session_reset', 'on_session_delete']) {
+    assert.ok(data.hooks.includes(hook), `${hook} ends the chat's background grant`);
+  }
+});

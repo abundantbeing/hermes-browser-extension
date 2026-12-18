@@ -259,7 +259,9 @@ def _end_background_chats(kwargs: dict[str, Any], session_ids: Any) -> None:
 
 
 def end_background_chat(**kwargs: Any) -> None:
-    """``on_session_finalize``: the chat ended, so its background task tabs and grant end too."""
+    """``on_session_finalize``: the chat ended, so its background task tabs and grant end too. A gateway shutdown keeps it."""
+    if kwargs.get("platform") == "gateway" and kwargs.get("reason") == "shutdown":
+        return
     _end_background_chats(kwargs, (kwargs.get("session_id"),))
 
 
