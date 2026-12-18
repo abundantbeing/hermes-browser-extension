@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="lib/adaptive-ui.css" />
   </head>
   <body>
+    <span id="testConnectionAnnouncement" class="sr-only" role="status" aria-live="polite"></span>
     <main class="shell">
       <header class="topbar" aria-label="Hermes Browser Extension header" data-i18n-aria-label="a11y.extension_header">
         <div class="brand-mini" aria-label="Hermes Agent" data-i18n-aria-label="ui.hermes.agent"><span class="brand-mini-mark" aria-hidden="true"></span></div>
@@ -40,7 +41,7 @@
           <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="settings-cog"><path d="M4 20h3v-2h4v4h2v-4h4v2h-2v4H9v-4H7v2H2v-5h2v3Zm18 2h-5v-2h3v-3h2v5ZM6 11H2v2h4v4H4v-2H0V9h4V7h2v4Zm14-2h4v6h-4v2h-2v-4h4v-2h-4V7h2v2Zm-6 7h-4v-2h4v2Zm-4-2H8v-4h2v4Zm6 0h-2v-4h2v4Zm-2-4h-4V8h4v2ZM7 4H4v3H2V2h5v2Zm8 0h2V2h5v5h-2V4h-3v2h-4V2h-2v4H7V4h2V0h6v4Z"/></svg>
           <span class="sr-only" data-i18n="ui.settings">Settings</span>
         </button>
-        <button id="startupTestConnectionButton" class="startup-test-connection" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="cellular-signal-3"><path d="M4 14h2v4H4zm7-4h2v8h-2zm7-6h2v14h-2zM2 16h2v3H2zm7-4h2v6H9zm7-6h2v12h-2zM6 14h2v5H6zm7-4h2v8h-2zm7-6h2v14h-2z"/><path d="M2 18h6v2H2zm7 0h6v2H9zm7 0h6v2h-6z"/></svg><span class="settings-connection-test-label sr-only" data-i18n="ui.test.connection.f7dafbab">TEST CONNECTION</span></button>
+        <button id="startupTestConnectionButton" class="startup-test-connection" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="cellular-signal-3"><path d="M4 14h2v4H4zm7-4h2v8h-2zm7-6h2v14h-2zM2 16h2v3H2zm7-4h2v6H9zm7-6h2v12h-2zM6 14h2v5H6zm7-4h2v8h-2zm7-6h2v14h-2z"/><path d="M2 18h6v2H2zm7 0h6v2H9zm7 0h6v2h-6z"/></svg><svg class="settings-connection-test-result" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="check"><path d="M10 18H8v-2h2v2Zm-2-2H6v-2h2v2Zm4-2v2h-2v-2h2Zm-6 0H4v-2h2v2Zm8 0h-2v-2h2v2Zm2-2h-2v-2h2v2Zm2-2h-2V8h2v2Zm2-2h-2V6h2v2Z"/></svg><svg class="settings-connection-test-result" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="square-alert"><path d="M4 2h16v2H4zm0 18h16v2H4zM20 4h2v16h-2zM2 4h2v16H2zm9 2h2v8h-2zm0 10h2v2h-2z"/></svg><span class="settings-connection-test-label sr-only" data-i18n="ui.test.connection.f7dafbab">TEST CONNECTION</span></button>
         <button id="startupConnectButton" class="startup-test-connection startup-connect-action" type="button" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="plug"><path d="M16 18h-3v4h-2v-4H8v-2h8v2Zm-8-2H6v-2h2v2Zm10 0h-2v-2h2v2Zm-8-9h4V2h2v5h5v2h-1v5h-2V9H6v5H4V9H3V7h5V2h2v5Z"/></svg><span data-i18n="ui.connect.to.hermes">Connect to Hermes</span></button>
       </header>
 
@@ -477,17 +478,6 @@
               <button id="localDocumentDismissButton" class="secondary" type="button" data-i18n="ui.keep_restricted">Keep restricted</button>
             </div>
           </section>
-          <section id="sessionOwnershipNotice" class="session-ownership-notice" aria-live="polite" hidden>
-            <div class="session-ownership-copy">
-              <span class="session-ownership-kicker" data-i18n="ui.shared.session">SHARED SESSION</span>
-              <strong id="sessionOwnershipTitle">Choose where to send</strong>
-              <span id="sessionOwnershipDetail"></span>
-            </div>
-            <div class="session-ownership-actions">
-              <button type="button" data-session-ownership-action="new-browser" data-i18n="ui.new.browser.chat">New chat</button>
-              <button class="secondary" type="button" data-session-ownership-action="continue" data-i18n="ui.continue.here">Continue here</button>
-            </div>
-          </section>
           <section id="contextMenuRouteNotice" class="session-ownership-notice" aria-live="polite" hidden>
             <div>
               <strong data-i18n="ui.where.should.this.right.click.task.run">Where should this right-click task run?</strong>
@@ -677,6 +667,8 @@
             <button id="saveSettingsTopButton" class="settings-button" type="submit" title="Save settings" data-i18n-title="ui.save.settings" data-i18n="ui.save">Save</button>
             <button id="testConnectionButton" class="settings-connection-test secondary" type="button" aria-busy="false" data-signal="none" title="Test the current Hermes connection" data-i18n-title="ui.test.the.current.hermes.connection">
               <svg class="settings-connection-test-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="cellular-signal-3"><path d="M4 14h2v4H4zm7-4h2v8h-2zm7-6h2v14h-2zM2 16h2v3H2zm7-4h2v6H9zm7-6h2v12h-2zM6 14h2v5H6zm7-4h2v8h-2zm7-6h2v14h-2z"/><path d="M2 18h6v2H2zm7 0h6v2H9zm7 0h6v2h-6z"/></svg>
+              <svg class="settings-connection-test-result" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="check"><path d="M10 18H8v-2h2v2Zm-2-2H6v-2h2v2Zm4-2v2h-2v-2h2Zm-6 0H4v-2h2v2Zm8 0h-2v-2h2v2Zm2-2h-2v-2h2v2Zm2-2h-2V8h2v2Zm2-2h-2V6h2v2Z"/></svg>
+              <svg class="settings-connection-test-result" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="square-alert"><path d="M4 2h16v2H4zm0 18h16v2H4zM20 4h2v16h-2zM2 4h2v16H2zm9 2h2v8h-2zm0 10h2v2h-2z"/></svg>
               <span class="settings-connection-test-label sr-only" data-i18n="ui.test.984816fd">TEST</span>
             </button>
             <button id="closeSettingsButton" class="settings-button settings-close-icon" type="button" aria-label="Close settings" title="Close settings" data-i18n-aria-label="ui.close.settings" data-i18n-title="ui.close.settings">
@@ -1402,7 +1394,7 @@
                 <h5 id="browserControlTitle" data-i18n="browser_control.title">Hermes Control</h5>
                 <span id="browserControlState" class="browser-control-state">OFF</span>
               </div>
-              <p id="browserControlCardDetail">Hermes can read approved context but cannot operate tabs.</p>
+              <p id="browserControlCardDetail" data-i18n-runtime data-i18n="browser_control.off_detail">Hermes can read approved context but cannot operate tabs.</p>
             </div>
             <div class="browser-control-config">
               <label class="browser-control-field">
@@ -1427,6 +1419,17 @@
               </label>
               <small id="backgroundTaskBrowserStatus" role="status" data-i18n-runtime></small>
             </div>
+            <div class="browser-control-config" id="activeTaskTabsSetting" hidden>
+              <label class="settings-toggle-card">
+                <span class="settings-toggle-copy">
+                  <strong id="activeTaskTabsLabel" data-i18n="browser_control.active_tabs_label"></strong>
+                  <small id="activeTaskTabsHelp" data-i18n="browser_control.active_tabs_help"></small>
+                </span>
+                <input id="activeTaskTabsInput" data-settings-live class="settings-switch-input" type="checkbox" />
+                <span class="settings-switch" aria-hidden="true"></span>
+              </label>
+              <small id="activeTaskTabsStatus" role="status" data-i18n-runtime></small>
+            </div>
             <div id="firefoxScreenshotSetting" class="browser-control-config firefox-screenshot-setting" hidden>
               <div class="browser-control-field">
                 <span id="firefoxScreenshotTitle" data-i18n="firefox_screenshots.title">Model screenshots on Firefox</span>
@@ -1439,7 +1442,7 @@
               <button id="browserControlDetachButton" class="browser-control-action secondary" type="button" hidden data-i18n="browser_control.turn_off">Turn off</button>
               <button id="browserControlShowTabButton" class="browser-control-action secondary" type="button" hidden aria-label="Show the tab Hermes is using" data-i18n-aria-label="browser_control.show_tab_aria" data-i18n="browser_control.show_tab">Show tab</button>
             </div>
-            <p class="browser-control-note" data-i18n="browser_control.note">Chromium grants this extension debugger access when it is installed or updated. Hermes uses the debugger only on tabs you attach, never brings a browser window to the front, and blocks credentials, MFA, payment fields, and secret text.</p>
+            <p class="browser-control-note" data-i18n="browser_control.note">Chromium grants this extension debugger access when it is installed or updated. Hermes uses the debugger only on tabs you attach, never brings a browser window to the front unless Active task tabs is on and you approve that switch, and blocks credentials, MFA, payment fields, and secret text.</p>
           </section>
 
           <label id="browserContextConsentControl" class="settings-toggle-card browser-context-consent" hidden>

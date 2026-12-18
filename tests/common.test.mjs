@@ -427,20 +427,16 @@ test('sidepanel reapplies the stored Cloud session model before persisting resum
   assert.ok(establish.indexOf('buildSessionModelSwitchRequest') < establish.indexOf('WS_METHODS.sessionStatus'));
 });
 
-test('sidepanel requires an on-brand source decision before sending into a foreign session', () => {
+test('sidepanel sends straight into a chat another Hermes app started, with no source decision first', () => {
   const html = readFileSync(new URL('../extension/sidepanel.html', import.meta.url), 'utf8');
-  const css = readFileSync(new URL('../extension/sidepanel.css', import.meta.url), 'utf8');
   const source = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
   const sender = source.match(/async function askHermes\([\s\S]*?\n\}/)?.[0] || '';
 
-  assert.match(html, /id="sessionOwnershipNotice"/);
-  assert.match(html, /data-session-ownership-action="new-browser"/);
-  assert.match(html, /data-session-ownership-action="continue"/);
-  assert.match(css, /\.session-ownership-notice/);
-  assert.match(css, /var\(--hermes-accent/);
-  assert.match(source, /requiresSessionOwnershipConfirmation\(\{[\s\S]*approvedSessionIds:\s*approvedForeignSessionIds/);
-  assert.ok(sender.indexOf('guardForeignSessionSend(') < sender.indexOf('autoTitleForCurrentTurn'), 'ownership guard must run before title derivation');
-  assert.match(source, /await beginHermesBrowserDraft\(\{ focus: false \}\);[\s\S]*await askHermes/);
+  assert.doesNotMatch(html, /id="sessionOwnershipNotice"/);
+  assert.doesNotMatch(html, /data-session-ownership-action="continue"/);
+  assert.doesNotMatch(source, /requiresSessionOwnershipConfirmation/);
+  assert.ok(sender.length > 0);
+  assert.match(sender, /autoTitleForCurrentTurn/);
 });
 
 test('sidepanel does not page through the global session list after a completed turn', () => {
@@ -4420,8 +4416,8 @@ test('settings header owns the animated connection test control', () => {
   assert.doesNotMatch(css, /settings-connection-orbit/, 'the signal bars climb while testing; they never spin');
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?settings-connection-test/);
   assert.match(source, /function setTestConnectionBusy\(busy\)/);
-  assert.match(source, /setTestConnectionButtonLabel\('TESTING'\)/);
-  assert.match(source, /setTestConnectionButtonLabel\(ok \? 'ONLINE' : 'FAILED'\)/);
+  assert.match(source, /setTestConnectionButtonLabel\('testing'\)/);
+  assert.doesNotMatch(source, /setTestConnectionButtonLabel\('(online|failed)'|setTestConnectionButtonLabel\(ok \?/);
 });
 
 test('agentDiscoveryAppliesToMode is false only in remote-dashboard mode', () => {

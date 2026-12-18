@@ -450,6 +450,12 @@ import {
   ticketFailureHelp,
 } from './lib/dashboard-bridge.mjs';
 import {
+  apiKeyProbeVerdict,
+  createSettingsEditClock,
+  testConnectionButtonLabelKey,
+  testConnectionResultTip,
+} from './lib/connection-test-result.mjs';
+import {
   deriveStartupView,
   initialStartupReadiness,
   reduceStartupReadiness,
@@ -679,10 +685,8 @@ import {
   persistContextConsentDecision,
 } from './lib/context-consent.mjs';
 import {
-  SESSION_SURFACE_SOURCES,
+  foreignSessionSourceLabel,
   isSidePanelSessionId,
-  requiresSessionOwnershipConfirmation,
-  sessionOwnershipNotice,
 } from './lib/session-ownership.mjs';
 import { longSessionNoticeDue, rememberLongSessionNotice, LONG_SESSION_NOTICE_THRESHOLD } from './lib/long-session-notice.mjs';
 import {
@@ -867,7 +871,7 @@ import { applyModelOptionPick, switchSessionModel } from './lib/session-runtime-
 import { INLINE_SITE_CONTEXT_STORAGE_KEY, explicitSiteCaptureAction, inlineSiteForHost, inlineSiteFromInput, inlineSiteLabel, isGmailThreadUrl, normalizeInlineSiteContextPreferences } from './lib/site-adapters.mjs';
 import { SURFACE_KINDS } from './lib/surface-protocol.mjs';
 import { resolveBrowserApi } from './lib/browser-api.mjs';
-import { BACKGROUND_BROWSER_CONSENT, backgroundBrowserConsentIdentity } from './lib/background-task-browser.mjs';
+import { BACKGROUND_BROWSER_CONSENT, ACTIVE_TASK_TABS, backgroundBrowserConsentIdentity } from './lib/background-task-browser.mjs';
 import { createBackgroundApprovalVisibleHeartbeat } from './lib/background-approval-surface.mjs';
 import { detectBrowserProduct, probeBrowserCapabilities, browserSpeechCloudFallbackAllowed } from './lib/browser-runtime.mjs';
 import { controllerAdapterContractFor } from './lib/browser-controller-adapter.mjs';
@@ -1014,6 +1018,77 @@ function initBackgroundTaskBrowserSetting() {
   void render().catch(() => {});
 }
 initBackgroundTaskBrowserSetting();
+
+function initActiveTaskTabsSetting() {
+  const row = document.getElementById('activeTaskTabsSetting');
+  const input = document.getElementById('activeTaskTabsInput');
+  const status = document.getElementById('activeTaskTabsStatus');
+  const storage = browserApi.storage?.local;
+  if (!row || !input || !status || !storage || !browserApi.tabGroups || !browserApi.debugger) return;
+
+  async function gatewaySupportsTasks(connection) {
+    try {
+      const url = new URL(connection.gatewayUrl);
+      url.pathname = url.pathname.replace(/\/+$/, '') + controllerProfilePath(COMPANION_STATUS_PATH, connection.activeProfile);
+      url.search = '';
+      url.hash = '';
+      const response = await fetch(url, {
+        headers: { Authorization: `Bearer ${connection.apiKey}` },
+        redirect: 'error',
+        cache: 'no-store',
+        signal: AbortSignal.timeout(5000),
+      });
+      return response.ok && companionSupportsBackgroundTasks(parseCompanionStatusPayload(await response.json()));
+    } catch {
+      return false;
+    }
+  }
+
+  let renderRevision = 0;
+  async function render() {
+    const revision = ++renderRevision;
+    const stored = await storage.get([
+      'hermesBrowserSettings', SAVED_CONNECTION_SECRETS_STORAGE_KEY, BACKGROUND_BROWSER_CONSENT, ACTIVE_TASK_TABS,
+    ]);
+    const connection = await hydrateHermesBrowserSettingsFromStorage(stored);
+    const consentIdentity = await backgroundBrowserConsentIdentity(connection);
+    if (revision !== renderRevision) return;
+    const available = Boolean(consentIdentity) && await gatewaySupportsTasks(connection);
+    if (revision !== renderRevision) return;
+    row.hidden = !available && stored[ACTIVE_TASK_TABS] !== true;
+    input.checked = stored[ACTIVE_TASK_TABS] === true;
+    input.disabled = !available && stored[ACTIVE_TASK_TABS] !== true;
+    if (available) status.textContent = '';
+    else if (!row.hidden) status.textContent = t('browser_control.background_unavailable');
+  }
+
+  input.addEventListener('change', async () => {
+    const checked = input.checked;
+    input.disabled = true;
+    try {
+      if (checked) await storage.set({ [ACTIVE_TASK_TABS]: true });
+      else await storage.remove(ACTIVE_TASK_TABS);
+      status.textContent = '';
+    } catch {
+      status.textContent = t('browser_control.active_tabs_save_error');
+      input.checked = !checked;
+      input.disabled = false;
+      return;
+    }
+    await render().catch(() => {});
+  });
+  browserApi.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && (
+      changes.hermesBrowserSettings || changes[SAVED_CONNECTION_SECRETS_STORAGE_KEY]
+      || changes[BACKGROUND_BROWSER_CONSENT] || changes[ACTIVE_TASK_TABS]
+    )) {
+      void render().catch(() => {});
+    }
+  });
+  subscribeLocale(() => { void render().catch(() => {}); });
+  void render().catch(() => {});
+}
+initActiveTaskTabsSetting();
 const dashboardFetch = createBackgroundLoopbackFetch({
   sendMessage: (message) => browserApi.runtime.sendMessage(message),
   fetchFn: globalThis.fetch?.bind(globalThis),
@@ -1115,11 +1190,8 @@ const els = {
   localDocumentApprovalDetail: $('#localDocumentApprovalDetail'),
   localDocumentApproveButton: $('#localDocumentApproveButton'),
   localDocumentDismissButton: $('#localDocumentDismissButton'),
-  sessionOwnershipNotice: $('#sessionOwnershipNotice'),
   contextMenuRouteNotice: $('#contextMenuRouteNotice'),
   contextMenuRememberRoute: $('#contextMenuRememberRoute'),
-  sessionOwnershipTitle: $('#sessionOwnershipTitle'),
-  sessionOwnershipDetail: $('#sessionOwnershipDetail'),
   profileSwitchDialog: $('#profileSwitchDialog'),
   profileSwitchTitle: $('#profileSwitchTitle'),
   profileSwitchDetail: $('#profileSwitchDetail'),
@@ -1279,6 +1351,7 @@ const els = {
   settingsForm: $('#settingsForm'),
   saveSettingsTopButton: $('#saveSettingsTopButton'),
   testConnectionButton: $('#testConnectionButton'),
+  testConnectionAnnouncement: $('#testConnectionAnnouncement'),
   versionLabel: $('#versionLabel'),
   checkUpdatesButton: $('#checkUpdatesButton'),
   reviewUpdateButton: $('#reviewUpdateButton'),
@@ -1753,8 +1826,6 @@ let projectsConnectError = '';
 // Set to a PROJECTS_UNAVAILABLE reason when the connection could work but is blocked by one thing the
 // person can fix (today: Hermes Web's sign-in), so the drawer says that instead of a generic reason.
 let projectsBlockedReason = '';
-const approvedForeignSessionIds = new Set();
-let pendingForeignTurn = null;
 let pendingContextMenuRequest = null;
 let sending = false;
 // The model fields of the turn being sent, when they are not the chat's own: a Hermes Assist turn runs on
@@ -3327,6 +3398,7 @@ function renderSettingsEditedMarkers() {
 // The line under the Settings title says what Save is for until it is pressed,
 // then what that Save did.
 let settingsSaveNote = { kind: 'idle', text: '' };
+const settingsEditClock = createSettingsEditClock();
 
 function renderSettingsSaveStatus() {
   const el = els.settingsSaveStatus;
@@ -3341,6 +3413,8 @@ function setSettingsSaveNote(kind, text = '') {
 }
 
 function handleSettingsFormEdit(event) {
+  settingsEditClock.edited();
+  renderTestConnectionTip();
   renderSettingsEditedMarkers();
   // The last Save's result is stale once something that needs Save changes again.
   const stale = !['idle', 'saving'].includes(settingsSaveNote.kind);
@@ -3515,7 +3589,7 @@ function showSettingsPane(pane, { field = '', focus = true } = {}) {
   }
   const paneEl = document.getElementById(`settingsPane-${settingsActivePane}`);
   const fieldEl = field ? document.getElementById(field) : null;
-  if (fieldEl && paneEl.contains(fieldEl)) {
+  if (fieldEl && paneEl.contains(fieldEl) && !fieldEl.closest('[hidden]')) {
     requestAnimationFrame(() => {
       fieldEl.scrollIntoView({ block: 'center', behavior: 'auto' });
       fieldEl.focus({ preventScroll: true });
@@ -3793,8 +3867,10 @@ function renderBrowserControl() {
   });
   const enabled = settings.browserControlEnabled === true;
   const paused = browserControlStatus?.paused === true;
-  const lightState = browserControlLightState(view, { paused });
-  const statusLine = browserControlStatusLine({ title: translateUiText(view.title), detail: translateUiText(view.detail) });
+  const lightState = browserControlLightState(view, { paused, enabled });
+  const viewTitle = view.titleKey ? t(view.titleKey, view.titleParams || {}) : translateUiText(view.title);
+  const viewDetail = view.detailKey ? t(view.detailKey, view.detailParams || {}) : translateUiText(view.detail);
+  const statusLine = browserControlStatusLine({ title: viewTitle, detail: viewDetail });
 
   const stateKey = {
     off: 'browser_control.state_off',
@@ -3810,7 +3886,7 @@ function renderBrowserControl() {
   }[view.state] || 'browser_control.state_off';
   els.browserControlState.textContent = t(stateKey).toUpperCase();
   els.browserControlState.dataset.state = view.state;
-  els.browserControlCardDetail.textContent = translateUiText(view.detail);
+  els.browserControlCardDetail.textContent = viewDetail;
   els.browserControlScopeInput.value = ['this-tab', 'selected-tabs', 'task-set'].includes(settings.browserControlScope)
     ? settings.browserControlScope
     : 'this-tab';
@@ -3829,7 +3905,7 @@ function renderBrowserControl() {
     canChangeScope: enabled && browserControlStatus?.connected === true && browserControlStatus?.controlEnabled === true
       && !browserControlStatus?.activeAction && !browserControlStatus?.pendingCommands
       && !browserControlStatus?.pendingApproval && !browserControlStatus?.pendingApprovals && !browserControlStatus?.scopeChanging,
-    view: { ...view, title: translateUiText(view.title), detail: translateUiText(view.detail) },
+    view: { ...view, title: viewTitle, detail: viewDetail },
     help: {
       'show-tab': t('browser_control.help_show_tab'),
       attach: t('browser_control.help_attach'), off: t('browser_control.help_off'),
@@ -3845,8 +3921,8 @@ function renderBrowserControl() {
   els.browserControlStrip.dataset.tone = view.tone;
   // The title and detail stay in the DOM for screen readers; the window shows the detail only when the person must act.
   els.browserControlStrip.dataset.attention = String(view.attention === true);
-  els.browserControlStripTitle.textContent = translateUiText(view.title);
-  els.browserControlStripDetail.textContent = translateUiText(view.detail);
+  els.browserControlStripTitle.textContent = viewTitle;
+  els.browserControlStripDetail.textContent = viewDetail;
   if (els.browserControlLight) els.browserControlLight.dataset.state = lightState;
   if (els.browserControlLightWord) {
     els.browserControlLightWord.textContent = t(lightState === 'on' ? 'browser_control.status_on' : 'browser_control.state_off');
@@ -6431,7 +6507,7 @@ function applyConnectionMode(value) {
     resetConnectButtonIdle();
     if (els.testConnectionButton) {
       setTestConnectionBusy(false);
-      setTestConnectionButtonLabel('TEST');
+      setTestConnectionButtonLabel('idle');
       els.testConnectionButton.classList.remove('success', 'error');
     }
   }
@@ -7755,7 +7831,7 @@ async function flushQueuedTurnForSession(sessionId, scopeRevisionId) {
   // recursively auto-submitting the same draft. A refused send keeps it.
   next.autoSend = false;
   const accepted = await askHermes(next.text, next.attachments || [], {preserveComposer:true});
-  if (queuedTurn === next && (accepted !== false || (pendingForeignTurn?.sessionId === sessionId && pendingForeignTurn.userText === next.text))) queuedTurn = null;
+  if (queuedTurn === next && accepted !== false) queuedTurn = null;
   renderQueueNotice();
   return accepted !== false;
 }
@@ -15950,8 +16026,6 @@ async function openBotGroupChat(row) {
   }
 }
 
-
-
 // A room Hermes runs itself (hosted-group-room.mjs) keeps its own log from the moment it took over:
 // that log's messages follow the panel's older rows for the room, and nothing is mirrored back into
 // the synced projection.
@@ -18955,7 +19029,7 @@ function ensureOnboardingFlow() {
         setStatus('warn', 'Connect failed', error?.message || String(error), { translateDetail: false });
       });
     },
-    onManualSetup: () => openSettingsDialog({ pane: 'connections' }),
+    onManualSetup: () => openSettingsDialog({ pane: 'connections', field: 'apiKeyInput' }),
     onFinish: ({ reason }) => { void completeOnboarding(reason); },
     onReveal: () => revealPanelAfterOnboarding(),
     onExited: () => settlePanelAfterOnboarding(),
@@ -20966,6 +21040,7 @@ async function openHermesSession(selectedSession) {
       transport: sessionTransport,
     }),
     restMadeChat: isSidePanelSessionId(session.id),
+    ownedByAnotherApp: sessionOwnedByAnotherApp(session),
   });
   let dashboardTransport = openTransport.dashboard;
   activeConversationTransport = dashboardTransport ? 'dashboard-ws' : 'rest';
@@ -21902,15 +21977,6 @@ function isHermesBrowserSession(session = {}) {
   return String(session.source || '').toLowerCase() === DEFAULT_SETTINGS.sessionSource;
 }
 
-function activeSessionForSend() {
-  const sessionId = String(settings.sessionId || '').trim();
-  if (!sessionId) return null;
-  return availableSessions.find((session) => session.id === sessionId) || {
-    id: sessionId,
-    title: settings.sessionTitle || sessionId,
-    source: DEFAULT_SETTINGS.sessionSource,
-  };
-}
 
 function dismissLocalDocumentApprovalNotice() {
   if (!els.localDocumentApprovalNotice) return;
@@ -21940,89 +22006,6 @@ function renderLocalDocumentApproval(tab = currentContext?.activeTab) {
   els.localDocumentApprovalTitle.textContent = `Local document · ${fileName}`;
   els.localDocumentApprovalDetail.textContent = t('browser_control.local_document_detail');
   els.localDocumentApprovalNotice.hidden = false;
-}
-
-function dismissSessionOwnershipNotice() {
-  pendingForeignTurn = null;
-  if (!els.sessionOwnershipNotice) return;
-  els.sessionOwnershipNotice.hidden = true;
-}
-
-function showSessionOwnershipNotice(session = {}, userText = '', turnAttachments = []) {
-  if (!els.sessionOwnershipNotice) return;
-  const notice = sessionOwnershipNotice({
-    session,
-    expectedSource: SESSION_SURFACE_SOURCES.SIDE_PANEL,
-  });
-  pendingForeignTurn = {
-    sessionId: String(session.id || ''),
-    userText: String(userText || ''),
-    attachments: [...turnAttachments],
-    fromComposer: String(userText || '').trim() === els.input.value.trim(),
-  };
-  els.sessionOwnershipTitle.textContent = notice.title;
-  els.sessionOwnershipDetail.textContent = notice.detail;
-  const newButton = els.sessionOwnershipNotice.querySelector('[data-session-ownership-action="new-browser"]');
-  if (newButton) newButton.textContent = notice.newChatLabel;
-  const continueButton = els.sessionOwnershipNotice.querySelector('[data-session-ownership-action="continue"]');
-  if (continueButton) continueButton.textContent = notice.continueLabel;
-  els.sessionOwnershipNotice.hidden = false;
-  newButton?.focus();
-}
-
-function guardForeignSessionSend(userText, turnAttachments) {
-  // Bot Mode sessions are created and owned by this panel in the current
-  // engagement (openBotProfile -> createHermesBrowserSession). The ownership
-  // guard is a foreign-surface protection; it must never block the active
-  // bot's own chat.
-  if (document.body.classList.contains('bot-mode-engaged') && settings.botModeSelectedProfile) return true;
-  const session = activeSessionForSend();
-  if (!requiresSessionOwnershipConfirmation({
-    session,
-    expectedSource: SESSION_SURFACE_SOURCES.SIDE_PANEL,
-    approvedSessionIds: approvedForeignSessionIds,
-  })) {
-    dismissSessionOwnershipNotice();
-    return true;
-  }
-  showSessionOwnershipNotice(session, userText, turnAttachments);
-  return false;
-}
-
-async function handleSessionOwnershipDecision(event) {
-  const button = event.target.closest('[data-session-ownership-action]');
-  if (!button) return;
-  const session = activeSessionForSend();
-  const pendingTurn = pendingForeignTurn;
-  if (!session || !pendingTurn || session.id !== pendingTurn.sessionId) {
-    dismissSessionOwnershipNotice();
-    return;
-  }
-
-  const userText = pendingTurn.userText;
-  const turnAttachments = pendingTurn.attachments;
-  if (!userText && !turnAttachments.length) {
-    dismissSessionOwnershipNotice();
-    return;
-  }
-
-  const buttons = Array.from(els.sessionOwnershipNotice.querySelectorAll('button'));
-  for (const actionButton of buttons) actionButton.disabled = true;
-  try {
-    if (button.dataset.sessionOwnershipAction === 'continue') {
-      approvedForeignSessionIds.add(session.id);
-      dismissSessionOwnershipNotice();
-      await askHermes(userText, turnAttachments);
-      return;
-    }
-    dismissSessionOwnershipNotice();
-    await beginHermesBrowserDraft({ focus: false });
-    await askHermes(userText, turnAttachments);
-  } catch (error) {
-    setStatus('error', 'Could not change session', error?.message || String(error), { translateDetail: false });
-  } finally {
-    for (const actionButton of buttons) actionButton.disabled = false;
-  }
 }
 
 async function ensureDefaultBrowserSession({ focus = false, scopeRevisionId = scopeRevision.current() } = {}) {
@@ -23796,18 +23779,8 @@ async function offerLegacySessionRecovery({ sessionId, resendText, resendAttachm
   }
   const plan = planSourceRefusalRecovery({ session: row, forkAdvertised: gatewayCapabilities.sessionFork === true });
   if (plan.kind === 'unrelated') return false;
-  const startNewChat = async () => {
-    try {
-      await beginHermesBrowserDraft();
-      await loadSessions({ quiet: true });
-      els.input?.focus?.({ preventScroll: true });
-      setStatus('ok', 'New Hermes Browser Extension draft', 'Saved when you send the first message.');
-      return true;
-    } catch (error) {
-      setStatus('error', 'Could not create session', error?.message || String(error), { translateDetail: false });
-      return false;
-    }
-  };
+  if (plan.kind === 'foreign') return offerForeignAppSessionRecovery(streamView, plan.source);
+  const startNewChat = startFreshBrowserDraft;
   const actions = [];
   if (plan.kind === 'fork') {
     actions.push({
@@ -23858,6 +23831,35 @@ async function offerLegacySessionRecovery({ sessionId, resendText, resendAttachm
     translateDetail: false,
   });
   return true;
+}
+
+function offerForeignAppSessionRecovery(streamView, source) {
+  const message = t('session.foreign_source', { source: foreignSessionSourceLabel({ source }) });
+  streamView.update(message);
+  streamView.node.appendChild(createSessionRecoveryActions({
+    document,
+    actions: [{ id: 'new-chat', label: t('session.legacy_new_chat'), run: startFreshBrowserDraft }],
+  }));
+  scrollMessageStreamToBottom();
+  setStatus('warn', t('session.foreign_source_title'), message, { translateTitle: false, translateDetail: false });
+  return true;
+}
+
+async function startFreshBrowserDraft() {
+  if (isBotModeEngaged()) {
+    openBotModeLeaveDialog();
+    return false;
+  }
+  try {
+    await beginHermesBrowserDraft();
+    await loadSessions({ quiet: true });
+    els.input?.focus?.({ preventScroll: true });
+    setStatus('ok', 'New Hermes Browser Extension draft', 'Saved when you send the first message.');
+    return true;
+  } catch (error) {
+    setStatus('error', 'Could not create session', error?.message || String(error), { translateDetail: false });
+    return false;
+  }
 }
 
 // A gateway still running pre-update code cannot be fixed from the panel's own
@@ -29004,7 +29006,7 @@ function offerManualSetup(reason = '') {
     onboardingFlow.render();
     return;
   }
-  openSettingsDialog({ pane: 'connections' });
+  openSettingsDialog({ pane: 'connections', field: 'apiKeyInput' });
 }
 
 async function connectApiWithPairing() {
@@ -29232,7 +29234,6 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
       return false;
     }
   }
-  if (!guardForeignSessionSend(userText, turnAttachments)) return false;
   const autoTitle = turnOptions.disableAutoTitle ? '' : autoTitleForCurrentTurn(userText);
   const turnRunControlGeneration = ++runControlGeneration;
   activeRunControl = beginRunControl({ transport: dashboardTransport ? 'dashboard-ws' : 'rest' });
@@ -30598,20 +30599,19 @@ async function consumePendingOpenSessionRequest() {
 }
 
 let testConnectionFlashTimer = null;
+let testConnectionTipText = '';
 
 function connectionTestButtons() {
   return [els.testConnectionButton, els.startupTestConnectionButton].filter(Boolean);
 }
 
-function setTestConnectionButtonLabel(label) {
+function setTestConnectionButtonLabel(state) {
   for (const button of connectionTestButtons()) {
     const target = button.querySelector('.settings-connection-test-label');
-    const nextLabel = button === els.startupTestConnectionButton && label === 'TEST'
-      ? 'TEST CONNECTION'
-      : label;
+    const nextLabel = t(testConnectionButtonLabelKey(state, { startup: button === els.startupTestConnectionButton }));
     if (target) target.textContent = nextLabel;
     else button.textContent = nextLabel;
-    if (button.dataset.tip) button.dataset.tip = nextLabel;
+    if (button.dataset.tip) button.dataset.tip = testConnectionTipText || nextLabel;
   }
 }
 
@@ -30637,23 +30637,46 @@ function setTestConnectionBusy(busy) {
     button.setAttribute('aria-busy', String(Boolean(busy)));
   }
   if (busy) {
-    setTestConnectionButtonLabel('TESTING');
+    setTestConnectionButtonLabel('testing');
     renderTestConnectionSignal('searching');
   }
 }
 
-function flashTestConnectionResult(ok) {
+function renderTestConnectionTip(text = '') {
+  testConnectionTipText = text;
+  if (els.testConnectionButton) els.testConnectionButton.title = text || t('ui.test.the.current.hermes.connection');
+  const startupButton = els.startupTestConnectionButton;
+  if (startupButton) {
+    if (text) startupButton.dataset.testConnectionResult = text;
+    else delete startupButton.dataset.testConnectionResult;
+  }
+  if (startupButton?.dataset.tip) startupButton.dataset.tip = text || t(testConnectionButtonLabelKey('idle', { startup: true }));
+  if (els.testConnectionAnnouncement) els.testConnectionAnnouncement.textContent = text;
+}
+
+function announceTestConnectionResult(ok, detail = '') {
+  const tip = testConnectionResultTip(ok, {
+    detail,
+    troubleshooting: ok ? '' : currentConnectionTroubleshooting(),
+    probeDetail: connectionProbeDetail,
+    fallback: translateUiText('Not connected to Hermes'),
+  });
+  renderTestConnectionTip(t(tip.key, tip.params));
+}
+
+function flashTestConnectionResult(ok, { detail = '', isCurrent = () => true } = {}) {
   clearTimeout(testConnectionFlashTimer);
   for (const button of connectionTestButtons()) {
     button.classList.remove('is-testing', 'success', 'error');
     button.classList.add(ok ? 'success' : 'error');
     button.setAttribute('aria-busy', 'false');
   }
-  setTestConnectionButtonLabel(ok ? 'ONLINE' : 'FAILED');
+  setTestConnectionButtonLabel('idle');
   renderTestConnectionSignal(ok ? 'strong' : 'lost');
+  if (isCurrent()) announceTestConnectionResult(ok, detail);
   testConnectionFlashTimer = setTimeout(() => {
     for (const button of connectionTestButtons()) button.classList.remove('success', 'error');
-    setTestConnectionButtonLabel('TEST');
+    setTestConnectionButtonLabel('idle');
     renderTestConnectionSignal();
   }, 2600);
 }
@@ -30661,12 +30684,14 @@ function flashTestConnectionResult(ok) {
 async function testConnection() {
   clearTimeout(testConnectionFlashTimer);
   for (const button of connectionTestButtons()) button.classList.remove('success', 'error');
+  const resultIsCurrent = settingsEditClock.start();
+  renderTestConnectionTip();
   setTestConnectionBusy(true);
   try {
     await saveSettingsFromForm();
   } catch (error) {
     setTestConnectionBusy(false);
-    flashTestConnectionResult(false);
+    flashTestConnectionResult(false, { detail: error?.message || String(error), isCurrent: resultIsCurrent });
     throw error;
   }
   const generation = connectionController.begin({
@@ -30681,17 +30706,23 @@ async function testConnection() {
   const action = connectionActionForSettings(settings);
   if (action === CONNECTION_ACTIONS.CLOUD_ACTIVE_TAB_ATTACH || action === CONNECTION_ACTIONS.REMOTE_DASHBOARD_ATTACH) {
     let connected = false;
+    let attachDetail = '';
     try {
       await connectTicketTransport({ cloud: action === CONNECTION_ACTIONS.CLOUD_ACTIVE_TAB_ATTACH });
       connected = isConnected();
+    } catch (error) {
+      attachDetail = error?.message || String(error);
+      throw error;
     } finally {
       setTestConnectionBusy(false);
-      flashTestConnectionResult(connected);
+      flashTestConnectionResult(connected, { detail: connected ? '' : attachDetail, isCurrent: resultIsCurrent });
     }
     return;
   }
   markConnectionProbe('connecting', normalizeGatewayUrl(settings.gatewayUrl));
   let ok = false;
+  let failureDetail = '';
+  let caughtDetail = '';
   try {
     if (isRemoteWsMode()) {
       // The dashboard's REST surface (including /api/status) is CORS-blocked
@@ -30767,6 +30798,21 @@ async function testConnection() {
         throw new Error(`${response.status}: ${text}`);
       }
     }
+    if (!dashboardAttached && hermesGatewayKey()) {
+      const keyProbe = await apiFetch('/v1/models', { method: 'GET', cache: 'no-store' }).catch(() => null);
+      if (!connectionController.isCurrent(generation)) return;
+      if (keyProbe && apiKeyProbeVerdict(keyProbe.status) === 'rejected') {
+        const dashboard = isRemoteMode() ? null : await activateLocalDashboardTransport({ timeoutMs: 5_000 });
+        if (dashboard) {
+          dashboardAttached = true;
+        } else {
+          failureDetail = t('settings.test.key_rejected', { status: keyProbe.status });
+          const keyError = new Error(`${keyProbe.status}: ${failureDetail}`);
+          keyError.httpStatus = keyProbe.status;
+          throw keyError;
+        }
+      }
+    }
     if (!dashboardAttached) {
       await loadGatewayCapabilities({ quiet: true, healthOk: true });
       if (!connectionController.isCurrent(generation)) return;
@@ -30777,12 +30823,13 @@ async function testConnection() {
         // pairing already ran the full canonical readiness cascade.
         await connectApiWithPairing();
         if (!isConnected()) {
+          const pairingDetail = 'Pairing was not completed. Approve the Hermes Browser Extension\'s request in the opened tab, then test again.';
           setTestConnectionBusy(false);
-          flashTestConnectionResult(false);
-          throw new Error('Pairing was not completed. Approve the Hermes Browser Extension\'s request in the opened tab, then test again.');
+          flashTestConnectionResult(false, { detail: translateUiText(pairingDetail), isCurrent: resultIsCurrent });
+          throw new Error(pairingDetail);
         }
         setTestConnectionBusy(false);
-        flashTestConnectionResult(true);
+        flashTestConnectionResult(true, { isCurrent: resultIsCurrent });
         return;
       }
     }
@@ -30805,12 +30852,9 @@ async function testConnection() {
     const originRefusal = dashboardAttached ? null : await probeApiOriginRefusal();
     if (!connectionController.isCurrent(generation)) return;
     if (originRefusal) {
-      setStatus(
-        'warn',
-        'Hermes will refuse messages from this browser',
-        `Hermes answers this browser's reads but refuses its messages: ${originRefusal.origin} is not in ${CORS_ORIGINS_SETTING}. Add this line to the Hermes .env file, then restart the gateway: ${originRefusal.envLine}`,
-        { translateDetail: false },
-      );
+      const refusalDetail = `Hermes answers this browser's reads but refuses its messages: ${originRefusal.origin} is not in ${CORS_ORIGINS_SETTING}. Add this line to the Hermes .env file, then restart the gateway: ${originRefusal.envLine}`;
+      setStatus('warn', 'Hermes will refuse messages from this browser', refusalDetail, { translateDetail: false });
+      failureDetail = refusalDetail;
     }
 
     settings = { ...settings, lastConnectionTestedAt: Date.now() };
@@ -30820,6 +30864,7 @@ async function testConnection() {
     // Reads work, but every message would be refused: not a green test.
     ok = !originRefusal;
   } catch (error) {
+    caughtDetail = error?.message || String(error);
     const diagnostic = classifyGatewayError(error, { url: normalizeGatewayUrl(settings.gatewayUrl) });
     if (!connectionController.transition(generation, CONNECTION_STATES.ERROR, { errorKind: diagnostic.kind })) return;
     if (error?.remoteDiagnostic && applyRemoteDiagnostic(error.remoteDiagnostic, { statusKind: 'error' })) {
@@ -30843,7 +30888,7 @@ async function testConnection() {
   } finally {
     if (connectionController.isCurrent(generation)) {
       setTestConnectionBusy(false);
-      flashTestConnectionResult(ok);
+      flashTestConnectionResult(ok, { detail: ok ? '' : failureDetail || currentConnectionTroubleshooting() || caughtDetail, isCurrent: resultIsCurrent });
     }
   }
 }
@@ -32298,7 +32343,6 @@ function bindEvents() {
   els.localDocumentDismissButton?.addEventListener('click', () => {
     dismissLocalDocumentApprovalNotice();
   });
-  els.sessionOwnershipNotice?.addEventListener('click', handleSessionOwnershipDecision);
   els.composer.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (activeGroupProjection) {
@@ -32383,7 +32427,6 @@ function bindEvents() {
     handleComposerDrop(event).catch((error) => addMessage('system', `Drop attach failed: ${error?.message || String(error)}`));
   });
   els.input.addEventListener('input', () => {
-    if (pendingForeignTurn?.fromComposer) dismissSessionOwnershipNotice();
     renderContextWindow();
     renderSkillSuggestions();
     updateComposerBusyState();

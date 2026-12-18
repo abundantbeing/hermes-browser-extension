@@ -1503,6 +1503,12 @@ body.startup-active .topbar {
 }
 .startup-actions [data-tip]:hover::after,
 .startup-actions [data-tip]:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+.startup-actions #startupTestConnectionButton[data-tip]::after {
+  width: max-content;
+  max-width: min(280px, calc(100vw - 96px));
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 body.startup-active .startup-actions #settingsButton {
   display: grid;
   place-items: center;
@@ -5541,6 +5547,27 @@ button.active-profile-indicator {
 #testConnectionButton:hover .settings-connection-test-icon,
 #testConnectionButton:focus-visible .settings-connection-test-icon { color: currentColor; opacity: 1; }
 .secondary { background: var(--hermes-paper); color: var(--hermes-ink); }
+.settings-connection-test-result {
+  display: none;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  margin-inline: -1px;
+}
+#testConnectionButton.success .settings-connection-test-icon,
+#testConnectionButton.error .settings-connection-test-icon,
+#startupTestConnectionButton.success svg[data-icon="cellular-signal-3"],
+#startupTestConnectionButton.error svg[data-icon="cellular-signal-3"] { display: none; }
+#testConnectionButton.success .settings-connection-test-result[data-icon="check"],
+#startupTestConnectionButton.success .settings-connection-test-result[data-icon="check"] { display: block; color: var(--hermes-accent, currentColor); }
+#testConnectionButton.error .settings-connection-test-result[data-icon="square-alert"],
+#startupTestConnectionButton.error .settings-connection-test-result[data-icon="square-alert"] { display: block; color: var(--hermes-danger, #ff6b6b); }
+:root[data-hermes-effective-mode="light"] #testConnectionButton.error .settings-connection-test-result,
+:root[data-hermes-effective-mode="light"] #startupTestConnectionButton.error .settings-connection-test-result { color: var(--hermes-danger, #b3261e); }
+#testConnectionButton:hover .settings-connection-test-result,
+#testConnectionButton:focus-visible .settings-connection-test-result,
+#startupTestConnectionButton:hover .settings-connection-test-result,
+#startupTestConnectionButton:focus-visible .settings-connection-test-result { color: currentColor; }
 #testConnectionButton.success {
   background: rgba(var(--hermes-accent-rgb), 0.18);
   color: var(--hermes-ink);
