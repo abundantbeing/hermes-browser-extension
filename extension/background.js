@@ -1041,11 +1041,11 @@ async function fetchDefaultTimedTextTranscript(videoId) {
   return { ok: false, reason: 'default_timedtext_unavailable', source: 'default-timedtext' };
 }
 
-async function fetchDomTranscript(tabId) {
+async function fetchDomTranscript(tabId, videoId) {
   if (!tabId) return { ok: false, reason: 'no_active_tab', source: 'page-dom' };
   try {
     return normalizeTranscriptPayload(
-      await browserApi.tabs.sendMessage(tabId, { type: 'HERMES_GET_YOUTUBE_TRANSCRIPT_DOM' }),
+      await browserApi.tabs.sendMessage(tabId, { type: 'HERMES_GET_YOUTUBE_TRANSCRIPT_DOM', videoId }),
       'page-dom',
     );
   } catch (error) {
@@ -1062,7 +1062,7 @@ async function getYoutubeTranscript({ videoId, tabId, provider = 'default' } = {
   const attempts = [];
   if (/^https?:\/\//i.test(mode)) attempts.push(() => fetchUserConfiguredTranscript(cleanVideoId, mode));
   attempts.push(() => fetchDefaultTimedTextTranscript(cleanVideoId));
-  attempts.push(() => fetchDomTranscript(tabId));
+  attempts.push(() => fetchDomTranscript(tabId, cleanVideoId));
 
   const failures = [];
   for (const attempt of attempts) {

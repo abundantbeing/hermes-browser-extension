@@ -360,8 +360,10 @@
     return null;
   }
 
-  function captionTracks() {
+  function captionTracks(videoId = '') {
     const response = youtubePlayerResponse();
+    const loaded = response?.videoDetails?.videoId || '';
+    if (videoId && loaded && loaded !== videoId) return [];
     return response?.captions?.playerCaptionsTracklistRenderer?.captionTracks || [];
   }
 
@@ -390,7 +392,7 @@
   }
 
   async function fetchCaptionTrack(videoId) {
-    const track = pickCaptionTrack(captionTracks());
+    const track = pickCaptionTrack(captionTracks(videoId));
     if (!track?.baseUrl) return { ok: false, reason: 'no_caption_tracks', source: 'page-dom' };
     const url = new URL(track.baseUrl);
     if (!url.searchParams.has('fmt')) url.searchParams.set('fmt', 'srv3');
