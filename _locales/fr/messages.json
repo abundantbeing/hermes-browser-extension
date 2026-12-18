@@ -1567,6 +1567,10 @@
     "message": "En attente",
     "description": "Runtime interface message browser_control.state_waiting"
   },
+  "runtime_browser_control_status_caption": {
+    "message": "État",
+    "description": "Runtime interface message browser_control.status_caption"
+  },
   "runtime_browser_control_status_on": {
     "message": "Activé",
     "description": "Runtime interface message browser_control.status_on"
@@ -4166,6 +4170,18 @@
   "runtime_session_origin_refused_title": {
     "message": "Hermes refused this browser origin",
     "description": "Runtime interface message session.origin_refused_title"
+  },
+  "runtime_session_read_only_detail": {
+    "message": "Hermes n'accepte de nouveaux messages dans cette conversation que depuis {source}. Vous pouvez la lire ici, ou démarrer une nouvelle conversation pour continuer dans le panneau.",
+    "description": "Runtime interface message session.read_only_detail"
+  },
+  "runtime_session_read_only_kicker": {
+    "message": "LECTURE SEULE ICI",
+    "description": "Runtime interface message session.read_only_kicker"
+  },
+  "runtime_session_read_only_title": {
+    "message": "Commencée dans {source}",
+    "description": "Runtime interface message session.read_only_title"
   },
   "runtime_session_rename_named": {
     "message": "Renommer la session {title}",

@@ -1567,6 +1567,10 @@
     "message": "प्रतीक्षारत",
     "description": "Runtime interface message browser_control.state_waiting"
   },
+  "runtime_browser_control_status_caption": {
+    "message": "स्थिति",
+    "description": "Runtime interface message browser_control.status_caption"
+  },
   "runtime_browser_control_status_on": {
     "message": "चालू",
     "description": "Runtime interface message browser_control.status_on"
@@ -4166,6 +4170,18 @@
   "runtime_session_origin_refused_title": {
     "message": "Hermes refused this browser origin",
     "description": "Runtime interface message session.origin_refused_title"
+  },
+  "runtime_session_read_only_detail": {
+    "message": "Hermes इस चैट में नए संदेश केवल {source} से लेता है। आप इसे यहाँ पढ़ सकते हैं, या पैनल में आगे बढ़ने के लिए नई चैट शुरू कर सकते हैं।",
+    "description": "Runtime interface message session.read_only_detail"
+  },
+  "runtime_session_read_only_kicker": {
+    "message": "यहाँ केवल पढ़ने के लिए",
+    "description": "Runtime interface message session.read_only_kicker"
+  },
+  "runtime_session_read_only_title": {
+    "message": "{source} में शुरू हुई",
+    "description": "Runtime interface message session.read_only_title"
   },
   "runtime_session_rename_named": {
     "message": "सत्र {title} का नाम बदलें",

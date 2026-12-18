@@ -1567,6 +1567,10 @@
     "message": "กำลังรอ",
     "description": "Runtime interface message browser_control.state_waiting"
   },
+  "runtime_browser_control_status_caption": {
+    "message": "สถานะ",
+    "description": "Runtime interface message browser_control.status_caption"
+  },
   "runtime_browser_control_status_on": {
     "message": "เปิด",
     "description": "Runtime interface message browser_control.status_on"
@@ -4166,6 +4170,18 @@
   "runtime_session_origin_refused_title": {
     "message": "Hermes refused this browser origin",
     "description": "Runtime interface message session.origin_refused_title"
+  },
+  "runtime_session_read_only_detail": {
+    "message": "Hermes รับข้อความใหม่ในแชตนี้จาก {source} เท่านั้น คุณอ่านได้ที่นี่ หรือเริ่มแชตใหม่เพื่อคุยต่อในแผง",
+    "description": "Runtime interface message session.read_only_detail"
+  },
+  "runtime_session_read_only_kicker": {
+    "message": "อ่านได้อย่างเดียวที่นี่",
+    "description": "Runtime interface message session.read_only_kicker"
+  },
+  "runtime_session_read_only_title": {
+    "message": "เริ่มใน {source}",
+    "description": "Runtime interface message session.read_only_title"
   },
   "runtime_session_rename_named": {
     "message": "เปลี่ยนชื่อเซสชัน {title}",

@@ -1567,6 +1567,10 @@
     "message": "Waiting",
     "description": "Runtime interface message browser_control.state_waiting"
   },
+  "runtime_browser_control_status_caption": {
+    "message": "Status",
+    "description": "Runtime interface message browser_control.status_caption"
+  },
   "runtime_browser_control_status_on": {
     "message": "On",
     "description": "Runtime interface message browser_control.status_on"
@@ -4166,6 +4170,18 @@
   "runtime_session_origin_refused_title": {
     "message": "Hermes refused this browser origin",
     "description": "Runtime interface message session.origin_refused_title"
+  },
+  "runtime_session_read_only_detail": {
+    "message": "Hermes takes new messages in this chat only from {source}. You can read it here, or start a new chat to keep going in the panel.",
+    "description": "Runtime interface message session.read_only_detail"
+  },
+  "runtime_session_read_only_kicker": {
+    "message": "READ ONLY HERE",
+    "description": "Runtime interface message session.read_only_kicker"
+  },
+  "runtime_session_read_only_title": {
+    "message": "Started in {source}",
+    "description": "Runtime interface message session.read_only_title"
   },
   "runtime_session_rename_named": {
     "message": "Rename session {title}",
