@@ -246,3 +246,46 @@ test('closing a PDF frees the blob URL the frame was showing', async () => {
   assert.deepEqual(ctx.urls.revoked, ['blob:x']);
   assert.equal(ctx.preview.element.isConnected, false);
 });
+
+test('a video plays in the panel with its controls, typed as a video, and its URL is freed on close', async () => {
+  const dom = new JSDOM('<!doctype html><html><body></body></html>');
+  globalThis.Blob = dom.window.Blob;
+  const made = [];
+  const revoked = [];
+  const preview = createFilePreview({
+    documentRef: dom.window.document,
+    plan: artifactActionPlan('/home/example/clip.mp4', { readable: true }),
+    size: 40 * 1024 * 1024,
+    load: async () => ({ blob: new dom.window.Blob(['frames'], { type: 'application/octet-stream' }) }),
+    createObjectUrl: (blob) => { made.push(blob.type); return 'blob:clip'; },
+    revokeObjectUrl: (url) => revoked.push(url),
+  });
+  dom.window.document.body.append(preview.element);
+  assert.equal(await preview.ready, 'ready');
+  const video = preview.element.querySelector('video.file-preview-media');
+  assert.ok(video);
+  assert.equal(video.controls, true);
+  assert.equal(video.getAttribute('src'), 'blob:clip');
+  assert.deepEqual(made, ['video/mp4']);
+  preview.close();
+  assert.deepEqual(revoked, ['blob:clip']);
+});
+
+test('an audio file plays in the panel, and one the browser cannot play says so', async () => {
+  const dom = new JSDOM('<!doctype html><html><body></body></html>');
+  globalThis.Blob = dom.window.Blob;
+  const preview = createFilePreview({
+    documentRef: dom.window.document,
+    plan: artifactActionPlan('/home/example/memo.mp3', { readable: true }),
+    load: async () => ({ blob: new dom.window.Blob(['sound'], { type: 'audio/mpeg' }) }),
+    createObjectUrl: () => 'blob:memo',
+    revokeObjectUrl: () => {},
+  });
+  dom.window.document.body.append(preview.element);
+  assert.equal(await preview.ready, 'ready');
+  const audio = preview.element.querySelector('audio.file-preview-media');
+  assert.equal(audio.controls, true);
+  audio.dispatchEvent(new dom.window.Event('error'));
+  assert.equal(preview.element.dataset.previewState, 'failed');
+  assert.equal(preview.element.querySelector('.file-preview-status').textContent, 'Could not show this file.');
+});

@@ -26,13 +26,14 @@ test('split view tiles this window and the file window with the windows API, and
   assert.match(sidepanel, /async function artifactBlobUrlFor\(plan\) \{[\s\S]*?scheduleArtifactBlobRevoke\(result\.url\);\s*return result\.url;\s*\}/);
 });
 
-test('only a PDF the panel itself holds is framed, and media stays as it was', () => {
+test('only a PDF the panel itself holds is framed, and only media the panel itself holds plays', () => {
   const csp = manifest.content_security_policy.extension_pages;
   assert.match(csp, /frame-src http:\/\/127\.0\.0\.1:\* http:\/\/localhost:\* blob:;/);
-  assert.match(csp, /media-src 'self';/);
+  assert.match(csp, /media-src 'self' blob:;/);
   const source = readFileSync(new URL('../extension/lib/file-preview.mjs', import.meta.url), 'utf8');
   assert.equal((source.match(/make\('iframe'/g) || []).length, 1);
   assert.match(source, /if \(mode === 'pdf'\) \{\s*const frame = make\('iframe', 'file-preview-frame'\);/);
+  assert.match(source, /\} else if \(mode === 'media'\) \{\s*const player = make\(plan\?\.kind === 'audio' \? 'audio' : 'video', 'file-preview-media'\);/);
   assert.doesNotMatch(source, /<embed|<object|createElement\('(?:audio|video)'\)/);
 });
 
