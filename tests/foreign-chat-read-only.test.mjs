@@ -65,3 +65,11 @@ test('a refusal is remembered per gateway, and the composer refuses before sendi
   const html = readFileSync(new URL('../extension/sidepanel.html', import.meta.url), 'utf8');
   assert.match(html, /id="foreignChatNotice"[^>]*hidden/);
 });
+
+test('leaving a read-only chat gives dictation back', () => {
+  const panel = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
+  const start = panel.indexOf('function updateComposerBusyState(');
+  const body = panel.slice(start, panel.indexOf('\n}\n', start));
+  assert.match(body, /if \(foreignSource\) \{[\s\S]*?els\.voiceButton[\s\S]*?voiceLockedByReadOnlyChat = true;/);
+  assert.match(body, /else if \(voiceLockedByReadOnlyChat\) \{\s*voiceLockedByReadOnlyChat = false;\s*if \(!startupBlocking\) updateVoiceButtonState\(\);/);
+});
