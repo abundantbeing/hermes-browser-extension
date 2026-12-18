@@ -98,3 +98,12 @@ test('the Hermes version comes from the health check when capabilities leave it 
   context.settings.gatewayUrl = 'http://127.0.0.1:9999';
   assert.equal(context.version(), '', 'another gateway never borrows the version');
 });
+
+test('opening a chat or loading the chat list shows the read-only notice straight away', () => {
+  const panel = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
+  const open = panel.slice(panel.indexOf('async function openHermesSession('));
+  const openBody = open.slice(0, open.indexOf('\n}\n'));
+  assert.match(openBody, /updateComposerBusyState\(\);\n  return true;$/);
+  const list = panel.slice(panel.indexOf('async function loadSessionsOverRest('));
+  assert.match(list.slice(0, list.indexOf('\n}\n')), /renderSessionMenu\(\);\n    updateComposerBusyState\(\);/);
+});
