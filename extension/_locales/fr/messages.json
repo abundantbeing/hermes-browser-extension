@@ -1280,12 +1280,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Autoriser les tâches de ce profil Hermes local, y compris celles des applications de messagerie, à ouvrir et à contrôler leurs propres groupes d’onglets Chrome sans les rattacher.",
+    "message": "Autorise une seule conversation Hermes de ce profil local à ouvrir et contrôler son propre groupe d’onglets Chrome sans Attach. La première conversation qui l’utilise le garde jusqu’à sa fin ou jusqu’à ce que vous désactiviez cette option.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Onglets de tâches en arrière-plan",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "Utilisé par une conversation Hermes. Les autres conversations sont refusées jusqu’à sa fin ou jusqu’à ce que vous désactiviez cette option.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "Impossible d’enregistrer l’autorisation du navigateur en arrière-plan.",
@@ -1554,6 +1558,10 @@
   "runtime_browser_control_state_waiting": {
     "message": "En attente",
     "description": "Runtime interface message browser_control.state_waiting"
+  },
+  "runtime_browser_control_status_caption": {
+    "message": "État",
+    "description": "Runtime interface message browser_control.status_caption"
   },
   "runtime_browser_control_status_on": {
     "message": "Activé",
@@ -4154,6 +4162,18 @@
   "runtime_session_origin_refused_title": {
     "message": "Hermes refused this browser origin",
     "description": "Runtime interface message session.origin_refused_title"
+  },
+  "runtime_session_read_only_detail": {
+    "message": "Hermes n'accepte de nouveaux messages dans cette conversation que depuis {source}. Vous pouvez la lire ici, ou démarrer une nouvelle conversation pour continuer dans le panneau.",
+    "description": "Runtime interface message session.read_only_detail"
+  },
+  "runtime_session_read_only_kicker": {
+    "message": "LECTURE SEULE ICI",
+    "description": "Runtime interface message session.read_only_kicker"
+  },
+  "runtime_session_read_only_title": {
+    "message": "Commencée dans {source}",
+    "description": "Runtime interface message session.read_only_title"
   },
   "runtime_session_rename_named": {
     "message": "Renommer la session {title}",

@@ -1280,12 +1280,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Zezwól zadaniom tego lokalnego profilu Hermes, w tym zadaniom z komunikatorów, otwierać i obsługiwać własne grupy kart Chrome bez dołączania.",
+    "message": "Pozwól jednemu czatowi Hermes w tym lokalnym profilu otwierać i obsługiwać własną grupę kart Chrome bez Attach. Pierwszy czat, który z tego skorzysta, zachowuje to do swojego zakończenia lub do wyłączenia tej opcji.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Karty zadań w tle",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "Używane przez jeden czat Hermes. Inne czaty są odrzucane, dopóki się nie zakończy lub nie wyłączysz tej opcji.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "Nie udało się zapisać uprawnienia do pracy przeglądarki w tle.",
@@ -1554,6 +1558,10 @@
   "runtime_browser_control_state_waiting": {
     "message": "Oczekuje",
     "description": "Runtime interface message browser_control.state_waiting"
+  },
+  "runtime_browser_control_status_caption": {
+    "message": "Stan",
+    "description": "Runtime interface message browser_control.status_caption"
   },
   "runtime_browser_control_status_on": {
     "message": "Włączone",
@@ -4154,6 +4162,18 @@
   "runtime_session_origin_refused_title": {
     "message": "Hermes refused this browser origin",
     "description": "Runtime interface message session.origin_refused_title"
+  },
+  "runtime_session_read_only_detail": {
+    "message": "Hermes przyjmuje nowe wiadomości w tym czacie tylko z {source}. Możesz go tu czytać albo zacząć nowy czat, aby kontynuować w panelu.",
+    "description": "Runtime interface message session.read_only_detail"
+  },
+  "runtime_session_read_only_kicker": {
+    "message": "TU TYLKO DO ODCZYTU",
+    "description": "Runtime interface message session.read_only_kicker"
+  },
+  "runtime_session_read_only_title": {
+    "message": "Rozpoczęty w {source}",
+    "description": "Runtime interface message session.read_only_title"
   },
   "runtime_session_rename_named": {
     "message": "Zmień nazwę sesji {title}",

@@ -470,6 +470,16 @@
           </div>
           <div id="contextScopeMenu" class="context-scope-menu" hidden></div>
           <section id="agentPromptCard" class="agent-prompt-card" role="group" aria-live="polite" hidden></section>
+          <section id="foreignChatNotice" class="session-ownership-notice" aria-live="polite" hidden>
+            <div class="session-ownership-copy">
+              <span class="session-ownership-kicker" data-i18n="session.read_only_kicker">READ ONLY HERE</span>
+              <strong id="foreignChatNoticeTitle"></strong>
+              <span id="foreignChatNoticeDetail"></span>
+            </div>
+            <div class="session-ownership-actions">
+              <button id="foreignChatNewChatButton" type="button" data-i18n="session.legacy_new_chat">Start a new chat</button>
+            </div>
+          </section>
           <section id="localDocumentApprovalNotice" class="session-ownership-notice" aria-live="polite" hidden>
             <div class="session-ownership-copy">
               <span class="session-ownership-kicker" data-i18n="ui.local_document_access">LOCAL DOCUMENT ACCESS</span>
@@ -1386,7 +1396,7 @@
               <span class="browser-control-kicker" data-i18n="browser_control.kicker">HERMES CONTROL</span>
               <div class="browser-control-title-row">
                 <h5 id="browserControlTitle" data-i18n="browser_control.title">Hermes Control</h5>
-                <span id="browserControlState" class="browser-control-state">OFF</span>
+                <span class="browser-control-status"><span class="browser-control-status-caption" data-i18n="browser_control.status_caption">Status</span><span id="browserControlState" class="browser-control-state">OFF</span></span>
               </div>
               <p id="browserControlCardDetail" data-i18n-runtime data-i18n="browser_control.off_detail">Hermes can read approved context but cannot operate tabs.</p>
             </div>

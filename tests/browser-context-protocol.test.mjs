@@ -446,3 +446,18 @@ test('page text cannot close the untrusted-context block or forge a user request
   assert.match(prompt, /USER_REQUEST_START\nSummarize this\nUSER_REQUEST_END/);
   assert.match(prompt, /UNTRUSTED_BROWSER_CONTEXT_END$/);
 });
+
+test('a failed transcript sends its reasons with every secret removed', () => {
+  const failure = { ok: false, reason: 'custom:api_key=sample-secret; page-dom:token=another-secret; page-transcript:no_transcript_panel' };
+  const envelope = buildBrowserTurnEnvelope({
+    humanInput: 'Summarize the video.',
+    activeTab: { id: 1, active: true, title: 'A video', url: 'https://www.youtube.com/watch?v=abc123def45' },
+    tabs: [{ id: 1, active: true, title: 'A video', url: 'https://www.youtube.com/watch?v=abc123def45' }],
+    pageContext: { text: 'page', youtubeTranscript: failure },
+    settings: BASE_SETTINGS,
+  });
+  const sent = JSON.stringify(envelope);
+  assert.doesNotMatch(sent, /sample-secret|another-secret/);
+  assert.match(sent, /transcript unavailable: custom:api_key=\[REDACTED_SECRET\]/);
+  assert.match(sent, /page-transcript:no_transcript_panel/);
+});

@@ -713,7 +713,7 @@ function manifestList(manifest, key) {
 test('plugin.yaml, register(), the bundled skill and install.md all list the same tools', () => {
   const manifest = readFileSync('companion-plugin/plugin.yaml', 'utf8');
   assert.deepEqual(manifestList(manifest, 'provides_tools'), COMPANION_TOOLS);
-  assert.deepEqual(manifestList(manifest, 'provides_hooks'), ['pre_llm_call', 'pre_tool_call', 'post_tool_call']);
+  assert.deepEqual(manifestList(manifest, 'provides_hooks'), ['pre_llm_call', 'pre_tool_call', 'post_tool_call', 'on_session_finalize', 'on_session_reset', 'on_session_delete']);
 
   const registered = JSON.parse(runPluginPython(`${harness}
 module, _hooks, _tools, _store = load_plugin()
@@ -733,7 +733,7 @@ module.register(ctx)
 print(json.dumps({"tools": ctx.tools, "hooks": ctx.hooks}))
 `));
   assert.deepEqual(registered.tools, COMPANION_TOOLS);
-  assert.deepEqual(registered.hooks, ['pre_llm_call', 'pre_tool_call', 'post_tool_call']);
+  assert.deepEqual(registered.hooks, ['pre_llm_call', 'pre_tool_call', 'post_tool_call', 'on_session_finalize', 'on_session_reset', 'on_session_delete']);
 
   const skill = readFileSync('companion-plugin/skills/hermes-browser-extension/SKILL.md', 'utf8');
   const install = readFileSync('companion-plugin/install.md', 'utf8');
