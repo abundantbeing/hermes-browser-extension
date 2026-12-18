@@ -95,7 +95,7 @@ Hermes Control lets Hermes operate a tab you attach. It is opt-in and off until 
 - **The attached tab is announced to the model.** Each turn tells Hermes the tab is ready and lists its interactive elements with refs, so the first click works without a separate snapshot or navigate step.
 - **Every action returns the updated page.** Click, type, scroll, and navigate give back a compact, redacted view of the page with fresh refs, so Hermes can chain steps.
 - **One debugger session per attached tab.** Chrome shows its debugging banner while a tab is attached. The session detaches when you detach the tab, pause or turn off control, or after 60 seconds without a command.
-- **Approvals still gate risky actions.** Actions that may change the page or tab set (click, type, fill, select, navigate, or opening or grouping tabs) wait for your approval, as do other consequential or privileged actions. Restricted pages and sensitive fields stay blocked.
+- **Approvals still gate risky actions.** Actions that may change the page or tab set (click, type, fill, select, navigate, or opening or grouping tabs) wait for your approval, as do other consequential or privileged actions. Restricted pages and sensitive fields stay blocked. **YOLO mode** (off by default, on the Hermes Control card in Settings > Permissions & Control) skips the card for those ordinary steps until the browser closes; submit, send, pay, confirm, order and delete buttons, Enter, paste, tab switches, dialogs and privileged actions still ask, and sensitive fields stay blocked. See [guides/security.md](./guides/security.md).
 - **Frames are read and judged again at action time.** Hermes can reach controls inside same-site frames of an attached page, such as a live chat box. A frame on a restricted page is never read, and a click, type or hover is refused if the frame it would land in has moved to a restricted address since the page was read or is covered by one. Frames from another site, which Chrome runs in their own process, are not read or acted on.
 
 ## Quick start
@@ -140,7 +140,7 @@ On Windows:
 - PowerShell has no `openssl`. The [connection guide](./guides/connection-guide.md#step-1-give-hermes-an-api-key) has a PowerShell line that makes a key.
 - `Copy_Hermes_Browser_API_Key.cmd` in this repository copies the saved key to the clipboard.
 
-You do not need to add the extension to `API_SERVER_CORS_ORIGINS`. Hermes refuses requests that carry an `Origin` header it doesn't list, and the extension removes that header from its own requests to your gateway.
+You do not need to add the extension to `API_SERVER_CORS_ORIGINS`. Hermes refuses requests that carry an `Origin` header it doesn't list, and the extension removes that header from its own requests to your gateway. Hermes Control is the exception: its socket is a WebSocket, and Chrome does not apply the extension's header rule to a WebSocket handshake, so the socket always carries the extension's `chrome-extension://<id>` origin. Until Hermes accepts that socket without it, Control needs the origin in `API_SERVER_CORS_ORIGINS`. Chat, page context and sessions work without it; if you turn on Hermes Control, add the extension's origin (the panel says to add it when the Control socket is refused; **Settings > About & Diagnostics > Copy Diagnostics** lists it as **Extension origin**) and restart the gateway.
 
 ### 2. Install the extension
 
@@ -346,7 +346,7 @@ The speaker button beside Copy reads the finished reply aloud when you press it.
 
 ### Filing a support issue
 
-Open Settings → **Support diagnostics** → **Copy Diagnostics** and paste the report into the GitHub issue or support thread.
+Open Settings → **About & Diagnostics** → **Copy Diagnostics** and paste the report into the GitHub issue or support thread.
 
 The copied block includes version/build, browser family, gateway origin, connection state, each capability's state, source, age and reason, selected model/provider, context mode, extractor mode, last visible error, and a bounded gateway failure classification when available. It intentionally excludes API keys, bearer tokens, cookies, page text, selected text, tab titles, raw tracebacks, local paths, and full tab URLs.
 

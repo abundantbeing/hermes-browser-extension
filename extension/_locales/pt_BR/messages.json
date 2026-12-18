@@ -1539,6 +1539,10 @@
     "message": "Mostrar a aba que o Hermes está usando",
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "A conexão do Control foi fechada antes de abrir (código 1006). Uma possível causa: o Hermes recusou a conexão do Control. Adicione a origem desta extensão a API_SERVER_CORS_ORIGINS no .env do Hermes e reinicie o gateway. Verifique os logs do gateway antes de alterar a configuração. Settings > About & Diagnostics > Copy Diagnostics mostra a origem.",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
+  },
   "runtime_browser_control_state_active": {
     "message": "Ativo",
     "description": "Runtime interface message browser_control.state_active"
@@ -9410,5 +9414,65 @@
   "runtime_webapp_try_again": {
     "message": "Verificar novamente",
     "description": "Runtime interface message webapp.try_again"
+  },
+  "runtime_yolo_badge_title": {
+    "message": "Modo YOLO do Hermes ligado: etapas comuns rodam sem perguntar.",
+    "description": "Runtime interface message yolo.badge_title"
+  },
+  "runtime_yolo_chip": {
+    "message": "YOLO",
+    "description": "Runtime interface message yolo.chip"
+  },
+  "runtime_yolo_chip_title": {
+    "message": "O modo YOLO está ligado. Clique para desligar.",
+    "description": "Runtime interface message yolo.chip_title"
+  },
+  "runtime_yolo_dialog_go": {
+    "message": "Bora YOLO",
+    "description": "Runtime interface message yolo.dialog_go"
+  },
+  "runtime_yolo_dialog_skips": {
+    "message": "Sem cartão de aprovação para cliques, digitação, preenchimento de campos, escolha de opções, abertura de páginas, novas abas, grupos de abas e arrastes.",
+    "description": "Runtime interface message yolo.dialog_skips"
+  },
+  "runtime_yolo_dialog_still": {
+    "message": "Continua perguntando para botões de enviar, submeter, pagar ou excluir, Enter, colar, trocar ou fechar abas, diálogos, uploads e ferramentas de desenvolvedor. Campos de senha, cartão e código continuam bloqueados.",
+    "description": "Runtime interface message yolo.dialog_still"
+  },
+  "runtime_yolo_dialog_title": {
+    "message": "Ativar o modo YOLO?",
+    "description": "Runtime interface message yolo.dialog_title"
+  },
+  "runtime_yolo_help": {
+    "message": "O Hermes clica, digita, preenche, escolhe opções e abre páginas e abas sem perguntar. Envios, pagamentos, colar, diálogos e campos sensíveis continuam perguntando ou ficam bloqueados.",
+    "description": "Runtime interface message yolo.help"
+  },
+  "runtime_yolo_kicker": {
+    "message": "MODO YOLO",
+    "description": "Runtime interface message yolo.kicker"
+  },
+  "runtime_yolo_label": {
+    "message": "Pular aprovações em etapas comuns",
+    "description": "Runtime interface message yolo.label"
+  },
+  "runtime_yolo_resets": {
+    "message": "Desliga sozinho quando o navegador fecha.",
+    "description": "Runtime interface message yolo.resets"
+  },
+  "runtime_yolo_save_error": {
+    "message": "Não foi possível alterar o modo YOLO.",
+    "description": "Runtime interface message yolo.save_error"
+  },
+  "runtime_yolo_state_off": {
+    "message": "DESLIGADO",
+    "description": "Runtime interface message yolo.state_off"
+  },
+  "runtime_yolo_state_on": {
+    "message": "LIGADO",
+    "description": "Runtime interface message yolo.state_on"
+  },
+  "runtime_yolo_warning": {
+    "message": "O texto da página pode tentar conduzir o Hermes (injeção de prompt). Ative só enquanto o Hermes trabalha em sites em que você confia.",
+    "description": "Runtime interface message yolo.warning"
   }
 }

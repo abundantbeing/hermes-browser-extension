@@ -250,3 +250,10 @@ test('the permission docs say what the network rules do', async () => {
   const security = await readFile(new URL('../SECURITY.md', import.meta.url), 'utf8');
   assert.doesNotMatch(security, /currently installs no active rules/);
 });
+
+test('the origin rule never lists websocket: Chrome ignores modifyHeaders on a WebSocket handshake', () => {
+  const [rule] = gatewayOriginRules({ gatewayUrl: 'http://127.0.0.1:8642', connectionTransport: 'local-api', extensionHost: HOST });
+  assert.deepEqual(rule.condition.resourceTypes, ['xmlhttprequest']);
+  const draft = draftOriginRule({ gatewayUrl: 'http://127.0.0.1:8642', extensionHost: HOST, marker: 'abcdef123456' });
+  assert.deepEqual(draft.condition.resourceTypes, ['xmlhttprequest']);
+});
