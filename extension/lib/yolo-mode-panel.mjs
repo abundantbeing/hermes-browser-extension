@@ -46,12 +46,17 @@ export function createYoloModePanel({
   async function set(next) {
     busy = true;
     render();
+    const seen = revision;
     try {
-      on = await writeYoloMode(storageSession, next === true);
-      revision += 1;
+      const written = await writeYoloMode(storageSession, next === true);
+      if (seen === revision) {
+        on = written;
+        revision += 1;
+      }
       if (ui.status) ui.status.textContent = '';
     } catch {
-      on = await readYoloMode(storageSession);
+      const stored = await readYoloMode(storageSession);
+      if (seen === revision) on = stored;
       if (ui.status) ui.status.textContent = translate('yolo.save_error');
     } finally {
       busy = false;

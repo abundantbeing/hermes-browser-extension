@@ -198,3 +198,56 @@ test('a slow first read never overwrites a newer YOLO change', async () => {
   assert.equal(panel.isOn(), false, 'the stale true from the first read is dropped');
   assert.equal(document.getElementById('yoloModeChip').hidden, true);
 });
+
+test('a slow off write never hides YOLO mode that another panel turned on meanwhile', async () => {
+  const { document } = parseHTML(html);
+  const session = sessionArea({ [YOLO_MODE_STORAGE_KEY]: true });
+  let release;
+  const held = new Promise((resolve) => { release = resolve; });
+  const realRemove = session.area.remove;
+  session.area.remove = async (key) => { await realRemove(key); await held; };
+  const panel = createYoloModePanel({ root: document, storageSession: session.area, storageEvents: session.events });
+  await flush();
+  assert.equal(panel.isOn(), true);
+  const off = panel.turnOff();
+  await flush();
+  assert.equal(session.area.data[YOLO_MODE_STORAGE_KEY], undefined);
+  await session.area.set({ [YOLO_MODE_STORAGE_KEY]: true });
+  assert.equal(panel.isOn(), true, 'the newer on event shows YOLO mode on');
+  release();
+  await off;
+  await flush();
+  assert.equal(session.area.data[YOLO_MODE_STORAGE_KEY], true, 'session storage stays on');
+  assert.equal(panel.isOn(), true, 'the older off write does not render the panel off');
+  assert.equal(document.getElementById('yoloModeChip').hidden, false, 'the turn-off chip stays visible');
+  assert.equal(document.getElementById('yoloModeInput').checked, true);
+});
+
+test('a slow failed write never hides YOLO mode that another panel turned on meanwhile', async () => {
+  const { document } = parseHTML(html);
+  const session = sessionArea({ [YOLO_MODE_STORAGE_KEY]: true });
+  let releaseWrite;
+  let releaseRead;
+  const heldWrite = new Promise((resolve) => { releaseWrite = resolve; });
+  const heldRead = new Promise((resolve) => { releaseRead = resolve; });
+  const realGet = session.area.get;
+  session.area.remove = async () => { await heldWrite; throw new Error('quota'); };
+  session.area.get = async (key) => { const value = await realGet(key); await heldRead; return value; };
+  const panel = createYoloModePanel({ root: document, storageSession: session.area, storageEvents: session.events });
+  releaseRead();
+  await flush();
+  assert.equal(panel.isOn(), true);
+  let releaseStaleRead;
+  const heldStaleRead = new Promise((resolve) => { releaseStaleRead = resolve; });
+  session.area.get = async () => { await heldStaleRead; return {}; };
+  const off = panel.turnOff();
+  releaseWrite();
+  await flush();
+  session.emit({ [YOLO_MODE_STORAGE_KEY]: { newValue: true } }, 'session');
+  assert.equal(panel.isOn(), true);
+  releaseStaleRead();
+  await off;
+  await flush();
+  assert.equal(panel.isOn(), true, 'the stale read after the failed write is dropped');
+  assert.equal(document.getElementById('yoloModeChip').hidden, false);
+});
