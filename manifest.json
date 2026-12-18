@@ -1,0 +1,123 @@
+{
+  "manifest_version": 3,
+  "default_locale": "en",
+  "name": "__MSG_extensionName__",
+  "short_name": "__MSG_extensionShortName__",
+  "version": "0.4.2",
+  "description": "__MSG_extensionDescription__",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "extension/assets/icons/icon-16.png",
+    "32": "extension/assets/icons/icon-32.png",
+    "48": "extension/assets/icons/icon-48.png",
+    "128": "extension/assets/icons/icon-128.png"
+  },
+  "permissions": [
+    "activeTab",
+    "alarms",
+    "contextMenus",
+    "debugger",
+    "downloads",
+    "offscreen",
+    "scripting",
+    "sidePanel",
+    "storage",
+    "unlimitedStorage",
+    "tabs",
+    "tabGroups"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "http://localhost/*",
+    "http://*/*",
+    "https://*/*",
+    "file:///*"
+  ],
+  "action": {
+      "default_title": "__MSG_openExtension__",
+      "default_icon": {
+        "16": "extension/assets/icons/icon-16.png",
+        "32": "extension/assets/icons/icon-32.png",
+        "48": "extension/assets/icons/icon-48.png",
+        "128": "extension/assets/icons/icon-128.png"
+      }
+    },
+  "background": {
+    "service_worker": "extension/background.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "extension/sidepanel.html"
+  },
+  "sidebar_action": {
+    "default_icon": {
+      "16": "extension/assets/icons/icon-16.png",
+      "32": "extension/assets/icons/icon-32.png",
+      "48": "extension/assets/icons/icon-48.png",
+      "128": "extension/assets/icons/icon-128.png"
+    },
+    "default_title": "__MSG_extensionName__",
+    "default_panel": "extension/sidepanel.html"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+H",
+        "mac": "Alt+H"
+      },
+      "description": "__MSG_openExtension__"
+    },
+    "_execute_sidebar_action": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+H",
+        "mac": "Command+Shift+H"
+      },
+      "description": "__MSG_openSidebar__"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1/*",
+        "http://localhost/*"
+      ],
+      "include_globs": [
+        "*/webapp/launch*",
+        "*/webapp/window*"
+      ],
+      "css": [
+        "extension/hermes-web-launch.css"
+      ],
+      "js": [
+        "extension/lib/browser-api-global.js",
+        "extension/hermes-web-launch.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "extension/assets/img/hermes-browser-extension-icon-box-white.png",
+        "extension/assets/img/hermes-browser-extension-icon-ink.png"
+      ],
+      "matches": [
+        "http://*/*",
+        "https://*/*",
+        "file:///*"
+      ]
+    },
+    {
+      "resources": [
+        "extension/hermes-web-opening.html"
+      ],
+      "matches": [
+        "http://127.0.0.1/*",
+        "http://localhost/*"
+      ]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src http://127.0.0.1:* http://localhost:*; img-src 'self' data: blob:; media-src 'self'; connect-src http: https: wss: ws://127.0.0.1:* ws://localhost:*;"
+  }
+}

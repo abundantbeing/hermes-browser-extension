@@ -1,0 +1,3102 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { createServer } from 'node:http';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import process from 'node:process';
+
+import { crc32 } from '../extension/lib/vsix-theme-extractor.mjs';
+import { assistClick, assistClickWhenVisible, assistEvaluate } from './e2e-assist-driver.mjs';
+import { ensureExtensionStartupPage, killProcessTree, resolveChromeExecutable, launchChrome } from './e2e-chrome-env.mjs';
+import { AGENT_THEME_END, AGENT_THEME_START } from '../extension/lib/agent-theme-authoring.mjs';
+import { HERMES_CONTEXT_SOURCE_URL } from '../extension/lib/hermes-context-sync.mjs';
+import { HERMES_CANONICAL_MODEL_CATALOG_URL, NOUS_LIVE_MODEL_CATALOG_URL } from '../extension/lib/model-discovery.mjs';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const DIST = path.join(ROOT, 'dist');
+const PROFILE = path.join(ROOT, 'tmp', `e2e-loaded-extension-${process.pid}`);
+const FAILURE_SCREENSHOT = path.join(ROOT, 'tmp', 'e2e-loaded-extension-failure.png');
+const QA_DIR = path.join(ROOT, '.hermes', 'qa');
+const ASSIST_THEME = String(process.env.ASSIST_THEME || 'mono');
+const ASSIST_MODE = String(process.env.ASSIST_MODE || 'dark');
+const ASSIST_SCREENSHOT_SUFFIX = ASSIST_THEME === 'mono' && ASSIST_MODE === 'dark' ? '' : `-${ASSIST_THEME}-${ASSIST_MODE}`;
+const TASK_PANEL_SCREENSHOT = path.join(QA_DIR, `feature-recovery-task-panel${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const DELEGATION_PANEL_SCREENSHOT = path.join(QA_DIR, `delegation-completion-panel${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const INLINE_ROUTE_SCREENSHOT = path.join(QA_DIR, `feature-recovery-inline-routing${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const INLINE_RESULT_SCREENSHOT = path.join(QA_DIR, `feature-recovery-inline-result${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const INLINE_OPEN_SESSION_SCREENSHOT = path.join(QA_DIR, `feature-recovery-inline-open-session${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const INLINE_NO_SESSION_SCREENSHOT = path.join(QA_DIR, `feature-recovery-inline-no-session${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const INLINE_LAUNCHER_SCREENSHOT = path.join(QA_DIR, `inline-launcher-position${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const CHATGPT_LAUNCHER_SCREENSHOT = path.join(QA_DIR, `chatgpt-launcher-outside-composer${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const INLINE_TOGGLE_SCREENSHOT = path.join(QA_DIR, `inline-launcher-toggle-open${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const INLINE_SINGLE_COPY_SCREENSHOT = path.join(QA_DIR, `x-rich-single-copy${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const INLINE_DELETE_ALL_SCREENSHOT = path.join(QA_DIR, `x-rich-delete-all${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const ASSIST_SETTINGS_SCREENSHOT = path.join(QA_DIR, `assist-settings${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const ASSIST_RELEASED_GATEWAY_SCREENSHOT = path.join(QA_DIR, `assist-settings-released-gateway${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const MAIN_MODEL_PICKER_SCREENSHOT = path.join(QA_DIR, `main-model-picker${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const PROVIDER_REJECTION_PANEL_SCREENSHOT = path.join(QA_DIR, `provider-rejection-panel${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const GPT56_CONTEXT_PICKER_SCREENSHOT = path.join(QA_DIR, `gpt56-context-picker${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const READABILITY_PANEL_SCREENSHOT = path.join(QA_DIR, `readability-panel-320${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const READABILITY_PANEL_420_SCREENSHOT = path.join(QA_DIR, `readability-panel-420${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const READABILITY_PANEL_520_SCREENSHOT = path.join(QA_DIR, `readability-panel-520${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const CUSTOM_THEME_PANEL_SCREENSHOT = path.join(QA_DIR, `custom-theme-panel${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const CUSTOM_THEME_PANEL_CARD_SCREENSHOT = path.join(QA_DIR, `custom-theme-panel-card${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const CUSTOM_THEME_PANEL_320_SCREENSHOT = path.join(QA_DIR, `custom-theme-panel-320${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const CUSTOM_THEME_PANEL_420_SCREENSHOT = path.join(QA_DIR, `custom-theme-panel-420${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const AGENT_THEME_STUDIO_MONO_SCREENSHOT = path.join(QA_DIR, `agent-theme-studio-mono${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const AGENT_THEME_STUDIO_SCREENSHOT = path.join(QA_DIR, `agent-theme-studio${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const SETTINGS_PROFILE_POLISH_SCREENSHOT = path.join(QA_DIR, `settings-profile-polish${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const SETTINGS_ZOOM_POLISH_SCREENSHOT = path.join(QA_DIR, `settings-zoom-polish${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const SETTINGS_CONTEXT_COLLAPSED_SCREENSHOT = path.join(QA_DIR, `settings-context-actions-collapsed${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const SETTINGS_CONTEXT_EXPANDED_SCREENSHOT = path.join(QA_DIR, `settings-context-actions-expanded${ASSIST_SCREENSHOT_SUFFIX}.png`);
+const CUSTOM_THEME_FIXTURE_FILE = path.join(PROFILE, 'e2e-forge-theme.json');
+const CUSTOM_THEME_VALID_DOCUMENT = Object.freeze({
+  schemaVersion: 1,
+  name: 'E2E Forge',
+  description: 'Deterministic loaded-extension custom theme fixture.',
+  colors: {
+    canvas: '#ffffff', paper: '#f5f5f5', ink: '#111111', muted: '#595959',
+    primary: '#0505e8', primaryDeep: '#03039b', onPrimary: '#ffffff', accent: '#ffd400',
+    onAccent: '#111111', line: '#767676', input: '#ffffff', danger: '#b00020',
+    onDanger: '#ffffff', shellForeground: '#ffffff',
+  },
+  darkColors: {
+    canvas: '#101114', paper: '#181a20', ink: '#f4f5f7', muted: '#b5bac4',
+    primary: '#4c59e8', primaryDeep: '#343db8', onPrimary: '#ffffff', accent: '#e6ff57',
+    onAccent: '#101114', line: '#777d8a', input: '#101114', danger: '#ff6b78',
+    onDanger: '#101114', shellForeground: '#ffffff',
+  },
+});
+const CUSTOM_THEME_INVALID_DOCUMENT = Object.freeze({
+  ...CUSTOM_THEME_VALID_DOCUMENT,
+  name: 'E2E Low Contrast',
+  colors: { ...CUSTOM_THEME_VALID_DOCUMENT.colors, ink: '#777777' },
+});
+const AGENT_THEME_DOCUMENT = Object.freeze({
+  ...CUSTOM_THEME_VALID_DOCUMENT,
+  name: 'E2E Agent Matrix',
+  description: 'Generated through the loaded Hermes theme authoring path.',
+  colors: { ...CUSTOM_THEME_VALID_DOCUMENT.colors, primary: '#006b35', primaryDeep: '#003d20', onPrimary: '#ffffff', accent: '#00c864', onAccent: '#101114', shellForeground: '#ffffff' },
+  darkColors: { ...CUSTOM_THEME_VALID_DOCUMENT.darkColors, primary: '#00aa55', primaryDeep: '#006633', onPrimary: '#101114', accent: '#7cff7c', onAccent: '#101114', shellForeground: '#ffffff' },
+});
+const AGENT_THEME_REPLY = `${AGENT_THEME_START}\n${JSON.stringify(AGENT_THEME_DOCUMENT)}\n${AGENT_THEME_END}`;
+const TEST_TOKEN = 'e2e-browser-token-not-a-secret';
+const TEST_PROMPT = 'Verify the loaded Hermes Browser round trip.';
+const TEST_REPLY = 'Loaded extension round trip confirmed.';
+const DELEGATION_PROMPT = 'Dispatch the delayed E2E delegation.';
+const DELEGATION_ID = 'deleg_e2e12345';
+const DELEGATION_ACK = `Delegated background work as ${DELEGATION_ID}. Results will arrive later.`;
+const DELEGATION_RESULT = 'Delayed delegation result appeared without another user turn.';
+const INLINE_REPLY = 'Clearer, tighter, still your voice.';
+
+const zip16 = (value) => [value & 255, (value >>> 8) & 255];
+const zip32 = (value) => [value & 255, (value >>> 8) & 255, (value >>> 16) & 255, (value >>> 24) & 255];
+
+function marketplaceVsixFixture() {
+  const encoder = new TextEncoder();
+  const entries = [
+    {
+      name: 'extension/package.json',
+      data: JSON.stringify({
+        name: 'theme-dracula',
+        version: '2.25.1',
+        contributes: { themes: [{ label: 'Dracula', uiTheme: 'vs-dark', path: './themes/dracula.json' }] },
+      }),
+    },
+    {
+      name: 'extension/themes/dracula.json',
+      data: JSON.stringify({
+        name: 'Dracula',
+        type: 'dark',
+        colors: {
+          'editor.background': '#282a36',
+          'editor.foreground': '#f8f8f2',
+          'button.background': '#6272a4',
+          'editorError.foreground': '#ff5555',
+        },
+      }),
+    },
+  ];
+  const locals = [];
+  const centrals = [];
+  let offset = 0;
+  for (const entry of entries) {
+    const name = encoder.encode(entry.name);
+    const data = encoder.encode(entry.data);
+    const checksum = crc32(data);
+    const local = new Uint8Array([
+      ...zip32(0x04034b50), ...zip16(20), ...zip16(0x0800), ...zip16(0), ...zip16(0), ...zip16(0),
+      ...zip32(checksum), ...zip32(data.length), ...zip32(data.length), ...zip16(name.length), ...zip16(0),
+      ...name, ...data,
+    ]);
+    const central = new Uint8Array([
+      ...zip32(0x02014b50), ...zip16(20), ...zip16(20), ...zip16(0x0800), ...zip16(0), ...zip16(0), ...zip16(0),
+      ...zip32(checksum), ...zip32(data.length), ...zip32(data.length), ...zip16(name.length), ...zip16(0), ...zip16(0),
+      ...zip16(0), ...zip16(0), ...zip32(0), ...zip32(offset), ...name,
+    ]);
+    locals.push(local);
+    centrals.push(central);
+    offset += local.length;
+  }
+  const centralOffset = offset;
+  const centralSize = centrals.reduce((sum, item) => sum + item.length, 0);
+  const end = new Uint8Array([
+    ...zip32(0x06054b50), ...zip16(0), ...zip16(0), ...zip16(entries.length), ...zip16(entries.length),
+    ...zip32(centralSize), ...zip32(centralOffset), ...zip16(0),
+  ]);
+  const archive = new Uint8Array(centralOffset + centralSize + end.length);
+  let cursor = 0;
+  for (const part of [...locals, ...centrals, end]) { archive.set(part, cursor); cursor += part.length; }
+  return archive;
+}
+
+function marketplaceGalleryFixture() {
+  return {
+    results: [{
+      extensions: [{
+        extensionName: 'theme-dracula',
+        displayName: 'Dracula',
+        shortDescription: 'Deterministic E2E color theme',
+        publisher: { publisherName: 'dracula-theme', displayName: 'Dracula Theme' },
+        statistics: [{ statisticName: 'install', value: 123456 }],
+        tags: ['Themes'],
+        versions: [{
+          version: '2.25.1',
+          files: [{ assetType: 'Microsoft.VisualStudio.Services.VSIXPackage', source: 'https://deterministic.vsassets.io/theme.vsix' }],
+        }],
+      }],
+    }],
+  };
+}
+
+function chromeExecutable() {
+  return resolveChromeExecutable([
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+  ]);
+}
+
+function unpackedExtensionId(extensionPath) {
+  const encoding = process.platform === 'win32' ? 'utf16le' : 'utf8';
+  const digest = createHash('sha256')
+    .update(Buffer.from(path.resolve(extensionPath), encoding))
+    .digest()
+    .subarray(0, 16);
+  return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0'))
+    .join('')
+    .replace(/[0-9a-f]/g, (nibble) => String.fromCharCode(97 + Number.parseInt(nibble, 16)));
+}
+
+function json(res, status, payload) {
+  const body = JSON.stringify(payload);
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Content-Length': Buffer.byteLength(body),
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Hermes-Session-Id, X-Hermes-Session-Key',
+    'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
+  });
+  res.end(body);
+}
+
+async function requestBody(req) {
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  const raw = Buffer.concat(chunks).toString('utf8');
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch { return raw; }
+}
+
+async function startMockHermes() {
+  const requests = [];
+  const sessions = [];
+  let chatRequest = null;
+  let assistCreateAcknowledgement = 'direct';
+  let assistChatAcknowledgement = 'direct';
+  let assistCleanupStatus = 204;
+  let assistSessionModelRouting = true;
+  let delegationDispatched = false;
+  let delegationSessionId = '';
+  let delegationCompletionAvailableAt = 0;
+  let delegationHistoryPolls = 0;
+  let nextChatStreamRejection = null;
+  let nextChatFallbackRejection = null;
+  const server = createServer(async (req, res) => {
+    const url = new URL(req.url || '/', 'http://127.0.0.1');
+    const body = await requestBody(req);
+    requests.push({ method: req.method, path: url.pathname, authorization: req.headers.authorization ?? '', body });
+
+    if (url.pathname === '/qa-web/' && req.method === 'GET') {
+      const html = '<!doctype html><html><head><title>Mock Hermes Web</title></head><body>Mock Hermes Web session list</body></html>';
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+      res.end(html);
+      return;
+    }
+
+    if (url.pathname === '/qa-inline' && req.method === 'GET') {
+      const html = `<!doctype html><html><head><meta charset="utf-8"><title>Hermes Assist QA</title><style>body{margin:0;min-height:180vh;background:#0505f5;color:#0505f5;font:16px Arial,sans-serif;padding:64px}main{max-width:980px;margin:auto;background:#f8f9ff;border:1px solid #0505f5;padding:32px;box-shadow:12px 12px 0 rgba(0,0,0,.28)}h1{font:700 36px Georgia,serif;margin:0 0 8px}p{color:#3030a5;margin:0 0 28px}textarea,[contenteditable="true"]{display:block;width:100%;min-height:180px;box-sizing:border-box;border:1px solid #0505f5;background:#fff;color:#111;padding:20px;font:18px/1.6 Arial,sans-serif}textarea{resize:none}[contenteditable="true"]{margin-top:28px;white-space:pre-wrap}label{display:block;margin:24px 0 10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase}</style></head><body><main><h1>Example compose field</h1><p>Real loaded-extension QA surface. The text is intentionally messy so exact Undo can be verified.</p><label for="draft">Draft</label><textarea id="draft" aria-label="Example compose field">  I wanted   to follow up.  </textarea><label for="rich-draft">Rich draft</label><div id="rich-draft" role="textbox" aria-label="Rich example compose field" contenteditable="true">One   clear   sentence.</div></main><script>window.richInputEvents=0;window.richNormalizeLikeX=false;window.xPopupOutsideClicks=0;document.querySelector('#rich-draft').addEventListener('input',()=>{window.richInputEvents+=1;if(window.richNormalizeLikeX){const rich=document.querySelector('#rich-draft');rich.textContent=rich.textContent.trim()+'\\n';}});document.addEventListener('click',(event)=>{const host=document.querySelector('#hermes-inline-draft-host');if(!host||event.target!==host)return;window.xPopupOutsideClicks+=1;const field=document.querySelector('#draft');if(field)field.replaceWith(field.cloneNode(true));});</script></body></html>`;
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': Buffer.byteLength(html) });
+      res.end(html);
+      return;
+    }
+
+    if (url.pathname === '/qa-chatgpt' && req.method === 'GET') {
+      const html = `<!doctype html><html><head><meta charset="utf-8"><title>ChatGPT composer fixture</title><style>html,body{margin:0;min-height:100%;background:#f7f7f8;color:#0d0d0d;font:16px Arial,sans-serif}main{padding-top:155px}form{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;width:769px;height:53px;margin:0 auto;padding:0 5px;border:1px solid #d7d7dc;border-radius:26px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.08)}button{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;color:#111}#prompt-textarea{min-width:0;min-height:37px;padding:8px 10px;outline:none;white-space:pre-wrap}#native-rail{display:flex;align-items:center;gap:5px}#voice{background:#111;color:#fff}</style></head><body><main><form id="composer"><button aria-label="Add files and more">+</button><div id="prompt-textarea" contenteditable="true" role="textbox" aria-label="Chat with ChatGPT">Explain this architecture clearly.</div><div id="native-rail"><button aria-label="Start dictation">D</button><button id="voice" aria-label="Start Voice">V</button></div></form></main></body></html>`;
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': Buffer.byteLength(html) });
+      res.end(html);
+      return;
+    }
+
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Hermes-Session-Id, X-Hermes-Session-Key',
+        'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
+      });
+      res.end();
+      return;
+    }
+
+    if (url.pathname === '/health' || url.pathname === '/v1/health') {
+      json(res, 200, { status: 'ok', platform: 'hermes-agent', version: 'e2e' });
+      return;
+    }
+    if (req.headers.authorization !== `Bearer ${TEST_TOKEN}`) {
+      json(res, 401, { error: { message: 'Unauthorized', type: 'authentication_error' } });
+      return;
+    }
+    if (url.pathname === '/v1/capabilities') {
+      json(res, 200, {
+        object: 'hermes.api_server.capabilities',
+        platform: 'hermes-agent',
+        auth: { type: 'bearer', required: true },
+        features: {
+          models_api: true,
+          session_resources: true,
+          session_chat: true,
+          session_chat_streaming: true,
+          session_model_routing: assistSessionModelRouting,
+          skills_api: true,
+        },
+        endpoints: {
+          health: { method: 'GET', path: '/health' },
+          models: { method: 'GET', path: '/v1/models' },
+          sessions: { method: 'GET', path: '/api/sessions' },
+          session_create: { method: 'POST', path: '/api/sessions' },
+          ...(assistSessionModelRouting ? {
+            session_model: { method: 'POST', path: '/api/sessions/{session_id}/model' },
+          } : {}),
+          session_chat: { method: 'POST', path: '/api/sessions/{session_id}/chat' },
+          session_chat_stream: { method: 'POST', path: '/api/sessions/{session_id}/chat/stream' },
+          skills: { method: 'GET', path: '/v1/skills' },
+        },
+      });
+      return;
+    }
+    if (url.pathname === '/api/desktop/dashboard-candidates' && req.method === 'GET') {
+      json(res, 200, { candidates: [] });
+      return;
+    }
+    if (url.pathname === '/api/model/options') {
+      json(res, 200, {
+        providers: [{
+          slug: 'e2e',
+          name: 'E2E Provider',
+          authenticated: true,
+          models: [
+            { id: 'e2e/test-model', label: 'E2E Test Model', context_length: 32_000 },
+            { id: 'e2e/alternate-model', label: 'E2E Alternate Model', context_length: 32_000 },
+          ],
+          capabilities: {
+            'e2e/test-model': { reasoning: true, fast: true },
+            'e2e/alternate-model': { reasoning: true, fast: true },
+          },
+        }, {
+          slug: 'alternate',
+          name: 'Alternate Provider',
+          authenticated: true,
+          models: [
+            { id: 'alternate/provider-model', label: 'Provider Switch Model', context_length: 64_000 },
+          ],
+          capabilities: {
+            'alternate/provider-model': { reasoning: false, fast: false },
+          },
+        }, {
+          slug: 'openai-codex',
+          name: 'OpenAI Codex',
+          authenticated: true,
+          models: ['gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-5.6-luna', 'gpt-5.6-luna-900k'],
+          capabilities: {
+            'gpt-5.6-sol': { reasoning: true, fast: true },
+            'gpt-5.6-terra': { reasoning: true, fast: true },
+            'gpt-5.6-luna': { reasoning: true, fast: true },
+            'gpt-5.6-luna-900k': { reasoning: true, fast: true },
+          },
+        }, {
+          slug: 'portal',
+          name: 'Nous Portal',
+          authenticated: true,
+          models: [{ id: 'portal/portal-model', label: 'Portal Model', context_length: 48_000 }],
+          capabilities: { 'portal/portal-model': { reasoning: true, fast: true } },
+        }, {
+          slug: 'research',
+          name: 'Research Cloud',
+          authenticated: true,
+          models: [{ id: 'research/research-model', label: 'Research Model', context_length: 48_000 }],
+          capabilities: { 'research/research-model': { reasoning: true, fast: false } },
+        }, {
+          slug: 'local',
+          name: 'Local Runtime',
+          authenticated: true,
+          models: [{ id: 'local/local-model', label: 'Local Model', context_length: 16_000 }],
+          capabilities: { 'local/local-model': { reasoning: false, fast: true } },
+        }, {
+          slug: 'lab',
+          name: 'Lab Provider',
+          authenticated: true,
+          models: [{ id: 'lab/lab-model', label: 'Lab Model', context_length: 24_000 }],
+          capabilities: { 'lab/lab-model': { reasoning: false, fast: false } },
+        }],
+      });
+      return;
+    }
+    if (url.pathname === '/v1/models') {
+      json(res, 200, { object: 'list', data: [
+        { id: 'e2e-gateway', object: 'model', owned_by: 'hermes', root: 'e2e-gateway', parent: null },
+        { id: 'fast-e2e', object: 'model', owned_by: 'hermes', root: 'e2e/test-model', parent: 'e2e-gateway' },
+        { id: 'e2e/test-model', provider: 'e2e', context_length: 32_000 },
+        { id: 'e2e/alternate-model', provider: 'e2e', context_length: 32_000 },
+        { id: 'alternate/provider-model', provider: 'alternate', context_length: 64_000 },
+        { id: 'gpt-5.6-sol', provider: 'openai-codex', context_length: 0 },
+        { id: 'gpt-5.6-terra', provider: 'openai-codex', context_length: 0 },
+        { id: 'gpt-5.6-luna', provider: 'openai-codex', context_length: 0 },
+        { id: 'portal/portal-model', provider: 'portal', context_length: 48_000 },
+        { id: 'research/research-model', provider: 'research', context_length: 48_000 },
+        { id: 'local/local-model', provider: 'local', context_length: 16_000 },
+        { id: 'lab/lab-model', provider: 'lab', context_length: 24_000 },
+      ] });
+      return;
+    }
+    if (url.pathname === '/v1/skills' || url.pathname === '/v1/toolsets') {
+      json(res, 200, { object: 'list', data: [] });
+      return;
+    }
+    if (url.pathname === '/api/profiles' || url.pathname === '/api/profiles/active') {
+      json(res, 404, { error: { message: 'Optional profile API unavailable' } });
+      return;
+    }
+    if (url.pathname === '/api/sessions' && req.method === 'GET') {
+      json(res, 200, { object: 'list', data: sessions, total: sessions.length, has_more: false });
+      return;
+    }
+    if (url.pathname === '/api/sessions' && req.method === 'POST') {
+      const requestedId = body?.id || body?.session_id || 'hermes-browser-extension-e2e';
+      const session = {
+        id: requestedId,
+        session_id: requestedId,
+        title: body?.title || 'Hermes Browser Extension',
+        source: body?.source || 'hermes_browser_extension',
+      };
+      const acknowledgedModel = body?.model || 'e2e/test-model';
+      const acknowledgedProvider = body?.provider || 'e2e';
+      if (assistCreateAcknowledgement === 'runtime') {
+        session.runtime = { effective_model: acknowledgedModel, effective_provider: acknowledgedProvider };
+      } else if (assistCreateAcknowledgement === 'mismatch') {
+        session.model = 'wrong-model';
+        session.provider = 'wrong-provider';
+      } else {
+        session.model = acknowledgedModel;
+        if (assistCreateAcknowledgement !== 'missing') session.provider = acknowledgedProvider;
+      }
+      sessions.splice(0, sessions.length, session);
+      json(res, 201, session);
+      return;
+    }
+    const messagesMatch = url.pathname.match(/^\/api\/sessions\/([^/]+)\/messages$/);
+    if (messagesMatch && req.method === 'GET') {
+      const sessionId = decodeURIComponent(messagesMatch[1]);
+      const data = [];
+      if (delegationDispatched && sessionId === delegationSessionId) {
+        delegationHistoryPolls += 1;
+        data.push(
+          { role: 'user', content: DELEGATION_PROMPT },
+          { role: 'assistant', content: DELEGATION_ACK },
+        );
+        if (Date.now() >= delegationCompletionAvailableAt) {
+          data.push(
+            { role: 'user', content: `[ASYNC DELEGATION COMPLETE — ${DELEGATION_ID}]\nStatus: completed` },
+            { role: 'assistant', content: DELEGATION_RESULT },
+          );
+        }
+      }
+      json(res, 200, { object: 'list', data });
+      return;
+    }
+    const sessionMatch = url.pathname.match(/^\/api\/sessions\/([^/]+)$/);
+    if (sessionMatch && req.method === 'GET') {
+      const sessionId = decodeURIComponent(sessionMatch[1]);
+      json(res, 200, sessions.find((session) => session.id === sessionId) || {
+        id: sessionId,
+        session_id: sessionId,
+        title: 'Hermes Browser Extension',
+        source: 'hermes_browser_extension',
+      });
+      return;
+    }
+    if (/^\/api\/sessions\/[^/]+$/.test(url.pathname) && req.method === 'DELETE') {
+      if (assistCleanupStatus !== 204) {
+        json(res, assistCleanupStatus, { error: { message: 'Forced Assist cleanup failure' } });
+        return;
+      }
+      sessions.splice(0, sessions.length);
+      res.writeHead(204, { 'Access-Control-Allow-Origin': '*' });
+      res.end();
+      return;
+    }
+    if (/^\/api\/sessions\/[^/]+$/.test(url.pathname) && req.method === 'PATCH') {
+      if (sessions[0] && body?.title) sessions[0].title = body.title;
+      json(res, 200, sessions[0] || { id: 'hermes-browser-extension-e2e' });
+      return;
+    }
+    if (/^\/api\/sessions\/[^/]+\/model$/.test(url.pathname) && req.method === 'POST') {
+      const session = sessions[0] || { id: url.pathname.split('/')[3] || 'hermes-browser-extension-e2e' };
+      session.model = body?.model || session.model || 'e2e/test-model';
+      session.provider = body?.provider || session.provider || 'e2e';
+      sessions.splice(0, sessions.length, session);
+      json(res, 200, {
+        object: 'hermes.session.model',
+        session_id: session.id,
+        runtime: {
+          effective_model: session.model,
+          effective_provider: session.provider,
+          model_lock: 'enforced',
+        },
+      });
+      return;
+    }
+    if (/^\/api\/sessions\/[^/]+\/chat\/stream$/.test(url.pathname) && req.method === 'POST') {
+      chatRequest = body;
+      if (nextChatStreamRejection) {
+        const rejection = nextChatStreamRejection;
+        nextChatStreamRejection = null;
+        json(res, rejection.status, { error: { message: rejection.message } });
+        return;
+      }
+      const sessionId = decodeURIComponent(url.pathname.split('/')[3] || '');
+      const message = String(body?.message || '');
+      const delegated = message.includes(DELEGATION_PROMPT);
+      if (delegated) {
+        delegationDispatched = true;
+        delegationSessionId = sessionId;
+        delegationCompletionAvailableAt = Date.now() + 1_500;
+      }
+      const dispatch = {
+        status: 'dispatched',
+        mode: 'background',
+        count: 1,
+        delegation_id: DELEGATION_ID,
+      };
+      const agentThemeRequested = message.includes(AGENT_THEME_START) && message.includes(AGENT_THEME_END);
+      const reply = agentThemeRequested
+        ? AGENT_THEME_REPLY
+        : delegated ? DELEGATION_ACK : TEST_REPLY;
+      const hasDelegation = delegated;
+      const blocks = [
+        ['run.started', { run_id: 'run-e2e' }],
+        ...(hasDelegation ? [['tool.finished', { tool_name: 'delegate_task', status: 'completed', result: dispatch }]] : []),
+        ['assistant.delta', { delta: reply }],
+        ['assistant.completed', { content: reply }],
+        ['run.completed', {
+          run_id: 'run-e2e',
+          status: 'completed',
+          final_response: reply,
+          ...(hasDelegation ? { messages: [
+            { role: 'tool', tool_name: 'delegate_task', content: JSON.stringify(dispatch) },
+            { role: 'assistant', content: reply },
+          ] } : {}),
+        }],
+      ].map(([event, data]) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`).join('');
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache',
+        'Access-Control-Allow-Origin': '*',
+      });
+      res.end(blocks);
+      return;
+    }
+    if (/^\/api\/sessions\/[^/]+\/chat$/.test(url.pathname) && req.method === 'POST') {
+      chatRequest = body;
+      if (nextChatFallbackRejection) {
+        const rejection = nextChatFallbackRejection;
+        nextChatFallbackRejection = null;
+        json(res, rejection.status, { error: { message: rejection.message } });
+        return;
+      }
+      const payload = {
+        content: INLINE_REPLY,
+        message: { role: 'assistant', content: INLINE_REPLY },
+      };
+      const acknowledgedModel = body?.model || 'e2e/test-model';
+      const acknowledgedProvider = body?.provider || 'e2e';
+      if (assistChatAcknowledgement === 'runtime') {
+        payload.runtime = { effective_model: acknowledgedModel, effective_provider: acknowledgedProvider };
+      } else if (assistChatAcknowledgement === 'mismatch') {
+        payload.model = 'wrong-model';
+        payload.provider = 'wrong-provider';
+      } else {
+        payload.model = acknowledgedModel;
+        if (assistChatAcknowledgement !== 'missing') payload.provider = acknowledgedProvider;
+      }
+      json(res, 200, payload);
+      return;
+    }
+    json(res, 404, { error: { message: `Unhandled E2E route: ${req.method} ${url.pathname}` } });
+  });
+
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  const address = server.address();
+  return {
+    baseUrl: `http://127.0.0.1:${address.port}`,
+    requests,
+    getChatRequest: () => chatRequest,
+    getDelegationHistoryPolls: () => delegationHistoryPolls,
+    addSession: (session) => {
+      const id = String(session?.id || session?.session_id || '').trim();
+      if (!id || sessions.some((candidate) => candidate.id === id)) return;
+      sessions.push({ id, session_id: id, title: session?.title || id, source: session?.source || 'hermes_browser_extension' });
+    },
+    setAssistCreateAcknowledgement: (mode = 'direct') => { assistCreateAcknowledgement = mode; },
+    setAssistChatAcknowledgement: (mode = 'direct') => { assistChatAcknowledgement = mode; },
+    setAssistCleanupStatus: (status = 204) => { assistCleanupStatus = Number(status); },
+    setAssistSessionModelRouting: (enabled = true) => { assistSessionModelRouting = Boolean(enabled); },
+    rejectNextChatStream: ({ status = 400, message = 'Invalid request.' } = {}) => {
+      nextChatStreamRejection = { status: Number(status), message: String(message) };
+    },
+    rejectNextChatFallback: ({ status = 400, message = 'Invalid request.' } = {}) => {
+      nextChatFallbackRejection = { status: Number(status), message: String(message) };
+    },
+    close: () => new Promise((resolve) => server.close(resolve)),
+  };
+}
+
+class CdpClient {
+  constructor(url) {
+    this.url = url;
+    this.nextId = 1;
+    this.pending = new Map();
+    this.events = [];
+    this.socket = null;
+  }
+
+  async connect() {
+    const socket = new WebSocket(this.url);
+    this.socket = socket;
+    socket.onmessage = (event) => {
+      const payload = JSON.parse(String(event.data));
+      if (!payload.id) {
+        this.events.push(payload);
+        return;
+      }
+      const pending = this.pending.get(payload.id);
+      if (!pending) return;
+      this.pending.delete(payload.id);
+      if (payload.error) pending.reject(new Error(payload.error.message || 'CDP error'));
+      else pending.resolve(payload.result || {});
+    };
+    await new Promise((resolve, reject) => {
+      socket.onopen = resolve;
+      socket.onerror = () => reject(new Error(`Could not connect to CDP target ${this.url}`));
+    });
+  }
+
+  call(method, params = {}) {
+    if (!this.socket || this.socket.readyState !== WebSocket.OPEN) throw new Error('CDP socket is not open.');
+    const id = this.nextId++;
+    return new Promise((resolve, reject) => {
+      this.pending.set(id, { resolve, reject });
+      this.socket.send(JSON.stringify({ id, method, params }));
+    });
+  }
+
+  async evaluate(expression) {
+    const result = await this.call('Runtime.evaluate', {
+      expression,
+      awaitPromise: true,
+      returnByValue: true,
+      userGesture: true,
+    });
+    if (result.exceptionDetails) {
+      throw new Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text || 'Runtime evaluation failed.');
+    }
+    return result.result?.value;
+  }
+
+  close() {
+    try { this.socket?.close(); } catch { /* best-effort cleanup or diagnostics */ }
+  }
+}
+
+async function waitFor(check, timeoutMs = 25_000, intervalMs = 150) {
+  const deadline = Date.now() + timeoutMs;
+  let lastError;
+  while (Date.now() < deadline) {
+    try {
+      const value = await check();
+      if (value) return value;
+    } catch (error) { lastError = error; }
+    await new Promise((resolve) => setTimeout(resolve, intervalMs));
+  }
+  throw lastError || new Error(`Timed out after ${timeoutMs}ms`);
+}
+
+async function runWithMarketplaceInterception(worker, operation, expectedRequests = 3) {
+  const galleryBody = Buffer.from(JSON.stringify(marketplaceGalleryFixture())).toString('base64');
+  const archive = marketplaceVsixFixture();
+  const archiveBody = Buffer.from(archive).toString('base64');
+  let eventIndex = worker.events.length;
+  let handled = 0;
+  await worker.call('Fetch.enable', {
+    patterns: [
+      { urlPattern: 'https://marketplace.visualstudio.com/*', requestStage: 'Request' },
+      { urlPattern: 'https://*.vsassets.io/*', requestStage: 'Request' },
+    ],
+  });
+  let pending;
+  if (typeof operation === 'function' && operation.direct) {
+    pending = operation.direct();
+  } else {
+    pending = operation();
+  }
+  try {
+    while (handled < expectedRequests) {
+      const event = await waitFor(() => {
+        while (eventIndex < worker.events.length) {
+          const candidate = worker.events[eventIndex++];
+          if (candidate.method === 'Fetch.requestPaused') return candidate;
+        }
+        return null;
+      }, 10_000, 10);
+      const url = String(event.params?.request?.url || '');
+      const isGallery = url.startsWith('https://marketplace.visualstudio.com/');
+      const isArchive = url === 'https://deterministic.vsassets.io/theme.vsix';
+      assert.ok(isGallery || isArchive, `Unexpected intercepted Marketplace URL: ${url}`);
+      const body = isGallery ? galleryBody : archiveBody;
+      const contentType = isGallery ? 'application/json' : 'application/octet-stream';
+      await worker.call('Fetch.fulfillRequest', {
+        requestId: event.params.requestId,
+        responseCode: 200,
+        responseHeaders: [
+          { name: 'content-type', value: contentType },
+          { name: 'content-length', value: String(Buffer.from(body, 'base64').byteLength) },
+          { name: 'access-control-allow-origin', value: '*' },
+        ],
+        body,
+      });
+      handled += 1;
+    }
+    return await pending;
+  } finally {
+    await worker.call('Fetch.disable').catch(() => {});
+  }
+}
+
+async function fetchJson(url, options) {
+  const response = await fetch(url, options);
+  if (!response.ok) throw new Error(`${url} failed (${response.status})`);
+  return response.json();
+}
+
+function killChrome(child) {
+  killProcessTree(child);
+}
+
+// Settings opens on a category home; each control lives in one pane. Open the
+// pane that owns `selector` the way a person would (back to the home, then the
+// category card), then wait until the control is showing.
+async function revealSettingsControl(client, selector) {
+  await waitFor(() => client.evaluate(`(() => {
+    const target = document.querySelector(${JSON.stringify(selector)});
+    if (!target) return false;
+    const pane = target.closest('[data-settings-pane]');
+    if (!pane) return target.getClientRects().length > 0;
+    if (!pane.hidden) return target.getClientRects().length > 0;
+    const open = document.querySelector('[data-settings-pane]:not([hidden])');
+    if (open) open.querySelector('[data-settings-back]')?.click();
+    document.querySelector('[data-settings-category="' + pane.dataset.settingsPane + '"]')?.click();
+    return false;
+  })()`));
+}
+
+async function saveScreenshot(client, filePath, { captureBeyondViewport = true } = {}) {
+  const shot = await client.call('Page.captureScreenshot', { format: 'png', captureBeyondViewport });
+  assert.ok(shot.data, `Screenshot data missing for ${filePath}`);
+  await writeFile(filePath, Buffer.from(shot.data, 'base64'));
+}
+
+async function assertSequentialTabReach(client, selectors, label) {
+  assert.ok(selectors.length > 0, `${label} did not define any controls.`);
+  await client.evaluate(`document.querySelector(${JSON.stringify(selectors[0])})?.focus()`);
+  for (const selector of selectors) {
+    const reached = await client.evaluate(`document.activeElement?.matches(${JSON.stringify(selector)}) || false`);
+    assert.equal(reached, true, `${label} Tab traversal did not reach ${selector}.`);
+    if (selector !== selectors.at(-1)) {
+      await client.call('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+      await client.call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+    }
+  }
+}
+
+// The extension's own startup fetches to GitHub (model metadata, the model
+// catalog, the update check) and to the Nous inference API (its live model
+// list). They are handled (the panel falls back to its bundled data, or shows
+// "could not check"), and a run with the network blocked logs each one as a
+// failed resource load. Exactly these five addresses, taken from the modules
+// that fetch them so they cannot drift, and nothing else on those hosts.
+function sidepanelUpdateUrl(name) {
+  const source = readFileSync(path.join(ROOT, 'extension', 'sidepanel.js'), 'utf8');
+  const match = source.match(new RegExp(`const ${name} = '([^']+)';`));
+  assert.ok(match, `extension/sidepanel.js no longer declares ${name}; update the expected-offline list.`);
+  return match[1];
+}
+
+const EXPECTED_HANDLED_GITHUB_FETCHES = new Set([
+  HERMES_CONTEXT_SOURCE_URL,
+  HERMES_CANONICAL_MODEL_CATALOG_URL,
+  sidepanelUpdateUrl('UPDATE_PACKAGE_URL'),
+  sidepanelUpdateUrl('UPDATE_MAIN_COMMIT_URL'),
+  NOUS_LIVE_MODEL_CATALOG_URL,
+]);
+
+// Resource-load failures that are expected in this journey and not page errors:
+//  - connection discovery probes loopback gateway/dashboard candidates, and the
+//    stub gateway deliberately lacks optional routes (profiles, health detail);
+//  - the five handled startup fetches above (the cache-busting ?t= is ignored).
+function expectedResourceFailure(entry = {}) {
+  if (entry.source !== 'network') return false;
+  const url = String(entry.url || '');
+  if (EXPECTED_HANDLED_GITHUB_FETCHES.has(url.split(/[?#]/)[0])) return true;
+  return /^http:\/\/127\.0\.0\.1:\d+\//.test(url);
+}
+
+function consoleErrorsSince(client, startIndex) {
+  return client.events.slice(startIndex).filter((event) => (
+    event.method === 'Runtime.exceptionThrown'
+    || (event.method === 'Runtime.consoleAPICalled' && event.params?.type === 'error')
+    || (event.method === 'Log.entryAdded' && event.params?.entry?.level === 'error' && !expectedResourceFailure(event.params.entry))
+  ));
+}
+
+// Focuses the draft field, optionally replaces its text with trusted typing,
+// opens Assist from the launcher and starts "Improve", all with real input.
+async function startAssistImprove(client, { text, closeFirst = false } = {}) {
+  await client.evaluate(`(() => {
+    const field = document.querySelector('#draft');
+    field.focus();
+    field.setSelectionRange?.(0, field.value.length);
+  })()`);
+  if (text !== undefined) await client.call('Input.insertText', { text });
+  if (closeFirst) {
+    const open = await assistEvaluate(client, `__assistRoot?.querySelector('.panel')?.hidden === false`);
+    if (open) await assistClick(client, '.close');
+  }
+  await waitFor(() => assistClickWhenVisible(client, '.launcher'));
+  await waitFor(() => assistClickWhenVisible(client, '[data-action-id="improve"]'));
+}
+
+async function clickInlineLauncher(client) {
+  const clicked = await assistClickWhenVisible(client, '.launcher');
+  assert.ok(clicked, 'Inline launcher was not available for a real pointer click.');
+}
+
+async function main() {
+  assert.ok(existsSync(path.join(DIST, 'manifest.json')), 'Run npm run build before loaded-extension E2E.');
+  await rm(PROFILE, { recursive: true, force: true });
+  await mkdir(PROFILE, { recursive: true });
+  await writeFile(CUSTOM_THEME_FIXTURE_FILE, `${JSON.stringify(CUSTOM_THEME_VALID_DOCUMENT, null, 2)}\n`, 'utf8');
+  await mkdir(path.dirname(FAILURE_SCREENSHOT), { recursive: true });
+  await mkdir(QA_DIR, { recursive: true });
+
+  const mock = await startMockHermes();
+  let chrome;
+  let setup;
+  let panel;
+  let fixture;
+  let chatgptFixture;
+  let marketplaceWorkerSpike;
+  let marketplacePanelUi;
+  let chromeStderr = '';
+  try {
+    const extensionId = unpackedExtensionId(DIST);
+    chrome = launchChrome(chromeExecutable(), [
+      '--headless=new',
+      '--no-sandbox',
+      '--disable-gpu',
+      '--no-first-run',
+      '--no-default-browser-check',
+      '--disable-background-networking',
+      '--remote-debugging-port=0',
+      `--user-data-dir=${PROFILE}`,
+      `--disable-extensions-except=${DIST}`,
+      `--load-extension=${DIST}`,
+      `chrome-extension://${extensionId}/request-permissions.html`,
+    ], { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
+    chrome.stderr.on('data', (chunk) => { chromeStderr += String(chunk); });
+
+    const activePort = path.join(PROFILE, 'DevToolsActivePort');
+    await waitFor(() => existsSync(activePort));
+    const [portLine] = (await readFile(activePort, 'utf8')).trim().split('\n');
+    const devtoolsBase = `http://127.0.0.1:${Number(portLine)}`;
+    await ensureExtensionStartupPage(devtoolsBase, extensionId);
+
+    const initialTargets = await fetchJson(`${devtoolsBase}/json/list`);
+    const wakeTarget = initialTargets.find((target) => (
+      target.type === 'page'
+      && String(target.url || '').startsWith(`chrome-extension://${extensionId}/`)
+    ));
+    if (wakeTarget) {
+      const wakeClient = new CdpClient(wakeTarget.webSocketDebuggerUrl);
+      try {
+        await wakeClient.connect();
+        await wakeClient.call('Runtime.enable');
+        try {
+          await waitFor(() => wakeClient.evaluate(`Boolean(globalThis.chrome?.runtime?.sendMessage)`));
+        } catch (error) {
+          const startupState = await wakeClient.evaluate(`(() => ({
+            href: location.href,
+            title: document.title,
+            readyState: document.readyState,
+            hasChrome: Boolean(globalThis.chrome),
+            hasRuntime: Boolean(globalThis.chrome?.runtime),
+            bodyText: document.body?.innerText?.slice(0, 500) || '',
+          }))()`).catch(() => null);
+          console.error('[e2e] initial extension page startup state', JSON.stringify(startupState, null, 2));
+          console.error('[e2e] initial extension page console tail', JSON.stringify(wakeClient.events.slice(-30), null, 2));
+          throw error;
+        }
+        await wakeClient.evaluate(`void chrome.runtime.sendMessage({ type: 'HERMES_INLINE_SESSION_STATUS' }).catch(() => null); true`);
+      } finally {
+        wakeClient.close();
+      }
+    }
+
+    const workerTarget = await waitFor(async () => {
+      const targets = await fetchJson(`${devtoolsBase}/json/list`);
+      const candidates = targets.filter((target) => {
+        if (target.type !== 'service_worker') return false;
+        try { return new URL(String(target.url || '')).pathname === '/background.js'; }
+        catch { return false; }
+      });
+      for (const candidate of candidates) {
+        const probe = new CdpClient(candidate.webSocketDebuggerUrl);
+        try {
+          await probe.connect();
+          await probe.call('Runtime.enable');
+          const isHermesBrowser = await probe.evaluate(`globalThis.chrome?.runtime?.getManifest?.()?.name === 'Hermes Browser Extension'`);
+          if (isHermesBrowser) return candidate;
+        } catch {
+          // Chrome for Testing may expose unrelated component workers named background.js.
+        } finally {
+          probe.close();
+        }
+      }
+      return null;
+    });
+    assert.equal(new URL(workerTarget.url).hostname, extensionId, 'Loaded worker must belong to the path-derived Hermes extension id.');
+    // Use the existing extension service worker for storage and tab control.
+    // Opening a second sidepanel just for setup runs the full startup lifecycle
+    // and can race the real panel by creating another fresh Browser session.
+    setup = new CdpClient(workerTarget.webSocketDebuggerUrl);
+    await setup.connect();
+    await setup.call('Runtime.enable');
+    await waitFor(() => setup.evaluate(`Boolean(globalThis.chrome?.storage?.local)`));
+
+
+
+
+
+    await setup.evaluate(`chrome.storage.local.set({hermesBrowserSettings:${JSON.stringify({
+      connectionSchemaVersion: 1,
+      connectionMode: 'local',
+      connectionTransport: 'local-api',
+      gatewayMode: 'local-api',
+      gatewayUrl: mock.baseUrl,
+      apiKey: TEST_TOKEN,
+      tokenSource: 'e2e',
+      sessionId: 'hermes-browser-extension',
+      sessionStartMode: 'fresh',
+      model: 'e2e/test-model',
+      appearanceTheme: ASSIST_THEME,
+      colorMode: ASSIST_MODE,
+      inlineAssistEnabled: true,
+      inlineAssistDefaultRoute: 'ask',
+      inlineAssistModel: 'e2e/test-model',
+      inlineAssistSessionRetention: 'keep',
+      inlineAssistThinkingEnabled: true,
+      inlineAssistReasoningEffort: 'low',
+      inlineAssistFastMode: false,
+      contextMenuDefaultRoute: 'ask',
+    })}, hermesBrowserIntroSeen: true})`);
+
+    const pageTarget = await fetchJson(
+      `${devtoolsBase}/json/new?${encodeURIComponent(`chrome-extension://${extensionId}/sidepanel.html`)}`,
+      { method: 'PUT' },
+    );
+    panel = new CdpClient(pageTarget.webSocketDebuggerUrl);
+    await panel.connect();
+    await panel.call('Runtime.enable');
+    await panel.call('Log.enable');
+    await panel.call('Page.enable');
+
+    await waitFor(() => panel.evaluate(`(() => {
+      const startup = document.querySelector('#startupScreen');
+      const input = document.querySelector('#promptInput');
+      return Boolean(startup?.hidden && input && !input.disabled);
+    })()`));
+
+    marketplaceWorkerSpike = await runWithMarketplaceInterception(setup, () => panel.evaluate(`(async () => {
+      const search = await chrome.runtime.sendMessage({ type: 'HERMES_THEME_MARKETPLACE_SEARCH', query: 'dracula', limit: 20 });
+      const exact = search?.data?.results?.find((item) => item.extensionId === 'dracula-theme.theme-dracula');
+      if (!search?.ok || !exact) throw new Error('Marketplace worker spike did not return the reviewed exact theme ID.');
+      const installed = await chrome.runtime.sendMessage({ type: 'HERMES_THEME_MARKETPLACE_INSTALL', extensionId: exact.extensionId });
+      if (!installed?.ok || !installed.data?.themeId) throw new Error('Marketplace worker spike did not install through the runtime controller.');
+      const stored = await chrome.storage.local.get('hermesBrowserCustomThemesV1');
+      const record = stored.hermesBrowserCustomThemesV1?.themes?.find((item) => item.id === installed.data.themeId);
+      if (!record || record.source !== 'vscode-marketplace' || record.sourceId !== exact.extensionId) throw new Error('Marketplace worker spike did not persist normalized source metadata.');
+      if (/vsix|rawTheme|archiveBytes/i.test(JSON.stringify(record))) throw new Error('Marketplace worker spike persisted forbidden raw package data.');
+      await chrome.storage.local.remove('hermesBrowserCustomThemesV1');
+      return { exactId: exact.extensionId, sourceVersion: record.sourceVersion, variantCount: installed.data.variantCount, valid: true, storageWritten: true, rawBytesPersisted: false, transport: 'cdp-intercepted' };
+    })()`));
+    assert.equal(marketplaceWorkerSpike.exactId, 'dracula-theme.theme-dracula');
+    assert.equal(marketplaceWorkerSpike.valid, true);
+    assert.equal(marketplaceWorkerSpike.storageWritten, true);
+    assert.equal(marketplaceWorkerSpike.rawBytesPersisted, false);
+    assert.equal(marketplaceWorkerSpike.transport, 'cdp-intercepted');
+
+    marketplacePanelUi = await runWithMarketplaceInterception(setup, async () => {
+      await panel.evaluate(`(() => {
+        document.querySelector('#settingsButton').click();
+        document.querySelector('#customThemeManager').open = true;
+      })()`);
+      const loading = await waitFor(() => panel.evaluate(`document.querySelector('#marketplaceThemeStatus')?.textContent?.includes('Loading')`));
+      const rendered = await waitFor(() => panel.evaluate(`(() => {
+        const card = document.querySelector('#marketplaceThemeResults .marketplace-theme-card');
+        const button = card?.querySelector('button');
+        if (!card || !button) return null;
+        return { title: card.querySelector('strong')?.textContent, action: button.textContent, loading: document.querySelector('#marketplaceThemeStatus')?.textContent || '' };
+      })()`));
+      await panel.evaluate(`document.querySelector('#closeSettingsButton').click()`);
+      return { ...rendered, loadingObserved: Boolean(loading), transport: 'cdp-intercepted' };
+    }, 1);
+    assert.equal(marketplacePanelUi.title, 'Dracula');
+    assert.equal(marketplacePanelUi.action, 'Install');
+    assert.equal(marketplacePanelUi.loadingObserved, true);
+
+    const directFallbackProof = await runWithMarketplaceInterception(setup, () => panel.evaluate(`(async () => {
+      const installed = await chrome.runtime.sendMessage({ type: 'HERMES_THEME_MARKETPLACE_INSTALL', extensionId: 'dracula-theme.theme-dracula' });
+      const stored = await chrome.storage.local.get('hermesBrowserCustomThemesV1');
+      const record = stored.hermesBrowserCustomThemesV1?.themes?.find((item) => item.id === installed?.data?.themeId);
+      if (!installed?.ok || !record || record.source !== 'vscode-marketplace') throw new Error('Direct worker install did not persist through the runtime controller.');
+      await chrome.storage.local.remove('hermesBrowserCustomThemesV1');
+      const style = (selector) => getComputedStyle(document.querySelector(selector));
+      const create = style('#agentThemeCreateButton');
+      const search = style('#marketplaceThemeSearchButton');
+      const heading = style('#marketplaceThemeTitle');
+      const helper = style('.agent-theme-studio > p');
+      return {
+        themeId: installed.data.themeId,
+        searchBackground: search.backgroundColor,
+        searchColor: search.color,
+        buttonBackground: create.backgroundColor,
+        buttonColor: create.color,
+        headingFont: heading.fontSize,
+        helperColor: helper.color,
+      };
+    })()`), 2);
+    assert.equal(directFallbackProof.themeId.slice(0, 7), 'custom:');
+    assert.equal(directFallbackProof.searchBackground, 'rgb(244, 242, 235)');
+    assert.equal(directFallbackProof.searchColor, 'rgb(17, 17, 17)');
+    assert.equal(directFallbackProof.buttonBackground, 'rgb(5, 5, 232)');
+    assert.equal(directFallbackProof.buttonColor, 'rgb(255, 255, 255)');
+    assert.equal(directFallbackProof.headingFont, '13px');
+    assert.equal(directFallbackProof.helperColor, 'rgb(54, 255, 122)');
+
+    const panelAccessibility = await panel.evaluate(`(() => {
+      const visible = (node) => {
+        if (!node || node.hidden || node.getAttribute('aria-hidden') === 'true') return false;
+        const style = getComputedStyle(node);
+        const rect = node.getBoundingClientRect();
+        return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+      };
+      const name = (node) => {
+        const labelledBy = String(node.getAttribute('aria-labelledby') || '').split(/\\s+/).filter(Boolean)
+          .map((id) => document.getElementById(id)?.textContent?.trim() || '').filter(Boolean).join(' ');
+        const label = node.id ? document.querySelector('label[for="' + CSS.escape(node.id) + '"]')?.textContent?.trim() || '' : '';
+        return String(node.getAttribute('aria-label') || labelledBy || label || node.getAttribute('title') || node.getAttribute('alt') || node.textContent || node.value || node.getAttribute('placeholder') || '').trim();
+      };
+      const controls = [...document.querySelectorAll('button,a[href],input:not([type="hidden"]),select,textarea,[role="button"],[tabindex]')]
+        .filter((node) => visible(node) && !node.disabled);
+      const ids = [...document.querySelectorAll('[id]')].map((node) => node.id).filter(Boolean);
+      const duplicates = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
+      return {
+        visibleControls: controls.length,
+        unnamed: controls.filter((node) => !name(node)).map((node) => node.id || node.outerHTML.slice(0, 120)),
+        duplicateIds: duplicates,
+        positiveTabindex: controls.filter((node) => Number(node.getAttribute('tabindex')) > 0).map((node) => node.id || node.tagName),
+        missingImageAlt: [...document.querySelectorAll('img')].filter((node) => visible(node) && !node.hasAttribute('alt')).map((node) => node.id || node.src),
+      };
+    })()`);
+    assert.ok(panelAccessibility.visibleControls > 0);
+    assert.deepEqual(panelAccessibility.unnamed, []);
+    assert.deepEqual(panelAccessibility.duplicateIds, []);
+    assert.deepEqual(panelAccessibility.positiveTabindex, []);
+    assert.deepEqual(panelAccessibility.missingImageAlt, []);
+
+    await panel.evaluate(`(() => { document.body.tabIndex = -1; document.body.focus(); })()`);
+    await panel.call('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+    await panel.call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+    const panelKeyboardFocus = await panel.evaluate(`(() => {
+      const node = document.activeElement;
+      const label = String(node?.getAttribute('aria-label') || node?.getAttribute('title') || node?.textContent || node?.value || '').trim();
+      const result = { tag: node?.tagName || '', id: node?.id || '', label, focusVisible: Boolean(node?.matches?.(':focus-visible')) };
+      document.body.removeAttribute('tabindex');
+      return result;
+    })()`);
+    assert.notEqual(panelKeyboardFocus.tag, 'BODY');
+    assert.ok(panelKeyboardFocus.label || panelKeyboardFocus.id, JSON.stringify(panelKeyboardFocus));
+    assert.equal(panelKeyboardFocus.focusVisible, true);
+
+    await panel.call('Emulation.setEmulatedMedia', { media: '', features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    const panelMotionViolations = await panel.evaluate(`(() => {
+      const seconds = (part) => {
+        const value = String(part || '').trim();
+        const number = Number.parseFloat(value) || 0;
+        return value.endsWith('ms') ? number / 1000 : number;
+      };
+      const active = (value) => String(value || '').split(',').some((part) => seconds(part) > 0.02);
+      return [...document.querySelectorAll('*')].filter((node) => {
+        const style = getComputedStyle(node);
+        const rect = node.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 && (active(style.animationDuration) || active(style.transitionDuration));
+      }).map((node) => node.id || node.className || node.tagName).slice(0, 20);
+    })()`);
+    assert.deepEqual(panelMotionViolations, []);
+    await panel.call('Emulation.setEmulatedMedia', { media: '', features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+
+    const storedBeforeSend = await waitFor(async () => {
+      const first = await setup.evaluate(`chrome.storage.local.get('hermesBrowserSettings')`);
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      const second = await setup.evaluate(`chrome.storage.local.get('hermesBrowserSettings')`);
+      return first?.hermesBrowserSettings?.sessionId === second?.hermesBrowserSettings?.sessionId ? second : null;
+    });
+    assert.match(storedBeforeSend.hermesBrowserSettings.sessionId, /^hermes-browser-extension-/);
+    await waitFor(() => setup.evaluate(`chrome.storage.local.get('hermesBrowserSettings')`).then((value) => value.hermesBrowserSettings.inlineAssistModel === 'e2e::e2e/test-model'), 10_000).catch(async (error) => {
+      throw new Error(`${error.message}; stored=${JSON.stringify(await setup.evaluate(`chrome.storage.local.get('hermesBrowserSettings')`).then((value) => ({ m: value.hermesBrowserSettings.inlineAssistModel, r: value.hermesBrowserSettings.inlineAssistRawModel, p: value.hermesBrowserSettings.inlineAssistProvider })))}`);
+    });
+    storedBeforeSend.hermesBrowserSettings = (await setup.evaluate(`chrome.storage.local.get('hermesBrowserSettings')`)).hermesBrowserSettings;
+    assert.equal(storedBeforeSend.hermesBrowserSettings.inlineAssistModel, 'e2e::e2e/test-model');
+    assert.equal(storedBeforeSend.hermesBrowserSettings.inlineAssistRawModel, 'e2e/test-model');
+    assert.equal(storedBeforeSend.hermesBrowserSettings.inlineAssistProvider, 'e2e');
+
+    // The empty chat no longer opens on the intro card (the wordmark lives in Settings).
+    assert.equal(await panel.evaluate(`Boolean(document.querySelector('#browserIntroHero'))`), false);
+
+    await panel.evaluate(`(() => {
+      const input = document.querySelector('#promptInput');
+      input.value = ${JSON.stringify(TEST_PROMPT)};
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      document.querySelector('#composer').requestSubmit();
+      return true;
+    })()`);
+
+    await waitFor(() => panel.evaluate(`Array.from(document.querySelectorAll('.message-content')).some((node) => node.textContent.includes(${JSON.stringify(TEST_REPLY)}))`));
+    if (ASSIST_THEME === 'nous' && ASSIST_MODE === 'light') {
+      const panelCardState = await panel.evaluate(`(() => {
+        const assistant = document.querySelector('.message.assistant');
+        const user = document.querySelector('.message.user');
+        const assistantStyle = assistant ? getComputedStyle(assistant) : null;
+        const userStyle = user ? getComputedStyle(user) : null;
+        return assistantStyle && userStyle ? {
+          background: assistantStyle.backgroundColor,
+          backdrop: assistantStyle.backdropFilter || assistantStyle.webkitBackdropFilter,
+          opacity: assistantStyle.opacity,
+          assistantColor: assistantStyle.color,
+          userColor: userStyle.color,
+          userContextColor: getComputedStyle(user.querySelector('.context-receipt summary')).color,
+        } : null;
+      })()`);
+      assert.deepEqual(panelCardState, {
+        background: 'rgb(255, 255, 255)',
+        backdrop: 'none',
+        opacity: '1',
+        assistantColor: 'rgb(5, 5, 232)',
+        userColor: 'rgb(5, 5, 232)',
+        userContextColor: 'rgba(5, 5, 232, 0.84)',
+      });
+      const panelSelection = await panel.evaluate(`(() => {
+        const probe = document.createElement('span');
+        probe.textContent = 'selection-probe';
+        probe.style.position = 'absolute';
+        probe.style.left = '-9999px';
+        document.body.appendChild(probe);
+        const range = document.createRange();
+        range.selectNodeContents(probe);
+        const sel = getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        const styles = getComputedStyle(probe, '::selection');
+        const result = { background: styles.backgroundColor, color: styles.color };
+        sel.removeAllRanges();
+        probe.remove();
+        return result;
+      })()`);
+      assert.deepEqual(panelSelection, { background: 'rgb(237, 255, 69)', color: 'rgb(5, 5, 232)' });
+    }
+    const storedAfterSend = await setup.evaluate(`chrome.storage.local.get('hermesBrowserSettings')`);
+    assert.match(storedAfterSend.hermesBrowserSettings.sessionId, /^hermes-browser-extension-/);
+
+    const chat = mock.getChatRequest();
+    assert.ok(chat, 'Mock Hermes did not receive a session chat request.');
+    assert.equal(typeof chat.message, 'string');
+    const envelope = JSON.parse(chat.message);
+    assert.equal(envelope.protocol, 'hermes.browser.turn.v2');
+    assert.equal(envelope.human_input.source, 'composer');
+    assert.equal(envelope.human_input.text, TEST_PROMPT);
+    assert.ok(envelope.browser_context);
+    assert.ok(envelope.attachment_context);
+    assert.ok(envelope.source_receipt);
+    assert.ok(mock.requests.some((request) => request.path === `/api/sessions/${storedAfterSend.hermesBrowserSettings.sessionId}/chat/stream` && request.method === 'POST'));
+    assert.ok(mock.requests.filter((request) => !['/health', '/v1/health', '/api/ws'].includes(request.path)).every((request) => request.authorization === `Bearer ${TEST_TOKEN}`));
+
+    const rejectionPrompt = 'Verify unsupported reasoning option handling.';
+    const rejectionDetail = 'Invalid parameter: reasoning_effort must be one of low, medium, high.';
+    const rejectionStreamsBefore = mock.requests.filter((request) => /\/chat\/stream$/.test(request.path) && request.method === 'POST').length;
+    const fallbackChatsBefore = mock.requests.filter((request) => /\/chat$/.test(request.path) && request.method === 'POST').length;
+    mock.rejectNextChatStream({ status: 400, message: rejectionDetail });
+    await panel.evaluate(`(() => {
+      const input = document.querySelector('#promptInput');
+      input.value = ${JSON.stringify(rejectionPrompt)};
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      document.querySelector('#composer').requestSubmit();
+      return true;
+    })()`);
+    const rejectionState = await waitFor(() => panel.evaluate(`(() => {
+      const messages = Array.from(document.querySelectorAll('.message-content')).map((node) => node.textContent).join('\\n');
+      const input = document.querySelector('#promptInput');
+      const title = document.querySelector('#activeTitle')?.textContent || '';
+      const detail = document.querySelector('#activeUrl')?.textContent || '';
+      const connection = (document.querySelector('#connectPanel')?.hidden ? 'Hermes connected' : 'not connected');
+      if (input?.value !== ${JSON.stringify(rejectionPrompt)} || title !== 'Model option rejected' || !messages.includes(${JSON.stringify(rejectionDetail)})) return null;
+      return { messages, detail, connection };
+    })()`));
+    assert.match(rejectionState.detail, /Gateway remains connected\./);
+    assert.equal(rejectionState.connection, 'Hermes connected');
+    assert.doesNotMatch(rejectionState.messages, /Hermes API unavailable/);
+    const rejectionStreamsAfter = mock.requests.filter((request) => /\/chat\/stream$/.test(request.path) && request.method === 'POST').length;
+    const fallbackChatsAfter = mock.requests.filter((request) => /\/chat$/.test(request.path) && request.method === 'POST').length;
+    assert.equal(rejectionStreamsAfter, rejectionStreamsBefore + 1, 'Provider rejection must not replay the stream.');
+    assert.equal(fallbackChatsAfter, fallbackChatsBefore, 'Provider rejection must not fall back to non-streaming replay.');
+    await saveScreenshot(panel, PROVIDER_REJECTION_PANEL_SCREENSHOT);
+
+    const fallbackRejectionPrompt = 'Verify fallback provider rejection handling.';
+    const fallbackRejectionDetail = 'Unsupported parameter: reasoning_effort must be one of low, medium, high.';
+    const fallbackRejectionStreamsBefore = mock.requests.filter((request) => /\/chat\/stream$/.test(request.path) && request.method === 'POST').length;
+    const fallbackRejectionChatsBefore = mock.requests.filter((request) => /\/chat$/.test(request.path) && request.method === 'POST').length;
+    mock.rejectNextChatStream({ status: 404, message: 'Streaming route unavailable.' });
+    mock.rejectNextChatFallback({ status: 400, message: fallbackRejectionDetail });
+    await panel.evaluate(`(() => {
+      const input = document.querySelector('#promptInput');
+      input.value = ${JSON.stringify(fallbackRejectionPrompt)};
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      document.querySelector('#composer').requestSubmit();
+      return true;
+    })()`);
+    const fallbackRejectionState = await waitFor(() => panel.evaluate(`(() => {
+      const messages = Array.from(document.querySelectorAll('.message-content')).map((node) => node.textContent).join('\\n');
+      const input = document.querySelector('#promptInput');
+      const title = document.querySelector('#activeTitle')?.textContent || '';
+      const detail = document.querySelector('#activeUrl')?.textContent || '';
+      const connection = (document.querySelector('#connectPanel')?.hidden ? 'Hermes connected' : 'not connected');
+      if (input?.value !== ${JSON.stringify(fallbackRejectionPrompt)} || title !== 'Model option rejected' || !messages.includes(${JSON.stringify(fallbackRejectionDetail)})) return null;
+      return { messages, detail, connection };
+    })()`));
+    assert.match(fallbackRejectionState.detail, /Gateway remains connected\./);
+    assert.equal(fallbackRejectionState.connection, 'Hermes connected');
+    assert.doesNotMatch(fallbackRejectionState.messages, /Hermes API unavailable/);
+    const fallbackRejectionStreamsAfter = mock.requests.filter((request) => /\/chat\/stream$/.test(request.path) && request.method === 'POST').length;
+    const fallbackRejectionChatsAfter = mock.requests.filter((request) => /\/chat$/.test(request.path) && request.method === 'POST').length;
+    assert.equal(fallbackRejectionStreamsAfter, fallbackRejectionStreamsBefore + 1, 'Fallback rejection must not replay the stream.');
+    assert.equal(fallbackRejectionChatsAfter, fallbackRejectionChatsBefore + 1, 'Fallback rejection must make exactly one bounded non-streaming request.');
+
+    const delegationStreamsBefore = mock.requests.filter((request) => /\/chat\/stream$/.test(request.path) && request.method === 'POST').length;
+    await panel.evaluate(`(() => {
+      const input = document.querySelector('#promptInput');
+      input.value = ${JSON.stringify(DELEGATION_PROMPT)};
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      document.querySelector('#composer').requestSubmit();
+      return true;
+    })()`);
+    await waitFor(() => panel.evaluate(`Array.from(document.querySelectorAll('.message-content')).some((node) => node.textContent.includes(${JSON.stringify(DELEGATION_ACK)}))`));
+    const pendingDelegationStore = await setup.evaluate(`chrome.storage.local.get('hermesAsyncDelegationWatchesV1')`);
+    const pendingDelegationWatch = pendingDelegationStore.hermesAsyncDelegationWatchesV1
+      ?.find((watch) => watch.delegationId === DELEGATION_ID);
+    assert.equal(pendingDelegationWatch?.state, 'pending', 'Dispatch acknowledgement must not settle the delegation watch.');
+    await waitFor(() => panel.evaluate(`Array.from(document.querySelectorAll('.message-content')).some((node) => node.textContent.includes(${JSON.stringify(DELEGATION_RESULT)}))`), 20_000);
+    const delegationStreamsAfter = mock.requests.filter((request) => /\/chat\/stream$/.test(request.path) && request.method === 'POST').length;
+    assert.equal(delegationStreamsAfter, delegationStreamsBefore + 1, 'Delayed completion must appear without another user send.');
+    assert.ok(mock.getDelegationHistoryPolls() >= 2, 'Loaded extension must observe acknowledgement-only history before exact completion history.');
+    const completedDelegationStore = await setup.evaluate(`chrome.storage.local.get('hermesAsyncDelegationWatchesV1')`);
+    const completedDelegationWatch = completedDelegationStore.hermesAsyncDelegationWatchesV1
+      ?.find((watch) => watch.delegationId === DELEGATION_ID);
+    assert.equal(completedDelegationWatch?.state, 'completed');
+    const renderedDelegationResults = await panel.evaluate(`Array.from(document.querySelectorAll('.message-content')).filter((node) => node.textContent.includes(${JSON.stringify(DELEGATION_RESULT)})).length`);
+    assert.equal(renderedDelegationResults, 1, 'At-least-once history reconciliation must render one canonical completion.');
+    const renderedDelegationMarkers = await panel.evaluate(`Array.from(document.querySelectorAll('.message-content')).filter((node) => node.textContent.includes('ASYNC DELEGATION COMPLETE')).length`);
+    assert.equal(renderedDelegationMarkers, 0, 'Internal completion markers must not render as user messages.');
+    await saveScreenshot(panel, DELEGATION_PANEL_SCREENSHOT);
+
+    const wakeStreamRequestsBefore = mock.requests.filter((request) => /\/chat\/stream$/.test(request.path) && request.method === 'POST').length;
+    const wakeProbeSetup = await setup.evaluate(`(() => {
+      globalThis.__hermesWakeOpenCalls = [];
+      globalThis.__hermesWakeOpenRestores = [];
+      const wrap = (owner, key, label) => {
+        const original = owner?.[key];
+        if (typeof original !== 'function') return false;
+        const bound = original.bind(owner);
+        owner[key] = (...args) => {
+          globalThis.__hermesWakeOpenCalls.push(label);
+          return bound(...args);
+        };
+        if (owner[key] === original) return false;
+        globalThis.__hermesWakeOpenRestores.push(() => { owner[key] = original; });
+        return true;
+      };
+      return [
+        wrap(chrome.sidePanel, 'open', 'sidePanel.open') && 'sidePanel.open',
+        wrap(chrome.tabs, 'create', 'tabs.create') && 'tabs.create',
+        wrap(chrome.tabs, 'update', 'tabs.update') && 'tabs.update',
+        wrap(chrome.windows, 'create', 'windows.create') && 'windows.create',
+      ].filter(Boolean);
+    })()`);
+    assert.ok(wakeProbeSetup.length > 0, 'Loaded wake E2E could not instrument any surface-opening API.');
+    const wakeTurnAccepted = await panel.evaluate(`chrome.runtime.sendMessage({
+      type: 'HERMES_WAKE_LOCAL_DETECTED',
+      text: 'Confirm the loaded wake handoff stays in this session.',
+    })`);
+    assert.equal(wakeTurnAccepted, true);
+    await waitFor(() => mock.requests.filter((request) => /\/chat\/stream$/.test(request.path) && request.method === 'POST').length === wakeStreamRequestsBefore + 1);
+    await waitFor(async () => {
+      const stored = await setup.evaluate(`chrome.storage.local.get(['hermesBrowserSettings', 'hermesBrowserWakeTurn'])`);
+      return !stored.hermesBrowserWakeTurn ? stored : null;
+    });
+    const wakeHandoff = await setup.evaluate(`(() => {
+      const calls = [...(globalThis.__hermesWakeOpenCalls || [])];
+      for (const restore of globalThis.__hermesWakeOpenRestores || []) restore();
+      delete globalThis.__hermesWakeOpenCalls;
+      delete globalThis.__hermesWakeOpenRestores;
+      return calls;
+    })()`);
+    const wakeSessionAfter = await setup.evaluate(`chrome.storage.local.get('hermesBrowserSettings')`);
+    assert.deepEqual(wakeHandoff, []);
+    assert.equal(wakeSessionAfter.hermesBrowserSettings.sessionId, storedAfterSend.hermesBrowserSettings.sessionId);
+
+    const recoveredTasks = [
+      { id: 'recover', content: 'Recover last-night Browser feature contract', status: 'completed' },
+      { id: 'wire', content: 'Wire branded Assist and background return', status: 'completed' },
+      { id: 'verify', content: 'Verify the real loaded extension', status: 'in_progress' },
+    ];
+    const taskPayload = {
+      [storedAfterSend.hermesBrowserSettings.sessionId]: {
+        updatedAt: Date.now(),
+        tasks: recoveredTasks,
+      },
+    };
+    await setup.evaluate(`chrome.storage.local.set({hermesBrowserTaskStacks:${JSON.stringify(taskPayload)}})`);
+    const taskPanelState = await waitFor(() => panel.evaluate(`(() => {
+      const stack = document.querySelector('#taskStack');
+      const rows = Array.from(document.querySelectorAll('#taskStackList .task-stack-item'));
+      return !stack?.hidden && rows.length === 3 ? {
+        summary: document.querySelector('#taskStackSummary')?.textContent || '',
+        rows: rows.map((row) => row.textContent.trim()),
+      } : null;
+    })()`));
+    assert.match(taskPanelState.summary, /2\/3 complete · 1 active/i);
+    await panel.call('Emulation.setDeviceMetricsOverride', { width: 520, height: 900, deviceScaleFactor: 1, mobile: false });
+    await saveScreenshot(panel, TASK_PANEL_SCREENSHOT);
+
+    const panelConsoleStart = panel.events.length;
+    const panelBaselineType = await panel.evaluate(`(() => ({
+      message: Number.parseFloat(getComputedStyle(document.querySelector('.message-content')).fontSize),
+      composer: Number.parseFloat(getComputedStyle(document.querySelector('#promptInput')).fontSize),
+    }))()`);
+    await panel.evaluate(`document.querySelector('#settingsButton').click()`);
+    await waitFor(() => panel.evaluate(`document.querySelector('#settingsDialog')?.hidden === false`));
+    const settingsPolishProof = {};
+    await revealSettingsControl(panel, '#profileSelect');
+    await panel.evaluate(`document.querySelector('#profileSelect').scrollIntoView({ block: 'center' })`);
+    settingsPolishProof.profile = await panel.evaluate(`(() => {
+      const select = document.querySelector('#profileSelect').getBoundingClientRect();
+      const button = document.querySelector('#refreshProfilesButton').getBoundingClientRect();
+      return { gap: button.top - select.bottom, selectBottom: select.bottom, buttonTop: button.top, buttonHeight: button.height };
+    })()`);
+    assert.ok(settingsPolishProof.profile.gap >= 12, JSON.stringify(settingsPolishProof.profile));
+    assert.ok(settingsPolishProof.profile.buttonHeight >= 36, JSON.stringify(settingsPolishProof.profile));
+    await saveScreenshot(panel, SETTINGS_PROFILE_POLISH_SCREENSHOT, { captureBeyondViewport: false });
+
+    await revealSettingsControl(panel, '.text-zoom-stepper');
+    await panel.evaluate(`document.querySelector('.text-zoom-stepper').scrollIntoView({ block: 'center' })`);
+    settingsPolishProof.zoom = await panel.evaluate(`(() => {
+      const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
+      const stepper = rect('.text-zoom-stepper');
+      const minus = rect('#textZoomDecreaseButton');
+      const input = rect('#textZoomInput');
+      const percent = rect('.text-zoom-input-wrap > span:last-child');
+      const plus = rect('#textZoomIncreaseButton');
+      return {
+        heights: [minus.height, input.height, percent.height, plus.height],
+        tops: [minus.top, input.top, percent.top, plus.top],
+        stepperHeight: stepper.height,
+        percentCenterDelta: Math.abs((percent.top + percent.height / 2) - (input.top + input.height / 2)),
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    })()`);
+    for (const height of settingsPolishProof.zoom.heights) assert.ok(Math.abs(height - 38) <= 1, JSON.stringify(settingsPolishProof.zoom));
+    assert.ok(Math.max(...settingsPolishProof.zoom.tops) - Math.min(...settingsPolishProof.zoom.tops) <= 1, JSON.stringify(settingsPolishProof.zoom));
+    assert.ok(settingsPolishProof.zoom.percentCenterDelta <= 1, JSON.stringify(settingsPolishProof.zoom));
+    assert.ok(settingsPolishProof.zoom.overflow <= 1, JSON.stringify(settingsPolishProof.zoom));
+    await saveScreenshot(panel, SETTINGS_ZOOM_POLISH_SCREENSHOT, { captureBeyondViewport: false });
+
+    await revealSettingsControl(panel, '#contextMenuActionsDisclosure');
+    await panel.evaluate(`document.querySelector('#contextMenuActionsDisclosure').scrollIntoView({ block: 'center' })`);
+    settingsPolishProof.contextCollapsed = await panel.evaluate(`(() => {
+      const disclosure = document.querySelector('#contextMenuActionsDisclosure');
+      return { open: disclosure.open, editorHeight: document.querySelector('#contextMenuEditor').getBoundingClientRect().height, height: disclosure.getBoundingClientRect().height };
+    })()`);
+    assert.equal(settingsPolishProof.contextCollapsed.open, false);
+    assert.ok(settingsPolishProof.contextCollapsed.height <= 44, JSON.stringify(settingsPolishProof.contextCollapsed));
+    await saveScreenshot(panel, SETTINGS_CONTEXT_COLLAPSED_SCREENSHOT, { captureBeyondViewport: false });
+    await panel.evaluate(`document.querySelector('#contextMenuActionsDisclosure > summary').click()`);
+    settingsPolishProof.contextExpanded = await waitFor(() => panel.evaluate(`(() => {
+      const disclosure = document.querySelector('#contextMenuActionsDisclosure');
+      const editorHeight = document.querySelector('#contextMenuEditor').getBoundingClientRect().height;
+      return disclosure.open && editorHeight > 100 ? { open: true, editorHeight } : null;
+    })()`));
+    await saveScreenshot(panel, SETTINGS_CONTEXT_EXPANDED_SCREENSHOT, { captureBeyondViewport: false });
+    await panel.evaluate(`document.querySelector('#contextMenuActionsDisclosure > summary').click()`);
+    await panel.evaluate(`document.querySelector('[data-text-zoom-percent="175"]').click()`);
+    await waitFor(() => panel.evaluate(`document.documentElement.dataset.hermesTextZoom === '175' && document.querySelector('#appearanceSaveStatus')?.textContent === 'Saved'`));
+    await panel.evaluate(`(() => {
+      const select = document.querySelector('#fontProfileSelect');
+      select.value = 'high-legibility';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
+    const panelReadabilityAt175 = await waitFor(() => panel.evaluate(`(() => {
+      const root = document.documentElement;
+      const message = document.querySelector('.message-content');
+      const composer = document.querySelector('#promptInput');
+      const status = document.querySelector('#appearanceSaveStatus');
+      if (root.dataset.hermesTextZoom !== '175' || document.querySelector('#fontProfileSelect')?.value !== 'high-legibility' || status?.textContent !== 'Saved') return null;
+      return {
+        zoom: root.dataset.hermesTextZoom,
+        multiplier: getComputedStyle(root).getPropertyValue('--hermes-text-zoom').trim(),
+        message: Number.parseFloat(getComputedStyle(message).fontSize),
+        composer: Number.parseFloat(getComputedStyle(composer).fontSize),
+        uiVariable: getComputedStyle(root).getPropertyValue('--hermes-font-ui').trim(),
+        rootFamily: getComputedStyle(root).fontFamily,
+        fontFamily: getComputedStyle(document.body).fontFamily,
+        bodyFontRules: [...document.styleSheets].flatMap((sheet) => {
+          try {
+            return [...sheet.cssRules].flatMap((rule) => rule.selectorText && document.body.matches(rule.selectorText) && rule.style?.fontFamily
+              ? [rule.selectorText + ' => ' + rule.style.fontFamily]
+              : []);
+          } catch { return []; }
+        }),
+      };
+    })()`));
+    assert.equal(panelReadabilityAt175.multiplier, '1.75');
+    assert.ok(panelReadabilityAt175.message > panelBaselineType.message * 1.5, JSON.stringify({ panelBaselineType, panelReadabilityAt175 }));
+    assert.ok(panelReadabilityAt175.composer > panelBaselineType.composer * 1.5, JSON.stringify({ panelBaselineType, panelReadabilityAt175 }));
+    assert.match(panelReadabilityAt175.fontFamily, /^Verdana/i, JSON.stringify(panelReadabilityAt175));
+
+    await panel.call('Page.reload', { ignoreCache: true });
+    const panelPersisted = await waitFor(() => panel.evaluate(`(() => {
+      const startup = document.querySelector('#startupScreen');
+      const root = document.documentElement;
+      if (!startup?.hidden || root.dataset.hermesTextZoom !== '175' || document.querySelector('#fontProfileSelect')?.value !== 'high-legibility') return null;
+      return {
+        zoom: root.dataset.hermesTextZoom,
+        multiplier: getComputedStyle(root).getPropertyValue('--hermes-text-zoom').trim(),
+        fontFamily: getComputedStyle(document.body).fontFamily,
+      };
+    })()`));
+    assert.equal(panelPersisted.multiplier, '1.75');
+    assert.match(panelPersisted.fontFamily, /^Verdana/i);
+    await panel.call('Emulation.setDeviceMetricsOverride', { width: 320, height: 900, deviceScaleFactor: 1, mobile: false });
+    await panel.evaluate(`document.querySelector('#settingsButton').click()`);
+    await waitFor(() => panel.evaluate(`document.querySelector('#settingsDialog')?.hidden === false`));
+    await revealSettingsControl(panel, '#textZoomInput');
+    await panel.evaluate(`document.querySelector('#textZoomInput').value = '200'; document.querySelector('#textZoomInput').dispatchEvent(new Event('change', { bubbles: true }))`);
+    const panelAt320 = await waitFor(() => panel.evaluate(`(() => {
+      const dialog = document.querySelector('#settingsDialog');
+      const root = document.documentElement;
+      if (root.dataset.hermesTextZoom !== '200' || document.querySelector('#appearanceSaveStatus')?.textContent !== 'Saved') return null;
+      const controls = [...document.querySelectorAll('#textZoomPresetGrid button, #textZoomDecreaseButton, #textZoomInput, #textZoomIncreaseButton, #fontProfileSelect')];
+      const unnamed = controls.filter((node) => !String(
+        node.getAttribute('aria-label')
+        || node.textContent
+        || [...(node.labels || [])].map((label) => label.textContent).join(' ')
+        || '',
+      ).trim());
+      const ids = [...document.querySelectorAll('[id]')].map((node) => node.id).filter(Boolean);
+      const duplicateIds = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
+      const last = document.querySelector('#fontProfileSelect');
+      last.scrollIntoView({ block: 'center' });
+      const rect = last.getBoundingClientRect();
+      return {
+        zoom: root.dataset.hermesTextZoom,
+        horizontalOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        duplicateIds,
+        unnamed: unnamed.map((node) => node.id || node.outerHTML),
+        finalControlVisible: rect.top >= 0 && rect.bottom <= innerHeight,
+        dialogOpen: !dialog.hidden,
+      };
+    })()`));
+    assert.ok(panelAt320.horizontalOverflow <= 1, JSON.stringify(panelAt320));
+    assert.deepEqual(panelAt320.duplicateIds, []);
+    assert.deepEqual(panelAt320.unnamed, []);
+    assert.equal(panelAt320.finalControlVisible, true);
+    await assertSequentialTabReach(panel, [
+      '[data-text-zoom-percent="90"]',
+      '[data-text-zoom-percent="100"]',
+      '[data-text-zoom-percent="110"]',
+      '[data-text-zoom-percent="125"]',
+      '[data-text-zoom-percent="150"]',
+      '[data-text-zoom-percent="175"]',
+      '#textZoomDecreaseButton',
+      '#textZoomInput',
+      '#textZoomIncreaseButton',
+      // The native selects are mounted as branded listboxes; each button is the
+      // tab stop. Language comes before Font in the Appearance pane
+      // (sidepanel.html), so Tab reaches it first.
+      '#languageSelectButton',
+      '#fontProfileSelectButton',
+    ], 'Side panel appearance controls');
+    await saveScreenshot(panel, READABILITY_PANEL_SCREENSHOT, { captureBeyondViewport: false });
+
+    await panel.call('Emulation.setDeviceMetricsOverride', { width: 420, height: 900, deviceScaleFactor: 1, mobile: false });
+    await panel.evaluate(`(() => {
+      document.querySelector('[data-text-zoom-percent="90"]')?.click();
+      const input = document.querySelector('#textZoomInput');
+      input.value = '75';
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      const font = document.querySelector('#fontProfileSelect');
+      font.value = 'signature';
+      font.dispatchEvent(new Event('change', { bubbles: true }));
+      document.querySelector('[data-theme="nous"]')?.click();
+      document.querySelector('[data-color-mode="dark"]')?.click();
+    })()`);
+    const panelAt420 = await waitFor(() => panel.evaluate(`(() => {
+      const root = document.documentElement;
+      const state = {
+        width: innerWidth,
+        zoom: root.dataset.hermesTextZoom,
+        profile: document.querySelector('#fontProfileSelect')?.value || '',
+        theme: root.dataset.hermesTheme,
+        mode: root.dataset.hermesMode,
+        horizontalOverflow: root.scrollWidth - root.clientWidth,
+      };
+      return state.width === 420 && state.zoom === '75' && state.profile === 'signature'
+        && state.theme === 'nous' && state.mode === 'dark' ? state : null;
+    })()`));
+    assert.ok(panelAt420.horizontalOverflow <= 1, JSON.stringify(panelAt420));
+    await revealSettingsControl(panel, '.appearance-settings');
+    await panel.evaluate(`document.querySelector('.appearance-settings')?.scrollIntoView({ block: 'start' })`);
+    await saveScreenshot(panel, READABILITY_PANEL_420_SCREENSHOT, { captureBeyondViewport: false });
+
+    await panel.call('Emulation.setDeviceMetricsOverride', { width: 520, height: 900, deviceScaleFactor: 1, mobile: false });
+    await panel.evaluate(`(() => {
+      const input = document.querySelector('#textZoomInput');
+      input.value = '150';
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      const custom = document.querySelector('#customFontFamilyInput');
+      custom.value = 'Arial';
+      custom.dispatchEvent(new Event('change', { bubbles: true }));
+      const font = document.querySelector('#fontProfileSelect');
+      font.value = 'custom-local';
+      font.dispatchEvent(new Event('change', { bubbles: true }));
+      document.querySelector('[data-theme="mono"]')?.click();
+      document.querySelector('[data-color-mode="dark"]')?.click();
+    })()`);
+    const panelAt520 = await waitFor(() => panel.evaluate(`(() => {
+      const root = document.documentElement;
+      const state = {
+        width: innerWidth,
+        zoom: root.dataset.hermesTextZoom,
+        profile: document.querySelector('#fontProfileSelect')?.value || '',
+        customFamily: document.querySelector('#customFontFamilyInput')?.value || '',
+        fontFamily: getComputedStyle(root).getPropertyValue('--hermes-font-ui').trim(),
+        theme: root.dataset.hermesTheme,
+        mode: root.dataset.hermesMode,
+        horizontalOverflow: root.scrollWidth - root.clientWidth,
+      };
+      return state.width === 520 && state.zoom === '150' && state.profile === 'custom-local'
+        && state.customFamily === 'Arial' && /^"Arial"/.test(state.fontFamily)
+        && state.theme === 'mono' && state.mode === 'dark' ? state : null;
+    })()`));
+    assert.ok(panelAt520.horizontalOverflow <= 1, JSON.stringify(panelAt520));
+    await revealSettingsControl(panel, '.appearance-settings');
+    await panel.evaluate(`document.querySelector('.appearance-settings')?.scrollIntoView({ block: 'start' })`);
+    await saveScreenshot(panel, READABILITY_PANEL_520_SCREENSHOT, { captureBeyondViewport: false });
+
+    const liveMatrixStored = await waitFor(() => setup.evaluate(`(async () => {
+      const stored = (await chrome.storage.local.get('hermesBrowserSettings')).hermesBrowserSettings || {};
+      return stored.textZoomPercent === 150 && stored.fontProfile === 'custom-local'
+        && stored.customFontFamily === 'Arial' && stored.appearanceTheme === 'mono'
+        && stored.colorMode === 'dark' ? {
+          panel: {
+            zoom: stored.textZoomPercent,
+            profile: stored.fontProfile,
+            customFamily: stored.customFontFamily,
+            theme: stored.appearanceTheme,
+            mode: stored.colorMode,
+          },
+        } : null;
+    })()`));
+
+    assert.deepEqual(consoleErrorsSince(panel, panelConsoleStart), []);
+    await panel.evaluate(`document.querySelector('#closeSettingsButton')?.click()`);
+    await panel.call('Emulation.setDeviceMetricsOverride', { width: 520, height: 900, deviceScaleFactor: 1, mobile: false });
+    const panelSessionAfterReadability = await setup.evaluate(`chrome.storage.local.get('hermesBrowserSettings')`);
+    let panelSessionIdAfterReadability = panelSessionAfterReadability.hermesBrowserSettings?.sessionId || '';
+    assert.match(panelSessionIdAfterReadability, /^hermes-browser-extension-/);
+    const readabilityProof = {
+      panel: { baseline: panelBaselineType, at175: panelReadabilityAt175, persisted: panelPersisted, at320: panelAt320 },
+      liveMatrix: { panelAt420, panelAt520, stored: liveMatrixStored },
+    };
+
+    const customThemePanelConsoleStart = panel.events.length;
+    const customThemeStorageKey = 'hermesBrowserCustomThemesV1';
+    const invalidThemeJson = JSON.stringify(CUSTOM_THEME_INVALID_DOCUMENT);
+
+    await panel.evaluate(`document.querySelector('#settingsButton').click()`);
+    await waitFor(() => panel.evaluate(`document.querySelector('#settingsDialog')?.hidden === false`));
+    await revealSettingsControl(panel, '#customThemeManager');
+    await panel.evaluate(`(() => {
+      const manager = document.querySelector('#customThemeManager');
+      manager.open = true;
+      const input = document.querySelector('#customThemeImportTextarea');
+      input.value = ${JSON.stringify(invalidThemeJson)};
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      document.querySelector('#customThemePreviewButton').click();
+    })()`);
+    const invalidPreview = await waitFor(() => panel.evaluate(`(() => {
+      const status = document.querySelector('#customThemeImportStatus')?.textContent || '';
+      const errors = document.querySelectorAll('#customThemePreview .custom-theme-validation-list li').length;
+      const disabled = document.querySelector('#customThemeInstallButton')?.disabled;
+      return /contrast/i.test(status) && errors > 0 && disabled ? { status, errors, disabled } : null;
+    })()`));
+    const storeAfterInvalidPreview = await setup.evaluate(`chrome.storage.local.get(${JSON.stringify(customThemeStorageKey)})`);
+    assert.equal(storeAfterInvalidPreview[customThemeStorageKey], undefined, 'Invalid preview must not write custom-theme storage.');
+
+    await panel.call('DOM.enable');
+    const panelDocumentNode = await panel.call('DOM.getDocument', { depth: -1, pierce: true });
+    const panelThemeFileNode = await panel.call('DOM.querySelector', {
+      nodeId: panelDocumentNode.root.nodeId,
+      selector: '#customThemeFileInput',
+    });
+    assert.ok(panelThemeFileNode.nodeId, 'Panel custom-theme file input must be addressable.');
+    await panel.call('DOM.setFileInputFiles', { nodeId: panelThemeFileNode.nodeId, files: [CUSTOM_THEME_FIXTURE_FILE] });
+    await panel.evaluate(`document.querySelector('#customThemeFileInput').dispatchEvent(new Event('change', { bubbles: true }))`);
+    const validFilePreview = await waitFor(() => panel.evaluate(`(() => {
+      const status = document.querySelector('#customThemeImportStatus')?.textContent || '';
+      const installDisabled = document.querySelector('#customThemeInstallButton')?.disabled;
+      const name = document.querySelector('#customThemePreview .custom-theme-preview-head strong')?.textContent || '';
+      return /valid/i.test(status) && installDisabled === false && name === 'E2E Forge'
+        ? { status, installDisabled, name }
+        : null;
+    })()`));
+    const storeAfterValidPreview = await setup.evaluate(`chrome.storage.local.get(${JSON.stringify(customThemeStorageKey)})`);
+    assert.equal(storeAfterValidPreview[customThemeStorageKey], undefined, 'Valid preview must not write custom-theme storage before Install.');
+
+    await panel.evaluate(`document.querySelector('#customThemePreviewButton').click()`);
+    await waitFor(() => panel.evaluate(`document.querySelector('#customThemeInstallButton')?.disabled === false`));
+    const installButtonObject = await panel.call('Runtime.evaluate', {
+      expression: `document.querySelector('#customThemeInstallButton')`,
+      returnByValue: false,
+    });
+    const installButtonListeners = await panel.call('DOMDebugger.getEventListeners', {
+      objectId: installButtonObject.result.objectId,
+    });
+    assert.ok(installButtonListeners.listeners.some((listener) => listener.type === 'click'), 'Install button must have a live click listener.');
+    await panel.evaluate(`document.querySelector('#customThemeInstallButton').click()`);
+    const installedTheme = await waitFor(async () => {
+      const stored = await setup.evaluate(`chrome.storage.local.get([${JSON.stringify(customThemeStorageKey)}, 'hermesBrowserSettings'])`);
+      const records = stored[customThemeStorageKey]?.themes || [];
+      const id = records[0]?.id || '';
+      if (records.length === 1 && id.startsWith('custom:') && stored.hermesBrowserSettings?.appearanceTheme === id) {
+        return { id, record: records[0], settings: stored.hermesBrowserSettings };
+      }
+      const panelState = await panel.evaluate(`(() => ({
+        customStatus: document.querySelector('#customThemeImportStatus')?.textContent || '',
+        appearanceStatus: document.querySelector('#appearanceSaveStatus')?.textContent || '',
+        rootTheme: document.documentElement.dataset.hermesTheme || '',
+      }))()`);
+      if (/could not|failed|limit|invalid|validation/i.test(`${panelState.customStatus} ${panelState.appearanceStatus}`)) {
+        throw new Error(`Custom theme install failed: ${JSON.stringify({ records: records.length, storedTheme: stored.hermesBrowserSettings?.appearanceTheme || '', panelState })}`);
+      }
+      const liveErrors = consoleErrorsSince(panel, customThemePanelConsoleStart);
+      if (liveErrors.length) {
+        throw new Error(`Custom theme install threw: ${JSON.stringify(liveErrors.map((event) => event.params))}`);
+      }
+      return null;
+    });
+    const customThemeId = installedTheme.id;
+    assert.equal(installedTheme.record.document.name, 'E2E Forge');
+
+    await panel.evaluate(`(() => {
+      document.querySelector('[data-text-zoom-percent="175"]')?.click();
+      const font = document.querySelector('#fontProfileSelect');
+      font.value = 'high-legibility';
+      font.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
+    const panelCustomTheme = await waitFor(() => panel.evaluate(`(() => {
+      const root = document.documentElement;
+      const status = document.querySelector('#appearanceSaveStatus')?.textContent || '';
+      if (root.dataset.hermesTheme !== ${JSON.stringify(customThemeId)} || root.dataset.hermesTextZoom !== '175'
+        || document.querySelector('#fontProfileSelect')?.value !== 'high-legibility' || status !== 'Saved') return null;
+      return {
+        theme: root.dataset.hermesTheme,
+        mode: root.dataset.hermesMode,
+        canvas: getComputedStyle(root).getPropertyValue('--hermes-canvas').trim(),
+        paper: getComputedStyle(root).getPropertyValue('--hermes-paper').trim(),
+        inlineCanvas: root.style.getPropertyValue('--hermes-canvas').trim(),
+        fontFamily: getComputedStyle(root).getPropertyValue('--hermes-font-ui').trim(),
+        zoom: root.dataset.hermesTextZoom,
+        horizontalOverflow: root.scrollWidth - root.clientWidth,
+      };
+    })()`));
+    assert.equal(panelCustomTheme.mode, 'dark');
+    assert.equal(panelCustomTheme.canvas, '#101114');
+    assert.equal(panelCustomTheme.inlineCanvas, '#101114');
+    assert.match(panelCustomTheme.fontFamily, /^Verdana/);
+    assert.ok(panelCustomTheme.horizontalOverflow <= 1, JSON.stringify(panelCustomTheme));
+
+
+    await panel.evaluate(`(() => {
+      window.__customThemeExportProof = { created: 0, clicked: 0, revoked: 0 };
+      const create = URL.createObjectURL.bind(URL);
+      const revoke = URL.revokeObjectURL.bind(URL);
+      const click = HTMLAnchorElement.prototype.click;
+      URL.createObjectURL = (blob) => { window.__customThemeExportProof.created += 1; return create(blob); };
+      URL.revokeObjectURL = (url) => { window.__customThemeExportProof.revoked += 1; return revoke(url); };
+      HTMLAnchorElement.prototype.click = function patchedThemeExportClick() { window.__customThemeExportProof.clicked += 1; return click.call(this); };
+      document.querySelector('[data-custom-theme-export="${customThemeId}"]').click();
+    })()`);
+    const exportProof = await waitFor(() => panel.evaluate(`window.__customThemeExportProof?.created === 1 && window.__customThemeExportProof?.clicked === 1 && window.__customThemeExportProof?.revoked === 1 ? window.__customThemeExportProof : null`));
+    await revealSettingsControl(panel, '#customThemeManager');
+    await panel.evaluate(`document.querySelector('#customThemeManager').open = true; document.querySelector('#customThemeManager').scrollIntoView({ block: 'start' })`);
+    await saveScreenshot(panel, CUSTOM_THEME_PANEL_SCREENSHOT, { captureBeyondViewport: false });
+    await panel.evaluate(`document.querySelector('[data-custom-theme-id="${customThemeId}"]').scrollIntoView({ block: 'center' })`);
+    await saveScreenshot(panel, CUSTOM_THEME_PANEL_CARD_SCREENSHOT, { captureBeyondViewport: false });
+    const customThemePanelMatrix = {};
+    for (const [width, screenshot] of [[320, CUSTOM_THEME_PANEL_320_SCREENSHOT], [420, CUSTOM_THEME_PANEL_420_SCREENSHOT], [520, CUSTOM_THEME_PANEL_CARD_SCREENSHOT]]) {
+      await panel.call('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+      await panel.evaluate(`document.querySelector('[data-custom-theme-id="${customThemeId}"]').scrollIntoView({ block: 'center' })`);
+      const matrixState = await panel.evaluate(`(() => ({
+        width: document.documentElement.clientWidth,
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        theme: document.documentElement.dataset.hermesTheme,
+        zoom: document.documentElement.dataset.hermesTextZoom,
+        profile: document.querySelector('#fontProfileSelect')?.value || '',
+      }))()`);
+      assert.equal(matrixState.theme, customThemeId);
+      assert.equal(matrixState.zoom, '175');
+      assert.equal(matrixState.profile, 'high-legibility');
+      assert.ok(matrixState.overflow <= 1, JSON.stringify(matrixState));
+      customThemePanelMatrix[width] = matrixState;
+      if (width !== 520) await saveScreenshot(panel, screenshot, { captureBeyondViewport: false });
+    }
+    await panel.call('Emulation.setDeviceMetricsOverride', { width: 520, height: 900, deviceScaleFactor: 1, mobile: false });
+
+    await panel.call('Page.reload', { ignoreCache: true });
+    const panelCustomPersisted = await waitFor(() => panel.evaluate(`(() => {
+      const root = document.documentElement;
+      if (document.querySelector('#startupScreen')?.hidden !== true || root.dataset.hermesTheme !== ${JSON.stringify(customThemeId)}) return null;
+      return {
+        theme: root.dataset.hermesTheme,
+        canvas: getComputedStyle(root).getPropertyValue('--hermes-canvas').trim(),
+        zoom: root.dataset.hermesTextZoom,
+        profile: document.querySelector('#fontProfileSelect')?.value || '',
+      };
+    })()`));
+    assert.equal(panelCustomPersisted.canvas, '#101114');
+    assert.equal(panelCustomPersisted.zoom, '175');
+    assert.equal(panelCustomPersisted.profile, 'high-legibility');
+    const panelSessionAfterCustomReload = await setup.evaluate(`chrome.storage.local.get('hermesBrowserSettings')`);
+    panelSessionIdAfterReadability = panelSessionAfterCustomReload.hermesBrowserSettings?.sessionId || '';
+    assert.match(panelSessionIdAfterReadability, /^hermes-browser-extension-/);
+
+    await panel.evaluate(`document.querySelector('#settingsButton').click()`);
+    await waitFor(() => panel.evaluate(`document.querySelector('#settingsDialog')?.hidden === false`));
+    await revealSettingsControl(panel, '#customThemeManager');
+    await panel.evaluate(`document.querySelector('#customThemeManager').open = true`);
+    await panel.evaluate(`document.querySelector('[data-custom-theme-delete="${customThemeId}"]').click()`);
+    await waitFor(() => panel.evaluate(`/confirm/i.test(document.querySelector('[data-custom-theme-delete="${customThemeId}"]')?.textContent || '')`));
+    await panel.evaluate(`document.querySelector('[data-custom-theme-delete="${customThemeId}"]').click()`);
+    const deletedThemeFallback = await waitFor(() => setup.evaluate(`(async () => {
+      const stored = await chrome.storage.local.get([${JSON.stringify(customThemeStorageKey)}, 'hermesBrowserSettings']);
+      const settings = stored.hermesBrowserSettings || {};
+      return stored[${JSON.stringify(customThemeStorageKey)}]?.version === 1
+        && stored[${JSON.stringify(customThemeStorageKey)}]?.themes?.length === 0
+        && settings.appearanceTheme === 'nous'
+        ? { settings }
+        : null;
+    })()`)).catch(async (error) => {
+      const state = await setup.evaluate(`(async () => {
+        const stored = await chrome.storage.local.get([${JSON.stringify(customThemeStorageKey)}, 'hermesBrowserSettings']);
+        return { themes: stored[${JSON.stringify(customThemeStorageKey)}]?.themes?.map((theme) => theme.id), appearanceTheme: stored.hermesBrowserSettings?.appearanceTheme };
+      })()`);
+      const ui = await panel.evaluate(`(() => { const button = document.querySelector('[data-custom-theme-delete]'); return { present: Boolean(button), text: button?.textContent || '', theme: document.documentElement.dataset.hermesTheme }; })()`);
+      throw new Error(`${error.message}; stored=${JSON.stringify(state)}; panel=${JSON.stringify(ui)}`);
+    });
+    const clearedSurfaces = await waitFor(async () => {
+      const panelState = await panel.evaluate(`(() => {
+        const root = document.documentElement;
+        return root.dataset.hermesTheme === 'nous' && !root.style.getPropertyValue('--hermes-canvas')
+          ? { theme: root.dataset.hermesTheme, zoom: root.dataset.hermesTextZoom, profile: document.querySelector('#fontProfileSelect')?.value || '' }
+          : null;
+      })()`);
+      return panelState ? { panel: panelState } : null;
+    });
+    assert.equal(clearedSurfaces.panel.zoom, '175');
+    assert.equal(clearedSurfaces.panel.profile, 'high-legibility');
+
+
+    const corruptStore = { version: 99, themes: [{ id: 'custom:corrupt' }] };
+    await setup.evaluate(`chrome.storage.local.set({ [${JSON.stringify(customThemeStorageKey)}]: ${JSON.stringify(corruptStore)} })`);
+    const corruptionDisclosure = await waitFor(async () => {
+      const panelState = await panel.evaluate(`(() => {
+        document.querySelector('#settingsButton')?.click();
+        const status = document.querySelector('#customThemeImportStatus')?.textContent || '';
+        const reset = document.querySelector('#customThemeResetButton');
+        return /corrupt/i.test(status) && reset?.hidden === false && document.documentElement.dataset.hermesTheme === 'nous'
+          ? { status, resetVisible: !reset.hidden }
+          : null;
+      })()`);
+      return panelState ? { panel: panelState } : null;
+    });
+    const corruptStoreAfterDisclosure = await setup.evaluate(`chrome.storage.local.get(${JSON.stringify(customThemeStorageKey)})`);
+    assert.deepEqual(corruptStoreAfterDisclosure[customThemeStorageKey], corruptStore, 'Corrupt storage must not be overwritten automatically.');
+
+    await panel.evaluate(`document.querySelector('#customThemeResetButton').click()`);
+    await waitFor(() => panel.evaluate(`/confirm/i.test(document.querySelector('#customThemeResetButton')?.textContent || '')`));
+    await panel.evaluate(`document.querySelector('#customThemeResetButton').click()`);
+    await waitFor(() => setup.evaluate(`chrome.storage.local.get(${JSON.stringify(customThemeStorageKey)}).then((stored) => !stored[${JSON.stringify(customThemeStorageKey)}])`));
+
+    await revealSettingsControl(panel, '#agentThemeDescription');
+    await panel.evaluate(`(() => {
+      document.querySelector('[data-theme="mono"]')?.click();
+      document.querySelector('[data-color-mode="dark"]')?.click();
+      document.querySelector('#customThemeManager').open = true;
+      document.querySelector('#agentThemeDescription').scrollIntoView({ block: 'center' });
+    })()`);
+    await waitFor(() => setup.evaluate(`chrome.storage.local.get('hermesBrowserSettings').then(({ hermesBrowserSettings: stored = {} }) => stored.appearanceTheme === 'mono' && stored.colorMode === 'dark')`));
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    const monoAgentThemeProof = await panel.evaluate(`(() => {
+      const root = document.documentElement;
+      if (root.dataset.hermesTheme !== 'mono' || root.dataset.hermesMode !== 'dark') return null;
+      const create = getComputedStyle(document.querySelector('#agentThemeCreateButton'));
+      const helper = getComputedStyle(document.querySelector('.agent-theme-studio > p'));
+      return {
+        buttonBackground: create.backgroundColor,
+        buttonColor: create.color,
+        helperColor: helper.color,
+        canvas: getComputedStyle(root).getPropertyValue('--hermes-canvas').trim(),
+      };
+    })()`);
+    assert.equal(monoAgentThemeProof.buttonBackground, 'rgb(5, 5, 232)');
+    assert.equal(monoAgentThemeProof.buttonColor, 'rgb(255, 255, 255)');
+    assert.equal(monoAgentThemeProof.helperColor, 'rgb(54, 255, 122)');
+    assert.notEqual(monoAgentThemeProof.canvas, '#101114', 'Mono proof must not retain the prior custom theme variables');
+    await saveScreenshot(panel, AGENT_THEME_STUDIO_MONO_SCREENSHOT, { captureBeyondViewport: false });
+
+    await panel.evaluate(`(() => {
+      const manager = document.querySelector('#customThemeManager');
+      manager.open = true;
+      const input = document.querySelector('#agentThemeDescription');
+      input.value = 'Matrix terminal with luminous green controls';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      document.querySelector('#agentThemeCreateButton').click();
+    })()`);
+    const agentThemeProof = await waitFor(async () => {
+      const stored = await setup.evaluate(`chrome.storage.local.get([${JSON.stringify(customThemeStorageKey)}, 'hermesBrowserSettings'])`);
+      const record = stored[customThemeStorageKey]?.themes?.[0];
+      if (!record || record.document?.name !== 'E2E Agent Matrix' || stored.hermesBrowserSettings?.appearanceTheme !== record.id) return null;
+      return panel.evaluate(`(() => {
+        const root = document.documentElement;
+        const status = document.querySelector('#agentThemeStatus')?.textContent || '';
+        if (!/created|validated|applied/i.test(status) || root.dataset.hermesTheme !== ${JSON.stringify(record.id)}) return null;
+        const rect = (selector) => {
+          const value = document.querySelector(selector)?.getBoundingClientRect();
+          return value ? { left: value.left, top: value.top, right: value.right, bottom: value.bottom, width: value.width, height: value.height } : null;
+        };
+        const file = document.querySelector('.custom-theme-file-control');
+        const preview = document.querySelector('#customThemePreviewButton');
+        return {
+          id: root.dataset.hermesTheme,
+          status,
+          primary: getComputedStyle(root).getPropertyValue('--hermes-blue').trim(),
+          canvas: getComputedStyle(root).getPropertyValue('--hermes-canvas').trim(),
+          description: document.querySelector('#agentThemeDescription')?.value || '',
+          geometry: {
+            searchInput: rect('#marketplaceThemeSearchInput'),
+            searchButton: rect('#marketplaceThemeSearchButton'),
+            file: rect('.custom-theme-file-control'),
+            preview: rect('#customThemePreviewButton'),
+            fileFont: getComputedStyle(file).fontSize,
+            previewFont: getComputedStyle(preview).fontSize,
+          },
+        };
+      })()`);
+    }, 20_000);
+    assert.equal(agentThemeProof.primary, '#00aa55');
+    assert.equal(agentThemeProof.canvas, '#101114');
+    assert.match(agentThemeProof.description, /Matrix terminal/);
+    assert.ok(Math.abs(agentThemeProof.geometry.searchInput.top - agentThemeProof.geometry.searchButton.top) <= 1, JSON.stringify(agentThemeProof.geometry));
+    assert.ok(agentThemeProof.geometry.searchButton.left - agentThemeProof.geometry.searchInput.right >= 10, JSON.stringify(agentThemeProof.geometry));
+    assert.ok(Math.abs(agentThemeProof.geometry.file.top - agentThemeProof.geometry.preview.top) <= 1, JSON.stringify(agentThemeProof.geometry));
+    assert.equal(agentThemeProof.geometry.fileFont, agentThemeProof.geometry.previewFont);
+    await revealSettingsControl(panel, '#agentThemeDescription');
+    await panel.evaluate(`document.querySelector('#agentThemeDescription').scrollIntoView({ block: 'center' })`);
+    await saveScreenshot(panel, AGENT_THEME_STUDIO_SCREENSHOT, { captureBeyondViewport: false });
+    await setup.evaluate(`chrome.storage.local.remove(${JSON.stringify(customThemeStorageKey)})`);
+
+    const customThemeProof = {
+      invalidPreview,
+      validFilePreview,
+      installed: { id: customThemeId, name: installedTheme.record.document.name },
+      panel: panelCustomTheme,
+      panelPersisted: panelCustomPersisted,
+      export: exportProof,
+      deletedThemeFallback,
+      clearedSurfaces,
+      corruptionDisclosure,
+      corruptStorePreserved: true,
+      monoAgentTheme: monoAgentThemeProof,
+      agentAuthored: agentThemeProof,
+      matrix: { panel: customThemePanelMatrix },
+    };
+    assert.deepEqual(consoleErrorsSince(panel, customThemePanelConsoleStart), []);
+    await panel.evaluate(`(() => {
+      document.querySelector('[data-theme="${ASSIST_THEME}"]')?.click();
+      document.querySelector('[data-color-mode="${ASSIST_MODE}"]')?.click();
+    })()`);
+    await waitFor(() => setup.evaluate(`chrome.storage.local.get('hermesBrowserSettings').then(({ hermesBrowserSettings: stored = {} }) => stored.appearanceTheme === ${JSON.stringify(ASSIST_THEME)} && stored.colorMode === ${JSON.stringify(ASSIST_MODE)})`));
+
+
+    const fixtureTarget = await fetchJson(
+      `${devtoolsBase}/json/new?${encodeURIComponent(`${mock.baseUrl}/qa-inline`)}`,
+      { method: 'PUT' },
+    );
+    fixture = new CdpClient(fixtureTarget.webSocketDebuggerUrl);
+    await fixture.connect();
+    await fixture.call('Runtime.enable');
+    await fixture.call('Page.enable');
+    await fixture.call('Emulation.setDeviceMetricsOverride', { width: 1200, height: 800, deviceScaleFactor: 1, mobile: false });
+    await waitFor(() => fixture.evaluate(`Boolean(document.querySelector('#draft'))`));
+    const scriptedTabId = await setup.evaluate(`(async () => {
+      const tabs = await chrome.tabs.query({});
+      const tab = tabs.find((item) => item.url === ${JSON.stringify(`${mock.baseUrl}/qa-inline`)});
+      if (!tab) return 0;
+      await chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        files: ['content-extractor.js', 'content.js', 'content-inline-helper.js'],
+      });
+      return tab.id;
+    })()`);
+    assert.ok(Number.isInteger(scriptedTabId) && scriptedTabId > 0, 'Could not inject the packaged content scripts into the QA tab.');
+    const inlineRuntimeState = await setup.evaluate(`(async () => {
+      const [result] = await chrome.scripting.executeScript({
+        target: { tabId: ${scriptedTabId} },
+        func: () => {
+          const field = document.querySelector('#draft');
+          field?.blur();
+          field?.focus();
+          return {
+            policy: Boolean(globalThis.HermesInlineDraft),
+            helper: typeof globalThis.__HERMES_INLINE_HELPER_CLEANUP__ === 'function',
+            host: Boolean(document.querySelector('#hermes-inline-draft-host')),
+          };
+        },
+      });
+      return result?.result || null;
+    })()`);
+    assert.deepEqual(inlineRuntimeState, { policy: true, helper: true, host: true });
+    await waitFor(() => assistEvaluate(fixture, `Boolean(__assistRoot?.querySelector('.launcher'))`));
+    const logoState = await assistEvaluate(fixture, `(() => {
+      const root = __assistRoot;
+      const launcher = root.querySelector('.launcher');
+      const logo = root.querySelector('.launcher-logo');
+      const host = document.querySelector('#hermes-inline-draft-host');
+      return {
+        color: getComputedStyle(host).getPropertyValue('--hb-logo').trim(),
+        background: getComputedStyle(launcher).backgroundColor,
+        mask: getComputedStyle(logo).maskImage || getComputedStyle(logo).webkitMaskImage,
+        launcher: [launcher.getBoundingClientRect().width, launcher.getBoundingClientRect().height],
+        logo: [logo.getBoundingClientRect().width, logo.getBoundingClientRect().height],
+      };
+    })()`);
+    assert.equal(logoState.color, ASSIST_THEME === 'nous' ? '#0505e8' : '#111111');
+    assert.equal(logoState.background, 'rgb(255, 255, 255)');
+    assert.match(logoState.mask, /hermes-browser-extension-icon-ink\.png/);
+    assert.doesNotMatch(logoState.mask, /icon-box-white/);
+    assert.deepEqual(logoState.launcher, [36, 36]);
+    assert.deepEqual(logoState.logo, [30, 30]);
+
+    const launcherPlacementBeforeShift = await assistEvaluate(fixture, `(() => {
+      const field = document.querySelector('#draft').getBoundingClientRect();
+      const launcher = __assistRoot.querySelector('.launcher').getBoundingClientRect();
+      const element = __assistRoot.querySelector('.launcher');
+      const overlapsDraft = launcher.left < field.right && launcher.right > field.left && launcher.top < field.bottom && launcher.bottom > field.top;
+      return { rightGap: field.right - launcher.right, bottomGap: field.bottom - launcher.bottom, top: launcher.top, strategy: element.dataset.placement, overlapsDraft };
+    })()`);
+    assert.equal(launcherPlacementBeforeShift.strategy, 'outside-end');
+    assert.equal(launcherPlacementBeforeShift.overlapsDraft, false, 'The launcher must not cover the draft in a full-width composer.');
+    await fixture.evaluate(`(() => {
+      const field = document.querySelector('#draft');
+      field.style.minHeight = '240px';
+      const shift = document.createElement('div');
+      shift.id = 'qa-layout-shift';
+      shift.style.height = '44px';
+      shift.setAttribute('aria-hidden', 'true');
+      field.parentElement.insertBefore(shift, field.previousElementSibling);
+    })()`);
+    const launcherPlacementAfterShift = await waitFor(() => assistEvaluate(fixture, `(() => {
+      const field = document.querySelector('#draft').getBoundingClientRect();
+      const launcher = __assistRoot.querySelector('.launcher').getBoundingClientRect();
+      const element = __assistRoot.querySelector('.launcher');
+      const overlapsDraft = launcher.left < field.right && launcher.right > field.left && launcher.top < field.bottom && launcher.bottom > field.top;
+      const state = { rightGap: field.right - launcher.right, bottomGap: field.bottom - launcher.bottom, top: launcher.top, strategy: element.dataset.placement, overlapsDraft };
+      return state.top > ${launcherPlacementBeforeShift.top} + 80 ? state : null;
+    })()`));
+    assert.equal(launcherPlacementAfterShift.overlapsDraft, false, 'The launcher must not cover the draft after the editor resizes.');
+    assert.ok(launcherPlacementAfterShift.top > launcherPlacementBeforeShift.top + 80, 'Launcher did not follow the shifted/resized editor.');
+    await saveScreenshot(fixture, INLINE_LAUNCHER_SCREENSHOT, { captureBeyondViewport: false });
+    await fixture.evaluate(`(() => {
+      document.querySelector('#qa-layout-shift')?.remove();
+      document.querySelector('#draft').style.minHeight = '';
+    })()`);
+    await waitFor(() => assistEvaluate(fixture, `(() => {
+      const field = document.querySelector('#draft').getBoundingClientRect();
+      const launcher = __assistRoot.querySelector('.launcher').getBoundingClientRect();
+      const overlapsDraft = launcher.left < field.right && launcher.right > field.left && launcher.top < field.bottom && launcher.bottom > field.top;
+      return overlapsDraft ? null : { ok: true };
+    })()`));
+
+    const chatgptUrl = `${mock.baseUrl}/qa-chatgpt`;
+    const chatgptTarget = await fetchJson(
+      `${devtoolsBase}/json/new?${encodeURIComponent(chatgptUrl)}`,
+      { method: 'PUT' },
+    );
+    chatgptFixture = new CdpClient(chatgptTarget.webSocketDebuggerUrl);
+    await chatgptFixture.connect();
+    await chatgptFixture.call('Runtime.enable');
+    await chatgptFixture.call('Page.enable');
+    await chatgptFixture.call('Emulation.setDeviceMetricsOverride', { width: 1200, height: 800, deviceScaleFactor: 1, mobile: false });
+    await waitFor(() => chatgptFixture.evaluate(`Boolean(document.querySelector('#prompt-textarea'))`));
+    const chatgptTabId = await setup.evaluate(`(async () => {
+      const tabs = await chrome.tabs.query({});
+      const tab = tabs.find((item) => item.url === ${JSON.stringify(`${mock.baseUrl}/qa-chatgpt`)});
+      if (!tab) return 0;
+      await chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        files: ['content-extractor.js', 'content.js', 'content-inline-helper.js'],
+      });
+      return tab.id;
+    })()`);
+    assert.ok(chatgptTabId > 0, 'Could not inject the packaged content scripts into the ChatGPT composer fixture.');
+    await chatgptFixture.evaluate(`document.querySelector('#prompt-textarea').focus()`);
+    const chatgptPlacement = await waitFor(() => assistEvaluate(chatgptFixture, `(() => {
+      const root = __assistRoot;
+      const launcher = root?.querySelector('.launcher');
+      if (!launcher || launcher.hidden) return null;
+      const composer = document.querySelector('#composer').getBoundingClientRect();
+      const launcherRect = launcher.getBoundingClientRect();
+      const obstacles = [...document.querySelectorAll('#composer button')].map((button) => button.getBoundingClientRect());
+      const overlaps = obstacles.some((rect) => launcherRect.left < rect.right && launcherRect.right > rect.left && launcherRect.top < rect.bottom && launcherRect.bottom > rect.top);
+      return {
+        strategy: launcher.dataset.placement,
+        gap: launcherRect.left - composer.right,
+        outside: launcherRect.left > composer.right,
+        overlaps,
+      };
+    })()`));
+    assert.equal(chatgptPlacement.strategy, 'outside-end');
+    assert.equal(chatgptPlacement.outside, true);
+    assert.equal(chatgptPlacement.overlaps, false);
+    assert.ok(Math.abs(chatgptPlacement.gap - 8) <= 1, JSON.stringify(chatgptPlacement));
+    await clickInlineLauncher(chatgptFixture);
+    const assistScrollbarState = await assistEvaluate(chatgptFixture, `(() => {
+      const host = document.querySelector('#hermes-inline-draft-host');
+      const panel = __assistRoot?.querySelector('.panel');
+      const panelStyle = getComputedStyle(panel);
+      const scrollbarStyle = getComputedStyle(panel, '::-webkit-scrollbar');
+      const thumbStyle = getComputedStyle(panel, '::-webkit-scrollbar-thumb');
+      return {
+        gutter: panelStyle.scrollbarGutter,
+        width: scrollbarStyle.width,
+        thumbBackground: thumbStyle.backgroundColor,
+        thumbBorderWidth: thumbStyle.borderTopWidth,
+        thumbBorderRadius: thumbStyle.borderRadius,
+        foregroundRgb: getComputedStyle(host).getPropertyValue('--hermes-fg-rgb').trim(),
+        lineStrong: getComputedStyle(host).getPropertyValue('--hermes-line-strong').trim(),
+      };
+    })()`);
+    assert.equal(assistScrollbarState.gutter, 'stable');
+    assert.equal(assistScrollbarState.width, '8px');
+    assert.match(assistScrollbarState.thumbBackground, /rgba\([^)]*, 0\.45\)/);
+    assert.equal(assistScrollbarState.thumbBorderWidth, '1px');
+    assert.equal(assistScrollbarState.thumbBorderRadius, '0px');
+    assert.match(assistScrollbarState.foregroundRgb, /^\d+,\d+,\d+$/);
+    assert.match(assistScrollbarState.lineStrong, /rgba\([^)]*,\s*0\.78\)/);
+    const chatgptAssistState = await waitFor(() => assistEvaluate(chatgptFixture, `(() => {
+      const root = __assistRoot;
+      const promptAction = root?.querySelector('[data-action-id="chatgpt-prompt"]');
+      if (!promptAction) return null;
+      const settingLabels = [...root.querySelectorAll('.setting strong')].map((node) => node.textContent.trim());
+      const contextToggle = root.querySelector('input[aria-label="Use visible ChatGPT context"]');
+      const actionLabels = [...root.querySelectorAll('.actions .action')].map((button) => button.firstChild?.textContent?.trim() || '');
+      return {
+        contextState: root.querySelector('.context .secure')?.textContent || '',
+        promptAction: promptAction.textContent.trim(),
+        actionLabels,
+        contextOptedIn: contextToggle?.checked,
+        previewCopyOnly: settingLabels.includes('Preview + copy only'),
+        applyToggleDisabled: [...root.querySelectorAll('.setting')].some((setting) => setting.textContent.includes('Preview + copy only') && setting.querySelector('input')?.disabled),
+      };
+    })()`));
+    assert.deepEqual(chatgptAssistState, {
+      contextState: 'DRAFT ONLY',
+      promptAction: 'Improve ChatGPT promptClarify the objective, context, constraints, and desired output.',
+      actionLabels: ['Improve ChatGPT prompt', 'Add constraints and checks', 'Turn into research brief'],
+      contextOptedIn: false,
+      previewCopyOnly: true,
+      applyToggleDisabled: true,
+    });
+    const assistAccessibility = await assistEvaluate(chatgptFixture, `(() => {
+      const root = __assistRoot;
+      if (!root) return null;
+      const visible = (node) => {
+        if (!node || node.hidden || node.getAttribute('aria-hidden') === 'true') return false;
+        const style = getComputedStyle(node);
+        const rect = node.getBoundingClientRect();
+        return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+      };
+      const name = (node) => {
+        const labelledBy = String(node.getAttribute('aria-labelledby') || '').split(/\\s+/).filter(Boolean)
+          .map((id) => root.getElementById(id)?.textContent?.trim() || '').filter(Boolean).join(' ');
+        const label = node.id ? root.querySelector('label[for="' + CSS.escape(node.id) + '"]')?.textContent?.trim() || '' : '';
+        return String(node.getAttribute('aria-label') || labelledBy || label || node.getAttribute('title') || node.textContent || node.value || node.getAttribute('placeholder') || '').trim();
+      };
+      const controls = [...root.querySelectorAll('button,a[href],input:not([type="hidden"]),select,textarea,[role="button"],[tabindex]')]
+        .filter((node) => visible(node) && !node.disabled);
+      const ids = [...root.querySelectorAll('[id]')].map((node) => node.id).filter(Boolean);
+      return {
+        visibleControls: controls.length,
+        unnamed: controls.filter((node) => !name(node)).map((node) => node.id || node.outerHTML.slice(0, 120)),
+        duplicateIds: [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))],
+        positiveTabindex: controls.filter((node) => Number(node.getAttribute('tabindex')) > 0).map((node) => node.id || node.tagName),
+      };
+    })()`);
+    assert.ok(assistAccessibility.visibleControls > 0);
+    assert.deepEqual(assistAccessibility.unnamed, []);
+    assert.deepEqual(assistAccessibility.duplicateIds, []);
+    assert.deepEqual(assistAccessibility.positiveTabindex, []);
+    await chatgptFixture.call('Emulation.setEmulatedMedia', { media: '', features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    const assistMotionViolations = await assistEvaluate(chatgptFixture, `(() => {
+      const root = __assistRoot;
+      const seconds = (part) => {
+        const value = String(part || '').trim();
+        const number = Number.parseFloat(value) || 0;
+        return value.endsWith('ms') ? number / 1000 : number;
+      };
+      const active = (value) => String(value || '').split(',').some((part) => seconds(part) > 0.02);
+      return [...(root?.querySelectorAll('*') || [])].filter((node) => {
+        const style = getComputedStyle(node);
+        const rect = node.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 && (active(style.animationDuration) || active(style.transitionDuration));
+      }).map((node) => node.id || node.className || node.tagName).slice(0, 20);
+    })()`);
+    assert.deepEqual(assistMotionViolations, []);
+    await chatgptFixture.call('Emulation.setEmulatedMedia', { media: '', features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+    await saveScreenshot(chatgptFixture, CHATGPT_LAUNCHER_SCREENSHOT, { captureBeyondViewport: false });
+    await assistClick(chatgptFixture, 'input[aria-label="Use visible ChatGPT context"]');
+    const chatgptVisibleContext = await waitFor(() => assistEvaluate(chatgptFixture, `(() => {
+      const root = __assistRoot;
+      const toggle = root?.querySelector('input[aria-label="Use visible ChatGPT context"]');
+      const warningShown = root?.textContent?.includes('Visible ChatGPT context may be sent to your selected Hermes model.') || false;
+      return toggle?.checked && root?.querySelector('.context .secure')?.textContent === 'BOUNDED'
+        ? { checked: true, state: 'BOUNDED', warningShown }
+        : null;
+    })()`));
+    assert.equal(chatgptVisibleContext.warningShown, true);
+    const storedContextPreferences = await setup.evaluate(`chrome.storage.local.get('hermesInlineSiteContextPreferences')`);
+    assert.equal(storedContextPreferences.hermesInlineSiteContextPreferences.chatgpt, 'visible');
+    await assistClick(chatgptFixture, 'input[aria-label="Use visible ChatGPT context"]');
+    await waitFor(() => assistEvaluate(chatgptFixture, `__assistRoot?.querySelector('.context .secure')?.textContent === 'DRAFT ONLY'`));
+
+    await fixture.evaluate(`window.xPopupBoundField = document.querySelector('#draft')`);
+    await clickInlineLauncher(fixture);
+    const xPopupOpenState = await waitFor(() => assistEvaluate(fixture, `(() => {
+      const root = __assistRoot;
+      const field = document.querySelector('#draft');
+      if (root?.querySelector('.panel')?.hidden !== false || !root.querySelector('[data-action-id="clean-formatting"]')) return null;
+      return {
+        activeField: document.activeElement === field,
+        sameField: window.xPopupBoundField === field && field.isConnected,
+        outsideClicks: window.xPopupOutsideClicks,
+      };
+    })()`));
+    assert.deepEqual(xPopupOpenState, { activeField: true, sameField: true, outsideClicks: 0 });
+    await clickInlineLauncher(fixture);
+    const xPopupToggleClosed = await waitFor(() => assistEvaluate(fixture, `(() => {
+      const root = __assistRoot;
+      const field = document.querySelector('#draft');
+      return root?.querySelector('.panel')?.hidden === true && document.activeElement === field && window.xPopupOutsideClicks === 0;
+    })()`));
+    assert.equal(xPopupToggleClosed, true);
+    await clickInlineLauncher(fixture);
+    await waitFor(() => assistEvaluate(fixture, `Boolean(__assistRoot?.querySelector('[data-action-id="clean-formatting"]'))`));
+    await saveScreenshot(fixture, INLINE_TOGGLE_SCREENSHOT, { captureBeyondViewport: false });
+    await assistEvaluate(fixture, `(() => {
+      window.hermesAssistLeakedKeyboardEvents = [];
+      for (const type of ['keydown', 'keypress', 'keyup']) {
+        document.addEventListener(type, (event) => {
+          window.hermesAssistLeakedKeyboardEvents.push({ type, key: event.key });
+        });
+      }
+      const custom = __assistRoot.querySelector('textarea.custom');
+      custom.value = '';
+    })()`);
+    await assistClick(fixture, 'textarea.custom');
+    for (const [key, code, windowsVirtualKeyCode] of [
+      ['T', 'KeyT', 84],
+      ['h', 'KeyH', 72],
+      ['i', 'KeyI', 73],
+      ['s', 'KeyS', 83],
+    ]) {
+      await fixture.call('Input.dispatchKeyEvent', { type: 'keyDown', key, code, text: key, unmodifiedText: key, windowsVirtualKeyCode });
+      await fixture.call('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode });
+    }
+    const assistKeyboardContainment = await assistEvaluate(fixture, `(() => {
+      const host = document.querySelector('#hermes-inline-draft-host');
+      const custom = __assistRoot.querySelector('textarea.custom');
+      return {
+        value: custom.value,
+        shadowFocus: __assistRoot.activeElement === custom,
+        leaked: window.hermesAssistLeakedKeyboardEvents,
+      };
+    })()`);
+    assert.deepEqual(assistKeyboardContainment, { value: 'This', shadowFocus: true, leaked: [] });
+    await assistClick(fixture, '[data-action-id="clean-formatting"]');
+    await waitFor(() => fixture.evaluate(`document.querySelector('#draft').value === 'I wanted to follow up.'`));
+    await assistClick(fixture, '.result-actions button:nth-child(2)');
+    await waitFor(() => fixture.evaluate(`document.querySelector('#draft').value === '  I wanted   to follow up.  '`));
+    await assistClick(fixture, '.close');
+
+    await fixture.evaluate(`(() => {
+      const rich = document.querySelector('#rich-draft');
+      window.richNormalizeLikeX = true;
+      rich.focus();
+    })()`);
+    await assistClick(fixture, '.launcher');
+    await waitFor(() => assistEvaluate(fixture, `Boolean(__assistRoot?.querySelector('[data-action-id="clean-formatting"]'))`));
+    await assistClick(fixture, '[data-action-id="clean-formatting"]');
+    const richApplyState = await waitFor(() => assistEvaluate(fixture, `(() => {
+      const rich = document.querySelector('#rich-draft');
+      const root = __assistRoot;
+      if (root?.querySelector('.context span:last-child')?.textContent !== 'COMPLETE') return null;
+      return {
+        text: rich.textContent.trim(),
+        copies: rich.textContent.split('One clear sentence.').length - 1,
+        inputEvents: window.richInputEvents,
+        primary: root.querySelector('.result-actions .main')?.textContent || '',
+      };
+    })()`));
+    assert.deepEqual(richApplyState, { text: 'One clear sentence.', copies: 1, inputEvents: 1, primary: 'Keep replacement' });
+    await assistClick(fixture, '.result-actions button:nth-child(2)');
+    const richUndoState = await assistEvaluate(fixture, `(() => {
+      const rich = document.querySelector('#rich-draft');
+      const root = __assistRoot;
+      return {
+        text: rich.textContent.trim(),
+        copies: rich.textContent.split('One   clear   sentence.').length - 1,
+        inputEvents: window.richInputEvents,
+        state: root?.querySelector('.context span:last-child')?.textContent || '',
+        status: root?.querySelector('.status')?.textContent || '',
+      };
+    })()`);
+    assert.deepEqual(richUndoState, { text: 'One   clear   sentence.', copies: 1, inputEvents: 2, state: 'COMPLETE', status: '' });
+    await assistClick(fixture, '.result-actions .main');
+    await waitFor(() => assistEvaluate(fixture, `(() => {
+      const root = __assistRoot;
+      return root?.querySelector('.panel')?.hidden === true && document.querySelector('#rich-draft')?.textContent.trim() === 'One clear sentence.' && window.richInputEvents === 3;
+    })()`));
+    await saveScreenshot(fixture, INLINE_SINGLE_COPY_SCREENSHOT, { captureBeyondViewport: false });
+    const xRichDeleteState = await fixture.evaluate(`(() => {
+      const rich = document.querySelector('#rich-draft');
+      rich.replaceChildren();
+      rich.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true, inputType: 'deleteContentBackward' }));
+      return {
+        empty: rich.textContent.trim() === '',
+        copies: rich.textContent.includes('One clear sentence.') ? 1 : 0,
+        inputEvents: window.richInputEvents,
+      };
+    })()`);
+    assert.deepEqual(xRichDeleteState, { empty: true, copies: 0, inputEvents: 4 });
+    await saveScreenshot(fixture, INLINE_DELETE_ALL_SCREENSHOT, { captureBeyondViewport: false });
+
+    await fixture.evaluate(`(() => {
+      const field = document.createElement('div');
+      field.id = 'x-managed-draft';
+      field.setAttribute('data-testid', 'tweetTextarea_0');
+      field.setAttribute('contenteditable', 'true');
+      field.setAttribute('role', 'textbox');
+      field.setAttribute('aria-label', 'Post your reply');
+      field.dataset.frameworkState = '';
+      field.dataset.pasteEvents = '0';
+      document.body.appendChild(field);
+      const render = () => {
+        field.replaceChildren();
+        if (!field.dataset.frameworkState) return;
+        const managed = document.createElement('span');
+        managed.dataset.frameworkOwned = 'true';
+        managed.textContent = field.dataset.frameworkState;
+        field.appendChild(managed);
+      };
+      field.addEventListener('paste', (event) => {
+        field.dataset.pasteEvents = String(Number(field.dataset.pasteEvents || 0) + 1);
+        event.preventDefault();
+        field.dataset.frameworkState = event.clipboardData.getData('text/plain');
+        render();
+      });
+      field.addEventListener('beforeinput', (event) => {
+        if (event.inputType !== 'deleteContentBackward') return;
+        event.preventDefault();
+        field.dataset.frameworkState = '';
+        render();
+      });
+      return true;
+    })()`);
+    const xManagedApplyState = await setup.evaluate(`(async () => {
+      const [execution] = await chrome.scripting.executeScript({
+        target: { tabId: ${scriptedTabId} },
+        func: () => {
+          const field = document.querySelector('#x-managed-draft');
+          const originalExecCommand = document.execCommand;
+          let commandCalls = 0;
+          document.execCommand = (...args) => {
+            commandCalls += 1;
+            return originalExecCommand?.apply(document, args) || false;
+          };
+          const applied = globalThis.HermesInlineDraft.applyResult(field, {
+            adapterId: 'x',
+            draftText: '',
+            resultText: 'One framework-owned X reply.',
+          });
+          document.execCommand = originalExecCommand;
+          return {
+            ok: applied.ok,
+            reason: applied.reason || '',
+            text: field.textContent,
+            copies: field.textContent.split('One framework-owned X reply.').length - 1,
+            pasteEvents: Number(field.dataset.pasteEvents || 0),
+            commandCalls,
+            frameworkChildren: field.querySelectorAll('[data-framework-owned="true"]').length,
+          };
+        },
+      });
+      return execution?.result || null;
+    })()`);
+    assert.deepEqual(xManagedApplyState, {
+      ok: true,
+      reason: '',
+      text: 'One framework-owned X reply.',
+      copies: 1,
+      pasteEvents: 1,
+      commandCalls: 0,
+      frameworkChildren: 1,
+    });
+    const xManagedDeleteState = await fixture.evaluate(`(() => {
+      const field = document.querySelector('#x-managed-draft');
+      const event = new InputEvent('beforeinput', {
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        inputType: 'deleteContentBackward',
+      });
+      field.dispatchEvent(event);
+      const result = {
+        stateText: field.dataset.frameworkState,
+        domText: field.textContent,
+        childNodes: field.childNodes.length,
+      };
+      field.remove();
+      return result;
+    })()`);
+    assert.deepEqual(xManagedDeleteState, { stateText: '', domText: '', childNodes: 0 });
+
+    await startAssistImprove(fixture, { closeFirst: true });
+    const routeState = await waitFor(() => assistEvaluate(fixture, `(() => {
+      const root = __assistRoot;
+      const routes = Array.from(root?.querySelectorAll('.route') || []);
+      return routes.length === 3 ? {
+        title: root.querySelector('.route-title')?.textContent || '',
+        labels: routes.map((route) => route.textContent.trim()),
+      } : null;
+    })()`));
+    assert.equal(routeState.title, 'Where should Hermes work?');
+    assert.ok(routeState.labels.some((label) => label.includes('Continue current chat')));
+    assert.ok(routeState.labels.some((label) => label.includes('Start new Assist session')));
+    assert.ok(routeState.labels.some((label) => label.includes('Run in background')));
+    await saveScreenshot(fixture, INLINE_ROUTE_SCREENSHOT, { captureBeyondViewport: false });
+
+    await assistClick(fixture, '[data-route="background"]');
+    const inlineResultState = await waitFor(() => assistEvaluate(fixture, `(() => {
+      const root = __assistRoot;
+      const value = document.querySelector('#draft')?.value || '';
+      if (value === ${JSON.stringify(INLINE_REPLY)}) return {
+        title: root?.querySelector('.run-title')?.textContent || '',
+        result: root?.querySelector('.preview')?.textContent || '',
+        session: root?.querySelector('.run-row strong')?.textContent || '',
+        error: '',
+      };
+      const state = root?.querySelector('.context span:last-child')?.textContent || '';
+      if (state === 'BLOCKED') return {
+        title: '',
+        result: '',
+        session: '',
+        error: root?.querySelector('.status')?.textContent || 'Assist blocked without a reason.',
+      };
+      return null;
+    })()`));
+    assert.equal(inlineResultState.error, '');
+    assert.equal(inlineResultState.title, 'Draft ready. Still your decision.');
+    assert.equal(inlineResultState.result, INLINE_REPLY);
+    assert.match(inlineResultState.session, /Hermes Assist/i);
+    const afterBackground = await setup.evaluate(`chrome.storage.local.get('hermesBrowserSettings')`);
+    assert.equal(afterBackground.hermesBrowserSettings.sessionId, panelSessionIdAfterReadability);
+    await saveScreenshot(fixture, INLINE_RESULT_SCREENSHOT, { captureBeyondViewport: false });
+    const retainedAssistCreate = mock.requests.filter((request) => request.method === 'POST' && request.path === '/api/sessions' && request.body?.source === 'api_server').at(-1);
+    const retainedAssistSessionId = retainedAssistCreate?.body?.id || retainedAssistCreate?.body?.session_id || '';
+    assert.match(retainedAssistSessionId, /^hermes-assist-/);
+    await assistClick(fixture, '.result-actions button:last-child');
+    const openDestinationState = await waitFor(() => assistEvaluate(fixture, `(() => {
+      const root = __assistRoot;
+      const choices = [...(root?.querySelectorAll('[data-session-surface]') || [])];
+      return choices.length === 2 ? { title: root.querySelector('.route-title')?.textContent || '', labels: choices.map((button) => button.textContent.trim()) } : null;
+    })()`));
+    assert.equal(openDestinationState.title, 'Where should this session open?');
+    assert.ok(openDestinationState.labels.some((label) => label.includes('Browser Extension')));
+    assert.ok(openDestinationState.labels.some((label) => label.includes('Hermes Web')));
+    await saveScreenshot(fixture, INLINE_OPEN_SESSION_SCREENSHOT, { captureBeyondViewport: false });
+    // Keep the Webapp on the mock server, not the user's local default Webapp.
+    await setup.evaluate(`(async () => {
+      const stored = await chrome.storage.local.get('hermesBrowserSettings');
+      await chrome.storage.local.set({ hermesBrowserSettings: {
+        ...stored.hermesBrowserSettings, hermesWebAddress: ${JSON.stringify(`${mock.baseUrl}/qa-web`)},
+      }});
+    })()`);
+    const tabsBeforeWeb = await setup.evaluate(`chrome.tabs.query({})`);
+    await assistClick(fixture, '[data-session-surface="web"]');
+    const webNotice = await waitFor(() => assistEvaluate(fixture, `(() => {
+      const root = __assistRoot;
+      const title = root?.querySelector('.route-title')?.textContent || '';
+      const state = root?.querySelector('.context span:last-child')?.textContent || '';
+      return title === 'Hermes Web opened' && state === 'COMPLETE' ? { title, state } : null;
+    })()`));
+    assert.deepEqual(webNotice, { title: 'Hermes Web opened', state: 'COMPLETE' });
+    const openedWebSession = await waitFor(async () => {
+      const tabs = await setup.evaluate(`chrome.tabs.query({})`);
+      return tabs.find((item) => item.url === `${mock.baseUrl}/qa-web/`) || null;
+    });
+    assert.equal(openedWebSession.url, `${mock.baseUrl}/qa-web/`);
+    const tabsAfterWeb = await setup.evaluate(`chrome.tabs.query({})`);
+    const priorTabIds = new Set(tabsBeforeWeb.map((tab) => tab.id));
+    assert.equal(priorTabIds.has(openedWebSession.id), false, 'the configured Webapp opens in a new tab');
+    assert.equal(openedWebSession.active, true, 'the Webapp tab is active');
+    assert.equal(tabsAfterWeb.some((tab) => !priorTabIds.has(tab.id) && /\/app\.html(?:[?#]|$)/.test(String(tab.url || ''))), false,
+      'the Web choice must not open the removed extension app');
+    assert.ok(mock.requests.some((request) => request.method === 'POST'
+      && request.path === `/api/sessions/${retainedAssistSessionId}/chat`), 'the retained Assist session received its chat');
+    const retainedSessions = await fetchJson(`${mock.baseUrl}/api/sessions`, { headers: { Authorization: `Bearer ${TEST_TOKEN}` } });
+    assert.ok(retainedSessions.data.some((session) => session.id === retainedAssistSessionId), 'the Assist session remains in the gateway session list');
+
+    await assistClick(fixture, '.close');
+    await setup.evaluate(`(async () => {
+      const stored = await chrome.storage.local.get('hermesBrowserSettings');
+      await chrome.storage.local.set({ hermesBrowserSettings: {
+        ...stored.hermesBrowserSettings,
+        inlineAssistEnabled: true,
+        inlineAssistDefaultRoute: 'background',
+        inlineAssistSessionRetention: 'delete',
+      }});
+    })()`);
+    await waitFor(() => fixture.evaluate(`(() => {
+      const host = document.querySelector('#hermes-inline-draft-host');
+      return host?.dataset.inlineAssistDefaultRoute === 'background'
+        && host?.dataset.inlineAssistSessionRetention === 'delete';
+    })()`));
+    await fixture.evaluate(`(() => {
+      const field = document.querySelector('#draft');
+      field.value = '';
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      field.focus();
+    })()`);
+    await assistClick(fixture, '.launcher');
+    await waitFor(() => assistEvaluate(fixture, `Boolean(__assistRoot?.querySelector('[data-action-id="draft-for-context"]'))`));
+    await assistClick(fixture, '[data-action-id="draft-for-context"]');
+    const smartStart = await waitFor(() => assistEvaluate(fixture, `(() => {
+      const root = __assistRoot;
+      const state = root?.querySelector('.context span:last-child')?.textContent || '';
+      if (root?.querySelector('.working') || state === 'COMPLETE') return { direct: root.querySelectorAll('.route').length === 0, error: '' };
+      if (state === 'BLOCKED') {
+        return { direct: false, error: root.querySelector('.status')?.textContent || 'Smart draft blocked.' };
+      }
+      return null;
+    })()`));
+    assert.equal(smartStart.error, '');
+    assert.equal(smartStart.direct, true);
+    const smartResult = await waitFor(() => assistEvaluate(fixture, `(() => {
+      const root = __assistRoot;
+      if (root?.querySelector('.context span:last-child')?.textContent !== 'COMPLETE') return null;
+      return {
+        field: document.querySelector('#draft')?.value || '',
+        preview: root.querySelector('.preview')?.textContent || '',
+        applyStatus: root.querySelector('.secure')?.textContent || '',
+        buttons: [...root.querySelectorAll('.result-actions button')].map((button) => button.textContent.trim()),
+        lastGridColumn: getComputedStyle(root.querySelector('.result-actions button:last-child')).gridColumn,
+        hasOpenSession: [...root.querySelectorAll('.result-actions button')].some((button) => button.textContent === 'Open session'),
+      };
+    })()`));
+    assert.equal(smartResult.preview, INLINE_REPLY);
+    assert.equal(smartResult.field, INLINE_REPLY, `Smart draft did not apply automatically: ${smartResult.applyStatus}`);
+    const smartDiagnostics = {
+      settings: await setup.evaluate(`chrome.storage.local.get('hermesBrowserSettings')`),
+      contentState: await fixture.evaluate(`document.querySelector('#hermes-inline-draft-host')?.dataset || {}`),
+      deleteCount: mock.requests.filter((request) => request.method === 'DELETE' && /^\/api\/sessions\//.test(request.path)).length,
+    };
+    assert.deepEqual(smartResult.buttons, ['Use draft', 'Undo', 'Copy'], `Delete-after-draft route retained a session: ${JSON.stringify(smartDiagnostics)}`);
+    assert.match(smartResult.lastGridColumn, /1\s*\/\s*-1/);
+    assert.equal(smartResult.hasOpenSession, false);
+    await saveScreenshot(fixture, INLINE_NO_SESSION_SCREENSHOT, { captureBeyondViewport: false });
+    const emptyDraftApplyState = await assistEvaluate(fixture, `(() => {
+      const root = __assistRoot;
+      const field = document.querySelector('#draft');
+      const primary = root.querySelector('.result-actions .main');
+      return { label: primary?.textContent || '', disabled: field.disabled, readOnly: field.readOnly };
+    })()`);
+    // Type the extra character the way a person does: focus at the end, trusted input.
+    await fixture.evaluate(`(() => {
+      const field = document.querySelector('#draft');
+      field.focus();
+      field.setSelectionRange(field.value.length, field.value.length);
+    })()`);
+    await fixture.call('Input.insertText', { text: '!' });
+    emptyDraftApplyState.edited = await fixture.evaluate(`document.querySelector('#draft').value`);
+    assert.equal(emptyDraftApplyState.label, 'Use draft');
+    assert.equal(emptyDraftApplyState.disabled, false);
+    assert.equal(emptyDraftApplyState.readOnly, false);
+    assert.equal(emptyDraftApplyState.edited, `${INLINE_REPLY}!`);
+    await assistClick(fixture, '.result-actions .main');
+    await waitFor(() => assistEvaluate(fixture, `__assistRoot?.querySelector('.panel')?.hidden === true`));
+    const smartRequest = mock.getChatRequest();
+    assert.match(String(smartRequest?.message || ''), /Draft the text that belongs in the focused field/);
+    assert.match(String(smartRequest?.message || ''), /"page_context":"[^"]+/);
+    const assistCreates = mock.requests.filter((request) => request.method === 'POST' && request.path === '/api/sessions' && request.body?.source === 'api_server');
+    assert.ok(assistCreates.length >= 2);
+    assert.equal(new Set(assistCreates.map((request) => request.body.title)).size, assistCreates.length);
+    for (const request of assistCreates) {
+      assert.match(request.body.title, /^Hermes Assist ·/);
+      assert.equal(request.body.model, 'e2e/test-model');
+      assert.equal(request.body.provider, 'e2e');
+    }
+    const assistChats = mock.requests.filter((request) => (
+      request.method === 'POST'
+      && /^\/api\/sessions\/[^/]+\/chat$/.test(request.path)
+      && request.body?.model === 'e2e/test-model'
+      && Object.hasOwn(request.body || {}, 'reasoning_effort')
+    ));
+    assert.ok(assistChats.length >= 2);
+    assert.ok(assistChats.every((request) => request.body.fast === false && request.body.model_options?.fast === false && request.body.reasoning_effort === 'low'));
+    assert.equal(mock.requests.filter((request) => request.method === 'DELETE' && /^\/api\/sessions\//.test(request.path)).length, 1);
+
+    // "Use draft" already closed the panel; there is nothing left to dismiss.
+    await setup.evaluate(`(async () => {
+      const stored = await chrome.storage.local.get('hermesBrowserSettings');
+      await chrome.storage.local.set({ hermesBrowserSettings: {
+        ...stored.hermesBrowserSettings,
+        inlineAssistEnabled: false,
+        inlineAssistDefaultRoute: 'ask',
+      }});
+    })()`);
+    await waitFor(() => assistEvaluate(fixture, `__assistRoot?.querySelector('.launcher')?.hidden === true`));
+    await setup.evaluate(`(async () => {
+      const stored = await chrome.storage.local.get('hermesBrowserSettings');
+      await chrome.storage.local.set({ hermesBrowserSettings: { ...stored.hermesBrowserSettings, inlineAssistEnabled: true }});
+    })()`);
+    await fixture.evaluate(`document.querySelector('#draft').focus()`);
+    await waitFor(() => assistEvaluate(fixture, `__assistRoot?.querySelector('.launcher')?.hidden === false`));
+
+    await assistClick(fixture, '.launcher');
+    const beforeScrollPanel = await waitFor(() => assistEvaluate(fixture, `(() => {
+      const root = __assistRoot;
+      const panel = root?.querySelector('.panel');
+      return panel && !panel.hidden ? root.querySelector('.body')?.textContent || '' : '';
+    })()`));
+    const scrolledToBottom = await fixture.evaluate(`(() => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      window.dispatchEvent(new Event('scroll'));
+      return window.scrollY;
+    })()`);
+    assert.ok(scrolledToBottom > 0);
+    const suspendedPanel = await waitFor(() => assistEvaluate(fixture, `(() => {
+      const root = __assistRoot;
+      const panel = root?.querySelector('.panel');
+      return root?.querySelector('.launcher')?.hidden === true && panel?.hidden === false && panel?.style.visibility === 'hidden';
+    })()`));
+    assert.equal(suspendedPanel, true);
+    await fixture.evaluate(`(() => { window.scrollTo(0, 0); window.dispatchEvent(new Event('scroll')); document.querySelector('#draft').focus(); })()`);
+    const restoredPanel = await waitFor(() => assistEvaluate(fixture, `(() => {
+      const root = __assistRoot;
+      const panel = root?.querySelector('.panel');
+      if (root?.querySelector('.launcher')?.hidden || panel?.hidden || panel?.style.visibility === 'hidden') return null;
+      return root.querySelector('.body')?.textContent || '';
+    })()`));
+    assert.equal(restoredPanel, beforeScrollPanel);
+    await assistClick(fixture, '.close');
+    // A context-menu action starts from the field the person right-clicked, which is focused.
+    await fixture.evaluate(`document.querySelector('#draft').focus()`);
+
+    await setup.evaluate(`(async () => {
+      const tabs = await chrome.tabs.query({});
+      const tab = tabs.find((item) => item.url === ${JSON.stringify(`${mock.baseUrl}/qa-inline`)});
+      if (!tab) return { ok: false, reason: 'fixture-tab-missing' };
+      return chrome.tabs.sendMessage(tab.id, { type: 'HERMES_INLINE_CONTEXT_ACTION', actionId: 'draft-reply' });
+    })()`);
+    const contextRouteTitle = await waitFor(() => assistEvaluate(fixture, `(() => {
+      const root = __assistRoot;
+      return root?.querySelectorAll('.route').length === 3 ? root.querySelector('.route-title')?.textContent || '' : '';
+    })()`));
+    assert.equal(contextRouteTitle, 'Where should Hermes work?');
+
+    await assistClick(fixture, '.close');
+    await panel.evaluate(`document.querySelector('#newSessionButton').click()`);
+    await waitFor(() => panel.evaluate(`document.querySelector('#messages')?.textContent === ''`));
+
+    const rightClickMarker = 'RIGHT_CLICK_E2E_SELECTION_73f9';
+    const rightClickQueue = await setup.evaluate(`(async () => {
+      const fixtureUrl = ${JSON.stringify(`${mock.baseUrl}/qa-inline`)};
+      const tabs = await chrome.tabs.query({});
+      const tab = tabs.find((candidate) => candidate.url === fixtureUrl);
+      if (!tab) return { ok: false, reason: 'fixture-tab-missing' };
+      const bytes = new TextEncoder().encode(fixtureUrl);
+      const digest = await crypto.subtle.digest('SHA-256', bytes);
+      const sourceUrlDigest = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+      const request = {
+        version: 1,
+        itemId: 'summarize-selection',
+        actionType: 'prompt',
+        prompt: 'Summarize this selected text concisely:',
+        route: 'ask',
+        trigger: 'selection',
+        selection: ${JSON.stringify('RIGHT_CLICK_E2E_SELECTION_73f9')},
+        pageUrl: fixtureUrl,
+        sourceUrlDigest,
+        tabId: tab.id,
+        windowId: tab.windowId,
+        frameId: 0,
+        createdAt: Date.now(),
+        expiresAt: Date.now() + 60000,
+      };
+      await chrome.storage.session.set({ hermesBrowserContextMenuRequest: [request] });
+      return { ok: true, tabId: tab.id, windowId: tab.windowId };
+    })()`);
+    assert.equal(rightClickQueue.ok, true);
+    const rightClickChooser = await waitFor(() => panel.evaluate(`(() => {
+      const notice = document.querySelector('#contextMenuRouteNotice');
+      if (!notice || notice.hidden) return null;
+      return [...notice.querySelectorAll('[data-context-menu-route]')].map((button) => button.textContent.trim());
+    })()`));
+    assert.deepEqual(rightClickChooser, ['Current session', 'New session', 'Background']);
+    await panel.evaluate(`document.querySelector('[data-context-menu-route="current"]').click()`);
+    await waitFor(() => JSON.stringify(mock.getChatRequest() || {}).includes(rightClickMarker) ? true : null);
+
+    await panel.evaluate(`document.querySelector('#settingsButton').click()`);
+    const assistSettingsState = await waitFor(() => panel.evaluate(`(() => {
+      const dialog = document.querySelector('#settingsDialog');
+      return dialog && !dialog.hidden ? {
+        modelLabel: document.querySelector('#inlineAssistModelLabel')?.textContent || '',
+        rightClickRoute: document.querySelector('#contextMenuDefaultRoute')?.value || '',
+      } : null;
+    })()`));
+    assert.match(assistSettingsState.modelLabel, /test.?model/i);
+    await revealSettingsControl(panel, '#inlineAssistModelButton');
+    await panel.evaluate(`document.querySelector('#inlineAssistModelButton').click()`);
+    const sharedPickerState = await waitFor(() => panel.evaluate(`(() => {
+      const picker = document.querySelector('#modelMenu');
+      return picker && !picker.hidden ? {
+        search: Boolean(picker.querySelector('#modelSearchInput')),
+        providers: picker.querySelectorAll('.model-provider-option').length,
+        providerLabels: [...picker.querySelectorAll('.model-provider-option')].map((button) => button.textContent.trim()),
+        selectedProvider: picker.querySelector('.model-provider-option.selected')?.textContent?.trim() || '',
+        models: picker.querySelectorAll('.model-option').length,
+        heading: picker.querySelector('.model-options-heading')?.textContent || '',
+        efforts: [...picker.querySelectorAll('[data-effort]')].map((button) => button.querySelector('span')?.textContent?.trim() || ''),
+        thinking: picker.querySelector('[data-toggle="thinking"]')?.getAttribute('aria-pressed'),
+        fast: picker.querySelector('[data-toggle="fast"]')?.getAttribute('aria-pressed'),
+        close: Boolean(picker.querySelector('#modelMenuCloseButton')),
+        parentIsSettings: Boolean(picker.closest('#settingsForm')),
+        rect: (() => { const rect = picker.getBoundingClientRect(); return { top: rect.top, bottom: rect.bottom, height: rect.height }; })(),
+        viewportHeight: innerHeight,
+        buttonFont: getComputedStyle(document.querySelector('#inlineAssistModelButton')).fontFamily,
+        selectFont: getComputedStyle(document.querySelector('#inlineAssistDefaultRoute')).fontFamily,
+        buttonAlign: getComputedStyle(document.querySelector('#inlineAssistModelButton')).textAlign,
+      } : null;
+    })()`));
+    assert.equal(sharedPickerState.search, true);
+    assert.ok(sharedPickerState.providers >= 2);
+    assert.ok(sharedPickerState.providerLabels.some((label) => label.includes('E2E Provider')));
+    assert.ok(sharedPickerState.providerLabels.some((label) => label.includes('Alternate Provider')));
+    assert.match(sharedPickerState.selectedProvider, /E2E Provider/);
+    assert.ok(sharedPickerState.models >= 1);
+    assert.equal(sharedPickerState.heading, 'Hermes Assist options');
+    assert.deepEqual(sharedPickerState.efforts, ['Minimal', 'Low', 'Medium', 'High', 'Extra High', 'Max', 'Ultra']);
+    assert.equal(sharedPickerState.thinking, 'true');
+    assert.equal(sharedPickerState.fast, 'false');
+    assert.equal(sharedPickerState.close, true);
+    assert.equal(sharedPickerState.parentIsSettings, false);
+    // positionSettingsModelMenu caps the floating picker at 560px.
+    assert.ok(sharedPickerState.rect.height <= 560, JSON.stringify(sharedPickerState));
+    assert.ok(sharedPickerState.rect.top >= 0 && sharedPickerState.rect.bottom <= sharedPickerState.viewportHeight, JSON.stringify(sharedPickerState));
+    assert.equal(sharedPickerState.buttonFont, sharedPickerState.selectFont);
+    assert.equal(sharedPickerState.buttonAlign, 'left');
+    await saveScreenshot(panel, ASSIST_SETTINGS_SCREENSHOT, { captureBeyondViewport: false });
+    await panel.evaluate(`document.querySelector('#modelMenuCloseButton').click()`);
+    await waitFor(() => panel.evaluate(`document.querySelector('#modelMenu')?.hidden === true`));
+    await panel.evaluate(`document.querySelector('#inlineAssistModelButton').click()`);
+    await waitFor(() => panel.evaluate(`document.querySelector('#modelMenu')?.hidden === false`));
+    const beforeAssistPickerChange = await setup.evaluate(`chrome.storage.local.get('hermesBrowserSettings')`);
+    await panel.evaluate(`document.querySelector('#modelOptionsList [data-toggle="fast"]').click()`);
+    await waitFor(async () => {
+      const stored = await setup.evaluate(`chrome.storage.local.get('hermesBrowserSettings')`);
+      return stored.hermesBrowserSettings.inlineAssistFastMode === true ? stored : null;
+    });
+    await panel.evaluate(`(() => {
+      const provider = [...document.querySelectorAll('#modelMenu .model-provider-option')]
+        .find((button) => button.textContent.includes('Alternate Provider'));
+      provider?.click();
+    })()`);
+    await waitFor(() => panel.evaluate(`(() => {
+      const selected = document.querySelector('#modelMenu .model-provider-option.selected')?.textContent || '';
+      const model = [...document.querySelectorAll('#modelMenu .model-option:not([disabled])')]
+        .find((button) => button.dataset.modelId.includes('provider-model'));
+      return selected.includes('Alternate Provider') && Boolean(model);
+    })()`));
+    await panel.evaluate(`(() => {
+      const next = [...document.querySelectorAll('#modelMenu .model-option:not([disabled])')]
+        .find((button) => button.dataset.modelId.includes('provider-model'));
+      next?.click();
+    })()`);
+    const afterAssistPickerChange = await waitFor(async () => {
+      const stored = await setup.evaluate(`chrome.storage.local.get('hermesBrowserSettings')`);
+      const settings = stored.hermesBrowserSettings;
+      return settings.inlineAssistProvider === 'alternate' && settings.inlineAssistRawModel === 'alternate/provider-model' ? stored : null;
+    });
+    assert.equal(afterAssistPickerChange.hermesBrowserSettings.model, beforeAssistPickerChange.hermesBrowserSettings.model);
+    assert.equal(Boolean(afterAssistPickerChange.hermesBrowserSettings.fastMode), Boolean(beforeAssistPickerChange.hermesBrowserSettings.fastMode));
+    assert.equal(afterAssistPickerChange.hermesBrowserSettings.inlineAssistProvider, 'alternate');
+    assert.equal(afterAssistPickerChange.hermesBrowserSettings.inlineAssistRawModel, 'alternate/provider-model');
+
+    await panel.evaluate(`document.querySelector('#closeSettingsButton').click()`);
+
+    mock.setAssistCreateAcknowledgement('runtime');
+    mock.setAssistChatAcknowledgement('runtime');
+    const switchedAssistRequestStart = mock.requests.length;
+    await setup.evaluate(`(async () => {
+      const stored = await chrome.storage.local.get('hermesBrowserSettings');
+      await chrome.storage.local.set({ hermesBrowserSettings: {
+        ...stored.hermesBrowserSettings,
+        inlineAssistDefaultRoute: 'background',
+        inlineAssistSessionRetention: 'keep',
+      }});
+    })()`);
+    await startAssistImprove(fixture, { text: 'Route this draft with the newly selected model.', closeFirst: true });
+    const switchedAssistRequests = await waitFor(() => {
+      const recent = mock.requests.slice(switchedAssistRequestStart);
+      const create = recent.find((request) => request.method === 'POST' && request.path === '/api/sessions' && request.body?.source === 'api_server');
+      const chat = recent.find((request) => request.method === 'POST' && /^\/api\/sessions\/[^/]+\/chat$/.test(request.path));
+      return create && chat ? { create, chat } : null;
+    });
+    assert.equal(switchedAssistRequests.create.body.model, 'alternate/provider-model');
+    assert.equal(switchedAssistRequests.create.body.provider, 'alternate');
+    assert.equal(switchedAssistRequests.chat.body.model, 'alternate/provider-model');
+    assert.equal(switchedAssistRequests.chat.body.provider, 'alternate');
+    await waitFor(() => assistEvaluate(fixture, `__assistRoot?.querySelector('.context span:last-child')?.textContent === 'COMPLETE'`));
+    mock.setAssistCreateAcknowledgement('direct');
+    mock.setAssistChatAcknowledgement('direct');
+    await assistClick(fixture, '.close');
+
+    mock.setAssistCreateAcknowledgement('missing');
+    const rejectedAssistRequestStart = mock.requests.length;
+    await startAssistImprove(fixture);
+    const rejectedAssistState = await waitFor(async () => {
+      const recent = mock.requests.slice(rejectedAssistRequestStart);
+      const creates = recent.filter((request) => request.method === 'POST' && request.path === '/api/sessions');
+      const cleanup = recent.find((request) => request.method === 'DELETE' && /^\/api\/sessions\/[^/]+$/.test(request.path));
+      const chat = recent.find((request) => request.method === 'POST' && /\/chat$/.test(request.path));
+      const ui = await assistEvaluate(fixture, `(() => {
+        const root = __assistRoot;
+        return {
+          state: root?.querySelector('.context span:last-child')?.textContent || '',
+          status: root?.querySelector('.status')?.textContent || '',
+          routing: [...(root?.querySelectorAll('.privacy') || [])].map((node) => node.textContent).join(' '),
+        };
+      })()`);
+      return creates.length >= 2 && cleanup && chat && ui.state === 'COMPLETE' ? { creates, cleanup, chat, ui } : null;
+    });
+    assert.equal(rejectedAssistState.creates[0].body.model, 'alternate/provider-model');
+    assert.equal(Object.hasOwn(rejectedAssistState.creates[1].body, 'model'), false);
+    assert.equal(Object.hasOwn(rejectedAssistState.chat.body, 'model'), false);
+    assert.match(rejectedAssistState.ui.routing, /Model routing.*gateway default model instead/i);
+    mock.setAssistCreateAcknowledgement('direct');
+    await assistClick(fixture, '.close');
+
+    mock.setAssistCreateAcknowledgement('missing');
+    mock.setAssistCleanupStatus(503);
+    const cleanupFailureRequestStart = mock.requests.length;
+    await startAssistImprove(fixture);
+    const cleanupFailureState = await waitFor(async () => {
+      const recent = mock.requests.slice(cleanupFailureRequestStart);
+      const create = recent.find((request) => request.method === 'POST' && request.path === '/api/sessions');
+      const cleanup = recent.find((request) => request.method === 'DELETE' && /^\/api\/sessions\/[^/]+$/.test(request.path));
+      const chat = recent.find((request) => request.method === 'POST' && /\/chat$/.test(request.path));
+      const ui = await assistEvaluate(fixture, `(() => {
+        const root = __assistRoot;
+        return {
+          state: root?.querySelector('.context span:last-child')?.textContent || '',
+          status: root?.querySelector('.status')?.textContent || '',
+        };
+      })()`);
+      return create && cleanup && ui.state === 'BLOCKED' ? { chat, ui } : null;
+    });
+    assert.equal(cleanupFailureState.chat, undefined);
+    assert.match(cleanupFailureState.ui.status, /Cleanup also failed.*503/i);
+    mock.setAssistCleanupStatus(204);
+    mock.setAssistCreateAcknowledgement('direct');
+    await assistClick(fixture, '.close');
+
+    mock.setAssistChatAcknowledgement('mismatch');
+    const chatMismatchRequestStart = mock.requests.length;
+    await startAssistImprove(fixture, { text: 'Keep this text when chat acknowledgement mismatches.' });
+    const chatMismatchState = await waitFor(async () => {
+      const recent = mock.requests.slice(chatMismatchRequestStart);
+      const create = recent.find((request) => request.method === 'POST' && request.path === '/api/sessions');
+      const chat = recent.find((request) => request.method === 'POST' && /\/chat$/.test(request.path));
+      const ui = await assistEvaluate(fixture, `(() => {
+        const root = __assistRoot;
+        return {
+          state: root?.querySelector('.context span:last-child')?.textContent || '',
+          status: root?.querySelector('.status')?.textContent || '',
+          fieldValue: document.querySelector('#draft')?.value || '',
+          routing: [...(root?.querySelectorAll('.privacy') || [])].map((node) => node.textContent).join(' '),
+        };
+      })()`);
+      return create && chat && ui.state === 'COMPLETE' ? { ui } : null;
+    });
+    assert.match(chatMismatchState.ui.routing, /Model routing.*without acknowledging the selected model.*gateway default model instead/i);
+    assert.notEqual(chatMismatchState.ui.fieldValue, '');
+    mock.setAssistChatAcknowledgement('direct');
+    await assistClick(fixture, '.close');
+
+    mock.setAssistSessionModelRouting(false);
+    mock.setAssistCreateAcknowledgement('missing');
+    mock.setAssistChatAcknowledgement('missing');
+    const releasedGatewayRequestStart = mock.requests.length;
+    await startAssistImprove(fixture, { text: 'Draft through an unmodified released Hermes gateway.' });
+    const releasedGatewayState = await waitFor(async () => {
+      const recent = mock.requests.slice(releasedGatewayRequestStart);
+      const create = recent.find((request) => request.method === 'POST' && request.path === '/api/sessions' && request.body?.source === 'api_server');
+      const chat = recent.find((request) => request.method === 'POST' && /\/chat$/.test(request.path));
+      const state = await assistEvaluate(fixture, `__assistRoot?.querySelector('.context span:last-child')?.textContent || ''`);
+      return create && chat && state === 'COMPLETE' ? { create, chat } : null;
+    });
+    for (const request of [releasedGatewayState.create.body, releasedGatewayState.chat.body]) {
+      assert.equal(Object.hasOwn(request, 'model'), false);
+      assert.equal(Object.hasOwn(request, 'provider'), false);
+      assert.equal(Object.hasOwn(request, 'require_model_lock'), false);
+      assert.equal(Object.hasOwn(request, 'model_options'), false);
+      assert.equal(Object.hasOwn(request, 'reasoning_effort'), false);
+      assert.equal(Object.hasOwn(request, 'fast'), false);
+    }
+    assert.equal(releasedGatewayState.create.body.source, 'api_server');
+    assert.match(releasedGatewayState.chat.body.message, /Draft through an unmodified released Hermes gateway/);
+
+    await panel.call('Page.reload', { ignoreCache: true });
+    await waitFor(() => panel.evaluate(`document.readyState === 'complete' && Boolean(document.querySelector('#settingsButton'))`));
+    await waitFor(() => panel.evaluate(`document.querySelector('#inlineAssistModelButton')?.disabled === false && document.querySelector('#inlineAssistModelLabel')?.textContent === 'Provider Switch Model'`));
+    await panel.evaluate(`document.querySelector('#settingsButton').click()`);
+    const releasedGatewaySettingsState = await waitFor(() => panel.evaluate(`(() => {
+      const dialog = document.querySelector('#settingsDialog');
+      const button = document.querySelector('#inlineAssistModelButton');
+      if (!dialog || dialog.hidden || !button) return null;
+      return {
+        label: document.querySelector('#inlineAssistModelLabel')?.textContent || '',
+        disabled: button.disabled,
+        title: button.title,
+        hint: document.querySelector('#assistModelCapabilityHint')?.textContent || '',
+      };
+    })()`));
+    assert.equal(releasedGatewaySettingsState.label, 'Provider Switch Model');
+    assert.equal(releasedGatewaySettingsState.disabled, false);
+    assert.match(releasedGatewaySettingsState.title, /Falls back to the gateway default/i);
+    assert.match(releasedGatewaySettingsState.hint, /choice stays saved.*gateway default.*labels every fallback/i);
+    await revealSettingsControl(panel, '#inlineAssistModelButton');
+    await panel.evaluate(`document.querySelector('#inlineAssistModelButton').scrollIntoView({ block: 'center', inline: 'nearest' })`);
+    await saveScreenshot(panel, ASSIST_RELEASED_GATEWAY_SCREENSHOT, { captureBeyondViewport: false });
+    await panel.evaluate(`document.querySelector('#closeSettingsButton').click()`);
+
+    mock.setAssistSessionModelRouting(true);
+    mock.setAssistCreateAcknowledgement('direct');
+    mock.setAssistChatAcknowledgement('direct');
+    await assistClick(fixture, '.close');
+    await panel.call('Page.reload', { ignoreCache: true });
+    await waitFor(() => panel.evaluate(`document.readyState === 'complete' && Boolean(document.querySelector('#modelMenuButton'))`));
+    await waitFor(() => panel.evaluate(`document.querySelector('#inlineAssistModelButton')?.disabled === false`));
+    await waitFor(() => panel.evaluate(`document.querySelector('#modelMenuButton')?.disabled === false`));
+
+    // The startup cache omits the gateway default row and the live catalog re-renders the
+    // picker when it lands, so open the picker only after the live catalog is in.
+    await waitFor(() => panel.evaluate(`[...document.querySelectorAll('#modelProviderList .model-provider-option')].some((button) => button.textContent.includes('Hermes gateway'))`));
+    await panel.evaluate(`document.querySelector('#modelMenuButton').click()`);
+    const mainPickerState = await waitFor(() => panel.evaluate(`(() => {
+      const picker = document.querySelector('#modelMenu');
+      if (!picker || picker.hidden || picker.dataset.selectionTarget === 'assist') return null;
+      return {
+        providers: [...picker.querySelectorAll('.model-provider-option')].map((button) => button.textContent.trim()),
+        selected: picker.querySelector('.model-provider-option.selected')?.textContent?.trim() || '',
+        models: [...picker.querySelectorAll('.model-option')].map((button) => button.textContent.trim()),
+        providerStrip: (() => {
+          const strip = picker.querySelector('.model-provider-list');
+          const rect = strip.getBoundingClientRect();
+          return { height: rect.height, clientWidth: strip.clientWidth, scrollWidth: strip.scrollWidth };
+        })(),
+        providerButtons: [...picker.querySelectorAll('.model-provider-option')].map((button) => {
+          const rect = button.getBoundingClientRect();
+          const style = getComputedStyle(button);
+          return { label: button.textContent.trim(), height: rect.height, color: style.color, background: style.backgroundColor };
+        }),
+        // Effort is a slider by default; the button grid is the hidden alternative view.
+        effort: (() => {
+          const control = picker.querySelector('.effort-control');
+          const range = control?.querySelector('input.effort-control-range');
+          const rect = range?.getBoundingClientRect();
+          const buttons = picker.querySelector('.model-effort-list');
+          return {
+            presentation: control?.dataset.effortPresentation || '',
+            sliderShowing: Boolean(rect && rect.width > 0 && rect.height > 0),
+            steps: range ? Number(range.max) - Number(range.min) + 1 : 0,
+            buttonGridHidden: Boolean(buttons?.hidden),
+            buttonCount: buttons?.querySelectorAll('.model-effort-option').length || 0,
+          };
+        })(),
+      };
+    })()`)).catch(async (error) => {
+      const providers = await panel.evaluate(`[...document.querySelectorAll('#modelMenu .model-provider-option')].map((button) => button.textContent.trim())`);
+      throw new Error(`${error.message}; providers=${JSON.stringify(providers)}`);
+    });
+    assert.ok(mainPickerState.providers.some((label) => label.includes('E2E Provider')));
+    assert.ok(mainPickerState.providers.some((label) => label.includes('Alternate Provider')));
+    assert.ok(mainPickerState.providers.some((label) => label.includes('Hermes gateway')));
+    assert.equal(mainPickerState.providers.length, 8);
+    assert.match(mainPickerState.selected, /E2E Provider/);
+    assert.ok(mainPickerState.providerStrip.height >= 58, JSON.stringify(mainPickerState.providerStrip));
+    assert.ok(mainPickerState.providerStrip.scrollWidth > mainPickerState.providerStrip.clientWidth, JSON.stringify(mainPickerState.providerStrip));
+    assert.ok(mainPickerState.providerButtons.every((button) => button.height >= 30 && button.color !== 'rgba(0, 0, 0, 0)'), JSON.stringify(mainPickerState.providerButtons));
+    assert.deepEqual(mainPickerState.effort, {
+      presentation: 'slider', sliderShowing: true, steps: 7, buttonGridHidden: true, buttonCount: 7,
+    }, 'the picker offers the effort slider, with the seven-level button grid as the hidden alternative view');
+    if (ASSIST_THEME === 'nous' && ASSIST_MODE === 'light') {
+      const selectedProviderButton = mainPickerState.providerButtons.find((button) => button.label.includes('E2E Provider'));
+      assert.equal(selectedProviderButton?.background, 'rgb(255, 255, 255)');
+      assert.equal(selectedProviderButton?.color, 'rgb(5, 5, 232)');
+    }
+    await saveScreenshot(panel, MAIN_MODEL_PICKER_SCREENSHOT, { captureBeyondViewport: false });
+
+    const gatewayAliasRequestStart = mock.requests.length;
+    await panel.evaluate(`[...document.querySelectorAll('#modelProviderList .model-provider-option')].find((button) => button.textContent.includes('Hermes gateway'))?.click()`);
+    const gatewayAliasState = await waitFor(() => panel.evaluate(`(() => {
+      const selected = document.querySelector('#modelProviderList .model-provider-option.selected')?.textContent?.trim() || '';
+      const models = [...document.querySelectorAll('#modelMenuList .model-option')].map((button) => button.textContent.trim());
+      return selected.includes('Hermes gateway') && models.length === 2 ? { selected, models } : null;
+    })()`));
+    assert.ok(gatewayAliasState.models.some((label) => label.includes('e2e-gateway') && label.includes('gateway default')));
+    assert.ok(gatewayAliasState.models.some((label) => label.includes('fast-e2e')));
+    await panel.evaluate(`[...document.querySelectorAll('#modelMenuList .model-option')].find((button) => button.textContent.includes('e2e-gateway'))?.click()`);
+    const gatewayAliasStorage = await waitFor(() => setup.evaluate(`(async () => {
+      const { hermesBrowserSettings: stored = {} } = await chrome.storage.local.get('hermesBrowserSettings');
+      const binding = Object.values(stored.sessionModelBindings || {}).find((candidate) => candidate?.modelId === 'e2e-gateway');
+      return stored.model === 'e2e-gateway' && binding?.gatewayDefault === true
+        ? { model: stored.model, binding }
+        : null;
+    })()`));
+    assert.equal(gatewayAliasStorage.binding.provider, '');
+    assert.equal(gatewayAliasStorage.binding.gatewayAlias, true);
+    assert.equal(mock.requests.slice(gatewayAliasRequestStart).some((request) => request.method === 'POST' && /\/api\/sessions\/[^/]+\/model$/.test(request.path)), false);
+
+    await panel.evaluate(`(() => {
+      const menu = document.querySelector('#modelMenu');
+      if (menu?.hidden) document.querySelector('#modelMenuButton')?.click();
+      return true;
+    })()`);
+    await waitFor(() => panel.evaluate(`document.querySelector('#modelMenu')?.hidden === false`));
+    await panel.evaluate(`[...document.querySelectorAll('#modelProviderList .model-provider-option')].find((button) => button.textContent.includes('OpenAI Codex'))?.click()`);
+    const gpt56ContextState = await waitFor(() => panel.evaluate(`(() => {
+      const selected = document.querySelector('#modelProviderList .model-provider-option.selected')?.textContent?.trim() || '';
+      const models = [...document.querySelectorAll('#modelMenuList .model-option')].map((button) => ({ id: button.dataset.modelId || '', label: button.textContent.trim() }));
+      return selected.includes('OpenAI Codex') && models.length === 4 ? { selected, models } : null;
+    })()`));
+    assert.deepEqual(gpt56ContextState.models.map(({ id }) => id), [
+      'openai-codex::gpt-5.6-sol',
+      'openai-codex::gpt-5.6-terra',
+      'openai-codex::gpt-5.6-luna',
+      'openai-codex::gpt-5.6-luna-900k',
+    ]);
+    const baseGpt56Labels = gpt56ContextState.models.slice(0, 3).map(({ label }) => label);
+    const extendedGpt56Label = gpt56ContextState.models[3].label;
+    assert.ok(baseGpt56Labels.every((label) => label.includes('272k')), JSON.stringify(gpt56ContextState));
+    assert.ok(extendedGpt56Label.includes('900k'), JSON.stringify(gpt56ContextState));
+    assert.ok(gpt56ContextState.models.every(({ label }) => !label.includes('400k')), JSON.stringify(gpt56ContextState));
+    await saveScreenshot(panel, GPT56_CONTEXT_PICKER_SCREENSHOT, { captureBeyondViewport: false });
+    await panel.evaluate(`[...document.querySelectorAll('#modelProviderList .model-provider-option')].find((button) => button.textContent.includes('Alternate Provider'))?.click()`);
+    const switchedProviderState = await waitFor(() => panel.evaluate(`(() => {
+      const selected = document.querySelector('#modelProviderList .model-provider-option.selected')?.textContent?.trim() || '';
+      const models = [...document.querySelectorAll('#modelMenuList .model-option')].map((button) => button.textContent.trim());
+      return selected.includes('Alternate Provider') && models.some((label) => label.includes('Provider Switch Model')) ? { selected, models } : null;
+    })()`));
+    assert.match(switchedProviderState.selected, /Alternate Provider/);
+    assert.ok(switchedProviderState.models.some((label) => label.includes('Provider Switch Model')));
+
+    console.log(JSON.stringify({
+      verdict: 'PASS',
+      appearance: `${ASSIST_THEME}:${ASSIST_MODE}`,
+      extensionId,
+      gatewayUrl: mock.baseUrl,
+      marketplaceWorkerSpike,
+      marketplaceUi: { panel: marketplacePanelUi },
+      sessionId: panelSessionIdAfterReadability,
+      protocol: envelope.protocol,
+      accessibility: {
+        panel: panelAccessibility,
+        panelKeyboardFocus,
+        panelReducedMotionViolations: panelMotionViolations,
+        assist: assistAccessibility,
+        assistReducedMotionViolations: assistMotionViolations,
+      },
+      requestCount: mock.requests.length,
+      renderedReply: TEST_REPLY,
+      delegationCompletion: {
+        delegationId: DELEGATION_ID,
+        acknowledgementState: pendingDelegationWatch.state,
+        historyPolls: mock.getDelegationHistoryPolls(),
+        finalState: completedDelegationWatch.state,
+        renderedResults: renderedDelegationResults,
+        extraChatSends: delegationStreamsAfter - delegationStreamsBefore - 1,
+      },
+      wakeHandoff: {
+        instrumented: wakeProbeSetup,
+        surfaceOpenCalls: wakeHandoff,
+        sessionPreserved: wakeSessionAfter.hermesBrowserSettings.sessionId,
+      },
+      taskSummary: taskPanelState.summary,
+      inlineRoute: routeState.labels,
+      inlineBackgroundResult: inlineResultState.result,
+      exactUndoRestored: true,
+      richTextSingleInsertEvents: richApplyState.inputEvents,
+      xRichSingleCopy: richApplyState.copies,
+      xRichDeleteAll: xRichDeleteState,
+      xManagedSingleCopy: xManagedApplyState,
+      xManagedDeleteAll: xManagedDeleteState,
+      inlineLauncherShift: launcherPlacementAfterShift,
+      chatgptLauncherPlacement: chatgptPlacement,
+      assistScrollbar: assistScrollbarState,
+      xPopupContainment: xPopupOpenState,
+      launcherToggleClosed: xPopupToggleClosed,
+      retainedSessionOpenedInWeb: openedWebSession.sessionId,
+      contextMenuHandoff: contextRouteTitle,
+      rightClickAutoStarted: true,
+      assistEfforts: sharedPickerState.efforts,
+      gpt56ContextRows: gpt56ContextState.models,
+      mainProviderSwitch: switchedProviderState.selected,
+      settingsPolish: settingsPolishProof,
+      readability: readabilityProof,
+      customTheme: customThemeProof,
+      screenshots: [TASK_PANEL_SCREENSHOT, DELEGATION_PANEL_SCREENSHOT, SETTINGS_PROFILE_POLISH_SCREENSHOT, SETTINGS_ZOOM_POLISH_SCREENSHOT, SETTINGS_CONTEXT_COLLAPSED_SCREENSHOT, SETTINGS_CONTEXT_EXPANDED_SCREENSHOT, READABILITY_PANEL_SCREENSHOT, READABILITY_PANEL_420_SCREENSHOT, READABILITY_PANEL_520_SCREENSHOT, CUSTOM_THEME_PANEL_SCREENSHOT, CUSTOM_THEME_PANEL_CARD_SCREENSHOT, CUSTOM_THEME_PANEL_320_SCREENSHOT, CUSTOM_THEME_PANEL_420_SCREENSHOT, AGENT_THEME_STUDIO_MONO_SCREENSHOT, AGENT_THEME_STUDIO_SCREENSHOT, INLINE_ROUTE_SCREENSHOT, INLINE_RESULT_SCREENSHOT, INLINE_OPEN_SESSION_SCREENSHOT, INLINE_NO_SESSION_SCREENSHOT, INLINE_LAUNCHER_SCREENSHOT, CHATGPT_LAUNCHER_SCREENSHOT, INLINE_TOGGLE_SCREENSHOT, INLINE_SINGLE_COPY_SCREENSHOT, INLINE_DELETE_ALL_SCREENSHOT, ASSIST_SETTINGS_SCREENSHOT, ASSIST_RELEASED_GATEWAY_SCREENSHOT, MAIN_MODEL_PICKER_SCREENSHOT, GPT56_CONTEXT_PICKER_SCREENSHOT],
+    }, null, 2));
+  } catch (error) {
+    const diagnostics = {};
+    if (fixture) {
+      try {
+        diagnostics.fixture = await assistEvaluate(fixture, `(() => {
+          const host = document.querySelector('#hermes-inline-draft-host');
+          const root = __assistRoot;
+          return {
+            hostCount: document.querySelectorAll('#hermes-inline-draft-host').length,
+            panelHidden: root?.querySelector('.panel')?.hidden,
+            launcherHidden: root?.querySelector('.launcher')?.hidden,
+            state: root?.querySelector('.context span:last-child')?.textContent || '',
+            status: root?.querySelector('.status')?.textContent || '',
+            field: document.querySelector('#draft')?.value || '',
+            helper: typeof globalThis.__HERMES_INLINE_HELPER_CLEANUP__ === 'function',
+          };
+        })()`);
+      } catch { /* best-effort cleanup or diagnostics */ }
+    }
+    if (setup) {
+      try {
+        diagnostics.storage = await setup.evaluate(`(async () => {
+          const session = await chrome.storage.session.get(null);
+          return { keys: Object.keys(session), hasInlineRequest: Boolean(session.hermesBrowserInlineDraftRequest) };
+        })()`);
+      } catch { /* best-effort cleanup or diagnostics */ }
+    }
+    diagnostics.requests = mock?.requests?.map((request) => `${request.method} ${request.path}`) || [];
+    error.message = `${error.message}\nE2E diagnostics:\n${JSON.stringify(diagnostics, null, 2)}`;
+    const failureClient = fixture || panel;
+    if (failureClient) {
+      try {
+        const shot = await failureClient.call('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+        if (shot.data) await writeFile(FAILURE_SCREENSHOT, Buffer.from(shot.data, 'base64'));
+      } catch { /* best-effort cleanup or diagnostics */ }
+    }
+    error.message = `${error.message}\nChrome stderr tail:\n${chromeStderr.slice(-3000)}`;
+    throw error;
+  } finally {
+    chatgptFixture?.close();
+    fixture?.close();
+    panel?.close();
+    setup?.close();
+    killChrome(chrome);
+    await mock.close();
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await rm(PROFILE, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  }
+}
+
+await main();
