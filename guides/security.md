@@ -76,7 +76,7 @@ The technical detail is in [SECURITY.md](../SECURITY.md).
   Buttons whose label reads like submit, send, pay or delete, or like confirm, place order, book, donate,
   sign out, unsubscribe, accept, share, follow, vote, reply, comment, sign in, cart, bid, join, unlock, tip or rent, or that show a price (the same words are checked in
   the Latin-script languages the extension ships, and any click or drag on a control whose name uses another
-  script or only emoji, symbols or digits, such as Cyrillic, Arabic, Chinese, Japanese, Korean, Thai or Devanagari, always asks), a click on a control Hermes cannot name or at bare
+  script, such as Cyrillic, Arabic, Chinese, Japanese, Korean, Thai or Devanagari, or is only emoji, symbols or digits, always asks), a click on a control Hermes cannot name or at bare
   page coordinates (it cannot tell what is there), the Enter key, paste, switching or closing tabs, dialogs,
   uploads, developer tools, leaving a page with unsaved edits for another site, and any step whose target looks
   like a password, card or code field still ask. Before it skips a card, the extension reads the target control
