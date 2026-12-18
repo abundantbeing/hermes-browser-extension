@@ -13,7 +13,7 @@ import { hasCredentialBearingUrl, redactSensitiveText } from './redaction.mjs';
 import { CONNECTION_SCHEMA_VERSION, CONNECTION_TRANSPORTS } from './connection-modes.mjs';
 import { canFlushQueuedTurn } from './run-control-lifecycle.mjs';
 import { hermesContextForModel, HERMES_DEFAULT_FALLBACK_CONTEXT } from './hermes-context-windows.mjs';
-import { PERSISTENT_REASONING_EFFORT, reasoningEffortForModel } from './model-runtime-options.mjs';
+import { REASONING_EFFORT_CHOICES, reasoningEffortForModel } from './model-runtime-options.mjs';
 import { contextFromHermesRegistry } from './hermes-context-sync.mjs';
 import { gatewayContextForModel } from './gateway-model-context.mjs';
 import { BOT_CHAT_TITLE } from './bot-canonical-session.mjs';
@@ -1961,12 +1961,12 @@ function fallbackModelContextTokens(model = {}) {
 export function normalizeReasoningEffort(value = DEFAULT_SETTINGS.reasoningEffort) {
   const raw = String(value || DEFAULT_SETTINGS.reasoningEffort).trim().toLowerCase();
   const normalized = ['extra-high', 'extra_high', 'extra high'].includes(raw) ? 'xhigh' : raw;
-  return [...MODEL_EFFORTS, PERSISTENT_REASONING_EFFORT].some((effort) => effort.value === normalized) ? normalized : DEFAULT_SETTINGS.reasoningEffort;
+  return REASONING_EFFORT_CHOICES.some((effort) => effort.value === normalized) ? normalized : DEFAULT_SETTINGS.reasoningEffort;
 }
 
 export function reasoningEffortLabel(value = DEFAULT_SETTINGS.reasoningEffort) {
   const normalized = normalizeReasoningEffort(value);
-  return [...MODEL_EFFORTS, PERSISTENT_REASONING_EFFORT].find((effort) => effort.value === normalized)?.label || 'Medium';
+  return REASONING_EFFORT_CHOICES.find((effort) => effort.value === normalized)?.label || 'Medium';
 }
 
 export function reasoningEffortShortLabel(value = DEFAULT_SETTINGS.reasoningEffort) {
@@ -2081,7 +2081,7 @@ export function modelOptionsRuntimeAckState({ requested = null, runtime = {} } =
   };
 }
 
-export function buildHermesModelOptions(settings = DEFAULT_SETTINGS, model = null) {
+export function buildHermesModelOptions(settings, model) {
   const thinkingEnabled = settings.thinkingEnabled !== false;
   const reasoningEffort = reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), model);
   const fastMode = normalizeFastMode(settings.fastMode);
@@ -2106,7 +2106,7 @@ function runtimeSelectionValue(value, fallback) {
 
 export function buildHermesRuntimeSelectionNote({ model = '', provider = '', modelOptions = null } = {}) {
   const options = normalizeAcknowledgedModelOptions(modelOptions)
-    || normalizeAcknowledgedModelOptions(buildHermesModelOptions(DEFAULT_SETTINGS));
+    || normalizeAcknowledgedModelOptions(buildHermesModelOptions(DEFAULT_SETTINGS, null));
   const thinkingEnabled = options?.thinkingEnabled !== false;
   const runtimeEffort = thinkingEnabled
     ? normalizeReasoningEffort(options?.reasoningEffort)

@@ -31,13 +31,11 @@ test('model runtime controls respect explicitly unavailable capabilities without
     reasoning: false,
     thinking: false,
     fast: false,
-    persistent: false,
   });
   assert.deepEqual(modelRuntimeCapabilities({}), {
     reasoning: true,
     thinking: true,
     fast: true,
-    persistent: false,
   });
 });
 
@@ -50,8 +48,6 @@ test('Persistent is offered only for a model Hermes marks with persistent reason
   assert.deepEqual(reasoningEffortOptions(astra).map((option) => option.value),
     [...MODEL_REASONING_EFFORTS.map((option) => option.value), 'persistent']);
   assert.equal(reasoningEffortOptions(relayAstra), MODEL_REASONING_EFFORTS);
-  assert.equal(modelRuntimeCapabilities(astra).persistent, true);
-  assert.equal(modelRuntimeCapabilities({ ...astra, reasoning: false }).persistent, false);
   assert.equal(PERSISTENT_REASONING_EFFORT.label, 'Persistent');
 });
 

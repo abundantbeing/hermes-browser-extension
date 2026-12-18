@@ -3493,13 +3493,14 @@ function renderSettingsModelSummary() {
   }
   const thinking = settings.thinkingEnabled !== false;
   const fast = normalizeFastMode(settings.fastMode);
-  const effort = reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), currentSelectedModel());
-  const persistentCard = document.querySelector('[data-runtime-effort="persistent"]');
-  if (persistentCard) persistentCard.hidden = !modelOffersPersistentReasoning(currentSelectedModel());
+  const runtimeModel = currentSelectedModel();
+  const effort = reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), runtimeModel);
+  const offersPersistent = modelOffersPersistentReasoning(runtimeModel);
   for (const toggle of document.querySelectorAll('[data-runtime-toggle]')) {
     toggle.setAttribute('aria-checked', String(toggle.dataset.runtimeToggle === 'fast' ? fast : thinking));
   }
   for (const card of document.querySelectorAll('[data-runtime-effort]')) {
+    if (card.dataset.runtimeEffort === 'persistent') card.hidden = !offersPersistent;
     card.setAttribute('aria-checked', String(card.dataset.runtimeEffort === effort));
   }
   const countEl = document.getElementById('settingsModelCatalogCount');
