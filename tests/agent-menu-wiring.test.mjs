@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
+import vm from 'node:vm';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const html = read('extension/sidepanel.html');
@@ -112,5 +113,65 @@ test('every new string is translated in every language', async () => {
         assert.notEqual(catalog[key], english[key], `${file} translates ${key}`);
       }
     }
+  }
+});
+
+function pendingPickHarness({ pick }) {
+  const opened = [];
+  const state = { navigation: 0, scope: 1, connection: 'studio', roster: [] };
+  const context = {
+    AGENT_PICK_STORAGE_KEY: 'pick',
+    globalThis: { sessionStorage: { getItem: () => JSON.stringify(pick), removeItem: () => {} } },
+    readAgentPick: (raw) => JSON.parse(raw),
+    agentMenuActiveConnectionId: () => state.connection,
+    scopeRevision: { current: () => state.scope, isCurrent: (id) => id === state.scope },
+    setStatus: () => {},
+    openBotProfile: async (row) => { opened.push(['bot', row.profileName]); },
+    openAgentRegularSession: async (name) => { opened.push(['regular', name]); },
+    setTimeout: (fn) => setTimeout(fn, 1),
+    Date,
+    Promise,
+    JSON,
+    String,
+  };
+  Object.defineProperty(context, 'botModeRoster', { get: () => state.roster });
+  Object.defineProperty(context, 'panelNavigationGeneration', { get: () => state.navigation });
+  vm.createContext(context);
+  vm.runInContext(`async ${functionBody('consumePendingAgentPick')}\n}\nthis.consumePendingAgentPick = consumePendingAgentPick;`, context);
+  return { state, opened, consume: (options) => context.consumePendingAgentPick(options) };
+}
+
+test('a pending agent pick opens its agent once that connection lists it', async () => {
+  const { state, opened, consume } = pendingPickHarness({ pick: { profileName: 'atlas', mode: 'bot' } });
+  const running = consume({ waitMs: 1000 });
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  state.roster = [{ profileName: 'atlas' }];
+  await running;
+  assert.deepEqual(opened, [['bot', 'atlas']]);
+});
+
+test('a pending agent pick is dropped when another chat opens while it waits', async () => {
+  const { state, opened, consume } = pendingPickHarness({ pick: { profileName: 'atlas', mode: 'regular' } });
+  const running = consume({ waitMs: 1000 });
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  state.navigation += 1;
+  state.roster = [{ profileName: 'atlas' }];
+  await running;
+  assert.deepEqual(opened, []);
+});
+
+test('a pending agent pick is dropped when the connection changes while it waits', async () => {
+  const { state, opened, consume } = pendingPickHarness({ pick: { profileName: 'atlas', mode: 'bot' } });
+  const running = consume({ waitMs: 1000 });
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  state.connection = 'home';
+  state.roster = [{ profileName: 'atlas' }];
+  await running;
+  assert.deepEqual(opened, []);
+});
+
+test('every way of opening a chat moves the navigation count a pending pick checks', () => {
+  for (const name of ['openBotProfile', 'beginHermesBrowserDraft', 'openHermesSession']) {
+    assert.match(functionBody(name), /^[^\n]*\{\n {2}panelNavigationGeneration \+= 1;/, name);
   }
 });
