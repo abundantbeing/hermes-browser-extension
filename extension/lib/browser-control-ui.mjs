@@ -131,8 +131,8 @@ function baseView(overrides = {}) {
 // A pause blocks new actions, so the light is off while paused even if an approval waits.
 const LIGHT_ON_STATES = new Set(['ready', 'active', 'approval']);
 
-export function browserControlLightState(view = {}, { paused = false } = {}) {
-  if (paused === true) return 'off';
+export function browserControlLightState(view = {}, { paused = false, enabled = true } = {}) {
+  if (paused === true || enabled !== true) return 'off';
   return LIGHT_ON_STATES.has(String(view?.state || '')) ? 'on' : 'off';
 }
 
@@ -174,20 +174,21 @@ export function browserControlView({ settings = {}, status = {}, activeTab = nul
       state: 'approval',
       tone: 'warn',
       title: 'Approval needed',
+      titleKey: 'browser_control.approval_needed',
+      // The reason arrives already formatted and translated (formatBrowserControlApprovalReason).
       detail: String(pendingApproval.reason || 'This browser action requires approval.'),
       canEnable: false,
       canPause: controlReady || status?.paused === true,
       canStop: controlReady,
       canDetach: enabled,
       attention: true,
-      // Every request opens the card: a foreground approval left behind the launcher times out unseen.
       autoOpen: true,
       // The card auto-opens once per request; a person who closes it is not interrupted again.
       autoOpenKey: String(pendingApproval.approvalId || ''),
     });
   }
   if (support === 'unsupported') return unsupportedView({ enabled });
-  if (!enabled) return baseView();
+  if (!enabled) return baseView({ detailKey: 'browser_control.off_detail' });
   if (status?.connected !== true) {
     const failure = status?.lastConnectFailure;
     if (failure?.reason === CONTROLLER_UNSUPPORTED_GATEWAY) return unsupportedView({ enabled });

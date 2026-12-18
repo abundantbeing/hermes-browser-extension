@@ -1159,6 +1159,18 @@
     "message": "Xem danh sách",
     "description": "Runtime interface message bot_mode.view_toggle_label"
   },
+  "runtime_browser_control_active_tabs_help": {
+    "message": "Phương án thay cho thẻ nền. Sau khi bạn chấp thuận thẻ được nêu, các thẻ tác vụ mở ở phía trước và Hermes có thể chuyển sang chúng. Để tắt nếu muốn giữ thẻ tác vụ nền ở chế độ nền.",
+    "description": "Runtime interface message browser_control.active_tabs_help"
+  },
+  "runtime_browser_control_active_tabs_label": {
+    "message": "Thẻ tác vụ đang hoạt động",
+    "description": "Runtime interface message browser_control.active_tabs_label"
+  },
+  "runtime_browser_control_active_tabs_save_error": {
+    "message": "Không thể lưu thẻ tác vụ đang hoạt động.",
+    "description": "Runtime interface message browser_control.active_tabs_save_error"
+  },
   "runtime_browser_control_approval_needed": {
     "message": "Cần phê duyệt",
     "description": "Runtime interface message browser_control.approval_needed"
@@ -1448,7 +1460,7 @@
     "description": "Runtime interface message browser_control.local_document_detail"
   },
   "runtime_browser_control_note": {
-    "message": "Chromium cấp cho tiện ích này quyền truy cập trình gỡ lỗi khi được cài đặt hoặc cập nhật. Hermes chỉ dùng trình gỡ lỗi trên các thẻ bạn kết nối, không bao giờ đưa cửa sổ trình duyệt lên trước và chặn thông tin đăng nhập, MFA, trường thanh toán và văn bản bí mật.",
+    "message": "Chromium cấp cho tiện ích này quyền truy cập trình gỡ lỗi khi được cài đặt hoặc cập nhật. Hermes chỉ dùng trình gỡ lỗi trên các thẻ bạn kết nối, không bao giờ đưa cửa sổ trình duyệt lên trước, trừ khi thẻ tác vụ đang hoạt động được bật và bạn chấp thuận lần chuyển đó và chặn thông tin đăng nhập, MFA, trường thanh toán và văn bản bí mật.",
     "description": "Runtime interface message browser_control.note"
   },
   "runtime_browser_control_note_action_frame": {
@@ -1466,6 +1478,10 @@
   "runtime_browser_control_note_screenshot_permission": {
     "message": "Hermes đã không chụp ảnh màn hình: Firefox cần thêm quyền. Hãy dùng Cho phép chụp ảnh màn hình trên Firefox.",
     "description": "Runtime interface message browser_control.note_screenshot_permission"
+  },
+  "runtime_browser_control_off_detail": {
+    "message": "Hermes có thể đọc ngữ cảnh đã được chấp thuận, nhưng không thể thao tác các thẻ.",
+    "description": "Runtime interface message browser_control.off_detail"
   },
   "runtime_browser_control_pause": {
     "message": "Tạm dừng",
@@ -1550,6 +1566,14 @@
   "runtime_browser_control_stop": {
     "message": "Dừng",
     "description": "Runtime interface message browser_control.stop"
+  },
+  "runtime_browser_control_switch_view": {
+    "message": "Chuyển chế độ xem sang thẻ này?",
+    "description": "Runtime interface message browser_control.switch_view"
+  },
+  "runtime_browser_control_switch_view_to": {
+    "message": "Chuyển chế độ xem sang “{title}”?",
+    "description": "Runtime interface message browser_control.switch_view_to"
   },
   "runtime_browser_control_tab_restricted": {
     "message": "Không khả dụng. Không thể điều khiển các trang của trình duyệt và trang nhạy cảm, chẳng hạn trang ngân hàng hoặc trang mật khẩu.",
@@ -3176,7 +3200,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "Hermes ở máy tính khác, máy chủ hoặc Hermes Cloud? Chọn Thiết lập thủ công để thiết lập kết nối đó.",
+    "message": "Nếu “Kết nối với Hermes” không ghép nối được, hoặc Hermes chạy trên máy tính khác hay máy chủ, hãy chọn Thiết lập thủ công và nhập địa chỉ cùng khóa API của nó. Với Hermes Cloud, hãy chọn Thiết lập thủ công, rồi Hermes Cloud, và mở thẻ tác tử đã đăng nhập của bạn; không cần khóa API.",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {
@@ -4087,6 +4111,14 @@
     "message": "Sao chép ID phiên cho {title}",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "Cuộc trò chuyện này được bắt đầu trong {source}. Hermes đã từ chối tin nhắn này từ bảng điều khiển, nên tin nhắn của bạn chưa được gửi. Hãy bắt đầu cuộc trò chuyện mới ở đây để tiếp tục. Tin nhắn của bạn vẫn còn trong ô.",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "Cuộc trò chuyện thuộc ứng dụng Hermes khác",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "Tiếp tục trong bản sao",
     "description": "Runtime interface message session.legacy_continue_copy"
@@ -4450,6 +4482,22 @@
   "runtime_settings_save_sources_invalid": {
     "message": "Các địa chỉ nguồn mô hình này không hợp lệ: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
+  },
+  "runtime_settings_test_button_testing": {
+    "message": "ĐANG KIỂM TRA",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
+  "runtime_settings_test_connected": {
+    "message": "Kết nối hoạt động. Hermes đã phản hồi.",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "Kiểm tra kết nối thất bại: {detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes đã từ chối khóa API (HTTP {status}). Hãy kiểm tra khóa có khớp với API_SERVER_KEY không.",
+    "description": "Runtime interface message settings.test.key_rejected"
   },
   "runtime_settings_transcript_auto": {
     "message": "Tự động",
@@ -5702,6 +5750,10 @@
   "runtime_ui_continue_here": {
     "message": "Tiếp tục ở đây",
     "description": "Runtime interface message ui.continue.here"
+  },
+  "runtime_ui_continue_here_in_panel": {
+    "message": "Tiếp tục ở đây trong bảng điều khiển",
+    "description": "Runtime interface message ui.continue.here.in.panel"
   },
   "runtime_ui_control_the_field_launcher_and_where_assist_runs_by_default": {
     "message": "Kiểm soát trình khởi chạy trường và nơi Hỗ trợ chạy theo mặc định.",

@@ -1159,6 +1159,18 @@
     "message": "มุมมองรายการ",
     "description": "Runtime interface message bot_mode.view_toggle_label"
   },
+  "runtime_browser_control_active_tabs_help": {
+    "message": "ทางเลือกแทนแท็บงานเบื้องหลัง เมื่อคุณอนุมัติแท็บที่ระบุแล้ว แท็บงานจะเปิดขึ้นด้านหน้า และ Hermes สามารถสลับไปยังแท็บนั้นได้ ปิดตัวเลือกนี้ไว้หากต้องการให้แท็บงานเบื้องหลังอยู่ในเบื้องหลัง",
+    "description": "Runtime interface message browser_control.active_tabs_help"
+  },
+  "runtime_browser_control_active_tabs_label": {
+    "message": "แท็บงานที่ใช้งานอยู่",
+    "description": "Runtime interface message browser_control.active_tabs_label"
+  },
+  "runtime_browser_control_active_tabs_save_error": {
+    "message": "ไม่สามารถบันทึกแท็บงานที่ใช้งานอยู่ได้",
+    "description": "Runtime interface message browser_control.active_tabs_save_error"
+  },
   "runtime_browser_control_approval_needed": {
     "message": "ต้องได้รับอนุมัติ",
     "description": "Runtime interface message browser_control.approval_needed"
@@ -1448,7 +1460,7 @@
     "description": "Runtime interface message browser_control.local_document_detail"
   },
   "runtime_browser_control_note": {
-    "message": "Chromium ให้สิทธิ์การเข้าถึงดีบักเกอร์แก่ส่วนขยายนี้เมื่อติดตั้งหรืออัปเดต Hermes ใช้ดีบักเกอร์เฉพาะกับแท็บที่คุณเชื่อมต่อเท่านั้น จะไม่นำหน้าต่างเบราว์เซอร์ขึ้นมาข้างหน้า และบล็อกข้อมูลรับรองตัวตน MFA ช่องชำระเงิน และข้อความลับ",
+    "message": "Chromium ให้สิทธิ์การเข้าถึงดีบักเกอร์แก่ส่วนขยายนี้เมื่อติดตั้งหรืออัปเดต Hermes ใช้ดีบักเกอร์เฉพาะกับแท็บที่คุณเชื่อมต่อเท่านั้น จะไม่นำหน้าต่างเบราว์เซอร์ขึ้นมาข้างหน้า เว้นแต่แท็บงานที่ใช้งานอยู่จะเปิดอยู่และคุณอนุมัติการสลับนั้น และบล็อกข้อมูลรับรองตัวตน MFA ช่องชำระเงิน และข้อความลับ",
     "description": "Runtime interface message browser_control.note"
   },
   "runtime_browser_control_note_action_frame": {
@@ -1466,6 +1478,10 @@
   "runtime_browser_control_note_screenshot_permission": {
     "message": "Hermes ไม่ได้ถ่ายภาพหน้าจอ: Firefox ต้องมีสิทธิ์เพิ่มเติม ใช้ อนุญาตภาพหน้าจอใน Firefox",
     "description": "Runtime interface message browser_control.note_screenshot_permission"
+  },
+  "runtime_browser_control_off_detail": {
+    "message": "Hermes อ่านบริบทที่ได้รับอนุมัติได้ แต่ไม่สามารถควบคุมแท็บได้",
+    "description": "Runtime interface message browser_control.off_detail"
   },
   "runtime_browser_control_pause": {
     "message": "หยุดชั่วคราว",
@@ -1550,6 +1566,14 @@
   "runtime_browser_control_stop": {
     "message": "หยุด",
     "description": "Runtime interface message browser_control.stop"
+  },
+  "runtime_browser_control_switch_view": {
+    "message": "สลับมุมมองไปที่แท็บนี้หรือไม่",
+    "description": "Runtime interface message browser_control.switch_view"
+  },
+  "runtime_browser_control_switch_view_to": {
+    "message": "สลับมุมมองไปที่ “{title}” หรือไม่",
+    "description": "Runtime interface message browser_control.switch_view_to"
   },
   "runtime_browser_control_tab_restricted": {
     "message": "ไม่พร้อมใช้งาน หน้าของเบราว์เซอร์และหน้าที่ละเอียดอ่อน เช่น หน้าธนาคารหรือหน้ารหัสผ่าน ไม่สามารถควบคุมได้",
@@ -3176,7 +3200,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "Hermes อยู่บนคอมพิวเตอร์เครื่องอื่น เซิร์ฟเวอร์ หรือ Hermes Cloud ใช่ไหม เลือกการตั้งค่าด้วยตนเองเพื่อตั้งค่าการเชื่อมต่อนั้น",
+    "message": "หาก “เชื่อมต่อกับ Hermes” จับคู่ไม่สำเร็จ หรือ Hermes ทำงานบนคอมพิวเตอร์เครื่องอื่นหรือเซิร์ฟเวอร์ ให้เลือกการตั้งค่าด้วยตนเอง แล้วกรอกที่อยู่และคีย์ API สำหรับ Hermes Cloud ให้เลือกการตั้งค่าด้วยตนเอง แล้วเลือก Hermes Cloud และเปิดแท็บเอเจนต์ที่ลงชื่อเข้าใช้แล้ว ไม่ต้องใช้คีย์ API",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {
@@ -4087,6 +4111,14 @@
     "message": "คัดลอก ID เซสชันสำหรับ {title}",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "แชตนี้เริ่มใน {source} Hermes ปฏิเสธข้อความนี้จากแผง ข้อความของคุณจึงไม่ได้ส่ง เริ่มแชตใหม่ที่นี่เพื่อทำต่อ ข้อความของคุณยังอยู่ในช่อง",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "แชตนี้เป็นของแอป Hermes อื่น",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "คุยต่อในสำเนา",
     "description": "Runtime interface message session.legacy_continue_copy"
@@ -4450,6 +4482,22 @@
   "runtime_settings_save_sources_invalid": {
     "message": "ที่อยู่แหล่งโมเดลเหล่านี้ไม่ถูกต้อง: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
+  },
+  "runtime_settings_test_button_testing": {
+    "message": "กำลังทดสอบ",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
+  "runtime_settings_test_connected": {
+    "message": "การเชื่อมต่อใช้งานได้ Hermes ตอบกลับแล้ว",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "การทดสอบการเชื่อมต่อล้มเหลว: {detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes ปฏิเสธคีย์ API (HTTP {status}) ตรวจสอบว่าตรงกับ API_SERVER_KEY",
+    "description": "Runtime interface message settings.test.key_rejected"
   },
   "runtime_settings_transcript_auto": {
     "message": "อัตโนมัติ",
@@ -5702,6 +5750,10 @@
   "runtime_ui_continue_here": {
     "message": "ดำเนินการต่อที่นี่",
     "description": "Runtime interface message ui.continue.here"
+  },
+  "runtime_ui_continue_here_in_panel": {
+    "message": "ดำเนินการต่อที่นี่ในแผง",
+    "description": "Runtime interface message ui.continue.here.in.panel"
   },
   "runtime_ui_control_the_field_launcher_and_where_assist_runs_by_default": {
     "message": "ควบคุมตัวเรียกใช้งานฟิลด์และตำแหน่งที่ Assist ทำงานตามค่าเริ่มต้น",

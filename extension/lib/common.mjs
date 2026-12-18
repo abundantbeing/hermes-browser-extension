@@ -19,7 +19,7 @@ import { BOT_CHAT_TITLE } from './bot-canonical-session.mjs';
 import { shouldAttachBrowserContextToBotTurn, resolveBotBrowserContext, prepareTabScreenshotAttachment, screenshotAttachParams } from './bot-browser-bridge.mjs';
 import { formatGroupTurnWithBrowserContext } from './group-turn-context.mjs';
 import { REST_TURN_SOURCES } from './session-materialization.mjs';
-import { isSidePanelSessionId } from './session-ownership.mjs';
+import { isSidePanelSessionId, knownSessionSourceLabel } from './session-ownership.mjs';
 import { isSessionBusyRefusal } from './gateway-refusal.mjs';
 import { CONTROL_TOOL_FAMILIES, PLUGIN_TOOL_NAMES } from './control-tool-names.mjs';
 export { redactSensitiveText, shouldAttachBrowserContextToBotTurn, resolveBotBrowserContext, prepareTabScreenshotAttachment, screenshotAttachParams, formatGroupTurnWithBrowserContext };
@@ -274,6 +274,13 @@ export function restTurnSourceRepair(session = {}) {
 export function isHermesBrowserOwnedSession(session = {}) {
   const source = String(session?.source || '').trim().toLowerCase();
   return source === DEFAULT_SETTINGS.sessionSource || isSidePanelSessionId(session?.id);
+}
+
+export function sessionOwnedByAnotherApp(session = null) {
+  const source = String(session?.source || '').trim().toLowerCase();
+  if (!source || source === 'sessions') return false;
+  if (REST_TURN_SOURCES.includes(source)) return false;
+  return !isHermesBrowserOwnedSession(session);
 }
 
 export function requiresForeignSessionConfirmation(session = {}, approvedSessionIds = []) {
@@ -3357,16 +3364,8 @@ export function groupModelsForMenu(models = [], selectedModel = DEFAULT_SETTINGS
 function normalizeSessionSourceLabel(source = '') {
   const raw = String(source || 'sessions').trim();
   if (!raw) return 'Sessions';
-  const special = {
-    api: 'API',
-    api_server: 'API',
-    hermes_browser: 'Hermes Browser Extension',
-    telegram: 'Telegram',
-    desktop: 'Desktop',
-    cli: 'CLI',
-  };
-  const lower = raw.toLowerCase();
-  if (special[lower]) return special[lower];
+  const known = knownSessionSourceLabel(raw);
+  if (known) return known;
   return raw
     .replace(/[_-]+/g, ' ')
     .replace(/\b\w/g, (letter) => letter.toUpperCase());

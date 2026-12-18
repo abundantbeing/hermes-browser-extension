@@ -4,48 +4,92 @@ import { DISPLAY_CONTEXT_ALIASES } from './hermes-context-windows.mjs';
 export const HERMES_CONTEXT_SOURCE_URL = 'https://raw.githubusercontent.com/NousResearch/hermes-agent/main/agent/model_metadata.py';
 export const HERMES_CONTEXT_CACHE_KEY = 'hermesBrowserContextRegistry';
 const TTL_MS = 6 * 60 * 60 * 1000;
+const MAX_TOKENS = 100_000_000;
+const RESERVED_KEYS = ['__proto__', 'constructor', 'prototype'];
+const CODEX_DEFAULTS = Object.freeze({ suffix: '-900k', cap: 900_000, floor: 272_000, fallback: 256_000 });
 let registry = bundledRegistry;
 let lastAttempt = 0;
 let pending = null;
 
 // Parse literal metadata only. Never evaluate or execute downloaded Python.
-function assignment(source, name, open, close) {
+function assignment(source, name, open) {
   const start = new RegExp(`^${name}(?:\\s*:[^=\\n]+)?\\s*=\\s*${open}`, 'm').exec(source);
-  if (!start) throw new Error(`Missing Hermes metadata: ${name}`);
-  const rest = source.slice(start.index + start[0].length);
-  const end = rest.indexOf(close);
-  if (end < 0) throw new Error(`Invalid Hermes metadata: ${name}`);
-  return rest.slice(0, end).replace(/#[^\n]*/g, '');
+  return start ? topLevelItems(source, start.index + start[0].length) : null;
+}
+
+function topLevelItems(source, from) {
+  const items = [];
+  let item = '';
+  let depth = 0;
+  let quote = '';
+  for (let index = from; index < source.length; index += 1) {
+    const char = source[index];
+    if (quote) {
+      item += char;
+      if (char === '\\') item += source[++index] ?? '';
+      else if (char === quote) quote = '';
+    } else if (char === '#') {
+      const end = source.indexOf('\n', index);
+      if (end < 0) return null;
+      index = end - 1;
+    } else if ('([{'.includes(char)) {
+      depth += 1;
+      item += char;
+    } else if (')]}'.includes(char) && depth === 0) {
+      return [...items, item].map(part => part.trim()).filter(Boolean);
+    } else if (')]}'.includes(char)) {
+      depth -= 1;
+      item += char;
+    } else if (char === ',' && depth === 0) {
+      items.push(item);
+      item = '';
+    } else {
+      if (char === '"' || char === "'") quote = char;
+      item += char;
+    }
+  }
+  return null;
 }
 
 function numericTable(source, name) {
-  const body = assignment(source, name, '\\{', '}');
   const result = {};
-  const entry = /["']([^"'\n]+)["']\s*:\s*(\d[\d_]*)\s*,?/g;
-  let match;
-  while ((match = entry.exec(body))) {
-    const value = Number(match[2].replaceAll('_', ''));
-    if (!(value > 0 && value <= 100_000_000) || ['__proto__', 'constructor', 'prototype'].includes(match[1])) throw new Error('Invalid context table entry');
-    result[match[1]] = value;
+  for (const item of assignment(source, name, '\\{') ?? []) {
+    const match = /^["']([^"'\n]+)["']\s*:\s*(\d[\d_]*)$/.exec(item);
+    const value = Number(match?.[2].replaceAll('_', ''));
+    if (match && value > 0 && value <= MAX_TOKENS && !RESERVED_KEYS.includes(match[1])) result[match[1]] = value;
   }
-  if (body.replace(entry, '').trim()) throw new Error(`Nonliteral context table: ${name}`);
   return result;
+}
+
+function stringList(items) {
+  return (items ?? []).map(item => /^["']([^"'\n]+)["']$/.exec(item)?.[1]).filter(Boolean);
+}
+
+function numberConstant(source, name, fallback) {
+  const match = new RegExp(`^${name}(?:\\s*:[^=\\n]+)?\\s*=\\s*(\\d[\\d_]*)\\s*(?:#|$)`, 'm').exec(source);
+  const value = Number(match?.[1]?.replaceAll('_', ''));
+  return value > 0 && value <= MAX_TOKENS ? value : fallback;
 }
 
 export function parseHermesContextRegistry(source) {
   if (typeof source !== 'string' || source.length > 1_000_000) throw new Error('Invalid Hermes metadata source');
   const defaults = numericTable(source, 'DEFAULT_CONTEXT_LENGTHS');
-  const codex = numericTable(source, '_CODEX_OAUTH_CONTEXT_FALLBACK');
-  const verifiedPrefixes = numericTable(source, '_CODEX_OAUTH_VERIFIED_ABOVE_ADVERTISED_PREFIXES');
-  const verifiedExact = numericTable(source, '_CODEX_OAUTH_VERIFIED_ABOVE_ADVERTISED_EXACT');
-  const strings = (body) => [...body.matchAll(/["']([^"'\n]+)["']/g)].map(match => match[1]);
-  const snapshotBases = strings(assignment(source, '_CODEX_900K_SNAPSHOT_BASES', '\\(', ')'));
-  const eligible = assignment(source, '_CODEX_900K_ELIGIBLE_BASES', 'frozenset\\(\\{', '}');
-  const eligibleBases = [...new Set([...snapshotBases, ...strings(eligible)])];
-  const suffix = /^CODEX_CONTEXT_VARIANT_SUFFIX\s*=\s*["']([^"']+)["']/m.exec(source)?.[1];
+  if (!Object.keys(defaults).length) throw new Error('Missing Hermes metadata: DEFAULT_CONTEXT_LENGTHS');
+  const snapshotBases = stringList(assignment(source, '_CODEX_900K_SNAPSHOT_BASES', '\\('));
+  const eligibleBases = [...new Set([...snapshotBases, ...stringList(assignment(source, '_CODEX_900K_ELIGIBLE_BASES', 'frozenset\\(\\{'))])];
   const fallback = Number(/^CONTEXT_PROBE_TIERS\s*=\s*\[\s*(\d[\d_]*)/m.exec(source)?.[1]?.replaceAll('_', ''));
-  if (!Object.keys(defaults).length || !Object.keys(codex).length || suffix !== '-900k' || !(fallback > 0)) throw new Error('Incomplete Hermes context registry');
-  return { defaults, codex, verifiedPrefixes, verifiedExact, eligibleBases, snapshotBases, suffix, fallback, source: 'hermes-upstream' };
+  return {
+    defaults,
+    boundaryPrefixes: stringList(assignment(source, '_BOUNDARY_MATCHED_KEY_PREFIXES', '\\(')),
+    codex: numericTable(source, '_CODEX_OAUTH_CONTEXT_FALLBACK'),
+    eligibleBases,
+    snapshotBases,
+    suffix: /^CODEX_CONTEXT_VARIANT_SUFFIX\s*=\s*["']([^"'\n]+)["']/m.exec(source)?.[1] || CODEX_DEFAULTS.suffix,
+    cap: numberConstant(source, 'CODEX_EXTENDED_CONTEXT_CAP', CODEX_DEFAULTS.cap),
+    floor: numberConstant(source, '_CODEX_OAUTH_STALE_ADVERTISED_FLOOR', numberConstant(source, '_CODEX_OAUTH_STALE_ADVERTISED_CTX', CODEX_DEFAULTS.floor)),
+    fallback: fallback > 0 && fallback <= MAX_TOKENS ? fallback : CODEX_DEFAULTS.fallback,
+    source: 'hermes-upstream',
+  };
 }
 
 function keySpecificity(key = '') {
@@ -54,8 +98,20 @@ function keySpecificity(key = '') {
   return (versioned ? 1_000 : 0) + String(key).length;
 }
 
-function longest(table, value) {
-  const key = Object.keys(table).sort((left, right) => keySpecificity(right) - keySpecificity(left)).find(key => value.includes(key));
+function escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function keyMatches(key, value, boundaryPrefixes) {
+  if (!boundaryPrefixes.some(prefix => key.startsWith(prefix))) return value.includes(key) || value.replaceAll('.', '-').includes(key.replaceAll('.', '-'));
+  const generation = new RegExp(`((?:${boundaryPrefixes.map(escapeRegExp).join('|')})[a-z]+)-(\\d{1,2})(?=[-:.@]|$)`, 'g');
+  const folded = value.replace(generation, '$1$2');
+  if (key.endsWith('-')) return new RegExp(`^${escapeRegExp(key)}[a-z]`).test(folded.split('/').pop());
+  return new RegExp(`${escapeRegExp(key)}(?:[-:.@]|$)`).test(folded);
+}
+
+function longest(table, value, boundaryPrefixes = []) {
+  const key = Object.keys(table).sort((left, right) => keySpecificity(right) - keySpecificity(left)).find(key => keyMatches(key, value, boundaryPrefixes));
   return key ? table[key] : 0;
 }
 
@@ -68,25 +124,35 @@ export function contextFromHermesRegistry(model = {}, data = registry) {
     const variant = bare.endsWith(data.suffix);
     const base = variant ? bare.slice(0, -data.suffix.length) : bare;
     const eligible = data.eligibleBases.includes(base) || data.snapshotBases.some(key => base.startsWith(key + '-') && /^\d{4}-\d{2}-\d{2}$/.test(base.slice(key.length + 1)));
-    const advertised = longest(data.codex, base);
-    if (variant && eligible && advertised === 272_000) {
-      const bumped = data.verifiedExact[base] || Object.entries(data.verifiedPrefixes).find(([key]) => base === key || base.startsWith(key + '-'))?.[1];
-      if (bumped) {
-        const ceiling = Number(model.max_context_window || model.maxContextWindow || 0);
-        return ceiling > 0 ? Math.min(bumped, ceiling) : bumped;
-      }
+    const advertised = longest(data.codex, base, data.boundaryPrefixes);
+    if (!variant) return advertised;
+    const catalogBase = Number(model.context_window || model.contextWindow || 0);
+    const ceiling = Number(model.max_context_window || model.maxContextWindow || 0);
+    const baseWindow = catalogBase > 0 ? catalogBase : advertised;
+    if (!baseWindow) return advertised;
+    let extended = null;
+    if (catalogBase > 0 && ceiling > 0) {
+      const window = Math.min(data.cap, ceiling);
+      extended = window > catalogBase ? window : null;
+    } else if (eligible && (!(baseWindow > 0) || (baseWindow >= data.floor && baseWindow < data.cap))) {
+      extended = data.cap;
     }
-    return advertised;
+    const result = extended ?? baseWindow;
+    return ceiling > 0 ? Math.min(result, ceiling) : result;
   }
   // Legacy display aliases only fill gaps; exact Agent keys win conflicts.
-  return longest({ ...DISPLAY_CONTEXT_ALIASES, ...data.defaults }, identity);
+  return longest({ ...DISPLAY_CONTEXT_ALIASES, ...data.defaults }, identity, data.boundaryPrefixes);
+}
+
+function tokenTable(value) {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value) && Object.values(value).every(n => Number.isFinite(n) && n > 0 && n <= MAX_TOKENS);
 }
 
 function validRegistry(value) {
-  return value && ['defaults', 'codex', 'verifiedPrefixes', 'verifiedExact'].every(key => value[key] && typeof value[key] === 'object' && !Array.isArray(value[key]) && Object.values(value[key]).every(n => Number.isFinite(n) && n > 0 && n <= 100_000_000))
-    && Object.keys(value.defaults).length > 0 && Object.keys(value.codex).length > 0
-    && ['eligibleBases', 'snapshotBases'].every(key => Array.isArray(value[key]) && value[key].every(s => typeof s === 'string'))
-    && value.suffix === '-900k' && Number.isFinite(value.fallback) && value.fallback > 0;
+  return Boolean(value) && tokenTable(value.defaults) && Object.keys(value.defaults).length > 0 && tokenTable(value.codex)
+    && ['eligibleBases', 'snapshotBases', 'boundaryPrefixes'].every(key => Array.isArray(value[key]) && value[key].every(s => typeof s === 'string'))
+    && typeof value.suffix === 'string' && value.suffix.length > 0
+    && ['cap', 'floor', 'fallback'].every(key => Number.isFinite(value[key]) && value[key] > 0 && value[key] <= MAX_TOKENS);
 }
 
 export async function refreshHermesContextRegistry({ storage = null, fetchFn = globalThis.fetch?.bind(globalThis), refresh = false, now = Date.now(), timeoutMs = 3000 } = {}) {

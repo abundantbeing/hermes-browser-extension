@@ -1159,6 +1159,18 @@
     "message": "Список",
     "description": "Runtime interface message bot_mode.view_toggle_label"
   },
+  "runtime_browser_control_active_tabs_help": {
+    "message": "Альтернатива фоновым вкладкам. После вашего подтверждения указанной вкладки вкладки задач открываются на переднем плане, и Hermes может на них переключаться. Оставьте выключенным, чтобы вкладки фоновых задач оставались в фоне.",
+    "description": "Runtime interface message browser_control.active_tabs_help"
+  },
+  "runtime_browser_control_active_tabs_label": {
+    "message": "Активные вкладки задач",
+    "description": "Runtime interface message browser_control.active_tabs_label"
+  },
+  "runtime_browser_control_active_tabs_save_error": {
+    "message": "Не удалось сохранить активные вкладки задач.",
+    "description": "Runtime interface message browser_control.active_tabs_save_error"
+  },
   "runtime_browser_control_approval_needed": {
     "message": "Требуется подтверждение",
     "description": "Runtime interface message browser_control.approval_needed"
@@ -1448,7 +1460,7 @@
     "description": "Runtime interface message browser_control.local_document_detail"
   },
   "runtime_browser_control_note": {
-    "message": "Chromium предоставляет этому расширению доступ к отладчику при установке или обновлении. Hermes использует отладчик только на вкладках, которые вы подключили, никогда не выводит окно браузера на передний план и блокирует учётные данные, MFA, поля оплаты и секретный текст.",
+    "message": "Chromium предоставляет этому расширению доступ к отладчику при установке или обновлении. Hermes использует отладчик только на вкладках, которые вы подключили, никогда не выводит окно браузера на передний план, если только не включены активные вкладки задач и вы не подтвердили это переключение и блокирует учётные данные, MFA, поля оплаты и секретный текст.",
     "description": "Runtime interface message browser_control.note"
   },
   "runtime_browser_control_note_action_frame": {
@@ -1466,6 +1478,10 @@
   "runtime_browser_control_note_screenshot_permission": {
     "message": "Hermes не сделал снимок: Firefox требует дополнительное разрешение. Используйте «Разрешить скриншоты в Firefox».",
     "description": "Runtime interface message browser_control.note_screenshot_permission"
+  },
+  "runtime_browser_control_off_detail": {
+    "message": "Hermes может читать одобренный контекст, но не может управлять вкладками.",
+    "description": "Runtime interface message browser_control.off_detail"
   },
   "runtime_browser_control_pause": {
     "message": "Пауза",
@@ -1550,6 +1566,14 @@
   "runtime_browser_control_stop": {
     "message": "Остановить",
     "description": "Runtime interface message browser_control.stop"
+  },
+  "runtime_browser_control_switch_view": {
+    "message": "Переключить вид на эту вкладку?",
+    "description": "Runtime interface message browser_control.switch_view"
+  },
+  "runtime_browser_control_switch_view_to": {
+    "message": "Переключить вид на «{title}»?",
+    "description": "Runtime interface message browser_control.switch_view_to"
   },
   "runtime_browser_control_tab_restricted": {
     "message": "Недоступно. Страницы браузера и чувствительные страницы, например банковские или страницы паролей, управлять которыми нельзя.",
@@ -3176,7 +3200,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "Hermes на другом компьютере, сервере или в Hermes Cloud? Выберите ручную настройку, чтобы настроить это подключение.",
+    "message": "Если “Подключиться к Hermes” не удаётся выполнить сопряжение или Hermes работает на другом компьютере или сервере, выберите Ручная настройка и введите его адрес и ключ API. Для Hermes Cloud выберите Ручная настройка, затем Hermes Cloud, и откройте вкладку агента, в котором вы вошли; ключ API не нужен.",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {
@@ -4087,6 +4111,14 @@
     "message": "Скопировать идентификатор сеанса для {title}",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "Этот чат начат в {source}. Hermes отклонил это сообщение из панели, поэтому ваше сообщение не отправлено. Начните здесь новый чат, чтобы продолжить. Ваше сообщение осталось в поле ввода.",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "Чат принадлежит другому приложению Hermes",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "Продолжить в копии",
     "description": "Runtime interface message session.legacy_continue_copy"
@@ -4450,6 +4482,22 @@
   "runtime_settings_save_sources_invalid": {
     "message": "Эти адреса источников моделей недействительны: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
+  },
+  "runtime_settings_test_button_testing": {
+    "message": "ПРОВЕРКА",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
+  "runtime_settings_test_connected": {
+    "message": "Соединение работает. Hermes ответил.",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "Проверка соединения не удалась: {detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes отклонил API-ключ (HTTP {status}). Проверьте, что он совпадает с API_SERVER_KEY.",
+    "description": "Runtime interface message settings.test.key_rejected"
   },
   "runtime_settings_transcript_auto": {
     "message": "Автоматически",
@@ -5702,6 +5750,10 @@
   "runtime_ui_continue_here": {
     "message": "Продолжить здесь",
     "description": "Runtime interface message ui.continue.here"
+  },
+  "runtime_ui_continue_here_in_panel": {
+    "message": "Продолжить здесь в панели",
+    "description": "Runtime interface message ui.continue.here.in.panel"
   },
   "runtime_ui_control_the_field_launcher_and_where_assist_runs_by_default": {
     "message": "Управляйте панелью запуска полей и местом, где Assist запускается по умолчанию.",

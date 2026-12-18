@@ -16,9 +16,16 @@ function setup({ reduced = false, forced = false, hover = true } = {}) {
   let nextId = 1;
   const makeCtx = () => new Proxy({}, {
     get(target, prop) {
-      if (prop === 'measureText') return () => ({ fontBoundingBoxAscent: 14, actualBoundingBoxAscent: 12, actualBoundingBoxDescent: 0 });
-      if (prop === 'createImageData') return (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) });
+      // A method a test set on the context wins over the built-in fakes.
       if (prop in target) return target[prop];
+      if (prop === 'measureText') return () => ({ fontBoundingBoxAscent: 14, actualBoundingBoxAscent: 12, actualBoundingBoxDescent: 0 });
+      if (prop === 'createImageData') {
+        return (w, h) => {
+          // A real canvas throws on a zero width or height; so does this one.
+          if (!w || !h) throw new RangeError('createImageData source width or height is zero');
+          return { data: new Uint8ClampedArray(w * h * 4) };
+        };
+      }
       return () => {};
     },
     set(target, prop, value) { target[prop] = value; return true; },
@@ -300,5 +307,49 @@ test('a leave after the label wrapped keeps the static face instead of drawing a
   env.out();
   assert.equal(env.live().length, 0);
   assert.equal(env.queue.length, 0);
+  teardownGlobals();
+});
+
+test('a button with no area never gets a canvas, so createImageData is never asked for a zero height', () => {
+  const env = setup();
+  for (const size of [{ width: 240, height: 0 }, { width: 0, height: 44 }, { width: 0.4, height: 0.4 }]) {
+    env.button.getBoundingClientRect = () => ({ left: 0, top: 0, ...size });
+    assert.equal(specFor(env.button, { x: 5, y: 5 }, false, 1), null, JSON.stringify(size));
+  }
+  let imageDataCalls = 0;
+  const create = globalThis.document.createElement;
+  globalThis.document.createElement = (tag) => {
+    const canvas = create(tag);
+    const context = canvas.getContext();
+    const original = context.createImageData;
+    context.createImageData = (w, h) => {
+      imageDataCalls += 1;
+      if (!w || !h) throw new RangeError('createImageData source height is zero');
+      return original(w, h);
+    };
+    return canvas;
+  };
+  env.button.getBoundingClientRect = () => ({ left: 0, top: 0, width: 240, height: 0 });
+  assert.doesNotThrow(() => env.over());
+  assert.equal(env.live().length, 0, 'no canvas is laid over a collapsed button');
+  assert.equal(imageDataCalls, 0);
+  // The spy is live: the same button with an area does reach createImageData.
+  env.out();
+  env.button.getBoundingClientRect = () => ({ left: 20, top: 100, width: 240, height: 44 });
+  env.over();
+  let t = 9000;
+  while (t < 9000 + IN_MS + 80) { t += 16; env.frame(t); }
+  assert.ok(imageDataCalls > 0, 'the canvas spy counts real calls');
+  teardownGlobals();
+});
+
+test('a leave after the button collapsed keeps the static face', () => {
+  const env = setup();
+  env.over();
+  let t = 9000;
+  while (t < 9000 + IN_MS + 80) { t += 16; env.frame(t); }
+  env.button.getBoundingClientRect = () => ({ left: 0, top: 0, width: 240, height: 0 });
+  assert.doesNotThrow(() => env.out());
+  assert.equal(env.live().length, 0);
   teardownGlobals();
 });

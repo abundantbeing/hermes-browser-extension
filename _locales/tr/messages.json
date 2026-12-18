@@ -1159,6 +1159,18 @@
     "message": "Liste görünümü",
     "description": "Runtime interface message bot_mode.view_toggle_label"
   },
+  "runtime_browser_control_active_tabs_help": {
+    "message": "Arka plan sekmelerine bir alternatiftir. Adı belirtilen sekmeyi onayladıktan sonra görev sekmeleri önde açılır ve Hermes bunlara geçebilir. Arka plan görev sekmelerini arkada tutmak için bunu kapalı bırakın.",
+    "description": "Runtime interface message browser_control.active_tabs_help"
+  },
+  "runtime_browser_control_active_tabs_label": {
+    "message": "Etkin görev sekmeleri",
+    "description": "Runtime interface message browser_control.active_tabs_label"
+  },
+  "runtime_browser_control_active_tabs_save_error": {
+    "message": "Etkin görev sekmeleri kaydedilemedi.",
+    "description": "Runtime interface message browser_control.active_tabs_save_error"
+  },
   "runtime_browser_control_approval_needed": {
     "message": "Onay gerekli",
     "description": "Runtime interface message browser_control.approval_needed"
@@ -1448,7 +1460,7 @@
     "description": "Runtime interface message browser_control.local_document_detail"
   },
   "runtime_browser_control_note": {
-    "message": "Chromium, bu eklentiye yüklendiğinde veya güncellendiğinde hata ayıklayıcı erişimi verir. Hermes hata ayıklayıcıyı yalnızca bağladığınız sekmelerde kullanır, bir tarayıcı penceresini asla öne getirmez ve kimlik bilgilerini, MFA kodlarını, ödeme alanlarını ve gizli metinleri engeller.",
+    "message": "Chromium, bu eklentiye yüklendiğinde veya güncellendiğinde hata ayıklayıcı erişimi verir. Hermes hata ayıklayıcıyı yalnızca bağladığınız sekmelerde kullanır, Etkin görev sekmeleri açık değilse ve bu geçişi onaylamazsanız bir tarayıcı penceresini asla öne getirmez ve kimlik bilgilerini, MFA kodlarını, ödeme alanlarını ve gizli metinleri engeller.",
     "description": "Runtime interface message browser_control.note"
   },
   "runtime_browser_control_note_action_frame": {
@@ -1466,6 +1478,10 @@
   "runtime_browser_control_note_screenshot_permission": {
     "message": "Hermes ekran görüntüsünü almadı: Firefox ek izne ihtiyaç duyuyor. Firefox'ta ekran görüntülerine izin ver seçeneğini kullanın.",
     "description": "Runtime interface message browser_control.note_screenshot_permission"
+  },
+  "runtime_browser_control_off_detail": {
+    "message": "Hermes onaylanmış bağlamı okuyabilir, ancak sekmeleri yönetemez.",
+    "description": "Runtime interface message browser_control.off_detail"
   },
   "runtime_browser_control_pause": {
     "message": "Duraklat",
@@ -1550,6 +1566,14 @@
   "runtime_browser_control_stop": {
     "message": "Durdur",
     "description": "Runtime interface message browser_control.stop"
+  },
+  "runtime_browser_control_switch_view": {
+    "message": "Görünümünüzü bu sekmeye geçirin?",
+    "description": "Runtime interface message browser_control.switch_view"
+  },
+  "runtime_browser_control_switch_view_to": {
+    "message": "Görünümünüzü “{title}” sekmesine geçirin?",
+    "description": "Runtime interface message browser_control.switch_view_to"
   },
   "runtime_browser_control_tab_restricted": {
     "message": "Kullanılamıyor. Tarayıcı sayfaları ile bankacılık veya parola sayfaları gibi hassas sayfalar kontrol edilemez.",
@@ -3176,7 +3200,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "Hermes başka bir bilgisayarda, bir sunucuda veya Hermes Cloud'da mı? O bağlantıyı kurmak için Elle kurulum'u seçin.",
+    "message": "“Hermes'e bağlanın” eşleşemiyorsa ya da Hermes başka bir bilgisayarda veya bir sunucuda çalışıyorsa, Manuel kurulum seçin ve adresini ile API anahtarını girin. Hermes Cloud için Manuel kurulum, ardından Hermes Cloud seçin ve oturum açılmış ajan sekmenizi açın; API anahtarı gerekmez.",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {
@@ -4087,6 +4111,14 @@
     "message": "{title} için oturum kimliğini kopyala",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "Bu sohbet {source} içinde başlatıldı. Hermes panelden gelen bu mesajı reddetti, bu yüzden mesajınız gönderilmedi. Devam etmek için burada yeni bir sohbet başlatın. Mesajınız hâlâ kutuda.",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "Sohbet başka bir Hermes uygulamasına ait",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "Kopyada devam et",
     "description": "Runtime interface message session.legacy_continue_copy"
@@ -4450,6 +4482,22 @@
   "runtime_settings_save_sources_invalid": {
     "message": "Bu model kaynağı adresleri geçerli değil: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
+  },
+  "runtime_settings_test_button_testing": {
+    "message": "TEST EDİLİYOR",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
+  "runtime_settings_test_connected": {
+    "message": "Bağlantı çalışıyor. Hermes yanıt verdi.",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "Bağlantı testi başarısız oldu: {detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes API anahtarını reddetti (HTTP {status}). API_SERVER_KEY ile eşleştiğini kontrol edin.",
+    "description": "Runtime interface message settings.test.key_rejected"
   },
   "runtime_settings_transcript_auto": {
     "message": "Otomatik",
@@ -5702,6 +5750,10 @@
   "runtime_ui_continue_here": {
     "message": "Buradan devam edin",
     "description": "Runtime interface message ui.continue.here"
+  },
+  "runtime_ui_continue_here_in_panel": {
+    "message": "Burada panelde devam et",
+    "description": "Runtime interface message ui.continue.here.in.panel"
   },
   "runtime_ui_control_the_field_launcher_and_where_assist_runs_by_default": {
     "message": "Alan başlatıcıyı ve Assist'in varsayılan olarak nerede çalışacağını kontrol edin.",
