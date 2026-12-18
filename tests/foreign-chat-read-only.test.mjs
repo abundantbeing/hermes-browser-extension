@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { BOT_CHAT_TITLE } from '../extension/lib/bot-canonical-session.mjs';
 import { GATEWAY_QUIRK } from '../extension/lib/gateway-quirks.mjs';
 import { hermesRefusesForeignRestTurns, readOnlyForeignChatSource } from '../extension/lib/legacy-session-fork.mjs';
+import { normalizeHermesSessions } from '../extension/lib/common.mjs';
 
 const refusing = { transport: 'rest', gatewayRefuses: true };
 
@@ -22,6 +23,18 @@ test('the panel keeps chats it can send into writable', () => {
   assert.equal(readOnlyForeignChatSource({ id: 'hermes-browser-extension-1-a', source: 'local' }, refusing), '');
   assert.equal(readOnlyForeignChatSource({ id: 'bot-1', source: 'local', title: BOT_CHAT_TITLE }, refusing), '');
   assert.equal(readOnlyForeignChatSource(null, refusing), '');
+});
+
+test('a compressed Bot Chat stays writable after the session list replaces its row', () => {
+  const [row] = normalizeHermesSessions({ data: [{ id: 'bot-2', source: 'local', title: 'Bot Chat #3', root_title: BOT_CHAT_TITLE }] });
+  assert.equal(row.rootTitle, BOT_CHAT_TITLE);
+  assert.equal(readOnlyForeignChatSource(row, refusing), '');
+});
+
+test('a listed chat whose source Hermes did not send stays writable', () => {
+  const [row] = normalizeHermesSessions({ data: [{ id: 'api-2', title: 'No source' }] });
+  assert.equal(row.source, 'sessions');
+  assert.equal(readOnlyForeignChatSource(row, refusing), '');
 });
 
 test('Hermes 0.23 and later refuse REST turns in other apps\' chats; older or unknown versions are not assumed to', () => {
