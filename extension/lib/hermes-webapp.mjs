@@ -144,6 +144,48 @@ export function resolveWebappTarget(settings = {}) {
   };
 }
 
+const SESSION_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/;
+
+export function webappSessionUrl(target, sessionId = '') {
+  const id = String(sessionId || '').trim();
+  if (!target?.url || !SESSION_ID.test(id)) return target?.url || '';
+  const url = new URL(target.url);
+  url.hash = `/${encodeURIComponent(id)}${target.profile ? `?${new URLSearchParams({ profile: target.profile })}` : ''}`;
+  return url.href;
+}
+
+function onWebappPage(tab, target) {
+  const url = tabUrl(tab);
+  if (!url || url.origin !== target.origin) return false;
+  if (/\/webapp\/(?:launch|window)\/?$/.test(url.pathname)) return false;
+  return !target.basePath || url.pathname === target.basePath || url.pathname.startsWith(`${target.basePath}/`);
+}
+
+export function followTabToSession(tabsApi, tabId, target, sessionUrl, { timeoutMs = 20_000 } = {}) {
+  if (!Number.isInteger(tabId) || !sessionUrl || sessionUrl === target?.url || typeof tabsApi?.onUpdated?.addListener !== 'function') {
+    return Promise.resolve(false);
+  }
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (moved) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      tabsApi.onUpdated.removeListener?.(listener);
+      tabsApi.onRemoved?.removeListener?.(gone);
+      resolve(moved);
+    };
+    const listener = (updatedId, change = {}, tab = {}) => {
+      if (updatedId !== tabId || change.status !== 'complete' || !onWebappPage(tab, target)) return;
+      Promise.resolve(tabsApi.update(tabId, { url: sessionUrl })).then(() => finish(true), () => finish(false));
+    };
+    const gone = (removedId) => { if (removedId === tabId) finish(false); };
+    const timer = setTimeout(() => finish(false), timeoutMs);
+    tabsApi.onUpdated.addListener(listener);
+    tabsApi.onRemoved?.addListener?.(gone);
+  });
+}
+
 // A match pattern for the permission API. Match patterns take no port.
 export function webappOriginPattern(target) {
   const { protocol, hostname } = new URL(target.origin);
@@ -406,9 +448,15 @@ export async function openHermesWebapp({
   tickets = null,
   opener = null,
   selectedProfile = null,
+  sessionId = '',
 } = {}) {
   const target = resolveWebappTarget(settings);
   if (!target.ok) return { status: target.reason };
+  const sessionUrl = webappSessionUrl(target, sessionId);
+  const follow = (result) => {
+    if (result?.status === 'opened' && sessionUrl !== target.url) void followTabToSession(tabsApi, result.tabId, target, sessionUrl);
+    return result;
+  };
   if (!(await hostAccess(target, permissionsApi, permissionMode))) {
     return { status: 'permission-denied', address: target.baseUrl };
   }
@@ -429,6 +477,9 @@ export async function openHermesWebapp({
     if (focusIt) {
       try {
         await focusWebappTab(existing, { tabsApi, windowsApi });
+        if (sessionUrl !== target.url && onWebappPage(existing, target) && existing.url !== sessionUrl) {
+          await Promise.resolve(tabsApi.update(existing.id, { url: sessionUrl })).catch(() => undefined);
+        }
         return { status: 'focused', tabId: existing.id, address: target.baseUrl };
       } catch {
         /* the tab closed while focusing it: fall through to a fresh one */
@@ -438,7 +489,7 @@ export async function openHermesWebapp({
   let gatewayReason = '';
   if (viaGateway) {
     const attempt = await openTabViaGateway({ tickets, target, tabsApi, opener });
-    if (attempt.opened) return attempt.opened;
+    if (attempt.opened) return follow(attempt.opened);
     gatewayReason = attempt.reason;
   }
   if (keepSignedIn) {
@@ -446,7 +497,7 @@ export async function openHermesWebapp({
     if (!opened && !capturedFromTab && (await captureFromTab(credentials, target, null)).ok) {
       opened = await openSignedInTab({ credentials, target, tabsApi, opener });
     }
-    if (opened) return opened;
+    if (opened) return follow(opened);
   }
   const probe = await probeWebapp(target, { fetchImpl });
   const answered = GATEWAY_ANSWERED.has(gatewayReason);
@@ -454,7 +505,7 @@ export async function openHermesWebapp({
     return { status: 'unreachable', address: target.baseUrl, ...(answered ? { routes: 'present' } : {}), ...(gatewayReason ? { webapp: gatewayReason } : {}) };
   }
   try {
-    const tab = await tabsApi.create({ url: target.url, active: true });
+    const tab = await tabsApi.create({ url: sessionUrl || target.url, active: true });
     // A Webapp behind sign-in has an account sign-in, not `hermes webapp`.
     let hint = await takeWebappSignInHint(storageArea, target, { account: gatewayReason === WEBAPP_TICKET_REASONS.NOT_PRIVATE });
     // On this computer the first sign-in is still `hermes webapp`; once it is done the panel keeps it.
