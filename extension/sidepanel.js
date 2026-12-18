@@ -343,6 +343,7 @@ import { MAX_TURN_SCREENSHOTS } from './lib/screenshot-limits.mjs';
 import { settleGroupComposer } from './lib/group-composer-settle.mjs';
 import { describeGroupContextOutcome, groupBrowserContextAllowed, prepareBotBrowserTurn } from './lib/bot-browser-turn.mjs';
 import { hydrateArtifactCards, setArtifactCardBusy, setArtifactCardNote } from './lib/artifact-card.mjs';
+import { createFilePreview, splitViewBounds } from './lib/file-preview.mjs';
 import { pickSidecarArt, sidecarArtCssValue } from './lib/sidecar-art.mjs';
 import { createBackgroundArtRotation, isFirstRunStorage } from './lib/background-art.mjs';
 import { createStartupScreen } from './lib/startup-screen.mjs';
@@ -21596,6 +21597,7 @@ let artifactDashboardContext = { baseUrl: '', token: '' };
 
 function artifactCardLabels() {
   return {
+    preview: translateUiText('Preview'),
     open: translateUiText('Open'),
     'open-on-computer': translateUiText('Open on computer'),
     save: translateUiText('Save'),
@@ -21773,8 +21775,92 @@ async function runArtifactCardAction(plan, card, busyLabelKey, action) {
   }
 }
 
+let activeFilePreview = null;
+
+function filePreviewLabels() {
+  return {
+    title: translateUiText('File preview'),
+    close: translateUiText('Close preview'),
+    openTab: translateUiText('Open in new tab'),
+    split: translateUiText('Split view'),
+    openOnComputer: translateUiText('Open on computer'),
+    save: translateUiText('Save'),
+    loading: translateUiText('Loading preview…'),
+    failed: translateUiText('Could not show this file.'),
+    noPreview: translateUiText('This kind of file has no preview in the panel.'),
+    tooLarge: translateUiText('This file is too large to preview in the panel.'),
+    truncated: translateUiText('Showing the first {count} characters.'),
+  };
+}
+
+async function loadArtifactPreviewBytes(plan) {
+  const { baseUrl, token } = artifactDashboardContext.baseUrl
+    ? artifactDashboardContext
+    : await resolveArtifactDashboardContext();
+  const result = await resolveArtifactFileSource(plan.source, { baseUrl, token });
+  if (!result.ok) throw new Error(artifactFailureNotice(result.reason));
+  scheduleArtifactBlobRevoke(result.url);
+  return { blob: result.blob };
+}
+
+async function openArtifactInSplitView(plan) {
+  const { baseUrl, token } = artifactDashboardContext.baseUrl
+    ? artifactDashboardContext
+    : await resolveArtifactDashboardContext();
+  const result = await resolveArtifactFileSource(plan.source, { baseUrl, token });
+  if (!result.ok) throw new Error(artifactFailureNotice(result.reason));
+  scheduleArtifactBlobRevoke(result.url);
+  const windowsApi = browserApi?.windows;
+  if (!windowsApi?.create) {
+    await openArtifactUrlInTab(result.url);
+    return;
+  }
+  const bounds = splitViewBounds(window.screen);
+  try {
+    const current = await windowsApi.getCurrent();
+    if (current?.id != null) {
+      if (current.state && current.state !== 'normal') await windowsApi.update(current.id, { state: 'normal' });
+      await windowsApi.update(current.id, bounds.current);
+    }
+  } catch (error) {
+    console.debug('[Hermes] split view could not move this window', error);
+  }
+  await windowsApi.create({ url: result.url, type: 'normal', focused: true, ...bounds.file });
+}
+
+async function openArtifactPreview(plan) {
+  activeFilePreview?.close();
+  let size = null;
+  try {
+    const probe = await probeArtifactReadable(plan.source);
+    if (probe?.ok) size = probe.size ?? null;
+  } catch (error) {
+    console.debug('[Hermes] preview size check failed', error);
+  }
+  const preview = createFilePreview({
+    plan,
+    size,
+    labels: filePreviewLabels(),
+    load: loadArtifactPreviewBytes,
+    renderMarkdown: renderMarkdownSafe,
+    sanitizeHtml,
+    actions: {
+      openTab: openArtifactCardInBrowser,
+      split: openArtifactInSplitView,
+      openOnComputer: openArtifactCardOnComputer,
+      save: saveArtifactCardFile,
+    },
+    onClose: () => { if (activeFilePreview === preview) activeFilePreview = null; },
+  });
+  activeFilePreview = preview;
+  document.body.append(preview.element);
+  preview.focus();
+  await preview.ready;
+}
+
 function artifactCardHandlers() {
   return {
+    preview: (plan) => { void openArtifactPreview(plan); },
     open: (plan, card) => runArtifactCardAction(plan, card, 'opening', () => openArtifactCardInBrowser(plan)),
     'open-on-computer': (plan, card) => runArtifactCardAction(plan, card, 'openingOnComputer', () => openArtifactCardOnComputer(plan)),
     save: (plan, card) => runArtifactCardAction(plan, card, 'saving', () => saveArtifactCardFile(plan)),
