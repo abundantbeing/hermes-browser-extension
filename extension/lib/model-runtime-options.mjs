@@ -26,6 +26,12 @@ export function reasoningEffortForModel(effort, model = {}) {
   return effort === PERSISTENT_REASONING_EFFORT.value && !modelOffersPersistentReasoning(model) ? 'ultra' : effort;
 }
 
+export function modelOptionsForModel(options, model) {
+  if (!options || typeof options !== 'object') return options;
+  const reasoningEffort = reasoningEffortForModel(options.reasoningEffort, model);
+  return reasoningEffort === options.reasoningEffort ? options : { ...options, reasoningEffort };
+}
+
 export function normalizeModelRuntimeOptions(value = {}) {
   const rawEffort = String(value?.reasoningEffort || '').trim().toLowerCase();
   const reasoningEffort = ['extra-high', 'extra_high', 'extra high'].includes(rawEffort)

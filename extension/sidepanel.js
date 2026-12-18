@@ -279,7 +279,7 @@ import {
 import { mountBrandedSelect } from './lib/branded-select.mjs';
 import { OVERLAY_SCROLLBAR_CSS, installOverlayScrollbars } from './lib/overlay-scrollbar.mjs';
 import { createEffortControl } from './lib/effort-control.mjs';
-import { modelOffersPersistentReasoning, reasoningEffortForModel, reasoningEffortOptions } from './lib/model-runtime-options.mjs';
+import { modelOffersPersistentReasoning, modelOptionsForModel, reasoningEffortForModel, reasoningEffortOptions } from './lib/model-runtime-options.mjs';
 import { probeSignatureFonts } from './lib/font-availability.mjs';
 import { refreshHermesContextRegistry } from './lib/hermes-context-sync.mjs';
 import { GATEWAY_MODEL_CONTEXT_STORAGE_KEY, gatewayModelContext } from './lib/gateway-model-context.mjs';
@@ -11452,7 +11452,7 @@ function setModelRuntimeOption(key, value) {
   void syncSessionModelOptions({
     sessionId: settings.sessionId,
     optionVersion: modelOptionSelectionVersion,
-    requestedOptions: scope.extensionPreferredModelOptions,
+    requestedOptions: modelOptionsForModel(scope.extensionPreferredModelOptions, currentSelectedModel()),
     previousOptions,
     previousPreferredModelOptions,
     previousSessionModelOptionBindings,
