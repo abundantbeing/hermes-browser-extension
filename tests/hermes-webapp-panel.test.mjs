@@ -97,6 +97,20 @@ test('with the Webapp on and answering, the button opens it and shows the sign-i
   }
 });
 
+test('the real button opens the chat the panel is on, under its profile', async () => {
+  const p = await panel({ settings: { ...local, activeProfile: 'work', sessionId: 'hermes-browser-extension-42' } });
+  try {
+    p.h.scope.messages = [{ role: 'user', content: 'hi' }, { role: 'assistant', content: 'hello' }];
+    await p.open();
+    assert.deepEqual(p.calls.create, [{ url: 'http://127.0.0.1:9120/?profile=work#/hermes-browser-extension-42?profile=work', active: true }]);
+    p.h.scope.messages = [{ role: 'user', content: 'hi' }];
+    await p.open();
+    assert.deepEqual(p.calls.create[1], { url: 'http://127.0.0.1:9120/?profile=work', active: true }, 'a chat Hermes has not answered yet opens the home page');
+  } finally {
+    p.close();
+  }
+});
+
 test('with Keep Hermes Web signed in turned off, the hint is the one that promises nothing is kept', async () => {
   const p = await panel({ settings: { ...local, webappKeepSignedIn: false } });
   try {
