@@ -279,7 +279,7 @@ import {
 import { mountBrandedSelect } from './lib/branded-select.mjs';
 import { OVERLAY_SCROLLBAR_CSS, installOverlayScrollbars } from './lib/overlay-scrollbar.mjs';
 import { createEffortControl } from './lib/effort-control.mjs';
-import { modelOffersPersistentReasoning, modelOptionsForModel, reasoningEffortForModel, reasoningEffortOptions } from './lib/model-runtime-options.mjs';
+import { modelOffersPersistentReasoning, modelOptionsForModel, reasoningEffortForModel, reasoningEffortMovesWithModel, reasoningEffortOptions } from './lib/model-runtime-options.mjs';
 import { probeSignatureFonts } from './lib/font-availability.mjs';
 import { refreshHermesContextRegistry } from './lib/hermes-context-sync.mjs';
 import { GATEWAY_MODEL_CONTEXT_STORAGE_KEY, gatewayModelContext } from './lib/gateway-model-context.mjs';
@@ -11459,6 +11459,24 @@ function setModelRuntimeOption(key, value) {
   });
 }
 
+function resyncModelOptionsAfterModelSwitch({ sessionId, version } = {}) {
+  if (sessionId !== settings.sessionId || version !== modelSelectionVersion || !authoritySessionConnection(sessionId)) return null;
+  const options = resolveBrowserEffectiveModelOptions({
+    sessionId,
+    sessionModelOptionBindings: settings.sessionModelOptionBindings,
+    extensionPreferredModelOptions: settings.extensionPreferredModelOptions,
+  });
+  if (options?.thinkingEnabled === false) return null;
+  return syncSessionModelOptions({
+    sessionId,
+    optionVersion: modelOptionSelectionVersion,
+    requestedOptions: modelOptionsForModel(options, currentSelectedModel()),
+    previousOptions: options,
+    previousPreferredModelOptions: settings.extensionPreferredModelOptions,
+    previousSessionModelOptionBindings: { ...(settings.sessionModelOptionBindings || {}) },
+  });
+}
+
 async function fetchAcknowledgedSessionModelOptions(sessionId) {
   if (!sessionId || isRemoteWsMode()) return null;
   const response = await apiFetch(`/api/sessions/${encodeSessionId(sessionId)}`);
@@ -11871,6 +11889,7 @@ function closeModelSwitchDialog() {
 function applySelectedModel(selectedId, { persist = true, keepOpen = false } = {}) {
   const previousId = settings.model;
   const previousBinding = currentEffectiveModelBinding();
+  const previousModel = currentSelectedModel();
   const nextId = selectedId || DEFAULT_SETTINGS.model;
   const listed = availableModels.find((model) => model.id === nextId);
   if (listed?.source === 'external') {
@@ -11925,12 +11944,19 @@ function applySelectedModel(selectedId, { persist = true, keepOpen = false } = {
     };
     const status = modelRuntimeStatus(selected);
     const requestedDetail = `${modelProviderLabel(selected)} · ${modelDisplayName(selected)}`;
-    void syncSessionModelLock(selected, {
+    const lock = syncSessionModelLock(selected, {
       previousId,
       previousBinding,
       requestedDetail,
       statusDetail: status.detail,
     });
+    if (reasoningEffortMovesWithModel(normalizeReasoningEffort(settings.reasoningEffort), previousModel, selected)) {
+      const sessionId = settings.sessionId;
+      const version = modelSelectionVersion;
+      void Promise.resolve(lock).then((result) => (
+        result?.state === 'confirmed' || result?.state === 'pending' ? resyncModelOptionsAfterModelSwitch({ sessionId, version }) : null
+      )).catch(() => undefined);
+    }
   }
 }
 

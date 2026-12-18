@@ -32,6 +32,10 @@ export function modelOptionsForModel(options, model) {
   return reasoningEffort === options.reasoningEffort ? options : { ...options, reasoningEffort };
 }
 
+export function reasoningEffortMovesWithModel(effort, fromModel, toModel) {
+  return reasoningEffortForModel(effort, fromModel) !== reasoningEffortForModel(effort, toModel);
+}
+
 export function normalizeModelRuntimeOptions(value = {}) {
   const rawEffort = String(value?.reasoningEffort || '').trim().toLowerCase();
   const reasoningEffort = ['extra-high', 'extra_high', 'extra high'].includes(rawEffort)
