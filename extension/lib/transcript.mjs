@@ -124,12 +124,16 @@ function xmlAttribute(attrs, name) {
   return found ? found[1] : '';
 }
 
+function escapeCdata(text) {
+  return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 function timedTextSegments(xml, tag, { start, duration, scale }) {
   const segments = [];
   const pattern = new RegExp(`<${tag}\\b([^>]*)>([\\s\\S]*?)<\\/${tag}>`, 'gi');
   let match;
   while ((match = pattern.exec(xml)) !== null) {
-    const text = decodeXmlText(String(match[2] || '').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+    const text = decodeXmlText(String(match[2] || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, (_m, inner) => escapeCdata(inner)).replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
     if (!text) continue;
     segments.push({
       start: Number(xmlAttribute(match[1], start) || 0) / scale,
