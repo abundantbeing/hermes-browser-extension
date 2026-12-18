@@ -1288,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Izinkan tugas pada profil Hermes lokal ini, termasuk dari aplikasi pesan, membuka dan mengontrol grup tab Chrome miliknya tanpa perlu melampirkan tab.",
+    "message": "Izinkan satu chat Hermes di profil lokal ini membuka dan mengendalikan grup tab Chrome miliknya sendiri tanpa Attach. Chat pertama yang memakainya memegangnya sampai chat itu berakhir atau Anda mematikan ini.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Tab tugas latar belakang",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "Sedang dipakai oleh satu chat Hermes. Chat lain ditolak sampai chat itu berakhir atau Anda mematikan ini.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "Izin browser latar belakang tidak dapat disimpan.",
@@ -1562,6 +1566,10 @@
   "runtime_browser_control_state_waiting": {
     "message": "Menunggu",
     "description": "Runtime interface message browser_control.state_waiting"
+  },
+  "runtime_browser_control_status_caption": {
+    "message": "Status",
+    "description": "Runtime interface message browser_control.status_caption"
   },
   "runtime_browser_control_status_on": {
     "message": "Aktif",
@@ -4162,6 +4170,18 @@
   "runtime_session_origin_refused_title": {
     "message": "Hermes refused this browser origin",
     "description": "Runtime interface message session.origin_refused_title"
+  },
+  "runtime_session_read_only_detail": {
+    "message": "Hermes hanya menerima pesan baru di obrolan ini dari {source}. Anda bisa membacanya di sini, atau memulai obrolan baru untuk melanjutkan di panel.",
+    "description": "Runtime interface message session.read_only_detail"
+  },
+  "runtime_session_read_only_kicker": {
+    "message": "HANYA BACA DI SINI",
+    "description": "Runtime interface message session.read_only_kicker"
+  },
+  "runtime_session_read_only_title": {
+    "message": "Dimulai di {source}",
+    "description": "Runtime interface message session.read_only_title"
   },
   "runtime_session_rename_named": {
     "message": "Ganti nama sesi {title}",

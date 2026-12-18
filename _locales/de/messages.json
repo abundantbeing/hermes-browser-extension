@@ -1288,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Aufgaben dieses lokalen Hermes-Profils, auch aus Messenger-Apps, dürfen eigene Chrome-Tabgruppen ohne vorheriges Anhängen öffnen und steuern.",
+    "message": "Erlaubt einem Hermes-Chat auf diesem lokalen Profil, ohne Attach eine eigene Chrome-Tabgruppe zu öffnen und zu steuern. Der erste Chat, der sie nutzt, behält sie, bis er endet oder du dies ausschaltest.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Hintergrund-Tabs für Aufgaben",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "Von einem Hermes-Chat belegt. Andere Chats werden abgewiesen, bis er endet oder du dies ausschaltest.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "Die Berechtigung für den Hintergrundbrowser konnte nicht gespeichert werden.",
@@ -1562,6 +1566,10 @@
   "runtime_browser_control_state_waiting": {
     "message": "Wartet",
     "description": "Runtime interface message browser_control.state_waiting"
+  },
+  "runtime_browser_control_status_caption": {
+    "message": "Status",
+    "description": "Runtime interface message browser_control.status_caption"
   },
   "runtime_browser_control_status_on": {
     "message": "An",
@@ -4162,6 +4170,18 @@
   "runtime_session_origin_refused_title": {
     "message": "Hermes refused this browser origin",
     "description": "Runtime interface message session.origin_refused_title"
+  },
+  "runtime_session_read_only_detail": {
+    "message": "Hermes nimmt neue Nachrichten in diesem Chat nur aus {source} an. Du kannst ihn hier lesen oder einen neuen Chat starten, um im Panel weiterzumachen.",
+    "description": "Runtime interface message session.read_only_detail"
+  },
+  "runtime_session_read_only_kicker": {
+    "message": "HIER NUR LESEN",
+    "description": "Runtime interface message session.read_only_kicker"
+  },
+  "runtime_session_read_only_title": {
+    "message": "Gestartet in {source}",
+    "description": "Runtime interface message session.read_only_title"
   },
   "runtime_session_rename_named": {
     "message": "Sitzung {title} umbenennen",

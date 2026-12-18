@@ -112,8 +112,14 @@ For a paired local Chromium gateway with the companion plugin’s tab tools, ena
 in the Hermes Control card under **Settings > Permissions & Control**. With the browser open, gateway chats
 such as Feishu can use `tab_create` to open a page without Attach. The first page
 opens an independent background group, and later pages from the same Hermes
-session join it. Existing tabs and tabs from other sessions are outside its
-scope. Use individual page actions in this mode. Use manual Attach for batches and actions that require the foreground or an approval.
+session join it. Existing tabs are outside its scope. The grant belongs to the
+first chat that uses it after it is turned on: other chats get
+`grant_other_chat`. A chat continued through context compression keeps it.
+When that chat ends (`on_session_finalize`, the chat `/new` closed in
+`on_session_reset`, or each chat `on_session_delete` removes), the plugin tells
+the extension, which releases the chat's tabs and turns **Background task
+tabs** off. A browser that is offline then hears it when it attaches again. A
+gateway restart does not end the chat. Use individual page actions in this mode. Use manual Attach for batches and actions that require the foreground or an approval.
 
 Turn off **Background task tabs** to revoke the background connection. Chrome
 may leave task tabs open after revocation or an extension restart. A new worker

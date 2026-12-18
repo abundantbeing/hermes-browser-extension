@@ -1288,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Permita que as tarefas deste perfil local do Hermes, inclusive as de apps de mensagens, abram e controlem seus próprios grupos de abas do Chrome sem precisar vinculá-las.",
+    "message": "Permite que um chat do Hermes neste perfil local abra e controle o próprio grupo de abas do Chrome sem Attach. O primeiro chat que usar fica com ele até esse chat terminar ou você desativar isto.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Abas de tarefas em segundo plano",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "Em uso por um chat do Hermes. Outros chats são recusados até ele terminar ou você desativar isto.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "Não foi possível salvar a autorização do navegador em segundo plano.",
@@ -1562,6 +1566,10 @@
   "runtime_browser_control_state_waiting": {
     "message": "Aguardando",
     "description": "Runtime interface message browser_control.state_waiting"
+  },
+  "runtime_browser_control_status_caption": {
+    "message": "Status",
+    "description": "Runtime interface message browser_control.status_caption"
   },
   "runtime_browser_control_status_on": {
     "message": "Ligado",
@@ -4162,6 +4170,18 @@
   "runtime_session_origin_refused_title": {
     "message": "Hermes refused this browser origin",
     "description": "Runtime interface message session.origin_refused_title"
+  },
+  "runtime_session_read_only_detail": {
+    "message": "O Hermes só aceita novas mensagens neste chat a partir de {source}. Você pode lê-lo aqui ou iniciar um novo chat para continuar no painel.",
+    "description": "Runtime interface message session.read_only_detail"
+  },
+  "runtime_session_read_only_kicker": {
+    "message": "SOMENTE LEITURA AQUI",
+    "description": "Runtime interface message session.read_only_kicker"
+  },
+  "runtime_session_read_only_title": {
+    "message": "Iniciado em {source}",
+    "description": "Runtime interface message session.read_only_title"
   },
   "runtime_session_rename_named": {
     "message": "Renomear a sessão {title}",
