@@ -1288,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Zezwól zadaniom tego lokalnego profilu Hermes, w tym zadaniom z komunikatorów, otwierać i obsługiwać własne grupy kart Chrome bez dołączania.",
+    "message": "Pozwól jednemu czatowi Hermes w tym lokalnym profilu otwierać i obsługiwać własną grupę kart Chrome bez Attach. Pierwszy czat, który z tego skorzysta, zachowuje to do swojego zakończenia lub do wyłączenia tej opcji.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Karty zadań w tle",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "Używane przez jeden czat Hermes. Inne czaty są odrzucane, dopóki się nie zakończy lub nie wyłączysz tej opcji.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "Nie udało się zapisać uprawnienia do pracy przeglądarki w tle.",
@@ -1538,6 +1542,10 @@
   "runtime_browser_control_show_tab_aria": {
     "message": "Pokaż kartę, której używa Hermes",
     "description": "Runtime interface message browser_control.show_tab_aria"
+  },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "Połączenie Control zostało zamknięte, zanim zostało otwarte (kod 1006). Jedna z możliwych przyczyn: Hermes odrzucił połączenie Control. Dodaj origin tego rozszerzenia do API_SERVER_CORS_ORIGINS w pliku .env Hermesa i uruchom bramę ponownie. Sprawdź logi bramy, zanim zmienisz ustawienie. Settings > About & Diagnostics > Copy Diagnostics pokazuje ten origin.",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
   },
   "runtime_browser_control_state_active": {
     "message": "Aktywne",

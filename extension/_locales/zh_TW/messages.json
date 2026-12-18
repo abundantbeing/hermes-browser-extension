@@ -1288,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "允許此本機 Hermes 設定檔的工作（包括通訊應用程式）開啟並控制自己的 Chrome 分頁群組，無需逐次連接。",
+    "message": "允許此本機設定檔中的一個 Hermes 對話無需 Attach 即可開啟並控制自己的 Chrome 分頁群組。第一個使用的對話會一直保有，直到該對話結束或你關閉此選項。",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "背景工作分頁",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "正由一個 Hermes 對話使用。在它結束或你關閉此選項之前，其他對話都會被拒絕。",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "無法儲存背景瀏覽器授權。",
@@ -1538,6 +1542,10 @@
   "runtime_browser_control_show_tab_aria": {
     "message": "顯示 Hermes 正在使用的分頁",
     "description": "Runtime interface message browser_control.show_tab_aria"
+  },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "Control 連線在開啟之前就已關閉（代碼 1006）。可能的原因之一：Hermes 拒絕了 Control 連線。請將此擴充功能的 origin 加入 Hermes 的 .env 中的 API_SERVER_CORS_ORIGINS,然後重新啟動閘道。變更設定前，請先查看閘道日誌。Settings > About & Diagnostics > Copy Diagnostics 會列出該 origin。",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
   },
   "runtime_browser_control_state_active": {
     "message": "進行中",

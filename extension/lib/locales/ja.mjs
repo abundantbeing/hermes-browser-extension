@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Control 接続は開く前に閉じられました（コード 1006）。考えられる原因の一つ: Hermes が Control 接続を拒否しました。この拡張機能のオリジンを Hermes の .env にある API_SERVER_CORS_ORIGINS に追加し、ゲートウェイを再起動してください。設定を変更する前に、ゲートウェイのログを確認してください。オリジンは Settings > About & Diagnostics > Copy Diagnostics で確認できます。",
   "browser_control.background_label": "バックグラウンドタスクのタブ",
   "browser_control.active_tabs_label": "アクティブタスクのタブ",
   "browser_control.active_tabs_help": "バックグラウンドタブの代替です。指定したタブを承認すると、タスクのタブが前面に開き、Hermes はそれらに切り替えられます。バックグラウンドタスクのタブを背面のままにするには、この設定をオフにしてください。",
@@ -6,7 +7,8 @@ export default Object.freeze({
   "browser_control.off_detail": "Hermes は承認されたコンテキストを読めますが、タブは操作できません。",
   "browser_control.switch_view": "このタブに表示を切り替えますか？",
   "browser_control.switch_view_to": "「{title}」に表示を切り替えますか？",
-  "browser_control.background_help": "メッセージアプリを含む、このローカル Hermes プロファイルのタスクに、接続操作なしで専用の Chrome タブグループを開いて操作することを許可します。",
+  "browser_control.background_help": "このローカルプロファイルの Hermes チャット 1 件に、Attach なしで専用の Chrome タブグループを開いて操作することを許可します。最初に使ったチャットが、そのチャットが終了するかこの設定をオフにするまで保持します。",
+  "browser_control.background_owner": "1 件の Hermes チャットが使用中です。そのチャットが終了するかこの設定をオフにするまで、他のチャットは拒否されます。",
   "browser_control.background_save_error": "バックグラウンドブラウザーの許可を保存できませんでした。",
   "browser_control.background_unavailable": "バックグラウンドタスクには、このゲートウェイで連携プラグインのタブツールが必要です。",
   "connections.saved_label": "保存済みの接続",

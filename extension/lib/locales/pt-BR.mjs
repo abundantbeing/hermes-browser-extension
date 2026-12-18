@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "A conexão do Control foi fechada antes de abrir (código 1006). Uma possível causa: o Hermes recusou a conexão do Control. Adicione a origem desta extensão a API_SERVER_CORS_ORIGINS no .env do Hermes e reinicie o gateway. Verifique os logs do gateway antes de alterar a configuração. Settings > About & Diagnostics > Copy Diagnostics mostra a origem.",
   "browser_control.background_label": "Abas de tarefas em segundo plano",
   "browser_control.active_tabs_label": "Abas de tarefas ativas",
   "browser_control.active_tabs_help": "Alternativa às abas em segundo plano. Depois que você aprovar a aba indicada, as abas de tarefas abrem na frente e o Hermes pode alternar para elas. Deixe isso desligado para manter as abas de tarefas em segundo plano.",
@@ -6,7 +7,8 @@ export default Object.freeze({
   "browser_control.off_detail": "O Hermes pode ler o contexto aprovado, mas não pode operar abas.",
   "browser_control.switch_view": "Mudar sua visualização para esta aba?",
   "browser_control.switch_view_to": "Mudar sua visualização para \"{title}\"?",
-  "browser_control.background_help": "Permita que as tarefas deste perfil local do Hermes, inclusive as de apps de mensagens, abram e controlem seus próprios grupos de abas do Chrome sem precisar vinculá-las.",
+  "browser_control.background_help": "Permite que um chat do Hermes neste perfil local abra e controle o próprio grupo de abas do Chrome sem Attach. O primeiro chat que usar fica com ele até esse chat terminar ou você desativar isto.",
+  "browser_control.background_owner": "Em uso por um chat do Hermes. Outros chats são recusados até ele terminar ou você desativar isto.",
   "browser_control.background_save_error": "Não foi possível salvar a autorização do navegador em segundo plano.",
   "browser_control.background_unavailable": "As tarefas em segundo plano exigem as ferramentas de abas do plugin complementar neste gateway.",
   "connections.saved_label": "Conexão salva",

@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Die Control-Verbindung wurde geschlossen, bevor sie geöffnet wurde (Code 1006). Eine mögliche Ursache: Hermes hat die Control-Verbindung abgelehnt. Füge den Ursprung dieser Erweiterung in der .env von Hermes zu API_SERVER_CORS_ORIGINS hinzu und starte das Gateway neu. Prüfe die Gateway-Logs, bevor du die Einstellung änderst. Settings > About & Diagnostics > Copy Diagnostics zeigt den Ursprung an.",
   "browser_control.background_label": "Hintergrund-Tabs für Aufgaben",
   "browser_control.active_tabs_label": "Aktive Aufgaben-Tabs",
   "browser_control.active_tabs_help": "Alternative zu Hintergrund-Tabs. Nachdem du den genannten Tab bestätigt hast, öffnen sich Aufgaben-Tabs im Vordergrund, und Hermes kann zu ihnen wechseln. Lass dies aus, damit Hintergrund-Tabs für Aufgaben im Hintergrund bleiben.",
@@ -6,7 +7,8 @@ export default Object.freeze({
   "browser_control.off_detail": "Hermes kann freigegebenen Kontext lesen, aber keine Tabs steuern.",
   "browser_control.switch_view": "Ansicht zu diesem Tab wechseln?",
   "browser_control.switch_view_to": "Ansicht zu „{title}“ wechseln?",
-  "browser_control.background_help": "Aufgaben dieses lokalen Hermes-Profils, auch aus Messenger-Apps, dürfen eigene Chrome-Tabgruppen ohne vorheriges Anhängen öffnen und steuern.",
+  "browser_control.background_help": "Erlaubt einem Hermes-Chat auf diesem lokalen Profil, ohne Attach eine eigene Chrome-Tabgruppe zu öffnen und zu steuern. Der erste Chat, der sie nutzt, behält sie, bis er endet oder du dies ausschaltest.",
+  "browser_control.background_owner": "Von einem Hermes-Chat belegt. Andere Chats werden abgewiesen, bis er endet oder du dies ausschaltest.",
   "browser_control.background_save_error": "Die Berechtigung für den Hintergrundbrowser konnte nicht gespeichert werden.",
   "browser_control.background_unavailable": "Hintergrundaufgaben benötigen die Tab-Werkzeuge des Begleit-Plugins auf diesem Gateway.",
   "connections.saved_label": "Gespeicherte Verbindung",

@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Control-forbindelsen blev lukket, før den blev åbnet (kode 1006). En mulig årsag: Hermes afviste Control-forbindelsen. Tilføj denne udvidelses oprindelse til API_SERVER_CORS_ORIGINS i Hermes' .env, og genstart gatewayen. Tjek gatewayens logfiler, før du ændrer indstillingen. Settings > About & Diagnostics > Copy Diagnostics viser oprindelsen.",
   "browser_control.background_label": "Baggrundsfaner til opgaver",
   "browser_control.active_tabs_label": "Aktive opgavefaner",
   "browser_control.active_tabs_help": "Et alternativ til baggrundsfaner. Når du har godkendt den navngivne fane, åbnes opgavefaner forrest, og Hermes kan skifte til dem. Lad dette være slået fra for at beholde baggrundsfaner til opgaver i baggrunden.",
@@ -6,7 +7,8 @@ export default Object.freeze({
   "browser_control.off_detail": "Hermes kan læse godkendt kontekst, men kan ikke styre faner.",
   "browser_control.switch_view": "Skift din visning til denne fane?",
   "browser_control.switch_view_to": "Skift din visning til „{title}“?",
-  "browser_control.background_help": "Tillad opgaver på denne lokale Hermes-profil, også fra beskedapps, at åbne og styre egne Chrome-fanegrupper uden tilknytning.",
+  "browser_control.background_help": "Lad én Hermes-chat på denne lokale profil åbne og styre sin egen Chrome-fanegruppe uden Attach. Den første chat, der bruger den, beholder den, indtil chatten slutter, eller du slår dette fra.",
+  "browser_control.background_owner": "Bruges af én Hermes-chat. Andre chats afvises, indtil den slutter, eller du slår dette fra.",
   "browser_control.background_save_error": "Tilladelsen til baggrundsbrowseren kunne ikke gemmes.",
   "browser_control.background_unavailable": "Baggrundsopgaver kræver ledsagerpluginnets faneværktøjer på denne gateway.",
   "connections.saved_label": "Gemt forbindelse",

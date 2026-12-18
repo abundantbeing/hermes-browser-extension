@@ -1288,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Sta taken op dit lokale Hermes-profiel, ook vanuit berichtenapps, toe hun eigen Chrome-tabbladgroepen te openen en te bedienen zonder ze te koppelen.",
+    "message": "Laat één Hermes-chat op dit lokale profiel zonder Attach een eigen Chrome-tabgroep openen en bedienen. De eerste chat die het gebruikt, houdt het tot die chat eindigt of je dit uitzet.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Achtergrondtabbladen voor taken",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "In gebruik door één Hermes-chat. Andere chats worden geweigerd tot die eindigt of je dit uitzet.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "De toestemming voor de achtergrondbrowser kon niet worden opgeslagen.",
@@ -1538,6 +1542,10 @@
   "runtime_browser_control_show_tab_aria": {
     "message": "Toon het tabblad dat Hermes gebruikt",
     "description": "Runtime interface message browser_control.show_tab_aria"
+  },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "De Control-verbinding werd gesloten voordat deze werd geopend (code 1006). Een mogelijke oorzaak: Hermes heeft de Control-verbinding geweigerd. Voeg de oorsprong van deze extensie toe aan API_SERVER_CORS_ORIGINS in de .env van Hermes en herstart de gateway. Controleer de gatewaylogs voordat je de instelling wijzigt. Settings > About & Diagnostics > Copy Diagnostics toont de oorsprong.",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
   },
   "runtime_browser_control_state_active": {
     "message": "Actief",

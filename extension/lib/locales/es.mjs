@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "La conexión de Control se cerró antes de abrirse (código 1006). Una posible causa: Hermes rechazó la conexión de Control. Añade el origen de esta extensión a API_SERVER_CORS_ORIGINS en el .env de Hermes y reinicia la gateway. Revisa los registros de la gateway antes de cambiar la configuración. Settings > About & Diagnostics > Copy Diagnostics muestra el origen.",
   "browser_control.background_label": "Pestañas de tareas en segundo plano",
   "browser_control.active_tabs_label": "Pestañas de tareas activas",
   "browser_control.active_tabs_help": "Alternativa a las pestañas en segundo plano. Después de aprobar la pestaña indicada, las pestañas de tareas se abren al frente y Hermes puede cambiar a ellas. Déjalo desactivado para mantener las pestañas de tareas en segundo plano.",
@@ -6,7 +7,8 @@ export default Object.freeze({
   "browser_control.off_detail": "Hermes puede leer el contexto aprobado, pero no puede operar pestañas.",
   "browser_control.switch_view": "¿Cambiar tu vista a esta pestaña?",
   "browser_control.switch_view_to": "¿Cambiar tu vista a \"{title}\"?",
-  "browser_control.background_help": "Permite que las tareas de este perfil local de Hermes, incluidas las de apps de mensajería, abran y controlen sus propios grupos de pestañas de Chrome sin vincularlos.",
+  "browser_control.background_help": "Permite que un chat de Hermes en este perfil local abra y controle su propio grupo de pestañas de Chrome sin Attach. El primer chat que lo use lo conserva hasta que ese chat termine o lo desactives.",
+  "browser_control.background_owner": "En uso por un chat de Hermes. Los demás chats se rechazan hasta que termine o lo desactives.",
   "browser_control.background_save_error": "No se pudo guardar la autorización del navegador en segundo plano.",
   "browser_control.background_unavailable": "Las tareas en segundo plano necesitan las herramientas de pestañas del complemento en esta puerta de enlace.",
   "connections.saved_label": "Conexión guardada",

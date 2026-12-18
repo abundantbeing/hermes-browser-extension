@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Соединение Control закрылось, не успев открыться (код 1006). Одна из возможных причин: Hermes отклонил соединение Control. Добавьте origin этого расширения в API_SERVER_CORS_ORIGINS в файле .env Hermes и перезапустите шлюз. Перед изменением настройки проверьте журналы шлюза. Origin показан в Settings > About & Diagnostics > Copy Diagnostics.",
   "browser_control.background_label": "Вкладки фоновых задач",
   "browser_control.active_tabs_label": "Активные вкладки задач",
   "browser_control.active_tabs_help": "Альтернатива фоновым вкладкам. После вашего подтверждения указанной вкладки вкладки задач открываются на переднем плане, и Hermes может на них переключаться. Оставьте выключенным, чтобы вкладки фоновых задач оставались в фоне.",
@@ -6,7 +7,8 @@ export default Object.freeze({
   "browser_control.off_detail": "Hermes может читать одобренный контекст, но не может управлять вкладками.",
   "browser_control.switch_view": "Переключить вид на эту вкладку?",
   "browser_control.switch_view_to": "Переключить вид на «{title}»?",
-  "browser_control.background_help": "Разрешить задачам этого локального профиля Hermes, в том числе из мессенджеров, открывать собственные группы вкладок Chrome и управлять ими без подключения вкладок.",
+  "browser_control.background_help": "Разрешить одному чату Hermes в этом локальном профиле открывать собственную группу вкладок Chrome и управлять ею без Attach. Первый чат, который этим воспользуется, сохраняет доступ, пока не завершится или пока вы не отключите этот параметр.",
+  "browser_control.background_owner": "Используется одним чатом Hermes. Другие чаты отклоняются, пока он не завершится или вы не отключите этот параметр.",
   "browser_control.background_save_error": "Не удалось сохранить разрешение для фонового браузера.",
   "browser_control.background_unavailable": "Для фоновых задач на этом шлюзе нужны инструменты вкладок сопутствующего плагина.",
   "connections.saved_label": "Сохранённое подключение",

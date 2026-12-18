@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "De Control-verbinding werd gesloten voordat deze werd geopend (code 1006). Een mogelijke oorzaak: Hermes heeft de Control-verbinding geweigerd. Voeg de oorsprong van deze extensie toe aan API_SERVER_CORS_ORIGINS in de .env van Hermes en herstart de gateway. Controleer de gatewaylogs voordat je de instelling wijzigt. Settings > About & Diagnostics > Copy Diagnostics toont de oorsprong.",
   "browser_control.background_label": "Achtergrondtabbladen voor taken",
   "browser_control.active_tabs_label": "Actieve taaktabbladen",
   "browser_control.active_tabs_help": "Een alternatief voor achtergrondtabbladen. Nadat je het genoemde tabblad hebt goedgekeurd, openen taaktabbladen vooraan en kan Hermes ernaar overschakelen. Laat dit uit om achtergrondtabbladen voor taken op de achtergrond te houden.",
@@ -6,7 +7,8 @@ export default Object.freeze({
   "browser_control.off_detail": "Hermes kan goedgekeurde context lezen, maar kan geen tabbladen bedienen.",
   "browser_control.switch_view": "Je weergave naar dit tabblad schakelen?",
   "browser_control.switch_view_to": "Je weergave naar „{title}” schakelen?",
-  "browser_control.background_help": "Sta taken op dit lokale Hermes-profiel, ook vanuit berichtenapps, toe hun eigen Chrome-tabbladgroepen te openen en te bedienen zonder ze te koppelen.",
+  "browser_control.background_help": "Laat één Hermes-chat op dit lokale profiel zonder Attach een eigen Chrome-tabgroep openen en bedienen. De eerste chat die het gebruikt, houdt het tot die chat eindigt of je dit uitzet.",
+  "browser_control.background_owner": "In gebruik door één Hermes-chat. Andere chats worden geweigerd tot die eindigt of je dit uitzet.",
   "browser_control.background_save_error": "De toestemming voor de achtergrondbrowser kon niet worden opgeslagen.",
   "browser_control.background_unavailable": "Achtergrondtaken vereisen de tabbladhulpmiddelen van de begeleidende plug-in op deze gateway.",
   "connections.saved_label": "Opgeslagen verbinding",

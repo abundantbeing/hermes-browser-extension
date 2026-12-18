@@ -91,8 +91,10 @@ The technical detail is in [SECURITY.md](../SECURITY.md).
   turns it off, and neither Hermes, the gateway nor a page can read or set it. Page text can still try to
   steer the model, so YOLO mode gives up the last check before each ordinary step for speed: use it on sites
   you trust.
-- **Background task tabs can be driven by any chat of that Hermes profile,** including chats from messaging apps,
-  once you turn the setting on. It is off by default.
+- **Background task tabs belong to one chat at a time.** After you turn the setting on, the first chat of that
+  Hermes profile to use it, which can be a chat from a messaging app, holds it. Other chats are refused
+  (`grant_other_chat`) until that chat ends, which turns the setting off, or until you turn it off and on again. It
+  is off by default.
 
 ## A setup that keeps a mistake small
 
@@ -104,7 +106,8 @@ The technical detail is in [SECURITY.md](../SECURITY.md).
    YOLO mode is the same trade for browser steps: leave it off on sites you do not trust.
 5. **Keep the API key long and the gateway on this machine.** Reach a remote gateway over an SSH tunnel or a
    private network, not an open port.
-6. **Leave Background task tabs off** unless you need chats from other apps to use the browser.
+6. **Leave Background task tabs off** unless you need a chat from another app to use the browser, and turn it on
+   just before that chat asks.
 7. **Pin the plugin version** you have read, and read the changes before you update.
 
 ## How we test it

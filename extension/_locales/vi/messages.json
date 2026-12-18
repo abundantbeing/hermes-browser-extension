@@ -1288,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Cho phép tác vụ trên hồ sơ Hermes cục bộ này, kể cả từ ứng dụng nhắn tin, mở và điều khiển nhóm thẻ Chrome riêng mà không cần gắn thẻ.",
+    "message": "Cho phép một cuộc trò chuyện Hermes trên hồ sơ cục bộ này mở và điều khiển nhóm thẻ Chrome riêng mà không cần Attach. Cuộc trò chuyện đầu tiên sử dụng sẽ giữ quyền này cho đến khi nó kết thúc hoặc bạn tắt tùy chọn này.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Thẻ tác vụ nền",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "Đang được một cuộc trò chuyện Hermes sử dụng. Các cuộc trò chuyện khác bị từ chối cho đến khi nó kết thúc hoặc bạn tắt tùy chọn này.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "Không thể lưu quyền điều khiển trình duyệt ở chế độ nền.",
@@ -1538,6 +1542,10 @@
   "runtime_browser_control_show_tab_aria": {
     "message": "Hiển thị thẻ mà Hermes đang dùng",
     "description": "Runtime interface message browser_control.show_tab_aria"
+  },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "Kết nối Control đã đóng trước khi mở (mã 1006). Một nguyên nhân có thể: Hermes đã từ chối kết nối Control. Hãy thêm origin của tiện ích này vào API_SERVER_CORS_ORIGINS trong .env của Hermes rồi khởi động lại gateway. Hãy kiểm tra nhật ký gateway trước khi thay đổi cài đặt. Settings > About & Diagnostics > Copy Diagnostics hiển thị origin này.",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
   },
   "runtime_browser_control_state_active": {
     "message": "Đang hoạt động",

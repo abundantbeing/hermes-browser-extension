@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Control 连接在打开之前就已关闭（代码 1006）。可能的原因之一：Hermes 拒绝了 Control 连接。请将此扩展的 origin 添加到 Hermes 的 .env 中的 API_SERVER_CORS_ORIGINS,然后重启网关。更改设置前，请先查看网关日志。Settings > About & Diagnostics > Copy Diagnostics 会列出该 origin。",
   "browser_control.background_label": "后台任务标签页",
   "browser_control.active_tabs_label": "前台任务标签页",
   "browser_control.active_tabs_help": "后台标签页的替代方案。你批准指定标签页后，任务标签页会在前台打开，Hermes 可以切换到它们。若要让后台任务标签页留在后台，请关闭此选项。",
@@ -6,7 +7,8 @@ export default Object.freeze({
   "browser_control.off_detail": "Hermes 可以读取已批准的上下文，但不能操作标签页。",
   "browser_control.switch_view": "要将视图切换到此标签页吗？",
   "browser_control.switch_view_to": "要将视图切换到“{title}”吗？",
-  "browser_control.background_help": "允许此本机 Hermes 配置中的任务（包括飞书等消息应用）创建和控制自己的 Chrome 标签组，无需逐次 Attach。",
+  "browser_control.background_help": "允许此本地配置文件中的一个 Hermes 对话无需 Attach 即可打开并控制自己的 Chrome 标签页组。第一个使用它的对话会一直持有，直到该对话结束或你关闭此选项。",
+  "browser_control.background_owner": "正由一个 Hermes 对话使用。在它结束或你关闭此选项之前，其他对话会被拒绝。",
   "browser_control.background_save_error": "无法保存后台浏览器授权。",
   "browser_control.background_unavailable": "后台任务需要此网关提供配套插件的标签页工具。",
   "connections.saved_label": "已保存的连接",

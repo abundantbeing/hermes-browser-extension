@@ -1288,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Autoriser les tâches de ce profil Hermes local, y compris celles des applications de messagerie, à ouvrir et à contrôler leurs propres groupes d’onglets Chrome sans les rattacher.",
+    "message": "Autorise une seule conversation Hermes de ce profil local à ouvrir et contrôler son propre groupe d’onglets Chrome sans Attach. La première conversation qui l’utilise le garde jusqu’à sa fin ou jusqu’à ce que vous désactiviez cette option.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Onglets de tâches en arrière-plan",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "Utilisé par une conversation Hermes. Les autres conversations sont refusées jusqu’à sa fin ou jusqu’à ce que vous désactiviez cette option.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "Impossible d’enregistrer l’autorisation du navigateur en arrière-plan.",
@@ -1538,6 +1542,10 @@
   "runtime_browser_control_show_tab_aria": {
     "message": "Afficher l’onglet qu’utilise Hermes",
     "description": "Runtime interface message browser_control.show_tab_aria"
+  },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "La connexion Control s'est fermée avant de s'ouvrir (code 1006). Cause possible : Hermes a refusé la connexion Control. Ajoutez l'origine de cette extension à API_SERVER_CORS_ORIGINS dans le .env de Hermes, puis redémarrez la passerelle. Consultez les journaux de la passerelle avant de modifier le réglage. Settings > About & Diagnostics > Copy Diagnostics affiche l'origine.",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
   },
   "runtime_browser_control_state_active": {
     "message": "Actif",

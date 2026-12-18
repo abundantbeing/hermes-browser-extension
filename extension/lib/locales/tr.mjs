@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Control bağlantısı açılmadan önce kapandı (kod 1006). Olası nedenlerden biri: Hermes Control bağlantısını reddetti. Bu uzantının origin değerini Hermes'in .env dosyasındaki API_SERVER_CORS_ORIGINS'e ekleyin ve ağ geçidini yeniden başlatın. Ayarı değiştirmeden önce ağ geçidi günlüklerini kontrol edin. Origin değeri Settings > About & Diagnostics > Copy Diagnostics içinde görünür.",
   "browser_control.background_label": "Arka plan görev sekmeleri",
   "browser_control.active_tabs_label": "Etkin görev sekmeleri",
   "browser_control.active_tabs_help": "Arka plan sekmelerine bir alternatiftir. Adı belirtilen sekmeyi onayladıktan sonra görev sekmeleri önde açılır ve Hermes bunlara geçebilir. Arka plan görev sekmelerini arkada tutmak için bunu kapalı bırakın.",
@@ -6,7 +7,8 @@ export default Object.freeze({
   "browser_control.off_detail": "Hermes onaylanmış bağlamı okuyabilir, ancak sekmeleri yönetemez.",
   "browser_control.switch_view": "Görünümünüzü bu sekmeye geçirin?",
   "browser_control.switch_view_to": "Görünümünüzü “{title}” sekmesine geçirin?",
-  "browser_control.background_help": "Mesajlaşma uygulamalarından gelenler de dahil olmak üzere bu yerel Hermes profilindeki görevlerin, sekme bağlamadan kendi Chrome sekme gruplarını açmasına ve yönetmesine izin verin.",
+  "browser_control.background_help": "Bu yerel profildeki tek bir Hermes sohbetinin Attach olmadan kendi Chrome sekme grubunu açıp kontrol etmesine izin verin. Onu ilk kullanan sohbet, sohbet bitene veya bunu kapatana kadar elinde tutar.",
+  "browser_control.background_owner": "Bir Hermes sohbeti tarafından kullanılıyor. O sohbet bitene veya bunu kapatana kadar diğer sohbetler reddedilir.",
   "browser_control.background_save_error": "Arka plan tarayıcı izni kaydedilemedi.",
   "browser_control.background_unavailable": "Arka plan görevleri, bu ağ geçidinde yardımcı eklentinin sekme araçlarını gerektirir.",
   "connections.saved_label": "Kayıtlı bağlantı",

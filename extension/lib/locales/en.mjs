@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "The Control connection closed before it opened (code 1006). One possible cause: Hermes refused the Control connection. Add this extension's origin to API_SERVER_CORS_ORIGINS in the Hermes .env and restart the gateway. Check the gateway logs before changing the setting. Settings > About & Diagnostics > Copy Diagnostics lists the origin.",
   "browser_control.background_label": "Background task tabs",
   "browser_control.active_tabs_label": "Active task tabs",
   "browser_control.active_tabs_help": "Alternative to background tabs. After you approve the named tab, task tabs open in front and Hermes can switch to them. Leave this off to keep Background task tabs in the background.",
@@ -6,7 +7,8 @@ export default Object.freeze({
   "browser_control.off_detail": "Hermes can read approved context but cannot operate tabs.",
   "browser_control.switch_view": "Switch your view to this tab?",
   "browser_control.switch_view_to": "Switch your view to \"{title}\"?",
-  "browser_control.background_help": "Allow tasks on this local Hermes profile, including messaging apps, to open and control their own Chrome tab groups without Attach.",
+  "browser_control.background_help": "Let one Hermes chat on this local profile open and control its own Chrome tab group without Attach. The first chat to use it keeps it until that chat ends or you turn this off.",
+  "browser_control.background_owner": "In use by one Hermes chat. Other chats are refused until it ends or you turn this off.",
   "browser_control.background_save_error": "Could not save background browser authorization.",
   "browser_control.background_unavailable": "Background tasks require the companion plugin’s tab tools on this gateway.",
   "connections.saved_label": "Saved connection",

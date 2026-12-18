@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "أُغلق اتصال Control قبل أن يُفتح (الرمز 1006). أحد الأسباب المحتملة: رفض Hermes اتصال التحكم. أضف أصل هذا الامتداد إلى API_SERVER_CORS_ORIGINS في ملف .env الخاص بـ Hermes ثم أعد تشغيل البوابة. تحقق من سجلات البوابة قبل تغيير الإعداد. يعرض Settings > About & Diagnostics > Copy Diagnostics هذا الأصل.",
   "browser_control.background_label": "علامات تبويب المهام في الخلفية",
   "browser_control.active_tabs_label": "علامات تبويب المهام النشطة",
   "browser_control.active_tabs_help": "بديل عن علامات تبويب المهام في الخلفية. بعد موافقتك على التبويب المحدد، تُفتح علامات تبويب المهام في الواجهة ويمكن لـ Hermes التبديل إليها. أبقِ هذا الخيار مغلقًا لإبقاء علامات تبويب المهام في الخلفية.",
@@ -6,7 +7,8 @@ export default Object.freeze({
   "browser_control.off_detail": "يمكن لـ Hermes قراءة السياق المعتمد، لكنه لا يستطيع تشغيل علامات التبويب.",
   "browser_control.switch_view": "هل تريد تبديل العرض إلى علامة التبويب هذه؟",
   "browser_control.switch_view_to": "هل تريد تبديل العرض إلى \"{title}\"؟",
-  "browser_control.background_help": "اسمح لمهام ملف Hermes المحلي، بما فيها مهام تطبيقات المراسلة، بفتح مجموعات علامات تبويب Chrome الخاصة بها والتحكم فيها دون إرفاق.",
+  "browser_control.background_help": "اسمح لمحادثة Hermes واحدة على هذا الملف الشخصي المحلي بفتح مجموعة علامات تبويب Chrome خاصة بها والتحكم فيها دون Attach. تحتفظ بها أول محادثة تستخدمها حتى تنتهي تلك المحادثة أو توقف هذا الخيار.",
+  "browser_control.background_owner": "قيد الاستخدام بواسطة محادثة Hermes واحدة. تُرفض المحادثات الأخرى حتى تنتهي أو توقف هذا الخيار.",
   "browser_control.background_save_error": "تعذر حفظ إذن المتصفح في الخلفية.",
   "browser_control.background_unavailable": "تتطلب مهام الخلفية أدوات علامات التبويب الخاصة بالملحق المرافق على هذه البوابة.",
   "connections.saved_label": "الاتصال المحفوظ",

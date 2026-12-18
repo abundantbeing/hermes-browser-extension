@@ -616,7 +616,7 @@ test('a denied focus approval still returns the created task tab', async () => {
   assert.equal(listed.result.tabs[0].id, opened.id);
 });
 
-test('background-only page actions in the same window do not wait on the focus lock', async () => {
+test('a background snapshot skips the focus lock and a second chat cannot share the grant', async () => {
   const settings = { connectionTransport: 'local-api', gatewayUrl: 'http://127.0.0.1:8642', apiKey: 'test-key' };
   const consent = await backgroundBrowserConsentIdentity(settings);
   const tabs = {
@@ -680,17 +680,17 @@ test('background-only page actions in the same window do not wait on the focus l
   }
   await controller.sync();
   assert.equal((await command('open-a', 'browser_tab_create', { url: tabs.a.url }, 'session-a')).ok, true);
-  assert.equal((await command('open-b', 'browser_tab_create', { url: tabs.b.url }, 'session-b')).ok, true);
+  assert.equal((await command('open-a2', 'browser_tab_create', { url: tabs.b.url }, 'session-a')).ok, true);
+  const refused = await command('open-b', 'browser_tab_create', { url: tabs.b.url }, 'session-b');
+  assert.equal(refused.error.code, 'grant_other_chat');
   const first = command('snap-a', 'browser_snapshot', { tab_id: tabs.a.id }, 'session-a');
-  const second = command('snap-b', 'browser_snapshot', { tab_id: tabs.b.id }, 'session-b');
   const deadline = Date.now() + 1000;
-  while (maxRunning < 2 && Date.now() < deadline) {
+  while (maxRunning < 1 && Date.now() < deadline) {
     await new Promise((resolve) => setTimeout(resolve, 5));
   }
-  assert.equal(maxRunning, 2, 'two background snapshots in the same window run at the same time');
+  assert.equal(maxRunning, 1, 'a background snapshot does not wait on the focus lock');
   gates.forEach((release) => release());
   assert.equal((await first).ok, true);
-  assert.equal((await second).ok, true);
 });
 
 

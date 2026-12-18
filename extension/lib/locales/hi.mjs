@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Control कनेक्शन खुलने से पहले ही बंद हो गया (कोड 1006)। एक संभावित कारण: Hermes ने Control कनेक्शन अस्वीकार कर दिया। इस एक्सटेंशन का origin Hermes की .env में API_SERVER_CORS_ORIGINS में जोड़ें और गेटवे को पुनः आरंभ करें। सेटिंग बदलने से पहले गेटवे लॉग देखें। Settings > About & Diagnostics > Copy Diagnostics में यह origin दिखता है।",
   "browser_control.background_label": "पृष्ठभूमि कार्य टैब",
   "browser_control.active_tabs_label": "सक्रिय कार्य टैब",
   "browser_control.active_tabs_help": "पृष्ठभूमि टैब का विकल्प। आपके द्वारा नामित टैब स्वीकृत करने के बाद, कार्य टैब आगे खुलते हैं और Hermes उन पर स्विच कर सकता है। पृष्ठभूमि कार्य टैब को पीछे रखने के लिए इसे बंद रखें।",
@@ -6,7 +7,8 @@ export default Object.freeze({
   "browser_control.off_detail": "Hermes स्वीकृत संदर्भ पढ़ सकता है, लेकिन टैब संचालित नहीं कर सकता।",
   "browser_control.switch_view": "इस टैब पर अपना दृश्य बदलें?",
   "browser_control.switch_view_to": "अपना दृश्य \"{title}\" पर बदलें?",
-  "browser_control.background_help": "इस स्थानीय Hermes प्रोफ़ाइल के कार्यों को, मैसेजिंग ऐप वाले कार्यों सहित, बिना अटैच किए अपने Chrome टैब समूह खोलने और नियंत्रित करने दें।",
+  "browser_control.background_help": "इस स्थानीय प्रोफ़ाइल पर एक Hermes चैट को Attach के बिना अपना Chrome टैब समूह खोलने और नियंत्रित करने दें। इसे सबसे पहले इस्तेमाल करने वाली चैट इसे तब तक रखती है जब तक वह चैट समाप्त न हो या आप इसे बंद न करें।",
+  "browser_control.background_owner": "एक Hermes चैट द्वारा उपयोग में। जब तक वह समाप्त न हो या आप इसे बंद न करें, अन्य चैट अस्वीकार की जाती हैं।",
   "browser_control.background_save_error": "पृष्ठभूमि ब्राउज़र की अनुमति सहेजी नहीं जा सकी।",
   "browser_control.background_unavailable": "पृष्ठभूमि कार्यों के लिए इस गेटवे पर साथी प्लगइन के टैब टूल ज़रूरी हैं।",
   "connections.saved_label": "सहेजा गया कनेक्शन",
