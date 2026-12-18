@@ -768,6 +768,7 @@ import {
 import { CONNECTION_ACTIONS, connectionActionForSettings, unsavedGatewayUrlForConnect } from './lib/connection-dispatch.mjs';
 import { createAddConnectionDialog } from './lib/add-connection-dialog.mjs';
 import { createDeleteConnectionDialog } from './lib/delete-connection-dialog.mjs';
+import { createYoloModePanel } from './lib/yolo-mode-panel.mjs';
 import { connectionHeadersAsObject, extensionInitiatorHost, newProbeMarker, withProbeHeaderIsolation } from './lib/connection-headers.mjs';
 import { SYNC_GATEWAY_RULES_MESSAGE, newPendingPairingRegistrationId, withDraftOriginRule } from './lib/gateway-origin-rule.mjs';
 import { probeConnection } from './lib/probe-connection.mjs';
@@ -871,7 +872,9 @@ import { applyModelOptionPick, switchSessionModel } from './lib/session-runtime-
 import { INLINE_SITE_CONTEXT_STORAGE_KEY, explicitSiteCaptureAction, inlineSiteForHost, inlineSiteFromInput, inlineSiteLabel, isGmailThreadUrl, normalizeInlineSiteContextPreferences } from './lib/site-adapters.mjs';
 import { SURFACE_KINDS } from './lib/surface-protocol.mjs';
 import { resolveBrowserApi } from './lib/browser-api.mjs';
-import { BACKGROUND_BROWSER_CONSENT, ACTIVE_TASK_TABS, backgroundBrowserConsentIdentity } from './lib/background-task-browser.mjs';
+import {
+  BACKGROUND_BROWSER_CONSENT, BACKGROUND_BROWSER_GRANT_OWNER, ACTIVE_TASK_TABS, backgroundBrowserConsentIdentity,
+} from './lib/background-task-browser.mjs';
 import { createBackgroundApprovalVisibleHeartbeat } from './lib/background-approval-surface.mjs';
 import { detectBrowserProduct, probeBrowserCapabilities, browserSpeechCloudFallbackAllowed } from './lib/browser-runtime.mjs';
 import { controllerAdapterContractFor } from './lib/browser-controller-adapter.mjs';
@@ -948,11 +951,13 @@ function initBackgroundTaskBrowserSetting() {
   async function read() {
     const stored = await storage.get([
       'hermesBrowserSettings', SAVED_CONNECTION_SECRETS_STORAGE_KEY, BACKGROUND_BROWSER_CONSENT,
+      BACKGROUND_BROWSER_GRANT_OWNER,
     ]);
     const connection = await hydrateHermesBrowserSettingsFromStorage(stored);
     return {
       consentIdentity: await backgroundBrowserConsentIdentity(connection),
       consent: stored[BACKGROUND_BROWSER_CONSENT],
+      owner: stored[BACKGROUND_BROWSER_GRANT_OWNER],
       connection,
     };
   }
@@ -963,7 +968,7 @@ function initBackgroundTaskBrowserSetting() {
     const revision = ++renderRevision;
     displayedConsentIdentity = '';
     input.disabled = true;
-    const { consentIdentity, consent, connection } = await read();
+    const { consentIdentity, consent, owner, connection } = await read();
     if (revision !== renderRevision) return;
     row.hidden = !consentIdentity;
     input.checked = Boolean(consentIdentity && consentIdentity === consent);
@@ -987,7 +992,9 @@ function initBackgroundTaskBrowserSetting() {
     if (revision !== renderRevision) return;
     displayedConsentIdentity = consentIdentity;
     input.disabled = !available && !input.checked;
-    status.textContent = available ? '' : t('browser_control.background_unavailable');
+    const bound = input.checked && owner?.grant === consentIdentity;
+    status.textContent = !available ? t('browser_control.background_unavailable')
+      : bound ? t('browser_control.background_owner') : '';
   }
 
   input.addEventListener('change', async () => {
@@ -995,9 +1002,10 @@ function initBackgroundTaskBrowserSetting() {
     input.disabled = true;
     try {
       if (checked && displayedConsentIdentity) {
+        await storage.remove(BACKGROUND_BROWSER_GRANT_OWNER);
         await storage.set({ [BACKGROUND_BROWSER_CONSENT]: displayedConsentIdentity });
       } else {
-        await storage.remove(BACKGROUND_BROWSER_CONSENT);
+        await storage.remove([BACKGROUND_BROWSER_CONSENT, BACKGROUND_BROWSER_GRANT_OWNER]);
       }
       status.textContent = '';
     } catch {
@@ -1010,6 +1018,7 @@ function initBackgroundTaskBrowserSetting() {
   browserApi.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && (
       changes.hermesBrowserSettings || changes[SAVED_CONNECTION_SECRETS_STORAGE_KEY] || changes[BACKGROUND_BROWSER_CONSENT]
+      || changes[BACKGROUND_BROWSER_GRANT_OWNER]
     )) {
       void render().catch(() => {});
     }
@@ -1089,6 +1098,14 @@ function initActiveTaskTabsSetting() {
   void render().catch(() => {});
 }
 initActiveTaskTabsSetting();
+
+const yoloModePanel = createYoloModePanel({
+  root: document,
+  storageSession: browserApi.storage?.session,
+  storageEvents: browserApi.storage?.onChanged,
+  translate: (key) => t(key),
+});
+subscribeLocale(() => yoloModePanel?.render());
 const dashboardFetch = createBackgroundLoopbackFetch({
   sendMessage: (message) => browserApi.runtime.sendMessage(message),
   fetchFn: globalThis.fetch?.bind(globalThis),

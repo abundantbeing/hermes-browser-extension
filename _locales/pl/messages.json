@@ -1288,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Zezwól zadaniom tego lokalnego profilu Hermes, w tym zadaniom z komunikatorów, otwierać i obsługiwać własne grupy kart Chrome bez dołączania.",
+    "message": "Pozwól jednemu czatowi Hermes w tym lokalnym profilu otwierać i obsługiwać własną grupę kart Chrome bez Attach. Pierwszy czat, który z tego skorzysta, zachowuje to do swojego zakończenia lub do wyłączenia tej opcji.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Karty zadań w tle",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "Używane przez jeden czat Hermes. Inne czaty są odrzucane, dopóki się nie zakończy lub nie wyłączysz tej opcji.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "Nie udało się zapisać uprawnienia do pracy przeglądarki w tle.",
@@ -1538,6 +1542,10 @@
   "runtime_browser_control_show_tab_aria": {
     "message": "Pokaż kartę, której używa Hermes",
     "description": "Runtime interface message browser_control.show_tab_aria"
+  },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "Połączenie Control zostało zamknięte, zanim zostało otwarte (kod 1006). Jedna z możliwych przyczyn: Hermes odrzucił połączenie Control. Dodaj origin tego rozszerzenia do API_SERVER_CORS_ORIGINS w pliku .env Hermesa i uruchom bramę ponownie. Sprawdź logi bramy, zanim zmienisz ustawienie. Settings > About & Diagnostics > Copy Diagnostics pokazuje ten origin.",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
   },
   "runtime_browser_control_state_active": {
     "message": "Aktywne",
@@ -9406,5 +9414,65 @@
   "runtime_webapp_try_again": {
     "message": "Sprawdź ponownie",
     "description": "Runtime interface message webapp.try_again"
+  },
+  "runtime_yolo_badge_title": {
+    "message": "Tryb YOLO w Hermes jest włączony: zwykłe kroki działają bez pytania.",
+    "description": "Runtime interface message yolo.badge_title"
+  },
+  "runtime_yolo_chip": {
+    "message": "YOLO",
+    "description": "Runtime interface message yolo.chip"
+  },
+  "runtime_yolo_chip_title": {
+    "message": "Tryb YOLO jest włączony. Kliknij, aby go wyłączyć.",
+    "description": "Runtime interface message yolo.chip_title"
+  },
+  "runtime_yolo_dialog_go": {
+    "message": "Lecimy YOLO",
+    "description": "Runtime interface message yolo.dialog_go"
+  },
+  "runtime_yolo_dialog_skips": {
+    "message": "Bez karty zatwierdzenia dla kliknięć, pisania, wypełniania pól, wybierania opcji, otwierania stron, nowych kart, grup kart i przeciągania.",
+    "description": "Runtime interface message yolo.dialog_skips"
+  },
+  "runtime_yolo_dialog_still": {
+    "message": "Nadal pyta o przyciski zatwierdzania, wysyłania, płacenia lub usuwania, Enter, wklejanie, przełączanie lub zamykanie kart, okna dialogowe, przesyłanie plików i narzędzia deweloperskie. Pola haseł, kart i kodów pozostają zablokowane.",
+    "description": "Runtime interface message yolo.dialog_still"
+  },
+  "runtime_yolo_dialog_title": {
+    "message": "Włączyć tryb YOLO?",
+    "description": "Runtime interface message yolo.dialog_title"
+  },
+  "runtime_yolo_help": {
+    "message": "Hermes klika, pisze, wypełnia, wybiera opcje oraz otwiera strony i karty bez pytania. Wysyłanie formularzy, płatności, wklejanie, okna dialogowe i wrażliwe pola nadal pytają lub pozostają zablokowane.",
+    "description": "Runtime interface message yolo.help"
+  },
+  "runtime_yolo_kicker": {
+    "message": "TRYB YOLO",
+    "description": "Runtime interface message yolo.kicker"
+  },
+  "runtime_yolo_label": {
+    "message": "Pomijaj zatwierdzanie zwykłych kroków",
+    "description": "Runtime interface message yolo.label"
+  },
+  "runtime_yolo_resets": {
+    "message": "Wyłącza się sam po zamknięciu przeglądarki.",
+    "description": "Runtime interface message yolo.resets"
+  },
+  "runtime_yolo_save_error": {
+    "message": "Nie udało się zmienić trybu YOLO.",
+    "description": "Runtime interface message yolo.save_error"
+  },
+  "runtime_yolo_state_off": {
+    "message": "WYŁ.",
+    "description": "Runtime interface message yolo.state_off"
+  },
+  "runtime_yolo_state_on": {
+    "message": "WŁ.",
+    "description": "Runtime interface message yolo.state_on"
+  },
+  "runtime_yolo_warning": {
+    "message": "Tekst na stronie może próbować sterować Hermes (prompt injection). Włączaj to tylko wtedy, gdy Hermes działa na zaufanych stronach.",
+    "description": "Runtime interface message yolo.warning"
   }
 }

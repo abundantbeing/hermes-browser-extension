@@ -42,7 +42,10 @@ TOOL_NAMES = (
     "browser_text_utility",
     *control_tools.TOOL_NAMES,
 )
-HOOK_NAMES = ("pre_llm_call", "pre_tool_call", "post_tool_call")
+HOOK_NAMES = (
+    "pre_llm_call", "pre_tool_call", "post_tool_call",
+    "on_session_finalize", "on_session_reset", "on_session_delete",
+)
 
 
 def _chain(*wires):
@@ -180,6 +183,8 @@ def register(ctx) -> None:
         ),
         routes=(*status_route.ROUTE_PATHS, *control_routes.ROUTE_PATHS, *profile_routes.ROUTE_PATHS),
     )
+    if data_dir:
+        broker.configure_background_state(profile, Path(data_dir) / "background-chats.json")
     if status_route.route_seam_refused(ctx, routes_queued):
         control_tools.configure_profile(broker=broker, profile=profile, data_dir=data_dir)
         control_listed = False
@@ -199,6 +204,9 @@ def register(ctx) -> None:
     ctx.register_hook("pre_llm_call", hooks.pre_llm_call)
     ctx.register_hook("pre_tool_call", hooks.pre_tool_call)
     ctx.register_hook("post_tool_call", hooks.post_tool_call)
+    ctx.register_hook("on_session_finalize", control_tools.end_background_chat)
+    ctx.register_hook("on_session_reset", control_tools.end_reset_background_chat)
+    ctx.register_hook("on_session_delete", control_tools.end_deleted_background_chats)
 
     # ── Bundled skill ──────────────────────────────────────────────────
     skills_dir = Path(__file__).resolve().parent / "skills"
