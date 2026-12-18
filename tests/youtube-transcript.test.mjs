@@ -208,3 +208,28 @@ test('the page never reads a transcript once capture is refused for the page', a
   assert.ok(handler.indexOf('youtubeTranscriptCaptureAllowed()') < handler.indexOf('collectYoutubeTranscript('));
   assert.equal(read, 0);
 });
+
+test('the first transcript request waits for a page script that is still being installed', async () => {
+  const background = readFileSync(new URL('../extension/background.js', import.meta.url), 'utf8');
+  const start = background.indexOf('const PAGE_SCRIPT_NOT_READY = ');
+  const end = background.indexOf('async function getYoutubeTranscript(', start);
+  let calls = 0;
+  const context = {
+    setTimeout,
+    normalizeTranscriptPayload: (payload) => payload,
+    browserApi: { tabs: { sendMessage: async () => {
+      calls += 1;
+      if (calls < 3) throw new Error('Could not establish connection. Receiving end does not exist.');
+      return { ok: true, source: 'page-dom', segments: [{ start: 0, duration: 1, text: 'hello' }] };
+    } } },
+  };
+  vm.createContext(context);
+  vm.runInContext(`${background.slice(start, end)}\nthis.fetch = fetchDomTranscript;`, context);
+  const result = await context.fetch(7, 'AAAAAAAAAAA', { waitMs: 1 });
+  assert.equal(result.ok, true);
+  assert.equal(calls, 3);
+  context.browserApi.tabs.sendMessage = async () => { throw new Error('Tab was closed'); };
+  const closed = await context.fetch(7, 'AAAAAAAAAAA', { waitMs: 1 });
+  assert.equal(closed.ok, false);
+  assert.equal(closed.reason, 'Tab was closed');
+});
