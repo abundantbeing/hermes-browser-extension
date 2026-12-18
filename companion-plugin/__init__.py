@@ -18,11 +18,14 @@ and act only in the browser of the session that attached it, while it is attache
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 from . import context_routes, control_routes, control_tools, hooks, profile_registry, profile_routes, status_route, tools
-from .context_store import BrowserContextStore
+from .context_store import BrowserContextStore, MalformedDurableReceiptState
 from .control_broker import get_control_broker
+
+logger = logging.getLogger(__name__)
 
 # Module ``STORE`` is the default-profile instance (single-profile gateways and tests).
 STORE = BrowserContextStore()
@@ -57,8 +60,6 @@ def register(ctx) -> None:
     global STORE
     durable_receipts = ctx.get_config("durable_receipts", default=True)
     receipt_limit = ctx.get_config("receipt_limit", default=8)
-    # The live PluginContext always has `state`; the catalog validator's
-    # recording context does not, so a missing one means memory-only receipts.
     try:
         profile = getattr(ctx, "profile_name", "default")
     except Exception:
@@ -71,12 +72,21 @@ def register(ctx) -> None:
     STORE = store
 
     state = getattr(ctx, "state", None)
-    if state is not None:
-        store.configure_durable_state(
-            state,
-            enabled=durable_receipts is True,
-            receipt_limit=receipt_limit,
-        )
+    if state is None:
+        store.detach_durable_state()
+    else:
+        try:
+            store.configure_durable_state(
+                state,
+                enabled=durable_receipts is True,
+                receipt_limit=receipt_limit,
+            )
+        except MalformedDurableReceiptState as error:
+            logger.warning(
+                "hermes-browser-extension: durable receipts disabled for profile %r: %s",
+                name,
+                error,
+            )
     # Phase 8 Task 31: metadata-only rotation journal, persisted under the
     # plugin's profile-scoped data dir (mode 0600 where supported) when one
     # exists, memory-only otherwise.
