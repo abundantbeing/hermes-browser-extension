@@ -572,7 +572,7 @@ async function readResponseBodyWithDeadline(response, method, deadlineMs) {
 
 function responseWithBodyDeadline(response, deadlineMs) {
   return new Proxy(response, {
-    get(target, prop, receiver) {
+    get(target, prop) {
       if (prop === 'json') {
         return () => readResponseBodyWithDeadline(target, 'json', deadlineMs);
       }

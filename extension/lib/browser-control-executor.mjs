@@ -739,7 +739,7 @@ export function createBrowserControlExecutor({
     // A batch step settles without reading the page back (`snapshot: false`); the
     // batch then reads it once with `settle: false`.
     async function collectPostActionState({
-      action: performed, value: performedValue, settle: wantSettle = true, snapshot: wantSnapshot = true,
+      value: performedValue, settle: wantSettle = true, snapshot: wantSnapshot = true,
     }) {
       const canSettle = wantSettle && typeof adapter.settle === 'function';
       const canSnapshot = wantSnapshot && adapter.contract.actions.includes('browser_snapshot');

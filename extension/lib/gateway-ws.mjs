@@ -308,7 +308,8 @@ export function newPromptSubmissionId() {
  */
 export function promptSubmitParamsFor(client, params = {}, submissionId = '') {
   if (client?.readyPayload?.session_authority !== true) return params;
-  const { display_text: _displayText, ...rest } = params;
+  const rest = { ...params };
+  delete rest.display_text;
   return { ...rest, submission_id: rest.submission_id || submissionId || newPromptSubmissionId() };
 }
 

@@ -31,7 +31,7 @@ export async function startOpeningPage({
   } catch {
     state = null;
   }
-  let status = state?.ok && state.status === 'waiting' ? 'waiting' : state?.ok ? 'none' : 'unreachable';
+  const status = state?.ok && state.status === 'waiting' ? 'waiting' : state?.ok ? 'none' : 'unreachable';
   const origin = status === 'waiting' && typeof state.origin === 'string' ? state.origin : '';
   if (status === 'waiting') {
     const limit = Number.isFinite(state.timeoutMs) && state.timeoutMs > 0 ? state.timeoutMs : HERMES_WEB_OPENING_TIMEOUT_MS;

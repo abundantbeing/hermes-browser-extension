@@ -123,7 +123,7 @@ export function contextFromHermesRegistry(model = {}, data = registry) {
   if (['openai-codex', 'codex'].includes(provider)) {
     const variant = bare.endsWith(data.suffix);
     const base = variant ? bare.slice(0, -data.suffix.length) : bare;
-    const eligible = data.eligibleBases.includes(base) || data.snapshotBases.some(key => base.startsWith(key + '-') && /^\d{4}-\d{2}-\d{2}$/.test(base.slice(key.length + 1)));
+    const eligible = data.eligibleBases.includes(base) || data.snapshotBases.some(key => base.startsWith(`${key  }-`) && /^\d{4}-\d{2}-\d{2}$/.test(base.slice(key.length + 1)));
     const advertised = longest(data.codex, base, data.boundaryPrefixes);
     if (!variant) return advertised;
     const catalogBase = Number(model.context_window || model.contextWindow || 0);

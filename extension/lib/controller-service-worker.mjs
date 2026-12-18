@@ -1586,9 +1586,9 @@ export function createControllerServiceWorker({
             return;
           }
           const refreshed = await storageArea.get(['hermesBrowserSettings', SAVED_CONNECTION_SECRETS_STORAGE_KEY]);
-          const latest = refreshed?.hermesBrowserSettings && typeof refreshed.hermesBrowserSettings === 'object'
-            ? await hydrateSavedConnectionSecrets(refreshed.hermesBrowserSettings, refreshed[SAVED_CONNECTION_SECRETS_STORAGE_KEY])
-            : fromStorage;
+          if (refreshed?.hermesBrowserSettings && typeof refreshed.hermesBrowserSettings === 'object') {
+            await hydrateSavedConnectionSecrets(refreshed.hermesBrowserSettings, refreshed[SAVED_CONNECTION_SECRETS_STORAGE_KEY]);
+          }
           transitionAfter = true;
         }
       });
