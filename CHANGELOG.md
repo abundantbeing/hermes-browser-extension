@@ -9,6 +9,8 @@
 
 ### Changed
 
+- **Bot Mode is always on.** Every agent on your Hermes has its own Bot Chat beside its regular sessions, so the roster button is always in the header and Settings > Agents & Bot Mode no longer has an Enable Bot Mode switch. Roster density, animated avatars and cron jobs stay there.
+
 - **Manual setup now opens Settings > Connections at the API key field.** Choosing Manual setup from the Connect step, including after a failed Connect, opened Settings > Connections scrolled to the top, so the API key field sat at the bottom edge of the panel. Settings now scrolls that field to the center and puts the cursor in it. If the key field is hidden, as it is for Hermes Cloud, the pane title keeps focus as before.
 
 - **The Connect step says Manual setup is also the way in when "Connect to Hermes" cannot pair.** The hint under the buttons used to describe only another computer, a server or Hermes Cloud, so someone whose Hermes runs on the same computer but would not pair read it as not meant for them. It now starts with that case, then covers the remote ones, and gives Hermes Cloud its own steps. In all 21 languages.
