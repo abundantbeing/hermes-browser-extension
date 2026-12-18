@@ -9239,6 +9239,38 @@
     "message": "इस मशीन पर रिपॉज़िटरी का स्थानीय चेकआउट नहीं है?",
     "description": "Runtime interface message update.no_local_checkout"
   },
+  "runtime_video_generated": {
+    "message": "बनाया गया वीडियो",
+    "description": "Runtime interface message video.generated"
+  },
+  "runtime_video_generating": {
+    "message": "Hermes वीडियो बना रहा है",
+    "description": "Runtime interface message video.generating"
+  },
+  "runtime_video_open": {
+    "message": "वीडियो खोलें",
+    "description": "Runtime interface message video.open"
+  },
+  "runtime_video_phase_encoding": {
+    "message": "एन्कोडिंग",
+    "description": "Runtime interface message video.phase_encoding"
+  },
+  "runtime_video_phase_frames": {
+    "message": "फ़्रेम",
+    "description": "Runtime interface message video.phase_frames"
+  },
+  "runtime_video_phase_motion": {
+    "message": "गति",
+    "description": "Runtime interface message video.phase_motion"
+  },
+  "runtime_video_phase_storyboard": {
+    "message": "स्टोरीबोर्ड",
+    "description": "Runtime interface message video.phase_storyboard"
+  },
+  "runtime_video_synthesis": {
+    "message": "Hermes वीडियो संश्लेषण",
+    "description": "Runtime interface message video.synthesis"
+  },
   "runtime_voice_browser_preview": {
     "message": "वॉयस मोड: ब्राउज़र स्पीच फ़ॉलबैक\n\n{preview}",
     "description": "Runtime interface message voice.browser.preview"

@@ -9239,6 +9239,38 @@
     "message": "此機器上沒有倉庫的本機簽出?",
     "description": "Runtime interface message update.no_local_checkout"
   },
+  "runtime_video_generated": {
+    "message": "產生的影片",
+    "description": "Runtime interface message video.generated"
+  },
+  "runtime_video_generating": {
+    "message": "Hermes 正在產生影片",
+    "description": "Runtime interface message video.generating"
+  },
+  "runtime_video_open": {
+    "message": "開啟影片",
+    "description": "Runtime interface message video.open"
+  },
+  "runtime_video_phase_encoding": {
+    "message": "編碼",
+    "description": "Runtime interface message video.phase_encoding"
+  },
+  "runtime_video_phase_frames": {
+    "message": "影格",
+    "description": "Runtime interface message video.phase_frames"
+  },
+  "runtime_video_phase_motion": {
+    "message": "動態",
+    "description": "Runtime interface message video.phase_motion"
+  },
+  "runtime_video_phase_storyboard": {
+    "message": "分鏡",
+    "description": "Runtime interface message video.phase_storyboard"
+  },
+  "runtime_video_synthesis": {
+    "message": "Hermes 影片合成",
+    "description": "Runtime interface message video.synthesis"
+  },
   "runtime_voice_browser_preview": {
     "message": "語音模式：瀏覽器語音後備方案\n\n{preview}",
     "description": "Runtime interface message voice.browser.preview"

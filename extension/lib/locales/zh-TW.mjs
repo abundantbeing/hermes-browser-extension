@@ -594,6 +594,14 @@ export default Object.freeze({
   "image.phase_finalizing": "完成中",
   "image.phase_latent": "潛在欄位",
   "image.phase_resolving": "解析中",
+  "video.generating": "Hermes 正在產生影片",
+  "video.synthesis": "Hermes 影片合成",
+  "video.phase_storyboard": "分鏡",
+  "video.phase_motion": "動態",
+  "video.phase_frames": "影格",
+  "video.phase_encoding": "編碼",
+  "video.generated": "產生的影片",
+  "video.open": "開啟影片",
   "items.count": {
     "one": "{count} 個項目",
     "other": "{count} 個項目"

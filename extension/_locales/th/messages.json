@@ -9239,6 +9239,38 @@
     "message": "ไม่มีสำเนาในเครื่องของที่เก็บโค้ดบนเครื่องนี้?",
     "description": "Runtime interface message update.no_local_checkout"
   },
+  "runtime_video_generated": {
+    "message": "วิดีโอที่สร้าง",
+    "description": "Runtime interface message video.generated"
+  },
+  "runtime_video_generating": {
+    "message": "Hermes กำลังสร้างวิดีโอ",
+    "description": "Runtime interface message video.generating"
+  },
+  "runtime_video_open": {
+    "message": "เปิดวิดีโอ",
+    "description": "Runtime interface message video.open"
+  },
+  "runtime_video_phase_encoding": {
+    "message": "การเข้ารหัส",
+    "description": "Runtime interface message video.phase_encoding"
+  },
+  "runtime_video_phase_frames": {
+    "message": "เฟรม",
+    "description": "Runtime interface message video.phase_frames"
+  },
+  "runtime_video_phase_motion": {
+    "message": "การเคลื่อนไหว",
+    "description": "Runtime interface message video.phase_motion"
+  },
+  "runtime_video_phase_storyboard": {
+    "message": "สตอรีบอร์ด",
+    "description": "Runtime interface message video.phase_storyboard"
+  },
+  "runtime_video_synthesis": {
+    "message": "การสังเคราะห์วิดีโอของ Hermes",
+    "description": "Runtime interface message video.synthesis"
+  },
   "runtime_voice_browser_preview": {
     "message": "โหมดเสียง: ทางเลือกคำพูดของเบราว์เซอร์\n\n{preview}",
     "description": "Runtime interface message voice.browser.preview"

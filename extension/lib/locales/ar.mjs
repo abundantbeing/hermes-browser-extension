@@ -594,6 +594,14 @@ export default Object.freeze({
   "image.phase_finalizing": "الإنهاء",
   "image.phase_latent": "الحقل الكامن",
   "image.phase_resolving": "الحل",
+  "video.generating": "يُنشئ Hermes مقطع فيديو",
+  "video.synthesis": "تركيب فيديو Hermes",
+  "video.phase_storyboard": "لوحة القصة",
+  "video.phase_motion": "الحركة",
+  "video.phase_frames": "الإطارات",
+  "video.phase_encoding": "الترميز",
+  "video.generated": "فيديو مُنشأ",
+  "video.open": "فتح الفيديو",
   "items.count": {
     "one": "{count} عنصر",
     "other": "{count} عناصر"

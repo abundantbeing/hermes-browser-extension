@@ -594,6 +594,14 @@ export default Object.freeze({
   "image.phase_finalizing": "HOÀN TẤT",
   "image.phase_latent": "TRƯỜNG TIỀM ẨN",
   "image.phase_resolving": "GIẢI QUYẾT",
+  "video.generating": "Hermes đang tạo video",
+  "video.synthesis": "Tổng hợp video Hermes",
+  "video.phase_storyboard": "PHÂN CẢNH",
+  "video.phase_motion": "CHUYỂN ĐỘNG",
+  "video.phase_frames": "KHUNG HÌNH",
+  "video.phase_encoding": "MÃ HÓA",
+  "video.generated": "Video đã tạo",
+  "video.open": "Mở video",
   "items.count": {
     "one": "{count} mục",
     "other": "{count} mục"

@@ -9239,6 +9239,38 @@
     "message": "Kein lokaler Checkout des Repositorys auf diesem Rechner?",
     "description": "Runtime interface message update.no_local_checkout"
   },
+  "runtime_video_generated": {
+    "message": "Erstelltes Video",
+    "description": "Runtime interface message video.generated"
+  },
+  "runtime_video_generating": {
+    "message": "Hermes erstellt ein Video",
+    "description": "Runtime interface message video.generating"
+  },
+  "runtime_video_open": {
+    "message": "Video öffnen",
+    "description": "Runtime interface message video.open"
+  },
+  "runtime_video_phase_encoding": {
+    "message": "KODIERUNG",
+    "description": "Runtime interface message video.phase_encoding"
+  },
+  "runtime_video_phase_frames": {
+    "message": "BILDER",
+    "description": "Runtime interface message video.phase_frames"
+  },
+  "runtime_video_phase_motion": {
+    "message": "BEWEGUNG",
+    "description": "Runtime interface message video.phase_motion"
+  },
+  "runtime_video_phase_storyboard": {
+    "message": "STORYBOARD",
+    "description": "Runtime interface message video.phase_storyboard"
+  },
+  "runtime_video_synthesis": {
+    "message": "Hermes Videosynthese",
+    "description": "Runtime interface message video.synthesis"
+  },
   "runtime_voice_browser_preview": {
     "message": "Sprachmodus: Browser-Sprach-Fallback\n\n{preview}",
     "description": "Runtime interface message voice.browser.preview"

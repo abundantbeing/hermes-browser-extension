@@ -594,6 +594,14 @@ export default Object.freeze({
   "image.phase_finalizing": "กำลังสรุปผล",
   "image.phase_latent": "ฟิลด์แฝง",
   "image.phase_resolving": "กำลังแก้ปัญหา",
+  "video.generating": "Hermes กำลังสร้างวิดีโอ",
+  "video.synthesis": "การสังเคราะห์วิดีโอของ Hermes",
+  "video.phase_storyboard": "สตอรีบอร์ด",
+  "video.phase_motion": "การเคลื่อนไหว",
+  "video.phase_frames": "เฟรม",
+  "video.phase_encoding": "การเข้ารหัส",
+  "video.generated": "วิดีโอที่สร้าง",
+  "video.open": "เปิดวิดีโอ",
   "items.count": {
     "one": "{count} รายการ",
     "other": "{count} รายการ"

@@ -594,6 +594,14 @@ export default Object.freeze({
   "image.phase_finalizing": "SONLANDIRMA",
   "image.phase_latent": "GİZLİ ALAN",
   "image.phase_resolving": "ÇÖZÜMLEME",
+  "video.generating": "Hermes bir video oluşturuyor",
+  "video.synthesis": "Hermes video sentezi",
+  "video.phase_storyboard": "SENARYO TASLAĞI",
+  "video.phase_motion": "HAREKET",
+  "video.phase_frames": "KARELER",
+  "video.phase_encoding": "KODLAMA",
+  "video.generated": "Oluşturulan video",
+  "video.open": "Videoyu aç",
   "items.count": {
     "one": "{count} öğe",
     "other": "{count} öğe"

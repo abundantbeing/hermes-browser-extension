@@ -9239,6 +9239,38 @@
     "message": "¿No hay un clon local del repositorio en esta máquina?",
     "description": "Runtime interface message update.no_local_checkout"
   },
+  "runtime_video_generated": {
+    "message": "Video generado",
+    "description": "Runtime interface message video.generated"
+  },
+  "runtime_video_generating": {
+    "message": "Hermes está generando un video",
+    "description": "Runtime interface message video.generating"
+  },
+  "runtime_video_open": {
+    "message": "Abrir video",
+    "description": "Runtime interface message video.open"
+  },
+  "runtime_video_phase_encoding": {
+    "message": "CODIFICACIÓN",
+    "description": "Runtime interface message video.phase_encoding"
+  },
+  "runtime_video_phase_frames": {
+    "message": "FOTOGRAMAS",
+    "description": "Runtime interface message video.phase_frames"
+  },
+  "runtime_video_phase_motion": {
+    "message": "MOVIMIENTO",
+    "description": "Runtime interface message video.phase_motion"
+  },
+  "runtime_video_phase_storyboard": {
+    "message": "GUION GRÁFICO",
+    "description": "Runtime interface message video.phase_storyboard"
+  },
+  "runtime_video_synthesis": {
+    "message": "Síntesis de video de Hermes",
+    "description": "Runtime interface message video.synthesis"
+  },
   "runtime_voice_browser_preview": {
     "message": "Modo de voz: alternativa de reconocimiento de voz del navegador\n\n{preview}",
     "description": "Runtime interface message voice.browser.preview"

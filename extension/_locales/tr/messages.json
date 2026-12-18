@@ -9239,6 +9239,38 @@
     "message": "Bu makinede deponun yerel kopyası yok mu?",
     "description": "Runtime interface message update.no_local_checkout"
   },
+  "runtime_video_generated": {
+    "message": "Oluşturulan video",
+    "description": "Runtime interface message video.generated"
+  },
+  "runtime_video_generating": {
+    "message": "Hermes bir video oluşturuyor",
+    "description": "Runtime interface message video.generating"
+  },
+  "runtime_video_open": {
+    "message": "Videoyu aç",
+    "description": "Runtime interface message video.open"
+  },
+  "runtime_video_phase_encoding": {
+    "message": "KODLAMA",
+    "description": "Runtime interface message video.phase_encoding"
+  },
+  "runtime_video_phase_frames": {
+    "message": "KARELER",
+    "description": "Runtime interface message video.phase_frames"
+  },
+  "runtime_video_phase_motion": {
+    "message": "HAREKET",
+    "description": "Runtime interface message video.phase_motion"
+  },
+  "runtime_video_phase_storyboard": {
+    "message": "SENARYO TASLAĞI",
+    "description": "Runtime interface message video.phase_storyboard"
+  },
+  "runtime_video_synthesis": {
+    "message": "Hermes video sentezi",
+    "description": "Runtime interface message video.synthesis"
+  },
   "runtime_voice_browser_preview": {
     "message": "Ses modu: Browser konuşma geri dönüşü\n\n{preview}",
     "description": "Runtime interface message voice.browser.preview"

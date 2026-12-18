@@ -594,6 +594,14 @@ export default Object.freeze({
   "image.phase_finalizing": "마무리 중",
   "image.phase_latent": "잠재 필드",
   "image.phase_resolving": "해석 중",
+  "video.generating": "Hermes가 동영상을 만들고 있습니다",
+  "video.synthesis": "Hermes 동영상 합성",
+  "video.phase_storyboard": "스토리보드",
+  "video.phase_motion": "움직임",
+  "video.phase_frames": "프레임",
+  "video.phase_encoding": "인코딩",
+  "video.generated": "생성된 동영상",
+  "video.open": "동영상 열기",
   "items.count": {
     "one": "{count} 항목",
     "other": "{count} 항목"

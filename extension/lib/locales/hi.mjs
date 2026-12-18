@@ -594,6 +594,14 @@ export default Object.freeze({
   "image.phase_finalizing": "फ़ाइनलाइज़िंग",
   "image.phase_latent": "लेटेंट फ़ील्ड",
   "image.phase_resolving": "रिज़ॉल्विंग",
+  "video.generating": "Hermes वीडियो बना रहा है",
+  "video.synthesis": "Hermes वीडियो संश्लेषण",
+  "video.phase_storyboard": "स्टोरीबोर्ड",
+  "video.phase_motion": "गति",
+  "video.phase_frames": "फ़्रेम",
+  "video.phase_encoding": "एन्कोडिंग",
+  "video.generated": "बनाया गया वीडियो",
+  "video.open": "वीडियो खोलें",
   "items.count": {
     "one": "{count} आइटम",
     "other": "{count} आइटम"

@@ -9239,6 +9239,38 @@
     "message": "Немає локальної копії репозиторію на цій машині?",
     "description": "Runtime interface message update.no_local_checkout"
   },
+  "runtime_video_generated": {
+    "message": "Створене відео",
+    "description": "Runtime interface message video.generated"
+  },
+  "runtime_video_generating": {
+    "message": "Hermes створює відео",
+    "description": "Runtime interface message video.generating"
+  },
+  "runtime_video_open": {
+    "message": "Відкрити відео",
+    "description": "Runtime interface message video.open"
+  },
+  "runtime_video_phase_encoding": {
+    "message": "КОДУВАННЯ",
+    "description": "Runtime interface message video.phase_encoding"
+  },
+  "runtime_video_phase_frames": {
+    "message": "КАДРИ",
+    "description": "Runtime interface message video.phase_frames"
+  },
+  "runtime_video_phase_motion": {
+    "message": "РУХ",
+    "description": "Runtime interface message video.phase_motion"
+  },
+  "runtime_video_phase_storyboard": {
+    "message": "РОЗКАДРУВАННЯ",
+    "description": "Runtime interface message video.phase_storyboard"
+  },
+  "runtime_video_synthesis": {
+    "message": "Синтез відео Hermes",
+    "description": "Runtime interface message video.synthesis"
+  },
   "runtime_voice_browser_preview": {
     "message": "Голосовий режим: Browser резервне мовлення\n\n{preview}",
     "description": "Runtime interface message voice.browser.preview"

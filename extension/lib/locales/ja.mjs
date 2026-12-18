@@ -594,6 +594,14 @@ export default Object.freeze({
   "image.phase_finalizing": "最終処理中",
   "image.phase_latent": "潜在フィールド",
   "image.phase_resolving": "解決中",
+  "video.generating": "Hermes が動画を生成しています",
+  "video.synthesis": "Hermes 動画合成",
+  "video.phase_storyboard": "絵コンテ",
+  "video.phase_motion": "モーション",
+  "video.phase_frames": "フレーム",
+  "video.phase_encoding": "エンコード",
+  "video.generated": "生成された動画",
+  "video.open": "動画を開く",
   "items.count": {
     "one": "{count} アイテム",
     "other": "{count} アイテム"

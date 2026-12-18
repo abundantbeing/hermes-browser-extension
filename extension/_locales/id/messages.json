@@ -9239,6 +9239,38 @@
     "message": "Tidak ada checkout lokal repositori di mesin ini?",
     "description": "Runtime interface message update.no_local_checkout"
   },
+  "runtime_video_generated": {
+    "message": "Video yang dibuat",
+    "description": "Runtime interface message video.generated"
+  },
+  "runtime_video_generating": {
+    "message": "Hermes sedang membuat video",
+    "description": "Runtime interface message video.generating"
+  },
+  "runtime_video_open": {
+    "message": "Buka video",
+    "description": "Runtime interface message video.open"
+  },
+  "runtime_video_phase_encoding": {
+    "message": "PENGODEAN",
+    "description": "Runtime interface message video.phase_encoding"
+  },
+  "runtime_video_phase_frames": {
+    "message": "BINGKAI",
+    "description": "Runtime interface message video.phase_frames"
+  },
+  "runtime_video_phase_motion": {
+    "message": "GERAKAN",
+    "description": "Runtime interface message video.phase_motion"
+  },
+  "runtime_video_phase_storyboard": {
+    "message": "STORYBOARD",
+    "description": "Runtime interface message video.phase_storyboard"
+  },
+  "runtime_video_synthesis": {
+    "message": "Sintesis video Hermes",
+    "description": "Runtime interface message video.synthesis"
+  },
   "runtime_voice_browser_preview": {
     "message": "Mode suara: Penggantian ucapan browser\n\n{preview}",
     "description": "Runtime interface message voice.browser.preview"

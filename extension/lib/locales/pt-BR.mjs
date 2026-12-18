@@ -594,6 +594,14 @@ export default Object.freeze({
   "image.phase_finalizing": "FINALIZANDO",
   "image.phase_latent": "CAMPO LATENTE",
   "image.phase_resolving": "RESOLVENDO",
+  "video.generating": "O Hermes está gerando um vídeo",
+  "video.synthesis": "Síntese de vídeo do Hermes",
+  "video.phase_storyboard": "STORYBOARD",
+  "video.phase_motion": "MOVIMENTO",
+  "video.phase_frames": "QUADROS",
+  "video.phase_encoding": "CODIFICAÇÃO",
+  "video.generated": "Vídeo gerado",
+  "video.open": "Abrir vídeo",
   "items.count": {
     "one": "{count} item",
     "other": "{count} itens"

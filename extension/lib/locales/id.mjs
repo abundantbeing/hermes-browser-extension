@@ -594,6 +594,14 @@ export default Object.freeze({
   "image.phase_finalizing": "PENYELESAIAN",
   "image.phase_latent": "LAPANGAN LATEN",
   "image.phase_resolving": "PEMECAHAN",
+  "video.generating": "Hermes sedang membuat video",
+  "video.synthesis": "Sintesis video Hermes",
+  "video.phase_storyboard": "STORYBOARD",
+  "video.phase_motion": "GERAKAN",
+  "video.phase_frames": "BINGKAI",
+  "video.phase_encoding": "PENGODEAN",
+  "video.generated": "Video yang dibuat",
+  "video.open": "Buka video",
   "items.count": {
     "one": "{count} item",
     "other": "{count} item"

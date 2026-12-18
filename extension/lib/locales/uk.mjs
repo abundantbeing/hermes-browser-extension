@@ -594,6 +594,14 @@ export default Object.freeze({
   "image.phase_finalizing": "ФІНАЛІЗАЦІЯ",
   "image.phase_latent": "ЛАТЕНТНЕ ПОЛЕ",
   "image.phase_resolving": "РОЗВ'ЯЗАННЯ",
+  "video.generating": "Hermes створює відео",
+  "video.synthesis": "Синтез відео Hermes",
+  "video.phase_storyboard": "РОЗКАДРУВАННЯ",
+  "video.phase_motion": "РУХ",
+  "video.phase_frames": "КАДРИ",
+  "video.phase_encoding": "КОДУВАННЯ",
+  "video.generated": "Створене відео",
+  "video.open": "Відкрити відео",
   "items.count": {
     "one": "{count} елемент",
     "other": "{count} елементів"
