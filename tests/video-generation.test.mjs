@@ -21,9 +21,18 @@ test('aspect ratios pick the card shape', () => {
 test('a finished generation hands back the video Hermes saved', () => {
   const result = JSON.stringify({ success: true, video: '/home/me/.hermes/cache/videos/clip.mp4', aspect_ratio: '9:16', duration: 6, provider: 'x' });
   assert.deepEqual(videoGenerationOutcome({ status: 'completed', result }), {
-    state: 'ready', video: '/home/me/.hermes/cache/videos/clip.mp4', remote: false, aspectRatio: '9:16', duration: 6,
+    state: 'ready', video: '/home/me/.hermes/cache/videos/clip.mp4', remote: false, host: '', aspectRatio: '9:16', duration: 6,
   });
-  assert.equal(videoGenerationOutcome({ status: 'completed', result: { success: true, video: 'https://cdn.example/v.mp4' } }).remote, true);
+  const remote = videoGenerationOutcome({ status: 'completed', result: { success: true, video: 'https://cdn.example/v.mp4' } });
+  assert.equal(remote.remote, true);
+  assert.equal(remote.host, 'cdn.example');
+});
+
+test('a link that is not a real web address is not a remote video', () => {
+  for (const video of ['https://', 'https://bad host/v.mp4', 'http://[oops/v.mp4']) {
+    assert.deepEqual(videoGenerationOutcome({ status: 'completed', result: { success: true, video } }), { state: 'failed', error: '' }, video);
+    assert.deepEqual(videoGenerationOutcome({ status: 'progress', result: { success: true, video } }), { state: 'running', error: '' }, video);
+  }
 });
 
 test('a refusal or a broken result is a failure, and a running call stays running', () => {
