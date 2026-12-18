@@ -37,7 +37,11 @@ test('a refusal is remembered per gateway, and the composer refuses before sendi
   assert.equal(GATEWAY_QUIRK.FOREIGN_CHAT_REST_TURN, 'foreign-chat-rest-turn');
   const panel = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
   const recovery = panel.slice(panel.indexOf('function offerForeignAppSessionRecovery('));
-  assert.match(recovery.slice(0, 400), /markUnsupported\(settings\.gatewayUrl, GATEWAY_QUIRK\.FOREIGN_CHAT_REST_TURN\)/);
+  assert.match(recovery.slice(0, 400), /markUnsupported\(refusingGateway, GATEWAY_QUIRK\.FOREIGN_CHAT_REST_TURN\)/);
+  const offer = panel.slice(panel.indexOf('async function offerLegacySessionRecovery('));
+  assert.ok(offer.indexOf('const refusingGateway = settings.gatewayUrl;') > 0);
+  assert.ok(offer.indexOf('const refusingGateway = settings.gatewayUrl;') < offer.indexOf('await apiFetch('), 'the gateway is read before the session read waits');
+  assert.match(offer.slice(0, 1600), /offerForeignAppSessionRecovery\(streamView, plan\.source, refusingGateway\)/);
   const ask = panel.slice(panel.indexOf('async function askHermes('));
   assert.ok(ask.indexOf('readOnlyForeignChat()') < ask.indexOf('usesDashboardWsChatTransport()'));
   const html = readFileSync(new URL('../extension/sidepanel.html', import.meta.url), 'utf8');

@@ -98,7 +98,7 @@ test('a chat that Hermes Desktop, the TUI or the CLI started gets a new chat, ne
 });
 
 test('the panel answers a refused Desktop chat with the new-chat offer and its own words', () => {
-  assert.match(source, /if \(plan\.kind === 'foreign'\) return offerForeignAppSessionRecovery\(streamView, plan\.source\);/);
+  assert.match(source, /if \(plan\.kind === 'foreign'\) return offerForeignAppSessionRecovery\(streamView, plan\.source, refusingGateway\);/);
   const start = source.indexOf('function offerForeignAppSessionRecovery(');
   const body = source.slice(start, source.indexOf('\n}\n', start));
   assert.match(body, /t\('session\.foreign_source', \{ source: foreignSessionSourceLabel\(\{ source \}\) \}\)/);

@@ -23812,6 +23812,7 @@ async function showStoredTurnReasoning({ sessionId, reply, node }) {
 async function offerLegacySessionRecovery({ sessionId, resendText, resendAttachments, streamView } = {}) {
   const id = String(sessionId || '').trim();
   if (!id || !streamView?.node) return false;
+  const refusingGateway = settings.gatewayUrl;
   let row = null;
   try {
     const response = await apiFetch(`/api/sessions/${encodeSessionId(id)}`, { method: 'GET' });
@@ -23821,7 +23822,7 @@ async function offerLegacySessionRecovery({ sessionId, resendText, resendAttachm
   }
   const plan = planSourceRefusalRecovery({ session: row, forkAdvertised: gatewayCapabilities.sessionFork === true });
   if (plan.kind === 'unrelated') return false;
-  if (plan.kind === 'foreign') return offerForeignAppSessionRecovery(streamView, plan.source);
+  if (plan.kind === 'foreign') return offerForeignAppSessionRecovery(streamView, plan.source, refusingGateway);
   const startNewChat = startFreshBrowserDraft;
   const actions = [];
   if (plan.kind === 'fork') {
@@ -23875,8 +23876,8 @@ async function offerLegacySessionRecovery({ sessionId, resendText, resendAttachm
   return true;
 }
 
-function offerForeignAppSessionRecovery(streamView, source) {
-  void gatewayQuirks.markUnsupported(settings.gatewayUrl, GATEWAY_QUIRK.FOREIGN_CHAT_REST_TURN).then(updateComposerBusyState);
+function offerForeignAppSessionRecovery(streamView, source, refusingGateway = settings.gatewayUrl) {
+  void gatewayQuirks.markUnsupported(refusingGateway, GATEWAY_QUIRK.FOREIGN_CHAT_REST_TURN).then(updateComposerBusyState);
   const message = t('session.foreign_source', { source: foreignSessionSourceLabel({ source }) });
   streamView.update(message);
   streamView.node.appendChild(createSessionRecoveryActions({
