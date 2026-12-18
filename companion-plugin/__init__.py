@@ -203,7 +203,7 @@ def register(ctx) -> None:
     ctx.register_hook("pre_tool_call", hooks.pre_tool_call)
     ctx.register_hook("post_tool_call", hooks.post_tool_call)
     ctx.register_hook("on_session_finalize", control_tools.end_background_chat)
-    ctx.register_hook("on_session_reset", control_tools.end_background_chat)
+    ctx.register_hook("on_session_reset", control_tools.end_reset_background_chat)
     ctx.register_hook("on_session_delete", control_tools.end_background_chat)
 
     # ── Bundled skill ──────────────────────────────────────────────────

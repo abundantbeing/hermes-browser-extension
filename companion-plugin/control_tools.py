@@ -243,17 +243,29 @@ def _background_chat(session_id: str, profile: str) -> str:
     return ancestors[-1] if ancestors else session_id
 
 
-def end_background_chat(**kwargs: Any) -> None:
-    """Session-end hook: tell the background controller this chat ended, so its tabs and grant end too."""
+def _end_background_chats(kwargs: dict[str, Any], session_ids: Any) -> None:
     try:
-        session_id = _trusted_identifier(kwargs.get("session_id"))
-        if not session_id or session_id == BACKGROUND_SESSION:
-            return
-        profile = _profile_for_control(kwargs)
-        broker = _broker(kwargs)
-        broker.end_background_chat(profile, _background_chat(session_id, profile))
-    except Exception:  # a hook never raises into Hermes
+        context = dict(kwargs)
+        if not context.get("profile_name") and isinstance(context.get("profile"), str):
+            context["profile_name"] = context["profile"]
+        profile = _profile_for_control(context)
+        broker = _broker(context)
+        for value in session_ids:
+            session_id = _trusted_identifier(value)
+            if session_id and session_id != BACKGROUND_SESSION:
+                broker.end_background_chat(profile, _background_chat(session_id, profile))
+    except Exception:
         logger.debug("could not end the background chat", exc_info=True)
+
+
+def end_background_chat(**kwargs: Any) -> None:
+    """``on_session_finalize``: the chat ended, so its background task tabs and grant end too."""
+    _end_background_chats(kwargs, (kwargs.get("session_id"),))
+
+
+def end_reset_background_chat(**kwargs: Any) -> None:
+    """``on_session_reset``: ``session_id`` names the chat /new opened, so the chat that ended is ``old_session_id``."""
+    _end_background_chats(kwargs, (kwargs.get("old_session_id"),))
 
 
 def background_browser_available(session_id: str, kwargs: dict[str, Any]) -> bool:
