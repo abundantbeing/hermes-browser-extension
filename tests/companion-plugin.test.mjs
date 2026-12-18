@@ -628,6 +628,14 @@ print(json.dumps({"booted": booted, "after": router.paths}))
   assert.deepEqual(data.after, data.booted);
 });
 
+test('plugin routes are added only through the guarded listener helpers', () => {
+  const routeFiles = listFilesRecursive('companion-plugin')
+    .filter((file) => file.endsWith('.py') && !file.endsWith('/listener_routes.py'));
+  for (const file of routeFiles) {
+    assert.doesNotMatch(readFileSync(file, 'utf8'), /\brouter\.add_(get|post)\(/, `${file} must use add_get_route or add_post_route`);
+  }
+});
+
 test('install.md documents the plugin correctly', () => {
   const install = readFileSync('companion-plugin/install.md', 'utf8');
   assert.match(install, /hermes plugins enable hermes-browser-extension/);
