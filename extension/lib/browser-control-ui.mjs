@@ -1,7 +1,8 @@
 import { validateBrowserControlUrl } from './browser-control-safety.mjs';
-import { CONTROLLER_SESSION_PENDING, CONTROLLER_UNSUPPORTED_GATEWAY } from './controller-protocol.mjs';
+import { CONTROLLER_SESSION_PENDING, CONTROLLER_SOCKET_REFUSED_PREFIX, CONTROLLER_UNSUPPORTED_GATEWAY } from './controller-protocol.mjs';
 import { isGatewayAuthRejection, isGatewayControlKeyUnconfigured, isMissingGatewayCredential } from './connection-modes.mjs';
 
+const SOCKET_REFUSED_DETAIL = "The Control connection closed before it opened (code 1006). One possible cause: Hermes refused the Control connection. Add this extension's origin to API_SERVER_CORS_ORIGINS in the Hermes .env and restart the gateway. Check the gateway logs before changing the setting. Settings > About & Diagnostics > Copy Diagnostics lists the origin.";
 const CONTROL_SCOPES = new Set(['this-tab', 'selected-tabs', 'task-set']);
 
 const ACTION_LABELS = Object.freeze({
@@ -131,8 +132,8 @@ function baseView(overrides = {}) {
 // A pause blocks new actions, so the light is off while paused even if an approval waits.
 const LIGHT_ON_STATES = new Set(['ready', 'active', 'approval']);
 
-export function browserControlLightState(view = {}, { paused = false } = {}) {
-  if (paused === true) return 'off';
+export function browserControlLightState(view = {}, { paused = false, enabled = true } = {}) {
+  if (paused === true || enabled !== true) return 'off';
   return LIGHT_ON_STATES.has(String(view?.state || '')) ? 'on' : 'off';
 }
 
@@ -170,24 +171,25 @@ export function browserControlView({ settings = {}, status = {}, activeTab = nul
     // off or reconnecting. Pause/Resume/Stop stay available when Control is on
     // or already paused, so a pending card cannot hide Resume.
     const controlReady = enabled && status?.connected === true && status?.controlEnabled === true;
-    const background = String(pendingApproval.controllerId || '').startsWith('background-');
     return baseView({
       state: 'approval',
       tone: 'warn',
       title: 'Approval needed',
+      titleKey: 'browser_control.approval_needed',
+      // The reason arrives already formatted and translated (formatBrowserControlApprovalReason).
       detail: String(pendingApproval.reason || 'This browser action requires approval.'),
       canEnable: false,
       canPause: controlReady || status?.paused === true,
       canStop: controlReady,
       canDetach: enabled,
       attention: true,
-      autoOpen: background,
+      autoOpen: true,
       // The card auto-opens once per request; a person who closes it is not interrupted again.
-      autoOpenKey: background ? String(pendingApproval.approvalId || '') : '',
+      autoOpenKey: String(pendingApproval.approvalId || ''),
     });
   }
   if (support === 'unsupported') return unsupportedView({ enabled });
-  if (!enabled) return baseView();
+  if (!enabled) return baseView({ detailKey: 'browser_control.off_detail' });
   if (status?.connected !== true) {
     const failure = status?.lastConnectFailure;
     if (failure?.reason === CONTROLLER_UNSUPPORTED_GATEWAY) return unsupportedView({ enabled });
@@ -204,6 +206,7 @@ export function browserControlView({ settings = {}, status = {}, activeTab = nul
     }
     let detail = 'Hermes Control is reconnecting. No tab actions can run yet.';
     let canAuthorize = false;
+    let socketClosedBeforeOpen = false;
     if (failure?.reason === 'missing_session') {
       detail = 'No Hermes session is active yet. Start or select a session, then attach this tab.';
     } else if (failure?.reason === 'connect_failed' && isGatewayControlKeyUnconfigured(failure.detail)) {
@@ -218,6 +221,9 @@ export function browserControlView({ settings = {}, status = {}, activeTab = nul
     } else if (failure?.reason === 'connect_failed' && isGatewayAuthRejection(failure.detail)) {
       canAuthorize = true;
       detail = "Hermes rejected this browser's saved control token. Authorize again to restore control.";
+    } else if (failure?.reason === 'connect_failed' && String(failure?.detail || '').startsWith(CONTROLLER_SOCKET_REFUSED_PREFIX)) {
+      detail = SOCKET_REFUSED_DETAIL;
+      socketClosedBeforeOpen = true;
     } else if (failure?.reason === 'connect_failed' && failure?.detail) {
       detail = `Could not reach the controller. ${String(failure.detail).slice(0, 140)}`;
     }
@@ -229,7 +235,7 @@ export function browserControlView({ settings = {}, status = {}, activeTab = nul
       canEnable: false,
       canDetach: true,
       canAuthorize,
-      attention: canAuthorize || failure?.reason === 'missing_session',
+      attention: canAuthorize || socketClosedBeforeOpen || failure?.reason === 'missing_session',
     });
   }
   if (status?.controlEnabled !== true) {

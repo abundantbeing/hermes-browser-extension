@@ -57,8 +57,34 @@ export function legacySessionSource(payload) {
 // are never forked.
 export function planSourceRefusalRecovery({ session = null, forkAdvertised = false } = {}) {
   const source = legacySessionSource(session);
-  if (!source) return { kind: 'unrelated', source: '' };
-  return { kind: forkAdvertised ? 'fork' : 'new-chat', source };
+  if (source) return { kind: forkAdvertised ? 'fork' : 'new-chat', source };
+  const foreign = foreignAppSessionSource(session);
+  if (foreign) return { kind: 'foreign', source: foreign };
+  return { kind: 'unrelated', source: '' };
+}
+
+export function foreignAppSessionSource(payload) {
+  const row = sessionRowOf(payload);
+  const source = String(row?.source || '').trim().toLowerCase();
+  if (!source || REST_TURN_SOURCES.includes(source)) return '';
+  if (isHermesBrowserOwnedSession({ id: row?.id, source })) return '';
+  return source;
+}
+
+const FIRST_REFUSING_HERMES = [0, 23];
+
+export function hermesRefusesForeignRestTurns(version = '') {
+  const parts = String(version || '').trim().replace(/^v/i, '').split(/[.+-]/).slice(0, 2).map((part) => Number(part));
+  if (parts.length < 2 || parts.some((part) => !Number.isInteger(part))) return false;
+  return parts[0] > FIRST_REFUSING_HERMES[0] || (parts[0] === FIRST_REFUSING_HERMES[0] && parts[1] >= FIRST_REFUSING_HERMES[1]);
+}
+
+export function readOnlyForeignChatSource(session, { transport = '', gatewayRefuses = false } = {}) {
+  if (transport !== 'rest' || !gatewayRefuses) return '';
+  const row = sessionRowOf(session);
+  if ([row?.root_title, row?.rootTitle, row?.title].some((title) => String(title || '').trim() === BOT_CHAT_TITLE)) return '';
+  if (String(row?.source || '').trim().toLowerCase() === 'sessions') return '';
+  return foreignAppSessionSource(row);
 }
 
 function isUnsupportedStatus(status) {

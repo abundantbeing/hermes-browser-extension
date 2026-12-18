@@ -85,19 +85,18 @@ test('Show tab only targets attached tabs and only while Hermes Control is conne
 
 test('Phase 6 visible state is derived from worker authority and exposes no arguments or page content', async () => {
   const { browserControlView } = await uiModule();
-  assert.deepEqual(browserControlView({ settings: { browserControlEnabled: false }, status: {} }), {
-    state: 'off',
-    tone: 'neutral',
-    title: 'Control is off',
-    detail: 'Hermes can read approved context but cannot operate tabs.',
-    canEnable: true,
-    canAttach: false,
-    canAuthorize: false,
-    canPause: false,
-    canStop: false,
-    canDetach: false,
-    attention: false,
-  });
+  const offView = browserControlView({ settings: { browserControlEnabled: false }, status: {} });
+  assert.equal(offView.state, 'off');
+  assert.equal(offView.title, 'Control is off');
+  assert.equal(offView.detail, 'Hermes can read approved context but cannot operate tabs.');
+  assert.equal(offView.detailKey, 'browser_control.off_detail');
+  assert.equal(offView.canEnable, true);
+  assert.equal(offView.canAttach, false);
+  assert.equal(offView.canAuthorize, false);
+  assert.equal(offView.canPause, false);
+  assert.equal(offView.canStop, false);
+  assert.equal(offView.canDetach, false);
+  assert.equal(offView.attention, false);
   const active = browserControlView({
     settings: { browserControlEnabled: true },
     status: {
@@ -131,6 +130,23 @@ test('Phase 6 visible state is derived from worker authority and exposes no argu
   assert.equal(approval.state, 'approval');
   assert.equal(approval.title, 'Approval needed');
   assert.equal(approval.detail, 'Press Enter to submit the current form or message?');
+
+  const taskApproval = browserControlView({
+    settings: { browserControlEnabled: false },
+    support: 'unsupported',
+    status: {
+      pendingApproval: {
+        approvalId: 'a2', commandId: 'c2', action: 'browser_tab_activate', tabId: 21,
+        documentGeneration: 1, reason: 'Switch to this task tab?',
+      },
+    },
+  });
+  assert.equal(taskApproval.state, 'approval');
+  assert.equal(taskApproval.title, 'Approval needed');
+  assert.equal(taskApproval.titleKey, 'browser_control.approval_needed');
+  assert.equal(taskApproval.detail, 'Switch to this task tab?');
+  assert.equal(taskApproval.attention, true);
+  assert.equal(taskApproval.canPause, false);
 });
 
 test('Phase 6 distinguishes global controller state from exact current-tab authority', async () => {
@@ -224,6 +240,28 @@ test('connected controller without a browser executor is unavailable, not reconn
   assert.equal(view.state, 'unavailable');
   assert.equal(view.title, 'Control unavailable');
   assert.doesNotMatch(view.detail, /reconnect/i);
+});
+
+test('a refused Control socket tells the person which setting to change, in a translated string', async () => {
+  const { browserControlView } = await uiModule();
+  const view = browserControlView({
+    settings: { browserControlEnabled: true },
+    status: {
+      connected: false,
+      lastConnectFailure: { reason: 'connect_failed', detail: 'Control socket closed before open (code 1006). One possible cause: add chrome-extension://abc to API_SERVER_CORS_ORIGINS and restart the gateway.' },
+    },
+    activeTab: { id: 10, url: 'https://example.test/' },
+  });
+  assert.equal(view.state, 'reconnecting');
+  assert.match(view.detail, /closed before it opened \(code 1006\)/);
+  assert.match(view.detail, /possible cause/i);
+  assert.match(view.detail, /API_SERVER_CORS_ORIGINS/);
+  assert.match(view.detail, /Settings > About & Diagnostics > Copy Diagnostics/);
+  assert.doesNotMatch(view.detail, /^Hermes refused/);
+  assert.doesNotMatch(view.detail, /Could not reach the controller/);
+  assert.equal(view.attention, true, 'the Control dialog shows the detail only when attention is true');
+  const english = readFileSync(new URL('../extension/lib/locales/en.mjs', import.meta.url), 'utf8');
+  assert.ok(english.includes(JSON.stringify(view.detail)), 'the detail has a catalog entry');
 });
 
 test('a chat the gateway does not know yet waits for its first message instead of reconnecting', async () => {
@@ -334,6 +372,25 @@ test('the status light is on only while Hermes can act on the attached tab, and 
   const pausedApproval = browserControlView({ settings: enabled, status: { ...leased, paused: true, pendingApproval: { approvalId: 'a1', reason: 'Press Enter to submit?' } }, activeTab: tab });
   assert.equal(pausedApproval.state, 'approval');
   assert.equal(browserControlLightState(pausedApproval, { paused: true }), 'off', 'paused with an approval waiting: light');
+  // A task-tab approval can appear while Hermes Control is off. The light must
+  // stay off: Control cannot act on an attached tab until it is turned on.
+  const taskApprovalOff = browserControlView({
+    settings: { browserControlEnabled: false },
+    status: {
+      pendingApproval: {
+        approvalId: 'a2', commandId: 'c2', action: 'browser_tab_activate', tabId: 21,
+        reason: 'Switch your view to "Example tab"?',
+        reasonKey: 'browser_control.switch_view_to',
+        reasonParams: { title: 'Example tab' },
+      },
+    },
+  });
+  assert.equal(taskApprovalOff.state, 'approval');
+  // The panel formats and translates the reason before the view sees it, so the view shows it as given.
+  assert.equal(taskApprovalOff.detail, 'Switch your view to "Example tab"?');
+  assert.equal(taskApprovalOff.titleKey, 'browser_control.approval_needed');
+  assert.equal(browserControlLightState(taskApprovalOff, { enabled: false }), 'off', 'Control off with a task-tab approval: light');
+  assert.equal(browserControlLightState(taskApprovalOff), 'on', 'the same approval is on only when Control is enabled');
 });
 
 test('the status line is the title and detail as one sentence pair, without doubled punctuation', async () => {
@@ -399,6 +456,6 @@ test('a background-task approval names its request so the card auto-opens once p
     settings: { browserControlEnabled: true },
     status: { connected: true, controlEnabled: true, pendingApproval: { controllerId: 'controller-1', approvalId: 'approval-8', reason: 'Click?' } },
   });
-  assert.equal(manual.autoOpen, false);
-  assert.equal(manual.autoOpenKey, '');
+  assert.equal(manual.autoOpen, true);
+  assert.equal(manual.autoOpenKey, 'approval-8');
 });

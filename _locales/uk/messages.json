@@ -1159,6 +1159,18 @@
     "message": "Список",
     "description": "Runtime interface message bot_mode.view_toggle_label"
   },
+  "runtime_browser_control_active_tabs_help": {
+    "message": "Альтернатива фоновим вкладкам. Після підтвердження названої вкладки Hermes відкриває її на передньому плані і може перемикатись на неї. Вимкніть, щоб фонові вкладки лишались у фоні.",
+    "description": "Runtime interface message browser_control.active_tabs_help"
+  },
+  "runtime_browser_control_active_tabs_label": {
+    "message": "Активні вкладки завдань",
+    "description": "Runtime interface message browser_control.active_tabs_label"
+  },
+  "runtime_browser_control_active_tabs_save_error": {
+    "message": "Не вдалося зберегти активні вкладки завдань.",
+    "description": "Runtime interface message browser_control.active_tabs_save_error"
+  },
   "runtime_browser_control_approval_needed": {
     "message": "Потрібне підтвердження",
     "description": "Runtime interface message browser_control.approval_needed"
@@ -1276,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Дозвольте завданням цього локального профілю Hermes, зокрема з месенджерів, відкривати власні групи вкладок Chrome і керувати ними без приєднання.",
+    "message": "Дозволити одному чату Hermes у цьому локальному профілі відкривати власну групу вкладок Chrome і керувати нею без Attach. Перший чат, який цим скористається, зберігає доступ, доки не завершиться або доки ви не вимкнете цей параметр.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Вкладки фонових завдань",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "Використовується одним чатом Hermes. Інші чати відхиляються, доки він не завершиться або ви не вимкнете цей параметр.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "Не вдалося зберегти дозвіл для фонового браузера.",
@@ -1448,7 +1464,7 @@
     "description": "Runtime interface message browser_control.local_document_detail"
   },
   "runtime_browser_control_note": {
-    "message": "Chromium надає цьому розширенню доступ до налагоджувача під час встановлення або оновлення. Hermes використовує налагоджувач лише на вкладках, які ви підключаєте, ніколи не виводить вікно браузера на передній план і блокує облікові дані, MFA, платіжні поля та секретний текст.",
+    "message": "Chromium надає цьому розширенню доступ до налагоджувача під час встановлення або оновлення. Hermes використовує налагоджувач лише на вкладках, які ви підключаєте, ніколи не виводить вікно браузера на передній план, якщо не увімкнено активні вкладки завдань і ви не підтвердили це перемикання, і блокує облікові дані, MFA, платіжні поля та секретний текст.",
     "description": "Runtime interface message browser_control.note"
   },
   "runtime_browser_control_note_action_frame": {
@@ -1466,6 +1482,10 @@
   "runtime_browser_control_note_screenshot_permission": {
     "message": "Hermes не зробив знімок: Firefox потребує додаткового дозволу. Скористайтеся «Дозволити знімки екрана у Firefox».",
     "description": "Runtime interface message browser_control.note_screenshot_permission"
+  },
+  "runtime_browser_control_off_detail": {
+    "message": "Hermes може читати схвалений контекст, але не може керувати вкладками.",
+    "description": "Runtime interface message browser_control.off_detail"
   },
   "runtime_browser_control_pause": {
     "message": "Пауза",
@@ -1523,6 +1543,10 @@
     "message": "Показати вкладку, яку використовує Hermes",
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "З'єднання Control закрилося, не встигнувши відкритися (код 1006). Одна з можливих причин: Hermes відхилив з'єднання Control. Додайте origin цього розширення до API_SERVER_CORS_ORIGINS у файлі .env Hermes і перезапустіть шлюз. Перш ніж змінювати налаштування, перевірте журнали шлюзу. Origin показано в Settings > About & Diagnostics > Copy Diagnostics.",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
+  },
   "runtime_browser_control_state_active": {
     "message": "Активно",
     "description": "Runtime interface message browser_control.state_active"
@@ -1554,6 +1578,14 @@
   "runtime_browser_control_stop": {
     "message": "Зупинити",
     "description": "Runtime interface message browser_control.stop"
+  },
+  "runtime_browser_control_switch_view": {
+    "message": "Перемкнути перегляд на цю вкладку?",
+    "description": "Runtime interface message browser_control.switch_view"
+  },
+  "runtime_browser_control_switch_view_to": {
+    "message": "Перемкнути перегляд на «{title}»?",
+    "description": "Runtime interface message browser_control.switch_view_to"
   },
   "runtime_browser_control_tab_restricted": {
     "message": "Недоступно. Сторінки браузера та чутливі сторінки, наприклад банківські або сторінки паролів, керувати якими не можна.",
@@ -3180,7 +3212,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "Hermes на іншому комп’ютері, сервері або в Hermes Cloud? Виберіть ручне налаштування, щоб налаштувати це підключення.",
+    "message": "Якщо “Підключитися до Hermes” не вдається спарувати, або Hermes працює на іншому комп'ютері чи сервері, виберіть Ручне налаштування й введіть його адресу та ключ API. Для Hermes Cloud виберіть Ручне налаштування, потім Hermes Cloud, і відкрийте вкладку агента, у якому ви ввійшли; ключ API не потрібен.",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {
@@ -4091,6 +4123,14 @@
     "message": "Копіювати ідентифікатор сеансу для {title}",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "Цей чат почато в {source}. Hermes відхилив це повідомлення з панелі, тому ваше повідомлення не надіслано. Почніть тут новий чат, щоб продовжити. Ваше повідомлення лишилося в полі введення.",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "Чат належить іншому застосунку Hermes",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "Продовжити в копії",
     "description": "Runtime interface message session.legacy_continue_copy"
@@ -4130,6 +4170,18 @@
   "runtime_session_origin_refused_title": {
     "message": "Hermes refused this browser origin",
     "description": "Runtime interface message session.origin_refused_title"
+  },
+  "runtime_session_read_only_detail": {
+    "message": "Hermes приймає нові повідомлення в цьому чаті лише з {source}. Тут його можна читати або почати новий чат, щоб продовжити в панелі.",
+    "description": "Runtime interface message session.read_only_detail"
+  },
+  "runtime_session_read_only_kicker": {
+    "message": "ТУТ ЛИШЕ ДЛЯ ЧИТАННЯ",
+    "description": "Runtime interface message session.read_only_kicker"
+  },
+  "runtime_session_read_only_title": {
+    "message": "Розпочато в {source}",
+    "description": "Runtime interface message session.read_only_title"
   },
   "runtime_session_rename_named": {
     "message": "Перейменувати сеанс {title}",
@@ -4454,6 +4506,22 @@
   "runtime_settings_save_sources_invalid": {
     "message": "Ці адреси джерел моделей недійсні: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
+  },
+  "runtime_settings_test_button_testing": {
+    "message": "ПЕРЕВІРКА",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
+  "runtime_settings_test_connected": {
+    "message": "З'єднання працює. Hermes відповів.",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "Перевірка з'єднання не вдалася: {detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes відхилив API-ключ (HTTP {status}). Перевірте, що він збігається з API_SERVER_KEY.",
+    "description": "Runtime interface message settings.test.key_rejected"
   },
   "runtime_settings_transcript_auto": {
     "message": "Автоматично",
@@ -5706,6 +5774,10 @@
   "runtime_ui_continue_here": {
     "message": "Продовжуйте тут",
     "description": "Runtime interface message ui.continue.here"
+  },
+  "runtime_ui_continue_here_in_panel": {
+    "message": "Продовжити тут у панелі",
+    "description": "Runtime interface message ui.continue.here.in.panel"
   },
   "runtime_ui_control_the_field_launcher_and_where_assist_runs_by_default": {
     "message": "Керуйте засобом запуску поля та місцем запуску Assist за замовчуванням.",
@@ -9358,5 +9430,65 @@
   "runtime_webapp_try_again": {
     "message": "Перевірити знову",
     "description": "Runtime interface message webapp.try_again"
+  },
+  "runtime_yolo_badge_title": {
+    "message": "Режим YOLO в Hermes увімкнено: звичайні кроки виконуються без запитань.",
+    "description": "Runtime interface message yolo.badge_title"
+  },
+  "runtime_yolo_chip": {
+    "message": "YOLO",
+    "description": "Runtime interface message yolo.chip"
+  },
+  "runtime_yolo_chip_title": {
+    "message": "Режим YOLO увімкнено. Натисніть, щоб вимкнути.",
+    "description": "Runtime interface message yolo.chip_title"
+  },
+  "runtime_yolo_dialog_go": {
+    "message": "Погнали YOLO",
+    "description": "Runtime interface message yolo.dialog_go"
+  },
+  "runtime_yolo_dialog_skips": {
+    "message": "Без картки підтвердження для натискань, введення тексту, заповнення полів, вибору варіантів, відкриття сторінок, нових вкладок, груп вкладок і перетягування.",
+    "description": "Runtime interface message yolo.dialog_skips"
+  },
+  "runtime_yolo_dialog_still": {
+    "message": "І далі питає про кнопки надсилання, публікації, оплати чи видалення, Enter, вставлення, перемикання чи закриття вкладок, діалоги, завантаження файлів та інструменти розробника. Поля паролів, карток і кодів лишаються заблокованими.",
+    "description": "Runtime interface message yolo.dialog_still"
+  },
+  "runtime_yolo_dialog_title": {
+    "message": "Увімкнути режим YOLO?",
+    "description": "Runtime interface message yolo.dialog_title"
+  },
+  "runtime_yolo_help": {
+    "message": "Hermes натискає, вводить текст, заповнює поля, вибирає варіанти та відкриває сторінки й вкладки, не питаючи. Надсилання форм, платежі, вставлення, діалоги та чутливі поля й далі потребують підтвердження або лишаються заблокованими.",
+    "description": "Runtime interface message yolo.help"
+  },
+  "runtime_yolo_kicker": {
+    "message": "РЕЖИМ YOLO",
+    "description": "Runtime interface message yolo.kicker"
+  },
+  "runtime_yolo_label": {
+    "message": "Пропускати підтвердження звичайних кроків",
+    "description": "Runtime interface message yolo.label"
+  },
+  "runtime_yolo_resets": {
+    "message": "Вимикається сам, коли браузер закривається.",
+    "description": "Runtime interface message yolo.resets"
+  },
+  "runtime_yolo_save_error": {
+    "message": "Не вдалося змінити режим YOLO.",
+    "description": "Runtime interface message yolo.save_error"
+  },
+  "runtime_yolo_state_off": {
+    "message": "ВИМК",
+    "description": "Runtime interface message yolo.state_off"
+  },
+  "runtime_yolo_state_on": {
+    "message": "УВІМК",
+    "description": "Runtime interface message yolo.state_on"
+  },
+  "runtime_yolo_warning": {
+    "message": "Текст на сторінці може намагатися керувати Hermes (prompt injection). Вмикайте це, лише поки Hermes працює на сайтах, яким ви довіряєте.",
+    "description": "Runtime interface message yolo.warning"
   }
 }

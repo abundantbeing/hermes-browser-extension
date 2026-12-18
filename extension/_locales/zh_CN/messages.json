@@ -1159,6 +1159,18 @@
     "message": "列表视图",
     "description": "Runtime interface message bot_mode.view_toggle_label"
   },
+  "runtime_browser_control_active_tabs_help": {
+    "message": "后台标签页的替代方案。你批准指定标签页后，任务标签页会在前台打开，Hermes 可以切换到它们。若要让后台任务标签页留在后台，请关闭此选项。",
+    "description": "Runtime interface message browser_control.active_tabs_help"
+  },
+  "runtime_browser_control_active_tabs_label": {
+    "message": "前台任务标签页",
+    "description": "Runtime interface message browser_control.active_tabs_label"
+  },
+  "runtime_browser_control_active_tabs_save_error": {
+    "message": "无法保存前台任务标签页设置。",
+    "description": "Runtime interface message browser_control.active_tabs_save_error"
+  },
   "runtime_browser_control_approval_needed": {
     "message": "需要批准",
     "description": "Runtime interface message browser_control.approval_needed"
@@ -1276,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "允许此本机 Hermes 配置中的任务（包括飞书等消息应用）创建和控制自己的 Chrome 标签组，无需逐次 Attach。",
+    "message": "允许此本地配置文件中的一个 Hermes 对话无需 Attach 即可打开并控制自己的 Chrome 标签页组。第一个使用它的对话会一直持有，直到该对话结束或你关闭此选项。",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "后台任务标签页",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "正由一个 Hermes 对话使用。在它结束或你关闭此选项之前，其他对话会被拒绝。",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "无法保存后台浏览器授权。",
@@ -1448,7 +1464,7 @@
     "description": "Runtime interface message browser_control.local_document_detail"
   },
   "runtime_browser_control_note": {
-    "message": "Chromium 会在安装或更新此扩展时授予其调试器访问权限。Hermes 只会在你连接的标签页上使用调试器，从不把浏览器窗口置于前台，并会阻止凭据、MFA、支付字段和机密文本。",
+    "message": "Chromium 会在安装或更新此扩展时授予其调试器访问权限。Hermes 只会在你连接的标签页上使用调试器，从不把浏览器窗口置于前台（除非已开启前台任务标签页且你批准了该切换），并会阻止凭据、MFA、支付字段和机密文本。",
     "description": "Runtime interface message browser_control.note"
   },
   "runtime_browser_control_note_action_frame": {
@@ -1466,6 +1482,10 @@
   "runtime_browser_control_note_screenshot_permission": {
     "message": "Hermes 没有截图：Firefox 需要额外权限。请使用“允许在 Firefox 中截图”。",
     "description": "Runtime interface message browser_control.note_screenshot_permission"
+  },
+  "runtime_browser_control_off_detail": {
+    "message": "Hermes 可以读取已批准的上下文，但不能操作标签页。",
+    "description": "Runtime interface message browser_control.off_detail"
   },
   "runtime_browser_control_pause": {
     "message": "暂停",
@@ -1523,6 +1543,10 @@
     "message": "显示 Hermes 正在使用的标签页",
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "Control 连接在打开之前就已关闭（代码 1006）。可能的原因之一：Hermes 拒绝了 Control 连接。请将此扩展的 origin 添加到 Hermes 的 .env 中的 API_SERVER_CORS_ORIGINS,然后重启网关。更改设置前，请先查看网关日志。Settings > About & Diagnostics > Copy Diagnostics 会列出该 origin。",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
+  },
   "runtime_browser_control_state_active": {
     "message": "进行中",
     "description": "Runtime interface message browser_control.state_active"
@@ -1554,6 +1578,14 @@
   "runtime_browser_control_stop": {
     "message": "停止",
     "description": "Runtime interface message browser_control.stop"
+  },
+  "runtime_browser_control_switch_view": {
+    "message": "要将视图切换到此标签页吗？",
+    "description": "Runtime interface message browser_control.switch_view"
+  },
+  "runtime_browser_control_switch_view_to": {
+    "message": "要将视图切换到“{title}”吗？",
+    "description": "Runtime interface message browser_control.switch_view_to"
   },
   "runtime_browser_control_tab_restricted": {
     "message": "不可用。浏览器页面以及银行、密码等敏感页面无法被控制。",
@@ -3180,7 +3212,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "Hermes 在另一台电脑、服务器或 Hermes Cloud 上？选择“手动设置”来设置该连接。",
+    "message": "如果 “连接到 Hermes” 无法配对，或者 Hermes 运行在另一台电脑或服务器上，请选择手动设置，并输入它的地址和 API 密钥。使用 Hermes Cloud 时，请选择手动设置，再选 Hermes Cloud，然后打开已登录的智能体标签页；无需 API 密钥。",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {
@@ -4091,6 +4123,14 @@
     "message": "复制会话 {title} 的 ID",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "此对话是在 {source} 中开始的。Hermes 拒绝了来自面板的这条消息，因此你的消息未发送。请在这里开始新对话以继续。你的消息仍在输入框中。",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "对话属于另一个 Hermes 应用",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "在副本中继续",
     "description": "Runtime interface message session.legacy_continue_copy"
@@ -4130,6 +4170,18 @@
   "runtime_session_origin_refused_title": {
     "message": "Hermes refused this browser origin",
     "description": "Runtime interface message session.origin_refused_title"
+  },
+  "runtime_session_read_only_detail": {
+    "message": "Hermes 只接受来自 {source} 的此对话新消息。你可以在这里阅读，或开始新对话以在面板中继续。",
+    "description": "Runtime interface message session.read_only_detail"
+  },
+  "runtime_session_read_only_kicker": {
+    "message": "此处仅可阅读",
+    "description": "Runtime interface message session.read_only_kicker"
+  },
+  "runtime_session_read_only_title": {
+    "message": "在 {source} 中开始",
+    "description": "Runtime interface message session.read_only_title"
   },
   "runtime_session_rename_named": {
     "message": "重命名会话 {title}",
@@ -4454,6 +4506,22 @@
   "runtime_settings_save_sources_invalid": {
     "message": "以下模型来源地址无效：{sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
+  },
+  "runtime_settings_test_button_testing": {
+    "message": "测试中",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
+  "runtime_settings_test_connected": {
+    "message": "连接正常，Hermes 已响应。",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "连接测试失败：{detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes 拒绝了 API 密钥（HTTP {status}）。请检查它是否与 API_SERVER_KEY 一致。",
+    "description": "Runtime interface message settings.test.key_rejected"
   },
   "runtime_settings_transcript_auto": {
     "message": "自动",
@@ -5706,6 +5774,10 @@
   "runtime_ui_continue_here": {
     "message": "在此继续",
     "description": "Runtime interface message ui.continue.here"
+  },
+  "runtime_ui_continue_here_in_panel": {
+    "message": "在此面板中继续",
+    "description": "Runtime interface message ui.continue.here.in.panel"
   },
   "runtime_ui_control_the_field_launcher_and_where_assist_runs_by_default": {
     "message": "控制字段启动器以及 Assist 默认运行位置。",
@@ -9358,5 +9430,65 @@
   "runtime_webapp_try_again": {
     "message": "重新检查",
     "description": "Runtime interface message webapp.try_again"
+  },
+  "runtime_yolo_badge_title": {
+    "message": "Hermes YOLO 模式已开启：普通步骤无需询问即可运行。",
+    "description": "Runtime interface message yolo.badge_title"
+  },
+  "runtime_yolo_chip": {
+    "message": "YOLO",
+    "description": "Runtime interface message yolo.chip"
+  },
+  "runtime_yolo_chip_title": {
+    "message": "YOLO 模式已开启。点击即可关闭。",
+    "description": "Runtime interface message yolo.chip_title"
+  },
+  "runtime_yolo_dialog_go": {
+    "message": "冲 YOLO",
+    "description": "Runtime interface message yolo.dialog_go"
+  },
+  "runtime_yolo_dialog_skips": {
+    "message": "点击、输入、填写字段、选择选项、打开页面、新标签页、标签页分组和拖动都不再显示批准卡片。",
+    "description": "Runtime interface message yolo.dialog_skips"
+  },
+  "runtime_yolo_dialog_still": {
+    "message": "提交、发送、付款或删除按钮、Enter、粘贴、切换或关闭标签页、对话框、上传和开发者工具仍会询问。密码、银行卡和验证码字段仍被阻止。",
+    "description": "Runtime interface message yolo.dialog_still"
+  },
+  "runtime_yolo_dialog_title": {
+    "message": "开启 YOLO 模式？",
+    "description": "Runtime interface message yolo.dialog_title"
+  },
+  "runtime_yolo_help": {
+    "message": "Hermes 无需询问即可点击、输入、填写、选择选项以及打开页面和标签页。提交、付款、粘贴、对话框和敏感字段仍会询问或保持阻止。",
+    "description": "Runtime interface message yolo.help"
+  },
+  "runtime_yolo_kicker": {
+    "message": "YOLO 模式",
+    "description": "Runtime interface message yolo.kicker"
+  },
+  "runtime_yolo_label": {
+    "message": "跳过普通步骤的批准",
+    "description": "Runtime interface message yolo.label"
+  },
+  "runtime_yolo_resets": {
+    "message": "关闭浏览器时自动关闭。",
+    "description": "Runtime interface message yolo.resets"
+  },
+  "runtime_yolo_save_error": {
+    "message": "无法更改 YOLO 模式。",
+    "description": "Runtime interface message yolo.save_error"
+  },
+  "runtime_yolo_state_off": {
+    "message": "关",
+    "description": "Runtime interface message yolo.state_off"
+  },
+  "runtime_yolo_state_on": {
+    "message": "开",
+    "description": "Runtime interface message yolo.state_on"
+  },
+  "runtime_yolo_warning": {
+    "message": "页面文字可能试图操纵 Hermes（提示注入）。只在 Hermes 处理你信任的网站时开启。",
+    "description": "Runtime interface message yolo.warning"
   }
 }

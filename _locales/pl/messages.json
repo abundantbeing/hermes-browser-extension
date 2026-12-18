@@ -1159,6 +1159,18 @@
     "message": "Widok listy",
     "description": "Runtime interface message bot_mode.view_toggle_label"
   },
+  "runtime_browser_control_active_tabs_help": {
+    "message": "Alternatywa dla kart w tle. Po zatwierdzeniu wskazanej karty karty zadań otwierają się na pierwszym planie, a Hermes może na nie przełączać. Pozostaw wyłączone, aby karty zadań w tle zostały w tle.",
+    "description": "Runtime interface message browser_control.active_tabs_help"
+  },
+  "runtime_browser_control_active_tabs_label": {
+    "message": "Aktywne karty zadań",
+    "description": "Runtime interface message browser_control.active_tabs_label"
+  },
+  "runtime_browser_control_active_tabs_save_error": {
+    "message": "Nie udało się zapisać aktywnych kart zadań.",
+    "description": "Runtime interface message browser_control.active_tabs_save_error"
+  },
   "runtime_browser_control_approval_needed": {
     "message": "Wymagana akceptacja",
     "description": "Runtime interface message browser_control.approval_needed"
@@ -1276,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Zezwól zadaniom tego lokalnego profilu Hermes, w tym zadaniom z komunikatorów, otwierać i obsługiwać własne grupy kart Chrome bez dołączania.",
+    "message": "Pozwól jednemu czatowi Hermes w tym lokalnym profilu otwierać i obsługiwać własną grupę kart Chrome bez Attach. Pierwszy czat, który z tego skorzysta, zachowuje to do swojego zakończenia lub do wyłączenia tej opcji.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Karty zadań w tle",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "Używane przez jeden czat Hermes. Inne czaty są odrzucane, dopóki się nie zakończy lub nie wyłączysz tej opcji.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "Nie udało się zapisać uprawnienia do pracy przeglądarki w tle.",
@@ -1448,7 +1464,7 @@
     "description": "Runtime interface message browser_control.local_document_detail"
   },
   "runtime_browser_control_note": {
-    "message": "Chromium przyznaje temu rozszerzeniu dostęp do debuggera podczas instalacji lub aktualizacji. Hermes używa debuggera tylko na kartach, które podłączysz, nigdy nie przenosi okna przeglądarki na pierwszy plan i blokuje dane logowania, kody MFA, pola płatności oraz tekst poufny.",
+    "message": "Chromium przyznaje temu rozszerzeniu dostęp do debuggera podczas instalacji lub aktualizacji. Hermes używa debuggera tylko na kartach, które podłączysz, nigdy nie przenosi okna przeglądarki na pierwszy plan, chyba że aktywne karty zadań są włączone i zatwierdzisz to przełączenie i blokuje dane logowania, kody MFA, pola płatności oraz tekst poufny.",
     "description": "Runtime interface message browser_control.note"
   },
   "runtime_browser_control_note_action_frame": {
@@ -1466,6 +1482,10 @@
   "runtime_browser_control_note_screenshot_permission": {
     "message": "Hermes nie zrobił zrzutu ekranu: Firefox wymaga dodatkowego uprawnienia. Użyj opcji Zezwól na zrzuty ekranu w przeglądarce Firefox.",
     "description": "Runtime interface message browser_control.note_screenshot_permission"
+  },
+  "runtime_browser_control_off_detail": {
+    "message": "Hermes może odczytać zatwierdzony kontekst, ale nie może sterować kartami.",
+    "description": "Runtime interface message browser_control.off_detail"
   },
   "runtime_browser_control_pause": {
     "message": "Wstrzymaj",
@@ -1523,6 +1543,10 @@
     "message": "Pokaż kartę, której używa Hermes",
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "Połączenie Control zostało zamknięte, zanim zostało otwarte (kod 1006). Jedna z możliwych przyczyn: Hermes odrzucił połączenie Control. Dodaj origin tego rozszerzenia do API_SERVER_CORS_ORIGINS w pliku .env Hermesa i uruchom bramę ponownie. Sprawdź logi bramy, zanim zmienisz ustawienie. Settings > About & Diagnostics > Copy Diagnostics pokazuje ten origin.",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
+  },
   "runtime_browser_control_state_active": {
     "message": "Aktywne",
     "description": "Runtime interface message browser_control.state_active"
@@ -1554,6 +1578,14 @@
   "runtime_browser_control_stop": {
     "message": "Zatrzymaj",
     "description": "Runtime interface message browser_control.stop"
+  },
+  "runtime_browser_control_switch_view": {
+    "message": "Przełączyć widok na tę kartę?",
+    "description": "Runtime interface message browser_control.switch_view"
+  },
+  "runtime_browser_control_switch_view_to": {
+    "message": "Przełączyć widok na „{title}”?",
+    "description": "Runtime interface message browser_control.switch_view_to"
   },
   "runtime_browser_control_tab_restricted": {
     "message": "Niedostępne. Stron przeglądarki i stron wrażliwych, takich jak strony bankowe lub haseł, nie można sterować.",
@@ -3180,7 +3212,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "Hermes na innym komputerze, serwerze lub w Hermes Cloud? Wybierz konfigurację ręczną, aby skonfigurować to połączenie.",
+    "message": "Jeśli “Połącz się z Hermes” nie może się sparować albo Hermes działa na innym komputerze lub serwerze, wybierz Konfiguracja ręczna i wpisz jego adres oraz klucz API. W przypadku Hermes Cloud wybierz Konfiguracja ręczna, potem Hermes Cloud, i otwórz kartę zalogowanego agenta; klucz API nie jest potrzebny.",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {
@@ -4091,6 +4123,14 @@
     "message": "Skopiuj identyfikator sesji dla {title}",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "Ten czat rozpoczęto w {source}. Hermes odrzucił tę wiadomość z panelu, więc Twoja wiadomość nie została wysłana. Rozpocznij tutaj nowy czat, aby kontynuować. Twoja wiadomość nadal jest w polu.",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "Czat należy do innej aplikacji Hermes",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "Kontynuuj w kopii",
     "description": "Runtime interface message session.legacy_continue_copy"
@@ -4130,6 +4170,18 @@
   "runtime_session_origin_refused_title": {
     "message": "Hermes refused this browser origin",
     "description": "Runtime interface message session.origin_refused_title"
+  },
+  "runtime_session_read_only_detail": {
+    "message": "Hermes przyjmuje nowe wiadomości w tym czacie tylko z {source}. Możesz go tu czytać albo zacząć nowy czat, aby kontynuować w panelu.",
+    "description": "Runtime interface message session.read_only_detail"
+  },
+  "runtime_session_read_only_kicker": {
+    "message": "TU TYLKO DO ODCZYTU",
+    "description": "Runtime interface message session.read_only_kicker"
+  },
+  "runtime_session_read_only_title": {
+    "message": "Rozpoczęty w {source}",
+    "description": "Runtime interface message session.read_only_title"
   },
   "runtime_session_rename_named": {
     "message": "Zmień nazwę sesji {title}",
@@ -4454,6 +4506,22 @@
   "runtime_settings_save_sources_invalid": {
     "message": "Te adresy źródeł modeli są nieprawidłowe: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
+  },
+  "runtime_settings_test_button_testing": {
+    "message": "TESTOWANIE",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
+  "runtime_settings_test_connected": {
+    "message": "Połączenie działa. Hermes odpowiedział.",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "Test połączenia nie powiódł się: {detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes odrzucił klucz API (HTTP {status}). Sprawdź, czy zgadza się z API_SERVER_KEY.",
+    "description": "Runtime interface message settings.test.key_rejected"
   },
   "runtime_settings_transcript_auto": {
     "message": "Automatycznie",
@@ -5706,6 +5774,10 @@
   "runtime_ui_continue_here": {
     "message": "Kontynuuj tutaj",
     "description": "Runtime interface message ui.continue.here"
+  },
+  "runtime_ui_continue_here_in_panel": {
+    "message": "Kontynuuj tutaj w panelu",
+    "description": "Runtime interface message ui.continue.here.in.panel"
   },
   "runtime_ui_control_the_field_launcher_and_where_assist_runs_by_default": {
     "message": "Kontroluj program uruchamiający pole i miejsce, w którym domyślnie działa Assist.",
@@ -9358,5 +9430,65 @@
   "runtime_webapp_try_again": {
     "message": "Sprawdź ponownie",
     "description": "Runtime interface message webapp.try_again"
+  },
+  "runtime_yolo_badge_title": {
+    "message": "Tryb YOLO w Hermes jest włączony: zwykłe kroki działają bez pytania.",
+    "description": "Runtime interface message yolo.badge_title"
+  },
+  "runtime_yolo_chip": {
+    "message": "YOLO",
+    "description": "Runtime interface message yolo.chip"
+  },
+  "runtime_yolo_chip_title": {
+    "message": "Tryb YOLO jest włączony. Kliknij, aby go wyłączyć.",
+    "description": "Runtime interface message yolo.chip_title"
+  },
+  "runtime_yolo_dialog_go": {
+    "message": "Lecimy YOLO",
+    "description": "Runtime interface message yolo.dialog_go"
+  },
+  "runtime_yolo_dialog_skips": {
+    "message": "Bez karty zatwierdzenia dla kliknięć, pisania, wypełniania pól, wybierania opcji, otwierania stron, nowych kart, grup kart i przeciągania.",
+    "description": "Runtime interface message yolo.dialog_skips"
+  },
+  "runtime_yolo_dialog_still": {
+    "message": "Nadal pyta o przyciski zatwierdzania, wysyłania, płacenia lub usuwania, Enter, wklejanie, przełączanie lub zamykanie kart, okna dialogowe, przesyłanie plików i narzędzia deweloperskie. Pola haseł, kart i kodów pozostają zablokowane.",
+    "description": "Runtime interface message yolo.dialog_still"
+  },
+  "runtime_yolo_dialog_title": {
+    "message": "Włączyć tryb YOLO?",
+    "description": "Runtime interface message yolo.dialog_title"
+  },
+  "runtime_yolo_help": {
+    "message": "Hermes klika, pisze, wypełnia, wybiera opcje oraz otwiera strony i karty bez pytania. Wysyłanie formularzy, płatności, wklejanie, okna dialogowe i wrażliwe pola nadal pytają lub pozostają zablokowane.",
+    "description": "Runtime interface message yolo.help"
+  },
+  "runtime_yolo_kicker": {
+    "message": "TRYB YOLO",
+    "description": "Runtime interface message yolo.kicker"
+  },
+  "runtime_yolo_label": {
+    "message": "Pomijaj zatwierdzanie zwykłych kroków",
+    "description": "Runtime interface message yolo.label"
+  },
+  "runtime_yolo_resets": {
+    "message": "Wyłącza się sam po zamknięciu przeglądarki.",
+    "description": "Runtime interface message yolo.resets"
+  },
+  "runtime_yolo_save_error": {
+    "message": "Nie udało się zmienić trybu YOLO.",
+    "description": "Runtime interface message yolo.save_error"
+  },
+  "runtime_yolo_state_off": {
+    "message": "WYŁ.",
+    "description": "Runtime interface message yolo.state_off"
+  },
+  "runtime_yolo_state_on": {
+    "message": "WŁ.",
+    "description": "Runtime interface message yolo.state_on"
+  },
+  "runtime_yolo_warning": {
+    "message": "Tekst na stronie może próbować sterować Hermes (prompt injection). Włączaj to tylko wtedy, gdy Hermes działa na zaufanych stronach.",
+    "description": "Runtime interface message yolo.warning"
   }
 }

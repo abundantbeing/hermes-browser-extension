@@ -71,6 +71,7 @@
     browser_tabs: 'Checking tabs',
     browser_type: 'Typing',
   });
+  let youtubeTranscriptCache = null;
   let pickModeActive = false;
   let pickPurpose = 'context';
   let pickTheme = null;
@@ -359,8 +360,10 @@
     return null;
   }
 
-  function captionTracks() {
+  function captionTracks(videoId = '') {
     const response = youtubePlayerResponse();
+    const loaded = response?.videoDetails?.videoId || '';
+    if (videoId && loaded && loaded !== videoId) return [];
     return response?.captions?.playerCaptionsTracklistRenderer?.captionTracks || [];
   }
 
@@ -374,18 +377,22 @@
 
   function parseTimedTextXml(xml = '') {
     const doc = new DOMParser().parseFromString(String(xml || ''), 'text/xml');
-    return Array.from(doc.querySelectorAll('text'))
-      .map((node) => ({
-        start: Number(node.getAttribute('start') || 0),
-        duration: Number(node.getAttribute('dur') || 0),
-        text: (node.textContent || '').replace(/\s+/g, ' ').trim(),
-      }))
-      .filter((segment) => segment.text);
+    const segment = (node, start, duration, scale) => ({
+      start: Number(node.getAttribute(start) || 0) / scale,
+      duration: Number(node.getAttribute(duration) || 0) / scale,
+      text: (node.textContent || '').replace(/\s+/g, ' ').trim(),
+    });
+    const srv1 = Array.from(doc.querySelectorAll('text'))
+      .map((node) => segment(node, 'start', 'dur', 1))
+      .filter((item) => item.text);
+    if (srv1.length) return srv1;
+    return Array.from(doc.querySelectorAll('p[t]'))
+      .map((node) => segment(node, 't', 'd', 1000))
+      .filter((item) => item.text);
   }
 
-  async function collectYoutubeTranscript() {
-    const tracks = captionTracks();
-    const track = pickCaptionTrack(tracks);
+  async function fetchCaptionTrack(videoId) {
+    const track = pickCaptionTrack(captionTracks(videoId));
     if (!track?.baseUrl) return { ok: false, reason: 'no_caption_tracks', source: 'page-dom' };
     const url = new URL(track.baseUrl);
     if (!url.searchParams.has('fmt')) url.searchParams.set('fmt', 'srv3');
@@ -404,6 +411,57 @@
       text: segments.map((segment) => segment.text).join('\n'),
       segments,
     };
+  }
+
+  async function readTranscriptPanel() {
+    const reader = globalThis.HermesYoutubeTranscriptPage?.readPanel;
+    if (typeof reader !== 'function') return { ok: false, reason: 'transcript_reader_unavailable', source: 'page-transcript' };
+    return reader(document);
+  }
+
+  function currentYoutubeVideoId() {
+    try {
+      const url = new URL(location.href);
+      const fromQuery = url.searchParams.get('v');
+      if (fromQuery) return fromQuery;
+      const match = url.pathname.match(/^\/(?:shorts|live|embed)\/([^/?#]+)/);
+      return match ? match[1] : '';
+    } catch (_error) {
+      return '';
+    }
+  }
+
+  function stillOnYoutubeVideo(videoId) {
+    const current = currentYoutubeVideoId();
+    return !videoId || !current || current === videoId;
+  }
+
+  async function youtubeTranscriptCaptureAllowed() {
+    const refresh = globalThis.hermesRefreshPageScriptPolicy;
+    if (typeof refresh === 'function' && !(await refresh().catch(() => false))) return false;
+    return pageContextCaptureAllowedForCurrentLocation() && !pageContextCaptureUrlBlocked();
+  }
+
+  async function collectYoutubeTranscript(videoId = '') {
+    if (!stillOnYoutubeVideo(videoId)) return { ok: false, reason: 'video_changed', source: 'page-dom' };
+    if (videoId && youtubeTranscriptCache?.videoId === videoId) return youtubeTranscriptCache.result;
+    const failures = [];
+    for (const [attempt, source] of [[fetchCaptionTrack, 'page-dom'], [readTranscriptPanel, 'page-transcript']]) {
+      let result;
+      try {
+        result = await attempt(videoId);
+      } catch (error) {
+        result = { ok: false, reason: error?.message || String(error), source };
+      }
+      if (!stillOnYoutubeVideo(videoId)) return { ok: false, reason: 'video_changed', source };
+      if (result?.ok && result.segments?.length) {
+        const transcript = { ...result, text: result.text || result.segments.map((segment) => segment.text).join('\n') };
+        if (videoId) youtubeTranscriptCache = { videoId, result: transcript };
+        return transcript;
+      }
+      failures.push(`${result?.source || source}:${result?.reason || 'unavailable'}`);
+    }
+    return { ok: false, reason: failures.join('; '), source: 'page-dom' };
   }
 
   function ensurePickStyles() {
@@ -688,7 +746,10 @@
       return true;
     }
     if (message?.type === 'HERMES_GET_YOUTUBE_TRANSCRIPT_DOM') {
-      collectYoutubeTranscript()
+      youtubeTranscriptCaptureAllowed()
+        .then((allowed) => (allowed
+          ? collectYoutubeTranscript(typeof message.videoId === 'string' ? message.videoId : '')
+          : { ok: false, reason: 'page_context_capture_refused', source: 'page-dom' }))
         .then(sendResponse)
         .catch((error) => sendResponse({ ok: false, reason: error?.message || String(error), source: 'page-dom' }));
       return true;

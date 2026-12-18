@@ -1159,6 +1159,18 @@
     "message": "عرض القائمة",
     "description": "Runtime interface message bot_mode.view_toggle_label"
   },
+  "runtime_browser_control_active_tabs_help": {
+    "message": "بديل عن علامات تبويب المهام في الخلفية. بعد موافقتك على التبويب المحدد، تُفتح علامات تبويب المهام في الواجهة ويمكن لـ Hermes التبديل إليها. أبقِ هذا الخيار مغلقًا لإبقاء علامات تبويب المهام في الخلفية.",
+    "description": "Runtime interface message browser_control.active_tabs_help"
+  },
+  "runtime_browser_control_active_tabs_label": {
+    "message": "علامات تبويب المهام النشطة",
+    "description": "Runtime interface message browser_control.active_tabs_label"
+  },
+  "runtime_browser_control_active_tabs_save_error": {
+    "message": "تعذر حفظ علامات تبويب المهام النشطة.",
+    "description": "Runtime interface message browser_control.active_tabs_save_error"
+  },
   "runtime_browser_control_approval_needed": {
     "message": "مطلوب الموافقة",
     "description": "Runtime interface message browser_control.approval_needed"
@@ -1276,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "اسمح لمهام ملف Hermes المحلي، بما فيها مهام تطبيقات المراسلة، بفتح مجموعات علامات تبويب Chrome الخاصة بها والتحكم فيها دون إرفاق.",
+    "message": "اسمح لمحادثة Hermes واحدة على هذا الملف الشخصي المحلي بفتح مجموعة علامات تبويب Chrome خاصة بها والتحكم فيها دون Attach. تحتفظ بها أول محادثة تستخدمها حتى تنتهي تلك المحادثة أو توقف هذا الخيار.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "علامات تبويب المهام في الخلفية",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "قيد الاستخدام بواسطة محادثة Hermes واحدة. تُرفض المحادثات الأخرى حتى تنتهي أو توقف هذا الخيار.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "تعذر حفظ إذن المتصفح في الخلفية.",
@@ -1448,7 +1464,7 @@
     "description": "Runtime interface message browser_control.local_document_detail"
   },
   "runtime_browser_control_note": {
-    "message": "يمنح Chromium هذه الإضافة وصول المصحح عند تثبيتها أو تحديثها. يستخدم Hermes المصحح فقط على التبويبات التي ترفقها، ولا يُحضر نافذة المتصفح إلى الواجهة أبدًا، ويحظر بيانات الاعتماد ورموز MFA وحقول الدفع والنصوص السرية.",
+    "message": "يمنح Chromium هذه الإضافة وصول المصحح عند تثبيتها أو تحديثها. يستخدم Hermes المصحح فقط على التبويبات التي ترفقها، ولا يُحضر نافذة المتصفح إلى الواجهة أبدًا إلا إذا كانت علامات تبويب المهام النشطة مفعّلة ووافقت على ذلك التبديل، ويحظر بيانات الاعتماد ورموز MFA وحقول الدفع والنصوص السرية.",
     "description": "Runtime interface message browser_control.note"
   },
   "runtime_browser_control_note_action_frame": {
@@ -1466,6 +1482,10 @@
   "runtime_browser_control_note_screenshot_permission": {
     "message": "لم يلتقط Hermes الصورة: يحتاج Firefox إلى إذن إضافي. استخدم «السماح بلقطات الشاشة في Firefox».",
     "description": "Runtime interface message browser_control.note_screenshot_permission"
+  },
+  "runtime_browser_control_off_detail": {
+    "message": "يمكن لـ Hermes قراءة السياق المعتمد، لكنه لا يستطيع تشغيل علامات التبويب.",
+    "description": "Runtime interface message browser_control.off_detail"
   },
   "runtime_browser_control_pause": {
     "message": "إيقاف مؤقت",
@@ -1523,6 +1543,10 @@
     "message": "عرض علامة التبويب التي يستخدمها Hermes",
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "أُغلق اتصال Control قبل أن يُفتح (الرمز 1006). أحد الأسباب المحتملة: رفض Hermes اتصال التحكم. أضف أصل هذا الامتداد إلى API_SERVER_CORS_ORIGINS في ملف .env الخاص بـ Hermes ثم أعد تشغيل البوابة. تحقق من سجلات البوابة قبل تغيير الإعداد. يعرض Settings > About & Diagnostics > Copy Diagnostics هذا الأصل.",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
+  },
   "runtime_browser_control_state_active": {
     "message": "نشط",
     "description": "Runtime interface message browser_control.state_active"
@@ -1554,6 +1578,14 @@
   "runtime_browser_control_stop": {
     "message": "إيقاف",
     "description": "Runtime interface message browser_control.stop"
+  },
+  "runtime_browser_control_switch_view": {
+    "message": "هل تريد تبديل العرض إلى علامة التبويب هذه؟",
+    "description": "Runtime interface message browser_control.switch_view"
+  },
+  "runtime_browser_control_switch_view_to": {
+    "message": "هل تريد تبديل العرض إلى \"{title}\"؟",
+    "description": "Runtime interface message browser_control.switch_view_to"
   },
   "runtime_browser_control_tab_restricted": {
     "message": "غير متاح. لا يمكن التحكم في صفحات المتصفح والصفحات الحساسة، مثل صفحات الخدمات المصرفية أو كلمات المرور.",
@@ -3180,7 +3212,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "هل يعمل Hermes على جهاز آخر أو خادم أو Hermes Cloud؟ اختر الإعداد اليدوي لإعداد هذا الاتصال.",
+    "message": "إذا تعذّر الاقتران عبر “تواصل مع Hermes”، أو كان Hermes يعمل على جهاز كمبيوتر آخر أو خادم، فاختر الإعداد اليدوي وأدخل عنوانه ومفتاح API. أما Hermes Cloud، فاختر الإعداد اليدوي ثم Hermes Cloud، وافتح علامة تبويب الوكيل الذي سجّلت الدخول إليه؛ لا حاجة إلى مفتاح API.",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {
@@ -4091,6 +4123,14 @@
     "message": "نسخ معرّف الجلسة لـ {title}",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "بدأت هذه المحادثة في {source}. رفض Hermes هذه الرسالة من اللوحة، لذلك لم تُرسل رسالتك. ابدأ محادثة جديدة هنا للمتابعة. رسالتك ما زالت في المربع.",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "المحادثة تابعة لتطبيق Hermes آخر",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "المتابعة في نسخة",
     "description": "Runtime interface message session.legacy_continue_copy"
@@ -4130,6 +4170,18 @@
   "runtime_session_origin_refused_title": {
     "message": "Hermes refused this browser origin",
     "description": "Runtime interface message session.origin_refused_title"
+  },
+  "runtime_session_read_only_detail": {
+    "message": "يستقبل Hermes الرسائل الجديدة في هذه المحادثة من {source} فقط. يمكنك قراءتها هنا، أو بدء محادثة جديدة للمتابعة في اللوحة.",
+    "description": "Runtime interface message session.read_only_detail"
+  },
+  "runtime_session_read_only_kicker": {
+    "message": "للقراءة فقط هنا",
+    "description": "Runtime interface message session.read_only_kicker"
+  },
+  "runtime_session_read_only_title": {
+    "message": "بدأت في {source}",
+    "description": "Runtime interface message session.read_only_title"
   },
   "runtime_session_rename_named": {
     "message": "إعادة تسمية الجلسة {title}",
@@ -4454,6 +4506,22 @@
   "runtime_settings_save_sources_invalid": {
     "message": "عناوين مصادر النماذج هذه غير صالحة: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
+  },
+  "runtime_settings_test_button_testing": {
+    "message": "جارٍ الاختبار",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
+  "runtime_settings_test_connected": {
+    "message": "الاتصال يعمل. ردّ Hermes.",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "فشل اختبار الاتصال: {detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
+  "runtime_settings_test_key_rejected": {
+    "message": "رفض Hermes مفتاح API ‏(HTTP {status}). تأكد من أنه يطابق API_SERVER_KEY.",
+    "description": "Runtime interface message settings.test.key_rejected"
   },
   "runtime_settings_transcript_auto": {
     "message": "تلقائي",
@@ -5706,6 +5774,10 @@
   "runtime_ui_continue_here": {
     "message": "استمر هنا",
     "description": "Runtime interface message ui.continue.here"
+  },
+  "runtime_ui_continue_here_in_panel": {
+    "message": "تابع هنا في اللوحة",
+    "description": "Runtime interface message ui.continue.here.in.panel"
   },
   "runtime_ui_control_the_field_launcher_and_where_assist_runs_by_default": {
     "message": "تحكم في مشغّل الحقل ومكان تشغيل Assist افتراضيًا.",
@@ -9358,5 +9430,65 @@
   "runtime_webapp_try_again": {
     "message": "تحقّق مرة أخرى",
     "description": "Runtime interface message webapp.try_again"
+  },
+  "runtime_yolo_badge_title": {
+    "message": "وضع YOLO في Hermes قيد التشغيل: تعمل الخطوات العادية دون سؤال.",
+    "description": "Runtime interface message yolo.badge_title"
+  },
+  "runtime_yolo_chip": {
+    "message": "YOLO",
+    "description": "Runtime interface message yolo.chip"
+  },
+  "runtime_yolo_chip_title": {
+    "message": "وضع YOLO قيد التشغيل. انقر لإيقافه.",
+    "description": "Runtime interface message yolo.chip_title"
+  },
+  "runtime_yolo_dialog_go": {
+    "message": "انطلق YOLO",
+    "description": "Runtime interface message yolo.dialog_go"
+  },
+  "runtime_yolo_dialog_skips": {
+    "message": "لا بطاقة موافقة للنقرات والكتابة وملء الحقول واختيار الخيارات وفتح الصفحات وعلامات التبويب الجديدة ومجموعات علامات التبويب والسحب.",
+    "description": "Runtime interface message yolo.dialog_skips"
+  },
+  "runtime_yolo_dialog_still": {
+    "message": "لا يزال يسأل عن أزرار الإرسال والنشر والدفع والحذف، وEnter، واللصق، وتبديل علامات التبويب أو إغلاقها، ومربعات الحوار، والرفع، وأدوات المطوّرين. تبقى حقول كلمات المرور والبطاقات والرموز محظورة.",
+    "description": "Runtime interface message yolo.dialog_still"
+  },
+  "runtime_yolo_dialog_title": {
+    "message": "هل تريد تشغيل وضع YOLO؟",
+    "description": "Runtime interface message yolo.dialog_title"
+  },
+  "runtime_yolo_help": {
+    "message": "ينقر Hermes ويكتب ويملأ الحقول ويختار الخيارات ويفتح الصفحات وعلامات التبويب دون أن يسأل. لا يزال الإرسال والمدفوعات واللصق ومربعات الحوار والحقول الحساسة تطلب الموافقة أو تبقى محظورة.",
+    "description": "Runtime interface message yolo.help"
+  },
+  "runtime_yolo_kicker": {
+    "message": "وضع YOLO",
+    "description": "Runtime interface message yolo.kicker"
+  },
+  "runtime_yolo_label": {
+    "message": "تخطَّ الموافقات للخطوات العادية",
+    "description": "Runtime interface message yolo.label"
+  },
+  "runtime_yolo_resets": {
+    "message": "يتوقف تلقائيًا عند إغلاق المتصفح.",
+    "description": "Runtime interface message yolo.resets"
+  },
+  "runtime_yolo_save_error": {
+    "message": "تعذّر تغيير وضع YOLO.",
+    "description": "Runtime interface message yolo.save_error"
+  },
+  "runtime_yolo_state_off": {
+    "message": "إيقاف",
+    "description": "Runtime interface message yolo.state_off"
+  },
+  "runtime_yolo_state_on": {
+    "message": "تشغيل",
+    "description": "Runtime interface message yolo.state_on"
+  },
+  "runtime_yolo_warning": {
+    "message": "قد يحاول نص الصفحة توجيه Hermes (حقن الأوامر). فعّل هذا فقط أثناء عمل Hermes على مواقع تثق بها.",
+    "description": "Runtime interface message yolo.warning"
   }
 }

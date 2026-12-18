@@ -148,6 +148,14 @@ export default [
           message: 'document.activeElement stops at a shadow root host: follow shadowRoot.activeElement down to the field.',
         },
         {
+          selector: 'FunctionDeclaration[id.name="foreignAppSessionSource"] Identifier[name="BOT_CHAT_TITLE"]',
+          message: 'A chat another Hermes app owns is refused whatever its title: the Bot Chat title only guards forking, so keep it out of foreignAppSessionSource.',
+        },
+        {
+          selector: 'FunctionDeclaration[id.name=/Recovery$/] CallExpression[callee.name="beginHermesBrowserDraft"]',
+          message: 'A recovery offer opens a new chat through startFreshBrowserDraft, which leaves Bot Mode first; a draft opened directly hides behind the bot.',
+        },
+        {
           selector: 'CallExpression[callee.name="apiFetch"] > TemplateLiteral[quasis.1.value.raw="/model"]:not(FunctionDeclaration[id.name="requestSessionModelLock"] *)',
           message: 'Write a session model lock only through requestSessionModelLock, which leaves chats another Hermes app owns untouched.',
         },
@@ -162,6 +170,10 @@ export default [
         {
           selector: 'FunctionDeclaration[id.name="executeNativeBrowserCommand"] CallExpression[callee.name="beginHermesBrowserDraft"]:not(IfStatement[test.callee.name="isBotModeEngaged"] > BlockStatement.alternate *)',
           message: 'A command that opens a new chat must check isBotModeEngaged() first and offer openBotModeLeaveDialog(); a draft opened directly hides behind the bot.',
+        },
+        {
+          selector: 'CallExpression[callee.name="chooseOpenSessionTransport"] > ObjectExpression:not(:has(> Property[key.name="ownedByAnotherApp"]))',
+          message: 'Pass ownedByAnotherApp: a chat Hermes Desktop, the TUI or the CLI started can only be continued over the Hermes Web socket.',
         },
       ],
     },

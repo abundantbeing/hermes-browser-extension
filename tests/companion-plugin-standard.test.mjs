@@ -58,7 +58,7 @@ print(json.dumps(recorded))
 `);
   const recorded = JSON.parse(out.trim().split('\n').pop());
   assert.equal(recorded.tools.length, 27);
-  assert.deepEqual(recorded.hooks, ['pre_llm_call', 'pre_tool_call', 'post_tool_call']);
+  assert.deepEqual(recorded.hooks, ['pre_llm_call', 'pre_tool_call', 'post_tool_call', 'on_session_finalize', 'on_session_reset', 'on_session_delete']);
   assert.deepEqual(recorded.skills, ['hermes-browser-extension']);
 });
 
@@ -73,7 +73,7 @@ test('the manifest declares exactly the tools and hooks register() registers', (
   registeredTools.push(...controlTools);
   assert.equal(declaredTools.length, 27);
   assert.deepEqual([...declaredTools].sort(), [...registeredTools].sort());
-  for (const hook of ['pre_llm_call', 'pre_tool_call', 'post_tool_call']) {
+  for (const hook of ['pre_llm_call', 'pre_tool_call', 'post_tool_call', 'on_session_finalize', 'on_session_reset', 'on_session_delete']) {
     assert.match(manifest, new RegExp(`^ {2}- ${hook}$`, 'm'), hook);
     assert.match(init, new RegExp(`register_hook\\("${hook}"`), hook);
   }

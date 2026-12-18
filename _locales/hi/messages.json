@@ -1159,6 +1159,18 @@
     "message": "सूची दृश्य",
     "description": "Runtime interface message bot_mode.view_toggle_label"
   },
+  "runtime_browser_control_active_tabs_help": {
+    "message": "पृष्ठभूमि टैब का विकल्प। आपके द्वारा नामित टैब स्वीकृत करने के बाद, कार्य टैब आगे खुलते हैं और Hermes उन पर स्विच कर सकता है। पृष्ठभूमि कार्य टैब को पीछे रखने के लिए इसे बंद रखें।",
+    "description": "Runtime interface message browser_control.active_tabs_help"
+  },
+  "runtime_browser_control_active_tabs_label": {
+    "message": "सक्रिय कार्य टैब",
+    "description": "Runtime interface message browser_control.active_tabs_label"
+  },
+  "runtime_browser_control_active_tabs_save_error": {
+    "message": "सक्रिय कार्य टैब सहेजे नहीं जा सके।",
+    "description": "Runtime interface message browser_control.active_tabs_save_error"
+  },
   "runtime_browser_control_approval_needed": {
     "message": "अनुमोदन आवश्यक",
     "description": "Runtime interface message browser_control.approval_needed"
@@ -1276,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "इस स्थानीय Hermes प्रोफ़ाइल के कार्यों को, मैसेजिंग ऐप वाले कार्यों सहित, बिना अटैच किए अपने Chrome टैब समूह खोलने और नियंत्रित करने दें।",
+    "message": "इस स्थानीय प्रोफ़ाइल पर एक Hermes चैट को Attach के बिना अपना Chrome टैब समूह खोलने और नियंत्रित करने दें। इसे सबसे पहले इस्तेमाल करने वाली चैट इसे तब तक रखती है जब तक वह चैट समाप्त न हो या आप इसे बंद न करें।",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "पृष्ठभूमि कार्य टैब",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "एक Hermes चैट द्वारा उपयोग में। जब तक वह समाप्त न हो या आप इसे बंद न करें, अन्य चैट अस्वीकार की जाती हैं।",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "पृष्ठभूमि ब्राउज़र की अनुमति सहेजी नहीं जा सकी।",
@@ -1448,7 +1464,7 @@
     "description": "Runtime interface message browser_control.local_document_detail"
   },
   "runtime_browser_control_note": {
-    "message": "Chromium इस एक्सटेंशन को इंस्टॉल या अपडेट होने पर डीबगर एक्सेस देता है। Hermes डीबगर का उपयोग केवल उन टैब पर करता है जिन्हें आप जोड़ते हैं, कभी ब्राउज़र विंडो को सामने नहीं लाता, और क्रेडेंशियल, MFA, भुगतान फ़ील्ड और गोपनीय टेक्स्ट को ब्लॉक करता है।",
+    "message": "Chromium इस एक्सटेंशन को इंस्टॉल या अपडेट होने पर डीबगर एक्सेस देता है। Hermes डीबगर का उपयोग केवल उन टैब पर करता है जिन्हें आप जोड़ते हैं, कभी ब्राउज़र विंडो को सामने नहीं लाता, जब तक सक्रिय कार्य टैब चालू न हों और आप उस स्विच को स्वीकृत न करें, और क्रेडेंशियल, MFA, भुगतान फ़ील्ड और गोपनीय टेक्स्ट को ब्लॉक करता है।",
     "description": "Runtime interface message browser_control.note"
   },
   "runtime_browser_control_note_action_frame": {
@@ -1466,6 +1482,10 @@
   "runtime_browser_control_note_screenshot_permission": {
     "message": "Hermes ने स्क्रीनशॉट नहीं लिया: Firefox को अतिरिक्त अनुमति चाहिए। Firefox में स्क्रीनशॉट की अनुमति दें का उपयोग करें।",
     "description": "Runtime interface message browser_control.note_screenshot_permission"
+  },
+  "runtime_browser_control_off_detail": {
+    "message": "Hermes स्वीकृत संदर्भ पढ़ सकता है, लेकिन टैब संचालित नहीं कर सकता।",
+    "description": "Runtime interface message browser_control.off_detail"
   },
   "runtime_browser_control_pause": {
     "message": "विराम दें",
@@ -1523,6 +1543,10 @@
     "message": "वह टैब दिखाएँ जिसका Hermes उपयोग कर रहा है",
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "Control कनेक्शन खुलने से पहले ही बंद हो गया (कोड 1006)। एक संभावित कारण: Hermes ने Control कनेक्शन अस्वीकार कर दिया। इस एक्सटेंशन का origin Hermes की .env में API_SERVER_CORS_ORIGINS में जोड़ें और गेटवे को पुनः आरंभ करें। सेटिंग बदलने से पहले गेटवे लॉग देखें। Settings > About & Diagnostics > Copy Diagnostics में यह origin दिखता है।",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
+  },
   "runtime_browser_control_state_active": {
     "message": "सक्रिय",
     "description": "Runtime interface message browser_control.state_active"
@@ -1554,6 +1578,14 @@
   "runtime_browser_control_stop": {
     "message": "रोकें",
     "description": "Runtime interface message browser_control.stop"
+  },
+  "runtime_browser_control_switch_view": {
+    "message": "इस टैब पर अपना दृश्य बदलें?",
+    "description": "Runtime interface message browser_control.switch_view"
+  },
+  "runtime_browser_control_switch_view_to": {
+    "message": "अपना दृश्य \"{title}\" पर बदलें?",
+    "description": "Runtime interface message browser_control.switch_view_to"
   },
   "runtime_browser_control_tab_restricted": {
     "message": "उपलब्ध नहीं है। ब्राउज़र पेज और संवेदनशील पेज, जैसे बैंकिंग या पासवर्ड पेज, नियंत्रित नहीं किए जा सकते।",
@@ -3180,7 +3212,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "Hermes किसी दूसरे कंप्यूटर, सर्वर या Hermes Cloud पर है? वह कनेक्शन सेट करने के लिए मैनुअल सेटअप चुनें।",
+    "message": "अगर “Hermes से कनेक्ट करें” पेयर नहीं हो पाता, या Hermes किसी दूसरे कंप्यूटर या सर्वर पर चलता है, तो मैन्युअल सेटअप चुनें और उसका पता व API कुंजी दर्ज करें। Hermes Cloud के लिए मैन्युअल सेटअप चुनें, फिर Hermes Cloud, और साइन-इन किए हुए एजेंट का टैब खोलें; API कुंजी की ज़रूरत नहीं है।",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {
@@ -4091,6 +4123,14 @@
     "message": "{title} के लिए सत्र आईडी कॉपी करें",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "यह चैट {source} में शुरू हुई थी। Hermes ने पैनल से यह संदेश अस्वीकार कर दिया, इसलिए आपका संदेश नहीं भेजा गया। आगे बढ़ने के लिए यहाँ नई चैट शुरू करें। आपका संदेश अभी भी बॉक्स में है।",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "चैट किसी दूसरे Hermes ऐप की है",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "प्रति में जारी रखें",
     "description": "Runtime interface message session.legacy_continue_copy"
@@ -4130,6 +4170,18 @@
   "runtime_session_origin_refused_title": {
     "message": "Hermes refused this browser origin",
     "description": "Runtime interface message session.origin_refused_title"
+  },
+  "runtime_session_read_only_detail": {
+    "message": "Hermes इस चैट में नए संदेश केवल {source} से लेता है। आप इसे यहाँ पढ़ सकते हैं, या पैनल में आगे बढ़ने के लिए नई चैट शुरू कर सकते हैं।",
+    "description": "Runtime interface message session.read_only_detail"
+  },
+  "runtime_session_read_only_kicker": {
+    "message": "यहाँ केवल पढ़ने के लिए",
+    "description": "Runtime interface message session.read_only_kicker"
+  },
+  "runtime_session_read_only_title": {
+    "message": "{source} में शुरू हुई",
+    "description": "Runtime interface message session.read_only_title"
   },
   "runtime_session_rename_named": {
     "message": "सत्र {title} का नाम बदलें",
@@ -4454,6 +4506,22 @@
   "runtime_settings_save_sources_invalid": {
     "message": "ये मॉडल स्रोत पते मान्य नहीं हैं: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
+  },
+  "runtime_settings_test_button_testing": {
+    "message": "जाँच हो रही है",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
+  "runtime_settings_test_connected": {
+    "message": "कनेक्शन काम कर रहा है। Hermes ने जवाब दिया।",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "कनेक्शन टेस्ट विफल रहा: {detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes ने API कुंजी अस्वीकार कर दी (HTTP {status})। जाँचें कि यह API_SERVER_KEY से मेल खाती है।",
+    "description": "Runtime interface message settings.test.key_rejected"
   },
   "runtime_settings_transcript_auto": {
     "message": "स्वचालित",
@@ -5706,6 +5774,10 @@
   "runtime_ui_continue_here": {
     "message": "यहां जारी रखें",
     "description": "Runtime interface message ui.continue.here"
+  },
+  "runtime_ui_continue_here_in_panel": {
+    "message": "यहाँ पैनल में जारी रखें",
+    "description": "Runtime interface message ui.continue.here.in.panel"
   },
   "runtime_ui_control_the_field_launcher_and_where_assist_runs_by_default": {
     "message": "फ़ील्ड लॉन्चर को नियंत्रित करें और जहां असिस्ट डिफ़ॉल्ट रूप से चलता है।",
@@ -9358,5 +9430,65 @@
   "runtime_webapp_try_again": {
     "message": "फिर से जाँचें",
     "description": "Runtime interface message webapp.try_again"
+  },
+  "runtime_yolo_badge_title": {
+    "message": "Hermes YOLO मोड चालू है: सामान्य चरण बिना पूछे चलते हैं।",
+    "description": "Runtime interface message yolo.badge_title"
+  },
+  "runtime_yolo_chip": {
+    "message": "YOLO",
+    "description": "Runtime interface message yolo.chip"
+  },
+  "runtime_yolo_chip_title": {
+    "message": "YOLO मोड चालू है। बंद करने के लिए क्लिक करें।",
+    "description": "Runtime interface message yolo.chip_title"
+  },
+  "runtime_yolo_dialog_go": {
+    "message": "YOLO चालू करें",
+    "description": "Runtime interface message yolo.dialog_go"
+  },
+  "runtime_yolo_dialog_skips": {
+    "message": "क्लिक, टाइपिंग, फ़ील्ड भरने, विकल्प चुनने, पेज खोलने, नए टैब, टैब समूह और ड्रैग के लिए कोई मंज़ूरी कार्ड नहीं।",
+    "description": "Runtime interface message yolo.dialog_skips"
+  },
+  "runtime_yolo_dialog_still": {
+    "message": "सबमिट, भेजें, भुगतान या हटाएँ बटन, Enter, पेस्ट, टैब बदलने या बंद करने, डायलॉग, अपलोड और डेवलपर टूल के लिए अब भी पूछता है। पासवर्ड, कार्ड और कोड फ़ील्ड ब्लॉक रहते हैं।",
+    "description": "Runtime interface message yolo.dialog_still"
+  },
+  "runtime_yolo_dialog_title": {
+    "message": "YOLO मोड चालू करें?",
+    "description": "Runtime interface message yolo.dialog_title"
+  },
+  "runtime_yolo_help": {
+    "message": "Hermes बिना पूछे क्लिक करता है, टाइप करता है, फ़ील्ड भरता है, विकल्प चुनता है और पेज व टैब खोलता है। सबमिट, भुगतान, पेस्ट, डायलॉग और संवेदनशील फ़ील्ड अब भी पूछते हैं या ब्लॉक रहते हैं।",
+    "description": "Runtime interface message yolo.help"
+  },
+  "runtime_yolo_kicker": {
+    "message": "YOLO मोड",
+    "description": "Runtime interface message yolo.kicker"
+  },
+  "runtime_yolo_label": {
+    "message": "सामान्य चरणों के लिए मंज़ूरी छोड़ें",
+    "description": "Runtime interface message yolo.label"
+  },
+  "runtime_yolo_resets": {
+    "message": "ब्राउज़र बंद होने पर अपने-आप बंद हो जाता है।",
+    "description": "Runtime interface message yolo.resets"
+  },
+  "runtime_yolo_save_error": {
+    "message": "YOLO मोड बदला नहीं जा सका।",
+    "description": "Runtime interface message yolo.save_error"
+  },
+  "runtime_yolo_state_off": {
+    "message": "बंद",
+    "description": "Runtime interface message yolo.state_off"
+  },
+  "runtime_yolo_state_on": {
+    "message": "चालू",
+    "description": "Runtime interface message yolo.state_on"
+  },
+  "runtime_yolo_warning": {
+    "message": "पेज का टेक्स्ट Hermes को भटकाने की कोशिश कर सकता है (प्रॉम्प्ट इंजेक्शन)। इसे तभी चालू करें जब Hermes भरोसेमंद साइटों पर काम कर रहा हो।",
+    "description": "Runtime interface message yolo.warning"
   }
 }
