@@ -233,3 +233,43 @@ test('the first transcript request waits for a page script that is still being i
   assert.equal(closed.ok, false);
   assert.equal(closed.reason, 'Tab was closed');
 });
+
+test('the reader finds both transcript segment shapes in YouTube markup with a real selector engine', async () => {
+  const { parseHTML } = await import('linkedom');
+  const { document } = parseHTML(`<!doctype html><html><body>
+    <ytd-video-description-transcript-section-renderer>
+      <div id="primary-button"><ytd-button-renderer><button aria-label="Show transcript">Show transcript</button></ytd-button-renderer></div>
+    </ytd-video-description-transcript-section-renderer>
+    <ytd-engagement-panel-section-list-renderer target-id="engagement-panel-searchable-transcript" visibility="ENGAGEMENT_PANEL_VISIBILITY_HIDDEN">
+      <div id="header"><div id="visibility-button"><ytd-button-renderer><button aria-label="Close transcript"></button></ytd-button-renderer></div></div>
+      <div id="segments-container"></div>
+    </ytd-engagement-panel-section-list-renderer>
+  </body></html>`);
+  const container = document.querySelector('#segments-container');
+  const panel = document.querySelector('ytd-engagement-panel-section-list-renderer');
+  document.querySelector('ytd-video-description-transcript-section-renderer button').addEventListener('click', () => {
+    panel.setAttribute('visibility', 'ENGAGEMENT_PANEL_VISIBILITY_EXPANDED');
+    container.innerHTML = `
+      <ytd-transcript-segment-renderer class="style-scope ytd-transcript-segment-list-renderer">
+        <div class="segment style-scope ytd-transcript-segment-renderer" role="button">
+          <div class="segment-start-offset style-scope ytd-transcript-segment-renderer">
+            <div class="segment-timestamp style-scope ytd-transcript-segment-renderer"> 0:04 </div>
+          </div>
+          <yt-formatted-string class="segment-text style-scope ytd-transcript-segment-renderer">Hello   there</yt-formatted-string>
+        </div>
+      </ytd-transcript-segment-renderer>
+      <transcript-segment-view-model class="ytwTranscriptSegmentViewModelHost">
+        <div class="ytwTranscriptSegmentViewModelTimestamp">1:02</div>
+        <span class="yt-core-attributed-string ytwTranscriptSegmentViewModelSegmentText" role="text">Second shape</span>
+      </transcript-segment-view-model>`;
+  });
+  let closed = 0;
+  document.querySelector('#visibility-button button').addEventListener('click', () => { closed += 1; });
+  const result = await readYoutubeTranscriptPanel(document, { sleep: async () => {}, waitMs: 1_000 });
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.segments, [
+    { start: 4, duration: 0, text: 'Hello there' },
+    { start: 62, duration: 0, text: 'Second shape' },
+  ]);
+  assert.equal(closed, 1, 'the panel the reader opened is closed again');
+});
