@@ -374,6 +374,7 @@ test('an empty authoritative roster hides the stale active-profile indicator but
     hydrateBotModeRemoteAvatar() {},
     groupRuntimeMembers: () => [],
     closeProfileSwitchMenu: () => { closedMenus.count += 1; },
+    renderAgentMenuTrigger: () => {},
   };
   vm.createContext(context);
   vm.runInContext(`${indicatorSource}\nthis.run = renderActiveProfileIndicator;`, context);

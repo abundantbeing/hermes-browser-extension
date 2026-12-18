@@ -7,8 +7,8 @@ const html = read('extension/sidepanel.html');
 const css = read('extension/sidepanel.css');
 const js = read('extension/sidepanel.js');
 
-// The field holds the model chip, the context ring and the mic. The action row
-// holds Commands beside Hermes Control and Ask Hermes.
+// The field holds the model chip, the context ring and the mic. The old action
+// row stays only as a hidden holder; Commands and Hermes Control are in the + menu.
 const fieldStart = html.indexOf('<div class="composer-input-wrap"');
 const actionsStart = html.indexOf('<div class="composer-actions">');
 const field = html.slice(fieldStart, actionsStart);
@@ -39,15 +39,20 @@ test('the model chip shows the short name and keeps effort in its accessible nam
   assert.match(chip, /<strong id="currentModelEffort" class="sr-only"/, 'effort is read by screen readers but not drawn on the chip');
 });
 
-test('Commands is an icon button beside Hermes Control, with its popup anchored to the row', () => {
+test('Commands sits beside Hermes Control in the + menu, with its popup outside the dock', () => {
   const commands = html.match(/<button id="commandMenuButton"[\s\S]*?<\/button>/)?.[0] || '';
+  const toolsStart = html.indexOf('<div class="attach-tools"');
+  const tools = html.slice(toolsStart, html.indexOf('</section>', toolsStart));
+  assert.ok(toolsStart > 0 && html.lastIndexOf('id="attachMenu"', toolsStart) > 0, 'the tools group is inside the + menu');
   assert.match(commands, /class="composer-commands-button"/);
   assert.match(commands, /data-icon="terminal"/);
-  assert.match(actions, /<span class="composer-commands">\s*<button id="commandMenuButton"[\s\S]*?<\/span>/);
+  assert.match(commands, /class="attach-tool-label" data-i18n="attach_tools\.commands">Commands</);
+  assert.match(tools, /<span class="composer-commands">\s*<button id="commandMenuButton"[\s\S]*?<\/span>/);
+  assert.doesNotMatch(actions, /id="commandMenuButton"|id="browserControlMenuButton"/, 'nothing but the hidden legacy row sits under the composer');
   // The popup itself lives in the shell, outside the dock, so the dock's backdrop filter cannot clip or re-anchor it.
   assert.match(html, /<\/footer>\s*<section id="skillMenu"[\s\S]*?<section id="quickMoreMenu"[\s\S]*?<\/main>/);
   assert.ok(
-    actions.indexOf('id="commandMenuButton"') < actions.indexOf('id="browserControlMenuButton"'),
+    tools.indexOf('id="commandMenuButton"') < tools.indexOf('id="browserControlMenuButton"'),
     'Commands sits directly before Hermes Control',
   );
 });
