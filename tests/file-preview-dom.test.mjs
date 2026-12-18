@@ -83,3 +83,21 @@ test('a PDF opens in the panel in a frame, typed as a PDF', async () => {
   assert.equal(frame.getAttribute('src'), 'blob:x');
   assert.equal(frame.title, 'report.pdf');
 });
+
+test('a note that comes with the loaded file shows above it', async () => {
+  const dom = new JSDOM('<!doctype html><html><body></body></html>');
+  const { document, Blob } = dom.window;
+  globalThis.Blob = Blob;
+  const preview = createFilePreview({
+    documentRef: document,
+    plan: artifactActionPlan('/tmp/notes.txt', { readable: true }),
+    mode: 'text',
+    load: async () => ({ blob: new Blob(['the saved part']), notice: 'The original file is no longer on this device.' }),
+  });
+  document.body.append(preview.element);
+  assert.equal(await preview.ready, 'ready');
+  const body = preview.element.querySelector('.file-preview-body');
+  assert.equal(body.querySelector('.file-preview-note').textContent, 'The original file is no longer on this device.');
+  assert.ok(body.querySelector('.file-preview-note').compareDocumentPosition(body.querySelector('.file-preview-text')) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
+  assert.equal(body.querySelector('.file-preview-text').textContent, 'the saved part');
+});

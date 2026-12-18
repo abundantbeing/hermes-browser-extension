@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import vm from 'node:vm';
 
 const sidepanel = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
 const manifest = JSON.parse(readFileSync(new URL('../extension/manifest.json', import.meta.url), 'utf8'));
@@ -12,7 +13,8 @@ test('Preview on a file card opens the in-panel sheet with the four file actions
 });
 
 test('only one preview is open at a time', () => {
-  assert.match(sidepanel, /async function openArtifactPreview\(plan\) \{\s*activeFilePreview\?\.close\(\);/);
+  assert.match(sidepanel, /async function openArtifactPreview\(plan\) \{\s*const request = \+\+filePreviewRequest;\s*activeFilePreview\?\.close\(\);/);
+  assert.match(sidepanel, /async function openUserFilePreview\(item\) \{\s*const request = \+\+filePreviewRequest;\s*activeFilePreview\?\.close\(\);/);
 });
 
 test('split view tiles this window and the file window with the windows API, and falls back to a tab', () => {
@@ -38,4 +40,82 @@ test('a file you sent opens in the same preview, from the chat and from the comp
   assert.match(sidepanel, /label\.addEventListener\('click', \(\) => \{ void openUserFilePreview\(attachment\)/);
   assert.match(sidepanel, /openTab: \(\) => openBlob\(openArtifactUrlInTab\),\s*split: \(\) => openBlob\(openUrlInSplitView\),\s*save: \(\) => downloadUserFileAttachment\(item\),/);
   assert.doesNotMatch(sidepanel, /openUserFileAttachment\(/);
+});
+
+function previewFunction(name) {
+  const start = sidepanel.indexOf(`async function ${name}(`);
+  assert.ok(start >= 0, `${name} exists`);
+  return sidepanel.slice(start, sidepanel.indexOf('\n}\n', start) + 2);
+}
+
+function previewHarness({ blob = null } = {}) {
+  const probes = [];
+  const sheets = [];
+  const context = {
+    activeFilePreview: null,
+    filePreviewRequest: 0,
+    probeArtifactReadable: () => new Promise((resolve) => probes.push(resolve)),
+    readUserFileAttachment: async () => { if (!blob) throw new Error('gone'); return { blob }; },
+    artifactActionPlan: (name) => ({ name, kind: 'text', source: name }),
+    artifactPreviewMode: () => 'text',
+    filePreviewLabels: () => ({}),
+    loadArtifactPreviewBytes: async () => ({}),
+    renderMarkdownSafe: (value) => value,
+    sanitizeHtml: (value) => value,
+    openArtifactCardInBrowser() {}, openArtifactInSplitView() {}, openArtifactCardOnComputer() {}, saveArtifactCardFile() {},
+    openArtifactUrlInTab() {}, openUrlInSplitView() {}, downloadUserFileAttachment() {}, scheduleArtifactBlobRevoke() {},
+    t: (key) => key,
+    Blob,
+    URL,
+    console,
+    document: { body: { append() {} } },
+    createFilePreview: (options) => {
+      const sheet = { options, open: true, ready: Promise.resolve('ready'), focus() {} };
+      sheet.close = () => { sheet.open = false; options.onClose(); };
+      sheets.push(sheet);
+      return sheet;
+    },
+  };
+  vm.createContext(context);
+  vm.runInContext(`${previewFunction('openArtifactPreview')}\n${previewFunction('openUserFilePreview')}\nthis.openArtifactPreview = openArtifactPreview; this.openUserFilePreview = openUserFilePreview;`, context);
+  return { context, probes, sheets };
+}
+
+test('two previews asked for at once leave only the newer sheet, whichever size check ends first', async () => {
+  const { context, probes, sheets } = previewHarness();
+  const first = context.openArtifactPreview({ source: '/tmp/a.txt', name: 'a.txt' });
+  const second = context.openArtifactPreview({ source: '/tmp/b.txt', name: 'b.txt' });
+  probes[1]({ ok: true, size: 2 });
+  probes[0]({ ok: true, size: 1 });
+  await Promise.all([first, second]);
+  assert.deepEqual(sheets.map((sheet) => sheet.options.plan.name), ['b.txt']);
+  sheets[0].close();
+  assert.equal(context.activeFilePreview, null);
+});
+
+test('an attached file opened while a file card checks its size wins over that card', async () => {
+  const { context, probes, sheets } = previewHarness({ blob: new Blob(['hi']) });
+  const card = context.openArtifactPreview({ source: '/tmp/a.txt', name: 'a.txt' });
+  await context.openUserFilePreview({ name: 'notes.txt', isText: true });
+  probes[0]({ ok: true, size: 1 });
+  await card;
+  assert.deepEqual(sheets.map((sheet) => sheet.options.plan.name), ['notes.txt']);
+  assert.equal(context.activeFilePreview, sheets[0]);
+});
+
+test('an attached file whose original is gone shows its saved excerpt, with no way to open or save the file', async () => {
+  const { context, sheets } = previewHarness();
+  await context.openUserFilePreview({ name: 'notes.txt', isText: true, text: 'the saved part' });
+  const [sheet] = sheets;
+  assert.equal(sheet.options.mode, 'text');
+  assert.deepEqual(Object.keys(sheet.options.actions), []);
+  const loaded = await sheet.options.load();
+  assert.equal(await loaded.blob.text(), 'the saved part');
+  assert.equal(loaded.notice, 'attachments.file_unavailable');
+});
+
+test('an attached file with no original and no excerpt says it is unavailable', async () => {
+  const { context, sheets } = previewHarness();
+  await context.openUserFilePreview({ name: 'photo.png' });
+  await assert.rejects(sheets[0].options.load(), /attachments\.file_unavailable/);
 });
