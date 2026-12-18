@@ -183,18 +183,8 @@ export function createFilePreview({
   root.append(head, body, bar);
 
   let closed = false;
-  const closePreview = () => {
-    if (closed) return;
-    closed = true;
-    root.remove();
-    for (const url of objectUrls) {
-      try { revokeObjectUrl(url); } catch { continue; }
-    }
-    if (opener && typeof opener.focus === 'function' && opener.isConnected) opener.focus({ preventScroll: true });
-    onClose();
-  };
-  close.addEventListener('click', closePreview);
-  root.addEventListener('keydown', (event) => {
+  const onKeydown = (event) => {
+    if (closed || !root.isConnected) return;
     if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
@@ -206,14 +196,31 @@ export function createFilePreview({
     if (!items.length) return;
     const first = items[0];
     const last = items[items.length - 1];
-    if (event.shiftKey && doc.activeElement === first) {
+    const active = doc.activeElement;
+    if (!active || !root.contains(active)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    } else if (event.shiftKey && active === first) {
       event.preventDefault();
       last.focus();
-    } else if (!event.shiftKey && doc.activeElement === last) {
+    } else if (!event.shiftKey && active === last) {
       event.preventDefault();
       first.focus();
     }
-  });
+  };
+  const closePreview = () => {
+    if (closed) return;
+    closed = true;
+    doc.removeEventListener('keydown', onKeydown, true);
+    root.remove();
+    for (const url of objectUrls) {
+      try { revokeObjectUrl(url); } catch { continue; }
+    }
+    if (opener && typeof opener.focus === 'function' && opener.isConnected) opener.focus({ preventScroll: true });
+    onClose();
+  };
+  close.addEventListener('click', closePreview);
+  doc.addEventListener('keydown', onKeydown, true);
 
   const showMessage = (message, state) => {
     root.dataset.previewState = state;
