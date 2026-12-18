@@ -279,6 +279,7 @@ import {
 import { mountBrandedSelect } from './lib/branded-select.mjs';
 import { OVERLAY_SCROLLBAR_CSS, installOverlayScrollbars } from './lib/overlay-scrollbar.mjs';
 import { createEffortControl } from './lib/effort-control.mjs';
+import { modelOffersPersistentReasoning, reasoningEffortForModel, reasoningEffortOptions } from './lib/model-runtime-options.mjs';
 import { probeSignatureFonts } from './lib/font-availability.mjs';
 import { refreshHermesContextRegistry } from './lib/hermes-context-sync.mjs';
 import { GATEWAY_MODEL_CONTEXT_STORAGE_KEY, gatewayModelContext } from './lib/gateway-model-context.mjs';
@@ -3469,7 +3470,9 @@ function renderSettingsModelSummary() {
   }
   const thinking = settings.thinkingEnabled !== false;
   const fast = normalizeFastMode(settings.fastMode);
-  const effort = normalizeReasoningEffort(settings.reasoningEffort);
+  const effort = reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), currentSelectedModel());
+  const persistentCard = document.querySelector('[data-runtime-effort="persistent"]');
+  if (persistentCard) persistentCard.hidden = !modelOffersPersistentReasoning(currentSelectedModel());
   for (const toggle of document.querySelectorAll('[data-runtime-toggle]')) {
     toggle.setAttribute('aria-checked', String(toggle.dataset.runtimeToggle === 'fast' ? fast : thinking));
   }
@@ -10922,7 +10925,7 @@ function preferredModelBindingForNewSession() {
 }
 
 function updateModelButtonMeta() {
-  const effort = reasoningEffortShortLabel(settings.reasoningEffort);
+  const effort = reasoningEffortShortLabel(reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), currentSelectedModel()));
   const fastMode = normalizeFastMode(settings.fastMode);
   const fast = fastMode ? ' Fast' : '';
   els.currentModelEffort.textContent = `${fast}${effort}`.trim();
@@ -11282,7 +11285,8 @@ function renderModelRuntimeOptions() {
   const memberEffortListed = memberReady && MODEL_EFFORTS.some((item) => item.value === memberOptions.reasoningEffort);
   const effort = roomTarget
     ? (memberEffortListed ? memberOptions.reasoningEffort : 'medium')
-    : assistTarget ? assistOptions.reasoningEffort : normalizeReasoningEffort(settings.reasoningEffort);
+    : assistTarget ? assistOptions.reasoningEffort : reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), currentSelectedModel());
+  const effortOptions = roomTarget || assistTarget ? MODEL_EFFORTS : reasoningEffortOptions(currentSelectedModel());
   const roomLocked = roomTarget && !memberReady;
   const showSelectedEffort = !roomTarget || (memberReady && memberEffortListed && thinkingEnabled);
   const roomStatusText = !roomTarget ? ''
@@ -11290,7 +11294,7 @@ function renderModelRuntimeOptions() {
       : memberOptions.state === 'no-session' ? translateUiText('This bot has no active session in this room yet. Its settings apply once it has replied.')
         : memberOptions.state !== 'ok' ? translateUiText('Could not read this bot’s settings.')
           : (!memberEffortListed && thinkingEnabled ? `${translateUiText('Effort')}: ${memberOptions.reasoningEffort}` : '');
-  const effortRows = MODEL_EFFORTS.map((item) => `
+  const effortRows = effortOptions.map((item) => `
     <button class="model-effort-option ${showSelectedEffort && item.value === effort ? 'selected' : ''}" type="button" data-effort="${item.value}"${roomLocked ? ' disabled' : ''}>
       <span>${escapeHtml(t(`settings.models.effort.${item.value}`))}</span><strong>${showSelectedEffort && item.value === effort ? '✓' : ''}</strong>
     </button>
@@ -11310,6 +11314,7 @@ function renderModelRuntimeOptions() {
   const effortButtons = els.modelOptionsList.querySelector('.model-effort-list');
   const control = createEffortControl({
     value: effort,
+    options: effortOptions,
     buttons: effortButtons,
     storage: browserApi.storage,
     translate: translateUiText,
@@ -20836,7 +20841,7 @@ async function createHermesBrowserSession({ title = makeBrowserSessionTitle(), f
             provider: requestProvider,
             gatewayDefault: preferredModel?.gatewayDefault === true || preferredBinding?.gatewayDefault === true,
           }),
-          reasoning_effort: preferredOptions.thinkingEnabled ? preferredOptions.reasoningEffort : 'none',
+          reasoning_effort: preferredOptions.thinkingEnabled ? reasoningEffortForModel(preferredOptions.reasoningEffort, preferredModel) : 'none',
           fast: preferredOptions.fastMode,
           profile: safeActiveProfile(),
         }),
@@ -20921,7 +20926,7 @@ async function createHermesBrowserSession({ title = makeBrowserSessionTitle(), f
       source: restSessionCreateSource(settings.sessionSource),
       model: requestModel,
       provider: requestProvider || undefined,
-      model_options: buildHermesModelOptions(preferredOptions),
+      model_options: buildHermesModelOptions(preferredOptions, preferredModel),
       system_prompt: currentHermesBrowserSystemPrompt(),
     }),
   });
@@ -27917,7 +27922,7 @@ async function readSseResponse(response, onDelta, onTool, { signal, onRun, onSte
 }
 
 function currentModelOptionsPayload() {
-  return buildHermesModelOptions(settings);
+  return buildHermesModelOptions(settings, currentSelectedModel());
 }
 
 // The model, provider, options and lock a turn request carries: the chat's own, or the one-turn override
@@ -28224,7 +28229,7 @@ async function ensureRemoteWsSession(connection) {
     createParams: {
       title: settings.sessionTitle,
       ...currentDashboardModelParams(),
-      reasoning_effort: normalizeReasoningEffort(settings.reasoningEffort),
+      reasoning_effort: reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), currentSelectedModel()),
       fast: normalizeFastMode(settings.fastMode),
       profile: safeActiveProfile(),
     },
@@ -30072,7 +30077,7 @@ async function createInlineBackgroundSession(request) {
       createParams: {
         title,
         ...currentDashboardModelParams(),
-        reasoning_effort: normalizeReasoningEffort(settings.reasoningEffort),
+        reasoning_effort: reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), currentSelectedModel()),
         fast: normalizeFastMode(settings.fastMode),
       },
     });
