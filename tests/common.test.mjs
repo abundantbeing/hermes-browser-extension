@@ -2639,9 +2639,9 @@ test('new API and dashboard sessions use future-session runtime option preferenc
   const source = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
   assert.match(source, /function preferredModelOptionsForNewSession\(\)/);
   assert.match(source, /const preferredOptions = preferredModelOptionsForNewSession\(\)/);
-  assert.match(source, /reasoning_effort: preferredOptions\.thinkingEnabled \? preferredOptions\.reasoningEffort : 'none'/);
+  assert.match(source, /reasoning_effort: preferredOptions\.thinkingEnabled \? reasoningEffortForModel\(preferredOptions\.reasoningEffort, preferredModel\) : 'none'/);
   assert.match(source, /fast: preferredOptions\.fastMode/);
-  assert.match(source, /model_options: buildHermesModelOptions\(preferredOptions\)/);
+  assert.match(source, /model_options: buildHermesModelOptions\(preferredOptions, preferredModel\)/);
   assert.match(source, /sessionModelOptionBindings:[\s\S]*?\[id\]: preferredOptions/);
   assert.match(source, /sessionModelOptionBindings:[\s\S]*?\[session\.id\]: preferredOptions/);
 });
