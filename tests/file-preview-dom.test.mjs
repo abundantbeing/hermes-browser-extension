@@ -119,3 +119,23 @@ test('a large text file in the panel reads only the part it shows', async () => 
   assert.equal(preview.element.querySelector('.file-preview-text').textContent.length, FILE_PREVIEW_TEXT_LIMIT);
   assert.match(preview.element.querySelector('.file-preview-note').textContent, /Showing the first/);
 });
+
+test('links in a previewed HTML file open in a new tab and never move the panel itself', async () => {
+  const ctx = setup('/tmp/page.html', { content: '<a id="out" href="https://example.com/docs">docs</a><a id="rel" href="other.html">other</a><a id="frag" href="#part">part</a><a id="mail" href="mailto:team@example.com">mail</a>' });
+  assert.equal(await ctx.preview.ready, 'ready');
+  const host = ctx.preview.element.querySelector('.file-preview-page');
+  const root = host.shadowRoot || host;
+  const click = (id) => {
+    const event = new ctx.dom.window.MouseEvent('click', { bubbles: true, cancelable: true, composed: true });
+    root.querySelector(`#${id}`).dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  const out = root.querySelector('#out');
+  assert.equal(out.getAttribute('target'), '_blank');
+  assert.equal(out.getAttribute('rel'), 'noopener noreferrer');
+  assert.equal(root.querySelector('#mail').getAttribute('target'), '_blank');
+  assert.equal(click('out'), false);
+  assert.equal(click('rel'), true);
+  assert.equal(click('frag'), true);
+  assert.equal(ctx.dom.window.location.href, 'about:blank');
+});
