@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   BACKGROUND_BROWSER_CONSENT, BACKGROUND_BROWSER_GRANT_OWNER, backgroundBrowserConsentIdentity,
   createBackgroundTaskBrowser,
@@ -245,4 +246,12 @@ test('turning Background task tabs off and on clears the old owner even when bot
   const next = await command('chat-b', 'browser_tab_create', { url: 'https://example.test/b' });
   assert.equal(next.ok, true, JSON.stringify(next));
   assert.equal(saved[BACKGROUND_BROWSER_GRANT_OWNER].session, 'chat-b');
+});
+
+test('turning Background task tabs off removes the consent and its owner in one write', () => {
+  const panel = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
+  const handler = panel.slice(panel.indexOf('function initBackgroundTaskBrowserSetting()'));
+  const change = handler.slice(handler.indexOf("input.addEventListener('change'"), handler.indexOf('browserApi.storage.onChanged'));
+  assert.match(change, /storage\.remove\(\[BACKGROUND_BROWSER_CONSENT, BACKGROUND_BROWSER_GRANT_OWNER\]\)/);
+  assert.doesNotMatch(change, /storage\.remove\(BACKGROUND_BROWSER_CONSENT\)/);
 });

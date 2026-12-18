@@ -1000,11 +1000,11 @@ function initBackgroundTaskBrowserSetting() {
     const checked = input.checked;
     input.disabled = true;
     try {
-      await storage.remove(BACKGROUND_BROWSER_GRANT_OWNER);
       if (checked && displayedConsentIdentity) {
+        await storage.remove(BACKGROUND_BROWSER_GRANT_OWNER);
         await storage.set({ [BACKGROUND_BROWSER_CONSENT]: displayedConsentIdentity });
       } else {
-        await storage.remove(BACKGROUND_BROWSER_CONSENT);
+        await storage.remove([BACKGROUND_BROWSER_CONSENT, BACKGROUND_BROWSER_GRANT_OWNER]);
       }
       status.textContent = '';
     } catch {
