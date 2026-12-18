@@ -98,6 +98,7 @@ export function createFilePreview({
   plan,
   mode: requestedMode = '',
   size = null,
+  prepare = null,
   labels = {},
   load,
   renderMarkdown = (value) => String(value ?? ''),
@@ -109,7 +110,8 @@ export function createFilePreview({
 } = {}) {
   const doc = documentRef;
   const text = filePreviewLabels(labels);
-  const mode = requestedMode || artifactPreviewMode(plan?.kind);
+  let mode = requestedMode || artifactPreviewMode(plan?.kind);
+  let knownSize = size;
   const objectUrls = [];
   const opener = doc.activeElement;
   const make = (tag, className, content) => {
@@ -135,7 +137,8 @@ export function createFilePreview({
   const name = make('h2', 'file-preview-name', plan?.name || '');
   name.id = titleId;
   name.title = plan?.source || '';
-  const meta = make('small', 'file-preview-meta', [formatArtifactBytes(size), plan?.local ? plan.source : ''].filter(Boolean).join(' · '));
+  const metaText = () => [formatArtifactBytes(knownSize), plan?.local ? plan.source : ''].filter(Boolean).join(' · ');
+  const meta = make('small', 'file-preview-meta', metaText());
   meta.title = plan?.source || '';
   copy.append(name, meta);
   const close = make('button', 'file-preview-close');
@@ -155,31 +158,35 @@ export function createFilePreview({
 
   const bar = make('footer', 'file-preview-actions');
   const viewable = isInlineViewableKind(plan?.kind);
-  const buttonSpecs = [
-    ['open-tab', text.openTab, viewable && typeof actions.openTab === 'function'],
-    ['split', text.split, viewable && typeof actions.split === 'function'],
-    ['open-on-computer', text.openOnComputer, typeof actions.openOnComputer === 'function'],
-    ['save', text.save, typeof actions.save === 'function'],
-  ];
-  const handlerFor = { 'open-tab': actions.openTab, split: actions.split, 'open-on-computer': actions.openOnComputer, save: actions.save };
-  for (const [id, label, shown] of buttonSpecs) {
-    if (!shown) continue;
-    const button = make('button', 'file-preview-action', label);
-    button.type = 'button';
-    button.dataset.previewAction = id;
-    button.addEventListener('click', async () => {
-      if (button.disabled) return;
-      button.disabled = true;
-      try { await handlerFor[id](plan); }
-      catch (error) {
-        status.textContent = String(error?.message || error || text.failed);
-        status.hidden = false;
-      } finally {
-        button.disabled = false;
-      }
-    });
-    bar.append(button);
-  }
+  const renderActions = (handlers = {}) => {
+    bar.replaceChildren();
+    const buttonSpecs = [
+      ['open-tab', text.openTab, viewable && typeof handlers.openTab === 'function'],
+      ['split', text.split, viewable && typeof handlers.split === 'function'],
+      ['open-on-computer', text.openOnComputer, typeof handlers.openOnComputer === 'function'],
+      ['save', text.save, typeof handlers.save === 'function'],
+    ];
+    const handlerFor = { 'open-tab': handlers.openTab, split: handlers.split, 'open-on-computer': handlers.openOnComputer, save: handlers.save };
+    for (const [id, label, shown] of buttonSpecs) {
+      if (!shown) continue;
+      const button = make('button', 'file-preview-action', label);
+      button.type = 'button';
+      button.dataset.previewAction = id;
+      button.addEventListener('click', async () => {
+        if (button.disabled) return;
+        button.disabled = true;
+        try { await handlerFor[id](plan); }
+        catch (error) {
+          status.textContent = String(error?.message || error || text.failed);
+          status.hidden = false;
+        } finally {
+          button.disabled = false;
+        }
+      });
+      bar.append(button);
+    }
+  };
+  renderActions(actions);
   root.append(head, body, bar);
 
   let closed = false;
@@ -279,11 +286,29 @@ export function createFilePreview({
   };
 
   const ready = (async () => {
+    if (typeof prepare === 'function') {
+      let prepared;
+      try { prepared = await prepare(plan); }
+      catch (error) {
+        if (!closed) showMessage(String(error?.message || '') || text.failed, 'failed');
+        return closed ? 'closed' : root.dataset.previewState;
+      }
+      if (closed) return 'closed';
+      if (prepared?.mode) {
+        mode = prepared.mode;
+        root.dataset.previewMode = mode;
+      }
+      if (prepared && Object.hasOwn(prepared, 'size')) {
+        knownSize = prepared.size;
+        meta.textContent = metaText();
+      }
+      if (prepared?.actions) renderActions(prepared.actions);
+    }
     if (mode === 'details') {
       showMessage(text.noPreview, 'details');
       return root.dataset.previewState;
     }
-    if (Number(size) > FILE_PREVIEW_BYTE_LIMIT) {
+    if (Number(knownSize) > FILE_PREVIEW_BYTE_LIMIT) {
       showMessage(text.tooLarge, 'details');
       return root.dataset.previewState;
     }

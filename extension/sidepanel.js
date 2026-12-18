@@ -21913,11 +21913,7 @@ async function openUserFilePreview(item) {
   activeFilePreview?.close();
   const plan = artifactActionPlan(item.name || item.label);
   let retained = null;
-  try { retained = await readUserFileAttachment(item); }
-  catch { retained = null; }
-  if (request !== filePreviewRequest) return;
-  const excerpt = !retained && typeof item.text === 'string' && item.text ? item.text : '';
-  const textLike = item.isText && artifactPreviewMode(plan.kind) === 'details';
+  let excerpt = '';
   const load = async () => {
     if (retained) return retained;
     if (excerpt) return { blob: new Blob([excerpt], { type: 'text/plain' }), notice: t('attachments.file_unavailable') };
@@ -21929,19 +21925,29 @@ async function openUserFilePreview(item) {
     scheduleArtifactBlobRevoke(url);
     await open(url);
   };
+  const prepare = async () => {
+    try { retained = await readUserFileAttachment(item); }
+    catch { retained = null; }
+    if (request !== filePreviewRequest) return null;
+    excerpt = !retained && typeof item.text === 'string' && item.text ? item.text : '';
+    const textLike = item.isText && artifactPreviewMode(plan.kind) === 'details';
+    return {
+      mode: excerpt || textLike ? 'text' : '',
+      actions: retained ? {
+        openTab: () => openBlob(openArtifactUrlInTab),
+        split: () => openBlob(openUrlInSplitView),
+        save: () => downloadUserFileAttachment(item),
+      } : {},
+    };
+  };
   const preview = createFilePreview({
     plan,
-    mode: excerpt || textLike ? 'text' : '',
     size: item.size || null,
     labels: filePreviewLabels(),
+    prepare,
     load,
     renderMarkdown: renderMarkdownSafe,
     sanitizeHtml,
-    actions: retained ? {
-      openTab: () => openBlob(openArtifactUrlInTab),
-      split: () => openBlob(openUrlInSplitView),
-      save: () => downloadUserFileAttachment(item),
-    } : {},
     onClose: () => { if (activeFilePreview === preview) activeFilePreview = null; },
   });
   activeFilePreview = preview;
@@ -21953,18 +21959,20 @@ async function openUserFilePreview(item) {
 async function openArtifactPreview(plan) {
   const request = ++filePreviewRequest;
   activeFilePreview?.close();
-  let size = null;
-  try {
-    const probe = await probeArtifactReadable(plan.source);
-    if (probe?.ok) size = probe.size ?? null;
-  } catch (error) {
-    console.debug('[Hermes] preview size check failed', error);
-  }
-  if (request !== filePreviewRequest) return;
+  const prepare = async () => {
+    let size = null;
+    try {
+      const probe = await probeArtifactReadable(plan.source);
+      if (probe?.ok) size = probe.size ?? null;
+    } catch (error) {
+      console.debug('[Hermes] preview size check failed', error);
+    }
+    return request === filePreviewRequest ? { size } : null;
+  };
   const preview = createFilePreview({
     plan,
-    size,
     labels: filePreviewLabels(),
+    prepare,
     load: loadArtifactPreviewBytes,
     renderMarkdown: renderMarkdownSafe,
     sanitizeHtml,
