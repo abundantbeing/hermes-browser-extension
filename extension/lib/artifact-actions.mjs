@@ -445,11 +445,12 @@ function extensionSuffixCandidate(value = '') {
     if (hasKnownArtifactExtension(candidate)) return candidate;
   }
   if (cut <= 0) return '';
+  const matches = [];
   for (let keep = 1; keep < tokens.length; keep += 1) {
     const candidate = stripTrailingPunctuation(tokens.slice(0, keep).join(' '));
-    if (candidate && hasKnownArtifactExtension(candidate)) return candidate;
+    if (candidate && hasKnownArtifactExtension(candidate)) matches.push(candidate);
   }
-  return '';
+  return matches.length === 1 ? matches[0] : '';
 }
 
 function candidateStartIsPathRoot(text = '', index = 0) {
