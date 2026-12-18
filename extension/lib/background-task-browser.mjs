@@ -85,13 +85,28 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
   let activeTaskTabs = false;
   let grant = null;
   let grantOwner = null;
+  let grantOwnerSaved = false;
   const pendingSessions = new Map();
 
-  function claimGrant(sessionId) {
+  async function claimGrant(sessionId) {
     if (!grant) return false;
-    if (grantOwner) return grantOwner === sessionId;
+    if (grantOwner && grantOwner !== sessionId) return false;
+    if (grantOwner === sessionId && grantOwnerSaved) return true;
+    const claimedGrant = grant;
     grantOwner = sessionId;
-    void storage.local.set?.({ [BACKGROUND_BROWSER_GRANT_OWNER]: { grant, session: sessionId } })?.catch?.(() => {});
+    try {
+      await storage.local.set?.({ [BACKGROUND_BROWSER_GRANT_OWNER]: { grant: claimedGrant, session: sessionId } });
+    } catch {
+      return false;
+    }
+    if (grant !== claimedGrant || grantOwner !== sessionId) {
+      const stored = (await storage.local.get?.(BACKGROUND_BROWSER_GRANT_OWNER)?.catch?.(() => ({})))?.[BACKGROUND_BROWSER_GRANT_OWNER];
+      if (stored?.grant === claimedGrant && stored?.session === sessionId && grantOwner !== sessionId) {
+        await storage.local.remove?.(BACKGROUND_BROWSER_GRANT_OWNER)?.catch?.(() => {});
+      }
+      return false;
+    }
+    grantOwnerSaved = true;
     return true;
   }
 
@@ -331,7 +346,10 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     if (typeof sessionId !== 'string' || !sessionId || sessionId.length > 256) {
       return failure('no_session', 'The background command has no Hermes session.');
     }
-    if (!claimGrant(sessionId)) {
+    if (!(await claimGrant(sessionId))) {
+      if (grant && grantOwner === sessionId) {
+        return failure('grant_not_saved', 'Chrome could not save which chat owns Background task tabs. Try again.');
+      }
       return failure(
         'grant_other_chat',
         'Background task tabs are granted to another Hermes chat. Only the chat that first used them after '
@@ -536,7 +554,10 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     const savedOwner = saved[BACKGROUND_BROWSER_GRANT_OWNER];
     const nextOwner = enabled && savedOwner?.grant === consentIdentity && typeof savedOwner.session === 'string'
       ? savedOwner.session : null;
-    if (nextRoute !== grant || nextOwner) grantOwner = nextOwner;
+    if (nextRoute !== grant || nextOwner) {
+      grantOwner = nextOwner;
+      grantOwnerSaved = Boolean(nextOwner);
+    }
     grant = nextRoute;
     if (nextRoute !== route) {
       const releaseSessions = sessionRoute !== undefined && nextRoute !== sessionRoute;

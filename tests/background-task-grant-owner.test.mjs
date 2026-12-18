@@ -133,3 +133,76 @@ test('the owner of the current grant survives a service worker restart', async (
   assert.equal(reply.error.code, 'grant_other_chat');
   assert.equal(saved[BACKGROUND_BROWSER_GRANT_OWNER].session, 'chat-a');
 });
+
+test('a failed owner save refuses the chat, and a retry that saves lets it through', async () => {
+  const settings = { connectionTransport: 'local-api', gatewayUrl: 'http://127.0.0.1:8642', apiKey: 'test-key' };
+  const consent = await backgroundBrowserConsentIdentity(settings);
+  const saved = { hermesBrowserSettings: settings, [BACKGROUND_BROWSER_CONSENT]: consent };
+  let failSaves = true;
+  const tabsById = new Map();
+  let nextTab = 40;
+  const created = [];
+  const replies = new Map();
+  let receive;
+  const browserApi = {
+    storage: { local: {
+      get: async () => ({ ...saved }),
+      set: async (values) => {
+        if (failSaves && Object.hasOwn(values, BACKGROUND_BROWSER_GRANT_OWNER)) throw new Error('quota');
+        Object.assign(saved, values);
+      },
+      remove: async (keys) => { for (const key of [].concat(keys)) delete saved[key]; },
+    } },
+    alarms: { create() {}, clear() {} },
+    windows: { getLastFocused: async () => ({ id: 1, type: 'normal' }), get: async () => ({ id: 1, type: 'normal' }) },
+    tabs: {
+      async create() {
+        const tab = { id: nextTab += 1, windowId: 1, status: 'complete', url: 'about:blank' };
+        tabsById.set(tab.id, tab);
+        created.push(tab.id);
+        return tab;
+      },
+      group: async () => 7,
+      query: async () => [],
+      update: async (id) => tabsById.get(id),
+      get: async (id) => tabsById.get(id),
+      remove: async (id) => { tabsById.delete(id); },
+    },
+    tabGroups: { update: async () => {} },
+  };
+  const controller = createBackgroundTaskBrowser({
+    browserApi,
+    connector: {
+      async connect({ onFrame }) {
+        receive = onFrame;
+        return { send({ params }) { replies.get(params.command_id)?.resolve(params); }, close() {} };
+      },
+    },
+    runtime: { execute: async () => ({ ok: true, result: {} }), releaseTab: async () => {} },
+  });
+  await controller.sync();
+  let sequence = 0;
+  function command(session) {
+    const id = `c-${sequence += 1}`;
+    const reply = deferred();
+    replies.set(id, reply);
+    receive({ method: 'browser.controller.command', params: {
+      command_id: id, background_session: session, action: 'browser_tab_create', arguments: { url: 'https://example.test/' },
+    } });
+    return reply.promise;
+  }
+
+  const failed = await command('chat-a');
+  assert.equal(failed.ok, false);
+  assert.equal(failed.error.code, 'grant_not_saved');
+  assert.equal(created.length, 0, 'no tab opens before the owner is saved');
+  assert.equal(saved[BACKGROUND_BROWSER_GRANT_OWNER], undefined);
+
+  const other = await command('chat-b');
+  assert.equal(other.error.code, 'grant_other_chat');
+
+  failSaves = false;
+  const retried = await command('chat-a');
+  assert.equal(retried.ok, true);
+  assert.deepEqual(saved[BACKGROUND_BROWSER_GRANT_OWNER], { grant: consent, session: 'chat-a' });
+});
