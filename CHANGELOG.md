@@ -19,6 +19,8 @@
 
 ### Fixed
 
+- **Damaged saved browser receipts no longer remove the plugin.** One unreadable saved receipt row made the Hermes plugin fail to register, so every browser context and Hermes Control tool, hook and route disappeared from Hermes until the saved state was cleared by hand. The plugin now registers, says why in the log, and runs that profile without saved receipts: tool receipts are not kept until the saved state is repaired. A reload that refuses damaged saved receipts leaves them as found: the plugin drops the durable receipt binding carried over from the previous registration, so later tool receipts for that profile do not rewrite the saved rows.
+
 - **Sending into a chat another Hermes app started no longer stops at the Shared Session prompt.** Before the first message in a chat that Hermes Desktop, the TUI, the CLI or another app started, the panel asked whether to start a new chat or continue. A chat from Hermes Desktop, the TUI or the CLI now continues in the panel over the Hermes Web socket, and where no socket is reachable the panel explains why the message was refused. The prompt and its New chat and Continue buttons are gone.
 
 - **Test connection fails on a wrong API key, and shows its result as an icon.** Hermes answers /health without a key, so Settings > Test connection used to pass with any key. It now also asks /v1/models, which Hermes guards with the key, and a refused key fails with the reason. The button stays icon-only: a check or an alert replaces the signal glyph for a moment, and hovering the button shows what the test found. ([#217](https://github.com/abundantbeing/hermes-browser-extension/pull/217))
