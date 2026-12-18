@@ -248,14 +248,18 @@ test('a refused Control socket tells the person which setting to change, in a tr
     settings: { browserControlEnabled: true },
     status: {
       connected: false,
-      lastConnectFailure: { reason: 'connect_failed', detail: 'Control socket refused. Add chrome-extension://abc to API_SERVER_CORS_ORIGINS and restart the gateway.' },
+      lastConnectFailure: { reason: 'connect_failed', detail: 'Control socket closed before open (code 1006). One possible cause: add chrome-extension://abc to API_SERVER_CORS_ORIGINS and restart the gateway.' },
     },
     activeTab: { id: 10, url: 'https://example.test/' },
   });
   assert.equal(view.state, 'reconnecting');
+  assert.match(view.detail, /closed before it opened \(code 1006\)/);
+  assert.match(view.detail, /possible cause/i);
   assert.match(view.detail, /API_SERVER_CORS_ORIGINS/);
-  assert.match(view.detail, /Copy Diagnostics/);
+  assert.match(view.detail, /Settings > About & Diagnostics > Copy Diagnostics/);
+  assert.doesNotMatch(view.detail, /^Hermes refused/);
   assert.doesNotMatch(view.detail, /Could not reach the controller/);
+  assert.equal(view.attention, true, 'the Control dialog shows the detail only when attention is true');
   const english = readFileSync(new URL('../extension/lib/locales/en.mjs', import.meta.url), 'utf8');
   assert.ok(english.includes(JSON.stringify(view.detail)), 'the detail has a catalog entry');
 });
