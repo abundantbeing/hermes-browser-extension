@@ -221,7 +221,7 @@ const EXTENSION_ORIGIN = /^(?:chrome|moz)-extension:\/\/[^\s/]+$/;
 function refusedSocketError(error, extensionOrigin) {
   if (!REFUSED_BEFORE_OPEN.test(String(error?.message || ''))) return error;
   const origin = EXTENSION_ORIGIN.test(String(extensionOrigin || '')) ? extensionOrigin : "this extension's origin";
-  const hint = new Error(`${CONTROLLER_SOCKET_REFUSED_PREFIX} Add ${origin} to API_SERVER_CORS_ORIGINS and restart the gateway.`);
+  const hint = new Error(`${CONTROLLER_SOCKET_REFUSED_PREFIX} One possible cause: add ${origin} to API_SERVER_CORS_ORIGINS and restart the gateway.`);
   hint.cause = error;
   return hint;
 }
