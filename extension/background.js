@@ -1054,16 +1054,26 @@ async function fetchDefaultTimedTextTranscript(videoId) {
   return { ok: false, reason: 'default_timedtext_unavailable', source: 'default-timedtext' };
 }
 
-async function fetchDomTranscript(tabId, videoId) {
+const PAGE_SCRIPT_NOT_READY = /Receiving end does not exist|Could not establish connection/i;
+const PAGE_SCRIPT_READY_TRIES = 8;
+const PAGE_SCRIPT_READY_WAIT_MS = 400;
+
+async function fetchDomTranscript(tabId, videoId, { tries = PAGE_SCRIPT_READY_TRIES, waitMs = PAGE_SCRIPT_READY_WAIT_MS } = {}) {
   if (!tabId) return { ok: false, reason: 'no_active_tab', source: 'page-dom' };
-  try {
-    return normalizeTranscriptPayload(
-      await browserApi.tabs.sendMessage(tabId, { type: 'HERMES_GET_YOUTUBE_TRANSCRIPT_DOM', videoId }),
-      'page-dom',
-    );
-  } catch (error) {
-    return { ok: false, reason: error?.message || String(error), source: 'page-dom' };
+  let reason = 'page_script_unavailable';
+  for (let attempt = 0; attempt < tries; attempt += 1) {
+    try {
+      return normalizeTranscriptPayload(
+        await browserApi.tabs.sendMessage(tabId, { type: 'HERMES_GET_YOUTUBE_TRANSCRIPT_DOM', videoId }),
+        'page-dom',
+      );
+    } catch (error) {
+      reason = error?.message || String(error);
+      if (!PAGE_SCRIPT_NOT_READY.test(reason)) break;
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+    }
   }
+  return { ok: false, reason, source: 'page-dom' };
 }
 
 async function getYoutubeTranscript({ videoId, tabId, provider = 'default' } = {}) {
