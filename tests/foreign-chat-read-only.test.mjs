@@ -73,3 +73,28 @@ test('leaving a read-only chat gives dictation back', () => {
   assert.match(body, /if \(foreignSource\) \{[\s\S]*?els\.voiceButton[\s\S]*?voiceLockedByReadOnlyChat = true;/);
   assert.match(body, /else if \(voiceLockedByReadOnlyChat\) \{\s*voiceLockedByReadOnlyChat = false;\s*if \(!startupBlocking\) updateVoiceButtonState\(\);/);
 });
+
+test('the Hermes version comes from the health check when capabilities leave it out', async () => {
+  const vm = await import('node:vm');
+  const panel = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
+  const start = panel.indexOf('let gatewayHermesVersion = ');
+  const code = panel.slice(start, panel.indexOf('function readOnlyForeignChat() {', start));
+  let refreshed = 0;
+  const context = {
+    settings: { gatewayUrl: 'http://127.0.0.1:8642' },
+    gatewayCapabilities: { raw: {} },
+    normalizeGatewayUrl: (url) => String(url || '').replace(/\/+$/, ''),
+    publicApiFetch: async () => ({ ok: true, json: async () => ({ status: 'ok', version: '0.23.4' }) }),
+    readJsonResponse: (response) => response.json(),
+    updateComposerBusyState: () => { refreshed += 1; },
+  };
+  vm.createContext(context);
+  vm.runInContext(`${code}\nthis.refresh = refreshGatewayHermesVersion; this.version = connectedHermesVersion;`, context);
+  assert.equal(context.version(), '');
+  await context.refresh();
+  assert.equal(context.version(), '0.23.4');
+  assert.equal(hermesRefusesForeignRestTurns(context.version()), true);
+  assert.equal(refreshed, 1);
+  context.settings.gatewayUrl = 'http://127.0.0.1:9999';
+  assert.equal(context.version(), '', 'another gateway never borrows the version');
+});
