@@ -119,6 +119,7 @@ test('every kind lands in one of the five card families, and the family is carri
     text: 'document',
     markdown: 'document',
     json: 'document',
+    code: 'document',
     document: 'document',
     presentation: 'document',
     sheet: 'sheet',
@@ -137,6 +138,7 @@ test('every kind lands in one of the five card families, and the family is carri
     text: 'txt',
     markdown: 'md',
     json: 'json',
+    code: 'py',
     document: 'docx',
     presentation: 'pptx',
     sheet: 'xlsx',
@@ -462,7 +464,7 @@ test('a file the browser cannot preview offers no Open button at all', () => {
 test('an unreadable card is disabled, dashed, and explains itself', () => {
   const card = buildArtifactFileCard(document, artifactActionPlan('C:\\a\\book.xlsx', { readable: false, reason: 'http-404' }));
   assert.equal(card.dataset.artifactState, 'unreadable');
-  assert.equal(buttons(card).length, 2);
+  assert.equal(buttons(card).length, 3);
   for (const button of buttons(card)) {
     assert.equal(button.disabled, true);
     assert.equal(button.getAttribute('aria-disabled'), 'true');
@@ -473,10 +475,10 @@ test('an unreadable card is disabled, dashed, and explains itself', () => {
 
 test('labels and sizes stay honest and localizable', () => {
   const card = buildArtifactFileCard(document, artifactActionPlan(PDF_PATH, { readable: true }), {
-    labels: { open: 'Ouvrir', save: 'Enregistrer sous' },
+    labels: { preview: 'Aperçu', open: 'Ouvrir', save: 'Enregistrer sous' },
     size: 1_500_000,
   });
-  assert.deepEqual(buttons(card).map((button) => button.textContent), ['Ouvrir', 'Open on computer', 'Enregistrer sous']);
+  assert.deepEqual(buttons(card).map((button) => button.textContent), ['Aperçu', 'Ouvrir', 'Open on computer', 'Enregistrer sous']);
   assert.match(card.querySelector('.artifact-card-source').textContent, /1\.4 MB/);
 
   assert.equal(formatArtifactBytes(0), '0 B');
