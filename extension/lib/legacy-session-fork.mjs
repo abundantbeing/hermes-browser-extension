@@ -82,7 +82,8 @@ export function hermesRefusesForeignRestTurns(version = '') {
 export function readOnlyForeignChatSource(session, { transport = '', gatewayRefuses = false } = {}) {
   if (transport !== 'rest' || !gatewayRefuses) return '';
   const row = sessionRowOf(session);
-  if (String(row?.root_title || row?.title || '').trim() === BOT_CHAT_TITLE) return '';
+  if ([row?.root_title, row?.rootTitle, row?.title].some((title) => String(title || '').trim() === BOT_CHAT_TITLE)) return '';
+  if (String(row?.source || '').trim().toLowerCase() === 'sessions') return '';
   return foreignAppSessionSource(row);
 }
 
