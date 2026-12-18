@@ -21748,14 +21748,18 @@ async function openArtifactUrlInTab(url) {
   }
 }
 
-async function openArtifactCardInBrowser(plan) {
+async function artifactBlobUrlFor(plan) {
   const { baseUrl, token } = artifactDashboardContext.baseUrl
     ? artifactDashboardContext
     : await resolveArtifactDashboardContext();
   const result = await resolveArtifactFileSource(plan.source, { baseUrl, token });
   if (!result.ok) throw new Error(artifactFailureNotice(result.reason));
   scheduleArtifactBlobRevoke(result.url);
-  await openArtifactUrlInTab(result.url);
+  return result.url;
+}
+
+async function openArtifactCardInBrowser(plan) {
+  await openArtifactUrlInTab(await artifactBlobUrlFor(plan));
 }
 
 function artifactInterruptedMessage(delta = {}) {
@@ -21882,13 +21886,7 @@ async function loadArtifactPreviewBytes(plan) {
 }
 
 async function openArtifactInSplitView(plan) {
-  const { baseUrl, token } = artifactDashboardContext.baseUrl
-    ? artifactDashboardContext
-    : await resolveArtifactDashboardContext();
-  const result = await resolveArtifactFileSource(plan.source, { baseUrl, token });
-  if (!result.ok) throw new Error(artifactFailureNotice(result.reason));
-  scheduleArtifactBlobRevoke(result.url);
-  await openUrlInSplitView(result.url);
+  await openUrlInSplitView(await artifactBlobUrlFor(plan));
 }
 
 async function openUrlInSplitView(url) {

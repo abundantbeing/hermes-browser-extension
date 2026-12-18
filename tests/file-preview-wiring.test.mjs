@@ -22,7 +22,8 @@ test('split view tiles this window and the file window with the windows API, and
   assert.match(sidepanel, /await windowsApi\.update\(current\.id, bounds\.current\);/);
   assert.match(sidepanel, /await windowsApi\.create\(\{ url, type: 'normal', focused: true, \.\.\.bounds\.file \}\);/);
   assert.match(sidepanel, /if \(!windowsApi\?\.create\) \{\s*await openArtifactUrlInTab\(url\);/);
-  assert.match(sidepanel, /scheduleArtifactBlobRevoke\(result\.url\);\s*await openUrlInSplitView\(result\.url\);/);
+  assert.match(sidepanel, /async function openArtifactInSplitView\(plan\) \{\s*await openUrlInSplitView\(await artifactBlobUrlFor\(plan\)\);/);
+  assert.match(sidepanel, /async function artifactBlobUrlFor\(plan\) \{[\s\S]*?scheduleArtifactBlobRevoke\(result\.url\);\s*return result\.url;\s*\}/);
 });
 
 test('only a PDF the panel itself holds is framed, and media stays as it was', () => {
