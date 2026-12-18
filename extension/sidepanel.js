@@ -22753,6 +22753,8 @@ function renderVideoGenPlaceholder(activity = {}) {
   const variant = diffusionVariantForSeed(visualSeed);
   const shape = videoAspectClass(activity.aspectRatio);
   root.className = `video-gen-placeholder video-gen-placeholder-${shape}`;
+  root.dataset.shape = shape;
+  root.dataset.aspectRatio = String(activity.aspectRatio || '').trim();
   root.dataset.toolName = activity.rawName || 'video_generate';
   root.dataset.toolStatus = activity.status || 'progress';
   root.setAttribute('role', 'status');
@@ -22881,6 +22883,23 @@ function placeFinishedVideo(node, outcome, placeholder = null) {
   }
 }
 
+function reshapeVideoPlaceholder(placeholder, activity) {
+  const aspect = String(activity.aspectRatio || '').trim();
+  if (!aspect || aspect === placeholder.dataset.aspectRatio) return placeholder;
+  if (videoAspectClass(aspect) !== placeholder.dataset.shape) {
+    const next = renderVideoGenPlaceholder(activity);
+    next.dataset.activityKey = placeholder.dataset.activityKey || '';
+    placeholder._dispose?.();
+    placeholder.replaceWith(next);
+    next._start?.();
+    return next;
+  }
+  placeholder.dataset.aspectRatio = aspect;
+  const meta = placeholder.querySelector('.video-gen-meta');
+  if (meta) meta.textContent = t('image.meta_active', { aspectRatio: aspect });
+  return placeholder;
+}
+
 function setVideoGenerationActivity(node, activity) {
   const key = String(activity.activityId || '').trim();
   const outcome = videoGenerationOutcome(activity);
@@ -22900,6 +22919,7 @@ function setVideoGenerationActivity(node, activity) {
   }
   placeholder.dataset.toolStatus = activity.status || 'progress';
   if (outcome.state === 'running') {
+    reshapeVideoPlaceholder(placeholder, activity).dataset.toolStatus = activity.status || 'progress';
     scrollMessageStreamToBottom();
     return;
   }
@@ -23873,7 +23893,8 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
   function rememberImageActivity(tool) {
     const key = String(tool?.activityId || '').trim();
     if (!key) return;
-    imageActivities.set(key, { ...(imageActivities.get(key) || {}), ...tool });
+    const previous = imageActivities.get(key) || {};
+    imageActivities.set(key, { ...previous, ...tool, aspectRatio: tool.aspectRatio || previous.aspectRatio });
   }
   function updateTool(tool = null) {
     activity = tool;
