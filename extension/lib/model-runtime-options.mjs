@@ -8,7 +8,23 @@ export const MODEL_REASONING_EFFORTS = Object.freeze([
   { value: 'ultra', label: 'Ultra' },
 ]);
 
-const VALID_REASONING_EFFORTS = new Set(MODEL_REASONING_EFFORTS.map((option) => option.value));
+export const PERSISTENT_REASONING_EFFORT = Object.freeze({ value: 'persistent', label: 'Persistent' });
+
+const VALID_REASONING_EFFORTS = new Set([...MODEL_REASONING_EFFORTS, PERSISTENT_REASONING_EFFORT].map((option) => option.value));
+
+export function modelOffersPersistentReasoning(model = {}) {
+  return model?.persistentReasoning === true;
+}
+
+export function reasoningEffortOptions(model = {}) {
+  return modelOffersPersistentReasoning(model)
+    ? Object.freeze([...MODEL_REASONING_EFFORTS, PERSISTENT_REASONING_EFFORT])
+    : MODEL_REASONING_EFFORTS;
+}
+
+export function reasoningEffortForModel(effort, model = {}) {
+  return effort === PERSISTENT_REASONING_EFFORT.value && !modelOffersPersistentReasoning(model) ? 'ultra' : effort;
+}
 
 export function normalizeModelRuntimeOptions(value = {}) {
   const rawEffort = String(value?.reasoningEffort || '').trim().toLowerCase();
@@ -42,5 +58,6 @@ export function modelRuntimeCapabilities(model = {}) {
     reasoning: supportsReasoning,
     thinking: supportsReasoning,
     fast: model?.fast !== false && model?.supportsFast !== false,
+    persistent: supportsReasoning && modelOffersPersistentReasoning(model),
   };
 }

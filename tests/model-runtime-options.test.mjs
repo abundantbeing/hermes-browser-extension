@@ -2,9 +2,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   MODEL_REASONING_EFFORTS,
+  PERSISTENT_REASONING_EFFORT,
+  modelOffersPersistentReasoning,
   modelRuntimeCapabilities,
   modelRuntimeOptionsPayload,
   normalizeModelRuntimeOptions,
+  reasoningEffortForModel,
+  reasoningEffortOptions,
 } from '../extension/lib/model-runtime-options.mjs';
 
 test('Hermes surfaces expose all seven reasoning effort levels and preserve distinct Extra High, Max, and Ultra values', () => {
@@ -27,10 +31,34 @@ test('model runtime controls respect explicitly unavailable capabilities without
     reasoning: false,
     thinking: false,
     fast: false,
+    persistent: false,
   });
   assert.deepEqual(modelRuntimeCapabilities({}), {
     reasoning: true,
     thinking: true,
     fast: true,
+    persistent: false,
   });
+});
+
+test('Persistent is offered only for a model Hermes marks with persistent reasoning', () => {
+  const astra = { rawModelId: 'gpt-6.3-astra', persistentReasoning: true };
+  const relayAstra = { rawModelId: 'gpt-6.3-astra' };
+  assert.equal(modelOffersPersistentReasoning(astra), true);
+  assert.equal(modelOffersPersistentReasoning(relayAstra), false);
+  assert.equal(modelOffersPersistentReasoning({ rawModelId: 'gpt-6.3-astra', persistentReasoning: 'true' }), false);
+  assert.deepEqual(reasoningEffortOptions(astra).map((option) => option.value),
+    [...MODEL_REASONING_EFFORTS.map((option) => option.value), 'persistent']);
+  assert.equal(reasoningEffortOptions(relayAstra), MODEL_REASONING_EFFORTS);
+  assert.equal(modelRuntimeCapabilities(astra).persistent, true);
+  assert.equal(modelRuntimeCapabilities({ ...astra, reasoning: false }).persistent, false);
+  assert.equal(PERSISTENT_REASONING_EFFORT.label, 'Persistent');
+});
+
+test('a saved Persistent effort is kept, and sent as Ultra to a model that does not offer it', () => {
+  assert.equal(normalizeModelRuntimeOptions({ reasoningEffort: 'persistent' }).reasoningEffort, 'persistent');
+  assert.equal(reasoningEffortForModel('persistent', { persistentReasoning: true }), 'persistent');
+  assert.equal(reasoningEffortForModel('persistent', {}), 'ultra');
+  assert.equal(reasoningEffortForModel('persistent', null), 'ultra');
+  assert.equal(reasoningEffortForModel('high', {}), 'high');
 });
