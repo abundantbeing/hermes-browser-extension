@@ -237,6 +237,12 @@ export async function downloadUserFileAttachment(item, { store = defaultStore, d
   }
 }
 
+export async function readUserFileAttachment(item, { store = defaultStore } = {}) {
+  const retained = item?.blobId ? await store.getFile(item.blobId) : null;
+  if (!retained?.blob) throw attachmentError('attachments.file_unavailable');
+  return { blob: retained.blob };
+}
+
 export async function openUserFileAttachment(item, { store = defaultStore, document = globalThis.document, translate = key => key } = {}) {
   const doc = document;
   const retained = item.blobId ? await store.getFile(item.blobId) : null;

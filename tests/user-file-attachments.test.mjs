@@ -4,7 +4,7 @@ import { parseHTML } from 'linkedom';
 import {
   createUserFileAttachment, normalizeUserFileAttachments, appendUserFileAttachments,
   stageUserFiles, attachmentFileContext, rememberUserFileAttachments,
-  restoreUserFileAttachments, openUserFileAttachment, FILE_ATTACHMENT_MAX_BYTES,
+  restoreUserFileAttachments, openUserFileAttachment, readUserFileAttachment, FILE_ATTACHMENT_MAX_BYTES,
 } from '../extension/lib/user-file-attachments.mjs';
 import { preserveUserImageAttachments } from '../extension/lib/image-render.mjs';
 import { serializeComposerAttachment } from '../extension/lib/composer-draft.mjs';
@@ -154,4 +154,12 @@ test('Markdown/HTML preview uses textContent rather than executing attachment ma
 test('normalization ignores unrelated attachments and preserves generic file names', () => {
   const files = normalizeUserFileAttachments([{ kind: 'image', name: 'image.png' }, { kind: 'url', name: 'url' }, { kind: 'file', name: 'data.csv', blobId: 'blob-1' }]);
   assert.deepEqual(files.map(f => f.name), ['data.csv']);
+});
+
+test('the preview reads a sent file from the panel store, and says when it is gone', async () => {
+  const blob = new Blob(['# Notes']);
+  const store = { getFile: async (id) => (id === 'kept' ? { blob } : null) };
+  assert.equal((await readUserFileAttachment({ blobId: 'kept' }, { store })).blob, blob);
+  await assert.rejects(readUserFileAttachment({ blobId: 'gone' }, { store }), (error) => error.uiKey === 'attachments.file_unavailable');
+  await assert.rejects(readUserFileAttachment({}, { store }), (error) => error.attachmentFailure === true);
 });
