@@ -51,6 +51,7 @@ function focusables(root) {
 export function createFilePreview({
   documentRef = globalThis.document,
   plan,
+  mode: requestedMode = '',
   size = null,
   labels = {},
   load,
@@ -63,7 +64,7 @@ export function createFilePreview({
 } = {}) {
   const doc = documentRef;
   const text = filePreviewLabels(labels);
-  const mode = artifactPreviewMode(plan?.kind);
+  const mode = requestedMode || artifactPreviewMode(plan?.kind);
   const objectUrls = [];
   const opener = doc.activeElement;
   const make = (tag, className, content) => {
@@ -89,7 +90,7 @@ export function createFilePreview({
   const name = make('h2', 'file-preview-name', plan?.name || '');
   name.id = titleId;
   name.title = plan?.source || '';
-  const meta = make('small', 'file-preview-meta', [formatArtifactBytes(size), plan?.source].filter(Boolean).join(' · '));
+  const meta = make('small', 'file-preview-meta', [formatArtifactBytes(size), plan?.local ? plan.source : ''].filter(Boolean).join(' · '));
   meta.title = plan?.source || '';
   copy.append(name, meta);
   const close = make('button', 'file-preview-close');
