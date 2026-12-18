@@ -228,8 +228,6 @@ class ControlBroker:
         self._controllers: dict[ControllerScope, _Controller] = {}
         self._pending: dict[str, _PendingCommand] = {}
         self._bindings: dict[tuple, _Binding] = {}
-        # Lanes with a same-principal replacement in flight: the binding is held for the principal
-        # while its old controller is detached and the new one is not in yet.
         self._reserved_lanes: dict[tuple, int] = {}
         self._presence_listeners: list[Callable[[bool], None]] = []
 
@@ -296,10 +294,6 @@ class ControlBroker:
         if binding is None:
             return
         if self._reserved_lanes.get(key):
-            # A same-principal replacement is between detaching the old controller and installing
-            # the new one. The binding is what reserves the lane for that principal in the window
-            # where it has no controller at all, so it is reconciled again when the last
-            # reservation is released, not while the lane is empty.
             return
         mine = [c for scope, c in self._controllers.items() if (scope.profile_id, scope.session_id) == key and scope.principal_id == binding.principal_id]
         if not mine:
@@ -372,12 +366,6 @@ class ControlBroker:
                     if self.principal_conflict(scope):
                         raise PrincipalConflict("the session is held by another principal")
                     existing = self._controller_for_identity_locked(scope)
-                    # The lane is one principal, profile and session — not one transport. A controller
-                    # that attached over another transport (the local connection left offline when the
-                    # panel moved to the remote API, or the reverse) is still in this lane, so it is a
-                    # sibling to terminalize here. Leaving it behind makes the lane hold two scopes,
-                    # and then ``scope_for_session`` answers ``None`` for good and every ``tab_*`` call
-                    # fails as ambiguous while the browser is attached and healthy.
                     lane_scopes = [
                         other
                         for other in self._controllers
@@ -390,26 +378,17 @@ class ControlBroker:
                         self._bind_locked(scope)
                         return
                     if lane_scopes and not reserved:
-                        # The siblings are detached outside this lock (their terminal cancel frames
-                        # are written there), which leaves the lane with no controller for a moment.
-                        # The binding reserves it for this principal for that whole window: without
-                        # it, another request's principal_conflict() would purge the binding, a
-                        # second principal could attach, and this replacement would fail while the
-                        # lane belonged to the other key.
                         self._reserve_lane_locked(key, scope)
                         reserved = True
 
                 # A hard replacement, not a recoverable reconnect: terminalize the
-                # lane siblings before inserting, so a session lookup stays unique. The
-                # internal detach is used so the replacement is announced once, by this
-                # attach() call's finally, and a listener never sees a false offline flip.
+                # lane siblings before inserting, so a session lookup stays unique.
                 if lane_scopes:
                     for lane_scope in lane_scopes:
                         self._detach(lane_scope, notify_controller=True, keep_binding=True)
                     continue
 
                 if existing is None:
-                    # The lane was torn down between the check and here; start over.
                     continue
 
                 with existing.send_lock:
@@ -515,9 +494,6 @@ class ControlBroker:
             with self._lock:
                 if self._controllers.get(scope) is not controller or (owner is not _OWNER_UNSET and controller.owner != owner):
                     return
-                # A controller that already lost its transport has nowhere to send a cancel frame:
-                # writing to the closed transport only logs a misleading error. Its pending
-                # commands are still resolved below.
                 was_connected = controller.connected
                 self._controllers.pop(scope, None)
                 pendings = self._pending_for_scope_locked(scope)

@@ -95,7 +95,7 @@ class SessionLaneTests(unittest.TestCase):
         def run():
             try:
                 result['value'] = self.broker.dispatch(live, action='browser_click', arguments={})
-            except BaseException as error:  # noqa: BLE001 - reported by the assertions below
+            except BaseException as error:  # noqa: BLE001
                 result['error'] = error
 
         worker = threading.Thread(target=run, daemon=True)
@@ -108,8 +108,6 @@ class SessionLaneTests(unittest.TestCase):
 
         self.assertEqual(self.lane(), [live])
         self.assertTrue(self.broker.is_owner(live, 'second'))
-        # a reconnect refreshes the callback in place: the pending command is neither cancelled
-        # nor written to the old connection again
         self.assertEqual(self.broker.pending_count, 1)
         self.assertEqual(frames, [control_broker.FRAME_COMMAND])
         self.assertEqual(second_frames, [])
@@ -173,7 +171,7 @@ class SessionLaneTests(unittest.TestCase):
         def run():
             try:
                 self.broker.dispatch(local, action='browser_click', arguments={})
-            except BaseException as error:  # noqa: BLE001 - reported by the assertions below
+            except BaseException as error:  # noqa: BLE001
                 result['error'] = error
 
         worker = threading.Thread(target=run, daemon=True)
@@ -184,7 +182,6 @@ class SessionLaneTests(unittest.TestCase):
         self.broker.attach(remote, lambda _frame: None, owner='remote-ws')
         worker.join(5.0)
 
-        # the pending command is failed closed, but no cancel frame goes to the closed socket
         self.assertEqual(sent, [control_broker.FRAME_COMMAND])
         self.assertIsInstance(result.get('error'), control_broker.ControllerTimeout)
         self.assertEqual(self.lane(), [remote])
@@ -209,14 +206,7 @@ class SessionLaneTests(unittest.TestCase):
         self.assertEqual(len(self.lane('sess-2')), 1)
 
     def test_another_principal_cannot_take_the_lane_while_a_transport_is_replaced(self):
-        """The replacement is a gap with no controller; the binding must reserve the principal.
-
-        Detaching the old controller runs outside the broker lock (it writes the terminal cancel
-        frame), so another request can look at the lane while it is empty. Without a reservation
-        that request's ``principal_conflict`` purges the binding, a second principal attaches, and
-        the original replacement then raises ``PrincipalConflict`` while the lane belongs to the
-        other key.
-        """
+        """The replacement is a gap with no controller; the binding must reserve the principal."""
         local = scope(transport='local-api')
         remote = scope(transport='remote-api')
         other = scope(
@@ -240,7 +230,7 @@ class SessionLaneTests(unittest.TestCase):
         def dispatch():
             try:
                 self.broker.dispatch(local, action='browser_click', arguments={})
-            except BaseException as error:  # noqa: BLE001 - reported by the assertions below
+            except BaseException as error:  # noqa: BLE001
                 dispatch_error['error'] = error
 
         worker = threading.Thread(target=dispatch, daemon=True)
@@ -254,7 +244,7 @@ class SessionLaneTests(unittest.TestCase):
             try:
                 self.broker.attach(remote, lambda _frame: None, owner='remote-ws')
                 replacement['done'] = True
-            except Exception as error:  # noqa: BLE001 - reported by the assertions below
+            except Exception as error:  # noqa: BLE001
                 replacement['error'] = error
 
         replacer = threading.Thread(target=replace, daemon=True)
@@ -271,19 +261,13 @@ class SessionLaneTests(unittest.TestCase):
         worker.join(5.0)
 
         self.assertTrue(replacement.get('done'), replacement.get('error'))
-        # a replacement is not a cancellation: the in-flight command ends as uncertain (timeout)
-        # rather than cancelled, so a model does not retry an action that may have happened
         self.assertIsInstance(dispatch_error.get('error'), control_broker.ControllerTimeout)
         self.assertEqual(self.lane(), [remote])
         self.assertEqual(
             self.broker.scope_for_session(profile_id='default', session_id='sess-1'), remote)
 
     def test_overlapping_replacements_keep_the_lane_reserved_until_both_finish(self):
-        """Two replacements can reserve one lane at once; the reservation is reference counted.
-
-        The lane stays reserved while the second replacement is still in flight even after the
-        first one has finished (2 -> 1), and opens again only once both are done (1 -> 0).
-        """
+        """Two replacements can reserve one lane at once; the reservation is reference counted."""
         local = scope(transport='local-api')
         mid = scope(transport='remote-api', controller='ctrl-mid')
         first = scope(transport='remote-api', controller='ctrl-2')
@@ -317,7 +301,7 @@ class SessionLaneTests(unittest.TestCase):
         def dispatch(target):
             try:
                 self.broker.dispatch(target, action='browser_click', arguments={})
-            except BaseException:  # noqa: BLE001 - a replacement ends it as uncertain
+            except BaseException:  # noqa: BLE001
                 pass
 
         def start_replace(name, target):
@@ -327,7 +311,7 @@ class SessionLaneTests(unittest.TestCase):
                 try:
                     self.broker.attach(target, lambda _frame: None, owner=owners[name])
                     outcome['value'] = 'done'
-                except BaseException as error:  # noqa: BLE001 - reported by the assertions below
+                except BaseException as error:  # noqa: BLE001
                     outcome['value'] = error
 
             thread = threading.Thread(target=run, daemon=True)
@@ -339,18 +323,14 @@ class SessionLaneTests(unittest.TestCase):
         worker_local.start()
         self.assertTrue(local_command.wait(5.0), 'dispatch never wrote its command frame')
 
-        # the first replacement reserves the lane (0 -> 1) and blocks writing its cancel frame
         first_thread, first_outcome = start_replace('first', first)
         self.assertTrue(cancel_local.wait(5.0), 'first replacement never reached its cancel write')
 
-        # the lane has no controller in that window; another controller of the same principal
-        # attaches into it, with pending work of its own
         self.broker.attach(mid, mid_send, owner=owners['mid'])
         worker_mid = threading.Thread(target=dispatch, args=(mid,), daemon=True)
         worker_mid.start()
         self.assertTrue(mid_command.wait(5.0), 'mid dispatch never wrote its command frame')
 
-        # the second replacement reserves the same lane (1 -> 2) and blocks on its cancel write
         second_thread, second_outcome = start_replace('second', second)
         self.assertTrue(cancel_mid.wait(5.0), 'second replacement never reached its cancel write')
 
@@ -360,7 +340,6 @@ class SessionLaneTests(unittest.TestCase):
             self.assertEqual(first_outcome.get('value'), 'done', first_outcome)
             self.assertEqual(self.lane(), [first])
 
-            # one reservation is left (2 -> 1): with the lane empty the other principal is refused
             self.broker.detach(first, owner=owners['first'], notify_controller=False)
             with self.assertRaises(control_broker.PrincipalConflict):
                 self.broker.attach(other, lambda _frame: None, owner=owners['other'])
@@ -373,8 +352,6 @@ class SessionLaneTests(unittest.TestCase):
         self.assertEqual(second_outcome.get('value'), 'done', second_outcome)
         self.assertEqual(self.lane(), [second])
 
-        # the last reservation is released (1 -> 0): the lane opens to another principal after
-        # the grace
         self.assertTrue(self.broker.disconnect(second, owner=owners['second']))
         self.now[0] += control_broker.SESSION_BINDING_GRACE_SECONDS + 1
         self.broker.attach(other, lambda _frame: None, owner=owners['other'])
