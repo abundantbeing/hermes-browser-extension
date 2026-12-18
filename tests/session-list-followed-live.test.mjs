@@ -36,6 +36,7 @@ async function runLoadSessions({ transport = 'dashboard-ws', gatewayMode = 'loca
     availableSessions: [{ id: 'stale', title: 'stale', messageCount: 1 }],
     updateSessionLabel: () => {},
     renderSessionMenu: () => {},
+    updateComposerBusyState: () => {},
     WS_METHODS: { sessionList: 'session.list' },
     sessionListParamsFor: (_client, params) => params,
     applySessionModelBindings: (sessions) => sessions,

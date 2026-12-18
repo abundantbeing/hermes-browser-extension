@@ -4167,6 +4167,18 @@
     "message": "Hermes refused this browser origin",
     "description": "Runtime interface message session.origin_refused_title"
   },
+  "runtime_session_read_only_detail": {
+    "message": "Hermes hanya menerima pesan baru di obrolan ini dari {source}. Anda bisa membacanya di sini, atau memulai obrolan baru untuk melanjutkan di panel.",
+    "description": "Runtime interface message session.read_only_detail"
+  },
+  "runtime_session_read_only_kicker": {
+    "message": "HANYA BACA DI SINI",
+    "description": "Runtime interface message session.read_only_kicker"
+  },
+  "runtime_session_read_only_title": {
+    "message": "Dimulai di {source}",
+    "description": "Runtime interface message session.read_only_title"
+  },
   "runtime_session_rename_named": {
     "message": "Ganti nama sesi {title}",
     "description": "Runtime interface message session.rename_named"

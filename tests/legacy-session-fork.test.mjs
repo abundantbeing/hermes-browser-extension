@@ -98,7 +98,7 @@ test('a chat that Hermes Desktop, the TUI or the CLI started gets a new chat, ne
 });
 
 test('the panel answers a refused Desktop chat with the new-chat offer and its own words', () => {
-  assert.match(source, /if \(plan\.kind === 'foreign'\) return offerForeignAppSessionRecovery\(streamView, plan\.source\);/);
+  assert.match(source, /if \(plan\.kind === 'foreign'\) return offerForeignAppSessionRecovery\(streamView, plan\.source, refusingGateway\);/);
   const start = source.indexOf('function offerForeignAppSessionRecovery(');
   const body = source.slice(start, source.indexOf('\n}\n', start));
   assert.match(body, /t\('session\.foreign_source', \{ source: foreignSessionSourceLabel\(\{ source \}\) \}\)/);
@@ -274,7 +274,7 @@ const helperSource = source.slice(
 
 function panelHarness({ sessionRow, forkAdvertised = true, forkStatus = 201, botMode = false }) {
   const { document } = parseHTML('<body><div id="bubble"></div><textarea id="input"></textarea></body>');
-  const calls = { fetch: [], opened: [], asked: [], drafts: 0, statuses: [], messages: [], leaveDialogs: 0 };
+  const calls = { fetch: [], opened: [], asked: [], drafts: 0, statuses: [], messages: [], leaveDialogs: 0, quirks: [] };
   const bubble = document.getElementById('bubble');
   const input = document.getElementById('input');
   input.value = 'my question';
@@ -301,6 +301,10 @@ function panelHarness({ sessionRow, forkAdvertised = true, forkStatus = 201, bot
     askHermes: async (text, files, options) => { calls.asked.push([text, files, options]); return true; },
     beginHermesBrowserDraft: async () => { calls.drafts += 1; return true; },
     isBotModeEngaged: () => botMode,
+    settings: { gatewayUrl: 'http://127.0.0.1:8642' },
+    GATEWAY_QUIRK: { FOREIGN_CHAT_REST_TURN: 'foreign-chat-rest-turn' },
+    gatewayQuirks: { markUnsupported: async (url, quirk) => { calls.quirks.push([url, quirk]); } },
+    updateComposerBusyState() {},
     openBotModeLeaveDialog: () => { calls.leaveDialogs += 1; },
     loadSessions: async () => {},
     renderAttachments() {},
@@ -381,6 +385,7 @@ test('a refused Desktop chat is explained, keeps the draft and offers only a new
   assert.equal(h.calls.fetch.some((call) => call[1].endsWith('/fork')), false, 'a Desktop chat is never forked');
   assert.equal(h.calls.asked.length, 0);
   assert.equal(h.input.value, 'my question', 'the draft stays in the box');
+  assert.deepEqual(h.calls.quirks, [['http://127.0.0.1:8642', 'foreign-chat-rest-turn']], 'later chats from that app open read only');
 });
 
 test('a refused Desktop chat titled Bot Chat is explained, keeps the draft and is never forked or changed', async () => {
