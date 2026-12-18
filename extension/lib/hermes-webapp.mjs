@@ -175,15 +175,34 @@ export function followTabToSession(tabsApi, tabId, target, sessionUrl, { timeout
       tabsApi.onRemoved?.removeListener?.(gone);
       resolve(moved);
     };
+    let moving = false;
+    const move = () => {
+      if (done || moving) return;
+      moving = true;
+      Promise.resolve(tabsApi.update(tabId, { url: sessionUrl })).then(() => finish(true), () => finish(false));
+    };
     const listener = (updatedId, change = {}, tab = {}) => {
       if (updatedId !== tabId || change.status !== 'complete' || !onWebappPage(tab, target)) return;
-      Promise.resolve(tabsApi.update(tabId, { url: sessionUrl })).then(() => finish(true), () => finish(false));
+      move();
     };
     const gone = (removedId) => { if (removedId === tabId) finish(false); };
     const timer = setTimeout(() => finish(false), timeoutMs);
     tabsApi.onUpdated.addListener(listener);
     tabsApi.onRemoved?.addListener?.(gone);
+    if (typeof tabsApi.get !== 'function') return;
+    Promise.resolve(tabsApi.get(tabId)).then((tab) => {
+      if (tab?.status === 'complete' && onWebappPage(tab, target)) move();
+    }, () => undefined);
   });
+}
+
+function retargetedTo(target, origin) {
+  if (!origin || origin === target.origin) return target;
+  const url = new URL(target.url);
+  const landed = new URL(origin);
+  url.protocol = landed.protocol;
+  url.host = landed.host;
+  return { ...target, origin: landed.origin, baseUrl: `${landed.origin}${target.basePath || ''}`, url: url.href };
 }
 
 // A match pattern for the permission API. Match patterns take no port.
@@ -392,7 +411,7 @@ async function openTabViaGateway({ tickets, target, tabsApi, opener }) {
   if (!url) return { opened: null, reason: WEBAPP_TICKET_REASONS.INVALID };
   try {
     const tab = await openLaunchTab({ url, origin: minted.origin, tabsApi, opener });
-    return { opened: { status: 'opened', tabId: tab?.id, address: minted.origin, hint: 'signed-in', signedIn: true, via: 'gateway', ...(tab?.quiet ? { quiet: true } : {}) } };
+    return { opened: { status: 'opened', tabId: tab?.id, address: minted.origin, hint: 'signed-in', signedIn: true, via: 'gateway', ...(tab?.quiet ? { quiet: true } : {}) }, origin: minted.origin };
   } catch (error) {
     return { opened: { status: 'open-failed', address: minted.origin, reason: error?.message || String(error) } };
   }
@@ -453,8 +472,9 @@ export async function openHermesWebapp({
   const target = resolveWebappTarget(settings);
   if (!target.ok) return { status: target.reason };
   const sessionUrl = webappSessionUrl(target, sessionId);
-  const follow = (result) => {
-    if (result?.status === 'opened' && sessionUrl !== target.url) void followTabToSession(tabsApi, result.tabId, target, sessionUrl);
+  const follow = (result, landed = target) => {
+    const landedSessionUrl = webappSessionUrl(landed, sessionId);
+    if (result?.status === 'opened' && landedSessionUrl !== landed.url) void followTabToSession(tabsApi, result.tabId, landed, landedSessionUrl);
     return result;
   };
   if (!(await hostAccess(target, permissionsApi, permissionMode))) {
@@ -489,7 +509,7 @@ export async function openHermesWebapp({
   let gatewayReason = '';
   if (viaGateway) {
     const attempt = await openTabViaGateway({ tickets, target, tabsApi, opener });
-    if (attempt.opened) return follow(attempt.opened);
+    if (attempt.opened) return follow(attempt.opened, retargetedTo(target, attempt.origin));
     gatewayReason = attempt.reason;
   }
   if (keepSignedIn) {
