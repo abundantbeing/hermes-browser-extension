@@ -1,5 +1,5 @@
 export default Object.freeze({
-  "browser_control.socket_refused_detail": "O Hermes recusou a conexão do Control. Adicione a origem desta extensão a API_SERVER_CORS_ORIGINS no .env do Hermes e reinicie o gateway. Settings > Support diagnostics > Copy Diagnostics mostra a origem.",
+  "browser_control.socket_refused_detail": "A conexão do Control foi fechada antes de abrir (código 1006). Uma possível causa: o Hermes recusou a conexão do Control. Adicione a origem desta extensão a API_SERVER_CORS_ORIGINS no .env do Hermes e reinicie o gateway. Verifique os logs do gateway antes de alterar a configuração. Settings > About & Diagnostics > Copy Diagnostics mostra a origem.",
   "browser_control.background_label": "Abas de tarefas em segundo plano",
   "browser_control.active_tabs_label": "Abas de tarefas ativas",
   "browser_control.active_tabs_help": "Alternativa às abas em segundo plano. Depois que você aprovar a aba indicada, as abas de tarefas abrem na frente e o Hermes pode alternar para elas. Deixe isso desligado para manter as abas de tarefas em segundo plano.",

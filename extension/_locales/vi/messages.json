@@ -1540,7 +1540,7 @@
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
   "runtime_browser_control_socket_refused_detail": {
-    "message": "Hermes đã từ chối kết nối Control. Hãy thêm origin của tiện ích này vào API_SERVER_CORS_ORIGINS trong .env của Hermes rồi khởi động lại gateway. Settings > Support diagnostics > Copy Diagnostics hiển thị origin này.",
+    "message": "Kết nối Control đã đóng trước khi mở (mã 1006). Một nguyên nhân có thể: Hermes đã từ chối kết nối Control. Hãy thêm origin của tiện ích này vào API_SERVER_CORS_ORIGINS trong .env của Hermes rồi khởi động lại gateway. Hãy kiểm tra nhật ký gateway trước khi thay đổi cài đặt. Settings > About & Diagnostics > Copy Diagnostics hiển thị origin này.",
     "description": "Runtime interface message browser_control.socket_refused_detail"
   },
   "runtime_browser_control_state_active": {

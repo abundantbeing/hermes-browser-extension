@@ -1,5 +1,5 @@
 export default Object.freeze({
-  "browser_control.socket_refused_detail": "Hermes refused the Control connection. Add this extension's origin to API_SERVER_CORS_ORIGINS in the Hermes .env and restart the gateway. Settings > Support diagnostics > Copy Diagnostics lists the origin.",
+  "browser_control.socket_refused_detail": "The Control connection closed before it opened (code 1006). One possible cause: Hermes refused the Control connection. Add this extension's origin to API_SERVER_CORS_ORIGINS in the Hermes .env and restart the gateway. Check the gateway logs before changing the setting. Settings > About & Diagnostics > Copy Diagnostics lists the origin.",
   "browser_control.background_label": "Background task tabs",
   "browser_control.active_tabs_label": "Active task tabs",
   "browser_control.active_tabs_help": "Alternative to background tabs. After you approve the named tab, task tabs open in front and Hermes can switch to them. Leave this off to keep Background task tabs in the background.",

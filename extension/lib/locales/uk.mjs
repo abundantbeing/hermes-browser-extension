@@ -1,5 +1,5 @@
 export default Object.freeze({
-  "browser_control.socket_refused_detail": "Hermes відхилив з'єднання Control. Додайте origin цього розширення до API_SERVER_CORS_ORIGINS у файлі .env Hermes і перезапустіть шлюз. Origin показано в Settings > Support diagnostics > Copy Diagnostics.",
+  "browser_control.socket_refused_detail": "З'єднання Control закрилося, не встигнувши відкритися (код 1006). Одна з можливих причин: Hermes відхилив з'єднання Control. Додайте origin цього розширення до API_SERVER_CORS_ORIGINS у файлі .env Hermes і перезапустіть шлюз. Перш ніж змінювати налаштування, перевірте журнали шлюзу. Origin показано в Settings > About & Diagnostics > Copy Diagnostics.",
   "browser_control.background_label": "Вкладки фонових завдань",
   "browser_control.active_tabs_label": "Активні вкладки завдань",
   "browser_control.active_tabs_help": "Альтернатива фоновим вкладкам. Після підтвердження названої вкладки Hermes відкриває її на передньому плані і може перемикатись на неї. Вимкніть, щоб фонові вкладки лишались у фоні.",

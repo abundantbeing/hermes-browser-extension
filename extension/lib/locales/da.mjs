@@ -1,5 +1,5 @@
 export default Object.freeze({
-  "browser_control.socket_refused_detail": "Hermes afviste Control-forbindelsen. Tilføj denne udvidelses oprindelse til API_SERVER_CORS_ORIGINS i Hermes' .env, og genstart gatewayen. Settings > Support diagnostics > Copy Diagnostics viser oprindelsen.",
+  "browser_control.socket_refused_detail": "Control-forbindelsen blev lukket, før den blev åbnet (kode 1006). En mulig årsag: Hermes afviste Control-forbindelsen. Tilføj denne udvidelses oprindelse til API_SERVER_CORS_ORIGINS i Hermes' .env, og genstart gatewayen. Tjek gatewayens logfiler, før du ændrer indstillingen. Settings > About & Diagnostics > Copy Diagnostics viser oprindelsen.",
   "browser_control.background_label": "Baggrundsfaner til opgaver",
   "browser_control.active_tabs_label": "Aktive opgavefaner",
   "browser_control.active_tabs_help": "Et alternativ til baggrundsfaner. Når du har godkendt den navngivne fane, åbnes opgavefaner forrest, og Hermes kan skifte til dem. Lad dette være slået fra for at beholde baggrundsfaner til opgaver i baggrunden.",

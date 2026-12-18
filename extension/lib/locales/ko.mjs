@@ -1,5 +1,5 @@
 export default Object.freeze({
-  "browser_control.socket_refused_detail": "Hermes가 Control 연결을 거부했습니다. 이 확장 프로그램의 origin을 Hermes의 .env에 있는 API_SERVER_CORS_ORIGINS에 추가하고 게이트웨이를 다시 시작하세요. Settings > Support diagnostics > Copy Diagnostics에서 origin을 확인할 수 있습니다.",
+  "browser_control.socket_refused_detail": "Control 연결이 열리기 전에 닫혔습니다(코드 1006). 가능한 원인 중 하나: Hermes가 Control 연결을 거부했습니다. 이 확장 프로그램의 origin을 Hermes의 .env에 있는 API_SERVER_CORS_ORIGINS에 추가하고 게이트웨이를 다시 시작하세요. 설정을 변경하기 전에 게이트웨이 로그를 확인하세요. Settings > About & Diagnostics > Copy Diagnostics에서 origin을 확인할 수 있습니다.",
   "browser_control.background_label": "백그라운드 작업 탭",
   "browser_control.active_tabs_label": "활성 작업 탭",
   "browser_control.active_tabs_help": "백그라운드 탭의 대안입니다. 지정된 탭을 승인한 후 작업 탭이 앞으로 열리며 Hermes가 해당 탭으로 전환할 수 있습니다. 백그라운드 작업 탭을 뒤에 두려면 이 설정을 끄세요.",

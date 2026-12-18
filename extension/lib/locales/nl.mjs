@@ -1,5 +1,5 @@
 export default Object.freeze({
-  "browser_control.socket_refused_detail": "Hermes heeft de Control-verbinding geweigerd. Voeg de oorsprong van deze extensie toe aan API_SERVER_CORS_ORIGINS in de .env van Hermes en herstart de gateway. Settings > Support diagnostics > Copy Diagnostics toont de oorsprong.",
+  "browser_control.socket_refused_detail": "De Control-verbinding werd gesloten voordat deze werd geopend (code 1006). Een mogelijke oorzaak: Hermes heeft de Control-verbinding geweigerd. Voeg de oorsprong van deze extensie toe aan API_SERVER_CORS_ORIGINS in de .env van Hermes en herstart de gateway. Controleer de gatewaylogs voordat je de instelling wijzigt. Settings > About & Diagnostics > Copy Diagnostics toont de oorsprong.",
   "browser_control.background_label": "Achtergrondtabbladen voor taken",
   "browser_control.active_tabs_label": "Actieve taaktabbladen",
   "browser_control.active_tabs_help": "Een alternatief voor achtergrondtabbladen. Nadat je het genoemde tabblad hebt goedgekeurd, openen taaktabbladen vooraan en kan Hermes ernaar overschakelen. Laat dit uit om achtergrondtabbladen voor taken op de achtergrond te houden.",

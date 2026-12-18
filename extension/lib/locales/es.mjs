@@ -1,5 +1,5 @@
 export default Object.freeze({
-  "browser_control.socket_refused_detail": "Hermes rechazó la conexión de Control. Añade el origen de esta extensión a API_SERVER_CORS_ORIGINS en el .env de Hermes y reinicia la gateway. Settings > Support diagnostics > Copy Diagnostics muestra el origen.",
+  "browser_control.socket_refused_detail": "La conexión de Control se cerró antes de abrirse (código 1006). Una posible causa: Hermes rechazó la conexión de Control. Añade el origen de esta extensión a API_SERVER_CORS_ORIGINS en el .env de Hermes y reinicia la gateway. Revisa los registros de la gateway antes de cambiar la configuración. Settings > About & Diagnostics > Copy Diagnostics muestra el origen.",
   "browser_control.background_label": "Pestañas de tareas en segundo plano",
   "browser_control.active_tabs_label": "Pestañas de tareas activas",
   "browser_control.active_tabs_help": "Alternativa a las pestañas en segundo plano. Después de aprobar la pestaña indicada, las pestañas de tareas se abren al frente y Hermes puede cambiar a ellas. Déjalo desactivado para mantener las pestañas de tareas en segundo plano.",

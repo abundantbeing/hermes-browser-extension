@@ -1540,7 +1540,7 @@
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
   "runtime_browser_control_socket_refused_detail": {
-    "message": "Hermes rechazó la conexión de Control. Añade el origen de esta extensión a API_SERVER_CORS_ORIGINS en el .env de Hermes y reinicia la gateway. Settings > Support diagnostics > Copy Diagnostics muestra el origen.",
+    "message": "La conexión de Control se cerró antes de abrirse (código 1006). Una posible causa: Hermes rechazó la conexión de Control. Añade el origen de esta extensión a API_SERVER_CORS_ORIGINS en el .env de Hermes y reinicia la gateway. Revisa los registros de la gateway antes de cambiar la configuración. Settings > About & Diagnostics > Copy Diagnostics muestra el origen.",
     "description": "Runtime interface message browser_control.socket_refused_detail"
   },
   "runtime_browser_control_state_active": {

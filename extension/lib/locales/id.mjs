@@ -1,5 +1,5 @@
 export default Object.freeze({
-  "browser_control.socket_refused_detail": "Hermes menolak koneksi Control. Tambahkan origin ekstensi ini ke API_SERVER_CORS_ORIGINS di .env Hermes, lalu mulai ulang gateway. Settings > Support diagnostics > Copy Diagnostics menampilkan origin tersebut.",
+  "browser_control.socket_refused_detail": "Koneksi Control tertutup sebelum terbuka (kode 1006). Salah satu kemungkinan penyebab: Hermes menolak koneksi Control. Tambahkan origin ekstensi ini ke API_SERVER_CORS_ORIGINS di .env Hermes, lalu mulai ulang gateway. Periksa log gateway sebelum mengubah pengaturan. Settings > About & Diagnostics > Copy Diagnostics menampilkan origin tersebut.",
   "browser_control.background_label": "Tab tugas latar belakang",
   "browser_control.active_tabs_label": "Tab tugas aktif",
   "browser_control.active_tabs_help": "Alternatif untuk tab latar belakang. Setelah Anda menyetujui tab yang disebutkan, tab tugas terbuka di depan dan Hermes dapat berpindah ke tab itu. Biarkan ini nonaktif agar tab tugas latar belakang tetap di latar belakang.",
