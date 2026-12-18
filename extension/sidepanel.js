@@ -7153,6 +7153,8 @@ function currentComposerDraftState() {
   return state;
 }
 
+let voiceLockedByReadOnlyChat = false;
+
 function readOnlyForeignChat() {
   const id = String(settings.sessionId || '').trim();
   if (!id || activeGroupProjection) return '';
@@ -7195,6 +7197,10 @@ function updateComposerBusyState() {
   }
   if (foreignSource) {
     [els.inlineSendButton, els.queueButton, els.steerButton, els.voiceButton].filter(Boolean).forEach((button) => { button.disabled = true; });
+    voiceLockedByReadOnlyChat = true;
+  } else if (voiceLockedByReadOnlyChat) {
+    voiceLockedByReadOnlyChat = false;
+    if (!startupBlocking) updateVoiceButtonState();
   }
   els.composerDropZone?.classList.toggle('busy-draft', state.busyDraft);
   els.composerDropZone?.classList.toggle('can-steer', state.busyDraft && !state.controls.steer.hidden);
