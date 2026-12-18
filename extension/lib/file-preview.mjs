@@ -240,11 +240,11 @@ export function createFilePreview({
       showMessage(text.noPreview, 'details');
       return;
     }
-    if (Number(blob?.size) > FILE_PREVIEW_BYTE_LIMIT) {
+    if (mode !== 'media' && Number(blob?.size) > FILE_PREVIEW_BYTE_LIMIT) {
       showMessage(text.tooLarge, 'details');
       return;
     }
-    if (mode === 'image' || mode === 'pdf') {
+    if (mode === 'image' || mode === 'pdf' || mode === 'media') {
       const typed = plan?.mime && blob.type !== plan.mime ? new Blob([blob], { type: plan.mime }) : blob;
       const url = createObjectUrl(typed);
       if (!url) throw new Error(text.failed);
@@ -254,6 +254,14 @@ export function createFilePreview({
         frame.title = plan?.name || text.title;
         frame.src = url;
         body.append(frame);
+      } else if (mode === 'media') {
+        const player = make(plan?.kind === 'audio' ? 'audio' : 'video', 'file-preview-media');
+        player.controls = true;
+        player.preload = 'metadata';
+        player.setAttribute('aria-label', plan?.name || text.title);
+        player.addEventListener('error', () => { if (!closed) showMessage(text.failed, 'failed'); }, { once: true });
+        player.src = url;
+        body.append(player);
       } else {
         const image = make('img', 'file-preview-image');
         image.alt = plan?.name || '';
@@ -308,7 +316,7 @@ export function createFilePreview({
       showMessage(text.noPreview, 'details');
       return root.dataset.previewState;
     }
-    if (Number(knownSize) > FILE_PREVIEW_BYTE_LIMIT) {
+    if (mode !== 'media' && Number(knownSize) > FILE_PREVIEW_BYTE_LIMIT) {
       showMessage(text.tooLarge, 'details');
       return root.dataset.previewState;
     }

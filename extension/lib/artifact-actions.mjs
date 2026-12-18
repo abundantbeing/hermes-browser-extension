@@ -301,6 +301,8 @@ const PREVIEW_MODES = Object.freeze({
   pdf: 'pdf',
   html: 'page',
   image: 'image',
+  video: 'media',
+  audio: 'media',
   text: 'text',
   code: 'text',
   csv: 'text',
