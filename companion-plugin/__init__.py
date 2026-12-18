@@ -41,7 +41,6 @@ TOOL_NAMES = (
 )
 HOOK_NAMES = (
     "pre_llm_call", "pre_tool_call", "post_tool_call",
-    # A chat that ends gives up its background task tabs and their grant.
     "on_session_finalize", "on_session_reset", "on_session_delete",
 )
 

@@ -7,10 +7,7 @@ import { safeNetworkUrl } from './browser-control-executor.mjs';
 import { redactSensitiveText } from './browser-context-protocol.mjs';
 
 export const BACKGROUND_BROWSER_CONSENT = 'hermesBackgroundBrowserConsent';
-// The one Hermes chat the current grant belongs to: the first chat that used it after it
-// was turned on. `{ grant, session }`; an owner saved for an older grant binds nothing.
 export const BACKGROUND_BROWSER_GRANT_OWNER = 'hermesBackgroundBrowserGrantOwner';
-// Sent by the companion plugin when a Hermes chat ends; its leases end with it.
 export const BACKGROUND_SESSION_ENDED_METHOD = 'browser.controller.session_ended';
 export const BACKGROUND_BROWSER_ALARM = 'hermes-background-browser-reconnect';
 // Opt-in. Off keeps Background task tabs in the background and refuses tab switches.
@@ -86,12 +83,10 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
   const windowLocks = new Map();
   // Read at connect time. Off is the original background-tab behavior.
   let activeTaskTabs = false;
-  /** The grant this controller runs under and the chat it is bound to (null until first use). */
   let grant = null;
   let grantOwner = null;
   const pendingSessions = new Map();
 
-  // Claimed synchronously so two chats racing for a fresh grant cannot both win.
   function claimGrant(sessionId) {
     if (!grant) return false;
     if (grantOwner) return grantOwner === sessionId;
@@ -118,8 +113,6 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     }
   }
 
-  // A chat ended. Its tabs stop taking input; if it held the grant, the grant ends too,
-  // so a later chat needs the person to turn Background task tabs on again.
   async function sessionEnded(sessionId) {
     if (typeof sessionId !== 'string' || !sessionId) return;
     await releaseSession(sessionId);
@@ -129,7 +122,6 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     try {
       await storage.local.remove?.([BACKGROUND_BROWSER_CONSENT, BACKGROUND_BROWSER_GRANT_OWNER]);
     } catch {
-      // Not saved: this controller still refuses until the setting is read again.
     }
   }
 
@@ -544,7 +536,6 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     const savedOwner = saved[BACKGROUND_BROWSER_GRANT_OWNER];
     const nextOwner = enabled && savedOwner?.grant === consentIdentity && typeof savedOwner.session === 'string'
       ? savedOwner.session : null;
-    // Keep an owner claimed in memory before its save landed; a new grant starts unbound.
     if (nextRoute !== grant || nextOwner) grantOwner = nextOwner;
     grant = nextRoute;
     if (nextRoute !== route) {
@@ -562,7 +553,6 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
       if (releaseSessions || sessionRoute === undefined) sessionRoute = nextRoute;
     }
     if (!enabled) {
-      // A grant that is off has no owner; turning it on again starts unbound.
       if (savedOwner) await storage.local.remove?.(BACKGROUND_BROWSER_GRANT_OWNER)?.catch?.(() => {});
       await alarms.clear(BACKGROUND_BROWSER_ALARM);
       return;

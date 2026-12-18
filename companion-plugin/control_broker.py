@@ -91,7 +91,6 @@ CONTROL_CAPABILITIES = frozenset({NOOP_CAPABILITY, *CONTROL_ACTIONS})
 #: ``browser.controller.result`` and may send ``cancel``, ``heartbeat`` or ``detach``.
 FRAME_COMMAND = "browser.controller.command"
 FRAME_CANCEL = "browser.controller.cancel"
-#: Tells a background controller that a Hermes chat ended; its tabs and its grant end with it.
 FRAME_SESSION_ENDED = "browser.controller.session_ended"
 
 

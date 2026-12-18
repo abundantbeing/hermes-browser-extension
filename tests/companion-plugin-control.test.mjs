@@ -1676,7 +1676,6 @@ async def main():
         ws, _ = await attach(client, broker, session=background, caps=["browser_tab_create"])
         task = asyncio.create_task(call("browser_tab_create", {"url": "https://example.com"}, session="seg-2"))
         frame = await ws.receive_json(timeout=5)
-        # The grant belongs to the chat, so a compression continuation answers as the same chat.
         assert frame["params"]["background_session"] == "chat-root", frame
         await ws.send_json({"method": "browser.controller.result", "params": {
             "command_id": frame["params"]["command_id"], "ok": True, "result": {"tab": {"id": 7}}
@@ -1686,7 +1685,6 @@ async def main():
         ended = await ws.receive_json(timeout=5)
         assert ended == {"method": "browser.controller.session_ended",
                          "params": {"background_session": "chat-root"}}, ended
-        # A hook call without a trusted session id sends nothing.
         await asyncio.to_thread(tools.end_background_chat, session_id="", profile_name="luxord")
         await asyncio.to_thread(tools.end_background_chat, session_id="other-chat", profile_name="luxord")
         ended = await ws.receive_json(timeout=5)

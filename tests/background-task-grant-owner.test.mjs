@@ -104,7 +104,6 @@ test('ending the chat that holds the grant revokes it and releases its tabs', as
   const opened = await command('chat-a', 'browser_tab_create', { url: 'https://example.test/' });
   assert.equal(opened.ok, true);
 
-  // Another chat ending is not the grant holder ending.
   await frame({ method: SESSION_ENDED, params: { background_session: 'chat-b' } });
   assert.ok(saved[BACKGROUND_BROWSER_CONSENT]);
 
@@ -112,7 +111,6 @@ test('ending the chat that holds the grant revokes it and releases its tabs', as
   assert.equal(saved[BACKGROUND_BROWSER_CONSENT], undefined, 'the grant is turned off');
   assert.equal(saved[BACKGROUND_BROWSER_GRANT_OWNER], undefined);
   assert.deepEqual(released, [opened.result.tab.id]);
-  // The ended chat's leases are gone, so nothing more reaches its tab.
   const after = await command('chat-a', 'browser_snapshot', { tab_id: opened.result.tab.id });
   assert.equal(after.ok, false);
   void controller;

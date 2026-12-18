@@ -1000,7 +1000,6 @@ function initBackgroundTaskBrowserSetting() {
     const checked = input.checked;
     input.disabled = true;
     try {
-      // Every change starts a new grant: the next chat to use it becomes its owner.
       await storage.remove(BACKGROUND_BROWSER_GRANT_OWNER);
       if (checked && displayedConsentIdentity) {
         await storage.set({ [BACKGROUND_BROWSER_CONSENT]: displayedConsentIdentity });

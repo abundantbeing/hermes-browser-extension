@@ -681,7 +681,6 @@ test('a background snapshot skips the focus lock and a second chat cannot share 
   await controller.sync();
   assert.equal((await command('open-a', 'browser_tab_create', { url: tabs.a.url }, 'session-a')).ok, true);
   assert.equal((await command('open-a2', 'browser_tab_create', { url: tabs.b.url }, 'session-a')).ok, true);
-  // Another chat cannot use the grant at all, so it never shares the window with this one.
   const refused = await command('open-b', 'browser_tab_create', { url: tabs.b.url }, 'session-b');
   assert.equal(refused.error.code, 'grant_other_chat');
   const first = command('snap-a', 'browser_snapshot', { tab_id: tabs.a.id }, 'session-a');
