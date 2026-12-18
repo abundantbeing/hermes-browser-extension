@@ -101,3 +101,27 @@ test('a malformed link removes the running card instead of leaving it stuck', ()
   assert.equal(panel.slot(), null);
   assert.deepEqual(panel.log.filter(([kind]) => kind === 'stop').length, 1);
 });
+
+test('a running update that brings a portrait ratio reshapes the card and its label', () => {
+  const panel = harness();
+  panel.tool({ activityId: 'call-f', status: 'started' });
+  assert.ok(panel.placeholders()[0].classList.contains('video-gen-placeholder-landscape'));
+  panel.tool({ activityId: 'call-f', status: 'progress', aspectRatio: '9:16' });
+  const [card] = panel.placeholders();
+  assert.equal(panel.placeholders().length, 1);
+  assert.ok(card.classList.contains('video-gen-placeholder-portrait'));
+  assert.equal(card.dataset.activityKey, 'call-f');
+  assert.equal(card.dataset.toolStatus, 'progress');
+  assert.equal(card.querySelector('.video-gen-meta').textContent, '9:16 // active');
+  assert.deepEqual(panel.log.filter(([kind]) => kind !== 'hydrate'), [['start', 'landscape'], ['stop', 'landscape'], ['start', 'portrait']]);
+  panel.tool({ activityId: 'call-f', status: 'progress' });
+  assert.ok(panel.placeholders()[0].classList.contains('video-gen-placeholder-portrait'), 'an update without a ratio keeps the shape');
+});
+
+test('a ratio of the same shape only relabels the card, without restarting it', () => {
+  const panel = harness();
+  panel.tool({ activityId: 'call-g', status: 'started' });
+  panel.tool({ activityId: 'call-g', status: 'progress', aspectRatio: '21:9' });
+  assert.equal(panel.placeholders()[0].querySelector('.video-gen-meta').textContent, '21:9 // active');
+  assert.deepEqual(panel.log, [['start', 'landscape']]);
+});

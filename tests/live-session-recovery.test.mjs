@@ -91,3 +91,33 @@ test('disposing a live updater paints text that was still waiting for its frame'
   idle.dispose();
   assert.deepEqual(painted, [], 'disposing with nothing pending paints nothing');
 });
+
+test('a rebind replays a video generation with the ratio its first event carried', () => {
+  const { document } = parseHTML('<html><body><div class=message-row><article id=old></article></div><div class=message-row><article id=new></article></div></body></html>');
+  const tools = [];
+  const context = vm.createContext({resolveMessageResponseStyle,responsePresentationFromSettings,settings:{},emptyTurnReasoning,reduceTurnReasoning,formatTurnDuration,setToolCallGroupTime,getLocale:()=>"en",setInterval,clearInterval,
+    document, createToolCallGroup, updateToolCallGroup, mergeToolCallActivity, translateUiText: value => value, t: (_key, {count}) => `${count} tools`,
+    renderThinkingIndicator: () => {},
+    THINKING_PLACEHOLDER: 'Thinking',
+    requestAnimationFrame: () => 1,
+    cancelAnimationFrame: () => {},
+    setMessageContent: () => {},
+    isVideoGenerationTool,
+    setToolActivity: (node, activity) => tools.push([node.id, activity]),
+    activeImageGenerationPlaceholder: () => null,
+    settleTurnImages: async () => {},
+    extractRenderableImageSource: () => '',
+    panelMessageThread: null,
+    setRailCopyEnabled: () => {},
+  });
+  const create = vm.runInContext(`${updaterSource}; createStreamingMessageUpdater`, context);
+  const view = create(document.getElementById('old'));
+  view.updateTool({ rawName: 'video_generate', activityId: 'call-1', status: 'started', aspectRatio: '9:16' });
+  view.updateTool({ rawName: 'video_generate', activityId: 'call-1', status: 'progress', aspectRatio: '' });
+  view.rebind(document.getElementById('new'));
+  const replayed = tools.filter(([id, activity]) => id === 'new' && activity).map(([, activity]) => activity);
+  view.dispose();
+  assert.equal(replayed.length, 1);
+  assert.equal(replayed[0].status, 'progress');
+  assert.equal(replayed[0].aspectRatio, '9:16');
+});
