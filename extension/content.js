@@ -374,13 +374,18 @@
 
   function parseTimedTextXml(xml = '') {
     const doc = new DOMParser().parseFromString(String(xml || ''), 'text/xml');
-    return Array.from(doc.querySelectorAll('text'))
-      .map((node) => ({
-        start: Number(node.getAttribute('start') || 0),
-        duration: Number(node.getAttribute('dur') || 0),
-        text: (node.textContent || '').replace(/\s+/g, ' ').trim(),
-      }))
-      .filter((segment) => segment.text);
+    const segment = (node, start, duration, scale) => ({
+      start: Number(node.getAttribute(start) || 0) / scale,
+      duration: Number(node.getAttribute(duration) || 0) / scale,
+      text: (node.textContent || '').replace(/\s+/g, ' ').trim(),
+    });
+    const srv1 = Array.from(doc.querySelectorAll('text'))
+      .map((node) => segment(node, 'start', 'dur', 1))
+      .filter((item) => item.text);
+    if (srv1.length) return srv1;
+    return Array.from(doc.querySelectorAll('p[t]'))
+      .map((node) => segment(node, 't', 'd', 1000))
+      .filter((item) => item.text);
   }
 
   async function collectYoutubeTranscript() {
