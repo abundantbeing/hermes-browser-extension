@@ -140,11 +140,18 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
       grant = null;
       grantOwnerSaved = false;
     }
-    await releaseSession(sessionId);
     if (ended) await revokeEndedOwner(ended);
+    await releaseSession(sessionId);
   }
 
   async function revokeEndedOwner(ended) {
+    const saved = await storage.local.get?.(BACKGROUND_BROWSER_GRANT_OWNER)?.catch?.(() => null);
+    const stored = saved?.[BACKGROUND_BROWSER_GRANT_OWNER];
+    if (saved && (stored?.grant !== ended.grant || stored?.session !== ended.session)) {
+      if (revokedOwner === ended) revokedOwner = null;
+      await storage.session?.remove?.(BACKGROUND_BROWSER_REVOKED_OWNER)?.catch?.(() => {});
+      return true;
+    }
     try {
       await storage.local.remove?.([BACKGROUND_BROWSER_CONSENT, BACKGROUND_BROWSER_GRANT_OWNER]);
     } catch {
