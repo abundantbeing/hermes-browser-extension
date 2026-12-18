@@ -12737,6 +12737,8 @@ html[dir="rtl"] .startup-actions [data-tip]::after {
   font: calc(11.5px * var(--hermes-text-zoom, 1))/1.5 var(--hermes-font-mono);
 }
 .file-preview-image { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.file-preview[data-preview-mode="pdf"] .file-preview-body { display: flex; flex-direction: column; padding: 0; }
+.file-preview-frame { flex: 1 1 auto; width: 100%; min-height: 60vh; border: 0; background: #fff; }
 .file-preview-markdown { font-size: calc(13px * var(--hermes-text-zoom, 1)); line-height: 1.55; overflow-wrap: anywhere; }
 .file-preview-markdown pre { overflow: auto; }
 .file-preview-markdown img { max-width: 100%; }

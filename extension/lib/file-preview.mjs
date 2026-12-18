@@ -184,15 +184,22 @@ export function createFilePreview({
       showMessage(text.tooLarge, 'details');
       return;
     }
-    if (mode === 'image') {
+    if (mode === 'image' || mode === 'pdf') {
       const typed = plan?.mime && blob.type !== plan.mime ? new Blob([blob], { type: plan.mime }) : blob;
       const url = createObjectUrl(typed);
       if (!url) throw new Error(text.failed);
       objectUrls.push(url);
-      const image = make('img', 'file-preview-image');
-      image.alt = plan?.name || '';
-      image.src = url;
-      body.append(image);
+      if (mode === 'pdf') {
+        const frame = make('iframe', 'file-preview-frame');
+        frame.title = plan?.name || text.title;
+        frame.src = url;
+        body.append(frame);
+      } else {
+        const image = make('img', 'file-preview-image');
+        image.alt = plan?.name || '';
+        image.src = url;
+        body.append(image);
+      }
     } else {
       const raw = await blob.text();
       const { text: shown, truncated } = previewText(raw, mode);

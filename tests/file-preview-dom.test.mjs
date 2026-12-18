@@ -75,3 +75,11 @@ test('a failed read says so instead of leaving a spinner', async () => {
   assert.equal(await preview.ready, 'failed');
   assert.equal(preview.element.querySelector('.file-preview-status').textContent, 'Hermes could not read the file.');
 });
+
+test('a PDF opens in the panel in a frame, typed as a PDF', async () => {
+  const ctx = setup('/tmp/report.pdf');
+  assert.equal(await ctx.preview.ready, 'ready');
+  const frame = ctx.preview.element.querySelector('iframe.file-preview-frame');
+  assert.equal(frame.getAttribute('src'), 'blob:x');
+  assert.equal(frame.title, 'report.pdf');
+});

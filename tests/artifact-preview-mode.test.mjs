@@ -16,7 +16,7 @@ test('every returned file leads with Preview, even one the browser cannot open',
 test('each kind of file gets the preview that fits it', () => {
   const modes = Object.fromEntries(['markdown', 'pdf', 'html', 'image', 'video', 'audio', 'text', 'csv', 'json', 'sheet', 'document', 'presentation', 'archive', 'binary', ''].map((kind) => [kind || 'unknown', artifactPreviewMode(kind)]));
   assert.deepEqual(modes, {
-    markdown: 'markdown', pdf: 'details', html: 'page', image: 'image', video: 'details', audio: 'details',
+    markdown: 'markdown', pdf: 'pdf', html: 'page', image: 'image', video: 'details', audio: 'details',
     text: 'text', csv: 'text', json: 'json', sheet: 'details', document: 'details', presentation: 'details',
     archive: 'details', binary: 'details', unknown: 'details',
   });
