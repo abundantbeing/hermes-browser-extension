@@ -6416,6 +6416,7 @@ async function loadGatewayCapabilities({ quiet = false, publicOnly = false, heal
       throw capError;
     }
     setGatewayCapabilities(normalizeGatewayCapabilities(payload, { healthOk: true, hasApiKey: Boolean(hermesGatewayKey()) }));
+    void refreshGatewayHermesVersion();
     void refreshCompanionPluginStatus().catch(() => undefined);
     void refreshDashboardRoutes().catch(() => undefined);
     void refreshGatewaySocket().catch(() => undefined);
@@ -7154,12 +7155,31 @@ function currentComposerDraftState() {
 }
 
 let voiceLockedByReadOnlyChat = false;
+let gatewayHermesVersion = { gateway: '', version: '' };
+
+function refreshGatewayHermesVersion() {
+  const gateway = normalizeGatewayUrl(settings.gatewayUrl);
+  return publicApiFetch('/health', { method: 'GET', cache: 'no-store' })
+    .then((response) => (response.ok ? readJsonResponse(response) : null))
+    .then((payload) => {
+      if (!payload || normalizeGatewayUrl(settings.gatewayUrl) !== gateway) return;
+      gatewayHermesVersion = { gateway, version: String(payload.version || '').trim() };
+      updateComposerBusyState();
+    })
+    .catch(() => undefined);
+}
+
+function connectedHermesVersion() {
+  const advertised = gatewayCapabilities.raw?.version || gatewayCapabilities.raw?.hermes_version;
+  if (advertised) return advertised;
+  return gatewayHermesVersion.gateway === normalizeGatewayUrl(settings.gatewayUrl) ? gatewayHermesVersion.version : '';
+}
 
 function readOnlyForeignChat() {
   const id = String(settings.sessionId || '').trim();
   if (!id || activeGroupProjection) return '';
   const gatewayRefuses = gatewayQuirks.isUnsupported(settings.gatewayUrl, GATEWAY_QUIRK.FOREIGN_CHAT_REST_TURN)
-    || hermesRefusesForeignRestTurns(gatewayCapabilities.raw?.version || gatewayCapabilities.raw?.hermes_version);
+    || hermesRefusesForeignRestTurns(connectedHermesVersion());
   return readOnlyForeignChatSource(availableSessions.find((session) => session.id === id), {
     transport: activeConversationTransport,
     gatewayRefuses,
