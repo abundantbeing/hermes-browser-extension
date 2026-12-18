@@ -21895,9 +21895,11 @@ async function openUrlInSplitView(url) {
     await openArtifactUrlInTab(url);
     return;
   }
-  const bounds = splitViewBounds(window.screen);
+  let current = null;
+  try { current = await windowsApi.getCurrent(); }
+  catch (error) { console.debug('[Hermes] split view could not read this window', error); }
+  const bounds = splitViewBounds(window.screen, current);
   try {
-    const current = await windowsApi.getCurrent();
     if (current?.id != null) {
       if (current.state && current.state !== 'normal') await windowsApi.update(current.id, { state: 'normal' });
       await windowsApi.update(current.id, bounds.current);

@@ -21,11 +21,34 @@ const DEFAULT_LABELS = Object.freeze({
   truncated: 'Showing the first {count} characters.',
 });
 
-export function splitViewBounds(screen = {}) {
-  const width = Math.max(400, Math.round(Number(screen.availWidth) || 1280));
-  const height = Math.max(300, Math.round(Number(screen.availHeight) || 800));
-  const left = Math.round(Number(screen.availLeft) || 0);
-  const top = Math.round(Number(screen.availTop) || 0);
+function positive(value) {
+  const number = Math.round(Number(value));
+  return Number.isFinite(number) && number > 0 ? number : 0;
+}
+
+function whole(value) {
+  const number = Math.round(Number(value));
+  return Number.isFinite(number) ? number : 0;
+}
+
+export function splitViewBounds(screen = {}, current = null) {
+  let left = whole(screen.availLeft);
+  let top = whole(screen.availTop);
+  let width = positive(screen.availWidth) || 1280;
+  let height = positive(screen.availHeight) || 800;
+  const windowWidth = positive(current?.width);
+  const windowHeight = positive(current?.height);
+  if (windowWidth && windowHeight) {
+    const centerX = whole(current.left) + windowWidth / 2;
+    const centerY = whole(current.top) + windowHeight / 2;
+    const onScreen = centerX >= left && centerX < left + width && centerY >= top && centerY < top + height;
+    if (!onScreen) {
+      left = whole(current.left);
+      top = whole(current.top);
+      width = windowWidth;
+      height = windowHeight;
+    }
+  }
   const half = Math.floor(width / 2);
   return {
     current: { left, top, width: half, height },

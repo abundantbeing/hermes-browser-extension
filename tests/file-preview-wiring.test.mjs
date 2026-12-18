@@ -18,7 +18,7 @@ test('only one preview is open at a time', () => {
 });
 
 test('split view tiles this window and the file window with the windows API, and falls back to a tab', () => {
-  assert.match(sidepanel, /const bounds = splitViewBounds\(window\.screen\);/);
+  assert.match(sidepanel, /current = await windowsApi\.getCurrent\(\);[\s\S]{0,160}const bounds = splitViewBounds\(window\.screen, current\);/);
   assert.match(sidepanel, /await windowsApi\.update\(current\.id, bounds\.current\);/);
   assert.match(sidepanel, /await windowsApi\.create\(\{ url, type: 'normal', focused: true, \.\.\.bounds\.file \}\);/);
   assert.match(sidepanel, /if \(!windowsApi\?\.create\) \{\s*await openArtifactUrlInTab\(url\);/);
