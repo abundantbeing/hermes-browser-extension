@@ -410,7 +410,6 @@ export function renderPullReview(bundle, result, art = null) {
   const confirmed = [...result.findings, ...(result.repeated || [])];
   const counts = ['P0', 'P1', 'P2'].map((s) => confirmed.filter((f) => f.severity === s).length);
   const suggestions = Array.isArray(result.suggestions) ? result.suggestions : [];
-  const models = [...new Set(result.calls.map((c) => `${c.model} via ${c.provider}${c.fallback ? ' (fallback)' : ''}`))].join('; ');
   let out = `${PR_MARKER}\n<!-- hermes-agent-review:head=${sha} -->\n## Hermes Agent Review\n\n> Automated AI review of [\`${sha.slice(0, 12)}\`](${base}/commit/${sha}). Static analysis, not merge approval.\n\n`;
   if (art?.url) {
     out += `![PR #${bundle.number} review art](${art.url})\n\n`;
