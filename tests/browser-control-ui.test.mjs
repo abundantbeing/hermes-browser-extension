@@ -456,6 +456,6 @@ test('a background-task approval names its request so the card auto-opens once p
     settings: { browserControlEnabled: true },
     status: { connected: true, controlEnabled: true, pendingApproval: { controllerId: 'controller-1', approvalId: 'approval-8', reason: 'Click?' } },
   });
-  assert.equal(manual.autoOpen, false);
-  assert.equal(manual.autoOpenKey, '');
+  assert.equal(manual.autoOpen, true);
+  assert.equal(manual.autoOpenKey, 'approval-8');
 });

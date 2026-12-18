@@ -47,6 +47,7 @@
 - **Task-tab approval copy is translated, and the Control light stays off when Control is off.** The approval dialog's "Approval needed" and "Switch your view to …" lines, and the Hermes Control card's off-state detail, are in all 21 languages. A waiting task-tab approval no longer lights Hermes Control as On while Control itself is off.
 
 - **The task-tab switch card appears at once and keeps its full wait.** Opening a task tab waited up to 10 s for the page to load before asking, and the 28 s command limit ran over that load and the approval together, so a slow page delayed the card and could end the request as a cancel before it was answered. The card is now requested within 1 s of opening the tab, the command limit is 33 s (under the 35 s the plugin waits), and the first navigation of a new task tab no longer voids the request.
+- Hermes Control now opens the approval card once per foreground request, even when the dialog is closed. You still need to click **Approve once** to allow the action. ([#218](https://github.com/abundantbeing/hermes-browser-extension/issues/218))
 
 ## [0.4.2] - 2026-12-02
 
