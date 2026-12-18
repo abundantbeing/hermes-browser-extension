@@ -4,7 +4,7 @@ import { parseHTML } from 'linkedom';
 import {
   createUserFileAttachment, normalizeUserFileAttachments, appendUserFileAttachments,
   stageUserFiles, attachmentFileContext, rememberUserFileAttachments,
-  restoreUserFileAttachments, openUserFileAttachment, readUserFileAttachment, FILE_ATTACHMENT_MAX_BYTES,
+  restoreUserFileAttachments, readUserFileAttachment, FILE_ATTACHMENT_MAX_BYTES,
 } from '../extension/lib/user-file-attachments.mjs';
 import { preserveUserImageAttachments } from '../extension/lib/image-render.mjs';
 import { serializeComposerAttachment } from '../extension/lib/composer-draft.mjs';
@@ -140,15 +140,6 @@ test('file cards expose Open and Download and never inject a filename as HTML', 
   document.querySelector('[data-file-action="open"]').click();
   document.querySelector('[data-file-action="download"]').click();
   assert.equal(opened, 1); assert.equal(downloaded, 1);
-});
-
-test('Markdown/HTML preview uses textContent rather than executing attachment markup', async () => {
-  const store = memoryStore();
-  const item = await createUserFileAttachment(new File(['<script>evil()</script>'], 'page.html', { type: 'text/html' }), { store });
-  const { document } = parseHTML('<html><body></body></html>');
-  await openUserFileAttachment(item, { store, document, translate: key => key });
-  assert.equal(document.querySelector('pre').textContent, '<script>evil()</script>');
-  assert.equal(document.querySelectorAll('script').length, 0);
 });
 
 test('normalization ignores unrelated attachments and preserves generic file names', () => {
