@@ -257,3 +257,24 @@ test('YOLO mode keeps asking for buy, pay and delete buttons in the languages He
   const field = { role: 'textbox', name: 'Поиск' };
   assert.equal(applyYoloMode(policy, { action: 'browser_type', target: field, live: { target: field }, enabled: true }).reason, 'yolo-mode', 'typing is not a press');
 });
+
+test('YOLO mode keeps asking for reply, comment, sign in and cart buttons', () => {
+  const policy = { risk: BROWSER_CONTROL_RISKS.APPROVAL, reason: 'page-changing-action' };
+  const drag = { risk: BROWSER_CONTROL_RISKS.APPROVAL, reason: 'drag-action' };
+  const ordinary = { role: 'listitem', name: 'Notes' };
+  for (const name of [
+    'Reply', 'Reply to thread', 'Replies', 'Comment', 'Add a comment', 'Comments', 'Sign in', 'Sign-in', 'Signin',
+    'Sign in with Google', 'Log in', 'Log-in', 'Login', 'Add to cart', 'Add to basket', 'View cart',
+  ]) {
+    const target = { role: 'button', name };
+    assert.deepEqual(classifyBrowserControlAction({ action: 'browser_click', target }), policy, `${name} is an ordinary click`);
+    assert.deepEqual(applyYoloMode(policy, { action: 'browser_click', target, live: { target }, enabled: true }), policy, name);
+    assert.deepEqual(applyYoloMode(drag, {
+      action: 'browser_drag', target: ordinary, destination: target, live: { target: ordinary, destination: target }, enabled: true,
+    }), drag, `drop on ${name}`);
+  }
+  for (const name of ['Cartoon', 'Search', 'Next']) {
+    const target = { role: 'button', name };
+    assert.equal(applyYoloMode(policy, { action: 'browser_click', target, live: { target }, enabled: true }).reason, 'yolo-mode', name);
+  }
+});

@@ -330,7 +330,7 @@ export const YOLO_MODE_ALLOWED_APPROVALS = new Map([
   ['browser_drag', Object.freeze(['drag-action'])],
 ]);
 
-const YOLO_CONSEQUENTIAL_RE = /\b(?:confirm|purchase|order|book|reserve|donate|sign.?out|log.?out|sign.?up|register|cancel|unsubscribe|accept|agree|authori[sz]e|grant|allow|share|archive|leave|block|report|complete|finish|finali[sz]e|proceed|enrol+|claim|redeem|renew|upgrade|downgrade|activate|deactivate|follow|unfollow|like|vote|rsvp|discard|empty|erase|wipe|trash|destroy|terminate|withdraw|deposit|bid|bids|join|unlock|tip|pledge|sponsor|rent|hire|top.?up)\b/i;
+const YOLO_CONSEQUENTIAL_RE = /\b(?:confirm|purchase|order|book|reserve|donate|sign.?out|log.?out|sign.?up|register|cancel|unsubscribe|accept|agree|authori[sz]e|grant|allow|share|archive|leave|block|report|complete|finish|finali[sz]e|proceed|enrol+|claim|redeem|renew|upgrade|downgrade|activate|deactivate|follow|unfollow|like|vote|repl(?:y|ies)|comments?|sign.?in|log.?in|carts?|baskets?|rsvp|discard|empty|erase|wipe|trash|destroy|terminate|withdraw|deposit|bid|bids|join|unlock|tip|pledge|sponsor|rent|hire|top.?up)\b/i;
 const YOLO_CURRENCY_CODES = 'usd|eur|gbp|jpy|dkk|sek|nok|chf|cad|aud|pln|try|idr|vnd|brl|inr|rub|uah|krw|cny|thb|kr\\.?|zł|rp';
 const YOLO_PRICE_RE = new RegExp(
   `[$€£¥₹₩₽¢₺₫₴฿]|\\p{N}[\\p{N}.,'\\s]*[-–—.,:]*\\s*(?:${YOLO_CURRENCY_CODES})(?![\\p{L}\\p{N}])|(?<![\\p{L}\\p{N}])(?:${YOLO_CURRENCY_CODES})[.:]?\\s*\\p{N}`,
