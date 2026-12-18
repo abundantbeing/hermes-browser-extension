@@ -20506,6 +20506,7 @@ async function loadSessionsOverRest({ quiet = false } = {}) {
     syncActiveSessionRuntimeFromList();
     updateSessionLabel();
     renderSessionMenu();
+    updateComposerBusyState();
     if (!quiet) setStatus('ok', 'Hermes sessions synced', `${availableSessions.length} sessions available`);
     return { ok: true, count: availableSessions.length };
   } catch (error) {
@@ -21236,6 +21237,7 @@ async function openHermesSession(selectedSession) {
   setStatus(loaded ? 'ok' : 'warn', loaded ? 'Session opened' : 'Session opened without history', `${session.sourceLabel || session.source || 'Hermes'} · ${session.id}`, { translateDetail: false });
   void hydrateRestSubagentSnapshot(session.id);
   restoreBackendQueuedSteerDraft(takeParkedSteer(parkedUnusedSteers, String(settings.sessionId || '').trim()));
+  updateComposerBusyState();
   return true;
 }
 
