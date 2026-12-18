@@ -1702,14 +1702,19 @@ asyncio.run(main())
 });
 
 test('a chat that ends while the background browser is offline is reported when it attaches again', () => {
-  const out = runPython(`${PRELUDE}${SKIP_GUARD}
+  const out = runPython(`${PRELUDE}
 B = broker_module
+tools._compression_ancestors = lambda session_id, profile: []
 def scope(session):
     return B.ControllerScope(principal_id="p", profile_id="luxord", session_id=session, controller_id="bg",
                              browser_profile_id="bp", transport_family="local-api",
                              capabilities=frozenset(("controller.noop", "browser_tab_create")))
+def ended(frames):
+    return [frame["params"]["background_session"] for frame in frames
+            if frame["method"] == "browser.controller.session_ended"]
 background = scope(B.BACKGROUND_SESSION)
-broker = B.ControlBroker()
+broker = B.get_control_broker("luxord")
+broker.reset()
 seen = {}
 first = []
 broker.attach(background, first.append)
@@ -1718,21 +1723,19 @@ tools.end_background_chat(session_id="chat-a", profile_name="luxord")
 seen["sent_while_offline"] = list(first)
 again = []
 broker.attach(background, again.append)
-seen["replayed_on_reconnect"] = [frame["params"]["background_session"] for frame in again
-                                 if frame["method"] == "browser.controller.session_ended"]
+seen["replayed_on_reconnect"] = ended(again)
 broker.detach(background)
 tools.end_background_chat(session_id="chat-b", profile_name="luxord")
 fresh = []
 broker.attach(background, fresh.append)
-seen["replayed_on_new_attach"] = [frame["params"]["background_session"] for frame in fresh
-                                  if frame["method"] == "browser.controller.session_ended"]
+seen["replayed_on_new_attach"] = ended(fresh)
 other = []
 broker.attach(scope("sess-A"), other.append)
 seen["other_session_frames"] = other
+broker.reset()
 print(json.dumps(seen))
 `);
   const data = JSON.parse(out);
-  if (skipped(data)) return;
   assert.deepEqual(data.sent_while_offline, []);
   assert.deepEqual(data.replayed_on_reconnect, ['chat-a']);
   assert.deepEqual(data.replayed_on_new_attach, ['chat-a', 'chat-b']);
