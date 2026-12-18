@@ -21854,6 +21854,7 @@ async function runArtifactCardAction(plan, card, busyLabelKey, action) {
 }
 
 let activeFilePreview = null;
+let filePreviewRequest = 0;
 
 function filePreviewLabels() {
   return {
@@ -21911,12 +21912,19 @@ async function openUrlInSplitView(url) {
 }
 
 async function openUserFilePreview(item) {
+  const request = ++filePreviewRequest;
   activeFilePreview?.close();
   const plan = artifactActionPlan(item.name || item.label);
+  let retained = null;
+  try { retained = await readUserFileAttachment(item); }
+  catch { retained = null; }
+  if (request !== filePreviewRequest) return;
+  const excerpt = !retained && typeof item.text === 'string' && item.text ? item.text : '';
   const textLike = item.isText && artifactPreviewMode(plan.kind) === 'details';
   const load = async () => {
-    try { return await readUserFileAttachment(item); }
-    catch (error) { throw new Error(t(error?.uiKey || 'attachments.file_unavailable')); }
+    if (retained) return retained;
+    if (excerpt) return { blob: new Blob([excerpt], { type: 'text/plain' }), notice: t('attachments.file_unavailable') };
+    throw new Error(t('attachments.file_unavailable'));
   };
   const openBlob = async (open) => {
     const { blob } = await load();
@@ -21926,17 +21934,17 @@ async function openUserFilePreview(item) {
   };
   const preview = createFilePreview({
     plan,
-    mode: textLike ? 'text' : '',
+    mode: excerpt || textLike ? 'text' : '',
     size: item.size || null,
     labels: filePreviewLabels(),
     load,
     renderMarkdown: renderMarkdownSafe,
     sanitizeHtml,
-    actions: {
+    actions: retained ? {
       openTab: () => openBlob(openArtifactUrlInTab),
       split: () => openBlob(openUrlInSplitView),
       save: () => downloadUserFileAttachment(item),
-    },
+    } : {},
     onClose: () => { if (activeFilePreview === preview) activeFilePreview = null; },
   });
   activeFilePreview = preview;
@@ -21946,6 +21954,7 @@ async function openUserFilePreview(item) {
 }
 
 async function openArtifactPreview(plan) {
+  const request = ++filePreviewRequest;
   activeFilePreview?.close();
   let size = null;
   try {
@@ -21954,6 +21963,7 @@ async function openArtifactPreview(plan) {
   } catch (error) {
     console.debug('[Hermes] preview size check failed', error);
   }
+  if (request !== filePreviewRequest) return;
   const preview = createFilePreview({
     plan,
     size,
