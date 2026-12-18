@@ -11,6 +11,21 @@ test('split view puts the panel window on the left half and the file on the righ
   assert.deepEqual(splitViewBounds({}).current, { left: 0, top: 0, width: 640, height: 800 });
 });
 
+test('split view never makes windows wider than a narrow screen', () => {
+  const bounds = splitViewBounds({ availWidth: 360, availHeight: 640, availLeft: 0, availTop: 0 });
+  assert.deepEqual(bounds.current, { left: 0, top: 0, width: 180, height: 640 });
+  assert.deepEqual(bounds.file, { left: 180, top: 0, width: 180, height: 640 });
+});
+
+test('split view uses the screen this window sits on, and this window itself when the screen reading is elsewhere', () => {
+  const screen = { availWidth: 1920, availHeight: 1040, availLeft: 0, availTop: 0 };
+  assert.deepEqual(splitViewBounds(screen, { left: 100, top: 50, width: 1200, height: 900 }).file, { left: 960, top: 0, width: 960, height: 1040 });
+  assert.deepEqual(splitViewBounds(screen, { left: 2000, top: 10, width: 1600, height: 1000 }), {
+    current: { left: 2000, top: 10, width: 800, height: 1000 },
+    file: { left: 2800, top: 10, width: 800, height: 1000 },
+  });
+});
+
 test('JSON is pretty printed, and anything else is shown as written', () => {
   assert.equal(previewText('{"a":1,"b":[2]}', 'json').text, '{\n  "a": 1,\n  "b": [\n    2\n  ]\n}');
   assert.equal(previewText('{not json', 'json').text, '{not json');
