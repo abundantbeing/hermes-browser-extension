@@ -3389,6 +3389,7 @@ export function normalizeHermesSessions(payload = {}) {
       return {
         id: String(session.id),
         title: String(session.title || session.preview || session.id),
+        rootTitle: String(session.root_title || session.rootTitle || ''),
         source,
         sourceLabel: normalizeSessionSourceLabel(source),
         preview: String(session.preview || ''),
