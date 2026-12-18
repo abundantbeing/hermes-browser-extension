@@ -1159,6 +1159,18 @@
     "message": "목록 보기",
     "description": "Runtime interface message bot_mode.view_toggle_label"
   },
+  "runtime_browser_control_active_tabs_help": {
+    "message": "백그라운드 탭의 대안입니다. 지정된 탭을 승인한 후 작업 탭이 앞으로 열리며 Hermes가 해당 탭으로 전환할 수 있습니다. 백그라운드 작업 탭을 뒤에 두려면 이 설정을 끄세요.",
+    "description": "Runtime interface message browser_control.active_tabs_help"
+  },
+  "runtime_browser_control_active_tabs_label": {
+    "message": "활성 작업 탭",
+    "description": "Runtime interface message browser_control.active_tabs_label"
+  },
+  "runtime_browser_control_active_tabs_save_error": {
+    "message": "활성 작업 탭을 저장할 수 없습니다.",
+    "description": "Runtime interface message browser_control.active_tabs_save_error"
+  },
   "runtime_browser_control_approval_needed": {
     "message": "승인 필요",
     "description": "Runtime interface message browser_control.approval_needed"
@@ -1448,7 +1460,7 @@
     "description": "Runtime interface message browser_control.local_document_detail"
   },
   "runtime_browser_control_note": {
-    "message": "Chromium은 이 확장 프로그램을 설치하거나 업데이트할 때 디버거 액세스 권한을 부여합니다. Hermes는 연결한 탭에서만 디버거를 사용하며, 브라우저 창을 앞으로 가져오지 않고, 자격 증명, MFA, 결제 필드, 비밀 텍스트를 차단합니다.",
+    "message": "Chromium은 이 확장 프로그램을 설치하거나 업데이트할 때 디버거 액세스 권한을 부여합니다. Hermes는 연결한 탭에서만 디버거를 사용하며, 활성 작업 탭이 켜져 있고 해당 전환을 승인한 경우가 아니면 브라우저 창을 앞으로 가져오지 않고, 자격 증명, MFA, 결제 필드, 비밀 텍스트를 차단합니다.",
     "description": "Runtime interface message browser_control.note"
   },
   "runtime_browser_control_note_action_frame": {
@@ -1466,6 +1478,10 @@
   "runtime_browser_control_note_screenshot_permission": {
     "message": "Hermes가 스크린샷을 찍지 않았습니다. Firefox의 추가 권한이 필요합니다. 'Firefox에서 스크린샷 허용'을 사용하세요.",
     "description": "Runtime interface message browser_control.note_screenshot_permission"
+  },
+  "runtime_browser_control_off_detail": {
+    "message": "Hermes는 승인된 컨텍스트를 읽을 수 있지만 탭은 조작할 수 없습니다.",
+    "description": "Runtime interface message browser_control.off_detail"
   },
   "runtime_browser_control_pause": {
     "message": "일시 중지",
@@ -1550,6 +1566,14 @@
   "runtime_browser_control_stop": {
     "message": "중지",
     "description": "Runtime interface message browser_control.stop"
+  },
+  "runtime_browser_control_switch_view": {
+    "message": "이 탭으로 보기를 전환할까요?",
+    "description": "Runtime interface message browser_control.switch_view"
+  },
+  "runtime_browser_control_switch_view_to": {
+    "message": "“{title}”(으)로 보기를 전환할까요?",
+    "description": "Runtime interface message browser_control.switch_view_to"
   },
   "runtime_browser_control_tab_restricted": {
     "message": "사용할 수 없습니다. 브라우저 페이지와 은행 또는 비밀번호 페이지 같은 민감한 페이지는 제어할 수 없습니다.",
@@ -3176,7 +3200,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "다른 컴퓨터, 서버 또는 Hermes Cloud의 Hermes인가요? 수동 설정을 선택해 그 연결을 설정하세요.",
+    "message": "“Hermes에 연결”로 페어링되지 않거나 Hermes가 다른 컴퓨터나 서버에서 실행 중이면 수동 설정을 선택하고 주소와 API 키를 입력하세요. Hermes Cloud는 수동 설정에서 Hermes Cloud를 선택한 뒤 로그인된 에이전트 탭을 여세요. API 키는 필요 없습니다.",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {
@@ -4087,6 +4111,14 @@
     "message": "{title}의 세션 ID 복사",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "이 채팅은 {source}에서 시작되었습니다. Hermes가 패널에서 보낸 이 메시지를 거부하여 메시지가 전송되지 않았습니다. 계속하려면 여기서 새 채팅을 시작하세요. 메시지는 입력란에 그대로 있습니다.",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "다른 Hermes 앱의 채팅입니다",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "사본에서 계속",
     "description": "Runtime interface message session.legacy_continue_copy"
@@ -4450,6 +4482,22 @@
   "runtime_settings_save_sources_invalid": {
     "message": "다음 모델 소스 주소가 올바르지 않습니다: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
+  },
+  "runtime_settings_test_button_testing": {
+    "message": "테스트 중",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
+  "runtime_settings_test_connected": {
+    "message": "연결이 정상입니다. Hermes가 응답했습니다.",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "연결 테스트에 실패했습니다: {detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes가 API 키를 거부했습니다 (HTTP {status}). API_SERVER_KEY와 일치하는지 확인하세요.",
+    "description": "Runtime interface message settings.test.key_rejected"
   },
   "runtime_settings_transcript_auto": {
     "message": "자동",
@@ -5702,6 +5750,10 @@
   "runtime_ui_continue_here": {
     "message": "여기서 계속",
     "description": "Runtime interface message ui.continue.here"
+  },
+  "runtime_ui_continue_here_in_panel": {
+    "message": "여기 패널에서 계속",
+    "description": "Runtime interface message ui.continue.here.in.panel"
   },
   "runtime_ui_control_the_field_launcher_and_where_assist_runs_by_default": {
     "message": "필드 런처와 Assist의 기본 실행 위치를 제어합니다.",

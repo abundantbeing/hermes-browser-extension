@@ -202,10 +202,11 @@ export function chooseOpenSessionTransport({
   liveOnRoster = false,
   botTransport = false,
   restMadeChat = false,
+  ownedByAnotherApp = false,
 } = {}) {
   if (forceRest) return { dashboard: false, restFallback: false };
   const alreadySocket = activeTransport === 'dashboard-ws';
   const liveChoice = liveOnRoster && !(restMadeChat && !alreadySocket && !remoteWsMode);
-  const dashboard = alreadySocket || botTransport || liveChoice;
+  const dashboard = alreadySocket || botTransport || liveChoice || ownedByAnotherApp;
   return { dashboard, restFallback: dashboard && !alreadySocket && !botTransport && !remoteWsMode };
 }

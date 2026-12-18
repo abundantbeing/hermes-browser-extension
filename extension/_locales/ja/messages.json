@@ -1159,6 +1159,18 @@
     "message": "リスト表示",
     "description": "Runtime interface message bot_mode.view_toggle_label"
   },
+  "runtime_browser_control_active_tabs_help": {
+    "message": "バックグラウンドタブの代替です。指定したタブを承認すると、タスクのタブが前面に開き、Hermes はそれらに切り替えられます。バックグラウンドタスクのタブを背面のままにするには、この設定をオフにしてください。",
+    "description": "Runtime interface message browser_control.active_tabs_help"
+  },
+  "runtime_browser_control_active_tabs_label": {
+    "message": "アクティブタスクのタブ",
+    "description": "Runtime interface message browser_control.active_tabs_label"
+  },
+  "runtime_browser_control_active_tabs_save_error": {
+    "message": "アクティブタスクのタブを保存できませんでした。",
+    "description": "Runtime interface message browser_control.active_tabs_save_error"
+  },
   "runtime_browser_control_approval_needed": {
     "message": "承認が必要です",
     "description": "Runtime interface message browser_control.approval_needed"
@@ -1448,7 +1460,7 @@
     "description": "Runtime interface message browser_control.local_document_detail"
   },
   "runtime_browser_control_note": {
-    "message": "Chromium は、この拡張機能のインストールまたは更新時にデバッガーへのアクセスを許可します。Hermes は、接続したタブでのみデバッガーを使用し、ブラウザーウィンドウを前面に出すことはなく、認証情報、MFA、支払い欄、機密テキストをブロックします。",
+    "message": "Chromium は、この拡張機能のインストールまたは更新時にデバッガーへのアクセスを許可します。Hermes は、接続したタブでのみデバッガーを使用し、アクティブタスクのタブがオンで、その切り替えを承認した場合を除き、ブラウザーウィンドウを前面に出すことはなく、認証情報、MFA、支払い欄、機密テキストをブロックします。",
     "description": "Runtime interface message browser_control.note"
   },
   "runtime_browser_control_note_action_frame": {
@@ -1466,6 +1478,10 @@
   "runtime_browser_control_note_screenshot_permission": {
     "message": "Hermes はスクリーンショットを撮りませんでした。Firefox で追加の権限が必要です。「Firefox でスクリーンショットを許可」を使ってください。",
     "description": "Runtime interface message browser_control.note_screenshot_permission"
+  },
+  "runtime_browser_control_off_detail": {
+    "message": "Hermes は承認されたコンテキストを読めますが、タブは操作できません。",
+    "description": "Runtime interface message browser_control.off_detail"
   },
   "runtime_browser_control_pause": {
     "message": "一時停止",
@@ -1550,6 +1566,14 @@
   "runtime_browser_control_stop": {
     "message": "停止",
     "description": "Runtime interface message browser_control.stop"
+  },
+  "runtime_browser_control_switch_view": {
+    "message": "このタブに表示を切り替えますか？",
+    "description": "Runtime interface message browser_control.switch_view"
+  },
+  "runtime_browser_control_switch_view_to": {
+    "message": "「{title}」に表示を切り替えますか？",
+    "description": "Runtime interface message browser_control.switch_view_to"
   },
   "runtime_browser_control_tab_restricted": {
     "message": "利用できません。ブラウザーのページや、銀行・パスワードのページなどの機密性の高いページは操作できません。",
@@ -3176,7 +3200,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "別のコンピューター、サーバー、またはHermes CloudのHermesですか？手動セットアップを選んでその接続を設定してください。",
+    "message": "「Hermes に接続」でペアリングできない場合や、Hermesが別のコンピューターやサーバーで動いている場合は、手動セットアップを選び、そのアドレスとAPIキーを入力してください。Hermes Cloudの場合は、手動セットアップでHermes Cloudを選び、サインイン済みのエージェントのタブを開いてください。APIキーは不要です。",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {
@@ -4087,6 +4111,14 @@
     "message": "{title} のセッション ID をコピー",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "このチャットは {source} で開始されました。Hermes はパネルからのこのメッセージを拒否したため、メッセージは送信されませんでした。続けるには、ここで新しいチャットを始めてください。メッセージは入力欄に残っています。",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "別の Hermes アプリのチャットです",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "コピーで続ける",
     "description": "Runtime interface message session.legacy_continue_copy"
@@ -4450,6 +4482,22 @@
   "runtime_settings_save_sources_invalid": {
     "message": "次のモデルソースのアドレスは無効です: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
+  },
+  "runtime_settings_test_button_testing": {
+    "message": "テスト中",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
+  "runtime_settings_test_connected": {
+    "message": "接続できました。Hermesが応答しました。",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "接続テストに失敗しました: {detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
+  "runtime_settings_test_key_rejected": {
+    "message": "HermesがAPIキーを拒否しました (HTTP {status})。API_SERVER_KEY と一致しているか確認してください。",
+    "description": "Runtime interface message settings.test.key_rejected"
   },
   "runtime_settings_transcript_auto": {
     "message": "自動",
@@ -5702,6 +5750,10 @@
   "runtime_ui_continue_here": {
     "message": "ここで続行",
     "description": "Runtime interface message ui.continue.here"
+  },
+  "runtime_ui_continue_here_in_panel": {
+    "message": "ここでパネル内で続行",
+    "description": "Runtime interface message ui.continue.here.in.panel"
   },
   "runtime_ui_control_the_field_launcher_and_where_assist_runs_by_default": {
     "message": "フィールドランチャーと、Assist の既定の実行場所を制御します。",

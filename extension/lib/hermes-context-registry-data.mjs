@@ -3,8 +3,10 @@ export default Object.freeze({
   "defaults": {
     "claude-fable-5": 1000000,
     "claude-fable": 1000000,
+    "claude-mythos": 1000000,
     "claude-opus-5": 1000000,
     "claude-sonnet-5": 1000000,
+    "claude-haiku-5": 1000000,
     "claude-opus-4-8": 1000000,
     "claude-opus-4.8": 1000000,
     "claude-opus-4-7": 1000000,
@@ -14,11 +16,15 @@ export default Object.freeze({
     "claude-opus-4.6": 1000000,
     "claude-sonnet-4.6": 1000000,
     "claude": 200000,
+    "gpt-6.3-astra": 1050000,
+    "gpt-6.2-astra": 1050000,
+    "gpt-6.2-sol": 1050000,
     "gpt-6-astra": 1050000,
     "gpt-6.1-sol": 1050000,
     "gpt-6.1-terra": 1050000,
     "gpt-6-sol": 1050000,
     "gpt-6-luna": 1050000,
+    "gpt-5.6": 1050000,
     "gpt-5.6-luna": 1050000,
     "gpt-5.6-terra": 1050000,
     "gpt-5.6-sol": 1050000,
@@ -56,10 +62,11 @@ export default Object.freeze({
     "qwen3-coder": 262144,
     "qwen3-max": 262144,
     "qwen": 131072,
+    "minimax-m4": 1000000,
     "minimax-m3": 1000000,
     "minimax": 204800,
-    "glm-5.3": 1310720,
-    "glm-5.3-flash": 1310720,
+    "glm-5.3": 1048576,
+    "glm-5.3-flash": 1048576,
     "glm-5.3:batch": 1048576,
     "glm-5.3:us": 1048576,
     "glm-5.3-flash:batch": 1048576,
@@ -82,7 +89,8 @@ export default Object.freeze({
     "grok-code-fast": 256000,
     "grok-2-vision": 8192,
     "grok-4-fast": 2000000,
-    "grok-4.20": 2000000,
+    "grok-4.20": 1000000,
+    "grok-4.7": 500000,
     "grok-4.6": 500000,
     "grok-4.5": 500000,
     "grok-4.3": 1000000,
@@ -100,6 +108,7 @@ export default Object.freeze({
     "hy4-preview": 1048576,
     "hy3-preview": 262144,
     "hy3": 262144,
+    "ergo-1": 1048576,
     "x-preview-f": 1048576,
     "ox-alpha": 1048576,
     "union-alpha": 262144,
@@ -128,9 +137,15 @@ export default Object.freeze({
     "mimo-v2-flash": 262144,
     "zai-org/GLM-5": 202752
   },
+  "boundaryPrefixes": [
+    "solar-"
+  ],
   "codex": {
+    "gpt-6.2-astra": 272000,
+    "gpt-6.2-sol": 500000,
     "gpt-6-astra": 272000,
-    "gpt-6.1-sol": 272000,
+    "gpt-6.1-sol": 500000,
+    "gpt-6.1-terra": 500000,
     "gpt-6-sol": 272000,
     "gpt-6-luna": 272000,
     "gpt-5.1-codex-max": 272000,
@@ -148,17 +163,6 @@ export default Object.freeze({
     "gpt-5.2": 272000,
     "gpt-5": 272000
   },
-  "verifiedPrefixes": {
-    "gpt-5.6": 900000,
-    "gpt-6-sol": 900000,
-    "gpt-6-luna": 900000
-  },
-  "verifiedExact": {
-    "gpt-5.4": 900000,
-    "gpt-daybreak-blue-latest": 900000,
-    "gpt-6-astra": 900000,
-    "gpt-6.1-sol": 900000
-  },
   "eligibleBases": [
     "gpt-5.6-sol",
     "gpt-5.6-terra",
@@ -168,7 +172,10 @@ export default Object.freeze({
     "gpt-5.4",
     "gpt-daybreak-blue-latest",
     "gpt-6-astra",
-    "gpt-6.1-sol"
+    "gpt-6.1-sol",
+    "gpt-6.1-terra",
+    "gpt-6.2-sol",
+    "gpt-6.2-astra"
   ],
   "snapshotBases": [
     "gpt-5.6-sol",
@@ -178,7 +185,9 @@ export default Object.freeze({
     "gpt-6-luna"
   ],
   "suffix": "-900k",
+  "cap": 900000,
+  "floor": 272000,
   "fallback": 256000,
   "source": "hermes-upstream",
-  "sourceSha256": "d19fb4091451650b4e13494d257fc26f58d59e5d9ff0ee898a4c2e659049fbac"
+  "sourceSha256": "eb90d588b0a11868137efb7b1e6ced6a9106619f4b8ad14b7e5a59c4b1223521"
 });

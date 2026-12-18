@@ -299,10 +299,6 @@ try {
   // Deliberately omit message.complete: the status/snapshot poll must settle.
   await wait(() => panel.evaluate(`document.querySelector('#messages')?.innerText.includes('Finished.')`), 'missed completion reconciles through snapshot');
   proof.external = { rosterDetected: true, snapshotRestored: true, deltasAndTools: true, missedCompletionRecovered: true };
-  await wait(async () => requests.find(row => row.method === 'prompt.submit') || await panel.evaluate(`!document.querySelector('#sessionOwnershipNotice').hidden`), 'queued turn proceeds through existing shared-session confirmation');
-  if (await panel.evaluate(`!document.querySelector('#sessionOwnershipNotice').hidden`)) {
-    await panel.evaluate(`document.querySelector('[data-session-ownership-action="continue"]').click()`);
-  }
   await wait(() => requests.find(row => row.method === 'prompt.submit'), 'queued turn submits after external completion');
   assert.equal(requests.find(row => row.method === 'prompt.submit').params.session_id, 'live-external');
   await wait(() => panel.evaluate(`document.querySelector('#messages')?.innerText.includes('Queued follow-up completed.') && !document.body.classList.contains('turn-running')`), 'queued turn finishes and clears busy state');

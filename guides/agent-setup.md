@@ -21,9 +21,12 @@ For Hermes Cloud, skip to the [connection guide's Hermes Cloud section](./connec
 
 ```bash
 hermes config get API_SERVER_KEY
+hermes config get API_SERVER_KEY --raw | tr -d '\n' | wc -c
 ```
 
-Reuse the key when `hermes config get API_SERVER_KEY` already returns 16 or more characters. Only set a new one when the key is missing, too short, or the person asked to rotate it; warn them that rotation invalidates every other client still on the old key.
+The first command masks the value (`99e9...674b`, or `***` for a short one): it shows only whether a key exists (`Config key not set: API_SERVER_KEY` means none), never its length. The second prints the real length without printing the key. On PowerShell, use `(hermes config get API_SERVER_KEY --raw).Trim().Length`.
+
+Reuse the key when that length is 16 or more. Only set a new one when the key is missing, too short, or the person asked to rotate it; warn them that rotation invalidates every other client still on the old key.
 
 If it is unset or shorter than 16 characters, set one and restart the gateway:
 
@@ -35,6 +38,22 @@ hermes gateway restart
 - On native Windows without `openssl`, use the PowerShell lines in the [connection guide](./connection-guide.md#step-1-give-hermes-an-api-key), which turn 32 random bytes into 64 hex characters.
 - `hermes config env-path` shows the `.env` file.
 - Restarting the gateway briefly interrupts every bot and chat on it. **Ask the person before you restart.**
+- Run `hermes gateway status` before the first restart. When it says `Running manually, not as a system service`, the person started the gateway with `hermes gateway run`, and `hermes gateway restart` does not return: it stops that gateway and starts the new one in the foreground of your command, so your shell stays blocked on it. Start it detached instead, and wait for `/health`:
+
+  ```bash
+  # macOS, Linux, WSL
+  old=$(hermes gateway status | grep -o 'PID: [0-9]*' | head -1)
+  nohup hermes gateway run --replace --quiet > /dev/null 2>&1 &
+  for i in $(seq 1 30); do
+    sleep 2
+    now=$(hermes gateway status | grep -o 'PID: [0-9]*' | head -1)
+    [ -n "$now" ] && [ "$now" != "$old" ] && curl -sf http://127.0.0.1:8642/health && break
+  done
+  ```
+
+  The loop waits until the gateway's PID differs from the one before the replace and `/health` answers, so a reply from the old gateway cannot pass for the new one. On native Windows there is no `nohup`: open a second PowerShell window and run `hermes gateway run --replace` there.
+
+  `--replace` stops the running gateway first. The gateway writes its own log under the Hermes home (`logs/gateway.log`), so nothing needs to be redirected to a shared directory such as `/tmp`. With a service (`hermes gateway install`), `hermes gateway restart` returns normally. Every restart in the steps below follows this rule.
 
 Then check the API server:
 
@@ -110,7 +129,18 @@ If they want Hermes to operate their tabs, install the plugin on the Hermes mach
 hermes plugins install hermes-browser-extension --enable
 hermes -p <profile> plugins install hermes-browser-extension --enable
 hermes gateway restart
+hermes plugins list
 ```
+
+Read the version `hermes plugins list` shows for `hermes-browser-extension`. The catalog name installs the commit the catalog pinned, and `hermes plugins info hermes-browser-extension` shows that version. A catalog copy older than 0.4.2 loads on Hermes 0.23.5 and newer, but Hermes Control cannot attach on it: registration answers 503 *Session database unavailable*. When the version is older than 0.4.2, or the bare name is refused as "not in the Hermes plugin catalog" (Hermes 0.22.x has no catalog), install this repository's copy and restart again (ask first):
+
+```bash
+hermes plugins remove hermes-browser-extension
+hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable
+hermes gateway restart
+```
+
+Use `--profile <profile>` on both commands for a named profile. `hermes plugins install … --force` is refused over a catalog copy ("is pinned"), so remove it first.
 
 Then tell the person:
 1. Press **Test connection**.

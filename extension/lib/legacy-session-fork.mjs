@@ -57,8 +57,18 @@ export function legacySessionSource(payload) {
 // are never forked.
 export function planSourceRefusalRecovery({ session = null, forkAdvertised = false } = {}) {
   const source = legacySessionSource(session);
-  if (!source) return { kind: 'unrelated', source: '' };
-  return { kind: forkAdvertised ? 'fork' : 'new-chat', source };
+  if (source) return { kind: forkAdvertised ? 'fork' : 'new-chat', source };
+  const foreign = foreignAppSessionSource(session);
+  if (foreign) return { kind: 'foreign', source: foreign };
+  return { kind: 'unrelated', source: '' };
+}
+
+export function foreignAppSessionSource(payload) {
+  const row = sessionRowOf(payload);
+  const source = String(row?.source || '').trim().toLowerCase();
+  if (!source || REST_TURN_SOURCES.includes(source)) return '';
+  if (isHermesBrowserOwnedSession({ id: row?.id, source })) return '';
+  return source;
 }
 
 function isUnsupportedStatus(status) {

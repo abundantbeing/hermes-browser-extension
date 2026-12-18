@@ -170,6 +170,11 @@ def authorize(adapter: Any, request: Any) -> Optional[Any]:
     return denied
 
 
+def route_seam_refused(ctx: Any, queued: bool) -> bool:
+    """True when this Hermes offers the API server seam but refused it, as plugin host isolation does."""
+    return not queued and callable(getattr(ctx, "register_platform_handler", None))
+
+
 def register_status_route(
     ctx: Any,
     *,

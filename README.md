@@ -91,7 +91,7 @@ Hermes Control lets Hermes operate a tab you attach. It is opt-in and off until 
 
 - **Current Hermes needs the extension's Hermes plugin for it.** Hermes 0.22.5 and earlier carry Hermes Control themselves. Hermes builds from October 24, 2026 on (canary, and every release after 0.22.5) get it from the `hermes-browser-extension` plugin: run `hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable` (add `--profile <name>` per bot) and restart the gateway. [companion-plugin/README.md](./companion-plugin/README.md) lists everything it needs.
 - **Several tabs at once.** Hermes can list the tabs it may use, open pages in new background tabs, act in any of them by tab id without changing what you are looking at, close tabs (after asking you), and group the ones it opened. A link Hermes clicks that opens a new tab becomes a tab it can use, and every result says which tab it ran in.
-- **Background task tabs (opt in, Chromium).** Turn it on under Settings > Permissions & Control and a chat on your local Hermes gateway, including one from a messaging app, can open and work in its own tab group without you attaching a tab. Actions that may change the page wait for **Approve once** on the Hermes Control card, which names the background task tab; a rejection or timeout leaves the page unchanged. With no Hermes panel visibly showing that request, it opens a small approval window and the toolbar icon shows a badge. Opening a new task tab does not ask first, and the card does not bring the tab forward. It never touches your other tabs, and turning it off stops control. It needs the Hermes plugin at 0.4.1 or later.
+- **Background task tabs (opt in, Chromium).** Turn it on under Settings > Permissions & Control and a chat on your local Hermes gateway, including one from a messaging app, can open and work in its own tab group without you attaching a tab. Actions that may change the page wait for **Approve once** on the Hermes Control card, which names the background task tab; a rejection or timeout leaves the page unchanged. With no Hermes panel visibly showing that request, it opens a small approval window and the toolbar icon shows a badge. Opening a new task tab does not ask first, and the card does not bring the tab forward unless **Active task tabs** is on and you approve that switch (a tab already in front is not asked about again). With **Panel opening** set to attach to the current tab, Chrome closes the panel when a task tab comes forward; **Keep open across tabs** keeps it. **Stop** and **Pause** on the card also end task tab work. It never touches your other tabs, and turning it off stops control. It needs the Hermes plugin at 0.4.1 or later.
 - **The attached tab is announced to the model.** Each turn tells Hermes the tab is ready and lists its interactive elements with refs, so the first click works without a separate snapshot or navigate step.
 - **Every action returns the updated page.** Click, type, scroll, and navigate give back a compact, redacted view of the page with fresh refs, so Hermes can chain steps.
 - **One debugger session per attached tab.** Chrome shows its debugging banner while a tab is attached. The session detaches when you detach the tab, pause or turn off control, or after 60 seconds without a command.
@@ -106,11 +106,14 @@ There are four steps. Step 1 happens on the machine that runs Hermes; the rest h
 
 Hermes serves the API the extension talks to once `API_SERVER_KEY` is set. It refuses a key shorter than 16 characters, even on `127.0.0.1`.
 
-1. Check whether a key is already set:
+1. Check whether a key is already set, and how long it is:
 
    ```bash
    hermes config get API_SERVER_KEY
+   hermes config get API_SERVER_KEY --raw | tr -d '\n' | wc -c
    ```
+
+   The first command masks the value (`99e9...674b`, or `***` for a short one), so it can tell you only whether a key exists: `Config key not set: API_SERVER_KEY` means none. The second prints the real length without printing the key, and a usable key is 16 or more. On PowerShell, `(hermes config get API_SERVER_KEY --raw).Trim().Length` does the same.
 
 2. If the value is missing or shorter than 16 characters, set one:
 
@@ -129,7 +132,7 @@ Hermes serves the API the extension talks to once `API_SERVER_KEY` is set. It re
    curl http://127.0.0.1:8642/health
    ```
 
-   Use `hermes gateway run` instead of `restart` if you run Hermes in the foreground. The `curl` line should answer with a small JSON status.
+   Use `hermes gateway run` instead of `restart` if you run Hermes in the foreground. If `hermes gateway status` says `Running manually, not as a system service`, `restart` stops the running gateway and then keeps running as the new one in your terminal; use `hermes gateway run --replace`, from a second terminal or with `nohup … &`, to swap it without tying up a shell. The `curl` line should answer with a small JSON status.
 
 To read the saved key, run `hermes config get API_SERVER_KEY --raw` in your own terminal. Keep it private; paste it into the extension in step 3.
 
@@ -157,7 +160,16 @@ npm run build
 
 On Windows, `Setup_Hermes_Browser_Extension.cmd --clip` builds the extension, opens your default browser's extensions page and copies your Hermes key to the clipboard (without `--clip` it does not touch the clipboard).
 
-After pulling updates, run `npm run build` again and click **Reload** on the Hermes Browser Extension card.
+`npm run build` regenerates `extension/lib/hermes-context-registry-data.mjs` from your installed Hermes, so `git status` shows that one tracked file as modified after every build. Discard it before you update, or `git pull` stops with *Your local changes would be overwritten* whenever a release refreshes that file:
+
+```bash
+git checkout -- extension/lib/hermes-context-registry-data.mjs
+git pull
+npm install
+npm run build
+```
+
+Then click **Reload** on the Hermes Browser Extension card.
 
 **Firefox**
 
@@ -189,7 +201,18 @@ Install the plugin on the machine that runs Hermes, then restart the gateway. Fo
 ```bash
 hermes plugins install hermes-browser-extension --enable
 hermes gateway restart
+hermes plugins list
 ```
+
+The catalog name installs the commit the Hermes catalog pinned (`hermes plugins info hermes-browser-extension` shows its Version). While that is plugin 0.4.1, it loads on Hermes 0.23.5 and newer but Hermes Control cannot attach: registration answers 503 *Session database unavailable*. If `hermes plugins list` shows 0.4.1 there, replace it with this repository's copy:
+
+```bash
+hermes plugins remove hermes-browser-extension
+hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable
+hermes gateway restart
+```
+
+Hermes 0.22.x has no plugin catalog, so use the repository URL there from the start.
 
 Then turn Hermes Control on under **Settings > Permissions & Control**. [companion-plugin/README.md](./companion-plugin/README.md) lists what the plugin needs and how to get its newest version.
 

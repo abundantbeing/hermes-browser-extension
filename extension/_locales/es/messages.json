@@ -1159,6 +1159,18 @@
     "message": "Vista de lista",
     "description": "Runtime interface message bot_mode.view_toggle_label"
   },
+  "runtime_browser_control_active_tabs_help": {
+    "message": "Alternativa a las pestañas en segundo plano. Después de aprobar la pestaña indicada, las pestañas de tareas se abren al frente y Hermes puede cambiar a ellas. Déjalo desactivado para mantener las pestañas de tareas en segundo plano.",
+    "description": "Runtime interface message browser_control.active_tabs_help"
+  },
+  "runtime_browser_control_active_tabs_label": {
+    "message": "Pestañas de tareas activas",
+    "description": "Runtime interface message browser_control.active_tabs_label"
+  },
+  "runtime_browser_control_active_tabs_save_error": {
+    "message": "No se pudieron guardar las pestañas de tareas activas.",
+    "description": "Runtime interface message browser_control.active_tabs_save_error"
+  },
   "runtime_browser_control_approval_needed": {
     "message": "Aprobación necesaria",
     "description": "Runtime interface message browser_control.approval_needed"
@@ -1448,7 +1460,7 @@
     "description": "Runtime interface message browser_control.local_document_detail"
   },
   "runtime_browser_control_note": {
-    "message": "Chromium concede a esta extensión acceso al depurador al instalarla o actualizarla. Hermes usa el depurador solo en las pestañas que vinculas, nunca trae una ventana del navegador al frente y bloquea credenciales, MFA, campos de pago y texto secreto.",
+    "message": "Chromium concede a esta extensión acceso al depurador al instalarla o actualizarla. Hermes usa el depurador solo en las pestañas que vinculas, nunca trae una ventana del navegador al frente, salvo que las pestañas de tareas activas estén activadas y apruebes ese cambio y bloquea credenciales, MFA, campos de pago y texto secreto.",
     "description": "Runtime interface message browser_control.note"
   },
   "runtime_browser_control_note_action_frame": {
@@ -1466,6 +1478,10 @@
   "runtime_browser_control_note_screenshot_permission": {
     "message": "Hermes no hizo la captura: Firefox necesita un permiso adicional. Usa Permitir capturas en Firefox.",
     "description": "Runtime interface message browser_control.note_screenshot_permission"
+  },
+  "runtime_browser_control_off_detail": {
+    "message": "Hermes puede leer el contexto aprobado, pero no puede operar pestañas.",
+    "description": "Runtime interface message browser_control.off_detail"
   },
   "runtime_browser_control_pause": {
     "message": "Pausar",
@@ -1550,6 +1566,14 @@
   "runtime_browser_control_stop": {
     "message": "Detener",
     "description": "Runtime interface message browser_control.stop"
+  },
+  "runtime_browser_control_switch_view": {
+    "message": "¿Cambiar tu vista a esta pestaña?",
+    "description": "Runtime interface message browser_control.switch_view"
+  },
+  "runtime_browser_control_switch_view_to": {
+    "message": "¿Cambiar tu vista a \"{title}\"?",
+    "description": "Runtime interface message browser_control.switch_view_to"
   },
   "runtime_browser_control_tab_restricted": {
     "message": "No disponible. Las páginas del navegador y las páginas sensibles, como las de banca o contraseñas, no se pueden controlar.",
@@ -3176,7 +3200,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "¿Hermes en otro equipo, un servidor o Hermes Cloud? Elige Configuración manual para configurar esa conexión.",
+    "message": "Si “Conéctese a Hermes” no consigue emparejarse, o Hermes se ejecuta en otro ordenador o en un servidor, elige Configuración manual e introduce su dirección y su clave de API. Para Hermes Cloud, elige Configuración manual, luego Hermes Cloud, y abre la pestaña de tu agente con la sesión iniciada; no hace falta clave de API.",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {
@@ -4087,6 +4111,14 @@
     "message": "Copiar ID de sesión para {title}",
     "description": "Runtime interface message session.copy_id_for"
   },
+  "runtime_session_foreign_source": {
+    "message": "Este chat se inició en {source}. Hermes rechazó este mensaje desde el panel, así que tu mensaje no se envió. Inicia un chat nuevo aquí para continuar. Tu mensaje sigue en el cuadro.",
+    "description": "Runtime interface message session.foreign_source"
+  },
+  "runtime_session_foreign_source_title": {
+    "message": "El chat pertenece a otra app de Hermes",
+    "description": "Runtime interface message session.foreign_source_title"
+  },
   "runtime_session_legacy_continue_copy": {
     "message": "Continuar en una copia",
     "description": "Runtime interface message session.legacy_continue_copy"
@@ -4450,6 +4482,22 @@
   "runtime_settings_save_sources_invalid": {
     "message": "Estas direcciones de fuentes de modelos no son válidas: {sources}",
     "description": "Runtime interface message settings.save.sources_invalid"
+  },
+  "runtime_settings_test_button_testing": {
+    "message": "PROBANDO",
+    "description": "Runtime interface message settings.test.button.testing"
+  },
+  "runtime_settings_test_connected": {
+    "message": "La conexión funciona. Hermes respondió.",
+    "description": "Runtime interface message settings.test.connected"
+  },
+  "runtime_settings_test_failed": {
+    "message": "La prueba de conexión falló: {detail}",
+    "description": "Runtime interface message settings.test.failed"
+  },
+  "runtime_settings_test_key_rejected": {
+    "message": "Hermes rechazó la clave de API (HTTP {status}). Comprueba que coincide con API_SERVER_KEY.",
+    "description": "Runtime interface message settings.test.key_rejected"
   },
   "runtime_settings_transcript_auto": {
     "message": "Automático",
@@ -5702,6 +5750,10 @@
   "runtime_ui_continue_here": {
     "message": "Continuar aquí",
     "description": "Runtime interface message ui.continue.here"
+  },
+  "runtime_ui_continue_here_in_panel": {
+    "message": "Continuar aquí en el panel",
+    "description": "Runtime interface message ui.continue.here.in.panel"
   },
   "runtime_ui_control_the_field_launcher_and_where_assist_runs_by_default": {
     "message": "Controla el iniciador de campo y dónde se ejecuta Assist de forma predeterminada.",
