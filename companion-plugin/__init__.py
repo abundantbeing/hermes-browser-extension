@@ -60,8 +60,6 @@ def register(ctx) -> None:
     global STORE
     durable_receipts = ctx.get_config("durable_receipts", default=True)
     receipt_limit = ctx.get_config("receipt_limit", default=8)
-    # The live PluginContext always has `state`; a context without one (older hosts,
-    # test doubles) runs without saved receipts.
     try:
         profile = getattr(ctx, "profile_name", "default")
     except Exception:
@@ -75,27 +73,15 @@ def register(ctx) -> None:
 
     state = getattr(ctx, "state", None)
     if state is None:
-        # A context without `state` (older hosts, test doubles) runs without saved receipts. A
-        # reused store (the default-profile singleton or the per-profile registry) must not keep
-        # the durable binding from the previous registration.
         store.detach_durable_state()
     else:
         try:
-            # All-or-nothing under the store lock: a clean reload re-arms the store in one step
-            # (a concurrent receipt is neither dropped nor torn), and a refused or failed state
-            # leaves the store detached before the error leaves.
             store.configure_durable_state(
                 state,
                 enabled=durable_receipts is True,
                 receipt_limit=receipt_limit,
             )
         except MalformedDurableReceiptState as error:
-            # Damaged persisted receipts must not take the plugin down. The store refuses the state
-            # and leaves it exactly as found (so the damage stays inspectable), and stays detached
-            # (configure_durable_state detaches on any failure), so no later receipt can write over
-            # the damage. This profile then runs without saved receipts, and the reason is in
-            # the log. Only this malformed-state error is swallowed; a failing host state backend
-            # (OSError, or a plain RuntimeError from get/set) still surfaces.
             logger.warning(
                 "hermes-browser-extension: durable receipts disabled for profile %r: %s",
                 name,

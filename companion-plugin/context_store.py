@@ -35,8 +35,6 @@ DEFAULT_RECEIPT_LIMIT = 8
 DEFAULT_UPLOAD_TTL_SECONDS = 300.0
 DEFAULT_MAX_UPLOAD_SESSIONS = 20
 _DURABLE_RECEIPTS_KEY = "receipts_v1"
-# The exact fields one persisted receipt row may carry. Anything else (args, results, page text)
-# is a forbidden field and drops the row on read rather than reaching a caller.
 _DURABLE_RECEIPT_KEYS = frozenset({
     "tool_name", "ok", "duration_ms", "controller_id",
     "tab_id", "document_generation", "observed_at",
@@ -48,12 +46,7 @@ _UNAVAILABLE = {"available": False, "reason": "Browser context unavailable."}
 
 
 class MalformedDurableReceiptState(RuntimeError):
-    """Persisted companion receipt state this build cannot read (strict validation only).
-
-    ``register()`` catches only this subclass, so a ``RuntimeError`` raised by the host's state
-    backend (a failing ``get`` or ``set``) still surfaces like any other backend error instead of
-    being reported as damaged receipt state.
-    """
+    """Persisted companion receipt state this build cannot read."""
 
 # Browser-supplied metadata that is copied into diagnostics, receipts and the
 # journal must look like an opaque identifier: a UUID, a hex hash or a short
@@ -344,10 +337,6 @@ class BrowserContextStore:
     _records: OrderedDict[str, BrowserContextRecord] = field(default_factory=OrderedDict, init=False, repr=False)
     _events: list[_StoredEvent] = field(default_factory=list, init=False, repr=False)
     _uploads: OrderedDict[tuple[str, str, str], _UploadedContext] = field(default_factory=OrderedDict, init=False, repr=False)
-    # Host-provided profile state (Hermes' profile-scoped KV). Assumed to be a plain local mapping
-    # that never calls back into this store: its ``get``/``set`` are invoked while ``_lock`` is
-    # held (configure, record, receipts). If it ever becomes a remote or callback-based store,
-    # the lock-internal I/O has to be revisited.
     _durable_state: Any = field(default=None, init=False, repr=False)
     _durable_receipts_enabled: bool = field(default=False, init=False, repr=False)
     _receipt_limit: int = field(default=DEFAULT_RECEIPT_LIMIT, init=False, repr=False)
@@ -423,21 +412,7 @@ class BrowserContextStore:
 
     @classmethod
     def _validate_durable_receipts(cls, value: Any, *, strict: bool = True) -> list[dict[str, Any]]:
-        """Every row of the persisted receipt state that validates; ``strict`` says what damage does.
-
-        Persisted state is written by one version and read back by whatever starts next, so an
-        interrupted write, a downgrade or a schema change can leave a row this build cannot read.
-
-        ``strict`` is for ``configure_durable_state``, the one read at registration: it raises
-        :class:`MalformedDurableReceiptState` (a ``RuntimeError``), so a damaged state stays
-        visible and untouched for whoever has to look at it instead of being quietly replaced
-        with fresh receipts. The runtime paths (recording and reading receipts)
-        are not strict — a row that appeared after a clean start must not make every later tool
-        receipt raise — so they skip it, and the next recorded receipt writes the cleaned list back.
-        Either way nothing unvalidated is returned: rows are re-validated deep copies, and a row
-        carrying a field outside the receipt schema (args, results, page text) is dropped like any
-        other bad row.
-        """
+        """Validated persisted receipt rows; strict raises on damage, otherwise bad rows are skipped."""
         if value is None:
             return []
         if not isinstance(value, list):
@@ -463,16 +438,7 @@ class BrowserContextStore:
             self._durable_receipts_enabled = False
 
     def configure_durable_state(self, state: Any, *, enabled: bool, receipt_limit: Any = 8) -> None:
-        """Attach Hermes-owned profile state after validating it without mutation.
-
-        A damaged state raises here and is left exactly as found — the caller decides whether the
-        plugin runs without durable receipts (``register()`` does) or refuses outright. The whole
-        call runs under the store lock and is all-or-nothing: on any failure (malformed state, a
-        failing ``state.get`` or trim ``state.set``) the store is left detached, so a binding from
-        an earlier registration never stays armed and no half-configured binding is visible. A
-        reader or recorder running concurrently sees either the previous binding or the new one,
-        never a mix.
-        """
+        """Attach Hermes-owned profile state after validating it without mutation."""
         with self._lock:
             try:
                 rows = self._validate_durable_receipts(state.get(_DURABLE_RECEIPTS_KEY, default=[]))
@@ -483,8 +449,6 @@ class BrowserContextStore:
                 self._durable_receipts_enabled = enabled is True
                 self._receipt_limit = limit
             except BaseException:
-                # Detach while still holding the lock the failed attempt took, so a concurrent
-                # record can never observe the old binding between the failure and the detach.
                 self._durable_state = None
                 self._durable_receipts_enabled = False
                 raise

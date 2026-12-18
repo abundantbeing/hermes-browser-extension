@@ -184,7 +184,6 @@ class DamagedReceiptStateTests(unittest.TestCase):
         self.assertIn('browser_context_status', ctx.tools)
         self.assertEqual(ctx.hooks, ['pre_llm_call', 'pre_tool_call', 'post_tool_call'])
         self.assertIn('hermes-browser-extension', ctx.skills)
-        # no saved receipts: the damaged state is neither served nor rewritten
         self.assertEqual(state.data, {'receipts_v1': {'controller_id': 'forged'}})
 
     def test_register_enables_durable_receipts_on_a_clean_state(self):
@@ -383,7 +382,7 @@ class DamagedReceiptStateTests(unittest.TestCase):
         def read():
             try:
                 result['rows'] = self.store.receipts_for_owner(owner())
-            except BaseException as error:  # noqa: BLE001 - reported by the assertions below
+            except BaseException as error:  # noqa: BLE001
                 result['error'] = error
 
         reader = threading.Thread(target=read, daemon=True)
@@ -398,7 +397,6 @@ class DamagedReceiptStateTests(unittest.TestCase):
 
         detacher = threading.Thread(target=detach, daemon=True)
         detacher.start()
-        # the reader holds the lock across its check and read, so detach must wait for it
         self.assertFalse(detached.wait(0.2), 'detach cleared the binding under a live read')
 
         state.get_release.set()
@@ -431,7 +429,6 @@ class DamagedReceiptStateTests(unittest.TestCase):
 
         recorder = threading.Thread(target=record, daemon=True)
         recorder.start()
-        # the recorder must not write through the old binding while configure is validating
         self.assertFalse(recorded.wait(0.2), 'a record ran inside a reconfiguration')
         self.assertEqual(old_state.data, {})
 
