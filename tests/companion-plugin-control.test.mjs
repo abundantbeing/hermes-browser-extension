@@ -1700,3 +1700,41 @@ asyncio.run(main())
     assert.ok(data.hooks.includes(hook), `${hook} ends the chat's background grant`);
   }
 });
+
+test('a chat that ends while the background browser is offline is reported when it attaches again', () => {
+  const out = runPython(`${PRELUDE}${SKIP_GUARD}
+B = broker_module
+def scope(session):
+    return B.ControllerScope(principal_id="p", profile_id="luxord", session_id=session, controller_id="bg",
+                             browser_profile_id="bp", transport_family="local-api",
+                             capabilities=frozenset(("controller.noop", "browser_tab_create")))
+background = scope(B.BACKGROUND_SESSION)
+broker = B.ControlBroker()
+seen = {}
+first = []
+broker.attach(background, first.append)
+broker.disconnect(background)
+tools.end_background_chat(session_id="chat-a", profile_name="luxord")
+seen["sent_while_offline"] = list(first)
+again = []
+broker.attach(background, again.append)
+seen["replayed_on_reconnect"] = [frame["params"]["background_session"] for frame in again
+                                 if frame["method"] == "browser.controller.session_ended"]
+broker.detach(background)
+tools.end_background_chat(session_id="chat-b", profile_name="luxord")
+fresh = []
+broker.attach(background, fresh.append)
+seen["replayed_on_new_attach"] = [frame["params"]["background_session"] for frame in fresh
+                                  if frame["method"] == "browser.controller.session_ended"]
+other = []
+broker.attach(scope("sess-A"), other.append)
+seen["other_session_frames"] = other
+print(json.dumps(seen))
+`);
+  const data = JSON.parse(out);
+  if (skipped(data)) return;
+  assert.deepEqual(data.sent_while_offline, []);
+  assert.deepEqual(data.replayed_on_reconnect, ['chat-a']);
+  assert.deepEqual(data.replayed_on_new_attach, ['chat-a', 'chat-b']);
+  assert.deepEqual(data.other_session_frames, []);
+});

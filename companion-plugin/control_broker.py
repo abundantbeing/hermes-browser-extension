@@ -55,6 +55,7 @@ DEFAULT_COMMAND_TIMEOUT = 35.0
 SESSION_BINDING_GRACE_SECONDS = 180.0
 #: Cancel frames kept while a same-identity controller is offline.
 MAX_DEFERRED_CANCELS = 512
+MAX_ENDED_BACKGROUND_CHATS = 512
 #: The wire protocol version; registration must carry exactly this int (bools are refused).
 CONTROL_PROTOCOL_VERSION = 1
 
@@ -228,6 +229,7 @@ class ControlBroker:
         self._controllers: dict[ControllerScope, _Controller] = {}
         self._pending: dict[str, _PendingCommand] = {}
         self._bindings: dict[tuple, _Binding] = {}
+        self._ended_background_chats: dict[str, list[str]] = {}
         self._presence_listeners: list[Callable[[bool], None]] = []
 
     # -- presence -----------------------------------------------------------
@@ -341,6 +343,7 @@ class ControlBroker:
 
     def _attach(self, scope: ControllerScope, send: Callable[[dict], None], *, owner: Any = None) -> None:
         while True:
+            created = None
             with self._lock:
                 if self.principal_conflict(scope):
                     raise PrincipalConflict("the session is held by another principal")
@@ -353,9 +356,18 @@ class ControlBroker:
                     == (scope.principal_id, scope.profile_id, scope.session_id, scope.transport_family)
                 ]
                 if existing is None and not lane_scopes:
-                    self._controllers[scope] = _Controller(scope=scope, send=send, owner=owner)
+                    created = _Controller(scope=scope, send=send, owner=owner, connected=False)
+                    self._controllers[scope] = created
                     self._bind_locked(scope)
-                    return
+                    ended = self._ended_background_frames_locked(scope)
+
+            if created is not None:
+                with created.send_lock:
+                    self._flush_ended_background_chats(created, scope, send, ended)
+                    with self._lock:
+                        if self._controllers.get(scope) is created:
+                            created.connected = True
+                return
 
             # A hard replacement, not a recoverable reconnect: terminalize the
             # lane siblings before inserting, so a session lookup stays unique.
@@ -386,10 +398,23 @@ class ControlBroker:
                             existing.deferred_cancels = deferred[index:][-MAX_DEFERRED_CANCELS:]
                     raise ConnectionError("browser controller reconnect could not flush deferred cancels")
                 with self._lock:
+                    ended = self._ended_background_frames_locked(scope)
+                self._flush_ended_background_chats(existing, scope, send, ended)
+                with self._lock:
                     if self._controllers.get(scope) is existing:
                         existing.connected = True
                         self._bind_locked(scope)
                 return
+
+    def _flush_ended_background_chats(
+        self, controller: _Controller, scope: ControllerScope, send: Callable[[dict], None], frames: list[dict],
+    ) -> None:
+        for frame in frames:
+            try:
+                send(frame)
+            except Exception:
+                logger.debug("could not replay an ended background chat to %r", scope, exc_info=True)
+                raise ConnectionError("browser controller attach could not replay ended background chats") from None
 
     def select(self, scope: ControllerScope, capability: str) -> Optional[_Controller]:
         """The connected controller matching identity whose *current* negotiated set holds ``capability``.
@@ -554,6 +579,22 @@ class ControlBroker:
         if not pending.ok:
             raise ControllerRejected(f"controller rejected command {command_id!r}", pending.result)
         return pending.result
+
+    def record_background_chat_end(self, profile_id: Optional[str], chat: str) -> None:
+        """Remember an ended chat per profile so a background controller that is offline or not yet attached hears it on attach."""
+        key = str(profile_id or "").strip()
+        with self._lock:
+            chats = self._ended_background_chats.setdefault(key, [])
+            if chat in chats:
+                chats.remove(chat)
+            chats.append(chat)
+            del chats[:-MAX_ENDED_BACKGROUND_CHATS]
+
+    def _ended_background_frames_locked(self, scope: ControllerScope) -> list[dict]:
+        if scope.session_id != BACKGROUND_SESSION:
+            return []
+        chats = self._ended_background_chats.get(str(scope.profile_id or "").strip(), [])
+        return [{"method": FRAME_SESSION_ENDED, "params": {"background_session": chat}} for chat in chats]
 
     def notify(self, scope: ControllerScope, frame: dict) -> bool:
         """Send one fire-and-forget frame to a connected controller; ``False`` when it is offline or the send fails."""

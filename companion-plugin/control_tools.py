@@ -253,6 +253,7 @@ def end_background_chat(**kwargs: Any) -> None:
         profile = _profile_for_control(kwargs)
         broker = _broker(kwargs)
         frame = {"method": FRAME_SESSION_ENDED, "params": {"background_session": _background_chat(session_id, profile)}}
+        broker.record_background_chat_end(profile, frame["params"]["background_session"])
         for scope in broker.lane_scopes(profile_id=profile, session_id=BACKGROUND_SESSION):
             broker.notify(scope, frame)
     except Exception:  # a hook never raises into Hermes
