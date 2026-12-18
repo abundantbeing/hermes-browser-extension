@@ -23858,9 +23858,9 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
     if (tool && !/^(completed|failed|done|error)$/i.test(String(tool.status || ''))) reasoning = reduceTurnReasoning(reasoning, { kind: 'boundary' });
     if (tool) calls = mergeToolCallActivity(calls, tool);
     renderCalls();
-    // Only a generated picture keeps a place in the bubble. Ordinary tool calls belong in the
-    // disclosure outside it and must not disturb the pictures already waiting there.
-    if (/image_generate/i.test(tool?.rawName || '')) {
+    // Only a generated picture or video keeps a place in the bubble. Ordinary tool calls belong
+    // in the disclosure outside it and must not disturb the cards already waiting there.
+    if (/image_generate/i.test(tool?.rawName || '') || isVideoGenerationTool(tool?.rawName)) {
       rememberImageActivity(tool);
       setToolActivity(node, tool);
     }
