@@ -563,10 +563,6 @@
     "message": "可附加最大25 MiB的文件。",
     "description": "Runtime interface message attachments.attachment_too_large"
   },
-  "runtime_attachments_download_to_open": {
-    "message": "下载此文件后，可使用兼容的应用打开。",
-    "description": "Runtime interface message attachments.download_to_open"
-  },
   "runtime_attachments_file_unavailable": {
     "message": "原始文件不可用。请重新附加以恢复访问。",
     "description": "Runtime interface message attachments.file_unavailable"
@@ -574,10 +570,6 @@
   "runtime_attachments_paste_excerpt_notice": {
     "message": "Only the first {head} and last {tail} characters of this {total}-character paste are sent to Hermes. The {omitted} characters in the middle stay on this device and are never uploaded.",
     "description": "Runtime interface message attachments.paste_excerpt_notice"
-  },
-  "runtime_attachments_preview_limited": {
-    "message": "预览内容有限。请下载完整文件。",
-    "description": "Runtime interface message attachments.preview_limited"
   },
   "runtime_attachments_upload_unavailable": {
     "message": "未确认完整文件上传。请检查连接或使用仪表盘WebSocket连接，然后重试。",

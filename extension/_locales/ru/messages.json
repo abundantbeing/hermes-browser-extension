@@ -563,10 +563,6 @@
     "message": "Можно прикреплять файлы размером до 25 МиБ.",
     "description": "Runtime interface message attachments.attachment_too_large"
   },
-  "runtime_attachments_download_to_open": {
-    "message": "Скачайте этот файл, чтобы открыть его в совместимом приложении.",
-    "description": "Runtime interface message attachments.download_to_open"
-  },
   "runtime_attachments_file_unavailable": {
     "message": "Исходный файл недоступен. Прикрепите его заново.",
     "description": "Runtime interface message attachments.file_unavailable"
@@ -574,10 +570,6 @@
   "runtime_attachments_paste_excerpt_notice": {
     "message": "Only the first {head} and last {tail} characters of this {total}-character paste are sent to Hermes. The {omitted} characters in the middle stay on this device and are never uploaded.",
     "description": "Runtime interface message attachments.paste_excerpt_notice"
-  },
-  "runtime_attachments_preview_limited": {
-    "message": "Предпросмотр ограничен. Скачайте полный файл.",
-    "description": "Runtime interface message attachments.preview_limited"
   },
   "runtime_attachments_upload_unavailable": {
     "message": "Загрузка полного файла не подтверждена. Проверьте соединение или используйте WebSocket-подключение панели и повторите попытку.",

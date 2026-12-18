@@ -563,10 +563,6 @@
     "message": "25 MiB तक की फ़ाइलें संलग्न की जा सकती हैं।",
     "description": "Runtime interface message attachments.attachment_too_large"
   },
-  "runtime_attachments_download_to_open": {
-    "message": "इस फ़ाइल को किसी संगत ऐप में खोलने के लिए डाउनलोड करें।",
-    "description": "Runtime interface message attachments.download_to_open"
-  },
   "runtime_attachments_file_unavailable": {
     "message": "मूल फ़ाइल उपलब्ध नहीं है। पहुँच वापस पाने के लिए इसे फिर संलग्न करें।",
     "description": "Runtime interface message attachments.file_unavailable"
@@ -574,10 +570,6 @@
   "runtime_attachments_paste_excerpt_notice": {
     "message": "Only the first {head} and last {tail} characters of this {total}-character paste are sent to Hermes. The {omitted} characters in the middle stay on this device and are never uploaded.",
     "description": "Runtime interface message attachments.paste_excerpt_notice"
-  },
-  "runtime_attachments_preview_limited": {
-    "message": "पूर्वावलोकन सीमित है। पूरी फ़ाइल डाउनलोड करें।",
-    "description": "Runtime interface message attachments.preview_limited"
   },
   "runtime_attachments_upload_unavailable": {
     "message": "पूरी फ़ाइल का अपलोड पुष्ट नहीं हुआ। कनेक्शन जाँचें या डैशबोर्ड WebSocket कनेक्शन से फिर प्रयास करें।",

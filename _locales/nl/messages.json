@@ -563,10 +563,6 @@
     "message": "Je kunt bestanden tot 25 MiB bijvoegen.",
     "description": "Runtime interface message attachments.attachment_too_large"
   },
-  "runtime_attachments_download_to_open": {
-    "message": "Download dit bestand om het in een geschikte app te openen.",
-    "description": "Runtime interface message attachments.download_to_open"
-  },
   "runtime_attachments_file_unavailable": {
     "message": "Het oorspronkelijke bestand is niet beschikbaar. Voeg het opnieuw toe.",
     "description": "Runtime interface message attachments.file_unavailable"
@@ -574,10 +570,6 @@
   "runtime_attachments_paste_excerpt_notice": {
     "message": "Only the first {head} and last {tail} characters of this {total}-character paste are sent to Hermes. The {omitted} characters in the middle stay on this device and are never uploaded.",
     "description": "Runtime interface message attachments.paste_excerpt_notice"
-  },
-  "runtime_attachments_preview_limited": {
-    "message": "Beperkt voorbeeld. Download het volledige bestand.",
-    "description": "Runtime interface message attachments.preview_limited"
   },
   "runtime_attachments_upload_unavailable": {
     "message": "De upload van het volledige bestand is niet bevestigd. Controleer de verbinding of gebruik een dashboard-WebSocket-verbinding en probeer opnieuw.",

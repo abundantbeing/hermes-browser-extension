@@ -563,10 +563,6 @@
     "message": "Vous pouvez joindre des fichiers jusqu’à 25 Mio.",
     "description": "Runtime interface message attachments.attachment_too_large"
   },
-  "runtime_attachments_download_to_open": {
-    "message": "Téléchargez ce fichier pour l’ouvrir dans une application compatible.",
-    "description": "Runtime interface message attachments.download_to_open"
-  },
   "runtime_attachments_file_unavailable": {
     "message": "Fichier original indisponible. Joignez-le à nouveau.",
     "description": "Runtime interface message attachments.file_unavailable"
@@ -574,10 +570,6 @@
   "runtime_attachments_paste_excerpt_notice": {
     "message": "Only the first {head} and last {tail} characters of this {total}-character paste are sent to Hermes. The {omitted} characters in the middle stay on this device and are never uploaded.",
     "description": "Runtime interface message attachments.paste_excerpt_notice"
-  },
-  "runtime_attachments_preview_limited": {
-    "message": "Aperçu limité. Téléchargez le fichier complet.",
-    "description": "Runtime interface message attachments.preview_limited"
   },
   "runtime_attachments_upload_unavailable": {
     "message": "L’envoi du fichier complet n’a pas été confirmé. Vérifiez la connexion ou utilisez une connexion WebSocket du tableau de bord, puis réessayez.",
