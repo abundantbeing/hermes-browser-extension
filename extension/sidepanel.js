@@ -11890,7 +11890,7 @@ function closeModelSwitchDialog() {
 function applySelectedModel(selectedId, { persist = true, keepOpen = false } = {}) {
   const previousId = settings.model;
   const previousBinding = currentEffectiveModelBinding();
-  const previousModel = currentSelectedModel();
+  const previousModel = persist ? currentSelectedModel() : null;
   const nextId = selectedId || DEFAULT_SETTINGS.model;
   const listed = availableModels.find((model) => model.id === nextId);
   if (listed?.source === 'external') {
