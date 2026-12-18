@@ -26,14 +26,26 @@ function parsedResult(result) {
   catch { return null; }
 }
 
+function remoteVideoHost(video) {
+  if (!/^https?:\/\//i.test(video)) return null;
+  try {
+    const url = new URL(video);
+    return /^https?:$/.test(url.protocol) && url.host ? url.host : '';
+  } catch {
+    return '';
+  }
+}
+
 export function videoGenerationOutcome({ status = '', result = null } = {}) {
   const payload = parsedResult(result);
   const video = typeof payload?.video === 'string' ? payload.video.trim() : '';
-  if (payload?.success === true && video) {
+  const host = remoteVideoHost(video);
+  if (payload?.success === true && video && host !== '') {
     return {
       state: 'ready',
       video,
-      remote: /^https?:\/\//i.test(video),
+      remote: host !== null,
+      host: host || '',
       aspectRatio: String(payload.aspect_ratio || ''),
       duration: Number(payload.duration) > 0 ? Number(payload.duration) : 0,
     };

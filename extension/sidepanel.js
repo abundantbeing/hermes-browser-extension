@@ -22834,7 +22834,7 @@ function generatedVideoCard(outcome) {
   name.textContent = translateUiText('Generated video');
   const source = document.createElement('small');
   source.className = 'artifact-card-source';
-  source.textContent = new URL(outcome.video).host;
+  source.textContent = outcome.host;
   source.title = outcome.video;
   copy.append(name, source);
   head.append(badge, copy);
