@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { artifactActionPlan } from '../extension/lib/artifact-actions.mjs';
-import { createFilePreview } from '../extension/lib/file-preview.mjs';
+import { FILE_PREVIEW_TEXT_LIMIT, createFilePreview } from '../extension/lib/file-preview.mjs';
 
 function setup(path, { content = 'hello', size = 5, actions } = {}) {
   const dom = new JSDOM('<!doctype html><html><body><button id="opener">Preview</button></body></html>');
@@ -100,4 +100,22 @@ test('a note that comes with the loaded file shows above it', async () => {
   assert.equal(body.querySelector('.file-preview-note').textContent, 'The original file is no longer on this device.');
   assert.ok(body.querySelector('.file-preview-note').compareDocumentPosition(body.querySelector('.file-preview-text')) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
   assert.equal(body.querySelector('.file-preview-text').textContent, 'the saved part');
+});
+
+test('a large text file in the panel reads only the part it shows', async () => {
+  const dom = new JSDOM('<!doctype html><html><body></body></html>');
+  const blob = new Blob(['z'.repeat(FILE_PREVIEW_TEXT_LIMIT * 6)]);
+  let wholeReads = 0;
+  const wholeText = blob.text.bind(blob);
+  blob.text = () => { wholeReads += 1; return wholeText(); };
+  const preview = createFilePreview({
+    documentRef: dom.window.document,
+    plan: artifactActionPlan('/tmp/log.txt', { readable: true }),
+    load: async () => ({ blob }),
+  });
+  dom.window.document.body.append(preview.element);
+  assert.equal(await preview.ready, 'ready');
+  assert.equal(wholeReads, 0);
+  assert.equal(preview.element.querySelector('.file-preview-text').textContent.length, FILE_PREVIEW_TEXT_LIMIT);
+  assert.match(preview.element.querySelector('.file-preview-note').textContent, /Showing the first/);
 });

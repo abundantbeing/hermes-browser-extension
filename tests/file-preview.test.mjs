@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { FILE_PREVIEW_TEXT_LIMIT, filePreviewLabels, previewText, splitViewBounds } from '../extension/lib/file-preview.mjs';
+import { FILE_PREVIEW_JSON_FORMAT_LIMIT, FILE_PREVIEW_TEXT_LIMIT, filePreviewLabels, previewText, readPreviewText, splitViewBounds } from '../extension/lib/file-preview.mjs';
 
 test('split view puts the panel window on the left half and the file on the right', () => {
   assert.deepEqual(splitViewBounds({ availWidth: 1920, availHeight: 1040, availLeft: 0, availTop: 40 }), {
@@ -31,4 +31,37 @@ test('labels fall back to English for anything not translated', () => {
   assert.equal(labels.close, 'Fermer');
   assert.equal(labels.split, 'Split view');
   assert.match(labels.truncated, /\{count\}/);
+});
+
+function watchedBlob(content) {
+  const blob = new Blob([content]);
+  const reads = { whole: 0, slices: [] };
+  const wholeText = blob.text.bind(blob);
+  const sliceOf = blob.slice.bind(blob);
+  blob.text = () => { reads.whole += 1; return wholeText(); };
+  blob.slice = (start, end) => { reads.slices.push([start, end]); return sliceOf(start, end); };
+  return { blob, reads };
+}
+
+test('a large file is read only up to what the preview can show', async () => {
+  const { blob, reads } = watchedBlob('y'.repeat(FILE_PREVIEW_TEXT_LIMIT * 5));
+  const result = await readPreviewText(blob, 'text');
+  assert.equal(reads.whole, 0);
+  assert.deepEqual(reads.slices, [[0, FILE_PREVIEW_TEXT_LIMIT * 4]]);
+  assert.equal(result.text.length, FILE_PREVIEW_TEXT_LIMIT);
+  assert.equal(result.truncated, true);
+});
+
+test('a large JSON file is shown as written instead of being parsed whole', async () => {
+  const content = `[${'1,'.repeat(FILE_PREVIEW_JSON_FORMAT_LIMIT)}1]`;
+  const { blob, reads } = watchedBlob(content);
+  const result = await readPreviewText(blob, 'json');
+  assert.equal(reads.whole, 0);
+  assert.equal(result.text, content.slice(0, FILE_PREVIEW_TEXT_LIMIT));
+  assert.equal(result.truncated, true);
+});
+
+test('a small JSON file is still indented, and a short file is read whole', async () => {
+  assert.deepEqual(await readPreviewText(new Blob(['{"a":1}']), 'json'), { text: '{\n  "a": 1\n}', truncated: false });
+  assert.deepEqual(await readPreviewText(new Blob(['café']), 'text'), { text: 'café', truncated: false });
 });
