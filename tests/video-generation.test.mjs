@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { isFinishedVideoStatus, isVideoGenerationTool, videoAspectClass, videoGenerationOutcome } from '../extension/lib/video-generation.mjs';
+import { finishedVideosByReply, isFinishedVideoStatus, isVideoGenerationTool, videoAspectClass, videoGenerationOutcome } from '../extension/lib/video-generation.mjs';
 
 test('only video_generate counts as a video generation', () => {
   assert.equal(isVideoGenerationTool('video_generate'), true);
@@ -49,4 +49,29 @@ test('a result with a video but no success flag is still a finished video', () =
   assert.equal(outcome.state, 'ready');
   assert.equal(outcome.video, '/home/example/.hermes/cache/videos/clip.mp4');
   assert.deepEqual(videoGenerationOutcome({ status: 'completed', result: { success: false, video: '/home/example/clip.mp4' } }), { state: 'failed', error: '' });
+});
+
+test('history hands each finished video to the reply that follows it in the same turn', () => {
+  const clip = '/home/example/.hermes/cache/videos/atlas.mp4';
+  const ask = { role: 'user', content: 'make a clip' };
+  const call = { role: 'assistant', content: '', tool_calls: [{ id: 'call-1', function: { name: 'video_generate', arguments: '{"aspect_ratio":"9:16"}' } }] };
+  const result = { role: 'tool', tool_call_id: 'call-1', content: JSON.stringify({ success: true, video: clip, aspect_ratio: '9:16' }) };
+  const reply = { role: 'assistant', content: 'Here is your clip.' };
+  const nextAsk = { role: 'user', content: 'thanks' };
+  const failedCall = { role: 'assistant', content: '', tool_calls: [{ id: 'call-2', function: { name: 'video_generate' } }] };
+  const failed = { role: 'tool', tool_call_id: 'call-2', content: '{"success": false, "error": "No provider"}' };
+  const otherReply = { role: 'assistant', content: 'That one failed.' };
+  const replies = finishedVideosByReply([ask, call, result, reply, nextAsk, failedCall, failed, otherReply]);
+  assert.deepEqual([...replies.keys()], [reply]);
+  assert.equal(replies.get(reply).length, 1);
+  assert.equal(replies.get(reply)[0].activityId, 'call-1');
+  assert.equal(videoGenerationOutcome(replies.get(reply)[0]).video, clip);
+});
+
+test('a finished video with no reply after it in its turn is not moved into the next turn', () => {
+  const call = { role: 'assistant', content: 'Working on it.', tool_calls: [{ id: 'call-1', function: { name: 'video_generate' } }] };
+  const result = { role: 'tool', tool_call_id: 'call-1', content: '{"success": true, "video": "https://cdn.example.test/v.mp4"}' };
+  const nextReply = { role: 'assistant', content: 'Hello again.' };
+  assert.equal(finishedVideosByReply([call, result, { role: 'user', content: 'hi' }, nextReply]).size, 0);
+  assert.equal(finishedVideosByReply(null).size, 0);
 });

@@ -34,3 +34,10 @@ test('a live turn hands a video generation to the bubble, not only to the tool l
   const body = sidepanel.slice(start, sidepanel.indexOf('\n  }\n', start));
   assert.match(body, /isVideoGenerationTool\(tool\?\.rawName\)\) \{\s*rememberImageActivity\(tool\);\s*setToolActivity\(node, tool\);/);
 });
+
+test('a transcript render gives each reply the finished videos history holds for it', () => {
+  const start = sidepanel.indexOf('const finishedVideos = finishedVideosByReply(visibleMessages);');
+  assert.ok(start > 0);
+  const body = sidepanel.slice(start, sidepanel.indexOf('\n  }\n', start));
+  assert.match(body, /if \(added\?\.node\) for \(const video of finishedVideos\.get\(message\) \|\| \[\]\) setVideoGenerationActivity\(added\.node, video\);/);
+});
