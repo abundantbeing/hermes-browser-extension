@@ -256,6 +256,29 @@ test('a command from the ended chat that arrives while its tabs are released is 
   assert.equal(created.length, 1, 'the ended chat must not open another tab');
 });
 
+test('a chat-end cleanup never removes a grant turned on again while its tabs are released', async () => {
+  const h = await harness();
+  const opened = await h.command('chat-a', 'browser_tab_create', { url: 'https://example.test/' });
+  assert.equal(opened.ok, true);
+
+  const gate = deferred();
+  h.holdRelease(gate.promise);
+  const ending = h.frame({ method: SESSION_ENDED, params: { background_session: 'chat-a' } });
+  while (!h.released.length) await new Promise((resolve) => setTimeout(resolve, 1));
+  assert.equal(h.saved[BACKGROUND_BROWSER_CONSENT], undefined, 'the ended grant is off before its tabs are released');
+
+  h.saved[BACKGROUND_BROWSER_CONSENT] = h.consent;
+  await h.controller.settingsChanged({ [BACKGROUND_BROWSER_CONSENT]: { oldValue: undefined, newValue: h.consent } });
+  h.holdRelease(null);
+  const next = await h.command('chat-b', 'browser_tab_create', { url: 'https://example.test/b' });
+  assert.equal(next.ok, true, JSON.stringify(next));
+
+  gate.resolve();
+  await ending;
+  assert.equal(h.saved[BACKGROUND_BROWSER_CONSENT], h.consent, 'the new grant stays on');
+  assert.deepEqual(h.saved[BACKGROUND_BROWSER_GRANT_OWNER], { grant: h.consent, session: 'chat-b' });
+});
+
 test('turning Background task tabs off and on clears the old owner even when both reads see it on', async () => {
   const { controller, saved, consent, command } = await harness();
   const first = await command('chat-a', 'browser_tab_create', { url: 'https://example.test/' });
