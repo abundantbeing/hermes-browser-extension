@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 
 import { parseTimedTextXml } from '../extension/lib/transcript.mjs';
 import { buildBrowserContextPayload, buildBrowserContextReceipt } from '../extension/lib/browser-context-protocol.mjs';
@@ -156,4 +157,54 @@ test('the content script asks the page for the transcript before the retired tim
   const content = readFileSync(new URL('../extension/content.js', import.meta.url), 'utf8');
   assert.match(content, /captionTracks\(videoId\)/);
   assert.match(content, /videoDetails\?\.videoId/);
+});
+
+function contentTranscriptHarness({ href, attempts, allowed = true, urlBlocked = false }) {
+  const content = readFileSync(new URL('../extension/content.js', import.meta.url), 'utf8');
+  const start = content.indexOf('  function currentYoutubeVideoId() {');
+  const end = content.indexOf('  function ensurePickStyles() {');
+  const context = {
+    URL,
+    location: { href },
+    globalThis: { hermesRefreshPageScriptPolicy: async () => allowed },
+    youtubeTranscriptCache: null,
+    pageContextCaptureAllowedForCurrentLocation: () => true,
+    pageContextCaptureUrlBlocked: () => urlBlocked,
+    fetchCaptionTrack: attempts[0],
+    readTranscriptPanel: attempts[1],
+  };
+  vm.createContext(context);
+  vm.runInContext(`${content.slice(start, end)}\nthis.collect = collectYoutubeTranscript; this.allowed = youtubeTranscriptCaptureAllowed;`, context);
+  return context;
+}
+
+test('a transcript read while the tab moves to another video is not kept for the first one', async () => {
+  const panelText = { ok: true, source: 'page-transcript', segments: [{ start: 0, duration: 1, text: 'video B' }] };
+  const h = contentTranscriptHarness({
+    href: 'https://www.youtube.com/watch?v=AAAAAAAAAAA',
+    attempts: [
+      async () => ({ ok: false, reason: 'empty_caption_track', source: 'page-dom' }),
+      async () => { h.location.href = 'https://www.youtube.com/watch?v=BBBBBBBBBBB'; return panelText; },
+    ],
+  });
+  const first = await h.collect('AAAAAAAAAAA');
+  assert.equal(first.ok, false);
+  assert.equal(first.reason, 'video_changed');
+  assert.equal(h.youtubeTranscriptCache, null, 'nothing is cached for the first video');
+  h.location.href = 'https://www.youtube.com/watch?v=AAAAAAAAAAA';
+  const again = await h.collect('AAAAAAAAAAA');
+  assert.notEqual(again.text, 'video B');
+});
+
+test('the page never reads a transcript once capture is refused for the page', async () => {
+  let read = 0;
+  const attempt = async () => { read += 1; return { ok: true, segments: [{ start: 0, duration: 1, text: 'x' }] }; };
+  const refused = contentTranscriptHarness({ href: 'https://www.youtube.com/watch?v=AAAAAAAAAAA', attempts: [attempt, attempt], allowed: false });
+  assert.equal(await refused.allowed(), false);
+  const blocked = contentTranscriptHarness({ href: 'https://www.youtube.com/watch?v=AAAAAAAAAAA', attempts: [attempt, attempt], urlBlocked: true });
+  assert.equal(await blocked.allowed(), false);
+  const content = readFileSync(new URL('../extension/content.js', import.meta.url), 'utf8');
+  const handler = content.slice(content.indexOf("message?.type === 'HERMES_GET_YOUTUBE_TRANSCRIPT_DOM'"));
+  assert.ok(handler.indexOf('youtubeTranscriptCaptureAllowed()') < handler.indexOf('collectYoutubeTranscript('));
+  assert.equal(read, 0);
 });
