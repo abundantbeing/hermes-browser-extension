@@ -335,6 +335,23 @@ function normalizeAttachment(attachment = {}) {
   };
 }
 
+function protocolYoutubeTranscript(pageContext, limit) {
+  const transcript = pageContext?.youtubeTranscript || pageContext?.transcript;
+  if (transcript && typeof transcript === 'object') return clampText(formatYoutubeTranscript(transcript, limit), limit);
+  return typeof transcript === 'string' ? transcript : '';
+}
+
+function transcriptReceiptValue(pageContext = {}) {
+  const transcript = pageContext.youtubeTranscript || pageContext.transcript;
+  if (transcript && typeof transcript === 'object') {
+    if (transcript.ok === false) return 'unavailable';
+    return boolLabel(Boolean(transcript.text || transcript.segments?.length), 'yes', 'no');
+  }
+  const text = typeof transcript === 'string' ? transcript.trim() : '';
+  if (text.startsWith('(transcript unavailable')) return 'unavailable';
+  return boolLabel(Boolean(text), 'yes', 'no');
+}
+
 function normalizeProtocolPageContext(pageContext = {}, settings = DEFAULT_BROWSER_CONTEXT_PROTOCOL_SETTINGS) {
   const mergedSettings = protocolSettings(settings);
   const normalLimit = contextCharLimit(mergedSettings.contextDepth);
@@ -347,9 +364,7 @@ function normalizeProtocolPageContext(pageContext = {}, settings = DEFAULT_BROWS
     text: mergedSettings.includePageText
       ? clampText(redactSensitiveText(normalizeReadableWhitespace(pageContext?.text || '')), normalLimit)
       : '',
-    youtubeTranscript: pageContext?.youtubeTranscript?.ok
-      ? clampText(formatYoutubeTranscript(pageContext.youtubeTranscript, normalLimit), normalLimit)
-      : (pageContext?.youtubeTranscript || pageContext?.transcript || ''),
+    youtubeTranscript: protocolYoutubeTranscript(pageContext, normalLimit),
     extraction: { ...normalizeExtractionMetadata(pageContext), truncated: Boolean(normalizeExtractionMetadata(pageContext)?.truncated) || (mergedSettings.includePageText && String(pageContext?.text || '').length > normalLimit) },
     siteAdapter: normalizeSiteAdapterMetadata(pageContext),
     meta: {
@@ -424,9 +439,7 @@ export function browserContextPayloadHash({ activeTab = {}, selectedTabs = [], p
     pageText: mergedSettings.includePageText
       ? clampText(redactSensitiveText(normalizeReadableWhitespace(pageContext?.text || '')), 20_000)
       : '',
-    youtubeTranscript: pageContext?.youtubeTranscript?.ok
-      ? clampText(formatYoutubeTranscript(pageContext.youtubeTranscript, 20_000), 20_000)
-      : '',
+    youtubeTranscript: protocolYoutubeTranscript(pageContext, 20_000),
     extraction: normalizeExtractionMetadata(pageContext),
     siteAdapter: normalizeSiteAdapterMetadata(pageContext),
     meta: {
@@ -612,7 +625,7 @@ export function buildBrowserContextReceipt({ context = {}, attachments = [], set
     },
     {
       label: 'YouTube transcript',
-      value: boolLabel(Boolean(pageContext.youtubeTranscript || pageContext.transcript), 'yes', 'no'),
+      value: transcriptReceiptValue(pageContext),
     },
     {
       label: 'Open tabs in window',
