@@ -1,3 +1,5 @@
+import { isBrowserDisplayMessageVisible } from './web-run-state.mjs';
+
 const FINISHED = /^(completed|finished|done|success|error|failed)$/i;
 const FAILED = /^(error|failed)$/i;
 
@@ -54,4 +56,33 @@ export function videoGenerationOutcome({ status = '', result = null } = {}) {
     return { state: 'failed', error: String(payload?.error || '').trim() };
   }
   return { state: isFinishedVideoStatus(status) ? 'failed' : 'running', error: '' };
+}
+
+export function finishedVideosByReply(rows = []) {
+  const replies = new Map();
+  if (!Array.isArray(rows)) return replies;
+  const names = new Map();
+  let waiting = [];
+  for (const row of rows) {
+    if (!row || typeof row !== 'object') continue;
+    for (const call of Array.isArray(row.tool_calls) ? row.tool_calls : []) {
+      const id = String(call?.id || call?.call_id || '');
+      if (id) names.set(id, String(call?.function?.name || call?.name || ''));
+    }
+    const role = String(row.role || '').toLowerCase();
+    if (role === 'user') {
+      waiting = [];
+    } else if (role === 'tool' && row.display_kind !== 'hidden') {
+      const id = String(row.tool_call_id || '');
+      const rawName = names.get(id) || String(row.tool_name || row.name || '');
+      const result = row.result ?? row.content;
+      if (isVideoGenerationTool(rawName) && videoGenerationOutcome({ status: 'completed', result }).state === 'ready') {
+        waiting.push({ rawName, activityId: id, status: 'completed', result });
+      }
+    } else if (role === 'assistant' && waiting.length && isBrowserDisplayMessageVisible(row)) {
+      replies.set(row, waiting);
+      waiting = [];
+    }
+  }
+  return replies;
 }

@@ -343,7 +343,7 @@ import { MAX_TURN_SCREENSHOTS } from './lib/screenshot-limits.mjs';
 import { settleGroupComposer } from './lib/group-composer-settle.mjs';
 import { describeGroupContextOutcome, groupBrowserContextAllowed, prepareBotBrowserTurn } from './lib/bot-browser-turn.mjs';
 import { artifactFileChipMarkup, hydrateArtifactCards, setArtifactCardBusy, setArtifactCardNote } from './lib/artifact-card.mjs';
-import { isVideoGenerationTool, videoAspectClass, videoGenerationOutcome } from './lib/video-generation.mjs';
+import { finishedVideosByReply, isVideoGenerationTool, videoAspectClass, videoGenerationOutcome } from './lib/video-generation.mjs';
 import { pickSidecarArt, sidecarArtCssValue } from './lib/sidecar-art.mjs';
 import { createBackgroundArtRotation, isFirstRunStorage } from './lib/background-art.mjs';
 import { createStartupScreen } from './lib/startup-screen.mjs';
@@ -24427,6 +24427,7 @@ function renderMessagesFromStorage() {
   const turnSummaries = activeGroupProjection
     ? new Map()
     : storedTurnSummaries(visibleMessages, { normalizeTs: (value) => normalizeMessageTimestamp(value) });
+  const finishedVideos = finishedVideosByReply(visibleMessages);
   let turnToolGroups = [];
   for (const message of groupToolHistoryMessages(sessionToolDisplayMessages(visibleMessages))) {
     if (message.role === 'tool-group') {
@@ -24457,6 +24458,7 @@ function renderMessagesFromStorage() {
           sourceRecord: message,
         });
     if (summary?.reasoning && added?.node) renderMessageReasoning(added.node, summary.reasoning);
+    if (added?.node) for (const video of finishedVideos.get(message) || []) setVideoGenerationActivity(added.node, video);
   }
   if (viewedStream && !activeGroupProjection) {
     if (retainedLiveRow) {
