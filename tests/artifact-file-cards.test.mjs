@@ -302,6 +302,19 @@ test('resolveArtifactFileSource fetches the file with the session header and ret
   assert.equal(calls[0].options.credentials, 'include');
 });
 
+test('resolveArtifactFileSource can hand back only the bytes, with no blob URL left to free', async () => {
+  const blob = new Blob([new Uint8Array([1, 2, 3])], { type: 'text/plain' });
+  let minted = 0;
+  const result = await resolveArtifactFileSource(PDF_PATH, {
+    baseUrl: BASE_URL,
+    fetchImpl: async () => ({ ok: true, status: 200, blob: async () => blob }),
+    createObjectUrl: () => { minted += 1; return 'blob:http://127.0.0.1:8765/unused'; },
+    withUrl: false,
+  });
+  assert.equal(minted, 0);
+  assert.deepEqual(result, { ok: true, url: '', transport: 'dashboard-file-download', size: 3, blob });
+});
+
 test('resolveArtifactFileSource fails honestly instead of handing back a dead URL', async () => {
   const forStatus = async (status) => resolveArtifactFileSource(PDF_PATH, {
     baseUrl: BASE_URL,
