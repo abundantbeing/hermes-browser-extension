@@ -1280,12 +1280,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Sta taken op dit lokale Hermes-profiel, ook vanuit berichtenapps, toe hun eigen Chrome-tabbladgroepen te openen en te bedienen zonder ze te koppelen.",
+    "message": "Laat één Hermes-chat op dit lokale profiel zonder Attach een eigen Chrome-tabgroep openen en bedienen. De eerste chat die het gebruikt, houdt het tot die chat eindigt of je dit uitzet.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Achtergrondtabbladen voor taken",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "In gebruik door één Hermes-chat. Andere chats worden geweigerd tot die eindigt of je dit uitzet.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "De toestemming voor de achtergrondbrowser kon niet worden opgeslagen.",
@@ -1554,6 +1558,10 @@
   "runtime_browser_control_state_waiting": {
     "message": "Wacht",
     "description": "Runtime interface message browser_control.state_waiting"
+  },
+  "runtime_browser_control_status_caption": {
+    "message": "Status",
+    "description": "Runtime interface message browser_control.status_caption"
   },
   "runtime_browser_control_status_on": {
     "message": "Aan",
@@ -4154,6 +4162,18 @@
   "runtime_session_origin_refused_title": {
     "message": "Hermes refused this browser origin",
     "description": "Runtime interface message session.origin_refused_title"
+  },
+  "runtime_session_read_only_detail": {
+    "message": "Hermes neemt nieuwe berichten in deze chat alleen aan vanuit {source}. Je kunt hem hier lezen, of een nieuwe chat starten om in het paneel verder te gaan.",
+    "description": "Runtime interface message session.read_only_detail"
+  },
+  "runtime_session_read_only_kicker": {
+    "message": "HIER ALLEEN LEZEN",
+    "description": "Runtime interface message session.read_only_kicker"
+  },
+  "runtime_session_read_only_title": {
+    "message": "Gestart in {source}",
+    "description": "Runtime interface message session.read_only_title"
   },
   "runtime_session_rename_named": {
     "message": "Sessie {title} hernoemen",

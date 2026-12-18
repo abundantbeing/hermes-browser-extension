@@ -1280,12 +1280,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "메시지 앱에서 시작한 작업을 포함하여 이 로컬 Hermes 프로필의 작업이 연결 없이 자체 Chrome 탭 그룹을 열고 제어하도록 허용합니다.",
+    "message": "이 로컬 프로필의 Hermes 채팅 하나가 Attach 없이 자체 Chrome 탭 그룹을 열고 제어하도록 허용합니다. 처음 사용한 채팅이 해당 채팅이 끝나거나 이 설정을 끌 때까지 유지합니다.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "백그라운드 작업 탭",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "Hermes 채팅 하나가 사용 중입니다. 해당 채팅이 끝나거나 이 설정을 끌 때까지 다른 채팅은 거부됩니다.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "백그라운드 브라우저 권한을 저장하지 못했습니다.",
@@ -1554,6 +1558,10 @@
   "runtime_browser_control_state_waiting": {
     "message": "대기 중",
     "description": "Runtime interface message browser_control.state_waiting"
+  },
+  "runtime_browser_control_status_caption": {
+    "message": "상태",
+    "description": "Runtime interface message browser_control.status_caption"
   },
   "runtime_browser_control_status_on": {
     "message": "켜짐",
@@ -4154,6 +4162,18 @@
   "runtime_session_origin_refused_title": {
     "message": "Hermes refused this browser origin",
     "description": "Runtime interface message session.origin_refused_title"
+  },
+  "runtime_session_read_only_detail": {
+    "message": "Hermes는 이 채팅의 새 메시지를 {source}에서만 받습니다. 여기서 읽거나, 새 채팅을 시작해 패널에서 계속할 수 있습니다.",
+    "description": "Runtime interface message session.read_only_detail"
+  },
+  "runtime_session_read_only_kicker": {
+    "message": "여기서는 읽기 전용",
+    "description": "Runtime interface message session.read_only_kicker"
+  },
+  "runtime_session_read_only_title": {
+    "message": "{source}에서 시작됨",
+    "description": "Runtime interface message session.read_only_title"
   },
   "runtime_session_rename_named": {
     "message": "세션 {title} 이름 바꾸기",

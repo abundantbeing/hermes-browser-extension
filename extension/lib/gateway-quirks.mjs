@@ -10,6 +10,7 @@
 export const GATEWAY_QUIRK = Object.freeze({
   SESSION_SOURCE_PATCH: 'session-source-patch',
   PROMPT_DISPLAY_TEXT: 'prompt-display-text',
+  FOREIGN_CHAT_REST_TURN: 'foreign-chat-rest-turn',
 });
 
 export const GATEWAY_QUIRKS_STORAGE_KEY = 'hermesGatewayQuirks';

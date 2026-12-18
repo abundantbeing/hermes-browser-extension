@@ -237,6 +237,60 @@ def _session_lane_scopes(broker: ControlBroker, profile: str, session_id: str) -
     return []
 
 
+def _background_chat(session_id: str, profile: str) -> str:
+    """The id background task tabs know a chat by: its first session, so compression keeps the same chat."""
+    ancestors = _compression_ancestors(session_id, profile)
+    return ancestors[-1] if ancestors else session_id
+
+
+def _end_background_chats(kwargs: dict[str, Any], session_ids: Any) -> None:
+    context = dict(kwargs)
+    if not context.get("profile_name") and isinstance(context.get("profile"), str):
+        context["profile_name"] = context["profile"]
+    try:
+        profile = _profile_for_control(context)
+    except Exception:
+        logger.warning("could not resolve the profile of an ended chat; using %r", configured_profile_name(), exc_info=True)
+        profile = configured_profile_name()
+    try:
+        broker = _broker({**context, "profile_name": profile})
+    except Exception:
+        logger.warning("could not reach the browser control broker to end a background chat", exc_info=True)
+        return
+    for value in session_ids:
+        session_id = _trusted_identifier(value)
+        if not session_id or session_id == BACKGROUND_SESSION:
+            continue
+        try:
+            chat = _background_chat(session_id, profile)
+        except Exception:
+            logger.warning("could not read the compression history of ended chat %r", session_id, exc_info=True)
+            chat = session_id
+        try:
+            broker.end_background_chat(profile, chat)
+        except Exception:
+            logger.warning("could not end background chat %r", chat, exc_info=True)
+
+
+def end_background_chat(**kwargs: Any) -> None:
+    """``on_session_finalize``: the chat ended, so its background task tabs and grant end too. A gateway shutdown keeps it."""
+    if kwargs.get("platform") == "gateway" and kwargs.get("reason") == "shutdown":
+        return
+    _end_background_chats(kwargs, (kwargs.get("session_id"),))
+
+
+def end_reset_background_chat(**kwargs: Any) -> None:
+    """``on_session_reset``: ``session_id`` names the chat /new opened, so the chat that ended is ``old_session_id``."""
+    _end_background_chats(kwargs, (kwargs.get("old_session_id"),))
+
+
+def end_deleted_background_chats(**kwargs: Any) -> None:
+    """``on_session_delete``: every removed or archived chat ends its background task tabs and grant."""
+    deleted = kwargs.get("deleted_ids")
+    ids = (kwargs.get("session_id"), *(deleted if isinstance(deleted, (list, tuple)) else ()))
+    _end_background_chats(kwargs, dict.fromkeys(ids))
+
+
 def background_browser_available(session_id: str, kwargs: dict[str, Any]) -> bool:
     """Whether this session can use the opted-in background controller."""
     if core_extension_control_on():
@@ -517,7 +571,7 @@ def run_control_action(action: str, args: Any, kwargs: Optional[dict[str, Any]] 
             )
         result = broker.dispatch(
             background_scopes[0], action=action, arguments=values, tool_call_id=tool_call_id,
-            background_session=session_id,
+            background_session=_background_chat(session_id, profile),
         )
     except ControllerUnavailable:
         return _failure("browser_unavailable", f"The browser for this session went offline before {tool} ran.")

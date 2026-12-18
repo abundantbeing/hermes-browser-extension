@@ -1280,12 +1280,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "允许此本机 Hermes 配置中的任务（包括飞书等消息应用）创建和控制自己的 Chrome 标签组，无需逐次 Attach。",
+    "message": "允许此本地配置文件中的一个 Hermes 对话无需 Attach 即可打开并控制自己的 Chrome 标签页组。第一个使用它的对话会一直持有，直到该对话结束或你关闭此选项。",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "后台任务标签页",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "正由一个 Hermes 对话使用。在它结束或你关闭此选项之前，其他对话会被拒绝。",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "无法保存后台浏览器授权。",
@@ -1554,6 +1558,10 @@
   "runtime_browser_control_state_waiting": {
     "message": "等待中",
     "description": "Runtime interface message browser_control.state_waiting"
+  },
+  "runtime_browser_control_status_caption": {
+    "message": "状态",
+    "description": "Runtime interface message browser_control.status_caption"
   },
   "runtime_browser_control_status_on": {
     "message": "开启",
@@ -4154,6 +4162,18 @@
   "runtime_session_origin_refused_title": {
     "message": "Hermes refused this browser origin",
     "description": "Runtime interface message session.origin_refused_title"
+  },
+  "runtime_session_read_only_detail": {
+    "message": "Hermes 只接受来自 {source} 的此对话新消息。你可以在这里阅读，或开始新对话以在面板中继续。",
+    "description": "Runtime interface message session.read_only_detail"
+  },
+  "runtime_session_read_only_kicker": {
+    "message": "此处仅可阅读",
+    "description": "Runtime interface message session.read_only_kicker"
+  },
+  "runtime_session_read_only_title": {
+    "message": "在 {source} 中开始",
+    "description": "Runtime interface message session.read_only_title"
   },
   "runtime_session_rename_named": {
     "message": "重命名会话 {title}",

@@ -71,6 +71,22 @@ export function foreignAppSessionSource(payload) {
   return source;
 }
 
+const FIRST_REFUSING_HERMES = [0, 23];
+
+export function hermesRefusesForeignRestTurns(version = '') {
+  const parts = String(version || '').trim().replace(/^v/i, '').split(/[.+-]/).slice(0, 2).map((part) => Number(part));
+  if (parts.length < 2 || parts.some((part) => !Number.isInteger(part))) return false;
+  return parts[0] > FIRST_REFUSING_HERMES[0] || (parts[0] === FIRST_REFUSING_HERMES[0] && parts[1] >= FIRST_REFUSING_HERMES[1]);
+}
+
+export function readOnlyForeignChatSource(session, { transport = '', gatewayRefuses = false } = {}) {
+  if (transport !== 'rest' || !gatewayRefuses) return '';
+  const row = sessionRowOf(session);
+  if ([row?.root_title, row?.rootTitle, row?.title].some((title) => String(title || '').trim() === BOT_CHAT_TITLE)) return '';
+  if (String(row?.source || '').trim().toLowerCase() === 'sessions') return '';
+  return foreignAppSessionSource(row);
+}
+
 function isUnsupportedStatus(status) {
   return [404, 405, 501].includes(Number(status));
 }

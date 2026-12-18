@@ -3089,9 +3089,16 @@ function formatTranscriptTimestamp(seconds = 0) {
   return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
 }
 
+function unavailableTranscriptReason(reason) {
+  return String(reason).split('; ').map((part) => {
+    const colon = part.indexOf(':');
+    return colon > 0 ? `${part.slice(0, colon)}:${redactSensitiveText(part.slice(colon + 1))}` : redactSensitiveText(part);
+  }).join('; ');
+}
+
 export function formatYoutubeTranscript(transcript = null, maxChars = 12_000) {
   if (!transcript || typeof transcript !== 'object') return '';
-  if (transcript.ok === false) return transcript.reason ? `(transcript unavailable: ${transcript.reason})` : '';
+  if (transcript.ok === false) return transcript.reason ? `(transcript unavailable: ${unavailableTranscriptReason(transcript.reason)})` : '';
   const source = transcript.source ? `Source: ${transcript.source}` : '';
   const language = transcript.language ? `Language: ${transcript.language}` : '';
   const header = [source, language].filter(Boolean).join(' · ');
@@ -3389,6 +3396,7 @@ export function normalizeHermesSessions(payload = {}) {
       return {
         id: String(session.id),
         title: String(session.title || session.preview || session.id),
+        rootTitle: String(session.root_title || session.rootTitle || ''),
         source,
         sourceLabel: normalizeSessionSourceLabel(source),
         preview: String(session.preview || ''),

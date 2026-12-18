@@ -1280,12 +1280,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "メッセージアプリを含む、このローカル Hermes プロファイルのタスクに、接続操作なしで専用の Chrome タブグループを開いて操作することを許可します。",
+    "message": "このローカルプロファイルの Hermes チャット 1 件に、Attach なしで専用の Chrome タブグループを開いて操作することを許可します。最初に使ったチャットが、そのチャットが終了するかこの設定をオフにするまで保持します。",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "バックグラウンドタスクのタブ",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "1 件の Hermes チャットが使用中です。そのチャットが終了するかこの設定をオフにするまで、他のチャットは拒否されます。",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "バックグラウンドブラウザーの許可を保存できませんでした。",
@@ -1554,6 +1558,10 @@
   "runtime_browser_control_state_waiting": {
     "message": "待機中",
     "description": "Runtime interface message browser_control.state_waiting"
+  },
+  "runtime_browser_control_status_caption": {
+    "message": "状態",
+    "description": "Runtime interface message browser_control.status_caption"
   },
   "runtime_browser_control_status_on": {
     "message": "オン",
@@ -4154,6 +4162,18 @@
   "runtime_session_origin_refused_title": {
     "message": "Hermes refused this browser origin",
     "description": "Runtime interface message session.origin_refused_title"
+  },
+  "runtime_session_read_only_detail": {
+    "message": "Hermes はこのチャットの新しいメッセージを {source} からのみ受け付けます。ここで読むか、新しいチャットを始めてパネルで続けられます。",
+    "description": "Runtime interface message session.read_only_detail"
+  },
+  "runtime_session_read_only_kicker": {
+    "message": "ここでは閲覧のみ",
+    "description": "Runtime interface message session.read_only_kicker"
+  },
+  "runtime_session_read_only_title": {
+    "message": "{source} で開始",
+    "description": "Runtime interface message session.read_only_title"
   },
   "runtime_session_rename_named": {
     "message": "セッション {title} の名前を変更",

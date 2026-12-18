@@ -1280,12 +1280,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Разрешить задачам этого локального профиля Hermes, в том числе из мессенджеров, открывать собственные группы вкладок Chrome и управлять ими без подключения вкладок.",
+    "message": "Разрешить одному чату Hermes в этом локальном профиле открывать собственную группу вкладок Chrome и управлять ею без Attach. Первый чат, который этим воспользуется, сохраняет доступ, пока не завершится или пока вы не отключите этот параметр.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Вкладки фоновых задач",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "Используется одним чатом Hermes. Другие чаты отклоняются, пока он не завершится или вы не отключите этот параметр.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "Не удалось сохранить разрешение для фонового браузера.",
@@ -1554,6 +1558,10 @@
   "runtime_browser_control_state_waiting": {
     "message": "Ожидание",
     "description": "Runtime interface message browser_control.state_waiting"
+  },
+  "runtime_browser_control_status_caption": {
+    "message": "Состояние",
+    "description": "Runtime interface message browser_control.status_caption"
   },
   "runtime_browser_control_status_on": {
     "message": "Включено",
@@ -4154,6 +4162,18 @@
   "runtime_session_origin_refused_title": {
     "message": "Hermes refused this browser origin",
     "description": "Runtime interface message session.origin_refused_title"
+  },
+  "runtime_session_read_only_detail": {
+    "message": "Hermes принимает новые сообщения в этом чате только из {source}. Здесь его можно читать или начать новый чат, чтобы продолжить в панели.",
+    "description": "Runtime interface message session.read_only_detail"
+  },
+  "runtime_session_read_only_kicker": {
+    "message": "ЗДЕСЬ ТОЛЬКО ЧТЕНИЕ",
+    "description": "Runtime interface message session.read_only_kicker"
+  },
+  "runtime_session_read_only_title": {
+    "message": "Начат в {source}",
+    "description": "Runtime interface message session.read_only_title"
   },
   "runtime_session_rename_named": {
     "message": "Переименовать сеанс {title}",
