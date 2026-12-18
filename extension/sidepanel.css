@@ -2932,7 +2932,8 @@ html[data-hermes-font-profile] .browser-control-dialog .browser-control-action {
   .thinking-word::after { opacity: 0.4; transform: none; }
 }
 .message-tool-activity { margin-top: 8px; }
-.image-gen-placeholder {
+.image-gen-placeholder,
+.video-gen-placeholder {
   --image-gen-max-preview-height: min(68vh, 680px);
   position: relative;
   min-height: 190px;
@@ -2949,8 +2950,31 @@ html[data-hermes-font-profile] .browser-control-dialog .browser-control-action {
     0 14px 34px rgba(0,0,0,0.2);
   aspect-ratio: 16 / 9;
 }
-.image-gen-placeholder-square { aspect-ratio: 1; }
-.image-gen-placeholder-portrait { width: min(100%, 310px); aspect-ratio: 9 / 16; }
+.image-gen-placeholder-square,
+.video-gen-placeholder-square { aspect-ratio: 1; }
+.image-gen-placeholder-portrait,
+.video-gen-placeholder-portrait { width: min(100%, 310px); aspect-ratio: 9 / 16; }
+.video-gen-strip {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.video-gen-strip::before,
+.video-gen-strip::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 6px, rgba(var(--hermes-paper-rgb),0.9) 6px 14px, transparent 14px 22px) 0 50% / 22px 6px repeat-x,
+    rgba(var(--hermes-ink-rgb),0.72);
+  animation: videoGenFilmAdvance 900ms steps(4,end) infinite;
+}
+.video-gen-strip::before { top: 0; }
+.video-gen-strip::after { bottom: 0; }
+@keyframes videoGenFilmAdvance { to { background-position: 22px 50%, 0 0; } }
 .image-gen-placeholder.generated-image-revealing {
   max-width: 100%;
   transition: width 320ms ease-out, aspect-ratio 320ms ease-out;
@@ -3159,7 +3183,9 @@ html[data-hermes-font-profile] .browser-control-dialog .browser-control-action {
   .image-gen-vhs::before,
   .image-gen-vhs::after,
   .image-gen-phase-track span,
-  .image-gen-pulse i { animation: none; }
+  .image-gen-pulse i,
+  .video-gen-strip::before,
+  .video-gen-strip::after { animation: none; }
   .image-gen-vhs::before,
   .image-gen-vhs::after { display: none; }
   .image-gen-phase-track span { opacity: 0; transform: none; }
