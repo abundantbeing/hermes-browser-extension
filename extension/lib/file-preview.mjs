@@ -3,6 +3,8 @@ import { formatArtifactBytes } from './artifact-card.mjs';
 
 export const FILE_PREVIEW_TEXT_LIMIT = 200_000;
 export const FILE_PREVIEW_BYTE_LIMIT = 25 * 1024 * 1024;
+export const FILE_PREVIEW_JSON_FORMAT_LIMIT = 1024 * 1024;
+const UTF8_MAX_BYTES_PER_CHAR = 4;
 
 const DEFAULT_LABELS = Object.freeze({
   title: 'File preview',
@@ -38,6 +40,22 @@ export function previewText(text = '', mode = 'text', limit = FILE_PREVIEW_TEXT_
   }
   const truncated = body.length > limit;
   return { text: truncated ? body.slice(0, limit) : body, truncated, total: body.length };
+}
+
+export async function readPreviewText(blob, mode = 'text', {
+  limit = FILE_PREVIEW_TEXT_LIMIT,
+  formatLimit = FILE_PREVIEW_JSON_FORMAT_LIMIT,
+} = {}) {
+  const size = Number(blob?.size) || 0;
+  if (mode === 'json' && size <= formatLimit) {
+    const { text, truncated } = previewText(await blob.text(), 'json', limit);
+    return { text, truncated };
+  }
+  const prefixBytes = limit * UTF8_MAX_BYTES_PER_CHAR;
+  const part = size > prefixBytes ? blob.slice(0, prefixBytes) : blob;
+  const raw = await part.text();
+  const truncated = raw.length > limit || size > prefixBytes;
+  return { text: raw.length > limit ? raw.slice(0, limit) : raw, truncated };
 }
 
 export function filePreviewLabels(labels = {}) {
@@ -202,8 +220,7 @@ export function createFilePreview({
         body.append(image);
       }
     } else {
-      const raw = await blob.text();
-      const { text: shown, truncated } = previewText(raw, mode);
+      const { text: shown, truncated } = await readPreviewText(blob, mode);
       if (mode === 'markdown') {
         const article = make('div', 'file-preview-markdown message-content');
         article.innerHTML = renderMarkdown(shown);
