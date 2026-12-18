@@ -77,3 +77,40 @@ test('a launch tab that is closed or never loads stops waiting', async () => {
   assert.equal(await followTabToSession(browser.tabsApi, 7, target, target.url), false);
   assert.deepEqual(browser.calls.update, []);
 });
+
+test('a launch tab that finished loading before the wait began still moves to the chat', async () => {
+  const browser = fakeBrowser();
+  browser.tabsApi.get = async (id) => ({ id, status: 'complete', url: 'http://127.0.0.1:9120/' });
+  const target = resolveWebappTarget(local);
+  assert.equal(await followTabToSession(browser.tabsApi, 7, target, 'http://127.0.0.1:9120/#/chat-1'), true);
+  assert.deepEqual(browser.calls.update, [[7, { url: 'http://127.0.0.1:9120/#/chat-1' }]]);
+  assert.equal(browser.listeners.updated.size, 0);
+  assert.equal(browser.listeners.removed.size, 0);
+});
+
+test('a launch tab still on the hand-off page waits for Hermes Web to load', async () => {
+  const browser = fakeBrowser();
+  browser.tabsApi.get = async (id) => ({ id, status: 'complete', url: 'http://127.0.0.1:9120/webapp/launch' });
+  const target = resolveWebappTarget(local);
+  const moved = followTabToSession(browser.tabsApi, 7, target, 'http://127.0.0.1:9120/#/chat-1');
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(browser.calls.update, []);
+  [...browser.listeners.updated][0](7, { status: 'complete' }, { url: 'http://127.0.0.1:9120/' });
+  assert.equal(await moved, true);
+  assert.deepEqual(browser.calls.update, [[7, { url: 'http://127.0.0.1:9120/#/chat-1' }]]);
+});
+
+test('a signed-in launch on the port the gateway names opens the chat on that port', async () => {
+  const browser = fakeBrowser();
+  const tickets = {
+    windowTicket: async () => ({ ok: true, origin: 'http://127.0.0.1:9150', webappUrl: 'http://127.0.0.1:9150/', ticket: 'one-use' }),
+    launchUrl: (webappUrl, ticket) => `${webappUrl}webapp/launch#ticket=${ticket}`,
+  };
+  const result = await openHermesWebapp({ settings: local, ...browser, tickets, sessionId: 'chat-1' });
+  assert.equal(result.status, 'opened');
+  assert.equal(result.address, 'http://127.0.0.1:9150');
+  const [listener] = browser.listeners.updated;
+  listener(99, { status: 'complete' }, { url: 'http://127.0.0.1:9150/' });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(browser.calls.update, [[99, { url: 'http://127.0.0.1:9150/#/chat-1' }]]);
+});
