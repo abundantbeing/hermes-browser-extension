@@ -14,7 +14,7 @@ function deferred() {
   return { promise, resolve };
 }
 
-async function harness(initial = () => ({})) {
+async function harness(initial = () => ({}), { failConsentRemoval = () => false } = {}) {
   const settings = { connectionTransport: 'local-api', gatewayUrl: 'http://127.0.0.1:8642', apiKey: 'test-key' };
   const consent = await backgroundBrowserConsentIdentity(settings);
   const saved = { hermesBrowserSettings: settings, [BACKGROUND_BROWSER_CONSENT]: consent, ...initial(consent) };
@@ -25,12 +25,24 @@ async function harness(initial = () => ({})) {
   let hold = null;
   const replies = new Map();
   let receive;
+  const session = {};
   const browserApi = {
-    storage: { local: {
-      get: async () => ({ ...saved }),
-      set: async (values) => { Object.assign(saved, values); },
-      remove: async (keys) => { for (const key of [].concat(keys)) delete saved[key]; },
-    } },
+    storage: {
+      local: {
+        get: async () => ({ ...saved }),
+        set: async (values) => { Object.assign(saved, values); },
+        remove: async (keys) => {
+          const list = [].concat(keys);
+          if (list.includes(BACKGROUND_BROWSER_CONSENT) && failConsentRemoval()) throw new Error('storage write failed');
+          for (const key of list) delete saved[key];
+        },
+      },
+      session: {
+        get: async (key) => (Object.hasOwn(session, key) ? { [key]: session[key] } : {}),
+        set: async (values) => { Object.assign(session, values); },
+        remove: async (key) => { delete session[key]; },
+      },
+    },
     alarms: { create() {}, clear() {} },
     windows: { getLastFocused: async () => ({ id: 1, type: 'normal' }), get: async () => ({ id: 1, type: 'normal' }) },
     tabs: {
@@ -55,19 +67,24 @@ async function harness(initial = () => ({})) {
     },
     tabGroups: { update: async () => {} },
   };
-  const controller = createBackgroundTaskBrowser({
-    browserApi,
-    connector: {
-      async connect({ onFrame }) {
-        receive = onFrame;
-        return { send({ params }) { replies.get(params.command_id)?.resolve(params); }, close() {} };
+  function start() {
+    return createBackgroundTaskBrowser({
+      browserApi,
+      connector: {
+        async connect({ onFrame }) {
+          receive = onFrame;
+          connects += 1;
+          return { send({ params }) { replies.get(params.command_id)?.resolve(params); }, close() {} };
+        },
       },
-    },
-    runtime: {
-      execute: async () => ({ ok: true, result: { status: 'done' } }),
-      releaseTab: async (id) => { released.push(id); if (hold) await hold; },
-    },
-  });
+      runtime: {
+        execute: async () => ({ ok: true, result: { status: 'done' } }),
+        releaseTab: async (id) => { released.push(id); if (hold) await hold; },
+      },
+    });
+  }
+  let connects = 0;
+  let controller = start();
   await controller.sync();
   let sequence = 0;
   function command(session, action, args = {}) {
@@ -79,7 +96,18 @@ async function harness(initial = () => ({})) {
     } });
     return reply.promise;
   }
-  return { controller, saved, consent, created, released, command, holdRelease: (promise) => { hold = promise; }, frame: (value) => receive(value) };
+  async function restart() {
+    controller = start();
+    await controller.sync();
+    return controller;
+  }
+  return {
+    get controller() { return controller; },
+    saved, consent, created, released, command, restart,
+    get connects() { return connects; },
+    holdRelease: (promise) => { hold = promise; },
+    frame: (value) => receive(value),
+  };
 }
 
 test('the background tab grant belongs to the first chat that uses it; another chat is refused', async () => {
@@ -246,6 +274,28 @@ test('turning Background task tabs off and on clears the old owner even when bot
   const next = await command('chat-b', 'browser_tab_create', { url: 'https://example.test/b' });
   assert.equal(next.ok, true, JSON.stringify(next));
   assert.equal(saved[BACKGROUND_BROWSER_GRANT_OWNER].session, 'chat-b');
+});
+
+test('a chat-end revocation that cannot be saved stays in force across a reconcile and a worker restart', async () => {
+  let failing = true;
+  const h = await harness(() => ({}), { failConsentRemoval: () => failing });
+  const opened = await h.command('chat-a', 'browser_tab_create', { url: 'https://example.test/' });
+  assert.equal(opened.ok, true);
+
+  await h.frame({ method: SESSION_ENDED, params: { background_session: 'chat-a' } });
+  assert.ok(h.saved[BACKGROUND_BROWSER_CONSENT], 'the failed write left the consent saved');
+  assert.equal(h.saved[BACKGROUND_BROWSER_GRANT_OWNER].session, 'chat-a');
+
+  const connected = h.connects;
+  await h.controller.sync();
+  await h.restart();
+  assert.equal(h.connects, connected, 'neither a reconcile nor a restart reconnects the revoked grant');
+  assert.equal(h.created.length, 1);
+
+  failing = false;
+  await h.controller.sync();
+  assert.equal(h.saved[BACKGROUND_BROWSER_CONSENT], undefined, 'the retry turns the grant off');
+  assert.equal(h.saved[BACKGROUND_BROWSER_GRANT_OWNER], undefined);
 });
 
 test('turning Background task tabs off removes the consent and its owner in one write', () => {

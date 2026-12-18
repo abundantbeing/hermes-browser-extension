@@ -9,6 +9,7 @@ import { redactSensitiveText } from './browser-context-protocol.mjs';
 export const BACKGROUND_BROWSER_CONSENT = 'hermesBackgroundBrowserConsent';
 export const BACKGROUND_BROWSER_GRANT_OWNER = 'hermesBackgroundBrowserGrantOwner';
 export const BACKGROUND_SESSION_ENDED_METHOD = 'browser.controller.session_ended';
+export const BACKGROUND_BROWSER_REVOKED_OWNER = 'hermesBackgroundBrowserRevokedOwner';
 export const BACKGROUND_BROWSER_ALARM = 'hermes-background-browser-reconnect';
 // Opt-in. Off keeps Background task tabs in the background and refuses tab switches.
 export const ACTIVE_TASK_TABS = 'hermesActiveTaskTabs';
@@ -86,6 +87,7 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
   let grant = null;
   let grantOwner = null;
   let grantOwnerSaved = false;
+  let revokedOwner = null;
   const pendingSessions = new Map();
 
   async function claimGrant(sessionId) {
@@ -131,18 +133,33 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
   async function sessionEnded(sessionId) {
     if (typeof sessionId !== 'string' || !sessionId) return;
     const held = Boolean(grant) && grantOwner === sessionId;
+    const ended = held ? { grant, session: sessionId } : null;
     if (held) {
+      revokedOwner = ended;
       grantOwner = null;
       grant = null;
       grantOwnerSaved = false;
     }
     await releaseSession(sessionId);
-    if (!held) return;
+    if (ended) await revokeEndedOwner(ended);
+  }
+
+  async function revokeEndedOwner(ended) {
     try {
       await storage.local.remove?.([BACKGROUND_BROWSER_CONSENT, BACKGROUND_BROWSER_GRANT_OWNER]);
     } catch {
-      return;
+      await storage.session?.set?.({ [BACKGROUND_BROWSER_REVOKED_OWNER]: ended })?.catch?.(() => {});
+      return false;
     }
+    if (revokedOwner === ended) revokedOwner = null;
+    await storage.session?.remove?.(BACKGROUND_BROWSER_REVOKED_OWNER)?.catch?.(() => {});
+    return true;
+  }
+
+  async function savedRevokedOwner() {
+    if (revokedOwner) return revokedOwner;
+    const saved = await storage.session?.get?.(BACKGROUND_BROWSER_REVOKED_OWNER)?.catch?.(() => ({}));
+    return saved?.[BACKGROUND_BROWSER_REVOKED_OWNER] || null;
   }
 
   function taskCapabilities() {
@@ -554,9 +571,15 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     const consentIdentity = await backgroundBrowserConsentIdentity(settings);
     if (readRevision !== revision) return;
     activeTaskTabs = saved[ACTIVE_TASK_TABS] === true;
-    const enabled = consentIdentity && saved[BACKGROUND_BROWSER_CONSENT] === consentIdentity;
-    const nextRoute = enabled ? consentIdentity : null;
     const savedOwner = saved[BACKGROUND_BROWSER_GRANT_OWNER];
+    const consented = Boolean(consentIdentity && saved[BACKGROUND_BROWSER_CONSENT] === consentIdentity);
+    const revoked = consented ? await savedRevokedOwner() : null;
+    if (readRevision !== revision) return;
+    const stillRevoked = Boolean(revoked && savedOwner?.grant === revoked.grant && savedOwner?.session === revoked.session);
+    if (stillRevoked) await revokeEndedOwner(revoked);
+    if (readRevision !== revision) return;
+    const enabled = consented && !stillRevoked;
+    const nextRoute = enabled ? consentIdentity : null;
     const nextOwner = enabled && savedOwner?.grant === consentIdentity && typeof savedOwner.session === 'string'
       ? savedOwner.session : null;
     if (nextRoute !== grant || nextOwner) {
@@ -579,7 +602,7 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
       if (releaseSessions || sessionRoute === undefined) sessionRoute = nextRoute;
     }
     if (!enabled) {
-      if (savedOwner) await storage.local.remove?.(BACKGROUND_BROWSER_GRANT_OWNER)?.catch?.(() => {});
+      if (savedOwner && !stillRevoked) await storage.local.remove?.(BACKGROUND_BROWSER_GRANT_OWNER)?.catch?.(() => {});
       await alarms.clear(BACKGROUND_BROWSER_ALARM);
       return;
     }
@@ -690,7 +713,11 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
         grantOwner = null;
         grantOwnerSaved = false;
       }
-      if (consentChange && consentChange.newValue == null) grant = null;
+      if (consentChange && consentChange.newValue == null) {
+        grant = null;
+        revokedOwner = null;
+        void storage.session?.remove?.(BACKGROUND_BROWSER_REVOKED_OWNER)?.catch?.(() => {});
+      }
       const change = changes.hermesBrowserSettings;
       if (changes[ACTIVE_TASK_TABS] || changes[BACKGROUND_BROWSER_CONSENT] || changes[SAVED_CONNECTION_SECRETS_STORAGE_KEY] || (change && (
         backgroundBrowserGateway(change.oldValue) !== backgroundBrowserGateway(change.newValue)
