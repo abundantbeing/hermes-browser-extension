@@ -1890,6 +1890,37 @@ print(json.dumps({"refused": refused, "kept": kept}))
   assert.equal(data.kept, true);
 });
 
+test('an ended chat is still reported when its profile or compression history cannot be read', () => {
+  const out = runPython(`${PRELUDE}
+B = broker_module
+background = B.ControllerScope(principal_id="p", profile_id="luxord", session_id=B.BACKGROUND_SESSION,
+                               controller_id="bg", browser_profile_id="bp", transport_family="local-api",
+                               capabilities=frozenset(("controller.noop", "browser_tab_create")))
+broker = B.get_control_broker("luxord")
+broker.reset()
+frames = []
+broker.attach(background, frames.append)
+def broken_history(session_id, profile):
+    raise RuntimeError("state.db is locked")
+tools._compression_ancestors = broken_history
+tools.end_deleted_background_chats(session_id="gone-1", deleted_ids=["gone-2"], profile_name="luxord")
+original = tools._profile_for_control
+def broken_profile(kwargs):
+    if not kwargs.get("profile_name"):
+        raise RuntimeError("no runtime scope")
+    return original(kwargs)
+tools._profile_for_control = broken_profile
+tools.configure(broker=broker, profile="luxord")
+tools.end_background_chat(session_id="gone-3")
+tools._profile_for_control = original
+ended = [frame["params"]["background_session"] for frame in frames
+         if frame["method"] == "browser.controller.session_ended"]
+broker.reset()
+print(json.dumps({"ended": ended}))
+`);
+  assert.deepEqual(JSON.parse(out).ended, ['gone-1', 'gone-2', 'gone-3']);
+});
+
 test('each session hook ends the chat that actually ended, and a gateway restart ends none', () => {
   const out = runPython(`${PRELUDE}
 B = broker_module
