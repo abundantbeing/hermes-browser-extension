@@ -1,0 +1,171 @@
+/* The new look. Every rule here is scoped to html[data-panel-style="new"], so
+   Classic keeps today's square panel. Settings stays square in both styles.
+   Rounded surfaces, accent bubbles for your messages, flat replies from the
+   agent, a glass composer with a dithered rim, and no drop shadows on menus. */
+
+html[data-panel-style="new"] {
+  --look-radius-sm: 8px;
+  --look-radius: 12px;
+  --look-radius-lg: 18px;
+  --look-rim: var(--hermes-brand-mark, var(--hermes-accent));
+  --look-dither: repeating-conic-gradient(var(--look-rim) 0 25%, transparent 0 50%) 0 0 / 2px 2px;
+}
+
+/* Top bar: the active agent's face opens the agent menu; the wing moves to Settings. */
+html[data-panel-style="new"] .agent-menu-button { min-width: 34px; max-width: 34px; height: 34px; }
+html[data-panel-style="new"] .agent-menu-button .brand-mini-mark,
+html[data-panel-style="new"] .agent-menu-button .brand-mini-trail { display: none; }
+html[data-panel-style="new"] .agent-menu-avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid rgba(var(--hermes-fg-rgb),0.36);
+  background: rgba(var(--hermes-fg-rgb),0.08);
+  transition: border-color 140ms ease, transform 140ms ease;
+}
+html[data-panel-style="new"] .agent-menu-avatar > * { max-width: 100%; max-height: 100%; }
+html[data-panel-style="new"] .agent-menu-button:hover .agent-menu-avatar,
+html[data-panel-style="new"] .agent-menu-button[aria-expanded="true"] .agent-menu-avatar { border-color: var(--hermes-fg); }
+html[data-panel-style="new"] .agent-menu-hint { border-radius: var(--look-radius-sm); }
+
+html[data-panel-style="new"] .topbar .settings-button,
+html[data-panel-style="new"] .topbar .startup-test-connection { border-radius: var(--look-radius-sm); }
+html[data-panel-style="new"] .topbar .session-menu-button { border-radius: 999px; padding-inline: 14px 12px; }
+
+/* Settings keeps square corners and carries the Hermes wing. */
+html[data-panel-style="new"] .settings-wing {
+  display: inline-block;
+  width: 44px;
+  height: 20px;
+  margin-inline-end: 8px;
+  vertical-align: middle;
+  background: var(--hermes-brand-mark, var(--hermes-fg));
+  -webkit-mask: url("../assets/img/hermes-wing-mark.svg") left center / contain no-repeat;
+  mask: url("../assets/img/hermes-wing-mark.svg") left center / contain no-repeat;
+}
+html[data-panel-style="new"] .settings-dialog header > div:first-child { display: flex; align-items: center; }
+
+/* Conversation: your messages are accent bubbles on the right, replies are flat. */
+html[data-panel-style="new"] .message { border-radius: var(--look-radius-lg); }
+html[data-panel-style="new"] .message.user {
+  align-self: flex-end;
+  max-width: min(86%, 560px);
+  padding: 9px 13px;
+  border-radius: var(--look-radius-lg) var(--look-radius-lg) 6px var(--look-radius-lg);
+}
+html[dir="rtl"][data-panel-style="new"] .message.user {
+  border-radius: var(--look-radius-lg) var(--look-radius-lg) var(--look-radius-lg) 6px;
+}
+html[data-panel-style="new"] .message.assistant {
+  padding: 4px 2px 6px;
+  border-color: transparent;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  color: var(--hermes-fg);
+}
+html[data-panel-style="new"] .message.assistant .message-content { font-size: calc(13px * var(--hermes-text-zoom, 1)); }
+html[data-panel-style="new"] .message.assistant .message-role { opacity: 0.8; }
+html[data-panel-style="new"] .message.system { border-radius: var(--look-radius); }
+html[data-panel-style="new"] .message.user .message-role { display: none; }
+html[data-panel-style="new"] .message-content pre,
+html[data-panel-style="new"] .message-content code,
+html[data-panel-style="new"] .md-table-wrap { border-radius: var(--look-radius-sm); }
+html[data-panel-style="new"] .artifact-card,
+html[data-panel-style="new"] .tool-call-group,
+html[data-panel-style="new"] .image-gen-placeholder,
+html[data-panel-style="new"] .video-gen-placeholder { border-radius: var(--look-radius); overflow: hidden; }
+html[data-panel-style="new"] .artifact-card-action,
+html[data-panel-style="new"] .artifact-card-kind { border-radius: var(--look-radius-sm); }
+
+/* Composer: a rounded glass box, the last thing in the panel. */
+html[data-panel-style="new"] .bottom-dock {
+  border-top-color: transparent;
+  background: linear-gradient(to bottom, rgba(var(--hermes-panel-rgb),0), rgba(var(--hermes-panel-rgb),0.92) 22px);
+  backdrop-filter: none;
+  padding: 6px 10px 10px;
+}
+html[data-panel-style="new"] .composer {
+  position: relative;
+  isolation: isolate;
+  padding: 7px;
+  border: 1px solid rgba(var(--hermes-fg-rgb),0.30);
+  border-radius: var(--look-radius-lg);
+  background: color-mix(in srgb, var(--hermes-paper) 88%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: none;
+}
+html[data-panel-style="new"] .composer #promptInput {
+  border: 0;
+  border-radius: var(--look-radius);
+  background: transparent;
+  box-shadow: none;
+}
+html[data-panel-style="new"] .composer #promptInput:focus { border: 0; box-shadow: none; }
+html[data-panel-style="new"] .composer-header .context-chip,
+html[data-panel-style="new"] .context-scope-button,
+html[data-panel-style="new"] .composer-model-chip,
+html[data-panel-style="new"] .attachment-pill,
+html[data-panel-style="new"] .composer-context-ring { border-radius: 999px; }
+html[data-panel-style="new"] .composer-icon,
+html[data-panel-style="new"] .composer-plus { border-radius: 50%; }
+
+/* The rim: dark at rest, a dithered pixel edge when you type, a travelling
+   highlight while Hermes works. Still under reduced motion. */
+html[data-panel-style="new"] .composer::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  padding: 2px;
+  border-radius: inherit;
+  background: var(--look-dither);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 180ms ease;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+html[data-panel-style="new"] .composer:focus-within::before { opacity: 0.85; }
+@property --look-rim-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+html[data-panel-style="new"] body.turn-running .composer::before {
+  opacity: 1;
+  background:
+    conic-gradient(from var(--look-rim-angle), transparent 0 62%, var(--look-rim) 78%, transparent 92%),
+    var(--look-dither);
+  animation: look-rim-run 2.4s steps(48, end) infinite;
+}
+@keyframes look-rim-run { to { --look-rim-angle: 360deg; } }
+@media (prefers-reduced-motion: reduce) {
+  html[data-panel-style="new"] body.turn-running .composer::before { animation: none; }
+}
+
+/* Menus and popovers: rounded, flat, no drop shadow. */
+html[data-panel-style="new"] :is(.attach-menu, .model-menu, .quick-more-menu, .context-popover, .session-menu, .skill-menu, .agent-menu, .profile-switch-menu, .page-comment-tray, .context-scope-menu) {
+  border-radius: var(--look-radius);
+  box-shadow: none;
+  overflow: hidden;
+}
+html[data-panel-style="new"] .agent-menu { top: 54px; }
+html[data-panel-style="new"] .agent-menu-head strong { text-transform: none; }
+html[data-panel-style="new"] .agent-menu-search,
+html[data-panel-style="new"] .agent-menu-switch { border-radius: 999px; }
+html[data-panel-style="new"] .agent-menu-close { border-radius: 50%; }
+html[data-panel-style="new"] .agent-menu-row { border-inline-start: 0; border-radius: var(--look-radius-sm); width: calc(100% - 8px); margin-inline: 4px; }
+html[data-panel-style="new"] .agent-menu-row.is-current { box-shadow: inset 0 0 0 1px rgba(var(--hermes-fg-rgb),0.36); }
+html[data-panel-style="new"] .agent-menu-face { border-radius: 50%; }
+html[data-panel-style="new"] .agent-menu-choice-button { border-radius: var(--look-radius); }
+html[data-panel-style="new"] .agent-menu-choice-button strong { text-transform: none; letter-spacing: 0; }
+html[data-panel-style="new"] .agent-menu-group-badge { border-radius: 999px; }
+html[data-panel-style="new"] .attach-menu button,
+html[data-panel-style="new"] .attach-tools button { border-radius: var(--look-radius-sm); width: calc(100% - 8px); margin-inline: 4px; }
