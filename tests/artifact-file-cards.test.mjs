@@ -684,3 +684,9 @@ test('two paths in one sentence both get a card, however much prose sits between
   assert.deepEqual(extractArtifactPaths('Wrote C:\\work\\a.docx, which the team asked for yesterday, and C:\\work\\b.xlsx', { limit: 5 }).map((entry) => entry.name), ['a.docx', 'b.xlsx']);
   assert.deepEqual(extractArtifactPaths('See /Users/me/My Docs/report final.pdf for details', { limit: 5 }).map((entry) => entry.source), ['/Users/me/My Docs/report final.pdf']);
 });
+test('a filename holding two extensions with long prose after it gets no card for its first half', () => {
+  const text = '/home/example/report.pdf final version.pdf and the team reviewed this file yesterday /home/example/other.csv';
+  const sources = extractArtifactPaths(text, { limit: 5 }).map((entry) => entry.source);
+  assert.ok(!sources.includes('/home/example/report.pdf'));
+  assert.ok(sources.includes('/home/example/other.csv'));
+});
