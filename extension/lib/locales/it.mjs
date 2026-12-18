@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "La connessione Control si è chiusa prima di aprirsi (codice 1006). Una possibile causa: Hermes ha rifiutato la connessione Control. Aggiungi l'origine di questa estensione a API_SERVER_CORS_ORIGINS nel .env di Hermes e riavvia il gateway. Controlla i log del gateway prima di modificare l'impostazione. Settings > About & Diagnostics > Copy Diagnostics mostra l'origine.",
   "browser_control.background_label": "Schede delle attività in background",
   "browser_control.active_tabs_label": "Schede delle attività attive",
   "browser_control.active_tabs_help": "Alternativa alle schede in background. Dopo che approvi la scheda indicata, le schede delle attività si aprono in primo piano e Hermes può passare a esse. Lascia disattivata l’opzione per tenere le schede delle attività in background.",
@@ -6,7 +7,8 @@ export default Object.freeze({
   "browser_control.off_detail": "Hermes può leggere il contesto approvato, ma non può usare le schede.",
   "browser_control.switch_view": "Passare a questa scheda?",
   "browser_control.switch_view_to": "Passare a «{title}»?",
-  "browser_control.background_help": "Consenti alle attività di questo profilo Hermes locale, anche da app di messaggistica, di aprire e controllare i propri gruppi di schede Chrome senza collegarli.",
+  "browser_control.background_help": "Consenti a una chat Hermes su questo profilo locale di aprire e controllare il proprio gruppo di schede Chrome senza Attach. La prima chat che lo usa lo mantiene finché quella chat non termina o finché non disattivi questa opzione.",
+  "browser_control.background_owner": "In uso da una chat Hermes. Le altre chat vengono rifiutate finché non termina o finché non disattivi questa opzione.",
   "browser_control.background_save_error": "Impossibile salvare l’autorizzazione del browser in background.",
   "browser_control.background_unavailable": "Le attività in background richiedono gli strumenti per le schede del plugin companion su questo gateway.",
   "connections.saved_label": "Connessione salvata",

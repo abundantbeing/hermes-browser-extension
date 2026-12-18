@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "З'єднання Control закрилося, не встигнувши відкритися (код 1006). Одна з можливих причин: Hermes відхилив з'єднання Control. Додайте origin цього розширення до API_SERVER_CORS_ORIGINS у файлі .env Hermes і перезапустіть шлюз. Перш ніж змінювати налаштування, перевірте журнали шлюзу. Origin показано в Settings > About & Diagnostics > Copy Diagnostics.",
   "browser_control.background_label": "Вкладки фонових завдань",
   "browser_control.active_tabs_label": "Активні вкладки завдань",
   "browser_control.active_tabs_help": "Альтернатива фоновим вкладкам. Після підтвердження названої вкладки Hermes відкриває її на передньому плані і може перемикатись на неї. Вимкніть, щоб фонові вкладки лишались у фоні.",
@@ -6,7 +7,8 @@ export default Object.freeze({
   "browser_control.off_detail": "Hermes може читати схвалений контекст, але не може керувати вкладками.",
   "browser_control.switch_view": "Перемкнути перегляд на цю вкладку?",
   "browser_control.switch_view_to": "Перемкнути перегляд на «{title}»?",
-  "browser_control.background_help": "Дозвольте завданням цього локального профілю Hermes, зокрема з месенджерів, відкривати власні групи вкладок Chrome і керувати ними без приєднання.",
+  "browser_control.background_help": "Дозволити одному чату Hermes у цьому локальному профілі відкривати власну групу вкладок Chrome і керувати нею без Attach. Перший чат, який цим скористається, зберігає доступ, доки не завершиться або доки ви не вимкнете цей параметр.",
+  "browser_control.background_owner": "Використовується одним чатом Hermes. Інші чати відхиляються, доки він не завершиться або ви не вимкнете цей параметр.",
   "browser_control.background_save_error": "Не вдалося зберегти дозвіл для фонового браузера.",
   "browser_control.background_unavailable": "Фонові завдання потребують інструментів вкладок супровідного плагіна на цьому шлюзі.",
   "connections.saved_label": "Збережене підключення",

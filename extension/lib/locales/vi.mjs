@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Kết nối Control đã đóng trước khi mở (mã 1006). Một nguyên nhân có thể: Hermes đã từ chối kết nối Control. Hãy thêm origin của tiện ích này vào API_SERVER_CORS_ORIGINS trong .env của Hermes rồi khởi động lại gateway. Hãy kiểm tra nhật ký gateway trước khi thay đổi cài đặt. Settings > About & Diagnostics > Copy Diagnostics hiển thị origin này.",
   "browser_control.background_label": "Thẻ tác vụ nền",
   "browser_control.active_tabs_label": "Thẻ tác vụ đang hoạt động",
   "browser_control.active_tabs_help": "Phương án thay cho thẻ nền. Sau khi bạn chấp thuận thẻ được nêu, các thẻ tác vụ mở ở phía trước và Hermes có thể chuyển sang chúng. Để tắt nếu muốn giữ thẻ tác vụ nền ở chế độ nền.",
@@ -6,7 +7,8 @@ export default Object.freeze({
   "browser_control.off_detail": "Hermes có thể đọc ngữ cảnh đã được chấp thuận, nhưng không thể thao tác các thẻ.",
   "browser_control.switch_view": "Chuyển chế độ xem sang thẻ này?",
   "browser_control.switch_view_to": "Chuyển chế độ xem sang “{title}”?",
-  "browser_control.background_help": "Cho phép tác vụ trên hồ sơ Hermes cục bộ này, kể cả từ ứng dụng nhắn tin, mở và điều khiển nhóm thẻ Chrome riêng mà không cần gắn thẻ.",
+  "browser_control.background_help": "Cho phép một cuộc trò chuyện Hermes trên hồ sơ cục bộ này mở và điều khiển nhóm thẻ Chrome riêng mà không cần Attach. Cuộc trò chuyện đầu tiên sử dụng sẽ giữ quyền này cho đến khi nó kết thúc hoặc bạn tắt tùy chọn này.",
+  "browser_control.background_owner": "Đang được một cuộc trò chuyện Hermes sử dụng. Các cuộc trò chuyện khác bị từ chối cho đến khi nó kết thúc hoặc bạn tắt tùy chọn này.",
   "browser_control.background_save_error": "Không thể lưu quyền điều khiển trình duyệt ở chế độ nền.",
   "browser_control.background_unavailable": "Tác vụ nền cần công cụ thẻ của plugin đồng hành trên cổng kết nối này.",
   "connections.saved_label": "Kết nối đã lưu",

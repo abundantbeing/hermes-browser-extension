@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Koneksi Control tertutup sebelum terbuka (kode 1006). Salah satu kemungkinan penyebab: Hermes menolak koneksi Control. Tambahkan origin ekstensi ini ke API_SERVER_CORS_ORIGINS di .env Hermes, lalu mulai ulang gateway. Periksa log gateway sebelum mengubah pengaturan. Settings > About & Diagnostics > Copy Diagnostics menampilkan origin tersebut.",
   "browser_control.background_label": "Tab tugas latar belakang",
   "browser_control.active_tabs_label": "Tab tugas aktif",
   "browser_control.active_tabs_help": "Alternatif untuk tab latar belakang. Setelah Anda menyetujui tab yang disebutkan, tab tugas terbuka di depan dan Hermes dapat berpindah ke tab itu. Biarkan ini nonaktif agar tab tugas latar belakang tetap di latar belakang.",
@@ -6,7 +7,8 @@ export default Object.freeze({
   "browser_control.off_detail": "Hermes dapat membaca konteks yang disetujui, tetapi tidak dapat mengoperasikan tab.",
   "browser_control.switch_view": "Alihkan tampilan Anda ke tab ini?",
   "browser_control.switch_view_to": "Alihkan tampilan Anda ke \"{title}\"?",
-  "browser_control.background_help": "Izinkan tugas pada profil Hermes lokal ini, termasuk dari aplikasi pesan, membuka dan mengontrol grup tab Chrome miliknya tanpa perlu melampirkan tab.",
+  "browser_control.background_help": "Izinkan satu chat Hermes di profil lokal ini membuka dan mengendalikan grup tab Chrome miliknya sendiri tanpa Attach. Chat pertama yang memakainya memegangnya sampai chat itu berakhir atau Anda mematikan ini.",
+  "browser_control.background_owner": "Sedang dipakai oleh satu chat Hermes. Chat lain ditolak sampai chat itu berakhir atau Anda mematikan ini.",
   "browser_control.background_save_error": "Izin browser latar belakang tidak dapat disimpan.",
   "browser_control.background_unavailable": "Tugas latar belakang memerlukan alat tab dari plugin pendamping pada gateway ini.",
   "connections.saved_label": "Koneksi tersimpan",

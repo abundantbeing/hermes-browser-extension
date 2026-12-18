@@ -1288,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Tillad opgaver på denne lokale Hermes-profil, også fra beskedapps, at åbne og styre egne Chrome-fanegrupper uden tilknytning.",
+    "message": "Lad én Hermes-chat på denne lokale profil åbne og styre sin egen Chrome-fanegruppe uden Attach. Den første chat, der bruger den, beholder den, indtil chatten slutter, eller du slår dette fra.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Baggrundsfaner til opgaver",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "Bruges af én Hermes-chat. Andre chats afvises, indtil den slutter, eller du slår dette fra.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "Tilladelsen til baggrundsbrowseren kunne ikke gemmes.",
@@ -1538,6 +1542,10 @@
   "runtime_browser_control_show_tab_aria": {
     "message": "Vis den fane Hermes bruger",
     "description": "Runtime interface message browser_control.show_tab_aria"
+  },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "Control-forbindelsen blev lukket, før den blev åbnet (kode 1006). En mulig årsag: Hermes afviste Control-forbindelsen. Tilføj denne udvidelses oprindelse til API_SERVER_CORS_ORIGINS i Hermes' .env, og genstart gatewayen. Tjek gatewayens logfiler, før du ændrer indstillingen. Settings > About & Diagnostics > Copy Diagnostics viser oprindelsen.",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
   },
   "runtime_browser_control_state_active": {
     "message": "Aktiv",

@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "การเชื่อมต่อ Control ถูกปิดก่อนที่จะเปิด (รหัส 1006) สาเหตุที่เป็นไปได้ประการหนึ่ง: Hermes ปฏิเสธการเชื่อมต่อ Control ให้เพิ่ม origin ของส่วนขยายนี้ลงใน API_SERVER_CORS_ORIGINS ในไฟล์ .env ของ Hermes แล้วรีสตาร์ตเกตเวย์ ตรวจสอบบันทึกของเกตเวย์ก่อนเปลี่ยนการตั้งค่า ดู origin ได้ที่ Settings > About & Diagnostics > Copy Diagnostics",
   "browser_control.background_label": "แท็บงานเบื้องหลัง",
   "browser_control.active_tabs_label": "แท็บงานที่ใช้งานอยู่",
   "browser_control.active_tabs_help": "ทางเลือกแทนแท็บงานเบื้องหลัง เมื่อคุณอนุมัติแท็บที่ระบุแล้ว แท็บงานจะเปิดขึ้นด้านหน้า และ Hermes สามารถสลับไปยังแท็บนั้นได้ ปิดตัวเลือกนี้ไว้หากต้องการให้แท็บงานเบื้องหลังอยู่ในเบื้องหลัง",
@@ -6,7 +7,8 @@ export default Object.freeze({
   "browser_control.off_detail": "Hermes อ่านบริบทที่ได้รับอนุมัติได้ แต่ไม่สามารถควบคุมแท็บได้",
   "browser_control.switch_view": "สลับมุมมองไปที่แท็บนี้หรือไม่",
   "browser_control.switch_view_to": "สลับมุมมองไปที่ “{title}” หรือไม่",
-  "browser_control.background_help": "อนุญาตให้งานในโปรไฟล์ Hermes ภายในเครื่องนี้ รวมถึงงานจากแอปส่งข้อความ เปิดและควบคุมกลุ่มแท็บ Chrome ของตัวเองได้โดยไม่ต้องแนบแท็บ",
+  "browser_control.background_help": "อนุญาตให้แชต Hermes หนึ่งแชตในโปรไฟล์ภายในเครื่องนี้เปิดและควบคุมกลุ่มแท็บ Chrome ของตัวเองได้โดยไม่ต้อง Attach แชตแรกที่ใช้จะถือสิทธิ์นี้ไว้จนกว่าแชตนั้นจะจบหรือคุณปิดตัวเลือกนี้",
+  "browser_control.background_owner": "มีแชต Hermes หนึ่งแชตใช้งานอยู่ แชตอื่นจะถูกปฏิเสธจนกว่าแชตนั้นจะจบหรือคุณปิดตัวเลือกนี้",
   "browser_control.background_save_error": "บันทึกสิทธิ์ของเบราว์เซอร์เบื้องหลังไม่ได้",
   "browser_control.background_unavailable": "งานเบื้องหลังต้องใช้เครื่องมือแท็บของปลั๊กอินเสริมบนเกตเวย์นี้",
   "connections.saved_label": "การเชื่อมต่อที่บันทึกไว้",

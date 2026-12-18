@@ -1288,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Permita que as tarefas deste perfil local do Hermes, inclusive as de apps de mensagens, abram e controlem seus próprios grupos de abas do Chrome sem precisar vinculá-las.",
+    "message": "Permite que um chat do Hermes neste perfil local abra e controle o próprio grupo de abas do Chrome sem Attach. O primeiro chat que usar fica com ele até esse chat terminar ou você desativar isto.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Abas de tarefas em segundo plano",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "Em uso por um chat do Hermes. Outros chats são recusados até ele terminar ou você desativar isto.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "Não foi possível salvar a autorização do navegador em segundo plano.",
@@ -1538,6 +1542,10 @@
   "runtime_browser_control_show_tab_aria": {
     "message": "Mostrar a aba que o Hermes está usando",
     "description": "Runtime interface message browser_control.show_tab_aria"
+  },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "A conexão do Control foi fechada antes de abrir (código 1006). Uma possível causa: o Hermes recusou a conexão do Control. Adicione a origem desta extensão a API_SERVER_CORS_ORIGINS no .env do Hermes e reinicie o gateway. Verifique os logs do gateway antes de alterar a configuração. Settings > About & Diagnostics > Copy Diagnostics mostra a origem.",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
   },
   "runtime_browser_control_state_active": {
     "message": "Ativo",

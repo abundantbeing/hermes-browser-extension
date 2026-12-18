@@ -1288,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Mesajlaşma uygulamalarından gelenler de dahil olmak üzere bu yerel Hermes profilindeki görevlerin, sekme bağlamadan kendi Chrome sekme gruplarını açmasına ve yönetmesine izin verin.",
+    "message": "Bu yerel profildeki tek bir Hermes sohbetinin Attach olmadan kendi Chrome sekme grubunu açıp kontrol etmesine izin verin. Onu ilk kullanan sohbet, sohbet bitene veya bunu kapatana kadar elinde tutar.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Arka plan görev sekmeleri",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "Bir Hermes sohbeti tarafından kullanılıyor. O sohbet bitene veya bunu kapatana kadar diğer sohbetler reddedilir.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "Arka plan tarayıcı izni kaydedilemedi.",
@@ -1538,6 +1542,10 @@
   "runtime_browser_control_show_tab_aria": {
     "message": "Hermes'in kullandığı sekmeyi göster",
     "description": "Runtime interface message browser_control.show_tab_aria"
+  },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "Control bağlantısı açılmadan önce kapandı (kod 1006). Olası nedenlerden biri: Hermes Control bağlantısını reddetti. Bu uzantının origin değerini Hermes'in .env dosyasındaki API_SERVER_CORS_ORIGINS'e ekleyin ve ağ geçidini yeniden başlatın. Ayarı değiştirmeden önce ağ geçidi günlüklerini kontrol edin. Origin değeri Settings > About & Diagnostics > Copy Diagnostics içinde görünür.",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
   },
   "runtime_browser_control_state_active": {
     "message": "Etkin",

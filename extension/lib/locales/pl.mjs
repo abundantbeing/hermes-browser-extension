@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "Połączenie Control zostało zamknięte, zanim zostało otwarte (kod 1006). Jedna z możliwych przyczyn: Hermes odrzucił połączenie Control. Dodaj origin tego rozszerzenia do API_SERVER_CORS_ORIGINS w pliku .env Hermesa i uruchom bramę ponownie. Sprawdź logi bramy, zanim zmienisz ustawienie. Settings > About & Diagnostics > Copy Diagnostics pokazuje ten origin.",
   "browser_control.background_label": "Karty zadań w tle",
   "browser_control.active_tabs_label": "Aktywne karty zadań",
   "browser_control.active_tabs_help": "Alternatywa dla kart w tle. Po zatwierdzeniu wskazanej karty karty zadań otwierają się na pierwszym planie, a Hermes może na nie przełączać. Pozostaw wyłączone, aby karty zadań w tle zostały w tle.",
@@ -6,7 +7,8 @@ export default Object.freeze({
   "browser_control.off_detail": "Hermes może odczytać zatwierdzony kontekst, ale nie może sterować kartami.",
   "browser_control.switch_view": "Przełączyć widok na tę kartę?",
   "browser_control.switch_view_to": "Przełączyć widok na „{title}”?",
-  "browser_control.background_help": "Zezwól zadaniom tego lokalnego profilu Hermes, w tym zadaniom z komunikatorów, otwierać i obsługiwać własne grupy kart Chrome bez dołączania.",
+  "browser_control.background_help": "Pozwól jednemu czatowi Hermes w tym lokalnym profilu otwierać i obsługiwać własną grupę kart Chrome bez Attach. Pierwszy czat, który z tego skorzysta, zachowuje to do swojego zakończenia lub do wyłączenia tej opcji.",
+  "browser_control.background_owner": "Używane przez jeden czat Hermes. Inne czaty są odrzucane, dopóki się nie zakończy lub nie wyłączysz tej opcji.",
   "browser_control.background_save_error": "Nie udało się zapisać uprawnienia do pracy przeglądarki w tle.",
   "browser_control.background_unavailable": "Zadania w tle wymagają narzędzi do kart z wtyczki towarzyszącej na tej bramie.",
   "connections.saved_label": "Zapisane połączenie",

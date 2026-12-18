@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "browser_control.socket_refused_detail": "La connexion Control s'est fermée avant de s'ouvrir (code 1006). Cause possible : Hermes a refusé la connexion Control. Ajoutez l'origine de cette extension à API_SERVER_CORS_ORIGINS dans le .env de Hermes, puis redémarrez la passerelle. Consultez les journaux de la passerelle avant de modifier le réglage. Settings > About & Diagnostics > Copy Diagnostics affiche l'origine.",
   "browser_control.background_label": "Onglets de tâches en arrière-plan",
   "browser_control.active_tabs_label": "Onglets de tâches actifs",
   "browser_control.active_tabs_help": "Alternative aux onglets en arrière-plan. Après votre approbation de l’onglet indiqué, les onglets de tâches s’ouvrent au premier plan et Hermes peut basculer vers eux. Laissez cette option désactivée pour garder les onglets de tâches en arrière-plan.",
@@ -6,7 +7,8 @@ export default Object.freeze({
   "browser_control.off_detail": "Hermes peut lire le contexte approuvé, mais ne peut pas piloter les onglets.",
   "browser_control.switch_view": "Passer votre affichage sur cet onglet ?",
   "browser_control.switch_view_to": "Passer votre affichage sur « {title} » ?",
-  "browser_control.background_help": "Autoriser les tâches de ce profil Hermes local, y compris celles des applications de messagerie, à ouvrir et à contrôler leurs propres groupes d’onglets Chrome sans les rattacher.",
+  "browser_control.background_help": "Autorise une seule conversation Hermes de ce profil local à ouvrir et contrôler son propre groupe d’onglets Chrome sans Attach. La première conversation qui l’utilise le garde jusqu’à sa fin ou jusqu’à ce que vous désactiviez cette option.",
+  "browser_control.background_owner": "Utilisé par une conversation Hermes. Les autres conversations sont refusées jusqu’à sa fin ou jusqu’à ce que vous désactiviez cette option.",
   "browser_control.background_save_error": "Impossible d’enregistrer l’autorisation du navigateur en arrière-plan.",
   "browser_control.background_unavailable": "Les tâches en arrière-plan nécessitent les outils d’onglets du module compagnon sur cette passerelle.",
   "connections.saved_label": "Connexion enregistrée",

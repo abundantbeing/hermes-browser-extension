@@ -1288,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "メッセージアプリを含む、このローカル Hermes プロファイルのタスクに、接続操作なしで専用の Chrome タブグループを開いて操作することを許可します。",
+    "message": "このローカルプロファイルの Hermes チャット 1 件に、Attach なしで専用の Chrome タブグループを開いて操作することを許可します。最初に使ったチャットが、そのチャットが終了するかこの設定をオフにするまで保持します。",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "バックグラウンドタスクのタブ",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "1 件の Hermes チャットが使用中です。そのチャットが終了するかこの設定をオフにするまで、他のチャットは拒否されます。",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "バックグラウンドブラウザーの許可を保存できませんでした。",
@@ -1538,6 +1542,10 @@
   "runtime_browser_control_show_tab_aria": {
     "message": "Hermes が使用しているタブを表示",
     "description": "Runtime interface message browser_control.show_tab_aria"
+  },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "Control 接続は開く前に閉じられました（コード 1006）。考えられる原因の一つ: Hermes が Control 接続を拒否しました。この拡張機能のオリジンを Hermes の .env にある API_SERVER_CORS_ORIGINS に追加し、ゲートウェイを再起動してください。設定を変更する前に、ゲートウェイのログを確認してください。オリジンは Settings > About & Diagnostics > Copy Diagnostics で確認できます。",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
   },
   "runtime_browser_control_state_active": {
     "message": "アクティブ",

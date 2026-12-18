@@ -1288,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Consenti alle attività di questo profilo Hermes locale, anche da app di messaggistica, di aprire e controllare i propri gruppi di schede Chrome senza collegarli.",
+    "message": "Consenti a una chat Hermes su questo profilo locale di aprire e controllare il proprio gruppo di schede Chrome senza Attach. La prima chat che lo usa lo mantiene finché quella chat non termina o finché non disattivi questa opzione.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Schede delle attività in background",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "In uso da una chat Hermes. Le altre chat vengono rifiutate finché non termina o finché non disattivi questa opzione.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "Impossibile salvare l’autorizzazione del browser in background.",
@@ -1538,6 +1542,10 @@
   "runtime_browser_control_show_tab_aria": {
     "message": "Mostra la scheda che Hermes sta usando",
     "description": "Runtime interface message browser_control.show_tab_aria"
+  },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "La connessione Control si è chiusa prima di aprirsi (codice 1006). Una possibile causa: Hermes ha rifiutato la connessione Control. Aggiungi l'origine di questa estensione a API_SERVER_CORS_ORIGINS nel .env di Hermes e riavvia il gateway. Controlla i log del gateway prima di modificare l'impostazione. Settings > About & Diagnostics > Copy Diagnostics mostra l'origine.",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
   },
   "runtime_browser_control_state_active": {
     "message": "Attivo",

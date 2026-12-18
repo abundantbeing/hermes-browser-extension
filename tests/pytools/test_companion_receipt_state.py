@@ -182,7 +182,7 @@ class DamagedReceiptStateTests(unittest.TestCase):
         PLUGIN.register(ctx)
 
         self.assertIn('browser_context_status', ctx.tools)
-        self.assertEqual(ctx.hooks, ['pre_llm_call', 'pre_tool_call', 'post_tool_call'])
+        self.assertEqual(ctx.hooks, list(PLUGIN.HOOK_NAMES))
         self.assertIn('hermes-browser-extension', ctx.skills)
         self.assertEqual(state.data, {'receipts_v1': {'controller_id': 'forged'}})
 
