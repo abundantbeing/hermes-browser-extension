@@ -93,7 +93,7 @@ function panel({ sessionId = DEFAULT_ID, sessions = [], lockAnswer = NOT_FOUND, 
     between('async function requestSessionModelLock(', 'async function syncSessionModelLock('),
     between('async function syncSessionModelLock(', 'async function ensureActiveSessionModelLockOrThrow('),
     between('async function ensureActiveSessionModelLockOrThrow(', 'function renderModelRefreshState('),
-    'function applyPendingModelRuntimeAck(runtime = {}) {' + between('function applyPendingModelRuntimeAck(runtime = {}) {', 'function applyTurnRuntimePayload(').slice('function applyPendingModelRuntimeAck(runtime = {}) {'.length),
+    `function applyPendingModelRuntimeAck(runtime = {}) {${  between('function applyPendingModelRuntimeAck(runtime = {}) {', 'function applyTurnRuntimePayload(').slice('function applyPendingModelRuntimeAck(runtime = {}) {'.length)}`,
   ].join('\n'), context);
   return { context, calls, statuses, writes };
 }

@@ -140,15 +140,13 @@ test('source names are product names, so the same words serve every language', (
 });
 
 test('the refused-chat notice no longer says Hermes takes messages only there, in every language', async () => {
-  const { readFile } = await import('node:fs/promises');
   const { readdirSync } = await import('node:fs');
-  const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
   const localeDir = new URL('../extension/lib/locales/', import.meta.url);
   const locales = readdirSync(localeDir).filter((name) => name.endsWith('.mjs'));
   assert.equal(locales.length, 21);
   for (const name of locales) {
     const messages = (await import(new URL(name, localeDir))).default;
-    assert.doesNotMatch(messages['session.foreign_source'], /only there/, name + ' no longer says Hermes takes messages only there');
+    assert.doesNotMatch(messages['session.foreign_source'], /only there/, `${name  } no longer says Hermes takes messages only there`);
   }
   const english = (await import(new URL('en.mjs', localeDir))).default;
   assert.match(english['session.foreign_source'], /Hermes refused this message from the panel/);

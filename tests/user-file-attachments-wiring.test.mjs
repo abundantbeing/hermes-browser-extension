@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 const [panel, panelHtml, draft, image] = await Promise.all([
   'extension/sidepanel.js', 'extension/sidepanel.html',
   'extension/lib/composer-draft.mjs', 'extension/lib/image-render.mjs',
-].map(path => readFile(new URL('../' + path, import.meta.url), 'utf8')));
+].map(path => readFile(new URL(`../${  path}`, import.meta.url), 'utf8')));
 
 test('the side panel retains original files and render Open/Download alongside existing images', () => {
   for (const source of [panel]) {

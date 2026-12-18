@@ -393,7 +393,7 @@ try {
     evidence.beamTravel = Math.max(...positions) - Math.min(...positions);
     assert.ok(evidence.beamTravel > 4, 'the processing beam must travel even when the capture spans its turnaround');
   }
-  await waitFor(() => panel.evaluate(`document.querySelector('#promptInput').value === ${JSON.stringify(DRAFT + ' ' + TRANSCRIPT)} && document.querySelector('#voiceActivity').hidden`), 'draft plus transcript insertion');
+  await waitFor(() => panel.evaluate(`document.querySelector('#promptInput').value === ${JSON.stringify(`${DRAFT  } ${  TRANSCRIPT}`)} && document.querySelector('#voiceActivity').hidden`), 'draft plus transcript insertion');
   evidence.finished = await panel.evaluate(PROBE);
   assert.ok(evidence.finished.tracks.every(state => state === 'ended'));
   // The glow folds away instead of cutting off, then releases its backing store.
@@ -440,7 +440,7 @@ try {
   assert.deepEqual(evidence.runtimeErrors, []);
   evidence.requests = gateway.requests;
   await writeFile(path.join(QA, `${PREFIX}-evidence.json`), `${JSON.stringify(evidence, null, 2)}\n`);
-  console.log(JSON.stringify({ ok: true, label: PREFIX, baseline: BASELINE, extension: EXT, themes: evidence.themes.length, microphoneRequests: evidence.recording.audioRequests, audioContexts: evidence.recording.audioContexts, analyserReadsPerSecond: evidence.analyserReadsPerSecond, transcriptPreserved: evidence.finished.value === DRAFT + ' ' + TRANSCRIPT, beamTravel: evidence.beamTravel, perf: evidence.perf, clip: evidence.clip, errors: evidence.runtimeErrors, qa: QA }, null, 2));
+  console.log(JSON.stringify({ ok: true, label: PREFIX, baseline: BASELINE, extension: EXT, themes: evidence.themes.length, microphoneRequests: evidence.recording.audioRequests, audioContexts: evidence.recording.audioContexts, analyserReadsPerSecond: evidence.analyserReadsPerSecond, transcriptPreserved: evidence.finished.value === `${DRAFT  } ${  TRANSCRIPT}`, beamTravel: evidence.beamTravel, perf: evidence.perf, clip: evidence.clip, errors: evidence.runtimeErrors, qa: QA }, null, 2));
 } catch (error) {
   console.error('[voice-qa] failure:', error.message);
   console.error('[voice-qa] Chromium stderr:', chromeErrors);

@@ -80,7 +80,7 @@ test('executable changes inside translation modules remain reviewable code', asy
 test('large source files are split without silently dropping their final changes', async () => {
   const p = await pipeline();
   assert.equal(typeof p.packReviewFiles, 'function');
-  const patch = '@@ -0,0 +1,400 @@\n' + Array.from({ length: 400 }, (_, i) => `+const value${i} = '${'v'.repeat(40)}';`).join('\n');
+  const patch = `@@ -0,0 +1,400 @@\n${  Array.from({ length: 400 }, (_, i) => `+const value${i} = '${'v'.repeat(40)}';`).join('\n')}`;
   const packed = p.packReviewFiles([{ filename: 'extension/large.mjs', patch, changes: 400 }], { maxChars: 3000 });
   assert.ok(packed.packets.length > 1);
   assert.ok(packed.packets.every((s) => s.length <= 3000));

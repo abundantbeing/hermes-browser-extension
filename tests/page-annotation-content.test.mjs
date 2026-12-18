@@ -15,7 +15,6 @@ import {
   createDocumentKey,
   createPageAnnotationController,
   normalizeAnnotationRect,
-  normalizeAnnotationViewport,
 } from '../extension/lib/page-annotation-content.mjs';
 
 test('content protocol names and schema version are exact', () => {
@@ -91,7 +90,7 @@ test('compactAnnotationSnapshot clips text, html, and css', () => {
     tag: 'div',
     selector: 'div',
     text: 'x'.repeat(120),
-    html: '<div>' + 'y'.repeat(700) + '</div>',
+    html: `<div>${  'y'.repeat(700)  }</div>`,
     css: { color: 'red', display: 'none' },
   });
   assert.equal(compact.text.length, 80);

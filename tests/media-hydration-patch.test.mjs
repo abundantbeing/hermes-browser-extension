@@ -17,8 +17,8 @@ function slice(start, end) {
 
 const code = [
   slice('function patchRenderedMessageContent(', 'function renderedBlockSource('),
-  slice('function renderedBlockSource(', '\n}\n') + '\n}\n',
-  slice('function replaceHydratedMediaNode(', '\n}\n') + '\n}\n',
+  `${slice('function renderedBlockSource(', '\n}\n')  }\n}\n`,
+  `${slice('function replaceHydratedMediaNode(', '\n}\n')  }\n}\n`,
 ].join('\n');
 
 const placeholder = '<figure class="session-media" data-session-media="image" data-media-path="/m/d.png" role="status"><span class="session-media-label">Image</span><span class="session-media-name">d.png</span></figure>';

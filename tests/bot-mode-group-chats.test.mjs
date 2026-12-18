@@ -11,12 +11,10 @@ import {
 } from '../extension/lib/bot-mode.mjs';
 
 import {
-  groupMemberSessionTitle,
   createBotGroupRuntime,
   groupProjectionEntryFromDisplayMessage,
   isGroupPassText,
   persistGroupProjectionAppend,
-  persistGroupProjectionRename,
   persistGroupProjectionUpdate,
 } from '../extension/lib/bot-group-runtime.mjs';
 

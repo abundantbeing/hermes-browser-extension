@@ -482,7 +482,7 @@ function historyRows() {
     { role: 'tool', tool_call_id: 'call_2', tool_name: 'tab_read', content: '{"success": true, "text": "TOOL RESULT TEXT"}' },
     {
       role: 'assistant', display_kind: null, reasoning: '',
-      content: '# Aarhus\n\nFirst sentence: **Aarhus** is the second-largest city in Denmark.\n\n```hermes-ui\n' + HAUI_BLOCK + '\n```\n',
+      content: `# Aarhus\n\nFirst sentence: **Aarhus** is the second-largest city in Denmark.\n\n\`\`\`hermes-ui\n${  HAUI_BLOCK  }\n\`\`\`\n`,
     },
   ];
 }
@@ -514,7 +514,7 @@ test('copyMarkdownSource keeps the indentation of everything it does not remove'
   const first = clipboardStub();
   assert.equal(await copyMarkdownSource({ role: 'assistant', content: withBlock, clipboard: first }), true);
   assert.deepEqual(first.writes, [code]);
-  const indentedLead = '    indented first line\n\n```hermes-ui\n' + HAUI_BLOCK + '\n```\n\nAfter.';
+  const indentedLead = `    indented first line\n\n\`\`\`hermes-ui\n${  HAUI_BLOCK  }\n\`\`\`\n\nAfter.`;
   const second = clipboardStub();
   assert.equal(await copyMarkdownSource({ role: 'assistant', content: indentedLead, clipboard: second }), true);
   assert.deepEqual(second.writes, ['    indented first line\n\nAfter.']);

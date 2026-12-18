@@ -325,7 +325,7 @@ test('an appearance save during a queued Resume still completes the resume and k
     },
   });
   await worker.boot();
-  const ready = await ownedReady(worker, 94);
+  await ownedReady(worker, 94);
   let releaseHeartbeat;
   const heartbeatHeld = new Promise((resolve) => { releaseHeartbeat = resolve; });
   transport.connections[0].heartbeat = () => heartbeatHeld;
@@ -474,7 +474,7 @@ test('a Resume queued behind settings sync does not un-pause after storage repor
     },
   });
   await worker.boot();
-  const ready = await ownedReady(worker, 93);
+  await ownedReady(worker, 93);
   storage.state.hermesBrowserSettings = {
     ...base,
     sessionId: 'session-after-chat-change',
@@ -726,7 +726,6 @@ function debuggerFake({ onSend } = {}) {
 const mouseEvents = (calls) => calls.filter((call) => call[0] === 'Input.dispatchMouseEvent').map((call) => call[1].type);
 
 test('a click whose tab is released mid-way stops, and does not attach the debugger again to finish', async () => {
-  let adapter;
   let released = false;
   const fake = debuggerFake({
     onSend: (method) => {
@@ -736,7 +735,7 @@ test('a click whose tab is released mid-way stops, and does not attach the debug
       }
     },
   });
-  adapter = createChromiumCdpAdapter({ browserApi: fake.api });
+  const adapter = createChromiumCdpAdapter({ browserApi: fake.api });
   await assert.rejects(
     adapter.execute('browser_click', {}, { scope: { tabId: 1 }, signal: new AbortController().signal, target: { backendDOMNodeId: 44 } }),
     (error) => error?.code === 'debugger_detached' && /detached/i.test(error.message),
