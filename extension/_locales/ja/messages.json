@@ -1531,6 +1531,10 @@
     "message": "Hermes が使用しているタブを表示",
     "description": "Runtime interface message browser_control.show_tab_aria"
   },
+  "runtime_browser_control_socket_refused_detail": {
+    "message": "Control 接続は開く前に閉じられました（コード 1006）。考えられる原因の一つ: Hermes が Control 接続を拒否しました。この拡張機能のオリジンを Hermes の .env にある API_SERVER_CORS_ORIGINS に追加し、ゲートウェイを再起動してください。設定を変更する前に、ゲートウェイのログを確認してください。オリジンは Settings > About & Diagnostics > Copy Diagnostics で確認できます。",
+    "description": "Runtime interface message browser_control.socket_refused_detail"
+  },
   "runtime_browser_control_state_active": {
     "message": "アクティブ",
     "description": "Runtime interface message browser_control.state_active"
@@ -9398,5 +9402,65 @@
   "runtime_webapp_try_again": {
     "message": "もう一度確認",
     "description": "Runtime interface message webapp.try_again"
+  },
+  "runtime_yolo_badge_title": {
+    "message": "Hermes の YOLO モードがオンです：通常の操作は確認なしで実行されます。",
+    "description": "Runtime interface message yolo.badge_title"
+  },
+  "runtime_yolo_chip": {
+    "message": "YOLO",
+    "description": "Runtime interface message yolo.chip"
+  },
+  "runtime_yolo_chip_title": {
+    "message": "YOLO モードはオンです。クリックするとオフになります。",
+    "description": "Runtime interface message yolo.chip_title"
+  },
+  "runtime_yolo_dialog_go": {
+    "message": "YOLO で行く",
+    "description": "Runtime interface message yolo.dialog_go"
+  },
+  "runtime_yolo_dialog_skips": {
+    "message": "クリック、入力、フィールドへの記入、オプションの選択、ページを開く、新しいタブ、タブグループ、ドラッグでは承認カードを表示しません。",
+    "description": "Runtime interface message yolo.dialog_skips"
+  },
+  "runtime_yolo_dialog_still": {
+    "message": "送信、投稿、支払い、削除のボタン、Enter、貼り付け、タブの切り替えや終了、ダイアログ、アップロード、開発者ツールは引き続き確認します。パスワード、カード、コードのフィールドはブロックされたままです。",
+    "description": "Runtime interface message yolo.dialog_still"
+  },
+  "runtime_yolo_dialog_title": {
+    "message": "YOLO モードをオンにしますか？",
+    "description": "Runtime interface message yolo.dialog_title"
+  },
+  "runtime_yolo_help": {
+    "message": "Hermes は確認せずにクリック、入力、記入、選択、ページやタブを開く操作を行います。送信、支払い、貼り付け、ダイアログ、機密フィールドは引き続き確認するか、ブロックされたままです。",
+    "description": "Runtime interface message yolo.help"
+  },
+  "runtime_yolo_kicker": {
+    "message": "YOLO モード",
+    "description": "Runtime interface message yolo.kicker"
+  },
+  "runtime_yolo_label": {
+    "message": "通常の操作の承認をスキップ",
+    "description": "Runtime interface message yolo.label"
+  },
+  "runtime_yolo_resets": {
+    "message": "ブラウザを閉じると自動でオフになります。",
+    "description": "Runtime interface message yolo.resets"
+  },
+  "runtime_yolo_save_error": {
+    "message": "YOLO モードを変更できませんでした。",
+    "description": "Runtime interface message yolo.save_error"
+  },
+  "runtime_yolo_state_off": {
+    "message": "オフ",
+    "description": "Runtime interface message yolo.state_off"
+  },
+  "runtime_yolo_state_on": {
+    "message": "オン",
+    "description": "Runtime interface message yolo.state_on"
+  },
+  "runtime_yolo_warning": {
+    "message": "ページのテキストが Hermes を操ろうとする場合があります（プロンプトインジェクション）。信頼できるサイトで Hermes が作業している間だけオンにしてください。",
+    "description": "Runtime interface message yolo.warning"
   }
 }
