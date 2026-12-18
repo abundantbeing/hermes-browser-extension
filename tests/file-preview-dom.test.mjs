@@ -4,6 +4,9 @@ import { JSDOM } from 'jsdom';
 import { artifactActionPlan } from '../extension/lib/artifact-actions.mjs';
 import { FILE_PREVIEW_TEXT_LIMIT, createFilePreview } from '../extension/lib/file-preview.mjs';
 
+const nodeBlob = globalThis.Blob;
+test.afterEach(() => { globalThis.Blob = nodeBlob; });
+
 function setup(path, { content = 'hello', size = 5, actions } = {}) {
   const dom = new JSDOM('<!doctype html><html><body><button id="opener">Preview</button></body></html>');
   const { document, Blob } = dom.window;
