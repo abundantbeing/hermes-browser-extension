@@ -22,6 +22,8 @@
 
 ### Fixed
 
+- **The Hermes plugin no longer logs an error every time Hermes re-wires plugins.** The profile roster and avatar routes were added straight to the API server's router, so every later plugin reload, after the router had frozen, logged "Cannot register a resource into frozen router". They now go through the same guarded helper as the plugin's other routes, which skips a route that is already there. ([#239](https://github.com/abundantbeing/hermes-browser-extension/issues/239))
+
 - **Hermes Control keeps working when the panel switches between the local and the remote gateway, and no other API key can take the session in between.** Moving the panel from the local connection to a remote gateway (or back) left the old transport's controller attached, so the session held two controllers and every `tab_*` call failed as ambiguous while the browser was connected and healthy. The switch now replaces the controller whatever transport it attached over. While that replacement runs the session stays reserved for the same API key, so a second key cannot attach in the gap and take the browser over.
 
 - **Damaged saved browser receipts no longer remove the plugin.** One unreadable saved receipt row made the Hermes plugin fail to register, so every browser context and Hermes Control tool, hook and route disappeared from Hermes until the saved state was cleared by hand. The plugin now registers, says why in the log, and runs that profile without saved receipts: tool receipts are not kept until the saved state is repaired. A reload that refuses damaged saved receipts leaves them as found: the plugin drops the durable receipt binding carried over from the previous registration, so later tool receipts for that profile do not rewrite the saved rows.
