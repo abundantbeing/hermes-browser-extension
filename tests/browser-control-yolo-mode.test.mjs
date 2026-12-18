@@ -7,6 +7,7 @@ import {
   applyYoloMode,
   classifyBrowserControlAction,
   yoloModeCandidate,
+  yoloPressStillOrdinary,
 } from '../extension/lib/browser-control-safety.mjs';
 
 const ORDINARY = Object.freeze([
@@ -276,5 +277,25 @@ test('YOLO mode keeps asking for reply, comment, sign in and cart buttons', () =
   for (const name of ['Cartoon', 'Search', 'Next']) {
     const target = { role: 'button', name };
     assert.equal(applyYoloMode(policy, { action: 'browser_click', target, live: { target }, enabled: true }).reason, 'yolo-mode', name);
+  }
+});
+
+test('YOLO mode keeps asking for a click or drag on a control named only with emoji, symbols or digits', () => {
+  const policy = { risk: BROWSER_CONTROL_RISKS.APPROVAL, reason: 'page-changing-action' };
+  const drag = { risk: BROWSER_CONTROL_RISKS.APPROVAL, reason: 'drag-action' };
+  const ordinary = { role: 'listitem', name: 'Notes' };
+  for (const name of ['🗑', '🛒', '✔', '→', '❤️', '🗑️', '➕', '»', '...', '123', '🛒 3']) {
+    const target = { role: 'button', name };
+    assert.deepEqual(classifyBrowserControlAction({ action: 'browser_click', target }), policy, `${name} is a named ordinary click`);
+    assert.deepEqual(applyYoloMode(policy, { action: 'browser_click', target, live: { target }, enabled: true }), policy, name);
+    assert.deepEqual(applyYoloMode(drag, {
+      action: 'browser_drag', target: ordinary, destination: target, live: { target: ordinary, destination: target }, enabled: true,
+    }), drag, `drop on ${name}`);
+    assert.equal(yoloPressStillOrdinary(target), false, `press on ${name}`);
+  }
+  for (const name of ['Page 2', 'Next →', 'Search', 'Weiter', 'Café']) {
+    const target = { role: 'button', name };
+    assert.equal(applyYoloMode(policy, { action: 'browser_click', target, live: { target }, enabled: true }).reason, 'yolo-mode', name);
+    assert.equal(yoloPressStillOrdinary(target), true, `press on ${name}`);
   }
 });

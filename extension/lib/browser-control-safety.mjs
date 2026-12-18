@@ -365,6 +365,7 @@ const YOLO_LOCAL_CONSEQUENTIAL_RE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${[
   'mua', 'thanh toán', 'đặt hàng', 'đặt chỗ', 'đặt phòng', 'xóa', 'xoá', 'gửi', 'xác nhận', 'đăng xuất', 'đăng ký',
 ].join('|')})(?![\\p{L}\\p{N}])`, 'iu');
 const YOLO_NON_LATIN_LETTER_RE = /(?=\p{L})\P{Script=Latin}/u;
+const YOLO_LATIN_LETTER_RE = /\p{Script=Latin}/u;
 
 function yoloProtectedTarget(node) {
   if (!node || typeof node !== 'object') return false;
@@ -378,7 +379,9 @@ function yoloProtectedTarget(node) {
 }
 
 function yoloUnreadablePress(node) {
-  return Boolean(node) && YOLO_NON_LATIN_LETTER_RE.test(accessibleName(node));
+  if (!node) return false;
+  const name = accessibleName(node);
+  return YOLO_NON_LATIN_LETTER_RE.test(name) || !YOLO_LATIN_LETTER_RE.test(name);
 }
 
 export function yoloPressStillOrdinary(node) {
