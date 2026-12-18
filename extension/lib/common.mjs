@@ -1186,7 +1186,7 @@ export function normalizeToolActivity(tool = {}) {
     preview: sanitizeToolPreview(tool?.preview || data?.preview || data?.message || data?.input || ''),
     aspectRatio: /image_generate/i.test(rawName)
       ? normalizeImageAspectRatio(args.aspect_ratio || args.aspectRatio || data?.aspect_ratio || data?.aspectRatio)
-      : '',
+      : (/video_generate/i.test(rawName) ? String(args.aspect_ratio || args.aspectRatio || data?.aspect_ratio || data?.aspectRatio || '').trim().slice(0, 12) : ''),
     activityId,
     status,
     result: data?.result ?? tool?.result ?? null,
