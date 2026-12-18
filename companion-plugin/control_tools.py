@@ -244,18 +244,32 @@ def _background_chat(session_id: str, profile: str) -> str:
 
 
 def _end_background_chats(kwargs: dict[str, Any], session_ids: Any) -> None:
+    context = dict(kwargs)
+    if not context.get("profile_name") and isinstance(context.get("profile"), str):
+        context["profile_name"] = context["profile"]
     try:
-        context = dict(kwargs)
-        if not context.get("profile_name") and isinstance(context.get("profile"), str):
-            context["profile_name"] = context["profile"]
         profile = _profile_for_control(context)
-        broker = _broker(context)
-        for value in session_ids:
-            session_id = _trusted_identifier(value)
-            if session_id and session_id != BACKGROUND_SESSION:
-                broker.end_background_chat(profile, _background_chat(session_id, profile))
     except Exception:
-        logger.debug("could not end the background chat", exc_info=True)
+        logger.warning("could not resolve the profile of an ended chat; using %r", configured_profile_name(), exc_info=True)
+        profile = configured_profile_name()
+    try:
+        broker = _broker({**context, "profile_name": profile})
+    except Exception:
+        logger.warning("could not reach the browser control broker to end a background chat", exc_info=True)
+        return
+    for value in session_ids:
+        session_id = _trusted_identifier(value)
+        if not session_id or session_id == BACKGROUND_SESSION:
+            continue
+        try:
+            chat = _background_chat(session_id, profile)
+        except Exception:
+            logger.warning("could not read the compression history of ended chat %r", session_id, exc_info=True)
+            chat = session_id
+        try:
+            broker.end_background_chat(profile, chat)
+        except Exception:
+            logger.warning("could not end background chat %r", chat, exc_info=True)
 
 
 def end_background_chat(**kwargs: Any) -> None:
