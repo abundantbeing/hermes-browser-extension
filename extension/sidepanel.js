@@ -22680,6 +22680,31 @@ function configureImageVhsLayer(layer, variant) {
   layer.style.setProperty('--image-gen-vhs-band-opacity', `${scan.bandOpacity}`);
 }
 
+function generationPlaceholderOverlay({ title = '', meta = '', phases = [] } = {}) {
+  const chrome = document.createElement('div');
+  chrome.className = 'image-gen-chrome';
+  const heading = document.createElement('strong');
+  heading.textContent = title;
+  const label = document.createElement('span');
+  label.textContent = meta;
+  chrome.append(heading, label);
+  const status = document.createElement('div');
+  status.className = 'image-gen-status';
+  const phaseTrack = document.createElement('div');
+  phaseTrack.className = 'image-gen-phase-track';
+  for (const phase of phases) {
+    const phaseLabel = document.createElement('span');
+    phaseLabel.textContent = translateUiText(phase);
+    phaseTrack.appendChild(phaseLabel);
+  }
+  const pulse = document.createElement('span');
+  pulse.className = 'image-gen-pulse';
+  pulse.setAttribute('aria-hidden', 'true');
+  pulse.append(document.createElement('i'), document.createElement('i'), document.createElement('i'));
+  status.append(phaseTrack, pulse);
+  return { chrome, status, meta: label };
+}
+
 function renderImageGenPlaceholder(activity = {}) {
   const root = document.createElement('div');
   const aspectRatio = activity.aspectRatio || 'landscape';
@@ -22715,28 +22740,11 @@ function renderImageGenPlaceholder(activity = {}) {
     registration.appendChild(mark);
   }
 
-  const imageChrome = document.createElement('div');
-  imageChrome.className = 'image-gen-chrome';
-  const title = document.createElement('strong');
-  title.textContent = translateUiText('Hermes image synthesis');
-  const meta = document.createElement('span');
-  meta.textContent = t('image.meta_active', { aspectRatio });
-  imageChrome.append(title, meta);
-
-  const status = document.createElement('div');
-  status.className = 'image-gen-status';
-  const phaseTrack = document.createElement('div');
-  phaseTrack.className = 'image-gen-phase-track';
-  for (const phase of ['LATENT FIELD', 'DENOISING', 'RESOLVING', 'FINALIZING']) {
-    const phaseLabel = document.createElement('span');
-    phaseLabel.textContent = translateUiText(phase);
-    phaseTrack.appendChild(phaseLabel);
-  }
-  const pulse = document.createElement('span');
-  pulse.className = 'image-gen-pulse';
-  pulse.setAttribute('aria-hidden', 'true');
-  pulse.append(document.createElement('i'), document.createElement('i'), document.createElement('i'));
-  status.append(phaseTrack, pulse);
+  const { chrome: imageChrome, status } = generationPlaceholderOverlay({
+    title: translateUiText('Hermes image synthesis'),
+    meta: t('image.meta_active', { aspectRatio }),
+    phases: ['LATENT FIELD', 'DENOISING', 'RESOLVING', 'FINALIZING'],
+  });
 
   root.append(canvas, grid, vhs, registration, imageChrome, status);
   const diffusion = createDiffusionCanvas(canvas, { aspectRatio, seed: visualSeed });
@@ -22770,28 +22778,12 @@ function renderVideoGenPlaceholder(activity = {}) {
   const strip = document.createElement('div');
   strip.className = 'video-gen-strip';
   strip.setAttribute('aria-hidden', 'true');
-  const chrome = document.createElement('div');
-  chrome.className = 'image-gen-chrome';
-  const title = document.createElement('strong');
-  title.textContent = translateUiText('Hermes video synthesis');
-  const meta = document.createElement('span');
+  const { chrome, status, meta } = generationPlaceholderOverlay({
+    title: translateUiText('Hermes video synthesis'),
+    meta: t('image.meta_active', { aspectRatio: activity.aspectRatio || shape }),
+    phases: ['STORYBOARD', 'MOTION', 'FRAMES', 'ENCODING'],
+  });
   meta.className = 'video-gen-meta';
-  meta.textContent = t('image.meta_active', { aspectRatio: activity.aspectRatio || shape });
-  chrome.append(title, meta);
-  const status = document.createElement('div');
-  status.className = 'image-gen-status';
-  const phaseTrack = document.createElement('div');
-  phaseTrack.className = 'image-gen-phase-track';
-  for (const phase of ['STORYBOARD', 'MOTION', 'FRAMES', 'ENCODING']) {
-    const phaseLabel = document.createElement('span');
-    phaseLabel.textContent = translateUiText(phase);
-    phaseTrack.appendChild(phaseLabel);
-  }
-  const pulse = document.createElement('span');
-  pulse.className = 'image-gen-pulse';
-  pulse.setAttribute('aria-hidden', 'true');
-  pulse.append(document.createElement('i'), document.createElement('i'), document.createElement('i'));
-  status.append(phaseTrack, pulse);
   root.append(canvas, vhs, strip, chrome, status);
   const diffusion = createDiffusionCanvas(canvas, { aspectRatio: shape, seed: visualSeed });
   root._start = () => diffusion.start();
