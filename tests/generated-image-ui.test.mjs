@@ -38,7 +38,7 @@ test('generated image result is handed to the existing animation before final in
 test('ordinary tool events never touch the image placeholders, and the turn settles them once', () => {
   assert.match(
     sidepanelSource,
-    /if \(\/image_generate\/i\.test\(tool\?\.rawName \|\| ''\)\) \{\s*rememberImageActivity\(tool\);\s*setToolActivity\(node, tool\);\s*\}/,
+    /if \(\/image_generate\/i\.test\(tool\?\.rawName \|\| ''\) \|\| isVideoGenerationTool\(tool\?\.rawName\)\) \{\s*rememberImageActivity\(tool\);\s*setToolActivity\(node, tool\);\s*\}/,
   );
   assert.match(sidepanelSource, /await settleTurnImages\(node, \{ content: pending, imageSources \}\);/);
   assert.match(sidepanelSource, /setToolActivity\(node, null\);\s*node\.classList\.remove\('image-cards-pending'\);\s*node\.hermesStreaming = false;/);
