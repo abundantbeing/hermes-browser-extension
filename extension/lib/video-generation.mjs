@@ -40,7 +40,7 @@ export function videoGenerationOutcome({ status = '', result = null } = {}) {
   const payload = parsedResult(result);
   const video = typeof payload?.video === 'string' ? payload.video.trim() : '';
   const host = remoteVideoHost(video);
-  if (payload?.success === true && video && host !== '') {
+  if (payload?.success !== false && video && host !== '') {
     return {
       state: 'ready',
       video,
