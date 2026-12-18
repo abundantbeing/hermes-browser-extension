@@ -208,7 +208,7 @@ export function artifactOpenOnComputerPolicy(pathRef) {
   return { blocked: !extension || EXECUTABLE_ARTIFACT_EXTENSIONS.has(extension), name, extension };
 }
 
-export const ARTIFACT_ACTION_IDS = Object.freeze(['open', 'open-on-computer', 'save']);
+export const ARTIFACT_ACTION_IDS = Object.freeze(['preview', 'open', 'open-on-computer', 'save']);
 
 const ARTIFACT_ACTION_LABELS = Object.freeze({
   preview: 'Preview',
@@ -291,11 +291,6 @@ export function artifactMimeForExtension(extension = '') {
   return EXTENSION_SPECS[key]?.mime || 'application/octet-stream';
 }
 
-/**
- * Whether a browser can render this kind inline (the Open action).
- * @param {string} kind
- * @returns {boolean}
- */
 const PREVIEW_MODES = Object.freeze({
   markdown: 'markdown',
   pdf: 'pdf',
@@ -313,6 +308,11 @@ export function artifactPreviewMode(kind = '') {
   return PREVIEW_MODES[String(kind || '')] || 'details';
 }
 
+/**
+ * Whether a browser can render this kind inline (the Open action).
+ * @param {string} kind
+ * @returns {boolean}
+ */
 export function isInlineViewableKind(kind = '') {
   return VIEWABLE_KINDS.has(String(kind || ''));
 }
