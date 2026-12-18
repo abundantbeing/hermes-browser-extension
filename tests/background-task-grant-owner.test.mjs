@@ -226,3 +226,23 @@ test('a command from the ended chat that arrives while its tabs are released is 
   assert.equal(reply.ok, false);
   assert.equal(created.length, 1, 'the ended chat must not open another tab');
 });
+
+test('turning Background task tabs off and on clears the old owner even when both reads see it on', async () => {
+  const { controller, saved, consent, command } = await harness();
+  const first = await command('chat-a', 'browser_tab_create', { url: 'https://example.test/' });
+  assert.equal(first.ok, true);
+
+  delete saved[BACKGROUND_BROWSER_CONSENT];
+  delete saved[BACKGROUND_BROWSER_GRANT_OWNER];
+  const off = controller.settingsChanged({
+    [BACKGROUND_BROWSER_CONSENT]: { oldValue: consent, newValue: undefined },
+    [BACKGROUND_BROWSER_GRANT_OWNER]: { oldValue: { grant: consent, session: 'chat-a' }, newValue: undefined },
+  });
+  saved[BACKGROUND_BROWSER_CONSENT] = consent;
+  const on = controller.settingsChanged({ [BACKGROUND_BROWSER_CONSENT]: { oldValue: undefined, newValue: consent } });
+  await Promise.all([off, on]);
+
+  const next = await command('chat-b', 'browser_tab_create', { url: 'https://example.test/b' });
+  assert.equal(next.ok, true, JSON.stringify(next));
+  assert.equal(saved[BACKGROUND_BROWSER_GRANT_OWNER].session, 'chat-b');
+});

@@ -683,6 +683,13 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
       return { cancelled };
     },
     settingsChanged(changes) {
+      const consentChange = changes[BACKGROUND_BROWSER_CONSENT];
+      const ownerChange = changes[BACKGROUND_BROWSER_GRANT_OWNER];
+      if ((consentChange && consentChange.newValue == null) || (ownerChange && ownerChange.newValue == null)) {
+        grantOwner = null;
+        grantOwnerSaved = false;
+      }
+      if (consentChange && consentChange.newValue == null) grant = null;
       const change = changes.hermesBrowserSettings;
       if (changes[ACTIVE_TASK_TABS] || changes[BACKGROUND_BROWSER_CONSENT] || changes[SAVED_CONNECTION_SECRETS_STORAGE_KEY] || (change && (
         backgroundBrowserGateway(change.oldValue) !== backgroundBrowserGateway(change.newValue)
