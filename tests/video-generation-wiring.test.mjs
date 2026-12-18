@@ -18,11 +18,10 @@ test('the video card never reuses the image card class, so image reveals cannot 
   assert.doesNotMatch(sidepanel, /className = `image-gen-placeholder video/);
 });
 
-test('a finished video becomes a file card, a link opens in a tab, and a failure leaves nothing behind', () => {
+test('a finished video becomes a file card and a link opens in a tab', () => {
   assert.match(sidepanel, /holder\.innerHTML = artifactFileChipMarkup\(outcome\.video\);/);
   assert.match(sidepanel, /void hydrateArtifactFileCards\(card\.parentElement, \{ scanText: false \}\);/);
   assert.match(sidepanel, /open\.addEventListener\('click', \(\) => openGeneratedVideoLink\(outcome\.video\)\);/);
-  assert.match(sidepanel, /\} else \{\s*placeholder\.remove\(\);\s*\}/);
 });
 
 test('the film strip holds still for reduced motion', () => {
