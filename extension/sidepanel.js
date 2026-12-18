@@ -21876,9 +21876,8 @@ async function loadArtifactPreviewBytes(plan) {
   const { baseUrl, token } = artifactDashboardContext.baseUrl
     ? artifactDashboardContext
     : await resolveArtifactDashboardContext();
-  const result = await resolveArtifactFileSource(plan.source, { baseUrl, token });
+  const result = await resolveArtifactFileSource(plan.source, { baseUrl, token, withUrl: false });
   if (!result.ok) throw new Error(artifactFailureNotice(result.reason));
-  scheduleArtifactBlobRevoke(result.url);
   return { blob: result.blob };
 }
 

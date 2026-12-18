@@ -185,8 +185,8 @@ export async function resolveDisplayableMediaSource(pathRef, {
  * markup and styling while inline and remote scripts stay blocked.
  *
  * @param {unknown} pathRef Local path of the returned file.
- * @param {{ baseUrl?: string, token?: string, fetchImpl?: typeof fetch, createObjectUrl?: (blob: Blob) => string, signal?: AbortSignal }} [options]
- * @returns {Promise<{ ok: true, url: string, transport: 'dashboard-file-download', size: number } | { ok: false, reason: string }>}
+ * @param {{ baseUrl?: string, token?: string, fetchImpl?: typeof fetch, createObjectUrl?: (blob: Blob) => string, signal?: AbortSignal, withUrl?: boolean }} [options]
+ * @returns {Promise<{ ok: true, url: string, transport: 'dashboard-file-download', size: number, blob: Blob } | { ok: false, reason: string }>}
  */
 export async function resolveArtifactFileSource(pathRef, {
   baseUrl = '',
@@ -194,6 +194,7 @@ export async function resolveArtifactFileSource(pathRef, {
   fetchImpl,
   createObjectUrl,
   signal,
+  withUrl = true,
 } = {}) {
   const filePath = normalizePathRef(pathRef);
   if (!filePath) return { ok: false, reason: 'missing-file-path' };
@@ -232,6 +233,7 @@ export async function resolveArtifactFileSource(pathRef, {
     const blob = await response.blob();
     if (!blob || typeof blob.size !== 'number') return { ok: false, reason: 'file-read-failed' };
     if (!(blob.size > 0)) return { ok: false, reason: 'empty-file' };
+    if (!withUrl) return { ok: true, url: '', transport: 'dashboard-file-download', size: blob.size, blob };
     const objectUrl = objectUrlForBlob(blob, createObjectUrl);
     if (!objectUrl) return { ok: false, reason: 'object-url-unavailable' };
     return { ok: true, url: objectUrl, transport: 'dashboard-file-download', size: blob.size, blob };
