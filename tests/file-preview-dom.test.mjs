@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { JSDOM } from 'jsdom';
+import { artifactActionPlan } from '../extension/lib/artifact-actions.mjs';
+import { createFilePreview } from '../extension/lib/file-preview.mjs';
+
+function setup(path, { content = 'hello', size = 5, actions } = {}) {
+  const dom = new JSDOM('<!doctype html><html><body><button id="opener">Preview</button></body></html>');
+  const { document, Blob } = dom.window;
+  globalThis.Blob = Blob;
+  const opener = document.getElementById('opener');
+  opener.focus();
+  const urls = { made: [], revoked: [] };
+  const closed = [];
+  const preview = createFilePreview({
+    documentRef: document,
+    plan: artifactActionPlan(path, { readable: true }),
+    size,
+    load: async () => ({ blob: new Blob([content], { type: 'application/octet-stream' }) }),
+    renderMarkdown: (value) => `<h1>${value.replace(/^# /, '')}</h1>`,
+    sanitizeHtml: (value) => value.replace(/<script[\s\S]*?<\/script>/g, ''),
+    createObjectUrl: () => { urls.made.push('blob:x'); return 'blob:x'; },
+    revokeObjectUrl: (url) => urls.revoked.push(url),
+    actions: actions || { openTab: async () => {}, split: async () => {}, openOnComputer: async () => {}, save: async () => {} },
+    onClose: () => closed.push(true),
+  });
+  document.body.append(preview.element);
+  preview.focus();
+  return { dom, document, preview, opener, urls, closed };
+}
+
+test('a Markdown file renders in the panel as formatted text', async () => {
+  const ctx = setup('/tmp/notes.md', { content: '# Plan' });
+  assert.equal(await ctx.preview.ready, 'ready');
+  assert.equal(ctx.preview.element.querySelector('.file-preview-markdown h1').textContent, 'Plan');
+  assert.equal(ctx.preview.element.getAttribute('role'), 'dialog');
+  assert.deepEqual([...ctx.preview.element.querySelectorAll('[data-preview-action]')].map((b) => b.dataset.previewAction), ['open-tab', 'split', 'open-on-computer', 'save']);
+});
+
+test('an HTML file renders without its scripts', async () => {
+  const ctx = setup('/tmp/page.html', { content: '<p>Hi</p><script>alert(1)</script>' });
+  assert.equal(await ctx.preview.ready, 'ready');
+  const host = ctx.preview.element.querySelector('.file-preview-page');
+  const root = host.shadowRoot || host;
+  assert.equal(root.querySelector('p').textContent, 'Hi');
+  assert.equal(root.querySelector('script'), null);
+});
+
+test('a spreadsheet says it has no preview and offers no new tab or split view', async () => {
+  const ctx = setup('/tmp/book.xlsx');
+  assert.equal(await ctx.preview.ready, 'details');
+  assert.match(ctx.preview.element.querySelector('.file-preview-status').textContent, /no preview/);
+  assert.deepEqual([...ctx.preview.element.querySelectorAll('[data-preview-action]')].map((b) => b.dataset.previewAction), ['open-on-computer', 'save']);
+});
+
+test('Escape closes the preview, frees the image and puts focus back on Preview', async () => {
+  const ctx = setup('/tmp/photo.png');
+  assert.equal(await ctx.preview.ready, 'ready');
+  assert.equal(ctx.preview.element.querySelector('img').getAttribute('src'), 'blob:x');
+  ctx.preview.element.dispatchEvent(new ctx.dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  assert.equal(ctx.preview.element.isConnected, false);
+  assert.deepEqual(ctx.urls.revoked, ['blob:x']);
+  assert.equal(ctx.document.activeElement, ctx.opener);
+  assert.deepEqual(ctx.closed, [true]);
+});
+
+test('a failed read says so instead of leaving a spinner', async () => {
+  const dom = new JSDOM('<!doctype html><body></body>');
+  const preview = createFilePreview({
+    documentRef: dom.window.document,
+    plan: artifactActionPlan('/tmp/a.txt', { readable: true }),
+    load: async () => { throw new Error('Hermes could not read the file.'); },
+  });
+  dom.window.document.body.append(preview.element);
+  assert.equal(await preview.ready, 'failed');
+  assert.equal(preview.element.querySelector('.file-preview-status').textContent, 'Hermes could not read the file.');
+});

@@ -1,0 +1,247 @@
+import { artifactPreviewMode, isInlineViewableKind } from './artifact-actions.mjs';
+import { formatArtifactBytes } from './artifact-card.mjs';
+
+export const FILE_PREVIEW_TEXT_LIMIT = 200_000;
+export const FILE_PREVIEW_BYTE_LIMIT = 25 * 1024 * 1024;
+
+const DEFAULT_LABELS = Object.freeze({
+  title: 'File preview',
+  close: 'Close preview',
+  openTab: 'Open in new tab',
+  split: 'Split view',
+  openOnComputer: 'Open on computer',
+  save: 'Save',
+  loading: 'Loading preview…',
+  failed: 'Could not show this file.',
+  noPreview: 'This kind of file has no preview in the panel.',
+  tooLarge: 'This file is too large to preview in the panel.',
+  truncated: 'Showing the first {count} characters.',
+});
+
+export function splitViewBounds(screen = {}) {
+  const width = Math.max(400, Math.round(Number(screen.availWidth) || 1280));
+  const height = Math.max(300, Math.round(Number(screen.availHeight) || 800));
+  const left = Math.round(Number(screen.availLeft) || 0);
+  const top = Math.round(Number(screen.availTop) || 0);
+  const half = Math.floor(width / 2);
+  return {
+    current: { left, top, width: half, height },
+    file: { left: left + half, top, width: width - half, height },
+  };
+}
+
+export function previewText(text = '', mode = 'text', limit = FILE_PREVIEW_TEXT_LIMIT) {
+  let body = String(text ?? '');
+  if (mode === 'json') {
+    try { body = JSON.stringify(JSON.parse(body), null, 2); }
+    catch { body = String(text ?? ''); }
+  }
+  const truncated = body.length > limit;
+  return { text: truncated ? body.slice(0, limit) : body, truncated, total: body.length };
+}
+
+export function filePreviewLabels(labels = {}) {
+  return { ...DEFAULT_LABELS, ...(labels && typeof labels === 'object' ? labels : {}) };
+}
+
+function focusables(root) {
+  return [...root.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')].filter((node) => !node.hidden && !node.closest('[hidden]'));
+}
+
+export function createFilePreview({
+  documentRef = globalThis.document,
+  plan,
+  size = null,
+  labels = {},
+  load,
+  renderMarkdown = (value) => String(value ?? ''),
+  sanitizeHtml = () => '',
+  createObjectUrl = (blob) => globalThis.URL?.createObjectURL?.(blob) || '',
+  revokeObjectUrl = (url) => globalThis.URL?.revokeObjectURL?.(url),
+  actions = {},
+  onClose = () => {},
+} = {}) {
+  const doc = documentRef;
+  const text = filePreviewLabels(labels);
+  const mode = artifactPreviewMode(plan?.kind);
+  const objectUrls = [];
+  const opener = doc.activeElement;
+  const make = (tag, className, content) => {
+    const node = doc.createElement(tag);
+    if (className) node.className = className;
+    if (content !== undefined) node.textContent = content;
+    return node;
+  };
+
+  const root = make('section', 'file-preview');
+  root.setAttribute('role', 'dialog');
+  root.setAttribute('aria-modal', 'true');
+  root.dataset.previewMode = mode;
+  root.dataset.previewState = 'loading';
+  root.dataset.artifactFamily = plan?.family || 'unknown';
+  const titleId = `filePreviewTitle-${Math.random().toString(36).slice(2, 10)}`;
+  root.setAttribute('aria-labelledby', titleId);
+
+  const head = make('header', 'file-preview-head');
+  const badge = make('span', 'file-preview-kind', plan?.badge || '');
+  badge.setAttribute('aria-hidden', 'true');
+  const copy = make('div', 'file-preview-copy');
+  const name = make('h2', 'file-preview-name', plan?.name || '');
+  name.id = titleId;
+  name.title = plan?.source || '';
+  const meta = make('small', 'file-preview-meta', [formatArtifactBytes(size), plan?.source].filter(Boolean).join(' · '));
+  meta.title = plan?.source || '';
+  copy.append(name, meta);
+  const close = make('button', 'file-preview-close');
+  close.type = 'button';
+  close.setAttribute('aria-label', text.close);
+  close.title = text.close;
+  close.textContent = '×';
+  head.append(badge, copy, close);
+
+  const body = make('div', 'file-preview-body');
+  body.tabIndex = 0;
+  body.setAttribute('aria-label', text.title);
+  const status = make('p', 'file-preview-status', text.loading);
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
+  body.append(status);
+
+  const bar = make('footer', 'file-preview-actions');
+  const viewable = isInlineViewableKind(plan?.kind);
+  const buttonSpecs = [
+    ['open-tab', text.openTab, viewable && typeof actions.openTab === 'function'],
+    ['split', text.split, viewable && typeof actions.split === 'function'],
+    ['open-on-computer', text.openOnComputer, typeof actions.openOnComputer === 'function'],
+    ['save', text.save, typeof actions.save === 'function'],
+  ];
+  const handlerFor = { 'open-tab': actions.openTab, split: actions.split, 'open-on-computer': actions.openOnComputer, save: actions.save };
+  for (const [id, label, shown] of buttonSpecs) {
+    if (!shown) continue;
+    const button = make('button', 'file-preview-action', label);
+    button.type = 'button';
+    button.dataset.previewAction = id;
+    button.addEventListener('click', async () => {
+      if (button.disabled) return;
+      button.disabled = true;
+      try { await handlerFor[id](plan); }
+      catch (error) {
+        status.textContent = String(error?.message || error || text.failed);
+        status.hidden = false;
+      } finally {
+        button.disabled = false;
+      }
+    });
+    bar.append(button);
+  }
+  root.append(head, body, bar);
+
+  let closed = false;
+  const closePreview = () => {
+    if (closed) return;
+    closed = true;
+    root.remove();
+    for (const url of objectUrls) {
+      try { revokeObjectUrl(url); } catch { continue; }
+    }
+    if (opener && typeof opener.focus === 'function' && opener.isConnected) opener.focus({ preventScroll: true });
+    onClose();
+  };
+  close.addEventListener('click', closePreview);
+  root.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      closePreview();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const items = focusables(root);
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (event.shiftKey && doc.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && doc.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+
+  const showMessage = (message, state) => {
+    root.dataset.previewState = state;
+    status.textContent = message;
+    status.hidden = false;
+  };
+
+  const renderBlob = async (blob) => {
+    if (mode === 'details') {
+      showMessage(text.noPreview, 'details');
+      return;
+    }
+    if (Number(blob?.size) > FILE_PREVIEW_BYTE_LIMIT) {
+      showMessage(text.tooLarge, 'details');
+      return;
+    }
+    if (mode === 'image') {
+      const typed = plan?.mime && blob.type !== plan.mime ? new Blob([blob], { type: plan.mime }) : blob;
+      const url = createObjectUrl(typed);
+      if (!url) throw new Error(text.failed);
+      objectUrls.push(url);
+      const image = make('img', 'file-preview-image');
+      image.alt = plan?.name || '';
+      image.src = url;
+      body.append(image);
+    } else {
+      const raw = await blob.text();
+      const { text: shown, truncated } = previewText(raw, mode);
+      if (mode === 'markdown') {
+        const article = make('div', 'file-preview-markdown');
+        article.innerHTML = renderMarkdown(shown);
+        body.append(article);
+      } else if (mode === 'page') {
+        const host = make('div', 'file-preview-page');
+        const shadow = typeof host.attachShadow === 'function' ? host.attachShadow({ mode: 'open' }) : host;
+        shadow.innerHTML = sanitizeHtml(shown);
+        body.append(host);
+      } else {
+        const pre = make('pre', 'file-preview-text');
+        pre.append(make('code', '', shown));
+        body.append(pre);
+      }
+      if (truncated) {
+        body.append(make('p', 'file-preview-note', text.truncated.replace('{count}', FILE_PREVIEW_TEXT_LIMIT.toLocaleString())));
+      }
+    }
+    status.hidden = true;
+    root.dataset.previewState = 'ready';
+  };
+
+  const ready = (async () => {
+    if (mode === 'details') {
+      showMessage(text.noPreview, 'details');
+      return root.dataset.previewState;
+    }
+    if (Number(size) > FILE_PREVIEW_BYTE_LIMIT) {
+      showMessage(text.tooLarge, 'details');
+      return root.dataset.previewState;
+    }
+    try {
+      const result = await load(plan);
+      if (closed) return 'closed';
+      if (!result?.blob) throw new Error(result?.message || text.failed);
+      await renderBlob(result.blob);
+    } catch (error) {
+      if (!closed) showMessage(String(error?.message || '') || text.failed, 'failed');
+    }
+    return root.dataset.previewState;
+  })();
+
+  return {
+    element: root,
+    ready,
+    close: closePreview,
+    focus() { close.focus({ preventScroll: true }); },
+  };
+}
