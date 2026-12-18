@@ -1149,6 +1149,49 @@ test('Chromium exactTarget drag drops nothing on a control covering the destinat
   assert.equal(mouseEvents(chromium.calls).filter((event) => event.type === 'mousePressed').length, 0);
 });
 
+test('Chromium exactTarget drag reads the destination again after the held move, so a drop area renamed to Delete gets no drop', async () => {
+  const { createChromiumCdpAdapter } = await adaptersModule();
+  const chromium = chromiumApis();
+  chromium.handlers['DOM.getNodeForLocation'] = ({ x }) => ({ backendNodeId: x === 20 ? 44 : 45 });
+  chromium.handlers['DOM.getBoxModel'] = ({ backendNodeId }) => (backendNodeId === 44
+    ? { model: { content: [10, 20, 30, 20, 30, 40, 10, 40] } }
+    : { model: { content: [100, 20, 120, 20, 120, 40, 100, 40] } });
+  let heldMoves = 0;
+  let renamedTo = 'Delete';
+  let destinationName = 'Projects';
+  const sendCommand = chromium.api.debugger.sendCommand;
+  chromium.api.debugger.sendCommand = async (target, method, params = {}) => {
+    if (method === 'Input.dispatchMouseEvent' && params.type === 'mouseMoved' && params.buttons === 1) {
+      heldMoves += 1;
+      if (heldMoves === 1) destinationName = renamedTo;
+    }
+    return sendCommand(target, method, params);
+  };
+  chromium.handlers['Accessibility.getPartialAXTree'] = ({ backendNodeId }) => {
+    
+    return {
+      nodes: [{
+        nodeId: String(backendNodeId), backendDOMNodeId: backendNodeId, role: { value: 'button' },
+        name: { value: backendNodeId === 45 ? destinationName : 'Draft notes' },
+      }],
+    };
+  };
+  const adapter = createChromiumCdpAdapter({ browserApi: chromium.api });
+  const context = { scope, signal: openSignal(), target: clickTarget, destination: { backendDOMNodeId: 45 }, exactTarget: true };
+  await assert.rejects(adapter.execute('browser_drag', { ref: '@e1', to_ref: '@e2' }, context), { code: 'yolo_target_unverified' });
+  assert.ok(heldMoves >= 1, 'the destination is renamed while the pointer is held over it');
+  const released = mouseEvents(chromium.calls).filter((event) => event.type === 'mouseReleased');
+  assert.equal(released.filter((event) => event.x === 110).length, 0, 'nothing is released on the renamed destination');
+  assert.deepEqual(released.map((event) => event.x), [-50], 'the held drag is let go off the page');
+
+  renamedTo = 'Projects';
+  destinationName = 'Projects';
+  heldMoves = 0;
+  chromium.calls.length = 0;
+  assert.deepEqual(await adapter.execute('browser_drag', { ref: '@e1', to_ref: '@e2' }, context), { status: 'dragged' });
+  assert.equal(mouseEvents(chromium.calls).filter((event) => event.type === 'mouseReleased' && event.x === 110).length, 1);
+});
+
 test('Chromium click never fails because the hit test failed', async () => {
   const { createChromiumCdpAdapter } = await adaptersModule();
   const chromium = chromiumApis();

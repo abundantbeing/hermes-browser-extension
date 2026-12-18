@@ -2140,6 +2140,10 @@ function createChromiumCdpAdapter({
         await pressAndRelease(session, held, {}, async () => {
           await send('Input.dispatchMouseEvent', { type: 'mousePressed', ...pressPoint, button: 'left', buttons: 1, clickCount: 1 });
           await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...destinationPoint, button: 'left', buttons: 1 });
+          if (exactTarget) {
+            const dropHit = await checkedHit(send, enable, signal, destinationPoint, framing.destination);
+            await assertExactHit(send, signal, destinationNodeId, dropHit);
+          }
         }, async () => {
           await send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...destinationPoint, button: 'left', buttons: 0, clickCount: 1 });
         }, { cancelAway: true });
