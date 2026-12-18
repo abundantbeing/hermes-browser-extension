@@ -16,7 +16,7 @@ function slice(start, end) {
   return source.slice(from, to);
 }
 
-const videoCode = slice('function renderVideoGenPlaceholder(', 'function renderToolActivity(');
+const videoCode = slice('function generationPlaceholderOverlay(', 'function renderToolActivity(');
 
 function harness() {
   const { document } = parseHTML('<html><body><article class="message assistant"><div class="message-content"></div></article></body></html>');
@@ -42,7 +42,7 @@ function harness() {
     setStatus: () => {},
     scrollMessageStreamToBottom: () => {},
   });
-  vm.runInContext(`${videoCode}\nglobalThis.api = { setVideoGenerationActivity, dropRunningVideoPlaceholders };`, context);
+  vm.runInContext(`${videoCode}\nglobalThis.api = { setVideoGenerationActivity, dropRunningVideoPlaceholders, renderImageGenPlaceholder };`, context);
   const { api } = context;
   const slot = () => node.querySelector('.message-tool-activity');
   return {
@@ -116,6 +116,27 @@ test('a running update that brings a portrait ratio reshapes the card and its la
   assert.deepEqual(panel.log.filter(([kind]) => kind !== 'hydrate'), [['start', 'landscape'], ['stop', 'landscape'], ['start', 'portrait']]);
   panel.tool({ activityId: 'call-f', status: 'progress' });
   assert.ok(panel.placeholders()[0].classList.contains('video-gen-placeholder-portrait'), 'an update without a ratio keeps the shape');
+});
+
+test('the running video card carries the shared chrome and its own phases', () => {
+  const panel = harness();
+  panel.tool({ activityId: 'call-h', status: 'started', aspectRatio: '1:1' });
+  const [card] = panel.placeholders();
+  assert.ok(card.classList.contains('video-gen-placeholder-square'));
+  assert.equal(card.querySelector('.image-gen-chrome strong').textContent, 'Hermes video synthesis');
+  assert.equal(card.querySelector('.image-gen-chrome .video-gen-meta').textContent, '1:1 // active');
+  assert.deepEqual([...card.querySelectorAll('.image-gen-phase-track span')].map((item) => item.textContent), ['STORYBOARD', 'MOTION', 'FRAMES', 'ENCODING']);
+  assert.equal(card.querySelectorAll('.image-gen-pulse i').length, 3);
+});
+
+test('the image card keeps its own chrome and phases from the shared builder', () => {
+  const panel = harness();
+  const card = panel.api.renderImageGenPlaceholder({ activityId: 'call-i', aspectRatio: 'portrait' });
+  assert.ok(card.classList.contains('image-gen-placeholder-portrait'));
+  assert.equal(card.querySelector('.image-gen-chrome strong').textContent, 'Hermes image synthesis');
+  assert.equal(card.querySelector('.image-gen-chrome span').textContent, 'portrait // active');
+  assert.deepEqual([...card.querySelectorAll('.image-gen-phase-track span')].map((item) => item.textContent), ['LATENT FIELD', 'DENOISING', 'RESOLVING', 'FINALIZING']);
+  assert.equal(card.querySelector('.video-gen-meta'), null);
 });
 
 test('a ratio of the same shape only relabels the card, without restarting it', () => {
