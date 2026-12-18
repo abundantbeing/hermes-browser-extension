@@ -1,5 +1,25 @@
 import { controllerProfilePath } from './lib/controller-protocol.mjs';
 import {
+  NEW_LOOK_INTRO_STORAGE_KEY,
+  PANEL_STYLE_STORAGE_KEY,
+  applyPanelStyle,
+  normalizePanelStyle,
+  readPanelStyleHint,
+  readPanelStylePreferences,
+  savePanelStyle,
+  shouldShowNewLookIntro,
+  writePanelStyleHint,
+} from './lib/panel-style.mjs';
+import {
+  AGENT_PICK_STORAGE_KEY,
+  agentMenuGroups,
+  agentPickRecord,
+  agentRowsFromRoster,
+  canReadRemoteRoster,
+  readAgentPick,
+  rosterCacheFresh,
+} from './lib/agent-menu.mjs';
+import {
   INLINE_ASSIST_AUTO_REPLACE_STORAGE_KEY,
   INLINE_ASSIST_HIDDEN_SITES_STORAGE_KEY,
   inlineAssistSiteEntries,
@@ -1129,6 +1149,10 @@ const TASK_STACKS_STORAGE_KEY = 'hermesBrowserTaskStacks';
 // model change/reset notices) so they survive a room close/reopen.
 const ROOM_EVENTS_STORAGE_KEY = 'hermesBrowserRoomEvents';
 
+let currentPanelStyle = applyPanelStyle(document.documentElement, readPanelStyleHint());
+const agentMenuRemoteRosters = new Map();
+let agentMenuSelection = null;
+
 const els = {
   shell: $('.shell'),
   bottomDock: $('.bottom-dock'),
@@ -1444,6 +1468,21 @@ const els = {
   editModelsButton: $('#editModelsButton'),
   contextBarButton: $('#contextBarButton'),
   attachMenuButton: $('#attachMenuButton'),
+  agentMenuButton: $('#agentMenuButton'),
+  agentMenuAvatar: $('#agentMenuAvatar'),
+  agentMenu: $('#agentMenu'),
+  agentMenuSearch: $('#agentMenuSearch'),
+  agentMenuList: $('#agentMenuList'),
+  agentMenuChoice: $('#agentMenuChoice'),
+  agentMenuChoiceFace: $('#agentMenuChoiceFace'),
+  agentMenuChoiceName: $('#agentMenuChoiceName'),
+  agentMenuChoiceGateway: $('#agentMenuChoiceGateway'),
+  agentMenuCloseButton: $('#agentMenuCloseButton'),
+  agentMenuBackButton: $('#agentMenuBackButton'),
+  panelStyleGrid: $('#panelStyleGrid'),
+  newLookIntro: $('#newLookIntro'),
+  newLookKeepButton: $('#newLookKeepButton'),
+  newLookClassicButton: $('#newLookClassicButton'),
   attachMenu: $('#attachMenu'),
   attachmentList: $('#attachmentList'),
   pageAnnotationPanel: $('#pageAnnotationPanel'),
@@ -10233,6 +10272,7 @@ function renderAppearanceControls() {
     els.appearanceSaveStatus.textContent = [appearanceSaveStatus, overlay].filter(Boolean).join(' ');
   }
   renderCustomThemeManagement();
+  renderPanelStyleControls();
   renderResponsePresentationControls();
   onboardingFlow?.render();
   if (!els.themeGrid) return;
@@ -17220,6 +17260,7 @@ async function leaveBotModeForRegularSession() {
 }
 
 function renderActiveProfileIndicator() {
+  renderAgentMenuTrigger();
   if (!els.activeProfileIndicator) return;
   els.activeProfileIndicator.replaceChildren();
   if (!botModeRoster.length) {
@@ -26564,7 +26605,8 @@ function renderPageCommentTray() {
   const count = pins.length;
   if (els.pageCommentTrayButton) {
     els.pageCommentTrayButton.hidden = count === 0;
-    els.pageCommentTrayButton.textContent = count === 1 ? 'Comments · 1' : `Comments · ${count}`;
+    const trayLabel = els.pageCommentTrayButton.querySelector('.attach-tool-label') || els.pageCommentTrayButton;
+    trayLabel.textContent = count === 1 ? 'Comments · 1' : `Comments · ${count}`;
     if (!count) els.pageCommentTrayButton.setAttribute('aria-expanded', 'false');
   }
   if (els.pageCommentTray && count === 0) els.pageCommentTray.hidden = true;
@@ -30978,7 +31020,333 @@ async function testConnection() {
   }
 }
 
+
+// The wing (Classic) or the agent's face (new look) opens every agent on every
+// saved Hermes connection. Picking one asks whether to open its Bot Chat or a
+// new regular session. An agent on another connection switches the connection
+// first; the panel reloads for that, so the pick waits in this tab's session
+// storage and runs once the new connection's roster is in.
+
+function agentMenuConnections() {
+  return Array.isArray(settings.savedConnections) ? settings.savedConnections : [];
+}
+
+function agentMenuActiveConnectionId() {
+  return String(settings.activeSavedConnectionId || 'default');
+}
+
+async function loadAgentMenuRemoteRosters() {
+  const active = agentMenuActiveConnectionId();
+  const reads = agentMenuConnections()
+    .filter((entry) => entry.id !== active && canReadRemoteRoster(entry) && !rosterCacheFresh(agentMenuRemoteRosters.get(entry.id)))
+    .map(async (entry) => {
+      agentMenuRemoteRosters.set(entry.id, { state: 'loading', agents: [], at: Date.now() });
+      try {
+        const gatewayUrl = normalizeGatewayUrl(entry.connection.gatewayUrl);
+        const payload = await fetchRosterFromGatewayApi({ gatewayUrl, apiKey: entry.connection.apiKey });
+        const agents = agentRowsFromRoster(splitBotRosterRows(payload, { sourceId: gatewayUrl }).agents);
+        agentMenuRemoteRosters.set(entry.id, { state: agents.length ? 'ready' : 'empty', agents, at: Date.now() });
+      } catch {
+        agentMenuRemoteRosters.set(entry.id, { state: 'error', agents: [], at: Date.now() });
+      }
+      if (!els.agentMenu?.hidden) renderAgentMenu();
+    });
+  await Promise.allSettled(reads);
+}
+
+function agentMenuStateText(state) {
+  if (state === 'loading') return t('agent_menu.loading');
+  if (state === 'error') return t('agent_menu.unreachable');
+  if (state === 'switch') return t('agent_menu.switch_to_see');
+  return t('agent_menu.none');
+}
+
+function agentMenuFace(container, agent) {
+  container.replaceChildren();
+  appendBotModeAvatar(container, agent.displayName, agent.profileName, agent.row?.avatar || null);
+}
+
+function renderAgentMenu() {
+  if (!els.agentMenuList) return;
+  const groups = agentMenuGroups({
+    connections: agentMenuConnections(),
+    activeConnectionId: agentMenuActiveConnectionId(),
+    activeRoster: botModeRoster,
+    remoteRosters: agentMenuRemoteRosters,
+    query: els.agentMenuSearch?.value || '',
+  });
+  const activeProfile = String(settings.activeProfile || '');
+  const fragments = [];
+  for (const group of groups) {
+    const section = document.createElement('section');
+    section.className = 'agent-menu-group';
+    section.dataset.connectionId = group.id;
+    section.dataset.state = group.state;
+    const head = document.createElement('header');
+    head.className = 'agent-menu-group-head';
+    const name = document.createElement('strong');
+    name.textContent = group.label;
+    head.append(name);
+    if (group.active) {
+      const badge = document.createElement('span');
+      badge.className = 'agent-menu-group-badge';
+      badge.textContent = t('agent_menu.connected');
+      head.append(badge);
+    }
+    section.append(head);
+    for (const agent of group.agents) {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'agent-menu-row';
+      row.setAttribute('role', 'listitem');
+      row.dataset.profile = agent.profileName;
+      if (group.active && agent.profileName === activeProfile) row.classList.add('is-current');
+      const face = document.createElement('span');
+      face.className = 'agent-menu-face';
+      face.setAttribute('aria-hidden', 'true');
+      agentMenuFace(face, agent);
+      if (group.active && agent.row?.hasAvatar && !remoteAvatarImageOf(agent.row?.avatar)) void hydrateBotModeRemoteAvatar(agent.row, face);
+      const label = document.createElement('span');
+      label.className = 'agent-menu-row-name';
+      label.textContent = agent.displayName;
+      row.append(face, label);
+      row.addEventListener('click', () => showAgentMenuChoice({ connectionId: group.id, gateway: group.label, active: group.active, agent }));
+      section.append(row);
+    }
+    if (!group.agents.length) {
+      const note = document.createElement('p');
+      note.className = 'agent-menu-note';
+      note.textContent = agentMenuStateText(group.state);
+      section.append(note);
+    }
+    if (!group.active && (group.state === 'switch' || group.state === 'error')) {
+      const swap = document.createElement('button');
+      swap.type = 'button';
+      swap.className = 'agent-menu-switch';
+      swap.textContent = t('agent_menu.switch');
+      swap.addEventListener('click', () => {
+        closeAgentMenu();
+        void updateSavedConnection('select', { id: group.id });
+      });
+      section.append(swap);
+    }
+    fragments.push(section);
+  }
+  els.agentMenuList.replaceChildren(...fragments);
+}
+
+function showAgentMenuChoice(selection) {
+  agentMenuSelection = selection;
+  agentMenuFace(els.agentMenuChoiceFace, selection.agent);
+  els.agentMenuChoiceName.textContent = selection.agent.displayName;
+  els.agentMenuChoiceGateway.textContent = selection.gateway;
+  els.agentMenuList.hidden = true;
+  if (els.agentMenuSearch) els.agentMenuSearch.hidden = true;
+  els.agentMenuChoice.hidden = false;
+  els.agentMenu.querySelector('[data-agent-open="bot"]')?.focus();
+}
+
+function hideAgentMenuChoice() {
+  agentMenuSelection = null;
+  if (!els.agentMenuChoice) return;
+  els.agentMenuChoice.hidden = true;
+  els.agentMenuList.hidden = false;
+  if (els.agentMenuSearch) els.agentMenuSearch.hidden = false;
+}
+
+function flapAgentMenuWing() {
+  const button = els.agentMenuButton;
+  if (!button || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
+  button.classList.remove('is-flapping');
+  void button.offsetWidth;
+  button.classList.add('is-flapping');
+}
+
+function openAgentMenu() {
+  if (!els.agentMenu) return;
+  closeFloatingPanels();
+  hideAgentMenuChoice();
+  if (els.agentMenuSearch) els.agentMenuSearch.value = '';
+  renderAgentMenu();
+  els.agentMenu.hidden = false;
+  els.agentMenuButton?.setAttribute('aria-expanded', 'true');
+  void loadAgentMenuRemoteRosters();
+  els.agentMenuSearch?.focus();
+}
+
+function closeAgentMenu() {
+  if (!els.agentMenu) return;
+  els.agentMenu.hidden = true;
+  hideAgentMenuChoice();
+  els.agentMenuButton?.setAttribute('aria-expanded', 'false');
+}
+
+async function openAgentRegularSession(profileName) {
+  if (!(await leaveBotModeForRegularSession())) return false;
+  if (profileName && profileName !== String(settings.activeProfile || '')) {
+    const switched = await handleRegularProfileSelection(profileName);
+    if (!switched) return false;
+  }
+  await persistBrowserIntroSeen();
+  await beginHermesBrowserDraft();
+  await loadSessions({ quiet: true });
+  return true;
+}
+
+async function openPickedAgent(mode) {
+  const selection = agentMenuSelection;
+  if (!selection) return;
+  closeAgentMenu();
+  const profileName = selection.agent.profileName;
+  if (!selection.active) {
+    const record = agentPickRecord({ connectionId: selection.connectionId, profileName, mode });
+    try { globalThis.sessionStorage?.setItem(AGENT_PICK_STORAGE_KEY, JSON.stringify(record)); } catch { /* the switch still happens */ }
+    await updateSavedConnection('select', { id: selection.connectionId });
+    return;
+  }
+  try {
+    if (mode === 'bot') {
+      const row = botModeRoster.find((entry) => entry.profileName === profileName) || selection.agent.row;
+      await openBotProfile(row);
+    } else {
+      await openAgentRegularSession(profileName);
+    }
+  } catch (error) {
+    setStatus('error', 'Could not open that agent', error?.message || String(error), { translateDetail: false });
+  }
+}
+
+async function consumePendingAgentPick({ waitMs = 15_000 } = {}) {
+  let raw = null;
+  try {
+    raw = globalThis.sessionStorage?.getItem(AGENT_PICK_STORAGE_KEY);
+    globalThis.sessionStorage?.removeItem(AGENT_PICK_STORAGE_KEY);
+  } catch { return; }
+  const pick = readAgentPick(raw, { activeConnectionId: agentMenuActiveConnectionId() });
+  if (!pick) return;
+  const deadline = Date.now() + waitMs;
+  let row = null;
+  while (!(row = botModeRoster.find((entry) => entry.profileName === pick.profileName)) && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  if (!row) {
+    setStatus('warn', 'Agent not found', `${pick.profileName} is not on this Hermes connection.`, { translateDetail: false });
+    return;
+  }
+  if (pick.mode === 'bot') await openBotProfile(row);
+  else await openAgentRegularSession(pick.profileName);
+}
+
+function renderAgentMenuTrigger() {
+  const face = els.agentMenuAvatar;
+  if (!face) return;
+  const profileName = String(settings.botModeSelectedProfile && isBotModeEngaged() ? settings.botModeSelectedProfile : settings.activeProfile || 'default');
+  const row = botModeRoster.find((entry) => entry.profileName === profileName) || null;
+  const name = row ? botProfileDisplayName(row) : profileName;
+  if (face.dataset.profile === profileName && face.dataset.avatarReady === String(Boolean(row))) return;
+  face.dataset.profile = profileName;
+  face.dataset.avatarReady = String(Boolean(row));
+  face.replaceChildren();
+  appendBotModeAvatar(face, name, profileName, row?.avatar || null);
+  if (row?.hasAvatar && !remoteAvatarImageOf(row?.avatar)) void hydrateBotModeRemoteAvatar(row, face);
+}
+
+function renderPanelStyleControls() {
+  for (const button of els.panelStyleGrid?.querySelectorAll('[data-panel-style-choice]') || []) {
+    const selected = button.dataset.panelStyleChoice === currentPanelStyle;
+    button.classList.toggle('selected', selected);
+    button.setAttribute('aria-checked', String(selected));
+  }
+}
+
+async function setPanelStyle(style, { persist = true } = {}) {
+  currentPanelStyle = applyPanelStyle(document.documentElement, style);
+  writePanelStyleHint(currentPanelStyle);
+  renderPanelStyleControls();
+  renderAgentMenuTrigger();
+  globalThis.requestAnimationFrame?.(() => positionComposerPopovers());
+  if (persist) {
+    try { await savePanelStyle(browserApi.storage.local, currentPanelStyle); } catch { /* the look still applies to this panel */ }
+  }
+}
+
+function closeNewLookIntro() {
+  if (els.newLookIntro) els.newLookIntro.hidden = true;
+}
+
+async function initializePanelStyle() {
+  const preferences = await readPanelStylePreferences(browserApi.storage.local);
+  await setPanelStyle(preferences.style, { persist: false });
+  const existingUser = onboardingCompleted || browserIntroSeen;
+  if (!preferences.introSeen && !existingUser) {
+    try { await browserApi.storage.local.set({ [NEW_LOOK_INTRO_STORAGE_KEY]: true }); } catch { /* shown next time */ }
+    return;
+  }
+  if (shouldShowNewLookIntro({ seen: preferences.introSeen, style: preferences.style }) && els.newLookIntro) {
+    els.newLookIntro.hidden = false;
+    els.newLookKeepButton?.focus();
+  }
+}
+
+function bindAgentMenuAndPanelStyle() {
+  els.agentMenuButton?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    flapAgentMenuWing();
+    if (els.agentMenu && !els.agentMenu.hidden) closeAgentMenu();
+    else openAgentMenu();
+  });
+  els.agentMenuButton?.addEventListener('animationend', (event) => {
+    if (event.animationName === 'hermes-wing-flap') els.agentMenuButton.classList.remove('is-flapping');
+  });
+  els.agentMenuCloseButton?.addEventListener('click', closeAgentMenu);
+  els.agentMenuBackButton?.addEventListener('click', () => {
+    hideAgentMenuChoice();
+    els.agentMenuSearch?.focus();
+  });
+  els.agentMenuSearch?.addEventListener('input', renderAgentMenu);
+  els.agentMenu?.addEventListener('click', (event) => {
+    const open = event.target.closest('[data-agent-open]');
+    if (open) void openPickedAgent(open.dataset.agentOpen);
+  });
+  els.agentMenu?.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    event.stopPropagation();
+    if (agentMenuSelection) hideAgentMenuChoice();
+    else {
+      closeAgentMenu();
+      els.agentMenuButton?.focus();
+    }
+  });
+  document.addEventListener('click', (event) => {
+    if (!els.agentMenu || els.agentMenu.hidden) return;
+    if (eventPathContains(event, els.agentMenu) || eventPathContains(event, els.agentMenuButton)) return;
+    closeAgentMenu();
+  });
+  els.attachMenu?.addEventListener('click', (event) => {
+    if (!event.target.closest('.attach-tools button')) return;
+    els.attachMenu.hidden = true;
+    els.attachMenuButton.setAttribute('aria-expanded', 'false');
+  });
+  els.panelStyleGrid?.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-panel-style-choice]');
+    if (button) void setPanelStyle(normalizePanelStyle(button.dataset.panelStyleChoice));
+  });
+  els.newLookKeepButton?.addEventListener('click', () => {
+    closeNewLookIntro();
+    void setPanelStyle('new');
+  });
+  els.newLookClassicButton?.addEventListener('click', () => {
+    closeNewLookIntro();
+    void setPanelStyle('classic');
+  });
+  browserApi.storage?.onChanged?.addListener?.((changes, area) => {
+    if (area !== 'local' || !changes[PANEL_STYLE_STORAGE_KEY]) return;
+    void setPanelStyle(changes[PANEL_STYLE_STORAGE_KEY].newValue, { persist: false });
+  });
+}
+
 function closeFloatingPanels() {
+  closeAgentMenu();
   els.modelMenu.hidden = true;
   els.modelMenuButton.setAttribute('aria-expanded', 'false');
   els.inlineAssistModelButton?.setAttribute('aria-expanded', 'false');
@@ -32868,9 +33236,12 @@ mountOverlayScrollbars();
 await initI18n();
 hbeBootEmit('panel:i18n-ready');
 bindEvents();
+bindAgentMenuAndPanelStyle();
 void loadBotProfileOverrides();
 void refreshPetAvatarCache();
 await runStartupReadiness();
+await initializePanelStyle();
+void consumePendingAgentPick();
 const connectAfterAdd = globalThis.sessionStorage?.getItem('hermesBrowserConnectAfterAdd') === '1';
 if (connectAfterAdd) globalThis.sessionStorage.removeItem('hermesBrowserConnectAfterAdd');
 if (globalThis.sessionStorage?.getItem('hermesBrowserOpenConnections') === '1') {
