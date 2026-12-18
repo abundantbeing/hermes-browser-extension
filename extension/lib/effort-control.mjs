@@ -230,10 +230,10 @@ export function createEffortControl({
   const store = preferenceStore(storage);
   const styleStore = preferenceStore(storage, EFFORT_STYLE_STORAGE_KEY, normalizeEffortStyle);
   const refreshDrawn = () => {
-    const style = root.dataset.effortStyle;
-    drawn.element.hidden = !isEffortCanvasStyle(style);
-    if (isEffortCanvasStyle(style) && !slider.hidden) {
-      drawn.setKind(style);
+    const shown = isEffortCanvasStyle(root.dataset.effortStyle) && !slider.hidden;
+    drawn.element.hidden = !shown;
+    if (shown) {
+      drawn.setKind(root.dataset.effortStyle);
       drawn.setIndex(Number(range.value));
     } else {
       drawn.stop();
