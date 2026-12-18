@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { artifactActionPlan, artifactPreviewMode } from '../extension/lib/artifact-actions.mjs';
+import { ARTIFACT_ACTION_IDS, artifactActionPlan, artifactPreviewMode } from '../extension/lib/artifact-actions.mjs';
 
 test('every returned file leads with Preview, even one the browser cannot open', () => {
   for (const file of ['/tmp/a.md', '/tmp/a.pdf', '/tmp/a.xlsx', '/tmp/a.zip', '/tmp/a.qqq']) {
@@ -29,4 +29,9 @@ test('each kind of file gets the preview that fits it', () => {
     text: 'text', csv: 'text', json: 'json', sheet: 'details', document: 'details', presentation: 'details',
     archive: 'details', binary: 'details', unknown: 'details',
   });
+});
+
+test('the list of file action ids names every action a card can offer, Preview first', () => {
+  const plan = artifactActionPlan('/home/example/notes.md', { readable: true });
+  assert.deepEqual([...ARTIFACT_ACTION_IDS], plan.actions.map((action) => action.id));
 });
