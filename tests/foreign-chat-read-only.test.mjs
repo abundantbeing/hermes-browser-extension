@@ -103,7 +103,7 @@ test('opening a chat or loading the chat list shows the read-only notice straigh
   const panel = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
   const open = panel.slice(panel.indexOf('async function openHermesSession('));
   const openBody = open.slice(0, open.indexOf('\n}\n'));
-  assert.match(openBody, /updateComposerBusyState\(\);\n  return true;$/);
+  assert.match(openBody, /updateComposerBusyState\(\);\n {2}return true;$/);
   const list = panel.slice(panel.indexOf('async function loadSessionsOverRest('));
-  assert.match(list.slice(0, list.indexOf('\n}\n')), /renderSessionMenu\(\);\n    updateComposerBusyState\(\);/);
+  assert.match(list.slice(0, list.indexOf('\n}\n')), /renderSessionMenu\(\);\n {4}updateComposerBusyState\(\);/);
 });
