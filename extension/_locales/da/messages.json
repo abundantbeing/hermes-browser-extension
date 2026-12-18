@@ -1288,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Tillad opgaver på denne lokale Hermes-profil, også fra beskedapps, at åbne og styre egne Chrome-fanegrupper uden tilknytning.",
+    "message": "Lad én Hermes-chat på denne lokale profil åbne og styre sin egen Chrome-fanegruppe uden Attach. Den første chat, der bruger den, beholder den, indtil chatten slutter, eller du slår dette fra.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Baggrundsfaner til opgaver",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "Bruges af én Hermes-chat. Andre chats afvises, indtil den slutter, eller du slår dette fra.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "Tilladelsen til baggrundsbrowseren kunne ikke gemmes.",

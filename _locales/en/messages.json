@@ -1288,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Allow tasks on this local Hermes profile, including messaging apps, to open and control their own Chrome tab groups without Attach.",
+    "message": "Let one Hermes chat on this local profile open and control its own Chrome tab group without Attach. The first chat to use it keeps it until that chat ends or you turn this off.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Background task tabs",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "In use by one Hermes chat. Other chats are refused until it ends or you turn this off.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "Could not save background browser authorization.",

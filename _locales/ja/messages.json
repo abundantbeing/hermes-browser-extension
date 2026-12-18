@@ -1288,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "メッセージアプリを含む、このローカル Hermes プロファイルのタスクに、接続操作なしで専用の Chrome タブグループを開いて操作することを許可します。",
+    "message": "このローカルプロファイルの Hermes チャット 1 件に、Attach なしで専用の Chrome タブグループを開いて操作することを許可します。最初に使ったチャットが、そのチャットが終了するかこの設定をオフにするまで保持します。",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "バックグラウンドタスクのタブ",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "1 件の Hermes チャットが使用中です。そのチャットが終了するかこの設定をオフにするまで、他のチャットは拒否されます。",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "バックグラウンドブラウザーの許可を保存できませんでした。",

@@ -1288,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Разрешить задачам этого локального профиля Hermes, в том числе из мессенджеров, открывать собственные группы вкладок Chrome и управлять ими без подключения вкладок.",
+    "message": "Разрешить одному чату Hermes в этом локальном профиле открывать собственную группу вкладок Chrome и управлять ею без Attach. Первый чат, который этим воспользуется, сохраняет доступ, пока не завершится или пока вы не отключите этот параметр.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Вкладки фоновых задач",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "Используется одним чатом Hermes. Другие чаты отклоняются, пока он не завершится или вы не отключите этот параметр.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "Не удалось сохранить разрешение для фонового браузера.",

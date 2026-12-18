@@ -1288,12 +1288,16 @@
     "description": "Runtime interface message browser_control.authorize"
   },
   "runtime_browser_control_background_help": {
-    "message": "Aufgaben dieses lokalen Hermes-Profils, auch aus Messenger-Apps, dürfen eigene Chrome-Tabgruppen ohne vorheriges Anhängen öffnen und steuern.",
+    "message": "Erlaubt einem Hermes-Chat auf diesem lokalen Profil, ohne Attach eine eigene Chrome-Tabgruppe zu öffnen und zu steuern. Der erste Chat, der sie nutzt, behält sie, bis er endet oder du dies ausschaltest.",
     "description": "Runtime interface message browser_control.background_help"
   },
   "runtime_browser_control_background_label": {
     "message": "Hintergrund-Tabs für Aufgaben",
     "description": "Runtime interface message browser_control.background_label"
+  },
+  "runtime_browser_control_background_owner": {
+    "message": "Von einem Hermes-Chat belegt. Andere Chats werden abgewiesen, bis er endet oder du dies ausschaltest.",
+    "description": "Runtime interface message browser_control.background_owner"
   },
   "runtime_browser_control_background_save_error": {
     "message": "Die Berechtigung für den Hintergrundbrowser konnte nicht gespeichert werden.",
