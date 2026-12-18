@@ -240,6 +240,7 @@ export function createFilePreview({
       if (closed) return 'closed';
       if (!result?.blob) throw new Error(result?.message || text.failed);
       await renderBlob(result.blob);
+      if (result.notice && !closed) body.prepend(make('p', 'file-preview-note', String(result.notice)));
     } catch (error) {
       if (!closed) showMessage(String(error?.message || '') || text.failed, 'failed');
     }
