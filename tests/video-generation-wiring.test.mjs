@@ -28,3 +28,10 @@ test('a finished video becomes a file card, a link opens in a tab, and a failure
 test('the film strip holds still for reduced motion', () => {
   assert.match(css, /\.video-gen-strip::before,\s*\.video-gen-strip::after \{ animation: none; \}/);
 });
+
+test('a live turn hands a video generation to the bubble, not only to the tool list', () => {
+  const start = sidepanel.indexOf('  function updateTool(tool = null) {');
+  assert.ok(start > 0);
+  const body = sidepanel.slice(start, sidepanel.indexOf('\n  }\n', start));
+  assert.match(body, /isVideoGenerationTool\(tool\?\.rawName\)\) \{\s*rememberImageActivity\(tool\);\s*setToolActivity\(node, tool\);/);
+});
