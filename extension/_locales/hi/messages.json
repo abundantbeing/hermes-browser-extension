@@ -703,10 +703,6 @@
     "message": "Edit Profile",
     "description": "Runtime interface message bot_mode.edit_profile"
   },
-  "runtime_bot_mode_enable_label": {
-    "message": "बॉट मोड सक्षम करें",
-    "description": "Runtime interface message bot_mode.enable_label"
-  },
   "runtime_bot_mode_face_blobatar": {
     "message": "ब्लोबाटार",
     "description": "Runtime interface message bot_mode.face_blobatar"
@@ -879,10 +875,6 @@
     "message": "＋ नई समूह चैट",
     "description": "Runtime interface message bot_mode.new_group"
   },
-  "runtime_bot_mode_off_hint_sidepanel": {
-    "message": "डिफ़ॉल्ट रूप से बंद। वर्तमान में कनेक्टेड Hermes इंस्टेंस का उपयोग करता है।",
-    "description": "Runtime interface message bot_mode.off_hint_sidepanel"
-  },
   "runtime_bot_mode_open_chat": {
     "message": "Bot Chat खोलें",
     "description": "Runtime interface message bot_mode.open_chat"
@@ -988,7 +980,7 @@
     "description": "Runtime interface message bot_mode.search_tools"
   },
   "runtime_bot_mode_settings_copy_sidepanel": {
-    "message": "इस ब्राउज़र के लिए वैकल्पिक प्रोफ़ाइल सूची और कैनोनिकल Bot Chat नेविगेटर चालू करता है।",
+    "message": "इस Hermes के हर एजेंट का अपनी सामान्य सत्रों के साथ अपना Bot Chat होता है। एजेंट सूची कैसी दिखे, यह यहाँ चुनें।",
     "description": "Runtime interface message bot_mode.settings_copy_sidepanel"
   },
   "runtime_bot_mode_settings_title": {
