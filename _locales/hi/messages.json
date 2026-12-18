@@ -4347,6 +4347,66 @@
     "message": "Hermes Desktop में या Hermes मॉडल कमांड से मॉडल जोड़ें या हटाएँ, फिर यहाँ रीफ़्रेश करें।",
     "description": "Runtime interface message settings.models.desktop_hint"
   },
+  "runtime_settings_models_effort_picker_bars": {
+    "message": "स्तंभ",
+    "description": "Runtime interface message settings.models.effort_picker.bars"
+  },
+  "runtime_settings_models_effort_picker_bars_hint": {
+    "message": "चमकते सिरों वाले बढ़ते स्तंभ।",
+    "description": "Runtime interface message settings.models.effort_picker.bars_hint"
+  },
+  "runtime_settings_models_effort_picker_buttons": {
+    "message": "बटन",
+    "description": "Runtime interface message settings.models.effort_picker.buttons"
+  },
+  "runtime_settings_models_effort_picker_buttons_hint": {
+    "message": "टैप करने के लिए स्तरों की सूची, स्लाइडर नहीं।",
+    "description": "Runtime interface message settings.models.effort_picker.buttons_hint"
+  },
+  "runtime_settings_models_effort_picker_dither": {
+    "message": "डिदर",
+    "description": "Runtime interface message settings.models.effort_picker.dither"
+  },
+  "runtime_settings_models_effort_picker_dither_hint": {
+    "message": "चलती चमक वाली डिदर पट्टी।",
+    "description": "Runtime interface message settings.models.effort_picker.dither_hint"
+  },
+  "runtime_settings_models_effort_picker_line": {
+    "message": "रेखा",
+    "description": "Runtime interface message settings.models.effort_picker.line"
+  },
+  "runtime_settings_models_effort_picker_line_hint": {
+    "message": "पड़ावों वाली सादी पट्टी।",
+    "description": "Runtime interface message settings.models.effort_picker.line_hint"
+  },
+  "runtime_settings_models_effort_picker_sparks": {
+    "message": "चिंगारियाँ",
+    "description": "Runtime interface message settings.models.effort_picker.sparks"
+  },
+  "runtime_settings_models_effort_picker_sparks_hint": {
+    "message": "घूमते सिरे और चिंगारियों वाले पिक्सेल खाने।",
+    "description": "Runtime interface message settings.models.effort_picker.sparks_hint"
+  },
+  "runtime_settings_models_effort_picker_stars": {
+    "message": "तारे",
+    "description": "Runtime interface message settings.models.effort_picker.stars"
+  },
+  "runtime_settings_models_effort_picker_stars_hint": {
+    "message": "रेखाओं से जुड़े तारे, हर स्तर पर एक।",
+    "description": "Runtime interface message settings.models.effort_picker.stars_hint"
+  },
+  "runtime_settings_models_effort_picker_title": {
+    "message": "प्रयास चयनकर्ता",
+    "description": "Runtime interface message settings.models.effort_picker.title"
+  },
+  "runtime_settings_models_effort_picker_wave": {
+    "message": "तरंग",
+    "description": "Runtime interface message settings.models.effort_picker.wave"
+  },
+  "runtime_settings_models_effort_picker_wave_hint": {
+    "message": "दो तरंगें जो प्रयास के साथ बढ़ती हैं।",
+    "description": "Runtime interface message settings.models.effort_picker.wave_hint"
+  },
   "runtime_settings_models_effort_high": {
     "message": "उच्च",
     "description": "Runtime interface message settings.models.effort.high"

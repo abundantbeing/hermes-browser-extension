@@ -4347,6 +4347,66 @@
     "message": "Thêm hoặc xóa mô hình trong Hermes Desktop hoặc bằng lệnh mô hình của Hermes, rồi làm mới tại đây.",
     "description": "Runtime interface message settings.models.desktop_hint"
   },
+  "runtime_settings_models_effort_picker_bars": {
+    "message": "Cột",
+    "description": "Runtime interface message settings.models.effort_picker.bars"
+  },
+  "runtime_settings_models_effort_picker_bars_hint": {
+    "message": "Các cột dâng lên với đỉnh phát sáng.",
+    "description": "Runtime interface message settings.models.effort_picker.bars_hint"
+  },
+  "runtime_settings_models_effort_picker_buttons": {
+    "message": "Nút",
+    "description": "Runtime interface message settings.models.effort_picker.buttons"
+  },
+  "runtime_settings_models_effort_picker_buttons_hint": {
+    "message": "Danh sách mức để chạm, không có thanh trượt.",
+    "description": "Runtime interface message settings.models.effort_picker.buttons_hint"
+  },
+  "runtime_settings_models_effort_picker_dither": {
+    "message": "Dither",
+    "description": "Runtime interface message settings.models.effort_picker.dither"
+  },
+  "runtime_settings_models_effort_picker_dither_hint": {
+    "message": "Thanh dither với vệt quét di chuyển.",
+    "description": "Runtime interface message settings.models.effort_picker.dither_hint"
+  },
+  "runtime_settings_models_effort_picker_line": {
+    "message": "Đường",
+    "description": "Runtime interface message settings.models.effort_picker.line"
+  },
+  "runtime_settings_models_effort_picker_line_hint": {
+    "message": "Một thanh đơn giản có các nấc.",
+    "description": "Runtime interface message settings.models.effort_picker.line_hint"
+  },
+  "runtime_settings_models_effort_picker_sparks": {
+    "message": "Tia lửa",
+    "description": "Runtime interface message settings.models.effort_picker.sparks"
+  },
+  "runtime_settings_models_effort_picker_sparks_hint": {
+    "message": "Ô điểm ảnh với đầu xoay và tia lửa.",
+    "description": "Runtime interface message settings.models.effort_picker.sparks_hint"
+  },
+  "runtime_settings_models_effort_picker_stars": {
+    "message": "Sao",
+    "description": "Runtime interface message settings.models.effort_picker.stars"
+  },
+  "runtime_settings_models_effort_picker_stars_hint": {
+    "message": "Các ngôi sao nối bằng đường, mỗi mức một sao.",
+    "description": "Runtime interface message settings.models.effort_picker.stars_hint"
+  },
+  "runtime_settings_models_effort_picker_title": {
+    "message": "Bộ chọn mức nỗ lực",
+    "description": "Runtime interface message settings.models.effort_picker.title"
+  },
+  "runtime_settings_models_effort_picker_wave": {
+    "message": "Sóng",
+    "description": "Runtime interface message settings.models.effort_picker.wave"
+  },
+  "runtime_settings_models_effort_picker_wave_hint": {
+    "message": "Hai làn sóng lớn dần theo mức nỗ lực.",
+    "description": "Runtime interface message settings.models.effort_picker.wave_hint"
+  },
   "runtime_settings_models_effort_high": {
     "message": "Cao",
     "description": "Runtime interface message settings.models.effort.high"
