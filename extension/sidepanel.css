@@ -10788,6 +10788,9 @@ html[dir="rtl"] .settings-pane-back svg { transform: scaleX(-1); }
 .models-effort-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .models-effort-grid > .runtime-effort:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden])) { grid-column: 1 / -1; }
 @media (max-width: 280px) { .models-effort-grid { grid-template-columns: minmax(0, 1fr); } }
+.models-effort-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.models-effort-picker-grid > .effort-picker-choice:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (max-width: 280px) { .models-effort-picker-grid { grid-template-columns: minmax(0, 1fr); } }
 .settings-dialog .runtime-toggle,
 .settings-dialog .runtime-effort { text-align: start; text-transform: none; letter-spacing: 0; color: var(--hermes-ink); }
 .settings-dialog .runtime-effort { align-items: center; }
