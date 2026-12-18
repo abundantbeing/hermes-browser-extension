@@ -21,7 +21,7 @@ curl -H "Authorization: Bearer <API_SERVER_KEY>" http://127.0.0.1:8642/v1/models
 | Replies stop after a few seconds behind nginx or another proxy | The proxy buffers or cuts the streamed reply. | Turn buffering off and raise the read timeout. The [connection guide](./connection-guide.md#behind-an-https-reverse-proxy) has the lines. |
 | Hermes Control is missing, or says it is not available | Current Hermes gets Hermes Control from the extension's plugin. | `hermes plugins install hermes-browser-extension --enable` for that profile, restart the gateway, press **Test connection**. See [Hermes Control says it is not available](#hermes-control-says-it-is-not-available-on-this-hermes). |
 
-**Settings > Support diagnostics > Copy Diagnostics** collects your version, connection and each capability's state. Paste it into a GitHub issue if none of this helps. It leaves out keys, tokens and page text.
+**Settings > About & Diagnostics > Copy Diagnostics** collects your version, connection and each capability's state. Paste it into a GitHub issue if none of this helps. It leaves out keys, tokens and page text.
 
 ### The side panel shows a runtime warning but still says connected
 
@@ -73,7 +73,7 @@ Hermes builds from October 24, 2026 on (canary, and every release after 0.22.5) 
 
 ### Hermes Control says Hermes refused the Control connection (handshake 403)
 
-The gateway accepted the registration but refused the Control WebSocket: Chrome sends the extension's `chrome-extension://<id>` origin on a WebSocket handshake, and Hermes answers 403 to an origin that is not in `API_SERVER_CORS_ORIGINS`. Chat is unaffected. Add the extension's origin (**Settings > Support diagnostics > Copy Diagnostics**, **Extension origin**) to `API_SERVER_CORS_ORIGINS` in the Hermes `.env`, restart the gateway and press **Test connection**; see [Hermes Control needs the origin](./connection-guide.md#hermes-control-needs-the-origin). An unpacked build's id changes when its folder moves.
+The gateway accepted the registration but refused the Control WebSocket: Chrome sends the extension's `chrome-extension://<id>` origin on a WebSocket handshake, and Hermes answers 403 to an origin that is not in `API_SERVER_CORS_ORIGINS`. Chat is unaffected. Add the extension's origin (**Settings > About & Diagnostics > Copy Diagnostics**, **Extension origin**) to `API_SERVER_CORS_ORIGINS` in the Hermes `.env`, restart the gateway and press **Test connection**; see [Hermes Control needs the origin](./connection-guide.md#hermes-control-needs-the-origin). An unpacked build's id changes when its folder moves.
 
 ### Hermes Control never attaches and Hermes answers "Session database unavailable"
 

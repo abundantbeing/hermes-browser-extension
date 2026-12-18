@@ -308,7 +308,7 @@ Add the extension's origin as described below, restart the gateway, and press **
 
 The extension removes `Origin` with a browser network rule. A browser that ignores extension network rules, and the Firefox add-on 0.4.1, still send it, and then Hermes refuses with a bare 403. The panel says so and names the line to add. To fix it by hand:
 
-1. Copy the extension's origin. **Settings > Support diagnostics > Copy Diagnostics** includes it as **Extension origin**.
+1. Copy the extension's origin. **Settings > About & Diagnostics > Copy Diagnostics** includes it as **Extension origin**.
    - It looks like `chrome-extension://<id>` on Chromium.
    - On Firefox it is `moz-extension://<uuid>`. Firefox assigns a new UUID when the add-on is reinstalled.
 2. Add it to the Hermes `.env`, comma-separated if you have several:

@@ -142,7 +142,7 @@ hermes gateway restart
 
 Use `--profile <profile>` on both commands for a named profile. `hermes plugins install … --force` is refused over a catalog copy ("is pinned"), so remove it first.
 
-Hermes Control needs the extension's origin in `API_SERVER_CORS_ORIGINS`, unlike chat: its socket is a WebSocket, Chrome keeps the `Origin` header on a WebSocket handshake, and Hermes answers 403 to an origin it does not list. Ask the person for the origin (**Settings > Support diagnostics > Copy Diagnostics**, **Extension origin**; `chrome-extension://<id>`), add it as in step 5, and restart the gateway (ask first).
+Hermes Control needs the extension's origin in `API_SERVER_CORS_ORIGINS`, unlike chat: its socket is a WebSocket, Chrome keeps the `Origin` header on a WebSocket handshake, and Hermes answers 403 to an origin it does not list. Ask the person for the origin (**Settings > About & Diagnostics > Copy Diagnostics**, **Extension origin**; `chrome-extension://<id>`), add it as in step 5, and restart the gateway (ask first).
 
 Then tell the person:
 1. Press **Test connection**.
