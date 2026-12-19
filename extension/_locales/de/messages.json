@@ -3479,30 +3479,6 @@
     "message": "Verwendet {count} Werkzeuge",
     "description": "Runtime interface message live_tools.using_count"
   },
-  "runtime_loading_style_detail": {
-    "message": "Was das neue Aussehen zeigt, während Hermes sich verbindet. Klassisch behält seinen eigenen.",
-    "description": "Runtime interface message loading_style.detail"
-  },
-  "runtime_loading_style_label": {
-    "message": "Ladebildschirm",
-    "description": "Runtime interface message loading_style.label"
-  },
-  "runtime_loading_style_logo": {
-    "message": "Logo",
-    "description": "Runtime interface message loading_style.logo"
-  },
-  "runtime_loading_style_logo_hint": {
-    "message": "Das Logo der Erweiterung im griechischen Mäanderrahmen",
-    "description": "Runtime interface message loading_style.logo_hint"
-  },
-  "runtime_loading_style_wing": {
-    "message": "Flügel",
-    "description": "Runtime interface message loading_style.wing"
-  },
-  "runtime_loading_style_wing_hint": {
-    "message": "Der Hermes-Flügel im Flug mit einer gerasterten Spur",
-    "description": "Runtime interface message loading_style.wing_hint"
-  },
   "runtime_manifest_extension_description": {
     "message": "Native Browser-Seitenleiste für Hermes Agent. Verbindet Webkontext mit Ihrer lokalen oder entfernten Hermes-Laufzeit.",
     "description": "Runtime interface message manifest.extension_description"

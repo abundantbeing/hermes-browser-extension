@@ -3479,30 +3479,6 @@
     "message": "Gebruikt {count} hulpmiddelen",
     "description": "Runtime interface message live_tools.using_count"
   },
-  "runtime_loading_style_detail": {
-    "message": "Wat de nieuwe look toont terwijl Hermes verbindt. Klassiek houdt zijn eigen scherm.",
-    "description": "Runtime interface message loading_style.detail"
-  },
-  "runtime_loading_style_label": {
-    "message": "Laadscherm",
-    "description": "Runtime interface message loading_style.label"
-  },
-  "runtime_loading_style_logo": {
-    "message": "Logo",
-    "description": "Runtime interface message loading_style.logo"
-  },
-  "runtime_loading_style_logo_hint": {
-    "message": "Het logo van de extensie binnen de Griekse meanderrand",
-    "description": "Runtime interface message loading_style.logo_hint"
-  },
-  "runtime_loading_style_wing": {
-    "message": "Vleugel",
-    "description": "Runtime interface message loading_style.wing"
-  },
-  "runtime_loading_style_wing_hint": {
-    "message": "De Hermes-vleugel in vlucht met een gerasterd spoor",
-    "description": "Runtime interface message loading_style.wing_hint"
-  },
   "runtime_manifest_extension_description": {
     "message": "Browser-native zijbalk voor Hermes Agent. Verbind webcontext met uw lokale of externe Hermes-runtime.",
     "description": "Runtime interface message manifest.extension_description"

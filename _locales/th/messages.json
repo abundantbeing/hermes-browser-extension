@@ -3479,30 +3479,6 @@
     "message": "กำลังใช้เครื่องมือ {count} รายการ",
     "description": "Runtime interface message live_tools.using_count"
   },
-  "runtime_loading_style_detail": {
-    "message": "สิ่งที่หน้าตาใหม่แสดงระหว่างที่ Hermes เชื่อมต่อ แบบคลาสสิกใช้หน้าจอของตัวเอง",
-    "description": "Runtime interface message loading_style.detail"
-  },
-  "runtime_loading_style_label": {
-    "message": "หน้าจอโหลด",
-    "description": "Runtime interface message loading_style.label"
-  },
-  "runtime_loading_style_logo": {
-    "message": "โลโก้",
-    "description": "Runtime interface message loading_style.logo"
-  },
-  "runtime_loading_style_logo_hint": {
-    "message": "โลโก้ส่วนขยายในกรอบลายกรีก",
-    "description": "Runtime interface message loading_style.logo_hint"
-  },
-  "runtime_loading_style_wing": {
-    "message": "ปีก",
-    "description": "Runtime interface message loading_style.wing"
-  },
-  "runtime_loading_style_wing_hint": {
-    "message": "ปีก Hermes กำลังบินพร้อมรอยดิทเธอร์",
-    "description": "Runtime interface message loading_style.wing_hint"
-  },
   "runtime_manifest_extension_description": {
     "message": "แผงด้านข้างในตัวของเบราว์เซอร์สำหรับ Hermes Agent เชื่อมต่อบริบทเว็บกับรันไทม์ Hermes ในเครื่องหรือระยะไกลของคุณ",
     "description": "Runtime interface message manifest.extension_description"

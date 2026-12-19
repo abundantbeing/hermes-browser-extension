@@ -3479,30 +3479,6 @@
     "message": "{count} टूल इस्तेमाल हो रहे हैं",
     "description": "Runtime interface message live_tools.using_count"
   },
-  "runtime_loading_style_detail": {
-    "message": "Hermes के कनेक्ट होते समय नया रूप क्या दिखाता है। क्लासिक अपनी स्क्रीन रखता है।",
-    "description": "Runtime interface message loading_style.detail"
-  },
-  "runtime_loading_style_label": {
-    "message": "लोडिंग स्क्रीन",
-    "description": "Runtime interface message loading_style.label"
-  },
-  "runtime_loading_style_logo": {
-    "message": "लोगो",
-    "description": "Runtime interface message loading_style.logo"
-  },
-  "runtime_loading_style_logo_hint": {
-    "message": "ग्रीक की बॉर्डर के अंदर एक्सटेंशन का लोगो",
-    "description": "Runtime interface message loading_style.logo_hint"
-  },
-  "runtime_loading_style_wing": {
-    "message": "पंख",
-    "description": "Runtime interface message loading_style.wing"
-  },
-  "runtime_loading_style_wing_hint": {
-    "message": "डिदर की हुई लकीर के साथ उड़ता Hermes पंख",
-    "description": "Runtime interface message loading_style.wing_hint"
-  },
   "runtime_manifest_extension_description": {
     "message": "Hermes Agent के लिए ब्राउज़र-नेटिव साइड पैनल। वेब संदर्भ को अपने स्थानीय या रिमोट Hermes रनटाइम से कनेक्ट करें।",
     "description": "Runtime interface message manifest.extension_description"

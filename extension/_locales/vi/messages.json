@@ -3479,30 +3479,6 @@
     "message": "Đang dùng {count} công cụ",
     "description": "Runtime interface message live_tools.using_count"
   },
-  "runtime_loading_style_detail": {
-    "message": "Những gì giao diện mới hiển thị khi Hermes đang kết nối. Cổ điển giữ màn hình riêng.",
-    "description": "Runtime interface message loading_style.detail"
-  },
-  "runtime_loading_style_label": {
-    "message": "Màn hình tải",
-    "description": "Runtime interface message loading_style.label"
-  },
-  "runtime_loading_style_logo": {
-    "message": "Logo",
-    "description": "Runtime interface message loading_style.logo"
-  },
-  "runtime_loading_style_logo_hint": {
-    "message": "Logo tiện ích trong viền hoa văn Hy Lạp",
-    "description": "Runtime interface message loading_style.logo_hint"
-  },
-  "runtime_loading_style_wing": {
-    "message": "Cánh",
-    "description": "Runtime interface message loading_style.wing"
-  },
-  "runtime_loading_style_wing_hint": {
-    "message": "Cánh Hermes đang bay với vệt dither",
-    "description": "Runtime interface message loading_style.wing_hint"
-  },
   "runtime_manifest_extension_description": {
     "message": "Thanh bên tích hợp sẵn trong trình duyệt dành cho Hermes Agent. Kết nối ngữ cảnh web với môi trường chạy Hermes cục bộ hoặc từ xa của bạn.",
     "description": "Runtime interface message manifest.extension_description"
