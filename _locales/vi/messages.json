@@ -3807,6 +3807,10 @@
     "message": "Đã xóa mọi bình luận trên trang.",
     "description": "Runtime interface message page_comments.cleared"
   },
+  "runtime_page_comments_count": {
+    "message": "{count} bình luận trang",
+    "description": "Runtime interface message page_comments.count"
+  },
   "runtime_page_comments_done_title": {
     "message": "Đóng chế độ bình luận (Esc)",
     "description": "Runtime interface message page_comments.done_title"
@@ -3910,6 +3914,94 @@
   "runtime_page_comments_show_on_page": {
     "message": "Hiện bình luận {n} trên trang",
     "description": "Runtime interface message page_comments.show_on_page"
+  },
+  "runtime_page_comments_status_attached_next": {
+    "message": "Đã đính kèm vào ngữ cảnh cho tin nhắn tiếp theo.",
+    "description": "Runtime interface message page_comments.status_attached_next"
+  },
+  "runtime_page_comments_status_cancelled": {
+    "message": "Đã hủy.",
+    "description": "Runtime interface message page_comments.status_cancelled"
+  },
+  "runtime_page_comments_status_cancelled_title": {
+    "message": "Đã hủy bình luận trang",
+    "description": "Runtime interface message page_comments.status_cancelled_title"
+  },
+  "runtime_page_comments_status_click_again": {
+    "message": "Nhấp lại vào Bình luận trên trang để chọn phần tử khác.",
+    "description": "Runtime interface message page_comments.status_click_again"
+  },
+  "runtime_page_comments_status_click_another": {
+    "message": "Nhấp vào phần tử khác, hoặc gửi bình luận từ ô soạn thảo.",
+    "description": "Runtime interface message page_comments.status_click_another"
+  },
+  "runtime_page_comments_status_click_element": {
+    "message": "Nhấp vào một phần tử, rồi viết bình luận.",
+    "description": "Runtime interface message page_comments.status_click_element"
+  },
+  "runtime_page_comments_status_click_element_esc": {
+    "message": "Nhấp vào một phần tử, rồi viết bình luận. Esc để hủy.",
+    "description": "Runtime interface message page_comments.status_click_element_esc"
+  },
+  "runtime_page_comments_status_closed": {
+    "message": "Đã đóng bình luận trang",
+    "description": "Runtime interface message page_comments.status_closed"
+  },
+  "runtime_page_comments_status_comment_queued": {
+    "message": "Đã xếp hàng bình luận",
+    "description": "Runtime interface message page_comments.status_comment_queued"
+  },
+  "runtime_page_comments_status_comments_added": {
+    "message": "Đã thêm bình luận",
+    "description": "Runtime interface message page_comments.status_comments_added"
+  },
+  "runtime_page_comments_status_comments_queued": {
+    "message": "Đã xếp hàng các bình luận",
+    "description": "Runtime interface message page_comments.status_comments_queued"
+  },
+  "runtime_page_comments_status_drag_region": {
+    "message": "Kéo chọn một vùng, rồi viết bình luận.",
+    "description": "Runtime interface message page_comments.status_drag_region"
+  },
+  "runtime_page_comments_status_enable_context": {
+    "message": "Hãy bật ngữ cảnh trình duyệt trước khi bình luận trên trang.",
+    "description": "Runtime interface message page_comments.status_enable_context"
+  },
+  "runtime_page_comments_status_failed": {
+    "message": "Bình luận trang thất bại",
+    "description": "Runtime interface message page_comments.status_failed"
+  },
+  "runtime_page_comments_status_not_available": {
+    "message": "Bình luận trang không khả dụng trên URL này.",
+    "description": "Runtime interface message page_comments.status_not_available"
+  },
+  "runtime_page_comments_status_picker_failed": {
+    "message": "Không thể khởi động công cụ chọn phần tử",
+    "description": "Runtime interface message page_comments.status_picker_failed"
+  },
+  "runtime_page_comments_status_queued_in_composer": {
+    "message": "Các bình luận đang chờ vẫn nằm trong ô soạn thảo.",
+    "description": "Runtime interface message page_comments.status_queued_in_composer"
+  },
+  "runtime_page_comments_status_review_composer": {
+    "message": "Xem lại ô soạn thảo, rồi gửi khi bạn sẵn sàng.",
+    "description": "Runtime interface message page_comments.status_review_composer"
+  },
+  "runtime_page_comments_status_saved_in_queue": {
+    "message": "Các bình luận đã lưu vẫn nằm trong hàng đợi.",
+    "description": "Runtime interface message page_comments.status_saved_in_queue"
+  },
+  "runtime_page_comments_status_selection_cancelled": {
+    "message": "Đã hủy vùng chọn.",
+    "description": "Runtime interface message page_comments.status_selection_cancelled"
+  },
+  "runtime_page_comments_status_send_after_turn": {
+    "message": "Hermes sẽ gửi chúng sau khi lượt hiện tại kết thúc.",
+    "description": "Runtime interface message page_comments.status_send_after_turn"
+  },
+  "runtime_page_comments_status_start_failed": {
+    "message": "Không thể bắt đầu bình luận trang",
+    "description": "Runtime interface message page_comments.status_start_failed"
   },
   "runtime_page_comments_tray_button": {
     "message": "Bình luận · {count}",
@@ -5328,7 +5420,7 @@
     "description": "Runtime interface message ui.add.a.site.like.facebook.com"
   },
   "runtime_ui_add_comments_to_message": {
-    "message": "Add comments to message",
+    "message": "Thêm bình luận vào tin nhắn",
     "description": "Runtime interface message ui.add.comments.to.message"
   },
   "runtime_ui_add_instructions_after_the_slash_command_before_sending": {
@@ -5780,7 +5872,7 @@
     "description": "Runtime interface message ui.cancel"
   },
   "runtime_ui_cancel_selection": {
-    "message": "Cancel selection",
+    "message": "Hủy vùng chọn",
     "description": "Runtime interface message ui.cancel.selection"
   },
   "runtime_ui_canonical_hermes_history_model_selection_tools_and_generated_me_c7aacd25": {
@@ -5952,7 +6044,7 @@
     "description": "Runtime interface message ui.clear"
   },
   "runtime_ui_clear_comments": {
-    "message": "Clear comments",
+    "message": "Xóa bình luận",
     "description": "Runtime interface message ui.clear.comments"
   },
   "runtime_ui_clear_picked_element": {
@@ -6060,7 +6152,7 @@
     "description": "Runtime interface message ui.commands.760ac2f0"
   },
   "runtime_ui_comment_capture_unavailable": {
-    "message": "Screenshot unavailable",
+    "message": "Không có ảnh chụp màn hình",
     "description": "Runtime interface message ui.comment.capture.unavailable"
   },
   "runtime_ui_comment_count": {
@@ -6068,15 +6160,15 @@
     "description": "Runtime interface message ui.comment.count"
   },
   "runtime_ui_comment_iframe_unsupported": {
-    "message": "Comments inside cross-origin iframes are not supported",
+    "message": "Không hỗ trợ bình luận bên trong iframe khác nguồn",
     "description": "Runtime interface message ui.comment.iframe.unsupported"
   },
   "runtime_ui_comment_note_placeholder": {
-    "message": "Write a comment about this target",
+    "message": "Viết bình luận về mục tiêu này",
     "description": "Runtime interface message ui.comment.note.placeholder"
   },
   "runtime_ui_comment_on_page": {
-    "message": "Comment on page",
+    "message": "Bình luận trên trang",
     "description": "Runtime interface message ui.comment.on.page"
   },
   "runtime_ui_comment_page_changed": {
@@ -6688,7 +6780,7 @@
     "description": "Runtime interface message ui.dialog"
   },
   "runtime_ui_discard_comment": {
-    "message": "Discard",
+    "message": "Bỏ",
     "description": "Runtime interface message ui.discard.comment"
   },
   "runtime_ui_discovered_hermes_agents": {
@@ -8192,7 +8284,7 @@
     "description": "Runtime interface message ui.page_context_skipped"
   },
   "runtime_ui_page_comments": {
-    "message": "Page comments",
+    "message": "Bình luận trang",
     "description": "Runtime interface message ui.page.comments"
   },
   "runtime_ui_page_context": {
@@ -8416,7 +8508,7 @@
     "description": "Runtime interface message ui.queue"
   },
   "runtime_ui_queue_comments": {
-    "message": "Queue comments",
+    "message": "Xếp hàng bình luận",
     "description": "Runtime interface message ui.queue.comments"
   },
   "runtime_ui_queued": {
@@ -8796,7 +8888,7 @@
     "description": "Runtime interface message ui.save"
   },
   "runtime_ui_save_comment": {
-    "message": "Save comment",
+    "message": "Lưu bình luận",
     "description": "Runtime interface message ui.save.comment"
   },
   "runtime_ui_save_settings": {
@@ -8868,11 +8960,11 @@
     "description": "Runtime interface message ui.select"
   },
   "runtime_ui_select_area": {
-    "message": "Area",
+    "message": "Vùng",
     "description": "Runtime interface message ui.select.area"
   },
   "runtime_ui_select_element": {
-    "message": "Element",
+    "message": "Phần tử",
     "description": "Runtime interface message ui.select.element"
   },
   "runtime_ui_select_model": {
@@ -8900,7 +8992,7 @@
     "description": "Runtime interface message ui.send"
   },
   "runtime_ui_send_comments": {
-    "message": "Send comments",
+    "message": "Gửi bình luận",
     "description": "Runtime interface message ui.send.comments"
   },
   "runtime_ui_send_it_when_the_current_hermes_run_finishes": {

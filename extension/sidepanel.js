@@ -30018,7 +30018,7 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
     const merged = mergePageAnnotationComposerState({ text: userText, attachments: turnAttachments }, bundle);
     const count = commentPins.length;
     commentPack = {
-      displayUserText: visible || (count === 1 ? '1 page comment' : `${count} page comments`),
+      displayUserText: visible || t('page_comments.count', { count }),
       consumed: true,
       ids: commentPins.map((pin) => pin.id),
     };

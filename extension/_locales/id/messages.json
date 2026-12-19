@@ -3807,6 +3807,10 @@
     "message": "Semua komentar halaman telah dihapus.",
     "description": "Runtime interface message page_comments.cleared"
   },
+  "runtime_page_comments_count": {
+    "message": "{count} komentar halaman",
+    "description": "Runtime interface message page_comments.count"
+  },
   "runtime_page_comments_done_title": {
     "message": "Tutup mode komentar (Esc)",
     "description": "Runtime interface message page_comments.done_title"
@@ -3910,6 +3914,94 @@
   "runtime_page_comments_show_on_page": {
     "message": "Tampilkan komentar {n} di halaman",
     "description": "Runtime interface message page_comments.show_on_page"
+  },
+  "runtime_page_comments_status_attached_next": {
+    "message": "Dilampirkan ke konteks untuk pesan berikutnya.",
+    "description": "Runtime interface message page_comments.status_attached_next"
+  },
+  "runtime_page_comments_status_cancelled": {
+    "message": "Dibatalkan.",
+    "description": "Runtime interface message page_comments.status_cancelled"
+  },
+  "runtime_page_comments_status_cancelled_title": {
+    "message": "Komentar halaman dibatalkan",
+    "description": "Runtime interface message page_comments.status_cancelled_title"
+  },
+  "runtime_page_comments_status_click_again": {
+    "message": "Klik Komentari halaman lagi untuk memilih elemen lain.",
+    "description": "Runtime interface message page_comments.status_click_again"
+  },
+  "runtime_page_comments_status_click_another": {
+    "message": "Klik elemen lain, atau kirim komentar dari kotak pesan.",
+    "description": "Runtime interface message page_comments.status_click_another"
+  },
+  "runtime_page_comments_status_click_element": {
+    "message": "Klik elemen, lalu tulis komentar.",
+    "description": "Runtime interface message page_comments.status_click_element"
+  },
+  "runtime_page_comments_status_click_element_esc": {
+    "message": "Klik elemen, lalu tulis komentar. Esc membatalkan.",
+    "description": "Runtime interface message page_comments.status_click_element_esc"
+  },
+  "runtime_page_comments_status_closed": {
+    "message": "Komentar halaman ditutup",
+    "description": "Runtime interface message page_comments.status_closed"
+  },
+  "runtime_page_comments_status_comment_queued": {
+    "message": "Komentar diantrekan",
+    "description": "Runtime interface message page_comments.status_comment_queued"
+  },
+  "runtime_page_comments_status_comments_added": {
+    "message": "Komentar ditambahkan",
+    "description": "Runtime interface message page_comments.status_comments_added"
+  },
+  "runtime_page_comments_status_comments_queued": {
+    "message": "Komentar-komentar diantrekan",
+    "description": "Runtime interface message page_comments.status_comments_queued"
+  },
+  "runtime_page_comments_status_drag_region": {
+    "message": "Seret sebuah area, lalu tulis komentar.",
+    "description": "Runtime interface message page_comments.status_drag_region"
+  },
+  "runtime_page_comments_status_enable_context": {
+    "message": "Aktifkan konteks browser sebelum mengomentari halaman.",
+    "description": "Runtime interface message page_comments.status_enable_context"
+  },
+  "runtime_page_comments_status_failed": {
+    "message": "Komentar halaman gagal",
+    "description": "Runtime interface message page_comments.status_failed"
+  },
+  "runtime_page_comments_status_not_available": {
+    "message": "Komentar halaman tidak tersedia di URL ini.",
+    "description": "Runtime interface message page_comments.status_not_available"
+  },
+  "runtime_page_comments_status_picker_failed": {
+    "message": "Tidak dapat memulai pemilih elemen",
+    "description": "Runtime interface message page_comments.status_picker_failed"
+  },
+  "runtime_page_comments_status_queued_in_composer": {
+    "message": "Komentar yang diantrekan masih ada di kotak pesan.",
+    "description": "Runtime interface message page_comments.status_queued_in_composer"
+  },
+  "runtime_page_comments_status_review_composer": {
+    "message": "Periksa kotak pesan, lalu kirim saat Anda siap.",
+    "description": "Runtime interface message page_comments.status_review_composer"
+  },
+  "runtime_page_comments_status_saved_in_queue": {
+    "message": "Komentar yang disimpan masih ada di antrean.",
+    "description": "Runtime interface message page_comments.status_saved_in_queue"
+  },
+  "runtime_page_comments_status_selection_cancelled": {
+    "message": "Pilihan dibatalkan.",
+    "description": "Runtime interface message page_comments.status_selection_cancelled"
+  },
+  "runtime_page_comments_status_send_after_turn": {
+    "message": "Hermes akan mengirimnya setelah giliran saat ini selesai.",
+    "description": "Runtime interface message page_comments.status_send_after_turn"
+  },
+  "runtime_page_comments_status_start_failed": {
+    "message": "Tidak dapat memulai komentar halaman",
+    "description": "Runtime interface message page_comments.status_start_failed"
   },
   "runtime_page_comments_tray_button": {
     "message": "Komentar · {count}",
@@ -5328,7 +5420,7 @@
     "description": "Runtime interface message ui.add.a.site.like.facebook.com"
   },
   "runtime_ui_add_comments_to_message": {
-    "message": "Add comments to message",
+    "message": "Tambahkan komentar ke pesan",
     "description": "Runtime interface message ui.add.comments.to.message"
   },
   "runtime_ui_add_instructions_after_the_slash_command_before_sending": {
@@ -5780,7 +5872,7 @@
     "description": "Runtime interface message ui.cancel"
   },
   "runtime_ui_cancel_selection": {
-    "message": "Cancel selection",
+    "message": "Batalkan pilihan",
     "description": "Runtime interface message ui.cancel.selection"
   },
   "runtime_ui_canonical_hermes_history_model_selection_tools_and_generated_me_c7aacd25": {
@@ -5952,7 +6044,7 @@
     "description": "Runtime interface message ui.clear"
   },
   "runtime_ui_clear_comments": {
-    "message": "Clear comments",
+    "message": "Hapus komentar",
     "description": "Runtime interface message ui.clear.comments"
   },
   "runtime_ui_clear_picked_element": {
@@ -6060,7 +6152,7 @@
     "description": "Runtime interface message ui.commands.760ac2f0"
   },
   "runtime_ui_comment_capture_unavailable": {
-    "message": "Screenshot unavailable",
+    "message": "Tangkapan layar tidak tersedia",
     "description": "Runtime interface message ui.comment.capture.unavailable"
   },
   "runtime_ui_comment_count": {
@@ -6068,15 +6160,15 @@
     "description": "Runtime interface message ui.comment.count"
   },
   "runtime_ui_comment_iframe_unsupported": {
-    "message": "Comments inside cross-origin iframes are not supported",
+    "message": "Komentar di dalam iframe lintas origin tidak didukung",
     "description": "Runtime interface message ui.comment.iframe.unsupported"
   },
   "runtime_ui_comment_note_placeholder": {
-    "message": "Write a comment about this target",
+    "message": "Tulis komentar tentang target ini",
     "description": "Runtime interface message ui.comment.note.placeholder"
   },
   "runtime_ui_comment_on_page": {
-    "message": "Comment on page",
+    "message": "Komentari halaman",
     "description": "Runtime interface message ui.comment.on.page"
   },
   "runtime_ui_comment_page_changed": {
@@ -6688,7 +6780,7 @@
     "description": "Runtime interface message ui.dialog"
   },
   "runtime_ui_discard_comment": {
-    "message": "Discard",
+    "message": "Buang",
     "description": "Runtime interface message ui.discard.comment"
   },
   "runtime_ui_discovered_hermes_agents": {
@@ -8192,7 +8284,7 @@
     "description": "Runtime interface message ui.page_context_skipped"
   },
   "runtime_ui_page_comments": {
-    "message": "Page comments",
+    "message": "Komentar halaman",
     "description": "Runtime interface message ui.page.comments"
   },
   "runtime_ui_page_context": {
@@ -8416,7 +8508,7 @@
     "description": "Runtime interface message ui.queue"
   },
   "runtime_ui_queue_comments": {
-    "message": "Queue comments",
+    "message": "Antrekan komentar",
     "description": "Runtime interface message ui.queue.comments"
   },
   "runtime_ui_queued": {
@@ -8796,7 +8888,7 @@
     "description": "Runtime interface message ui.save"
   },
   "runtime_ui_save_comment": {
-    "message": "Save comment",
+    "message": "Simpan komentar",
     "description": "Runtime interface message ui.save.comment"
   },
   "runtime_ui_save_settings": {
@@ -8872,7 +8964,7 @@
     "description": "Runtime interface message ui.select.area"
   },
   "runtime_ui_select_element": {
-    "message": "Element",
+    "message": "Elemen",
     "description": "Runtime interface message ui.select.element"
   },
   "runtime_ui_select_model": {
@@ -8900,7 +8992,7 @@
     "description": "Runtime interface message ui.send"
   },
   "runtime_ui_send_comments": {
-    "message": "Send comments",
+    "message": "Kirim komentar",
     "description": "Runtime interface message ui.send.comments"
   },
   "runtime_ui_send_it_when_the_current_hermes_run_finishes": {

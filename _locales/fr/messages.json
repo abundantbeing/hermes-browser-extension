@@ -3807,6 +3807,10 @@
     "message": "Tous les commentaires de la page ont été effacés.",
     "description": "Runtime interface message page_comments.cleared"
   },
+  "runtime_page_comments_count": {
+    "message": "{count} commentaires de page",
+    "description": "Runtime interface message page_comments.count"
+  },
   "runtime_page_comments_done_title": {
     "message": "Fermer le mode commentaire (Échap)",
     "description": "Runtime interface message page_comments.done_title"
@@ -3910,6 +3914,94 @@
   "runtime_page_comments_show_on_page": {
     "message": "Afficher le commentaire {n} sur la page",
     "description": "Runtime interface message page_comments.show_on_page"
+  },
+  "runtime_page_comments_status_attached_next": {
+    "message": "Joint au contexte du prochain message.",
+    "description": "Runtime interface message page_comments.status_attached_next"
+  },
+  "runtime_page_comments_status_cancelled": {
+    "message": "Annulé.",
+    "description": "Runtime interface message page_comments.status_cancelled"
+  },
+  "runtime_page_comments_status_cancelled_title": {
+    "message": "Commentaires de page annulés",
+    "description": "Runtime interface message page_comments.status_cancelled_title"
+  },
+  "runtime_page_comments_status_click_again": {
+    "message": "Cliquez à nouveau sur Commenter la page pour choisir un autre élément.",
+    "description": "Runtime interface message page_comments.status_click_again"
+  },
+  "runtime_page_comments_status_click_another": {
+    "message": "Cliquez sur un autre élément ou envoyez les commentaires depuis la zone de saisie.",
+    "description": "Runtime interface message page_comments.status_click_another"
+  },
+  "runtime_page_comments_status_click_element": {
+    "message": "Cliquez sur un élément, puis écrivez un commentaire.",
+    "description": "Runtime interface message page_comments.status_click_element"
+  },
+  "runtime_page_comments_status_click_element_esc": {
+    "message": "Cliquez sur un élément, puis écrivez un commentaire. Échap annule.",
+    "description": "Runtime interface message page_comments.status_click_element_esc"
+  },
+  "runtime_page_comments_status_closed": {
+    "message": "Commentaires de page fermés",
+    "description": "Runtime interface message page_comments.status_closed"
+  },
+  "runtime_page_comments_status_comment_queued": {
+    "message": "Commentaire en file d’attente",
+    "description": "Runtime interface message page_comments.status_comment_queued"
+  },
+  "runtime_page_comments_status_comments_added": {
+    "message": "Commentaires ajoutés",
+    "description": "Runtime interface message page_comments.status_comments_added"
+  },
+  "runtime_page_comments_status_comments_queued": {
+    "message": "Commentaires en file d’attente",
+    "description": "Runtime interface message page_comments.status_comments_queued"
+  },
+  "runtime_page_comments_status_drag_region": {
+    "message": "Faites glisser une zone, puis écrivez un commentaire.",
+    "description": "Runtime interface message page_comments.status_drag_region"
+  },
+  "runtime_page_comments_status_enable_context": {
+    "message": "Activez le contexte du navigateur avant de commenter la page.",
+    "description": "Runtime interface message page_comments.status_enable_context"
+  },
+  "runtime_page_comments_status_failed": {
+    "message": "Échec des commentaires de page",
+    "description": "Runtime interface message page_comments.status_failed"
+  },
+  "runtime_page_comments_status_not_available": {
+    "message": "Les commentaires de page ne sont pas disponibles sur cette URL.",
+    "description": "Runtime interface message page_comments.status_not_available"
+  },
+  "runtime_page_comments_status_picker_failed": {
+    "message": "Impossible de lancer le sélecteur d’éléments",
+    "description": "Runtime interface message page_comments.status_picker_failed"
+  },
+  "runtime_page_comments_status_queued_in_composer": {
+    "message": "Les commentaires en attente sont toujours dans la zone de saisie.",
+    "description": "Runtime interface message page_comments.status_queued_in_composer"
+  },
+  "runtime_page_comments_status_review_composer": {
+    "message": "Vérifiez la zone de saisie, puis envoyez quand vous êtes prêt.",
+    "description": "Runtime interface message page_comments.status_review_composer"
+  },
+  "runtime_page_comments_status_saved_in_queue": {
+    "message": "Les commentaires enregistrés sont toujours dans la file d’attente.",
+    "description": "Runtime interface message page_comments.status_saved_in_queue"
+  },
+  "runtime_page_comments_status_selection_cancelled": {
+    "message": "Sélection annulée.",
+    "description": "Runtime interface message page_comments.status_selection_cancelled"
+  },
+  "runtime_page_comments_status_send_after_turn": {
+    "message": "Hermes les enverra à la fin du tour en cours.",
+    "description": "Runtime interface message page_comments.status_send_after_turn"
+  },
+  "runtime_page_comments_status_start_failed": {
+    "message": "Impossible de lancer les commentaires de page",
+    "description": "Runtime interface message page_comments.status_start_failed"
   },
   "runtime_page_comments_tray_button": {
     "message": "Commentaires · {count}",
@@ -5328,7 +5420,7 @@
     "description": "Runtime interface message ui.add.a.site.like.facebook.com"
   },
   "runtime_ui_add_comments_to_message": {
-    "message": "Add comments to message",
+    "message": "Ajouter les commentaires au message",
     "description": "Runtime interface message ui.add.comments.to.message"
   },
   "runtime_ui_add_instructions_after_the_slash_command_before_sending": {
@@ -5780,7 +5872,7 @@
     "description": "Runtime interface message ui.cancel"
   },
   "runtime_ui_cancel_selection": {
-    "message": "Cancel selection",
+    "message": "Annuler la sélection",
     "description": "Runtime interface message ui.cancel.selection"
   },
   "runtime_ui_canonical_hermes_history_model_selection_tools_and_generated_me_c7aacd25": {
@@ -5952,7 +6044,7 @@
     "description": "Runtime interface message ui.clear"
   },
   "runtime_ui_clear_comments": {
-    "message": "Clear comments",
+    "message": "Effacer les commentaires",
     "description": "Runtime interface message ui.clear.comments"
   },
   "runtime_ui_clear_picked_element": {
@@ -6060,7 +6152,7 @@
     "description": "Runtime interface message ui.commands.760ac2f0"
   },
   "runtime_ui_comment_capture_unavailable": {
-    "message": "Screenshot unavailable",
+    "message": "Capture d’écran indisponible",
     "description": "Runtime interface message ui.comment.capture.unavailable"
   },
   "runtime_ui_comment_count": {
@@ -6068,15 +6160,15 @@
     "description": "Runtime interface message ui.comment.count"
   },
   "runtime_ui_comment_iframe_unsupported": {
-    "message": "Comments inside cross-origin iframes are not supported",
+    "message": "Les commentaires dans les iframes d’une autre origine ne sont pas pris en charge",
     "description": "Runtime interface message ui.comment.iframe.unsupported"
   },
   "runtime_ui_comment_note_placeholder": {
-    "message": "Write a comment about this target",
+    "message": "Écrivez un commentaire sur cette cible",
     "description": "Runtime interface message ui.comment.note.placeholder"
   },
   "runtime_ui_comment_on_page": {
-    "message": "Comment on page",
+    "message": "Commenter la page",
     "description": "Runtime interface message ui.comment.on.page"
   },
   "runtime_ui_comment_page_changed": {
@@ -6688,7 +6780,7 @@
     "description": "Runtime interface message ui.dialog"
   },
   "runtime_ui_discard_comment": {
-    "message": "Discard",
+    "message": "Ignorer",
     "description": "Runtime interface message ui.discard.comment"
   },
   "runtime_ui_discovered_hermes_agents": {
@@ -8192,7 +8284,7 @@
     "description": "Runtime interface message ui.page_context_skipped"
   },
   "runtime_ui_page_comments": {
-    "message": "Page comments",
+    "message": "Commentaires de page",
     "description": "Runtime interface message ui.page.comments"
   },
   "runtime_ui_page_context": {
@@ -8416,7 +8508,7 @@
     "description": "Runtime interface message ui.queue"
   },
   "runtime_ui_queue_comments": {
-    "message": "Queue comments",
+    "message": "Mettre les commentaires en file d’attente",
     "description": "Runtime interface message ui.queue.comments"
   },
   "runtime_ui_queued": {
@@ -8796,7 +8888,7 @@
     "description": "Runtime interface message ui.save"
   },
   "runtime_ui_save_comment": {
-    "message": "Save comment",
+    "message": "Enregistrer le commentaire",
     "description": "Runtime interface message ui.save.comment"
   },
   "runtime_ui_save_settings": {
@@ -8868,11 +8960,11 @@
     "description": "Runtime interface message ui.select"
   },
   "runtime_ui_select_area": {
-    "message": "Area",
+    "message": "Zone",
     "description": "Runtime interface message ui.select.area"
   },
   "runtime_ui_select_element": {
-    "message": "Element",
+    "message": "Élément",
     "description": "Runtime interface message ui.select.element"
   },
   "runtime_ui_select_model": {
@@ -8900,7 +8992,7 @@
     "description": "Runtime interface message ui.send"
   },
   "runtime_ui_send_comments": {
-    "message": "Send comments",
+    "message": "Envoyer les commentaires",
     "description": "Runtime interface message ui.send.comments"
   },
   "runtime_ui_send_it_when_the_current_hermes_run_finishes": {
