@@ -11,7 +11,8 @@ test('the side panel retains original files and render Open/Download alongside e
     assert.match(source, /createUserFileAttachment\(file\)/);
     assert.match(source, /appendUserFileAttachments\(/);
     assert.match(source, /appendUserImageAttachments\(/);
-    assert.match(source, /openUserFileAttachment\(/);
+    assert.match(source, /openUserFilePreview\(/);
+    assert.match(source, /readUserFileAttachment\(item\)/);
     assert.match(source, /downloadUserFileAttachment\(/);
     assert.match(source, /restoreUserFileAttachments\(/);
     assert.match(source, /fileHistoryRestoreGeneration/);
