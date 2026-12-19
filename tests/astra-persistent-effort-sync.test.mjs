@@ -195,13 +195,14 @@ test('a model switch the gateway refuses leaves the options alone', async () => 
   assert.deepEqual(authority.sent, []);
 });
 
-function legacyDashboardWs(reasoning = 'persistent') {
+function legacyDashboardWs(reasoning = 'persistent', { keeps = true } = {}) {
   const socket = { reasoning, sent: [] };
   socket.client = {
     request: async (method, params) => {
+      if (method === 'config.get') return { value: socket.reasoning, display: 'show' };
       socket.sent.push({ method, ...params });
-      if (method === 'config.set' && params.key === 'reasoning') socket.reasoning = params.value;
-      return { key: params.key, value: params.value };
+      if (method === 'config.set' && params.key === 'reasoning' && keeps) socket.reasoning = params.value;
+      return {};
     },
   };
   return socket;
@@ -251,4 +252,27 @@ test('the REST model lock for Atlas keeps Persistent', async () => {
   await c.requestSessionModelLock(c.currentSelectedModel(), { sessionId: 'A' });
   const body = JSON.parse(apiCalls.find((call) => call.url === '/api/sessions/A/model').init.body);
   assert.equal(body.model_options.reasoning_effort, 'persistent');
+});
+
+test('on a dashboard socket without session authority, a write the session did not keep stays pending', async () => {
+  const dashboardWs = legacyDashboardWs('persistent', { keeps: false });
+  const { c, statuses } = harness({ model: atlas, dashboardWs });
+  c.applySelectedModel('orbit');
+  await delay(20);
+  assert.equal(dashboardWs.sent.length, 1);
+  assert.equal(statuses.at(-1).title, 'Hermes model options pending');
+});
+
+test('on a dashboard socket without session authority, a profile change while the write runs drops its result', async () => {
+  const dashboardWs = legacyDashboardWs('persistent');
+  const { c, statuses } = harness({ model: atlas, dashboardWs });
+  const request = dashboardWs.client.request;
+  dashboardWs.client.request = async (method, params) => {
+    const result = await request(method, params);
+    if (method === 'config.set') c.settings.activeProfile = 'other';
+    return result;
+  };
+  c.applySelectedModel('orbit');
+  await delay(20);
+  assert.ok(statuses.every((status) => status.title !== 'Hermes model options confirmed'));
 });
