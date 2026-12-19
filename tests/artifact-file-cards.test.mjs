@@ -659,7 +659,7 @@ test('the side panel hydrates returned-file cards and keeps the honest chip fall
   assert.match(sidepanelSource, /if \(!element\?\.closest\?\.\('\.message\.user'\)\) void hydrateArtifactFileCards\(element\);/);
   assert.match(sidepanelSource, /await hydrateArtifactFileCards\(els\.messages\);/);
   // The three actions, on the one authenticated transport the panel already uses.
-  assert.match(sidepanelSource, /await probeArtifactFileSource\(filePath, \{ baseUrl, token \}\)/);
+  assert.match(sidepanelSource, /await probeArtifactFileSource\(filePath, \{ baseUrl, token, signal \}\)/);
   assert.match(sidepanelSource, /await resolveArtifactFileSource\(plan\.source, \{ baseUrl, token \}\)/);
   assert.match(sidepanelSource, /await revealArtifactOnComputer\(plan\.source,/);
   assert.doesNotMatch(sidepanelSource, /browserApi\.downloads\.open\(/);
@@ -733,4 +733,82 @@ test('the scan before a second path grows with the sentence, not with its square
 test('a stray full stop after the first path does not hide its card', () => {
   const sources = extractArtifactPaths('~/f.png .. it it and . see /home/x/a.pdf', { limit: 5 }).map((entry) => entry.source);
   assert.deepEqual(sources, ['~/f.png', '/home/x/a.pdf']);
+});
+
+function streamedResponse(chunks, { headers = {} } = {}) {
+  const log = { reads: 0, cancelled: 0, blobCalls: 0 };
+  const pending = chunks.map((chunk) => new Uint8Array(chunk));
+  const response = {
+    ok: true,
+    status: 200,
+    headers: { get: (name) => headers[name.toLowerCase()] ?? null },
+    blob: async () => { log.blobCalls += 1; return new Blob(pending); },
+    body: {
+      getReader: () => ({
+        read: async () => {
+          log.reads += 1;
+          return pending.length ? { done: false, value: pending.shift() } : { done: true, value: undefined };
+        },
+        cancel: async () => { log.cancelled += 1; },
+      }),
+      cancel: async () => { log.cancelled += 1; },
+    },
+  };
+  return { response, log };
+}
+
+test('resolveArtifactFileSource with a byte cap reads the stream and keeps a file under the cap', async () => {
+  const { response, log } = streamedResponse([[1, 2], [3, 4]], { headers: { 'content-type': 'video/mp4' } });
+  const result = await resolveArtifactFileSource(PDF_PATH, { baseUrl: BASE_URL, fetchImpl: async () => response, withUrl: false, maxBytes: 4 });
+  assert.equal(result.ok, true);
+  assert.equal(result.size, 4);
+  assert.equal(result.blob.type, 'video/mp4');
+  assert.deepEqual([...new Uint8Array(await result.blob.arrayBuffer())], [1, 2, 3, 4]);
+  assert.equal(log.blobCalls, 0);
+  assert.equal(log.cancelled, 0);
+});
+
+test('resolveArtifactFileSource with a byte cap stops reading as soon as the file passes it', async () => {
+  const { response, log } = streamedResponse([[1, 2, 3], [4, 5, 6], [7, 8, 9]]);
+  const result = await resolveArtifactFileSource(PDF_PATH, { baseUrl: BASE_URL, fetchImpl: async () => response, withUrl: false, maxBytes: 5 });
+  assert.deepEqual(result, { ok: false, reason: 'file-too-large' });
+  assert.equal(log.reads, 2);
+  assert.equal(log.cancelled, 1);
+  assert.equal(log.blobCalls, 0);
+});
+
+test('resolveArtifactFileSource with a byte cap refuses a declared size past it before reading', async () => {
+  const { response, log } = streamedResponse([[1]], { headers: { 'content-length': '6' } });
+  const result = await resolveArtifactFileSource(PDF_PATH, { baseUrl: BASE_URL, fetchImpl: async () => response, withUrl: false, maxBytes: 5 });
+  assert.deepEqual(result, { ok: false, reason: 'file-too-large' });
+  assert.equal(log.reads, 0);
+  assert.equal(log.cancelled, 1);
+  assert.equal(log.blobCalls, 0);
+});
+
+test('resolveArtifactFileSource with a byte cap never buffers a body it cannot read in pieces', async () => {
+  let blobCalls = 0;
+  const result = await resolveArtifactFileSource(PDF_PATH, {
+    baseUrl: BASE_URL,
+    fetchImpl: async () => ({ ok: true, status: 200, blob: async () => { blobCalls += 1; return new Blob(['x']); } }),
+    withUrl: false,
+    maxBytes: 5,
+  });
+  assert.deepEqual(result, { ok: false, reason: 'stream-unavailable' });
+  assert.equal(blobCalls, 0);
+});
+
+test('resolveArtifactFileSource with a byte cap reports a read stopped mid-stream as interrupted', async () => {
+  const response = {
+    ok: true,
+    status: 200,
+    body: {
+      getReader: () => ({
+        read: async () => { const error = new Error('stopped'); error.name = 'AbortError'; throw error; },
+        cancel: async () => {},
+      }),
+    },
+  };
+  const result = await resolveArtifactFileSource(PDF_PATH, { baseUrl: BASE_URL, fetchImpl: async () => response, maxBytes: 5 });
+  assert.deepEqual(result, { ok: false, reason: 'aborted' });
 });
