@@ -678,7 +678,7 @@ function renderPicker({ doc, state, controller, t }) {
           class: 'projects-picker-row projects-picker-up',
           'data-fk': 'picker-up',
           onClick: () => controller.pickerNavigate(parentPath(picker.path)),
-        }, h(doc, 'span', { 'aria-hidden': 'true', class: 'projects-picker-glyph', text: '↑' }), h(doc, 'span', { text: t('projects.picker.up') }))));
+        }, h(doc, 'span', { 'aria-hidden': 'true', class: 'projects-picker-glyph' }, pixelUiIcon(doc, 'arrow-up')), h(doc, 'span', { text: t('projects.picker.up') }))));
     }
     for (const folder of shown) {
       rows.push(h(doc, 'li', {},
