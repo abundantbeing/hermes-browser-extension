@@ -107,7 +107,7 @@ export function videoReferencesInText(text = '') {
 
 function decodedPath(value) {
   try {
-    return decodeURIComponent(value);
+    return decodeURIComponent(String(value).replace(/%(2f|5c|3f|23)/gi, (_, hex) => `%25${hex.toUpperCase()}`));
   } catch {
     return value;
   }
@@ -121,8 +121,22 @@ export function videoSourceKey(value = '') {
   else if (/%[0-9a-f]{2}/i.test(path)) path = decodedPath(path);
   const windows = /^(?:[a-z]:[\\/]|\\\\)/i.test(path) || (path.startsWith('~') && path.includes('\\'));
   if (windows) path = path.replace(/\\/g, '/');
-  path = path.replace(/^(?:\/home\/[^/]+|\/Users\/[^/]+|\/root|[a-z]:\/users\/[^/]+)(?=\/)/i, '~');
   return windows ? path.toLowerCase() : path;
+}
+
+function homeRelativeKey(key) {
+  const home = key.match(/^(?:\/home\/[^/]+|\/Users\/[^/]+|\/root|[a-z]:\/users\/[^/]+)(?=\/)/i);
+  return home ? `~${key.slice(home[0].length)}` : '';
+}
+
+export function sameVideoSource(a = '', b = '') {
+  const left = videoSourceKey(a);
+  const right = videoSourceKey(b);
+  if (!left || !right) return false;
+  if (left === right) return true;
+  if (left.startsWith('~/')) return homeRelativeKey(right) === left;
+  if (right.startsWith('~/')) return homeRelativeKey(left) === right;
+  return false;
 }
 
 async function readCappedVideoBody(response, maxBytes, type) {
