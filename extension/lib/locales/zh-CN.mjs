@@ -1,6 +1,7 @@
 export default Object.freeze({
   "browser_control.socket_refused_detail": "Control 连接在打开之前就已关闭（代码 1006）。可能的原因之一：Hermes 拒绝了 Control 连接。请将此扩展的 origin 添加到 Hermes 的 .env 中的 API_SERVER_CORS_ORIGINS,然后重启网关。更改设置前，请先查看网关日志。Settings > About & Diagnostics > Copy Diagnostics 会列出该 origin。",
   "browser_control.plugin_store_detail": "Hermes 插件无法打开此 Hermes 的会话存储，因此 Hermes Control 无法连接。可能的原因之一：在 Hermes 0.23.5 或更高版本上使用了 0.4.1 或更早版本的插件（即 Hermes 插件目录安装的版本）。请在 Hermes 所在的机器上运行 hermes plugins list；如果显示 0.4.1，请先用 hermes plugins remove hermes-browser-extension 删除插件目录安装的副本，再用 hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable 从此扩展的代码仓库安装，然后重启网关。否则请查看网关日志。",
+  "browser_control.plugin_store_profile_detail": "Hermes 插件无法打开此 Hermes 的会话存储，因此 Hermes Control 无法连接。可能的原因之一：在 Hermes 0.23.5 或更高版本上使用了 0.4.1 或更早版本的插件（即 Hermes 插件目录安装的版本）。请在 Hermes 所在的机器上运行 hermes plugins list --profile {profile}；如果显示 0.4.1，请先用 hermes plugins remove hermes-browser-extension --profile {profile} 删除插件目录安装的副本，再用 hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile} 从此扩展的代码仓库安装，然后重启网关。否则请查看网关日志。",
   "browser_control.background_label": "后台任务标签页",
   "browser_control.active_tabs_label": "前台任务标签页",
   "browser_control.active_tabs_help": "后台标签页的替代方案。你批准指定标签页后，任务标签页会在前台打开，Hermes 可以切换到它们。若要让后台任务标签页留在后台，请关闭此选项。",
