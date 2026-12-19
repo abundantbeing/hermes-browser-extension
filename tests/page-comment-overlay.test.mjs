@@ -397,3 +397,19 @@ test('the toolbar speaks the panel language and labels every control', () => {
   assert.ok(ctx.q('[role="status"][aria-live="polite"]'));
   assert.ok(ctx.qa('svg[data-icon]').length >= 4, 'controls carry pixel icons');
 });
+
+test('a click on the page while the list is open only closes the list', () => {
+  const ctx = setup();
+  const buttons = [...ctx.document.querySelectorAll('.buy')];
+  buttons.forEach((button, index) => ctx.place(button, { left: 100 + index * 100, top: 300, width: 80, height: 30 }));
+  ctx.controller.start({ sessionId: 's1', mode: PAGE_COMMENT_MODES.PICK });
+  ctx.click(buttons[0], 110, 310);
+  ctx.q('[aria-controls="hermes-page-comments-list"]').onclick();
+  assert.equal(ctx.q('.drawer').hidden, false);
+  assert.equal(ctx.q('.box').style.display, 'none');
+  ctx.click(buttons[1], 210, 310);
+  assert.equal(ctx.q('.drawer').hidden, true);
+  assert.equal(ctx.pinEvents().length, 1);
+  ctx.click(buttons[1], 210, 310);
+  assert.equal(ctx.pinEvents().length, 2);
+});
