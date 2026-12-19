@@ -1,4 +1,3 @@
-.startup-wing,
 .startup-rail { display: none; }
 
 html[data-panel-style="new"] .startup-screen { padding: 40px 32px 92px; }
@@ -70,68 +69,7 @@ html[data-panel-style="new"] .startup-rail {
 .startup-rail-step[data-state="failed"] .startup-rail-mark { border-color: var(--startup-error); background: var(--startup-error); }
 @keyframes startup-rail-blink { 50% { opacity: 0.35; } }
 
-html[data-panel-style="new"][data-loading-style="wing"] .startup-brand-icon { display: none; }
-html[data-panel-style="new"][data-loading-style="wing"] .startup-wing {
-  position: relative;
-  display: block;
-  width: 228px;
-  height: 128px;
-}
-.startup-wing-mark,
-.startup-wing-trail {
-  position: absolute;
-  left: 34px;
-  top: 26px;
-  width: 176px;
-  height: 78px;
-  -webkit-mask: url("../assets/img/hermes-wing-mark.svg") left center / contain no-repeat;
-  mask: url("../assets/img/hermes-wing-mark.svg") left center / contain no-repeat;
-  transform-origin: 18% 70%;
-}
-.startup-wing-mark {
-  z-index: 1;
-  background: var(--hermes-brand-mark, var(--startup-fg));
-  animation: startup-wing-fly 2.2s ease-in-out infinite;
-}
-html[data-hermes-mode="light"] .startup-wing-mark { background: var(--startup-fg); }
-.startup-wing-trail {
-  background: repeating-conic-gradient(var(--startup-line) 0 25%, transparent 0 50%) 0 0 / 4px 4px;
-  image-rendering: pixelated;
-  opacity: calc(0.78 - var(--trail, 1) * 0.2);
-  translate: calc(var(--trail, 1) * -15px) calc(var(--trail, 1) * 7px);
-  animation: startup-wing-fly 2.2s ease-in-out infinite, startup-wing-shimmer 1.1s steps(3, jump-none) infinite;
-  animation-delay: calc(var(--trail, 1) * 110ms), calc(var(--trail, 1) * 140ms);
-}
-.startup-screen.is-ready .startup-wing-mark { animation: startup-wing-land 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) 1 both; }
-.startup-screen.is-ready .startup-wing-trail { animation: startup-wing-trail-out 0.9s ease-out 1 both; }
-.startup-screen:is(.is-error, .is-setup) .startup-wing-mark,
-.startup-screen:is(.is-error, .is-setup) .startup-wing-trail { animation-play-state: paused; }
-.startup-screen:is(.is-error, .is-setup) .startup-wing-trail { opacity: 0.18; }
-.startup-screen.is-error .startup-wing-trail { background: repeating-conic-gradient(var(--startup-error) 0 25%, transparent 0 50%) 0 0 / 4px 4px; }
-
-@keyframes startup-wing-fly {
-  0%, 100% { transform: translateY(0) rotate(0deg) scaleY(1); }
-  22% { transform: translateY(-7px) rotate(-9deg) scaleY(0.74); }
-  48% { transform: translateY(-2px) rotate(4deg) scaleY(1.08); }
-  72% { transform: translateY(-6px) rotate(-5deg) scaleY(0.86); }
-}
-@keyframes startup-wing-shimmer {
-  50% { background-position: 2px 0; }
-}
-@keyframes startup-wing-land {
-  0% { transform: translateY(-6px) rotate(-8deg) scaleY(0.8); }
-  45% { transform: translateY(-9px) rotate(5deg) scaleY(1.1); }
-  100% { transform: none; }
-}
-@keyframes startup-wing-trail-out {
-  to { opacity: 0; translate: calc(var(--trail, 1) * -30px) calc(var(--trail, 1) * 14px); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .startup-rail-step[data-state="active"] .startup-rail-mark,
-  .startup-wing-mark,
-  .startup-wing-trail,
-  .startup-screen.is-ready .startup-wing-mark,
-  .startup-screen.is-ready .startup-wing-trail { animation: none; }
+  .startup-rail-step[data-state="active"] .startup-rail-mark { animation: none; }
   .startup-rail-step { transition: none; }
 }

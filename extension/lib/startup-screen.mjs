@@ -5,7 +5,7 @@
 
 import { startupDockTip } from './connection-test-result.mjs';
 import { createLogoVeil } from './startup-logo-veil.mjs';
-import { createStartupWing, renderStartupRail } from './startup-look.mjs';
+import { renderStartupRail } from './startup-look.mjs';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const GREEK = ['Α', 'Β', 'Γ', 'Δ', 'Ε', 'Ζ', 'Η', 'Θ', 'Ι', 'Κ', 'Λ', 'Μ', 'Ν', 'Ξ', 'Ο', 'Π'];
@@ -237,7 +237,6 @@ export function createStartupScreen({ root, meander, count, state, label, detail
   svgEl('text', { x: 170, y: 262, 'text-anchor': 'middle', textLength: 344, lengthAdjust: 'spacingAndGlyphs' }, back).textContent = 'HERMES';
   root.prepend(back);
   const veil = createLogoVeil(root.querySelector('.startup-brand-icon'));
-  root.querySelector('.startup-brand-lockup')?.append(createStartupWing(doc));
   const rail = doc.createElement('ol');
   rail.className = 'startup-rail';
   rail.setAttribute('aria-hidden', 'true');
