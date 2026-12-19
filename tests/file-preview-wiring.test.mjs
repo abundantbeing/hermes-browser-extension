@@ -124,6 +124,19 @@ test('an attached file whose original is gone shows its saved excerpt, with no w
   assert.equal(loaded.notice, 'translated:attachments.file_unavailable');
 });
 
+test('a large attached file whose original is gone is marked as showing its saved excerpt, so no size check hides it', async () => {
+  const { context, sheets } = previewHarness();
+  await context.openUserFilePreview({ name: 'notes.txt', isText: true, text: 'the saved part', size: 30 * 1024 * 1024 });
+  assert.equal(sheets[0].options.size, 30 * 1024 * 1024);
+  assert.equal(sheets[0].prepared.excerpt, true);
+});
+
+test('an attached file still on this device is not marked as an excerpt', async () => {
+  const { context, sheets } = previewHarness({ blob: new Blob(['hi']) });
+  await context.openUserFilePreview({ name: 'notes.txt', isText: true, text: 'the saved part', size: 30 * 1024 * 1024 });
+  assert.equal(sheets[0].prepared.excerpt, false);
+});
+
 test('an attached file with no original and no excerpt says it is unavailable', async () => {
   const { context, sheets } = previewHarness();
   await context.openUserFilePreview({ name: 'photo.png' });

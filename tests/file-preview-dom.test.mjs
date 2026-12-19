@@ -201,6 +201,24 @@ test('a size check that finds the file too large stops before the file is read',
   assert.match(preview.element.querySelector('.file-preview-status').textContent, /too large/);
 });
 
+test('a saved excerpt of a file too large to preview still shows, with its notice', async () => {
+  const dom = new JSDOM('<!doctype html><html><body></body></html>');
+  globalThis.Blob = dom.window.Blob;
+  let loads = 0;
+  const preview = createFilePreview({
+    documentRef: dom.window.document,
+    plan: artifactActionPlan('/home/example/notes.txt', { readable: true }),
+    size: 30 * 1024 * 1024,
+    prepare: async () => ({ mode: 'text', excerpt: true, actions: {} }),
+    load: async () => { loads += 1; return { blob: new dom.window.Blob(['the saved part']), notice: 'The original file is no longer on this device.' }; },
+  });
+  dom.window.document.body.append(preview.element);
+  assert.equal(await preview.ready, 'ready');
+  assert.equal(loads, 1);
+  assert.equal(preview.element.querySelector('.file-preview-text').textContent, 'the saved part');
+  assert.equal(preview.element.querySelector('.file-preview-note').textContent, 'The original file is no longer on this device.');
+});
+
 test('closing the sheet during the size check never reads the file', async () => {
   const dom = new JSDOM('<!doctype html><html><body></body></html>');
   const check = deferred();
