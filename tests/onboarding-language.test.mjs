@@ -58,8 +58,8 @@ function mount({ language = { current: 'en', selected: 'ar' }, direction = 'ltr'
   return { document, window, host, flow, state, calls };
 }
 
-test('setup begins with the language step, ahead of theme, and Connect stays last', () => {
-  assert.deepEqual(ONBOARDING_STEPS, ['language', 'theme', 'font', 'style', 'layout', 'connect']);
+test('setup begins with the language step, ahead of the look and theme, and Connect stays last', () => {
+  assert.deepEqual(ONBOARDING_STEPS, ['language', 'look', 'theme', 'font', 'style', 'layout', 'connect']);
   const { flow } = mount();
   flow.open();
   assert.equal(flow.step, 'language', 'the default first step');
@@ -236,9 +236,9 @@ test('leaving the step (Next, Back, finishing) tells the host, so a suggestion n
   next.flow.open();
   click(next.host.querySelector('[data-onboarding-next]'), next.window);
   assert.deepEqual(next.calls, [['leave', 'language']]);
-  assert.equal(next.flow.step, 'theme');
+  assert.equal(next.flow.step, 'look');
   click(next.host.querySelector('[data-onboarding-back]'), next.window);
-  assert.deepEqual(next.calls, [['leave', 'language'], ['leave', 'theme']]);
+  assert.deepEqual(next.calls, [['leave', 'language'], ['leave', 'look']]);
   assert.equal(next.flow.step, 'language');
   const skip = mount();
   skip.flow.open();
@@ -258,10 +258,10 @@ test('a new language redraws the shell too, and the step count reads in it', () 
   assert.equal(flow.step, 'language', 'the redraw keeps the step');
 });
 
-test('a six-step count: progress dots and "step X of N"', () => {
+test('a seven-step count: progress dots and "step X of N"', () => {
   const { host, flow, window } = mount();
   flow.open();
-  assert.equal(host.querySelectorAll('.onboarding-progress i').length, 6);
+  assert.equal(host.querySelectorAll('.onboarding-progress i').length, 7);
   click(host.querySelector('[data-onboarding-next]'), window);
   assert.equal(host.querySelectorAll('.onboarding-progress i.done').length, 1);
   assert.equal(host.querySelector('.onboarding-progress i.active'), host.querySelectorAll('.onboarding-progress i')[1]);
@@ -367,7 +367,7 @@ test('setup opens at the language step; first run suggests, a rerun or a stored 
   assert.match(open, /\{ step = 'language', includeConnect = !isConnected\(\), rerun = false, welcome = false \} = \{\}/);
   assert.match(open, /\(rerun \|\| explicitLocaleStored\)\s*\? \{ suggested: getLocale\(\), picked: '', suggestionActive: false \}\s*: \{ suggested: browserLanguageSuggestion\(\), picked: '', suggestionActive: true \}/);
   assert.match(js, /els\.rerunOnboardingButton\?\.addEventListener\('click', \(\) => \{\s*closeSettingsDialog\(\);\s*openOnboarding\(\{ rerun: true \}\);/);
-  assert.match(js, /onSelectLanguage: \(locale\) => chooseOnboardingLanguage\(locale\),\s*onLeaveStep: \(step\) => \{ if \(step === 'language'\) keepSuggestedOnboardingLanguage\(\); \}/);
+  assert.match(js, /onSelectLanguage: \(locale\) => chooseOnboardingLanguage\(locale\),[\s\S]{0,140}onLeaveStep: \(step\) => \{\s*if \(step === 'language'\) keepSuggestedOnboardingLanguage\(\);/);
   assert.match(js, /languages: SUPPORTED_LOCALES,/, 'the registry, not a second list');
   assert.match(js, /explicitLocaleStored = typeof stored\[LOCALE_STORAGE_KEY\] === 'string'/);
   const maybe = fn('maybeOpenOnboarding');
