@@ -327,6 +327,70 @@
     "message": "Opnieuw proberen",
     "description": "Runtime interface message addconn.try_again"
   },
+  "runtime_agent_menu_back": {
+    "message": "Terug naar agents",
+    "description": "Runtime interface message agent_menu.back"
+  },
+  "runtime_agent_menu_bot_chat": {
+    "message": "Botchat",
+    "description": "Runtime interface message agent_menu.bot_chat"
+  },
+  "runtime_agent_menu_bot_chat_hint": {
+    "message": "De eigen chat van deze agent",
+    "description": "Runtime interface message agent_menu.bot_chat_hint"
+  },
+  "runtime_agent_menu_close": {
+    "message": "Sluiten",
+    "description": "Runtime interface message agent_menu.close"
+  },
+  "runtime_agent_menu_connected": {
+    "message": "Verbonden",
+    "description": "Runtime interface message agent_menu.connected"
+  },
+  "runtime_agent_menu_hint": {
+    "message": "Kies een agent uit een van je Hermes-verbindingen",
+    "description": "Runtime interface message agent_menu.hint"
+  },
+  "runtime_agent_menu_loading": {
+    "message": "Agents laden…",
+    "description": "Runtime interface message agent_menu.loading"
+  },
+  "runtime_agent_menu_none": {
+    "message": "Nog geen agents.",
+    "description": "Runtime interface message agent_menu.none"
+  },
+  "runtime_agent_menu_regular": {
+    "message": "Gewone sessie",
+    "description": "Runtime interface message agent_menu.regular"
+  },
+  "runtime_agent_menu_regular_hint": {
+    "message": "Een nieuwe chat met deze agent",
+    "description": "Runtime interface message agent_menu.regular_hint"
+  },
+  "runtime_agent_menu_search": {
+    "message": "Agents zoeken",
+    "description": "Runtime interface message agent_menu.search"
+  },
+  "runtime_agent_menu_switch": {
+    "message": "Verbinding wisselen",
+    "description": "Runtime interface message agent_menu.switch"
+  },
+  "runtime_agent_menu_switch_to_see": {
+    "message": "Schakel naar deze verbinding om de agents te zien.",
+    "description": "Runtime interface message agent_menu.switch_to_see"
+  },
+  "runtime_agent_menu_title": {
+    "message": "Agents",
+    "description": "Runtime interface message agent_menu.title"
+  },
+  "runtime_agent_menu_trigger": {
+    "message": "Kies een agent",
+    "description": "Runtime interface message agent_menu.trigger"
+  },
+  "runtime_agent_menu_unreachable": {
+    "message": "Deze Hermes is niet bereikbaar.",
+    "description": "Runtime interface message agent_menu.unreachable"
+  },
   "runtime_agent_theme_applied": {
     "message": "Theme created, validated, and applied",
     "description": "Runtime interface message agent_theme.applied"
@@ -558,6 +622,26 @@
   "runtime_assist_sites_listed": {
     "message": "{site} staat in de lijst",
     "description": "Runtime interface message assist.sites.listed"
+  },
+  "runtime_attach_tools_commands": {
+    "message": "Opdrachten",
+    "description": "Runtime interface message attach_tools.commands"
+  },
+  "runtime_attach_tools_heading": {
+    "message": "Gereedschap",
+    "description": "Runtime interface message attach_tools.heading"
+  },
+  "runtime_attach_tools_hermes_control": {
+    "message": "Hermes Control",
+    "description": "Runtime interface message attach_tools.hermes_control"
+  },
+  "runtime_attach_tools_new_thread": {
+    "message": "Nieuwe thread",
+    "description": "Runtime interface message attach_tools.new_thread"
+  },
+  "runtime_attach_tools_threads": {
+    "message": "Threads",
+    "description": "Runtime interface message attach_tools.threads"
   },
   "runtime_attachments_attachment_too_large": {
     "message": "Je kunt bestanden tot 25 MiB bijvoegen.",
@@ -3187,6 +3271,22 @@
     "message": "Niet-ondersteund archiefformaat",
     "description": "Runtime interface message marketplace.unsupported_archive"
   },
+  "runtime_new_look_body": {
+    "message": "Je gereedschap staat nu in het +-menu en de knop linksboven kiest je agent. Klassiek blijft één klik weg in Instellingen.",
+    "description": "Runtime interface message new_look.body"
+  },
+  "runtime_new_look_classic": {
+    "message": "Terug naar Klassiek",
+    "description": "Runtime interface message new_look.classic"
+  },
+  "runtime_new_look_keep": {
+    "message": "Nieuwe look houden",
+    "description": "Runtime interface message new_look.keep"
+  },
+  "runtime_new_look_title": {
+    "message": "Hermes heeft een nieuwe look",
+    "description": "Runtime interface message new_look.title"
+  },
   "runtime_onboarding_aria": {
     "message": "Hermes instellen",
     "description": "Runtime interface message onboarding.aria"
@@ -3342,6 +3442,22 @@
   "runtime_pairing_open_tab": {
     "message": "Openen in een tabblad",
     "description": "Runtime interface message pairing.open_tab"
+  },
+  "runtime_panel_style_classic": {
+    "message": "Klassiek",
+    "description": "Runtime interface message panel_style.classic"
+  },
+  "runtime_panel_style_detail": {
+    "message": "De nieuwe look of het klassieke paneel.",
+    "description": "Runtime interface message panel_style.detail"
+  },
+  "runtime_panel_style_label": {
+    "message": "Paneelstijl",
+    "description": "Runtime interface message panel_style.label"
+  },
+  "runtime_panel_style_new": {
+    "message": "Nieuwe look",
+    "description": "Runtime interface message panel_style.new"
   },
   "runtime_permissions_not_granted": {
     "message": "Microfoontoestemming is niet verleend.\n\n{error}\n\nKlik op Microfooninstellingen openen, stel Microfoon in op Toestaan voor Hermes Browser Extension, kom hier terug en probeer het opnieuw.",
@@ -4022,6 +4138,34 @@
   "runtime_read_aloud_route_none": {
     "message": "Geen",
     "description": "Runtime interface message read_aloud.route.none"
+  },
+  "runtime_reply_branch_failed": {
+    "message": "Kon deze chat niet vertakken.",
+    "description": "Runtime interface message reply.branch_failed"
+  },
+  "runtime_reply_branch_from_here": {
+    "message": "Chat vanaf hier vertakken",
+    "description": "Runtime interface message reply.branch_from_here"
+  },
+  "runtime_reply_branched": {
+    "message": "Een vertakking van deze chat is geopend.",
+    "description": "Runtime interface message reply.branched"
+  },
+  "runtime_reply_branching": {
+    "message": "Chat wordt vertakt…",
+    "description": "Runtime interface message reply.branching"
+  },
+  "runtime_reply_thought": {
+    "message": "Gedachte",
+    "description": "Runtime interface message reply.thought"
+  },
+  "runtime_reply_time_so_far": {
+    "message": "Tijd tot nu toe",
+    "description": "Runtime interface message reply.time_so_far"
+  },
+  "runtime_reply_time_taken": {
+    "message": "Benodigde tijd",
+    "description": "Runtime interface message reply.time_taken"
   },
   "runtime_responses_layout_bubbles": {
     "message": "Bubbels aan beide kanten",
