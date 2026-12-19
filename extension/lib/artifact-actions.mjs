@@ -212,7 +212,7 @@ export const ARTIFACT_ACTION_IDS = Object.freeze(['preview', 'open', 'open-on-co
 
 const ARTIFACT_ACTION_LABELS = Object.freeze({
   preview: 'Preview',
-  open: 'Open',
+  open: 'Open in new tab',
   'open-on-computer': 'Open on computer',
   save: 'Save',
 });
