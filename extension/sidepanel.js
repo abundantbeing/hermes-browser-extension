@@ -12,7 +12,7 @@ import {
   writePanelStyleHint,
 } from './lib/panel-style.mjs';
 import { holdFocusInside } from './lib/dialog-focus.mjs';
-import { createModalLayer } from './lib/modal-layer.mjs';
+import { createModalLayer, makeOutsideInert } from './lib/modal-layer.mjs';
 import {
   AGENT_PICK_STORAGE_KEY,
   agentMenuGroups,
@@ -32060,10 +32060,13 @@ async function setPanelStyle(style, { persist = true } = {}) {
 }
 
 let newLookIntroFocusHold = null;
+let restoreNewLookIntroBackground = null;
 
 function openNewLookIntro() {
   if (!els.newLookIntro) return;
   els.newLookIntro.hidden = false;
+  restoreNewLookIntroBackground?.();
+  restoreNewLookIntroBackground = makeOutsideInert(els.newLookIntro);
   newLookIntroFocusHold ||= holdFocusInside(document, els.newLookIntro, () => els.newLookKeepButton);
   newLookIntroFocusHold.start();
   els.newLookKeepButton?.focus();
@@ -32071,6 +32074,8 @@ function openNewLookIntro() {
 
 function closeNewLookIntro() {
   newLookIntroFocusHold?.stop();
+  restoreNewLookIntroBackground?.();
+  restoreNewLookIntroBackground = null;
   if (!els.newLookIntro || els.newLookIntro.hidden) return;
   els.newLookIntro.hidden = true;
   els.input?.focus?.({ preventScroll: true });
