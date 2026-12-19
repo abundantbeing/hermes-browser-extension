@@ -344,6 +344,7 @@ import { liveStateBadge, mergeLiveSignals } from './lib/session-live-state.mjs';
 import { createProjectsController } from './lib/projects-controller.mjs';
 import { renderProjectsPanel } from './lib/projects-panel.mjs';
 import { createHistorySheet } from './lib/history-sheet.mjs';
+import { ATTACHMENT_PIXEL_ICONS, commandPixelIcon, installPixelIconTips, pixelUiIcon, setPixelIconButton, setPixelIconLabel } from './lib/pixel-icon-button.mjs';
 import { chatContextFor, renderChatContextHeader } from './lib/chat-context-header.mjs';
 import { gatewayLabel } from './lib/agent-menu.mjs';
 import { SESSION_MENU_TABS, SESSION_MENU_TAB_KEY, normalizeSessionMenuTab } from './lib/projects-view.mjs';
@@ -1208,7 +1209,6 @@ const els = {
   createSessionButton: $('#createSessionButton'),
   refreshSessionsButton: $('#refreshSessionsButton'),
   sessionRefreshIcon: $('#sessionRefreshIcon'),
-  refreshSessionsLabel: $('#refreshSessionsLabel'),
   messages: $('#messages'),
   taskStack: $('#taskStack'),
   taskStackToggle: $('#taskStackToggle'),
@@ -7566,9 +7566,7 @@ function renderSideQuestionCard() {
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'side-question-close';
-    close.setAttribute('aria-label', translateUiText('Dismiss side question result'));
-    close.title = translateUiText('Dismiss');
-    close.textContent = '✕';
+    setPixelIconButton(close, { icon: 'close', label: translateUiText('Dismiss side question result') });
     close.addEventListener('click', () => dismissSideQuestionCard());
     head.append(label, meta, close);
     const question = document.createElement('p');
@@ -10413,8 +10411,12 @@ function formatBytes(bytes = 0) {
   return `${Math.round(value)} B`;
 }
 
+function withoutChipGlyph(label = '') {
+  return String(label).replace(/(^|\s)(?:📎|💬)\s*/gu, '$1').trim();
+}
+
 function attachmentIcon(kind = '') {
-  return ({ file: '📄', folder: '📁', image: '🖼', url: '🔗', text: '▤' })[kind] || '📎';
+  return pixelUiIcon(document, ATTACHMENT_PIXEL_ICONS[kind] || 'file');
 }
 
 function attachmentId(kind, label) {
@@ -10481,7 +10483,8 @@ function renderAttachments() {
       icon.src = attachment.dataUrl;
       icon.alt = '';
     } else {
-      icon.textContent = attachmentIcon(attachment.kind);
+      icon.className = 'attachment-pixel-icon';
+      icon.append(attachmentIcon(attachment.kind));
     }
 
     const label = document.createElement(attachment.kind === 'file' ? 'button' : 'span');
@@ -10493,8 +10496,7 @@ function renderAttachments() {
 
     const close = document.createElement('button');
     close.type = 'button';
-    close.setAttribute('aria-label', `Remove ${attachment.label}`);
-    close.textContent = '×';
+    setPixelIconButton(close, { icon: 'close', label: `${t('ui.remove')} ${attachment.label}` });
     close.addEventListener('click', () => removeAttachment(attachment.id));
 
     pill.append(icon, label, close);
@@ -11842,7 +11844,7 @@ function renderContextWindow(userText = els.input?.value || '') {
     // The composer's scope button already reads "Chat only"; the chip row
     // would only repeat it and eat vertical space.
     if (els.contextChip) els.contextChip.hidden = true;
-    els.contextChipLabel.textContent = translateUiText('💬 Chat only');
+    els.contextChipLabel.textContent = withoutChipGlyph(translateUiText('💬 Chat only'));
     els.contextChip.title = translateUiText('No browser tab, selected text, open tabs, metadata, transcript, or page text will be attached.');
     els.contextPreview.textContent = translateUiText('Chat only mode is active. Hermes will not read or attach browser context for this turn.');
   } else {
@@ -11852,7 +11854,7 @@ function renderContextWindow(userText = els.input?.value || '') {
       chip.label = translateUiText('Thread context off');
       chip.title = translateUiText('Page text is not shared. Enable Gmail thread context once in Settings.');
     }
-    els.contextChipLabel.textContent = translateUiText(chip.label);
+    els.contextChipLabel.textContent = withoutChipGlyph(translateUiText(chip.label));
     // DOM means the page's structure and text; explain it rather than echo the URL the user is already on.
     els.contextChip.title = (pc && !pc.restricted && pc.ok !== false && !pc.meta?.siteAdapter?.suppressed)
       ? translateUiText('DOM is the page content Hermes reads: the text and structure of the tab you are on. Click to preview exactly what gets sent with your message.')
@@ -12366,9 +12368,7 @@ function renderModelRefreshState() {
   const state = modelRefreshControlState({ refreshing: modelsRefreshing });
   if (els.refreshModelsButton) {
     els.refreshModelsButton.disabled = state.disabled;
-    els.refreshModelsButton.textContent = translateUiText(state.label);
-    els.refreshModelsButton.title = translateUiText(state.title);
-    els.refreshModelsButton.setAttribute('aria-label', translateUiText(state.title));
+    setPixelIconLabel(els.refreshModelsButton, translateUiText(state.title));
     els.refreshModelsButton.setAttribute('aria-busy', state.ariaBusy);
     els.refreshModelsButton.classList.toggle('model-refreshing', modelsRefreshing);
   }
@@ -13102,7 +13102,7 @@ function renderSkillSuggestions() {
     button.dataset.command = `/${cmd.name}`;
     const name = document.createElement('span');
     name.className = 'skill-option-name';
-    name.textContent = `${cmd.icon} ${cmd.name}`;
+    name.append(commandPixelIcon(document, cmd), document.createTextNode(` ${cmd.name}`));
     const command = document.createElement('span');
     command.className = 'skill-option-command';
     command.textContent = `/${cmd.name}`;
@@ -20281,11 +20281,8 @@ function renderSessionMenu(query = els.sessionSearchInput?.value || '') {
           const settingsButton = document.createElement('button');
           settingsButton.type = 'button';
           settingsButton.className = 'session-action-button';
-          settingsButton.textContent = t('ui.settings');
-          settingsButton.title = t('ui.group.settings');
-          settingsButton.setAttribute('aria-label', t('ui.group.settings'));
-          settingsButton.setAttribute('data-i18n', 'ui.settings');
-          settingsButton.setAttribute('data-i18n-title', 'ui.group.settings');
+          setPixelIconButton(settingsButton, { icon: 'settings-cog', label: t('ui.group.settings') });
+          settingsButton.setAttribute('data-i18n-tip', 'ui.group.settings');
           settingsButton.setAttribute('data-i18n-aria-label', 'ui.group.settings');
           settingsButton.addEventListener('click', (event) => {
             event.stopPropagation();
@@ -20295,9 +20292,7 @@ function renderSessionMenu(query = els.sessionSearchInput?.value || '') {
           const renameButton = document.createElement('button');
           renameButton.type = 'button';
           renameButton.className = 'session-action-button';
-          renameButton.textContent = translateUiText('Rename');
-          renameButton.title = translateUiText('Rename group room');
-          renameButton.setAttribute('aria-label', translateUiText('Rename group room'));
+          setPixelIconButton(renameButton, { icon: 'pencil', label: translateUiText('Rename group room') });
           renameButton.addEventListener('click', (event) => {
             event.stopPropagation();
             openSessionRenameEditor({ id: activeGroupProjection.id, title: activeGroupProjection.displayName });
@@ -20365,8 +20360,7 @@ function renderSessionMenu(query = els.sessionSearchInput?.value || '') {
       const copyButton = document.createElement('button');
       copyButton.type = 'button';
       copyButton.className = 'session-action-button';
-      copyButton.textContent = 'ID';
-      copyButton.title = translateUiText('Copy session ID');
+      setPixelIconButton(copyButton, { icon: 'copy', label: translateUiText('Copy session ID') });
       copyButton.setAttribute('aria-label', t('session.copy_id_for', { title: sessionDisplayName(session) }));
       copyButton.addEventListener('click', (event) => {
         event.stopPropagation();
@@ -20376,8 +20370,7 @@ function renderSessionMenu(query = els.sessionSearchInput?.value || '') {
       const renameButton = document.createElement('button');
       renameButton.type = 'button';
       renameButton.className = 'session-action-button';
-      renameButton.textContent = translateUiText('Rename');
-      renameButton.title = translateUiText('Rename session');
+      setPixelIconButton(renameButton, { icon: 'pencil', label: translateUiText('Rename session') });
       renameButton.setAttribute('aria-label', t('session.rename_named', { title: sessionDisplayName(session) }));
       renameButton.addEventListener('click', (event) => {
         event.stopPropagation();
@@ -20389,8 +20382,7 @@ function renderSessionMenu(query = els.sessionSearchInput?.value || '') {
         const moveButton = document.createElement('button');
         moveButton.type = 'button';
         moveButton.className = 'session-action-button';
-        moveButton.textContent = t('projects.move.action');
-        moveButton.title = t('projects.move.action_title');
+        setPixelIconButton(moveButton, { icon: 'folder', label: t('projects.move.action_title') });
         moveButton.setAttribute('aria-label', t('projects.move.action_for', { title: sessionDisplayName(session) }));
         moveButton.addEventListener('click', (event) => {
           event.stopPropagation();
@@ -20780,7 +20772,7 @@ async function refreshSessionsFromMenu() {
   els.refreshSessionsButton.disabled = true;
   els.refreshSessionsButton.classList.add('is-refreshing');
   els.refreshSessionsButton.setAttribute('aria-busy', 'true');
-  if (els.refreshSessionsLabel) els.refreshSessionsLabel.textContent = translateUiText('Refreshing Sessions…');
+  setPixelIconLabel(els.refreshSessionsButton, translateUiText('Refreshing Sessions…'));
   let outcome;
   try {
     outcome = await loadSessions();
@@ -20791,7 +20783,7 @@ async function refreshSessionsFromMenu() {
     els.refreshSessionsButton.disabled = false;
     els.refreshSessionsButton.classList.remove('is-refreshing');
     els.refreshSessionsButton.removeAttribute('aria-busy');
-    if (els.refreshSessionsLabel) els.refreshSessionsLabel.textContent = translateUiText('Refresh Sessions');
+    setPixelIconLabel(els.refreshSessionsButton, translateUiText('Refresh Sessions'));
   }
   showOperationToast(outcome?.ok
     ? { title: 'Sessions refreshed', detail: `${outcome.count} canonical session${outcome.count === 1 ? '' : 's'} ready.` }
@@ -25219,9 +25211,7 @@ function renderInlineAssistSites() {
     remove.type = 'button';
     remove.className = 'inline-assist-site-remove';
     remove.dataset.site = site;
-    remove.textContent = '×';
-    remove.title = translateUiText('Remove');
-    remove.setAttribute('aria-label', `${translateUiText('Remove')} ${name.textContent}`);
+    setPixelIconButton(remove, { icon: 'close', label: `${translateUiText('Remove')} ${name.textContent}` });
     row.append(remove);
     return row;
   }));
@@ -31932,7 +31922,7 @@ function bindEvents() {
       const name = String(els.newGroupNameInput?.value || 'a bot team').trim();
       const members = [...newGroupSelection];
       els.newGroupIconGenerate.disabled = true;
-    els.newGroupIconGenerate.textContent = 'Generating';
+    setPixelIconLabel(els.newGroupIconGenerate, t('bot_mode.picture_generating'));
     els.newGroupIconGenerate.classList.add('is-generating');
       void generateGroupRoomPicture(name, members).then((image) => {
         newGroupPendingImage = image;
@@ -31942,7 +31932,7 @@ function bindEvents() {
       }).finally(() => {
         if (els.newGroupIconGenerate) {
         els.newGroupIconGenerate.disabled = false;
-        els.newGroupIconGenerate.textContent = 'Generate';
+        setPixelIconLabel(els.newGroupIconGenerate, t('bot_mode.picture_generate'));
         els.newGroupIconGenerate.classList.remove('is-generating');
       }
       });
@@ -32336,8 +32326,7 @@ function bindEvents() {
   });
   if (els.explicitSiteCaptureDismiss) {
     const captureDismissLabel = translateUiText('Hide the Gmail capture button');
-    els.explicitSiteCaptureDismiss.setAttribute('aria-label', captureDismissLabel);
-    els.explicitSiteCaptureDismiss.title = captureDismissLabel;
+    setPixelIconLabel(els.explicitSiteCaptureDismiss, captureDismissLabel);
   }
   els.stopButton?.addEventListener('click', () => {
     if (activeGroupAbortController) {
@@ -33603,6 +33592,7 @@ subscribeLocale(() => {
 });
 mountOverlayScrollbars();
 await initI18n();
+installPixelIconTips(document);
 hbeBootEmit('panel:i18n-ready');
 bindEvents();
 bindAgentMenuAndPanelStyle();
