@@ -31860,7 +31860,7 @@ function hideAgentMenuChoice({ restoreFocus = false } = {}) {
 
 function flapAgentMenuWing() {
   const button = els.agentMenuButton;
-  if (!button || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
+  if (!button || currentPanelStyle === 'new' || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
   button.classList.remove('is-flapping');
   void button.offsetWidth;
   button.classList.add('is-flapping');
