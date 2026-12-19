@@ -172,3 +172,6 @@ html[data-panel-style="new"] .agent-menu-choice-button strong { text-transform: 
 html[data-panel-style="new"] .agent-menu-group-badge { border-radius: 999px; }
 html[data-panel-style="new"] .attach-menu button,
 html[data-panel-style="new"] .attach-tools button { border-radius: var(--look-radius-sm); width: calc(100% - 8px); margin-inline: 4px; }
+html[data-panel-style="new"] .attach-switch,
+html[data-panel-style="new"] .attach-switch i,
+html[data-panel-style="new"] .attach-menu-button.composer-plus.chat-only-on::after { border-radius: 999px; }

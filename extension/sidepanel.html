@@ -582,7 +582,14 @@
                 <span class="browser-control-launcher-indicator" aria-hidden="true"></span>
               <span class="attach-tool-label" data-i18n="attach_tools.hermes_control">Hermes Control</span></button>
               </div>
+              <hr class="attach-chat-only-rule" />
+              <button id="chatOnlyToggle" class="attach-chat-only" type="button" role="switch" aria-checked="false" aria-describedby="chatOnlyToggleHint" data-state-note="chatOnlyStateNote">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="message"><path d="M20 2H4v2h16zm0 14H6v2h14zm2-12h-2v12h2zM4 4H2v18h2zm2 14H4v2h2z"/></svg>
+                <span class="attach-chat-only-copy"><span class="attach-tool-label" data-i18n="ui.chat.only">Chat only</span><small id="chatOnlyToggleHint" data-i18n="attach_tools.chat_only_hint">Hermes won't read your tabs or this page</small></span>
+                <span class="attach-switch" aria-hidden="true"><i></i></span>
+              </button>
             </section>
+            <span id="chatOnlyStateNote" class="sr-only" hidden data-i18n="attach_tools.chat_only_on">Chat only is on</span>
             <section id="pageCommentTray" class="page-comment-tray" hidden>
               <div id="pageCommentTrayList"></div>
               <button id="pageCommentTraySend" type="button" data-i18n="ui.send.comments">Send comments</button>

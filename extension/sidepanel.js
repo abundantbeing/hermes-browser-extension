@@ -19,6 +19,7 @@ import {
   readAgentPick,
   rosterCacheFresh,
 } from './lib/agent-menu.mjs';
+import { chatOnlyToggleState, renderChatOnlyToggle } from './lib/chat-only-toggle.mjs';
 import {
   INLINE_ASSIST_AUTO_REPLACE_STORAGE_KEY,
   INLINE_ASSIST_HIDDEN_SITES_STORAGE_KEY,
@@ -1468,6 +1469,7 @@ const els = {
   editModelsButton: $('#editModelsButton'),
   contextBarButton: $('#contextBarButton'),
   attachMenuButton: $('#attachMenuButton'),
+  chatOnlyToggle: $('#chatOnlyToggle'),
   agentMenuButton: $('#agentMenuButton'),
   agentMenuAvatar: $('#agentMenuAvatar'),
   agentMenu: $('#agentMenu'),
@@ -5650,6 +5652,32 @@ function renderContextScopeControls() {
         ? `Hermes is attached to ${visibleScope.pinnedUrl || visibleScope.pinnedTitle || 'this browser tab'}`
         : `Hermes is pinned to ${visibleScope.pinnedUrl || visibleScope.pinnedTitle || 'this tab'}`)
       : (isGlobalPanelResidency() ? 'Hermes follows the active browser tab' : 'Hermes is attached to this browser tab');
+  renderChatOnlyControls(visibleScope);
+}
+
+function renderChatOnlyControls(visibleScope = effectiveContextGate(contextScope).scope) {
+  renderChatOnlyToggle({
+    toggle: els.chatOnlyToggle,
+    plus: els.attachMenuButton,
+    scopeButton: els.contextScopeButton,
+    state: chatOnlyToggleState({ requestedMode: contextScope.mode, effectiveMode: visibleScope.mode }),
+    plusTitle: t('ui.attach.context'),
+    onTitle: t('attach_tools.chat_only_on'),
+  });
+}
+
+async function toggleChatOnlyFromMenu() {
+  const state = chatOnlyToggleState({ requestedMode: contextScope.mode, effectiveMode: effectiveContextGate(contextScope).scope.mode });
+  if (!state.on) {
+    await applyContextScope({ mode: CONTEXT_SCOPE_MODES.CHAT_ONLY }, { ensureSession: false });
+    return true;
+  }
+  const unlocked = await unlockContextScope();
+  if (!unlocked && els.contextScopeMenu && !els.contextScopeMenu.hidden) {
+    els.attachMenu.hidden = true;
+    els.attachMenuButton.setAttribute('aria-expanded', 'false');
+  }
+  return unlocked;
 }
 
 function appendContextScopeMenuButton({ action, label, detail = '', title = '', selected = false, parent = els.contextScopeMenu }) {
@@ -32916,6 +32944,12 @@ function bindEvents() {
       return;
     }
     renderContextScopeMenu();
+  });
+  els.chatOnlyToggle?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    toggleChatOnlyFromMenu()
+      .catch((error) => setStatus('warn', 'Could not switch to Chat only', error?.message || String(error), { translateDetail: false }))
+      .finally(() => renderContextScopeControls());
   });
   els.contextScopeMenu?.addEventListener('input', (event) => {
     if (!event.target?.matches?.('.context-scope-search')) return;

@@ -35,6 +35,61 @@
 
 .composer-input-wrap .page-comment-tray { right: 0; bottom: calc(100% + 6px); }
 
+/* Chat only lives in the + menu as a switch. While it is on, the + button
+   carries a small mark so the state shows without opening the menu. */
+.attach-menu .attach-chat-only {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+}
+.attach-chat-only svg { flex: 0 0 16px; width: 16px; height: 16px; }
+.attach-chat-only-copy { display: grid; gap: 1px; flex: 1 1 auto; min-width: 0; }
+.attach-chat-only-copy small {
+  color: rgba(var(--hermes-fg-rgb),0.6);
+  font-size: calc(10px * var(--hermes-text-zoom, 1));
+  line-height: 1.25;
+}
+.attach-switch {
+  position: relative;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 16px;
+  border: 1px solid rgba(var(--hermes-fg-rgb),0.5);
+  background: transparent;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.attach-switch i {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  background: rgba(var(--hermes-fg-rgb),0.62);
+  transition: transform 120ms ease, background 120ms ease;
+}
+.attach-chat-only[aria-checked="true"] .attach-switch { border-color: var(--hermes-accent); background: var(--hermes-accent); }
+.attach-chat-only[aria-checked="true"] .attach-switch i { transform: translateX(12px); background: var(--hermes-menu-bg); }
+html[dir="rtl"] .attach-switch i { left: auto; right: 2px; }
+html[dir="rtl"] .attach-chat-only[aria-checked="true"] .attach-switch i { transform: translateX(-12px); }
+.attach-menu-button.composer-plus.chat-only-on { overflow: visible; }
+.attach-menu-button.composer-plus.chat-only-on::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--hermes-paper);
+  background: var(--hermes-accent);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .attach-switch,
+  .attach-switch i { transition: none; }
+}
+
 /* A compact composer: one line of text sits just above the tool row, and the
    chip row above the field folds away when it has nothing to show. */
 .composer #promptInput { min-height: 64px; padding: 8px 12px 38px; }
