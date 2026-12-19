@@ -10,6 +10,8 @@
 
 - **Persistent effort for GPT-6.3 Astra.** When Hermes 1.0.6 or later says the selected model and route offer GPT-6.3 Astra's Persistent reasoning mode, Persistent appears as the top effort level in the model menu, on the effort slider and in Settings > Models. Other models never show it. A Persistent level chosen elsewhere, such as in Hermes Desktop, now shows as Persistent instead of turning into Medium. If you switch to a model that does not offer it, the panel shows and sends Ultra instead. In all 21 languages.
 
+- **Effort picker styles.** Settings > Models has a new Effort picker choice: the Line slider you have today, five drawn sliders (Sparks, Wave, Dither, Bars and Stars) that grow livelier as effort rises, or Buttons for a plain list with no slider. The choice applies to the effort picker in the model menu and is kept across restarts. The drawn sliders follow the current theme, hold still when reduced motion is on, step aside for the system slider in high contrast mode, and keep the same keyboard and screen reader behavior as before. In all 21 languages.
+
 ### Changed
 
 - **Bot Mode is always on.** Every agent on your Hermes has its own Bot Chat beside its regular sessions, so the roster button is always in the header and Settings > Agents & Bot Mode no longer has an Enable Bot Mode switch. Roster density, animated avatars and cron jobs stay there.
