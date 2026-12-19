@@ -843,11 +843,11 @@ async function main() {
         openPanel: (file, bootstrapScript) => openPage(devtoolsBase, extensionId, file, { width: 420, height: 900, bootstrapScript, openerClient: panel.client }),
       });
     } else if (BASELINE) {
-      const evidence = await runBaseline({ panel, worker, extensionId });
+      const evidence = await runBaseline({ panel, extensionId });
       log('BASELINE complete');
       log('evidence:', JSON.stringify({ model: evidence.model, screenshots: evidence.screenshots }, null, 2));
     } else {
-      const evidence = await runAfter({ panel, worker, extensionId });
+      const evidence = await runAfter({ panel, extensionId });
       log('AFTER complete; failed checks:', evidence.failedChecks);
     }
   } catch (error) {

@@ -1329,11 +1329,11 @@ export function createBrowserControlExecutor({
       if (step && POST_ACTION_ACTIONS.has(action)) {
         // Settle only; the batch reads the page once, at the end.
         step.value = value;
-        step.state = await collectPostActionState({ action, value, snapshot: false });
+        step.state = await collectPostActionState({ value, snapshot: false });
         return { ok: true, result: sanitizedActionResult(action, value) };
       }
       if (POST_ACTION_ACTIONS.has(action)) {
-        const state = await collectPostActionState({ action, value });
+        const state = await collectPostActionState({ value });
         const result = { ...sanitizedActionResult(action, value), ...state };
         // navigate/back report the page they landed on; a restricted page is
         // never described beyond its origin, whichever step saw its URL.
@@ -1471,7 +1471,7 @@ export function createBrowserControlExecutor({
       let pageState = {};
       if (!controller.signal.aborted && !halted && !controlIsHalted()) {
         pageState = await collectPostActionState({
-          action: 'browser_batch', value: { navigated: false }, settle: false,
+          value: { navigated: false }, settle: false,
         });
       }
       if (controller.signal.aborted) return cancelled();
