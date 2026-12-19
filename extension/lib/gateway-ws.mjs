@@ -58,6 +58,7 @@ export const WS_METHODS = Object.freeze({
   voiceToggle: 'voice.toggle',
   voiceRecord: 'voice.record',
   voiceTts: 'voice.tts',
+  configGet: 'config.get',
   configSet: 'config.set',
   // Liveness probe. The gateway answers it on its read loop, and only when its
   // gateway.ready advertised heartbeat: true.
