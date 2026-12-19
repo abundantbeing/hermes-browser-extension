@@ -283,12 +283,12 @@ A remote connection never looks for, or talks to, a Hermes Dashboard on this com
 Hermes Control lets Hermes operate tabs you attach. On current Hermes it comes from the extension's Hermes plugin. Install it on the machine that runs Hermes, for each profile you chat with, then restart the gateway:
 
 ```bash
-hermes plugins install hermes-browser-extension --enable
-hermes -p <profile> plugins install hermes-browser-extension --enable   # a named profile
+hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable
+hermes -p <profile> plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable   # a named profile
 hermes gateway restart
 ```
 
-The name installs the version pinned in the Hermes plugin catalog (`hermes plugins info hermes-browser-extension` shows it). While that is 0.4.1, Hermes Control cannot attach on Hermes 0.23.5 and newer (registration answers 503 *Session database unavailable*), and Background task tabs need 0.4.1 or newer. Hermes 0.22.x has no plugin catalog. In those cases install the newest version from this repository's URL. Hermes refuses `--force` over a catalog copy (*is pinned*), so remove the catalog copy first:
+The catalog name, `hermes plugins install hermes-browser-extension --enable`, installs the version pinned in the Hermes plugin catalog (`hermes plugins info hermes-browser-extension` shows it). Through Hermes 1.0.7 that is 0.4.1, and Hermes Control cannot attach with it on Hermes 0.23.5 and newer: registration answers 503 `session_db_unavailable`, and the panel says the plugin could not open the session store. Hermes 0.22.x has no plugin catalog. Hermes refuses `--force` over a catalog copy (*is pinned*), so to replace one, remove it first:
 
 ```bash
 hermes plugins remove hermes-browser-extension

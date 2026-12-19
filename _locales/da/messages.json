@@ -1767,6 +1767,14 @@
     "message": "Pause",
     "description": "Runtime interface message browser_control.pause"
   },
+  "runtime_browser_control_plugin_store_detail": {
+    "message": "Hermes-pluginnet kunne ikke åbne denne Hermes' sessionslager, så Hermes Control kan ikke tilknyttes. En mulig årsag: plugin 0.4.1 eller ældre, den kopi Hermes' plugin-katalog installerer, på Hermes 0.23.5 eller nyere. Kør hermes plugins list på Hermes-maskinen; viser den 0.4.1, så fjern katalogkopien med hermes plugins remove hermes-browser-extension, installer derefter fra denne udvidelses repository med hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable, og genstart gatewayen. Ellers tjek gatewayens log.",
+    "description": "Runtime interface message browser_control.plugin_store_detail"
+  },
+  "runtime_browser_control_plugin_store_profile_detail": {
+    "message": "Hermes-pluginnet kunne ikke åbne denne Hermes' sessionslager, så Hermes Control kan ikke tilknyttes. En mulig årsag: plugin 0.4.1 eller ældre, den kopi Hermes' plugin-katalog installerer, på Hermes 0.23.5 eller nyere. Kør hermes plugins list --profile {profile} på Hermes-maskinen; viser den 0.4.1, så fjern katalogkopien med hermes plugins remove hermes-browser-extension --profile {profile}, installer derefter fra denne udvidelses repository med hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile}, og genstart gatewayen. Ellers tjek gatewayens log.",
+    "description": "Runtime interface message browser_control.plugin_store_profile_detail"
+  },
   "runtime_browser_control_reject": {
     "message": "Afvis",
     "description": "Runtime interface message browser_control.reject"

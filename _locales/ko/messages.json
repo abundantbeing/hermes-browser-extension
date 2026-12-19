@@ -1767,6 +1767,14 @@
     "message": "일시 중지",
     "description": "Runtime interface message browser_control.pause"
   },
+  "runtime_browser_control_plugin_store_detail": {
+    "message": "Hermes 플러그인이 이 Hermes의 세션 저장소를 열 수 없어 Hermes Control을 연결할 수 없습니다. 가능한 원인 하나: Hermes 0.23.5 이상에서 플러그인 0.4.1 이하(Hermes 플러그인 카탈로그가 설치하는 사본)를 쓰고 있습니다. Hermes 컴퓨터에서 hermes plugins list를 실행하세요. 0.4.1로 표시되면 먼저 hermes plugins remove hermes-browser-extension로 카탈로그 사본을 제거한 다음 hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable로 이 확장 프로그램의 저장소에서 설치하고 게이트웨이를 다시 시작하세요. 그렇지 않으면 게이트웨이 로그를 확인하세요.",
+    "description": "Runtime interface message browser_control.plugin_store_detail"
+  },
+  "runtime_browser_control_plugin_store_profile_detail": {
+    "message": "Hermes 플러그인이 이 Hermes의 세션 저장소를 열 수 없어 Hermes Control을 연결할 수 없습니다. 가능한 원인 하나: Hermes 0.23.5 이상에서 플러그인 0.4.1 이하(Hermes 플러그인 카탈로그가 설치하는 사본)를 쓰고 있습니다. Hermes 컴퓨터에서 hermes plugins list --profile {profile}를 실행하세요. 0.4.1로 표시되면 먼저 hermes plugins remove hermes-browser-extension --profile {profile}로 카탈로그 사본을 제거한 다음 hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile}로 이 확장 프로그램의 저장소에서 설치하고 게이트웨이를 다시 시작하세요. 그렇지 않으면 게이트웨이 로그를 확인하세요.",
+    "description": "Runtime interface message browser_control.plugin_store_profile_detail"
+  },
   "runtime_browser_control_reject": {
     "message": "거부",
     "description": "Runtime interface message browser_control.reject"

@@ -1767,6 +1767,14 @@
     "message": "暂停",
     "description": "Runtime interface message browser_control.pause"
   },
+  "runtime_browser_control_plugin_store_detail": {
+    "message": "Hermes 插件无法打开此 Hermes 的会话存储，因此 Hermes Control 无法连接。可能的原因之一：在 Hermes 0.23.5 或更高版本上使用了 0.4.1 或更早版本的插件（即 Hermes 插件目录安装的版本）。请在 Hermes 所在的机器上运行 hermes plugins list；如果显示 0.4.1，请先用 hermes plugins remove hermes-browser-extension 删除插件目录安装的副本，再用 hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable 从此扩展的代码仓库安装，然后重启网关。否则请查看网关日志。",
+    "description": "Runtime interface message browser_control.plugin_store_detail"
+  },
+  "runtime_browser_control_plugin_store_profile_detail": {
+    "message": "Hermes 插件无法打开此 Hermes 的会话存储，因此 Hermes Control 无法连接。可能的原因之一：在 Hermes 0.23.5 或更高版本上使用了 0.4.1 或更早版本的插件（即 Hermes 插件目录安装的版本）。请在 Hermes 所在的机器上运行 hermes plugins list --profile {profile}；如果显示 0.4.1，请先用 hermes plugins remove hermes-browser-extension --profile {profile} 删除插件目录安装的副本，再用 hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile} 从此扩展的代码仓库安装，然后重启网关。否则请查看网关日志。",
+    "description": "Runtime interface message browser_control.plugin_store_profile_detail"
+  },
   "runtime_browser_control_reject": {
     "message": "拒绝",
     "description": "Runtime interface message browser_control.reject"

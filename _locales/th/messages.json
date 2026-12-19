@@ -1767,6 +1767,14 @@
     "message": "หยุดชั่วคราว",
     "description": "Runtime interface message browser_control.pause"
   },
+  "runtime_browser_control_plugin_store_detail": {
+    "message": "ปลั๊กอิน Hermes เปิดที่เก็บเซสชันของ Hermes นี้ไม่ได้ Hermes Control จึงเชื่อมต่อไม่ได้ สาเหตุที่เป็นไปได้ประการหนึ่ง: ปลั๊กอินเวอร์ชัน 0.4.1 หรือเก่ากว่า ซึ่งเป็นสำเนาที่แคตตาล็อกปลั๊กอินของ Hermes ติดตั้ง บน Hermes 0.23.5 ขึ้นไป ให้รัน hermes plugins list บนเครื่องที่รัน Hermes หากแสดง 0.4.1 ให้ลบสำเนาจากแคตตาล็อกด้วย hermes plugins remove hermes-browser-extension ก่อน แล้วติดตั้งจากที่เก็บโค้ดของส่วนขยายนี้ด้วย hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable จากนั้นรีสตาร์ตเกตเวย์ มิฉะนั้นให้ตรวจสอบบันทึกของเกตเวย์",
+    "description": "Runtime interface message browser_control.plugin_store_detail"
+  },
+  "runtime_browser_control_plugin_store_profile_detail": {
+    "message": "ปลั๊กอิน Hermes เปิดที่เก็บเซสชันของ Hermes นี้ไม่ได้ Hermes Control จึงเชื่อมต่อไม่ได้ สาเหตุที่เป็นไปได้ประการหนึ่ง: ปลั๊กอินเวอร์ชัน 0.4.1 หรือเก่ากว่า ซึ่งเป็นสำเนาที่แคตตาล็อกปลั๊กอินของ Hermes ติดตั้ง บน Hermes 0.23.5 ขึ้นไป ให้รัน hermes plugins list --profile {profile} บนเครื่องที่รัน Hermes หากแสดง 0.4.1 ให้ลบสำเนาจากแคตตาล็อกด้วย hermes plugins remove hermes-browser-extension --profile {profile} ก่อน แล้วติดตั้งจากที่เก็บโค้ดของส่วนขยายนี้ด้วย hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile} จากนั้นรีสตาร์ตเกตเวย์ มิฉะนั้นให้ตรวจสอบบันทึกของเกตเวย์",
+    "description": "Runtime interface message browser_control.plugin_store_profile_detail"
+  },
   "runtime_browser_control_reject": {
     "message": "ปฏิเสธ",
     "description": "Runtime interface message browser_control.reject"

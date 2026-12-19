@@ -1767,6 +1767,14 @@
     "message": "Tạm dừng",
     "description": "Runtime interface message browser_control.pause"
   },
+  "runtime_browser_control_plugin_store_detail": {
+    "message": "Plugin Hermes không mở được kho phiên của Hermes này, nên Hermes Control không thể kết nối. Một nguyên nhân có thể: plugin 0.4.1 hoặc cũ hơn, bản mà danh mục plugin Hermes cài đặt, trên Hermes 0.23.5 trở lên. Chạy hermes plugins list trên máy chạy Hermes; nếu hiện 0.4.1, hãy gỡ bản từ danh mục bằng hermes plugins remove hermes-browser-extension, sau đó cài từ kho mã của tiện ích này bằng hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable và khởi động lại gateway. Nếu không, hãy xem nhật ký gateway.",
+    "description": "Runtime interface message browser_control.plugin_store_detail"
+  },
+  "runtime_browser_control_plugin_store_profile_detail": {
+    "message": "Plugin Hermes không mở được kho phiên của Hermes này, nên Hermes Control không thể kết nối. Một nguyên nhân có thể: plugin 0.4.1 hoặc cũ hơn, bản mà danh mục plugin Hermes cài đặt, trên Hermes 0.23.5 trở lên. Chạy hermes plugins list --profile {profile} trên máy chạy Hermes; nếu hiện 0.4.1, hãy gỡ bản từ danh mục bằng hermes plugins remove hermes-browser-extension --profile {profile}, sau đó cài từ kho mã của tiện ích này bằng hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile} và khởi động lại gateway. Nếu không, hãy xem nhật ký gateway.",
+    "description": "Runtime interface message browser_control.plugin_store_profile_detail"
+  },
   "runtime_browser_control_reject": {
     "message": "Từ chối",
     "description": "Runtime interface message browser_control.reject"
