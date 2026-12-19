@@ -20,7 +20,7 @@ test('every rule that spaces or capitalises letters has its right-to-left twin, 
   const start = css.indexOf(RTL_BLOCK_START);
   const end = css.indexOf(RTL_BLOCK_END);
   assert.ok(start > 0 && end > start, 'the generated block is at the end of sidepanel.css');
-  assert.equal(`${css.slice(start, end + RTL_BLOCK_END.length)  }\n`, expectedBlock(), 'regenerate with: node tests/helpers/write-rtl-tracking.mjs');
+  assert.equal(`${css.slice(start, end + RTL_BLOCK_END.length)}\n`, expectedBlock(), 'regenerate with: node tests/helpers/write-rtl-tracking.mjs');
   const texts = PANEL_STYLESHEETS.map((file) => withoutRtlBlock(read(file)));
   const selectors = trackedSelectors(texts);
   assert.ok(selectors.length > 200, `${selectors.length} tracked selectors found`);

@@ -120,14 +120,14 @@ test('message rail: row wrapper, reveal states, and bubble-adjacent left placeme
 
 test('message editor and restore popover selectors exist', () => {
   for (const selector of ['.message-editor', '.message-editor-input', '.message-editor-actions', '.message-editor-cancel', '.message-editor-send', '.message-restore-popover', '.message-restore-confirm', '.message-restore-cancel']) {
-    assert.match(css, new RegExp(`${selector.replace(/\./g, '\\.')  }\\b`), `${selector} is styled`);
+    assert.match(css, new RegExp(`${selector.replace(/\./g, '\\.')}\\b`), `${selector} is styled`);
   }
   assert.match(css, /\.message-row\.is-editing[\s\S]*?\.message-rail|\.message-row\.is-editing\s*>\s*\.message-rail/, 'editing hides the rail');
 });
 
 test('room identity, working line, failure notices, and member popover selectors exist', () => {
   for (const selector of ['.room-message', '.room-avatar', '.room-name', '.group-presence', '.presence-notice', '.presence-avatar', '.group-working-line', '.group-working-avatar', '.group-working-name', '.group-working-status', '.room-event-line', '.room-member-popover', '.room-member-row', '.room-member-change']) {
-    assert.match(css, new RegExp(`${selector.replace(/\./g, '\\.')  }\\b`), `${selector} is styled`);
+    assert.match(css, new RegExp(`${selector.replace(/\./g, '\\.')}\\b`), `${selector} is styled`);
   }
   assert.match(css, /@keyframes groupWorkingScan/, 'the working line shimmer exists');
   assert.match(css, /prefers-reduced-motion: reduce\)\s*\{\s*\.group-working-avatar,[^}]*animation: none/, 'reduced motion stills the working line');

@@ -90,7 +90,7 @@ if (existsSync(moduleUrl)) {
         }
         offset += 8 + size + (size % 2);
       }
-      assert.deepEqual(dimensions, entry.includes('/stack-graf') ? [1672, 941] : [1054, 1448], `${entry  } retains full-size alpha dimensions`);
+      assert.deepEqual(dimensions, entry.includes('/stack-graf') ? [1672, 941] : [1054, 1448], `${entry} retains full-size alpha dimensions`);
     }
   });
 

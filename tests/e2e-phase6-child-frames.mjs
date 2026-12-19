@@ -357,7 +357,7 @@ async function main() {
     assert.equal(refMatching(after, 'textbox', /^Chat$/)?.ref, composerBefore.ref, 'the chat composer kept its ref when an earlier frame was removed');
     assert.equal(refMatching(after, 'button', /^Send$/)?.ref, sendBefore.ref, 'the Send button kept its ref when an earlier frame was removed');
     const stillTyping = await run('browser_type', { ref: composerBefore.ref, text: 'second comment' });
-    assert.equal(stillTyping.ok, true, `a ref minted before the other frame left still works: ${  JSON.stringify(stillTyping).slice(0, 400)}`);
+    assert.equal(stillTyping.ok, true, `a ref minted before the other frame left still works: ${JSON.stringify(stillTyping).slice(0, 400)}`);
 
     const shot = await page.call('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
     await writeFile(SCREENSHOT, Buffer.from(shot.data, 'base64'));

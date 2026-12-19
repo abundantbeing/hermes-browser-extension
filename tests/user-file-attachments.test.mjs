@@ -53,7 +53,7 @@ for (const [name, mime, content] of [
 });
 
 test('a large CSV keeps its complete blob while the inline preview is bounded', async () => {
-  const text = `header\n${  'full row,1\n'.repeat(4000)}`;
+  const text = `header\n${'full row,1\n'.repeat(4000)}`;
   const store = memoryStore();
   const item = await createUserFileAttachment(new File([text], 'large.csv', { type: 'text/csv' }), { store });
   assert.ok(item.text.length <= 12_000);

@@ -146,7 +146,7 @@ test('the refused-chat notice no longer says Hermes takes messages only there, i
   assert.equal(locales.length, 21);
   for (const name of locales) {
     const messages = (await import(new URL(name, localeDir))).default;
-    assert.doesNotMatch(messages['session.foreign_source'], /only there/, `${name  } no longer says Hermes takes messages only there`);
+    assert.doesNotMatch(messages['session.foreign_source'], /only there/, `${name} no longer says Hermes takes messages only there`);
   }
   const english = (await import(new URL('en.mjs', localeDir))).default;
   assert.match(english['session.foreign_source'], /Hermes refused this message from the panel/);

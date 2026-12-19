@@ -15730,7 +15730,7 @@ function refreshNewGroupState() {
     const name = String(els.newGroupNameInput?.value || '').trim();
     els.newGroupCreateButton.textContent = size >= 2
       ? (name ? `Create Group` : 'Create Group')
-      : `Select ${size >= 2 ? '' : `${2 - size  } more bot${  2 - size === 1 ? '' : 's'}`}`;
+      : `Select ${size >= 2 ? '' : `${2 - size} more bot${2 - size === 1 ? '' : 's'}`}`;
   }
 }
 
@@ -20105,7 +20105,7 @@ function renderSessionMenu(query = els.sessionSearchInput?.value || '') {
         meta.textContent = translateUiText('Running');
       }
 
-      button.setAttribute('aria-label', `${sessionDisplayName(session)}${row.dataset.liveState === 'running' ? ` · ${  translateUiText('Running')}` : ''}`);
+      button.setAttribute('aria-label', `${sessionDisplayName(session)}${row.dataset.liveState === 'running' ? ` · ${translateUiText('Running')}` : ''}`);
       // An empty meta cell would still cost its grid gap, so it is added only when it has something to say.
       button.append(...(meta.textContent ? [name, meta] : [name]));
       button.addEventListener('click', () => openHermesSession(session));

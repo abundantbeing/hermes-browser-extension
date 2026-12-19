@@ -76,7 +76,7 @@ test('the switch guard catches a native box and an input moved out of its switch
   assert.deepEqual(brokenSwitches(card(input + sw)), []);
   assert.equal(brokenSwitches(card('<input id="x" type="checkbox">')).length, 1);
   assert.equal(brokenSwitches(card(sw) + input).length, 1, 'an input right after a closed label has no switch');
-  assert.equal(brokenSwitches(`${card(sw)  }<div>${input}</div><label>${sw}</label>`).length, 1, 'outside any label');
+  assert.equal(brokenSwitches(`${card(sw)}<div>${input}</div><label>${sw}</label>`).length, 1, 'outside any label');
 });
 
 test('every yes/no choice in Settings is the square switch, never a native checkbox', () => {
