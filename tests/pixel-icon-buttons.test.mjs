@@ -165,7 +165,7 @@ test('the new icon button names are translated in every language', () => {
 
 test('scripted rows build icon buttons instead of words or glyphs', () => {
   const glyphButtons = [...panelSource.matchAll(/textContent = '(?:×|✕|ID)'/g)].map((match) => panelSource.lastIndexOf('\nfunction ', match.index));
-  assert.deepEqual(glyphButtons.map((start) => panelSource.slice(start + 1, panelSource.indexOf('(', start))), ['function renderPageCommentTray'], 'only the page comment tray, which has its own redesign, still draws a glyph');
+  assert.deepEqual(glyphButtons.map((start) => panelSource.slice(start + 1, panelSource.indexOf('(', start))), [], 'no scripted row draws a glyph');
   assert.match(panelSource, /setPixelIconLabel\(els\.explicitSiteCaptureDismiss, captureDismissLabel\)/);
   assert.doesNotMatch(panelSource, /textContent = `\$\{cmd\.icon\}/);
   assert.match(panelSource, /name\.append\(commandPixelIcon\(document, cmd\)/);
