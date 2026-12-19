@@ -1150,6 +1150,7 @@ const yoloModePanel = createYoloModePanel({
 });
 subscribeLocale(() => yoloModePanel?.render());
 subscribeLocale(() => renderHistorySheetIfOpen());
+subscribeLocale(() => renderPageCommentTrayInNewLanguage());
 const dashboardFetch = createBackgroundLoopbackFetch({
   sendMessage: (message) => browserApi.runtime.sendMessage(message),
   fetchFn: globalThis.fetch?.bind(globalThis),
@@ -27073,6 +27074,17 @@ function renderPageCommentTray() {
     els.pageCommentTrayClear.title = t('ui.clear.comments');
     els.pageCommentTrayClear.setAttribute('aria-label', t('ui.clear.comments'));
   }
+}
+
+function renderPageCommentTrayInNewLanguage() {
+  const draft = els.pageCommentTrayList?.querySelector('.page-comment-tray-edit');
+  const draftValue = draft ? draft.value : null;
+  const focused = document.activeElement;
+  renderPageCommentTray();
+  const field = els.pageCommentTrayList?.querySelector('.page-comment-tray-edit');
+  if (!field || draftValue === null) return;
+  field.value = draftValue;
+  if (focused !== draft && focused?.isConnected) queueMicrotask(() => focused.focus?.({ preventScroll: true }));
 }
 
 function renderPageCommentTrayRow(pin) {
