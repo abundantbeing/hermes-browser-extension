@@ -9,7 +9,7 @@ Browser-native side panel for [Hermes Agent](https://hermes-agent.nousresearch.c
 </p>
 
 <p align="center">
-  <strong>v0.4.2 · Chromium and Firefox · Local / Hermes Cloud / Remote · Full Hermes runtime tools</strong>
+  <strong>v0.5.0 · Chromium and Firefox · Local / Hermes Cloud / Remote · Full Hermes runtime tools</strong>
 </p>
 
 <p align="center">
@@ -75,13 +75,14 @@ Screenshots use the Mono theme in Dark mode.
 ## Requirements
 
 - Hermes Agent installed and working, with its API server key set (`API_SERVER_KEY`, 16 or more characters). Hermes Cloud instead needs a signed-in HTTPS agent tab.
+- Hermes Agent 0.22 or later. The extension and its plugin were checked against the routes and plugin API of Hermes 1.0.6, 1.0.7 (the newest release) and `main`, and the tests run them against simulated Hermes 0.22.5, 0.23.5, 1.0.6 and 1.0.7 gateways. Persistent effort for GPT-6.3 Astra needs Hermes 1.0.6 or later. [guides/agent-setup.md](./guides/agent-setup.md#1-find-out-where-hermes-runs-which-version-and-which-browser) has the table of what each version needs.
 - Chrome, Edge, Brave, Comet, or another Chromium browser with Side Panel API support (Chrome 116+), or Firefox 142+ from [AMO](https://addons.mozilla.org/firefox/addon/hermes-browser-extension/), the Mozilla Add-ons listing.
 - Node.js 20+ to build the Chromium extension from source. `npm run build:firefox` is for local/dev Firefox builds only.
 - For Hermes Control on current Hermes: the extension's Hermes plugin (one command, below).
 
 ## Firefox scope
 
-Hermes Browser Extension on Firefox is a chat-and-context client with a restricted Hermes Control: pairing, the sidebar (declared with `sidebar_action`, not the Chromium side panel), streaming replies, attachments, and page-context capture all work, and Hermes Control can read the page, open addresses, scroll, take a screenshot you allow, and list, open, switch and close tabs. Firefox has no equivalent to Chromium's `debugger` API, so the Firefox package omits that permission, and that means no trusted input (no clicks, typing or key presses) and no control of controls inside frames on Firefox. Hermes Control says so when it is asked for one of those, and Settings > About & Diagnostics lists every Firefox limit before you start a task. The newer panel screens (first-time setup, Projects, capability states, Compact context) use no Chromium-only API, but they were not exercised in the Firefox sidebar for this release.
+Hermes Browser Extension on Firefox is a chat-and-context client with a restricted Hermes Control: pairing, the sidebar (declared with `sidebar_action`, not the Chromium side panel), streaming replies, attachments, and page-context capture all work, and Hermes Control can read the page, open addresses, scroll, take a screenshot you allow, and list, open, switch and close tabs. Firefox has no equivalent to Chromium's `debugger` API, so the Firefox package omits that permission, and that means no trusted input (no clicks, typing or key presses) and no control of controls inside frames on Firefox. Hermes Control says so when it is asked for one of those, and Settings > About & Diagnostics lists every Firefox limit before you start a task. The newer panel screens (first-time setup, Projects, capability states, Compact context) use no Chromium-only API, but they were not exercised in the Firefox sidebar. The same holds for the v0.5.0 screens (the new look, the agent menu, the history sheet, file preview, the video card, backgrounds and page comments): their screenshots and checks were made in Chromium.
 
 If you need Hermes to click or type on your behalf, load the extension in Chrome, Edge, Brave, or another Chromium browser. [guides/firefox.md](./guides/firefox.md) has the table of what is supported, limited, experimental and unavailable on each surface, and why; the general compatibility matrix is in [guides/connection-guide.md](./guides/connection-guide.md).
 
@@ -324,14 +325,14 @@ Make sure you loaded `dist/`, not the repo root. The selected folder must contai
 
 ### Chrome still shows an older version after updating
 
-The browser is still using an old unpacked folder or an unpacked extension card that was not reloaded. For v0.4.2, the source manifest, built `dist/` manifest, and release archive should all contain `manifest.json` version `0.4.2`.
+The browser is still using an old unpacked folder or an unpacked extension card that was not reloaded. For v0.5.0, the source manifest, built `dist/` manifest, and release archive should all contain `manifest.json` version `0.5.0`.
 
 Fix:
 
-1. Extract/download the v0.4.2 release or run `npm run build` locally.
+1. Extract/download the v0.5.0 release or run `npm run build` locally.
 2. Open `chrome://extensions` or `edge://extensions`.
 3. On the Hermes Browser Extension card, click **Reload**.
-4. If it still shows an older version, click **Remove**, then **Load unpacked** again and select the fresh v0.4.2 `dist/` folder.
+4. If it still shows an older version, click **Remove**, then **Load unpacked** again and select the fresh v0.5.0 `dist/` folder.
 5. Click **service worker** / **Inspect views** only for debugging; it is not the version source.
 
 ### Skills or profiles do not load
