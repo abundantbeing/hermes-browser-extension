@@ -658,10 +658,18 @@ import {
 import {
   PAGE_ANNOTATION_MESSAGES,
   PAGE_ANNOTATION_MODES,
+  PAGE_COMMENT_ICON_PATHS,
+  PAGE_COMMENT_MODES,
 } from './lib/page-annotation-content.mjs';
 import {
   addPageAnnotation,
+  applyPageCommentPinEvent,
   buildPageAnnotationComposerBundle,
+  clearPageAnnotationStack,
+  markPageAnnotationsSent,
+  normalizePageCommentPinEvent,
+  pageAnnotationSyncPins,
+  pendingPageAnnotations,
   compactPageAnnotationIdentity,
   emptyPageAnnotationStack,
   formatPageCommentTargetLabel,
@@ -1285,6 +1293,7 @@ const els = {
   pageCommentTray: $('#pageCommentTray'),
   pageCommentTrayList: $('#pageCommentTrayList'),
   pageCommentTraySend: $('#pageCommentTraySend'),
+  pageCommentTrayClear: $('#pageCommentTrayClear'),
   botModeThreadsButton: $('#botModeThreadsButton'),
   botModeNewThreadButton: $('#botModeNewThreadButton'),
   inlineSendButton: $('#inlineSendButton'),
@@ -1718,6 +1727,10 @@ let pageAnnotationDraft = null;
 let pageAnnotationMode = PAGE_ANNOTATION_MODES.ELEMENT;
 let pageAnnotationStale = false;
 let pageCommentPickActive = false;
+let pageCommentEventQueue = Promise.resolve();
+let pageCommentCaptureQueue = Promise.resolve();
+let pageCommentSendIds = null;
+let pageCommentEditingId = '';
 const pageAnnotationImages = createPageAnnotationImageStore();
 let selectedTabs = []; // null = all tabs; array of SafeTab = user-filtered set
 let messages = [];
@@ -26645,11 +26658,12 @@ function setPickButtonState() {
   const pickingActive = elementPickActiveForTab();
   const attachPick = document.querySelector('[data-attach="pick-element"]');
   if (attachPick) {
-    attachPick.textContent = pickingActive
+    const label = attachPick.querySelector('span') || attachPick;
+    label.textContent = (pickingActive
       ? translateUiText('◈ Picking element...')
       : hasPick
         ? translateUiText('◈ Pick a different element')
-        : translateUiText('◈ Pick page element');
+        : translateUiText('◈ Pick page element')).replace(/^◈\s*/u, '');
     attachPick.setAttribute('aria-pressed', String(pickingActive || Boolean(hasPick)));
   }
   const attachClear = document.getElementById('clearPickAttachButton');
@@ -26853,6 +26867,8 @@ function pageCommentThemeFromPanel() {
     border: read('--hermes-line', 'rgba(229,229,229,0.44)'),
     primary: read('--hermes-ink', read('--hermes-blue', '#e5e5e5')),
     primaryFg: read('--hermes-paper', '#111111'),
+    accent: read('--hermes-accent', read('--hermes-ink', '#e5e5e5')),
+    accentFg: read('--hermes-menu-bg', read('--hermes-paper', '#111111')),
     font: String(body?.fontFamily || 'ui-sans-serif, system-ui, sans-serif'),
   };
 }
@@ -26871,38 +26887,6 @@ function renderPageAnnotationPanel() {
   if (commentButton) commentButton.hidden = !enabled;
   if (els.pageAnnotationPanel) els.pageAnnotationPanel.hidden = true;
   renderPageCommentTray();
-}
-
-function renderPageCommentTray() {
-  const pins = pageAnnotationStack.pins || [];
-  const count = pins.length;
-  if (els.pageCommentTrayButton) {
-    els.pageCommentTrayButton.hidden = count === 0;
-    const trayLabel = els.pageCommentTrayButton.querySelector('.attach-tool-label') || els.pageCommentTrayButton;
-    trayLabel.textContent = count === 1 ? 'Comments · 1' : `Comments · ${count}`;
-    if (!count) els.pageCommentTrayButton.setAttribute('aria-expanded', 'false');
-  }
-  if (els.pageCommentTray && count === 0) els.pageCommentTray.hidden = true;
-  if (!els.pageCommentTrayList) return;
-  els.pageCommentTrayList.replaceChildren();
-  for (const pin of pins) {
-    const row = document.createElement('div');
-    row.className = 'page-comment-tray-row';
-    const number = document.createElement('strong');
-    number.textContent = String(pin.number);
-    const body = document.createElement('span');
-    body.textContent = pin.note || formatPageCommentTargetLabel(pin.target || pin.identity || {});
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.textContent = '×';
-    remove.addEventListener('click', () => {
-      pageAnnotationStack = removePageAnnotation(pageAnnotationStack, pin.id);
-      persistCurrentPageAnnotations();
-      renderPageCommentTray();
-    });
-    row.append(number, body, remove);
-    els.pageCommentTrayList.append(row);
-  }
 }
 
 function persistCurrentPageAnnotations() {
@@ -26935,20 +26919,415 @@ async function cropAnnotationImage(dataUrl, crop) {
   return canvas.toDataURL('image/png');
 }
 
-async function syncPageAnnotationPins() {
+const PAGE_COMMENT_OVERLAY_STRING_KEYS = Object.freeze({
+  toolbar: 'ui.page.comments',
+  modeComment: 'page_comments.mode_comment',
+  modePick: 'ui.pick',
+  modeCommentTitle: 'page_comments.mode_comment_title',
+  modePickTitle: 'page_comments.mode_pick_title',
+  hintComment: 'page_comments.hint_comment',
+  hintPick: 'page_comments.hint_pick',
+  keysHint: 'page_comments.keys_hint',
+  hudComment: 'page_comments.hud_comment',
+  hudPick: 'page_comments.hud_pick',
+  hudArea: 'page_comments.hud_area',
+  showList: 'page_comments.show_list',
+  hideList: 'page_comments.hide_list',
+  sendAll: 'page_comments.send_all',
+  sendAllTitle: 'page_comments.send_all_title',
+  done: 'ui.done',
+  doneTitle: 'page_comments.done_title',
+  card: 'page_comments.card',
+  noteLabel: 'page_comments.note_label',
+  notePlaceholder: 'page_comments.note_placeholder',
+  cardHint: 'page_comments.card_hint',
+  attach: 'ui.attach',
+  save: 'ui.save',
+  send: 'ui.send',
+  edit: 'ui.edit',
+  remove: 'ui.remove',
+  close: 'ui.close',
+  clearAll: 'ui.clear.comments',
+  attached: 'page_comments.attached',
+  sent: 'page_comments.sent',
+  elementOnly: 'page_comments.element_only',
+  emptyNote: 'page_comments.empty_note',
+  protectedField: 'page_comments.protected_field',
+  pinLabel: 'page_comments.pin_label',
+  announceAttached: 'page_comments.announce_attached',
+  announceRemoved: 'page_comments.announce_removed',
+  announceSent: 'page_comments.announce_sent',
+  footer: 'page_comments.footer',
+});
+
+function pageCommentOverlayStrings() {
+  return Object.fromEntries(Object.entries(PAGE_COMMENT_OVERLAY_STRING_KEYS).map(([name, key]) => [name, t(key)]));
+}
+
+function pageCommentIcon(name) {
+  const path = PAGE_COMMENT_ICON_PATHS[name];
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', '16');
+  svg.setAttribute('height', '16');
+  svg.setAttribute('fill', 'currentColor');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('data-icon', `page-comment-${name}`);
+  const shape = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  shape.setAttribute('d', path || '');
+  svg.append(shape);
+  return svg;
+}
+
+function pageCommentIconButton({ icon, label, action, className = '' }) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = `page-comment-icon-button ${className}`.trim();
+  button.dataset.action = action;
+  button.setAttribute('aria-label', label);
+  button.title = label;
+  button.append(pageCommentIcon(icon));
+  return button;
+}
+
+function pageCommentReadyPins() {
+  return pendingPageAnnotations(pageAnnotationStack);
+}
+
+function openPageCommentTray({ focus = false } = {}) {
+  if (!els.pageCommentTray || !(pageAnnotationStack.pins || []).length) return;
+  els.pageCommentTray.hidden = false;
+  els.pageCommentTrayButton?.setAttribute('aria-expanded', 'true');
+  if (focus) els.pageCommentTray.querySelector('button, textarea')?.focus?.({ preventScroll: true });
+}
+
+function closePageCommentTray({ restoreFocus = false } = {}) {
+  if (!els.pageCommentTray) return;
+  els.pageCommentTray.hidden = true;
+  els.pageCommentTrayButton?.setAttribute('aria-expanded', 'false');
+  pageCommentEditingId = '';
+  if (restoreFocus) els.attachMenuButton?.focus?.({ preventScroll: true });
+}
+
+function renderPageCommentTray() {
+  const pins = pageAnnotationStack.pins || [];
+  const count = pins.length;
+  const ready = pageCommentReadyPins().length;
+  if (els.pageCommentTrayButton) {
+    els.pageCommentTrayButton.hidden = count === 0;
+    const trayLabel = els.pageCommentTrayButton.querySelector('.attach-tool-label') || els.pageCommentTrayButton;
+    trayLabel.textContent = t('page_comments.tray_button', { count });
+    if (!count) els.pageCommentTrayButton.setAttribute('aria-expanded', 'false');
+  }
+  if (els.pageCommentTray && count === 0) closePageCommentTray();
+  if (!els.pageCommentTrayList) return;
+  els.pageCommentTrayList.replaceChildren();
+  const head = document.createElement('div');
+  head.className = 'page-comment-tray-head';
+  const title = document.createElement('strong');
+  title.id = 'pageCommentTrayTitle';
+  title.textContent = t('ui.page.comments');
+  const meta = document.createElement('span');
+  meta.className = 'page-comment-tray-meta';
+  meta.textContent = t('page_comments.footer', { count, ready });
+  const add = pageCommentIconButton({ icon: 'comment', label: t('page_comments.add_more'), action: 'add' });
+  add.addEventListener('click', () => {
+    closePageCommentTray();
+    startPageCommentOverlay(PAGE_COMMENT_MODES.COMMENT).catch((error) => setStatus('warn', t('status.page_comments_unavailable'), error?.message || String(error), { translateTitle: false, translateDetail: false }));
+  });
+  const close = pageCommentIconButton({ icon: 'close', label: t('ui.close'), action: 'close' });
+  close.addEventListener('click', () => closePageCommentTray({ restoreFocus: true }));
+  head.append(title, meta, add, close);
+  const list = document.createElement('ol');
+  list.className = 'page-comment-tray-items';
+  list.setAttribute('aria-labelledby', 'pageCommentTrayTitle');
+  for (const pin of pins) list.append(renderPageCommentTrayRow(pin));
+  els.pageCommentTrayList.append(head, list);
+  if (els.pageCommentTraySend) {
+    const label = els.pageCommentTraySend.querySelector('.page-comment-send-label') || els.pageCommentTraySend;
+    label.textContent = ready > 1 ? t('page_comments.send_all', { count: ready }) : t('ui.send.comments');
+    els.pageCommentTraySend.disabled = ready === 0;
+  }
+  if (els.pageCommentTrayClear) {
+    els.pageCommentTrayClear.title = t('ui.clear.comments');
+    els.pageCommentTrayClear.setAttribute('aria-label', t('ui.clear.comments'));
+  }
+}
+
+function renderPageCommentTrayRow(pin) {
+  const row = document.createElement('li');
+  row.className = `page-comment-tray-row${pin.note ? '' : ' is-element'}${pin.status === 'sent' ? ' is-sent' : ''}`;
+  row.dataset.pinId = pin.id;
+  const number = document.createElement('span');
+  number.className = 'page-comment-number';
+  number.textContent = String(pin.number);
+  number.setAttribute('aria-hidden', 'true');
+  const body = document.createElement('div');
+  body.className = 'page-comment-tray-body';
+  const target = document.createElement('span');
+  target.className = 'page-comment-tray-target';
+  target.textContent = pin.kind === 'area'
+    ? t('page_comments.area_target', { w: Math.round(Number(pin.rect?.width) || 0), h: Math.round(Number(pin.rect?.height) || 0) })
+    : formatPageCommentTargetLabel(pin.identity || pin.target || {});
+  const status = document.createElement('span');
+  status.className = 'page-comment-tray-status';
+  status.textContent = pin.status === 'sent' ? t('page_comments.sent') : t('page_comments.attached');
+  const line = document.createElement('span');
+  line.className = 'page-comment-tray-line';
+  line.append(target, status);
+  body.append(line);
+  if (pageCommentEditingId === pin.id) {
+    const field = document.createElement('textarea');
+    field.className = 'page-comment-tray-edit';
+    field.rows = 2;
+    field.value = pin.note || '';
+    field.placeholder = t('page_comments.note_placeholder');
+    field.setAttribute('aria-label', t('page_comments.card', { n: pin.number }));
+    const saveEdit = () => {
+      pageAnnotationStack = updatePageAnnotationNote(pageAnnotationStack, pin.id, field.value);
+      pageAnnotationStack = {
+        ...pageAnnotationStack,
+        pins: pageAnnotationStack.pins.map((item) => (item.id === pin.id && item.status === 'sent' ? { ...item, status: 'saved' } : item)),
+      };
+      pageCommentEditingId = '';
+      commitPageCommentStack();
+      els.pageCommentTrayList?.querySelector(`[data-pin-id="${pin.id}"] [data-action="edit"]`)?.focus?.();
+    };
+    field.addEventListener('keydown', (event) => {
+      if (event.isComposing) return;
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        event.stopPropagation();
+        saveEdit();
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        pageCommentEditingId = '';
+        renderPageCommentTray();
+        els.pageCommentTrayList?.querySelector(`[data-pin-id="${pin.id}"] [data-action="edit"]`)?.focus?.();
+      }
+    });
+    body.append(field);
+    queueMicrotask(() => field.focus({ preventScroll: true }));
+  } else {
+    const note = document.createElement('p');
+    note.className = 'page-comment-tray-note';
+    note.textContent = pin.note || t('page_comments.element_only');
+    body.append(note);
+  }
+  if (pin.imageDataUrl && /^data:image\/png;base64,/.test(pin.imageDataUrl)) {
+    const thumb = document.createElement('img');
+    thumb.className = 'page-comment-tray-thumb';
+    thumb.alt = '';
+    thumb.src = pin.imageDataUrl;
+    body.append(thumb);
+  }
+  const actions = document.createElement('div');
+  actions.className = 'page-comment-tray-actions';
+  const show = pageCommentIconButton({ icon: 'focus', label: t('page_comments.show_on_page', { n: pin.number }), action: 'focus' });
+  show.addEventListener('click', () => { void focusPageCommentOnPage(pin.id); });
+  const edit = pageCommentIconButton({ icon: 'edit', label: t('page_comments.edit_comment', { n: pin.number }), action: 'edit' });
+  edit.setAttribute('aria-pressed', String(pageCommentEditingId === pin.id));
+  edit.addEventListener('click', () => {
+    pageCommentEditingId = pageCommentEditingId === pin.id ? '' : pin.id;
+    renderPageCommentTray();
+  });
+  const remove = pageCommentIconButton({ icon: 'trash', label: t('page_comments.remove_comment', { n: pin.number }), action: 'remove', className: 'is-danger' });
+  remove.addEventListener('click', () => {
+    pageAnnotationStack = removePageAnnotation(pageAnnotationStack, pin.id);
+    if (pageCommentEditingId === pin.id) pageCommentEditingId = '';
+    commitPageCommentStack();
+    els.pageCommentTray?.querySelector('.page-comment-tray-row [data-action="remove"], [data-action="add"]')?.focus?.();
+  });
+  actions.append(show, edit, remove);
+  row.setAttribute('aria-label', t('page_comments.pin_label', { n: pin.number, note: pin.note || t('page_comments.element_only') }));
+  row.append(number, body, actions);
+  return row;
+}
+
+function commitPageCommentStack() {
+  persistCurrentPageAnnotations();
+  renderPageCommentTray();
+  void syncPageAnnotationPins();
+}
+
+async function focusPageCommentOnPage(id) {
   const tab = annotationTargetTab();
   if (!tab?.id || !pageAnnotationSession) return;
+  const response = await sendContentMessageWithInstallFallback(tab.id, {
+    type: PAGE_ANNOTATION_MESSAGES.FOCUS,
+    sessionId: pageAnnotationSession.sessionId,
+    id,
+  }).catch(() => null);
+  if (!response?.ok) {
+    await syncPageAnnotationPins();
+    await sendContentMessageWithInstallFallback(tab.id, { type: PAGE_ANNOTATION_MESSAGES.FOCUS, sessionId: pageAnnotationSession.sessionId, id }).catch(() => null);
+  }
+}
+
+function clearAllPageComments() {
+  pageAnnotationStack = clearPageAnnotationStack(pageAnnotationStack);
+  pageCommentEditingId = '';
+  commitPageCommentStack();
+  closePageCommentTray({ restoreFocus: true });
+  setStatus('ok', t('ui.page.comments'), t('page_comments.cleared'), { translateTitle: false, translateDetail: false });
+}
+
+function pageCommentConsentRefusal(url) {
+  const injection = pageContextInjectionDecision(url, settings);
+  if (injection.inject) return null;
+  return t(pageContextSkipMessageKey(injection.reason), { url });
+}
+
+async function startPageCommentOverlay(mode = PAGE_COMMENT_MODES.COMMENT) {
+  const pickMode = mode === PAGE_COMMENT_MODES.PICK;
+  const unavailable = t(pickMode ? 'status.element_pick_unavailable' : 'status.page_comments_unavailable');
+  if (contextScope.mode === CONTEXT_SCOPE_MODES.CHAT_ONLY) {
+    setStatus('warn', 'Chat only', pickMode
+      ? 'Enable browser context before picking an element.'
+      : 'Enable browser context before commenting on the page.');
+    return { ok: false, reason: 'chat_only' };
+  }
+  const [active, tabs] = await Promise.all([activeTab(), tabsForCurrentScope()]);
+  const tab = resolveContextTargetTab({ activeTab: active, tabs, scope: contextScope });
+  if (!tab?.id) {
+    setStatus('warn', 'No tab', 'Open a normal page tab first.');
+    return { ok: false, reason: 'no_tab' };
+  }
+  if (isRestrictedUrl(tab.url)) {
+    setStatus('warn', 'Restricted page', pickMode ? 'Element pick is not available on this URL.' : 'Page comments are not available on this URL.');
+    return { ok: false, reason: 'restricted' };
+  }
+  const refusal = pageCommentConsentRefusal(tab.url);
+  if (refusal) {
+    setStatus('warn', unavailable, refusal, { translateTitle: false, translateDetail: false });
+    return { ok: false, reason: 'page_context_capture_refused' };
+  }
+  if (elementPickActiveForTab(tab)) {
+    await browserApi.tabs.sendMessage(tab.id, { type: ELEMENT_PICK_MESSAGES.CANCEL }, contentMessageDeliveryOptions(0)).catch(() => {});
+    await clearElementPickState({ tabId: tab.id });
+  }
+  const sameDocument = pageAnnotationSession
+    && Number(pageAnnotationSession.tabId) === Number(tab.id)
+    && String(pageAnnotationSession.safeUrl) === String(tab.url);
+  if (!sameDocument) {
+    pageAnnotationSession = { sessionId: `page-annotation-${Date.now()}`, tabId: tab.id, safeUrl: tab.url, documentKey: '' };
+    pageAnnotationStack = emptyPageAnnotationStack(pageAnnotationSession);
+    renderPageCommentTray();
+  }
+  if (!pageAnnotationStack.sessionId) pageAnnotationStack = { ...emptyPageAnnotationStack(pageAnnotationSession), nextNumber: pageAnnotationStack.nextNumber || 1, pins: pageAnnotationStack.pins || [] };
+  const response = await sendContentMessageWithInstallFallback(tab.id, {
+    type: PAGE_ANNOTATION_MESSAGES.START,
+    version: 1,
+    sessionId: pageAnnotationSession.sessionId,
+    mode: pickMode ? PAGE_COMMENT_MODES.PICK : PAGE_COMMENT_MODES.COMMENT,
+    strings: pageCommentOverlayStrings(),
+    theme: pageCommentThemeFromPanel(),
+    pins: pageAnnotationSyncPins(pageAnnotationStack),
+    nextNumber: pageAnnotationStack.nextNumber || 1,
+  });
+  if (response?.ok === false) {
+    const detail = response.reasonKey ? t(response.reasonKey) : response.error || '';
+    setStatus('warn', unavailable, detail, { translateTitle: false, translateDetail: false });
+    return { ok: false, reason: response.reason || 'refused' };
+  }
+  if (response?.documentKey) pageAnnotationSession.documentKey = response.documentKey;
+  closePageCommentTray();
+  setStatus('ok', t(pickMode ? 'ui.pick.an.element' : 'ui.comment.on.page'), t(pickMode ? 'page_comments.hint_pick' : 'page_comments.hint_comment'), { translateTitle: false, translateDetail: false });
+  return { ok: true };
+}
+
+function enqueuePageCommentPinEvent(message, sender) {
+  pageCommentEventQueue = pageCommentEventQueue
+    .then(() => handlePageCommentPinEvent(message, sender))
+    .catch((error) => setStatus('warn', t('status.page_comments_unavailable'), error?.message || String(error), { translateTitle: false, translateDetail: false }));
+  return pageCommentEventQueue;
+}
+
+async function capturePageCommentImage(tab, pin) {
+  const run = async () => {
+    await sendContentMessageWithInstallFallback(tab.id, {
+      type: PAGE_ANNOTATION_MESSAGES.CAPTURE_BEGIN,
+      sessionId: pageAnnotationSession?.sessionId,
+      rect: pin.rect,
+    }).catch(() => {});
+    const capture = await captureAnnotationCrop({
+      captureVisibleTab: async (target) => browserApi.tabs.captureVisibleTab(target.windowId || tab.windowId, { format: 'png' }),
+      tab: { ...tab, active: true },
+      rect: pin.rect,
+      viewport: pin.viewport || { width: 1, height: 1, devicePixelRatio: 1 },
+      cropImage: cropAnnotationImage,
+    }).catch((error) => ({ ok: false, error: error?.message || String(error) }));
+    await sendContentMessageWithInstallFallback(tab.id, {
+      type: PAGE_ANNOTATION_MESSAGES.CAPTURE_END,
+      sessionId: pageAnnotationSession?.sessionId,
+    }).catch(() => {});
+    return capture;
+  };
+  const next = pageCommentCaptureQueue.then(run, run);
+  pageCommentCaptureQueue = next.catch(() => null);
+  return next;
+}
+
+async function handlePageCommentPinEvent(message = {}, sender = {}) {
+  if (!pageAnnotationSession) return;
+  const tabId = sender.tab?.id;
+  if (tabId != null && Number(tabId) !== Number(pageAnnotationSession.tabId)) return;
+  if (message.documentKey && !pageAnnotationSession.documentKey) pageAnnotationSession.documentKey = message.documentKey;
+  const normalized = normalizePageCommentPinEvent(message, pageAnnotationSession);
+  if (!normalized) return;
+  const tab = annotationTargetTab() || sender.tab || null;
+  if (pageCommentConsentRefusal(pageAnnotationSession.safeUrl) || contextScope.mode === CONTEXT_SCOPE_MODES.CHAT_ONLY) {
+    if (tab?.id) browserApi.tabs.sendMessage(tab.id, { type: PAGE_ANNOTATION_MESSAGES.ABORT }).catch(() => {});
+    return;
+  }
+  if (normalized.event === 'attach' && tab?.id && Number(tab.id) === Number(pageAnnotationSession.tabId)) {
+    const capture = await capturePageCommentImage(tab, normalized.pin);
+    if (capture?.ok) {
+      normalized.pin.imageDataUrl = capture.dataUrl;
+      normalized.pin.imageRef = `${pageAnnotationSession.sessionId}/${normalized.pin.id}`;
+      pageAnnotationImages.put(normalized.pin.imageRef, capture.dataUrl);
+    }
+  }
+  pageAnnotationStack = applyPageCommentPinEvent(pageAnnotationStack, normalized);
+  if (normalized.event === 'clear') pageCommentEditingId = '';
+  commitPageCommentStack();
+  if (normalized.event === 'attach') openPageCommentTray();
+  if (normalized.event === 'send') await sendPageComments(normalized.ids);
+}
+
+async function sendPageComments(ids = null) {
+  const ready = pendingPageAnnotations(pageAnnotationStack, ids);
+  if (!ready.length) return false;
+  if (sending || viewedSessionIsRunning()) {
+    queuedTurn = queuePageAnnotationTurn(buildPageAnnotationComposerBundle({
+      ...pageAnnotationStack,
+      safeUrl: pageAnnotationSession?.safeUrl || pageAnnotationStack.safeUrl,
+    }, { resolveImage: (pin) => pin.imageDataUrl, ids: ready.map((pin) => pin.id) }));
+    pageAnnotationStack = markPageAnnotationsSent(pageAnnotationStack, ready.map((pin) => pin.id));
+    commitPageCommentStack();
+    renderQueueNotice();
+    setStatus('ok', 'Comments queued', 'Hermes will send them after the current turn finishes.');
+    return true;
+  }
+  closePageCommentTray();
+  pageCommentSendIds = ready.map((pin) => pin.id);
+  try {
+    return await askHermes(String(els.input?.value || '').trim(), [...attachments]);
+  } finally {
+    pageCommentSendIds = null;
+  }
+}
+
+async function syncPageAnnotationPins() {
+  const tab = annotationTargetTab();
+  if (!tab?.id || !pageAnnotationSession || Number(tab.id) !== Number(pageAnnotationSession.tabId)) return;
   await sendContentMessageWithInstallFallback(tab.id, {
     type: PAGE_ANNOTATION_MESSAGES.SYNC,
     sessionId: pageAnnotationSession.sessionId,
     documentKey: pageAnnotationSession.documentKey,
-    pins: (pageAnnotationStack.pins || []).map((pin) => ({
-      id: pin.id,
-      number: pin.number,
-      kind: pin.kind,
-      rect: pin.rect,
-      selector: pin.target?.selector || pin.identity?.selector || '',
-    })),
+    pins: pageAnnotationSyncPins(pageAnnotationStack),
+    nextNumber: pageAnnotationStack.nextNumber || 1,
   }).catch(() => {});
 }
 
@@ -29607,19 +29986,20 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
     setStatus('warn', 'Hermes is still working', 'Steer or queue your draft while this session is running.');
     return false;
   }
-  let commentPack = { displayUserText: '', consumed: false };
-  if ((pageAnnotationStack.pins || []).length) {
+  let commentPack = { displayUserText: '', consumed: false, ids: [] };
+  const commentPins = pendingPageAnnotations(pageAnnotationStack, pageCommentSendIds);
+  if (commentPins.length) {
     const bundle = buildPageAnnotationComposerBundle({
       ...pageAnnotationStack,
       safeUrl: pageAnnotationSession?.safeUrl || pageAnnotationStack.safeUrl,
-      pins: pageAnnotationStack.pins,
-    }, { resolveImage: (pin) => pin.imageDataUrl });
+    }, { resolveImage: (pin) => pin.imageDataUrl, ids: commentPins.map((pin) => pin.id) });
     const visible = String(userText || '').trim();
     const merged = mergePageAnnotationComposerState({ text: userText, attachments: turnAttachments }, bundle);
-    const count = pageAnnotationStack.pins.length;
+    const count = commentPins.length;
     commentPack = {
       displayUserText: visible || (count === 1 ? '1 page comment' : `${count} page comments`),
       consumed: true,
+      ids: commentPins.map((pin) => pin.id),
     };
     userText = merged.text;
     turnAttachments = merged.attachments;
@@ -30204,10 +30584,9 @@ ${streamError.message}`);
     }
     didSend = true;
     if (commentPack.consumed) {
-      pageAnnotationStack = emptyPageAnnotationStack(pageAnnotationSession || {});
+      pageAnnotationStack = markPageAnnotationsSent(pageAnnotationStack, commentPack.ids);
       pageAnnotationDraft = null;
-      persistCurrentPageAnnotations();
-      renderPageCommentTray();
+      commitPageCommentStack();
     }
   } catch (error) {
     if (!runIsViewed()) {
@@ -32351,13 +32730,23 @@ function bindEvents() {
   els.discardHeldQueueButton?.addEventListener('click', discardHeldQueuedTurn);
   els.pageCommentTrayButton?.addEventListener('click', () => {
     if (!els.pageCommentTray) return;
-    const open = els.pageCommentTray.hidden;
-    els.pageCommentTray.hidden = !open;
-    els.pageCommentTrayButton.setAttribute('aria-expanded', String(open));
+    if (els.pageCommentTray.hidden) {
+      els.attachMenu.hidden = true;
+      els.attachMenuButton?.setAttribute('aria-expanded', 'false');
+      openPageCommentTray({ focus: true });
+    } else {
+      closePageCommentTray();
+    }
   });
   els.pageCommentTraySend?.addEventListener('click', () => {
-    if (els.pageCommentTray) els.pageCommentTray.hidden = true;
-    void askHermes(String(els.input?.value || '').trim(), [...attachments]);
+    void sendPageComments();
+  });
+  els.pageCommentTrayClear?.addEventListener('click', clearAllPageComments);
+  els.pageCommentTray?.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    closePageCommentTray({ restoreFocus: true });
   });
   window.addEventListener('pagehide', () => {
     persistCurrentComposerDraft({ immediate: true });
@@ -32388,6 +32777,14 @@ function bindEvents() {
     }
     if (message?.type === PAGE_ANNOTATION_MESSAGES.RESULT) {
       applyPageAnnotationResult(message, sender);
+      return;
+    }
+    if (message?.type === PAGE_ANNOTATION_MESSAGES.PIN_EVENT) {
+      void enqueuePageCommentPinEvent(message, sender);
+      return;
+    }
+    if (message?.type === PAGE_ANNOTATION_MESSAGES.CANCELLED && pageAnnotationSession && Number(sender?.tab?.id) === Number(pageAnnotationSession.tabId)) {
+      if ((pageAnnotationStack.pins || []).length) openPageCommentTray();
       return;
     }
     if (message?.type === PAGE_ANNOTATION_MESSAGES.PICKING && message.documentKey && pageAnnotationSession) {
@@ -32692,13 +33089,13 @@ function bindEvents() {
       if (kind === 'pick-element') {
         els.attachMenu.hidden = true;
         els.attachMenuButton.setAttribute('aria-expanded', 'false');
-        await startElementPick();
+        await startPageCommentOverlay(PAGE_COMMENT_MODES.PICK);
         return;
       }
       if (kind === 'comment-page') {
         els.attachMenu.hidden = true;
         els.attachMenuButton.setAttribute('aria-expanded', 'false');
-        await startElementPick({ purpose: 'comment' });
+        await startPageCommentOverlay(PAGE_COMMENT_MODES.COMMENT);
         return;
       }
       if (kind === 'clear-pick') {
@@ -33190,7 +33587,7 @@ function bindEvents() {
       return;
     }
     const userText = els.input.value.trim();
-    if (!userText && !attachments.length) return;
+    if (!userText && !attachments.length && !pendingPageAnnotations(pageAnnotationStack).length) return;
     await askHermes(userText, [...attachments]);
   });
   els.input.addEventListener('keydown', (event) => {
