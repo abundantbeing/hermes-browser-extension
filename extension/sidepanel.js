@@ -21643,6 +21643,7 @@ async function hydrateSessionMediaInElement(element) {
       }
       const video = doc.createElement('video');
       video.className = 'session-media-player';
+      video.dataset.mediaPath = filePath;
       video.controls = true;
       video.preload = 'metadata';
       video.src = streamUrl;
@@ -22302,10 +22303,12 @@ function renderMessageContentElement(element, content = '') {
     });
   }
   wrapGeneratedImagesForInspection(element);
-  void hydrateSessionMediaInElement(element);
+  const scope = element?.closest?.('.message');
+  markVideoCardCopies(scope);
+  void hydrateSessionMediaInElement(element).then(() => markVideoCardCopies(scope));
   // Only Hermes' own replies can name a file it just produced; a path the user
   // typed stays ordinary text.
-  if (!element?.closest?.('.message.user')) void hydrateArtifactFileCards(element);
+  if (!element?.closest?.('.message.user')) void hydrateArtifactFileCards(element).then(() => markVideoCardCopies(scope));
 }
 
 // Any generated picture in the transcript gets the same inspect affordance the
@@ -22762,6 +22765,7 @@ const VIDEO_CARD_GLYPHS = {
   'open-tab': 'M12 2h10v2H12zm8 2h2v8h-2zm-2 0h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zM2 4h8v2H2zm0 2h2v14H2zm0 14h20v2H2zm18-6h2v6h-2z',
   download: 'M11 3h2v14h-2zM7 11h2v2H7zm8 0h2v2h-2zm-6 2h2v2H9zm4 0h2v2h-2zM3 15h2v4H3zm16 0h2v4h-2zM3 19h18v2H3z',
   play: 'M15 11h-2V9h2zm0 4h-2v-2h2zm-2 2h-2v-2h2zm0-8h-2V7h2zm-2-2H9V5h2zM9 21H7V3h2zm6-8h2v-2h-2zm-6 4h2v2H9z',
+  monitor: 'M4 2h16v2H4zm0 14h16v2H4zM2 4h2v12H2zm18 0h2v12h-2zm-9 14h2v2h-2zm-3 2h8v2H8z',
   'circle-info': 'M18 22H6V20H18V22ZM6 20H4V18H6V20ZM20 20H18V18H20V20ZM4 18H2V6H4V18ZM22 18H20V6H22V18ZM13 17H11V11H13V17ZM13 9H11V7H13V9ZM6 6H4V4H6V6ZM20 6H18V4H20V6ZM18 4H6V2H18V4Z',
   'warning-diamond': 'M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z',
 };
@@ -22896,6 +22900,36 @@ function syncVideoCardMarker(node) {
   if (!node?.dataset) return;
   if (videoGenerationCards(node).some((card) => card.dataset.videoState === 'ready')) node.dataset.videoCard = 'ready';
   else delete node.dataset.videoCard;
+  markVideoCardCopies(node);
+}
+
+const VIDEO_CARD_COPY_SELECTOR = '[data-session-media="video"][data-media-path], video.session-media-player[data-media-path], .artifact-card[data-artifact-path]';
+
+function readyVideoCardSources(scope) {
+  return new Set(videoGenerationCards(scope)
+    .filter((card) => card.dataset.videoState === 'ready' && card.dataset.videoSource)
+    .map((card) => videoSourceKey(card.dataset.videoSource)));
+}
+
+function videoCardPlaysSource(element, source) {
+  const scope = element?.closest?.('.message');
+  return Boolean(scope) && readyVideoCardSources(scope).has(videoSourceKey(source));
+}
+
+function markVideoCardCopies(root) {
+  if (!root?.querySelectorAll) return;
+  const scopes = root.matches?.('.message') ? [root] : [...root.querySelectorAll('.message')];
+  for (const scope of scopes) {
+    const content = scope.querySelector('.message-content');
+    if (!content) continue;
+    const sources = readyVideoCardSources(scope);
+    const items = sources.size ? content.querySelectorAll(VIDEO_CARD_COPY_SELECTOR) : content.querySelectorAll('[data-video-card-copy]');
+    for (const item of items) {
+      const path = item.getAttribute('data-media-path') || item.getAttribute('data-artifact-path') || '';
+      if (sources.has(videoSourceKey(path))) item.setAttribute('data-video-card-copy', '');
+      else item.removeAttribute('data-video-card-copy');
+    }
+  }
 }
 
 function rememberVideoCard(key, card) {
@@ -22933,6 +22967,11 @@ async function saveRemoteVideo(outcome, card) {
   const url = card?._videoUrl || outcome.video;
   const downloadId = await browserApi.downloads.download({ url, filename: videoFileName(outcome.video), saveAs: true });
   if (!Number.isInteger(downloadId)) throw new Error('The browser did not start the download.');
+}
+
+function openGeneratedVideoOnComputer(outcome) {
+  void Promise.resolve(openArtifactCardOnComputer(artifactActionPlan(outcome.video, { readable: true })))
+    .catch((error) => setStatus('warn', translateUiText('Generated video'), String(error?.message || error)));
 }
 
 function saveGeneratedVideo(outcome, card) {
@@ -23029,10 +23068,9 @@ function paintFinishedVideoCard(card, outcome) {
   copy.append(name, source);
   const actions = document.createElement('div');
   actions.className = 'video-gen-actions';
-  actions.append(
-    videoCardButton('open-tab', translateUiText('Open in new tab'), 'open-tab', () => openGeneratedVideo(outcome)),
-    videoCardButton('save', translateUiText('Save video'), 'download', () => saveGeneratedVideo(outcome, card)),
-  );
+  actions.append(videoCardButton('open-tab', translateUiText('Open in new tab'), 'open-tab', () => openGeneratedVideo(outcome)));
+  if (!outcome.remote) actions.append(videoCardButton('open-on-computer', translateUiText('Open on computer'), 'monitor', () => openGeneratedVideoOnComputer(outcome)));
+  actions.append(videoCardButton('save', translateUiText('Save video'), 'download', () => saveGeneratedVideo(outcome, card)));
   bar.append(copy, actions);
   card.replaceChildren(frame, bar);
   void attachVideoCardSource(card, outcome);
@@ -24815,6 +24853,7 @@ function renderMessagesFromStorage() {
     }
     await hydrateSessionMediaInElement(els.messages);
     await hydrateArtifactFileCards(els.messages);
+    markVideoCardCopies(els.messages);
   })();
 }
 

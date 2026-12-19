@@ -3343,7 +3343,7 @@ html[data-hermes-font-profile] .browser-control-dialog .browser-control-action {
 }
 .video-gen-card-unknown { border-color: rgba(var(--hermes-ink-rgb),0.32); }
 .video-gen-card-unknown .video-gen-failed-icon { color: rgba(var(--hermes-ink-rgb),0.66); }
-[data-video-card="ready"] .message-content :is(.session-media[data-session-media="video"], video.session-media-player, .artifact-card:is([data-artifact-path$=".mp4" i], [data-artifact-path$=".webm" i], [data-artifact-path$=".mov" i], [data-artifact-path$=".mkv" i], [data-artifact-path$=".m4v" i])) {
+.message-content [data-video-card-copy] {
   display: none;
 }
 .image-gen-placeholder.generated-image-revealing {
