@@ -3,8 +3,13 @@ import { isBrowserDisplayMessageVisible } from './web-run-state.mjs';
 const FINISHED = /^(completed|finished|done|success|error|failed)$/i;
 const FAILED = /^(error|failed)$/i;
 
+const VIDEO_TOOL_NAMES = new Set(['xai_video_edit', 'xai_video_extend']);
+const VIDEO_EXTENSION = '(?:mp4|webm|mov|mkv|m4v)';
+export const REMOTE_VIDEO_MAX_BYTES = 200 * 1024 * 1024;
+
 export function isVideoGenerationTool(name = '') {
-  return /video_generate/i.test(String(name || ''));
+  const value = String(name || '').trim();
+  return /video_generate/i.test(value) || VIDEO_TOOL_NAMES.has(value.toLowerCase());
 }
 
 export function isFinishedVideoStatus(status = '') {
@@ -20,12 +25,36 @@ export function videoAspectClass(value = '') {
   return ratio < 1 ? 'portrait' : 'landscape';
 }
 
+function looseField(text, name) {
+  const quoted = text.match(new RegExp(`"${name}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`));
+  if (quoted) {
+    try { return JSON.parse(`"${quoted[1]}"`); }
+    catch { return quoted[1]; }
+  }
+  const bare = text.match(new RegExp(`"${name}"\\s*:\\s*(true|false|null|-?\\d+(?:\\.\\d+)?)`));
+  return bare ? JSON.parse(bare[1]) : undefined;
+}
+
+function looseResult(text) {
+  const payload = {};
+  for (const name of ['success', 'video', 'error', 'aspect_ratio', 'duration']) {
+    const value = looseField(text, name);
+    if (value !== undefined) payload[name] = value;
+  }
+  return Object.keys(payload).length ? payload : null;
+}
+
 function parsedResult(result) {
+  if (Array.isArray(result)) return null;
   if (result && typeof result === 'object') return result;
   const text = String(result ?? '').trim();
   if (!text.startsWith('{')) return null;
-  try { return JSON.parse(text); }
-  catch { return null; }
+  try {
+    const parsed = JSON.parse(text);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return looseResult(text);
+  }
 }
 
 function remoteVideoHost(video) {
@@ -38,8 +67,8 @@ function remoteVideoHost(video) {
   }
 }
 
-export function videoGenerationOutcome({ status = '', result = null } = {}) {
-  const payload = parsedResult(result);
+export function videoGenerationOutcome({ status = '', result = null, preview = '' } = {}) {
+  const payload = parsedResult(result) || parsedResult(preview);
   const video = typeof payload?.video === 'string' ? payload.video.trim() : '';
   const host = remoteVideoHost(video);
   if (payload?.success !== false && video && host !== '') {
@@ -52,10 +81,73 @@ export function videoGenerationOutcome({ status = '', result = null } = {}) {
       duration: Number(payload.duration) > 0 ? Number(payload.duration) : 0,
     };
   }
-  if (payload?.success === false || FAILED.test(String(status || ''))) {
-    return { state: 'failed', error: String(payload?.error || '').trim() };
+  const error = typeof payload?.error === 'string' ? payload.error.trim() : '';
+  if (payload?.success === false || error || FAILED.test(String(status || ''))) {
+    return { state: 'failed', error };
   }
-  return { state: isFinishedVideoStatus(status) ? 'failed' : 'running', error: '' };
+  if (!isFinishedVideoStatus(status)) return { state: 'running', error: '' };
+  const answered = payload || (typeof result === 'string' && result.trim());
+  return answered ? { state: 'failed', error: '' } : { state: 'awaiting', error: '' };
+}
+
+export function videoReferencesInText(text = '') {
+  const source = String(text || '');
+  const pattern = new RegExp([
+    `MEDIA:\\s*["'\`]?([^\\s"'\`]+?\\.${VIDEO_EXTENSION})(?=$|[\\s"'\`)\\].,])`,
+    `(https:\\/\\/[^\\s"'\`<>()\\]]+?\\.${VIDEO_EXTENSION}(?:\\?[^\\s"'\`<>()\\]]*[^\\s"'\`<>()\\].,])?)(?=$|[\\s"'\`<>()\\].,])`,
+    `(?:^|[\\s"'\`(])((?:[A-Za-z]:[\\\\/]|\\/|~\\/)[^\\s"'\`<>()]*?\\.${VIDEO_EXTENSION})(?=$|[\\s"'\`<>()\\].,])`,
+  ].join('|'), 'gi');
+  const found = [];
+  for (const match of source.matchAll(pattern)) {
+    const reference = (match[1] || match[2] || match[3] || '').trim();
+    if (reference && !found.includes(reference)) found.push(reference);
+  }
+  return found;
+}
+
+export async function fetchRemoteVideoObjectUrl(url = '', {
+  fetchFn = globalThis.fetch?.bind(globalThis),
+  createObjectUrl = (blob) => globalThis.URL?.createObjectURL?.(blob),
+  maxBytes = REMOTE_VIDEO_MAX_BYTES,
+  timeoutMs = 120_000,
+} = {}) {
+  const address = String(url || '').trim();
+  if (!/^https:\/\//i.test(address) || !remoteVideoHost(address) || typeof fetchFn !== 'function') return '';
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    const response = await fetchFn(address, {
+      method: 'GET',
+      credentials: 'omit',
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer',
+      signal: controller?.signal,
+    });
+    if (!response?.ok) return '';
+    const type = String(response.headers?.get?.('content-type') || '').toLowerCase();
+    if (type && !/^(video\/|application\/octet-stream|binary\/octet-stream)/.test(type)) return '';
+    const declared = Number(response.headers?.get?.('content-length') || 0);
+    if (declared > maxBytes) return '';
+    const blob = await response.blob();
+    if (!blob || !(blob.size > 0) || blob.size > maxBytes) return '';
+    const objectUrl = String(createObjectUrl(blob) || '');
+    return objectUrl.startsWith('blob:') ? objectUrl : '';
+  } catch {
+    return '';
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+export function videoFileName(video = '') {
+  const value = String(video || '').trim();
+  let path = value;
+  if (/^https?:\/\//i.test(value)) {
+    try { path = decodeURIComponent(new URL(value).pathname); }
+    catch { path = ''; }
+  }
+  const name = path.split(/[\\/]/).pop() || '';
+  return new RegExp(`\\.${VIDEO_EXTENSION}$`, 'i').test(name) ? name : 'video.mp4';
 }
 
 export function finishedVideosByReply(rows = []) {
@@ -76,7 +168,8 @@ export function finishedVideosByReply(rows = []) {
       const id = String(row.tool_call_id || '');
       const rawName = names.get(id) || String(row.tool_name || row.name || '');
       const result = row.result ?? row.content;
-      if (isVideoGenerationTool(rawName) && videoGenerationOutcome({ status: 'completed', result }).state === 'ready') {
+      const state = isVideoGenerationTool(rawName) ? videoGenerationOutcome({ status: 'completed', result }).state : '';
+      if (state === 'ready' || state === 'failed') {
         waiting.push({ rawName, activityId: id, status: 'completed', result });
       }
     } else if (role === 'assistant' && waiting.length && isBrowserDisplayMessageVisible(row)) {
