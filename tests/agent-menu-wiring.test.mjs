@@ -175,3 +175,7 @@ test('every way of opening a chat moves the navigation count a pending pick chec
     assert.match(functionBody(name), /^[^\n]*\{\n {2}panelNavigationGeneration \+= 1;/, name);
   }
 });
+
+test('the wing only flaps where it shows, so the flap never sticks while the new look hides it', () => {
+  assert.match(functionBody('flapAgentMenuWing'), /if \(!button \|\| currentPanelStyle === 'new' \|\|/);
+});
