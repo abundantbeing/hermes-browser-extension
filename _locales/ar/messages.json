@@ -355,9 +355,25 @@
     "message": "جارٍ تحميل الوكلاء…",
     "description": "Runtime interface message agent_menu.loading"
   },
+  "runtime_agent_menu_no_matches": {
+    "message": "لا يوجد وكلاء يطابقون بحثك.",
+    "description": "Runtime interface message agent_menu.no_matches"
+  },
   "runtime_agent_menu_none": {
     "message": "لا يوجد وكلاء بعد.",
     "description": "Runtime interface message agent_menu.none"
+  },
+  "runtime_agent_menu_not_found": {
+    "message": "لم يتم العثور على الوكيل",
+    "description": "Runtime interface message agent_menu.not_found"
+  },
+  "runtime_agent_menu_not_found_detail": {
+    "message": "{name} غير موجود على اتصال Hermes هذا.",
+    "description": "Runtime interface message agent_menu.not_found_detail"
+  },
+  "runtime_agent_menu_open_failed": {
+    "message": "تعذّر فتح هذا الوكيل",
+    "description": "Runtime interface message agent_menu.open_failed"
   },
   "runtime_agent_menu_regular": {
     "message": "جلسة عادية",
@@ -374,6 +390,14 @@
   "runtime_agent_menu_switch": {
     "message": "تبديل الاتصال",
     "description": "Runtime interface message agent_menu.switch"
+  },
+  "runtime_agent_menu_switch_failed": {
+    "message": "تعذّر تبديل الاتصال",
+    "description": "Runtime interface message agent_menu.switch_failed"
+  },
+  "runtime_agent_menu_switch_failed_detail": {
+    "message": "لم يتم فتح {name}. حاول مرة أخرى بعد قليل.",
+    "description": "Runtime interface message agent_menu.switch_failed_detail"
   },
   "runtime_agent_menu_switch_to_see": {
     "message": "بدّل إلى هذا الاتصال لرؤية وكلائه.",
@@ -622,6 +646,14 @@
   "runtime_assist_sites_listed": {
     "message": "{site} موجود في القائمة",
     "description": "Runtime interface message assist.sites.listed"
+  },
+  "runtime_attach_tools_chat_only_hint": {
+    "message": "لن يقرأ Hermes علاماتك أو هذه الصفحة",
+    "description": "Runtime interface message attach_tools.chat_only_hint"
+  },
+  "runtime_attach_tools_chat_only_on": {
+    "message": "وضع الدردشة فقط مفعّل",
+    "description": "Runtime interface message attach_tools.chat_only_on"
   },
   "runtime_attach_tools_commands": {
     "message": "الأوامر",
@@ -3119,6 +3151,98 @@
     "message": "جدول",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_bot_chat_meta": {
+    "message": "محادثة مباشرة مع الوكيل",
+    "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_close": {
+    "message": "إغلاق المحادثات ومحادثات المجموعات",
+    "description": "Runtime interface message history.close"
+  },
+  "runtime_history_earlier": {
+    "message": "سابقًا",
+    "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_eyebrow_groups": {
+    "message": "محادثات المجموعات",
+    "description": "Runtime interface message history.eyebrow_groups"
+  },
+  "runtime_history_eyebrow_sessions": {
+    "message": "السجل",
+    "description": "Runtime interface message history.eyebrow_sessions"
+  },
+  "runtime_history_message_count": {
+    "message": "{count} رسالة",
+    "description": "Runtime interface message history.message_count"
+  },
+  "runtime_history_new_group": {
+    "message": "محادثة مجموعة جديدة",
+    "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_groups": {
+    "message": "لا توجد محادثات مجموعات بعد.",
+    "description": "Runtime interface message history.no_groups"
+  },
+  "runtime_history_no_match": {
+    "message": "لا شيء يطابق هذا البحث.",
+    "description": "Runtime interface message history.no_match"
+  },
+  "runtime_history_no_sessions": {
+    "message": "لا توجد جلسات بعد.",
+    "description": "Runtime interface message history.no_sessions"
+  },
+  "runtime_history_now": {
+    "message": "الآن",
+    "description": "Runtime interface message history.now"
+  },
+  "runtime_history_open": {
+    "message": "المحادثات ومحادثات المجموعات",
+    "description": "Runtime interface message history.open"
+  },
+  "runtime_history_room_members": {
+    "message": "{count} وكيل",
+    "description": "Runtime interface message history.room_members"
+  },
+  "runtime_history_search_groups": {
+    "message": "ابحث في محادثات المجموعات والوكلاء",
+    "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_tab_groups": {
+    "message": "محادثات المجموعات",
+    "description": "Runtime interface message history.tab_groups"
+  },
+  "runtime_history_tab_sessions": {
+    "message": "الجلسات",
+    "description": "Runtime interface message history.tab_sessions"
+  },
+  "runtime_history_tag_failed": {
+    "message": "فشلت المزامنة",
+    "description": "Runtime interface message history.tag_failed"
+  },
+  "runtime_history_tag_hosted": {
+    "message": "مستضافة",
+    "description": "Runtime interface message history.tag_hosted"
+  },
+  "runtime_history_tag_local": {
+    "message": "هذا الجهاز",
+    "description": "Runtime interface message history.tag_local"
+  },
+  "runtime_history_tag_pending": {
+    "message": "بانتظار المزامنة",
+    "description": "Runtime interface message history.tag_pending"
+  },
+  "runtime_history_today": {
+    "message": "اليوم",
+    "description": "Runtime interface message history.today"
+  },
+  "runtime_history_untitled": {
+    "message": "جلسة بلا عنوان",
+    "description": "Runtime interface message history.untitled"
+  },
+  "runtime_history_yesterday": {
+    "message": "أمس",
+    "description": "Runtime interface message history.yesterday"
+  },
   "runtime_image_generated": {
     "message": "صورة مولّدة",
     "description": "Runtime interface message image.generated"
@@ -3174,6 +3298,30 @@
   "runtime_live_tools_using_count": {
     "message": "الأدوات قيد الاستخدام: {count}",
     "description": "Runtime interface message live_tools.using_count"
+  },
+  "runtime_loading_style_detail": {
+    "message": "ما يعرضه المظهر الجديد أثناء اتصال Hermes. يحتفظ الكلاسيكي بشاشته.",
+    "description": "Runtime interface message loading_style.detail"
+  },
+  "runtime_loading_style_label": {
+    "message": "شاشة التحميل",
+    "description": "Runtime interface message loading_style.label"
+  },
+  "runtime_loading_style_logo": {
+    "message": "الشعار",
+    "description": "Runtime interface message loading_style.logo"
+  },
+  "runtime_loading_style_logo_hint": {
+    "message": "شعار الإضافة داخل إطار المفتاح اليوناني",
+    "description": "Runtime interface message loading_style.logo_hint"
+  },
+  "runtime_loading_style_wing": {
+    "message": "الجناح",
+    "description": "Runtime interface message loading_style.wing"
+  },
+  "runtime_loading_style_wing_hint": {
+    "message": "جناح Hermes يطير مع أثر منقّط",
+    "description": "Runtime interface message loading_style.wing_hint"
   },
   "runtime_manifest_extension_description": {
     "message": "لوحة جانبية مدمجة في المتصفح لـ Hermes Agent. اربط سياق الويب ببيئة تشغيل Hermes المحلية أو البعيدة.",
@@ -3351,6 +3499,22 @@
     "message": "اختر تخطيط المحادثة",
     "description": "Runtime interface message onboarding.layout.title"
   },
+  "runtime_onboarding_look_body": {
+    "message": "المظهر الجديد مستدير وهادئ، ووكيلك في الأعلى. يحتفظ الكلاسيكي باللوحة المربعة الأصلية. يمكنك التبديل في أي وقت من الإعدادات.",
+    "description": "Runtime interface message onboarding.look.body"
+  },
+  "runtime_onboarding_look_classic_detail": {
+    "message": "اللوحة المربعة الأصلية مع جناح Hermes.",
+    "description": "Runtime interface message onboarding.look.classic_detail"
+  },
+  "runtime_onboarding_look_new_detail": {
+    "message": "بطاقات مستديرة، ووجه وكيلك في الأعلى، والأدوات في قائمة +.",
+    "description": "Runtime interface message onboarding.look.new_detail"
+  },
+  "runtime_onboarding_look_title": {
+    "message": "اختر مظهرك",
+    "description": "Runtime interface message onboarding.look.title"
+  },
   "runtime_onboarding_next": {
     "message": "التالي",
     "description": "Runtime interface message onboarding.next"
@@ -3526,6 +3690,14 @@
   "runtime_profile_using": {
     "message": "قيد الاستخدام: {name}{model}{skills}",
     "description": "Runtime interface message profile.using"
+  },
+  "runtime_project_chip_eyebrow": {
+    "message": "مشروع",
+    "description": "Runtime interface message project_chip.eyebrow"
+  },
+  "runtime_project_chip_open": {
+    "message": "افتح المشروع {name}",
+    "description": "Runtime interface message project_chip.open"
   },
   "runtime_projects_back": {
     "message": "رجوع",
@@ -4230,6 +4402,10 @@
   "runtime_responses_style_vivid_hint": {
     "message": "بطاقات وجداول ومخططات عند الحاجة.",
     "description": "Runtime interface message responses.style.vivid_hint"
+  },
+  "runtime_room_header_members": {
+    "message": "الوكلاء في {name}",
+    "description": "Runtime interface message room_header.members"
   },
   "runtime_run_release": {
     "message": "Release",

@@ -355,9 +355,25 @@
     "message": "에이전트 불러오는 중…",
     "description": "Runtime interface message agent_menu.loading"
   },
+  "runtime_agent_menu_no_matches": {
+    "message": "검색과 일치하는 에이전트가 없습니다.",
+    "description": "Runtime interface message agent_menu.no_matches"
+  },
   "runtime_agent_menu_none": {
     "message": "아직 에이전트가 없습니다.",
     "description": "Runtime interface message agent_menu.none"
+  },
+  "runtime_agent_menu_not_found": {
+    "message": "에이전트를 찾을 수 없습니다",
+    "description": "Runtime interface message agent_menu.not_found"
+  },
+  "runtime_agent_menu_not_found_detail": {
+    "message": "{name}은(는) 이 Hermes 연결에 없습니다.",
+    "description": "Runtime interface message agent_menu.not_found_detail"
+  },
+  "runtime_agent_menu_open_failed": {
+    "message": "그 에이전트를 열 수 없습니다",
+    "description": "Runtime interface message agent_menu.open_failed"
   },
   "runtime_agent_menu_regular": {
     "message": "일반 세션",
@@ -374,6 +390,14 @@
   "runtime_agent_menu_switch": {
     "message": "연결 전환",
     "description": "Runtime interface message agent_menu.switch"
+  },
+  "runtime_agent_menu_switch_failed": {
+    "message": "연결을 전환하지 못했습니다",
+    "description": "Runtime interface message agent_menu.switch_failed"
+  },
+  "runtime_agent_menu_switch_failed_detail": {
+    "message": "{name}을(를) 열지 못했습니다. 잠시 후 다시 시도하세요.",
+    "description": "Runtime interface message agent_menu.switch_failed_detail"
   },
   "runtime_agent_menu_switch_to_see": {
     "message": "이 연결로 전환하면 에이전트를 볼 수 있습니다.",
@@ -622,6 +646,14 @@
   "runtime_assist_sites_listed": {
     "message": "{site}이(가) 목록에 있습니다",
     "description": "Runtime interface message assist.sites.listed"
+  },
+  "runtime_attach_tools_chat_only_hint": {
+    "message": "Hermes가 탭이나 이 페이지를 읽지 않습니다",
+    "description": "Runtime interface message attach_tools.chat_only_hint"
+  },
+  "runtime_attach_tools_chat_only_on": {
+    "message": "채팅 전용이 켜져 있습니다",
+    "description": "Runtime interface message attach_tools.chat_only_on"
   },
   "runtime_attach_tools_commands": {
     "message": "명령",
@@ -3119,6 +3151,98 @@
     "message": "표",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_bot_chat_meta": {
+    "message": "에이전트와 직접 채팅",
+    "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_close": {
+    "message": "채팅 및 그룹 채팅 닫기",
+    "description": "Runtime interface message history.close"
+  },
+  "runtime_history_earlier": {
+    "message": "이전",
+    "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_eyebrow_groups": {
+    "message": "그룹 채팅",
+    "description": "Runtime interface message history.eyebrow_groups"
+  },
+  "runtime_history_eyebrow_sessions": {
+    "message": "기록",
+    "description": "Runtime interface message history.eyebrow_sessions"
+  },
+  "runtime_history_message_count": {
+    "message": "메시지 {count}개",
+    "description": "Runtime interface message history.message_count"
+  },
+  "runtime_history_new_group": {
+    "message": "새 그룹 채팅",
+    "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_groups": {
+    "message": "아직 그룹 채팅이 없습니다.",
+    "description": "Runtime interface message history.no_groups"
+  },
+  "runtime_history_no_match": {
+    "message": "검색과 일치하는 항목이 없습니다.",
+    "description": "Runtime interface message history.no_match"
+  },
+  "runtime_history_no_sessions": {
+    "message": "아직 세션이 없습니다.",
+    "description": "Runtime interface message history.no_sessions"
+  },
+  "runtime_history_now": {
+    "message": "방금",
+    "description": "Runtime interface message history.now"
+  },
+  "runtime_history_open": {
+    "message": "채팅 및 그룹 채팅",
+    "description": "Runtime interface message history.open"
+  },
+  "runtime_history_room_members": {
+    "message": "에이전트 {count}명",
+    "description": "Runtime interface message history.room_members"
+  },
+  "runtime_history_search_groups": {
+    "message": "그룹 채팅과 에이전트 검색",
+    "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_tab_groups": {
+    "message": "그룹 채팅",
+    "description": "Runtime interface message history.tab_groups"
+  },
+  "runtime_history_tab_sessions": {
+    "message": "세션",
+    "description": "Runtime interface message history.tab_sessions"
+  },
+  "runtime_history_tag_failed": {
+    "message": "동기화 실패",
+    "description": "Runtime interface message history.tag_failed"
+  },
+  "runtime_history_tag_hosted": {
+    "message": "호스팅됨",
+    "description": "Runtime interface message history.tag_hosted"
+  },
+  "runtime_history_tag_local": {
+    "message": "이 기기",
+    "description": "Runtime interface message history.tag_local"
+  },
+  "runtime_history_tag_pending": {
+    "message": "동기화 대기 중",
+    "description": "Runtime interface message history.tag_pending"
+  },
+  "runtime_history_today": {
+    "message": "오늘",
+    "description": "Runtime interface message history.today"
+  },
+  "runtime_history_untitled": {
+    "message": "제목 없는 세션",
+    "description": "Runtime interface message history.untitled"
+  },
+  "runtime_history_yesterday": {
+    "message": "어제",
+    "description": "Runtime interface message history.yesterday"
+  },
   "runtime_image_generated": {
     "message": "생성된 이미지",
     "description": "Runtime interface message image.generated"
@@ -3174,6 +3298,30 @@
   "runtime_live_tools_using_count": {
     "message": "{count}개 도구 사용 중",
     "description": "Runtime interface message live_tools.using_count"
+  },
+  "runtime_loading_style_detail": {
+    "message": "Hermes가 연결되는 동안 새 디자인에서 보여 줄 화면입니다. 클래식은 기존 화면을 유지합니다.",
+    "description": "Runtime interface message loading_style.detail"
+  },
+  "runtime_loading_style_label": {
+    "message": "로딩 화면",
+    "description": "Runtime interface message loading_style.label"
+  },
+  "runtime_loading_style_logo": {
+    "message": "로고",
+    "description": "Runtime interface message loading_style.logo"
+  },
+  "runtime_loading_style_logo_hint": {
+    "message": "그리스 문양 테두리 안의 확장 프로그램 로고",
+    "description": "Runtime interface message loading_style.logo_hint"
+  },
+  "runtime_loading_style_wing": {
+    "message": "날개",
+    "description": "Runtime interface message loading_style.wing"
+  },
+  "runtime_loading_style_wing_hint": {
+    "message": "디더 궤적을 남기며 나는 Hermes 날개",
+    "description": "Runtime interface message loading_style.wing_hint"
   },
   "runtime_manifest_extension_description": {
     "message": "Hermes Agent용 브라우저 네이티브 사이드 패널입니다. 웹 컨텍스트를 로컬 또는 원격 Hermes 런타임에 연결하세요.",
@@ -3351,6 +3499,22 @@
     "message": "채팅 레이아웃 선택",
     "description": "Runtime interface message onboarding.layout.title"
   },
+  "runtime_onboarding_look_body": {
+    "message": "새 디자인은 둥글고 차분하며 에이전트가 맨 위에 있습니다. 클래식은 원래의 각진 패널을 유지합니다. 설정에서 언제든지 바꿀 수 있어요.",
+    "description": "Runtime interface message onboarding.look.body"
+  },
+  "runtime_onboarding_look_classic_detail": {
+    "message": "Hermes 날개가 있는 원래의 각진 패널.",
+    "description": "Runtime interface message onboarding.look.classic_detail"
+  },
+  "runtime_onboarding_look_new_detail": {
+    "message": "둥근 카드, 맨 위에 에이전트 얼굴, 도구는 + 메뉴에.",
+    "description": "Runtime interface message onboarding.look.new_detail"
+  },
+  "runtime_onboarding_look_title": {
+    "message": "디자인 선택",
+    "description": "Runtime interface message onboarding.look.title"
+  },
   "runtime_onboarding_next": {
     "message": "다음",
     "description": "Runtime interface message onboarding.next"
@@ -3526,6 +3690,14 @@
   "runtime_profile_using": {
     "message": "사용 중: {name}{model}{skills}",
     "description": "Runtime interface message profile.using"
+  },
+  "runtime_project_chip_eyebrow": {
+    "message": "프로젝트",
+    "description": "Runtime interface message project_chip.eyebrow"
+  },
+  "runtime_project_chip_open": {
+    "message": "{name} 프로젝트 열기",
+    "description": "Runtime interface message project_chip.open"
   },
   "runtime_projects_back": {
     "message": "뒤로",
@@ -4230,6 +4402,10 @@
   "runtime_responses_style_vivid_hint": {
     "message": "도움이 되면 카드, 표, 차트로 표시합니다.",
     "description": "Runtime interface message responses.style.vivid_hint"
+  },
+  "runtime_room_header_members": {
+    "message": "{name}의 에이전트",
+    "description": "Runtime interface message room_header.members"
   },
   "runtime_run_release": {
     "message": "Release",

@@ -355,9 +355,25 @@
     "message": "กำลังโหลดเอเจนต์…",
     "description": "Runtime interface message agent_menu.loading"
   },
+  "runtime_agent_menu_no_matches": {
+    "message": "ไม่มีเอเจนต์ที่ตรงกับการค้นหา",
+    "description": "Runtime interface message agent_menu.no_matches"
+  },
   "runtime_agent_menu_none": {
     "message": "ยังไม่มีเอเจนต์",
     "description": "Runtime interface message agent_menu.none"
+  },
+  "runtime_agent_menu_not_found": {
+    "message": "ไม่พบเอเจนต์",
+    "description": "Runtime interface message agent_menu.not_found"
+  },
+  "runtime_agent_menu_not_found_detail": {
+    "message": "{name} ไม่ได้อยู่ในการเชื่อมต่อ Hermes นี้",
+    "description": "Runtime interface message agent_menu.not_found_detail"
+  },
+  "runtime_agent_menu_open_failed": {
+    "message": "เปิดเอเจนต์นั้นไม่ได้",
+    "description": "Runtime interface message agent_menu.open_failed"
   },
   "runtime_agent_menu_regular": {
     "message": "เซสชันปกติ",
@@ -374,6 +390,14 @@
   "runtime_agent_menu_switch": {
     "message": "สลับการเชื่อมต่อ",
     "description": "Runtime interface message agent_menu.switch"
+  },
+  "runtime_agent_menu_switch_failed": {
+    "message": "สลับการเชื่อมต่อไม่ได้",
+    "description": "Runtime interface message agent_menu.switch_failed"
+  },
+  "runtime_agent_menu_switch_failed_detail": {
+    "message": "ไม่ได้เปิด {name} โปรดลองอีกครั้งในอีกสักครู่",
+    "description": "Runtime interface message agent_menu.switch_failed_detail"
   },
   "runtime_agent_menu_switch_to_see": {
     "message": "สลับไปที่การเชื่อมต่อนี้เพื่อดูเอเจนต์",
@@ -622,6 +646,14 @@
   "runtime_assist_sites_listed": {
     "message": "{site} อยู่ในรายการแล้ว",
     "description": "Runtime interface message assist.sites.listed"
+  },
+  "runtime_attach_tools_chat_only_hint": {
+    "message": "Hermes จะไม่อ่านแท็บหรือหน้านี้ของคุณ",
+    "description": "Runtime interface message attach_tools.chat_only_hint"
+  },
+  "runtime_attach_tools_chat_only_on": {
+    "message": "เปิดโหมดแชทเท่านั้นอยู่",
+    "description": "Runtime interface message attach_tools.chat_only_on"
   },
   "runtime_attach_tools_commands": {
     "message": "คำสั่ง",
@@ -3119,6 +3151,98 @@
     "message": "ตาราง",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_bot_chat_meta": {
+    "message": "แชทโดยตรงกับเอเจนต์",
+    "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_close": {
+    "message": "ปิดแชทและแชทกลุ่ม",
+    "description": "Runtime interface message history.close"
+  },
+  "runtime_history_earlier": {
+    "message": "ก่อนหน้านี้",
+    "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_eyebrow_groups": {
+    "message": "แชทกลุ่ม",
+    "description": "Runtime interface message history.eyebrow_groups"
+  },
+  "runtime_history_eyebrow_sessions": {
+    "message": "ประวัติ",
+    "description": "Runtime interface message history.eyebrow_sessions"
+  },
+  "runtime_history_message_count": {
+    "message": "{count} ข้อความ",
+    "description": "Runtime interface message history.message_count"
+  },
+  "runtime_history_new_group": {
+    "message": "แชทกลุ่มใหม่",
+    "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_groups": {
+    "message": "ยังไม่มีแชทกลุ่ม",
+    "description": "Runtime interface message history.no_groups"
+  },
+  "runtime_history_no_match": {
+    "message": "ไม่มีรายการที่ตรงกับการค้นหานี้",
+    "description": "Runtime interface message history.no_match"
+  },
+  "runtime_history_no_sessions": {
+    "message": "ยังไม่มีเซสชัน",
+    "description": "Runtime interface message history.no_sessions"
+  },
+  "runtime_history_now": {
+    "message": "ตอนนี้",
+    "description": "Runtime interface message history.now"
+  },
+  "runtime_history_open": {
+    "message": "แชทและแชทกลุ่ม",
+    "description": "Runtime interface message history.open"
+  },
+  "runtime_history_room_members": {
+    "message": "เอเจนต์ {count} ตัว",
+    "description": "Runtime interface message history.room_members"
+  },
+  "runtime_history_search_groups": {
+    "message": "ค้นหาแชทกลุ่มและเอเจนต์",
+    "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_tab_groups": {
+    "message": "แชทกลุ่ม",
+    "description": "Runtime interface message history.tab_groups"
+  },
+  "runtime_history_tab_sessions": {
+    "message": "เซสชัน",
+    "description": "Runtime interface message history.tab_sessions"
+  },
+  "runtime_history_tag_failed": {
+    "message": "ซิงค์ไม่สำเร็จ",
+    "description": "Runtime interface message history.tag_failed"
+  },
+  "runtime_history_tag_hosted": {
+    "message": "โฮสต์แล้ว",
+    "description": "Runtime interface message history.tag_hosted"
+  },
+  "runtime_history_tag_local": {
+    "message": "อุปกรณ์นี้",
+    "description": "Runtime interface message history.tag_local"
+  },
+  "runtime_history_tag_pending": {
+    "message": "รอการซิงค์",
+    "description": "Runtime interface message history.tag_pending"
+  },
+  "runtime_history_today": {
+    "message": "วันนี้",
+    "description": "Runtime interface message history.today"
+  },
+  "runtime_history_untitled": {
+    "message": "เซสชันที่ไม่มีชื่อ",
+    "description": "Runtime interface message history.untitled"
+  },
+  "runtime_history_yesterday": {
+    "message": "เมื่อวาน",
+    "description": "Runtime interface message history.yesterday"
+  },
   "runtime_image_generated": {
     "message": "รูปภาพที่สร้างขึ้น",
     "description": "Runtime interface message image.generated"
@@ -3174,6 +3298,30 @@
   "runtime_live_tools_using_count": {
     "message": "กำลังใช้เครื่องมือ {count} รายการ",
     "description": "Runtime interface message live_tools.using_count"
+  },
+  "runtime_loading_style_detail": {
+    "message": "สิ่งที่หน้าตาใหม่แสดงระหว่างที่ Hermes เชื่อมต่อ แบบคลาสสิกใช้หน้าจอของตัวเอง",
+    "description": "Runtime interface message loading_style.detail"
+  },
+  "runtime_loading_style_label": {
+    "message": "หน้าจอโหลด",
+    "description": "Runtime interface message loading_style.label"
+  },
+  "runtime_loading_style_logo": {
+    "message": "โลโก้",
+    "description": "Runtime interface message loading_style.logo"
+  },
+  "runtime_loading_style_logo_hint": {
+    "message": "โลโก้ส่วนขยายในกรอบลายกรีก",
+    "description": "Runtime interface message loading_style.logo_hint"
+  },
+  "runtime_loading_style_wing": {
+    "message": "ปีก",
+    "description": "Runtime interface message loading_style.wing"
+  },
+  "runtime_loading_style_wing_hint": {
+    "message": "ปีก Hermes กำลังบินพร้อมรอยดิทเธอร์",
+    "description": "Runtime interface message loading_style.wing_hint"
   },
   "runtime_manifest_extension_description": {
     "message": "แผงด้านข้างในตัวของเบราว์เซอร์สำหรับ Hermes Agent เชื่อมต่อบริบทเว็บกับรันไทม์ Hermes ในเครื่องหรือระยะไกลของคุณ",
@@ -3351,6 +3499,22 @@
     "message": "เลือกรูปแบบแชท",
     "description": "Runtime interface message onboarding.layout.title"
   },
+  "runtime_onboarding_look_body": {
+    "message": "หน้าตาใหม่มีขอบมนและสงบ โดยมีเอเจนต์ของคุณอยู่ด้านบน แบบคลาสสิกคงแผงสี่เหลี่ยมแบบเดิม คุณเปลี่ยนได้ทุกเมื่อในการตั้งค่า",
+    "description": "Runtime interface message onboarding.look.body"
+  },
+  "runtime_onboarding_look_classic_detail": {
+    "message": "แผงสี่เหลี่ยมแบบเดิมพร้อมปีก Hermes",
+    "description": "Runtime interface message onboarding.look.classic_detail"
+  },
+  "runtime_onboarding_look_new_detail": {
+    "message": "การ์ดขอบมน ใบหน้าเอเจนต์ด้านบน เครื่องมืออยู่ในเมนู +",
+    "description": "Runtime interface message onboarding.look.new_detail"
+  },
+  "runtime_onboarding_look_title": {
+    "message": "เลือกหน้าตา",
+    "description": "Runtime interface message onboarding.look.title"
+  },
   "runtime_onboarding_next": {
     "message": "ถัดไป",
     "description": "Runtime interface message onboarding.next"
@@ -3526,6 +3690,14 @@
   "runtime_profile_using": {
     "message": "กำลังใช้ {name}{model}{skills}",
     "description": "Runtime interface message profile.using"
+  },
+  "runtime_project_chip_eyebrow": {
+    "message": "โปรเจกต์",
+    "description": "Runtime interface message project_chip.eyebrow"
+  },
+  "runtime_project_chip_open": {
+    "message": "เปิดโปรเจกต์ {name}",
+    "description": "Runtime interface message project_chip.open"
   },
   "runtime_projects_back": {
     "message": "กลับ",
@@ -4230,6 +4402,10 @@
   "runtime_responses_style_vivid_hint": {
     "message": "การ์ด ตาราง และแผนภูมิเมื่อจำเป็น",
     "description": "Runtime interface message responses.style.vivid_hint"
+  },
+  "runtime_room_header_members": {
+    "message": "เอเจนต์ใน {name}",
+    "description": "Runtime interface message room_header.members"
   },
   "runtime_run_release": {
     "message": "Release",

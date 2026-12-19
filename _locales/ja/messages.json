@@ -355,9 +355,25 @@
     "message": "エージェントを読み込み中…",
     "description": "Runtime interface message agent_menu.loading"
   },
+  "runtime_agent_menu_no_matches": {
+    "message": "検索に一致するエージェントはありません。",
+    "description": "Runtime interface message agent_menu.no_matches"
+  },
   "runtime_agent_menu_none": {
     "message": "エージェントはまだいません。",
     "description": "Runtime interface message agent_menu.none"
+  },
+  "runtime_agent_menu_not_found": {
+    "message": "エージェントが見つかりません",
+    "description": "Runtime interface message agent_menu.not_found"
+  },
+  "runtime_agent_menu_not_found_detail": {
+    "message": "{name} はこの Hermes 接続にありません。",
+    "description": "Runtime interface message agent_menu.not_found_detail"
+  },
+  "runtime_agent_menu_open_failed": {
+    "message": "そのエージェントを開けませんでした",
+    "description": "Runtime interface message agent_menu.open_failed"
   },
   "runtime_agent_menu_regular": {
     "message": "通常のセッション",
@@ -374,6 +390,14 @@
   "runtime_agent_menu_switch": {
     "message": "接続を切り替え",
     "description": "Runtime interface message agent_menu.switch"
+  },
+  "runtime_agent_menu_switch_failed": {
+    "message": "接続を切り替えられませんでした",
+    "description": "Runtime interface message agent_menu.switch_failed"
+  },
+  "runtime_agent_menu_switch_failed_detail": {
+    "message": "{name} を開けませんでした。少し待ってからもう一度お試しください。",
+    "description": "Runtime interface message agent_menu.switch_failed_detail"
   },
   "runtime_agent_menu_switch_to_see": {
     "message": "この接続に切り替えるとエージェントが表示されます。",
@@ -622,6 +646,14 @@
   "runtime_assist_sites_listed": {
     "message": "{site} は一覧にあります",
     "description": "Runtime interface message assist.sites.listed"
+  },
+  "runtime_attach_tools_chat_only_hint": {
+    "message": "Hermes はタブやこのページを読み取りません",
+    "description": "Runtime interface message attach_tools.chat_only_hint"
+  },
+  "runtime_attach_tools_chat_only_on": {
+    "message": "チャットのみがオンです",
+    "description": "Runtime interface message attach_tools.chat_only_on"
   },
   "runtime_attach_tools_commands": {
     "message": "コマンド",
@@ -3119,6 +3151,98 @@
     "message": "表",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_bot_chat_meta": {
+    "message": "エージェントとの直接チャット",
+    "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_close": {
+    "message": "チャットとグループチャットを閉じる",
+    "description": "Runtime interface message history.close"
+  },
+  "runtime_history_earlier": {
+    "message": "それ以前",
+    "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_eyebrow_groups": {
+    "message": "グループチャット",
+    "description": "Runtime interface message history.eyebrow_groups"
+  },
+  "runtime_history_eyebrow_sessions": {
+    "message": "履歴",
+    "description": "Runtime interface message history.eyebrow_sessions"
+  },
+  "runtime_history_message_count": {
+    "message": "{count} 件のメッセージ",
+    "description": "Runtime interface message history.message_count"
+  },
+  "runtime_history_new_group": {
+    "message": "新しいグループチャット",
+    "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_groups": {
+    "message": "まだグループチャットはありません。",
+    "description": "Runtime interface message history.no_groups"
+  },
+  "runtime_history_no_match": {
+    "message": "この検索に一致するものはありません。",
+    "description": "Runtime interface message history.no_match"
+  },
+  "runtime_history_no_sessions": {
+    "message": "まだセッションはありません。",
+    "description": "Runtime interface message history.no_sessions"
+  },
+  "runtime_history_now": {
+    "message": "たった今",
+    "description": "Runtime interface message history.now"
+  },
+  "runtime_history_open": {
+    "message": "チャットとグループチャット",
+    "description": "Runtime interface message history.open"
+  },
+  "runtime_history_room_members": {
+    "message": "{count} 人のエージェント",
+    "description": "Runtime interface message history.room_members"
+  },
+  "runtime_history_search_groups": {
+    "message": "グループチャットとエージェントを検索",
+    "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_tab_groups": {
+    "message": "グループチャット",
+    "description": "Runtime interface message history.tab_groups"
+  },
+  "runtime_history_tab_sessions": {
+    "message": "セッション",
+    "description": "Runtime interface message history.tab_sessions"
+  },
+  "runtime_history_tag_failed": {
+    "message": "同期に失敗しました",
+    "description": "Runtime interface message history.tag_failed"
+  },
+  "runtime_history_tag_hosted": {
+    "message": "ホスト済み",
+    "description": "Runtime interface message history.tag_hosted"
+  },
+  "runtime_history_tag_local": {
+    "message": "このデバイス",
+    "description": "Runtime interface message history.tag_local"
+  },
+  "runtime_history_tag_pending": {
+    "message": "同期待ち",
+    "description": "Runtime interface message history.tag_pending"
+  },
+  "runtime_history_today": {
+    "message": "今日",
+    "description": "Runtime interface message history.today"
+  },
+  "runtime_history_untitled": {
+    "message": "無題のセッション",
+    "description": "Runtime interface message history.untitled"
+  },
+  "runtime_history_yesterday": {
+    "message": "昨日",
+    "description": "Runtime interface message history.yesterday"
+  },
   "runtime_image_generated": {
     "message": "生成された画像",
     "description": "Runtime interface message image.generated"
@@ -3174,6 +3298,30 @@
   "runtime_live_tools_using_count": {
     "message": "{count} 個のツールを使用中",
     "description": "Runtime interface message live_tools.using_count"
+  },
+  "runtime_loading_style_detail": {
+    "message": "Hermes の接続中に新しいデザインで表示するもの。クラシックは独自の画面のままです。",
+    "description": "Runtime interface message loading_style.detail"
+  },
+  "runtime_loading_style_label": {
+    "message": "読み込み画面",
+    "description": "Runtime interface message loading_style.label"
+  },
+  "runtime_loading_style_logo": {
+    "message": "ロゴ",
+    "description": "Runtime interface message loading_style.logo"
+  },
+  "runtime_loading_style_logo_hint": {
+    "message": "ギリシャ雷文の枠に入った拡張機能のロゴ",
+    "description": "Runtime interface message loading_style.logo_hint"
+  },
+  "runtime_loading_style_wing": {
+    "message": "翼",
+    "description": "Runtime interface message loading_style.wing"
+  },
+  "runtime_loading_style_wing_hint": {
+    "message": "ディザの軌跡を残して飛ぶ Hermes の翼",
+    "description": "Runtime interface message loading_style.wing_hint"
   },
   "runtime_manifest_extension_description": {
     "message": "Hermes Agent 用のブラウザネイティブサイドパネル。ウェブのコンテキストをローカルまたはリモートの Hermes ランタイムに接続します。",
@@ -3351,6 +3499,22 @@
     "message": "チャットレイアウトを選択",
     "description": "Runtime interface message onboarding.layout.title"
   },
+  "runtime_onboarding_look_body": {
+    "message": "新しいデザインは丸みのある落ち着いた見た目で、エージェントが上部に表示されます。クラシックは元の四角いパネルのままです。設定からいつでも切り替えられます。",
+    "description": "Runtime interface message onboarding.look.body"
+  },
+  "runtime_onboarding_look_classic_detail": {
+    "message": "Hermes の翼がある元の四角いパネル。",
+    "description": "Runtime interface message onboarding.look.classic_detail"
+  },
+  "runtime_onboarding_look_new_detail": {
+    "message": "丸いカード、上部にエージェントの顔、ツールは + メニューに。",
+    "description": "Runtime interface message onboarding.look.new_detail"
+  },
+  "runtime_onboarding_look_title": {
+    "message": "デザインを選択",
+    "description": "Runtime interface message onboarding.look.title"
+  },
   "runtime_onboarding_next": {
     "message": "次へ",
     "description": "Runtime interface message onboarding.next"
@@ -3526,6 +3690,14 @@
   "runtime_profile_using": {
     "message": "使用中: {name}{model}{skills}",
     "description": "Runtime interface message profile.using"
+  },
+  "runtime_project_chip_eyebrow": {
+    "message": "プロジェクト",
+    "description": "Runtime interface message project_chip.eyebrow"
+  },
+  "runtime_project_chip_open": {
+    "message": "プロジェクト {name} を開く",
+    "description": "Runtime interface message project_chip.open"
   },
   "runtime_projects_back": {
     "message": "戻る",
@@ -4230,6 +4402,10 @@
   "runtime_responses_style_vivid_hint": {
     "message": "必要に応じてカード、表、グラフを表示します。",
     "description": "Runtime interface message responses.style.vivid_hint"
+  },
+  "runtime_room_header_members": {
+    "message": "{name} のエージェント",
+    "description": "Runtime interface message room_header.members"
   },
   "runtime_run_release": {
     "message": "Release",
