@@ -343,7 +343,7 @@ import { MAX_TURN_SCREENSHOTS } from './lib/screenshot-limits.mjs';
 import { settleGroupComposer } from './lib/group-composer-settle.mjs';
 import { describeGroupContextOutcome, groupBrowserContextAllowed, prepareBotBrowserTurn } from './lib/bot-browser-turn.mjs';
 import { artifactFileChipMarkup, hydrateArtifactCards, setArtifactCardBusy, setArtifactCardNote } from './lib/artifact-card.mjs';
-import { fetchRemoteVideoObjectUrl, finishedVideosByReply, isVideoGenerationTool, videoAspectClass, videoFileName, videoGenerationOutcome, videoReferencesInText, videoSourceKey } from './lib/video-generation.mjs';
+import { currentTurnRows, fetchRemoteVideoObjectUrl, finishedVideosByReply, isVideoGenerationTool, videoAspectClass, videoFileName, videoGenerationOutcome, videoReferencesInText, videoSourceKey } from './lib/video-generation.mjs';
 import { pickSidecarArt, sidecarArtCssValue } from './lib/sidecar-art.mjs';
 import { createBackgroundArtRotation, isFirstRunStorage } from './lib/background-art.mjs';
 import { createStartupScreen } from './lib/startup-screen.mjs';
@@ -22763,6 +22763,7 @@ function renderImageGenPlaceholder(activity = {}) {
 
 const VIDEO_CARD_LIMIT = 24;
 const VIDEO_AWAITING_GRACE_MS = 30_000;
+const VIDEO_HISTORY_RETRY_MS = 5_000;
 const videoCardsByKey = new Map();
 const VIDEO_CARD_GLYPHS = {
   'open-tab': 'M12 2h10v2H12zm8 2h2v8h-2zm-2 0h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zM2 4h8v2H2zm0 2h2v14H2zm0 14h20v2H2zm18-6h2v6h-2z',
@@ -24311,39 +24312,62 @@ function renderMessageReasoning(node, text = '', { live = false } = {}) {
   return box;
 }
 
+async function readCurrentTurnRows({ sessionId, node, replyText, earlierReply, read }) {
+  const callIds = videoGenerationCards(node).map((card) => card.dataset.activityKey).filter(Boolean);
+  const viewed = () => String(settings.sessionId || '').trim() === sessionId && Boolean(node?.isConnected);
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    if (attempt) await new Promise((resolve) => setTimeout(resolve, VIDEO_HISTORY_RETRY_MS));
+    if (!viewed()) return null;
+    const result = await Promise.resolve().then(read).catch(() => null);
+    if (!viewed()) return null;
+    const turn = currentTurnRows(result?.messages, { reply: replyText, earlierReply, callIds });
+    if (turn) return turn;
+    if (!hasAwaitingVideoCards(node)) return null;
+  }
+  return null;
+}
+
 // The REST stream carries the notes a model writes beside its tool calls, but
 // never its reasoning, which Hermes stores with the turn's rows. Once the reply
-// is in, the newest history page is read once and the turn's stored reasoning
+// is in, the newest history page is read and the turn's stored reasoning
 // is shown on the reply and kept with it. A video card still waiting for its
 // result takes it from the same rows. Best effort: nothing else changes.
-async function showStoredTurnReasoning({ sessionId, reply, node }) {
+async function showStoredTurnReasoning({ sessionId, reply, node, replyText = reply?.content, earlierReply = '' }) {
+  if (!node || !reply) return;
+  const turnRows = await readCurrentTurnRows({
+    sessionId,
+    node,
+    replyText,
+    earlierReply,
+    read: () => fetchSessionMessagesQuietly(sessionId, { transport: 'rest' }),
+  });
+  if (!turnRows) return;
   try {
-    const { messages: rows } = await fetchSessionMessagesQuietly(sessionId, { transport: 'rest' });
-    if (String(settings.sessionId || '').trim() !== sessionId || !node?.isConnected || !reply) return;
-    const turnRows = fillVideoCardsFromTurnRows(node, rows);
-    const summaries = storedTurnSummaries(turnRows);
-    const [[lastReply, summary] = []] = [...summaries];
+    fillVideoCardsFromTurnRows(node, turnRows);
+    expireAwaitingVideoCards(node);
+    const [[lastReply, summary] = []] = [...storedTurnSummaries(turnRows)];
     const sameReply = String(lastReply?.content || '').trim() === String(reply.content || '').trim();
     if (!sameReply || !summary?.reasoning || reply.reasoning) return;
     reply.reasoning = summary.reasoning;
     renderMessageReasoning(node, summary.reasoning);
     await trimAndSaveMessages();
   } catch {
-    // The reply stands without its reasoning.
-  } finally {
-    if (node) expireAwaitingVideoCards(node);
+    return;
   }
 }
 
-async function fillAwaitingVideoCardsFromDashboard({ sessionId, node }) {
-  try {
-    const { messages: rows } = await fetchDashboardHistoryWithResume(sessionId);
-    if (String(settings.sessionId || '').trim() === sessionId && node?.isConnected) fillVideoCardsFromTurnRows(node, rows || []);
-  } catch {
-    return;
-  } finally {
-    if (node) expireAwaitingVideoCards(node);
-  }
+async function fillAwaitingVideoCardsFromDashboard({ sessionId, node, replyText, earlierReply = '' }) {
+  if (!node) return;
+  const turnRows = await readCurrentTurnRows({
+    sessionId,
+    node,
+    replyText,
+    earlierReply,
+    read: () => fetchDashboardHistoryWithResume(sessionId),
+  });
+  if (!turnRows) return;
+  fillVideoCardsFromTurnRows(node, turnRows);
+  expireAwaitingVideoCards(node);
 }
 
 // A turn refused as permission_denied on a chat an older build saved under a
@@ -30353,10 +30377,11 @@ ${streamError.message}`);
       const turnReasoning = streamView.reasoningText;
       messages.push({ role: 'assistant', content: finalAnswerForStorage, ts: Date.now(), responseStyle: assistantStyle, ...(turnReasoning ? { reasoning: turnReasoning } : {}) });
       await trimAndSaveMessages();
+      const earlierReply = messages.slice(0, -1).findLast((message) => message?.role === 'assistant')?.content || '';
       if (!dashboardTransport && (!turnReasoning || hasAwaitingVideoCards(streamView.node))) {
-        void showStoredTurnReasoning({ sessionId: runSessionId, reply: messages.at(-1), node: streamView.node });
+        void showStoredTurnReasoning({ sessionId: runSessionId, reply: messages.at(-1), node: streamView.node, replyText: finalAnswer, earlierReply });
       } else if (dashboardTransport && hasAwaitingVideoCards(streamView.node)) {
-        void fillAwaitingVideoCardsFromDashboard({ sessionId: runSessionId, node: streamView.node });
+        void fillAwaitingVideoCardsFromDashboard({ sessionId: runSessionId, node: streamView.node, replyText: finalAnswer, earlierReply });
       }
     }
     if (profileContextHandoff

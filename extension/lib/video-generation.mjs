@@ -220,3 +220,34 @@ export function finishedVideosByReply(rows = []) {
   }
   return replies;
 }
+
+function plainReplyText(value) {
+  return String(value ?? '').replace(/\s+/g, ' ').trim();
+}
+
+function rowCallIds(row) {
+  const ids = (Array.isArray(row?.tool_calls) ? row.tool_calls : []).map((call) => String(call?.id || call?.call_id || ''));
+  return [...ids, String(row?.tool_call_id || '')].filter(Boolean);
+}
+
+function rowRole(row) {
+  return String(row?.role || '').toLowerCase();
+}
+
+export function currentTurnRows(rows = [], { reply = '', earlierReply = '', callIds = [] } = {}) {
+  const list = Array.isArray(rows) ? rows : [];
+  const said = plainReplyText(reply);
+  if (!said) return null;
+  const known = new Set((Array.isArray(callIds) ? callIds : []).map(String).filter(Boolean));
+  const anchor = known.size ? list.findLastIndex((row) => rowCallIds(row).some((id) => known.has(id))) : -1;
+  if (anchor < 0 && plainReplyText(earlierReply) === said) return null;
+  for (let index = list.length - 1; index >= 0; index -= 1) {
+    if (rowRole(list[index]) !== 'assistant' || plainReplyText(list[index].content) !== said) continue;
+    const start = list.slice(0, index).findLastIndex((row) => rowRole(row) === 'user');
+    const after = list.slice(index + 1).findIndex((row) => rowRole(row) === 'user');
+    const end = after < 0 ? list.length : index + 1 + after;
+    if (anchor >= 0 && (anchor < start || anchor >= end)) continue;
+    return list.slice(Math.max(start, 0), end);
+  }
+  return null;
+}
