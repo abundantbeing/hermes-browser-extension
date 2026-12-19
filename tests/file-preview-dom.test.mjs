@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { artifactActionPlan } from '../extension/lib/artifact-actions.mjs';
-import { FILE_PREVIEW_TEXT_LIMIT, createFilePreview } from '../extension/lib/file-preview.mjs';
+import { FILE_PREVIEW_MEDIA_LIMIT, FILE_PREVIEW_TEXT_LIMIT, createFilePreview } from '../extension/lib/file-preview.mjs';
 
 const nodeBlob = globalThis.Blob;
 test.afterEach(() => { globalThis.Blob = nodeBlob; });
@@ -333,4 +333,39 @@ test('the rest of the panel is inert while the sheet is open and comes back when
   ctx.preview.close();
   assert.equal(ctx.opener.hasAttribute('inert'), false);
   assert.equal(ctx.document.activeElement, ctx.opener);
+});
+
+test('a video past the media cap is never read into the panel and offers its buttons instead', async () => {
+  const dom = new JSDOM('<!doctype html><html><body></body></html>');
+  globalThis.Blob = dom.window.Blob;
+  let loads = 0;
+  const preview = createFilePreview({
+    documentRef: dom.window.document,
+    plan: artifactActionPlan('/home/example/long.mp4', { readable: true }),
+    prepare: async () => ({ size: FILE_PREVIEW_MEDIA_LIMIT + 1 }),
+    load: async () => { loads += 1; return { blob: new dom.window.Blob(['frames']) }; },
+    actions: { openTab: async () => {}, split: async () => {}, save: async () => {} },
+  });
+  dom.window.document.body.append(preview.element);
+  assert.equal(await preview.ready, 'details');
+  assert.equal(loads, 0);
+  assert.equal(preview.element.querySelector('video'), null);
+  assert.equal(preview.element.querySelector('.file-preview-status').textContent, 'This file is too large to preview in the panel.');
+  assert.deepEqual([...preview.element.querySelectorAll('[data-preview-action]')].map((b) => b.dataset.previewAction), ['open-tab', 'split', 'save']);
+});
+
+test('a video of unknown size that turns out past the media cap is not played', async () => {
+  const dom = new JSDOM('<!doctype html><html><body></body></html>');
+  globalThis.Blob = dom.window.Blob;
+  const made = [];
+  const preview = createFilePreview({
+    documentRef: dom.window.document,
+    plan: artifactActionPlan('/home/example/long.mp4', { readable: true }),
+    load: async () => ({ blob: { size: FILE_PREVIEW_MEDIA_LIMIT + 1, type: 'video/mp4' } }),
+    createObjectUrl: () => { made.push('blob:long'); return 'blob:long'; },
+  });
+  dom.window.document.body.append(preview.element);
+  assert.equal(await preview.ready, 'details');
+  assert.deepEqual(made, []);
+  assert.equal(preview.element.querySelector('video'), null);
 });
