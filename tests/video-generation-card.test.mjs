@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { parseHTML } from 'linkedom';
 import { artifactActionPlan } from '../extension/lib/artifact-actions.mjs';
-import { finishedVideosByReply, videoAspectClass, videoFileName, videoGenerationOutcome, videoReferencesInText } from '../extension/lib/video-generation.mjs';
+import { finishedVideosByReply, videoAspectClass, videoFileName, videoGenerationOutcome, videoReferencesInText, videoSourceKey } from '../extension/lib/video-generation.mjs';
 
 const source = await readFile(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
 
@@ -34,6 +34,7 @@ function harness({ localUrl = 'blob:panel/local-1', remoteUrl = 'blob:panel/remo
     videoGenerationOutcome,
     videoReferencesInText,
     finishedVideosByReply,
+    videoSourceKey,
     imageVisualSeed: (activity) => `seed-${activity.activityId || 'none'}`,
     diffusionVariantForSeed: () => ({ seed: 1, profile: 'test', scan: {} }),
     configureImageVhsLayer: () => {},
@@ -535,4 +536,15 @@ test('media hydration skips the inline copy a card already plays, and still load
   const player = content.querySelector('video.session-media-player');
   assert.equal(player.getAttribute('data-media-path'), OTHER_CLIP);
   assert.equal(player.hasAttribute('data-video-card-copy'), false);
+});
+
+test('a reply copy written with a home shortcut, as a file address or percent-encoded is still the card video', () => {
+  const panel = harness();
+  const content = panel.node.querySelector('.message-content');
+  const written = ['~/.hermes/cache/videos/atlas.mp4', 'file:///home/example/.hermes/cache/videos/atlas.mp4', '/home/example/.hermes/cache/videos/atl%61s.mp4'];
+  content.innerHTML = [...written, OTHER_CLIP]
+    .map((path) => `<figure class="session-media" data-session-media="video" data-media-path="${path}"></figure>`)
+    .join('');
+  panel.tool({ activityId: 'call-10', status: 'completed', result: done(LOCAL) });
+  assert.deepEqual(copies(panel.node), written.map((path) => `figure ${path}`));
 });
