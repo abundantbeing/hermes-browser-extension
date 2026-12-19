@@ -239,4 +239,3 @@ export async function readUserFileAttachment(item, { store = defaultStore } = {}
   if (!retained?.blob) throw attachmentError('attachments.file_unavailable');
   return { blob: retained.blob };
 }
-
