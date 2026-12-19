@@ -343,7 +343,7 @@ import { MAX_TURN_SCREENSHOTS } from './lib/screenshot-limits.mjs';
 import { settleGroupComposer } from './lib/group-composer-settle.mjs';
 import { describeGroupContextOutcome, groupBrowserContextAllowed, prepareBotBrowserTurn } from './lib/bot-browser-turn.mjs';
 import { artifactFileChipMarkup, hydrateArtifactCards, setArtifactCardBusy, setArtifactCardNote } from './lib/artifact-card.mjs';
-import { fetchRemoteVideoObjectUrl, finishedVideosByReply, isVideoGenerationTool, videoAspectClass, videoFileName, videoGenerationOutcome, videoReferencesInText } from './lib/video-generation.mjs';
+import { fetchRemoteVideoObjectUrl, finishedVideosByReply, isVideoGenerationTool, videoAspectClass, videoFileName, videoGenerationOutcome, videoReferencesInText, videoSourceKey } from './lib/video-generation.mjs';
 import { pickSidecarArt, sidecarArtCssValue } from './lib/sidecar-art.mjs';
 import { createBackgroundArtRotation, isFirstRunStorage } from './lib/background-art.mjs';
 import { createStartupScreen } from './lib/startup-screen.mjs';
@@ -22892,11 +22892,6 @@ function dropRunningVideoPlaceholders(node, { keepAwaiting = true } = {}) {
     placeholder.remove();
   }
   syncVideoCardMarker(node);
-}
-
-function videoSourceKey(value = '') {
-  const path = String(value || '').trim();
-  return /^(?:[a-z]:[\\/]|\\\\)/i.test(path) ? path.replace(/\\/g, '/').toLowerCase() : path;
 }
 
 function syncVideoCardMarker(node) {

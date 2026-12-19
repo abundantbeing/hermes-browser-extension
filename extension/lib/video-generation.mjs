@@ -105,6 +105,26 @@ export function videoReferencesInText(text = '') {
   return found;
 }
 
+function decodedPath(value) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+export function videoSourceKey(value = '') {
+  let path = String(value || '').trim();
+  const remote = path.match(/^(https?:)\/\/([^/?#]*)([^#]*)/i);
+  if (remote) return `${remote[1].toLowerCase()}//${remote[2].toLowerCase()}${decodedPath(remote[3])}`;
+  if (/^file:\/\//i.test(path)) path = decodedPath(path.replace(/^file:\/\/(?:localhost)?/i, '')).replace(/^\/(?=[a-z]:[\\/])/i, '');
+  else if (/%[0-9a-f]{2}/i.test(path)) path = decodedPath(path);
+  const windows = /^(?:[a-z]:[\\/]|\\\\)/i.test(path) || (path.startsWith('~') && path.includes('\\'));
+  if (windows) path = path.replace(/\\/g, '/');
+  path = path.replace(/^(?:\/home\/[^/]+|\/Users\/[^/]+|\/root|[a-z]:\/users\/[^/]+)(?=\/)/i, '~');
+  return windows ? path.toLowerCase() : path;
+}
+
 async function readCappedVideoBody(response, maxBytes, type) {
   const reader = response.body?.getReader?.();
   if (!reader) return null;
