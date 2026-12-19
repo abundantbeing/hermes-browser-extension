@@ -435,3 +435,15 @@ test('stored rows without the result leave the waiting card to say no video came
   assert.deepEqual(panel.cards(), [card]);
   assert.equal(card.dataset.videoState, 'unknown');
 });
+
+test('a running card that a re-render detached stops its clock and film strip on the next tick', () => {
+  const panel = harness();
+  const card = panel.tool({ activityId: 'call-3', status: 'started' });
+  const tick = panel.timers.intervals.at(-1);
+  tick();
+  assert.deepEqual(panel.timers.cleared, []);
+  card.remove();
+  tick();
+  assert.equal(panel.timers.cleared.length, 1);
+  assert.deepEqual(panel.log.at(-1), ['stop', 'landscape']);
+});
