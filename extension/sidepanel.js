@@ -3551,7 +3551,9 @@ async function renderSettingsEffortPicker() {
     settingsEffortPickerRead ||= Promise.resolve()
       .then(() => browserApi.storage.local.get([EFFORT_PRESENTATION_STORAGE_KEY, EFFORT_STYLE_STORAGE_KEY]))
       .then((saved) => saved || {}, () => ({}));
-    const saved = await settingsEffortPickerRead;
+    const read = settingsEffortPickerRead;
+    const saved = await read;
+    if (settingsEffortPickerRead === read) settingsEffortPickerRead = null;
     if (!settingsEffortPickerSaved) settingsEffortPickerSaved = settingsEffortPickerSavedValues(saved);
   }
   applySettingsEffortPickerChoice();
@@ -3578,6 +3580,7 @@ async function selectSettingsEffortPicker(choice) {
     await browserApi.storage.local.set(preferences);
   } catch {
     settingsEffortPickerSaved = null;
+    settingsEffortPickerRead = null;
     if (status) {
       status.textContent = translateUiText('Could not save the effort display.');
       status.hidden = false;
