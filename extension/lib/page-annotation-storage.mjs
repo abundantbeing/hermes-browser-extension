@@ -1,6 +1,6 @@
 export const PAGE_ANNOTATION_STORAGE_KEY = 'hermes:pageAnnotationSessions:v1';
 export const PAGE_ANNOTATION_TTL_MS = 24 * 60 * 60 * 1000;
-export const PAGE_ANNOTATION_MAX_PINS = 12;
+export const PAGE_ANNOTATION_MAX_PINS = 48;
 
 function asMap(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {};

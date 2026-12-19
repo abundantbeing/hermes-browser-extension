@@ -1,0 +1,45 @@
+.pixel-icon-button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  min-height: 28px;
+  gap: 0;
+  line-height: 0;
+}
+.pixel-icon-button > svg[data-icon] { width: 16px; height: 16px; flex: none; pointer-events: none; }
+.pixel-icon-label { display: inline-flex; align-items: center; gap: 6px; }
+.pixel-icon-label > svg[data-icon] { width: 16px; height: 16px; flex: none; }
+.pixel-icon-tip {
+  position: fixed;
+  z-index: 2147483000;
+  max-width: min(240px, calc(100vw - 8px));
+  padding: 4px 8px;
+  border: 1px solid rgba(var(--hermes-fg-rgb, 255,255,255), 0.3);
+  border-radius: 0;
+  background: var(--hermes-paper, rgba(var(--hermes-panel-rgb, 10,20,40), 0.96));
+  color: var(--hermes-fg);
+  font: 500 calc(10.5px * var(--hermes-text-zoom, 1))/1.25 var(--hermes-font-ui, system-ui, sans-serif);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+.pixel-icon-tip[hidden] { display: none; }
+html[data-panel-style="new"] .pixel-icon-tip { border-radius: 6px; }
+.saved-connection-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.saved-connection-actions > .pixel-icon-button { width: 32px; height: 32px; padding: 0; }
+:is(#sessionRecentsFooter, #projectsFooter) .pixel-icon-button,
+.model-menu > footer .pixel-icon-button { width: 30px; height: 30px; padding: 0; }
+.attachment-pixel-icon { display: inline-grid; place-items: center; line-height: 0; }
+.skill-option-name > svg[data-icon] { width: 14px; height: 14px; vertical-align: -2px; flex: none; }
+.task-stack-title > svg[data-icon] { width: 12px; height: 12px; vertical-align: -2px; }
+.task-stack-chevron > svg[data-icon] { width: 12px; height: 12px; display: block; margin-inline: auto; }
+.context-chip-icon { display: inline-grid; place-items: center; line-height: 0; margin-inline-end: 4px; }
+.context-chip-icon > svg[data-icon] { width: 14px; height: 14px; }
+.bot-mode-foot .bot-mode-actions { display: flex; flex-wrap: wrap; align-items: center; }
+.bot-mode-foot .bot-mode-actions > .bot-mode-action { flex: 1 1 0; min-width: 0; }
+.bot-mode-foot .bot-mode-actions > .bot-mode-action.pixel-icon-button { flex: 0 0 40px; width: 40px; padding: 0; }
+.bot-mode-foot .bot-mode-actions > .bot-mode-action.full-width { flex-basis: 100%; }
+.bot-mode-foot .bot-mode-actions > [hidden] { display: none; }

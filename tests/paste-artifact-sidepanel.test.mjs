@@ -1,6 +1,7 @@
 // Wiring assertions for the #94 composer paste interception. These read the
 // source text so the paste branch, the honest cap warning, and the send-time
 // excerpt mapping cannot be silently deleted.
+import { ATTACHMENT_PIXEL_ICONS } from '../extension/lib/pixel-icon-button.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -40,7 +41,8 @@ test('the turn envelope maps paste artifacts through the excerpt mapper', () => 
 
 test('the composer keeps the text kind icon and gets a paste-artifact branch', () => {
   const icon = sidepanel.match(/function attachmentIcon\(kind = ''\)[\s\S]*?\n\}/)?.[0] || '';
-  assert.match(icon, /text:\s*'▤'/);
+  assert.match(icon, /ATTACHMENT_PIXEL_ICONS\[kind\]/);
+  assert.equal(ATTACHMENT_PIXEL_ICONS.text, 'notes');
 });
 
 test('the composer draft round-trips the paste artifact source marker', () => {

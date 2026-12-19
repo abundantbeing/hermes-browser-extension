@@ -1,10 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-panel-style="new">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src http: https: wss: ws://127.0.0.1:* ws://localhost:*;" />
     <title data-i18n="manifest.extension_name">Hermes Browser Extension</title>
+    <script src="panel-style-boot.js"></script>
+    <script src="startup-look-boot.js"></script>
     <link rel="icon" href="assets/icons/icon-32.png" />
     <link rel="stylesheet" href="lib/fonts.css" />
     <link rel="stylesheet" href="lib/branded-select.css" />
@@ -16,22 +18,37 @@
     <link rel="stylesheet" href="lib/effort-control.css" />
     <link rel="stylesheet" href="lib/voice-wingbeat.css" />
     <link rel="stylesheet" href="lib/pixel-icons.css" />
+    <link rel="stylesheet" href="lib/pixel-icon-button.css" />
     <link rel="stylesheet" href="lib/adaptive-ui.css" />
+    <link rel="stylesheet" href="lib/panel-layout.css" />
+    <link rel="stylesheet" href="lib/new-look.css" />
+    <link rel="stylesheet" href="lib/new-look-bot-mode.css" />
+    <link rel="stylesheet" href="lib/backdrop.css" />
+    <link rel="stylesheet" href="lib/new-look-startup.css" />
+    <link rel="stylesheet" href="lib/new-look-onboarding.css" />
   </head>
   <body>
     <span id="testConnectionAnnouncement" class="sr-only" role="status" aria-live="polite"></span>
     <main class="shell">
+      <canvas id="backdropDither" class="backdrop-dither" aria-hidden="true" hidden></canvas>
       <header class="topbar" aria-label="Hermes Browser Extension header" data-i18n-aria-label="a11y.extension_header">
-        <div class="brand-mini" aria-label="Hermes Agent" data-i18n-aria-label="ui.hermes.agent"><span class="brand-mini-mark" aria-hidden="true"></span></div>
+        <button id="agentMenuButton" class="brand-mini agent-menu-button" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="agentMenu" aria-describedby="agentMenuHint" aria-label="Choose an agent" data-i18n-aria-label="agent_menu.trigger">
+          <span class="brand-mini-mark" aria-hidden="true"></span>
+          <span class="brand-mini-trail" aria-hidden="true"></span>
+          <span id="agentMenuAvatar" class="agent-menu-avatar" aria-hidden="true"></span>
+        </button>
         <button id="sessionMenuButton" class="session-menu-button" type="button" aria-haspopup="dialog" aria-expanded="false">
           <span id="currentSessionName" data-i18n-runtime>Hermes Browser Extension</span>
-          <span aria-hidden="true">⌄</span>
+          <svg class="session-menu-chevron" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-down"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></svg>
         </button>
         <button id="newSessionButton" class="settings-button icon-button" type="button" title="New Hermes Browser Extension session" aria-label="New session" data-i18n-title="ui.new.hermes.browser.extension.session" data-i18n-aria-label="ui.new.session">
           <svg class="new-session-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="plus"><path d="M13 11h7v2h-7v7h-2v-7H4v-2h7V4h2v7Z"/></svg>
         </button>
         <button id="botModeButton" class="settings-button icon-button bot-mode-button" type="button" data-i18n-title="bot_mode.open_title" data-i18n-aria-label="bot_mode.open_title" aria-label="Open Bot Mode" title="Open Bot Mode" aria-expanded="false" hidden>
           <svg class="bot-mode-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="avatar-circle"><path d="M6 2h12v2H6zm0 18h12v2H6zM2 6h2v12H2zm18 0h2v12h-2zM6 18h2v2H6zm10 0h2v2h-2zm2-14h2v2h-2zM4 4h2v2H4zm0 14h2v2H4zm14 0h2v2h-2zM8 16h8v2H8zm2-4h4v2h-4zM8 8h2v4H8zm2-2h4v2h-4zm4 2h2v4h-2z"/></svg><span class="sr-only" data-i18n="bot_mode.title">Bot Mode</span>
+        </button>
+        <button id="historyButton" class="settings-button icon-button history-button" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="historySheet" title="Chats and group chats" aria-label="Chats and group chats" data-i18n-title="history.open" data-i18n-aria-label="history.open">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="history"><path d="M8 0h10v2h-10zM6 2h2v2h-2zM18 2h2v2h-2zM0 4h2v2h-2zM4 4h2v2h-2zM20 4h2v2h-2zM0 6h4v2h-4zM12 6h2v2h-2zM22 6h2v2h-2zM0 8h6v2h-6zM12 8h2v2h-2zM22 8h2v2h-2zM12 10h2v2h-2zM22 10h2v2h-2zM0 12h2v2h-2zM12 12h6v2h-6zM22 12h2v2h-2zM0 14h2v2h-2zM22 14h2v2h-2zM2 16h2v2h-2zM20 16h2v2h-2zM4 18h2v2h-2zM18 18h2v2h-2zM6 20h12v2h-12z"/></svg>
         </button>
         <button id="openFullViewButton" class="settings-button icon-button" type="button" title="Open Hermes Web" aria-label="Hermes Web" data-i18n-title="webapp.open_title" data-i18n-aria-label="ui.hermes.web">
           <svg class="web-view-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="globe"><path d="M6 2h12v2H6zm0 18h12v2H6zM4 4h2v2H4zm5 0h2v2H9zm0 14h2v2H9zm4 0h2v2h-2zM7 6h2v12H7zm8 0h2v12h-2zm-2-2h2v2h-2zm7 0h-2v2h2zM2 6h2v12H2zm20 0h-2v12h2zM4 18h2v2H4zm16 0h-2v2h2z"/><path d="M3 11h18v2H3z"/></svg>
@@ -47,6 +64,7 @@
         <button id="startupTestConnectionButton" class="startup-test-connection" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="cellular-signal-3"><path d="M4 14h2v4H4zm7-4h2v8h-2zm7-6h2v14h-2zM2 16h2v3H2zm7-4h2v6H9zm7-6h2v12h-2zM6 14h2v5H6zm7-4h2v8h-2zm7-6h2v14h-2z"/><path d="M2 18h6v2H2zm7 0h6v2H9zm7 0h6v2h-6z"/></svg><svg class="settings-connection-test-result" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="check"><path d="M10 18H8v-2h2v2Zm-2-2H6v-2h2v2Zm4-2v2h-2v-2h2Zm-6 0H4v-2h2v2Zm8 0h-2v-2h2v2Zm2-2h-2v-2h2v2Zm2-2h-2V8h2v2Zm2-2h-2V6h2v2Z"/></svg><svg class="settings-connection-test-result" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="square-alert"><path d="M4 2h16v2H4zm0 18h16v2H4zM20 4h2v16h-2zM2 4h2v16H2zm9 2h2v8h-2zm0 10h2v2h-2z"/></svg><span class="settings-connection-test-label sr-only" data-i18n="ui.test.connection.f7dafbab">TEST CONNECTION</span></button>
         <button id="startupConnectButton" class="startup-test-connection startup-connect-action" type="button" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="plug"><path d="M16 18h-3v4h-2v-4H8v-2h8v2Zm-8-2H6v-2h2v2Zm10 0h-2v-2h2v2Zm-8-9h4V2h2v5h5v2h-1v5h-2V9H6v5H4V9H3V7h5V2h2v5Z"/></svg><span data-i18n="ui.connect.to.hermes">Connect to Hermes</span></button>
       </header>
+      <span id="agentMenuHint" class="agent-menu-hint" role="tooltip" data-i18n="agent_menu.hint">Pick an agent from any of your Hermes connections</span>
 
       <section id="sessionMenu" class="session-menu" role="dialog" aria-label="Open Hermes session" hidden data-i18n-aria-label="ui.open.hermes.session">
         <div id="sessionMenuTabs" class="session-menu-tabs" role="group" aria-label="Sessions view" data-i18n-aria-label="projects.tab.label">
@@ -57,17 +75,16 @@
         <div id="sessionMenuList" class="session-menu-list"></div>
         <div id="projectsPanel" class="session-menu-list projects-panel" aria-live="off" hidden></div>
         <footer id="sessionRecentsFooter">
-          <button id="createSessionButton" class="secondary" type="button" data-i18n="session.new_extension_session">＋ New Hermes Browser Extension Session</button>
-          <button id="refreshSessionsButton" class="secondary" type="button">
-            <span id="sessionRefreshIcon" class="session-refresh-icon" aria-hidden="true">↻</span>
-            <span id="refreshSessionsLabel">Refresh Sessions</span>
-          </button>
+          <button id="createSessionButton" class="secondary pixel-icon-button" type="button" aria-label="New Hermes Browser Extension Session" data-tip="New Hermes Browser Extension Session" data-i18n-aria-label="session.new_extension_session" data-i18n-tip="session.new_extension_session"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="plus"><path d="M13 11h7v2h-7v7h-2v-7H4v-2h7V4h2v7Z"/></svg></button>
+          <button id="refreshSessionsButton" class="secondary pixel-icon-button" type="button" aria-label="Refresh Sessions" data-tip="Refresh Sessions" data-i18n-aria-label="ui.refresh.sessions" data-i18n-tip="ui.refresh.sessions"><span id="sessionRefreshIcon" class="session-refresh-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="reload"><path d="M16 4h2v6h-2zm-2-2h2v2h-2zm0 2h2v8h-2zM4 8H2v5h2z"/><path d="M4 6h16v2H4zm4 14H6v-6h2zm2 2H8v-2h2zm0-2H8v-8h2zm10-4h2v-5h-2z"/><path d="M20 18H4v-2h16z"/></svg></span></button>
         </footer>
         <footer id="projectsFooter" hidden>
-          <button id="newProjectButton" class="secondary" type="button" data-i18n="projects.new">New project</button>
-          <button id="refreshProjectsButton" class="secondary" type="button" data-i18n="projects.refresh">Refresh Projects</button>
+          <button id="newProjectButton" class="secondary pixel-icon-button" type="button" aria-label="New project" data-tip="New project" data-i18n-aria-label="projects.new" data-i18n-tip="projects.new"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="folder-plus"><path d="M4 4h6v2H4zm0 14h10v2H4zM20 8h2v6h-2zM2 6h2v12H2zm8 0h10v2H10zm12 12v2h-6v-2z"/><path d="M18 16h2v6h-2z"/></svg></button>
+          <button id="refreshProjectsButton" class="secondary pixel-icon-button" type="button" aria-label="Refresh Projects" data-tip="Refresh Projects" data-i18n-aria-label="projects.refresh" data-i18n-tip="projects.refresh"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="reload"><path d="M16 4h2v6h-2zm-2-2h2v2h-2zm0 2h2v8h-2zM4 8H2v5h2z"/><path d="M4 6h16v2H4zm4 14H6v-6h2zm2 2H8v-2h2zm0-2H8v-8h2zm10-4h2v-5h-2z"/><path d="M20 18H4v-2h16z"/></svg></button>
         </footer>
       </section>
+
+      <section id="historySheet" class="history-sheet" role="dialog" aria-label="Chats and group chats" data-i18n-aria-label="history.open" hidden></section>
 
       <section id="botModePanel" class="bot-mode-panel" role="dialog" data-i18n-aria-label="bot_mode.dialog_label" aria-label="Bot Mode" hidden>
         <header class="bot-mode-head">
@@ -76,10 +93,10 @@
             <p id="botModeStatus" role="status" aria-live="polite">Connect to load your Hermes agents.</p>
           </div>
           <div class="bot-mode-head-controls">
-            <button id="botModeRefreshButton" class="bot-mode-head-action" type="button" data-i18n-aria-label="ui.refresh" aria-label="Refresh">
+            <button id="botModeRefreshButton" class="bot-mode-head-action pixel-icon-button" type="button" data-i18n-aria-label="ui.refresh" aria-label="Refresh" data-tip="Refresh" data-i18n-tip="ui.refresh">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="reload"><path d="M16 4h2v6h-2zm-2-2h2v2h-2zm0 2h2v8h-2zM4 8H2v5h2z"/><path d="M4 6h16v2H4zm4 14H6v-6h2zm2 2H8v-2h2zm0-2H8v-8h2zm10-4h2v-5h-2z"/><path d="M20 18H4v-2h16z"/></svg>
             </button>
-            <button id="botModeCloseButton" class="bot-mode-head-action" type="button" data-i18n-aria-label="bot_mode.close" aria-label="Close Bot Mode">
+            <button id="botModeCloseButton" class="bot-mode-head-action pixel-icon-button" type="button" data-i18n-aria-label="bot_mode.close" aria-label="Close Bot Mode" data-tip="Close Bot Mode" data-i18n-tip="bot_mode.close">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="close"><path d="M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z"/></svg>
             </button>
           </div>
@@ -96,9 +113,9 @@
         <footer class="bot-mode-foot">
           <span id="botModeVerify" class="bot-mode-verify" data-i18n="bot_mode.connected_instance">Current connected Hermes instance</span>
           <div class="bot-mode-actions">
-            <button id="botModeEditButton" class="bot-mode-action" type="button" disabled data-i18n="bot_mode.edit_profile">Edit Profile</button>
-            <button id="botModeNewAgentButton" class="bot-mode-action" type="button" data-i18n="bot_mode.new_agent">New Agent</button>
-            <button id="botModeNewGroupButton" class="bot-mode-action primary full-width" type="button" data-i18n="bot_mode.new_group" hidden>+ Start A New Group Chat</button>
+            <button id="botModeEditButton" class="bot-mode-action pixel-icon-button" type="button" disabled aria-label="Edit Profile" data-tip="Edit Profile" data-i18n-aria-label="bot_mode.edit_profile" data-i18n-tip="bot_mode.edit_profile"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="pencil"><path d="M4 16H6V18H8V20H10V22H2V14H4V16ZM12 20H10V18H12V20ZM14 18H12V16H14V18ZM10 16H8V14H10V16ZM16 16H14V14H16V16ZM6 14H4V12H6V14ZM12 14H10V12H12V14ZM18 14H16V12H18V14ZM8 12H6V10H8V12ZM14 12H12V10H14V12ZM20 12H18V10H20V12ZM10 10H8V8H10V10ZM18 10H16V8H18V10ZM22 10H20V8H22V10ZM12 8H10V6H12V8ZM16 8H14V6H16V8ZM20 8H18V6H20V8ZM14 6H12V4H14V6ZM18 6H16V4H18V6ZM16 4H14V2H16V4Z"/></svg></button>
+            <button id="botModeNewAgentButton" class="bot-mode-action pixel-icon-button" type="button" aria-label="New Agent" data-tip="New Agent" data-i18n-aria-label="bot_mode.new_agent" data-i18n-tip="bot_mode.new_agent"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="plus"><path d="M13 11h7v2h-7v7h-2v-7H4v-2h7V4h2v7Z"/></svg></button>
+            <button id="botModeNewGroupButton" class="bot-mode-action primary full-width pixel-icon-label" type="button" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="plus"><path d="M13 11h7v2h-7v7h-2v-7H4v-2h7V4h2v7Z"/></svg><span data-i18n="bot_mode.new_group">New Group Chat</span></button>
             <button id="botModeOpenButton" class="bot-mode-action primary" type="button" disabled data-i18n="bot_mode.open_chat">Open Bot Chat</button>
           </div>
         </footer>
@@ -110,7 +127,7 @@
             <h2 id="botModeSheetTitle">Edit profile</h2>
             <p id="botModeSheetMeta">Profile</p>
           </div>
-          <button id="botModeSheetCloseButton" type="button" data-i18n-aria-label="bot_mode.close" aria-label="Close Bot Mode">&times;</button>
+          <button id="botModeSheetCloseButton" class="pixel-icon-button" type="button" aria-label="Close Bot Mode" data-tip="Close Bot Mode" data-i18n-aria-label="bot_mode.close" data-i18n-tip="bot_mode.close"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="close"><path d="M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z"/></svg></button>
         </header>
         <nav class="bot-mode-sheet-tabs" id="botModeSheetTabs" data-i18n-aria-label="bot_mode.sheet_tabs_label" aria-label="Profile editor sections">
                           <button class="bot-mode-sheet-tab on" type="button" data-sheet-tab="avatar" data-i18n="bot_mode.tab_bot">Bot</button>
@@ -264,7 +281,7 @@
         <header class="new-group-head">
           <div class="new-group-title-row">
             <h2 data-i18n="bot_mode.group_sheet_label">New group chat</h2>
-            <button id="newGroupCloseButton" class="group-settings-close" type="button" aria-label="Close" data-i18n-aria-label="ui.close">
+            <button id="newGroupCloseButton" class="group-settings-close pixel-icon-button" type="button" aria-label="Close" data-i18n-aria-label="ui.close" data-tip="Close" data-i18n-tip="ui.close">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="close"><path d="M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z"/></svg>
             </button>
           </div>
@@ -280,9 +297,9 @@
             <div class="group-picture-controls">
               <span class="group-picture-label">Room picture</span>
               <div class="group-picture-btn-row">
-                <button id="newGroupIconUpload" type="button" class="new-group-secondary" data-i18n="ui.upload">Upload</button>
-                <button id="newGroupIconGenerate" type="button" class="new-group-secondary" data-i18n="bot_mode.group_generate">Generate</button>
-                <button id="newGroupIconRemove" type="button" class="new-group-secondary" hidden>Remove</button>
+                <button id="newGroupIconUpload" class="new-group-secondary pixel-icon-button" type="button" aria-label="Upload picture" data-tip="Upload picture" data-i18n-aria-label="bot_mode.picture_upload" data-i18n-tip="bot_mode.picture_upload"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="upload"><path d="M19 21H5v-2h14v2ZM5 19H3v-4h2v4Zm16 0h-2v-4h2v4ZM13 5h2v2h2v2h-4v8h-2V9H7V7h2V5h2V3h2v2Z"/></svg></button>
+                <button id="newGroupIconGenerate" class="new-group-secondary pixel-icon-button" type="button" aria-label="Generate picture" data-tip="Generate picture" data-i18n-aria-label="bot_mode.picture_generate" data-i18n-tip="bot_mode.picture_generate"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="magic-edit"><path d="M16 2h4v2h-4zm2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2H8zm-2 2h2v2H6zm-2 2h2v2H4zm-2-2h2v4H2zm2-2h2v2H4zm2-2h2v2H6zm2-2h2v2H8zm2-2h2v2h-2zm2-2h2v2h-2zm2-2h2v2h-2zm0 2h2v2h-2zm2-2h2v2h-2zm0 8h2v2h-2zm0 8h2v2h-2zm-4-4h2v2h-2zm8 0h2v2h-2zm-6-2h2v2h-2zm4 0h2v2h-2zm0 4h2v2h-2zm-4 0h2v2h-2zM4 2h2v2H4zM2 4h2v2H2zm2 2h2v2H4zm2-2h2v2H6zm14 6h2v2h-2zM8 20h2v2H8z"/></svg></button>
+                <button id="newGroupIconRemove" class="new-group-secondary pixel-icon-button" type="button" hidden aria-label="Remove picture" data-tip="Remove picture" data-i18n-aria-label="bot_mode.picture_remove" data-i18n-tip="bot_mode.picture_remove"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="trash"><path d="M18 22H6V20H18V22ZM9 6H15V4H17V6H22V8H20V20H18V8H6V20H4V8H2V6H7V4H9V6ZM15 4H9V2H15V4Z"/></svg></button>
               </div>
               <input id="newGroupFileInput" type="file" accept="image/*" class="sr-only" aria-label="Upload room picture" />
             </div>
@@ -303,7 +320,7 @@
           <header class="group-settings-head">
             <div class="group-settings-title-row">
               <h2 class="group-settings-title">Group settings</h2>
-              <button id="groupSettingsCloseButton" class="group-settings-close" type="button" aria-label="Close" data-i18n-aria-label="ui.close">
+              <button id="groupSettingsCloseButton" class="group-settings-close pixel-icon-button" type="button" aria-label="Close" data-i18n-aria-label="ui.close" data-tip="Close" data-i18n-tip="ui.close">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="close"><path d="M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z"/></svg>
               </button>
             </div>
@@ -317,9 +334,9 @@
               <div class="group-picture-controls">
                 <span class="group-picture-label">Room picture</span>
                 <div class="group-picture-btn-row">
-                  <button id="groupSettingsUploadButton" type="button" class="group-settings-action-btn" data-i18n="ui.upload">Upload</button>
-                  <button id="groupSettingsGenerateButton" type="button" class="group-settings-action-btn" data-i18n="bot_mode.group_generate">Generate</button>
-                  <button id="groupSettingsRemoveImageButton" type="button" class="group-settings-action-btn remove" hidden>Remove</button>
+                  <button id="groupSettingsUploadButton" class="group-settings-action-btn pixel-icon-button" type="button" aria-label="Upload picture" data-tip="Upload picture" data-i18n-aria-label="bot_mode.picture_upload" data-i18n-tip="bot_mode.picture_upload"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="upload"><path d="M19 21H5v-2h14v2ZM5 19H3v-4h2v4Zm16 0h-2v-4h2v4ZM13 5h2v2h2v2h-4v8h-2V9H7V7h2V5h2V3h2v2Z"/></svg></button>
+                  <button id="groupSettingsGenerateButton" class="group-settings-action-btn pixel-icon-button" type="button" aria-label="Generate picture" data-tip="Generate picture" data-i18n-aria-label="bot_mode.picture_generate" data-i18n-tip="bot_mode.picture_generate"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="magic-edit"><path d="M16 2h4v2h-4zm2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2H8zm-2 2h2v2H6zm-2 2h2v2H4zm-2-2h2v4H2zm2-2h2v2H4zm2-2h2v2H6zm2-2h2v2H8zm2-2h2v2h-2zm2-2h2v2h-2zm2-2h2v2h-2zm0 2h2v2h-2zm2-2h2v2h-2zm0 8h2v2h-2zm0 8h2v2h-2zm-4-4h2v2h-2zm8 0h2v2h-2zm-6-2h2v2h-2zm4 0h2v2h-2zm0 4h2v2h-2zm-4 0h2v2h-2zM4 2h2v2H4zM2 4h2v2H2zm2 2h2v2H4zm2-2h2v2H6zm14 6h2v2h-2zM8 20h2v2H8z"/></svg></button>
+                  <button id="groupSettingsRemoveImageButton" class="group-settings-action-btn remove pixel-icon-button" type="button" hidden aria-label="Remove picture" data-tip="Remove picture" data-i18n-aria-label="bot_mode.picture_remove" data-i18n-tip="bot_mode.picture_remove"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="trash"><path d="M18 22H6V20H18V22ZM9 6H15V4H17V6H22V8H20V20H18V8H6V20H4V8H2V6H7V4H9V6ZM15 4H9V2H15V4Z"/></svg></button>
                 </div>
                 <input id="groupSettingsFileInput" type="file" accept="image/*" class="sr-only" aria-label="Upload room picture" />
               </div>
@@ -398,6 +415,7 @@
 
         <section id="onboardingFlow" class="onboarding" role="dialog" aria-modal="true" aria-label="Set up Hermes" data-i18n-aria-label="onboarding.aria" hidden></section>
 
+        <div id="chatContextHeader" class="chat-context-header" hidden></div>
         <!-- A Bot Chat Hermes moved aside keeps the bot's earlier messages (lib/bot-chat-delivery.mjs movedAsideBotChat). -->
         <details id="botChatEarlier" class="bot-chat-earlier" hidden>
           <summary id="botChatEarlierSummary"></summary>
@@ -418,10 +436,10 @@
         <button id="jumpToLatestButton" class="jump-to-latest" type="button" hidden aria-label="Jump to latest" title="Jump to latest" data-i18n-aria-label="chat.jump_to_latest" data-i18n-title="chat.jump_to_latest"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-down"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></svg><span id="jumpToLatestLabel" class="jump-to-latest-label" data-i18n="chat.jump_to_latest">Jump to latest</span></button>
         <section id="taskStack" class="task-stack" data-expanded="true" aria-label="Hermes task status" hidden data-i18n-aria-label="ui.hermes.task.status">
           <button id="taskStackToggle" class="task-stack-toggle" type="button" aria-expanded="true">
-            <span class="task-stack-title" data-i18n="ui.tasks">☑ TASKS</span>
+            <span class="task-stack-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="checkbox-on"><path d="M4 2h16v2H4zm0 18h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zM7 12h2v2H7zm2 2h2v2H9zm2-2h2v2h-2zm2-2h2v2h-2zm2-2h2v2h-2z"/></svg> <span data-i18n="ui.tasks">TASKS</span></span>
             <span id="taskStackSummary" class="task-stack-summary">0 complete · 0 active</span>
             <span id="taskStackProgress" class="task-stack-progress" aria-hidden="true"><i></i></span>
-            <span class="task-stack-chevron" aria-hidden="true">↑</span>
+            <span class="task-stack-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-up"><path d="M13 8h-2v2h2V8Zm-2 2H9v2h2v-2Zm4 0h-2v2h2v-2Zm-6 2H7v2h2v-2Zm8 0h-2v2h2v-2ZM7 14H5v2h2v-2Zm12 0h-2v2h2v-2Z"/></svg></span>
           </button>
           <ol id="taskStackList" class="task-stack-list"></ol>
         </section>
@@ -429,7 +447,7 @@
           <button id="subagentStackToggle" class="task-stack-toggle" type="button" aria-expanded="true">
             <span class="task-stack-title"><span class="subagent-stack-spinner" aria-hidden="true"><span class="subagent-stack-spinner-strip"><span>⠋</span><span>⠙</span><span>⠹</span><span>⠸</span><span>⠼</span><span>⠴</span><span>⠦</span><span>⠧</span><span>⠇</span><span>⠏</span></span></span> <span data-i18n="ui.subagents">SUBAGENTS</span></span>
             <span id="subagentStackSummary" class="task-stack-summary" aria-live="polite"></span>
-            <span class="task-stack-chevron" aria-hidden="true">↑</span>
+            <span class="task-stack-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-up"><path d="M13 8h-2v2h2V8Zm-2 2H9v2h2v-2Zm4 0h-2v2h2v-2Zm-6 2H7v2h2v-2Zm8 0h-2v2h2v-2ZM7 14H5v2h2v-2Zm12 0h-2v2h2v-2Z"/></svg></span>
           </button>
           <ol id="subagentStackList" class="task-stack-list subagent-stack-list" role="listbox" aria-label="Live subagents" data-i18n-aria-label="a11y.live_subagents"></ol>
           <div id="subagentStackDetail" class="subagent-stack-detail" hidden></div>
@@ -448,12 +466,12 @@
         <div id="firstPromptChips" class="first-prompt-chips" role="group" aria-label="Try a first prompt" data-i18n-aria-label="onboarding.first_prompt" hidden>
           <button id="firstPromptChip" class="first-prompt-chip" type="button" data-i18n="onboarding.preview.user">Summarise this page</button>
         </div>
-        <form id="composer" class="composer">
+        <form id="composer" class="composer startup-blocked" aria-busy="true">
           <button id="statusStackToggle" class="status-stack-toggle" type="button" aria-expanded="true" aria-controls="composerStatusStack" title="Show or hide status" aria-label="Show or hide status" data-i18n-title="ui.show.or.hide.status" data-i18n-aria-label="ui.show.or.hide.status"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-down"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></svg></button>
           <div class="composer-header" id="composerStatusStack">
             <label class="composer-label sr-only" id="composerLabel" for="promptInput" data-i18n="ui.ask.hermes.36d55d5a">ASK HERMES</label>
             <button id="contextChip" class="context-chip" type="button" aria-expanded="false">
-              <span id="contextChipLabel" data-i18n-runtime>📎 Loading...</span>
+              <span class="context-chip-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="attachment"><path d="M7 7v10H5V7zm12 0v12h-2V7zm-8 2v10H9V9zm4 0v8h-2V9zm0-6v2H9V3zm-2 4v2h-2V7zm4 12v2h-6v-2zm0-14v2h-2V5zM9 5v2H7V5z"/></svg></span><span id="contextChipLabel" data-i18n-runtime>Loading...</span>
               <strong data-i18n-runtime data-i18n="ui.preview.1aa787fe">preview</strong>
             </button>
             <button id="contextScopeButton" class="context-scope-button" type="button" aria-haspopup="dialog" aria-expanded="false" title="Choose which tab Hermes reads and which open tabs appear in the prompt" data-i18n-title="ui.choose.which.tab.hermes.reads.and.which.open.tabs.appear.in.the.prompt">
@@ -466,7 +484,7 @@
               <strong data-i18n="ui.capture.visible.gmail.thread">Capture visible Gmail thread</strong>
               <span data-i18n="ui.rendered.message.bodies.only.draft.and.input.values.stay.excluded">Rendered message bodies only. Draft and input values stay excluded.</span>
             </button>
-            <button id="explicitSiteCaptureDismiss" class="context-explicit-capture-dismiss" type="button">✕</button>
+            <button id="explicitSiteCaptureDismiss" class="context-explicit-capture-dismiss pixel-icon-button" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="close"><path d="M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z"/></svg></button>
           </div>
           <div id="contextScopeMenu" class="context-scope-menu" hidden></div>
           <section id="agentPromptCard" class="agent-prompt-card" role="group" aria-live="polite" hidden></section>
@@ -510,7 +528,7 @@
             <span id="voiceActivityBars" class="voice-activity-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
           </div>
           <div class="composer-input-wrap" id="composerDropZone">
-            <textarea id="promptInput" rows="3" placeholder="Ask Hermes about this page..." data-i18n-placeholder="ui.ask.hermes.about.this.page"></textarea>
+            <textarea id="promptInput" rows="3" placeholder="Ask Hermes about this page..." data-i18n-placeholder="ui.ask.hermes.about.this.page" disabled></textarea>
             <div class="composer-resize" aria-hidden="true"><span></span></div>
             <div id="dropOverlay" class="drop-overlay" hidden data-i18n="ui.drop.files.to.attach">Drop files to attach</div>
             <button id="attachMenuButton" class="attach-menu-button composer-plus" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Attach context" title="Attach context" data-i18n-title="ui.attach.context" data-i18n-aria-label="ui.attach.context">
@@ -537,7 +555,7 @@
             <button id="inlineSendButton" class="composer-icon composer-send" type="submit" aria-label="Send message" title="Send message" data-i18n-title="ui.send.message" data-i18n-aria-label="ui.send.message">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="send"><path d="M4 19h4v2H2v-8h2v6Zm8 0H8v-2h4v2Zm4-2h-4v-2h4v2Zm4-2h-4v-2h4v2Zm-10-2H4v-2h6v2Zm12 0h-2v-2h2v2ZM8 5H4v6H2V3h6v2Zm12 6h-4V9h4v2Zm-4-2h-4V7h4v2Zm-4-2H8V5h4v2Z"/></svg>
             </button>
-            <button id="stopButton" class="composer-icon composer-stop" type="button" aria-label="Stop Hermes" title="Stop Hermes" hidden data-i18n-title="ui.stop.hermes" data-i18n-aria-label="ui.stop.hermes">■</button>
+            <button id="stopButton" class="composer-icon composer-stop pixel-icon-button" type="button" hidden aria-label="Stop Hermes" data-tip="Stop Hermes" data-i18n-aria-label="ui.stop.hermes" data-i18n-tip="ui.stop.hermes"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="stop"><path d="M20 20H4V4H20V20ZM6 18H18V6H6V18ZM14 14H10V10H14V14Z"/></svg></button>
             <button id="queueButton" class="composer-icon composer-queue" type="button" aria-label="Queue message" title="Queue message" hidden data-i18n-title="composer.queue_message" data-i18n-aria-label="composer.queue_message">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="bulletlist"><path d="M10 5h12v2H10zm0 4h8v2h-8zm0 4h12v2H10zm0 4h8v2h-8zm-4-6H4V9h2v2ZM4 9H2V7h2v2Zm4 0H6V7h2v2ZM6 7H4V5h2v2Zm-2 6h2v2H4zm0 4h2v2H4zm-2 0v-2h2v2zm4 0v-2h2v2z"/></svg>
             </button>
@@ -546,17 +564,51 @@
             </button>
             <section id="attachMenu" class="attach-menu" role="dialog" aria-label="Attach context" hidden data-i18n-aria-label="ui.attach.context">
               <p class="attach-menu-heading" data-i18n="ui.attach">Attach</p>
-              <button type="button" data-attach="files" data-i18n="ui.files">▧ Files...</button>
-              <button type="button" data-attach="folder" data-i18n="ui.folder">▰ Folder...</button>
-              <button type="button" data-attach="images" data-i18n="ui.images">▧ Images...</button>
-              <button type="button" data-attach="paste-image" data-i18n="ui.paste.image">▣ Paste image</button>
-              <button type="button" data-attach="url" data-i18n="ui.url">↗ URL...</button>
-              <button type="button" data-attach="tab-screenshot" data-i18n="ui.tab.screenshot">▣ Tab screenshot</button>
-              <button type="button" data-attach="pick-element" data-i18n="ui.pick.page.element">◈ Pick page element</button>
+              <button type="button" data-attach="files"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="file"><path d="M6 4H4v16h2zm10-2H6v2h10zm4 4h-2v14h2zm-2 14H6v2h12zM16 4h2v2h-2zm-4 0h2v6h-2z"/><path d="M12 8h6v2h-6z"/></svg><span data-i18n="ui.files">Files...</span></button>
+              <button type="button" data-attach="folder"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="folder"><path d="M2 4h8v2h-8zM2 6h2v2h-2zM8 6h14v2h-14zM2 8h2v2h-2zM20 8h2v2h-2zM2 10h2v2h-2zM20 10h2v2h-2zM2 12h2v2h-2zM20 12h2v2h-2zM2 14h2v2h-2zM20 14h2v2h-2zM2 16h2v2h-2zM20 16h2v2h-2zM2 18h2v2h-2zM20 18h2v2h-2zM2 20h20v2h-20z"/></svg><span data-i18n="ui.folder">Folder...</span></button>
+              <button type="button" data-attach="images"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="image"><path d="M4 2h16v2H4zm0 18h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zm-4 8h2v2h-2zm-2 2h2v2h-2zm4 0h2v2h-2zm-8 0h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2z"/><path d="M20 16h2v2h-2zM8 16h2v2H8zm-2 2h2v2H6zM8 6h2v2H8zM6 8h2v2H6zm2 2h2v2H8zm2-2h2v2h-2z"/></svg><span data-i18n="ui.images">Images...</span></button>
+              <button type="button" data-attach="paste-image"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="clipboard"><path d="M4 6h2v14H4zm2 14h12v2H6zM18 6h2v14h-2zM6 4h2v2H6zm10 0h2v2h-2zm-6-2h4v2h-4zm0 4h4v2h-4zM8 2h2v6H8zm6 0h2v6h-2z"/></svg><span data-i18n="ui.paste.image">Paste image</span></button>
+              <button type="button" data-attach="url"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="link"><path d="M4 6h7v2H4zm0 10h7v2H4zM2 8h2v8H2zm18-2h-7v2h7zm0 10h-7v2h7zm2-8h-2v8h2zM7 11h10v2H7z"/></svg><span data-i18n="ui.url">URL...</span></button>
+              <button type="button" data-attach="tab-screenshot"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="camera"><path d="M4 5h4v2H4zm4-2h8v2H8zm8 2h4v2h-4zM2 7h2v12H2zm2 12h16v2H4zM20 7h2v12h-2zM10 8h4v2h-4zm0 6h4v2h-4zm-2-4h2v4H8zm6 0h2v4h-2z"/></svg><span data-i18n="ui.tab.screenshot">Tab screenshot</span></button>
+              <button type="button" data-attach="pick-element"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="pointer"><path d="M17 9h2v3h-2zm-4-2h2v4h-2zM9 3h2v8H9zM5 3h2v10H5zm14 6h2v2h-2zm-4-2h2v2h-2zm-4 0h2v2h-2zM7 1h2v2H7zM3 11h2v2H3zm-2 2h2v2H1zm0 2h2v2H1zm2 2h2v2H3zm2 2h2v2H5zm2 2h12v2H7zm12-2h2v2h-2zm2-8h2v8h-2zM5 13h2v2H5zm2 2h2v2H7z"/></svg><span data-i18n="page_comments.pick_menu">Pick page element</span></button>
               <button type="button" data-attach="comment-page" id="commentPageAttachButton"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="comment-text"><path d="M4 2h16v2H4zm0 14h14v2H4zm2-6h6v2H6zm0-4h12v2H6zM2 4h2v12H2zm18 0h2v18h-2zm-2 14h2v2h-2z"/></svg><span data-i18n="ui.comment.on.page">Comment on page</span></button>
               <button type="button" data-attach="clear-pick" id="clearPickAttachButton" hidden data-i18n="ui.clear.picked.element">✕ Clear picked element</button>
               <hr />
-              <button type="button" data-snippet="Summarize the attached context and call out the important takeaways." data-i18n="ui.prompt.snippets">▤ Prompt snippets...</button>
+              <button type="button" data-snippet="Summarize the attached context and call out the important takeaways." ><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="notes"><path d="M6 8h2v12H6zM2 4h2v12H2zm18 4h2v8h-2zM8 6h12v2H8zM4 2h12v2H4zm14 14h2v2h-2zm-2 2h2v2h-2zm-8 2h8v2H8zm6-6h6v2h-6z"/><path d="M14 14h2v6h-2zm2-10h2v2h-2zM4 16h2v2H4z"/></svg><span data-i18n="ui.prompt.snippets">Prompt snippets...</span></button>
+              <hr class="attach-tools-rule" />
+              <div class="attach-tools" role="group" aria-labelledby="attachToolsHeading">
+              <p id="attachToolsHeading" class="attach-menu-heading" data-i18n="attach_tools.heading">Tools</p>
+              <button id="botModeThreadsButton" class="secondary bot-mode-threads-button" type="button" hidden aria-haspopup="dialog" aria-expanded="false" title="Threads" aria-label="Threads" data-i18n-title="bot_mode.threads_title" data-i18n-aria-label="bot_mode.threads_title">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="message"><path d="M20 2H4v2h16zm0 14H6v2h14zm2-12h-2v12h2zM4 4H2v18h2zm2 14H4v2h2z"/></svg>
+              <span class="attach-tool-label" data-i18n="attach_tools.threads">Threads</span></button>
+              <button id="botModeNewThreadButton" class="secondary bot-mode-new-thread-button" type="button" hidden data-i18n-runtime title="Start a new thread in this group" aria-label="Start a new thread in this group">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="message-reply"><path d="M4 18h2v2H4v2H2V4h2v14Zm6 0H6v-2h4v2Zm6-6h4v2h-4v4h-2v-2h-2v-2h-2v-2h2v-2h2V8h2v4Zm6 4h-2v-2h2v2Zm0-6h-2V4h2v6Zm-2-6H4V2h16v2Z"/></svg>
+              <span class="attach-tool-label" data-i18n="attach_tools.new_thread">New thread</span></button>
+              <button id="pageCommentTrayButton" class="secondary page-comment-tray-button" type="button" hidden aria-haspopup="dialog" aria-expanded="false" aria-controls="pageCommentTray">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="comment-text"><path d="M4 2h16v2H4zm0 14h14v2H4zm2-6h6v2H6zm0-4h12v2H6zM2 4h2v12H2zm18 0h2v18h-2zm-2 14h2v2h-2z"/></svg>
+              <span class="attach-tool-label" data-i18n-runtime>Comments</span></button>
+              <span class="composer-commands">
+                <button id="commandMenuButton" class="composer-commands-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="quickMoreMenu" aria-label="Open quick commands" title="Open quick commands" data-i18n-title="ui.open.quick.commands" data-i18n-aria-label="ui.open.quick.commands"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="terminal"><path d="M4 2h16v2H4zm0 18h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zM6 16h2v2H6zm2-2h2v2H8zm-2-2h2v2H6z"/></svg><span class="attach-tool-label" data-i18n="attach_tools.commands">Commands</span></button>
+              </span>
+              <button id="browserControlMenuButton" class="secondary browser-control-launcher" type="button" hidden aria-haspopup="dialog" aria-expanded="false" aria-controls="browserControlDialog" title="Hermes Control" aria-label="Hermes Control" data-i18n-runtime data-i18n-title="browser_control.kicker" data-i18n-aria-label="browser_control.kicker">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="pointer"><path d="M17 9h2v3h-2zm-4-2h2v4h-2zM9 3h2v8H9zM5 3h2v10H5zm14 6h2v2h-2zm-4-2h2v2h-2zm-4 0h2v2h-2zM7 1h2v2H7zM3 11h2v2H3zm-2 2h2v2H1zm0 2h2v2H1zm2 2h2v2H3zm2 2h2v2H5zm2 2h12v2H7zm12-2h2v2h-2zm2-8h2v8h-2zM5 13h2v2H5zm2 2h2v2H7z"/></svg>
+                <span class="browser-control-launcher-indicator" aria-hidden="true"></span>
+              <span class="attach-tool-label" data-i18n="attach_tools.hermes_control">Hermes Control</span></button>
+              </div>
+              <hr class="attach-chat-only-rule" />
+              <button id="chatOnlyToggle" class="attach-chat-only" type="button" role="switch" aria-checked="false" aria-describedby="chatOnlyToggleHint" data-state-note="chatOnlyStateNote">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="message"><path d="M20 2H4v2h16zm0 14H6v2h14zm2-12h-2v12h2zM4 4H2v18h2zm2 14H4v2h2z"/></svg>
+                <span class="attach-chat-only-copy"><span class="attach-tool-label" data-i18n="ui.chat.only">Chat only</span><small id="chatOnlyToggleHint" data-i18n="attach_tools.chat_only_hint">Hermes won't read your tabs or this page</small></span>
+                <span class="attach-switch" aria-hidden="true"><i></i></span>
+              </button>
+            </section>
+            <span id="chatOnlyStateNote" class="sr-only" hidden data-i18n="attach_tools.chat_only_on">Chat only is on</span>
+            <section id="pageCommentTray" class="page-comment-tray" hidden>
+              <div id="pageCommentTrayList"></div>
+              <div class="page-comment-tray-foot">
+                <button id="pageCommentTrayClear" class="page-comment-icon-button is-danger" type="button" aria-label="Clear comments" title="Clear comments" data-i18n-title="ui.clear.comments" data-i18n-aria-label="ui.clear.comments"></button>
+                <button id="pageCommentTraySend" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="send"><path d="M4 19h4v2H2v-8h2v6Zm8 0H8v-2h4v2Zm4-2h-4v-2h4v2Zm4-2h-4v-2h4v2Zm-10-2H4v-2h6v2Zm12 0h-2v-2h2v2ZM8 5H4v6H2V3h6v2Zm12 6h-4V9h4v2Zm-4-2h-4V7h4v2Zm-4-2H8V5h4v2Z"/></svg><span class="page-comment-send-label" data-i18n-runtime>Send comments</span></button>
+              </div>
             </section>
           </div>
           <div id="attachmentList" class="attachment-list" hidden></div>
@@ -601,24 +653,6 @@
           </section>
           <div class="composer-actions">
                         <button type="button" id="activeProfileIndicator" class="active-profile-indicator" data-i18n-title="bot_mode.switch_profile" title="Switch profile" hidden aria-haspopup="menu" aria-expanded="false"></button>
-            <button id="botModeThreadsButton" class="secondary bot-mode-threads-button" type="button" hidden aria-haspopup="dialog" aria-expanded="false" title="Threads" aria-label="Threads" data-i18n-title="bot_mode.threads_title" data-i18n-aria-label="bot_mode.threads_title">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="message"><path d="M20 2H4v2h16zm0 14H6v2h14zm2-12h-2v12h2zM4 4H2v18h2zm2 14H4v2h2z"/></svg>
-            </button>
-            <button id="botModeNewThreadButton" class="secondary bot-mode-new-thread-button" type="button" hidden data-i18n-runtime title="Start a new thread in this group" aria-label="Start a new thread in this group">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="message-reply"><path d="M4 18h2v2H4v2H2V4h2v14Zm6 0H6v-2h4v2Zm6-6h4v2h-4v4h-2v-2h-2v-2h-2v-2h2v-2h2V8h2v4Zm6 4h-2v-2h2v2Zm0-6h-2V4h2v6Zm-2-6H4V2h16v2Z"/></svg>
-            </button>
-            <button id="pageCommentTrayButton" class="secondary page-comment-tray-button" type="button" hidden aria-haspopup="dialog" aria-expanded="false" aria-controls="pageCommentTray" data-i18n="ui.page.comments">Comments</button>
-            <section id="pageCommentTray" class="page-comment-tray" hidden>
-              <div id="pageCommentTrayList"></div>
-              <button id="pageCommentTraySend" type="button" data-i18n="ui.send.comments">Send comments</button>
-            </section>
-            <span class="composer-commands">
-              <button id="commandMenuButton" class="composer-commands-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="quickMoreMenu" aria-label="Open quick commands" title="Open quick commands" data-i18n-title="ui.open.quick.commands" data-i18n-aria-label="ui.open.quick.commands"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="terminal"><path d="M4 2h16v2H4zm0 18h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zM6 16h2v2H6zm2-2h2v2H8zm-2-2h2v2H6z"/></svg></button>
-            </span>
-            <button id="browserControlMenuButton" class="secondary browser-control-launcher" type="button" hidden aria-haspopup="dialog" aria-expanded="false" aria-controls="browserControlDialog" title="Hermes Control" aria-label="Hermes Control" data-i18n-runtime data-i18n-title="browser_control.kicker" data-i18n-aria-label="browser_control.kicker">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="pointer"><path d="M17 9h2v3h-2zm-4-2h2v4h-2zM9 3h2v8H9zM5 3h2v10H5zm14 6h2v2h-2zm-4-2h2v2h-2zm-4 0h2v2h-2zM7 1h2v2H7zM3 11h2v2H3zm-2 2h2v2H1zm0 2h2v2H1zm2 2h2v2H3zm2 2h2v2H5zm2 2h12v2H7zm12-2h2v2h-2zm2-8h2v8h-2zM5 13h2v2H5zm2 2h2v2H7z"/></svg>
-              <span class="browser-control-launcher-indicator" aria-hidden="true"></span>
-            </button>
             <button id="sendButton" type="submit" data-i18n="ui.ask.hermes">Ask Hermes</button>
           </div>
         </form>
@@ -628,15 +662,15 @@
         <section id="modelMenu" class="model-menu" role="dialog" aria-label="Choose Hermes model" hidden data-i18n-aria-label="ui.choose.hermes.model">
           <header class="model-menu-head">
             <strong id="modelMenuTitle">Choose Assist model</strong>
-            <button id="modelMenuCloseButton" type="button" aria-label="Close model picker" data-i18n-aria-label="ui.close.model.picker">×</button>
+            <button id="modelMenuCloseButton" class="pixel-icon-button" type="button" aria-label="Close model picker" data-tip="Close model picker" data-i18n-aria-label="ui.close.model.picker" data-i18n-tip="ui.close.model.picker"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="close"><path d="M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z"/></svg></button>
           </header>
           <input id="modelSearchInput" type="search" placeholder="Search all models" autocomplete="off" data-i18n-placeholder="ui.search.all.models" />
           <div id="modelProviderList" class="model-provider-list" aria-label="Model providers" data-i18n-aria-label="ui.model.providers"></div>
           <div id="modelMenuList" class="model-menu-list"></div>
           <section id="modelOptionsList" class="model-options-list" aria-label="Model runtime options" data-i18n-aria-label="ui.model.runtime.options"></section>
           <footer>
-            <button id="refreshModelsButton" class="secondary" type="button" title="Refresh model catalog" aria-busy="false" data-i18n-title="ui.refresh.model.catalog" data-i18n-runtime>↻ Refresh Models</button>
-            <button id="editModelsButton" class="secondary" type="button" data-i18n="ui.edit.models">⚙ Edit Models...</button>
+            <button id="refreshModelsButton" class="secondary pixel-icon-button" type="button" aria-busy="false" aria-label="Refresh model catalog" data-tip="Refresh model catalog" data-i18n-aria-label="ui.refresh.model.catalog" data-i18n-tip="ui.refresh.model.catalog"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="reload"><path d="M16 4h2v6h-2zm-2-2h2v2h-2zm0 2h2v8h-2zM4 8H2v5h2z"/><path d="M4 6h16v2H4zm4 14H6v-6h2zm2 2H8v-2h2zm0-2H8v-8h2zm10-4h2v-5h-2z"/><path d="M20 18H4v-2h16z"/></svg></button>
+            <button id="editModelsButton" class="secondary pixel-icon-button" type="button" aria-label="Edit Models..." data-tip="Edit Models..." data-i18n-aria-label="ui.edit.models" data-i18n-tip="ui.edit.models"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="settings-cog"><path d="M4 20h3v-2h4v4h2v-4h4v2h-2v4H9v-4H7v2H2v-5h2v3Zm18 2h-5v-2h3v-3h2v5ZM6 11H2v2h4v4H4v-2H0V9h4V7h2v4Zm14-2h4v6h-4v2h-2v-4h4v-2h-4V7h2v2Zm-6 7h-4v-2h4v2Zm-4-2H8v-4h2v4Zm6 0h-2v-4h2v4Zm-2-4h-4V8h4v2ZM7 4H4v3H2V2h5v2Zm8 0h2V2h5v5h-2V4h-3v2h-4V2h-2v4H7V4h2V0h6v4Z"/></svg></button>
           </footer>
           <p id="modelRefreshStatus" class="model-refresh-status" role="status" aria-live="polite" hidden></p>
         </section>
@@ -652,7 +686,7 @@
           <div id="contextControlRow" class="context-control-row">
             <span id="contextControlStatus" role="status">Native context controls unavailable.</span>
             <div class="context-control-actions">
-              <button id="contextPageRefreshButton" class="secondary context-compact-button context-page-refresh-button" type="button" title="Refresh page context" aria-label="Refresh page context" data-i18n-runtime><svg class="refresh-glyph" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="refresh"><path d="M13 20H9V18H13V20ZM19 16H21V18H19V20H17V18H15V16H17V8H19V16ZM9 18H7V16H9V18ZM7 6H9V8H7V16H5V8H3V6H5V4H7V6ZM15 16H13V14H15V16ZM23 16H21V14H23V16ZM3 10H1V8H3V10ZM11 10H9V8H11V10ZM17 8H15V6H17V8ZM15 6H11V4H15V6Z"/></svg>Refresh</button>
+              <button id="contextPageRefreshButton" class="secondary context-compact-button context-page-refresh-button pixel-icon-button" type="button" aria-label="Refresh page context" data-tip="Refresh page context" data-i18n-aria-label="context.refresh_page" data-i18n-tip="context.refresh_page"><svg class="refresh-glyph" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="refresh"><path d="M13 20H9V18H13V20ZM19 16H21V18H19V20H17V18H15V16H17V8H19V16ZM9 18H7V16H9V18ZM7 6H9V8H7V16H5V8H3V6H5V4H7V6ZM15 16H13V14H15V16ZM23 16H21V14H23V16ZM3 10H1V8H3V10ZM11 10H9V8H11V10ZM17 8H15V6H17V8ZM15 6H11V4H15V6Z"/></svg></button>
               <button id="contextCompactButton" class="secondary context-compact-button" type="button" aria-describedby="contextControlStatus" disabled>Compact context</button>
             </div>
           </div>
@@ -661,6 +695,25 @@
       <section id="skillMenu" class="skill-menu" role="listbox" aria-label="Hermes skill suggestions" hidden data-i18n-aria-label="ui.hermes.skill.suggestions"></section>
       <section id="quickMoreMenu" class="quick-more-menu" hidden role="menu" aria-label="Quick commands" data-i18n-aria-label="ui.quick.commands"></section>
       <section id="profileSwitchMenu" class="profile-switch-menu" hidden role="menu" data-i18n-aria-label="bot_mode.switch_profile" aria-label="Switch profile"></section>
+      <section id="agentMenu" class="agent-menu" role="dialog" aria-labelledby="agentMenuTitle" hidden>
+        <header class="agent-menu-head">
+          <strong id="agentMenuTitle" data-i18n="agent_menu.title">Agents</strong>
+          <button id="agentMenuCloseButton" class="agent-menu-close pixel-icon-button" type="button" aria-label="Close" data-tip="Close" data-i18n-aria-label="agent_menu.close" data-i18n-tip="agent_menu.close"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="close"><path d="M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z"/></svg></button>
+        </header>
+        <input id="agentMenuSearch" class="agent-menu-search" type="search" autocomplete="off" placeholder="Search agents" aria-label="Search agents" data-i18n-placeholder="agent_menu.search" data-i18n-aria-label="agent_menu.search" />
+        <div id="agentMenuList" class="agent-menu-list"></div>
+        <section id="agentMenuChoice" class="agent-menu-choice" hidden aria-labelledby="agentMenuChoiceName">
+          <div class="agent-menu-choice-head">
+            <span id="agentMenuChoiceFace" class="agent-menu-face" aria-hidden="true"></span>
+            <span class="agent-menu-choice-copy"><strong id="agentMenuChoiceName"></strong><small id="agentMenuChoiceGateway"></small></span>
+          </div>
+          <div class="agent-menu-choice-actions">
+            <button id="agentMenuBotChatButton" type="button" class="agent-menu-choice-button" data-agent-open="bot"><strong data-i18n="agent_menu.bot_chat">Bot chat</strong><small data-i18n="agent_menu.bot_chat_hint">This agent's own chat</small></button>
+            <button id="agentMenuRegularButton" type="button" class="agent-menu-choice-button" data-agent-open="regular"><strong data-i18n="agent_menu.regular">Regular session</strong><small data-i18n="agent_menu.regular_hint">A new chat on this agent</small></button>
+          </div>
+          <button id="agentMenuBackButton" class="agent-menu-back pixel-icon-button" type="button" aria-label="Back to agents" data-tip="Back to agents" data-i18n-aria-label="agent_menu.back" data-i18n-tip="agent_menu.back"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="arrow-left"><path d="M20 11v2H4v-2zM8 13v2H6v-2zm2 2v2H8v-2zm2 2v2h-2v-2zm-4-6V9H6v2z"/><path d="M10 15V7H8v8zm2 2V5h-2v12z"/></svg></button>
+        </section>
+      </section>
       <div id="roomMemberPopover" class="room-member-popover" role="dialog" aria-modal="false" aria-labelledby="roomMemberPopoverTitle" hidden>
         <div class="room-member-popover-card">
           <strong id="roomMemberPopoverTitle" class="room-member-popover-title" data-i18n="ui.room.bots.title">Bots in this room</strong>
@@ -670,10 +723,22 @@
       </div>
     </main>
 
+    <section id="newLookIntro" class="new-look-intro" role="dialog" aria-modal="true" aria-labelledby="newLookIntroTitle" aria-describedby="newLookIntroBody" hidden>
+      <div class="new-look-intro-card">
+        <span class="new-look-intro-mark" aria-hidden="true"></span>
+        <h2 id="newLookIntroTitle" data-i18n="new_look.title">Hermes has a new look</h2>
+        <p id="newLookIntroBody" data-i18n="new_look.body">Your tools now live in the + menu, and the button at the top left picks your agent. Classic stays one click away in Settings.</p>
+        <div class="new-look-intro-actions">
+          <button id="newLookKeepButton" type="button" class="new-look-keep" data-i18n="new_look.keep">Keep the new look</button>
+          <button id="newLookClassicButton" type="button" class="new-look-classic" data-i18n="new_look.classic">Switch back to Classic</button>
+        </div>
+      </div>
+    </section>
     <section id="settingsDialog" class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
       <form id="settingsForm">
         <header>
           <div>
+            <span class="settings-wing" aria-hidden="true"></span>
             <h2 id="settingsTitle" data-i18n="ui.settings">Settings</h2>
           </div>
           <div class="settings-header-actions">
@@ -786,6 +851,71 @@
             <div>
               <h3 id="appearanceTitle" data-i18n="ui.appearance">Appearance</h3>
               <p data-i18n="ui.mode.controls.brightness.theme.controls.the.accent.palette.and.0d9c3d47">Mode controls brightness. Theme controls the accent palette and chat surface styling.</p>
+            </div>
+          </div>
+
+          <div class="appearance-control-stack panel-style-setting">
+            <div>
+              <strong data-i18n="panel_style.label">Panel style</strong>
+              <span data-i18n="panel_style.detail">The new look, or the Classic panel.</span>
+            </div>
+            <div id="panelStyleGrid" class="panel-style-grid" role="radiogroup" aria-label="Panel style" data-i18n-aria-label="panel_style.label">
+              <button type="button" data-panel-style-choice="new" role="radio" aria-checked="true"><span class="panel-style-swatch panel-style-swatch-new" aria-hidden="true"><i></i><i></i><i></i></span><strong data-i18n="panel_style.new">New look</strong></button>
+              <button type="button" data-panel-style-choice="classic" role="radio" aria-checked="false"><span class="panel-style-swatch panel-style-swatch-classic" aria-hidden="true"><i></i><i></i><i></i></span><strong data-i18n="panel_style.classic">Classic</strong></button>
+            </div>
+          </div>
+
+          <div id="backdropSetting" class="appearance-control-stack backdrop-setting">
+            <div>
+              <strong data-i18n="backdrop.title">Background</strong>
+              <span data-i18n="backdrop.detail">Artwork behind the panel, with a pixel dither drawn over it in your theme's colours.</span>
+            </div>
+            <figure class="backdrop-preview" aria-hidden="true">
+              <span id="backdropPreviewArt" class="backdrop-preview-art"></span>
+              <canvas id="backdropPreviewDither" class="backdrop-preview-dither"></canvas>
+              <span class="backdrop-preview-chat"><i></i><i></i><i></i></span>
+              <figcaption data-i18n="backdrop.preview">Live preview</figcaption>
+            </figure>
+            <button id="backdropImageToggle" type="button" class="settings-toggle-card backdrop-toggle" role="switch" aria-checked="true">
+              <span class="settings-toggle-copy"><strong data-i18n="backdrop.image">Background image</strong><small data-i18n="backdrop.image_hint">Show artwork behind the chat.</small></span>
+              <span class="settings-switch" aria-hidden="true"></span>
+            </button>
+            <div id="backdropArtGrid" class="backdrop-art-grid" role="radiogroup" aria-label="Background image" data-i18n-aria-label="backdrop.image">
+              <button type="button" class="backdrop-art-choice backdrop-art-shuffle" role="radio" aria-checked="true" data-backdrop-choice="shuffle" title="A new picture each time the panel opens." data-i18n-title="backdrop.shuffle_hint"><span class="backdrop-art-thumb"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="shuffle"><path d="M18 2h2v2h-2zM0 4h6v2h-6zM16 4h6v2h-6zM6 6h2v2h-2zM14 6h2v2h-2zM18 6h2v2h-2zM8 8h2v2h-2zM12 8h2v2h-2zM10 10h2v2h-2zM8 12h2v2h-2zM12 12h2v2h-2zM6 14h2v2h-2zM14 14h2v2h-2zM18 14h2v2h-2zM0 16h6v2h-6zM16 16h6v2h-6zM18 18h2v2h-2z"/></svg></span><strong data-i18n="backdrop.shuffle">Shuffle</strong></button>
+              <span id="backdropUploadCell" class="backdrop-art-cell" hidden>
+                <button id="backdropUploadChoice" type="button" class="backdrop-art-choice" role="radio" aria-checked="false" data-backdrop-choice="upload"><span id="backdropUploadThumb" class="backdrop-art-thumb backdrop-art-upload-thumb"></span><strong data-i18n="backdrop.yours">Your image</strong></button>
+                <button id="backdropUploadRemove" type="button" class="backdrop-art-remove" aria-label="Remove your image" title="Remove your image" data-i18n-aria-label="backdrop.remove_upload" data-i18n-title="backdrop.remove_upload"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="trash"><path d="M18 22H6V20H18V22ZM9 6H15V4H17V6H22V8H20V20H18V8H6V20H4V8H2V6H7V4H9V6ZM15 4H9V2H15V4Z"/></svg></button>
+              </span>
+              <button id="backdropUploadButton" type="button" class="backdrop-art-choice backdrop-art-upload" title="PNG, JPG, WebP or GIF up to 8 MB. It stays on this device." data-i18n-title="backdrop.upload_hint"><span class="backdrop-art-thumb"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="upload"><path d="M19 21H5v-2h14v2ZM5 19H3v-4h2v4Zm16 0h-2v-4h2v4ZM13 5h2v2h2v2h-4v8h-2V9H7V7h2V5h2V3h2v2Z"/></svg></span><strong data-i18n="backdrop.upload">Upload</strong></button>
+            </div>
+            <input id="backdropUploadInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+            <p id="backdropStatus" class="appearance-save-status backdrop-status" role="status" aria-live="polite"></p>
+            <button id="backdropDitherToggle" type="button" class="settings-toggle-card backdrop-toggle" role="switch" aria-checked="true">
+              <span class="settings-toggle-copy"><strong data-i18n="backdrop.dither">Dither overlay</strong><small data-i18n="backdrop.dither_hint">A pixel pattern over the image, in your theme's colours.</small></span>
+              <span class="settings-switch" aria-hidden="true"></span>
+            </button>
+            <div id="backdropStyleGrid" class="backdrop-style-grid" role="radiogroup" aria-label="Dither style" data-i18n-aria-label="backdrop.style"></div>
+            <div class="backdrop-motion-setting">
+              <div>
+                <strong data-i18n="backdrop.motion">Motion</strong>
+                <span data-i18n="backdrop.motion_hint">Animate the dither or keep one still frame. It pauses while the panel is hidden.</span>
+              </div>
+              <div id="backdropMotionChoices" class="segmented-control backdrop-motion-choices" role="radiogroup" aria-label="Motion" data-i18n-aria-label="backdrop.motion">
+                <button class="mode-choice" type="button" role="radio" aria-checked="true" data-backdrop-motion="motion"><span data-i18n="backdrop.motion">Motion</span></button>
+                <button class="mode-choice" type="button" role="radio" aria-checked="false" data-backdrop-motion="still"><span data-i18n="backdrop.still">Still</span></button>
+              </div>
+              <span id="backdropReducedMotionNote" class="backdrop-reduced-note" data-i18n="backdrop.reduced_motion" hidden>Your system asks for less motion, so the dither stays still.</span>
+            </div>
+          </div>
+
+          <div class="appearance-control-stack loading-style-setting">
+            <div>
+              <strong data-i18n="loading_style.label">Loading screen</strong>
+              <span data-i18n="loading_style.detail">What the new look shows while Hermes connects. Classic keeps its own.</span>
+            </div>
+            <div id="loadingStyleGrid" class="panel-style-grid loading-style-grid" role="radiogroup" aria-label="Loading screen" data-i18n-aria-label="loading_style.label">
+              <button type="button" data-loading-style-choice="logo" role="radio" aria-checked="true" title="The extension logo inside the Greek key border" data-i18n-title="loading_style.logo_hint"><span class="loading-style-swatch loading-style-swatch-logo" aria-hidden="true"><i></i></span><strong data-i18n="loading_style.logo">Logo</strong><small data-i18n="loading_style.logo_hint">The extension logo inside the Greek key border</small></button>
+              <button type="button" data-loading-style-choice="wing" role="radio" aria-checked="false" title="The Hermes wing in flight with a dithered trail" data-i18n-title="loading_style.wing_hint"><span class="loading-style-swatch loading-style-swatch-wing" aria-hidden="true"><i></i></span><strong data-i18n="loading_style.wing">Wing</strong><small data-i18n="loading_style.wing_hint">The Hermes wing in flight with a dithered trail</small></button>
             </div>
           </div>
 
@@ -958,10 +1088,10 @@
           <label id="savedConnectionLabel" data-i18n="connections.saved_label">Saved connection</label>
           <div id="savedConnectionList" class="saved-connection-list"></div>
           <div id="savedConnectionActions" class="saved-connection-actions">
-            <button id="savedConnectionAdd" type="button" data-i18n="ui.add">Add</button>
-            <button id="savedConnectionOptions" type="button" data-i18n="connections.options">Options</button>
-            <button id="savedConnectionRename" type="button" data-i18n="ui.rename">Rename</button>
-            <button id="savedConnectionDelete" type="button" data-i18n="ui.delete" disabled>Delete</button>
+            <button id="savedConnectionAdd" class="pixel-icon-button" type="button" aria-label="Add connection" data-tip="Add connection" data-i18n-aria-label="addconn.add" data-i18n-tip="addconn.add"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="plus"><path d="M13 11h7v2h-7v7h-2v-7H4v-2h7V4h2v7Z"/></svg></button>
+            <button id="savedConnectionOptions" class="pixel-icon-button" type="button" aria-label="Connection options" data-tip="Connection options" data-i18n-aria-label="addconn.title_options" data-i18n-tip="addconn.title_options"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="settings-cog"><path d="M4 20h3v-2h4v4h2v-4h4v2h-2v4H9v-4H7v2H2v-5h2v3Zm18 2h-5v-2h3v-3h2v5ZM6 11H2v2h4v4H4v-2H0V9h4V7h2v4Zm14-2h4v6h-4v2h-2v-4h4v-2h-4V7h2v2Zm-6 7h-4v-2h4v2Zm-4-2H8v-4h2v4Zm6 0h-2v-4h2v4Zm-2-4h-4V8h4v2ZM7 4H4v3H2V2h5v2Zm8 0h2V2h5v5h-2V4h-3v2h-4V2h-2v4H7V4h2V0h6v4Z"/></svg></button>
+            <button id="savedConnectionRename" class="pixel-icon-button" type="button" aria-label="Rename connection" data-tip="Rename connection" data-i18n-aria-label="connections.rename_title" data-i18n-tip="connections.rename_title"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="pencil"><path d="M4 16H6V18H8V20H10V22H2V14H4V16ZM12 20H10V18H12V20ZM14 18H12V16H14V18ZM10 16H8V14H10V16ZM16 16H14V14H16V16ZM6 14H4V12H6V14ZM12 14H10V12H12V14ZM18 14H16V12H18V14ZM8 12H6V10H8V12ZM14 12H12V10H14V12ZM20 12H18V10H20V12ZM10 10H8V8H10V10ZM18 10H16V8H18V10ZM22 10H20V8H22V10ZM12 8H10V6H12V8ZM16 8H14V6H16V8ZM20 8H18V6H20V8ZM14 6H12V4H14V6ZM18 6H16V4H18V6ZM16 4H14V2H16V4Z"/></svg></button>
+            <button id="savedConnectionDelete" class="pixel-icon-button" type="button" disabled aria-label="Delete a connection" data-tip="Delete a connection" data-i18n-aria-label="connections.delete_title" data-i18n-tip="connections.delete_title"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="trash"><path d="M18 22H6V20H18V22ZM9 6H15V4H17V6H22V8H20V20H18V8H6V20H4V8H2V6H7V4H9V6ZM15 4H9V2H15V4Z"/></svg></button>
           </div>
           <div id="savedConnectionEditor" class="saved-connection-editor" data-settings-live hidden>
             <input id="savedConnectionNameInput" type="text" maxlength="80" autocomplete="off" spellcheck="false" aria-label="Connection name" placeholder="Connection name" data-i18n-aria-label="connections.name_prompt" data-i18n-placeholder="connections.name_prompt" />
@@ -1069,10 +1199,7 @@
                 </select>
               </label>
               <div class="profile-action-row">
-                <button id="refreshProfilesButton" class="secondary" type="button" title="Refresh profiles" data-i18n-title="profile.refresh_title" aria-label="Refresh profiles" data-i18n-aria-label="profile.refresh_title">
-                  <span class="session-refresh-icon" aria-hidden="true">↻</span>
-                  <span data-i18n="bot_mode.profiles_title">Profiles</span>
-                </button>
+                <button id="refreshProfilesButton" class="secondary pixel-icon-button" type="button" aria-label="Refresh profiles" data-tip="Refresh profiles" data-i18n-aria-label="profile.refresh_title" data-i18n-tip="profile.refresh_title"><span class="session-refresh-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="reload"><path d="M16 4h2v6h-2zm-2-2h2v2h-2zm0 2h2v8h-2zM4 8H2v5h2z"/><path d="M4 6h16v2H4zm4 14H6v-6h2zm2 2H8v-2h2zm0-2H8v-8h2zm10-4h2v-5h-2z"/><path d="M20 18H4v-2h16z"/></svg></span></button>
                 <span id="profileVerifiedCount" class="profile-verified-count" aria-live="polite"></span>
               </div>
             </div>
@@ -1092,8 +1219,8 @@
           </div>
           <div id="agentList" class="agent-list" role="list" aria-label="Discovered Hermes agents" data-i18n-aria-label="ui.discovered.hermes.agents"></div>
           <div class="agent-scan-row">
-            <button id="refreshAgentsButton" class="agent-scan-action" type="button" data-i18n="agent.scan">↻ Scan agents</button>
-            <button id="scanAgentRosterButton" class="agent-scan-action secondary" type="button" data-i18n="bot_mode.refresh_agents">↻ Sync live roster</button>
+            <button id="refreshAgentsButton" class="agent-scan-action pixel-icon-label" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="reload"><path d="M16 4h2v6h-2zm-2-2h2v2h-2zm0 2h2v8h-2zM4 8H2v5h2z"/><path d="M4 6h16v2H4zm4 14H6v-6h2zm2 2H8v-2h2zm0-2H8v-8h2zm10-4h2v-5h-2z"/><path d="M20 18H4v-2h16z"/></svg><span data-i18n="agent.scan">Scan agents</span></button>
+            <button id="scanAgentRosterButton" class="agent-scan-action secondary pixel-icon-label" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="reload"><path d="M16 4h2v6h-2zm-2-2h2v2h-2zm0 2h2v8h-2zM4 8H2v5h2z"/><path d="M4 6h16v2H4zm4 14H6v-6h2zm2 2H8v-2h2zm0-2H8v-8h2zm10-4h2v-5h-2z"/><path d="M20 18H4v-2h16z"/></svg><span data-i18n="bot_mode.refresh_agents">Sync live roster</span></button>
           </div>
           <p class="agent-scan-note settings-prose" data-i18n="ui.scans.a.trusted.hermes.api.host.for.running.gateways.use.localh.7f61d655">Scans a trusted Hermes API host for running sidecar gateways on 8642-8646. This is for Local/Remote API mode only. In Remote dashboard mode Dashboard Attach connects over the dashboard WebSocket (port 443), so this scan is skipped and its status never reflects Dashboard Attach availability.</p>
           <details class="agent-discovery-advanced">
@@ -1213,7 +1340,7 @@
           </section>
           <section class="settings-section models-catalog-settings" aria-labelledby="modelsCatalogTitle">
             <div class="settings-section-head"><div><h3 id="modelsCatalogTitle" data-i18n="settings.models.catalog_title">Model catalog</h3><p id="settingsModelCatalogCount" data-i18n-runtime>&mdash;</p></div></div>
-            <button id="settingsRefreshModelsButton" type="button" class="secondary models-refresh-row"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="reload"><path d="M16 4h2v6h-2zm-2-2h2v2h-2zm0 2h2v8h-2zM4 8H2v5h2z"/><path d="M4 6h16v2H4zm4 14H6v-6h2zm2 2H8v-2h2zm0-2H8v-8h2zm10-4h2v-5h-2z"/><path d="M20 18H4v-2h16z"/></svg><span data-i18n="settings.models.refresh">Refresh models</span></button>
+            <button id="settingsRefreshModelsButton" type="button" class="secondary models-refresh-row pixel-icon-button" aria-label="Refresh models" data-tip="Refresh models" data-i18n-aria-label="settings.models.refresh" data-i18n-tip="settings.models.refresh"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="reload"><path d="M16 4h2v6h-2zm-2-2h2v2h-2zm0 2h2v8h-2zM4 8H2v5h2z"/><path d="M4 6h16v2H4zm4 14H6v-6h2zm2 2H8v-2h2zm0-2H8v-8h2zm10-4h2v-5h-2z"/><path d="M20 18H4v-2h16z"/></svg></button>
             <p id="settingsModelRefreshStatus" class="settings-prose" role="status" aria-live="polite" hidden></p>
             <p class="hint settings-prose" data-i18n="settings.models.desktop_hint">Add or remove models in Hermes Desktop or with the Hermes model command, then refresh here.</p>
           </section>
@@ -1604,7 +1731,7 @@
                 <small data-i18n="ui.used.only.by.assist">Used only by Assist</small>
               </span>
               <button id="inlineAssistModelButton" class="model-menu-button" type="button" aria-haspopup="dialog" aria-expanded="false" title="Choose the model used by Hermes Assist" disabled data-i18n-title="ui.choose.the.model.used.by.hermes.assist">
-                <span id="inlineAssistModelLabel">Choose Assist model</span><span aria-hidden="true">⌄</span>
+                <span id="inlineAssistModelLabel">Choose Assist model</span><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-down"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></svg>
               </button>
               <input id="inlineAssistModel" type="hidden" />
             </div>
@@ -1636,9 +1763,9 @@
               <ul id="inlineAssistSites" class="inline-assist-sites-list" hidden></ul>
               <div class="inline-assist-site-new">
                 <input id="inlineAssistSiteInput" type="text" autocomplete="off" spellcheck="false" placeholder="Add a site, like facebook.com" data-i18n-placeholder="ui.add.a.site.like.facebook.com" aria-label="Add a site" data-i18n-aria-label="ui.add.a.site" />
-                <button id="inlineAssistAddTyped" class="inline-assist-site-add-typed" type="button" data-i18n="ui.add">Add</button>
+                <button id="inlineAssistAddTyped" class="inline-assist-site-add-typed pixel-icon-button" type="button" aria-label="Add site" data-tip="Add site" data-i18n-aria-label="ui.add.site" data-i18n-tip="ui.add.site"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="plus"><path d="M13 11h7v2h-7v7h-2v-7H4v-2h7V4h2v7Z"/></svg></button>
               </div>
-              <button id="inlineAssistAddSite" class="inline-assist-site-add" type="button" data-i18n="ui.add.this.site" hidden>+ Add this site</button>
+              <button id="inlineAssistAddSite" class="inline-assist-site-add pixel-icon-label" type="button" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="plus"><path d="M13 11h7v2h-7v7h-2v-7H4v-2h7V4h2v7Z"/></svg><span data-i18n="ui.add.this.site">Add this site</span></button>
             </div>
             <p id="inlineAssistSiteInputHint" class="hint" data-i18n="ui.type.a.web.address.like.facebook.com.or.a.site.name.like.gmail" hidden>Type a web address, like facebook.com, or a site name, like Gmail.</p>
             <p id="inlineAssistSitesLegend" class="hint" data-i18n="ui.sites.legend">Reads thread: Assist also reads the conversation on screen. This field only: only what is in the field. Circle hidden: no circle on that site. Changes save right away.</p>
@@ -1761,7 +1888,7 @@
 
     <section id="updateDialog" class="update-dialog" role="dialog" aria-modal="true" aria-labelledby="updateDialogTitle" aria-hidden="true" hidden>
       <div class="update-dialog-card">
-        <button id="closeUpdateDialogButton" class="update-dialog-close" type="button" aria-label="Close update review" data-i18n-aria-label="ui.close.update.review">×</button>
+        <button id="closeUpdateDialogButton" class="update-dialog-close pixel-icon-button" type="button" aria-label="Close update review" data-tip="Close update review" data-i18n-aria-label="ui.close.update.review" data-i18n-tip="ui.close.update.review"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="close"><path d="M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z"/></svg></button>
         <span class="update-dialog-mark" aria-hidden="true"></span>
         <p class="eyebrow" data-i18n="ui.hermes.browser.update.channel">HERMES BROWSER / UPDATE CHANNEL</p>
         <h2 id="updateDialogTitle">Checking the extension's main branch…</h2>
@@ -1782,7 +1909,7 @@
         <strong id="operationToastTitle">Hermes Browser</strong>
         <span id="operationToastDetail"></span>
       </div>
-      <button id="closeOperationToastButton" type="button" aria-label="Dismiss notification" data-i18n-aria-label="ui.dismiss.notification"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="close"><path d="M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z"/></svg></button>
+      <button id="closeOperationToastButton" class="pixel-icon-button" type="button" aria-label="Dismiss notification" data-i18n-aria-label="ui.dismiss.notification" data-tip="Dismiss notification" data-i18n-tip="ui.dismiss.notification"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="close"><path d="M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z"/></svg></button>
     </section>
 
     <template id="messageTemplate">
@@ -1803,7 +1930,7 @@
           <span class="browser-control-light-dot" aria-hidden="true"></span>
           <span id="browserControlLightWord" class="browser-control-light-word" aria-hidden="true" data-i18n-runtime data-i18n="browser_control.state_off">Off</span>
         </span>
-        <button id="browserControlDismissButton" class="browser-control-dismiss" type="button" data-control-help="close" aria-label="Close" data-i18n-aria-label="ui.close">
+        <button id="browserControlDismissButton" class="browser-control-dismiss pixel-icon-button" type="button" data-control-help="close" aria-label="Close" data-i18n-aria-label="ui.close" data-tip="Close" data-i18n-tip="ui.close">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="close"><path d="M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z"/></svg>
         </button>
       </div>
@@ -1860,7 +1987,7 @@
             <h2 id="addConnectionTitle"></h2>
             <p id="addConnectionSteps" class="add-connection-steps" aria-live="polite"></p>
           </div>
-          <button id="addConnectionClose" class="add-connection-icon" type="button" aria-label="Close" title="Close" data-i18n-aria-label="ui.close" data-i18n-title="ui.close">&times;</button>
+          <button id="addConnectionClose" class="add-connection-icon pixel-icon-button" type="button" aria-label="Close" data-tip="Close" data-i18n-aria-label="ui.close" data-i18n-tip="ui.close"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="close"><path d="M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z"/></svg></button>
         </div>
         <div class="add-connection-body">
           <div class="add-connection-step" data-add-step="where">
@@ -1947,7 +2074,7 @@
             <span class="yolo-mode-kicker" data-i18n="yolo.kicker">YOLO MODE</span>
             <h2 id="yoloModeDialogTitle" data-i18n="yolo.dialog_title">Turn on YOLO mode?</h2>
           </div>
-          <button id="yoloModeClose" class="add-connection-icon" type="button" aria-label="Close" title="Close" data-i18n-aria-label="ui.close" data-i18n-title="ui.close">&times;</button>
+          <button id="yoloModeClose" class="add-connection-icon pixel-icon-button" type="button" aria-label="Close" data-tip="Close" data-i18n-aria-label="ui.close" data-i18n-tip="ui.close"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="close"><path d="M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z"/></svg></button>
         </div>
         <div class="add-connection-body yolo-mode-dialog-body">
           <p id="yoloModeDialogSkips" class="yolo-mode-dialog-line" data-line="skip" data-i18n="yolo.dialog_skips">No approval card for clicks, typing, filling fields, picking options, opening pages, new tabs, tab groups and drags.</p>
@@ -1970,7 +2097,7 @@
             <h2 id="deleteConnectionTitle" data-i18n="connections.delete_title">Delete a connection</h2>
             <p class="add-connection-steps" data-i18n="connections.delete_pick">Choose the one to delete.</p>
           </div>
-          <button id="deleteConnectionClose" class="add-connection-icon" type="button" aria-label="Close" title="Close" data-i18n-aria-label="ui.close" data-i18n-title="ui.close">&times;</button>
+          <button id="deleteConnectionClose" class="add-connection-icon pixel-icon-button" type="button" aria-label="Close" data-tip="Close" data-i18n-aria-label="ui.close" data-i18n-tip="ui.close"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="close"><path d="M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z"/></svg></button>
         </div>
         <div id="deleteConnectionList" class="add-connection-body add-connection-tiles" role="radiogroup" aria-labelledby="deleteConnectionTitle"></div>
         <p id="deleteConnectionDetail" class="add-connection-hint" data-i18n="connections.delete_detail">Its address, credentials, drafts and saved chat history on this device are removed. Chats stay on its gateway.</p>

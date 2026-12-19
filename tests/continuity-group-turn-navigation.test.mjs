@@ -47,6 +47,7 @@ function world({ liveGroupTurn = true } = {}) {
     resetActiveGroupTypingIndicator: () => {},
     els: { sessionMenu: { hidden: false }, sessionMenuButton: { setAttribute() {} } },
     sessionLoadRequestId: 0,
+    panelNavigationGeneration: 0,
   });
   vm.runInContext([
     functionSource('abortAttachedGroupTurn'),

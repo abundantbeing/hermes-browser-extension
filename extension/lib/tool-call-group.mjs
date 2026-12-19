@@ -1,5 +1,31 @@
 import { sanitizeToolPreview } from './common.mjs';
 import { isReasoningPseudoTool } from './turn-activity.mjs';
+import { pixelGlyph } from './message-glyphs.mjs';
+
+const DONE = ['completed', 'failed', 'done', 'error'];
+
+function glyphSpan(document, name, className) {
+  const span = document.createElement('span');
+  span.className = className;
+  span.setAttribute('aria-hidden', 'true');
+  span.append(pixelGlyph(document, name, { size: 12, className: 'tool-call-glyph-icon' }));
+  return span;
+}
+
+export function toolCallState(call = {}, running = false) {
+  if (['failed', 'error'].includes(call.status)) return 'failed';
+  if (['completed', 'done'].includes(call.status)) return 'done';
+  return running ? 'running' : 'done';
+}
+
+export function toolCallDurationMs(call = {}, { running = false, now = Date.now() } = {}) {
+  const started = Number(call.startedAt);
+  if (!Number.isFinite(started) || started <= 0) return null;
+  const ended = Number(call.endedAt);
+  if (Number.isFinite(ended) && ended >= started) return ended - started;
+  if (running && toolCallState(call, running) === 'running' && now >= started) return now - started;
+  return null;
+}
 
 // Compact classic faces stay inline inside the existing thinking card.
 export const CLASSIC_THINKING_FACES = Object.freeze([
@@ -21,8 +47,13 @@ export function mergeToolCallActivity(calls = [], activity = {}) {
   if (index < 0 && done) {
     index = next.findLastIndex(call => (call.rawName || call.tool_name || call.name) === name && !['completed', 'failed', 'done', 'error'].includes(call.status));
   }
+  const at = Number(activity.ts);
   const entry = { ...activity, rawName: name, status: done ? (activity.status || 'completed') : 'progress' };
-  if (index >= 0) next[index] = { ...next[index], ...entry, preview: entry.preview || next[index].preview };
+  const before = index >= 0 ? next[index] : null;
+  const startedAt = Number(before?.startedAt) || (!done && Number.isFinite(at) ? at : null);
+  if (startedAt) entry.startedAt = startedAt;
+  if (done && startedAt && Number.isFinite(at) && at >= startedAt) entry.endedAt = at;
+  if (before) next[index] = { ...before, ...entry, preview: entry.preview || before.preview };
   else next.push(entry);
   return next;
 }
@@ -39,7 +70,7 @@ export function groupToolHistoryMessages(messages = []) {
   return output;
 }
 
-export function createToolCallGroup({ document, calls = [], running = false, open = false, translate = value => value, formatCountLabel = null } = {}) {
+export function createToolCallGroup({ document, calls = [], running = false, open = false, translate = value => value, formatCountLabel = null, formatDuration = null, now = Date.now } = {}) {
   const root = document.createElement('details');
   root.className = 'tool-call-group';
   root.open = open;
@@ -48,12 +79,25 @@ export function createToolCallGroup({ document, calls = [], running = false, ope
   title.className = 'tool-call-group-title';
   const state = document.createElement('span');
   state.className = 'tool-call-group-state';
-  summary.append(title, state);
+  summary.append(glyphSpan(document, 'chevron-right', 'tool-call-chevron'), glyphSpan(document, 'terminal', 'tool-call-glyph'), title, state);
   const list = document.createElement('ol');
   list.className = 'tool-call-list';
   root.append(summary, list);
-  updateToolCallGroup(root, { calls, running, translate, formatCountLabel });
+  updateToolCallGroup(root, { calls, running, translate, formatCountLabel, formatDuration, now });
   return root;
+}
+
+export function refreshToolCallDurations(root, calls = [], { running = false, now = Date.now, formatDuration = null } = {}) {
+  if (typeof formatDuration !== 'function') return;
+  const items = root?.querySelectorAll?.(':scope > .tool-call-list > li') || [];
+  calls.forEach((call, index) => {
+    const node = items[index]?.querySelector('.tool-call-duration');
+    if (!node) return;
+    const ms = toolCallDurationMs(call, { running, now: now() });
+    const label = ms === null ? '' : formatDuration(ms);
+    if (node.textContent !== label) node.textContent = label;
+    node.toggleAttribute('hidden', !label);
+  });
 }
 
 // The turn's length beside the tool count ("Used 3 tools · 14s"): live while
@@ -77,7 +121,7 @@ export function setToolCallGroupTime(root, label = '') {
 
 // Update existing disclosure nodes. Never replace them on a tool event or
 // snapshot: open state, pointer interaction and native scroll belong to the user.
-export function updateToolCallGroup(root, { calls = [], running = false, translate = value => value, formatCountLabel = null } = {}) {
+export function updateToolCallGroup(root, { calls = [], running = false, translate = value => value, formatCountLabel = null, formatDuration = null, now = Date.now } = {}) {
   const document = root.ownerDocument;
   root.dataset.running = String(running);
   root.querySelector('.tool-call-group-title').textContent = formatCountLabel
@@ -97,19 +141,30 @@ export function updateToolCallGroup(root, { calls = [], running = false, transla
       const header = document.createElement('summary');
       const name = document.createElement('span');
       name.className = 'tool-call-name';
+      const target = document.createElement('span');
+      target.className = 'tool-call-preview';
+      const duration = document.createElement('span');
+      duration.className = 'tool-call-duration';
+      duration.setAttribute('hidden', '');
       const status = document.createElement('span');
       status.className = 'tool-call-status';
-      header.append(name, status);
+      header.append(glyphSpan(document, 'chevron-right', 'tool-call-chevron'), name, target, duration, status);
       detail.append(header);
       item.append(detail);
       list.append(item);
     }
     const name = call.rawName || call.tool_name || call.name || 'Hermes tool';
-    const label = translate(['completed', 'done'].includes(call.status) ? 'Completed' : ['failed', 'error'].includes(call.status) ? 'Failed' : running ? 'Running' : 'Completed');
+    const callState = toolCallState(call, running);
+    const label = translate(callState === 'failed' ? 'Failed' : callState === 'running' ? 'Running' : 'Completed');
     const nameNode = item.querySelector('.tool-call-name');
     const statusNode = item.querySelector('.tool-call-status');
     if (nameNode.textContent !== name) nameNode.textContent = name;
     if (statusNode.textContent !== label) statusNode.textContent = label;
+    if (statusNode.dataset.status !== callState) statusNode.dataset.status = callState;
+    item.dataset.status = callState;
+    const short = sanitizeToolPreview(call.preview || '', 80);
+    const targetNode = item.querySelector('.tool-call-preview');
+    if (targetNode && targetNode.textContent !== short) targetNode.textContent = short;
     const preview = sanitizeToolPreview(call.preview || call.details || '', 4000);
     if (preview) {
       let pre = item.querySelector('pre');
@@ -118,5 +173,6 @@ export function updateToolCallGroup(root, { calls = [], running = false, transla
     }
   });
   entries.slice(calls.length).forEach(item => item.remove());
+  refreshToolCallDurations(root, calls, { running, now, formatDuration });
   list.scrollTop = previousScroll;
 }

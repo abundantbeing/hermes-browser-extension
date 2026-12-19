@@ -39,6 +39,7 @@ async function composer({ rosterStatus = 'working', sending = false, canSteer = 
     const liveSessionScopeKey = () => 'scope-1';
     const localRunIsViewed = () => false;
     const activeGroupProjection = null;
+    const composerStartupLocked = false;
     const parseBrowserCommand = () => null;
     const canSteerActiveRun = () => env.canSteer;
     const executeNativeBrowserCommand = async () => env.calls.push('native');

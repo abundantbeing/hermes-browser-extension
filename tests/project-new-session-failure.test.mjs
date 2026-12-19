@@ -36,6 +36,7 @@ function harness({ transport, createImpl }) {
     els: { sessionMenu: { hidden: false }, sessionMenuButton: { setAttribute() {} } },
     showOperationToast() {},
     loadSessions: async () => {},
+    rememberProjectChat: (...args) => calls.push(['project', ...args]),
   });
   vm.runInContext(functionSource('createSessionInProjectFolder'), context);
   return { context, calls, previousConnection };
@@ -44,6 +45,7 @@ function harness({ transport, createImpl }) {
 test('a refused create leaves a REST-transport panel on REST with its observer socket', async () => {
   const h = harness({ transport: 'rest', createImpl: () => { throw new Error('folder refused'); } });
   await assert.rejects(h.context.createSessionInProjectFolder({ cwd: '/srv/bad', projectName: 'Bad' }), /folder refused/);
+  assert.ok(!h.calls.some((call) => Array.isArray(call) && call[0] === 'project'), 'a refused create remembers no project');
   assert.equal(h.context.activeConversationTransport, 'rest');
   assert.equal(h.context.activeDashboardWsConnection, h.previousConnection);
 });
@@ -67,4 +69,5 @@ test('a created session keeps the dashboard transport the create chose', async (
   await h.context.createSessionInProjectFolder({ cwd: '/srv/ok', projectName: 'Ok' });
   assert.equal(h.context.activeConversationTransport, 'dashboard-ws');
   assert.equal(h.context.activeDashboardWsConnection.id, 'new-socket');
+  assert.ok(h.calls.some((call) => Array.isArray(call) && call[0] === 'project' && call[1] === 'S-new' && call[2] === 'Ok'));
 });

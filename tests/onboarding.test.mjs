@@ -44,6 +44,7 @@ function mountFlow(overrides = {}) {
     translate: (key, values) => (values ? `${key}:${JSON.stringify(values)}` : key),
     getState: () => state,
     renderReply: (style, text) => `<div data-rendered-style="${style}">${text.replace(/</g, '&lt;')}</div>`,
+    onSelectLook: (look) => { state.panelStyle = look; calls.push(['look', look]); },
     onSelectTheme: (theme) => { state.theme = theme; calls.push(['theme', theme]); },
     onSelectMode: (mode) => { state.colorMode = mode; state.resolvedMode = mode === 'system' ? 'light' : mode; calls.push(['mode', mode]); },
     onSelectFont: (font) => { state.fontProfile = font; calls.push(['font', font]); },
@@ -92,9 +93,9 @@ test('response style system notes: rich and vivid add nothing (Vivid rides in ea
   assert.match(responseStyleInstructions('plain'), /no Markdown/);
 });
 
-test('setup walks language, theme, font, style, layout and Connect last, applying each choice live', async () => {
+test('setup walks language, look, theme, font, style, layout and Connect last, applying each choice live', async () => {
   const { host, flow, calls, window } = mountFlow();
-  assert.deepEqual(ONBOARDING_STEPS, ['language', 'theme', 'font', 'style', 'layout', 'connect']);
+  assert.deepEqual(ONBOARDING_STEPS, ['language', 'look', 'theme', 'font', 'style', 'layout', 'connect']);
   assert.equal(host.hidden, true);
   flow.open({ step: 'language' });
   assert.equal(host.hidden, false);
@@ -106,6 +107,14 @@ test('setup walks language, theme, font, style, layout and Connect last, applyin
   assert.equal(host.querySelector('[data-onboarding-next]').textContent.trim(), '');
   assert.ok(host.querySelector('.onboarding-nav .onboarding-progress'), 'the progress sits between Back and Next');
   assert.ok(host.querySelector('[data-onboarding-skip]'), 'Skip on every step');
+
+  click(host.querySelector('[data-onboarding-next]'), window);
+  assert.equal(flow.step, 'look');
+  assert.equal(host.querySelector('[data-onboarding-back]').hidden, false);
+  assert.equal(host.querySelector('[data-onboarding-look="new"]').getAttribute('aria-checked'), 'true', 'the new look is picked until another is chosen');
+  click(host.querySelector('[data-onboarding-look="classic"]'), window);
+  assert.deepEqual(calls.at(-1), ['look', 'classic']);
+  assert.equal(host.querySelector('[data-onboarding-look="classic"]').getAttribute('aria-checked'), 'true');
 
   click(host.querySelector('[data-onboarding-next]'), window);
   assert.equal(flow.step, 'theme');
@@ -167,7 +176,7 @@ test('an already paired panel skips the Connect step', async () => {
   const { host, flow, calls, window, state } = mountFlow();
   state.connection = { connected: true };
   flow.open({ includeConnect: false });
-  assert.deepEqual(flow.steps, ['language', 'theme', 'font', 'style', 'layout']);
+  assert.deepEqual(flow.steps, ['language', 'look', 'theme', 'font', 'style', 'layout']);
   assert.deepEqual(onboardingSteps({ includeConnect: false }), flow.steps);
   flow.open({ step: 'layout', includeConnect: false });
   assert.equal(host.querySelector('[data-onboarding-next]').getAttribute('aria-label'), 'onboarding.start');
@@ -527,6 +536,7 @@ test("setup's Connect step is told about a failure and shows the reason, but nev
       settings: { appearanceTheme: 'nous', colorMode: 'dark', fontProfile: 'signature' },
       els: { connectButton: { disabled: false, textContent: 'Connect to Hermes' }, connectStatus: { textContent: 'The pop-up line.' } },
       onboardingConnectFailure: '',
+      currentPanelStyle: 'new',
       onboardingLanguageState: () => ({}),
       onboardingWelcomeState: () => ({}),
       ...patch,

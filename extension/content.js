@@ -649,14 +649,47 @@
     },
   }) || null;
 
+  function annotationCaptureRefusal() {
+    if (pageContextCaptureUrlBlocked()) return pageContextCaptureRefusedResponse('status.page_context_capture_blocked');
+    if (pageContextCaptureBlockedByGate()) return pageContextCaptureRefusedResponse();
+    return null;
+  }
+
   function startAnnotationMode(message = {}) {
     cancelPickMode();
     if (!annotationController) return { ok: false, error: 'Page annotation runtime is unavailable.' };
+    const refused = annotationCaptureRefusal();
+    if (refused) {
+      annotationController.detach?.();
+      return { ...refused, reason: 'page_context_capture_refused' };
+    }
     const started = annotationController.start({
       sessionId: message.sessionId,
       mode: message.mode,
+      strings: message.strings,
+      theme: message.theme,
+      pins: message.pins,
+      nextNumber: message.nextNumber,
     });
     return { ...started, documentKey: HermesPageAnnotation.createDocumentKey(document) };
+  }
+
+  function startAnnotationModeWhenAllowed(message, sendResponse) {
+    const refresh = globalThis.hermesRefreshPageScriptPolicy;
+    if (typeof refresh !== 'function') {
+      sendResponse(startAnnotationMode(message));
+      return;
+    }
+    refresh()
+      .then((allowed) => {
+        if (!allowed) {
+          annotationController?.detach?.();
+          sendResponse({ ...pageContextCaptureRefusedResponse(), reason: 'page_context_capture_refused' });
+          return;
+        }
+        sendResponse(startAnnotationMode(message));
+      })
+      .catch(() => sendResponse({ ...pageContextCaptureRefusedResponse(), reason: 'page_context_capture_refused' }));
   }
 
   function cancelAnnotationMode() {
@@ -666,7 +699,8 @@
   function abortPageOverlays() {
     HermesPageAnnotation?.hidePageCommentCard?.(document);
     cancelPickMode();
-    cancelAnnotationMode();
+    if (annotationController?.detach) annotationController.detach();
+    else cancelAnnotationMode();
     return { ok: true };
   }
 
@@ -774,10 +808,14 @@
     const annotationMessages = HermesPageAnnotation?.PAGE_ANNOTATION_MESSAGES || {};
     if (message?.type === annotationMessages.START) {
       try {
-        sendResponse(startAnnotationMode(message));
+        startAnnotationModeWhenAllowed(message, sendResponse);
       } catch (error) {
         sendResponse({ ok: false, error: error?.message || String(error) });
       }
+      return true;
+    }
+    if (message?.type === annotationMessages.FOCUS) {
+      sendResponse(annotationController?.focusPin?.(message.id, { edit: message.edit === true }) || { ok: false });
       return true;
     }
     if (message?.type === annotationMessages.CANCEL) {
@@ -789,7 +827,12 @@
       return true;
     }
     if (message?.type === annotationMessages.SYNC) {
-      sendResponse(annotationController?.sync?.(message.pins || []) || { ok: false });
+      if (annotationCaptureRefusal()) {
+        annotationController?.detach?.();
+        sendResponse({ ok: false, reason: 'page_context_capture_refused' });
+        return true;
+      }
+      sendResponse(annotationController?.sync?.(message.pins || [], { nextNumber: message.nextNumber }) || { ok: false });
       return true;
     }
     if (message?.type === annotationMessages.CAPTURE_BEGIN) {
