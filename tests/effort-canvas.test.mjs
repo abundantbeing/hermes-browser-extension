@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   EFFORT_CANVAS_STYLES,
+  createEffortCanvas,
   drawEffortFrame,
   effortGeometry,
   effortHead,
@@ -93,4 +94,103 @@ test('sparks fade out and are dropped', () => {
   for (let i = 0; i < 60; i += 1) motion = stepEffortMotion(motion, 1 / 60, () => 0.99);
   assert.equal(motion.sparks.length, 0);
   assert.equal(motion.ripples.length, 0);
+});
+
+function fakeCanvasHost({ still = false } = {}) {
+  const frames = new Map();
+  let nextFrame = 0;
+  const counts = { created: 0, painted: 0, styleReads: 0 };
+  const observers = { resize: null, theme: null };
+  const view = {
+    requestAnimationFrame(callback) { nextFrame += 1; frames.set(nextFrame, callback); return nextFrame; },
+    cancelAnimationFrame(id) { frames.delete(id); },
+    getComputedStyle() { counts.styleReads += 1; return { color: 'rgb(10, 20, 30)' }; },
+    matchMedia: () => ({ matches: still }),
+    ResizeObserver: class { constructor(callback) { observers.resize = callback; } observe() {} disconnect() { observers.resize = null; } },
+    MutationObserver: class { constructor(callback) { observers.theme = callback; } observe() {} disconnect() { observers.theme = null; } },
+  };
+  const context = {
+    createImageData(width, height) { counts.created += 1; return { width, height, data: new Uint8ClampedArray(width * height * 4) }; },
+    putImageData() { counts.painted += 1; },
+  };
+  const canvas = {
+    style: {},
+    isConnected: true,
+    width: 300,
+    height: 150,
+    rect: { width: 0, height: 0 },
+    setAttribute() {},
+    getBoundingClientRect() { return this.rect; },
+    getContext() { return context; },
+  };
+  const documentRef = { defaultView: view, hidden: false, documentElement: {}, createElement: () => canvas };
+  const runFrames = (n = 1) => {
+    for (let i = 0; i < n; i += 1) {
+      const due = [...frames.entries()];
+      frames.clear();
+      for (const [, callback] of due) callback(16 * (i + 1));
+    }
+  };
+  const resize = (width, height) => {
+    canvas.rect = { width, height };
+    observers.resize?.([{ contentRect: { width, height } }]);
+  };
+  return { documentRef, canvas, frames, counts, observers, runFrames, resize };
+}
+
+test('a drawn picker in a closed menu stops repainting, and opening it measures the real size', () => {
+  const host = fakeCanvasHost();
+  const drawn = createEffortCanvas({ documentRef: host.documentRef, kind: 'wave' });
+  drawn.start();
+  host.resize(0, 0);
+  host.runFrames(5);
+  assert.equal(host.frames.size, 0);
+  assert.equal(host.counts.painted, 0);
+  host.resize(165, 24);
+  assert.deepEqual([host.canvas.width, host.canvas.height], [55, 8]);
+  host.runFrames(3);
+  assert.equal(host.counts.painted, 3);
+  assert.equal(host.frames.size, 1);
+  host.resize(0, 0);
+  assert.equal(host.frames.size, 0);
+});
+
+test('a loop already running is re-measured when its canvas changes size', () => {
+  const host = fakeCanvasHost();
+  const drawn = createEffortCanvas({ documentRef: host.documentRef, kind: 'bars' });
+  host.canvas.rect = { width: 120, height: 30 };
+  drawn.start();
+  host.runFrames(1);
+  host.resize(240, 30);
+  assert.equal(host.canvas.width, 80);
+  host.canvas.rect = { width: 300, height: 30 };
+  drawn.setIndex(4);
+  assert.equal(host.canvas.width, 100);
+});
+
+test('every frame reuses one pixel buffer until the size changes', () => {
+  const host = fakeCanvasHost();
+  const drawn = createEffortCanvas({ documentRef: host.documentRef, kind: 'sparks' });
+  host.canvas.rect = { width: 120, height: 30 };
+  drawn.start();
+  host.runFrames(10);
+  assert.equal(host.counts.painted, 10);
+  assert.equal(host.counts.created, 1);
+  host.resize(150, 30);
+  host.runFrames(1);
+  assert.equal(host.counts.created, 2);
+});
+
+test('a burst of root style writes reads the theme once, on the next frame', () => {
+  const host = fakeCanvasHost({ still: true });
+  const drawn = createEffortCanvas({ documentRef: host.documentRef, kind: 'dither' });
+  host.canvas.rect = { width: 120, height: 30 };
+  drawn.start();
+  const reads = host.counts.styleReads;
+  const paints = host.counts.painted;
+  for (let i = 0; i < 6; i += 1) host.observers.theme();
+  assert.equal(host.counts.styleReads, reads);
+  host.runFrames(1);
+  assert.equal(host.counts.styleReads, reads + 3);
+  assert.equal(host.counts.painted, paints + 1);
 });
