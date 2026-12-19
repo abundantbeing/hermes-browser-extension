@@ -4,6 +4,7 @@ import { decorateFileActionButton } from './file-action-icons.mjs';
 
 export const FILE_PREVIEW_TEXT_LIMIT = 200_000;
 export const FILE_PREVIEW_BYTE_LIMIT = 25 * 1024 * 1024;
+export const FILE_PREVIEW_MEDIA_LIMIT = 100 * 1024 * 1024;
 export const FILE_PREVIEW_JSON_FORMAT_LIMIT = 1024 * 1024;
 const UTF8_MAX_BYTES_PER_CHAR = 4;
 const SAFE_LINK_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
@@ -21,6 +22,10 @@ const DEFAULT_LABELS = Object.freeze({
   tooLarge: 'This file is too large to preview in the panel.',
   truncated: 'Showing the first {count} characters.',
 });
+
+function previewByteLimit(mode) {
+  return mode === 'media' ? FILE_PREVIEW_MEDIA_LIMIT : FILE_PREVIEW_BYTE_LIMIT;
+}
 
 function positive(value) {
   const number = Math.round(Number(value));
@@ -315,7 +320,7 @@ export function createFilePreview({
       showDetails(text.noPreview);
       return;
     }
-    if (mode !== 'media' && Number(blob?.size) > FILE_PREVIEW_BYTE_LIMIT) {
+    if (Number(blob?.size) > previewByteLimit(mode)) {
       showDetails(text.tooLarge);
       return;
     }
@@ -392,7 +397,7 @@ export function createFilePreview({
       showDetails(text.noPreview);
       return root.dataset.previewState;
     }
-    if (!excerptOnly && mode !== 'media' && Number(knownSize) > FILE_PREVIEW_BYTE_LIMIT) {
+    if (!excerptOnly && Number(knownSize) > previewByteLimit(mode)) {
       showDetails(text.tooLarge);
       return root.dataset.previewState;
     }
