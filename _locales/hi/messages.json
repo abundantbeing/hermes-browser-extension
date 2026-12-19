@@ -327,6 +327,70 @@
     "message": "फिर से कोशिश करें",
     "description": "Runtime interface message addconn.try_again"
   },
+  "runtime_agent_menu_back": {
+    "message": "एजेंट पर वापस जाएं",
+    "description": "Runtime interface message agent_menu.back"
+  },
+  "runtime_agent_menu_bot_chat": {
+    "message": "बॉट चैट",
+    "description": "Runtime interface message agent_menu.bot_chat"
+  },
+  "runtime_agent_menu_bot_chat_hint": {
+    "message": "इस एजेंट की अपनी चैट",
+    "description": "Runtime interface message agent_menu.bot_chat_hint"
+  },
+  "runtime_agent_menu_close": {
+    "message": "बंद करें",
+    "description": "Runtime interface message agent_menu.close"
+  },
+  "runtime_agent_menu_connected": {
+    "message": "कनेक्टेड",
+    "description": "Runtime interface message agent_menu.connected"
+  },
+  "runtime_agent_menu_hint": {
+    "message": "अपने किसी भी Hermes कनेक्शन से एजेंट चुनें",
+    "description": "Runtime interface message agent_menu.hint"
+  },
+  "runtime_agent_menu_loading": {
+    "message": "एजेंट लोड हो रहे हैं…",
+    "description": "Runtime interface message agent_menu.loading"
+  },
+  "runtime_agent_menu_none": {
+    "message": "अभी कोई एजेंट नहीं।",
+    "description": "Runtime interface message agent_menu.none"
+  },
+  "runtime_agent_menu_regular": {
+    "message": "सामान्य सत्र",
+    "description": "Runtime interface message agent_menu.regular"
+  },
+  "runtime_agent_menu_regular_hint": {
+    "message": "इस एजेंट के साथ नई चैट",
+    "description": "Runtime interface message agent_menu.regular_hint"
+  },
+  "runtime_agent_menu_search": {
+    "message": "एजेंट खोजें",
+    "description": "Runtime interface message agent_menu.search"
+  },
+  "runtime_agent_menu_switch": {
+    "message": "कनेक्शन बदलें",
+    "description": "Runtime interface message agent_menu.switch"
+  },
+  "runtime_agent_menu_switch_to_see": {
+    "message": "इसके एजेंट देखने के लिए इस कनेक्शन पर जाएं।",
+    "description": "Runtime interface message agent_menu.switch_to_see"
+  },
+  "runtime_agent_menu_title": {
+    "message": "एजेंट",
+    "description": "Runtime interface message agent_menu.title"
+  },
+  "runtime_agent_menu_trigger": {
+    "message": "एजेंट चुनें",
+    "description": "Runtime interface message agent_menu.trigger"
+  },
+  "runtime_agent_menu_unreachable": {
+    "message": "यह Hermes उपलब्ध नहीं है।",
+    "description": "Runtime interface message agent_menu.unreachable"
+  },
   "runtime_agent_theme_applied": {
     "message": "Theme created, validated, and applied",
     "description": "Runtime interface message agent_theme.applied"
@@ -558,6 +622,26 @@
   "runtime_assist_sites_listed": {
     "message": "{site} सूची में है",
     "description": "Runtime interface message assist.sites.listed"
+  },
+  "runtime_attach_tools_commands": {
+    "message": "कमांड",
+    "description": "Runtime interface message attach_tools.commands"
+  },
+  "runtime_attach_tools_heading": {
+    "message": "टूल",
+    "description": "Runtime interface message attach_tools.heading"
+  },
+  "runtime_attach_tools_hermes_control": {
+    "message": "Hermes Control",
+    "description": "Runtime interface message attach_tools.hermes_control"
+  },
+  "runtime_attach_tools_new_thread": {
+    "message": "नया थ्रेड",
+    "description": "Runtime interface message attach_tools.new_thread"
+  },
+  "runtime_attach_tools_threads": {
+    "message": "थ्रेड",
+    "description": "Runtime interface message attach_tools.threads"
   },
   "runtime_attachments_attachment_too_large": {
     "message": "25 MiB तक की फ़ाइलें संलग्न की जा सकती हैं।",
@@ -3187,6 +3271,22 @@
     "message": "असमर्थित संग्रह प्रारूप",
     "description": "Runtime interface message marketplace.unsupported_archive"
   },
+  "runtime_new_look_body": {
+    "message": "आपके टूल अब + मेनू में हैं, और ऊपर बाईं ओर का बटन आपका एजेंट चुनता है। क्लासिक सेटिंग्स में एक क्लिक दूर है।",
+    "description": "Runtime interface message new_look.body"
+  },
+  "runtime_new_look_classic": {
+    "message": "क्लासिक पर वापस जाएं",
+    "description": "Runtime interface message new_look.classic"
+  },
+  "runtime_new_look_keep": {
+    "message": "नया रूप रखें",
+    "description": "Runtime interface message new_look.keep"
+  },
+  "runtime_new_look_title": {
+    "message": "Hermes का नया रूप",
+    "description": "Runtime interface message new_look.title"
+  },
   "runtime_onboarding_aria": {
     "message": "Hermes सेट करें",
     "description": "Runtime interface message onboarding.aria"
@@ -3342,6 +3442,22 @@
   "runtime_pairing_open_tab": {
     "message": "टैब में खोलें",
     "description": "Runtime interface message pairing.open_tab"
+  },
+  "runtime_panel_style_classic": {
+    "message": "क्लासिक",
+    "description": "Runtime interface message panel_style.classic"
+  },
+  "runtime_panel_style_detail": {
+    "message": "नया रूप या क्लासिक पैनल।",
+    "description": "Runtime interface message panel_style.detail"
+  },
+  "runtime_panel_style_label": {
+    "message": "पैनल शैली",
+    "description": "Runtime interface message panel_style.label"
+  },
+  "runtime_panel_style_new": {
+    "message": "नया रूप",
+    "description": "Runtime interface message panel_style.new"
   },
   "runtime_permissions_not_granted": {
     "message": "माइक्रोफ़ोन की अनुमति नहीं दी गई थी.\n\n{error}\n\nमाइक्रोफ़ोन सेटिंग खोलें पर क्लिक करें, माइक्रोफ़ोन को Hermes Browser Extension के लिए अनुमति दें पर सेट करें, यहां वापस आएं और पुनः प्रयास करें।",
@@ -4022,6 +4138,34 @@
   "runtime_read_aloud_route_none": {
     "message": "कोई नहीं",
     "description": "Runtime interface message read_aloud.route.none"
+  },
+  "runtime_reply_branch_failed": {
+    "message": "इस चैट की शाखा नहीं बन सकी।",
+    "description": "Runtime interface message reply.branch_failed"
+  },
+  "runtime_reply_branch_from_here": {
+    "message": "यहाँ से चैट की शाखा बनाएं",
+    "description": "Runtime interface message reply.branch_from_here"
+  },
+  "runtime_reply_branched": {
+    "message": "इस चैट की एक शाखा खोली गई।",
+    "description": "Runtime interface message reply.branched"
+  },
+  "runtime_reply_branching": {
+    "message": "चैट की शाखा बन रही है…",
+    "description": "Runtime interface message reply.branching"
+  },
+  "runtime_reply_thought": {
+    "message": "विचार",
+    "description": "Runtime interface message reply.thought"
+  },
+  "runtime_reply_time_so_far": {
+    "message": "अब तक का समय",
+    "description": "Runtime interface message reply.time_so_far"
+  },
+  "runtime_reply_time_taken": {
+    "message": "लगा समय",
+    "description": "Runtime interface message reply.time_taken"
   },
   "runtime_responses_layout_bubbles": {
     "message": "दोनों तरफ़ बबल",

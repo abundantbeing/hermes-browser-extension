@@ -327,6 +327,70 @@
     "message": "Thử lại",
     "description": "Runtime interface message addconn.try_again"
   },
+  "runtime_agent_menu_back": {
+    "message": "Quay lại danh sách tác tử",
+    "description": "Runtime interface message agent_menu.back"
+  },
+  "runtime_agent_menu_bot_chat": {
+    "message": "Trò chuyện bot",
+    "description": "Runtime interface message agent_menu.bot_chat"
+  },
+  "runtime_agent_menu_bot_chat_hint": {
+    "message": "Cuộc trò chuyện riêng của tác tử này",
+    "description": "Runtime interface message agent_menu.bot_chat_hint"
+  },
+  "runtime_agent_menu_close": {
+    "message": "Đóng",
+    "description": "Runtime interface message agent_menu.close"
+  },
+  "runtime_agent_menu_connected": {
+    "message": "Đã kết nối",
+    "description": "Runtime interface message agent_menu.connected"
+  },
+  "runtime_agent_menu_hint": {
+    "message": "Chọn tác tử từ bất kỳ kết nối Hermes nào",
+    "description": "Runtime interface message agent_menu.hint"
+  },
+  "runtime_agent_menu_loading": {
+    "message": "Đang tải tác tử…",
+    "description": "Runtime interface message agent_menu.loading"
+  },
+  "runtime_agent_menu_none": {
+    "message": "Chưa có tác tử nào.",
+    "description": "Runtime interface message agent_menu.none"
+  },
+  "runtime_agent_menu_regular": {
+    "message": "Phiên thường",
+    "description": "Runtime interface message agent_menu.regular"
+  },
+  "runtime_agent_menu_regular_hint": {
+    "message": "Cuộc trò chuyện mới với tác tử này",
+    "description": "Runtime interface message agent_menu.regular_hint"
+  },
+  "runtime_agent_menu_search": {
+    "message": "Tìm tác tử",
+    "description": "Runtime interface message agent_menu.search"
+  },
+  "runtime_agent_menu_switch": {
+    "message": "Đổi kết nối",
+    "description": "Runtime interface message agent_menu.switch"
+  },
+  "runtime_agent_menu_switch_to_see": {
+    "message": "Chuyển sang kết nối này để xem các tác tử.",
+    "description": "Runtime interface message agent_menu.switch_to_see"
+  },
+  "runtime_agent_menu_title": {
+    "message": "Tác tử",
+    "description": "Runtime interface message agent_menu.title"
+  },
+  "runtime_agent_menu_trigger": {
+    "message": "Chọn tác tử",
+    "description": "Runtime interface message agent_menu.trigger"
+  },
+  "runtime_agent_menu_unreachable": {
+    "message": "Không kết nối được Hermes này.",
+    "description": "Runtime interface message agent_menu.unreachable"
+  },
   "runtime_agent_theme_applied": {
     "message": "Theme created, validated, and applied",
     "description": "Runtime interface message agent_theme.applied"
@@ -558,6 +622,26 @@
   "runtime_assist_sites_listed": {
     "message": "{site} đã có trong danh sách",
     "description": "Runtime interface message assist.sites.listed"
+  },
+  "runtime_attach_tools_commands": {
+    "message": "Lệnh",
+    "description": "Runtime interface message attach_tools.commands"
+  },
+  "runtime_attach_tools_heading": {
+    "message": "Công cụ",
+    "description": "Runtime interface message attach_tools.heading"
+  },
+  "runtime_attach_tools_hermes_control": {
+    "message": "Hermes Control",
+    "description": "Runtime interface message attach_tools.hermes_control"
+  },
+  "runtime_attach_tools_new_thread": {
+    "message": "Luồng mới",
+    "description": "Runtime interface message attach_tools.new_thread"
+  },
+  "runtime_attach_tools_threads": {
+    "message": "Luồng",
+    "description": "Runtime interface message attach_tools.threads"
   },
   "runtime_attachments_attachment_too_large": {
     "message": "Có thể đính kèm tệp tối đa 25 MiB.",
@@ -3187,6 +3271,22 @@
     "message": "Định dạng lưu trữ không được hỗ trợ",
     "description": "Runtime interface message marketplace.unsupported_archive"
   },
+  "runtime_new_look_body": {
+    "message": "Công cụ giờ nằm trong menu +, và nút ở góc trên bên trái dùng để chọn tác tử. Cổ điển vẫn chỉ cách một cú nhấp trong Cài đặt.",
+    "description": "Runtime interface message new_look.body"
+  },
+  "runtime_new_look_classic": {
+    "message": "Quay lại Cổ điển",
+    "description": "Runtime interface message new_look.classic"
+  },
+  "runtime_new_look_keep": {
+    "message": "Giữ giao diện mới",
+    "description": "Runtime interface message new_look.keep"
+  },
+  "runtime_new_look_title": {
+    "message": "Hermes có giao diện mới",
+    "description": "Runtime interface message new_look.title"
+  },
   "runtime_onboarding_aria": {
     "message": "Thiết lập Hermes",
     "description": "Runtime interface message onboarding.aria"
@@ -3342,6 +3442,22 @@
   "runtime_pairing_open_tab": {
     "message": "Mở trong thẻ",
     "description": "Runtime interface message pairing.open_tab"
+  },
+  "runtime_panel_style_classic": {
+    "message": "Cổ điển",
+    "description": "Runtime interface message panel_style.classic"
+  },
+  "runtime_panel_style_detail": {
+    "message": "Giao diện mới hoặc bảng Cổ điển.",
+    "description": "Runtime interface message panel_style.detail"
+  },
+  "runtime_panel_style_label": {
+    "message": "Kiểu bảng",
+    "description": "Runtime interface message panel_style.label"
+  },
+  "runtime_panel_style_new": {
+    "message": "Giao diện mới",
+    "description": "Runtime interface message panel_style.new"
   },
   "runtime_permissions_not_granted": {
     "message": "Quyền sử dụng micrô không được cấp.\n\n{error}\n\nNhấp vào Mở cài đặt micrô, đặt Micrô thành Cho phép Hermes Browser Extension, quay lại đây và thử lại.",
@@ -4022,6 +4138,34 @@
   "runtime_read_aloud_route_none": {
     "message": "Không có",
     "description": "Runtime interface message read_aloud.route.none"
+  },
+  "runtime_reply_branch_failed": {
+    "message": "Không thể tách nhánh cuộc trò chuyện này.",
+    "description": "Runtime interface message reply.branch_failed"
+  },
+  "runtime_reply_branch_from_here": {
+    "message": "Tách nhánh cuộc trò chuyện từ đây",
+    "description": "Runtime interface message reply.branch_from_here"
+  },
+  "runtime_reply_branched": {
+    "message": "Đã mở một nhánh của cuộc trò chuyện này.",
+    "description": "Runtime interface message reply.branched"
+  },
+  "runtime_reply_branching": {
+    "message": "Đang tách nhánh cuộc trò chuyện…",
+    "description": "Runtime interface message reply.branching"
+  },
+  "runtime_reply_thought": {
+    "message": "Suy nghĩ",
+    "description": "Runtime interface message reply.thought"
+  },
+  "runtime_reply_time_so_far": {
+    "message": "Thời gian đến giờ",
+    "description": "Runtime interface message reply.time_so_far"
+  },
+  "runtime_reply_time_taken": {
+    "message": "Thời gian đã dùng",
+    "description": "Runtime interface message reply.time_taken"
   },
   "runtime_responses_layout_bubbles": {
     "message": "Bong bóng hai bên",

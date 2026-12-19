@@ -327,6 +327,70 @@
     "message": "Try again",
     "description": "Runtime interface message addconn.try_again"
   },
+  "runtime_agent_menu_back": {
+    "message": "Back to agents",
+    "description": "Runtime interface message agent_menu.back"
+  },
+  "runtime_agent_menu_bot_chat": {
+    "message": "Bot chat",
+    "description": "Runtime interface message agent_menu.bot_chat"
+  },
+  "runtime_agent_menu_bot_chat_hint": {
+    "message": "This agent's own chat",
+    "description": "Runtime interface message agent_menu.bot_chat_hint"
+  },
+  "runtime_agent_menu_close": {
+    "message": "Close",
+    "description": "Runtime interface message agent_menu.close"
+  },
+  "runtime_agent_menu_connected": {
+    "message": "Connected",
+    "description": "Runtime interface message agent_menu.connected"
+  },
+  "runtime_agent_menu_hint": {
+    "message": "Pick an agent from any of your Hermes connections",
+    "description": "Runtime interface message agent_menu.hint"
+  },
+  "runtime_agent_menu_loading": {
+    "message": "Loading agents…",
+    "description": "Runtime interface message agent_menu.loading"
+  },
+  "runtime_agent_menu_none": {
+    "message": "No agents yet.",
+    "description": "Runtime interface message agent_menu.none"
+  },
+  "runtime_agent_menu_regular": {
+    "message": "Regular session",
+    "description": "Runtime interface message agent_menu.regular"
+  },
+  "runtime_agent_menu_regular_hint": {
+    "message": "A new chat on this agent",
+    "description": "Runtime interface message agent_menu.regular_hint"
+  },
+  "runtime_agent_menu_search": {
+    "message": "Search agents",
+    "description": "Runtime interface message agent_menu.search"
+  },
+  "runtime_agent_menu_switch": {
+    "message": "Switch connection",
+    "description": "Runtime interface message agent_menu.switch"
+  },
+  "runtime_agent_menu_switch_to_see": {
+    "message": "Switch to this connection to see its agents.",
+    "description": "Runtime interface message agent_menu.switch_to_see"
+  },
+  "runtime_agent_menu_title": {
+    "message": "Agents",
+    "description": "Runtime interface message agent_menu.title"
+  },
+  "runtime_agent_menu_trigger": {
+    "message": "Choose an agent",
+    "description": "Runtime interface message agent_menu.trigger"
+  },
+  "runtime_agent_menu_unreachable": {
+    "message": "Could not reach this Hermes.",
+    "description": "Runtime interface message agent_menu.unreachable"
+  },
   "runtime_agent_theme_applied": {
     "message": "Theme created, validated, and applied",
     "description": "Runtime interface message agent_theme.applied"
@@ -558,6 +622,26 @@
   "runtime_assist_sites_listed": {
     "message": "{site} is in the list",
     "description": "Runtime interface message assist.sites.listed"
+  },
+  "runtime_attach_tools_commands": {
+    "message": "Commands",
+    "description": "Runtime interface message attach_tools.commands"
+  },
+  "runtime_attach_tools_heading": {
+    "message": "Tools",
+    "description": "Runtime interface message attach_tools.heading"
+  },
+  "runtime_attach_tools_hermes_control": {
+    "message": "Hermes Control",
+    "description": "Runtime interface message attach_tools.hermes_control"
+  },
+  "runtime_attach_tools_new_thread": {
+    "message": "New thread",
+    "description": "Runtime interface message attach_tools.new_thread"
+  },
+  "runtime_attach_tools_threads": {
+    "message": "Threads",
+    "description": "Runtime interface message attach_tools.threads"
   },
   "runtime_attachments_attachment_too_large": {
     "message": "Files up to 25 MiB can be attached.",
@@ -3187,6 +3271,22 @@
     "message": "Unsupported archive format",
     "description": "Runtime interface message marketplace.unsupported_archive"
   },
+  "runtime_new_look_body": {
+    "message": "Your tools now live in the + menu, and the button at the top left picks your agent. Classic stays one click away in Settings.",
+    "description": "Runtime interface message new_look.body"
+  },
+  "runtime_new_look_classic": {
+    "message": "Switch back to Classic",
+    "description": "Runtime interface message new_look.classic"
+  },
+  "runtime_new_look_keep": {
+    "message": "Keep the new look",
+    "description": "Runtime interface message new_look.keep"
+  },
+  "runtime_new_look_title": {
+    "message": "Hermes has a new look",
+    "description": "Runtime interface message new_look.title"
+  },
   "runtime_onboarding_aria": {
     "message": "Set up Hermes",
     "description": "Runtime interface message onboarding.aria"
@@ -3342,6 +3442,22 @@
   "runtime_pairing_open_tab": {
     "message": "Open in a tab",
     "description": "Runtime interface message pairing.open_tab"
+  },
+  "runtime_panel_style_classic": {
+    "message": "Classic",
+    "description": "Runtime interface message panel_style.classic"
+  },
+  "runtime_panel_style_detail": {
+    "message": "The new look, or the Classic panel.",
+    "description": "Runtime interface message panel_style.detail"
+  },
+  "runtime_panel_style_label": {
+    "message": "Panel style",
+    "description": "Runtime interface message panel_style.label"
+  },
+  "runtime_panel_style_new": {
+    "message": "New look",
+    "description": "Runtime interface message panel_style.new"
   },
   "runtime_permissions_not_granted": {
     "message": "Microphone permission was not granted.\n\n{error}\n\nClick Open microphone settings, set Microphone to Allow for Hermes Browser Extension, return here, and try again.",
@@ -4022,6 +4138,34 @@
   "runtime_read_aloud_route_none": {
     "message": "None",
     "description": "Runtime interface message read_aloud.route.none"
+  },
+  "runtime_reply_branch_failed": {
+    "message": "Could not branch this chat.",
+    "description": "Runtime interface message reply.branch_failed"
+  },
+  "runtime_reply_branch_from_here": {
+    "message": "Branch chat from here",
+    "description": "Runtime interface message reply.branch_from_here"
+  },
+  "runtime_reply_branched": {
+    "message": "Opened a branch of this chat.",
+    "description": "Runtime interface message reply.branched"
+  },
+  "runtime_reply_branching": {
+    "message": "Branching chat…",
+    "description": "Runtime interface message reply.branching"
+  },
+  "runtime_reply_thought": {
+    "message": "Thought",
+    "description": "Runtime interface message reply.thought"
+  },
+  "runtime_reply_time_so_far": {
+    "message": "Time so far",
+    "description": "Runtime interface message reply.time_so_far"
+  },
+  "runtime_reply_time_taken": {
+    "message": "Time taken",
+    "description": "Runtime interface message reply.time_taken"
   },
   "runtime_responses_layout_bubbles": {
     "message": "Bubbles both sides",

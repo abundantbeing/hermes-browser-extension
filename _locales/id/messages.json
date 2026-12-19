@@ -327,6 +327,70 @@
     "message": "Coba lagi",
     "description": "Runtime interface message addconn.try_again"
   },
+  "runtime_agent_menu_back": {
+    "message": "Kembali ke agen",
+    "description": "Runtime interface message agent_menu.back"
+  },
+  "runtime_agent_menu_bot_chat": {
+    "message": "Chat bot",
+    "description": "Runtime interface message agent_menu.bot_chat"
+  },
+  "runtime_agent_menu_bot_chat_hint": {
+    "message": "Chat milik agen ini",
+    "description": "Runtime interface message agent_menu.bot_chat_hint"
+  },
+  "runtime_agent_menu_close": {
+    "message": "Tutup",
+    "description": "Runtime interface message agent_menu.close"
+  },
+  "runtime_agent_menu_connected": {
+    "message": "Terhubung",
+    "description": "Runtime interface message agent_menu.connected"
+  },
+  "runtime_agent_menu_hint": {
+    "message": "Pilih agen dari koneksi Hermes mana pun",
+    "description": "Runtime interface message agent_menu.hint"
+  },
+  "runtime_agent_menu_loading": {
+    "message": "Memuat agen…",
+    "description": "Runtime interface message agent_menu.loading"
+  },
+  "runtime_agent_menu_none": {
+    "message": "Belum ada agen.",
+    "description": "Runtime interface message agent_menu.none"
+  },
+  "runtime_agent_menu_regular": {
+    "message": "Sesi biasa",
+    "description": "Runtime interface message agent_menu.regular"
+  },
+  "runtime_agent_menu_regular_hint": {
+    "message": "Chat baru dengan agen ini",
+    "description": "Runtime interface message agent_menu.regular_hint"
+  },
+  "runtime_agent_menu_search": {
+    "message": "Cari agen",
+    "description": "Runtime interface message agent_menu.search"
+  },
+  "runtime_agent_menu_switch": {
+    "message": "Ganti koneksi",
+    "description": "Runtime interface message agent_menu.switch"
+  },
+  "runtime_agent_menu_switch_to_see": {
+    "message": "Beralih ke koneksi ini untuk melihat agennya.",
+    "description": "Runtime interface message agent_menu.switch_to_see"
+  },
+  "runtime_agent_menu_title": {
+    "message": "Agen",
+    "description": "Runtime interface message agent_menu.title"
+  },
+  "runtime_agent_menu_trigger": {
+    "message": "Pilih agen",
+    "description": "Runtime interface message agent_menu.trigger"
+  },
+  "runtime_agent_menu_unreachable": {
+    "message": "Tidak dapat menjangkau Hermes ini.",
+    "description": "Runtime interface message agent_menu.unreachable"
+  },
   "runtime_agent_theme_applied": {
     "message": "Theme created, validated, and applied",
     "description": "Runtime interface message agent_theme.applied"
@@ -558,6 +622,26 @@
   "runtime_assist_sites_listed": {
     "message": "{site} sudah ada di daftar",
     "description": "Runtime interface message assist.sites.listed"
+  },
+  "runtime_attach_tools_commands": {
+    "message": "Perintah",
+    "description": "Runtime interface message attach_tools.commands"
+  },
+  "runtime_attach_tools_heading": {
+    "message": "Alat",
+    "description": "Runtime interface message attach_tools.heading"
+  },
+  "runtime_attach_tools_hermes_control": {
+    "message": "Hermes Control",
+    "description": "Runtime interface message attach_tools.hermes_control"
+  },
+  "runtime_attach_tools_new_thread": {
+    "message": "Utas baru",
+    "description": "Runtime interface message attach_tools.new_thread"
+  },
+  "runtime_attach_tools_threads": {
+    "message": "Utas",
+    "description": "Runtime interface message attach_tools.threads"
   },
   "runtime_attachments_attachment_too_large": {
     "message": "File hingga 25 MiB dapat dilampirkan.",
@@ -3187,6 +3271,22 @@
     "message": "Format arsip tidak didukung",
     "description": "Runtime interface message marketplace.unsupported_archive"
   },
+  "runtime_new_look_body": {
+    "message": "Alat Anda kini ada di menu +, dan tombol di kiri atas memilih agen Anda. Klasik tetap satu klik di Setelan.",
+    "description": "Runtime interface message new_look.body"
+  },
+  "runtime_new_look_classic": {
+    "message": "Kembali ke Klasik",
+    "description": "Runtime interface message new_look.classic"
+  },
+  "runtime_new_look_keep": {
+    "message": "Pertahankan tampilan baru",
+    "description": "Runtime interface message new_look.keep"
+  },
+  "runtime_new_look_title": {
+    "message": "Hermes punya tampilan baru",
+    "description": "Runtime interface message new_look.title"
+  },
   "runtime_onboarding_aria": {
     "message": "Siapkan Hermes",
     "description": "Runtime interface message onboarding.aria"
@@ -3342,6 +3442,22 @@
   "runtime_pairing_open_tab": {
     "message": "Buka di tab",
     "description": "Runtime interface message pairing.open_tab"
+  },
+  "runtime_panel_style_classic": {
+    "message": "Klasik",
+    "description": "Runtime interface message panel_style.classic"
+  },
+  "runtime_panel_style_detail": {
+    "message": "Tampilan baru atau panel Klasik.",
+    "description": "Runtime interface message panel_style.detail"
+  },
+  "runtime_panel_style_label": {
+    "message": "Gaya panel",
+    "description": "Runtime interface message panel_style.label"
+  },
+  "runtime_panel_style_new": {
+    "message": "Tampilan baru",
+    "description": "Runtime interface message panel_style.new"
   },
   "runtime_permissions_not_granted": {
     "message": "Izin mikrofon tidak diberikan.\n\n{error}\n\nKlik Buka pengaturan mikrofon, atur Mikrofon ke Izinkan untuk Hermes Browser Extension, kembali ke sini, dan coba lagi.",
@@ -4022,6 +4138,34 @@
   "runtime_read_aloud_route_none": {
     "message": "Tidak ada",
     "description": "Runtime interface message read_aloud.route.none"
+  },
+  "runtime_reply_branch_failed": {
+    "message": "Tidak dapat mencabangkan chat ini.",
+    "description": "Runtime interface message reply.branch_failed"
+  },
+  "runtime_reply_branch_from_here": {
+    "message": "Cabangkan chat dari sini",
+    "description": "Runtime interface message reply.branch_from_here"
+  },
+  "runtime_reply_branched": {
+    "message": "Cabang chat ini telah dibuka.",
+    "description": "Runtime interface message reply.branched"
+  },
+  "runtime_reply_branching": {
+    "message": "Mencabangkan chat…",
+    "description": "Runtime interface message reply.branching"
+  },
+  "runtime_reply_thought": {
+    "message": "Pikiran",
+    "description": "Runtime interface message reply.thought"
+  },
+  "runtime_reply_time_so_far": {
+    "message": "Waktu sejauh ini",
+    "description": "Runtime interface message reply.time_so_far"
+  },
+  "runtime_reply_time_taken": {
+    "message": "Waktu yang dipakai",
+    "description": "Runtime interface message reply.time_taken"
   },
   "runtime_responses_layout_bubbles": {
     "message": "Balon di kedua sisi",

@@ -345,7 +345,9 @@ import { createProjectsController } from './lib/projects-controller.mjs';
 import { renderProjectsPanel } from './lib/projects-panel.mjs';
 import { SESSION_MENU_TABS, SESSION_MENU_TAB_KEY, normalizeSessionMenuTab } from './lib/projects-view.mjs';
 import { friendlyModelName } from './lib/model-friendly-name.mjs';
-import { classicThinkingFace, createToolCallGroup, updateToolCallGroup, groupToolHistoryMessages, mergeToolCallActivity, setToolCallGroupTime } from './lib/tool-call-group.mjs';
+import { classicThinkingFace, createToolCallGroup, updateToolCallGroup, groupToolHistoryMessages, mergeToolCallActivity, refreshToolCallDurations, setToolCallGroupTime } from './lib/tool-call-group.mjs';
+import { messageReasoningBox, renderReasoningBox, renderReplyAgentHeader, replyAgentIdentity } from './lib/reply-activity.mjs';
+import { branchChatFromReply, canBranchFromReply } from './lib/message-branch.mjs';
 import { emptyTurnReasoning, formatTurnDuration, liveTurnStartedAt, reduceTurnReasoning, replyTextAfterCommentary, storedTurnSummaries, turnReasoningFromRestEvent } from './lib/turn-activity.mjs';
 import { parkUnusedSteer, pendingSteerFromRestEvent, takeParkedSteer } from './lib/rest-pending-steer.mjs';
 import { bindDashboardReasoning, ensureSessionShowsReasoning } from './lib/turn-reasoning-socket.mjs';
@@ -17303,6 +17305,7 @@ async function leaveBotModeForRegularSession() {
 
 function renderActiveProfileIndicator() {
   renderAgentMenuTrigger();
+  refreshReplyAgentHeaders();
   if (!els.activeProfileIndicator) return;
   els.activeProfileIndicator.replaceChildren();
   if (!botModeRoster.length) {
@@ -23114,6 +23117,75 @@ function applySoloBotIdentity(node, record) {
   header.append(avatar, name);
 }
 
+function replyAgentIdentityNow() {
+  const profileName = safeActiveProfile();
+  const row = botModeRoster.find((entry) => entry.type !== 'group' && entry.profileName === profileName) || null;
+  return replyAgentIdentity({ profileName, row, displayName: row ? botProfileDisplayName(row) : '' });
+}
+
+function applyReplyAgentIdentity(node, record, identity = replyAgentIdentityNow()) {
+  if (record?.role !== 'assistant') return;
+  const header = node?.querySelector?.('.message-role');
+  if (!header || header.querySelector('.room-avatar')) return;
+  renderReplyAgentHeader(header, {
+    document,
+    identity,
+    classicText: assistantMessageRoleLabel(),
+    renderAvatar: (container, who) => {
+      const row = botModeRoster.find((entry) => entry.profileName === who.profileName) || null;
+      appendBotModeAvatar(container, who.name, who.profileName, row?.avatar || null);
+      if (row?.hasAvatar && !remoteAvatarImageOf(row?.avatar)) void hydrateBotModeRemoteAvatar(row, container);
+    },
+  });
+}
+
+function refreshReplyAgentHeaders() {
+  if (!els.messages) return;
+  const identity = replyAgentIdentityNow();
+  for (const header of els.messages.querySelectorAll('.message.assistant > .message-role')) {
+    if (!header.querySelector('.reply-agent-avatar')) continue;
+    applyReplyAgentIdentity(header.parentElement, { role: 'assistant' }, identity);
+  }
+}
+
+function canBranchReply(record) {
+  return canBranchFromReply({
+    record,
+    messages,
+    sessionId: settings.sessionId,
+    forkAdvertised: gatewayCapabilities.sessionFork === true,
+    busy: sending,
+    room: Boolean(activeGroupProjection),
+    botChat: isBotModeEngaged(),
+    restSession: !isRemoteWsMode() && !isNamedHermesProfile() && activeConversationTransport !== 'dashboard-ws',
+  });
+}
+
+async function branchFromReply(record) {
+  if (!canBranchReply(record)) return false;
+  const sessionId = String(settings.sessionId || '').trim();
+  setStatus('info', t('reply.branching'), '', { translateTitle: false });
+  const result = await branchChatFromReply({
+    sessionId,
+    encodeId: encodeSessionId,
+    makeCopyId: makeBrowserSessionId,
+    fetchJson: async (path, init) => {
+      const response = await apiFetch(path, init);
+      return { ok: response.ok, status: response.status, payload: await readJsonResponse(response).catch(() => null) };
+    },
+    openCopy: (copy) => {
+      const [opened] = normalizeHermesSessions({ data: [{ ...copy, profile: copy.profile || safeActiveProfile() }] });
+      return opened ? openHermesSession({ ...opened, transport: 'rest' }) : false;
+    },
+  });
+  if (!result.ok) {
+    setStatus('error', t('reply.branch_failed'), '', { translateTitle: false });
+    return false;
+  }
+  setStatus('ok', t('reply.branched'), '', { translateTitle: false });
+  return true;
+}
+
 function messageThreadUi() {
   panelMessageThread ||= createMessageThreadUi({
     root: els.messages, document, window, locale: getLocale, translate: translateUiText,
@@ -23124,6 +23196,10 @@ function messageThreadUi() {
     onReadAloud: (record, node) => { void toggleReadAloud(record, node); },
     replyLabelFor: (record) => roomReplyLabel(record),
     durationLabelFor: (record) => turnDurationLabel(turnDurationByRecord.get(record)),
+    look: () => currentPanelStyle,
+    liveTimerFor: (record, attachedAt) => turnDurationLabel(Math.max(0, Date.now() - (liveTurnStartedAtByRecord.get(record) ?? attachedAt))),
+    canBranch: (record) => canBranchReply(record),
+    onBranch: (record) => { void branchFromReply(record); },
     onReply: (record) => replyToRoomMember(record),
     canRewind: (record) => canRewindMessage(record),
     onEdit: (row, record) => beginEditMessage(row, record),
@@ -23595,6 +23671,7 @@ function addMessage(role, content, {
   if (Array.isArray(attachments) && attachments.length) record.attachments = attachments;
   applyRoomMessageIdentity(node, record);
   applySoloBotIdentity(node, record);
+  if (!steered && (!roleLabel || roleLabel === assistantMessageRoleLabel())) applyReplyAgentIdentity(node, record);
   messageThreadUi().attach({
     row, node, record, room: Boolean(activeGroupProjection), streaming,
     entering,
@@ -23647,6 +23724,7 @@ function setMessageContent(node, content) {
 function createStreamingMessageUpdater(node, record = {role:'assistant',content:''}, { startedAt = Date.now() } = {}) {
   node.hermesStreamRecord = record;
   node.hermesStreaming = true;
+  if (record && typeof record === 'object') liveTurnStartedAtByRecord.set(record, startedAt);
   if (record?.role === 'assistant' || node?.classList?.contains?.('assistant')) {
     const streamStyle = resolveMessageResponseStyle(
       { content: record?.content, responseStyle: record?.responseStyle || node?.dataset?.responseStyle },
@@ -23733,10 +23811,10 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
     if ((!running || !hasProse) && thinking) thinking.remove();
     row.hidden = false;
     if (!toolHost) {
-      toolHost = createToolCallGroup({ document, calls, running, translate: translateUiText, formatCountLabel: t });
+      toolHost = createToolCallGroup({ document, calls, running, translate: translateUiText, formatCountLabel: t, formatDuration: turnDurationLabel });
       toolHost.classList.add('live-tool-work');
     }
-    const reattaching = toolHost.nextElementSibling !== row;
+    const reattaching = !toolGroupPlaced(toolHost, row, node);
     if (reattaching) {
       // Reuse the SAME native disclosure after a history rebuild: its open
       // state, individual entries and scroll position survive unchanged.
@@ -23758,14 +23836,15 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
         }
         previous = previous.previousElementSibling;
       }
-      row.before(toolHost);
+      placeTurnToolGroup(toolHost, row, node);
     }
-    updateToolCallGroup(toolHost, { calls, running, translate: translateUiText, formatCountLabel: t });
+    updateToolCallGroup(toolHost, { calls, running, translate: translateUiText, formatCountLabel: t, formatDuration: turnDurationLabel });
     setToolCallGroupTime(toolHost, turnDurationLabel(running ? elapsed() : turnDurationByRecord.get(record) ?? elapsed()));
     if (running && !clock) {
       clock = setInterval(() => {
         if (!running || !toolHost?.isConnected) return;
         setToolCallGroupTime(toolHost, turnDurationLabel(elapsed()));
+        refreshToolCallDurations(toolHost, calls, { running, formatDuration: turnDurationLabel });
       }, 1000);
     }
     if (reattaching) toolHost.querySelector('.tool-call-list').scrollTop = toolScrollTop;
@@ -23837,6 +23916,8 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
     // A picture that already revealed stays, drawn finished, with its animation stopped.
     setToolActivity(node, null, { settle: true });
     node.classList.remove('image-cards-pending');
+    const row = node.closest('.message-row');
+    if (row) panelMessageThread?.setStreaming(row, false);
   }
   return {
     get node() { return node; },
@@ -23855,53 +23936,29 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
 // How long a turn ran, per reply record, for the rail beside its time. Kept off
 // the record so the stored transcript never carries a derived value.
 const turnDurationByRecord = new WeakMap();
+const liveTurnStartedAtByRecord = new WeakMap();
+
+function toolGroupPlaced(group, row, node) {
+  if (currentPanelStyle === 'new') return group.parentElement === node;
+  return group.nextElementSibling === row;
+}
+
+function placeTurnToolGroup(group, row, node) {
+  if (!group || !row) return;
+  if (currentPanelStyle !== 'new' || !node) {
+    row.before(group);
+    return;
+  }
+  const anchor = node.querySelector(':scope > .live-thinking-slot, :scope > .message-content');
+  if (anchor) anchor.before(group); else node.append(group);
+}
 
 function turnDurationLabel(ms) {
   return formatTurnDuration(ms, { locale: getLocale() });
 }
 
-// The reply's reasoning disclosure, if it has one.
-function messageReasoningBox(node) {
-  return node?.querySelector?.(':scope > .message-reasoning') || null;
-}
-
-// The agent's reasoning, folded into the top of the reply under its label and
-// built like the "What Hermes saw" receipt, so a long chat gains no extra rows
-// (lib/turn-activity.mjs). Live, it stays open and follows the newest line;
-// once the answer lands it folds to "Thoughts". The thinking faces stay below
-// it while the agent works. Empty text removes it.
 function renderMessageReasoning(node, text = '', { live = false } = {}) {
-  let box = messageReasoningBox(node);
-  const body = String(text || '').trim();
-  if (!body) {
-    box?.remove();
-    return null;
-  }
-  if (!node?.querySelector) return null;
-  if (!box) {
-    box = document.createElement('details');
-    box.className = 'message-reasoning';
-    const summary = document.createElement('summary');
-    const title = document.createElement('span');
-    title.className = 'message-reasoning-title';
-    summary.append(title);
-    const content = document.createElement('div');
-    content.className = 'message-reasoning-body';
-    box.append(summary, content);
-    box.open = live;
-    const anchor = node.querySelector(':scope > .live-thinking-slot') || node.querySelector(':scope > .message-content');
-    if (anchor) anchor.before(box); else node.append(box);
-  }
-  if (box.classList.contains('is-live') && !live) box.open = false;
-  box.classList.toggle('is-live', live);
-  const title = box.querySelector('.message-reasoning-title');
-  const label = translateUiText(live ? 'Thinking' : 'Thoughts');
-  if (title.textContent !== label) title.textContent = label;
-  const content = box.querySelector('.message-reasoning-body');
-  const following = content.scrollHeight - content.scrollTop - content.clientHeight < 24;
-  if (content.textContent !== body) content.textContent = body;
-  if (live && following) content.scrollTop = content.scrollHeight;
-  return box;
+  return renderReasoningBox(node, text, { document, translate: translateUiText, live });
 }
 
 // The REST stream carries the notes a model writes beside its tool calls, but
@@ -24343,15 +24400,20 @@ function renderMessagesFromStorage() {
     ? new Map()
     : storedTurnSummaries(visibleMessages, { normalizeTs: (value) => normalizeMessageTimestamp(value) });
   let turnToolGroups = [];
+  let undockedToolGroups = [];
   for (const message of groupToolHistoryMessages(sessionToolDisplayMessages(visibleMessages))) {
     if (message.role === 'tool-group') {
-      const group = createToolCallGroup({ document, calls: message.calls, translate: translateUiText, formatCountLabel: t });
+      const group = createToolCallGroup({ document, calls: message.calls, translate: translateUiText, formatCountLabel: t, formatDuration: turnDurationLabel });
       group.hermesToolCalls = message.calls;
       els.messages.append(group);
       turnToolGroups.push(group);
+      undockedToolGroups.push(group);
       continue;
     }
-    if (message.role === 'user') turnToolGroups = [];
+    if (message.role === 'user') {
+      turnToolGroups = [];
+      undockedToolGroups = [];
+    }
     if (isDelegationCompletionMarkerMessage(message)) continue;
     const summary = turnSummaries.get(message);
     if (summary?.durationMs != null) {
@@ -24372,6 +24434,10 @@ function renderMessagesFromStorage() {
           sourceRecord: message,
         });
     if (summary?.reasoning && added?.node) renderMessageReasoning(added.node, summary.reasoning);
+    if (message.role === 'assistant' && added?.node && undockedToolGroups.length && currentPanelStyle === 'new') {
+      for (const group of undockedToolGroups) placeTurnToolGroup(group, added.row, added.node);
+      undockedToolGroups = [];
+    }
   }
   if (viewedStream && !activeGroupProjection) {
     if (retainedLiveRow) {
@@ -31376,6 +31442,7 @@ async function setPanelStyle(style, { persist = true } = {}) {
   writePanelStyleHint(currentPanelStyle);
   renderPanelStyleControls();
   renderAgentMenuTrigger();
+  if (persist && messages.length) renderMessagesFromStorage();
   globalThis.requestAnimationFrame?.(() => positionComposerPopovers());
   if (persist) {
     try { await savePanelStyle(browserApi.storage.local, currentPanelStyle); } catch { /* the look still applies to this panel */ }
