@@ -26,12 +26,11 @@ test('the end of a live turn finishes a waiting video card from the reply before
 });
 
 test('a reply marks the copies of a card video again after each render and hydration', () => {
-  const start = sidepanel.indexOf('  wrapGeneratedImagesForInspection(element);\n  const scope');
-  assert.ok(start > 0);
+  assert.match(sidepanel, /markVideoCardCopies\(element\?\.closest\?\.\('\.message'\)\);\s*wrapGeneratedImagesForInspection\(element\);/);
+  const start = sidepanel.indexOf('async function hydrateArtifactFileCards(');
   const body = sidepanel.slice(start, sidepanel.indexOf('\n}\n', start));
-  assert.match(body, /markVideoCardCopies\(scope\);\s*void hydrateSessionMediaInElement\(element\)\.then\(\(\) => markVideoCardCopies\(scope\)\);/);
-  assert.match(body, /void hydrateArtifactFileCards\(element\)\.then\(\(\) => markVideoCardCopies\(scope\)\);/);
-  assert.match(sidepanel, /await hydrateArtifactFileCards\(els\.messages\);\s*markVideoCardCopies\(els\.messages\);/);
+  assert.match(body, /const placed = await hydrateArtifactCards\(root, \{[\s\S]*\}\);\s*markVideoCardCopies\(root\?\.closest\?\.\('\.message'\) \|\| root\);\s*return placed;/);
+  assert.match(sidepanel, /replaceHydratedMediaNode\(node, video\);\s*markVideoCardCopies\(video\.closest\?\.\('\.message'\)\);/);
 });
 
 test('the film strip and the loading line hold still for reduced motion', () => {
