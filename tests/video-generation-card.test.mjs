@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { parseHTML } from 'linkedom';
 import { artifactActionPlan } from '../extension/lib/artifact-actions.mjs';
-import { finishedVideosByReply, videoAspectClass, videoFileName, videoGenerationOutcome, videoReferencesInText, videoSourceKey } from '../extension/lib/video-generation.mjs';
+import { currentTurnRows, finishedVideosByReply, videoAspectClass, videoFileName, videoGenerationOutcome, videoReferencesInText, videoSourceKey } from '../extension/lib/video-generation.mjs';
 
 const source = await readFile(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
 
@@ -17,6 +17,7 @@ function slice(start, end) {
 
 const videoCode = slice('function generationPlaceholderOverlay(', 'function renderToolActivity(');
 const mediaCode = slice('function replaceHydratedMediaNode(', '// ── Returned-file cards');
+const historyCode = slice('async function readCurrentTurnRows(', '// A turn refused as permission_denied');
 
 function harness({ localUrl = 'blob:panel/local-1', remoteUrl = 'blob:panel/remote-1' } = {}) {
   const { document } = parseHTML('<html><body><article class="message assistant"><div class="message-content"></div></article><article class="message assistant" id="second"><div class="message-content"></div></article></body></html>');
@@ -78,6 +79,7 @@ function harness({ localUrl = 'blob:panel/local-1', remoteUrl = 'blob:panel/remo
   const { api } = context;
   const cardsIn = (target) => [...target.querySelectorAll('.message-tool-activity .video-gen-card')];
   return {
+    context,
     node,
     other,
     log,
@@ -547,4 +549,81 @@ test('a reply copy written with a home shortcut, as a file address or percent-en
     .join('');
   panel.tool({ activityId: 'call-10', status: 'completed', result: done(LOCAL) });
   assert.deepEqual(copies(panel.node), written.map((path) => `figure ${path}`));
+});
+
+function dashboardFill(panel, reads) {
+  const seen = [];
+  Object.assign(panel.context, {
+    currentTurnRows,
+    settings: { apiKey: '', sessionId: 'chat-1' },
+    setTimeout: (fn, ms) => { panel.timers.timeouts.push([fn, ms]); fn(); return panel.timers.timeouts.length; },
+    fetchDashboardHistoryWithResume: async (sessionId) => {
+      seen.push(sessionId);
+      const next = reads.shift();
+      if (next instanceof Error) throw next;
+      return { messages: next };
+    },
+  });
+  vm.runInContext(`${historyCode}\nglobalThis.fillFromDashboard = fillAwaitingVideoCardsFromDashboard;`, panel.context);
+  return { seen, run: (options) => panel.context.fillFromDashboard({ sessionId: 'chat-1', node: panel.node, ...options }) };
+}
+
+const seaTurn = [
+  { role: 'user', content: 'make a clip of the sea' },
+  { role: 'assistant', content: '', tool_calls: [{ id: 'call-sea', function: { name: 'video_generate' } }] },
+  { role: 'tool', tool_call_id: 'call-sea', content: done(OTHER_CLIP) },
+  { role: 'assistant', content: 'Here is the sea.' },
+];
+
+const waitingCard = (panel, activityId) => {
+  const card = panel.tool({ activityId, status: 'started' });
+  panel.tool({ activityId, status: 'completed' });
+  return card;
+};
+
+test('a failed history read leaves the waiting card to its grace time instead of saying no video came back', async () => {
+  const panel = harness();
+  const card = waitingCard(panel, 'live-1');
+  const history = dashboardFill(panel, [new Error('offline'), new Error('offline')]);
+  await history.run({ replyText: 'Here are the hills.' });
+  assert.equal(history.seen.length, 2, 'it reads once more after a short wait');
+  assert.equal(card.dataset.videoState, 'awaiting');
+});
+
+test('history that has not stored the reply yet is read again, and the card fills once the turn is there', async () => {
+  const panel = harness();
+  const card = waitingCard(panel, 'live-2');
+  const hills = [
+    { role: 'user', content: 'make a clip of the hills' },
+    { role: 'assistant', content: '', tool_calls: [{ id: 'call-hills', function: { name: 'video_generate' } }] },
+    { role: 'tool', tool_call_id: 'call-hills', content: done(LOCAL) },
+  ];
+  const history = dashboardFill(panel, [[...seaTurn, hills[0]], [...seaTurn, ...hills, { role: 'assistant', content: 'Here are the hills.' }]]);
+  await history.run({ replyText: 'Here are the hills.', earlierReply: 'Here is the sea.' });
+  assert.equal(history.seen.length, 2);
+  assert.equal(card.dataset.videoState, 'ready');
+  assert.equal(card.dataset.videoSource, LOCAL);
+  const lagging = harness();
+  const still = waitingCard(lagging, 'live-3');
+  await dashboardFill(lagging, [[...seaTurn, hills[0]], [...seaTurn, ...hills]]).run({ replyText: 'Here are the hills.' });
+  assert.equal(still.dataset.videoState, 'awaiting', 'a reply history never stored is left to the grace time');
+});
+
+test('a previous turn stored video is never bound to a card of this turn', async () => {
+  const panel = harness();
+  const card = waitingCard(panel, 'live-4');
+  await dashboardFill(panel, [seaTurn, seaTurn]).run({ replyText: 'Here are the hills.', earlierReply: 'Here is the sea.' });
+  assert.equal(card.dataset.videoState, 'awaiting');
+  const same = harness();
+  const again = waitingCard(same, 'live-5');
+  await dashboardFill(same, [seaTurn, seaTurn]).run({ replyText: 'Here is the sea.', earlierReply: 'Here is the sea.' });
+  assert.equal(again.dataset.videoState, 'awaiting', 'the same reply as last time is not taken for this turn');
+  assert.equal(same.cards().length, 1);
+});
+
+test('a stored turn that holds this reply and no video ends the wait at once', async () => {
+  const panel = harness();
+  const card = waitingCard(panel, 'live-6');
+  await dashboardFill(panel, [[...seaTurn, { role: 'user', content: 'make a clip of the hills' }, { role: 'assistant', content: 'No luck this time.' }]]).run({ replyText: 'No luck this time.' });
+  assert.equal(card.dataset.videoState, 'unknown');
 });

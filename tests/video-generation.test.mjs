@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fetchRemoteVideoObjectUrl, finishedVideosByReply, isFinishedVideoStatus, isVideoGenerationTool, videoAspectClass, videoFileName, videoGenerationOutcome, videoReferencesInText, videoSourceKey } from '../extension/lib/video-generation.mjs';
+import { currentTurnRows, fetchRemoteVideoObjectUrl, finishedVideosByReply, isFinishedVideoStatus, isVideoGenerationTool, videoAspectClass, videoFileName, videoGenerationOutcome, videoReferencesInText, videoSourceKey } from '../extension/lib/video-generation.mjs';
 
 test('video_generate and the xAI edit and extend tools count as video generations', () => {
   assert.equal(isVideoGenerationTool('video_generate'), true);
@@ -249,4 +249,31 @@ test('a remote video that redirects is checked again where it landed', async () 
   assert.equal(await fetchRemoteVideoObjectUrl('https://cdn.example.test/clip.mp4', { fetchFn: fetchFn('http://media.example.test/clip.mp4'), createObjectUrl: () => 'blob:no' }), '');
   assert.equal(await fetchRemoteVideoObjectUrl('https://cdn.example.test/clip.mp4', { fetchFn: fetchFn('https://bad host/clip.mp4'), createObjectUrl: () => 'blob:no' }), '');
   assert.deepEqual(calls, ['follow', 'follow', 'follow']);
+});
+
+const clipTurn = (ask, callId, reply) => [
+  { role: 'user', content: ask },
+  { role: 'assistant', content: '', tool_calls: [{ id: callId, function: { name: 'video_generate' } }] },
+  { role: 'tool', tool_call_id: callId, content: JSON.stringify({ success: true, video: `/home/example/videos/${callId}.mp4` }) },
+  { role: 'assistant', content: reply },
+];
+
+test('the current turn is found only once history holds its reply, and only that turn is returned', () => {
+  const earlier = clipTurn('make a clip of the sea', 'call-old', 'Here is the sea.');
+  const current = clipTurn('make a clip of the hills', 'call-new', 'Here are the hills.');
+  assert.deepEqual(currentTurnRows([...earlier, ...current], { reply: '  Here are\nthe hills. ' }), current);
+  assert.equal(currentTurnRows([...earlier, ...current.slice(0, 3)], { reply: 'Here are the hills.' }), null, 'history has not stored the reply yet');
+  assert.equal(currentTurnRows(earlier, { reply: 'Here are the hills.' }), null, 'only the previous turn is stored');
+  assert.equal(currentTurnRows(undefined, { reply: 'Here are the hills.' }), null);
+  assert.equal(currentTurnRows([...earlier, ...current], { reply: '' }), null);
+});
+
+test('when two turns end with the same reply, the turn holding a waiting card call is the current one', () => {
+  const earlier = clipTurn('make a clip', 'call-old', 'Here it is.');
+  const current = clipTurn('make another clip', 'call-new', 'Here it is.');
+  assert.deepEqual(currentTurnRows([...earlier, ...current], { reply: 'Here it is.', callIds: ['call-old'] }), earlier);
+  assert.equal(currentTurnRows(earlier, { reply: 'Here it is.', earlierReply: 'Here it is.', callIds: ['call-new'] }), null, 'the last turn said the same and this turn is not stored yet');
+  assert.equal(currentTurnRows([...earlier, ...current], { reply: 'Here it is.', earlierReply: 'Here it is.', callIds: ['live-1'] }), null, 'with nothing to tell the two turns apart it waits');
+  assert.deepEqual(currentTurnRows([...earlier, ...current], { reply: 'Here it is.', earlierReply: 'Here it is.', callIds: ['call-new'] }), current);
+  assert.deepEqual(currentTurnRows([...earlier, ...current], { reply: 'Here it is.', earlierReply: 'Something else.', callIds: ['live-1'] }), current);
 });

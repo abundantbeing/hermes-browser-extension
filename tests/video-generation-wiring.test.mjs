@@ -53,11 +53,15 @@ test('a transcript render gives each reply the finished videos history holds for
 
 test('after a REST turn the stored rows fill a video card that waited for its result, even when the reply has reasoning', async () => {
   const { default: vm } = await import('node:vm');
-  const start = sidepanel.indexOf('async function showStoredTurnReasoning(');
-  const code = sidepanel.slice(start, sidepanel.indexOf('\n}\n', start) + 2);
+  const { currentTurnRows } = await import('../extension/lib/video-generation.mjs');
+  const start = sidepanel.indexOf('async function readCurrentTurnRows(');
+  const end = sidepanel.indexOf('async function fillAwaitingVideoCardsFromDashboard(');
+  const code = sidepanel.slice(start, end);
   const placed = [];
   const expired = [];
   const rows = [
+    { role: 'user', content: 'older' },
+    { role: 'assistant', content: 'Earlier answer.' },
     { role: 'user', content: 'make a clip' },
     { role: 'assistant', content: '', tool_calls: [{ id: 'call-1', function: { name: 'video_generate' } }] },
     { role: 'tool', tool_call_id: 'call-1', content: '{"success": true, "video": "/home/example/atlas.mp4"}' },
@@ -65,8 +69,12 @@ test('after a REST turn the stored rows fill a video card that waited for its re
   ];
   const context = vm.createContext({
     settings: { sessionId: 'chat-1' },
+    VIDEO_HISTORY_RETRY_MS: 0,
+    currentTurnRows,
+    videoGenerationCards: () => [],
+    hasAwaitingVideoCards: () => true,
     fetchSessionMessagesQuietly: async () => ({ messages: rows }),
-    fillVideoCardsFromTurnRows: (node, all) => { placed.push([node.id, all.length]); return all; },
+    fillVideoCardsFromTurnRows: (node, turn) => { placed.push([node.id, turn.length]); return turn; },
     expireAwaitingVideoCards: (node) => expired.push(node.id),
     storedTurnSummaries: () => new Map(),
     renderMessageReasoning: () => {},
@@ -74,10 +82,11 @@ test('after a REST turn the stored rows fill a video card that waited for its re
   });
   vm.runInContext(`${code}\nglobalThis.run = showStoredTurnReasoning;`, context);
   await context.run({ sessionId: 'chat-1', reply: { content: 'Here it is.', reasoning: 'live' }, node: { id: 'bubble', isConnected: true } });
-  assert.deepEqual(placed, [['bubble', 4]]);
+  assert.deepEqual(placed, [['bubble', 4]], 'only the rows of this turn');
   assert.deepEqual(expired, ['bubble']);
   await context.run({ sessionId: 'chat-2', reply: { content: 'Here it is.' }, node: { id: 'gone', isConnected: true } });
-  assert.deepEqual(expired, ['bubble', 'gone'], 'a reply the person left still stops waiting');
+  assert.deepEqual(expired, ['bubble'], 'a reply the person left is left to its grace time');
   const call = sidepanel.slice(sidepanel.indexOf('const turnReasoning = streamView.reasoningText;'));
-  assert.match(call, /if \(!dashboardTransport && \(!turnReasoning \|\| hasAwaitingVideoCards\(streamView\.node\)\)\) \{\s*void showStoredTurnReasoning/);
+  assert.match(call, /if \(!dashboardTransport && \(!turnReasoning \|\| hasAwaitingVideoCards\(streamView\.node\)\)\) \{\s*void showStoredTurnReasoning\(\{[^}]*replyText: finalAnswer, earlierReply \}\);/);
+  assert.match(call, /void fillAwaitingVideoCardsFromDashboard\(\{[^}]*replyText: finalAnswer, earlierReply \}\);/);
 });
