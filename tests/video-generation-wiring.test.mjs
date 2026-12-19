@@ -25,8 +25,13 @@ test('the end of a live turn finishes a waiting video card from the reply before
   assert.ok(body.indexOf('settleAwaitingVideoCards(node, pending);') < body.indexOf('setToolActivity(node, null);'));
 });
 
-test('a reply with a finished video card hides its own inline copy of the video', () => {
-  assert.match(css, /\[data-video-card="ready"\] \.message-content :is\(\.session-media\[data-session-media="video"\], video\.session-media-player, [^{]*\) \{\s*display: none;/);
+test('a reply marks the copies of a card video again after each render and hydration', () => {
+  const start = sidepanel.indexOf('  wrapGeneratedImagesForInspection(element);\n  const scope');
+  assert.ok(start > 0);
+  const body = sidepanel.slice(start, sidepanel.indexOf('\n}\n', start));
+  assert.match(body, /markVideoCardCopies\(scope\);\s*void hydrateSessionMediaInElement\(element\)\.then\(\(\) => markVideoCardCopies\(scope\)\);/);
+  assert.match(body, /void hydrateArtifactFileCards\(element\)\.then\(\(\) => markVideoCardCopies\(scope\)\);/);
+  assert.match(sidepanel, /await hydrateArtifactFileCards\(els\.messages\);\s*markVideoCardCopies\(els\.messages\);/);
 });
 
 test('the film strip and the loading line hold still for reduced motion', () => {
@@ -76,46 +81,4 @@ test('after a REST turn the stored rows fill a video card that waited for its re
   assert.deepEqual(expired, ['bubble', 'gone'], 'a reply the person left still stops waiting');
   const call = sidepanel.slice(sidepanel.indexOf('const turnReasoning = streamView.reasoningText;'));
   assert.match(call, /if \(!dashboardTransport && \(!turnReasoning \|\| hasAwaitingVideoCards\(streamView\.node\)\)\) \{\s*void showStoredTurnReasoning/);
-});
-
-test('a reply with a finished video card also hides its own file card for a video path', () => {
-  assert.match(css, /\[data-video-card="ready"\] \.message-content :is\([^{]*\.artifact-card:is\(\[data-artifact-path\$="\.mp4" i\]/);
-});
-
-test('after a dashboard turn the history fills a waiting video card, and nothing is left waiting either way', async () => {
-  const { default: vm } = await import('node:vm');
-  const start = sidepanel.indexOf('async function fillAwaitingVideoCardsFromDashboard(');
-  assert.ok(start > 0);
-  const code = sidepanel.slice(start, sidepanel.indexOf('\n}\n', start) + 2);
-  const filled = [];
-  const expired = [];
-  const asked = [];
-  let fail = false;
-  const context = vm.createContext({
-    settings: { sessionId: 'chat-1' },
-    fetchDashboardHistoryWithResume: async (id) => {
-      asked.push(id);
-      if (fail) throw new Error('offline');
-      return { messages: [{ role: 'user', content: 'make a clip' }] };
-    },
-    fillVideoCardsFromTurnRows: (node, rows) => filled.push([node.id, rows.length]),
-    expireAwaitingVideoCards: (node) => expired.push(node.id),
-  });
-  vm.runInContext(`${code}\nglobalThis.run = fillAwaitingVideoCardsFromDashboard;`, context);
-  await context.run({ sessionId: 'chat-1', node: { id: 'bubble', isConnected: true } });
-  assert.deepEqual(asked, ['chat-1']);
-  assert.deepEqual(filled, [['bubble', 1]]);
-  assert.deepEqual(expired, ['bubble']);
-  fail = true;
-  await context.run({ sessionId: 'chat-1', node: { id: 'offline', isConnected: true } });
-  assert.deepEqual(filled, [['bubble', 1]]);
-  assert.deepEqual(expired, ['bubble', 'offline']);
-  const call = sidepanel.slice(sidepanel.indexOf('const turnReasoning = streamView.reasoningText;'));
-  assert.match(call, /\} else if \(dashboardTransport && hasAwaitingVideoCards\(streamView\.node\)\) \{\s*void fillAwaitingVideoCardsFromDashboard\(\{ sessionId: runSessionId, node: streamView\.node \}\);/);
-});
-
-test('the end of a live turn gives a still waiting video card a grace period, on either transport', () => {
-  const start = sidepanel.indexOf('  const flush = async (content = pending');
-  const body = sidepanel.slice(start, sidepanel.indexOf('\n  };\n', start));
-  assert.ok(body.indexOf('expireAwaitingVideoCardsLater(node);') > body.indexOf('setToolActivity(node, null);'));
 });

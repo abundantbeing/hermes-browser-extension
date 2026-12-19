@@ -16,12 +16,13 @@ function slice(start, end) {
 }
 
 const videoCode = slice('function generationPlaceholderOverlay(', 'function renderToolActivity(');
+const mediaCode = slice('function replaceHydratedMediaNode(', '// ── Returned-file cards');
 
 function harness({ localUrl = 'blob:panel/local-1', remoteUrl = 'blob:panel/remote-1' } = {}) {
   const { document } = parseHTML('<html><body><article class="message assistant"><div class="message-content"></div></article><article class="message assistant" id="second"><div class="message-content"></div></article></body></html>');
   const [node, other] = document.querySelectorAll('article');
   const log = [];
-  const calls = { local: [], remote: [], open: [], openTab: [], save: [], download: [], released: [] };
+  const calls = { local: [], remote: [], open: [], openTab: [], save: [], download: [], released: [], computer: [] };
   const timers = { intervals: [], cleared: [], timeouts: [] };
   let blobCount = 0;
   const context = vm.createContext({
@@ -61,11 +62,18 @@ function harness({ localUrl = 'blob:panel/local-1', remoteUrl = 'blob:panel/remo
     openArtifactCardInBrowser: async (plan) => { calls.open.push(plan.source); },
     saveArtifactCardFile: async (plan) => { calls.save.push(plan.source); },
     openArtifactUrlInTab: async (url) => { calls.openTab.push(url); },
+    openArtifactCardOnComputer: async (plan) => { calls.computer.push(plan.source); },
+    settings: { apiKey: '' },
+    resolveDashboardMediaBaseUrl: async () => 'http://127.0.0.1:9119',
+    fetchDashboardSessionToken: async () => 'session-token',
+    resolveMediaFetchPlan: () => ({ transport: 'dashboard-stream' }),
+    classifyMediaKind: () => 'video',
+    wrapGeneratedImagesForInspection: () => {},
     browserApi: { downloads: { download: async (options) => { calls.download.push(options); return 7; } } },
     setStatus: () => {},
     scrollMessageStreamToBottom: () => {},
   });
-  vm.runInContext(`${videoCode}\nglobalThis.api = { setVideoGenerationActivity, dropRunningVideoPlaceholders, settleAwaitingVideoCards, renderImageGenPlaceholder, fillVideoCardsFromTurnRows, expireAwaitingVideoCards, expireAwaitingVideoCardsLater };`, context);
+  vm.runInContext(`${videoCode}\n${mediaCode}\nglobalThis.api = { hydrateSessionMediaInElement, markVideoCardCopies, setVideoGenerationActivity, dropRunningVideoPlaceholders, settleAwaitingVideoCards, renderImageGenPlaceholder, fillVideoCardsFromTurnRows, expireAwaitingVideoCards, expireAwaitingVideoCardsLater };`, context);
   const { api } = context;
   const cardsIn = (target) => [...target.querySelectorAll('.message-tool-activity .video-gen-card')];
   return {
@@ -112,7 +120,7 @@ test('the running card turns into the player in the same element, with its actio
   assert.equal(running.querySelector('.video-gen-source').textContent, 'On this computer · 16:9 · 6s');
   const buttons = [...running.querySelectorAll('.video-gen-action')];
   assert.deepEqual(buttons.map((button) => [button.getAttribute('aria-label'), button.title, button.querySelector('svg').getAttribute('data-icon')]),
-    [['Open in new tab', 'Open in new tab', 'open-tab'], ['Save video', 'Save video', 'download']]);
+    [['Open in new tab', 'Open in new tab', 'open-tab'], ['Open on computer', 'Open on computer', 'monitor'], ['Save video', 'Save video', 'download']]);
   assert.equal(panel.node.dataset.videoCard, 'ready');
 });
 
@@ -464,4 +472,49 @@ test('two waiting cards are not guessed from the reply, and a video a card alrea
   assert.equal(first.dataset.videoSource, LOCAL);
   assert.equal(second.dataset.videoState, 'ready');
   assert.equal(second.dataset.videoSource, OTHER);
+});
+
+const OTHER_CLIP = '/home/example/videos/holiday.mp4';
+const replyWithClips = () => [
+  `<figure class="session-media" data-session-media="video" data-media-path="${LOCAL}"></figure>`,
+  `<figure class="session-media" data-session-media="video" data-media-path="${OTHER_CLIP}"></figure>`,
+  `<section class="artifact-card" data-artifact-path="${LOCAL}"></section>`,
+  `<section class="artifact-card" data-artifact-path="${OTHER_CLIP}"></section>`,
+  `<video class="session-media-player" data-media-path="${LOCAL}"></video>`,
+].join('');
+const copies = (node) => [...node.querySelectorAll('.message-content [data-video-card-copy]')]
+  .map((item) => `${item.tagName.toLowerCase()} ${item.getAttribute('data-media-path') || item.getAttribute('data-artifact-path')}`);
+
+test('a ready card hides only the reply copies of its own video, and an unrelated clip in the reply still shows', () => {
+  const panel = harness();
+  panel.node.querySelector('.message-content').innerHTML = replyWithClips();
+  const card = panel.tool({ activityId: 'call-6', status: 'started' });
+  assert.deepEqual(copies(panel.node), []);
+  panel.tool({ activityId: 'call-6', status: 'completed', result: done(LOCAL) });
+  assert.equal(card.dataset.videoState, 'ready');
+  assert.deepEqual(copies(panel.node), [`figure ${LOCAL}`, `section ${LOCAL}`, `video ${LOCAL}`]);
+  panel.node.querySelector('.message-content').innerHTML = replyWithClips();
+  panel.api.markVideoCardCopies(panel.node);
+  assert.deepEqual(copies(panel.node), [`figure ${LOCAL}`, `section ${LOCAL}`, `video ${LOCAL}`], 'a re-rendered reply is marked again');
+  panel.other.querySelector('.message-content').innerHTML = replyWithClips();
+  panel.api.markVideoCardCopies(panel.other.parentNode);
+  assert.deepEqual(copies(panel.other), [], 'another reply without the card keeps every clip');
+});
+
+test('the hide rule only reaches marked copies, never every video in the reply', async () => {
+  const { readFile: read } = await import('node:fs/promises');
+  const css = await read(new URL('../extension/sidepanel.css', import.meta.url), 'utf8');
+  assert.match(css, /\.message-content \[data-video-card-copy\] \{\s*display: none;\s*\}/);
+  assert.doesNotMatch(css, /\[data-video-card="ready"\] \.message-content/);
+});
+
+test('a local player card opens its file on the computer, a remote one has no such action', async () => {
+  const panel = harness();
+  const local = panel.tool({ activityId: 'call-7', status: 'completed', result: done(LOCAL) });
+  local.querySelector('[data-video-action="open-on-computer"]').click();
+  await settle();
+  assert.deepEqual(panel.calls.computer, [LOCAL]);
+  const remote = panel.tool({ activityId: 'call-8', status: 'completed', result: done(REMOTE) });
+  assert.equal(remote.querySelector('[data-video-action="open-on-computer"]'), null);
+  assert.deepEqual([...remote.querySelectorAll('.video-gen-action')].map((button) => button.dataset.videoAction), ['open-tab', 'save']);
 });
