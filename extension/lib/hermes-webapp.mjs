@@ -32,6 +32,7 @@ export const WEBAPP_SIGN_IN_HINT_STORAGE_KEY = 'hermesWebappSignInHintSeen';
 const MAX_ADDRESS_LENGTH = 2048;
 const PROFILE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 const PROBE_TIMEOUT_MS = 3500;
+const CHAT_MOVE_TIMEOUT_MS = 3000;
 
 // Why an address was refused. Callers map these to messages.
 export const WEBAPP_ADDRESS_REASONS = Object.freeze({
@@ -142,6 +143,143 @@ export function resolveWebappTarget(settings = {}) {
     profile,
     loopback: isLoopbackWebappHost(new URL(address.origin).hostname),
   };
+}
+
+const SESSION_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/;
+
+export function webappSessionUrl(target, sessionId = '') {
+  const id = String(sessionId || '').trim();
+  if (!target?.url || !SESSION_ID.test(id)) return target?.url || '';
+  const url = new URL(target.url);
+  url.hash = `/${encodeURIComponent(id)}${target.profile ? `?${new URLSearchParams({ profile: target.profile })}` : ''}`;
+  return url.href;
+}
+
+function onWebappPage(tab, target) {
+  const url = tabUrl(tab);
+  if (!url || url.origin !== target.origin) return false;
+  if (/\/webapp\/(?:launch|window)\/?$/.test(url.pathname)) return false;
+  return !target.basePath || url.pathname === target.basePath || url.pathname.startsWith(`${target.basePath}/`);
+}
+
+function chatRoute(raw) {
+  let url;
+  try {
+    url = new URL(String(raw || ''));
+  } catch {
+    return null;
+  }
+  const hash = url.hash.replace(/^#/, '');
+  const queryAt = hash.indexOf('?');
+  const path = queryAt < 0 ? hash : hash.slice(0, queryAt);
+  let route = path;
+  try {
+    route = decodeURIComponent(path);
+  } catch {
+    route = path;
+  }
+  const profile = new URLSearchParams(queryAt < 0 ? '' : hash.slice(queryAt + 1)).get('profile') || url.searchParams.get('profile') || '';
+  return {
+    origin: url.origin,
+    path: url.pathname.replace(/\/+$/, ''),
+    route: route.replace(/^\/+|\/+$/g, ''),
+    profile: profile.toLowerCase() === 'default' ? '' : profile,
+  };
+}
+
+export function sameWebappChat(current, wanted) {
+  const left = chatRoute(current);
+  const right = chatRoute(wanted);
+  return Boolean(left && right)
+    && left.origin === right.origin
+    && left.path === right.path
+    && left.route === right.route
+    && left.profile === right.profile;
+}
+
+function quietly(run) {
+  try {
+    run();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function followTabToSession(tabsApi, tabId, target, sessionUrl, { timeoutMs = 20_000 } = {}) {
+  if (!Number.isInteger(tabId) || !sessionUrl || sessionUrl === target?.url || typeof tabsApi?.onUpdated?.addListener !== 'function') {
+    return Promise.resolve(false);
+  }
+  return new Promise((resolve) => {
+    let done = false;
+    let timer = null;
+    let listener = null;
+    let gone = null;
+    const finish = (moved) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      quietly(() => tabsApi.onUpdated.removeListener?.(listener));
+      quietly(() => tabsApi.onRemoved?.removeListener?.(gone));
+      resolve(moved);
+    };
+    let moving = false;
+    const arrive = (tab) => {
+      if (done || moving || tab?.status !== 'complete' || !onWebappPage(tab, target)) return;
+      moving = true;
+      if (sameWebappChat(tab.url, sessionUrl)) {
+        finish(true);
+        return;
+      }
+      Promise.resolve()
+        .then(() => tabsApi.update(tabId, { url: sessionUrl }))
+        .then(() => finish(true), () => finish(false));
+    };
+    listener = (updatedId, change = {}, tab = {}) => {
+      if (updatedId !== tabId || change.status !== 'complete') return;
+      arrive({ ...tab, status: 'complete' });
+    };
+    gone = (removedId) => { if (removedId === tabId) finish(false); };
+    timer = setTimeout(() => finish(false), timeoutMs);
+    if (!quietly(() => tabsApi.onUpdated.addListener(listener)) || !quietly(() => tabsApi.onRemoved?.addListener?.(gone))) {
+      finish(false);
+      return;
+    }
+    if (typeof tabsApi.get !== 'function') return;
+    Promise.resolve()
+      .then(() => tabsApi.get(tabId))
+      .then(arrive, () => undefined);
+  });
+}
+
+async function showChatInOpenTab({ tab, target, sessionUrl, tabsApi, timeoutMs = CHAT_MOVE_TIMEOUT_MS }) {
+  if (!sessionUrl || sessionUrl === target.url) return '';
+  if (!onWebappPage(tab, target)) {
+    void followTabToSession(tabsApi, tab.id, target, sessionUrl).catch(() => false);
+    return 'following';
+  }
+  if (sameWebappChat(tab.url, sessionUrl)) return 'shown';
+  let timer = null;
+  const stalled = new Promise((resolve) => {
+    timer = setTimeout(() => resolve('not-moved'), timeoutMs);
+  });
+  const move = Promise.resolve()
+    .then(() => tabsApi.update(tab.id, { url: sessionUrl }))
+    .then(() => 'moved', () => 'not-moved');
+  try {
+    return await Promise.race([move, stalled]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function retargetedTo(target, origin) {
+  if (!origin || origin === target.origin) return target;
+  const url = new URL(target.url);
+  const landed = new URL(origin);
+  url.protocol = landed.protocol;
+  url.host = landed.host;
+  return { ...target, origin: landed.origin, baseUrl: `${landed.origin}${target.basePath || ''}`, url: url.href };
 }
 
 // A match pattern for the permission API. Match patterns take no port.
@@ -350,7 +488,7 @@ async function openTabViaGateway({ tickets, target, tabsApi, opener }) {
   if (!url) return { opened: null, reason: WEBAPP_TICKET_REASONS.INVALID };
   try {
     const tab = await openLaunchTab({ url, origin: minted.origin, tabsApi, opener });
-    return { opened: { status: 'opened', tabId: tab?.id, address: minted.origin, hint: 'signed-in', signedIn: true, via: 'gateway', ...(tab?.quiet ? { quiet: true } : {}) } };
+    return { opened: { status: 'opened', tabId: tab?.id, address: minted.origin, hint: 'signed-in', signedIn: true, via: 'gateway', ...(tab?.quiet ? { quiet: true } : {}) }, origin: minted.origin };
   } catch (error) {
     return { opened: { status: 'open-failed', address: minted.origin, reason: error?.message || String(error) } };
   }
@@ -406,9 +544,17 @@ export async function openHermesWebapp({
   tickets = null,
   opener = null,
   selectedProfile = null,
+  sessionId = '',
+  chatMoveTimeoutMs = CHAT_MOVE_TIMEOUT_MS,
 } = {}) {
   const target = resolveWebappTarget(settings);
   if (!target.ok) return { status: target.reason };
+  const sessionUrl = webappSessionUrl(target, sessionId);
+  const follow = (result, landed = target) => {
+    const landedSessionUrl = webappSessionUrl(landed, sessionId);
+    if (result?.status === 'opened' && landedSessionUrl !== landed.url) void followTabToSession(tabsApi, result.tabId, landed, landedSessionUrl).catch(() => false);
+    return result;
+  };
   if (!(await hostAccess(target, permissionsApi, permissionMode))) {
     return { status: 'permission-denied', address: target.baseUrl };
   }
@@ -427,18 +573,28 @@ export async function openHermesWebapp({
       if (!captured.ok && ['not-signed-in', 'rejected'].includes(captured.reason) && (viaGateway || await credentials.held())) focusIt = false;
     }
     if (focusIt) {
+      let focused = false;
       try {
         await focusWebappTab(existing, { tabsApi, windowsApi });
-        return { status: 'focused', tabId: existing.id, address: target.baseUrl };
+        focused = true;
       } catch {
         /* the tab closed while focusing it: fall through to a fresh one */
+      }
+      if (focused) {
+        const chat = await showChatInOpenTab({ tab: existing, target, sessionUrl, tabsApi, timeoutMs: chatMoveTimeoutMs });
+        return {
+          status: 'focused',
+          tabId: existing.id,
+          address: target.baseUrl,
+          ...(chat ? { chat } : {}),
+        };
       }
     }
   }
   let gatewayReason = '';
   if (viaGateway) {
     const attempt = await openTabViaGateway({ tickets, target, tabsApi, opener });
-    if (attempt.opened) return attempt.opened;
+    if (attempt.opened) return follow(attempt.opened, retargetedTo(target, attempt.origin));
     gatewayReason = attempt.reason;
   }
   if (keepSignedIn) {
@@ -446,7 +602,7 @@ export async function openHermesWebapp({
     if (!opened && !capturedFromTab && (await captureFromTab(credentials, target, null)).ok) {
       opened = await openSignedInTab({ credentials, target, tabsApi, opener });
     }
-    if (opened) return opened;
+    if (opened) return follow(opened);
   }
   const probe = await probeWebapp(target, { fetchImpl });
   const answered = GATEWAY_ANSWERED.has(gatewayReason);
@@ -454,7 +610,7 @@ export async function openHermesWebapp({
     return { status: 'unreachable', address: target.baseUrl, ...(answered ? { routes: 'present' } : {}), ...(gatewayReason ? { webapp: gatewayReason } : {}) };
   }
   try {
-    const tab = await tabsApi.create({ url: target.url, active: true });
+    const tab = await tabsApi.create({ url: sessionUrl || target.url, active: true });
     // A Webapp behind sign-in has an account sign-in, not `hermes webapp`.
     let hint = await takeWebappSignInHint(storageArea, target, { account: gatewayReason === WEBAPP_TICKET_REASONS.NOT_PRIVATE });
     // On this computer the first sign-in is still `hermes webapp`; once it is done the panel keeps it.

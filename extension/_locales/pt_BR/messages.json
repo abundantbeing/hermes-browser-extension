@@ -9319,9 +9319,17 @@
     "message": "Turn on wake word",
     "description": "Runtime interface message wake.turn_on"
   },
+  "runtime_webapp_already_open_title": {
+    "message": "O Hermes Web já está aberto",
+    "description": "Runtime interface message webapp.already_open_title"
+  },
   "runtime_webapp_assist_detail": {
     "message": "Abra o app Hermes Web em uma nova aba.",
     "description": "Runtime interface message webapp.assist_detail"
+  },
+  "runtime_webapp_chat_not_moved": {
+    "message": "Ficou em outro chat. Abra este pela lista de chats do Hermes Web.",
+    "description": "Runtime interface message webapp.chat_not_moved"
   },
   "runtime_webapp_copy_command": {
     "message": "Copiar comando",
