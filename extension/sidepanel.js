@@ -31256,7 +31256,7 @@ async function openPickedAgent(mode) {
       await openAgentRegularSession(profileName);
     }
   } catch (error) {
-    setStatus('error', 'Could not open that agent', error?.message || String(error), { translateDetail: false });
+    setStatus('error', t('agent_menu.open_failed'), error?.message || String(error), { translateTitle: false, translateDetail: false });
   }
 }
 
@@ -31280,7 +31280,7 @@ async function consumePendingAgentPick({ waitMs = 15_000 } = {}) {
   }
   if (superseded()) return;
   if (!row) {
-    setStatus('warn', 'Agent not found', `${pick.profileName} is not on this Hermes connection.`, { translateDetail: false });
+    setStatus('warn', t('agent_menu.not_found'), t('agent_menu.not_found_detail', { name: pick.profileName }), { translateTitle: false, translateDetail: false });
     return;
   }
   if (pick.mode === 'bot') await openBotProfile(row);
