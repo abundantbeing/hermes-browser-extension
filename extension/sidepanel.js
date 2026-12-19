@@ -1153,6 +1153,8 @@ const ROOM_EVENTS_STORAGE_KEY = 'hermesBrowserRoomEvents';
 let currentPanelStyle = applyPanelStyle(document.documentElement, readPanelStyleHint());
 const agentMenuRemoteRosters = new Map();
 let agentMenuSelection = null;
+let agentMenuSearchTimer = 0;
+let agentMenuTriggerSignature = '';
 
 const els = {
   shell: $('.shell'),
@@ -31094,7 +31096,8 @@ async function loadAgentMenuRemoteRosters() {
   await Promise.allSettled(reads);
 }
 
-function agentMenuStateText(state) {
+function agentMenuStateText(state, { filtered = false } = {}) {
+  if (filtered) return t('agent_menu.no_matches');
   if (state === 'loading') return t('agent_menu.loading');
   if (state === 'error') return t('agent_menu.unreachable');
   if (state === 'switch') return t('agent_menu.switch_to_see');
@@ -31117,14 +31120,17 @@ function renderAgentMenu() {
   });
   const activeProfile = String(settings.activeProfile || '');
   const fragments = [];
-  for (const group of groups) {
+  groups.forEach((group, index) => {
     const section = document.createElement('section');
     section.className = 'agent-menu-group';
+    section.setAttribute('role', 'group');
+    section.setAttribute('aria-labelledby', `agentMenuGroup${index}`);
     section.dataset.connectionId = group.id;
     section.dataset.state = group.state;
     const head = document.createElement('header');
     head.className = 'agent-menu-group-head';
     const name = document.createElement('strong');
+    name.id = `agentMenuGroup${index}`;
     name.textContent = group.label;
     head.append(name);
     if (group.active) {
@@ -31138,7 +31144,6 @@ function renderAgentMenu() {
       const row = document.createElement('button');
       row.type = 'button';
       row.className = 'agent-menu-row';
-      row.setAttribute('role', 'listitem');
       row.dataset.profile = agent.profileName;
       if (group.active && agent.profileName === activeProfile) row.classList.add('is-current');
       const face = document.createElement('span');
@@ -31156,7 +31161,7 @@ function renderAgentMenu() {
     if (!group.agents.length) {
       const note = document.createElement('p');
       note.className = 'agent-menu-note';
-      note.textContent = agentMenuStateText(group.state);
+      note.textContent = agentMenuStateText(group.state, { filtered: group.total > 0 });
       section.append(note);
     }
     if (!group.active && (group.state === 'switch' || group.state === 'error')) {
@@ -31171,8 +31176,23 @@ function renderAgentMenu() {
       section.append(swap);
     }
     fragments.push(section);
+  });
+  if (!fragments.length) {
+    const empty = document.createElement('p');
+    empty.className = 'agent-menu-note';
+    empty.setAttribute('role', 'status');
+    empty.textContent = agentMenuStateText('', { filtered: Boolean(String(els.agentMenuSearch?.value || '').trim()) });
+    fragments.push(empty);
   }
   els.agentMenuList.replaceChildren(...fragments);
+}
+
+function scheduleAgentMenuRender(delayMs = 120) {
+  clearTimeout(agentMenuSearchTimer);
+  agentMenuSearchTimer = setTimeout(() => {
+    agentMenuSearchTimer = 0;
+    if (!els.agentMenu?.hidden) renderAgentMenu();
+  }, delayMs);
 }
 
 function showAgentMenuChoice(selection) {
@@ -31218,6 +31238,7 @@ function closeAgentMenu() {
   if (!els.agentMenu) return;
   els.agentMenu.hidden = true;
   hideAgentMenuChoice();
+  clearTimeout(agentMenuSearchTimer);
   els.agentMenuButton?.setAttribute('aria-expanded', 'false');
 }
 
@@ -31348,12 +31369,9 @@ function bindAgentMenuAndPanelStyle() {
   els.agentMenuButton?.addEventListener('animationend', (event) => {
     if (event.animationName === 'hermes-wing-flap') els.agentMenuButton.classList.remove('is-flapping');
   });
-  els.agentMenuCloseButton?.addEventListener('click', closeAgentMenu);
-  els.agentMenuBackButton?.addEventListener('click', () => {
-    hideAgentMenuChoice();
-    els.agentMenuSearch?.focus();
-  });
-  els.agentMenuSearch?.addEventListener('input', renderAgentMenu);
+  els.agentMenuCloseButton?.addEventListener('click', () => closeAgentMenu({ restoreFocus: true }));
+  els.agentMenuBackButton?.addEventListener('click', () => hideAgentMenuChoice({ restoreFocus: true }));
+  els.agentMenuSearch?.addEventListener('input', () => scheduleAgentMenuRender());
   els.agentMenu?.addEventListener('click', (event) => {
     const open = event.target.closest('[data-agent-open]');
     if (open) void openPickedAgent(open.dataset.agentOpen);

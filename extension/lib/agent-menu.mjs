@@ -1,6 +1,9 @@
 export const AGENT_PICK_STORAGE_KEY = 'hermesBrowserAgentPick';
 export const AGENT_OPEN_MODES = Object.freeze(['bot', 'regular']);
 const ROSTER_CACHE_MS = 60_000;
+export const ROSTER_ERROR_BACKOFF_MS = 15_000;
+export const ROSTER_LOADING_STALE_MS = 30_000;
+const UNKNOWN_ROSTER_STATES = new Set(['loading', 'switch', 'error']);
 
 function cleanText(value, limit = 80) {
   return String(value ?? '').trim().slice(0, limit);
@@ -70,7 +73,7 @@ export function agentMenuGroups({
     return { id: entry.id, label, active, state, agents: shown, total: agents.length };
   });
   return groups
-    .filter((group) => !needle || group.agents.length || matches(needle, group.label))
+    .filter((group) => !needle || group.agents.length || UNKNOWN_ROSTER_STATES.has(group.state) || matches(needle, group.label))
     .sort((a, b) => Number(b.active) - Number(a.active));
 }
 
