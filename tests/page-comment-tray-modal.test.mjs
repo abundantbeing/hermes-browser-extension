@@ -8,7 +8,7 @@ import * as annotation from '../extension/lib/page-annotation.mjs';
 import { PAGE_COMMENT_ICON_PATHS } from '../extension/lib/page-annotation-content.mjs';
 import { createI18nRuntime } from '../extension/lib/i18n.mjs';
 import { loadLocaleMessages } from '../extension/lib/i18n-registry.mjs';
-import { createModalLayer } from '../extension/lib/modal-layer.mjs';
+import { createPopoverLayer } from '../extension/lib/modal-layer.mjs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const js = read('extension/sidepanel.js');
@@ -41,7 +41,7 @@ async function harness() {
     annotation,
     PAGE_COMMENT_ICON_PATHS,
     PAGE_COMMENT_MODES: { COMMENT: 'comment' },
-    createModalLayer,
+    createPopoverLayer,
     els: { input: document.getElementById('promptInput'), ...Object.fromEntries(ids.map((id) => [id, document.getElementById(id)])) },
     setStatus: () => {},
     startPageCommentOverlay: async () => {},
@@ -50,7 +50,7 @@ async function harness() {
     syncPageAnnotationPins: async () => {},
   });
   const names = [
-    'pageCommentIcon', 'pageCommentIconButton', 'pageCommentReadyPins', 'pageCommentTrayModal', 'openPageCommentTray',
+    'pageCommentIcon', 'pageCommentIconButton', 'pageCommentReadyPins', 'pageCommentTrayPopover', 'openPageCommentTray',
     'closePageCommentTray', 'renderPageCommentTray', 'renderPageCommentTrayInNewLanguage', 'renderPageCommentTrayRow', 'commitPageCommentStack',
   ];
   const lib = Object.keys(annotation).map((name) => `const ${name} = annotation.${name};`).join('\n');
@@ -73,27 +73,37 @@ function keydown(window, target, init) {
   return event;
 }
 
-test('the tray opened from its button is modal: Tab stays inside and Escape from anywhere closes it', async () => {
+test('the tray opened from its button is a non-modal popover: the panel stays reachable and Escape closes it', async () => {
   const { window, document, els, api } = await harness();
   api.openPageCommentTray({ focus: true });
   assert.equal(els.pageCommentTray.getAttribute('role'), 'dialog');
-  assert.equal(els.pageCommentTray.getAttribute('aria-modal'), 'true');
+  assert.equal(els.pageCommentTray.getAttribute('aria-modal'), 'false', 'the tray does not claim to be modal');
   assert.ok(els.pageCommentTray.contains(document.activeElement), 'focus moves into the tray');
+  for (const element of document.querySelectorAll('body *')) {
+    assert.equal(element.hasAttribute('inert'), false, 'nothing behind the tray is put out of reach');
+  }
   els.pageCommentTraySend.focus();
-  assert.equal(keydown(window, els.pageCommentTraySend, { key: 'Tab' }).defaultPrevented, true);
-  assert.ok(els.pageCommentTray.contains(document.activeElement), 'Tab from the last control wraps inside the tray');
+  assert.equal(keydown(window, els.pageCommentTraySend, { key: 'Tab' }).defaultPrevented, false, 'Tab is not trapped in the tray');
   els.input.focus();
-  keydown(window, els.input, { key: 'Tab' });
-  assert.ok(els.pageCommentTray.contains(document.activeElement), 'Tab from the composer comes back into the tray');
-  els.input.focus();
+  assert.equal(keydown(window, els.input, { key: 'Tab' }).defaultPrevented, false, 'Tab from the composer is left alone');
+  assert.equal(document.activeElement, els.input);
   const escape = keydown(window, els.input, { key: 'Escape' });
   assert.equal(escape.defaultPrevented, true);
-  assert.equal(els.pageCommentTray.hidden, true, 'Escape closes the tray with focus outside it');
-  assert.equal(document.activeElement, els.attachMenuButton, 'focus goes back to the + button');
+  assert.equal(els.pageCommentTray.hidden, true, 'Escape closes the open tray');
+  assert.equal(document.activeElement, els.input, 'focus stays in the composer the person moved to');
   assert.equal(api.layer().isOpen, false);
 });
 
-test('a press outside the modal tray closes it; a press on its own button is left to the button', async () => {
+test('Escape with focus inside the tray closes it and sends focus back to the + button', async () => {
+  const { window, document, els, api } = await harness();
+  api.openPageCommentTray({ focus: true });
+  els.pageCommentTraySend.focus();
+  keydown(window, els.pageCommentTraySend, { key: 'Escape' });
+  assert.equal(els.pageCommentTray.hidden, true);
+  assert.equal(document.activeElement, els.attachMenuButton);
+});
+
+test('a press outside the tray closes it; a press on its own button is left to the button', async () => {
   const { window, els, api } = await harness();
   const press = (target) => target.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, cancelable: true }));
   api.openPageCommentTray({ focus: true });
@@ -114,7 +124,8 @@ test('the tray that pops up when a comment lands on the page does not claim to b
   assert.equal(document.activeElement, els.input, 'focus stays where the person was typing');
   api.openPageCommentTray({ focus: true });
   api.openPageCommentTray();
-  assert.equal(els.pageCommentTray.getAttribute('aria-modal'), 'true', 'a later comment does not undo a modal tray');
+  assert.equal(api.layer().isOpen, true, 'a later comment keeps the tray opened from its button dismissable');
+  assert.equal(els.pageCommentTray.getAttribute('aria-modal'), 'false');
 });
 
 test('Escape while editing a comment cancels the edit and keeps the tray open', async () => {

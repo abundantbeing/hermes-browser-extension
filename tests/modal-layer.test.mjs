@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 
-import { createModalLayer, makeOutsideInert } from '../extension/lib/modal-layer.mjs';
+import { createModalLayer, createPopoverLayer, makeOutsideInert } from '../extension/lib/modal-layer.mjs';
 import { focusableInDialog } from '../extension/lib/panel-style.mjs';
 
 function page() {
@@ -89,13 +89,12 @@ test('an open layer is modal: Tab stays inside, Escape from anywhere closes it, 
   assert.deepEqual(closed, ['escape'], 'a closed layer no longer listens');
 });
 
-test('a layer that leaves the background reachable closes on a press outside, but not on its own toggle', () => {
+test('a modal layer closes on a press outside, but not on its own toggle', () => {
   const { window, $ } = page();
   const outside = [];
-  const layer = createModalLayer({ dialog: $('sheet'), keep: () => [$('toggle')], inertOutside: false, onOutsidePointer: () => outside.push('outside') });
+  const layer = createModalLayer({ dialog: $('sheet'), keep: () => [$('toggle')], onOutsidePointer: () => outside.push('outside') });
   $('sheet').hidden = false;
   layer.open();
-  assert.equal($('composer').hasAttribute('inert'), false);
   const press = (target) => target.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, cancelable: true }));
   press($('first'));
   press($('toggle'));
@@ -105,4 +104,46 @@ test('a layer that leaves the background reachable closes on a press outside, bu
   layer.close();
   press($('input'));
   assert.deepEqual(outside, ['outside']);
+});
+
+test('a popover layer is honest about being non-modal: nothing goes inert, Tab is free, Escape and outside presses dismiss it', () => {
+  const { window, document, $ } = page();
+  const escapes = [];
+  const outside = [];
+  const layer = createPopoverLayer({
+    popover: $('sheet'),
+    keep: () => [$('toggle')],
+    onEscape: ({ focusInside }) => escapes.push(focusInside),
+    onOutsidePointer: () => outside.push('outside'),
+  });
+  $('sheet').hidden = false;
+  layer.open();
+  assert.equal(layer.isOpen, true);
+  assert.equal($('sheet').getAttribute('aria-modal'), 'false');
+  for (const element of document.querySelectorAll('body *')) {
+    if (element.id === 'already') continue;
+    assert.equal(element.hasAttribute('inert'), false, `${element.id || element.tagName} stays reachable`);
+  }
+  const key = (target, init) => {
+    const event = new window.KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });
+    target.dispatchEvent(event);
+    return event;
+  };
+  $('last').focus();
+  assert.equal(key($('last'), { key: 'Tab' }).defaultPrevented, false, 'Tab is not trapped');
+  $('input').focus();
+  assert.equal(key($('input'), { key: 'Escape' }).defaultPrevented, true);
+  $('first').focus();
+  key($('first'), { key: 'Escape' });
+  assert.deepEqual(escapes, [false, true], 'Escape says whether focus was inside the popover');
+  const press = (target) => target.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, cancelable: true }));
+  press($('first'));
+  press($('toggle'));
+  press($('input'));
+  assert.deepEqual(outside, ['outside']);
+  layer.close();
+  key(document.body, { key: 'Escape' });
+  press($('input'));
+  assert.deepEqual(escapes, [false, true]);
+  assert.deepEqual(outside, ['outside'], 'a closed popover no longer listens');
 });
