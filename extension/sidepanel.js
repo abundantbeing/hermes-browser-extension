@@ -21630,6 +21630,7 @@ async function hydrateSessionMediaInElement(element) {
       return;
     }
     if (kind === 'video' && plan.transport === 'dashboard-stream') {
+      if (videoCardPlaysSource(node, filePath)) return;
       // A <video> cannot send the session header, so the file is read with it
       // and played from a blob URL that never carries the token.
       const streamUrl = await fetchDashboardFileStreamObjectUrl({ baseUrl, filePath, token });
