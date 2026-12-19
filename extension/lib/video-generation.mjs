@@ -105,6 +105,27 @@ export function videoReferencesInText(text = '') {
   return found;
 }
 
+async function readCappedVideoBody(response, maxBytes, type) {
+  const reader = response.body?.getReader?.();
+  if (!reader) {
+    const blob = await response.blob();
+    return blob && blob.size > 0 && blob.size <= maxBytes ? blob : null;
+  }
+  const chunks = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value?.byteLength || 0;
+    if (total > maxBytes) {
+      await Promise.resolve(reader.cancel?.()).catch(() => {});
+      return null;
+    }
+    if (value) chunks.push(value);
+  }
+  return total > 0 ? new Blob(chunks, { type: type || 'video/mp4' }) : null;
+}
+
 export async function fetchRemoteVideoObjectUrl(url = '', {
   fetchFn = globalThis.fetch?.bind(globalThis),
   createObjectUrl = (blob) => globalThis.URL?.createObjectURL?.(blob),
@@ -120,16 +141,19 @@ export async function fetchRemoteVideoObjectUrl(url = '', {
       method: 'GET',
       credentials: 'omit',
       cache: 'no-store',
+      redirect: 'follow',
       referrerPolicy: 'no-referrer',
       signal: controller?.signal,
     });
     if (!response?.ok) return '';
+    const landed = String(response.url || address);
+    if (!/^https:\/\//i.test(landed) || !remoteVideoHost(landed)) return '';
     const type = String(response.headers?.get?.('content-type') || '').toLowerCase();
     if (type && !/^(video\/|application\/octet-stream|binary\/octet-stream)/.test(type)) return '';
     const declared = Number(response.headers?.get?.('content-length') || 0);
     if (declared > maxBytes) return '';
-    const blob = await response.blob();
-    if (!blob || !(blob.size > 0) || blob.size > maxBytes) return '';
+    const blob = await readCappedVideoBody(response, maxBytes, type);
+    if (!blob) return '';
     const objectUrl = String(createObjectUrl(blob) || '');
     return objectUrl.startsWith('blob:') ? objectUrl : '';
   } catch {
