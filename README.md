@@ -347,14 +347,14 @@ Make sure you loaded `dist/`, not the repo root. The selected folder must contai
 
 ### Chrome still shows an older version after updating
 
-The browser is still using an old unpacked folder or an unpacked extension card that was not reloaded. For v0.5.0, the source manifest, built `dist/` manifest, and release archive should all contain `manifest.json` version `0.5.0`.
+The browser is still using an old unpacked folder or an unpacked extension card that was not reloaded. The card on the extensions page should show the same version as the `manifest.json` inside the folder you loaded, whether that folder is an extracted release or your own `dist/`.
 
 Fix:
 
-1. Extract/download the v0.5.0 release or run `npm run build` locally.
+1. Extract/download the release you want, or run `npm run build` locally.
 2. Open `chrome://extensions` or `edge://extensions`.
 3. On the Hermes Browser Extension card, click **Reload**.
-4. If it still shows an older version, click **Remove**, then **Load unpacked** again and select the fresh v0.5.0 `dist/` folder.
+4. If it still shows an older version, click **Remove**, then **Load unpacked** again and select that fresh folder. Removing the card deletes its saved connections and settings, so try **Reload** first.
 5. Click **service worker** / **Inspect views** only for debugging; it is not the version source.
 
 ### Skills or profiles do not load
