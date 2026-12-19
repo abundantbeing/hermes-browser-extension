@@ -377,6 +377,9 @@ export function createEffortCanvas({ documentRef = globalThis.document, kind = '
   let waiting = 0;
   let last = 0;
   let themeObserver = null;
+  let sizeObserver = null;
+  let shown = true;
+  let measured = false;
 
   const readPalette = () => {
     const probe = (name, fallback) => {
@@ -388,6 +391,9 @@ export function createEffortCanvas({ documentRef = globalThis.document, kind = '
   };
   const size = () => {
     const rect = canvas.getBoundingClientRect?.() || { width: 0, height: 0 };
+    const laidOut = rect.width > 0 && rect.height > 0;
+    if (!laidOut && measured) return;
+    measured = laidOut;
     const width = Math.max(10, Math.round((rect.width || 240) / PX));
     const height = Math.max(8, Math.round((rect.height || 44) / PX));
     if (canvas.width !== width) canvas.width = width;
@@ -404,13 +410,19 @@ export function createEffortCanvas({ documentRef = globalThis.document, kind = '
     drawEffortFrame(image.data, canvas.width, canvas.height, { ...motion, palette });
     context.putImageData(image, 0, 0);
   };
-  const stop = () => {
+  const pause = () => {
     if (frame) view.cancelAnimationFrame?.(frame);
-    if (waiting) view.cancelAnimationFrame?.(waiting);
     frame = 0;
+  };
+  const stop = () => {
+    pause();
+    if (waiting) view.cancelAnimationFrame?.(waiting);
     waiting = 0;
     themeObserver?.disconnect();
     themeObserver = null;
+    sizeObserver?.disconnect();
+    sizeObserver = null;
+    shown = true;
   };
   const tick = (time) => {
     frame = 0;
@@ -418,6 +430,7 @@ export function createEffortCanvas({ documentRef = globalThis.document, kind = '
       stop();
       return;
     }
+    if (!shown) return;
     const dt = Math.min(0.05, (time - (last || time)) / 1000);
     last = time;
     motion.still = isStill();
@@ -425,18 +438,35 @@ export function createEffortCanvas({ documentRef = globalThis.document, kind = '
     if (!doc.hidden) paint();
     if (!motion.still) frame = view.requestAnimationFrame?.(tick) || 0;
   };
+  const watch = () => {
+    if (!themeObserver && typeof view.MutationObserver === 'function') {
+      themeObserver = new view.MutationObserver(() => { readPalette(); if (motion.still && shown) paint(); });
+      themeObserver.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-hermes-theme', 'data-hermes-mode', 'style', 'class'] });
+    }
+    if (!sizeObserver && typeof view.ResizeObserver === 'function') {
+      sizeObserver = new view.ResizeObserver((entries) => {
+        const box = entries[entries.length - 1]?.contentRect;
+        shown = Boolean(box && box.width > 0 && box.height > 0);
+        if (!shown) {
+          pause();
+          return;
+        }
+        size();
+        if (!frame) start();
+      });
+      sizeObserver.observe(canvas);
+    }
+  };
   const start = () => {
     if (!canvas.isConnected) {
       if (!waiting) waiting = view.requestAnimationFrame?.(() => { waiting = 0; if (canvas.isConnected) start(); }) || 0;
       return;
     }
-    if (frame) return;
-    if (!themeObserver && typeof view.MutationObserver === 'function') {
-      themeObserver = new view.MutationObserver(() => { readPalette(); if (motion.still) paint(); });
-      themeObserver.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-hermes-theme', 'data-hermes-mode', 'style', 'class'] });
-    }
-    readPalette();
+    watch();
+    if (!shown) return;
     size();
+    if (frame) return;
+    readPalette();
     last = 0;
     motion.still = isStill();
     if (motion.still) {
@@ -460,7 +490,7 @@ export function createEffortCanvas({ documentRef = globalThis.document, kind = '
       if (commit) motion = kickEffortMotion(motion, headPoint());
       if (motion.still && canvas.isConnected) {
         motion = stepEffortMotion(motion, 0);
-        paint();
+        if (shown) paint();
       } else {
         start();
       }
