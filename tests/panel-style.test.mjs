@@ -58,11 +58,11 @@ test('the intro shows once, only on the new look, and never during first-run onb
 
 test('saving a style also records that the intro was answered', async () => {
   const area = memoryArea();
-  assert.deepEqual(await readPanelStylePreferences(area), { style: 'new', introSeen: false });
+  assert.deepEqual(await readPanelStylePreferences(area), { style: 'new', introSeen: false, existingUser: false, loaded: true });
   await savePanelStyle(area, 'classic');
   assert.deepEqual(area.data, { [PANEL_STYLE_STORAGE_KEY]: 'classic', [NEW_LOOK_INTRO_STORAGE_KEY]: true });
-  assert.deepEqual(await readPanelStylePreferences(area), { style: 'classic', introSeen: true });
-  assert.deepEqual(await readPanelStylePreferences({ get() { throw new Error('gone'); } }), { style: 'new', introSeen: false });
+  assert.deepEqual(await readPanelStylePreferences(area), { style: 'classic', introSeen: true, existingUser: false, loaded: true });
+  assert.deepEqual(await readPanelStylePreferences({ get() { throw new Error('gone'); } }), { style: 'new', introSeen: false, existingUser: false, loaded: false });
 });
 
 test('the page starts in the new look and Settings offers both styles', () => {
