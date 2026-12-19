@@ -196,6 +196,15 @@ test('a file the dashboard cannot read disables every action and says why', () =
   assert.match(artifactFailureNotice(''), /could not read this file/);
 });
 
+test('a capped read that stops early gives a plain notice, not its reason code', () => {
+  for (const reason of ['file-too-large', 'stream-unavailable']) {
+    const notice = artifactFailureNotice(reason);
+    assert.ok(!notice.includes(reason), notice);
+    assert.match(notice, /Its actions are disabled/);
+  }
+  assert.match(artifactFailureNotice('file-too-large'), /too large to preview/);
+});
+
 // ---------------------------------------------------------------------------
 // 2. file-name extraction
 // ---------------------------------------------------------------------------
