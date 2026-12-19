@@ -21876,11 +21876,12 @@ function filePreviewLabels() {
   };
 }
 
-async function loadArtifactPreviewBytes(plan) {
+async function loadArtifactPreviewBytes(plan, { signal } = {}) {
   const { baseUrl, token } = artifactDashboardContext.baseUrl
     ? artifactDashboardContext
     : await resolveArtifactDashboardContext();
-  const result = await resolveArtifactFileSource(plan.source, { baseUrl, token, withUrl: false });
+  if (signal?.aborted) throw new Error(artifactFailureNotice('aborted'));
+  const result = await resolveArtifactFileSource(plan.source, { baseUrl, token, withUrl: false, signal });
   if (!result.ok) throw new Error(artifactFailureNotice(result.reason));
   return { blob: result.blob };
 }

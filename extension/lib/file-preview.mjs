@@ -262,6 +262,7 @@ export function createFilePreview({
   root.append(head, body);
 
   let closed = false;
+  const loading = typeof globalThis.AbortController === 'function' ? new globalThis.AbortController() : null;
   let releaseBackground = null;
   const holdBackground = () => {
     if (!closed && !releaseBackground && root.isConnected) releaseBackground = inertBackground(root, doc);
@@ -294,6 +295,7 @@ export function createFilePreview({
   const closePreview = () => {
     if (closed) return;
     closed = true;
+    loading?.abort();
     doc.removeEventListener('keydown', onKeydown, true);
     root.remove();
     releaseBackground?.();
@@ -413,7 +415,7 @@ export function createFilePreview({
       return root.dataset.previewState;
     }
     try {
-      const result = await load(plan);
+      const result = await load(plan, { signal: loading?.signal });
       if (closed) return 'closed';
       if (!result?.blob) throw new Error(result?.message || text.failed);
       await renderBlob(result.blob);
@@ -421,7 +423,7 @@ export function createFilePreview({
     } catch (error) {
       if (!closed) showMessage(String(error?.message || '') || text.failed, 'failed');
     }
-    return root.dataset.previewState;
+    return closed ? 'closed' : root.dataset.previewState;
   })();
 
   return {
