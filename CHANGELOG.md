@@ -10,6 +10,8 @@
 
 ### Changed
 
+- **Bot Mode is always on.** Every agent on your Hermes has its own Bot Chat beside its regular sessions, so the roster button is always in the header and Settings > Agents & Bot Mode no longer has an Enable Bot Mode switch. Roster density, animated avatars and cron jobs stay there.
+
 - **The Hermes Control state in Settings reads as a status, not a switch.** The state (OFF, READY, UNAVAILABLE) sat in a bordered pill in the card header that looked like a toggle but did nothing when pressed. It is now a flat readout with a STATUS caption, and **Enable control** stays the one bordered action. In all 21 languages.
 
 - **Background task tabs belong to the chat that first uses them.** Turning on Background task tabs used to let every chat of that Hermes profile, including messaging-app chats, open and drive task tabs. The grant now goes to the first chat that uses it after you turn it on; any other chat is refused with `grant_other_chat` and opens nothing. Settings shows that the option is in use by a chat. When that chat ends (closed, reset with /new, deleted or archived), the Hermes plugin tells the extension, which releases that chat's tabs and turns the option off, so the next chat needs you to turn it on again. A browser that is offline when the chat ends hears it when it connects again, even after a gateway restart, and a gateway restart does not end the chat. Turning it off and on hands it to the next chat that uses it. A chat continued through context compression keeps its grant. Needs the plugin from this release for the end-of-chat signal.
