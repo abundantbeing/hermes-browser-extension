@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import vm from 'node:vm';
 
 const read = (file) => readFileSync(new URL(`../extension/${file}`, import.meta.url), 'utf8');
 
@@ -28,4 +29,27 @@ test('the Assist chooser opens Hermes Web through the background and handles eve
   assert.match(background, /permissionMode: 'contains'/);
   const handler = background.slice(background.indexOf('async function queueOpenSessionRequest'), background.indexOf('async function configureInstalledSurfaces'));
   assert.doesNotMatch(handler, /app\.html/);
+});
+
+test('the Assist chooser opens the retained session itself in Hermes Web', async () => {
+  const background = read('background.js');
+  const start = background.indexOf('async function queueOpenSessionRequest');
+  const source = background.slice(start, background.indexOf('\n}\n', start) + 2);
+  const calls = [];
+  const scope = {
+    browserApi: {
+      storage: { local: { get: async () => ({ hermesBrowserSettings: { connectionMode: 'local', activeProfile: 'work' } }) } },
+      tabs: {}, windows: {}, permissions: {},
+    },
+    openHermesWebapp: async (options) => { calls.push(options); return { status: 'opened', hint: '' }; },
+    webappCredentials: null,
+    webappGatewayTickets: null,
+    hermesWebOpener: null,
+  };
+  const queueOpenSessionRequest = vm.runInNewContext(`(${source})`, scope);
+  const answer = await queueOpenSessionRequest({ sessionId: '20261218_101500_ab12cd', surface: 'web' }, {});
+  assert.equal(answer.ok, true);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].sessionId, '20261218_101500_ab12cd');
+  assert.equal(calls[0].permissionMode, 'contains');
 });
