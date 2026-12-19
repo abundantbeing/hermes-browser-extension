@@ -9,23 +9,28 @@ test('video generation gets its own card before image handling sees the event', 
   const start = sidepanel.indexOf('function setToolActivity(');
   const body = sidepanel.slice(start, sidepanel.indexOf('\n}\n', start));
   assert.ok(body.indexOf('isVideoGenerationTool(activity.rawName)') < body.indexOf("/image_generate/i.test(activity.rawName || '')"));
-  assert.match(body, /if \(!activity\) \{\s*dropRunningVideoPlaceholders\(node\);/);
+  assert.match(body, /if \(!activity\) \{\s*dropRunningVideoPlaceholders\(node, \{ keepAwaiting: !settle \}\);/);
 });
 
 test('the video card never reuses the image card class, so image reveals cannot claim it', () => {
-  assert.match(sidepanel, /root\.className = `video-gen-placeholder video-gen-placeholder-\$\{shape\}`;/);
+  assert.match(sidepanel, /root\.className = `video-gen-card video-gen-placeholder video-gen-placeholder-\$\{shape\}`;/);
   assert.match(sidepanel, /querySelectorAll\?\.\('\.message-tool-activity \.image-gen-placeholder'\)/);
   assert.doesNotMatch(sidepanel, /className = `image-gen-placeholder video/);
 });
 
-test('a finished video becomes a file card and a link opens in a tab', () => {
-  assert.match(sidepanel, /holder\.innerHTML = artifactFileChipMarkup\(outcome\.video\);/);
-  assert.match(sidepanel, /void hydrateArtifactFileCards\(card\.parentElement, \{ scanText: false \}\);/);
-  assert.match(sidepanel, /open\.addEventListener\('click', \(\) => openGeneratedVideoLink\(outcome\.video\)\);/);
+test('the end of a live turn finishes a waiting video card from the reply before it drops running cards', () => {
+  const start = sidepanel.indexOf('  const flush = async (content = pending');
+  const body = sidepanel.slice(start, sidepanel.indexOf('\n  };\n', start));
+  assert.ok(body.indexOf('settleAwaitingVideoCards(node, pending);') > 0);
+  assert.ok(body.indexOf('settleAwaitingVideoCards(node, pending);') < body.indexOf('setToolActivity(node, null);'));
 });
 
-test('the film strip holds still for reduced motion', () => {
-  assert.match(css, /\.video-gen-strip::before,\s*\.video-gen-strip::after \{ animation: none; \}/);
+test('a reply with a finished video card hides its own inline copy of the video', () => {
+  assert.match(css, /\[data-video-card="ready"\] \.message-content :is\(\.session-media\[data-session-media="video"\], video\.session-media-player\) \{\s*display: none;/);
+});
+
+test('the film strip and the loading line hold still for reduced motion', () => {
+  assert.match(css, /\.video-gen-strip::before,\s*\.video-gen-strip::after,\s*\.video-gen-card-ready\[data-playback="loading"\] \.video-gen-frame::after \{ animation: none; \}/);
 });
 
 test('a live turn hands a video generation to the bubble, not only to the tool list', () => {
@@ -40,4 +45,32 @@ test('a transcript render gives each reply the finished videos history holds for
   assert.ok(start > 0);
   const body = sidepanel.slice(start, sidepanel.indexOf('\n  }\n', start));
   assert.match(body, /if \(added\?\.node\) for \(const video of finishedVideos\.get\(message\) \|\| \[\]\) setVideoGenerationActivity\(added\.node, video\);/);
+});
+
+test('after a REST turn the stored rows fill a video card that waited for its result, even when the reply has reasoning', async () => {
+  const { default: vm } = await import('node:vm');
+  const { finishedVideosByReply } = await import('../extension/lib/video-generation.mjs');
+  const start = sidepanel.indexOf('async function showStoredTurnReasoning(');
+  const code = sidepanel.slice(start, sidepanel.indexOf('\n}\n', start) + 2);
+  const placed = [];
+  const rows = [
+    { role: 'user', content: 'make a clip' },
+    { role: 'assistant', content: '', tool_calls: [{ id: 'call-1', function: { name: 'video_generate' } }] },
+    { role: 'tool', tool_call_id: 'call-1', content: '{"success": true, "video": "/home/example/atlas.mp4"}' },
+    { role: 'assistant', content: 'Here it is.', reasoning: 'stored' },
+  ];
+  const context = vm.createContext({
+    settings: { sessionId: 'chat-1' },
+    fetchSessionMessagesQuietly: async () => ({ messages: rows }),
+    finishedVideosByReply,
+    setVideoGenerationActivity: (node, video) => placed.push([node.id, video.activityId, video.result]),
+    storedTurnSummaries: () => new Map(),
+    renderMessageReasoning: () => {},
+    trimAndSaveMessages: async () => {},
+  });
+  vm.runInContext(`${code}\nglobalThis.run = showStoredTurnReasoning;`, context);
+  await context.run({ sessionId: 'chat-1', reply: { content: 'Here it is.', reasoning: 'live' }, node: { id: 'bubble', isConnected: true } });
+  assert.deepEqual(placed, [['bubble', 'call-1', rows[2].content]]);
+  const call = sidepanel.slice(sidepanel.indexOf('const turnReasoning = streamView.reasoningText;'));
+  assert.match(call, /if \(!dashboardTransport && \(!turnReasoning \|\| hasAwaitingVideoCards\(streamView\.node\)\)\) \{\s*void showStoredTurnReasoning/);
 });
