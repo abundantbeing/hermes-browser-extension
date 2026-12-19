@@ -22956,10 +22956,6 @@ function showVideoCardFallback(card, outcome) {
 async function attachVideoCardSource(card, outcome) {
   const player = card.querySelector('video.video-gen-player');
   if (!player) return;
-  if (card._videoUrl && card._videoSource === outcome.video) {
-    player.src = card._videoUrl;
-    return;
-  }
   const loading = (card._videoLoading = loadGeneratedVideoSource(outcome).catch(() => ({ url: '', kind: '' })));
   const { url, kind } = await loading;
   if (card._videoLoading !== loading || card.dataset.videoSource !== outcome.video) {
@@ -22974,7 +22970,6 @@ async function attachVideoCardSource(card, outcome) {
   }
   card._videoUrl = url;
   card._videoUrlKind = kind;
-  card._videoSource = outcome.video;
   if (kind === 'local') attachDashboardStreamBlob(url, player);
   player.addEventListener('error', () => {
     if (player.src !== url) return;
@@ -22987,6 +22982,7 @@ async function attachVideoCardSource(card, outcome) {
 
 function paintFinishedVideoCard(card, outcome) {
   stopVideoCardMotion(card);
+  releaseVideoCardSource(card);
   const shape = videoAspectClass(outcome.aspectRatio || card.dataset.aspectRatio);
   card.className = `video-gen-card video-gen-card-ready video-gen-card-${shape}`;
   card.dataset.videoState = 'ready';
