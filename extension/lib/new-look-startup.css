@@ -161,17 +161,16 @@ html:not([data-panel-style="new"]) .loading-style-setting { display: none; }
   border: 2px dashed rgba(var(--hermes-accent-rgb, var(--hermes-ink-rgb)), 0.7);
   border-radius: 8px;
 }
-.loading-style-swatch i { display: block; background: var(--hermes-ink); }
+.loading-style-swatch i { position: absolute; top: 50%; left: 50%; display: block; margin: 0; translate: -50% -50%; background: var(--hermes-ink); }
 .loading-style-swatch-logo i {
-  width: 30px;
-  height: 39px;
+  width: 36px;
+  height: 47px;
   -webkit-mask: url("../assets/img/hermes-extension-icon-solid.png") center / contain no-repeat;
   mask: url("../assets/img/hermes-extension-icon-solid.png") center / contain no-repeat;
 }
 .loading-style-swatch-wing i {
-  position: relative;
-  width: 72px;
-  height: 32px;
+  width: 76px;
+  height: 34px;
   background: none;
 }
 .loading-style-swatch-wing i::before,
