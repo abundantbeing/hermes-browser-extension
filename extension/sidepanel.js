@@ -3475,6 +3475,18 @@ async function trackInstantSave(pane, work) {
   }
 }
 
+let settingsRuntimeCardsCache = null;
+
+function settingsRuntimeCards() {
+  if (!settingsRuntimeCardsCache) {
+    settingsRuntimeCardsCache = {
+      toggles: [...document.querySelectorAll('[data-runtime-toggle]')],
+      efforts: [...document.querySelectorAll('[data-runtime-effort]')],
+    };
+  }
+  return settingsRuntimeCardsCache;
+}
+
 function renderSettingsModelSummary() {
   const nameEl = document.getElementById('settingsCurrentModel');
   if (!nameEl) return;
@@ -3496,13 +3508,18 @@ function renderSettingsModelSummary() {
   const runtimeModel = currentSelectedModel();
   const effort = reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), runtimeModel);
   const offersPersistent = modelOffersPersistentReasoning(runtimeModel);
-  for (const toggle of document.querySelectorAll('[data-runtime-toggle]')) {
+  const runtimeCards = settingsRuntimeCards();
+  for (const toggle of runtimeCards.toggles) {
     toggle.setAttribute('aria-checked', String(toggle.dataset.runtimeToggle === 'fast' ? fast : thinking));
   }
-  for (const card of document.querySelectorAll('[data-runtime-effort]')) {
+  let lastVisibleEffortCard = null;
+  for (const card of runtimeCards.efforts) {
     if (card.dataset.runtimeEffort === 'persistent') card.hidden = !offersPersistent;
     card.setAttribute('aria-checked', String(card.dataset.runtimeEffort === effort));
+    card.classList.remove('models-effort-last');
+    if (!card.hidden) lastVisibleEffortCard = card;
   }
+  lastVisibleEffortCard?.classList.add('models-effort-last');
   const countEl = document.getElementById('settingsModelCatalogCount');
   if (countEl) countEl.textContent = t('settings.models.catalog_count', { count: availableModels.filter(isModelRuntimeSelectable).length });
 }

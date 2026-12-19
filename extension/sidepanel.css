@@ -11018,7 +11018,7 @@ html[dir="rtl"] .settings-pane-back svg { transform: scaleX(-1); }
   text-transform: uppercase;
 }
 .models-effort-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.models-effort-grid > .runtime-effort:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden])) { grid-column: 1 / -1; }
+.models-effort-grid > .runtime-effort.models-effort-last { grid-column: 1 / -1; }
 @media (max-width: 280px) { .models-effort-grid { grid-template-columns: minmax(0, 1fr); } }
 .settings-dialog .runtime-toggle,
 .settings-dialog .runtime-effort { text-align: start; text-transform: none; letter-spacing: 0; color: var(--hermes-ink); }
