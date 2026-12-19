@@ -7,6 +7,7 @@ import { parseHTML } from 'linkedom';
 import * as annotation from '../extension/lib/page-annotation.mjs';
 import { PAGE_ANNOTATION_MESSAGES, PAGE_COMMENT_ICON_PATHS, PAGE_COMMENT_MODES } from '../extension/lib/page-annotation-content.mjs';
 import english from '../extension/lib/locales/en.mjs';
+import { createModalLayer } from '../extension/lib/modal-layer.mjs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const js = read('extension/sidepanel.js');
@@ -83,11 +84,12 @@ function panelHarness({ inject = true, chatOnly = false, response = { ok: true, 
     viewedSessionIsRunning: () => false,
     askHermes: async (...args) => { asked.push(args); return true; },
     renderQueueNotice: () => {},
+    createModalLayer,
   };
   context.globalThis = context;
   vm.createContext(context);
   const names = [
-    'pageCommentOverlayStrings', 'pageCommentIcon', 'pageCommentIconButton', 'pageCommentReadyPins', 'openPageCommentTray',
+    'pageCommentOverlayStrings', 'pageCommentIcon', 'pageCommentIconButton', 'pageCommentReadyPins', 'pageCommentTrayModal', 'openPageCommentTray',
     'closePageCommentTray', 'renderPageCommentTray', 'renderPageCommentTrayRow', 'commitPageCommentStack', 'focusPageCommentOnPage',
     'clearAllPageComments', 'pageCommentConsentRefusal', 'startPageCommentOverlay', 'enqueuePageCommentPinEvent',
     'capturePageCommentImage', 'handlePageCommentPinEvent', 'sendPageComments', 'syncPageAnnotationPins',
@@ -102,6 +104,7 @@ function panelHarness({ inject = true, chatOnly = false, response = { ok: true, 
     'let pageCommentCaptureQueue = Promise.resolve();',
     'let pageCommentSendIds = null;',
     "let pageCommentEditingId = '';",
+    'let pageCommentTrayLayer = null;',
     constSource('PAGE_COMMENT_OVERLAY_STRING_KEYS'),
     ...names.map(functionSource),
     "for (const id of ['attachMenuButton', 'attachMenu', 'pageCommentTrayButton', 'pageCommentTray', 'pageCommentTrayList', 'pageCommentTraySend', 'pageCommentTrayClear']) els[id] = document.getElementById(id);",

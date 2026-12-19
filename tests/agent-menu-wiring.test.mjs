@@ -68,13 +68,14 @@ test('the tools that sat under the composer now live in the + menu with a label 
   for (const [id, key] of [
     ['botModeThreadsButton', 'attach_tools.threads'],
     ['botModeNewThreadButton', 'attach_tools.new_thread'],
-    ['pageCommentTrayButton', 'ui.page.comments'],
+    ['pageCommentTrayButton', null],
     ['commandMenuButton', 'attach_tools.commands'],
     ['browserControlMenuButton', 'attach_tools.hermes_control'],
   ]) {
     const button = attachMenu.match(new RegExp(`<button id="${id}"[\\s\\S]*?</button>`))?.[0] || '';
     assert.ok(button, `${id} is in the + menu`);
-    assert.match(button, new RegExp(`class="attach-tool-label" data-i18n="${key.replace('.', '\\.')}"`), `${id} has a visible label`);
+    const marker = key ? `data-i18n="${key.replace('.', '\\.')}"` : 'data-i18n-runtime>';
+    assert.match(button, new RegExp(`class="attach-tool-label" ${marker}`), `${id} has a visible label`);
   }
   assert.match(js, /if \(!event\.target\.closest\('\.attach-tools button'\)\) return;\s*els\.attachMenu\.hidden = true;/);
 });

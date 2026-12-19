@@ -1,0 +1,156 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import vm from 'node:vm';
+import { JSDOM } from 'jsdom';
+
+import * as annotation from '../extension/lib/page-annotation.mjs';
+import { PAGE_COMMENT_ICON_PATHS } from '../extension/lib/page-annotation-content.mjs';
+import { createI18nRuntime } from '../extension/lib/i18n.mjs';
+import { loadLocaleMessages } from '../extension/lib/i18n-registry.mjs';
+import { createModalLayer } from '../extension/lib/modal-layer.mjs';
+
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+const js = read('extension/sidepanel.js');
+const html = read('extension/sidepanel.html');
+
+function functionSource(name) {
+  const marker = js.includes(`async function ${name}(`) ? `async function ${name}(` : `function ${name}(`;
+  const start = js.indexOf(marker);
+  assert.ok(start >= 0, `${name} exists`);
+  return js.slice(start, js.indexOf('\n}\n', start) + 2);
+}
+
+const PINS = [
+  { id: 'pin-1', number: 1, kind: 'comment', note: 'Make the heading bigger', status: 'saved', target: { tag: 'h1', text: 'Plans' } },
+  { id: 'pin-2', number: 2, kind: 'element', note: '', status: 'saved', target: { tag: 'button', text: 'Buy' } },
+];
+
+async function harness() {
+  const dom = new JSDOM(html.replace(/<script[\s\S]*?<\/script>/g, ''));
+  const { window } = dom;
+  const { document } = window;
+  document.getElementById('promptInput').disabled = false;
+  const i18n = createI18nRuntime({ documentRef: document, storageArea: null, storageEvents: null, loadMessages: loadLocaleMessages });
+  await i18n.setLocale('en');
+  const ids = ['attachMenuButton', 'attachMenu', 'pageCommentTrayButton', 'pageCommentTray', 'pageCommentTrayList', 'pageCommentTraySend', 'pageCommentTrayClear'];
+  const context = vm.createContext({
+    document,
+    queueMicrotask,
+    t: i18n.t,
+    annotation,
+    PAGE_COMMENT_ICON_PATHS,
+    PAGE_COMMENT_MODES: { COMMENT: 'comment' },
+    createModalLayer,
+    els: { input: document.getElementById('promptInput'), ...Object.fromEntries(ids.map((id) => [id, document.getElementById(id)])) },
+    setStatus: () => {},
+    startPageCommentOverlay: async () => {},
+    focusPageCommentOnPage: async () => {},
+    persistCurrentPageAnnotations: () => {},
+    syncPageAnnotationPins: async () => {},
+  });
+  const names = [
+    'pageCommentIcon', 'pageCommentIconButton', 'pageCommentReadyPins', 'pageCommentTrayModal', 'openPageCommentTray',
+    'closePageCommentTray', 'renderPageCommentTray', 'renderPageCommentTrayInNewLanguage', 'renderPageCommentTrayRow', 'commitPageCommentStack',
+  ];
+  const lib = Object.keys(annotation).map((name) => `const ${name} = annotation.${name};`).join('\n');
+  vm.runInContext([
+    lib,
+    `let pageAnnotationStack = ${JSON.stringify({ sessionId: 'session-a', pins: PINS })};`,
+    "let pageCommentEditingId = '';",
+    'let pageCommentTrayLayer = null;',
+    ...names.map(functionSource),
+    `this.api = { ${names.join(', ')}, layer: () => pageCommentTrayLayer, editing: (id) => { pageCommentEditingId = id; } };`,
+  ].join('\n'), context);
+  i18n.subscribe(() => context.api.renderPageCommentTrayInNewLanguage());
+  context.api.renderPageCommentTray();
+  return { window, document, els: context.els, api: context.api, i18n };
+}
+
+function keydown(window, target, init) {
+  const event = new window.KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });
+  target.dispatchEvent(event);
+  return event;
+}
+
+test('the tray opened from its button is modal: Tab stays inside and Escape from anywhere closes it', async () => {
+  const { window, document, els, api } = await harness();
+  api.openPageCommentTray({ focus: true });
+  assert.equal(els.pageCommentTray.getAttribute('role'), 'dialog');
+  assert.equal(els.pageCommentTray.getAttribute('aria-modal'), 'true');
+  assert.ok(els.pageCommentTray.contains(document.activeElement), 'focus moves into the tray');
+  els.pageCommentTraySend.focus();
+  assert.equal(keydown(window, els.pageCommentTraySend, { key: 'Tab' }).defaultPrevented, true);
+  assert.ok(els.pageCommentTray.contains(document.activeElement), 'Tab from the last control wraps inside the tray');
+  els.input.focus();
+  keydown(window, els.input, { key: 'Tab' });
+  assert.ok(els.pageCommentTray.contains(document.activeElement), 'Tab from the composer comes back into the tray');
+  els.input.focus();
+  const escape = keydown(window, els.input, { key: 'Escape' });
+  assert.equal(escape.defaultPrevented, true);
+  assert.equal(els.pageCommentTray.hidden, true, 'Escape closes the tray with focus outside it');
+  assert.equal(document.activeElement, els.attachMenuButton, 'focus goes back to the + button');
+  assert.equal(api.layer().isOpen, false);
+});
+
+test('a press outside the modal tray closes it; a press on its own button is left to the button', async () => {
+  const { window, els, api } = await harness();
+  const press = (target) => target.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, cancelable: true }));
+  api.openPageCommentTray({ focus: true });
+  press(els.pageCommentTrayButton);
+  press(els.pageCommentTraySend);
+  assert.equal(els.pageCommentTray.hidden, false);
+  press(els.input);
+  assert.equal(els.pageCommentTray.hidden, true);
+});
+
+test('the tray that pops up when a comment lands on the page does not claim to be modal', async () => {
+  const { document, els, api } = await harness();
+  els.input.focus();
+  api.openPageCommentTray();
+  assert.equal(els.pageCommentTray.hidden, false);
+  assert.equal(els.pageCommentTray.getAttribute('aria-modal'), 'false');
+  assert.equal(api.layer()?.isOpen ?? false, false);
+  assert.equal(document.activeElement, els.input, 'focus stays where the person was typing');
+  api.openPageCommentTray({ focus: true });
+  api.openPageCommentTray();
+  assert.equal(els.pageCommentTray.getAttribute('aria-modal'), 'true', 'a later comment does not undo a modal tray');
+});
+
+test('Escape while editing a comment cancels the edit and keeps the tray open', async () => {
+  const { window, els, api } = await harness();
+  api.openPageCommentTray({ focus: true });
+  api.editing('pin-1');
+  api.renderPageCommentTray();
+  const field = els.pageCommentTray.querySelector('.page-comment-tray-edit');
+  assert.ok(field);
+  keydown(window, field, { key: 'Escape' });
+  assert.equal(els.pageCommentTray.hidden, false);
+  assert.equal(els.pageCommentTray.querySelector('.page-comment-tray-edit'), null);
+});
+
+test('switching language keeps the tray button and Send label on their live counts', async () => {
+  const { document, els, api, i18n } = await harness();
+  api.openPageCommentTray({ focus: true });
+  const trayLabel = () => els.pageCommentTrayButton.querySelector('.attach-tool-label').textContent;
+  const sendLabel = () => els.pageCommentTraySend.querySelector('.page-comment-send-label').textContent;
+  assert.equal(trayLabel(), 'Comments · 2');
+  assert.equal(sendLabel(), 'Send all (2)');
+  await i18n.setLocale('de');
+  assert.equal(trayLabel(), i18n.t('page_comments.tray_button', { count: 2 }));
+  assert.equal(sendLabel(), i18n.t('page_comments.send_all', { count: 2 }));
+  assert.equal(document.getElementById('pageCommentTrayTitle').textContent, i18n.t('ui.page.comments'));
+  assert.notEqual(trayLabel(), 'Comments · 2');
+  assert.equal(els.pageCommentTrayButton.querySelector('[data-i18n]'), null, 'no catalog marker overwrites the live count');
+  assert.equal(els.pageCommentTraySend.querySelector('[data-i18n]'), null);
+});
+
+test('a language switch while a comment is being edited keeps what was typed', async () => {
+  const { els, api, i18n } = await harness();
+  api.openPageCommentTray({ focus: true });
+  api.editing('pin-1');
+  api.renderPageCommentTray();
+  els.pageCommentTray.querySelector('.page-comment-tray-edit').value = 'Half written note';
+  await i18n.setLocale('fr');
+  assert.equal(els.pageCommentTray.querySelector('.page-comment-tray-edit').value, 'Half written note');
+});
