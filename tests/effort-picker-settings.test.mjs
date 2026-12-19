@@ -10,7 +10,7 @@ const css = readFileSync(new URL('../extension/lib/effort-control.css', import.m
 test('Settings > Models lists one card per effort picker choice', () => {
   const pane = html.slice(html.indexOf('id="settingsPane-models"'), html.indexOf('id="settingsPane-sessions"'));
   const cards = [...pane.matchAll(/data-effort-picker="([^"]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(cards, EFFORT_PICKER_CHOICES.map((choice) => choice.value));
+  assert.deepEqual(cards, EFFORT_PICKER_CHOICES);
   assert.match(pane, /role="radiogroup" aria-labelledby="modelsEffortPickerLegend"/);
 });
 

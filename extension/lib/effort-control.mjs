@@ -4,15 +4,7 @@ import { EFFORT_CANVAS_STYLES, createEffortCanvas, isEffortCanvasStyle } from '.
 export const EFFORT_PRESENTATION_STORAGE_KEY = 'hermesBrowserEffortPresentation';
 export const EFFORT_STYLE_STORAGE_KEY = 'hermesBrowserEffortStyle';
 export const EFFORT_SLIDER_STYLES = Object.freeze(['line', ...EFFORT_CANVAS_STYLES]);
-export const EFFORT_PICKER_CHOICES = Object.freeze([
-  { value: 'line', label: 'Line' },
-  { value: 'sparks', label: 'Sparks' },
-  { value: 'wave', label: 'Wave' },
-  { value: 'dither', label: 'Dither' },
-  { value: 'bars', label: 'Bars' },
-  { value: 'stars', label: 'Stars' },
-  { value: 'buttons', label: 'Buttons' },
-]);
+export const EFFORT_PICKER_CHOICES = Object.freeze([...EFFORT_SLIDER_STYLES, 'buttons']);
 const preferenceStores = new Map();
 
 export function normalizeEffortPresentation(value) {

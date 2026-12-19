@@ -11,7 +11,7 @@ import {
 } from '../extension/lib/effort-control.mjs';
 
 test('Settings offers the line slider, five drawn styles and Buttons', () => {
-  assert.deepEqual(EFFORT_PICKER_CHOICES.map((choice) => choice.value), ['line', 'sparks', 'wave', 'dither', 'bars', 'stars', 'buttons']);
+  assert.deepEqual(EFFORT_PICKER_CHOICES, ['line', 'sparks', 'wave', 'dither', 'bars', 'stars', 'buttons']);
   assert.deepEqual(EFFORT_SLIDER_STYLES, ['line', 'sparks', 'wave', 'dither', 'bars', 'stars']);
 });
 
