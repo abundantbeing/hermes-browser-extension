@@ -123,14 +123,19 @@ mkdir -p ~/Downloads/hermes-browser-extension-$tag && cd ~/Downloads/hermes-brow
   curl -fsSLO "$base/hermes-browser-extension-$tag-chromium.tar.gz" &&
   curl -fsSLO "$base/SHA256SUMS-$tag.txt" &&
   sha256sum --ignore-missing -c "SHA256SUMS-$tag.txt" &&
-  mkdir -p ~/hermes-browser-extension &&
-  tar -xzf "hermes-browser-extension-$tag-chromium.tar.gz" -C ~/hermes-browser-extension
+  rm -rf ~/hermes-browser-extension.new ~/hermes-browser-extension.old &&
+  mkdir ~/hermes-browser-extension.new &&
+  tar -xzf "hermes-browser-extension-$tag-chromium.tar.gz" -C ~/hermes-browser-extension.new &&
+  { [ ! -e ~/hermes-browser-extension ] || mv ~/hermes-browser-extension ~/hermes-browser-extension.old; } &&
+  mv ~/hermes-browser-extension.new ~/hermes-browser-extension &&
+  rm -rf ~/hermes-browser-extension.old
 ```
 
 - On macOS, use `shasum -a 256 --ignore-missing -c` in place of `sha256sum --ignore-missing -c`.
-- The commands are chained, so a failed download or a checksum that does not print `OK` stops the block before anything is extracted.
+- The commands are chained, so a failed download or a checksum that does not print `OK` stops the block before anything is extracted or replaced.
+- The release is extracted into a fresh `~/hermes-browser-extension.new` and only then swapped in, so no file from an older release is left behind.
 - Keep `~/hermes-browser-extension` where it is: Chrome derives an unpacked extension's id, and so its origin, from the folder's path.
-- To update later, extract the next release into the same folder and click **Reload** on the extension's card.
+- To update later, run the same block again (it replaces the folder's contents and keeps its path), then click **Reload** on the extension's card.
 
 **Chromium, from source.** You can run these commands in a clone of the repository:
 
