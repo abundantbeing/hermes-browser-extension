@@ -263,6 +263,34 @@ test('Resume after Pause runs syncSettings so a newer stored chat closes the old
   assert.equal(transport.connections.length, 2, 'a new connection opens for the advanced session');
 });
 
+test('Resume reads the stored settings once, in its transition, and still clears the pause', async () => {
+  const base = settings();
+  const storage = memoryStorage({ hermesBrowserSettings: base });
+  const reads = [];
+  const read = storage.area.get.bind(storage.area);
+  storage.area.get = async (keys = null) => {
+    if ([keys].flat().includes('hermesBrowserSettings')) reads.push(keys);
+    return read(keys);
+  };
+  const worker = createControllerServiceWorker({
+    storageArea: storage.area,
+    connector: connector(),
+    product: PRODUCT,
+    randomUUID: uuids(),
+    extensionOrigin: 'chrome-extension://fixture',
+    executeBrowserCommand: async () => ({ ok: true, result: { status: 'noop' } }),
+  });
+  await worker.boot();
+  await worker.handleMessage({ type: CONTROLLER_WORKER_MESSAGES.pause }, extensionSender());
+  assert.equal(storage.state.hermesBrowserSettings.browserControlPaused, true);
+  reads.length = 0;
+  const resumed = await worker.handleMessage({ type: CONTROLLER_WORKER_MESSAGES.resume }, extensionSender());
+  assert.equal(reads.length, 1);
+  assert.equal(resumed.paused, false);
+  assert.equal(worker.status().paused, false);
+  assert.equal(storage.state.hermesBrowserSettings.browserControlPaused, false);
+});
+
 test('Pause persists the newest chat from storage instead of copying the worker memory session', async () => {
   const base = settings();
   const storage = memoryStorage({ hermesBrowserSettings: base });
