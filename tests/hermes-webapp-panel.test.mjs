@@ -111,6 +111,21 @@ test('the real button opens the chat the panel is on, under its profile', async 
   }
 });
 
+test('a new chat Hermes has not saved yet opens the home page, even while its first reply streams', async () => {
+  const draft = 'hermes-browser-extension-20261218101500-ab12cd';
+  const p = await panel({ settings: { ...local, sessionId: draft } });
+  try {
+    p.h.scope.messages = [{ role: 'user', content: 'hi' }, { role: 'assistant', content: 'hel', pending: true }];
+    await p.open();
+    assert.deepEqual(p.calls.create, [{ url: 'http://127.0.0.1:9120/', active: true }]);
+    p.h.scope.availableSessions = [{ id: draft, title: 'hi' }];
+    await p.open();
+    assert.deepEqual(p.calls.create[1], { url: `http://127.0.0.1:9120/#/${draft}`, active: true }, 'once Hermes lists the chat it opens on it');
+  } finally {
+    p.close();
+  }
+});
+
 test('with Keep Hermes Web signed in turned off, the hint is the one that promises nothing is kept', async () => {
   const p = await panel({ settings: { ...local, webappKeepSignedIn: false } });
   try {

@@ -86,6 +86,7 @@ export async function createSettingsSaveHarness({ settings: initial = {}, storag
     activeConversationTransport: 'rest',
     activeGroupProjection: null,
     messages: [],
+    availableSessions: [],
     liveSessionRows: new Map(),
     liveDiscoveredSessions: [],
     desktopDashboardUrl: 'cached-dashboard',
