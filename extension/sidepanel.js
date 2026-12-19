@@ -27020,6 +27020,10 @@ function renderPageCommentTray() {
     if (!count) els.pageCommentTrayButton.setAttribute('aria-expanded', 'false');
   }
   if (els.pageCommentTray && count === 0) closePageCommentTray();
+  if (els.pageCommentTray) {
+    els.pageCommentTray.setAttribute('role', 'dialog');
+    els.pageCommentTray.setAttribute('aria-labelledby', 'pageCommentTrayTitle');
+  }
   if (!els.pageCommentTrayList) return;
   els.pageCommentTrayList.replaceChildren();
   const head = document.createElement('div');
