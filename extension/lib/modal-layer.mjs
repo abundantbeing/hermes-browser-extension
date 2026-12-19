@@ -40,7 +40,6 @@ export function createModalLayer({
   keep = () => [],
   onEscape = () => {},
   onOutsidePointer = null,
-  inertOutside = true,
 } = {}) {
   let documentRef = null;
   let restoreOutside = null;
@@ -78,7 +77,52 @@ export function createModalLayer({
     dialog.setAttribute('aria-modal', 'true');
     documentRef.addEventListener('keydown', onKeydown);
     if (typeof onOutsidePointer === 'function') documentRef.addEventListener('pointerdown', onPointerdown, true);
-    if (inertOutside) restoreOutside = makeOutsideInert(dialog, { keep: keptElements() });
+    restoreOutside = makeOutsideInert(dialog, { keep: keptElements() });
+  };
+  return {
+    open,
+    close,
+    get isOpen() { return Boolean(documentRef); },
+  };
+}
+
+export function createPopoverLayer({
+  popover,
+  keep = () => [],
+  onEscape = () => {},
+  onOutsidePointer = null,
+} = {}) {
+  let documentRef = null;
+  const keptElements = () => (typeof keep === 'function' ? keep() : keep).filter(Boolean);
+  const onKeydown = (event) => {
+    if (!popover || popover.hidden || event.key !== 'Escape') return;
+    if (event.defaultPrevented || event.isComposing) return;
+    const active = documentRef?.activeElement || null;
+    const focusInside = !active || active === documentRef.body || popover.contains(active);
+    event.preventDefault();
+    event.stopPropagation();
+    onEscape({ event, focusInside });
+  };
+  const onPointerdown = (event) => {
+    if (!popover || popover.hidden) return;
+    const path = typeof event.composedPath === 'function' ? event.composedPath() : [];
+    const inside = (element) => path.includes(element) || element.contains(event.target);
+    if (inside(popover) || keptElements().some(inside)) return;
+    onOutsidePointer(event);
+  };
+  const close = () => {
+    if (!documentRef) return;
+    documentRef.removeEventListener('keydown', onKeydown);
+    documentRef.removeEventListener('pointerdown', onPointerdown, true);
+    documentRef = null;
+  };
+  const open = () => {
+    if (!popover) return;
+    close();
+    documentRef = popover.ownerDocument;
+    popover.setAttribute('aria-modal', 'false');
+    documentRef.addEventListener('keydown', onKeydown);
+    if (typeof onOutsidePointer === 'function') documentRef.addEventListener('pointerdown', onPointerdown, true);
   };
   return {
     open,

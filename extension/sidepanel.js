@@ -12,7 +12,7 @@ import {
   writePanelStyleHint,
 } from './lib/panel-style.mjs';
 import { holdFocusInside } from './lib/dialog-focus.mjs';
-import { createModalLayer, makeOutsideInert } from './lib/modal-layer.mjs';
+import { createModalLayer, createPopoverLayer, makeOutsideInert } from './lib/modal-layer.mjs';
 import {
   AGENT_PICK_STORAGE_KEY,
   agentMenuGroups,
@@ -27027,13 +27027,12 @@ function pageCommentReadyPins() {
 
 let pageCommentTrayLayer = null;
 
-function pageCommentTrayModal() {
-  pageCommentTrayLayer ||= createModalLayer({
-    dialog: els.pageCommentTray,
+function pageCommentTrayPopover() {
+  pageCommentTrayLayer ||= createPopoverLayer({
+    popover: els.pageCommentTray,
     keep: () => [els.pageCommentTrayButton],
-    onEscape: () => closePageCommentTray({ restoreFocus: true }),
+    onEscape: ({ focusInside }) => closePageCommentTray({ restoreFocus: focusInside }),
     onOutsidePointer: () => closePageCommentTray(),
-    inertOutside: false,
   });
   return pageCommentTrayLayer;
 }
@@ -27041,12 +27040,11 @@ function pageCommentTrayModal() {
 function openPageCommentTray({ focus = false } = {}) {
   if (!els.pageCommentTray || !(pageAnnotationStack.pins || []).length) return;
   els.pageCommentTray.hidden = false;
+  els.pageCommentTray.setAttribute('aria-modal', 'false');
   els.pageCommentTrayButton?.setAttribute('aria-expanded', 'true');
   if (focus) {
-    pageCommentTrayModal().open();
+    pageCommentTrayPopover().open();
     els.pageCommentTray.querySelector('button, textarea')?.focus?.({ preventScroll: true });
-  } else if (!pageCommentTrayLayer?.isOpen) {
-    els.pageCommentTray.setAttribute('aria-modal', 'false');
   }
 }
 
@@ -27072,6 +27070,7 @@ function renderPageCommentTray() {
   if (els.pageCommentTray && count === 0) closePageCommentTray();
   if (els.pageCommentTray) {
     els.pageCommentTray.setAttribute('role', 'dialog');
+    els.pageCommentTray.setAttribute('aria-modal', 'false');
     els.pageCommentTray.setAttribute('aria-labelledby', 'pageCommentTrayTitle');
   }
   if (!els.pageCommentTrayList) return;
