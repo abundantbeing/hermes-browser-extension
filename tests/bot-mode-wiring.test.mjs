@@ -50,7 +50,7 @@ test('Remote API-only connections do not probe or retry for a Dashboard roster',
   assert.ok(sidepanelSource.includes('els.profileStatus.textContent = botModeRosterNote;'));
 });
 
-test('profile avatars hydrate from overrides and pet cache even when Bot Mode is off', () => {
+test('profile avatars hydrate from overrides and pet cache before Bot Mode is opened', () => {
   assert.match(sidepanelSource, /void loadBotProfileOverrides\(\)/);
   assert.match(sidepanelSource, /async function refreshPetAvatarCache\(\) \{\s*try \{/);
   assert.match(sidepanelSource, /const override = botProfileOverrideFor\(profileName\)/);
@@ -488,4 +488,12 @@ test("a bot's own-key 401 names the profile and the .env line instead of a bare 
   const hint = lookup.indexOf("response.status === 401 && name !== 'default'");
   assert.ok(hint > 0 && hint < lookup.indexOf('Bot Chat lookup failed'), 'checked before the generic failure');
   assert.match(lookup, /only with \$\{name\}'s own API_SERVER_KEY/);
+});
+
+test('the Bot Mode button shows from the first paint, and nothing can hide it, whatever an older build saved', () => {
+  const button = sidepanelHtml.match(/<button id="botModeButton"[^>]*>/)?.[0] || '';
+  assert.ok(button);
+  assert.doesNotMatch(button, /\shidden(?=[\s>])/);
+  assert.doesNotMatch(sidepanelSource, /botModeButton\.hidden\s*=/);
+  assert.doesNotMatch(sidepanelSource, /botModeButton[^\n]*toggleAttribute\(['"]hidden/);
 });
