@@ -518,3 +518,21 @@ test('a local player card opens its file on the computer, a remote one has no su
   assert.equal(remote.querySelector('[data-video-action="open-on-computer"]'), null);
   assert.deepEqual([...remote.querySelectorAll('.video-gen-action')].map((button) => button.dataset.videoAction), ['open-tab', 'save']);
 });
+
+test('media hydration skips the inline copy a card already plays, and still loads an unrelated clip', async () => {
+  const panel = harness();
+  const content = panel.node.querySelector('.message-content');
+  content.innerHTML = [
+    `<figure class="session-media" data-session-media="video" data-media-path="${LOCAL}"></figure>`,
+    `<figure class="session-media" data-session-media="video" data-media-path="${OTHER_CLIP}"></figure>`,
+  ].join('');
+  panel.tool({ activityId: 'call-9', status: 'completed', result: done(LOCAL) });
+  await settle();
+  assert.deepEqual(panel.calls.local.map((request) => request.filePath), [LOCAL]);
+  await panel.api.hydrateSessionMediaInElement(content);
+  assert.deepEqual(panel.calls.local.map((request) => request.filePath), [LOCAL, OTHER_CLIP], 'the card copy is not downloaded a second time');
+  assert.ok(content.querySelector(`figure[data-media-path="${LOCAL}"][data-video-card-copy]`));
+  const player = content.querySelector('video.session-media-player');
+  assert.equal(player.getAttribute('data-media-path'), OTHER_CLIP);
+  assert.equal(player.hasAttribute('data-video-card-copy'), false);
+});
