@@ -22887,6 +22887,11 @@ function dropRunningVideoPlaceholders(node, { keepAwaiting = true } = {}) {
   syncVideoCardMarker(node);
 }
 
+function videoSourceKey(value = '') {
+  const path = String(value || '').trim();
+  return /^(?:[a-z]:[\\/]|\\\\)/i.test(path) ? path.replace(/\\/g, '/').toLowerCase() : path;
+}
+
 function syncVideoCardMarker(node) {
   if (!node?.dataset) return;
   if (videoGenerationCards(node).some((card) => card.dataset.videoState === 'ready')) node.dataset.videoCard = 'ready';
@@ -23147,18 +23152,18 @@ function hasAwaitingVideoCards(node) {
 }
 
 function settleAwaitingVideoCards(node, text = '') {
-  const waiting = videoGenerationCards(node).filter((card) => card.dataset.videoState === 'awaiting');
-  if (!waiting.length) return;
-  const references = videoReferencesInText(text);
-  waiting.forEach((card, index) => {
-    const video = references[index];
-    if (!video) return;
-    setVideoGenerationActivity(node, {
-      rawName: card.dataset.toolName,
-      activityId: card.dataset.activityKey,
-      status: 'completed',
-      result: { success: true, video, aspect_ratio: card.dataset.aspectRatio || '' },
-    });
+  const cards = videoGenerationCards(node);
+  const waiting = cards.filter((card) => card.dataset.videoState === 'awaiting');
+  if (waiting.length !== 1) return;
+  const shown = new Set(cards.filter((card) => card.dataset.videoState === 'ready').map((card) => videoSourceKey(card.dataset.videoSource)));
+  const references = videoReferencesInText(text).filter((reference) => !shown.has(videoSourceKey(reference)));
+  if (references.length !== 1) return;
+  const [card] = waiting;
+  setVideoGenerationActivity(node, {
+    rawName: card.dataset.toolName,
+    activityId: card.dataset.activityKey,
+    status: 'completed',
+    result: { success: true, video: references[0], aspect_ratio: card.dataset.aspectRatio || '' },
   });
 }
 
