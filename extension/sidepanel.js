@@ -23683,8 +23683,8 @@ function setMessageContent(node, content) {
 
 function createStreamingMessageUpdater(node, record = {role:'assistant',content:''}, { startedAt = Date.now() } = {}) {
   node.hermesStreamRecord = record;
-  if (record && typeof record === 'object') liveTurnStartedAtByRecord.set(record, startedAt);
   node.hermesStreaming = true;
+  if (record && typeof record === 'object') liveTurnStartedAtByRecord.set(record, startedAt);
   if (record?.role === 'assistant' || node?.classList?.contains?.('assistant')) {
     const streamStyle = resolveMessageResponseStyle(
       { content: record?.content, responseStyle: record?.responseStyle || node?.dataset?.responseStyle },
