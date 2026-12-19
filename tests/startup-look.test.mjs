@@ -3,68 +3,41 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
-import {
-  DEFAULT_LOADING_STYLE,
-  LOADING_STYLE_STORAGE_KEY,
-  applyLoadingStyle,
-  createLoadingStyleControl,
-  createStartupWing,
-  normalizeLoadingStyle,
-  readLoadingStyleHint,
-  startupStepRows,
-  writeLoadingStyleHint,
-} from '../extension/lib/startup-look.mjs';
+import * as startupLook from '../extension/lib/startup-look.mjs';
 import { createStartupScreen } from '../extension/lib/startup-screen.mjs';
+import { applyStartupComposerLock, startupComposerLocked } from '../extension/lib/startup-composer-lock.mjs';
 import { deriveStartupView, initialStartupReadiness, reduceStartupReadiness } from '../extension/lib/readiness.mjs';
 import { SUPPORTED_LOCALES, loadLocaleMessages } from '../extension/lib/i18n-registry.mjs';
 
+const { startupStepRows } = startupLook;
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const html = read('extension/sidepanel.html');
 const css = read('extension/lib/new-look-startup.css');
 
-const memoryStorage = (initial = {}) => {
-  const data = { ...initial };
-  return { data, getItem: (key) => (key in data ? data[key] : null), setItem: (key, value) => { data[key] = String(value); } };
-};
-const memoryArea = (initial = {}) => {
-  const data = { ...initial };
-  return {
-    data,
-    async get(keys) { return Object.fromEntries([].concat(keys).filter((key) => key in data).map((key) => [key, data[key]])); },
-    async set(values) { Object.assign(data, values); },
-  };
-};
-const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 const STEPS = ['settings', 'gateway', 'capabilities', 'models', 'selectedModel', 'skills', 'profiles', 'sessions', 'sessionBinding'];
 
-test('the loading style is the logo unless the wing was chosen', () => {
-  assert.equal(DEFAULT_LOADING_STYLE, 'logo');
-  assert.equal(normalizeLoadingStyle('wing'), 'wing');
-  assert.equal(normalizeLoadingStyle('logo'), 'logo');
-  assert.equal(normalizeLoadingStyle('spinner'), 'logo');
-  assert.equal(normalizeLoadingStyle(undefined), 'logo');
-  const storage = memoryStorage();
-  assert.equal(readLoadingStyleHint(storage), 'logo');
-  assert.equal(writeLoadingStyleHint('wing', storage), true);
-  assert.equal(storage.data[LOADING_STYLE_STORAGE_KEY], 'wing');
-  assert.equal(readLoadingStyleHint(storage), 'wing');
-  assert.equal(readLoadingStyleHint({ getItem() { throw new Error('blocked'); } }), 'logo');
-  const root = { dataset: {} };
-  assert.equal(applyLoadingStyle(root, 'wing'), 'wing');
-  assert.equal(root.dataset.loadingStyle, 'wing');
+test('the panel head no longer picks a loading screen, so a saved wing from an earlier build does nothing', () => {
+  assert.doesNotMatch(html, /startup-look-boot\.js/);
+  const head = html.slice(0, html.indexOf('</head>'));
+  for (const [, src] of head.matchAll(/<script src="([^"]+)"><\/script>/g)) {
+    const documentElement = { dataset: {} };
+    vm.runInNewContext(read(`extension/${src}`), {
+      document: { documentElement },
+      globalThis: { localStorage: { getItem: (key) => (key === 'hermesBrowserLoadingStyle' ? 'wing' : null) } },
+    });
+    assert.equal(documentElement.dataset.loadingStyle, undefined, `${src} sets no loading style`);
+  }
+  assert.deepEqual(Object.keys(startupLook).sort(), ['renderStartupRail', 'startupStepRows']);
 });
 
-test('the head script picks the saved loading screen before the first paint', () => {
-  const boot = read('extension/startup-look-boot.js');
-  assert.match(html, /<script src="panel-style-boot\.js"><\/script>\s*<script src="startup-look-boot\.js"><\/script>/);
-  for (const [saved, expected] of [['wing', 'wing'], ['logo', 'logo'], [null, 'logo'], ['other', 'logo']]) {
-    const documentElement = { dataset: {} };
-    vm.runInNewContext(boot, { document: { documentElement }, globalThis: { localStorage: { getItem: () => saved } } });
-    assert.equal(documentElement.dataset.loadingStyle, expected);
+test('a stale wing value on the page root still shows the logo in the new look', () => {
+  for (const loadingStyle of ['wing', 'logo', '']) {
+    const dom = new JSDOM(`<!doctype html><html data-panel-style="new" data-loading-style="${loadingStyle}"><head><style>.startup-brand-icon { display: block; }</style><style>${css}</style></head><body><section class="startup-screen"><div class="startup-brand-lockup"><span class="startup-brand-icon"></span><span class="startup-wing"></span></div></section></body></html>`);
+    const { document, getComputedStyle } = dom.window;
+    assert.equal(getComputedStyle(document.querySelector('.startup-brand-icon')).display, 'block', `logo shows with "${loadingStyle}"`);
+    assert.notEqual(getComputedStyle(document.querySelector('.startup-wing')).display, 'block', 'nothing draws a wing');
   }
-  const documentElement = { dataset: {} };
-  vm.runInNewContext(boot, { document: { documentElement }, globalThis: { get localStorage() { throw new Error('denied'); } } });
-  assert.equal(documentElement.dataset.loadingStyle, 'logo');
+  assert.doesNotMatch(css, /data-loading-style|startup-wing|loading-style/);
 });
 
 test('the step rail marks each check done, running, waiting or failed', () => {
@@ -109,13 +82,20 @@ function mountScreen() {
   return { document, screen, root: $('startupScreen') };
 }
 
-test('the startup screen carries the wing and a step rail that follow each check', () => {
+test('the new look loading screen shows the logo inside the Greek key border with a step rail', () => {
+  const { root } = mountScreen();
+  const lockup = root.querySelector('.startup-brand-lockup');
+  assert.ok(lockup.querySelector(':scope > .startup-brand-icon'), 'the extension logo sits in the lockup');
+  assert.equal(lockup.querySelector('.startup-wing'), null, 'no wing is drawn');
+  assert.equal(root.querySelector('.startup-wing, .startup-wing-mark, .startup-wing-trail'), null);
+  const border = root.querySelector(':scope > svg.startup-meander');
+  assert.ok(border, 'the Greek key border is built around the screen');
+  assert.equal(border.getAttribute('aria-hidden'), 'true');
+  assert.ok(root.querySelector('.startup-copy > .startup-rail'), 'the step rail is still there');
+});
+
+test('the startup screen keeps a step rail that follows each check', () => {
   const { screen, root } = mountScreen();
-  const wing = root.querySelector('.startup-brand-lockup > .startup-wing');
-  assert.ok(wing, 'the wing sits in the logo lockup');
-  assert.equal(wing.getAttribute('aria-hidden'), 'true');
-  assert.equal(wing.querySelectorAll('.startup-wing-trail').length, 3);
-  assert.ok(wing.lastElementChild.classList.contains('startup-wing-mark'), 'the mark flies in front of its trail');
   const rail = root.querySelector('.startup-copy > .startup-rail');
   assert.ok(rail);
   assert.equal(rail.getAttribute('aria-hidden'), 'true', 'the screen-reader step list already reads each check');
@@ -139,89 +119,61 @@ test('the startup screen carries the wing and a step rail that follow each check
   assert.ok(root.classList.contains('is-ready'));
 });
 
-test('createStartupWing builds a decorative wing with numbered trail layers', () => {
-  const { document } = new JSDOM('<!doctype html><body></body>').window;
-  const wing = createStartupWing(document);
-  const trails = [...wing.querySelectorAll('.startup-wing-trail')].map((node) => node.style.getPropertyValue('--trail'));
-  assert.deepEqual(trails, ['3', '2', '1']);
-});
+test('typing stays locked while the logo loading screen shows and unlocks once Hermes is ready', () => {
+  const { document, screen, root } = mountScreen();
+  const composer = document.createElement('form');
+  const input = document.createElement('textarea');
+  const send = document.createElement('button');
+  composer.append(input, send);
+  document.body.append(composer);
+  const lock = (view) => {
+    screen.render(view);
+    return applyStartupComposerLock({ composer, input, controls: [send] }, startupComposerLocked(view));
+  };
 
-test('Settings offers the two loading screens and saves the choice', async () => {
-  const dom = new JSDOM(html);
-  const { document } = dom.window;
-  const grid = document.getElementById('loadingStyleGrid');
-  assert.equal(grid.getAttribute('role'), 'radiogroup');
-  assert.equal(grid.getAttribute('data-i18n-aria-label'), 'loading_style.label');
-  const choices = [...grid.querySelectorAll('[data-loading-style-choice]')];
-  assert.deepEqual(choices.map((button) => button.dataset.loadingStyleChoice), ['logo', 'wing']);
-  for (const button of choices) {
-    assert.equal(button.getAttribute('role'), 'radio');
-    assert.ok(button.querySelector('.loading-style-swatch'), 'each choice draws what it shows');
-    assert.ok(button.getAttribute('data-i18n-title'), 'each choice explains itself on hover');
+  let state = initialStartupReadiness();
+  for (const step of STEPS.slice(0, -1)) {
+    assert.equal(lock(deriveStartupView(state)), true, `locked before ${step} finishes`);
+    assert.ok(root.querySelector('.startup-brand-icon'));
+    assert.equal(input.disabled, true);
+    assert.equal(send.disabled, true);
+    assert.equal(composer.getAttribute('aria-busy'), 'true');
+    state = reduceStartupReadiness(state, { step, status: 'ready' });
   }
-
-  const root = document.documentElement;
-  const storage = memoryStorage();
-  const area = memoryArea({ [LOADING_STYLE_STORAGE_KEY]: 'wing' });
-  const control = createLoadingStyleControl({ grid, root, storageArea: area, storage });
-  assert.equal(control.style, 'logo');
-  assert.equal(root.dataset.loadingStyle, 'logo');
-  assert.equal(grid.querySelector('[data-loading-style-choice="logo"]').getAttribute('aria-checked'), 'true');
-
-  await control.load();
-  assert.equal(control.style, 'wing', 'the stored choice wins over the hint');
-  assert.equal(root.dataset.loadingStyle, 'wing');
-  assert.equal(storage.data[LOADING_STYLE_STORAGE_KEY], 'wing', 'the hint follows for the next first paint');
-
-  grid.querySelector('[data-loading-style-choice="logo"]').dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-  await settle();
-  assert.equal(area.data[LOADING_STYLE_STORAGE_KEY], 'logo');
-  assert.equal(root.dataset.loadingStyle, 'logo');
-  assert.equal(grid.querySelector('[data-loading-style-choice="logo"]').getAttribute('aria-checked'), 'true');
-  assert.equal(grid.querySelector('[data-loading-style-choice="wing"]').getAttribute('aria-checked'), 'false');
-
-  const key = new dom.window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true });
-  grid.querySelector('[data-loading-style-choice="logo"]').dispatchEvent(key);
-  await settle();
-  assert.equal(key.defaultPrevented, true);
-  assert.equal(area.data[LOADING_STYLE_STORAGE_KEY], 'wing');
-
-  control.adopt({ [LOADING_STYLE_STORAGE_KEY]: { newValue: 'logo' } });
-  await settle();
-  assert.equal(root.dataset.loadingStyle, 'logo', 'another window changing it is followed');
-  control.adopt({ other: { newValue: 1 } });
-  assert.equal(control.style, 'logo');
+  assert.equal(lock(deriveStartupView(state)), true, 'still locked with one check left');
+  state = reduceStartupReadiness(state, { step: STEPS.at(-1), status: 'ready' });
+  assert.equal(lock(deriveStartupView(state)), false);
+  assert.equal(input.disabled, false);
+  assert.equal(composer.hasAttribute('aria-busy'), false);
+  assert.equal(composer.classList.contains('startup-blocked'), false);
 });
 
-test('only the new look shows the rail and the wing, and the wing replaces the logo', () => {
-  assert.match(css, /^\.startup-wing,\n\.startup-rail \{ display: none; \}/, 'Classic never draws them');
+test('Settings > Appearance has no loading screen choice', () => {
+  const { document } = new JSDOM(html).window;
+  assert.equal(document.getElementById('loadingStyleGrid'), null);
+  assert.equal(document.querySelector('.loading-style-setting, [data-loading-style-choice]'), null);
+  assert.equal(document.querySelector('[data-i18n^="loading_style."], [data-i18n-title^="loading_style."], [data-i18n-aria-label^="loading_style."]'), null);
+  const js = read('extension/sidepanel.js');
+  assert.doesNotMatch(js, /createLoadingStyleControl|loadingStyleGrid|loadingStyleControl/);
+});
+
+test('only the new look shows the rail', () => {
+  assert.match(css, /^\.startup-rail \{ display: none; \}/, 'Classic never draws it');
   assert.match(css, /html\[data-panel-style="new"\] \.startup-rail \{\n {2}display: grid;/);
-  assert.match(css, /html\[data-panel-style="new"\]\[data-loading-style="wing"\] \.startup-brand-icon \{ display: none; \}/);
-  assert.match(css, /html\[data-panel-style="new"\]\[data-loading-style="wing"\] \.startup-wing \{\n {2}position: relative;\n {2}display: block;/);
-  assert.match(css, /html:not\(\[data-panel-style="new"\]\) \.loading-style-setting \{ display: none; \}/, 'the choice only shows where it applies');
   assert.match(html, /<link rel="stylesheet" href="lib\/new-look-startup\.css" \/>/);
 });
 
-test('the wing and the rail hold still for reduced motion and settle when ready or stopped', () => {
+test('the rail holds still for reduced motion', () => {
   const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
-  for (const selector of ['.startup-rail-step[data-state="active"] .startup-rail-mark', '.startup-wing-mark', '.startup-wing-trail']) {
-    assert.ok(reduced.includes(selector), `${selector} stops for reduced motion`);
-  }
-  assert.match(reduced, /\{ animation: none; \}/);
-  assert.match(css, /\.startup-screen\.is-ready \.startup-wing-mark \{ animation: startup-wing-land/);
-  assert.match(css, /\.startup-screen:is\(\.is-error, \.is-setup\) \.startup-wing-trail \{ animation-play-state: paused; \}/);
-  assert.match(css, /repeating-conic-gradient\(var\(--startup-line\) 0 25%, transparent 0 50%\)/, 'the trail is a dither in the theme line colour');
+  assert.ok(reduced.includes('.startup-rail-step[data-state="active"] .startup-rail-mark { animation: none; }'));
+  assert.match(css, /repeating-conic-gradient\(var\(--startup-line\) 0 25%, transparent 0 50%\)/, 'the running mark is a dither in the theme line colour');
 });
 
-test('the loading screen strings exist in all 21 locales', async () => {
+test('the loading screen choice strings are gone from all 21 locales', async () => {
   assert.equal(SUPPORTED_LOCALES.length, 21);
-  const english = await loadLocaleMessages('en');
   for (const locale of SUPPORTED_LOCALES) {
     const catalog = await loadLocaleMessages(locale.id);
-    for (const key of ['loading_style.label', 'loading_style.detail', 'loading_style.logo', 'loading_style.logo_hint', 'loading_style.wing', 'loading_style.wing_hint']) {
-      assert.equal(typeof catalog[key], 'string', `${locale.id} ${key}`);
-      assert.ok(catalog[key].trim(), `${locale.id} ${key} is not empty`);
-      if (locale.id !== 'en' && key !== 'loading_style.logo') assert.notEqual(catalog[key], english[key], `${locale.id} ${key} is translated`);
-    }
+    assert.deepEqual(Object.keys(catalog).filter((key) => key.startsWith('loading_style.')), [], locale.id);
+    assert.equal(typeof catalog['manifest.extension_name'], 'string', `${locale.id} still names the logo`);
   }
 });
