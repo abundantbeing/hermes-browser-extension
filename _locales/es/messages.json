@@ -355,9 +355,25 @@
     "message": "Cargando agentes…",
     "description": "Runtime interface message agent_menu.loading"
   },
+  "runtime_agent_menu_no_matches": {
+    "message": "Ningún agente coincide con tu búsqueda.",
+    "description": "Runtime interface message agent_menu.no_matches"
+  },
   "runtime_agent_menu_none": {
     "message": "Aún no hay agentes.",
     "description": "Runtime interface message agent_menu.none"
+  },
+  "runtime_agent_menu_not_found": {
+    "message": "Agente no encontrado",
+    "description": "Runtime interface message agent_menu.not_found"
+  },
+  "runtime_agent_menu_not_found_detail": {
+    "message": "{name} no está en esta conexión de Hermes.",
+    "description": "Runtime interface message agent_menu.not_found_detail"
+  },
+  "runtime_agent_menu_open_failed": {
+    "message": "No se pudo abrir ese agente",
+    "description": "Runtime interface message agent_menu.open_failed"
   },
   "runtime_agent_menu_regular": {
     "message": "Sesión normal",
@@ -374,6 +390,14 @@
   "runtime_agent_menu_switch": {
     "message": "Cambiar de conexión",
     "description": "Runtime interface message agent_menu.switch"
+  },
+  "runtime_agent_menu_switch_failed": {
+    "message": "No se pudo cambiar de conexión",
+    "description": "Runtime interface message agent_menu.switch_failed"
+  },
+  "runtime_agent_menu_switch_failed_detail": {
+    "message": "No se abrió {name}. Inténtalo de nuevo en un momento.",
+    "description": "Runtime interface message agent_menu.switch_failed_detail"
   },
   "runtime_agent_menu_switch_to_see": {
     "message": "Cambia a esta conexión para ver sus agentes.",
@@ -440,7 +464,7 @@
     "description": "Runtime interface message agent_theme.safe_semantic_tokens"
   },
   "runtime_agent_scan": {
-    "message": "↻ Agentes de escaneo",
+    "message": "Agentes de escaneo",
     "description": "Runtime interface message agent.scan"
   },
   "runtime_appearance_change_not_saved": {
@@ -622,6 +646,14 @@
   "runtime_assist_sites_listed": {
     "message": "{site} ya está en la lista",
     "description": "Runtime interface message assist.sites.listed"
+  },
+  "runtime_attach_tools_chat_only_hint": {
+    "message": "Hermes no leerá tus pestañas ni esta página",
+    "description": "Runtime interface message attach_tools.chat_only_hint"
+  },
+  "runtime_attach_tools_chat_only_on": {
+    "message": "Solo chat está activado",
+    "description": "Runtime interface message attach_tools.chat_only_on"
   },
   "runtime_attach_tools_commands": {
     "message": "Comandos",
@@ -960,7 +992,7 @@
     "description": "Runtime interface message bot_mode.new_agent"
   },
   "runtime_bot_mode_new_group": {
-    "message": "＋ Nuevo chat grupal",
+    "message": "Nuevo chat grupal",
     "description": "Runtime interface message bot_mode.new_group"
   },
   "runtime_bot_mode_off_hint_sidepanel": {
@@ -1022,6 +1054,22 @@
   "runtime_bot_mode_pet_title": {
     "message": "Mascota como avatar",
     "description": "Runtime interface message bot_mode.pet_title"
+  },
+  "runtime_bot_mode_picture_generate": {
+    "message": "Generar imagen",
+    "description": "Runtime interface message bot_mode.picture_generate"
+  },
+  "runtime_bot_mode_picture_generating": {
+    "message": "Generando imagen…",
+    "description": "Runtime interface message bot_mode.picture_generating"
+  },
+  "runtime_bot_mode_picture_remove": {
+    "message": "Quitar imagen",
+    "description": "Runtime interface message bot_mode.picture_remove"
+  },
+  "runtime_bot_mode_picture_upload": {
+    "message": "Subir imagen",
+    "description": "Runtime interface message bot_mode.picture_upload"
   },
   "runtime_bot_mode_profiles_title": {
     "message": "Profiles",
@@ -2607,6 +2655,10 @@
     "message": "Opciones",
     "description": "Runtime interface message connections.options"
   },
+  "runtime_connections_rename_title": {
+    "message": "Renombrar conexión",
+    "description": "Runtime interface message connections.rename_title"
+  },
   "runtime_connections_saved_label": {
     "message": "Conexión guardada",
     "description": "Runtime interface message connections.saved_label"
@@ -3119,6 +3171,98 @@
     "message": "Tabla",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_bot_chat_meta": {
+    "message": "Chat directo con el agente",
+    "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_close": {
+    "message": "Cerrar chats y chats grupales",
+    "description": "Runtime interface message history.close"
+  },
+  "runtime_history_earlier": {
+    "message": "Anteriores",
+    "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_eyebrow_groups": {
+    "message": "Chats grupales",
+    "description": "Runtime interface message history.eyebrow_groups"
+  },
+  "runtime_history_eyebrow_sessions": {
+    "message": "Historial",
+    "description": "Runtime interface message history.eyebrow_sessions"
+  },
+  "runtime_history_message_count": {
+    "message": "{count} mensajes",
+    "description": "Runtime interface message history.message_count"
+  },
+  "runtime_history_new_group": {
+    "message": "Nuevo chat grupal",
+    "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_groups": {
+    "message": "Aún no hay chats grupales.",
+    "description": "Runtime interface message history.no_groups"
+  },
+  "runtime_history_no_match": {
+    "message": "Nada coincide con esta búsqueda.",
+    "description": "Runtime interface message history.no_match"
+  },
+  "runtime_history_no_sessions": {
+    "message": "Aún no hay sesiones.",
+    "description": "Runtime interface message history.no_sessions"
+  },
+  "runtime_history_now": {
+    "message": "ahora",
+    "description": "Runtime interface message history.now"
+  },
+  "runtime_history_open": {
+    "message": "Chats y chats grupales",
+    "description": "Runtime interface message history.open"
+  },
+  "runtime_history_room_members": {
+    "message": "{count} agentes",
+    "description": "Runtime interface message history.room_members"
+  },
+  "runtime_history_search_groups": {
+    "message": "Buscar chats grupales y agentes",
+    "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_tab_groups": {
+    "message": "Chats grupales",
+    "description": "Runtime interface message history.tab_groups"
+  },
+  "runtime_history_tab_sessions": {
+    "message": "Sesiones",
+    "description": "Runtime interface message history.tab_sessions"
+  },
+  "runtime_history_tag_failed": {
+    "message": "Error de sincronización",
+    "description": "Runtime interface message history.tag_failed"
+  },
+  "runtime_history_tag_hosted": {
+    "message": "Alojado",
+    "description": "Runtime interface message history.tag_hosted"
+  },
+  "runtime_history_tag_local": {
+    "message": "Este dispositivo",
+    "description": "Runtime interface message history.tag_local"
+  },
+  "runtime_history_tag_pending": {
+    "message": "Esperando sincronización",
+    "description": "Runtime interface message history.tag_pending"
+  },
+  "runtime_history_today": {
+    "message": "Hoy",
+    "description": "Runtime interface message history.today"
+  },
+  "runtime_history_untitled": {
+    "message": "Sesión sin título",
+    "description": "Runtime interface message history.untitled"
+  },
+  "runtime_history_yesterday": {
+    "message": "Ayer",
+    "description": "Runtime interface message history.yesterday"
+  },
   "runtime_image_generated": {
     "message": "Imagen generada",
     "description": "Runtime interface message image.generated"
@@ -3526,6 +3670,14 @@
   "runtime_profile_using": {
     "message": "Usando {name}{model}{skills}",
     "description": "Runtime interface message profile.using"
+  },
+  "runtime_project_chip_eyebrow": {
+    "message": "Proyecto",
+    "description": "Runtime interface message project_chip.eyebrow"
+  },
+  "runtime_project_chip_open": {
+    "message": "Abrir el proyecto {name}",
+    "description": "Runtime interface message project_chip.open"
   },
   "runtime_projects_back": {
     "message": "Atrás",
@@ -4231,6 +4383,10 @@
     "message": "Tarjetas, tablas y gráficos cuando ayudan.",
     "description": "Runtime interface message responses.style.vivid_hint"
   },
+  "runtime_room_header_members": {
+    "message": "Agentes en {name}",
+    "description": "Runtime interface message room_header.members"
+  },
   "runtime_run_release": {
     "message": "Release",
     "description": "Runtime interface message run.release"
@@ -4304,7 +4460,7 @@
     "description": "Runtime interface message session.long_shared_notice"
   },
   "runtime_session_new_extension_session": {
-    "message": "＋ Nueva sesión Hermes Browser Extension",
+    "message": "Nueva sesión Hermes Browser Extension",
     "description": "Runtime interface message session.new_extension_session"
   },
   "runtime_session_origin_refused": {
@@ -4839,8 +4995,12 @@
     "message": "Agregue instrucciones después del comando de barra diagonal antes de enviar.",
     "description": "Runtime interface message ui.add.instructions.after.the.slash.command.before.sending"
   },
+  "runtime_ui_add_site": {
+    "message": "Añadir sitio",
+    "description": "Runtime interface message ui.add.site"
+  },
   "runtime_ui_add_this_site": {
-    "message": "+ Añadir este sitio",
+    "message": "Añadir este sitio",
     "description": "Runtime interface message ui.add.this.site"
   },
   "runtime_ui_adjust": {
@@ -6268,7 +6428,7 @@
     "description": "Runtime interface message ui.edit.message"
   },
   "runtime_ui_edit_models": {
-    "message": "⚙ Editar modelos...",
+    "message": "Editar modelos...",
     "description": "Runtime interface message ui.edit.models"
   },
   "runtime_ui_edit_models_in_hermes_desktop": {
@@ -6452,7 +6612,7 @@
     "description": "Runtime interface message ui.file"
   },
   "runtime_ui_files": {
-    "message": "▧ Archivos...",
+    "message": "Archivos...",
     "description": "Runtime interface message ui.files"
   },
   "runtime_ui_files_453f0471": {
@@ -6488,7 +6648,7 @@
     "description": "Runtime interface message ui.focused.draft"
   },
   "runtime_ui_folder": {
-    "message": "▰ Carpeta...",
+    "message": "Carpeta...",
     "description": "Runtime interface message ui.folder"
   },
   "runtime_ui_folder_30baa249": {
@@ -6956,7 +7116,7 @@
     "description": "Runtime interface message ui.image.stayed.inline.only"
   },
   "runtime_ui_images": {
-    "message": "▧ Imágenes...",
+    "message": "Imágenes...",
     "description": "Runtime interface message ui.images"
   },
   "runtime_ui_images_09e871c9": {
@@ -7728,7 +7888,7 @@
     "description": "Runtime interface message ui.paste.a.gateway.api.key.or.reconnect.when.you.are.ready"
   },
   "runtime_ui_paste_image": {
-    "message": "▣ Pegar imagen",
+    "message": "Pegar imagen",
     "description": "Runtime interface message ui.paste.image"
   },
   "runtime_ui_paste_this_into_the_hermes_api_server_environment_on_the_remote_machine": {
@@ -7876,7 +8036,7 @@
     "description": "Runtime interface message ui.prompt.snippet"
   },
   "runtime_ui_prompt_snippets": {
-    "message": "▤ Fragmentos de prompt...",
+    "message": "Fragmentos de prompt...",
     "description": "Runtime interface message ui.prompt.snippets"
   },
   "runtime_ui_property": {
@@ -8816,7 +8976,7 @@
     "description": "Runtime interface message ui.tab"
   },
   "runtime_ui_tab_screenshot": {
-    "message": "▣ Tab screenshot",
+    "message": "Tab screenshot",
     "description": "Runtime interface message ui.tab.screenshot"
   },
   "runtime_ui_tabs": {
@@ -8844,7 +9004,7 @@
     "description": "Runtime interface message ui.task"
   },
   "runtime_ui_tasks": {
-    "message": "☑ TAREAS",
+    "message": "TAREAS",
     "description": "Runtime interface message ui.tasks"
   },
   "runtime_ui_template": {
@@ -9100,7 +9260,7 @@
     "description": "Runtime interface message ui.upload"
   },
   "runtime_ui_url": {
-    "message": "↗ URL...",
+    "message": "URL...",
     "description": "Runtime interface message ui.url"
   },
   "runtime_ui_url_0e2d9b07": {
