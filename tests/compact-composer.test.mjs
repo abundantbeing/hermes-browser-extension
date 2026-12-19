@@ -101,3 +101,10 @@ test('one helper measures the composer card and drives every popover on open, re
   assert.match(js, /\nobserveComposerPopovers\(\);\n/, 'the helper starts at boot');
   assert.doesNotMatch(js, /observeComposerAnchor/, 'the old per-control anchor helper is gone');
 });
+
+test('the popover gap is in scope before the boot await queues the first frame', () => {
+  const gap = js.indexOf('const COMPOSER_POPOVER_GAP = 8;');
+  const boot = js.indexOf('\nawait initializePanelStyle();');
+  assert.ok(gap > 0, 'the gap is declared');
+  assert.ok(boot > gap, 'a frame queued while boot awaits must already see the gap');
+});
