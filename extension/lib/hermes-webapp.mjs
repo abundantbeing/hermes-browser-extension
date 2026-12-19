@@ -251,6 +251,21 @@ export function followTabToSession(tabsApi, tabId, target, sessionUrl, { timeout
   });
 }
 
+async function showChatInOpenTab({ tab, target, sessionUrl, tabsApi }) {
+  if (!sessionUrl || sessionUrl === target.url) return '';
+  if (!onWebappPage(tab, target)) {
+    void followTabToSession(tabsApi, tab.id, target, sessionUrl).catch(() => false);
+    return 'following';
+  }
+  if (sameWebappChat(tab.url, sessionUrl)) return 'shown';
+  try {
+    await Promise.resolve().then(() => tabsApi.update(tab.id, { url: sessionUrl }));
+    return 'moved';
+  } catch {
+    return 'not-moved';
+  }
+}
+
 function retargetedTo(target, origin) {
   if (!origin || origin === target.origin) return target;
   const url = new URL(target.url);
@@ -550,14 +565,21 @@ export async function openHermesWebapp({
       if (!captured.ok && ['not-signed-in', 'rejected'].includes(captured.reason) && (viaGateway || await credentials.held())) focusIt = false;
     }
     if (focusIt) {
+      let focused = false;
       try {
         await focusWebappTab(existing, { tabsApi, windowsApi });
-        if (sessionUrl !== target.url && onWebappPage(existing, target) && existing.url !== sessionUrl) {
-          await Promise.resolve(tabsApi.update(existing.id, { url: sessionUrl })).catch(() => undefined);
-        }
-        return { status: 'focused', tabId: existing.id, address: target.baseUrl };
+        focused = true;
       } catch {
         /* the tab closed while focusing it: fall through to a fresh one */
+      }
+      if (focused) {
+        const chat = await showChatInOpenTab({ tab: existing, target, sessionUrl, tabsApi });
+        return {
+          status: 'focused',
+          tabId: existing.id,
+          address: target.baseUrl,
+          ...(chat ? { chat, chatUrl: sessionUrl } : {}),
+        };
       }
     }
   }
