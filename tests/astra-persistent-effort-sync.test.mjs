@@ -267,12 +267,39 @@ test('on a dashboard socket without session authority, a profile change while th
   const dashboardWs = legacyDashboardWs('persistent');
   const { c, statuses } = harness({ model: atlas, dashboardWs });
   const request = dashboardWs.client.request;
+  const methods = [];
   dashboardWs.client.request = async (method, params) => {
+    methods.push(method);
     const result = await request(method, params);
     if (method === 'config.set') c.settings.activeProfile = 'other';
     return result;
   };
   c.applySelectedModel('orbit');
   await delay(20);
-  assert.ok(statuses.every((status) => status.title !== 'Hermes model options confirmed'));
+  assert.deepEqual(methods, ['config.set']);
+  assert.deepEqual(statuses, []);
+});
+
+test('on a dashboard socket without session authority, the same switch with the profile unchanged reads back and confirms', async () => {
+  const dashboardWs = legacyDashboardWs('persistent');
+  const { c, statuses } = harness({ model: atlas, dashboardWs });
+  const request = dashboardWs.client.request;
+  const methods = [];
+  dashboardWs.client.request = async (method, params) => {
+    methods.push(method);
+    return request(method, params);
+  };
+  c.applySelectedModel('orbit');
+  await delay(20);
+  assert.deepEqual(methods, ['config.set', 'config.get']);
+  assert.equal(statuses.at(-1).title, 'Hermes model options confirmed');
+});
+
+test('a model switch the gateway leaves pending still moves a saved Persistent effort', async () => {
+  const dashboardWs = legacyDashboardWs('persistent');
+  const { c } = harness({ model: atlas, dashboardWs });
+  c.syncSessionModelLock = async () => ({ state: 'pending' });
+  c.applySelectedModel('orbit');
+  await delay(20);
+  assert.equal(dashboardWs.reasoning, 'ultra');
 });
