@@ -1,5 +1,6 @@
 import { artifactPreviewMode, isInlineViewableKind } from './artifact-actions.mjs';
 import { formatArtifactBytes } from './artifact-card.mjs';
+import { decorateFileActionButton } from './file-action-icons.mjs';
 
 export const FILE_PREVIEW_TEXT_LIMIT = 200_000;
 export const FILE_PREVIEW_BYTE_LIMIT = 25 * 1024 * 1024;
@@ -166,10 +167,7 @@ export function createFilePreview({
   copy.append(name, meta);
   const close = make('button', 'file-preview-close');
   close.type = 'button';
-  close.setAttribute('aria-label', text.close);
-  close.title = text.close;
-  close.textContent = '×';
-  head.append(badge, copy, close);
+  decorateFileActionButton(close, 'close', text.close);
 
   const body = make('div', 'file-preview-body');
   body.tabIndex = 0;
@@ -179,7 +177,10 @@ export function createFilePreview({
   status.setAttribute('aria-live', 'polite');
   body.append(status);
 
-  const bar = make('footer', 'file-preview-actions');
+  const bar = make('div', 'file-preview-actions');
+  bar.setAttribute('role', 'toolbar');
+  bar.setAttribute('aria-label', text.title);
+  head.append(badge, copy, bar, close);
   const viewable = isInlineViewableKind(plan?.kind);
   const renderActions = (handlers = {}) => {
     bar.replaceChildren();
@@ -192,8 +193,9 @@ export function createFilePreview({
     const handlerFor = { 'open-tab': handlers.openTab, split: handlers.split, 'open-on-computer': handlers.openOnComputer, save: handlers.save };
     for (const [id, label, shown] of buttonSpecs) {
       if (!shown) continue;
-      const button = make('button', 'file-preview-action', label);
+      const button = make('button', 'file-preview-action');
       button.type = 'button';
+      decorateFileActionButton(button, id, label);
       button.dataset.previewAction = id;
       button.addEventListener('click', async () => {
         if (button.disabled) return;
@@ -210,7 +212,7 @@ export function createFilePreview({
     }
   };
   renderActions(actions);
-  root.append(head, body, bar);
+  root.append(head, body);
 
   let closed = false;
   const onKeydown = (event) => {
@@ -258,13 +260,26 @@ export function createFilePreview({
     status.hidden = false;
   };
 
+  const showDetails = (message) => {
+    const card = make('div', 'file-preview-details');
+    const kind = make('span', 'file-preview-details-kind', plan?.badge || '');
+    kind.setAttribute('aria-hidden', 'true');
+    const title = make('p', 'file-preview-details-name', plan?.name || '');
+    const facts = [formatArtifactBytes(knownSize), plan?.local ? plan.source : ''].filter(Boolean);
+    card.append(kind, title);
+    for (const fact of facts) card.append(make('p', 'file-preview-details-meta', fact));
+    card.append(status, bar);
+    body.replaceChildren(card);
+    showMessage(message, 'details');
+  };
+
   const renderBlob = async (blob) => {
     if (mode === 'details') {
-      showMessage(text.noPreview, 'details');
+      showDetails(text.noPreview);
       return;
     }
     if (mode !== 'media' && Number(blob?.size) > FILE_PREVIEW_BYTE_LIMIT) {
-      showMessage(text.tooLarge, 'details');
+      showDetails(text.tooLarge);
       return;
     }
     if (mode === 'image' || mode === 'pdf' || mode === 'media') {
@@ -336,11 +351,11 @@ export function createFilePreview({
       if (prepared?.actions) renderActions(prepared.actions);
     }
     if (mode === 'details') {
-      showMessage(text.noPreview, 'details');
+      showDetails(text.noPreview);
       return root.dataset.previewState;
     }
     if (mode !== 'media' && Number(knownSize) > FILE_PREVIEW_BYTE_LIMIT) {
-      showMessage(text.tooLarge, 'details');
+      showDetails(text.tooLarge);
       return root.dataset.previewState;
     }
     try {
