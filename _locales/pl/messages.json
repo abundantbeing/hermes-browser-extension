@@ -355,9 +355,25 @@
     "message": "Wczytywanie agentów…",
     "description": "Runtime interface message agent_menu.loading"
   },
+  "runtime_agent_menu_no_matches": {
+    "message": "Żaden agent nie pasuje do wyszukiwania.",
+    "description": "Runtime interface message agent_menu.no_matches"
+  },
   "runtime_agent_menu_none": {
     "message": "Brak agentów.",
     "description": "Runtime interface message agent_menu.none"
+  },
+  "runtime_agent_menu_not_found": {
+    "message": "Nie znaleziono agenta",
+    "description": "Runtime interface message agent_menu.not_found"
+  },
+  "runtime_agent_menu_not_found_detail": {
+    "message": "{name} nie ma na tym połączeniu Hermes.",
+    "description": "Runtime interface message agent_menu.not_found_detail"
+  },
+  "runtime_agent_menu_open_failed": {
+    "message": "Nie udało się otworzyć tego agenta",
+    "description": "Runtime interface message agent_menu.open_failed"
   },
   "runtime_agent_menu_regular": {
     "message": "Zwykła sesja",
@@ -374,6 +390,14 @@
   "runtime_agent_menu_switch": {
     "message": "Zmień połączenie",
     "description": "Runtime interface message agent_menu.switch"
+  },
+  "runtime_agent_menu_switch_failed": {
+    "message": "Nie udało się przełączyć połączenia",
+    "description": "Runtime interface message agent_menu.switch_failed"
+  },
+  "runtime_agent_menu_switch_failed_detail": {
+    "message": "Nie otwarto {name}. Spróbuj ponownie za chwilę.",
+    "description": "Runtime interface message agent_menu.switch_failed_detail"
   },
   "runtime_agent_menu_switch_to_see": {
     "message": "Przełącz na to połączenie, aby zobaczyć jego agentów.",
@@ -623,6 +647,14 @@
     "message": "{site} jest na liście",
     "description": "Runtime interface message assist.sites.listed"
   },
+  "runtime_attach_tools_chat_only_hint": {
+    "message": "Hermes nie przeczyta Twoich kart ani tej strony",
+    "description": "Runtime interface message attach_tools.chat_only_hint"
+  },
+  "runtime_attach_tools_chat_only_on": {
+    "message": "Tylko czat jest włączony",
+    "description": "Runtime interface message attach_tools.chat_only_on"
+  },
   "runtime_attach_tools_commands": {
     "message": "Polecenia",
     "description": "Runtime interface message attach_tools.commands"
@@ -666,6 +698,166 @@
   "runtime_attachments_upload_unavailable": {
     "message": "Nie potwierdzono przesłania całego pliku. Sprawdź połączenie lub użyj połączenia WebSocket z panelem i spróbuj ponownie.",
     "description": "Runtime interface message attachments.upload_unavailable"
+  },
+  "runtime_backdrop_art_item": {
+    "message": "Grafika {n}",
+    "description": "Runtime interface message backdrop.art_item"
+  },
+  "runtime_backdrop_detail": {
+    "message": "Grafika za panelem, a na niej pikselowy dithering w kolorach Twojego motywu.",
+    "description": "Runtime interface message backdrop.detail"
+  },
+  "runtime_backdrop_dither": {
+    "message": "Warstwa ditheringu",
+    "description": "Runtime interface message backdrop.dither"
+  },
+  "runtime_backdrop_dither_hint": {
+    "message": "Pikselowy wzór na obrazie, w kolorach Twojego motywu.",
+    "description": "Runtime interface message backdrop.dither_hint"
+  },
+  "runtime_backdrop_image": {
+    "message": "Obraz tła",
+    "description": "Runtime interface message backdrop.image"
+  },
+  "runtime_backdrop_image_hint": {
+    "message": "Pokazuje grafikę za czatem.",
+    "description": "Runtime interface message backdrop.image_hint"
+  },
+  "runtime_backdrop_motion": {
+    "message": "Ruch",
+    "description": "Runtime interface message backdrop.motion"
+  },
+  "runtime_backdrop_motion_hint": {
+    "message": "Animuj dithering lub zostaw jedną nieruchomą klatkę. Zatrzymuje się, gdy panel jest ukryty.",
+    "description": "Runtime interface message backdrop.motion_hint"
+  },
+  "runtime_backdrop_preview": {
+    "message": "Podgląd na żywo",
+    "description": "Runtime interface message backdrop.preview"
+  },
+  "runtime_backdrop_reduced_motion": {
+    "message": "System prosi o mniej ruchu, więc dithering pozostaje nieruchomy.",
+    "description": "Runtime interface message backdrop.reduced_motion"
+  },
+  "runtime_backdrop_remove_upload": {
+    "message": "Usuń swój obraz",
+    "description": "Runtime interface message backdrop.remove_upload"
+  },
+  "runtime_backdrop_shuffle": {
+    "message": "Losowo",
+    "description": "Runtime interface message backdrop.shuffle"
+  },
+  "runtime_backdrop_shuffle_hint": {
+    "message": "Nowy obraz przy każdym otwarciu panelu.",
+    "description": "Runtime interface message backdrop.shuffle_hint"
+  },
+  "runtime_backdrop_still": {
+    "message": "Bez ruchu",
+    "description": "Runtime interface message backdrop.still"
+  },
+  "runtime_backdrop_style": {
+    "message": "Styl ditheringu",
+    "description": "Runtime interface message backdrop.style"
+  },
+  "runtime_backdrop_style_aurora": {
+    "message": "Zorza",
+    "description": "Runtime interface message backdrop.style_aurora"
+  },
+  "runtime_backdrop_style_aurora_hint": {
+    "message": "Dryfujące wstęgi światła.",
+    "description": "Runtime interface message backdrop.style_aurora_hint"
+  },
+  "runtime_backdrop_style_bayer": {
+    "message": "Bayer",
+    "description": "Runtime interface message backdrop.style_bayer"
+  },
+  "runtime_backdrop_style_bayer_hint": {
+    "message": "Uporządkowana siatka pojawiająca się łagodnymi falami.",
+    "description": "Runtime interface message backdrop.style_bayer_hint"
+  },
+  "runtime_backdrop_style_grain": {
+    "message": "Ziarno",
+    "description": "Runtime interface message backdrop.style_grain"
+  },
+  "runtime_backdrop_style_grain_hint": {
+    "message": "Drobne, migoczące ziarno filmu.",
+    "description": "Runtime interface message backdrop.style_grain_hint"
+  },
+  "runtime_backdrop_style_halftone": {
+    "message": "Raster",
+    "description": "Runtime interface message backdrop.style_halftone"
+  },
+  "runtime_backdrop_style_halftone_hint": {
+    "message": "Kropki druku, które rosną i maleją.",
+    "description": "Runtime interface message backdrop.style_halftone_hint"
+  },
+  "runtime_backdrop_style_rain": {
+    "message": "Deszcz",
+    "description": "Runtime interface message backdrop.style_rain"
+  },
+  "runtime_backdrop_style_rain_hint": {
+    "message": "Pikselowe krople spadające w kolumnach.",
+    "description": "Runtime interface message backdrop.style_rain_hint"
+  },
+  "runtime_backdrop_style_ripple": {
+    "message": "Fale",
+    "description": "Runtime interface message backdrop.style_ripple"
+  },
+  "runtime_backdrop_style_ripple_hint": {
+    "message": "Pierścienie rozchodzące się z rogu.",
+    "description": "Runtime interface message backdrop.style_ripple_hint"
+  },
+  "runtime_backdrop_style_scanline": {
+    "message": "Linie skanowania",
+    "description": "Runtime interface message backdrop.style_scanline"
+  },
+  "runtime_backdrop_style_scanline_hint": {
+    "message": "Cienkie linie z powolnym przesuwem.",
+    "description": "Runtime interface message backdrop.style_scanline_hint"
+  },
+  "runtime_backdrop_style_stars": {
+    "message": "Gwiazdy",
+    "description": "Runtime interface message backdrop.style_stars"
+  },
+  "runtime_backdrop_style_stars_hint": {
+    "message": "Spokojne pole migoczących pikseli.",
+    "description": "Runtime interface message backdrop.style_stars_hint"
+  },
+  "runtime_backdrop_title": {
+    "message": "Tło",
+    "description": "Runtime interface message backdrop.title"
+  },
+  "runtime_backdrop_upload": {
+    "message": "Prześlij",
+    "description": "Runtime interface message backdrop.upload"
+  },
+  "runtime_backdrop_upload_failed": {
+    "message": "Nie udało się zapisać tego obrazu.",
+    "description": "Runtime interface message backdrop.upload_failed"
+  },
+  "runtime_backdrop_upload_hint": {
+    "message": "PNG, JPG, WebP lub GIF do 8 MB. Zostaje na tym urządzeniu.",
+    "description": "Runtime interface message backdrop.upload_hint"
+  },
+  "runtime_backdrop_upload_removed": {
+    "message": "Twój obraz został usunięty.",
+    "description": "Runtime interface message backdrop.upload_removed"
+  },
+  "runtime_backdrop_upload_saved": {
+    "message": "Twój obraz jest teraz tłem.",
+    "description": "Runtime interface message backdrop.upload_saved"
+  },
+  "runtime_backdrop_upload_size_error": {
+    "message": "Ten obraz ma ponad 8 MB.",
+    "description": "Runtime interface message backdrop.upload_size_error"
+  },
+  "runtime_backdrop_upload_type_error": {
+    "message": "Wybierz obraz PNG, JPG, WebP lub GIF.",
+    "description": "Runtime interface message backdrop.upload_type_error"
+  },
+  "runtime_backdrop_yours": {
+    "message": "Twój obraz",
+    "description": "Runtime interface message backdrop.yours"
   },
   "runtime_bot_mode_active_now": {
     "message": "Active now",
@@ -3119,6 +3311,98 @@
     "message": "Tabela",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_bot_chat_meta": {
+    "message": "Bezpośredni czat z agentem",
+    "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_close": {
+    "message": "Zamknij czaty i czaty grupowe",
+    "description": "Runtime interface message history.close"
+  },
+  "runtime_history_earlier": {
+    "message": "Wcześniej",
+    "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_eyebrow_groups": {
+    "message": "Czaty grupowe",
+    "description": "Runtime interface message history.eyebrow_groups"
+  },
+  "runtime_history_eyebrow_sessions": {
+    "message": "Historia",
+    "description": "Runtime interface message history.eyebrow_sessions"
+  },
+  "runtime_history_message_count": {
+    "message": "{count} wiadomości",
+    "description": "Runtime interface message history.message_count"
+  },
+  "runtime_history_new_group": {
+    "message": "Nowy czat grupowy",
+    "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_groups": {
+    "message": "Nie ma jeszcze czatów grupowych.",
+    "description": "Runtime interface message history.no_groups"
+  },
+  "runtime_history_no_match": {
+    "message": "Nic nie pasuje do tego wyszukiwania.",
+    "description": "Runtime interface message history.no_match"
+  },
+  "runtime_history_no_sessions": {
+    "message": "Nie ma jeszcze sesji.",
+    "description": "Runtime interface message history.no_sessions"
+  },
+  "runtime_history_now": {
+    "message": "teraz",
+    "description": "Runtime interface message history.now"
+  },
+  "runtime_history_open": {
+    "message": "Czaty i czaty grupowe",
+    "description": "Runtime interface message history.open"
+  },
+  "runtime_history_room_members": {
+    "message": "{count} agentów",
+    "description": "Runtime interface message history.room_members"
+  },
+  "runtime_history_search_groups": {
+    "message": "Szukaj czatów grupowych i agentów",
+    "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_tab_groups": {
+    "message": "Czaty grupowe",
+    "description": "Runtime interface message history.tab_groups"
+  },
+  "runtime_history_tab_sessions": {
+    "message": "Sesje",
+    "description": "Runtime interface message history.tab_sessions"
+  },
+  "runtime_history_tag_failed": {
+    "message": "Synchronizacja nie powiodła się",
+    "description": "Runtime interface message history.tag_failed"
+  },
+  "runtime_history_tag_hosted": {
+    "message": "Hostowany",
+    "description": "Runtime interface message history.tag_hosted"
+  },
+  "runtime_history_tag_local": {
+    "message": "To urządzenie",
+    "description": "Runtime interface message history.tag_local"
+  },
+  "runtime_history_tag_pending": {
+    "message": "Czeka na synchronizację",
+    "description": "Runtime interface message history.tag_pending"
+  },
+  "runtime_history_today": {
+    "message": "Dzisiaj",
+    "description": "Runtime interface message history.today"
+  },
+  "runtime_history_untitled": {
+    "message": "Sesja bez tytułu",
+    "description": "Runtime interface message history.untitled"
+  },
+  "runtime_history_yesterday": {
+    "message": "Wczoraj",
+    "description": "Runtime interface message history.yesterday"
+  },
   "runtime_image_generated": {
     "message": "Wygenerowany obraz",
     "description": "Runtime interface message image.generated"
@@ -3526,6 +3810,14 @@
   "runtime_profile_using": {
     "message": "Używa {name}{model}{skills}",
     "description": "Runtime interface message profile.using"
+  },
+  "runtime_project_chip_eyebrow": {
+    "message": "Projekt",
+    "description": "Runtime interface message project_chip.eyebrow"
+  },
+  "runtime_project_chip_open": {
+    "message": "Otwórz projekt {name}",
+    "description": "Runtime interface message project_chip.open"
   },
   "runtime_projects_back": {
     "message": "Wstecz",
@@ -4230,6 +4522,10 @@
   "runtime_responses_style_vivid_hint": {
     "message": "Karty, tabele i wykresy, gdy są pomocne.",
     "description": "Runtime interface message responses.style.vivid_hint"
+  },
+  "runtime_room_header_members": {
+    "message": "Agenci w {name}",
+    "description": "Runtime interface message room_header.members"
   },
   "runtime_run_release": {
     "message": "Release",

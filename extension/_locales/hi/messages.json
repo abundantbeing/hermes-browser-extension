@@ -355,9 +355,25 @@
     "message": "एजेंट लोड हो रहे हैं…",
     "description": "Runtime interface message agent_menu.loading"
   },
+  "runtime_agent_menu_no_matches": {
+    "message": "आपकी खोज से कोई एजेंट मेल नहीं खाता।",
+    "description": "Runtime interface message agent_menu.no_matches"
+  },
   "runtime_agent_menu_none": {
     "message": "अभी कोई एजेंट नहीं।",
     "description": "Runtime interface message agent_menu.none"
+  },
+  "runtime_agent_menu_not_found": {
+    "message": "एजेंट नहीं मिला",
+    "description": "Runtime interface message agent_menu.not_found"
+  },
+  "runtime_agent_menu_not_found_detail": {
+    "message": "{name} इस Hermes कनेक्शन पर नहीं है।",
+    "description": "Runtime interface message agent_menu.not_found_detail"
+  },
+  "runtime_agent_menu_open_failed": {
+    "message": "वह एजेंट नहीं खोला जा सका",
+    "description": "Runtime interface message agent_menu.open_failed"
   },
   "runtime_agent_menu_regular": {
     "message": "सामान्य सत्र",
@@ -374,6 +390,14 @@
   "runtime_agent_menu_switch": {
     "message": "कनेक्शन बदलें",
     "description": "Runtime interface message agent_menu.switch"
+  },
+  "runtime_agent_menu_switch_failed": {
+    "message": "कनेक्शन नहीं बदला जा सका",
+    "description": "Runtime interface message agent_menu.switch_failed"
+  },
+  "runtime_agent_menu_switch_failed_detail": {
+    "message": "{name} नहीं खुला। थोड़ी देर बाद फिर कोशिश करें।",
+    "description": "Runtime interface message agent_menu.switch_failed_detail"
   },
   "runtime_agent_menu_switch_to_see": {
     "message": "इसके एजेंट देखने के लिए इस कनेक्शन पर जाएं।",
@@ -623,6 +647,14 @@
     "message": "{site} सूची में है",
     "description": "Runtime interface message assist.sites.listed"
   },
+  "runtime_attach_tools_chat_only_hint": {
+    "message": "Hermes आपके टैब या यह पेज नहीं पढ़ेगा",
+    "description": "Runtime interface message attach_tools.chat_only_hint"
+  },
+  "runtime_attach_tools_chat_only_on": {
+    "message": "केवल वार्तालाप चालू है",
+    "description": "Runtime interface message attach_tools.chat_only_on"
+  },
   "runtime_attach_tools_commands": {
     "message": "कमांड",
     "description": "Runtime interface message attach_tools.commands"
@@ -666,6 +698,166 @@
   "runtime_attachments_upload_unavailable": {
     "message": "पूरी फ़ाइल का अपलोड पुष्ट नहीं हुआ। कनेक्शन जाँचें या डैशबोर्ड WebSocket कनेक्शन से फिर प्रयास करें।",
     "description": "Runtime interface message attachments.upload_unavailable"
+  },
+  "runtime_backdrop_art_item": {
+    "message": "कलाकृति {n}",
+    "description": "Runtime interface message backdrop.art_item"
+  },
+  "runtime_backdrop_detail": {
+    "message": "पैनल के पीछे कलाकृति, उसके ऊपर आपकी थीम के रंगों में पिक्सेल डिदर।",
+    "description": "Runtime interface message backdrop.detail"
+  },
+  "runtime_backdrop_dither": {
+    "message": "डिदर ओवरले",
+    "description": "Runtime interface message backdrop.dither"
+  },
+  "runtime_backdrop_dither_hint": {
+    "message": "इमेज के ऊपर आपकी थीम के रंगों में पिक्सेल पैटर्न।",
+    "description": "Runtime interface message backdrop.dither_hint"
+  },
+  "runtime_backdrop_image": {
+    "message": "बैकग्राउंड इमेज",
+    "description": "Runtime interface message backdrop.image"
+  },
+  "runtime_backdrop_image_hint": {
+    "message": "चैट के पीछे कलाकृति दिखाएँ।",
+    "description": "Runtime interface message backdrop.image_hint"
+  },
+  "runtime_backdrop_motion": {
+    "message": "गति",
+    "description": "Runtime interface message backdrop.motion"
+  },
+  "runtime_backdrop_motion_hint": {
+    "message": "डिदर को चलाएँ या एक स्थिर फ़्रेम रखें। पैनल छिपा होने पर यह रुक जाता है।",
+    "description": "Runtime interface message backdrop.motion_hint"
+  },
+  "runtime_backdrop_preview": {
+    "message": "लाइव पूर्वावलोकन",
+    "description": "Runtime interface message backdrop.preview"
+  },
+  "runtime_backdrop_reduced_motion": {
+    "message": "आपका सिस्टम कम गति चाहता है, इसलिए डिदर स्थिर रहता है।",
+    "description": "Runtime interface message backdrop.reduced_motion"
+  },
+  "runtime_backdrop_remove_upload": {
+    "message": "अपनी इमेज हटाएँ",
+    "description": "Runtime interface message backdrop.remove_upload"
+  },
+  "runtime_backdrop_shuffle": {
+    "message": "शफ़ल",
+    "description": "Runtime interface message backdrop.shuffle"
+  },
+  "runtime_backdrop_shuffle_hint": {
+    "message": "हर बार पैनल खुलने पर नई तस्वीर।",
+    "description": "Runtime interface message backdrop.shuffle_hint"
+  },
+  "runtime_backdrop_still": {
+    "message": "स्थिर",
+    "description": "Runtime interface message backdrop.still"
+  },
+  "runtime_backdrop_style": {
+    "message": "डिदर शैली",
+    "description": "Runtime interface message backdrop.style"
+  },
+  "runtime_backdrop_style_aurora": {
+    "message": "ऑरोरा",
+    "description": "Runtime interface message backdrop.style_aurora"
+  },
+  "runtime_backdrop_style_aurora_hint": {
+    "message": "तैरती रोशनी की पट्टियाँ।",
+    "description": "Runtime interface message backdrop.style_aurora_hint"
+  },
+  "runtime_backdrop_style_bayer": {
+    "message": "Bayer",
+    "description": "Runtime interface message backdrop.style_bayer"
+  },
+  "runtime_backdrop_style_bayer_hint": {
+    "message": "क्रमबद्ध ग्रिड जो हल्की लहरों में उभरता है।",
+    "description": "Runtime interface message backdrop.style_bayer_hint"
+  },
+  "runtime_backdrop_style_grain": {
+    "message": "ग्रेन",
+    "description": "Runtime interface message backdrop.style_grain"
+  },
+  "runtime_backdrop_style_grain_hint": {
+    "message": "टिमटिमाता बारीक फ़िल्म ग्रेन।",
+    "description": "Runtime interface message backdrop.style_grain_hint"
+  },
+  "runtime_backdrop_style_halftone": {
+    "message": "हाफ़टोन",
+    "description": "Runtime interface message backdrop.style_halftone"
+  },
+  "runtime_backdrop_style_halftone_hint": {
+    "message": "छपाई के बिंदु जो बढ़ते और घटते हैं।",
+    "description": "Runtime interface message backdrop.style_halftone_hint"
+  },
+  "runtime_backdrop_style_rain": {
+    "message": "बारिश",
+    "description": "Runtime interface message backdrop.style_rain"
+  },
+  "runtime_backdrop_style_rain_hint": {
+    "message": "कॉलम में गिरती पिक्सेल बूँदें।",
+    "description": "Runtime interface message backdrop.style_rain_hint"
+  },
+  "runtime_backdrop_style_ripple": {
+    "message": "तरंग",
+    "description": "Runtime interface message backdrop.style_ripple"
+  },
+  "runtime_backdrop_style_ripple_hint": {
+    "message": "कोने से फैलते छल्ले।",
+    "description": "Runtime interface message backdrop.style_ripple_hint"
+  },
+  "runtime_backdrop_style_scanline": {
+    "message": "स्कैनलाइन",
+    "description": "Runtime interface message backdrop.style_scanline"
+  },
+  "runtime_backdrop_style_scanline_hint": {
+    "message": "धीमी लहर वाली पतली रेखाएँ।",
+    "description": "Runtime interface message backdrop.style_scanline_hint"
+  },
+  "runtime_backdrop_style_stars": {
+    "message": "तारे",
+    "description": "Runtime interface message backdrop.style_stars"
+  },
+  "runtime_backdrop_style_stars_hint": {
+    "message": "टिमटिमाते पिक्सेल का शांत मैदान।",
+    "description": "Runtime interface message backdrop.style_stars_hint"
+  },
+  "runtime_backdrop_title": {
+    "message": "बैकग्राउंड",
+    "description": "Runtime interface message backdrop.title"
+  },
+  "runtime_backdrop_upload": {
+    "message": "अपलोड करें",
+    "description": "Runtime interface message backdrop.upload"
+  },
+  "runtime_backdrop_upload_failed": {
+    "message": "यह इमेज सहेजी नहीं जा सकी।",
+    "description": "Runtime interface message backdrop.upload_failed"
+  },
+  "runtime_backdrop_upload_hint": {
+    "message": "8 MB तक PNG, JPG, WebP या GIF। यह इसी डिवाइस पर रहती है।",
+    "description": "Runtime interface message backdrop.upload_hint"
+  },
+  "runtime_backdrop_upload_removed": {
+    "message": "आपकी इमेज हटा दी गई।",
+    "description": "Runtime interface message backdrop.upload_removed"
+  },
+  "runtime_backdrop_upload_saved": {
+    "message": "अब आपकी इमेज बैकग्राउंड है।",
+    "description": "Runtime interface message backdrop.upload_saved"
+  },
+  "runtime_backdrop_upload_size_error": {
+    "message": "यह इमेज 8 MB से बड़ी है।",
+    "description": "Runtime interface message backdrop.upload_size_error"
+  },
+  "runtime_backdrop_upload_type_error": {
+    "message": "PNG, JPG, WebP या GIF इमेज चुनें।",
+    "description": "Runtime interface message backdrop.upload_type_error"
+  },
+  "runtime_backdrop_yours": {
+    "message": "आपकी इमेज",
+    "description": "Runtime interface message backdrop.yours"
   },
   "runtime_bot_mode_active_now": {
     "message": "Active now",
@@ -3119,6 +3311,98 @@
     "message": "टेबल",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_bot_chat_meta": {
+    "message": "एजेंट से सीधी चैट",
+    "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_close": {
+    "message": "चैट और समूह चैट बंद करें",
+    "description": "Runtime interface message history.close"
+  },
+  "runtime_history_earlier": {
+    "message": "पहले",
+    "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_eyebrow_groups": {
+    "message": "समूह चैट",
+    "description": "Runtime interface message history.eyebrow_groups"
+  },
+  "runtime_history_eyebrow_sessions": {
+    "message": "इतिहास",
+    "description": "Runtime interface message history.eyebrow_sessions"
+  },
+  "runtime_history_message_count": {
+    "message": "{count} संदेश",
+    "description": "Runtime interface message history.message_count"
+  },
+  "runtime_history_new_group": {
+    "message": "नया समूह चैट",
+    "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_groups": {
+    "message": "अभी कोई समूह चैट नहीं।",
+    "description": "Runtime interface message history.no_groups"
+  },
+  "runtime_history_no_match": {
+    "message": "इस खोज से कुछ मेल नहीं खाता।",
+    "description": "Runtime interface message history.no_match"
+  },
+  "runtime_history_no_sessions": {
+    "message": "अभी कोई सत्र नहीं।",
+    "description": "Runtime interface message history.no_sessions"
+  },
+  "runtime_history_now": {
+    "message": "अभी",
+    "description": "Runtime interface message history.now"
+  },
+  "runtime_history_open": {
+    "message": "चैट और समूह चैट",
+    "description": "Runtime interface message history.open"
+  },
+  "runtime_history_room_members": {
+    "message": "{count} एजेंट",
+    "description": "Runtime interface message history.room_members"
+  },
+  "runtime_history_search_groups": {
+    "message": "समूह चैट और एजेंट खोजें",
+    "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_tab_groups": {
+    "message": "समूह चैट",
+    "description": "Runtime interface message history.tab_groups"
+  },
+  "runtime_history_tab_sessions": {
+    "message": "सत्र",
+    "description": "Runtime interface message history.tab_sessions"
+  },
+  "runtime_history_tag_failed": {
+    "message": "सिंक विफल रहा",
+    "description": "Runtime interface message history.tag_failed"
+  },
+  "runtime_history_tag_hosted": {
+    "message": "होस्ट किया गया",
+    "description": "Runtime interface message history.tag_hosted"
+  },
+  "runtime_history_tag_local": {
+    "message": "यह डिवाइस",
+    "description": "Runtime interface message history.tag_local"
+  },
+  "runtime_history_tag_pending": {
+    "message": "सिंक की प्रतीक्षा में",
+    "description": "Runtime interface message history.tag_pending"
+  },
+  "runtime_history_today": {
+    "message": "आज",
+    "description": "Runtime interface message history.today"
+  },
+  "runtime_history_untitled": {
+    "message": "बिना शीर्षक का सत्र",
+    "description": "Runtime interface message history.untitled"
+  },
+  "runtime_history_yesterday": {
+    "message": "कल",
+    "description": "Runtime interface message history.yesterday"
+  },
   "runtime_image_generated": {
     "message": "जनरेट की गई छवि",
     "description": "Runtime interface message image.generated"
@@ -3526,6 +3810,14 @@
   "runtime_profile_using": {
     "message": "उपयोग में: {name}{model}{skills}",
     "description": "Runtime interface message profile.using"
+  },
+  "runtime_project_chip_eyebrow": {
+    "message": "प्रोजेक्ट",
+    "description": "Runtime interface message project_chip.eyebrow"
+  },
+  "runtime_project_chip_open": {
+    "message": "प्रोजेक्ट {name} खोलें",
+    "description": "Runtime interface message project_chip.open"
   },
   "runtime_projects_back": {
     "message": "वापस",
@@ -4230,6 +4522,10 @@
   "runtime_responses_style_vivid_hint": {
     "message": "मदद करें तो कार्ड, टेबल और चार्ट।",
     "description": "Runtime interface message responses.style.vivid_hint"
+  },
+  "runtime_room_header_members": {
+    "message": "{name} में एजेंट",
+    "description": "Runtime interface message room_header.members"
   },
   "runtime_run_release": {
     "message": "Release",

@@ -355,9 +355,25 @@
     "message": "Loading agents…",
     "description": "Runtime interface message agent_menu.loading"
   },
+  "runtime_agent_menu_no_matches": {
+    "message": "No agents match your search.",
+    "description": "Runtime interface message agent_menu.no_matches"
+  },
   "runtime_agent_menu_none": {
     "message": "No agents yet.",
     "description": "Runtime interface message agent_menu.none"
+  },
+  "runtime_agent_menu_not_found": {
+    "message": "Agent not found",
+    "description": "Runtime interface message agent_menu.not_found"
+  },
+  "runtime_agent_menu_not_found_detail": {
+    "message": "{name} is not on this Hermes connection.",
+    "description": "Runtime interface message agent_menu.not_found_detail"
+  },
+  "runtime_agent_menu_open_failed": {
+    "message": "Could not open that agent",
+    "description": "Runtime interface message agent_menu.open_failed"
   },
   "runtime_agent_menu_regular": {
     "message": "Regular session",
@@ -374,6 +390,14 @@
   "runtime_agent_menu_switch": {
     "message": "Switch connection",
     "description": "Runtime interface message agent_menu.switch"
+  },
+  "runtime_agent_menu_switch_failed": {
+    "message": "Could not switch connection",
+    "description": "Runtime interface message agent_menu.switch_failed"
+  },
+  "runtime_agent_menu_switch_failed_detail": {
+    "message": "{name} was not opened. Try again in a moment.",
+    "description": "Runtime interface message agent_menu.switch_failed_detail"
   },
   "runtime_agent_menu_switch_to_see": {
     "message": "Switch to this connection to see its agents.",
@@ -623,6 +647,14 @@
     "message": "{site} is in the list",
     "description": "Runtime interface message assist.sites.listed"
   },
+  "runtime_attach_tools_chat_only_hint": {
+    "message": "Hermes won't read your tabs or this page",
+    "description": "Runtime interface message attach_tools.chat_only_hint"
+  },
+  "runtime_attach_tools_chat_only_on": {
+    "message": "Chat only is on",
+    "description": "Runtime interface message attach_tools.chat_only_on"
+  },
   "runtime_attach_tools_commands": {
     "message": "Commands",
     "description": "Runtime interface message attach_tools.commands"
@@ -666,6 +698,166 @@
   "runtime_attachments_upload_unavailable": {
     "message": "Complete-file upload was not confirmed. Check the connection or use a dashboard WebSocket connection, then retry.",
     "description": "Runtime interface message attachments.upload_unavailable"
+  },
+  "runtime_backdrop_art_item": {
+    "message": "Artwork {n}",
+    "description": "Runtime interface message backdrop.art_item"
+  },
+  "runtime_backdrop_detail": {
+    "message": "Artwork behind the panel, with a pixel dither drawn over it in your theme's colors.",
+    "description": "Runtime interface message backdrop.detail"
+  },
+  "runtime_backdrop_dither": {
+    "message": "Dither overlay",
+    "description": "Runtime interface message backdrop.dither"
+  },
+  "runtime_backdrop_dither_hint": {
+    "message": "A pixel pattern over the image, in your theme's colors.",
+    "description": "Runtime interface message backdrop.dither_hint"
+  },
+  "runtime_backdrop_image": {
+    "message": "Background image",
+    "description": "Runtime interface message backdrop.image"
+  },
+  "runtime_backdrop_image_hint": {
+    "message": "Show artwork behind the chat.",
+    "description": "Runtime interface message backdrop.image_hint"
+  },
+  "runtime_backdrop_motion": {
+    "message": "Motion",
+    "description": "Runtime interface message backdrop.motion"
+  },
+  "runtime_backdrop_motion_hint": {
+    "message": "Animate the dither or keep one still frame. It pauses while the panel is hidden.",
+    "description": "Runtime interface message backdrop.motion_hint"
+  },
+  "runtime_backdrop_preview": {
+    "message": "Live preview",
+    "description": "Runtime interface message backdrop.preview"
+  },
+  "runtime_backdrop_reduced_motion": {
+    "message": "Your system asks for less motion, so the dither stays still.",
+    "description": "Runtime interface message backdrop.reduced_motion"
+  },
+  "runtime_backdrop_remove_upload": {
+    "message": "Remove your image",
+    "description": "Runtime interface message backdrop.remove_upload"
+  },
+  "runtime_backdrop_shuffle": {
+    "message": "Shuffle",
+    "description": "Runtime interface message backdrop.shuffle"
+  },
+  "runtime_backdrop_shuffle_hint": {
+    "message": "A new picture each time the panel opens.",
+    "description": "Runtime interface message backdrop.shuffle_hint"
+  },
+  "runtime_backdrop_still": {
+    "message": "Still",
+    "description": "Runtime interface message backdrop.still"
+  },
+  "runtime_backdrop_style": {
+    "message": "Dither style",
+    "description": "Runtime interface message backdrop.style"
+  },
+  "runtime_backdrop_style_aurora": {
+    "message": "Aurora",
+    "description": "Runtime interface message backdrop.style_aurora"
+  },
+  "runtime_backdrop_style_aurora_hint": {
+    "message": "Ribbons of light that drift.",
+    "description": "Runtime interface message backdrop.style_aurora_hint"
+  },
+  "runtime_backdrop_style_bayer": {
+    "message": "Bayer",
+    "description": "Runtime interface message backdrop.style_bayer"
+  },
+  "runtime_backdrop_style_bayer_hint": {
+    "message": "Ordered grid that fades in soft waves.",
+    "description": "Runtime interface message backdrop.style_bayer_hint"
+  },
+  "runtime_backdrop_style_grain": {
+    "message": "Grain",
+    "description": "Runtime interface message backdrop.style_grain"
+  },
+  "runtime_backdrop_style_grain_hint": {
+    "message": "Fine film grain that twinkles.",
+    "description": "Runtime interface message backdrop.style_grain_hint"
+  },
+  "runtime_backdrop_style_halftone": {
+    "message": "Halftone",
+    "description": "Runtime interface message backdrop.style_halftone"
+  },
+  "runtime_backdrop_style_halftone_hint": {
+    "message": "Print dots that swell and shrink.",
+    "description": "Runtime interface message backdrop.style_halftone_hint"
+  },
+  "runtime_backdrop_style_rain": {
+    "message": "Rain",
+    "description": "Runtime interface message backdrop.style_rain"
+  },
+  "runtime_backdrop_style_rain_hint": {
+    "message": "Pixel drops falling in columns.",
+    "description": "Runtime interface message backdrop.style_rain_hint"
+  },
+  "runtime_backdrop_style_ripple": {
+    "message": "Ripple",
+    "description": "Runtime interface message backdrop.style_ripple"
+  },
+  "runtime_backdrop_style_ripple_hint": {
+    "message": "Rings that spread from a corner.",
+    "description": "Runtime interface message backdrop.style_ripple_hint"
+  },
+  "runtime_backdrop_style_scanline": {
+    "message": "Scanline",
+    "description": "Runtime interface message backdrop.style_scanline"
+  },
+  "runtime_backdrop_style_scanline_hint": {
+    "message": "Thin lines with a slow sweep.",
+    "description": "Runtime interface message backdrop.style_scanline_hint"
+  },
+  "runtime_backdrop_style_stars": {
+    "message": "Stars",
+    "description": "Runtime interface message backdrop.style_stars"
+  },
+  "runtime_backdrop_style_stars_hint": {
+    "message": "A quiet field of twinkling pixels.",
+    "description": "Runtime interface message backdrop.style_stars_hint"
+  },
+  "runtime_backdrop_title": {
+    "message": "Background",
+    "description": "Runtime interface message backdrop.title"
+  },
+  "runtime_backdrop_upload": {
+    "message": "Upload",
+    "description": "Runtime interface message backdrop.upload"
+  },
+  "runtime_backdrop_upload_failed": {
+    "message": "That image could not be saved.",
+    "description": "Runtime interface message backdrop.upload_failed"
+  },
+  "runtime_backdrop_upload_hint": {
+    "message": "PNG, JPG, WebP or GIF up to 8 MB. It stays on this device.",
+    "description": "Runtime interface message backdrop.upload_hint"
+  },
+  "runtime_backdrop_upload_removed": {
+    "message": "Your image was removed.",
+    "description": "Runtime interface message backdrop.upload_removed"
+  },
+  "runtime_backdrop_upload_saved": {
+    "message": "Your image is now the background.",
+    "description": "Runtime interface message backdrop.upload_saved"
+  },
+  "runtime_backdrop_upload_size_error": {
+    "message": "That image is over 8 MB.",
+    "description": "Runtime interface message backdrop.upload_size_error"
+  },
+  "runtime_backdrop_upload_type_error": {
+    "message": "Pick a PNG, JPG, WebP or GIF image.",
+    "description": "Runtime interface message backdrop.upload_type_error"
+  },
+  "runtime_backdrop_yours": {
+    "message": "Your image",
+    "description": "Runtime interface message backdrop.yours"
   },
   "runtime_bot_mode_active_now": {
     "message": "Active now",
@@ -3119,6 +3311,98 @@
     "message": "Table",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_bot_chat_meta": {
+    "message": "Direct agent chat",
+    "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_close": {
+    "message": "Close chats and group chats",
+    "description": "Runtime interface message history.close"
+  },
+  "runtime_history_earlier": {
+    "message": "Earlier",
+    "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_eyebrow_groups": {
+    "message": "Group chats",
+    "description": "Runtime interface message history.eyebrow_groups"
+  },
+  "runtime_history_eyebrow_sessions": {
+    "message": "History",
+    "description": "Runtime interface message history.eyebrow_sessions"
+  },
+  "runtime_history_message_count": {
+    "message": "{count} messages",
+    "description": "Runtime interface message history.message_count"
+  },
+  "runtime_history_new_group": {
+    "message": "New group chat",
+    "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_groups": {
+    "message": "No group chats yet.",
+    "description": "Runtime interface message history.no_groups"
+  },
+  "runtime_history_no_match": {
+    "message": "Nothing matches this search.",
+    "description": "Runtime interface message history.no_match"
+  },
+  "runtime_history_no_sessions": {
+    "message": "No sessions yet.",
+    "description": "Runtime interface message history.no_sessions"
+  },
+  "runtime_history_now": {
+    "message": "now",
+    "description": "Runtime interface message history.now"
+  },
+  "runtime_history_open": {
+    "message": "Chats and group chats",
+    "description": "Runtime interface message history.open"
+  },
+  "runtime_history_room_members": {
+    "message": "{count} agents",
+    "description": "Runtime interface message history.room_members"
+  },
+  "runtime_history_search_groups": {
+    "message": "Search group chats and agents",
+    "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_tab_groups": {
+    "message": "Group chats",
+    "description": "Runtime interface message history.tab_groups"
+  },
+  "runtime_history_tab_sessions": {
+    "message": "Sessions",
+    "description": "Runtime interface message history.tab_sessions"
+  },
+  "runtime_history_tag_failed": {
+    "message": "Sync failed",
+    "description": "Runtime interface message history.tag_failed"
+  },
+  "runtime_history_tag_hosted": {
+    "message": "Hosted",
+    "description": "Runtime interface message history.tag_hosted"
+  },
+  "runtime_history_tag_local": {
+    "message": "This device",
+    "description": "Runtime interface message history.tag_local"
+  },
+  "runtime_history_tag_pending": {
+    "message": "Awaiting sync",
+    "description": "Runtime interface message history.tag_pending"
+  },
+  "runtime_history_today": {
+    "message": "Today",
+    "description": "Runtime interface message history.today"
+  },
+  "runtime_history_untitled": {
+    "message": "Untitled session",
+    "description": "Runtime interface message history.untitled"
+  },
+  "runtime_history_yesterday": {
+    "message": "Yesterday",
+    "description": "Runtime interface message history.yesterday"
+  },
   "runtime_image_generated": {
     "message": "Generated image",
     "description": "Runtime interface message image.generated"
@@ -3526,6 +3810,14 @@
   "runtime_profile_using": {
     "message": "Using {name}{model}{skills}",
     "description": "Runtime interface message profile.using"
+  },
+  "runtime_project_chip_eyebrow": {
+    "message": "Project",
+    "description": "Runtime interface message project_chip.eyebrow"
+  },
+  "runtime_project_chip_open": {
+    "message": "Open the project {name}",
+    "description": "Runtime interface message project_chip.open"
   },
   "runtime_projects_back": {
     "message": "Back",
@@ -4230,6 +4522,10 @@
   "runtime_responses_style_vivid_hint": {
     "message": "Cards, tables and charts when they help.",
     "description": "Runtime interface message responses.style.vivid_hint"
+  },
+  "runtime_room_header_members": {
+    "message": "Agents in {name}",
+    "description": "Runtime interface message room_header.members"
   },
   "runtime_run_release": {
     "message": "Release",

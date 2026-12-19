@@ -355,9 +355,25 @@
     "message": "Đang tải tác tử…",
     "description": "Runtime interface message agent_menu.loading"
   },
+  "runtime_agent_menu_no_matches": {
+    "message": "Không có tác nhân nào khớp với tìm kiếm.",
+    "description": "Runtime interface message agent_menu.no_matches"
+  },
   "runtime_agent_menu_none": {
     "message": "Chưa có tác tử nào.",
     "description": "Runtime interface message agent_menu.none"
+  },
+  "runtime_agent_menu_not_found": {
+    "message": "Không tìm thấy tác nhân",
+    "description": "Runtime interface message agent_menu.not_found"
+  },
+  "runtime_agent_menu_not_found_detail": {
+    "message": "{name} không có trên kết nối Hermes này.",
+    "description": "Runtime interface message agent_menu.not_found_detail"
+  },
+  "runtime_agent_menu_open_failed": {
+    "message": "Không thể mở tác nhân đó",
+    "description": "Runtime interface message agent_menu.open_failed"
   },
   "runtime_agent_menu_regular": {
     "message": "Phiên thường",
@@ -374,6 +390,14 @@
   "runtime_agent_menu_switch": {
     "message": "Đổi kết nối",
     "description": "Runtime interface message agent_menu.switch"
+  },
+  "runtime_agent_menu_switch_failed": {
+    "message": "Không thể chuyển kết nối",
+    "description": "Runtime interface message agent_menu.switch_failed"
+  },
+  "runtime_agent_menu_switch_failed_detail": {
+    "message": "Chưa mở được {name}. Hãy thử lại sau giây lát.",
+    "description": "Runtime interface message agent_menu.switch_failed_detail"
   },
   "runtime_agent_menu_switch_to_see": {
     "message": "Chuyển sang kết nối này để xem các tác tử.",
@@ -623,6 +647,14 @@
     "message": "{site} đã có trong danh sách",
     "description": "Runtime interface message assist.sites.listed"
   },
+  "runtime_attach_tools_chat_only_hint": {
+    "message": "Hermes sẽ không đọc các tab hoặc trang này của bạn",
+    "description": "Runtime interface message attach_tools.chat_only_hint"
+  },
+  "runtime_attach_tools_chat_only_on": {
+    "message": "Chỉ trò chuyện đang bật",
+    "description": "Runtime interface message attach_tools.chat_only_on"
+  },
   "runtime_attach_tools_commands": {
     "message": "Lệnh",
     "description": "Runtime interface message attach_tools.commands"
@@ -666,6 +698,166 @@
   "runtime_attachments_upload_unavailable": {
     "message": "Chưa xác nhận tải lên toàn bộ tệp. Kiểm tra kết nối hoặc dùng kết nối WebSocket của bảng điều khiển rồi thử lại.",
     "description": "Runtime interface message attachments.upload_unavailable"
+  },
+  "runtime_backdrop_art_item": {
+    "message": "Hình minh họa {n}",
+    "description": "Runtime interface message backdrop.art_item"
+  },
+  "runtime_backdrop_detail": {
+    "message": "Hình minh họa phía sau bảng, phủ một lớp dither điểm ảnh theo màu chủ đề của bạn.",
+    "description": "Runtime interface message backdrop.detail"
+  },
+  "runtime_backdrop_dither": {
+    "message": "Lớp dither",
+    "description": "Runtime interface message backdrop.dither"
+  },
+  "runtime_backdrop_dither_hint": {
+    "message": "Họa tiết điểm ảnh phủ trên ảnh, theo màu chủ đề của bạn.",
+    "description": "Runtime interface message backdrop.dither_hint"
+  },
+  "runtime_backdrop_image": {
+    "message": "Ảnh nền",
+    "description": "Runtime interface message backdrop.image"
+  },
+  "runtime_backdrop_image_hint": {
+    "message": "Hiện hình minh họa phía sau cuộc trò chuyện.",
+    "description": "Runtime interface message backdrop.image_hint"
+  },
+  "runtime_backdrop_motion": {
+    "message": "Chuyển động",
+    "description": "Runtime interface message backdrop.motion"
+  },
+  "runtime_backdrop_motion_hint": {
+    "message": "Cho dither chuyển động hoặc giữ một khung hình tĩnh. Tạm dừng khi bảng bị ẩn.",
+    "description": "Runtime interface message backdrop.motion_hint"
+  },
+  "runtime_backdrop_preview": {
+    "message": "Xem trước trực tiếp",
+    "description": "Runtime interface message backdrop.preview"
+  },
+  "runtime_backdrop_reduced_motion": {
+    "message": "Hệ thống của bạn yêu cầu giảm chuyển động nên dither đứng yên.",
+    "description": "Runtime interface message backdrop.reduced_motion"
+  },
+  "runtime_backdrop_remove_upload": {
+    "message": "Xóa ảnh của bạn",
+    "description": "Runtime interface message backdrop.remove_upload"
+  },
+  "runtime_backdrop_shuffle": {
+    "message": "Ngẫu nhiên",
+    "description": "Runtime interface message backdrop.shuffle"
+  },
+  "runtime_backdrop_shuffle_hint": {
+    "message": "Một ảnh mới mỗi lần mở bảng.",
+    "description": "Runtime interface message backdrop.shuffle_hint"
+  },
+  "runtime_backdrop_still": {
+    "message": "Tĩnh",
+    "description": "Runtime interface message backdrop.still"
+  },
+  "runtime_backdrop_style": {
+    "message": "Kiểu dither",
+    "description": "Runtime interface message backdrop.style"
+  },
+  "runtime_backdrop_style_aurora": {
+    "message": "Cực quang",
+    "description": "Runtime interface message backdrop.style_aurora"
+  },
+  "runtime_backdrop_style_aurora_hint": {
+    "message": "Những dải sáng trôi lững lờ.",
+    "description": "Runtime interface message backdrop.style_aurora_hint"
+  },
+  "runtime_backdrop_style_bayer": {
+    "message": "Bayer",
+    "description": "Runtime interface message backdrop.style_bayer"
+  },
+  "runtime_backdrop_style_bayer_hint": {
+    "message": "Lưới có trật tự hiện lên theo những làn sóng nhẹ.",
+    "description": "Runtime interface message backdrop.style_bayer_hint"
+  },
+  "runtime_backdrop_style_grain": {
+    "message": "Hạt",
+    "description": "Runtime interface message backdrop.style_grain"
+  },
+  "runtime_backdrop_style_grain_hint": {
+    "message": "Hạt phim mịn lấp lánh.",
+    "description": "Runtime interface message backdrop.style_grain_hint"
+  },
+  "runtime_backdrop_style_halftone": {
+    "message": "Bán sắc",
+    "description": "Runtime interface message backdrop.style_halftone"
+  },
+  "runtime_backdrop_style_halftone_hint": {
+    "message": "Chấm in lớn dần rồi nhỏ lại.",
+    "description": "Runtime interface message backdrop.style_halftone_hint"
+  },
+  "runtime_backdrop_style_rain": {
+    "message": "Mưa",
+    "description": "Runtime interface message backdrop.style_rain"
+  },
+  "runtime_backdrop_style_rain_hint": {
+    "message": "Giọt điểm ảnh rơi theo cột.",
+    "description": "Runtime interface message backdrop.style_rain_hint"
+  },
+  "runtime_backdrop_style_ripple": {
+    "message": "Gợn sóng",
+    "description": "Runtime interface message backdrop.style_ripple"
+  },
+  "runtime_backdrop_style_ripple_hint": {
+    "message": "Những vòng tròn lan ra từ một góc.",
+    "description": "Runtime interface message backdrop.style_ripple_hint"
+  },
+  "runtime_backdrop_style_scanline": {
+    "message": "Đường quét",
+    "description": "Runtime interface message backdrop.style_scanline"
+  },
+  "runtime_backdrop_style_scanline_hint": {
+    "message": "Những đường mảnh với một nhịp quét chậm.",
+    "description": "Runtime interface message backdrop.style_scanline_hint"
+  },
+  "runtime_backdrop_style_stars": {
+    "message": "Sao",
+    "description": "Runtime interface message backdrop.style_stars"
+  },
+  "runtime_backdrop_style_stars_hint": {
+    "message": "Một vùng yên tĩnh của các điểm ảnh lấp lánh.",
+    "description": "Runtime interface message backdrop.style_stars_hint"
+  },
+  "runtime_backdrop_title": {
+    "message": "Nền",
+    "description": "Runtime interface message backdrop.title"
+  },
+  "runtime_backdrop_upload": {
+    "message": "Tải lên",
+    "description": "Runtime interface message backdrop.upload"
+  },
+  "runtime_backdrop_upload_failed": {
+    "message": "Không thể lưu ảnh này.",
+    "description": "Runtime interface message backdrop.upload_failed"
+  },
+  "runtime_backdrop_upload_hint": {
+    "message": "PNG, JPG, WebP hoặc GIF tối đa 8 MB. Ảnh chỉ lưu trên thiết bị này.",
+    "description": "Runtime interface message backdrop.upload_hint"
+  },
+  "runtime_backdrop_upload_removed": {
+    "message": "Đã xóa ảnh của bạn.",
+    "description": "Runtime interface message backdrop.upload_removed"
+  },
+  "runtime_backdrop_upload_saved": {
+    "message": "Ảnh của bạn giờ là nền.",
+    "description": "Runtime interface message backdrop.upload_saved"
+  },
+  "runtime_backdrop_upload_size_error": {
+    "message": "Ảnh này lớn hơn 8 MB.",
+    "description": "Runtime interface message backdrop.upload_size_error"
+  },
+  "runtime_backdrop_upload_type_error": {
+    "message": "Hãy chọn ảnh PNG, JPG, WebP hoặc GIF.",
+    "description": "Runtime interface message backdrop.upload_type_error"
+  },
+  "runtime_backdrop_yours": {
+    "message": "Ảnh của bạn",
+    "description": "Runtime interface message backdrop.yours"
   },
   "runtime_bot_mode_active_now": {
     "message": "Active now",
@@ -3119,6 +3311,98 @@
     "message": "Bảng",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_bot_chat_meta": {
+    "message": "Trò chuyện trực tiếp với tác tử",
+    "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_close": {
+    "message": "Đóng trò chuyện và trò chuyện nhóm",
+    "description": "Runtime interface message history.close"
+  },
+  "runtime_history_earlier": {
+    "message": "Trước đó",
+    "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_eyebrow_groups": {
+    "message": "Trò chuyện nhóm",
+    "description": "Runtime interface message history.eyebrow_groups"
+  },
+  "runtime_history_eyebrow_sessions": {
+    "message": "Lịch sử",
+    "description": "Runtime interface message history.eyebrow_sessions"
+  },
+  "runtime_history_message_count": {
+    "message": "{count} tin nhắn",
+    "description": "Runtime interface message history.message_count"
+  },
+  "runtime_history_new_group": {
+    "message": "Trò chuyện nhóm mới",
+    "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_groups": {
+    "message": "Chưa có trò chuyện nhóm nào.",
+    "description": "Runtime interface message history.no_groups"
+  },
+  "runtime_history_no_match": {
+    "message": "Không có kết quả phù hợp.",
+    "description": "Runtime interface message history.no_match"
+  },
+  "runtime_history_no_sessions": {
+    "message": "Chưa có phiên nào.",
+    "description": "Runtime interface message history.no_sessions"
+  },
+  "runtime_history_now": {
+    "message": "bây giờ",
+    "description": "Runtime interface message history.now"
+  },
+  "runtime_history_open": {
+    "message": "Trò chuyện và trò chuyện nhóm",
+    "description": "Runtime interface message history.open"
+  },
+  "runtime_history_room_members": {
+    "message": "{count} tác tử",
+    "description": "Runtime interface message history.room_members"
+  },
+  "runtime_history_search_groups": {
+    "message": "Tìm trò chuyện nhóm và tác tử",
+    "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_tab_groups": {
+    "message": "Trò chuyện nhóm",
+    "description": "Runtime interface message history.tab_groups"
+  },
+  "runtime_history_tab_sessions": {
+    "message": "Phiên",
+    "description": "Runtime interface message history.tab_sessions"
+  },
+  "runtime_history_tag_failed": {
+    "message": "Đồng bộ thất bại",
+    "description": "Runtime interface message history.tag_failed"
+  },
+  "runtime_history_tag_hosted": {
+    "message": "Được lưu trữ",
+    "description": "Runtime interface message history.tag_hosted"
+  },
+  "runtime_history_tag_local": {
+    "message": "Thiết bị này",
+    "description": "Runtime interface message history.tag_local"
+  },
+  "runtime_history_tag_pending": {
+    "message": "Đang chờ đồng bộ",
+    "description": "Runtime interface message history.tag_pending"
+  },
+  "runtime_history_today": {
+    "message": "Hôm nay",
+    "description": "Runtime interface message history.today"
+  },
+  "runtime_history_untitled": {
+    "message": "Phiên không có tiêu đề",
+    "description": "Runtime interface message history.untitled"
+  },
+  "runtime_history_yesterday": {
+    "message": "Hôm qua",
+    "description": "Runtime interface message history.yesterday"
+  },
   "runtime_image_generated": {
     "message": "Hình ảnh đã tạo",
     "description": "Runtime interface message image.generated"
@@ -3526,6 +3810,14 @@
   "runtime_profile_using": {
     "message": "Đang sử dụng {name}{model}{skills}",
     "description": "Runtime interface message profile.using"
+  },
+  "runtime_project_chip_eyebrow": {
+    "message": "Dự án",
+    "description": "Runtime interface message project_chip.eyebrow"
+  },
+  "runtime_project_chip_open": {
+    "message": "Mở dự án {name}",
+    "description": "Runtime interface message project_chip.open"
   },
   "runtime_projects_back": {
     "message": "Quay lại",
@@ -4230,6 +4522,10 @@
   "runtime_responses_style_vivid_hint": {
     "message": "Thẻ, bảng và biểu đồ khi hữu ích.",
     "description": "Runtime interface message responses.style.vivid_hint"
+  },
+  "runtime_room_header_members": {
+    "message": "Tác tử trong {name}",
+    "description": "Runtime interface message room_header.members"
   },
   "runtime_run_release": {
     "message": "Release",

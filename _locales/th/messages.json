@@ -355,9 +355,25 @@
     "message": "กำลังโหลดเอเจนต์…",
     "description": "Runtime interface message agent_menu.loading"
   },
+  "runtime_agent_menu_no_matches": {
+    "message": "ไม่มีเอเจนต์ที่ตรงกับการค้นหา",
+    "description": "Runtime interface message agent_menu.no_matches"
+  },
   "runtime_agent_menu_none": {
     "message": "ยังไม่มีเอเจนต์",
     "description": "Runtime interface message agent_menu.none"
+  },
+  "runtime_agent_menu_not_found": {
+    "message": "ไม่พบเอเจนต์",
+    "description": "Runtime interface message agent_menu.not_found"
+  },
+  "runtime_agent_menu_not_found_detail": {
+    "message": "{name} ไม่ได้อยู่ในการเชื่อมต่อ Hermes นี้",
+    "description": "Runtime interface message agent_menu.not_found_detail"
+  },
+  "runtime_agent_menu_open_failed": {
+    "message": "เปิดเอเจนต์นั้นไม่ได้",
+    "description": "Runtime interface message agent_menu.open_failed"
   },
   "runtime_agent_menu_regular": {
     "message": "เซสชันปกติ",
@@ -374,6 +390,14 @@
   "runtime_agent_menu_switch": {
     "message": "สลับการเชื่อมต่อ",
     "description": "Runtime interface message agent_menu.switch"
+  },
+  "runtime_agent_menu_switch_failed": {
+    "message": "สลับการเชื่อมต่อไม่ได้",
+    "description": "Runtime interface message agent_menu.switch_failed"
+  },
+  "runtime_agent_menu_switch_failed_detail": {
+    "message": "ไม่ได้เปิด {name} โปรดลองอีกครั้งในอีกสักครู่",
+    "description": "Runtime interface message agent_menu.switch_failed_detail"
   },
   "runtime_agent_menu_switch_to_see": {
     "message": "สลับไปที่การเชื่อมต่อนี้เพื่อดูเอเจนต์",
@@ -623,6 +647,14 @@
     "message": "{site} อยู่ในรายการแล้ว",
     "description": "Runtime interface message assist.sites.listed"
   },
+  "runtime_attach_tools_chat_only_hint": {
+    "message": "Hermes จะไม่อ่านแท็บหรือหน้านี้ของคุณ",
+    "description": "Runtime interface message attach_tools.chat_only_hint"
+  },
+  "runtime_attach_tools_chat_only_on": {
+    "message": "เปิดโหมดแชทเท่านั้นอยู่",
+    "description": "Runtime interface message attach_tools.chat_only_on"
+  },
   "runtime_attach_tools_commands": {
     "message": "คำสั่ง",
     "description": "Runtime interface message attach_tools.commands"
@@ -666,6 +698,166 @@
   "runtime_attachments_upload_unavailable": {
     "message": "ยังยืนยันการอัปโหลดไฟล์ฉบับเต็มไม่ได้ ตรวจสอบการเชื่อมต่อหรือใช้ WebSocket ของแดชบอร์ด แล้วลองอีกครั้ง",
     "description": "Runtime interface message attachments.upload_unavailable"
+  },
+  "runtime_backdrop_art_item": {
+    "message": "ภาพศิลป์ {n}",
+    "description": "Runtime interface message backdrop.art_item"
+  },
+  "runtime_backdrop_detail": {
+    "message": "ภาพศิลป์ด้านหลังแผง พร้อมดิทเธอร์แบบพิกเซลซ้อนทับตามสีของธีม",
+    "description": "Runtime interface message backdrop.detail"
+  },
+  "runtime_backdrop_dither": {
+    "message": "ชั้นดิทเธอร์",
+    "description": "Runtime interface message backdrop.dither"
+  },
+  "runtime_backdrop_dither_hint": {
+    "message": "ลายพิกเซลซ้อนบนภาพ ตามสีของธีม",
+    "description": "Runtime interface message backdrop.dither_hint"
+  },
+  "runtime_backdrop_image": {
+    "message": "ภาพพื้นหลัง",
+    "description": "Runtime interface message backdrop.image"
+  },
+  "runtime_backdrop_image_hint": {
+    "message": "แสดงภาพศิลป์ด้านหลังแชท",
+    "description": "Runtime interface message backdrop.image_hint"
+  },
+  "runtime_backdrop_motion": {
+    "message": "การเคลื่อนไหว",
+    "description": "Runtime interface message backdrop.motion"
+  },
+  "runtime_backdrop_motion_hint": {
+    "message": "ให้ดิทเธอร์เคลื่อนไหวหรือคงไว้เป็นภาพนิ่งหนึ่งเฟรม หยุดชั่วคราวเมื่อแผงถูกซ่อน",
+    "description": "Runtime interface message backdrop.motion_hint"
+  },
+  "runtime_backdrop_preview": {
+    "message": "ตัวอย่างสด",
+    "description": "Runtime interface message backdrop.preview"
+  },
+  "runtime_backdrop_reduced_motion": {
+    "message": "ระบบของคุณขอให้ลดการเคลื่อนไหว ดิทเธอร์จึงอยู่นิ่ง",
+    "description": "Runtime interface message backdrop.reduced_motion"
+  },
+  "runtime_backdrop_remove_upload": {
+    "message": "ลบภาพของคุณ",
+    "description": "Runtime interface message backdrop.remove_upload"
+  },
+  "runtime_backdrop_shuffle": {
+    "message": "สุ่ม",
+    "description": "Runtime interface message backdrop.shuffle"
+  },
+  "runtime_backdrop_shuffle_hint": {
+    "message": "เปลี่ยนภาพใหม่ทุกครั้งที่เปิดแผง",
+    "description": "Runtime interface message backdrop.shuffle_hint"
+  },
+  "runtime_backdrop_still": {
+    "message": "ภาพนิ่ง",
+    "description": "Runtime interface message backdrop.still"
+  },
+  "runtime_backdrop_style": {
+    "message": "สไตล์ดิทเธอร์",
+    "description": "Runtime interface message backdrop.style"
+  },
+  "runtime_backdrop_style_aurora": {
+    "message": "แสงเหนือ",
+    "description": "Runtime interface message backdrop.style_aurora"
+  },
+  "runtime_backdrop_style_aurora_hint": {
+    "message": "ริ้วแสงที่ล่องลอย",
+    "description": "Runtime interface message backdrop.style_aurora_hint"
+  },
+  "runtime_backdrop_style_bayer": {
+    "message": "Bayer",
+    "description": "Runtime interface message backdrop.style_bayer"
+  },
+  "runtime_backdrop_style_bayer_hint": {
+    "message": "ตารางเป็นระเบียบที่ปรากฏเป็นคลื่นนุ่มนวล",
+    "description": "Runtime interface message backdrop.style_bayer_hint"
+  },
+  "runtime_backdrop_style_grain": {
+    "message": "เกรน",
+    "description": "Runtime interface message backdrop.style_grain"
+  },
+  "runtime_backdrop_style_grain_hint": {
+    "message": "เกรนฟิล์มละเอียดที่ระยิบระยับ",
+    "description": "Runtime interface message backdrop.style_grain_hint"
+  },
+  "runtime_backdrop_style_halftone": {
+    "message": "ฮาล์ฟโทน",
+    "description": "Runtime interface message backdrop.style_halftone"
+  },
+  "runtime_backdrop_style_halftone_hint": {
+    "message": "จุดพิมพ์ที่ขยายและหดตัว",
+    "description": "Runtime interface message backdrop.style_halftone_hint"
+  },
+  "runtime_backdrop_style_rain": {
+    "message": "ฝน",
+    "description": "Runtime interface message backdrop.style_rain"
+  },
+  "runtime_backdrop_style_rain_hint": {
+    "message": "หยดพิกเซลที่ตกลงเป็นแนว",
+    "description": "Runtime interface message backdrop.style_rain_hint"
+  },
+  "runtime_backdrop_style_ripple": {
+    "message": "ระลอกน้ำ",
+    "description": "Runtime interface message backdrop.style_ripple"
+  },
+  "runtime_backdrop_style_ripple_hint": {
+    "message": "วงแหวนที่แผ่ออกจากมุม",
+    "description": "Runtime interface message backdrop.style_ripple_hint"
+  },
+  "runtime_backdrop_style_scanline": {
+    "message": "เส้นสแกน",
+    "description": "Runtime interface message backdrop.style_scanline"
+  },
+  "runtime_backdrop_style_scanline_hint": {
+    "message": "เส้นบางที่กวาดผ่านช้าๆ",
+    "description": "Runtime interface message backdrop.style_scanline_hint"
+  },
+  "runtime_backdrop_style_stars": {
+    "message": "ดวงดาว",
+    "description": "Runtime interface message backdrop.style_stars"
+  },
+  "runtime_backdrop_style_stars_hint": {
+    "message": "ทุ่งพิกเซลที่กะพริบอย่างเงียบๆ",
+    "description": "Runtime interface message backdrop.style_stars_hint"
+  },
+  "runtime_backdrop_title": {
+    "message": "พื้นหลัง",
+    "description": "Runtime interface message backdrop.title"
+  },
+  "runtime_backdrop_upload": {
+    "message": "อัปโหลด",
+    "description": "Runtime interface message backdrop.upload"
+  },
+  "runtime_backdrop_upload_failed": {
+    "message": "บันทึกภาพนี้ไม่ได้",
+    "description": "Runtime interface message backdrop.upload_failed"
+  },
+  "runtime_backdrop_upload_hint": {
+    "message": "PNG, JPG, WebP หรือ GIF ไม่เกิน 8 MB เก็บไว้ในอุปกรณ์นี้เท่านั้น",
+    "description": "Runtime interface message backdrop.upload_hint"
+  },
+  "runtime_backdrop_upload_removed": {
+    "message": "ลบภาพของคุณแล้ว",
+    "description": "Runtime interface message backdrop.upload_removed"
+  },
+  "runtime_backdrop_upload_saved": {
+    "message": "ภาพของคุณเป็นพื้นหลังแล้ว",
+    "description": "Runtime interface message backdrop.upload_saved"
+  },
+  "runtime_backdrop_upload_size_error": {
+    "message": "ภาพนี้ใหญ่เกิน 8 MB",
+    "description": "Runtime interface message backdrop.upload_size_error"
+  },
+  "runtime_backdrop_upload_type_error": {
+    "message": "เลือกภาพ PNG, JPG, WebP หรือ GIF",
+    "description": "Runtime interface message backdrop.upload_type_error"
+  },
+  "runtime_backdrop_yours": {
+    "message": "ภาพของคุณ",
+    "description": "Runtime interface message backdrop.yours"
   },
   "runtime_bot_mode_active_now": {
     "message": "Active now",
@@ -3119,6 +3311,98 @@
     "message": "ตาราง",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_bot_chat_meta": {
+    "message": "แชทโดยตรงกับเอเจนต์",
+    "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_close": {
+    "message": "ปิดแชทและแชทกลุ่ม",
+    "description": "Runtime interface message history.close"
+  },
+  "runtime_history_earlier": {
+    "message": "ก่อนหน้านี้",
+    "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_eyebrow_groups": {
+    "message": "แชทกลุ่ม",
+    "description": "Runtime interface message history.eyebrow_groups"
+  },
+  "runtime_history_eyebrow_sessions": {
+    "message": "ประวัติ",
+    "description": "Runtime interface message history.eyebrow_sessions"
+  },
+  "runtime_history_message_count": {
+    "message": "{count} ข้อความ",
+    "description": "Runtime interface message history.message_count"
+  },
+  "runtime_history_new_group": {
+    "message": "แชทกลุ่มใหม่",
+    "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_groups": {
+    "message": "ยังไม่มีแชทกลุ่ม",
+    "description": "Runtime interface message history.no_groups"
+  },
+  "runtime_history_no_match": {
+    "message": "ไม่มีรายการที่ตรงกับการค้นหานี้",
+    "description": "Runtime interface message history.no_match"
+  },
+  "runtime_history_no_sessions": {
+    "message": "ยังไม่มีเซสชัน",
+    "description": "Runtime interface message history.no_sessions"
+  },
+  "runtime_history_now": {
+    "message": "ตอนนี้",
+    "description": "Runtime interface message history.now"
+  },
+  "runtime_history_open": {
+    "message": "แชทและแชทกลุ่ม",
+    "description": "Runtime interface message history.open"
+  },
+  "runtime_history_room_members": {
+    "message": "เอเจนต์ {count} ตัว",
+    "description": "Runtime interface message history.room_members"
+  },
+  "runtime_history_search_groups": {
+    "message": "ค้นหาแชทกลุ่มและเอเจนต์",
+    "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_tab_groups": {
+    "message": "แชทกลุ่ม",
+    "description": "Runtime interface message history.tab_groups"
+  },
+  "runtime_history_tab_sessions": {
+    "message": "เซสชัน",
+    "description": "Runtime interface message history.tab_sessions"
+  },
+  "runtime_history_tag_failed": {
+    "message": "ซิงค์ไม่สำเร็จ",
+    "description": "Runtime interface message history.tag_failed"
+  },
+  "runtime_history_tag_hosted": {
+    "message": "โฮสต์แล้ว",
+    "description": "Runtime interface message history.tag_hosted"
+  },
+  "runtime_history_tag_local": {
+    "message": "อุปกรณ์นี้",
+    "description": "Runtime interface message history.tag_local"
+  },
+  "runtime_history_tag_pending": {
+    "message": "รอการซิงค์",
+    "description": "Runtime interface message history.tag_pending"
+  },
+  "runtime_history_today": {
+    "message": "วันนี้",
+    "description": "Runtime interface message history.today"
+  },
+  "runtime_history_untitled": {
+    "message": "เซสชันที่ไม่มีชื่อ",
+    "description": "Runtime interface message history.untitled"
+  },
+  "runtime_history_yesterday": {
+    "message": "เมื่อวาน",
+    "description": "Runtime interface message history.yesterday"
+  },
   "runtime_image_generated": {
     "message": "รูปภาพที่สร้างขึ้น",
     "description": "Runtime interface message image.generated"
@@ -3526,6 +3810,14 @@
   "runtime_profile_using": {
     "message": "กำลังใช้ {name}{model}{skills}",
     "description": "Runtime interface message profile.using"
+  },
+  "runtime_project_chip_eyebrow": {
+    "message": "โปรเจกต์",
+    "description": "Runtime interface message project_chip.eyebrow"
+  },
+  "runtime_project_chip_open": {
+    "message": "เปิดโปรเจกต์ {name}",
+    "description": "Runtime interface message project_chip.open"
   },
   "runtime_projects_back": {
     "message": "กลับ",
@@ -4230,6 +4522,10 @@
   "runtime_responses_style_vivid_hint": {
     "message": "การ์ด ตาราง และแผนภูมิเมื่อจำเป็น",
     "description": "Runtime interface message responses.style.vivid_hint"
+  },
+  "runtime_room_header_members": {
+    "message": "เอเจนต์ใน {name}",
+    "description": "Runtime interface message room_header.members"
   },
   "runtime_run_release": {
     "message": "Release",
