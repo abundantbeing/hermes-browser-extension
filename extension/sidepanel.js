@@ -3530,6 +3530,10 @@ function applySettingsEffortPickerChoice() {
   }
 }
 
+function handleSettingsModelsKeydown(event) {
+  if (event.target.closest?.('[data-effort-picker]')) handleRadioCardKeydown(event);
+}
+
 async function renderSettingsEffortPicker() {
   if (!document.querySelector('[data-effort-picker]')) return;
   if (!settingsEffortPickerSaved) {
@@ -31191,12 +31195,11 @@ function bindEvents() {
     }, 900);
   });
   document.getElementById('settingsPane-models')?.addEventListener('click', handleSettingsRuntimeClick);
-  document.getElementById('settingsPane-models')?.addEventListener('keydown', (event) => {
-    if (event.target.closest?.('[data-effort-picker]')) handleRadioCardKeydown(event);
-  });
+  document.getElementById('settingsPane-models')?.addEventListener('keydown', handleSettingsModelsKeydown);
   browserApi.storage.onChanged?.addListener((changes, area) => {
     if (area === 'local' && (Object.hasOwn(changes, EFFORT_PRESENTATION_STORAGE_KEY) || Object.hasOwn(changes, EFFORT_STYLE_STORAGE_KEY))) adoptSettingsEffortPickerChange(changes);
   });
+  void renderSettingsEffortPicker();
   const settingsRefreshStatus = document.getElementById('settingsModelRefreshStatus');
   if (els.modelRefreshStatus && settingsRefreshStatus) {
     new MutationObserver(() => {
