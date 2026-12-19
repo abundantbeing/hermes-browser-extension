@@ -228,6 +228,8 @@ const FAILURE_NOTICES = Object.freeze({
   'aborted': 'Reading this file was interrupted.',
   'empty-file': 'The file is empty.',
   'object-url-unavailable': 'This browser could not prepare the file for opening.',
+  'file-too-large': 'This file is too large to preview in the panel.',
+  'stream-unavailable': 'This browser could not read the file in parts, so a file this large was not loaded.',
 });
 
 function cleanSource(value = '') {
