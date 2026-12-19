@@ -2403,4 +2403,12 @@ export default Object.freeze({
   "new_look.body": "Je gereedschap staat nu in het +-menu en de knop linksboven kiest je agent. Klassiek blijft één klik weg in Instellingen.",
   "new_look.keep": "Nieuwe look houden",
   "new_look.classic": "Terug naar Klassiek",
+  "attach_tools.chat_only_hint": "Hermes leest je tabbladen en deze pagina niet",
+  "attach_tools.chat_only_on": "Alleen chatten staat aan",
+  "agent_menu.no_matches": "Geen agents komen overeen met je zoekopdracht.",
+  "agent_menu.not_found": "Agent niet gevonden",
+  "agent_menu.not_found_detail": "{name} staat niet op deze Hermes-verbinding.",
+  "agent_menu.switch_failed": "Kon niet van verbinding wisselen",
+  "agent_menu.switch_failed_detail": "{name} is niet geopend. Probeer het zo meteen opnieuw.",
+  "agent_menu.open_failed": "Kon die agent niet openen",
 });

@@ -2402,4 +2402,12 @@ export default Object.freeze({
   "new_look.body": "工具现在都在 + 菜单里，左上角的按钮用来选择智能体。经典样式随时可在设置中一键切回。",
   "new_look.keep": "保留新外观",
   "new_look.classic": "切回经典",
+  "attach_tools.chat_only_hint": "Hermes 不会读取你的标签页或此页面",
+  "attach_tools.chat_only_on": "仅聊天已开启",
+  "agent_menu.no_matches": "没有与搜索匹配的智能体。",
+  "agent_menu.not_found": "未找到智能体",
+  "agent_menu.not_found_detail": "{name} 不在此 Hermes 连接上。",
+  "agent_menu.switch_failed": "无法切换连接",
+  "agent_menu.switch_failed_detail": "未能打开 {name}。请稍后再试。",
+  "agent_menu.open_failed": "无法打开该智能体",
 });

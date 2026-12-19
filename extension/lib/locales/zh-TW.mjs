@@ -2403,4 +2403,12 @@ export default Object.freeze({
   "new_look.body": "工具現在都在 + 選單中，左上角的按鈕用來選擇智慧體。經典樣式隨時可在設定中一鍵切回。",
   "new_look.keep": "保留新外觀",
   "new_look.classic": "切回經典",
+  "attach_tools.chat_only_hint": "Hermes 不會讀取你的分頁或此頁面",
+  "attach_tools.chat_only_on": "僅交談已開啟",
+  "agent_menu.no_matches": "沒有符合搜尋的代理程式。",
+  "agent_menu.not_found": "找不到代理程式",
+  "agent_menu.not_found_detail": "{name} 不在此 Hermes 連線上。",
+  "agent_menu.switch_failed": "無法切換連線",
+  "agent_menu.switch_failed_detail": "未能開啟 {name}。請稍後再試。",
+  "agent_menu.open_failed": "無法開啟該代理程式",
 });

@@ -2403,4 +2403,12 @@ export default Object.freeze({
   "new_look.body": "Suas ferramentas agora ficam no menu +, e o botão no canto superior esquerdo escolhe seu agente. O Clássico continua a um clique em Configurações.",
   "new_look.keep": "Manter o novo visual",
   "new_look.classic": "Voltar ao Clássico",
+  "attach_tools.chat_only_hint": "O Hermes não vai ler suas abas nem esta página",
+  "attach_tools.chat_only_on": "Somente chat está ativado",
+  "agent_menu.no_matches": "Nenhum agente corresponde à sua busca.",
+  "agent_menu.not_found": "Agente não encontrado",
+  "agent_menu.not_found_detail": "{name} não está nesta conexão do Hermes.",
+  "agent_menu.switch_failed": "Não foi possível trocar de conexão",
+  "agent_menu.switch_failed_detail": "{name} não foi aberto. Tente de novo em instantes.",
+  "agent_menu.open_failed": "Não foi possível abrir esse agente",
 });

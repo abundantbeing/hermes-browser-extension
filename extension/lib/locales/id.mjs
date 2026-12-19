@@ -2403,4 +2403,12 @@ export default Object.freeze({
   "new_look.body": "Alat Anda kini ada di menu +, dan tombol di kiri atas memilih agen Anda. Klasik tetap satu klik di Setelan.",
   "new_look.keep": "Pertahankan tampilan baru",
   "new_look.classic": "Kembali ke Klasik",
+  "attach_tools.chat_only_hint": "Hermes tidak akan membaca tab Anda atau halaman ini",
+  "attach_tools.chat_only_on": "Hanya mengobrol aktif",
+  "agent_menu.no_matches": "Tidak ada agen yang cocok dengan pencarian Anda.",
+  "agent_menu.not_found": "Agen tidak ditemukan",
+  "agent_menu.not_found_detail": "{name} tidak ada di koneksi Hermes ini.",
+  "agent_menu.switch_failed": "Tidak dapat beralih koneksi",
+  "agent_menu.switch_failed_detail": "{name} tidak dibuka. Coba lagi sebentar lagi.",
+  "agent_menu.open_failed": "Tidak dapat membuka agen itu",
 });

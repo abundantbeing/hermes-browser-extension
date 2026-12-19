@@ -2403,4 +2403,12 @@ export default Object.freeze({
   "new_look.body": "आपके टूल अब + मेनू में हैं, और ऊपर बाईं ओर का बटन आपका एजेंट चुनता है। क्लासिक सेटिंग्स में एक क्लिक दूर है।",
   "new_look.keep": "नया रूप रखें",
   "new_look.classic": "क्लासिक पर वापस जाएं",
+  "attach_tools.chat_only_hint": "Hermes आपके टैब या यह पेज नहीं पढ़ेगा",
+  "attach_tools.chat_only_on": "केवल वार्तालाप चालू है",
+  "agent_menu.no_matches": "आपकी खोज से कोई एजेंट मेल नहीं खाता।",
+  "agent_menu.not_found": "एजेंट नहीं मिला",
+  "agent_menu.not_found_detail": "{name} इस Hermes कनेक्शन पर नहीं है।",
+  "agent_menu.switch_failed": "कनेक्शन नहीं बदला जा सका",
+  "agent_menu.switch_failed_detail": "{name} नहीं खुला। थोड़ी देर बाद फिर कोशिश करें।",
+  "agent_menu.open_failed": "वह एजेंट नहीं खोला जा सका",
 });

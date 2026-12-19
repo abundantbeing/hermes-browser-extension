@@ -2403,4 +2403,12 @@ export default Object.freeze({
   "new_look.body": "Інструменти тепер у меню +, а кнопка вгорі ліворуч вибирає агента. Класичний вигляд — за один клік у налаштуваннях.",
   "new_look.keep": "Залишити новий вигляд",
   "new_look.classic": "Повернути класичний",
+  "attach_tools.chat_only_hint": "Hermes не читатиме ваші вкладки й цю сторінку",
+  "attach_tools.chat_only_on": "Режим «Лише чат» увімкнено",
+  "agent_menu.no_matches": "Немає агентів, що відповідають пошуку.",
+  "agent_menu.not_found": "Агента не знайдено",
+  "agent_menu.not_found_detail": "{name} немає в цьому підключенні Hermes.",
+  "agent_menu.switch_failed": "Не вдалося змінити підключення",
+  "agent_menu.switch_failed_detail": "{name} не відкрито. Спробуйте ще раз за мить.",
+  "agent_menu.open_failed": "Не вдалося відкрити цього агента",
 });

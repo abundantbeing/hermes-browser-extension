@@ -2403,4 +2403,12 @@ export default Object.freeze({
   "new_look.body": "เครื่องมือของคุณอยู่ในเมนู + แล้ว และปุ่มมุมซ้ายบนใช้เลือกเอเจนต์ แบบคลาสสิกยังอยู่ห่างเพียงคลิกเดียวในการตั้งค่า",
   "new_look.keep": "ใช้หน้าตาใหม่ต่อ",
   "new_look.classic": "กลับไปแบบคลาสสิก",
+  "attach_tools.chat_only_hint": "Hermes จะไม่อ่านแท็บหรือหน้านี้ของคุณ",
+  "attach_tools.chat_only_on": "เปิดโหมดแชทเท่านั้นอยู่",
+  "agent_menu.no_matches": "ไม่มีเอเจนต์ที่ตรงกับการค้นหา",
+  "agent_menu.not_found": "ไม่พบเอเจนต์",
+  "agent_menu.not_found_detail": "{name} ไม่ได้อยู่ในการเชื่อมต่อ Hermes นี้",
+  "agent_menu.switch_failed": "สลับการเชื่อมต่อไม่ได้",
+  "agent_menu.switch_failed_detail": "ไม่ได้เปิด {name} โปรดลองอีกครั้งในอีกสักครู่",
+  "agent_menu.open_failed": "เปิดเอเจนต์นั้นไม่ได้",
 });

@@ -2403,4 +2403,12 @@ export default Object.freeze({
   "new_look.body": "Dine værktøjer ligger nu i +-menuen, og knappen øverst til venstre vælger din agent. Klassisk er stadig ét klik væk i Indstillinger.",
   "new_look.keep": "Behold det nye udseende",
   "new_look.classic": "Skift tilbage til Klassisk",
+  "attach_tools.chat_only_hint": "Hermes læser ikke dine faner eller denne side",
+  "attach_tools.chat_only_on": "Kun chat er slået til",
+  "agent_menu.no_matches": "Ingen agenter matcher din søgning.",
+  "agent_menu.not_found": "Agenten blev ikke fundet",
+  "agent_menu.not_found_detail": "{name} findes ikke på denne Hermes-forbindelse.",
+  "agent_menu.switch_failed": "Kunne ikke skifte forbindelse",
+  "agent_menu.switch_failed_detail": "{name} blev ikke åbnet. Prøv igen om et øjeblik.",
+  "agent_menu.open_failed": "Kunne ikke åbne agenten",
 });

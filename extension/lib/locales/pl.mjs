@@ -2403,4 +2403,12 @@ export default Object.freeze({
   "new_look.body": "Narzędzia są teraz w menu +, a przycisk w lewym górnym rogu wybiera agenta. Klasyczny wygląd jest o jedno kliknięcie w Ustawieniach.",
   "new_look.keep": "Zostaw nowy wygląd",
   "new_look.classic": "Wróć do klasycznego",
+  "attach_tools.chat_only_hint": "Hermes nie przeczyta Twoich kart ani tej strony",
+  "attach_tools.chat_only_on": "Tylko czat jest włączony",
+  "agent_menu.no_matches": "Żaden agent nie pasuje do wyszukiwania.",
+  "agent_menu.not_found": "Nie znaleziono agenta",
+  "agent_menu.not_found_detail": "{name} nie ma na tym połączeniu Hermes.",
+  "agent_menu.switch_failed": "Nie udało się przełączyć połączenia",
+  "agent_menu.switch_failed_detail": "Nie otwarto {name}. Spróbuj ponownie za chwilę.",
+  "agent_menu.open_failed": "Nie udało się otworzyć tego agenta",
 });

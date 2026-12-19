@@ -2403,4 +2403,12 @@ export default Object.freeze({
   "new_look.body": "ツールは + メニューに移り、左上のボタンでエージェントを選べます。クラシックは設定からいつでも戻せます。",
   "new_look.keep": "新しいデザインを使う",
   "new_look.classic": "クラシックに戻す",
+  "attach_tools.chat_only_hint": "Hermes はタブやこのページを読み取りません",
+  "attach_tools.chat_only_on": "チャットのみがオンです",
+  "agent_menu.no_matches": "検索に一致するエージェントはありません。",
+  "agent_menu.not_found": "エージェントが見つかりません",
+  "agent_menu.not_found_detail": "{name} はこの Hermes 接続にありません。",
+  "agent_menu.switch_failed": "接続を切り替えられませんでした",
+  "agent_menu.switch_failed_detail": "{name} を開けませんでした。少し待ってからもう一度お試しください。",
+  "agent_menu.open_failed": "そのエージェントを開けませんでした",
 });

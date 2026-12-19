@@ -2403,4 +2403,12 @@ export default Object.freeze({
   "new_look.body": "Araçların artık + menüsünde, sol üstteki düğme ajanını seçiyor. Klasik, Ayarlar'da bir tık uzakta.",
   "new_look.keep": "Yeni görünümü koru",
   "new_look.classic": "Klasiğe dön",
+  "attach_tools.chat_only_hint": "Hermes sekmelerinizi ve bu sayfayı okumaz",
+  "attach_tools.chat_only_on": "Yalnızca sohbet açık",
+  "agent_menu.no_matches": "Aramanızla eşleşen ajan yok.",
+  "agent_menu.not_found": "Ajan bulunamadı",
+  "agent_menu.not_found_detail": "{name} bu Hermes bağlantısında yok.",
+  "agent_menu.switch_failed": "Bağlantı değiştirilemedi",
+  "agent_menu.switch_failed_detail": "{name} açılmadı. Birazdan yeniden deneyin.",
+  "agent_menu.open_failed": "Bu ajan açılamadı",
 });

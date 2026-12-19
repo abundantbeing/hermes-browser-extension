@@ -2403,4 +2403,12 @@ export default Object.freeze({
   "new_look.body": "도구는 이제 + 메뉴에 있고, 왼쪽 위 버튼으로 에이전트를 고릅니다. 클래식은 설정에서 한 번에 돌아갈 수 있어요.",
   "new_look.keep": "새 디자인 유지",
   "new_look.classic": "클래식으로 돌아가기",
+  "attach_tools.chat_only_hint": "Hermes가 탭이나 이 페이지를 읽지 않습니다",
+  "attach_tools.chat_only_on": "채팅 전용이 켜져 있습니다",
+  "agent_menu.no_matches": "검색과 일치하는 에이전트가 없습니다.",
+  "agent_menu.not_found": "에이전트를 찾을 수 없습니다",
+  "agent_menu.not_found_detail": "{name}은(는) 이 Hermes 연결에 없습니다.",
+  "agent_menu.switch_failed": "연결을 전환하지 못했습니다",
+  "agent_menu.switch_failed_detail": "{name}을(를) 열지 못했습니다. 잠시 후 다시 시도하세요.",
+  "agent_menu.open_failed": "그 에이전트를 열 수 없습니다",
 });

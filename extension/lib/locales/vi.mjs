@@ -2403,4 +2403,12 @@ export default Object.freeze({
   "new_look.body": "Công cụ giờ nằm trong menu +, và nút ở góc trên bên trái dùng để chọn tác tử. Cổ điển vẫn chỉ cách một cú nhấp trong Cài đặt.",
   "new_look.keep": "Giữ giao diện mới",
   "new_look.classic": "Quay lại Cổ điển",
+  "attach_tools.chat_only_hint": "Hermes sẽ không đọc các tab hoặc trang này của bạn",
+  "attach_tools.chat_only_on": "Chỉ trò chuyện đang bật",
+  "agent_menu.no_matches": "Không có tác nhân nào khớp với tìm kiếm.",
+  "agent_menu.not_found": "Không tìm thấy tác nhân",
+  "agent_menu.not_found_detail": "{name} không có trên kết nối Hermes này.",
+  "agent_menu.switch_failed": "Không thể chuyển kết nối",
+  "agent_menu.switch_failed_detail": "Chưa mở được {name}. Hãy thử lại sau giây lát.",
+  "agent_menu.open_failed": "Không thể mở tác nhân đó",
 });

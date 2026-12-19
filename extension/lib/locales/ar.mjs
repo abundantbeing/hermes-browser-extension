@@ -2403,4 +2403,12 @@ export default Object.freeze({
   "new_look.body": "أدواتك الآن في قائمة +، والزر أعلى اليسار يختار وكيلك. يبقى المظهر الكلاسيكي على بُعد نقرة في الإعدادات.",
   "new_look.keep": "الإبقاء على المظهر الجديد",
   "new_look.classic": "العودة إلى الكلاسيكي",
+  "attach_tools.chat_only_hint": "لن يقرأ Hermes علاماتك أو هذه الصفحة",
+  "attach_tools.chat_only_on": "وضع الدردشة فقط مفعّل",
+  "agent_menu.no_matches": "لا يوجد وكلاء يطابقون بحثك.",
+  "agent_menu.not_found": "لم يتم العثور على الوكيل",
+  "agent_menu.not_found_detail": "{name} غير موجود على اتصال Hermes هذا.",
+  "agent_menu.switch_failed": "تعذّر تبديل الاتصال",
+  "agent_menu.switch_failed_detail": "لم يتم فتح {name}. حاول مرة أخرى بعد قليل.",
+  "agent_menu.open_failed": "تعذّر فتح هذا الوكيل",
 });
