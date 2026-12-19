@@ -563,10 +563,6 @@
     "message": "Puoi allegare file fino a 25 MiB.",
     "description": "Runtime interface message attachments.attachment_too_large"
   },
-  "runtime_attachments_download_to_open": {
-    "message": "Scarica questo file per aprirlo in un’app compatibile.",
-    "description": "Runtime interface message attachments.download_to_open"
-  },
   "runtime_attachments_file_unavailable": {
     "message": "File originale non disponibile. Allegalo di nuovo.",
     "description": "Runtime interface message attachments.file_unavailable"
@@ -574,10 +570,6 @@
   "runtime_attachments_paste_excerpt_notice": {
     "message": "Only the first {head} and last {tail} characters of this {total}-character paste are sent to Hermes. The {omitted} characters in the middle stay on this device and are never uploaded.",
     "description": "Runtime interface message attachments.paste_excerpt_notice"
-  },
-  "runtime_attachments_preview_limited": {
-    "message": "Anteprima limitata. Scarica il file completo.",
-    "description": "Runtime interface message attachments.preview_limited"
   },
   "runtime_attachments_upload_unavailable": {
     "message": "Il caricamento del file completo non è stato confermato. Controlla la connessione o usa una connessione WebSocket della dashboard, poi riprova.",
@@ -4851,6 +4843,10 @@
     "message": "Approve document access",
     "description": "Runtime interface message ui.approve_document_access"
   },
+  "runtime_ui_artifact_open_on_computer": {
+    "message": "Apri sul computer",
+    "description": "Runtime interface message ui.artifact.open_on_computer"
+  },
   "runtime_ui_artifact_open_on_computer_blocked": {
     "message": "\"{name}\" is a program or script, so it cannot be opened from here. Save it instead and check it before running it.",
     "description": "Runtime interface message ui.artifact.open_on_computer.blocked"
@@ -6306,6 +6302,42 @@
   "runtime_ui_file": {
     "message": "Archivio",
     "description": "Runtime interface message ui.file"
+  },
+  "runtime_ui_file_preview_close": {
+    "message": "Chiudi anteprima",
+    "description": "Runtime interface message ui.file_preview.close"
+  },
+  "runtime_ui_file_preview_failed": {
+    "message": "Impossibile mostrare questo file.",
+    "description": "Runtime interface message ui.file_preview.failed"
+  },
+  "runtime_ui_file_preview_loading": {
+    "message": "Caricamento anteprima…",
+    "description": "Runtime interface message ui.file_preview.loading"
+  },
+  "runtime_ui_file_preview_no_preview": {
+    "message": "Questo tipo di file non ha un’anteprima nel pannello.",
+    "description": "Runtime interface message ui.file_preview.no_preview"
+  },
+  "runtime_ui_file_preview_open_tab": {
+    "message": "Apri in una nuova scheda",
+    "description": "Runtime interface message ui.file_preview.open_tab"
+  },
+  "runtime_ui_file_preview_split": {
+    "message": "Vista divisa",
+    "description": "Runtime interface message ui.file_preview.split"
+  },
+  "runtime_ui_file_preview_title": {
+    "message": "Anteprima del file",
+    "description": "Runtime interface message ui.file_preview.title"
+  },
+  "runtime_ui_file_preview_too_large": {
+    "message": "Questo file è troppo grande per l’anteprima nel pannello.",
+    "description": "Runtime interface message ui.file_preview.too_large"
+  },
+  "runtime_ui_file_preview_truncated": {
+    "message": "Sono mostrati i primi {count} caratteri.",
+    "description": "Runtime interface message ui.file_preview.truncated"
   },
   "runtime_ui_files": {
     "message": "▧ File...",

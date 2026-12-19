@@ -331,18 +331,19 @@ import { appendUserImageAttachments, extractHistoryMediaAttachments, normalizeUs
 import { createRestFollowState, messageCountFromSessionPayload, restFollowDue, restFollowStep } from './lib/session-follow.mjs';
 import { collectSessionPages, DASHBOARD_SESSION_MAX_PAGES, DASHBOARD_SESSION_PAGE_LIMIT } from './lib/session-paging.mjs';
 import { CORS_ORIGINS_SETTING, materializeSessionRoute, restSessionCreateSource, sessionRouteError, sessionRouteOriginRefusal } from './lib/session-materialization.mjs';
-import { createUserFileAttachment, createPageContextAttachment, appendUserFileAttachments, stageUserFiles, attachmentFileContext, attachmentSourceKey, rememberUserFileAttachments, restoreUserFileAttachments, openUserFileAttachment, downloadUserFileAttachment } from './lib/user-file-attachments.mjs';
+import { createUserFileAttachment, createPageContextAttachment, appendUserFileAttachments, stageUserFiles, attachmentFileContext, attachmentSourceKey, rememberUserFileAttachments, restoreUserFileAttachments, readUserFileAttachment, downloadUserFileAttachment } from './lib/user-file-attachments.mjs';
 import { mediaDisplayName, mediaSourcePlan, probeArtifactFileSource, resolveArtifactDownloadSource, resolveArtifactFileSource } from './lib/media-source.mjs';
 import { createGatewayMediaReader } from './lib/media-data-cache.mjs';
 import { isFinishedImageStatus, pickImageGenerationCard, planImageReveals } from './lib/image-reveal-plan.mjs';
 import { classifyMediaKind, resolveMediaFetchPlan } from './lib/media-persistence.mjs';
-import { artifactActionPlan, artifactFailureNotice } from './lib/artifact-actions.mjs';
+import { artifactActionPlan, artifactFailureNotice, artifactPreviewMode } from './lib/artifact-actions.mjs';
 import { revealArtifactOnComputer } from './lib/artifact-folder.mjs';
 import { captureBotTabScreenshot, collectBotPageContext, queryPanelActiveTab } from './lib/bot-browser-capture.mjs';
 import { MAX_TURN_SCREENSHOTS } from './lib/screenshot-limits.mjs';
 import { settleGroupComposer } from './lib/group-composer-settle.mjs';
 import { describeGroupContextOutcome, groupBrowserContextAllowed, prepareBotBrowserTurn } from './lib/bot-browser-turn.mjs';
 import { hydrateArtifactCards, setArtifactCardBusy, setArtifactCardNote } from './lib/artifact-card.mjs';
+import { createFilePreview, splitViewBounds } from './lib/file-preview.mjs';
 import { pickSidecarArt, sidecarArtCssValue } from './lib/sidecar-art.mjs';
 import { createBackgroundArtRotation, isFirstRunStorage } from './lib/background-art.mjs';
 import { createStartupScreen } from './lib/startup-screen.mjs';
@@ -10398,7 +10399,7 @@ function renderAttachments() {
     label.textContent = attachment.localPath ? `${attachment.label} · saved` : attachment.label;
     if (attachment.kind === 'file') {
       label.type = 'button'; label.className = 'attachment-open';
-      label.addEventListener('click', () => { void openUserFileAttachment(attachment, { translate: t }).catch(() => setStatus('warn', t('ui.file'), t('attachments.file_unavailable'))); });
+      label.addEventListener('click', () => { void openUserFilePreview(attachment).catch(() => setStatus('warn', t('ui.file'), t('attachments.file_unavailable'))); });
     }
 
     const close = document.createElement('button');
@@ -21674,7 +21675,8 @@ let artifactDashboardContext = { baseUrl: '', token: '' };
 
 function artifactCardLabels() {
   return {
-    open: translateUiText('Open'),
+    preview: translateUiText('Preview'),
+    open: translateUiText('Open in new tab'),
     'open-on-computer': translateUiText('Open on computer'),
     save: translateUiText('Save'),
     localSource: translateUiText('On this computer'),
@@ -21699,15 +21701,15 @@ async function resolveArtifactDashboardContext() {
 
 // One HEAD probe decides whether a card may offer buttons at all; the result is
 // cached briefly so a streaming render does not re-ask per token.
-async function probeArtifactReadable(filePath) {
+async function probeArtifactReadable(filePath, { signal } = {}) {
   if (!artifactDashboardContext.baseUrl) await resolveArtifactDashboardContext();
   const { baseUrl, token } = artifactDashboardContext;
   if (!baseUrl) return { ok: false, reason: 'missing-base-url' };
   const key = `${baseUrl}|${filePath}`;
   const cached = artifactProbeCache.get(key);
   if (cached && Date.now() - cached.at < ARTIFACT_PROBE_CACHE_MS) return cached.state;
-  const state = await probeArtifactFileSource(filePath, { baseUrl, token });
-  artifactProbeCache.set(key, { at: Date.now(), state });
+  const state = await probeArtifactFileSource(filePath, { baseUrl, token, signal });
+  if (state?.reason !== 'aborted') artifactProbeCache.set(key, { at: Date.now(), state });
   return state;
 }
 
@@ -21746,14 +21748,18 @@ async function openArtifactUrlInTab(url) {
   }
 }
 
-async function openArtifactCardInBrowser(plan) {
+async function artifactBlobUrlFor(plan) {
   const { baseUrl, token } = artifactDashboardContext.baseUrl
     ? artifactDashboardContext
     : await resolveArtifactDashboardContext();
   const result = await resolveArtifactFileSource(plan.source, { baseUrl, token });
   if (!result.ok) throw new Error(artifactFailureNotice(result.reason));
   scheduleArtifactBlobRevoke(result.url);
-  await openArtifactUrlInTab(result.url);
+  return result.url;
+}
+
+async function openArtifactCardInBrowser(plan) {
+  await openArtifactUrlInTab(await artifactBlobUrlFor(plan));
 }
 
 function artifactInterruptedMessage(delta = {}) {
@@ -21851,8 +21857,155 @@ async function runArtifactCardAction(plan, card, busyLabelKey, action) {
   }
 }
 
+let activeFilePreview = null;
+let filePreviewRequest = 0;
+
+function filePreviewLabels() {
+  return {
+    title: translateUiText('File preview'),
+    close: translateUiText('Close preview'),
+    openTab: translateUiText('Open in new tab'),
+    split: translateUiText('Split view'),
+    openOnComputer: translateUiText('Open on computer'),
+    save: translateUiText('Save'),
+    loading: translateUiText('Loading preview…'),
+    failed: translateUiText('Could not show this file.'),
+    noPreview: translateUiText('This kind of file has no preview in the panel.'),
+    tooLarge: translateUiText('This file is too large to preview in the panel.'),
+    truncated: translateUiText('Showing the first {count} characters.'),
+  };
+}
+
+async function loadArtifactPreviewBytes(plan, { signal, maxBytes } = {}) {
+  const { baseUrl, token } = artifactDashboardContext.baseUrl
+    ? artifactDashboardContext
+    : await resolveArtifactDashboardContext();
+  if (signal?.aborted) throw new Error(artifactFailureNotice('aborted'));
+  const result = await resolveArtifactFileSource(plan.source, { baseUrl, token, withUrl: false, signal, maxBytes });
+  if (!result.ok && result.reason === 'file-too-large') return { tooLarge: true };
+  if (!result.ok) throw new Error(artifactFailureNotice(result.reason));
+  return { blob: result.blob };
+}
+
+async function openArtifactInSplitView(plan) {
+  await openUrlInSplitView(await artifactBlobUrlFor(plan));
+}
+
+async function openUrlInSplitView(url) {
+  const windowsApi = browserApi?.windows;
+  if (!windowsApi?.create) {
+    await openArtifactUrlInTab(url);
+    return;
+  }
+  let current = null;
+  try { current = await windowsApi.getCurrent(); }
+  catch (error) { console.debug('[Hermes] split view could not read this window', error); }
+  const bounds = splitViewBounds(window.screen, current);
+  try {
+    if (current?.id != null) {
+      if (current.state && current.state !== 'normal') await windowsApi.update(current.id, { state: 'normal' });
+      await windowsApi.update(current.id, bounds.current);
+    }
+  } catch (error) {
+    console.debug('[Hermes] split view could not move this window', error);
+  }
+  await windowsApi.create({ url, type: 'normal', focused: true, ...bounds.file });
+}
+
+async function saveUserFileFromPreview(item) {
+  try {
+    await downloadUserFileAttachment(item);
+  } catch (error) {
+    throw new Error(error?.uiKey ? t(error.uiKey) : String(error?.message || error || t('attachments.file_unavailable')));
+  }
+}
+
+async function openUserFilePreview(item) {
+  const request = ++filePreviewRequest;
+  activeFilePreview?.close();
+  const plan = artifactActionPlan(item.name || item.label);
+  let retained = null;
+  let excerpt = '';
+  const load = async () => {
+    if (retained) return retained;
+    if (excerpt) return { blob: new Blob([excerpt], { type: 'text/plain' }), notice: t('attachments.file_unavailable') };
+    throw new Error(t('attachments.file_unavailable'));
+  };
+  const openBlob = async (open) => {
+    const { blob } = await load();
+    const url = URL.createObjectURL(plan.mime && blob.type !== plan.mime ? new Blob([blob], { type: plan.mime }) : blob);
+    scheduleArtifactBlobRevoke(url);
+    await open(url);
+  };
+  const prepare = async () => {
+    try { retained = await readUserFileAttachment(item); }
+    catch { retained = null; }
+    if (request !== filePreviewRequest) return null;
+    excerpt = !retained && typeof item.text === 'string' && item.text ? item.text : '';
+    const textLike = item.isText && artifactPreviewMode(plan.kind) === 'details';
+    return {
+      mode: excerpt || textLike ? 'text' : '',
+      excerpt: Boolean(excerpt),
+      actions: retained ? {
+        openTab: () => openBlob(openArtifactUrlInTab),
+        split: () => openBlob(openUrlInSplitView),
+        save: () => saveUserFileFromPreview(item),
+      } : {},
+    };
+  };
+  const preview = createFilePreview({
+    plan,
+    size: item.size || null,
+    labels: filePreviewLabels(),
+    prepare,
+    load,
+    renderMarkdown: renderMarkdownSafe,
+    sanitizeHtml,
+    onClose: () => { if (activeFilePreview === preview) activeFilePreview = null; },
+  });
+  activeFilePreview = preview;
+  document.body.append(preview.element);
+  preview.focus();
+  await preview.ready;
+}
+
+async function openArtifactPreview(plan) {
+  const request = ++filePreviewRequest;
+  activeFilePreview?.close();
+  const prepare = async (_plan, { signal } = {}) => {
+    let size = null;
+    try {
+      const probe = await probeArtifactReadable(plan.source, { signal });
+      if (probe?.ok) size = probe.size ?? null;
+    } catch (error) {
+      console.debug('[Hermes] preview size check failed', error);
+    }
+    return request === filePreviewRequest ? { size } : null;
+  };
+  const preview = createFilePreview({
+    plan,
+    labels: filePreviewLabels(),
+    prepare,
+    load: loadArtifactPreviewBytes,
+    renderMarkdown: renderMarkdownSafe,
+    sanitizeHtml,
+    actions: {
+      openTab: openArtifactCardInBrowser,
+      split: openArtifactInSplitView,
+      openOnComputer: openArtifactCardOnComputer,
+      save: saveArtifactCardFile,
+    },
+    onClose: () => { if (activeFilePreview === preview) activeFilePreview = null; },
+  });
+  activeFilePreview = preview;
+  document.body.append(preview.element);
+  preview.focus();
+  await preview.ready;
+}
+
 function artifactCardHandlers() {
   return {
+    preview: (plan) => { void openArtifactPreview(plan); },
     open: (plan, card) => runArtifactCardAction(plan, card, 'opening', () => openArtifactCardInBrowser(plan)),
     'open-on-computer': (plan, card) => runArtifactCardAction(plan, card, 'openingOnComputer', () => openArtifactCardOnComputer(plan)),
     save: (plan, card) => runArtifactCardAction(plan, card, 'saving', () => saveArtifactCardFile(plan)),
@@ -23497,7 +23650,7 @@ function addMessage(role, content, {
     });
     appendUserFileAttachments(node.querySelector('.message-content'), attachments, {
       translate: t,
-      onOpen: (item) => { void openUserFileAttachment(item, { translate: t }).catch(() => setStatus('warn', t('ui.file'), t('attachments.file_unavailable'))); },
+      onOpen: (item) => { void openUserFilePreview(item).catch(() => setStatus('warn', t('ui.file'), t('attachments.file_unavailable'))); },
       onDownload: (item) => { void downloadUserFileAttachment(item).catch(() => setStatus('warn', t('ui.file'), t('attachments.file_unavailable'))); },
     });
   }

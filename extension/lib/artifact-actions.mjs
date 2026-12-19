@@ -43,6 +43,37 @@ const EXTENSION_SPECS = Object.freeze({
   tsv: { kind: 'csv', mime: 'text/tab-separated-values' },
   json: { kind: 'json', mime: 'application/json' },
   jsonl: { kind: 'json', mime: 'application/x-ndjson' },
+  py: { kind: 'code', mime: 'text/plain' },
+  js: { kind: 'code', mime: 'text/plain' },
+  mjs: { kind: 'code', mime: 'text/plain' },
+  cjs: { kind: 'code', mime: 'text/plain' },
+  ts: { kind: 'code', mime: 'text/plain' },
+  tsx: { kind: 'code', mime: 'text/plain' },
+  jsx: { kind: 'code', mime: 'text/plain' },
+  css: { kind: 'code', mime: 'text/plain' },
+  scss: { kind: 'code', mime: 'text/plain' },
+  sh: { kind: 'code', mime: 'text/plain' },
+  bash: { kind: 'code', mime: 'text/plain' },
+  zsh: { kind: 'code', mime: 'text/plain' },
+  ps1: { kind: 'code', mime: 'text/plain' },
+  toml: { kind: 'code', mime: 'text/plain' },
+  ini: { kind: 'code', mime: 'text/plain' },
+  sql: { kind: 'code', mime: 'text/plain' },
+  rs: { kind: 'code', mime: 'text/plain' },
+  go: { kind: 'code', mime: 'text/plain' },
+  java: { kind: 'code', mime: 'text/plain' },
+  kt: { kind: 'code', mime: 'text/plain' },
+  swift: { kind: 'code', mime: 'text/plain' },
+  c: { kind: 'code', mime: 'text/plain' },
+  h: { kind: 'code', mime: 'text/plain' },
+  cpp: { kind: 'code', mime: 'text/plain' },
+  hpp: { kind: 'code', mime: 'text/plain' },
+  cs: { kind: 'code', mime: 'text/plain' },
+  rb: { kind: 'code', mime: 'text/plain' },
+  php: { kind: 'code', mime: 'text/plain' },
+  lua: { kind: 'code', mime: 'text/plain' },
+  diff: { kind: 'code', mime: 'text/plain' },
+  patch: { kind: 'code', mime: 'text/plain' },
   md: { kind: 'markdown', mime: 'text/markdown' },
   markdown: { kind: 'markdown', mime: 'text/markdown' },
   xlsx: { kind: 'sheet', mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
@@ -86,13 +117,14 @@ const EXTENSION_SPECS = Object.freeze({
   dmg: { kind: 'binary', mime: 'application/octet-stream' },
 });
 
-const VIEWABLE_KINDS = Object.freeze(new Set(['pdf', 'html', 'image', 'text', 'csv', 'json', 'markdown', 'video', 'audio']));
+const VIEWABLE_KINDS = Object.freeze(new Set(['pdf', 'html', 'image', 'text', 'code', 'csv', 'json', 'markdown', 'video', 'audio']));
 
 const KIND_BADGES = Object.freeze({
   pdf: 'PDF',
   html: 'HTML',
   image: 'IMG',
   text: 'TXT',
+  code: 'CODE',
   csv: 'CSV',
   json: 'JSON',
   markdown: 'MD',
@@ -115,6 +147,7 @@ const KIND_FAMILIES = Object.freeze({
   pdf: 'document',
   html: 'document',
   text: 'document',
+  code: 'document',
   markdown: 'document',
   json: 'document',
   document: 'document',
@@ -175,10 +208,11 @@ export function artifactOpenOnComputerPolicy(pathRef) {
   return { blocked: !extension || EXECUTABLE_ARTIFACT_EXTENSIONS.has(extension), name, extension };
 }
 
-export const ARTIFACT_ACTION_IDS = Object.freeze(['open', 'open-on-computer', 'save']);
+export const ARTIFACT_ACTION_IDS = Object.freeze(['preview', 'open', 'open-on-computer', 'save']);
 
 const ARTIFACT_ACTION_LABELS = Object.freeze({
-  open: 'Open',
+  preview: 'Preview',
+  open: 'Open in new tab',
   'open-on-computer': 'Open on computer',
   save: 'Save',
 });
@@ -255,6 +289,23 @@ export function artifactKindForExtension(extension = '') {
 export function artifactMimeForExtension(extension = '') {
   const key = String(extension || '').toLowerCase().replace(/^\./, '');
   return EXTENSION_SPECS[key]?.mime || 'application/octet-stream';
+}
+
+const PREVIEW_MODES = Object.freeze({
+  markdown: 'markdown',
+  pdf: 'pdf',
+  html: 'page',
+  image: 'image',
+  video: 'media',
+  audio: 'media',
+  text: 'text',
+  code: 'text',
+  csv: 'text',
+  json: 'json',
+});
+
+export function artifactPreviewMode(kind = '') {
+  return PREVIEW_MODES[String(kind || '')] || 'details';
 }
 
 /**
@@ -383,7 +434,7 @@ export function artifactActionPlan(pathRef, { readable = null, reason = '' } = {
   const readableState = readable === true ? true : readable === false ? false : null;
   const blocked = readableState === false;
   const notice = blocked ? artifactFailureNotice(reason) : '';
-  const actions = [];
+  const actions = [actionEntry('preview', !blocked, blocked ? notice : '')];
   if (descriptor.viewable) {
     actions.push(actionEntry('open', !blocked, blocked ? notice : ''));
   }
@@ -444,7 +495,17 @@ function extensionSuffixCandidate(value = '') {
     if (!candidate) return '';
     if (hasKnownArtifactExtension(candidate)) return candidate;
   }
-  return '';
+  if (cut <= 0) return '';
+  let found = '';
+  let prefix = '';
+  for (let keep = 0; keep < tokens.length - 1; keep += 1) {
+    prefix = keep ? `${prefix} ${tokens[keep]}` : tokens[keep];
+    if (!hasKnownArtifactExtension(stripTrailingPunctuation(tokens[keep]))) continue;
+    const candidate = stripTrailingPunctuation(prefix);
+    if (found) return '';
+    found = candidate;
+  }
+  return found;
 }
 
 function candidateStartIsPathRoot(text = '', index = 0) {
