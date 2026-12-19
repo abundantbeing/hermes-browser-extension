@@ -3509,6 +3509,7 @@ function renderSettingsModelSummary() {
 }
 
 let settingsEffortPickerSaved = null;
+let settingsEffortPickerRead = null;
 
 function settingsEffortPickerSavedValues(saved = {}) {
   return {
@@ -3530,6 +3531,16 @@ function applySettingsEffortPickerChoice() {
   }
 }
 
+function bindSettingsModelsPane() {
+  const pane = document.getElementById('settingsPane-models');
+  pane?.addEventListener('click', handleSettingsRuntimeClick);
+  pane?.addEventListener('keydown', handleSettingsModelsKeydown);
+  browserApi.storage.onChanged?.addListener((changes, area) => {
+    if (area === 'local' && (Object.hasOwn(changes, EFFORT_PRESENTATION_STORAGE_KEY) || Object.hasOwn(changes, EFFORT_STYLE_STORAGE_KEY))) adoptSettingsEffortPickerChange(changes);
+  });
+  return renderSettingsEffortPicker();
+}
+
 function handleSettingsModelsKeydown(event) {
   if (event.target.closest?.('[data-effort-picker]')) handleRadioCardKeydown(event);
 }
@@ -3537,9 +3548,10 @@ function handleSettingsModelsKeydown(event) {
 async function renderSettingsEffortPicker() {
   if (!document.querySelector('[data-effort-picker]')) return;
   if (!settingsEffortPickerSaved) {
-    let saved = {};
-    try { saved = await browserApi.storage.local.get([EFFORT_PRESENTATION_STORAGE_KEY, EFFORT_STYLE_STORAGE_KEY]) || {}; }
-    catch { saved = {}; }
+    settingsEffortPickerRead ||= Promise.resolve()
+      .then(() => browserApi.storage.local.get([EFFORT_PRESENTATION_STORAGE_KEY, EFFORT_STYLE_STORAGE_KEY]))
+      .then((saved) => saved || {}, () => ({}));
+    const saved = await settingsEffortPickerRead;
     if (!settingsEffortPickerSaved) settingsEffortPickerSaved = settingsEffortPickerSavedValues(saved);
   }
   applySettingsEffortPickerChoice();
@@ -31231,12 +31243,7 @@ function bindEvents() {
       renderSettingsModelSummary();
     }, 900);
   });
-  document.getElementById('settingsPane-models')?.addEventListener('click', handleSettingsRuntimeClick);
-  document.getElementById('settingsPane-models')?.addEventListener('keydown', handleSettingsModelsKeydown);
-  browserApi.storage.onChanged?.addListener((changes, area) => {
-    if (area === 'local' && (Object.hasOwn(changes, EFFORT_PRESENTATION_STORAGE_KEY) || Object.hasOwn(changes, EFFORT_STYLE_STORAGE_KEY))) adoptSettingsEffortPickerChange(changes);
-  });
-  void renderSettingsEffortPicker();
+  void bindSettingsModelsPane();
   const settingsRefreshStatus = document.getElementById('settingsModelRefreshStatus');
   if (els.modelRefreshStatus && settingsRefreshStatus) {
     new MutationObserver(() => {
