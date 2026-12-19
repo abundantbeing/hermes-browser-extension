@@ -15730,7 +15730,7 @@ function refreshNewGroupState() {
     const name = String(els.newGroupNameInput?.value || '').trim();
     els.newGroupCreateButton.textContent = size >= 2
       ? (name ? `Create Group` : 'Create Group')
-      : `Select ${size >= 2 ? '' : `${2 - size} more bot${2 - size === 1 ? '' : 's'}`}`;
+      : `Select ${2 - size} more bot${2 - size === 1 ? '' : 's'}`;
   }
 }
 
