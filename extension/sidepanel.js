@@ -22806,7 +22806,13 @@ function startVideoCardMotion(root) {
   const startedAt = Number(root.dataset.startedAt) || Date.now();
   const tick = () => { if (elapsed) elapsed.textContent = videoElapsedLabel(Date.now() - startedAt); };
   tick();
-  root._clock = setInterval(tick, 1000);
+  root._clock = setInterval(() => {
+    if (!root.isConnected) {
+      stopVideoCardMotion(root);
+      return;
+    }
+    tick();
+  }, 1000);
 }
 
 function stopVideoCardMotion(root) {
