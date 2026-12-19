@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { createSettingsSaveHarness } from './helpers/settings-save-harness.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFile(new URL(path, root), 'utf8');
@@ -496,4 +497,56 @@ test('the Bot Mode button shows from the first paint, and nothing can hide it, w
   assert.doesNotMatch(button, /\shidden(?=[\s>])/);
   assert.doesNotMatch(sidepanelSource, /botModeButton\.hidden\s*=/);
   assert.doesNotMatch(sidepanelSource, /botModeButton[^\n]*toggleAttribute\(['"]hidden/);
+});
+
+async function bootPanelWithStoredSettings(storedSettings) {
+  const h = await createSettingsSaveHarness({ storage: { hermesBrowserSettings: storedSettings } });
+  Object.assign(h.scope, {
+    HERMES_BROWSER_INTRO_SEEN_STORAGE_KEY: 'hermesBrowserIntroSeen',
+    TASK_STACKS_STORAGE_KEY: 'hermesBrowserTaskStacks',
+    ROOM_EVENTS_STORAGE_KEY: 'hermesBrowserRoomEvents',
+    window: h.document.defaultView,
+    sidePanelParams: {},
+    previousConversationScope: '',
+    activeGroupProjection: null,
+    activeGroupThreadId: '',
+    fileHistoryRestoreGeneration: 0,
+    renderedTranscriptKey: null,
+    ensureContextMenuEditor: async () => null,
+    renderBotChatIntro: () => undefined,
+    appendBotModeAvatar: () => undefined,
+    hydrateContextDeliveryState: async () => undefined,
+    renderMessagesFromStorage: () => undefined,
+    renderTaskStack: () => undefined,
+    restoreComposerDraft: () => undefined,
+    botModeRosterNote: '',
+    botModeView: 'agents',
+    syncPetPickerState: () => undefined,
+  });
+  h.scope.openPin = h.fn('createOpenPin')();
+  h.scope.newBelowTracker = h.fn('createNewBelowTracker')();
+  delete h.scope.renderBotModeRoster;
+  await h.fn('loadSettings')();
+  return h;
+}
+
+test('a panel booted with Bot Mode switched off by an older build still shows the Bot Mode button and lists the agents', async () => {
+  const h = await bootPanelWithStoredSettings({ botModeEnabled: false, activeProfile: 'atlas' });
+  try {
+    assert.equal(h.scope.settings.botModeEnabled, false, 'the stale switch is what the panel booted with');
+    assert.equal(h.scope.settings.activeProfile, 'atlas');
+    const agent = (profileName) => ({
+      profileName, title: '', description: '', preview: '',
+      activity: { activeNow: false, lastActiveText: '' }, canonical: { preview: '' },
+    });
+    h.scope.botModeRoster = [agent('atlas'), agent('quill')];
+    h.fn('renderBotModeRoster')();
+    assert.equal(h.els.botModeButton.hidden, false);
+    assert.equal(h.els.botModeButton.hasAttribute('hidden'), false);
+    const rows = [...h.els.botModeRoster.querySelectorAll('.bot-mode-row')];
+    assert.deepEqual(rows.map((row) => row.dataset.profile), ['atlas', 'quill']);
+    assert.equal(rows[0].getAttribute('aria-selected'), 'true');
+  } finally {
+    h.close();
+  }
 });
