@@ -373,6 +373,8 @@ import { describeGroupContextOutcome, groupBrowserContextAllowed, prepareBotBrow
 import { hydrateArtifactCards, setArtifactCardBusy, setArtifactCardNote } from './lib/artifact-card.mjs';
 import { pickSidecarArt, sidecarArtCssValue } from './lib/sidecar-art.mjs';
 import { createBackgroundArtRotation, isFirstRunStorage } from './lib/background-art.mjs';
+import { createBackdropUploadStore, indexedDbBackdropBackend, readBackdropChoices } from './lib/backdrop.mjs';
+import { createBackdropController } from './lib/backdrop-panel.mjs';
 import { createStartupScreen } from './lib/startup-screen.mjs';
 import {
   activeSubagentView,
@@ -11707,7 +11709,21 @@ const backgroundArtRotation = createBackgroundArtRotation({
     await browserApi.storage.local.get([ONBOARDING_COMPLETED_STORAGE_KEY, HERMES_BROWSER_INTRO_SEEN_STORAGE_KEY]),
     { completedKey: ONBOARDING_COMPLETED_STORAGE_KEY, introSeenKey: HERMES_BROWSER_INTRO_SEEN_STORAGE_KEY },
   ),
+  preferred: async () => {
+    const choices = await readBackdropChoices(browserApi?.storage?.local);
+    return choices.source === 'builtin' ? choices.art : '';
+  },
 });
+const backdropController = createBackdropController({
+  doc: document,
+  storage: browserApi?.storage?.local,
+  uploadStore: createBackdropUploadStore({ backend: indexedDbBackdropBackend() }),
+  rotation: backgroundArtRotation,
+  t,
+  look: currentPanelStyle,
+});
+void backdropController.init().catch(() => undefined);
+subscribeLocale(() => backdropController.renderText());
 
 function renderContextWindow(userText = els.input?.value || '') {
   const stats = estimateContextWindow({
@@ -31604,6 +31620,7 @@ async function setPanelStyle(style, { persist = true } = {}) {
   currentPanelStyle = applyPanelStyle(document.documentElement, style);
   writePanelStyleHint(currentPanelStyle);
   renderPanelStyleControls();
+  backdropController.setLook(currentPanelStyle);
   renderAgentMenuTrigger();
   if (persist && messages.length) renderMessagesFromStorage();
   globalThis.requestAnimationFrame?.(() => positionComposerPopovers());
@@ -31694,6 +31711,7 @@ function bindAgentMenuAndPanelStyle() {
     if (area !== 'local' || !changes[PANEL_STYLE_STORAGE_KEY]) return;
     void setPanelStyle(changes[PANEL_STYLE_STORAGE_KEY].newValue, { persist: false });
   });
+  browserApi.storage?.onChanged?.addListener?.((changes, area) => backdropController.storageChanged(changes, area));
 }
 
 function closeFloatingPanels() {

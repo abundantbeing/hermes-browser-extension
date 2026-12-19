@@ -21,10 +21,12 @@
     <link rel="stylesheet" href="lib/panel-layout.css" />
     <link rel="stylesheet" href="lib/new-look.css" />
     <link rel="stylesheet" href="lib/new-look-bot-mode.css" />
+    <link rel="stylesheet" href="lib/backdrop.css" />
   </head>
   <body>
     <span id="testConnectionAnnouncement" class="sr-only" role="status" aria-live="polite"></span>
     <main class="shell">
+      <canvas id="backdropDither" class="backdrop-dither" aria-hidden="true" hidden></canvas>
       <header class="topbar" aria-label="Hermes Browser Extension header" data-i18n-aria-label="a11y.extension_header">
         <button id="agentMenuButton" class="brand-mini agent-menu-button" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="agentMenu" aria-describedby="agentMenuHint" aria-label="Choose an agent" data-i18n-aria-label="agent_menu.trigger">
           <span class="brand-mini-mark" aria-hidden="true"></span>
@@ -854,6 +856,49 @@
             <div id="panelStyleGrid" class="panel-style-grid" role="radiogroup" aria-label="Panel style" data-i18n-aria-label="panel_style.label">
               <button type="button" data-panel-style-choice="new" role="radio" aria-checked="true"><span class="panel-style-swatch panel-style-swatch-new" aria-hidden="true"><i></i><i></i><i></i></span><strong data-i18n="panel_style.new">New look</strong></button>
               <button type="button" data-panel-style-choice="classic" role="radio" aria-checked="false"><span class="panel-style-swatch panel-style-swatch-classic" aria-hidden="true"><i></i><i></i><i></i></span><strong data-i18n="panel_style.classic">Classic</strong></button>
+            </div>
+          </div>
+
+          <div id="backdropSetting" class="appearance-control-stack backdrop-setting">
+            <div>
+              <strong data-i18n="backdrop.title">Background</strong>
+              <span data-i18n="backdrop.detail">Artwork behind the panel, with a pixel dither drawn over it in your theme's colours.</span>
+            </div>
+            <figure class="backdrop-preview" aria-hidden="true">
+              <span id="backdropPreviewArt" class="backdrop-preview-art"></span>
+              <canvas id="backdropPreviewDither" class="backdrop-preview-dither"></canvas>
+              <span class="backdrop-preview-chat"><i></i><i></i><i></i></span>
+              <figcaption data-i18n="backdrop.preview">Live preview</figcaption>
+            </figure>
+            <button id="backdropImageToggle" type="button" class="settings-toggle-card backdrop-toggle" role="switch" aria-checked="true">
+              <span class="settings-toggle-copy"><strong data-i18n="backdrop.image">Background image</strong><small data-i18n="backdrop.image_hint">Show artwork behind the chat.</small></span>
+              <span class="settings-switch" aria-hidden="true"></span>
+            </button>
+            <div id="backdropArtGrid" class="backdrop-art-grid" role="radiogroup" aria-label="Background image" data-i18n-aria-label="backdrop.image">
+              <button type="button" class="backdrop-art-choice backdrop-art-shuffle" role="radio" aria-checked="true" data-backdrop-choice="shuffle" title="A new picture each time the panel opens." data-i18n-title="backdrop.shuffle_hint"><span class="backdrop-art-thumb"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="shuffle"><path d="M18 2h2v2h-2zM0 4h6v2h-6zM16 4h6v2h-6zM6 6h2v2h-2zM14 6h2v2h-2zM18 6h2v2h-2zM8 8h2v2h-2zM12 8h2v2h-2zM10 10h2v2h-2zM8 12h2v2h-2zM12 12h2v2h-2zM6 14h2v2h-2zM14 14h2v2h-2zM18 14h2v2h-2zM0 16h6v2h-6zM16 16h6v2h-6zM18 18h2v2h-2z"/></svg></span><strong data-i18n="backdrop.shuffle">Shuffle</strong></button>
+              <span id="backdropUploadCell" class="backdrop-art-cell" hidden>
+                <button id="backdropUploadChoice" type="button" class="backdrop-art-choice" role="radio" aria-checked="false" data-backdrop-choice="upload"><span id="backdropUploadThumb" class="backdrop-art-thumb backdrop-art-upload-thumb"></span><strong data-i18n="backdrop.yours">Your image</strong></button>
+                <button id="backdropUploadRemove" type="button" class="backdrop-art-remove" aria-label="Remove your image" title="Remove your image" data-i18n-aria-label="backdrop.remove_upload" data-i18n-title="backdrop.remove_upload"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="trash"><path d="M8 2h8v2h-8zM2 4h20v2h-20zM4 6h2v2h-2zM18 6h2v2h-2zM4 8h2v2h-2zM8 8h2v2h-2zM14 8h2v2h-2zM18 8h2v2h-2zM4 10h2v2h-2zM8 10h2v2h-2zM14 10h2v2h-2zM18 10h2v2h-2zM4 12h2v2h-2zM8 12h2v2h-2zM14 12h2v2h-2zM18 12h2v2h-2zM4 14h2v2h-2zM8 14h2v2h-2zM14 14h2v2h-2zM18 14h2v2h-2zM4 16h2v2h-2zM18 16h2v2h-2zM4 18h16v2h-16z"/></svg></button>
+              </span>
+              <button id="backdropUploadButton" type="button" class="backdrop-art-choice backdrop-art-upload" title="PNG, JPG, WebP or GIF up to 8 MB. It stays on this device." data-i18n-title="backdrop.upload_hint"><span class="backdrop-art-thumb"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="upload"><path d="M11 3h2v12h-2zM9 5h2v2h-2zM13 5h2v2h-2zM7 7h2v2h-2zM15 7h2v2h-2zM3 15h2v4h-2zM19 15h2v4h-2zM3 19h18v2h-18z"/></svg></span><strong data-i18n="backdrop.upload">Upload</strong></button>
+            </div>
+            <input id="backdropUploadInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+            <p id="backdropStatus" class="appearance-save-status backdrop-status" role="status" aria-live="polite"></p>
+            <button id="backdropDitherToggle" type="button" class="settings-toggle-card backdrop-toggle" role="switch" aria-checked="true">
+              <span class="settings-toggle-copy"><strong data-i18n="backdrop.dither">Dither overlay</strong><small data-i18n="backdrop.dither_hint">A pixel pattern over the image, in your theme's colours.</small></span>
+              <span class="settings-switch" aria-hidden="true"></span>
+            </button>
+            <div id="backdropStyleGrid" class="backdrop-style-grid" role="radiogroup" aria-label="Dither style" data-i18n-aria-label="backdrop.style"></div>
+            <div class="backdrop-motion-setting">
+              <div>
+                <strong data-i18n="backdrop.motion">Motion</strong>
+                <span data-i18n="backdrop.motion_hint">Animate the dither or keep one still frame. It pauses while the panel is hidden.</span>
+              </div>
+              <div id="backdropMotionChoices" class="segmented-control backdrop-motion-choices" role="radiogroup" aria-label="Motion" data-i18n-aria-label="backdrop.motion">
+                <button class="mode-choice" type="button" role="radio" aria-checked="true" data-backdrop-motion="motion"><span data-i18n="backdrop.motion">Motion</span></button>
+                <button class="mode-choice" type="button" role="radio" aria-checked="false" data-backdrop-motion="still"><span data-i18n="backdrop.still">Still</span></button>
+              </div>
+              <span id="backdropReducedMotionNote" class="backdrop-reduced-note" data-i18n="backdrop.reduced_motion" hidden>Your system asks for less motion, so the dither stays still.</span>
             </div>
           </div>
 
