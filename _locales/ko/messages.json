@@ -327,6 +327,94 @@
     "message": "다시 시도",
     "description": "Runtime interface message addconn.try_again"
   },
+  "runtime_agent_menu_back": {
+    "message": "에이전트 목록으로",
+    "description": "Runtime interface message agent_menu.back"
+  },
+  "runtime_agent_menu_bot_chat": {
+    "message": "봇 채팅",
+    "description": "Runtime interface message agent_menu.bot_chat"
+  },
+  "runtime_agent_menu_bot_chat_hint": {
+    "message": "이 에이전트의 전용 채팅",
+    "description": "Runtime interface message agent_menu.bot_chat_hint"
+  },
+  "runtime_agent_menu_close": {
+    "message": "닫기",
+    "description": "Runtime interface message agent_menu.close"
+  },
+  "runtime_agent_menu_connected": {
+    "message": "연결됨",
+    "description": "Runtime interface message agent_menu.connected"
+  },
+  "runtime_agent_menu_hint": {
+    "message": "Hermes 연결 어디에서든 에이전트를 고르세요",
+    "description": "Runtime interface message agent_menu.hint"
+  },
+  "runtime_agent_menu_loading": {
+    "message": "에이전트 불러오는 중…",
+    "description": "Runtime interface message agent_menu.loading"
+  },
+  "runtime_agent_menu_no_matches": {
+    "message": "검색과 일치하는 에이전트가 없습니다.",
+    "description": "Runtime interface message agent_menu.no_matches"
+  },
+  "runtime_agent_menu_none": {
+    "message": "아직 에이전트가 없습니다.",
+    "description": "Runtime interface message agent_menu.none"
+  },
+  "runtime_agent_menu_not_found": {
+    "message": "에이전트를 찾을 수 없습니다",
+    "description": "Runtime interface message agent_menu.not_found"
+  },
+  "runtime_agent_menu_not_found_detail": {
+    "message": "{name}은(는) 이 Hermes 연결에 없습니다.",
+    "description": "Runtime interface message agent_menu.not_found_detail"
+  },
+  "runtime_agent_menu_open_failed": {
+    "message": "그 에이전트를 열 수 없습니다",
+    "description": "Runtime interface message agent_menu.open_failed"
+  },
+  "runtime_agent_menu_regular": {
+    "message": "일반 세션",
+    "description": "Runtime interface message agent_menu.regular"
+  },
+  "runtime_agent_menu_regular_hint": {
+    "message": "이 에이전트와 새 채팅",
+    "description": "Runtime interface message agent_menu.regular_hint"
+  },
+  "runtime_agent_menu_search": {
+    "message": "에이전트 검색",
+    "description": "Runtime interface message agent_menu.search"
+  },
+  "runtime_agent_menu_switch": {
+    "message": "연결 전환",
+    "description": "Runtime interface message agent_menu.switch"
+  },
+  "runtime_agent_menu_switch_failed": {
+    "message": "연결을 전환하지 못했습니다",
+    "description": "Runtime interface message agent_menu.switch_failed"
+  },
+  "runtime_agent_menu_switch_failed_detail": {
+    "message": "{name}을(를) 열지 못했습니다. 잠시 후 다시 시도하세요.",
+    "description": "Runtime interface message agent_menu.switch_failed_detail"
+  },
+  "runtime_agent_menu_switch_to_see": {
+    "message": "이 연결로 전환하면 에이전트를 볼 수 있습니다.",
+    "description": "Runtime interface message agent_menu.switch_to_see"
+  },
+  "runtime_agent_menu_title": {
+    "message": "에이전트",
+    "description": "Runtime interface message agent_menu.title"
+  },
+  "runtime_agent_menu_trigger": {
+    "message": "에이전트 선택",
+    "description": "Runtime interface message agent_menu.trigger"
+  },
+  "runtime_agent_menu_unreachable": {
+    "message": "이 Hermes에 연결할 수 없습니다.",
+    "description": "Runtime interface message agent_menu.unreachable"
+  },
   "runtime_agent_theme_applied": {
     "message": "Theme created, validated, and applied",
     "description": "Runtime interface message agent_theme.applied"
@@ -376,7 +464,7 @@
     "description": "Runtime interface message agent_theme.safe_semantic_tokens"
   },
   "runtime_agent_scan": {
-    "message": "↻ 에이전트 검색",
+    "message": "에이전트 검색",
     "description": "Runtime interface message agent.scan"
   },
   "runtime_appearance_change_not_saved": {
@@ -559,6 +647,34 @@
     "message": "{site}이(가) 목록에 있습니다",
     "description": "Runtime interface message assist.sites.listed"
   },
+  "runtime_attach_tools_chat_only_hint": {
+    "message": "Hermes가 탭이나 이 페이지를 읽지 않습니다",
+    "description": "Runtime interface message attach_tools.chat_only_hint"
+  },
+  "runtime_attach_tools_chat_only_on": {
+    "message": "채팅 전용이 켜져 있습니다",
+    "description": "Runtime interface message attach_tools.chat_only_on"
+  },
+  "runtime_attach_tools_commands": {
+    "message": "명령",
+    "description": "Runtime interface message attach_tools.commands"
+  },
+  "runtime_attach_tools_heading": {
+    "message": "도구",
+    "description": "Runtime interface message attach_tools.heading"
+  },
+  "runtime_attach_tools_hermes_control": {
+    "message": "Hermes Control",
+    "description": "Runtime interface message attach_tools.hermes_control"
+  },
+  "runtime_attach_tools_new_thread": {
+    "message": "새 스레드",
+    "description": "Runtime interface message attach_tools.new_thread"
+  },
+  "runtime_attach_tools_threads": {
+    "message": "스레드",
+    "description": "Runtime interface message attach_tools.threads"
+  },
   "runtime_attachments_attachment_too_large": {
     "message": "최대 25 MiB의 파일을 첨부할 수 있습니다.",
     "description": "Runtime interface message attachments.attachment_too_large"
@@ -574,6 +690,166 @@
   "runtime_attachments_upload_unavailable": {
     "message": "전체 파일 업로드를 확인하지 못했습니다. 연결을 확인하거나 대시보드 WebSocket 연결을 사용하여 다시 시도하세요.",
     "description": "Runtime interface message attachments.upload_unavailable"
+  },
+  "runtime_backdrop_art_item": {
+    "message": "아트 {n}",
+    "description": "Runtime interface message backdrop.art_item"
+  },
+  "runtime_backdrop_detail": {
+    "message": "패널 뒤의 아트 위에 테마 색으로 픽셀 디더를 겹칩니다.",
+    "description": "Runtime interface message backdrop.detail"
+  },
+  "runtime_backdrop_dither": {
+    "message": "디더 오버레이",
+    "description": "Runtime interface message backdrop.dither"
+  },
+  "runtime_backdrop_dither_hint": {
+    "message": "이미지 위에 테마 색으로 그려지는 픽셀 패턴입니다.",
+    "description": "Runtime interface message backdrop.dither_hint"
+  },
+  "runtime_backdrop_image": {
+    "message": "배경 이미지",
+    "description": "Runtime interface message backdrop.image"
+  },
+  "runtime_backdrop_image_hint": {
+    "message": "채팅 뒤에 아트를 표시합니다.",
+    "description": "Runtime interface message backdrop.image_hint"
+  },
+  "runtime_backdrop_motion": {
+    "message": "움직임",
+    "description": "Runtime interface message backdrop.motion"
+  },
+  "runtime_backdrop_motion_hint": {
+    "message": "디더를 움직이거나 한 장면으로 멈춰 둡니다. 패널이 숨겨지면 멈춥니다.",
+    "description": "Runtime interface message backdrop.motion_hint"
+  },
+  "runtime_backdrop_preview": {
+    "message": "실시간 미리보기",
+    "description": "Runtime interface message backdrop.preview"
+  },
+  "runtime_backdrop_reduced_motion": {
+    "message": "시스템이 동작 줄이기를 요청해 디더가 멈춰 있습니다.",
+    "description": "Runtime interface message backdrop.reduced_motion"
+  },
+  "runtime_backdrop_remove_upload": {
+    "message": "내 이미지 제거",
+    "description": "Runtime interface message backdrop.remove_upload"
+  },
+  "runtime_backdrop_shuffle": {
+    "message": "셔플",
+    "description": "Runtime interface message backdrop.shuffle"
+  },
+  "runtime_backdrop_shuffle_hint": {
+    "message": "패널을 열 때마다 새 그림이 나옵니다.",
+    "description": "Runtime interface message backdrop.shuffle_hint"
+  },
+  "runtime_backdrop_still": {
+    "message": "정지",
+    "description": "Runtime interface message backdrop.still"
+  },
+  "runtime_backdrop_style": {
+    "message": "디더 스타일",
+    "description": "Runtime interface message backdrop.style"
+  },
+  "runtime_backdrop_style_aurora": {
+    "message": "오로라",
+    "description": "Runtime interface message backdrop.style_aurora"
+  },
+  "runtime_backdrop_style_aurora_hint": {
+    "message": "흘러가는 빛의 띠.",
+    "description": "Runtime interface message backdrop.style_aurora_hint"
+  },
+  "runtime_backdrop_style_bayer": {
+    "message": "Bayer",
+    "description": "Runtime interface message backdrop.style_bayer"
+  },
+  "runtime_backdrop_style_bayer_hint": {
+    "message": "부드러운 물결로 나타나는 정렬된 격자.",
+    "description": "Runtime interface message backdrop.style_bayer_hint"
+  },
+  "runtime_backdrop_style_grain": {
+    "message": "그레인",
+    "description": "Runtime interface message backdrop.style_grain"
+  },
+  "runtime_backdrop_style_grain_hint": {
+    "message": "반짝이는 고운 필름 입자.",
+    "description": "Runtime interface message backdrop.style_grain_hint"
+  },
+  "runtime_backdrop_style_halftone": {
+    "message": "하프톤",
+    "description": "Runtime interface message backdrop.style_halftone"
+  },
+  "runtime_backdrop_style_halftone_hint": {
+    "message": "커졌다 작아지는 인쇄 망점.",
+    "description": "Runtime interface message backdrop.style_halftone_hint"
+  },
+  "runtime_backdrop_style_rain": {
+    "message": "비",
+    "description": "Runtime interface message backdrop.style_rain"
+  },
+  "runtime_backdrop_style_rain_hint": {
+    "message": "줄지어 떨어지는 픽셀 빗방울.",
+    "description": "Runtime interface message backdrop.style_rain_hint"
+  },
+  "runtime_backdrop_style_ripple": {
+    "message": "물결",
+    "description": "Runtime interface message backdrop.style_ripple"
+  },
+  "runtime_backdrop_style_ripple_hint": {
+    "message": "모서리에서 퍼지는 고리.",
+    "description": "Runtime interface message backdrop.style_ripple_hint"
+  },
+  "runtime_backdrop_style_scanline": {
+    "message": "스캔라인",
+    "description": "Runtime interface message backdrop.style_scanline"
+  },
+  "runtime_backdrop_style_scanline_hint": {
+    "message": "천천히 지나가는 가는 선.",
+    "description": "Runtime interface message backdrop.style_scanline_hint"
+  },
+  "runtime_backdrop_style_stars": {
+    "message": "별",
+    "description": "Runtime interface message backdrop.style_stars"
+  },
+  "runtime_backdrop_style_stars_hint": {
+    "message": "조용히 반짝이는 픽셀 별빛.",
+    "description": "Runtime interface message backdrop.style_stars_hint"
+  },
+  "runtime_backdrop_title": {
+    "message": "배경",
+    "description": "Runtime interface message backdrop.title"
+  },
+  "runtime_backdrop_upload": {
+    "message": "업로드",
+    "description": "Runtime interface message backdrop.upload"
+  },
+  "runtime_backdrop_upload_failed": {
+    "message": "이미지를 저장하지 못했습니다.",
+    "description": "Runtime interface message backdrop.upload_failed"
+  },
+  "runtime_backdrop_upload_hint": {
+    "message": "PNG, JPG, WebP, GIF, 최대 8MB. 이 기기에만 저장됩니다.",
+    "description": "Runtime interface message backdrop.upload_hint"
+  },
+  "runtime_backdrop_upload_removed": {
+    "message": "내 이미지를 제거했습니다.",
+    "description": "Runtime interface message backdrop.upload_removed"
+  },
+  "runtime_backdrop_upload_saved": {
+    "message": "내 이미지가 배경이 되었습니다.",
+    "description": "Runtime interface message backdrop.upload_saved"
+  },
+  "runtime_backdrop_upload_size_error": {
+    "message": "이미지가 8MB를 넘습니다.",
+    "description": "Runtime interface message backdrop.upload_size_error"
+  },
+  "runtime_backdrop_upload_type_error": {
+    "message": "PNG, JPG, WebP, GIF 이미지를 선택하세요.",
+    "description": "Runtime interface message backdrop.upload_type_error"
+  },
+  "runtime_backdrop_yours": {
+    "message": "내 이미지",
+    "description": "Runtime interface message backdrop.yours"
   },
   "runtime_bot_mode_active_now": {
     "message": "Active now",
@@ -864,7 +1140,7 @@
     "description": "Runtime interface message bot_mode.new_agent"
   },
   "runtime_bot_mode_new_group": {
-    "message": "＋ 새 그룹 채팅",
+    "message": "새 그룹 채팅",
     "description": "Runtime interface message bot_mode.new_group"
   },
   "runtime_bot_mode_open_chat": {
@@ -922,6 +1198,22 @@
   "runtime_bot_mode_pet_title": {
     "message": "펫 아바타",
     "description": "Runtime interface message bot_mode.pet_title"
+  },
+  "runtime_bot_mode_picture_generate": {
+    "message": "사진 생성",
+    "description": "Runtime interface message bot_mode.picture_generate"
+  },
+  "runtime_bot_mode_picture_generating": {
+    "message": "사진 생성 중…",
+    "description": "Runtime interface message bot_mode.picture_generating"
+  },
+  "runtime_bot_mode_picture_remove": {
+    "message": "사진 제거",
+    "description": "Runtime interface message bot_mode.picture_remove"
+  },
+  "runtime_bot_mode_picture_upload": {
+    "message": "사진 업로드",
+    "description": "Runtime interface message bot_mode.picture_upload"
   },
   "runtime_bot_mode_profiles_title": {
     "message": "Profiles",
@@ -2507,6 +2799,10 @@
     "message": "옵션",
     "description": "Runtime interface message connections.options"
   },
+  "runtime_connections_rename_title": {
+    "message": "연결 이름 바꾸기",
+    "description": "Runtime interface message connections.rename_title"
+  },
   "runtime_connections_saved_label": {
     "message": "저장된 연결",
     "description": "Runtime interface message connections.saved_label"
@@ -3019,6 +3315,98 @@
     "message": "표",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_bot_chat_meta": {
+    "message": "에이전트와 직접 채팅",
+    "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_close": {
+    "message": "채팅 및 그룹 채팅 닫기",
+    "description": "Runtime interface message history.close"
+  },
+  "runtime_history_earlier": {
+    "message": "이전",
+    "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_eyebrow_groups": {
+    "message": "그룹 채팅",
+    "description": "Runtime interface message history.eyebrow_groups"
+  },
+  "runtime_history_eyebrow_sessions": {
+    "message": "기록",
+    "description": "Runtime interface message history.eyebrow_sessions"
+  },
+  "runtime_history_message_count": {
+    "message": "메시지 {count}개",
+    "description": "Runtime interface message history.message_count"
+  },
+  "runtime_history_new_group": {
+    "message": "새 그룹 채팅",
+    "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_groups": {
+    "message": "아직 그룹 채팅이 없습니다.",
+    "description": "Runtime interface message history.no_groups"
+  },
+  "runtime_history_no_match": {
+    "message": "검색과 일치하는 항목이 없습니다.",
+    "description": "Runtime interface message history.no_match"
+  },
+  "runtime_history_no_sessions": {
+    "message": "아직 세션이 없습니다.",
+    "description": "Runtime interface message history.no_sessions"
+  },
+  "runtime_history_now": {
+    "message": "방금",
+    "description": "Runtime interface message history.now"
+  },
+  "runtime_history_open": {
+    "message": "채팅 및 그룹 채팅",
+    "description": "Runtime interface message history.open"
+  },
+  "runtime_history_room_members": {
+    "message": "에이전트 {count}명",
+    "description": "Runtime interface message history.room_members"
+  },
+  "runtime_history_search_groups": {
+    "message": "그룹 채팅과 에이전트 검색",
+    "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_tab_groups": {
+    "message": "그룹 채팅",
+    "description": "Runtime interface message history.tab_groups"
+  },
+  "runtime_history_tab_sessions": {
+    "message": "세션",
+    "description": "Runtime interface message history.tab_sessions"
+  },
+  "runtime_history_tag_failed": {
+    "message": "동기화 실패",
+    "description": "Runtime interface message history.tag_failed"
+  },
+  "runtime_history_tag_hosted": {
+    "message": "호스팅됨",
+    "description": "Runtime interface message history.tag_hosted"
+  },
+  "runtime_history_tag_local": {
+    "message": "이 기기",
+    "description": "Runtime interface message history.tag_local"
+  },
+  "runtime_history_tag_pending": {
+    "message": "동기화 대기 중",
+    "description": "Runtime interface message history.tag_pending"
+  },
+  "runtime_history_today": {
+    "message": "오늘",
+    "description": "Runtime interface message history.today"
+  },
+  "runtime_history_untitled": {
+    "message": "제목 없는 세션",
+    "description": "Runtime interface message history.untitled"
+  },
+  "runtime_history_yesterday": {
+    "message": "어제",
+    "description": "Runtime interface message history.yesterday"
+  },
   "runtime_image_generated": {
     "message": "생성된 이미지",
     "description": "Runtime interface message image.generated"
@@ -3074,6 +3462,30 @@
   "runtime_live_tools_using_count": {
     "message": "{count}개 도구 사용 중",
     "description": "Runtime interface message live_tools.using_count"
+  },
+  "runtime_loading_style_detail": {
+    "message": "Hermes가 연결되는 동안 새 디자인에서 보여 줄 화면입니다. 클래식은 기존 화면을 유지합니다.",
+    "description": "Runtime interface message loading_style.detail"
+  },
+  "runtime_loading_style_label": {
+    "message": "로딩 화면",
+    "description": "Runtime interface message loading_style.label"
+  },
+  "runtime_loading_style_logo": {
+    "message": "로고",
+    "description": "Runtime interface message loading_style.logo"
+  },
+  "runtime_loading_style_logo_hint": {
+    "message": "그리스 문양 테두리 안의 확장 프로그램 로고",
+    "description": "Runtime interface message loading_style.logo_hint"
+  },
+  "runtime_loading_style_wing": {
+    "message": "날개",
+    "description": "Runtime interface message loading_style.wing"
+  },
+  "runtime_loading_style_wing_hint": {
+    "message": "디더 궤적을 남기며 나는 Hermes 날개",
+    "description": "Runtime interface message loading_style.wing_hint"
   },
   "runtime_manifest_extension_description": {
     "message": "Hermes Agent용 브라우저 네이티브 사이드 패널입니다. 웹 컨텍스트를 로컬 또는 원격 Hermes 런타임에 연결하세요.",
@@ -3171,6 +3583,22 @@
     "message": "지원되지 않는 아카이브 형식",
     "description": "Runtime interface message marketplace.unsupported_archive"
   },
+  "runtime_new_look_body": {
+    "message": "도구는 이제 + 메뉴에 있고, 왼쪽 위 버튼으로 에이전트를 고릅니다. 클래식은 설정에서 한 번에 돌아갈 수 있어요.",
+    "description": "Runtime interface message new_look.body"
+  },
+  "runtime_new_look_classic": {
+    "message": "클래식으로 돌아가기",
+    "description": "Runtime interface message new_look.classic"
+  },
+  "runtime_new_look_keep": {
+    "message": "새 디자인 유지",
+    "description": "Runtime interface message new_look.keep"
+  },
+  "runtime_new_look_title": {
+    "message": "Hermes가 새로워졌어요",
+    "description": "Runtime interface message new_look.title"
+  },
   "runtime_onboarding_aria": {
     "message": "Hermes 설정하기",
     "description": "Runtime interface message onboarding.aria"
@@ -3234,6 +3662,22 @@
   "runtime_onboarding_layout_title": {
     "message": "채팅 레이아웃 선택",
     "description": "Runtime interface message onboarding.layout.title"
+  },
+  "runtime_onboarding_look_body": {
+    "message": "새 디자인은 둥글고 차분하며 에이전트가 맨 위에 있습니다. 클래식은 원래의 각진 패널을 유지합니다. 설정에서 언제든지 바꿀 수 있어요.",
+    "description": "Runtime interface message onboarding.look.body"
+  },
+  "runtime_onboarding_look_classic_detail": {
+    "message": "Hermes 날개가 있는 원래의 각진 패널.",
+    "description": "Runtime interface message onboarding.look.classic_detail"
+  },
+  "runtime_onboarding_look_new_detail": {
+    "message": "둥근 카드, 맨 위에 에이전트 얼굴, 도구는 + 메뉴에.",
+    "description": "Runtime interface message onboarding.look.new_detail"
+  },
+  "runtime_onboarding_look_title": {
+    "message": "디자인 선택",
+    "description": "Runtime interface message onboarding.look.title"
   },
   "runtime_onboarding_next": {
     "message": "다음",
@@ -3311,6 +3755,242 @@
     "message": "Hermes Browser에 오신 것을 환영합니다",
     "description": "Runtime interface message onboarding.welcome.title"
   },
+  "runtime_page_comments_add_more": {
+    "message": "페이지의 다른 곳에 댓글 달기",
+    "description": "Runtime interface message page_comments.add_more"
+  },
+  "runtime_page_comments_announce_attached": {
+    "message": "댓글 {n} 첨부됨",
+    "description": "Runtime interface message page_comments.announce_attached"
+  },
+  "runtime_page_comments_announce_removed": {
+    "message": "댓글 {n} 삭제됨",
+    "description": "Runtime interface message page_comments.announce_removed"
+  },
+  "runtime_page_comments_announce_sent": {
+    "message": "댓글을 Hermes에 보냈습니다",
+    "description": "Runtime interface message page_comments.announce_sent"
+  },
+  "runtime_page_comments_area_target": {
+    "message": "영역 {w} × {h}",
+    "description": "Runtime interface message page_comments.area_target"
+  },
+  "runtime_page_comments_attached": {
+    "message": "첨부됨",
+    "description": "Runtime interface message page_comments.attached"
+  },
+  "runtime_page_comments_card": {
+    "message": "댓글 {n}",
+    "description": "Runtime interface message page_comments.card"
+  },
+  "runtime_page_comments_card_hint": {
+    "message": "Enter는 첨부, Shift+Enter는 줄 추가, Esc는 취소입니다.",
+    "description": "Runtime interface message page_comments.card_hint"
+  },
+  "runtime_page_comments_cleared": {
+    "message": "페이지 댓글을 모두 지웠습니다.",
+    "description": "Runtime interface message page_comments.cleared"
+  },
+  "runtime_page_comments_count": {
+    "message": "페이지 댓글 {count}개",
+    "description": "Runtime interface message page_comments.count"
+  },
+  "runtime_page_comments_done_title": {
+    "message": "댓글 모드 닫기 (Esc)",
+    "description": "Runtime interface message page_comments.done_title"
+  },
+  "runtime_page_comments_edit_comment": {
+    "message": "댓글 {n} 편집",
+    "description": "Runtime interface message page_comments.edit_comment"
+  },
+  "runtime_page_comments_element_only": {
+    "message": "첨부한 요소",
+    "description": "Runtime interface message page_comments.element_only"
+  },
+  "runtime_page_comments_empty_note": {
+    "message": "아직 메모가 없습니다. 편집해서 추가하세요.",
+    "description": "Runtime interface message page_comments.empty_note"
+  },
+  "runtime_page_comments_footer": {
+    "message": "이 페이지에 {count}개, 보낼 준비 {ready}개",
+    "description": "Runtime interface message page_comments.footer"
+  },
+  "runtime_page_comments_hide_list": {
+    "message": "댓글 숨기기",
+    "description": "Runtime interface message page_comments.hide_list"
+  },
+  "runtime_page_comments_hint_comment": {
+    "message": "페이지를 클릭하거나 드래그해 댓글 달기",
+    "description": "Runtime interface message page_comments.hint_comment"
+  },
+  "runtime_page_comments_hint_pick": {
+    "message": "요소를 클릭해 첨부",
+    "description": "Runtime interface message page_comments.hint_pick"
+  },
+  "runtime_page_comments_hud_area": {
+    "message": "영역 {w} × {h}: 놓으면 댓글 작성",
+    "description": "Runtime interface message page_comments.hud_area"
+  },
+  "runtime_page_comments_hud_comment": {
+    "message": "댓글 {n}",
+    "description": "Runtime interface message page_comments.hud_comment"
+  },
+  "runtime_page_comments_hud_pick": {
+    "message": "선택 {n}",
+    "description": "Runtime interface message page_comments.hud_pick"
+  },
+  "runtime_page_comments_keys_hint": {
+    "message": "위쪽 화살표: 상위 요소. 아래쪽 화살표: 하위 요소. Enter: 선택. Esc: 완료.",
+    "description": "Runtime interface message page_comments.keys_hint"
+  },
+  "runtime_page_comments_mode_comment": {
+    "message": "댓글",
+    "description": "Runtime interface message page_comments.mode_comment"
+  },
+  "runtime_page_comments_mode_comment_title": {
+    "message": "댓글 모드: 페이지를 클릭하거나 드래그해 번호가 붙은 댓글을 남깁니다",
+    "description": "Runtime interface message page_comments.mode_comment_title"
+  },
+  "runtime_page_comments_mode_pick_title": {
+    "message": "선택 모드: 요소를 클릭하면 메모 없이 첨부합니다",
+    "description": "Runtime interface message page_comments.mode_pick_title"
+  },
+  "runtime_page_comments_note_label": {
+    "message": "댓글 메모",
+    "description": "Runtime interface message page_comments.note_label"
+  },
+  "runtime_page_comments_note_placeholder": {
+    "message": "Hermes에게 남길 메모를 입력하거나 비워 두고 이 요소를 첨부하세요",
+    "description": "Runtime interface message page_comments.note_placeholder"
+  },
+  "runtime_page_comments_pick_menu": {
+    "message": "페이지 요소 선택",
+    "description": "Runtime interface message page_comments.pick_menu"
+  },
+  "runtime_page_comments_pin_label": {
+    "message": "댓글 {n}: {note}",
+    "description": "Runtime interface message page_comments.pin_label"
+  },
+  "runtime_page_comments_protected_field": {
+    "message": "비밀번호와 결제 입력란은 선택할 수 없습니다.",
+    "description": "Runtime interface message page_comments.protected_field"
+  },
+  "runtime_page_comments_remove_comment": {
+    "message": "댓글 {n} 삭제",
+    "description": "Runtime interface message page_comments.remove_comment"
+  },
+  "runtime_page_comments_send_all": {
+    "message": "모두 보내기 ({count})",
+    "description": "Runtime interface message page_comments.send_all"
+  },
+  "runtime_page_comments_send_all_title": {
+    "message": "아직 보내지 않은 댓글을 모두 보내기",
+    "description": "Runtime interface message page_comments.send_all_title"
+  },
+  "runtime_page_comments_sent": {
+    "message": "보냄",
+    "description": "Runtime interface message page_comments.sent"
+  },
+  "runtime_page_comments_show_list": {
+    "message": "댓글 보기",
+    "description": "Runtime interface message page_comments.show_list"
+  },
+  "runtime_page_comments_show_on_page": {
+    "message": "페이지에서 댓글 {n} 보기",
+    "description": "Runtime interface message page_comments.show_on_page"
+  },
+  "runtime_page_comments_status_attached_next": {
+    "message": "다음 메시지의 컨텍스트에 첨부했습니다.",
+    "description": "Runtime interface message page_comments.status_attached_next"
+  },
+  "runtime_page_comments_status_cancelled": {
+    "message": "취소했습니다.",
+    "description": "Runtime interface message page_comments.status_cancelled"
+  },
+  "runtime_page_comments_status_cancelled_title": {
+    "message": "페이지 댓글이 취소됨",
+    "description": "Runtime interface message page_comments.status_cancelled_title"
+  },
+  "runtime_page_comments_status_click_again": {
+    "message": "다른 요소를 선택하려면 페이지에 댓글 달기를 다시 클릭하세요.",
+    "description": "Runtime interface message page_comments.status_click_again"
+  },
+  "runtime_page_comments_status_click_another": {
+    "message": "다른 요소를 클릭하거나 입력창에서 댓글을 보내세요.",
+    "description": "Runtime interface message page_comments.status_click_another"
+  },
+  "runtime_page_comments_status_click_element": {
+    "message": "요소를 클릭한 다음 댓글을 작성하세요.",
+    "description": "Runtime interface message page_comments.status_click_element"
+  },
+  "runtime_page_comments_status_click_element_esc": {
+    "message": "요소를 클릭한 다음 댓글을 작성하세요. Esc를 누르면 취소됩니다.",
+    "description": "Runtime interface message page_comments.status_click_element_esc"
+  },
+  "runtime_page_comments_status_closed": {
+    "message": "페이지 댓글 닫힘",
+    "description": "Runtime interface message page_comments.status_closed"
+  },
+  "runtime_page_comments_status_comment_queued": {
+    "message": "댓글이 대기열에 추가됨",
+    "description": "Runtime interface message page_comments.status_comment_queued"
+  },
+  "runtime_page_comments_status_comments_added": {
+    "message": "댓글 추가됨",
+    "description": "Runtime interface message page_comments.status_comments_added"
+  },
+  "runtime_page_comments_status_comments_queued": {
+    "message": "댓글들이 대기열에 추가됨",
+    "description": "Runtime interface message page_comments.status_comments_queued"
+  },
+  "runtime_page_comments_status_drag_region": {
+    "message": "영역을 드래그한 다음 댓글을 작성하세요.",
+    "description": "Runtime interface message page_comments.status_drag_region"
+  },
+  "runtime_page_comments_status_enable_context": {
+    "message": "페이지에 댓글을 달기 전에 브라우저 컨텍스트를 활성화하세요.",
+    "description": "Runtime interface message page_comments.status_enable_context"
+  },
+  "runtime_page_comments_status_failed": {
+    "message": "페이지 댓글 실패",
+    "description": "Runtime interface message page_comments.status_failed"
+  },
+  "runtime_page_comments_status_not_available": {
+    "message": "이 URL에서는 페이지 댓글을 사용할 수 없습니다.",
+    "description": "Runtime interface message page_comments.status_not_available"
+  },
+  "runtime_page_comments_status_picker_failed": {
+    "message": "요소 선택기를 시작할 수 없음",
+    "description": "Runtime interface message page_comments.status_picker_failed"
+  },
+  "runtime_page_comments_status_queued_in_composer": {
+    "message": "대기 중인 댓글은 아직 입력창에 있습니다.",
+    "description": "Runtime interface message page_comments.status_queued_in_composer"
+  },
+  "runtime_page_comments_status_review_composer": {
+    "message": "입력창을 확인한 다음 준비되면 보내세요.",
+    "description": "Runtime interface message page_comments.status_review_composer"
+  },
+  "runtime_page_comments_status_saved_in_queue": {
+    "message": "저장된 댓글은 아직 대기열에 있습니다.",
+    "description": "Runtime interface message page_comments.status_saved_in_queue"
+  },
+  "runtime_page_comments_status_selection_cancelled": {
+    "message": "선택을 취소했습니다.",
+    "description": "Runtime interface message page_comments.status_selection_cancelled"
+  },
+  "runtime_page_comments_status_send_after_turn": {
+    "message": "현재 턴이 끝나면 Hermes가 보냅니다.",
+    "description": "Runtime interface message page_comments.status_send_after_turn"
+  },
+  "runtime_page_comments_status_start_failed": {
+    "message": "페이지 댓글을 시작할 수 없음",
+    "description": "Runtime interface message page_comments.status_start_failed"
+  },
+  "runtime_page_comments_tray_button": {
+    "message": "댓글 · {count}",
+    "description": "Runtime interface message page_comments.tray_button"
+  },
   "runtime_pairing_approve_below": {
     "message": "아래 연결을 승인하세요.",
     "description": "Runtime interface message pairing.approve_below"
@@ -3326,6 +4006,22 @@
   "runtime_pairing_open_tab": {
     "message": "탭에서 열기",
     "description": "Runtime interface message pairing.open_tab"
+  },
+  "runtime_panel_style_classic": {
+    "message": "클래식",
+    "description": "Runtime interface message panel_style.classic"
+  },
+  "runtime_panel_style_detail": {
+    "message": "새 디자인 또는 클래식 패널.",
+    "description": "Runtime interface message panel_style.detail"
+  },
+  "runtime_panel_style_label": {
+    "message": "패널 스타일",
+    "description": "Runtime interface message panel_style.label"
+  },
+  "runtime_panel_style_new": {
+    "message": "새 디자인",
+    "description": "Runtime interface message panel_style.new"
   },
   "runtime_permissions_not_granted": {
     "message": "마이크 권한이 부여되지 않았습니다.\n\n{error}\n\n마이크 설정 열기를 클릭하고 Hermes Browser Extension에 대해 마이크를 허용으로 설정한 후 여기로 돌아와 다시 시도하세요.",
@@ -3394,6 +4090,14 @@
   "runtime_profile_using": {
     "message": "사용 중: {name}{model}{skills}",
     "description": "Runtime interface message profile.using"
+  },
+  "runtime_project_chip_eyebrow": {
+    "message": "프로젝트",
+    "description": "Runtime interface message project_chip.eyebrow"
+  },
+  "runtime_project_chip_open": {
+    "message": "{name} 프로젝트 열기",
+    "description": "Runtime interface message project_chip.open"
   },
   "runtime_projects_back": {
     "message": "뒤로",
@@ -3610,10 +4314,6 @@
   "runtime_projects_loading_sessions": {
     "message": "이 프로젝트의 세션을 불러오는 중…",
     "description": "Runtime interface message projects.loading_sessions"
-  },
-  "runtime_projects_move_action": {
-    "message": "이동",
-    "description": "Runtime interface message projects.move.action"
   },
   "runtime_projects_move_action_for": {
     "message": "{title}을(를) 프로젝트로 이동",
@@ -4007,6 +4707,34 @@
     "message": "없음",
     "description": "Runtime interface message read_aloud.route.none"
   },
+  "runtime_reply_branch_failed": {
+    "message": "이 채팅을 분기할 수 없습니다.",
+    "description": "Runtime interface message reply.branch_failed"
+  },
+  "runtime_reply_branch_from_here": {
+    "message": "여기서 채팅 분기",
+    "description": "Runtime interface message reply.branch_from_here"
+  },
+  "runtime_reply_branched": {
+    "message": "이 채팅의 분기를 열었습니다.",
+    "description": "Runtime interface message reply.branched"
+  },
+  "runtime_reply_branching": {
+    "message": "채팅 분기 중…",
+    "description": "Runtime interface message reply.branching"
+  },
+  "runtime_reply_thought": {
+    "message": "생각",
+    "description": "Runtime interface message reply.thought"
+  },
+  "runtime_reply_time_so_far": {
+    "message": "지금까지 걸린 시간",
+    "description": "Runtime interface message reply.time_so_far"
+  },
+  "runtime_reply_time_taken": {
+    "message": "걸린 시간",
+    "description": "Runtime interface message reply.time_taken"
+  },
   "runtime_responses_layout_bubbles": {
     "message": "양쪽 말풍선",
     "description": "Runtime interface message responses.layout.bubbles"
@@ -4070,6 +4798,10 @@
   "runtime_responses_style_vivid_hint": {
     "message": "도움이 되면 카드, 표, 차트로 표시합니다.",
     "description": "Runtime interface message responses.style.vivid_hint"
+  },
+  "runtime_room_header_members": {
+    "message": "{name}의 에이전트",
+    "description": "Runtime interface message room_header.members"
   },
   "runtime_run_release": {
     "message": "Release",
@@ -4144,7 +4876,7 @@
     "description": "Runtime interface message session.long_shared_notice"
   },
   "runtime_session_new_extension_session": {
-    "message": "＋ 새 Hermes Browser Extension 세션",
+    "message": "새 Hermes Browser Extension 세션",
     "description": "Runtime interface message session.new_extension_session"
   },
   "runtime_session_origin_refused": {
@@ -4736,15 +5468,19 @@
     "description": "Runtime interface message ui.add.a.site.like.facebook.com"
   },
   "runtime_ui_add_comments_to_message": {
-    "message": "Add comments to message",
+    "message": "메시지에 댓글 추가",
     "description": "Runtime interface message ui.add.comments.to.message"
   },
   "runtime_ui_add_instructions_after_the_slash_command_before_sending": {
     "message": "보내기 전에 슬래시 명령어 뒤에 지시사항을 추가하세요.",
     "description": "Runtime interface message ui.add.instructions.after.the.slash.command.before.sending"
   },
+  "runtime_ui_add_site": {
+    "message": "사이트 추가",
+    "description": "Runtime interface message ui.add.site"
+  },
   "runtime_ui_add_this_site": {
-    "message": "+ 이 사이트 추가",
+    "message": "이 사이트 추가",
     "description": "Runtime interface message ui.add.this.site"
   },
   "runtime_ui_adjust": {
@@ -5188,7 +5924,7 @@
     "description": "Runtime interface message ui.cancel"
   },
   "runtime_ui_cancel_selection": {
-    "message": "Cancel selection",
+    "message": "선택 취소",
     "description": "Runtime interface message ui.cancel.selection"
   },
   "runtime_ui_canonical_hermes_history_model_selection_tools_and_generated_me_c7aacd25": {
@@ -5360,7 +6096,7 @@
     "description": "Runtime interface message ui.clear"
   },
   "runtime_ui_clear_comments": {
-    "message": "Clear comments",
+    "message": "댓글 지우기",
     "description": "Runtime interface message ui.clear.comments"
   },
   "runtime_ui_clear_picked_element": {
@@ -5468,7 +6204,7 @@
     "description": "Runtime interface message ui.commands.760ac2f0"
   },
   "runtime_ui_comment_capture_unavailable": {
-    "message": "Screenshot unavailable",
+    "message": "스크린샷을 사용할 수 없음",
     "description": "Runtime interface message ui.comment.capture.unavailable"
   },
   "runtime_ui_comment_count": {
@@ -5476,15 +6212,15 @@
     "description": "Runtime interface message ui.comment.count"
   },
   "runtime_ui_comment_iframe_unsupported": {
-    "message": "Comments inside cross-origin iframes are not supported",
+    "message": "교차 출처 iframe 안의 댓글은 지원되지 않습니다",
     "description": "Runtime interface message ui.comment.iframe.unsupported"
   },
   "runtime_ui_comment_note_placeholder": {
-    "message": "Write a comment about this target",
+    "message": "이 대상에 대한 댓글을 작성하세요",
     "description": "Runtime interface message ui.comment.note.placeholder"
   },
   "runtime_ui_comment_on_page": {
-    "message": "Comment on page",
+    "message": "페이지에 댓글 달기",
     "description": "Runtime interface message ui.comment.on.page"
   },
   "runtime_ui_comment_page_changed": {
@@ -6096,7 +6832,7 @@
     "description": "Runtime interface message ui.dialog"
   },
   "runtime_ui_discard_comment": {
-    "message": "Discard",
+    "message": "버리기",
     "description": "Runtime interface message ui.discard.comment"
   },
   "runtime_ui_discovered_hermes_agents": {
@@ -6176,7 +6912,7 @@
     "description": "Runtime interface message ui.edit.message"
   },
   "runtime_ui_edit_models": {
-    "message": "⚙ 모델 편집...",
+    "message": "모델 편집...",
     "description": "Runtime interface message ui.edit.models"
   },
   "runtime_ui_edit_models_in_hermes_desktop": {
@@ -6396,7 +7132,7 @@
     "description": "Runtime interface message ui.file_preview.truncated"
   },
   "runtime_ui_files": {
-    "message": "▧ 파일...",
+    "message": "파일...",
     "description": "Runtime interface message ui.files"
   },
   "runtime_ui_files_453f0471": {
@@ -6432,7 +7168,7 @@
     "description": "Runtime interface message ui.focused.draft"
   },
   "runtime_ui_folder": {
-    "message": "▰ 폴더...",
+    "message": "폴더...",
     "description": "Runtime interface message ui.folder"
   },
   "runtime_ui_folder_30baa249": {
@@ -6900,7 +7636,7 @@
     "description": "Runtime interface message ui.image.stayed.inline.only"
   },
   "runtime_ui_images": {
-    "message": "▧ 이미지...",
+    "message": "이미지...",
     "description": "Runtime interface message ui.images"
   },
   "runtime_ui_images_09e871c9": {
@@ -7636,7 +8372,7 @@
     "description": "Runtime interface message ui.page_context_skipped"
   },
   "runtime_ui_page_comments": {
-    "message": "Page comments",
+    "message": "페이지 댓글",
     "description": "Runtime interface message ui.page.comments"
   },
   "runtime_ui_page_context": {
@@ -7672,7 +8408,7 @@
     "description": "Runtime interface message ui.paste.a.gateway.api.key.or.reconnect.when.you.are.ready"
   },
   "runtime_ui_paste_image": {
-    "message": "▣ 이미지 붙여넣기",
+    "message": "이미지 붙여넣기",
     "description": "Runtime interface message ui.paste.image"
   },
   "runtime_ui_paste_this_into_the_hermes_api_server_environment_on_the_remote_machine": {
@@ -7820,7 +8556,7 @@
     "description": "Runtime interface message ui.prompt.snippet"
   },
   "runtime_ui_prompt_snippets": {
-    "message": "▤ 프롬프트 스니펫...",
+    "message": "프롬프트 스니펫...",
     "description": "Runtime interface message ui.prompt.snippets"
   },
   "runtime_ui_property": {
@@ -7860,7 +8596,7 @@
     "description": "Runtime interface message ui.queue"
   },
   "runtime_ui_queue_comments": {
-    "message": "Queue comments",
+    "message": "댓글 대기열에 추가",
     "description": "Runtime interface message ui.queue.comments"
   },
   "runtime_ui_queued": {
@@ -8240,7 +8976,7 @@
     "description": "Runtime interface message ui.save"
   },
   "runtime_ui_save_comment": {
-    "message": "Save comment",
+    "message": "댓글 저장",
     "description": "Runtime interface message ui.save.comment"
   },
   "runtime_ui_save_settings": {
@@ -8312,11 +9048,11 @@
     "description": "Runtime interface message ui.select"
   },
   "runtime_ui_select_area": {
-    "message": "Area",
+    "message": "영역",
     "description": "Runtime interface message ui.select.area"
   },
   "runtime_ui_select_element": {
-    "message": "Element",
+    "message": "요소",
     "description": "Runtime interface message ui.select.element"
   },
   "runtime_ui_select_model": {
@@ -8344,7 +9080,7 @@
     "description": "Runtime interface message ui.send"
   },
   "runtime_ui_send_comments": {
-    "message": "Send comments",
+    "message": "댓글 보내기",
     "description": "Runtime interface message ui.send.comments"
   },
   "runtime_ui_send_it_when_the_current_hermes_run_finishes": {
@@ -8760,7 +9496,7 @@
     "description": "Runtime interface message ui.tab"
   },
   "runtime_ui_tab_screenshot": {
-    "message": "▣ Tab screenshot",
+    "message": "Tab screenshot",
     "description": "Runtime interface message ui.tab.screenshot"
   },
   "runtime_ui_tabs": {
@@ -8788,7 +9524,7 @@
     "description": "Runtime interface message ui.task"
   },
   "runtime_ui_tasks": {
-    "message": "☑ 작업",
+    "message": "작업",
     "description": "Runtime interface message ui.tasks"
   },
   "runtime_ui_template": {
@@ -9044,7 +9780,7 @@
     "description": "Runtime interface message ui.upload"
   },
   "runtime_ui_url": {
-    "message": "↗ URL...",
+    "message": "URL...",
     "description": "Runtime interface message ui.url"
   },
   "runtime_ui_url_0e2d9b07": {

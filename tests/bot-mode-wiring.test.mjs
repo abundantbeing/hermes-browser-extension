@@ -77,8 +77,8 @@ test('the side panel passes explicit profiles on list, history, create, and resu
 });
 
 test('Bot Mode deck footer carries Edit Profile and New Agent beside the primary open action', () => {
-  assert.match(sidepanelHtml, /id="botModeEditButton"[^>]*data-i18n="bot_mode\.edit_profile"/s);
-  assert.match(sidepanelHtml, /id="botModeNewAgentButton"[^>]*data-i18n="bot_mode\.new_agent"/s);
+  assert.match(sidepanelHtml, /id="botModeEditButton"[^>]*data-i18n-tip="bot_mode\.edit_profile"[^>]*><svg [^>]*data-icon="pencil"/s);
+  assert.match(sidepanelHtml, /id="botModeNewAgentButton"[^>]*data-i18n-tip="bot_mode\.new_agent"[^>]*><svg [^>]*data-icon="plus"/s);
   assert.match(sidepanelHtml, /id="botModeOpenButton"[^>]*class="[^"]*bot-mode-action primary/s);
   assert.match(sidepanelSource, /openBotProfileSheet\(\{ mode: 'edit'/);
   assert.match(sidepanelSource, /openBotProfileSheet\(\{ mode: 'create' \}\)/);
@@ -389,7 +389,7 @@ assert.match(sidepanelCss, /\.message\.assistant \.message-role \{ font: 700 cal
 });
 
 test('refresh profiles spins its glyph with an honest tooltip and busy state', () => {
-  assert.match(sidepanelHtml, /id="refreshProfilesButton"[^>]*data-i18n-title="profile\.refresh_title"/s);
+  assert.match(sidepanelHtml, /id="refreshProfilesButton"[^>]*data-i18n-tip="profile\.refresh_title"/s);
   assert.match(sidepanelHtml, /id="refreshProfilesButton"[\s\S]*?session-refresh-icon/);
   assert.match(sidepanelSource, /refreshProfilesButton[\s\S]*?classList\.add\('is-refreshing'\)/);
   assert.match(sidepanelSource, /refreshProfilesButton[\s\S]*?setAttribute\('aria-busy', 'true'\)/);

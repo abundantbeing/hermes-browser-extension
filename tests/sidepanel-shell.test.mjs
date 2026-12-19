@@ -68,7 +68,8 @@ test('side panel keeps Browser onboarding, refresh feedback, updates, and messag
   assert.match(html, /class="update-dialog-mark"\s+aria-hidden="true"/);
   assert.match(html, /id="operationToast"/);
   assert.match(html, /id="sessionRefreshIcon"/);
-  assert.match(html, /id="refreshSessionsLabel"/);
+  assert.match(html, /id="refreshSessionsButton"[^>]*data-i18n-tip="ui\.refresh\.sessions"/);
+  assert.match(refreshSessions, /setPixelIconLabel\(els\.refreshSessionsButton, translateUiText\('Refreshing Sessions…'\)\)/);
   assert.match(css, /\.update-dialog/);
   assert.match(css, /\.update-dialog-mark\s*\{[^}]*hermes-browser-extension-icon-box-white\.png[^}]*background:\s*var\(--hermes-fg\)/s);
   assert.match(css, /html\[data-hermes-theme="nous"\]\[data-hermes-mode="light"\]\s+\.update-dialog-mark\s*\{[^}]*background:\s*var\(--hermes-ink\)/s);

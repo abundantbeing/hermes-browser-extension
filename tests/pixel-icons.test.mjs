@@ -4,6 +4,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { CODE_COPIED_ICON, CODE_COPY_ICON } from '../extension/lib/markdown-code-copy.mjs';
 import { SUBAGENT_STEER_ICON } from '../extension/lib/subagent-stack.mjs';
 import { ONBOARDING_ICONS } from '../extension/lib/onboarding-flow.mjs';
+import { HISTORY_SHEET_ICONS } from '../extension/lib/history-sheet.mjs';
+import { CHAT_CONTEXT_ICONS } from '../extension/lib/chat-context-header.mjs';
+import { PIXEL_UI_ICONS } from '../extension/lib/pixel-icon-button.mjs';
 
 // UI icons come from pixelarticons 2.4.2, the set hermes-agent.nousresearch.com
 // uses. The vendored SVGs are the source of truth for every inlined copy.
@@ -27,7 +30,12 @@ const scriptIcons = [
   ['CODE_COPIED_ICON', CODE_COPIED_ICON],
 ];
 const onboardingIcons = Object.entries(ONBOARDING_ICONS).map(([name, svg]) => [`ONBOARDING_ICONS.${name}`, svg]);
-const allIcons = [...pageIcons, ...scriptIcons, ...onboardingIcons];
+const moduleIcons = [
+  ...Object.entries(HISTORY_SHEET_ICONS).map(([name, svg]) => [`HISTORY_SHEET_ICONS.${name}`, svg]),
+  ...Object.entries(CHAT_CONTEXT_ICONS).map(([name, svg]) => [`CHAT_CONTEXT_ICONS.${name}`, svg]),
+  ...Object.entries(PIXEL_UI_ICONS).map(([name, svg]) => [`PIXEL_UI_ICONS.${name}`, svg]),
+];
+const allIcons = [...pageIcons, ...scriptIcons, ...onboardingIcons, ...moduleIcons];
 
 test('pixelarticons ship vendored with their MIT license', () => {
   const license = read(`${PIXEL_DIR}/pixelarticons-2.4.2.LICENSE`);

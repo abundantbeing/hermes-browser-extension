@@ -3030,7 +3030,10 @@ test('sidepanel exposes chat-only context mode without adding permanent page chr
   const html = readFileSync(new URL('../extension/sidepanel.html', import.meta.url), 'utf8');
   assert.match(source, /Chat only/);
   assert.match(source, /chat-only/);
-  assert.equal(/id="chatOnly/.test(html), false, 'chat-only should live inside the existing context menu, not as permanent page chrome');
+  const attachMenu = html.slice(html.indexOf('<section id="attachMenu"'), html.indexOf('</section>', html.indexOf('id="chatOnlyToggle"')));
+  const outside = html.replace(attachMenu, '');
+  assert.match(attachMenu, /<button id="chatOnlyToggle"[^>]*role="switch"/, 'chat-only is a switch inside the + menu popup');
+  assert.deepEqual([...outside.matchAll(/id="(chatOnly[^"]*)"[^>]*>/g)].map((match) => [match[1], /\bhidden\b/.test(match[0])]), [['chatOnlyStateNote', true]], 'outside the + menu only a hidden screen-reader note exists, no permanent page chrome');
 });
 
 test('context scope menu starts follow-active on page-only prompt tabs', () => {

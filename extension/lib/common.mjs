@@ -171,7 +171,7 @@ function messageDisplayTextOnce(role = '', content = '') {
       .replace(/\n{3,}/g, '\n\n')
       .trim();
     if (stripped) return stripped;
-    const count = (source.match(/^Comment \d+$/gm) || []).length;
+    const count = (source.match(/^(?:Comment|Element) \d+$/gm) || []).length;
     if (count === 1) return '1 page comment';
     if (count > 1) return `${count} page comments`;
     return 'Page comments';

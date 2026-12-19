@@ -140,6 +140,7 @@ function renderHarness({ roster, note }) {
     hydrateBotModeRemoteAvatar() {},
     openBotProfile: async (row) => { calls.opened.push(row.profileName); },
     syncBotModeFooterState() {},
+    renderHistorySheetIfOpen() {},
     rosterHasNamesOnlyRows,
     openSettingsDialog: (arg) => calls.settings.push(arg),
     t: (key) => english[key] || key,

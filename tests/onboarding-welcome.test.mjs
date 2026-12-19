@@ -60,7 +60,7 @@ test('a first run opens on the welcome, which is not a step', () => {
   assert.equal(flow.step, 'welcome');
   assert.equal(flow.welcoming, true);
   assert.equal(host.dataset.step, 'welcome');
-  assert.deepEqual(flow.steps, ['language', 'theme', 'font', 'style', 'layout', 'connect'], 'the six steps are unchanged');
+  assert.deepEqual(flow.steps, ['language', 'look', 'theme', 'font', 'style', 'layout', 'connect'], 'the seven steps are unchanged');
   assert.equal(host.querySelectorAll('.onboarding-progress i').length, 0, 'no progress dots on the welcome');
   assert.equal(host.querySelector('.onboarding-count').textContent, '', 'no "Step X of N"');
   assert.equal(host.querySelector('.onboarding-count').hidden, true);
@@ -116,7 +116,7 @@ test('Get started goes to the language step with nothing committed and no way ba
   assert.equal(flow.step, 'language');
   assert.equal(flow.welcoming, false);
   assert.deepEqual(calls, [], 'leaving the welcome never commits the suggested language');
-  assert.equal(host.querySelectorAll('.onboarding-progress i').length, 6);
+  assert.equal(host.querySelectorAll('.onboarding-progress i').length, 7);
   assert.equal(host.querySelector('[data-onboarding-back]').hidden, true, 'no Back to a welcome');
   assert.equal(host.querySelector('.onboarding-count').hidden, false);
 });

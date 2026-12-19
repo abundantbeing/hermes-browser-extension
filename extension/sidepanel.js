@@ -1,5 +1,29 @@
 import { controllerProfilePath } from './lib/controller-protocol.mjs';
 import {
+  NEW_LOOK_INTRO_STORAGE_KEY,
+  PANEL_STYLE_STORAGE_KEY,
+  applyPanelStyle,
+  keepFocusInDialog,
+  newLookIntroDecision,
+  normalizePanelStyle,
+  readPanelStyleHint,
+  readPanelStylePreferences,
+  savePanelStyle,
+  writePanelStyleHint,
+} from './lib/panel-style.mjs';
+import { holdFocusInside } from './lib/dialog-focus.mjs';
+import { createModalLayer, createPopoverLayer, makeOutsideInert } from './lib/modal-layer.mjs';
+import {
+  AGENT_PICK_STORAGE_KEY,
+  agentMenuGroups,
+  agentPickRecord,
+  agentRowsFromRoster,
+  canReadRemoteRoster,
+  readAgentPick,
+  shouldFetchRemoteRoster,
+} from './lib/agent-menu.mjs';
+import { chatOnlyToggleState, renderChatOnlyToggle } from './lib/chat-only-toggle.mjs';
+import {
   INLINE_ASSIST_AUTO_REPLACE_STORAGE_KEY,
   INLINE_ASSIST_HIDDEN_SITES_STORAGE_KEY,
   inlineAssistSiteEntries,
@@ -321,9 +345,15 @@ import { buildContextUsageView, resolveContextOccupancy } from './lib/context-us
 import { liveStateBadge, mergeLiveSignals } from './lib/session-live-state.mjs';
 import { createProjectsController } from './lib/projects-controller.mjs';
 import { renderProjectsPanel } from './lib/projects-panel.mjs';
+import { createHistorySheet } from './lib/history-sheet.mjs';
+import { ATTACHMENT_PIXEL_ICONS, commandPixelIcon, installPixelIconTips, pixelUiIcon, setPixelIconButton, setPixelIconLabel } from './lib/pixel-icon-button.mjs';
+import { chatContextFor, renderChatContextHeader } from './lib/chat-context-header.mjs';
+import { gatewayLabel } from './lib/agent-menu.mjs';
 import { SESSION_MENU_TABS, SESSION_MENU_TAB_KEY, normalizeSessionMenuTab } from './lib/projects-view.mjs';
 import { friendlyModelName } from './lib/model-friendly-name.mjs';
-import { classicThinkingFace, createToolCallGroup, updateToolCallGroup, groupToolHistoryMessages, mergeToolCallActivity, setToolCallGroupTime } from './lib/tool-call-group.mjs';
+import { classicThinkingFace, createToolCallGroup, updateToolCallGroup, groupToolHistoryMessages, mergeToolCallActivity, refreshToolCallDurations, setToolCallGroupTime } from './lib/tool-call-group.mjs';
+import { messageReasoningBox, renderReasoningBox, renderReplyAgentHeader, replyAgentIdentity } from './lib/reply-activity.mjs';
+import { branchChatFromReply, canBranchFromReply } from './lib/message-branch.mjs';
 import { emptyTurnReasoning, formatTurnDuration, liveTurnStartedAt, reduceTurnReasoning, replyTextAfterCommentary, storedTurnSummaries, turnReasoningFromRestEvent } from './lib/turn-activity.mjs';
 import { parkUnusedSteer, pendingSteerFromRestEvent, takeParkedSteer } from './lib/rest-pending-steer.mjs';
 import { bindDashboardReasoning, ensureSessionShowsReasoning } from './lib/turn-reasoning-socket.mjs';
@@ -348,7 +378,11 @@ import { createFilePreview, splitViewBounds } from './lib/file-preview.mjs';
 import { currentTurnRows, fetchRemoteVideoObjectUrl, finishedVideosByReply, isVideoGenerationTool, videoAspectClass, videoFileName, videoGenerationOutcome, videoReferencesInText, sameVideoSource } from './lib/video-generation.mjs';
 import { pickSidecarArt, sidecarArtCssValue } from './lib/sidecar-art.mjs';
 import { createBackgroundArtRotation, isFirstRunStorage } from './lib/background-art.mjs';
+import { createBackdropUploadStore, indexedDbBackdropBackend, readBackdropChoices } from './lib/backdrop.mjs';
+import { createBackdropController } from './lib/backdrop-panel.mjs';
 import { createStartupScreen } from './lib/startup-screen.mjs';
+import { applyStartupComposerLock, startupComposerLocked } from './lib/startup-composer-lock.mjs';
+import { createLoadingStyleControl } from './lib/startup-look.mjs';
 import {
   activeSubagentView,
   applySubagentEvent,
@@ -633,10 +667,18 @@ import {
 import {
   PAGE_ANNOTATION_MESSAGES,
   PAGE_ANNOTATION_MODES,
+  PAGE_COMMENT_ICON_PATHS,
+  PAGE_COMMENT_MODES,
 } from './lib/page-annotation-content.mjs';
 import {
   addPageAnnotation,
+  applyPageCommentPinEvent,
   buildPageAnnotationComposerBundle,
+  clearPageAnnotationStack,
+  markPageAnnotationsSent,
+  normalizePageCommentPinEvent,
+  pageAnnotationSyncPins,
+  pendingPageAnnotations,
   compactPageAnnotationIdentity,
   emptyPageAnnotationStack,
   formatPageCommentTargetLabel,
@@ -1111,6 +1153,8 @@ const yoloModePanel = createYoloModePanel({
   translate: (key) => t(key),
 });
 subscribeLocale(() => yoloModePanel?.render());
+subscribeLocale(() => renderHistorySheetIfOpen());
+subscribeLocale(() => renderPageCommentTrayInNewLanguage());
 const dashboardFetch = createBackgroundLoopbackFetch({
   sendMessage: (message) => browserApi.runtime.sendMessage(message),
   fetchFn: globalThis.fetch?.bind(globalThis),
@@ -1127,10 +1171,17 @@ const INLINE_DRAFT_STORAGE_KEY = 'hermesBrowserInlineDraftRequest';
 const INLINE_SESSION_STATE_KEY = 'hermesBrowserInlineSessionState';
 const CONTEXT_MENU_STORAGE_KEY = 'hermesBrowserContextMenuRequest';
 const OPEN_SESSION_STORAGE_KEY = 'hermesBrowserOpenSessionRequest';
+const COMPOSER_POPOVER_GAP = 8;
 const TASK_STACKS_STORAGE_KEY = 'hermesBrowserTaskStacks';
 // Durable per-room display-only transcript rows (member pass/failure and
 // model change/reset notices) so they survive a room close/reopen.
 const ROOM_EVENTS_STORAGE_KEY = 'hermesBrowserRoomEvents';
+
+let currentPanelStyle = applyPanelStyle(document.documentElement, readPanelStyleHint());
+const agentMenuRemoteRosters = new Map();
+let agentMenuSelection = null;
+let agentMenuSearchTimer = 0;
+let agentMenuTriggerSignature = '';
 
 const els = {
   shell: $('.shell'),
@@ -1176,7 +1227,6 @@ const els = {
   createSessionButton: $('#createSessionButton'),
   refreshSessionsButton: $('#refreshSessionsButton'),
   sessionRefreshIcon: $('#sessionRefreshIcon'),
-  refreshSessionsLabel: $('#refreshSessionsLabel'),
   messages: $('#messages'),
   taskStack: $('#taskStack'),
   taskStackToggle: $('#taskStackToggle'),
@@ -1253,6 +1303,7 @@ const els = {
   pageCommentTray: $('#pageCommentTray'),
   pageCommentTrayList: $('#pageCommentTrayList'),
   pageCommentTraySend: $('#pageCommentTraySend'),
+  pageCommentTrayClear: $('#pageCommentTrayClear'),
   botModeThreadsButton: $('#botModeThreadsButton'),
   botModeNewThreadButton: $('#botModeNewThreadButton'),
   inlineSendButton: $('#inlineSendButton'),
@@ -1278,6 +1329,9 @@ const els = {
   botModeLoadingAgentSubtitle: $('#botModeLoadingAgentSubtitle'),
   botModeRoster: $('#botModeRoster'),
   botModeGroupList: $('#botModeGroupList'),
+  historyButton: $('#historyButton'),
+  historySheet: $('#historySheet'),
+  chatContextHeader: $('#chatContextHeader'),
   botModeViewAgents: $('#botModeViewAgents'),
   botModeViewGroups: $('#botModeViewGroups'),
   botModeStatus: $('#botModeStatus'),
@@ -1445,6 +1499,23 @@ const els = {
   editModelsButton: $('#editModelsButton'),
   contextBarButton: $('#contextBarButton'),
   attachMenuButton: $('#attachMenuButton'),
+  chatOnlyToggle: $('#chatOnlyToggle'),
+  agentMenuButton: $('#agentMenuButton'),
+  agentMenuAvatar: $('#agentMenuAvatar'),
+  agentMenu: $('#agentMenu'),
+  agentMenuSearch: $('#agentMenuSearch'),
+  agentMenuList: $('#agentMenuList'),
+  agentMenuChoice: $('#agentMenuChoice'),
+  agentMenuChoiceFace: $('#agentMenuChoiceFace'),
+  agentMenuChoiceName: $('#agentMenuChoiceName'),
+  agentMenuChoiceGateway: $('#agentMenuChoiceGateway'),
+  agentMenuCloseButton: $('#agentMenuCloseButton'),
+  agentMenuBackButton: $('#agentMenuBackButton'),
+  panelStyleGrid: $('#panelStyleGrid'),
+  loadingStyleGrid: $('#loadingStyleGrid'),
+  newLookIntro: $('#newLookIntro'),
+  newLookKeepButton: $('#newLookKeepButton'),
+  newLookClassicButton: $('#newLookClassicButton'),
   attachMenu: $('#attachMenu'),
   attachmentList: $('#attachmentList'),
   pageAnnotationPanel: $('#pageAnnotationPanel'),
@@ -1665,6 +1736,10 @@ let pageAnnotationDraft = null;
 let pageAnnotationMode = PAGE_ANNOTATION_MODES.ELEMENT;
 let pageAnnotationStale = false;
 let pageCommentPickActive = false;
+let pageCommentEventQueue = Promise.resolve();
+let pageCommentCaptureQueue = Promise.resolve();
+let pageCommentSendIds = null;
+let pageCommentEditingId = '';
 const pageAnnotationImages = createPageAnnotationImageStore();
 let selectedTabs = []; // null = all tabs; array of SafeTab = user-filtered set
 let messages = [];
@@ -1781,6 +1856,7 @@ let botModeRoster = [];
 // Its avatars are read from the same place.
 let botModeRosterSource = '';
 let botModeRosterGeneration = 0;
+let panelNavigationGeneration = 0;
 let rosterRetryCount = 0;
 // Group chats are kept in their own roster, separated from agent profiles.
 // Synced rows (dashboard / gateway) remain in memory for the current Bot Mode
@@ -3151,6 +3227,7 @@ function watchTopbarHeight() {
 }
 
 let startupScreenView = null;
+let composerStartupLocked = true;
 
 // The Meander startup screen paints the Greek key progress border, the
 // current check and the screen-reader step list. Built on first use so the
@@ -3191,10 +3268,11 @@ function renderStartupReadiness() {
   document.body?.classList.toggle('startup-active', view.visible);
   positionStartupSettings(view.visible);
   startupScreenUi()?.render(view);
-  els.composer?.classList.toggle('startup-blocked', view.visible);
-  if (els.input) els.input.disabled = view.visible;
-  if (els.sendButton) els.sendButton.disabled = view.visible || els.sendButton.disabled;
-  if (els.inlineSendButton) els.inlineSendButton.disabled = view.visible || els.inlineSendButton.disabled;
+  composerStartupLocked = applyStartupComposerLock({
+    composer: els.composer,
+    input: els.input,
+    controls: [els.sendButton, els.inlineSendButton],
+  }, startupComposerLocked(view));
   if (els.modelMenuButton) els.modelMenuButton.disabled = view.visible;
   if (els.newSessionButton) els.newSessionButton.disabled = view.visible && !startupOffersNewChat();
   if (!view.visible) {
@@ -5729,6 +5807,32 @@ function renderContextScopeControls() {
         ? `Hermes is attached to ${visibleScope.pinnedUrl || visibleScope.pinnedTitle || 'this browser tab'}`
         : `Hermes is pinned to ${visibleScope.pinnedUrl || visibleScope.pinnedTitle || 'this tab'}`)
       : (isGlobalPanelResidency() ? 'Hermes follows the active browser tab' : 'Hermes is attached to this browser tab');
+  renderChatOnlyControls(visibleScope);
+}
+
+function renderChatOnlyControls(visibleScope = effectiveContextGate(contextScope).scope) {
+  renderChatOnlyToggle({
+    toggle: els.chatOnlyToggle,
+    plus: els.attachMenuButton,
+    scopeButton: els.contextScopeButton,
+    state: chatOnlyToggleState({ requestedMode: contextScope.mode, effectiveMode: visibleScope.mode }),
+    plusTitle: t('ui.attach.context'),
+    onTitle: t('attach_tools.chat_only_on'),
+  });
+}
+
+async function toggleChatOnlyFromMenu() {
+  const state = chatOnlyToggleState({ requestedMode: contextScope.mode, effectiveMode: effectiveContextGate(contextScope).scope.mode });
+  if (!state.on) {
+    await applyContextScope({ mode: CONTEXT_SCOPE_MODES.CHAT_ONLY }, { ensureSession: false });
+    return true;
+  }
+  const unlocked = await unlockContextScope();
+  if (!unlocked && els.contextScopeMenu && !els.contextScopeMenu.hidden) {
+    els.attachMenu.hidden = true;
+    els.attachMenuButton.setAttribute('aria-expanded', 'false');
+  }
+  return unlocked;
 }
 
 function appendContextScopeMenuButton({ action, label, detail = '', title = '', selected = false, parent = els.contextScopeMenu }) {
@@ -7175,6 +7279,11 @@ function bindConnectDialog() {
     event.preventDefault();
     openConnectDialog();
   }, { capture: true });
+  els.inlineSendButton?.addEventListener('click', (event) => {
+    if (isConnected() || isRemoteWsMode()) return;
+    event.preventDefault();
+    openConnectDialog();
+  }, { capture: true });
   // A click on the dimmed backdrop, outside the card, closes it too.
   els.connectPanel.addEventListener('click', (event) => {
     if (event.target === els.connectPanel) dismissConnectDialog();
@@ -7341,6 +7450,9 @@ function updateComposerBusyState() {
   setComposerButtonState(els.steerButton, state.controls.steer);
   if (startupBlocking) {
     [els.inlineSendButton, els.stopButton, els.queueButton, els.steerButton, els.voiceButton].filter(Boolean).forEach((button) => { button.disabled = true; });
+  }
+  if (!startupBlocking && !foreignSource && !isConnected() && !isRemoteWsMode() && els.inlineSendButton && !document.body.classList.contains('startup-active')) {
+    els.inlineSendButton.disabled = false;
   }
   if (foreignSource) {
     [els.inlineSendButton, els.queueButton, els.steerButton, els.voiceButton].filter(Boolean).forEach((button) => { button.disabled = true; });
@@ -7596,9 +7708,7 @@ function renderSideQuestionCard() {
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'side-question-close';
-    close.setAttribute('aria-label', translateUiText('Dismiss side question result'));
-    close.title = translateUiText('Dismiss');
-    close.textContent = '✕';
+    setPixelIconButton(close, { icon: 'close', label: translateUiText('Dismiss side question result') });
     close.addEventListener('click', () => dismissSideQuestionCard());
     head.append(label, meta, close);
     const question = document.createElement('p');
@@ -10352,6 +10462,7 @@ function renderAppearanceControls() {
     els.appearanceSaveStatus.textContent = [appearanceSaveStatus, overlay].filter(Boolean).join(' ');
   }
   renderCustomThemeManagement();
+  renderPanelStyleControls();
   renderResponsePresentationControls();
   onboardingFlow?.render();
   if (!els.themeGrid) return;
@@ -10442,8 +10553,12 @@ function formatBytes(bytes = 0) {
   return `${Math.round(value)} B`;
 }
 
+function withoutChipGlyph(label = '') {
+  return String(label).replace(/(^|\s)(?:📎|💬)\s*/gu, '$1').trim();
+}
+
 function attachmentIcon(kind = '') {
-  return ({ file: '📄', folder: '📁', image: '🖼', url: '🔗', text: '▤' })[kind] || '📎';
+  return pixelUiIcon(document, ATTACHMENT_PIXEL_ICONS[kind] || 'file');
 }
 
 function attachmentId(kind, label) {
@@ -10510,7 +10625,8 @@ function renderAttachments() {
       icon.src = attachment.dataUrl;
       icon.alt = '';
     } else {
-      icon.textContent = attachmentIcon(attachment.kind);
+      icon.className = 'attachment-pixel-icon';
+      icon.append(attachmentIcon(attachment.kind));
     }
 
     const label = document.createElement(attachment.kind === 'file' ? 'button' : 'span');
@@ -10522,8 +10638,7 @@ function renderAttachments() {
 
     const close = document.createElement('button');
     close.type = 'button';
-    close.setAttribute('aria-label', `Remove ${attachment.label}`);
-    close.textContent = '×';
+    setPixelIconButton(close, { icon: 'close', label: `${t('ui.remove')} ${attachment.label}` });
     close.addEventListener('click', () => removeAttachment(attachment.id));
 
     pill.append(icon, label, close);
@@ -11793,7 +11908,21 @@ const backgroundArtRotation = createBackgroundArtRotation({
     await browserApi.storage.local.get([ONBOARDING_COMPLETED_STORAGE_KEY, HERMES_BROWSER_INTRO_SEEN_STORAGE_KEY]),
     { completedKey: ONBOARDING_COMPLETED_STORAGE_KEY, introSeenKey: HERMES_BROWSER_INTRO_SEEN_STORAGE_KEY },
   ),
+  preferred: async () => {
+    const choices = await readBackdropChoices(browserApi?.storage?.local);
+    return choices.source === 'builtin' ? choices.art : '';
+  },
 });
+const backdropController = createBackdropController({
+  doc: document,
+  storage: browserApi?.storage?.local,
+  uploadStore: createBackdropUploadStore({ backend: indexedDbBackdropBackend() }),
+  rotation: backgroundArtRotation,
+  t,
+  look: currentPanelStyle,
+});
+void backdropController.init().catch(() => undefined);
+subscribeLocale(() => backdropController.renderText());
 
 function renderContextWindow(userText = els.input?.value || '') {
   const stats = estimateContextWindow({
@@ -11928,7 +12057,7 @@ function renderContextWindow(userText = els.input?.value || '') {
     // The composer's scope button already reads "Chat only"; the chip row
     // would only repeat it and eat vertical space.
     if (els.contextChip) els.contextChip.hidden = true;
-    els.contextChipLabel.textContent = translateUiText('💬 Chat only');
+    els.contextChipLabel.textContent = withoutChipGlyph(translateUiText('💬 Chat only'));
     els.contextChip.title = translateUiText('No browser tab, selected text, open tabs, metadata, transcript, or page text will be attached.');
     els.contextPreview.textContent = translateUiText('Chat only mode is active. Hermes will not read or attach browser context for this turn.');
   } else {
@@ -11938,7 +12067,7 @@ function renderContextWindow(userText = els.input?.value || '') {
       chip.label = translateUiText('Thread context off');
       chip.title = translateUiText('Page text is not shared. Enable Gmail thread context once in Settings.');
     }
-    els.contextChipLabel.textContent = translateUiText(chip.label);
+    els.contextChipLabel.textContent = withoutChipGlyph(translateUiText(chip.label));
     // DOM means the page's structure and text; explain it rather than echo the URL the user is already on.
     els.contextChip.title = (pc && !pc.restricted && pc.ok !== false && !pc.meta?.siteAdapter?.suppressed)
       ? translateUiText('DOM is the page content Hermes reads: the text and structure of the tab you are on. Click to preview exactly what gets sent with your message.')
@@ -12460,9 +12589,7 @@ function renderModelRefreshState() {
   const state = modelRefreshControlState({ refreshing: modelsRefreshing });
   if (els.refreshModelsButton) {
     els.refreshModelsButton.disabled = state.disabled;
-    els.refreshModelsButton.textContent = translateUiText(state.label);
-    els.refreshModelsButton.title = translateUiText(state.title);
-    els.refreshModelsButton.setAttribute('aria-label', translateUiText(state.title));
+    setPixelIconLabel(els.refreshModelsButton, translateUiText(state.title));
     els.refreshModelsButton.setAttribute('aria-busy', state.ariaBusy);
     els.refreshModelsButton.classList.toggle('model-refreshing', modelsRefreshing);
   }
@@ -13196,7 +13323,7 @@ function renderSkillSuggestions() {
     button.dataset.command = `/${cmd.name}`;
     const name = document.createElement('span');
     name.className = 'skill-option-name';
-    name.textContent = `${cmd.icon} ${cmd.name}`;
+    name.append(commandPixelIcon(document, cmd), document.createTextNode(` ${cmd.name}`));
     const command = document.createElement('span');
     command.className = 'skill-option-command';
     command.textContent = `/${cmd.name}`;
@@ -14409,6 +14536,7 @@ function renderBotModeRoster(query = '') {
   }
   if (els.botModeStatus) els.botModeStatus.textContent = `${botModeRoster.length} agent${botModeRoster.length === 1 ? '' : 's'} · current connected Hermes instance`;
   syncBotModeFooterState();
+  renderHistorySheetIfOpen();
 }
 
 // Bot Mode → Group Chats: dedicated roster for synced group projections.
@@ -14517,6 +14645,7 @@ function renderBotModeGroupChats(query = '') {
     empty.textContent = botModeGroupChats.length ? 'No group chats match this search.' : 'No group chats synced yet.';
     host.append(empty);
   }
+  renderHistorySheetIfOpen();
 }
 
 // View switch for the deck: 'agents' shows the verified agent roster, 'groups'
@@ -14536,6 +14665,169 @@ function setBotModeView(view = 'agents') {
   if (groupsActive) renderBotModeGroupChats(els.botModeSearch?.value);
   else renderBotModeRoster(els.botModeSearch?.value);
   syncBotModeFooterState();
+}
+
+let historySheet = null;
+
+function historyAgentProfile() {
+  return String(isBotModeEngaged() && settings.botModeSelectedProfile ? settings.botModeSelectedProfile : settings.activeProfile || 'default');
+}
+
+function historyMemberName(name) {
+  const row = botModeRoster.find((entry) => entry.profileName === name);
+  return row ? botProfileDisplayName(row) : name;
+}
+
+function historyConnectionName() {
+  const id = agentMenuActiveConnectionId();
+  const entry = agentMenuConnections().find((item) => item.id === id);
+  return entry ? gatewayLabel(entry) : gatewayLabel({ connection: { gatewayUrl: settings.gatewayUrl } });
+}
+
+function historySheetData() {
+  const profileName = historyAgentProfile();
+  const row = botModeRoster.find((entry) => entry.profileName === profileName) || null;
+  const loadedIds = new Set(availableSessions.map((item) => item.id));
+  const sessions = [...availableSessions, ...liveDiscoveredSessions.filter((item) => !loadedIds.has(item.id))];
+  const botChatId = String(row?.canonical?.durableId || '');
+  const botChat = row ? {
+    profileName,
+    agentName: botProfileDisplayName(row),
+    sessionId: botChatId,
+    title: BOT_CHAT_TITLE,
+    preview: row.canonical?.preview || row.preview || '',
+    startedAt: row.canonical?.startedAt || 0,
+    lastActive: row.canonical?.lastActive || row.lastActive || 0,
+    current: Boolean(botChatId) && isBotModeEngaged() && !activeGroupProjection && String(settings.sessionId || '') === botChatId,
+  } : null;
+  return {
+    agentName: row ? botProfileDisplayName(row) : historyMemberName(profileName),
+    connectionName: historyConnectionName(),
+    sessions: botChat ? sessions.filter((item) => String(item.title || '') !== BOT_CHAT_TITLE) : sessions,
+    botChat,
+    rooms: botModeGroupChats,
+    memberName: historyMemberName,
+    currentSessionId: activeGroupProjection ? '' : String(settings.sessionId || ''),
+    activeRoomId: activeGroupProjection?.id || '',
+  };
+}
+
+let activeProjectChat = null;
+
+function rememberProjectChat(sessionId, name, path = '') {
+  const id = String(sessionId || '').trim();
+  activeProjectChat = id && String(name || '').trim() ? { sessionId: id, name: String(name).trim(), path: String(path || '') } : null;
+  renderChatContextHeaderNow();
+}
+
+function openProjectsFromChatHeader() {
+  closeFloatingPanels();
+  els.sessionMenu.hidden = false;
+  els.sessionMenuButton.setAttribute('aria-expanded', 'true');
+  setSessionMenuTab(SESSION_MENU_TABS.projects);
+}
+
+function renderChatContextHeaderNow() {
+  if (!els.chatContextHeader) return;
+  const context = chatContextFor({
+    room: activeGroupProjection,
+    projectChat: activeProjectChat,
+    sessionId: activeGroupProjection ? '' : settings.sessionId,
+  });
+  renderChatContextHeader(els.chatContextHeader, context, {
+    t,
+    memberName: historyMemberName,
+    renderFace: renderHistoryFace,
+    onRoom: (event) => {
+      event.stopPropagation();
+      toggleRoomPopover();
+    },
+    onProject: (event) => {
+      event.stopPropagation();
+      openProjectsFromChatHeader();
+    },
+  });
+}
+
+function renderHistoryFace(container, profileName, displayName) {
+  const row = botModeRoster.find((entry) => entry.profileName === profileName) || null;
+  appendBotModeAvatar(container, displayName || profileName, profileName, row?.avatar || null);
+  if (row?.hasAvatar && !remoteAvatarImageOf(row.avatar)) void hydrateBotModeRemoteAvatar(row, container);
+}
+
+function getHistorySheet() {
+  if (!historySheet && els.historySheet) {
+    historySheet = createHistorySheet({
+      container: els.historySheet,
+      t,
+      getLocale,
+      renderFace: renderHistoryFace,
+      onClose: () => closeHistorySheet({ restoreFocus: true }),
+      openSession: (session) => { void openSessionFromHistory(session); },
+      openBotChat: (botChat) => { void openBotChatFromHistory(botChat); },
+      openRoom: (room) => {
+        closeHistorySheet();
+        void openBotGroupChat(room);
+      },
+      newGroup: () => {
+        closeHistorySheet();
+        openNewGroupModal();
+      },
+    });
+  }
+  return historySheet;
+}
+
+function renderHistorySheetIfOpen() {
+  if (!els.historySheet || els.historySheet.hidden || !historySheet) return;
+  historySheet.render(historySheetData());
+}
+
+let historySheetLayer = null;
+
+function historySheetModal() {
+  historySheetLayer ||= createModalLayer({
+    dialog: els.historySheet,
+    keep: () => [els.historyButton],
+    onEscape: () => closeHistorySheet({ restoreFocus: true }),
+  });
+  return historySheetLayer;
+}
+
+function openHistorySheet({ tab = '' } = {}) {
+  const sheet = getHistorySheet();
+  if (!sheet) return;
+  closeFloatingPanels();
+  if (tab) sheet.setTab(tab);
+  els.historySheet.hidden = false;
+  historySheetModal().open();
+  els.historyButton?.setAttribute('aria-expanded', 'true');
+  sheet.render(historySheetData());
+  sheet.focusSearch();
+  if (!botModeRoster.length) void loadProfiles({ quiet: true, allowDashboardTrust: true });
+  void loadSessions({ quiet: true }).then(renderHistorySheetIfOpen, () => undefined);
+}
+
+function closeHistorySheet({ restoreFocus = false } = {}) {
+  historySheetLayer?.close();
+  if (!els.historySheet || els.historySheet.hidden) return;
+  els.historySheet.hidden = true;
+  els.historyButton?.setAttribute('aria-expanded', 'false');
+  if (restoreFocus) els.historyButton?.focus();
+}
+
+async function openSessionFromHistory(session) {
+  const profileName = historyAgentProfile();
+  closeHistorySheet();
+  if (isBotModeEngaged() && !(await leaveBotModeForRegularSession())) return false;
+  return openHermesSession({ ...session, profile: session.profile || profileName });
+}
+
+async function openBotChatFromHistory(botChat) {
+  closeHistorySheet();
+  const row = botModeRoster.find((entry) => entry.profileName === botChat?.profileName);
+  if (!row) return false;
+  return openBotProfile(row);
 }
 
 function groupRuntimeMembers(row = activeGroupProjection) {
@@ -17121,6 +17413,7 @@ async function listCanonicalBotChatViaGateway(profileName) {
 }
 
 async function openBotProfile(row) {
+  panelNavigationGeneration += 1;
   // Bot Mode deck navigation is panel-owned: a stale UNCONFIRMED run-control
   // from a previous failed attempt must never wedge the deck open forever.
   if (!sending && activeRunControl && activeRunControl.phase !== 'terminal') {
@@ -17388,6 +17681,8 @@ async function leaveBotModeForRegularSession() {
 }
 
 function renderActiveProfileIndicator() {
+  renderAgentMenuTrigger();
+  refreshReplyAgentHeaders();
   if (!els.activeProfileIndicator) return;
   els.activeProfileIndicator.replaceChildren();
   if (!botModeRoster.length) {
@@ -19227,6 +19522,7 @@ function onboardingState() {
     colorMode: normalizeColorMode(settings.colorMode),
     resolvedMode: resolvedColorMode(),
     fontProfile: settings.fontProfile || 'signature',
+    panelStyle: currentPanelStyle,
     ...responsePresentationFromSettings(settings),
     connection: {
       connected: isConnected(),
@@ -19249,7 +19545,11 @@ function ensureOnboardingFlow() {
     renderReply: (style, text) => renderResponseSafe(text, { style, labels: adaptiveUiLabels(), streaming: false }),
     roleLabels: { user: 'user', assistant: assistantMessageRoleLabel() },
     onSelectLanguage: (locale) => chooseOnboardingLanguage(locale),
-    onLeaveStep: (step) => { if (step === 'language') keepSuggestedOnboardingLanguage(); },
+    onSelectLook: (style) => { void setPanelStyle(normalizePanelStyle(style)); },
+    onLeaveStep: (step) => {
+      if (step === 'language') keepSuggestedOnboardingLanguage();
+      if (step === 'look') void setPanelStyle(currentPanelStyle);
+    },
     onSelectTheme: (theme) => {
       customThemeDeleteArmedId = '';
       themeFontPinned = false;
@@ -19383,7 +19683,7 @@ async function completeOnboarding(reason = 'done') {
     renderConnectDialog();
   }
   await setResponsePresentation(responsePresentationFromSettings(settings));
-  await browserApi.storage.local.set({ [ONBOARDING_COMPLETED_STORAGE_KEY]: true });
+  await browserApi.storage.local.set({ [ONBOARDING_COMPLETED_STORAGE_KEY]: true, [NEW_LOOK_INTRO_STORAGE_KEY]: true });
   hbeBootEmit(`panel:onboarding-${reason}`);
 }
 
@@ -19528,6 +19828,7 @@ function sessionDisplayName(session = {}) {
 function updateSessionLabel() {
   promptController.refresh();
   renderGatewayQueue();
+  renderChatContextHeaderNow();
   if (activeGroupProjection) {
     const label = `${activeGroupProjection.displayName} · Group Chat`;
     els.currentSessionName.textContent = label;
@@ -19966,6 +20267,8 @@ function getProjectsController() {
 
 function openProjectSessionFromDrawer(row) {
   const known = availableSessions.find((item) => item.id === row.id);
+  const project = projectsController?.state?.project;
+  rememberProjectChat(row.id, project?.name || '', project?.node?.path || project?.row?.path || '');
   return openHermesSession(known || {
     id: row.id,
     title: row.title,
@@ -20005,6 +20308,7 @@ async function createSessionInProjectFolder({ cwd, projectName, idea = '' }) {
   }
   els.sessionMenu.hidden = true;
   els.sessionMenuButton.setAttribute('aria-expanded', 'false');
+  rememberProjectChat(created?.id || settings.sessionId, projectName, cwd);
   const ideaText = String(idea || '').trim();
   if (ideaText) {
     // The idea written in Create project: the gateway has no file-write call this panel can reach, so the message that
@@ -20199,11 +20503,8 @@ function renderSessionMenu(query = els.sessionSearchInput?.value || '') {
           const settingsButton = document.createElement('button');
           settingsButton.type = 'button';
           settingsButton.className = 'session-action-button';
-          settingsButton.textContent = t('ui.settings');
-          settingsButton.title = t('ui.group.settings');
-          settingsButton.setAttribute('aria-label', t('ui.group.settings'));
-          settingsButton.setAttribute('data-i18n', 'ui.settings');
-          settingsButton.setAttribute('data-i18n-title', 'ui.group.settings');
+          setPixelIconButton(settingsButton, { icon: 'settings-cog', label: t('ui.group.settings') });
+          settingsButton.setAttribute('data-i18n-tip', 'ui.group.settings');
           settingsButton.setAttribute('data-i18n-aria-label', 'ui.group.settings');
           settingsButton.addEventListener('click', (event) => {
             event.stopPropagation();
@@ -20213,9 +20514,7 @@ function renderSessionMenu(query = els.sessionSearchInput?.value || '') {
           const renameButton = document.createElement('button');
           renameButton.type = 'button';
           renameButton.className = 'session-action-button';
-          renameButton.textContent = translateUiText('Rename');
-          renameButton.title = translateUiText('Rename group room');
-          renameButton.setAttribute('aria-label', translateUiText('Rename group room'));
+          setPixelIconButton(renameButton, { icon: 'pencil', label: translateUiText('Rename group room') });
           renameButton.addEventListener('click', (event) => {
             event.stopPropagation();
             openSessionRenameEditor({ id: activeGroupProjection.id, title: activeGroupProjection.displayName });
@@ -20283,8 +20582,7 @@ function renderSessionMenu(query = els.sessionSearchInput?.value || '') {
       const copyButton = document.createElement('button');
       copyButton.type = 'button';
       copyButton.className = 'session-action-button';
-      copyButton.textContent = 'ID';
-      copyButton.title = translateUiText('Copy session ID');
+      setPixelIconButton(copyButton, { icon: 'copy', label: translateUiText('Copy session ID') });
       copyButton.setAttribute('aria-label', t('session.copy_id_for', { title: sessionDisplayName(session) }));
       copyButton.addEventListener('click', (event) => {
         event.stopPropagation();
@@ -20294,8 +20592,7 @@ function renderSessionMenu(query = els.sessionSearchInput?.value || '') {
       const renameButton = document.createElement('button');
       renameButton.type = 'button';
       renameButton.className = 'session-action-button';
-      renameButton.textContent = translateUiText('Rename');
-      renameButton.title = translateUiText('Rename session');
+      setPixelIconButton(renameButton, { icon: 'pencil', label: translateUiText('Rename session') });
       renameButton.setAttribute('aria-label', t('session.rename_named', { title: sessionDisplayName(session) }));
       renameButton.addEventListener('click', (event) => {
         event.stopPropagation();
@@ -20307,8 +20604,7 @@ function renderSessionMenu(query = els.sessionSearchInput?.value || '') {
         const moveButton = document.createElement('button');
         moveButton.type = 'button';
         moveButton.className = 'session-action-button';
-        moveButton.textContent = t('projects.move.action');
-        moveButton.title = t('projects.move.action_title');
+        setPixelIconButton(moveButton, { icon: 'folder', label: t('projects.move.action_title') });
         moveButton.setAttribute('aria-label', t('projects.move.action_for', { title: sessionDisplayName(session) }));
         moveButton.addEventListener('click', (event) => {
           event.stopPropagation();
@@ -20698,7 +20994,7 @@ async function refreshSessionsFromMenu() {
   els.refreshSessionsButton.disabled = true;
   els.refreshSessionsButton.classList.add('is-refreshing');
   els.refreshSessionsButton.setAttribute('aria-busy', 'true');
-  if (els.refreshSessionsLabel) els.refreshSessionsLabel.textContent = translateUiText('Refreshing Sessions…');
+  setPixelIconLabel(els.refreshSessionsButton, translateUiText('Refreshing Sessions…'));
   let outcome;
   try {
     outcome = await loadSessions();
@@ -20709,7 +21005,7 @@ async function refreshSessionsFromMenu() {
     els.refreshSessionsButton.disabled = false;
     els.refreshSessionsButton.classList.remove('is-refreshing');
     els.refreshSessionsButton.removeAttribute('aria-busy');
-    if (els.refreshSessionsLabel) els.refreshSessionsLabel.textContent = translateUiText('Refresh Sessions');
+    setPixelIconLabel(els.refreshSessionsButton, translateUiText('Refresh Sessions'));
   }
   showOperationToast(outcome?.ok
     ? { title: 'Sessions refreshed', detail: `${outcome.count} canonical session${outcome.count === 1 ? '' : 's'} ready.` }
@@ -20988,6 +21284,7 @@ function makeBrowserSessionTitle(date = new Date()) {
 }
 
 async function beginHermesBrowserDraft({ title = makeBrowserSessionTitle(), focus = true, scopeRevisionId = scopeRevision.current() } = {}) {
+  panelNavigationGeneration += 1;
   if (!scopeRevision.isCurrent(scopeRevisionId)) return false;
   detachLiveSession();
   sessionLoadRequestId += 1;
@@ -21244,6 +21541,7 @@ function renderSessionHistoryLoading(session = {}) {
 }
 
 async function openHermesSession(selectedSession) {
+  panelNavigationGeneration += 1;
   const { scopeRevisionId = scopeRevision.current() } = arguments[1] || {};
   if (!scopeRevision.isCurrent(scopeRevisionId)) return false;
   // Leaving a live run is allowed: the gateway keeps running it and its reply
@@ -23841,6 +24139,75 @@ function applySoloBotIdentity(node, record) {
   header.append(avatar, name);
 }
 
+function replyAgentIdentityNow() {
+  const profileName = safeActiveProfile();
+  const row = botModeRoster.find((entry) => entry.type !== 'group' && entry.profileName === profileName) || null;
+  return replyAgentIdentity({ profileName, row, displayName: row ? botProfileDisplayName(row) : '' });
+}
+
+function applyReplyAgentIdentity(node, record, identity = replyAgentIdentityNow()) {
+  if (record?.role !== 'assistant') return;
+  const header = node?.querySelector?.('.message-role');
+  if (!header || header.querySelector('.room-avatar')) return;
+  renderReplyAgentHeader(header, {
+    document,
+    identity,
+    classicText: assistantMessageRoleLabel(),
+    renderAvatar: (container, who) => {
+      const row = botModeRoster.find((entry) => entry.profileName === who.profileName) || null;
+      appendBotModeAvatar(container, who.name, who.profileName, row?.avatar || null);
+      if (row?.hasAvatar && !remoteAvatarImageOf(row?.avatar)) void hydrateBotModeRemoteAvatar(row, container);
+    },
+  });
+}
+
+function refreshReplyAgentHeaders() {
+  if (!els.messages) return;
+  const identity = replyAgentIdentityNow();
+  for (const header of els.messages.querySelectorAll('.message.assistant > .message-role')) {
+    if (!header.querySelector('.reply-agent-avatar')) continue;
+    applyReplyAgentIdentity(header.parentElement, { role: 'assistant' }, identity);
+  }
+}
+
+function canBranchReply(record) {
+  return canBranchFromReply({
+    record,
+    messages,
+    sessionId: settings.sessionId,
+    forkAdvertised: gatewayCapabilities.sessionFork === true,
+    busy: sending,
+    room: Boolean(activeGroupProjection),
+    botChat: isBotModeEngaged(),
+    restSession: !isRemoteWsMode() && !isNamedHermesProfile() && activeConversationTransport !== 'dashboard-ws',
+  });
+}
+
+async function branchFromReply(record) {
+  if (!canBranchReply(record)) return false;
+  const sessionId = String(settings.sessionId || '').trim();
+  setStatus('info', t('reply.branching'), '', { translateTitle: false });
+  const result = await branchChatFromReply({
+    sessionId,
+    encodeId: encodeSessionId,
+    makeCopyId: makeBrowserSessionId,
+    fetchJson: async (path, init) => {
+      const response = await apiFetch(path, init);
+      return { ok: response.ok, status: response.status, payload: await readJsonResponse(response).catch(() => null) };
+    },
+    openCopy: (copy) => {
+      const [opened] = normalizeHermesSessions({ data: [{ ...copy, profile: copy.profile || safeActiveProfile() }] });
+      return opened ? openHermesSession({ ...opened, transport: 'rest' }) : false;
+    },
+  });
+  if (!result.ok) {
+    setStatus('error', t('reply.branch_failed'), '', { translateTitle: false });
+    return false;
+  }
+  setStatus('ok', t('reply.branched'), '', { translateTitle: false });
+  return true;
+}
+
 function messageThreadUi() {
   panelMessageThread ||= createMessageThreadUi({
     root: els.messages, document, window, locale: getLocale, translate: translateUiText,
@@ -23851,6 +24218,10 @@ function messageThreadUi() {
     onReadAloud: (record, node) => { void toggleReadAloud(record, node); },
     replyLabelFor: (record) => roomReplyLabel(record),
     durationLabelFor: (record) => turnDurationLabel(turnDurationByRecord.get(record)),
+    look: () => currentPanelStyle,
+    liveTimerFor: (record, attachedAt) => turnDurationLabel(Math.max(0, Date.now() - (liveTurnStartedAtByRecord.get(record) ?? attachedAt))),
+    canBranch: (record) => canBranchReply(record),
+    onBranch: (record) => { void branchFromReply(record); },
     onReply: (record) => replyToRoomMember(record),
     canRewind: (record) => canRewindMessage(record),
     onEdit: (row, record) => beginEditMessage(row, record),
@@ -24322,6 +24693,7 @@ function addMessage(role, content, {
   if (Array.isArray(attachments) && attachments.length) record.attachments = attachments;
   applyRoomMessageIdentity(node, record);
   applySoloBotIdentity(node, record);
+  if (!steered && (!roleLabel || roleLabel === assistantMessageRoleLabel())) applyReplyAgentIdentity(node, record);
   messageThreadUi().attach({
     row, node, record, room: Boolean(activeGroupProjection), streaming,
     entering,
@@ -24374,6 +24746,7 @@ function setMessageContent(node, content) {
 function createStreamingMessageUpdater(node, record = {role:'assistant',content:''}, { startedAt = Date.now() } = {}) {
   node.hermesStreamRecord = record;
   node.hermesStreaming = true;
+  if (record && typeof record === 'object') liveTurnStartedAtByRecord.set(record, startedAt);
   if (record?.role === 'assistant' || node?.classList?.contains?.('assistant')) {
     const streamStyle = resolveMessageResponseStyle(
       { content: record?.content, responseStyle: record?.responseStyle || node?.dataset?.responseStyle },
@@ -24462,10 +24835,10 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
     if ((!running || !hasProse) && thinking) thinking.remove();
     row.hidden = false;
     if (!toolHost) {
-      toolHost = createToolCallGroup({ document, calls, running, translate: translateUiText, formatCountLabel: t });
+      toolHost = createToolCallGroup({ document, calls, running, translate: translateUiText, formatCountLabel: t, formatDuration: turnDurationLabel });
       toolHost.classList.add('live-tool-work');
     }
-    const reattaching = toolHost.nextElementSibling !== row;
+    const reattaching = !toolGroupPlaced(toolHost, row, node);
     if (reattaching) {
       // Reuse the SAME native disclosure after a history rebuild: its open
       // state, individual entries and scroll position survive unchanged.
@@ -24487,14 +24860,15 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
         }
         previous = previous.previousElementSibling;
       }
-      row.before(toolHost);
+      placeTurnToolGroup(toolHost, row, node);
     }
-    updateToolCallGroup(toolHost, { calls, running, translate: translateUiText, formatCountLabel: t });
+    updateToolCallGroup(toolHost, { calls, running, translate: translateUiText, formatCountLabel: t, formatDuration: turnDurationLabel });
     setToolCallGroupTime(toolHost, turnDurationLabel(running ? elapsed() : turnDurationByRecord.get(record) ?? elapsed()));
     if (running && !clock) {
       clock = setInterval(() => {
         if (!running || !toolHost?.isConnected) return;
         setToolCallGroupTime(toolHost, turnDurationLabel(elapsed()));
+        refreshToolCallDurations(toolHost, calls, { running, formatDuration: turnDurationLabel });
       }, 1000);
     }
     if (reattaching) toolHost.querySelector('.tool-call-list').scrollTop = toolScrollTop;
@@ -24567,6 +24941,8 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
     // A picture that already revealed stays, drawn finished, with its animation stopped.
     setToolActivity(node, null, { settle: true });
     node.classList.remove('image-cards-pending');
+    const row = node.closest('.message-row');
+    if (row) panelMessageThread?.setStreaming(row, false);
   }
   return {
     get node() { return node; },
@@ -24585,53 +24961,29 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
 // How long a turn ran, per reply record, for the rail beside its time. Kept off
 // the record so the stored transcript never carries a derived value.
 const turnDurationByRecord = new WeakMap();
+const liveTurnStartedAtByRecord = new WeakMap();
+
+function toolGroupPlaced(group, row, node) {
+  if (currentPanelStyle === 'new') return group.parentElement === node;
+  return group.nextElementSibling === row;
+}
+
+function placeTurnToolGroup(group, row, node) {
+  if (!group || !row) return;
+  if (currentPanelStyle !== 'new' || !node) {
+    row.before(group);
+    return;
+  }
+  const anchor = node.querySelector(':scope > .live-thinking-slot, :scope > .message-content');
+  if (anchor) anchor.before(group); else node.append(group);
+}
 
 function turnDurationLabel(ms) {
   return formatTurnDuration(ms, { locale: getLocale() });
 }
 
-// The reply's reasoning disclosure, if it has one.
-function messageReasoningBox(node) {
-  return node?.querySelector?.(':scope > .message-reasoning') || null;
-}
-
-// The agent's reasoning, folded into the top of the reply under its label and
-// built like the "What Hermes saw" receipt, so a long chat gains no extra rows
-// (lib/turn-activity.mjs). Live, it stays open and follows the newest line;
-// once the answer lands it folds to "Thoughts". The thinking faces stay below
-// it while the agent works. Empty text removes it.
 function renderMessageReasoning(node, text = '', { live = false } = {}) {
-  let box = messageReasoningBox(node);
-  const body = String(text || '').trim();
-  if (!body) {
-    box?.remove();
-    return null;
-  }
-  if (!node?.querySelector) return null;
-  if (!box) {
-    box = document.createElement('details');
-    box.className = 'message-reasoning';
-    const summary = document.createElement('summary');
-    const title = document.createElement('span');
-    title.className = 'message-reasoning-title';
-    summary.append(title);
-    const content = document.createElement('div');
-    content.className = 'message-reasoning-body';
-    box.append(summary, content);
-    box.open = live;
-    const anchor = node.querySelector(':scope > .live-thinking-slot') || node.querySelector(':scope > .message-content');
-    if (anchor) anchor.before(box); else node.append(box);
-  }
-  if (box.classList.contains('is-live') && !live) box.open = false;
-  box.classList.toggle('is-live', live);
-  const title = box.querySelector('.message-reasoning-title');
-  const label = translateUiText(live ? 'Thinking' : 'Thoughts');
-  if (title.textContent !== label) title.textContent = label;
-  const content = box.querySelector('.message-reasoning-body');
-  const following = content.scrollHeight - content.scrollTop - content.clientHeight < 24;
-  if (content.textContent !== body) content.textContent = body;
-  if (live && following) content.scrollTop = content.scrollHeight;
-  return box;
+  return renderReasoningBox(node, text, { document, translate: translateUiText, live });
 }
 
 async function readCurrentTurnRows({ sessionId, node, replyText, earlierReply, read }) {
@@ -25111,15 +25463,20 @@ function renderMessagesFromStorage() {
     : storedTurnSummaries(visibleMessages, { normalizeTs: (value) => normalizeMessageTimestamp(value) });
   const finishedVideos = finishedVideosByReply(visibleMessages);
   let turnToolGroups = [];
+  let undockedToolGroups = [];
   for (const message of groupToolHistoryMessages(sessionToolDisplayMessages(visibleMessages))) {
     if (message.role === 'tool-group') {
-      const group = createToolCallGroup({ document, calls: message.calls, translate: translateUiText, formatCountLabel: t });
+      const group = createToolCallGroup({ document, calls: message.calls, translate: translateUiText, formatCountLabel: t, formatDuration: turnDurationLabel });
       group.hermesToolCalls = message.calls;
       els.messages.append(group);
       turnToolGroups.push(group);
+      undockedToolGroups.push(group);
       continue;
     }
-    if (message.role === 'user') turnToolGroups = [];
+    if (message.role === 'user') {
+      turnToolGroups = [];
+      undockedToolGroups = [];
+    }
     if (isDelegationCompletionMarkerMessage(message)) continue;
     const summary = turnSummaries.get(message);
     if (summary?.durationMs != null) {
@@ -25141,6 +25498,10 @@ function renderMessagesFromStorage() {
         });
     if (summary?.reasoning && added?.node) renderMessageReasoning(added.node, summary.reasoning);
     if (added?.node) for (const video of finishedVideos.get(message) || []) setVideoGenerationActivity(added.node, video);
+    if (message.role === 'assistant' && added?.node && undockedToolGroups.length && currentPanelStyle === 'new') {
+      for (const group of undockedToolGroups) placeTurnToolGroup(group, added.row, added.node);
+      undockedToolGroups = [];
+    }
   }
   if (viewedStream && !activeGroupProjection) {
     if (retainedLiveRow) {
@@ -25759,9 +26120,7 @@ function renderInlineAssistSites() {
     remove.type = 'button';
     remove.className = 'inline-assist-site-remove';
     remove.dataset.site = site;
-    remove.textContent = '×';
-    remove.title = translateUiText('Remove');
-    remove.setAttribute('aria-label', `${translateUiText('Remove')} ${name.textContent}`);
+    setPixelIconButton(remove, { icon: 'close', label: `${translateUiText('Remove')} ${name.textContent}` });
     row.append(remove);
     return row;
   }));
@@ -27177,11 +27536,12 @@ function setPickButtonState() {
   const pickingActive = elementPickActiveForTab();
   const attachPick = document.querySelector('[data-attach="pick-element"]');
   if (attachPick) {
-    attachPick.textContent = pickingActive
+    const label = attachPick.querySelector('span') || attachPick;
+    label.textContent = (pickingActive
       ? translateUiText('◈ Picking element...')
       : hasPick
         ? translateUiText('◈ Pick a different element')
-        : translateUiText('◈ Pick page element');
+        : translateUiText('◈ Pick page element')).replace(/^◈\s*/u, '');
     attachPick.setAttribute('aria-pressed', String(pickingActive || Boolean(hasPick)));
   }
   const attachClear = document.getElementById('clearPickAttachButton');
@@ -27385,6 +27745,8 @@ function pageCommentThemeFromPanel() {
     border: read('--hermes-line', 'rgba(229,229,229,0.44)'),
     primary: read('--hermes-ink', read('--hermes-blue', '#e5e5e5')),
     primaryFg: read('--hermes-paper', '#111111'),
+    accent: read('--hermes-accent', read('--hermes-ink', '#e5e5e5')),
+    accentFg: read('--hermes-menu-bg', read('--hermes-paper', '#111111')),
     font: String(body?.fontFamily || 'ui-sans-serif, system-ui, sans-serif'),
   };
 }
@@ -27403,37 +27765,6 @@ function renderPageAnnotationPanel() {
   if (commentButton) commentButton.hidden = !enabled;
   if (els.pageAnnotationPanel) els.pageAnnotationPanel.hidden = true;
   renderPageCommentTray();
-}
-
-function renderPageCommentTray() {
-  const pins = pageAnnotationStack.pins || [];
-  const count = pins.length;
-  if (els.pageCommentTrayButton) {
-    els.pageCommentTrayButton.hidden = count === 0;
-    els.pageCommentTrayButton.textContent = count === 1 ? 'Comments · 1' : `Comments · ${count}`;
-    if (!count) els.pageCommentTrayButton.setAttribute('aria-expanded', 'false');
-  }
-  if (els.pageCommentTray && count === 0) els.pageCommentTray.hidden = true;
-  if (!els.pageCommentTrayList) return;
-  els.pageCommentTrayList.replaceChildren();
-  for (const pin of pins) {
-    const row = document.createElement('div');
-    row.className = 'page-comment-tray-row';
-    const number = document.createElement('strong');
-    number.textContent = String(pin.number);
-    const body = document.createElement('span');
-    body.textContent = pin.note || formatPageCommentTargetLabel(pin.target || pin.identity || {});
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.textContent = '×';
-    remove.addEventListener('click', () => {
-      pageAnnotationStack = removePageAnnotation(pageAnnotationStack, pin.id);
-      persistCurrentPageAnnotations();
-      renderPageCommentTray();
-    });
-    row.append(number, body, remove);
-    els.pageCommentTrayList.append(row);
-  }
 }
 
 function persistCurrentPageAnnotations() {
@@ -27466,20 +27797,482 @@ async function cropAnnotationImage(dataUrl, crop) {
   return canvas.toDataURL('image/png');
 }
 
-async function syncPageAnnotationPins() {
+const PAGE_COMMENT_OVERLAY_STRING_KEYS = Object.freeze({
+  toolbar: 'ui.page.comments',
+  modeComment: 'page_comments.mode_comment',
+  modePick: 'ui.pick',
+  modeCommentTitle: 'page_comments.mode_comment_title',
+  modePickTitle: 'page_comments.mode_pick_title',
+  hintComment: 'page_comments.hint_comment',
+  hintPick: 'page_comments.hint_pick',
+  keysHint: 'page_comments.keys_hint',
+  hudComment: 'page_comments.hud_comment',
+  hudPick: 'page_comments.hud_pick',
+  hudArea: 'page_comments.hud_area',
+  showList: 'page_comments.show_list',
+  hideList: 'page_comments.hide_list',
+  sendAll: 'page_comments.send_all',
+  sendAllTitle: 'page_comments.send_all_title',
+  done: 'ui.done',
+  doneTitle: 'page_comments.done_title',
+  card: 'page_comments.card',
+  noteLabel: 'page_comments.note_label',
+  notePlaceholder: 'page_comments.note_placeholder',
+  cardHint: 'page_comments.card_hint',
+  attach: 'ui.attach',
+  save: 'ui.save',
+  send: 'ui.send',
+  edit: 'ui.edit',
+  remove: 'ui.remove',
+  close: 'ui.close',
+  clearAll: 'ui.clear.comments',
+  attached: 'page_comments.attached',
+  sent: 'page_comments.sent',
+  elementOnly: 'page_comments.element_only',
+  emptyNote: 'page_comments.empty_note',
+  protectedField: 'page_comments.protected_field',
+  pinLabel: 'page_comments.pin_label',
+  announceAttached: 'page_comments.announce_attached',
+  announceRemoved: 'page_comments.announce_removed',
+  announceSent: 'page_comments.announce_sent',
+  footer: 'page_comments.footer',
+});
+
+function pageCommentOverlayStrings() {
+  return Object.fromEntries(Object.entries(PAGE_COMMENT_OVERLAY_STRING_KEYS).map(([name, key]) => [name, t(key)]));
+}
+
+function pageCommentIcon(name) {
+  const path = PAGE_COMMENT_ICON_PATHS[name];
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', '16');
+  svg.setAttribute('height', '16');
+  svg.setAttribute('fill', 'currentColor');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('data-icon', `page-comment-${name}`);
+  const shape = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  shape.setAttribute('d', path || '');
+  svg.append(shape);
+  return svg;
+}
+
+function pageCommentIconButton({ icon, label, action, className = '' }) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = `page-comment-icon-button ${className}`.trim();
+  button.dataset.action = action;
+  button.setAttribute('aria-label', label);
+  button.title = label;
+  button.append(pageCommentIcon(icon));
+  return button;
+}
+
+function pageCommentReadyPins() {
+  return pendingPageAnnotations(pageAnnotationStack);
+}
+
+let pageCommentTrayLayer = null;
+
+function pageCommentTrayPopover() {
+  pageCommentTrayLayer ||= createPopoverLayer({
+    popover: els.pageCommentTray,
+    keep: () => [els.pageCommentTrayButton],
+    onEscape: ({ focusInside }) => closePageCommentTray({ restoreFocus: focusInside }),
+    onOutsidePointer: () => closePageCommentTray(),
+  });
+  return pageCommentTrayLayer;
+}
+
+function openPageCommentTray({ focus = false } = {}) {
+  if (!els.pageCommentTray || !(pageAnnotationStack.pins || []).length) return;
+  els.pageCommentTray.hidden = false;
+  els.pageCommentTray.setAttribute('aria-modal', 'false');
+  els.pageCommentTrayButton?.setAttribute('aria-expanded', 'true');
+  if (focus) {
+    pageCommentTrayPopover().open();
+    els.pageCommentTray.querySelector('button, textarea')?.focus?.({ preventScroll: true });
+  }
+}
+
+function closePageCommentTray({ restoreFocus = false } = {}) {
+  if (!els.pageCommentTray) return;
+  pageCommentTrayLayer?.close();
+  els.pageCommentTray.hidden = true;
+  els.pageCommentTrayButton?.setAttribute('aria-expanded', 'false');
+  pageCommentEditingId = '';
+  if (restoreFocus) els.attachMenuButton?.focus?.({ preventScroll: true });
+}
+
+function renderPageCommentTray() {
+  const pins = pageAnnotationStack.pins || [];
+  const count = pins.length;
+  const ready = pageCommentReadyPins().length;
+  if (els.pageCommentTrayButton) {
+    els.pageCommentTrayButton.hidden = count === 0;
+    const trayLabel = els.pageCommentTrayButton.querySelector('.attach-tool-label') || els.pageCommentTrayButton;
+    trayLabel.textContent = t('page_comments.tray_button', { count });
+    if (!count) els.pageCommentTrayButton.setAttribute('aria-expanded', 'false');
+  }
+  if (els.pageCommentTray && count === 0) closePageCommentTray();
+  if (els.pageCommentTray) {
+    els.pageCommentTray.setAttribute('role', 'dialog');
+    els.pageCommentTray.setAttribute('aria-modal', 'false');
+    els.pageCommentTray.setAttribute('aria-labelledby', 'pageCommentTrayTitle');
+  }
+  if (!els.pageCommentTrayList) return;
+  els.pageCommentTrayList.replaceChildren();
+  const head = document.createElement('div');
+  head.className = 'page-comment-tray-head';
+  const title = document.createElement('strong');
+  title.id = 'pageCommentTrayTitle';
+  title.textContent = t('ui.page.comments');
+  const meta = document.createElement('span');
+  meta.className = 'page-comment-tray-meta';
+  meta.textContent = t('page_comments.footer', { count, ready });
+  const add = pageCommentIconButton({ icon: 'comment', label: t('page_comments.add_more'), action: 'add' });
+  add.addEventListener('click', () => {
+    closePageCommentTray();
+    startPageCommentOverlay(PAGE_COMMENT_MODES.COMMENT).catch((error) => setStatus('warn', t('status.page_comments_unavailable'), error?.message || String(error), { translateTitle: false, translateDetail: false }));
+  });
+  const close = pageCommentIconButton({ icon: 'close', label: t('ui.close'), action: 'close' });
+  close.addEventListener('click', () => closePageCommentTray({ restoreFocus: true }));
+  head.append(title, meta, add, close);
+  const list = document.createElement('ol');
+  list.className = 'page-comment-tray-items';
+  list.setAttribute('aria-labelledby', 'pageCommentTrayTitle');
+  for (const pin of pins) list.append(renderPageCommentTrayRow(pin));
+  els.pageCommentTrayList.append(head, list);
+  if (els.pageCommentTraySend) {
+    const label = els.pageCommentTraySend.querySelector('.page-comment-send-label') || els.pageCommentTraySend;
+    label.textContent = ready > 1 ? t('page_comments.send_all', { count: ready }) : t('ui.send.comments');
+    els.pageCommentTraySend.disabled = ready === 0;
+  }
+  if (els.pageCommentTrayClear) {
+    if (!els.pageCommentTrayClear.querySelector('svg')) els.pageCommentTrayClear.append(pageCommentIcon('trash'));
+    els.pageCommentTrayClear.title = t('ui.clear.comments');
+    els.pageCommentTrayClear.setAttribute('aria-label', t('ui.clear.comments'));
+  }
+}
+
+function pageCommentTrayFocusSpot() {
+  const list = els.pageCommentTrayList;
+  const active = document.activeElement;
+  if (!list || !active || !list.contains(active)) return null;
+  const draft = active.classList.contains('page-comment-tray-edit');
+  return {
+    pinId: active.closest('[data-pin-id]')?.dataset.pinId || '',
+    action: active.dataset.action || '',
+    draft,
+    selection: draft ? [active.selectionStart, active.selectionEnd, active.selectionDirection] : null,
+  };
+}
+
+function pageCommentTrayFocusTarget(spot) {
+  const list = els.pageCommentTrayList;
+  if (!list || !spot) return null;
+  const scope = spot.pinId
+    ? [...list.querySelectorAll('[data-pin-id]')].find((row) => row.dataset.pinId === spot.pinId)
+    : list.querySelector('.page-comment-tray-head');
+  if (!scope) return null;
+  if (spot.draft) return scope.querySelector('.page-comment-tray-edit');
+  if (!spot.action) return null;
+  return [...scope.querySelectorAll('[data-action]')].find((item) => item.dataset.action === spot.action) || null;
+}
+
+function renderPageCommentTrayInNewLanguage() {
+  const draft = els.pageCommentTrayList?.querySelector('.page-comment-tray-edit');
+  const draftValue = draft ? draft.value : null;
+  const focused = document.activeElement;
+  const spot = pageCommentTrayFocusSpot();
+  renderPageCommentTray();
+  const field = els.pageCommentTrayList?.querySelector('.page-comment-tray-edit');
+  if (field && draftValue !== null) field.value = draftValue;
+  if (!spot && !(field && focused?.isConnected && focused !== document.body)) return;
+  queueMicrotask(() => {
+    const target = spot
+      ? pageCommentTrayFocusTarget(spot) || els.pageCommentTray?.querySelector('button:not([disabled]), textarea')
+      : focused;
+    if (!target?.isConnected) return;
+    target.focus?.({ preventScroll: true });
+    if (spot?.draft && spot.selection && target === field) target.setSelectionRange?.(...spot.selection);
+  });
+}
+
+function renderPageCommentTrayRow(pin) {
+  const row = document.createElement('li');
+  row.className = `page-comment-tray-row${pin.note ? '' : ' is-element'}${pin.status === 'sent' ? ' is-sent' : ''}`;
+  row.dataset.pinId = pin.id;
+  const number = document.createElement('span');
+  number.className = 'page-comment-number';
+  number.textContent = String(pin.number);
+  number.setAttribute('aria-hidden', 'true');
+  const body = document.createElement('div');
+  body.className = 'page-comment-tray-body';
+  const target = document.createElement('span');
+  target.className = 'page-comment-tray-target';
+  target.textContent = pin.kind === 'area'
+    ? t('page_comments.area_target', { w: Math.round(Number(pin.rect?.width) || 0), h: Math.round(Number(pin.rect?.height) || 0) })
+    : formatPageCommentTargetLabel(pin.identity || pin.target || {});
+  const status = document.createElement('span');
+  status.className = 'page-comment-tray-status';
+  status.textContent = pin.status === 'sent' ? t('page_comments.sent') : t('page_comments.attached');
+  const line = document.createElement('span');
+  line.className = 'page-comment-tray-line';
+  line.append(target, status);
+  body.append(line);
+  if (pageCommentEditingId === pin.id) {
+    const field = document.createElement('textarea');
+    field.className = 'page-comment-tray-edit';
+    field.rows = 2;
+    field.value = pin.note || '';
+    field.placeholder = t('page_comments.note_placeholder');
+    field.setAttribute('aria-label', t('page_comments.card', { n: pin.number }));
+    const saveEdit = () => {
+      pageAnnotationStack = updatePageAnnotationNote(pageAnnotationStack, pin.id, field.value);
+      pageAnnotationStack = {
+        ...pageAnnotationStack,
+        pins: pageAnnotationStack.pins.map((item) => (item.id === pin.id && item.status === 'sent' ? { ...item, status: 'saved' } : item)),
+      };
+      pageCommentEditingId = '';
+      commitPageCommentStack();
+      els.pageCommentTrayList?.querySelector(`[data-pin-id="${pin.id}"] [data-action="edit"]`)?.focus?.();
+    };
+    field.addEventListener('keydown', (event) => {
+      if (event.isComposing) return;
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        event.stopPropagation();
+        saveEdit();
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        pageCommentEditingId = '';
+        renderPageCommentTray();
+        els.pageCommentTrayList?.querySelector(`[data-pin-id="${pin.id}"] [data-action="edit"]`)?.focus?.();
+      }
+    });
+    body.append(field);
+    queueMicrotask(() => field.focus({ preventScroll: true }));
+  } else {
+    const note = document.createElement('p');
+    note.className = 'page-comment-tray-note';
+    note.textContent = pin.note || t('page_comments.element_only');
+    body.append(note);
+  }
+  if (pin.imageDataUrl && /^data:image\/png;base64,/.test(pin.imageDataUrl)) {
+    const thumb = document.createElement('img');
+    thumb.className = 'page-comment-tray-thumb';
+    thumb.alt = '';
+    thumb.src = pin.imageDataUrl;
+    body.append(thumb);
+  }
+  const actions = document.createElement('div');
+  actions.className = 'page-comment-tray-actions';
+  const show = pageCommentIconButton({ icon: 'focus', label: t('page_comments.show_on_page', { n: pin.number }), action: 'focus' });
+  show.addEventListener('click', () => { void focusPageCommentOnPage(pin.id); });
+  const edit = pageCommentIconButton({ icon: 'edit', label: t('page_comments.edit_comment', { n: pin.number }), action: 'edit' });
+  edit.setAttribute('aria-pressed', String(pageCommentEditingId === pin.id));
+  edit.addEventListener('click', () => {
+    pageCommentEditingId = pageCommentEditingId === pin.id ? '' : pin.id;
+    renderPageCommentTray();
+  });
+  const remove = pageCommentIconButton({ icon: 'trash', label: t('page_comments.remove_comment', { n: pin.number }), action: 'remove', className: 'is-danger' });
+  remove.addEventListener('click', () => {
+    pageAnnotationStack = removePageAnnotation(pageAnnotationStack, pin.id);
+    if (pageCommentEditingId === pin.id) pageCommentEditingId = '';
+    commitPageCommentStack();
+    els.pageCommentTray?.querySelector('.page-comment-tray-row [data-action="remove"], [data-action="add"]')?.focus?.();
+  });
+  actions.append(show, edit, remove);
+  row.setAttribute('aria-label', t('page_comments.pin_label', { n: pin.number, note: pin.note || t('page_comments.element_only') }));
+  row.append(number, body, actions);
+  return row;
+}
+
+function commitPageCommentStack() {
+  persistCurrentPageAnnotations();
+  renderPageCommentTray();
+  void syncPageAnnotationPins();
+}
+
+async function focusPageCommentOnPage(id) {
   const tab = annotationTargetTab();
   if (!tab?.id || !pageAnnotationSession) return;
+  const response = await sendContentMessageWithInstallFallback(tab.id, {
+    type: PAGE_ANNOTATION_MESSAGES.FOCUS,
+    sessionId: pageAnnotationSession.sessionId,
+    id,
+  }).catch(() => null);
+  if (!response?.ok) {
+    await syncPageAnnotationPins();
+    await sendContentMessageWithInstallFallback(tab.id, { type: PAGE_ANNOTATION_MESSAGES.FOCUS, sessionId: pageAnnotationSession.sessionId, id }).catch(() => null);
+  }
+}
+
+function clearAllPageComments() {
+  pageAnnotationStack = clearPageAnnotationStack(pageAnnotationStack);
+  pageCommentEditingId = '';
+  commitPageCommentStack();
+  closePageCommentTray({ restoreFocus: true });
+  setStatus('ok', t('ui.page.comments'), t('page_comments.cleared'), { translateTitle: false, translateDetail: false });
+}
+
+function pageCommentConsentRefusal(url) {
+  const injection = pageContextInjectionDecision(url, settings);
+  if (injection.inject) return null;
+  return t(pageContextSkipMessageKey(injection.reason), { url });
+}
+
+async function startPageCommentOverlay(mode = PAGE_COMMENT_MODES.COMMENT) {
+  const pickMode = mode === PAGE_COMMENT_MODES.PICK;
+  const unavailable = t(pickMode ? 'status.element_pick_unavailable' : 'status.page_comments_unavailable');
+  if (contextScope.mode === CONTEXT_SCOPE_MODES.CHAT_ONLY) {
+    setStatus('warn', 'Chat only', pickMode
+      ? 'Enable browser context before picking an element.'
+      : 'Enable browser context before commenting on the page.');
+    return { ok: false, reason: 'chat_only' };
+  }
+  const [active, tabs] = await Promise.all([activeTab(), tabsForCurrentScope()]);
+  const tab = resolveContextTargetTab({ activeTab: active, tabs, scope: contextScope });
+  if (!tab?.id) {
+    setStatus('warn', 'No tab', 'Open a normal page tab first.');
+    return { ok: false, reason: 'no_tab' };
+  }
+  if (isRestrictedUrl(tab.url)) {
+    setStatus('warn', 'Restricted page', pickMode ? 'Element pick is not available on this URL.' : 'Page comments are not available on this URL.');
+    return { ok: false, reason: 'restricted' };
+  }
+  const refusal = pageCommentConsentRefusal(tab.url);
+  if (refusal) {
+    setStatus('warn', unavailable, refusal, { translateTitle: false, translateDetail: false });
+    return { ok: false, reason: 'page_context_capture_refused' };
+  }
+  if (elementPickActiveForTab(tab)) {
+    await browserApi.tabs.sendMessage(tab.id, { type: ELEMENT_PICK_MESSAGES.CANCEL }, contentMessageDeliveryOptions(0)).catch(() => {});
+    await clearElementPickState({ tabId: tab.id });
+  }
+  const sameDocument = pageAnnotationSession
+    && Number(pageAnnotationSession.tabId) === Number(tab.id)
+    && String(pageAnnotationSession.safeUrl) === String(tab.url);
+  if (!sameDocument) {
+    pageAnnotationSession = { sessionId: `page-annotation-${Date.now()}`, tabId: tab.id, safeUrl: tab.url, documentKey: '' };
+    pageAnnotationStack = emptyPageAnnotationStack(pageAnnotationSession);
+    renderPageCommentTray();
+  }
+  if (!pageAnnotationStack.sessionId) pageAnnotationStack = { ...emptyPageAnnotationStack(pageAnnotationSession), nextNumber: pageAnnotationStack.nextNumber || 1, pins: pageAnnotationStack.pins || [] };
+  const response = await sendContentMessageWithInstallFallback(tab.id, {
+    type: PAGE_ANNOTATION_MESSAGES.START,
+    version: 1,
+    sessionId: pageAnnotationSession.sessionId,
+    mode: pickMode ? PAGE_COMMENT_MODES.PICK : PAGE_COMMENT_MODES.COMMENT,
+    strings: pageCommentOverlayStrings(),
+    theme: pageCommentThemeFromPanel(),
+    pins: pageAnnotationSyncPins(pageAnnotationStack),
+    nextNumber: pageAnnotationStack.nextNumber || 1,
+  });
+  if (response?.ok === false) {
+    const detail = response.reasonKey ? t(response.reasonKey) : response.error || '';
+    setStatus('warn', unavailable, detail, { translateTitle: false, translateDetail: false });
+    return { ok: false, reason: response.reason || 'refused' };
+  }
+  if (response?.documentKey) pageAnnotationSession.documentKey = response.documentKey;
+  closePageCommentTray();
+  setStatus('ok', t(pickMode ? 'ui.pick.an.element' : 'ui.comment.on.page'), t(pickMode ? 'page_comments.hint_pick' : 'page_comments.hint_comment'), { translateTitle: false, translateDetail: false });
+  return { ok: true };
+}
+
+function enqueuePageCommentPinEvent(message, sender) {
+  pageCommentEventQueue = pageCommentEventQueue
+    .then(() => handlePageCommentPinEvent(message, sender))
+    .catch((error) => setStatus('warn', t('status.page_comments_unavailable'), error?.message || String(error), { translateTitle: false, translateDetail: false }));
+  return pageCommentEventQueue;
+}
+
+async function capturePageCommentImage(tab, pin) {
+  const run = async () => {
+    await sendContentMessageWithInstallFallback(tab.id, {
+      type: PAGE_ANNOTATION_MESSAGES.CAPTURE_BEGIN,
+      sessionId: pageAnnotationSession?.sessionId,
+      rect: pin.rect,
+    }).catch(() => {});
+    const capture = await captureAnnotationCrop({
+      captureVisibleTab: async (target) => browserApi.tabs.captureVisibleTab(target.windowId || tab.windowId, { format: 'png' }),
+      tab: { ...tab, active: true },
+      rect: pin.rect,
+      viewport: pin.viewport || { width: 1, height: 1, devicePixelRatio: 1 },
+      cropImage: cropAnnotationImage,
+    }).catch((error) => ({ ok: false, error: error?.message || String(error) }));
+    await sendContentMessageWithInstallFallback(tab.id, {
+      type: PAGE_ANNOTATION_MESSAGES.CAPTURE_END,
+      sessionId: pageAnnotationSession?.sessionId,
+    }).catch(() => {});
+    return capture;
+  };
+  const next = pageCommentCaptureQueue.then(run, run);
+  pageCommentCaptureQueue = next.catch(() => null);
+  return next;
+}
+
+async function handlePageCommentPinEvent(message = {}, sender = {}) {
+  if (!pageAnnotationSession) return;
+  const tabId = sender.tab?.id;
+  if (tabId != null && Number(tabId) !== Number(pageAnnotationSession.tabId)) return;
+  if (message.documentKey && !pageAnnotationSession.documentKey) pageAnnotationSession.documentKey = message.documentKey;
+  const normalized = normalizePageCommentPinEvent(message, pageAnnotationSession);
+  if (!normalized) return;
+  const tab = annotationTargetTab() || sender.tab || null;
+  if (pageCommentConsentRefusal(pageAnnotationSession.safeUrl) || contextScope.mode === CONTEXT_SCOPE_MODES.CHAT_ONLY) {
+    if (tab?.id) browserApi.tabs.sendMessage(tab.id, { type: PAGE_ANNOTATION_MESSAGES.ABORT }).catch(() => {});
+    return;
+  }
+  if (normalized.event === 'attach' && tab?.id && Number(tab.id) === Number(pageAnnotationSession.tabId)) {
+    const capture = await capturePageCommentImage(tab, normalized.pin);
+    if (capture?.ok) {
+      normalized.pin.imageDataUrl = capture.dataUrl;
+      normalized.pin.imageRef = `${pageAnnotationSession.sessionId}/${normalized.pin.id}`;
+      pageAnnotationImages.put(normalized.pin.imageRef, capture.dataUrl);
+    }
+  }
+  pageAnnotationStack = applyPageCommentPinEvent(pageAnnotationStack, normalized);
+  if (normalized.event === 'clear') pageCommentEditingId = '';
+  commitPageCommentStack();
+  if (normalized.event === 'attach') openPageCommentTray();
+  if (normalized.event === 'send') await sendPageComments(normalized.ids);
+}
+
+async function sendPageComments(ids = null) {
+  const ready = pendingPageAnnotations(pageAnnotationStack, ids);
+  if (!ready.length) return false;
+  if (sending || viewedSessionIsRunning()) {
+    queuedTurn = queuePageAnnotationTurn(buildPageAnnotationComposerBundle({
+      ...pageAnnotationStack,
+      safeUrl: pageAnnotationSession?.safeUrl || pageAnnotationStack.safeUrl,
+    }, { resolveImage: (pin) => pin.imageDataUrl, ids: ready.map((pin) => pin.id) }));
+    pageAnnotationStack = markPageAnnotationsSent(pageAnnotationStack, ready.map((pin) => pin.id));
+    commitPageCommentStack();
+    renderQueueNotice();
+    setStatus('ok', 'Comments queued', 'Hermes will send them after the current turn finishes.');
+    return true;
+  }
+  closePageCommentTray();
+  pageCommentSendIds = ready.map((pin) => pin.id);
+  try {
+    return await askHermes(String(els.input?.value || '').trim(), [...attachments]);
+  } finally {
+    pageCommentSendIds = null;
+  }
+}
+
+async function syncPageAnnotationPins() {
+  const tab = annotationTargetTab();
+  if (!tab?.id || !pageAnnotationSession || Number(tab.id) !== Number(pageAnnotationSession.tabId)) return;
   await sendContentMessageWithInstallFallback(tab.id, {
     type: PAGE_ANNOTATION_MESSAGES.SYNC,
     sessionId: pageAnnotationSession.sessionId,
     documentKey: pageAnnotationSession.documentKey,
-    pins: (pageAnnotationStack.pins || []).map((pin) => ({
-      id: pin.id,
-      number: pin.number,
-      kind: pin.kind,
-      rect: pin.rect,
-      selector: pin.target?.selector || pin.identity?.selector || '',
-    })),
+    pins: pageAnnotationSyncPins(pageAnnotationStack),
+    nextNumber: pageAnnotationStack.nextNumber || 1,
   }).catch(() => {});
 }
 
@@ -30138,19 +30931,20 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
     setStatus('warn', 'Hermes is still working', 'Steer or queue your draft while this session is running.');
     return false;
   }
-  let commentPack = { displayUserText: '', consumed: false };
-  if ((pageAnnotationStack.pins || []).length) {
+  let commentPack = { displayUserText: '', consumed: false, ids: [] };
+  const commentPins = pendingPageAnnotations(pageAnnotationStack, pageCommentSendIds);
+  if (commentPins.length) {
     const bundle = buildPageAnnotationComposerBundle({
       ...pageAnnotationStack,
       safeUrl: pageAnnotationSession?.safeUrl || pageAnnotationStack.safeUrl,
-      pins: pageAnnotationStack.pins,
-    }, { resolveImage: (pin) => pin.imageDataUrl });
+    }, { resolveImage: (pin) => pin.imageDataUrl, ids: commentPins.map((pin) => pin.id) });
     const visible = String(userText || '').trim();
     const merged = mergePageAnnotationComposerState({ text: userText, attachments: turnAttachments }, bundle);
-    const count = pageAnnotationStack.pins.length;
+    const count = commentPins.length;
     commentPack = {
-      displayUserText: visible || (count === 1 ? '1 page comment' : `${count} page comments`),
+      displayUserText: visible || t('page_comments.count', { count }),
       consumed: true,
+      ids: commentPins.map((pin) => pin.id),
     };
     userText = merged.text;
     turnAttachments = merged.attachments;
@@ -30738,10 +31532,9 @@ ${streamError.message}`);
     }
     didSend = true;
     if (commentPack.consumed) {
-      pageAnnotationStack = emptyPageAnnotationStack(pageAnnotationSession || {});
+      pageAnnotationStack = markPageAnnotationsSent(pageAnnotationStack, commentPack.ids);
       pageAnnotationDraft = null;
-      persistCurrentPageAnnotations();
-      renderPageCommentTray();
+      commitPageCommentStack();
     }
   } catch (error) {
     if (!runIsViewed()) {
@@ -31827,7 +32620,419 @@ async function testConnection() {
   }
 }
 
+
+// The wing (Classic) or the agent's face (new look) opens every agent on every
+// saved Hermes connection. Picking one asks whether to open its Bot Chat or a
+// new regular session. An agent on another connection switches the connection
+// first; the panel reloads for that, so the pick waits in this tab's session
+// storage and runs once the new connection's roster is in.
+
+function agentMenuConnections() {
+  return Array.isArray(settings.savedConnections) ? settings.savedConnections : [];
+}
+
+function agentMenuActiveConnectionId() {
+  return String(settings.activeSavedConnectionId || 'default');
+}
+
+async function loadAgentMenuRemoteRosters() {
+  const active = agentMenuActiveConnectionId();
+  const reads = agentMenuConnections()
+    .filter((entry) => entry.id !== active && canReadRemoteRoster(entry) && shouldFetchRemoteRoster(agentMenuRemoteRosters.get(entry.id)))
+    .map(async (entry) => {
+      const pending = { state: 'loading', agents: [], at: Date.now() };
+      agentMenuRemoteRosters.set(entry.id, pending);
+      let next;
+      try {
+        const gatewayUrl = normalizeGatewayUrl(entry.connection.gatewayUrl);
+        const payload = await fetchRosterFromGatewayApi({ gatewayUrl, apiKey: entry.connection.apiKey });
+        const agents = agentRowsFromRoster(splitBotRosterRows(payload, { sourceId: gatewayUrl }).agents);
+        next = { state: agents.length ? 'ready' : 'empty', agents, at: Date.now() };
+      } catch {
+        next = { state: 'error', agents: [], at: Date.now() };
+      }
+      if (agentMenuRemoteRosters.get(entry.id) !== pending) return;
+      agentMenuRemoteRosters.set(entry.id, next);
+      if (!els.agentMenu?.hidden) renderAgentMenu();
+    });
+  await Promise.allSettled(reads);
+}
+
+function agentMenuStateText(state, { filtered = false } = {}) {
+  if (filtered) return t('agent_menu.no_matches');
+  if (state === 'loading') return t('agent_menu.loading');
+  if (state === 'error') return t('agent_menu.unreachable');
+  if (state === 'switch') return t('agent_menu.switch_to_see');
+  return t('agent_menu.none');
+}
+
+function agentMenuFace(container, agent) {
+  container.replaceChildren();
+  appendBotModeAvatar(container, agent.displayName, agent.profileName, agent.row?.avatar || null);
+}
+
+function renderAgentMenu() {
+  if (!els.agentMenuList) return;
+  const groups = agentMenuGroups({
+    connections: agentMenuConnections(),
+    activeConnectionId: agentMenuActiveConnectionId(),
+    activeRoster: botModeRoster,
+    remoteRosters: agentMenuRemoteRosters,
+    query: els.agentMenuSearch?.value || '',
+  });
+  const activeProfile = String(settings.activeProfile || '');
+  const fragments = [];
+  groups.forEach((group, index) => {
+    const section = document.createElement('section');
+    section.className = 'agent-menu-group';
+    section.setAttribute('role', 'group');
+    section.setAttribute('aria-labelledby', `agentMenuGroup${index}`);
+    section.dataset.connectionId = group.id;
+    section.dataset.state = group.state;
+    const head = document.createElement('header');
+    head.className = 'agent-menu-group-head';
+    const name = document.createElement('strong');
+    name.id = `agentMenuGroup${index}`;
+    name.textContent = group.label;
+    head.append(name);
+    if (group.active) {
+      const badge = document.createElement('span');
+      badge.className = 'agent-menu-group-badge';
+      badge.textContent = t('agent_menu.connected');
+      head.append(badge);
+    }
+    section.append(head);
+    for (const agent of group.agents) {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'agent-menu-row';
+      row.dataset.profile = agent.profileName;
+      if (group.active && agent.profileName === activeProfile) row.classList.add('is-current');
+      const face = document.createElement('span');
+      face.className = 'agent-menu-face';
+      face.setAttribute('aria-hidden', 'true');
+      agentMenuFace(face, agent);
+      if (group.active && agent.row?.hasAvatar && !remoteAvatarImageOf(agent.row?.avatar)) void hydrateBotModeRemoteAvatar(agent.row, face);
+      const label = document.createElement('span');
+      label.className = 'agent-menu-row-name';
+      label.textContent = agent.displayName;
+      row.append(face, label);
+      row.addEventListener('click', () => showAgentMenuChoice({ connectionId: group.id, gateway: group.label, active: group.active, agent }));
+      section.append(row);
+    }
+    if (!group.agents.length) {
+      const note = document.createElement('p');
+      note.className = 'agent-menu-note';
+      note.textContent = agentMenuStateText(group.state, { filtered: group.total > 0 });
+      section.append(note);
+    }
+    if (!group.active && (group.state === 'switch' || group.state === 'error')) {
+      const swap = document.createElement('button');
+      swap.type = 'button';
+      swap.className = 'agent-menu-switch';
+      swap.textContent = t('agent_menu.switch');
+      swap.addEventListener('click', () => {
+        closeAgentMenu();
+        void updateSavedConnection('select', { id: group.id });
+      });
+      section.append(swap);
+    }
+    fragments.push(section);
+  });
+  if (!fragments.length) {
+    const empty = document.createElement('p');
+    empty.className = 'agent-menu-note';
+    empty.setAttribute('role', 'status');
+    empty.textContent = agentMenuStateText('', { filtered: Boolean(String(els.agentMenuSearch?.value || '').trim()) });
+    fragments.push(empty);
+  }
+  els.agentMenuList.replaceChildren(...fragments);
+}
+
+function scheduleAgentMenuRender(delayMs = 120) {
+  clearTimeout(agentMenuSearchTimer);
+  agentMenuSearchTimer = setTimeout(() => {
+    agentMenuSearchTimer = 0;
+    if (!els.agentMenu?.hidden) renderAgentMenu();
+  }, delayMs);
+}
+
+function showAgentMenuChoice(selection) {
+  agentMenuSelection = selection;
+  agentMenuFace(els.agentMenuChoiceFace, selection.agent);
+  els.agentMenuChoiceName.textContent = selection.agent.displayName;
+  els.agentMenuChoiceGateway.textContent = selection.gateway;
+  els.agentMenuList.hidden = true;
+  if (els.agentMenuSearch) els.agentMenuSearch.hidden = true;
+  els.agentMenuChoice.hidden = false;
+  els.agentMenu.querySelector('[data-agent-open="bot"]')?.focus();
+}
+
+function agentMenuRowFor(selection) {
+  if (!selection || !els.agentMenuList) return null;
+  return [...els.agentMenuList.querySelectorAll('.agent-menu-row')]
+    .find((row) => row.dataset.profile === selection.agent?.profileName
+      && row.closest('.agent-menu-group')?.dataset.connectionId === selection.connectionId) || null;
+}
+
+function hideAgentMenuChoice({ restoreFocus = false } = {}) {
+  const selection = agentMenuSelection;
+  agentMenuSelection = null;
+  if (!els.agentMenuChoice) return;
+  els.agentMenuChoice.hidden = true;
+  els.agentMenuList.hidden = false;
+  if (els.agentMenuSearch) els.agentMenuSearch.hidden = false;
+  if (restoreFocus) (agentMenuRowFor(selection) || els.agentMenuSearch)?.focus();
+}
+
+function flapAgentMenuWing() {
+  const button = els.agentMenuButton;
+  if (!button || currentPanelStyle === 'new' || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
+  button.classList.remove('is-flapping');
+  void button.offsetWidth;
+  button.classList.add('is-flapping');
+}
+
+function openAgentMenu() {
+  if (!els.agentMenu) return;
+  closeFloatingPanels();
+  hideAgentMenuChoice();
+  if (els.agentMenuSearch) els.agentMenuSearch.value = '';
+  renderAgentMenu();
+  els.agentMenu.hidden = false;
+  els.agentMenuButton?.setAttribute('aria-expanded', 'true');
+  void loadAgentMenuRemoteRosters();
+  els.agentMenuSearch?.focus();
+}
+
+function closeAgentMenu({ restoreFocus = false } = {}) {
+  if (!els.agentMenu) return;
+  const wasOpen = !els.agentMenu.hidden;
+  const focused = document.activeElement;
+  const focusLost = wasOpen && (!focused || focused === document.body || els.agentMenu.contains(focused));
+  els.agentMenu.hidden = true;
+  hideAgentMenuChoice();
+  clearTimeout(agentMenuSearchTimer);
+  els.agentMenuButton?.setAttribute('aria-expanded', 'false');
+  if (wasOpen && (restoreFocus || focusLost)) els.agentMenuButton?.focus();
+}
+
+function handleAgentMenuKeydown(event) {
+  if (event.key !== 'Escape') return;
+  event.preventDefault();
+  event.stopPropagation();
+  if (agentMenuSelection) hideAgentMenuChoice({ restoreFocus: true });
+  else closeAgentMenu({ restoreFocus: true });
+}
+
+async function openAgentRegularSession(profileName) {
+  if (!(await leaveBotModeForRegularSession())) return false;
+  if (profileName && profileName !== String(settings.activeProfile || '')) {
+    const switched = await handleRegularProfileSelection(profileName);
+    if (!switched) return false;
+  }
+  await persistBrowserIntroSeen();
+  await beginHermesBrowserDraft();
+  await loadSessions({ quiet: true });
+  return true;
+}
+
+async function openPickedAgent(mode) {
+  const selection = agentMenuSelection;
+  if (!selection) return;
+  closeAgentMenu();
+  const profileName = selection.agent.profileName;
+  if (!selection.active) {
+    const record = agentPickRecord({ connectionId: selection.connectionId, profileName, mode });
+    try { globalThis.sessionStorage?.setItem(AGENT_PICK_STORAGE_KEY, JSON.stringify(record)); } catch { /* the switch still happens */ }
+    const switched = await updateSavedConnection('select', { id: selection.connectionId });
+    if (!switched) {
+      try { globalThis.sessionStorage?.removeItem(AGENT_PICK_STORAGE_KEY); } catch { /* nothing waits */ }
+      setStatus('warn', t('agent_menu.switch_failed'), t('agent_menu.switch_failed_detail', { name: selection.agent.displayName }), { translateTitle: false, translateDetail: false });
+    }
+    return;
+  }
+  try {
+    if (mode === 'bot') {
+      const row = botModeRoster.find((entry) => entry.profileName === profileName) || selection.agent.row;
+      await openBotProfile(row);
+    } else {
+      await openAgentRegularSession(profileName);
+    }
+  } catch (error) {
+    setStatus('error', t('agent_menu.open_failed'), error?.message || String(error), { translateTitle: false, translateDetail: false });
+  }
+}
+
+async function consumePendingAgentPick({ waitMs = 15_000 } = {}) {
+  let raw = null;
+  try {
+    raw = globalThis.sessionStorage?.getItem(AGENT_PICK_STORAGE_KEY);
+    globalThis.sessionStorage?.removeItem(AGENT_PICK_STORAGE_KEY);
+  } catch { return; }
+  const pick = readAgentPick(raw, { activeConnectionId: agentMenuActiveConnectionId() });
+  if (!pick) return;
+  const navigation = panelNavigationGeneration;
+  const scope = scopeRevision.current();
+  const connectionId = agentMenuActiveConnectionId();
+  const superseded = () => navigation !== panelNavigationGeneration || !scopeRevision.isCurrent(scope) || connectionId !== agentMenuActiveConnectionId();
+  const deadline = Date.now() + waitMs;
+  let row = null;
+  while (!(row = botModeRoster.find((entry) => entry.profileName === pick.profileName)) && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    if (superseded()) return;
+  }
+  if (superseded()) return;
+  if (!row) {
+    setStatus('warn', t('agent_menu.not_found'), t('agent_menu.not_found_detail', { name: pick.profileName }), { translateTitle: false, translateDetail: false });
+    return;
+  }
+  if (pick.mode === 'bot') await openBotProfile(row);
+  else await openAgentRegularSession(pick.profileName);
+}
+
+function agentAvatarSignature(profileName, name, avatar) {
+  const override = botProfileOverrideFor(profileName);
+  const pet = profileName ? petAvatarsByProfile.get(profileName) : null;
+  return JSON.stringify([
+    name,
+    remoteAvatarImageOf(avatar) || '',
+    typeof override?.icon === 'string' ? override.icon : '',
+    override?.blobatarSeed || '',
+    pet?.icon || '',
+    animatedPetFor(profileName)?.spritesheetUrl || '',
+  ]);
+}
+
+function renderAgentMenuTrigger() {
+  const face = els.agentMenuAvatar;
+  if (!face) return;
+  const profileName = String(settings.botModeSelectedProfile && isBotModeEngaged() ? settings.botModeSelectedProfile : settings.activeProfile || 'default');
+  const row = botModeRoster.find((entry) => entry.profileName === profileName) || null;
+  const name = row ? botProfileDisplayName(row) : profileName;
+  const signature = agentAvatarSignature(profileName, name, row?.avatar || null);
+  if (face.dataset.profile === profileName && agentMenuTriggerSignature === signature) return;
+  face.dataset.profile = profileName;
+  agentMenuTriggerSignature = signature;
+  face.replaceChildren();
+  appendBotModeAvatar(face, name, profileName, row?.avatar || null);
+  if (row?.hasAvatar && !remoteAvatarImageOf(row?.avatar)) void hydrateBotModeRemoteAvatar(row, face);
+}
+
+function renderPanelStyleControls() {
+  for (const button of els.panelStyleGrid?.querySelectorAll('[data-panel-style-choice]') || []) {
+    const selected = button.dataset.panelStyleChoice === currentPanelStyle;
+    button.classList.toggle('selected', selected);
+    button.setAttribute('aria-checked', String(selected));
+  }
+}
+
+async function setPanelStyle(style, { persist = true } = {}) {
+  currentPanelStyle = applyPanelStyle(document.documentElement, style);
+  writePanelStyleHint(currentPanelStyle);
+  if (currentPanelStyle !== 'new') closeHistorySheet();
+  renderPanelStyleControls();
+  backdropController.setLook(currentPanelStyle);
+  renderAgentMenuTrigger();
+  if (persist && messages.length) renderMessagesFromStorage();
+  globalThis.requestAnimationFrame?.(() => positionComposerPopovers());
+  if (persist) {
+    try { await savePanelStyle(browserApi.storage.local, currentPanelStyle); } catch { /* the look still applies to this panel */ }
+  }
+}
+
+let newLookIntroFocusHold = null;
+let restoreNewLookIntroBackground = null;
+
+function openNewLookIntro() {
+  if (!els.newLookIntro) return;
+  els.newLookIntro.hidden = false;
+  restoreNewLookIntroBackground?.();
+  restoreNewLookIntroBackground = makeOutsideInert(els.newLookIntro);
+  newLookIntroFocusHold ||= holdFocusInside(document, els.newLookIntro, () => els.newLookKeepButton);
+  newLookIntroFocusHold.start();
+  els.newLookKeepButton?.focus();
+}
+
+function closeNewLookIntro() {
+  newLookIntroFocusHold?.stop();
+  restoreNewLookIntroBackground?.();
+  restoreNewLookIntroBackground = null;
+  if (!els.newLookIntro || els.newLookIntro.hidden) return;
+  els.newLookIntro.hidden = true;
+  els.input?.focus?.({ preventScroll: true });
+}
+
+function handleNewLookIntroKeydown(event) {
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    event.stopPropagation();
+    closeNewLookIntro();
+    void setPanelStyle('new');
+    return;
+  }
+  keepFocusInDialog(event, els.newLookIntro);
+}
+
+async function initializePanelStyle() {
+  const preferences = await readPanelStylePreferences(browserApi.storage.local);
+  await setPanelStyle(preferences.style, { persist: false });
+  const decision = newLookIntroDecision({ ...preferences, onboarding: Boolean(onboardingFlow?.isOpen || onboardingFlow?.isExiting) });
+  if (decision === 'none') return;
+  try { await browserApi.storage.local.set({ [NEW_LOOK_INTRO_STORAGE_KEY]: true }); } catch { /* shown again next time */ }
+  if (decision === 'show') openNewLookIntro();
+}
+
+function bindAgentMenuAndPanelStyle() {
+  els.agentMenuButton?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    flapAgentMenuWing();
+    if (els.agentMenu && !els.agentMenu.hidden) closeAgentMenu();
+    else openAgentMenu();
+  });
+  els.agentMenuButton?.addEventListener('animationend', (event) => {
+    if (event.animationName === 'hermes-wing-flap') els.agentMenuButton.classList.remove('is-flapping');
+  });
+  els.agentMenuCloseButton?.addEventListener('click', () => closeAgentMenu({ restoreFocus: true }));
+  els.agentMenuBackButton?.addEventListener('click', () => hideAgentMenuChoice({ restoreFocus: true }));
+  els.agentMenuSearch?.addEventListener('input', () => scheduleAgentMenuRender());
+  els.agentMenu?.addEventListener('click', (event) => {
+    const open = event.target.closest('[data-agent-open]');
+    if (open) void openPickedAgent(open.dataset.agentOpen);
+  });
+  els.agentMenu?.addEventListener('keydown', handleAgentMenuKeydown);
+  document.addEventListener('click', (event) => {
+    if (!els.agentMenu || els.agentMenu.hidden) return;
+    if (eventPathContains(event, els.agentMenu) || eventPathContains(event, els.agentMenuButton)) return;
+    closeAgentMenu();
+  });
+  els.attachMenu?.addEventListener('click', (event) => {
+    if (!event.target.closest('.attach-tools button')) return;
+    els.attachMenu.hidden = true;
+    els.attachMenuButton.setAttribute('aria-expanded', 'false');
+  });
+  els.panelStyleGrid?.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-panel-style-choice]');
+    if (button) void setPanelStyle(normalizePanelStyle(button.dataset.panelStyleChoice));
+  });
+  els.newLookIntro?.addEventListener('keydown', handleNewLookIntroKeydown);
+  els.newLookKeepButton?.addEventListener('click', () => {
+    closeNewLookIntro();
+    void setPanelStyle('new');
+  });
+  els.newLookClassicButton?.addEventListener('click', () => {
+    closeNewLookIntro();
+    void setPanelStyle('classic');
+  });
+  browserApi.storage?.onChanged?.addListener?.((changes, area) => {
+    if (area !== 'local' || !changes[PANEL_STYLE_STORAGE_KEY]) return;
+    void setPanelStyle(changes[PANEL_STYLE_STORAGE_KEY].newValue, { persist: false });
+  });
+  browserApi.storage?.onChanged?.addListener?.((changes, area) => backdropController.storageChanged(changes, area));
+}
+
 function closeFloatingPanels() {
+  closeAgentMenu();
   els.modelMenu.hidden = true;
   els.modelMenuButton.setAttribute('aria-expanded', 'false');
   els.inlineAssistModelButton?.setAttribute('aria-expanded', 'false');
@@ -31849,6 +33054,7 @@ function closeFloatingPanels() {
   els.contextPopover.hidden = true;
   els.contextBarButton.setAttribute('aria-expanded', 'false');
   els.botModeThreadsButton?.setAttribute('aria-expanded', 'false');
+  closeHistorySheet();
 }
 
 function openBotModeLeaveDialog() {
@@ -31973,6 +33179,11 @@ function bindEvents() {
       els.botModeSearch?.focus();
     }
   });
+  els.historyButton?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    if (els.historySheet && !els.historySheet.hidden) closeHistorySheet();
+    else openHistorySheet();
+  });
   els.botModeViewAgents?.addEventListener('click', () => setBotModeView('agents'));
   els.botModeViewGroups?.addEventListener('click', () => setBotModeView('groups'));
   els.botModeCloseButton?.addEventListener('click', () => {
@@ -32050,7 +33261,7 @@ function bindEvents() {
       const name = String(els.newGroupNameInput?.value || 'a bot team').trim();
       const members = [...newGroupSelection];
       els.newGroupIconGenerate.disabled = true;
-    els.newGroupIconGenerate.textContent = 'Generating';
+    setPixelIconLabel(els.newGroupIconGenerate, t('bot_mode.picture_generating'));
     els.newGroupIconGenerate.classList.add('is-generating');
       void generateGroupRoomPicture(name, members).then((image) => {
         newGroupPendingImage = image;
@@ -32060,7 +33271,7 @@ function bindEvents() {
       }).finally(() => {
         if (els.newGroupIconGenerate) {
         els.newGroupIconGenerate.disabled = false;
-        els.newGroupIconGenerate.textContent = 'Generate';
+        setPixelIconLabel(els.newGroupIconGenerate, t('bot_mode.picture_generate'));
         els.newGroupIconGenerate.classList.remove('is-generating');
       }
       });
@@ -32356,6 +33567,7 @@ function bindEvents() {
   });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
+      if (historySheetLayer?.isOpen || pageCommentTrayLayer?.isOpen) return;
       if (document.querySelector('.generated-image-lightbox')) {
         closeGeneratedImageLightbox();
         return;
@@ -32444,8 +33656,7 @@ function bindEvents() {
   });
   if (els.explicitSiteCaptureDismiss) {
     const captureDismissLabel = translateUiText('Hide the Gmail capture button');
-    els.explicitSiteCaptureDismiss.setAttribute('aria-label', captureDismissLabel);
-    els.explicitSiteCaptureDismiss.title = captureDismissLabel;
+    setPixelIconLabel(els.explicitSiteCaptureDismiss, captureDismissLabel);
   }
   els.stopButton?.addEventListener('click', () => {
     if (activeGroupAbortController) {
@@ -32459,13 +33670,23 @@ function bindEvents() {
   els.discardHeldQueueButton?.addEventListener('click', discardHeldQueuedTurn);
   els.pageCommentTrayButton?.addEventListener('click', () => {
     if (!els.pageCommentTray) return;
-    const open = els.pageCommentTray.hidden;
-    els.pageCommentTray.hidden = !open;
-    els.pageCommentTrayButton.setAttribute('aria-expanded', String(open));
+    if (els.pageCommentTray.hidden) {
+      els.attachMenu.hidden = true;
+      els.attachMenuButton?.setAttribute('aria-expanded', 'false');
+      openPageCommentTray({ focus: true });
+    } else {
+      closePageCommentTray();
+    }
   });
   els.pageCommentTraySend?.addEventListener('click', () => {
-    if (els.pageCommentTray) els.pageCommentTray.hidden = true;
-    void askHermes(String(els.input?.value || '').trim(), [...attachments]);
+    void sendPageComments();
+  });
+  els.pageCommentTrayClear?.addEventListener('click', clearAllPageComments);
+  els.pageCommentTray?.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || pageCommentTrayLayer?.isOpen) return;
+    event.preventDefault();
+    event.stopPropagation();
+    closePageCommentTray({ restoreFocus: true });
   });
   window.addEventListener('pagehide', () => {
     persistCurrentComposerDraft({ immediate: true });
@@ -32496,6 +33717,14 @@ function bindEvents() {
     }
     if (message?.type === PAGE_ANNOTATION_MESSAGES.RESULT) {
       applyPageAnnotationResult(message, sender);
+      return;
+    }
+    if (message?.type === PAGE_ANNOTATION_MESSAGES.PIN_EVENT) {
+      void enqueuePageCommentPinEvent(message, sender);
+      return;
+    }
+    if (message?.type === PAGE_ANNOTATION_MESSAGES.CANCELLED && pageAnnotationSession && Number(sender?.tab?.id) === Number(pageAnnotationSession.tabId)) {
+      if ((pageAnnotationStack.pins || []).length) openPageCommentTray();
       return;
     }
     if (message?.type === PAGE_ANNOTATION_MESSAGES.PICKING && message.documentKey && pageAnnotationSession) {
@@ -32800,13 +34029,13 @@ function bindEvents() {
       if (kind === 'pick-element') {
         els.attachMenu.hidden = true;
         els.attachMenuButton.setAttribute('aria-expanded', 'false');
-        await startElementPick();
+        await startPageCommentOverlay(PAGE_COMMENT_MODES.PICK);
         return;
       }
       if (kind === 'comment-page') {
         els.attachMenu.hidden = true;
         els.attachMenuButton.setAttribute('aria-expanded', 'false');
-        await startElementPick({ purpose: 'comment' });
+        await startPageCommentOverlay(PAGE_COMMENT_MODES.COMMENT);
         return;
       }
       if (kind === 'clear-pick') {
@@ -33273,6 +34502,7 @@ function bindEvents() {
   });
   els.composer.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (composerStartupLocked) return;
     if (activeGroupProjection) {
       // Group rooms bypass browser-command parsing: "@name" / "@everyone" are
       // room routing syntax, not extension commands.
@@ -33298,7 +34528,7 @@ function bindEvents() {
       return;
     }
     const userText = els.input.value.trim();
-    if (!userText && !attachments.length) return;
+    if (!userText && !attachments.length && !pendingPageAnnotations(pageAnnotationStack).length) return;
     await askHermes(userText, [...attachments]);
   });
   els.input.addEventListener('keydown', (event) => {
@@ -33377,6 +34607,12 @@ function bindEvents() {
       return;
     }
     renderContextScopeMenu();
+  });
+  els.chatOnlyToggle?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    toggleChatOnlyFromMenu()
+      .catch((error) => setStatus('warn', 'Could not switch to Chat only', error?.message || String(error), { translateDetail: false }))
+      .finally(() => renderContextScopeControls());
   });
   els.contextScopeMenu?.addEventListener('input', (event) => {
     if (!event.target?.matches?.('.context-scope-search')) return;
@@ -33705,11 +34941,24 @@ subscribeLocale(() => {
 });
 mountOverlayScrollbars();
 await initI18n();
+installPixelIconTips(document);
 hbeBootEmit('panel:i18n-ready');
 bindEvents();
-void loadBotProfileOverrides();
-void refreshPetAvatarCache();
+bindAgentMenuAndPanelStyle();
+void loadBotProfileOverrides().then(renderAgentMenuTrigger);
+void refreshPetAvatarCache().then(renderAgentMenuTrigger);
+const loadingStyleControl = createLoadingStyleControl({
+  grid: els.loadingStyleGrid,
+  root: document.documentElement,
+  storageArea: browserApi.storage.local,
+});
+browserApi.storage?.onChanged?.addListener?.((changes, area) => {
+  if (area === 'local') loadingStyleControl.adopt(changes);
+});
+void loadingStyleControl.load();
 await runStartupReadiness();
+await initializePanelStyle();
+void consumePendingAgentPick();
 const connectAfterAdd = globalThis.sessionStorage?.getItem('hermesBrowserConnectAfterAdd') === '1';
 if (connectAfterAdd) globalThis.sessionStorage.removeItem('hermesBrowserConnectAfterAdd');
 if (globalThis.sessionStorage?.getItem('hermesBrowserOpenConnections') === '1') {
@@ -33748,8 +34997,6 @@ void initializeUpdateFlow();
 // width, and is capped to the space between the top bar and the card. The card
 // moves when the text area is dragged, so the values are re-measured on open,
 // on resize and on any size change of the card, the top bar or the text area.
-const COMPOSER_POPOVER_GAP = 8;
-
 function positionComposerPopovers() {
   const style = document.documentElement.style;
   const viewportHeight = globalThis.innerHeight || document.documentElement.clientHeight || 0;

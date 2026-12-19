@@ -30,6 +30,7 @@ export const CHECK_JS_COMMANDS = Object.freeze([
   'npm run check:content-runtime',
   'node --check extension/content-extractor.js',
   'node --check extension/sidepanel.js',
+  'node --check extension/panel-style-boot.js',
   'node --check extension/background.js',
   'node --check extension/content.js',
   'node --check extension/lib/i18n-content.js',
