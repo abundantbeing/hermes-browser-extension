@@ -4371,6 +4371,66 @@
     "message": "Añade o quita modelos en Hermes Desktop o con el comando de modelo de Hermes y luego actualiza aquí.",
     "description": "Runtime interface message settings.models.desktop_hint"
   },
+  "runtime_settings_models_effort_picker_bars": {
+    "message": "Barras",
+    "description": "Runtime interface message settings.models.effort_picker.bars"
+  },
+  "runtime_settings_models_effort_picker_bars_hint": {
+    "message": "Barras que suben con topes brillantes.",
+    "description": "Runtime interface message settings.models.effort_picker.bars_hint"
+  },
+  "runtime_settings_models_effort_picker_buttons": {
+    "message": "Botones",
+    "description": "Runtime interface message settings.models.effort_picker.buttons"
+  },
+  "runtime_settings_models_effort_picker_buttons_hint": {
+    "message": "Una lista de niveles para tocar, sin control deslizante.",
+    "description": "Runtime interface message settings.models.effort_picker.buttons_hint"
+  },
+  "runtime_settings_models_effort_picker_dither": {
+    "message": "Tramado",
+    "description": "Runtime interface message settings.models.effort_picker.dither"
+  },
+  "runtime_settings_models_effort_picker_dither_hint": {
+    "message": "Una barra tramada con un barrido en movimiento.",
+    "description": "Runtime interface message settings.models.effort_picker.dither_hint"
+  },
+  "runtime_settings_models_effort_picker_line": {
+    "message": "Línea",
+    "description": "Runtime interface message settings.models.effort_picker.line"
+  },
+  "runtime_settings_models_effort_picker_line_hint": {
+    "message": "Una barra sencilla con marcas.",
+    "description": "Runtime interface message settings.models.effort_picker.line_hint"
+  },
+  "runtime_settings_models_effort_picker_sparks": {
+    "message": "Chispas",
+    "description": "Runtime interface message settings.models.effort_picker.sparks"
+  },
+  "runtime_settings_models_effort_picker_sparks_hint": {
+    "message": "Celdas de píxeles con un cabezal que gira y chispas.",
+    "description": "Runtime interface message settings.models.effort_picker.sparks_hint"
+  },
+  "runtime_settings_models_effort_picker_stars": {
+    "message": "Estrellas",
+    "description": "Runtime interface message settings.models.effort_picker.stars"
+  },
+  "runtime_settings_models_effort_picker_stars_hint": {
+    "message": "Estrellas unidas por líneas, una por nivel.",
+    "description": "Runtime interface message settings.models.effort_picker.stars_hint"
+  },
+  "runtime_settings_models_effort_picker_title": {
+    "message": "Selector de esfuerzo",
+    "description": "Runtime interface message settings.models.effort_picker.title"
+  },
+  "runtime_settings_models_effort_picker_wave": {
+    "message": "Onda",
+    "description": "Runtime interface message settings.models.effort_picker.wave"
+  },
+  "runtime_settings_models_effort_picker_wave_hint": {
+    "message": "Dos ondas que crecen con el esfuerzo.",
+    "description": "Runtime interface message settings.models.effort_picker.wave_hint"
+  },
   "runtime_settings_models_effort_high": {
     "message": "Alto",
     "description": "Runtime interface message settings.models.effort.high"
