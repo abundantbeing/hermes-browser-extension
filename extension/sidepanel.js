@@ -14134,7 +14134,6 @@ function renderRoomMemberAvatar(container, { name = '', title = '' } = {}) {
 
 function renderBotModeRoster(query = '') {
   if (!els.botModeRoster || !els.botModeButton) return;
-  els.botModeButton.hidden = false;
   // Roster density setting (Settings → Agents & Bot Mode): compact rows drop
   // the preview line and shrink the row box; comfortable is the default.
   els.botModeRoster.classList.toggle('bot-mode-roster--compact', settings.botModeDisplayDensity === 'compact');
