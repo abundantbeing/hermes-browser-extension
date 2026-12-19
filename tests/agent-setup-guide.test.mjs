@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 
 import { COMPANION_STATUS_PATH, COMPANION_PLUGIN_NAME } from '../extension/lib/companion-plugin-status.mjs';
@@ -32,15 +35,93 @@ test('the release commands in the guide name the files scripts/package.mjs publi
   assert.match(agent, /There is no Chrome Web Store listing/);
 });
 
-test('the release block extracts nothing when a download or the checksum fails', () => {
-  const block = agent.split('```bash').map((part) => part.split('```')[0]).find((part) => part.includes('-chromium.tar.gz" -C'));
-  assert.ok(block, 'the guide has the release install block');
-  const steps = block.slice(block.indexOf('mkdir -p ~/Downloads')).trim().split('\n').map((line) => line.trim());
+const releaseBlock = agent.split('```bash').map((part) => part.split('```')[0]).find((part) => part.includes('-chromium.tar.gz" -C'));
+
+test('the release block extracts nothing when a download or the checksum fails, and swaps a fresh folder in at the same path', () => {
+  assert.ok(releaseBlock, 'the guide has the release install block');
+  const steps = releaseBlock.slice(releaseBlock.indexOf('mkdir -p ~/Downloads')).trim().split('\n').map((line) => line.trim());
+  for (const line of steps.slice(0, -1)) assert.ok(line.endsWith('&&'), `"${line}" must gate the steps after it`);
+  const checkIndex = steps.findIndex((line) => line.startsWith('sha256sum --ignore-missing -c'));
   const tarIndex = steps.findIndex((line) => line.startsWith('tar -xzf'));
-  assert.ok(tarIndex > 0, 'extraction is the last step of the chain');
-  assert.equal(tarIndex, steps.length - 1);
-  for (const line of steps.slice(0, tarIndex)) assert.ok(line.endsWith('&&'), `"${line}" must gate the steps after it`);
-  assert.ok(steps.some((line) => line.startsWith('sha256sum --ignore-missing -c')), 'the checksum check is part of the chain');
+  const swapIndex = steps.findIndex((line) => line === 'mv ~/hermes-browser-extension.new ~/hermes-browser-extension &&');
+  assert.ok(checkIndex > 0, 'the checksum check is part of the chain');
+  assert.ok(tarIndex > checkIndex, 'extraction comes after the checksum check');
+  assert.ok(steps[tarIndex].endsWith('-C ~/hermes-browser-extension.new &&'), 'the release is extracted into a fresh folder');
+  assert.ok(swapIndex > tarIndex, 'the fresh folder is moved to the path Chrome loads after extraction');
+  for (const line of steps.slice(0, checkIndex)) assert.doesNotMatch(line, /rm -rf|mv /, `"${line}" changes nothing before the check`);
+});
+
+function runReleaseBlock(archiveFiles, { tamper = false, existing = null } = {}) {
+  const root = mkdtempSync(join(tmpdir(), 'release-block-'));
+  try {
+    const home = join(root, 'home');
+    const bin = join(root, 'bin');
+    const served = join(root, 'served');
+    const stage = join(root, 'stage');
+    for (const dir of [home, bin, served, stage]) mkdirSync(dir, { recursive: true });
+    for (const [name, body] of Object.entries(archiveFiles)) writeFileSync(join(stage, name), body);
+    const archive = join(served, 'hermes-browser-extension-v9.9.9-chromium.tar.gz');
+    const packed = spawnSync('tar', ['-czf', archive, '-C', stage, '.'], { encoding: 'utf8' });
+    assert.equal(packed.status, 0, packed.stderr);
+    const sum = spawnSync('sha256sum', ['hermes-browser-extension-v9.9.9-chromium.tar.gz'], { cwd: served, encoding: 'utf8' });
+    assert.equal(sum.status, 0, sum.stderr);
+    writeFileSync(join(served, 'SHA256SUMS-v9.9.9.txt'), sum.stdout);
+    if (tamper) writeFileSync(archive, 'not the published archive');
+    if (existing) {
+      const folder = join(home, 'hermes-browser-extension');
+      mkdirSync(folder);
+      for (const [name, body] of Object.entries(existing)) writeFileSync(join(folder, name), body);
+    }
+    const curl = join(bin, 'curl');
+    writeFileSync(curl, [
+      '#!/bin/sh',
+      'for last in "$@"; do :; done',
+      'case "$1" in',
+      `  -fsSLI) printf '%s' 'https://github.com/example/releases/tag/v9.9.9' ;;`,
+      `  -fsSLO) cp "${served}/$(basename "$last")" . ;;`,
+      '  *) exit 2 ;;',
+      'esac',
+      '',
+    ].join('\n'));
+    chmodSync(curl, 0o755);
+    const run = spawnSync('bash', ['-c', releaseBlock], {
+      encoding: 'utf8',
+      env: { ...process.env, HOME: home, PATH: `${bin}:${process.env.PATH}` },
+    });
+    const folder = join(home, 'hermes-browser-extension');
+    return {
+      status: run.status,
+      output: `${run.stdout}${run.stderr}`,
+      files: existsSync(folder) ? readdirSync(folder).sort() : null,
+      manifest: existsSync(join(folder, 'manifest.json')) ? readFileSync(join(folder, 'manifest.json'), 'utf8') : null,
+      leftovers: readdirSync(home).filter((name) => name.startsWith('hermes-browser-extension.')),
+    };
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+const canRunReleaseBlock = ['bash', 'tar', 'sha256sum'].every((tool) => spawnSync(tool, ['--version']).status === 0);
+
+test('running the release block installs, updates without leaving old files, and changes nothing when the checksum fails', { skip: !canRunReleaseBlock }, () => {
+  const release = { 'manifest.json': '{"version":"9.9.9"}', 'sidepanel.js': 'new' };
+
+  const fresh = runReleaseBlock(release);
+  assert.equal(fresh.status, 0, fresh.output);
+  assert.deepEqual(fresh.files, ['manifest.json', 'sidepanel.js']);
+  assert.deepEqual(fresh.leftovers, []);
+
+  const update = runReleaseBlock(release, { existing: { 'manifest.json': '{"version":"0.0.1"}', 'removed-in-new-release.js': 'old' } });
+  assert.equal(update.status, 0, update.output);
+  assert.deepEqual(update.files, ['manifest.json', 'sidepanel.js'], 'no file of the older release is left behind');
+  assert.equal(update.manifest, '{"version":"9.9.9"}');
+  assert.deepEqual(update.leftovers, []);
+
+  const tampered = runReleaseBlock(release, { tamper: true, existing: { 'manifest.json': '{"version":"0.0.1"}', 'kept.js': 'old' } });
+  assert.notEqual(tampered.status, 0, 'a checksum that does not match stops the block');
+  assert.deepEqual(tampered.files, ['kept.js', 'manifest.json'], 'the installed folder is untouched');
+  assert.equal(tampered.manifest, '{"version":"0.0.1"}');
+  assert.deepEqual(tampered.leftovers, [], 'nothing was extracted');
 });
 
 test('the shortcuts and the plugin status route in the guide are the ones the code uses', () => {
