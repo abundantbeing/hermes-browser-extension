@@ -374,6 +374,7 @@ import { hydrateArtifactCards, setArtifactCardBusy, setArtifactCardNote } from '
 import { pickSidecarArt, sidecarArtCssValue } from './lib/sidecar-art.mjs';
 import { createBackgroundArtRotation, isFirstRunStorage } from './lib/background-art.mjs';
 import { createStartupScreen } from './lib/startup-screen.mjs';
+import { applyStartupComposerLock, startupComposerLocked } from './lib/startup-composer-lock.mjs';
 import {
   activeSubagentView,
   applySubagentEvent,
@@ -3205,6 +3206,7 @@ function watchTopbarHeight() {
 }
 
 let startupScreenView = null;
+let composerStartupLocked = true;
 
 // The Meander startup screen paints the Greek key progress border, the
 // current check and the screen-reader step list. Built on first use so the
@@ -3245,10 +3247,11 @@ function renderStartupReadiness() {
   document.body?.classList.toggle('startup-active', view.visible);
   positionStartupSettings(view.visible);
   startupScreenUi()?.render(view);
-  els.composer?.classList.toggle('startup-blocked', view.visible);
-  if (els.input) els.input.disabled = view.visible;
-  if (els.sendButton) els.sendButton.disabled = view.visible || els.sendButton.disabled;
-  if (els.inlineSendButton) els.inlineSendButton.disabled = view.visible || els.inlineSendButton.disabled;
+  composerStartupLocked = applyStartupComposerLock({
+    composer: els.composer,
+    input: els.input,
+    controls: [els.sendButton, els.inlineSendButton],
+  }, startupComposerLocked(view));
   if (els.modelMenuButton) els.modelMenuButton.disabled = view.visible;
   if (els.newSessionButton) els.newSessionButton.disabled = view.visible && !startupOffersNewChat();
   if (!view.visible) {
@@ -33165,6 +33168,7 @@ function bindEvents() {
   });
   els.composer.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (composerStartupLocked) return;
     if (activeGroupProjection) {
       // Group rooms bypass browser-command parsing: "@name" / "@everyone" are
       // room routing syntax, not extension commands.
