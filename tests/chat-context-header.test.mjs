@@ -65,6 +65,6 @@ test('the side panel remembers the project when a chat opens from Projects or st
   const fromDrawer = source.slice(source.indexOf('function openProjectSessionFromDrawer(row)'), source.indexOf('async function createSessionInProjectFolder'));
   assert.match(fromDrawer, /rememberProjectChat\(row\.id, project\?\.name/);
   const created = source.slice(source.indexOf('async function createSessionInProjectFolder'), source.indexOf('function syncSessionMenuChrome()'));
-  assert.match(created, /rememberProjectChat\(settings\.sessionId, projectName, cwd\)/);
+  assert.match(created, /rememberProjectChat\(created\?\.id \|\| settings\.sessionId, projectName, cwd\)/);
   assert.match(source, /function updateSessionLabel\(\) \{\n {2}promptController\.refresh\(\);\n {2}renderGatewayQueue\(\);\n {2}renderChatContextHeaderNow\(\);/);
 });
