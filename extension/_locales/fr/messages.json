@@ -1495,6 +1495,10 @@
     "message": "Le plugin Hermes n'a pas pu ouvrir le magasin de sessions de ce Hermes, donc Hermes Control ne peut pas s'attacher. Cause possible : le plugin 0.4.1 ou antérieur, la copie qu'installe le catalogue de plugins de Hermes, sur Hermes 0.23.5 ou ultérieur. Exécutez hermes plugins list sur la machine Hermes ; s'il affiche 0.4.1, supprimez la copie du catalogue avec hermes plugins remove hermes-browser-extension, puis installez depuis le dépôt de cette extension avec hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable, et redémarrez la passerelle. Sinon, consultez le journal de la passerelle.",
     "description": "Runtime interface message browser_control.plugin_store_detail"
   },
+  "runtime_browser_control_plugin_store_profile_detail": {
+    "message": "Le plugin Hermes n'a pas pu ouvrir le magasin de sessions de ce Hermes, donc Hermes Control ne peut pas s'attacher. Cause possible : le plugin 0.4.1 ou antérieur, la copie qu'installe le catalogue de plugins de Hermes, sur Hermes 0.23.5 ou ultérieur. Exécutez hermes plugins list --profile {profile} sur la machine Hermes ; s'il affiche 0.4.1, supprimez la copie du catalogue avec hermes plugins remove hermes-browser-extension --profile {profile}, puis installez depuis le dépôt de cette extension avec hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile}, et redémarrez la passerelle. Sinon, consultez le journal de la passerelle.",
+    "description": "Runtime interface message browser_control.plugin_store_profile_detail"
+  },
   "runtime_browser_control_reject": {
     "message": "Rejeter",
     "description": "Runtime interface message browser_control.reject"

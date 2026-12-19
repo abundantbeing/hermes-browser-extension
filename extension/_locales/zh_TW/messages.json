@@ -1495,6 +1495,10 @@
     "message": "Hermes 外掛無法開啟此 Hermes 的工作階段儲存區，因此 Hermes Control 無法連線。可能的原因之一：在 Hermes 0.23.5 或更新版本上使用了 0.4.1 或更舊版本的外掛（即 Hermes 外掛目錄安裝的版本）。請在 Hermes 所在的電腦上執行 hermes plugins list；若顯示 0.4.1，請先用 hermes plugins remove hermes-browser-extension 移除外掛目錄安裝的副本，再用 hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable 從此擴充功能的程式庫安裝，然後重新啟動閘道。否則請查看閘道日誌。",
     "description": "Runtime interface message browser_control.plugin_store_detail"
   },
+  "runtime_browser_control_plugin_store_profile_detail": {
+    "message": "Hermes 外掛無法開啟此 Hermes 的工作階段儲存區，因此 Hermes Control 無法連線。可能的原因之一：在 Hermes 0.23.5 或更新版本上使用了 0.4.1 或更舊版本的外掛（即 Hermes 外掛目錄安裝的版本）。請在 Hermes 所在的電腦上執行 hermes plugins list --profile {profile}；若顯示 0.4.1，請先用 hermes plugins remove hermes-browser-extension --profile {profile} 移除外掛目錄安裝的副本，再用 hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile} 從此擴充功能的程式庫安裝，然後重新啟動閘道。否則請查看閘道日誌。",
+    "description": "Runtime interface message browser_control.plugin_store_profile_detail"
+  },
   "runtime_browser_control_reject": {
     "message": "拒絕",
     "description": "Runtime interface message browser_control.reject"

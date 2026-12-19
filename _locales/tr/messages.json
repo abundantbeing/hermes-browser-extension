@@ -1495,6 +1495,10 @@
     "message": "Hermes eklentisi bu Hermes'in oturum deposunu açamadı, bu yüzden Hermes Control bağlanamıyor. Olası nedenlerden biri: Hermes 0.23.5 veya sonrasında, Hermes eklenti kataloğunun kurduğu kopya olan eklenti 0.4.1 veya daha eskisi. Hermes makinesinde hermes plugins list komutunu çalıştırın; 0.4.1 gösteriyorsa önce katalog kopyasını hermes plugins remove hermes-browser-extension ile kaldırın, ardından bu uzantının deposundan hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable ile kurun ve ağ geçidini yeniden başlatın. Aksi halde ağ geçidi günlüğünü kontrol edin.",
     "description": "Runtime interface message browser_control.plugin_store_detail"
   },
+  "runtime_browser_control_plugin_store_profile_detail": {
+    "message": "Hermes eklentisi bu Hermes'in oturum deposunu açamadı, bu yüzden Hermes Control bağlanamıyor. Olası nedenlerden biri: Hermes 0.23.5 veya sonrasında, Hermes eklenti kataloğunun kurduğu kopya olan eklenti 0.4.1 veya daha eskisi. Hermes makinesinde hermes plugins list --profile {profile} komutunu çalıştırın; 0.4.1 gösteriyorsa önce katalog kopyasını hermes plugins remove hermes-browser-extension --profile {profile} ile kaldırın, ardından bu uzantının deposundan hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile} ile kurun ve ağ geçidini yeniden başlatın. Aksi halde ağ geçidi günlüğünü kontrol edin.",
+    "description": "Runtime interface message browser_control.plugin_store_profile_detail"
+  },
   "runtime_browser_control_reject": {
     "message": "Reddet",
     "description": "Runtime interface message browser_control.reject"

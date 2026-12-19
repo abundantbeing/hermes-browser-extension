@@ -1495,6 +1495,10 @@
     "message": "Il plugin di Hermes non è riuscito ad aprire l'archivio delle sessioni di questo Hermes, quindi Hermes Control non può collegarsi. Una possibile causa: il plugin 0.4.1 o precedente, la copia che installa il catalogo dei plugin di Hermes, su Hermes 0.23.5 o successivo. Esegui hermes plugins list sulla macchina di Hermes; se mostra 0.4.1, rimuovi la copia del catalogo con hermes plugins remove hermes-browser-extension, poi installa dal repository di questa estensione con hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable e riavvia il gateway. Altrimenti controlla il log del gateway.",
     "description": "Runtime interface message browser_control.plugin_store_detail"
   },
+  "runtime_browser_control_plugin_store_profile_detail": {
+    "message": "Il plugin di Hermes non è riuscito ad aprire l'archivio delle sessioni di questo Hermes, quindi Hermes Control non può collegarsi. Una possibile causa: il plugin 0.4.1 o precedente, la copia che installa il catalogo dei plugin di Hermes, su Hermes 0.23.5 o successivo. Esegui hermes plugins list --profile {profile} sulla macchina di Hermes; se mostra 0.4.1, rimuovi la copia del catalogo con hermes plugins remove hermes-browser-extension --profile {profile}, poi installa dal repository di questa estensione con hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile} e riavvia il gateway. Altrimenti controlla il log del gateway.",
+    "description": "Runtime interface message browser_control.plugin_store_profile_detail"
+  },
   "runtime_browser_control_reject": {
     "message": "Rifiuta",
     "description": "Runtime interface message browser_control.reject"
