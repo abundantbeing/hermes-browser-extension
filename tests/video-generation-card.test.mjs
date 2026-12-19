@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { parseHTML } from 'linkedom';
 import { artifactActionPlan } from '../extension/lib/artifact-actions.mjs';
-import { videoAspectClass, videoFileName, videoGenerationOutcome, videoReferencesInText } from '../extension/lib/video-generation.mjs';
+import { finishedVideosByReply, videoAspectClass, videoFileName, videoGenerationOutcome, videoReferencesInText } from '../extension/lib/video-generation.mjs';
 
 const source = await readFile(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
 
@@ -22,6 +22,7 @@ function harness({ localUrl = 'blob:panel/local-1', remoteUrl = 'blob:panel/remo
   const [node, other] = document.querySelectorAll('article');
   const log = [];
   const calls = { local: [], remote: [], open: [], openTab: [], save: [], download: [], released: [] };
+  const timers = { intervals: [], cleared: [], timeouts: [] };
   let blobCount = 0;
   const context = vm.createContext({
     document,
@@ -31,6 +32,7 @@ function harness({ localUrl = 'blob:panel/local-1', remoteUrl = 'blob:panel/remo
     videoFileName,
     videoGenerationOutcome,
     videoReferencesInText,
+    finishedVideosByReply,
     imageVisualSeed: (activity) => `seed-${activity.activityId || 'none'}`,
     diffusionVariantForSeed: () => ({ seed: 1, profile: 'test', scan: {} }),
     configureImageVhsLayer: () => {},
@@ -40,8 +42,9 @@ function harness({ localUrl = 'blob:panel/local-1', remoteUrl = 'blob:panel/remo
       start: () => log.push(['start', aspectRatio]),
       stop: () => log.push(['stop', aspectRatio]),
     }),
-    setInterval: () => 1,
-    clearInterval: () => {},
+    setInterval: (fn) => { timers.intervals.push(fn); return timers.intervals.length; },
+    clearInterval: (id) => { if (id) timers.cleared.push(id); },
+    setTimeout: (fn, ms) => { timers.timeouts.push([fn, ms]); return timers.timeouts.length; },
     artifactDashboardContext: { baseUrl: 'http://127.0.0.1:9119', token: 'session-token' },
     resolveArtifactDashboardContext: async () => ({ baseUrl: 'http://127.0.0.1:9119', token: 'session-token' }),
     fetchDashboardFileStreamObjectUrl: async (request) => {
@@ -62,7 +65,7 @@ function harness({ localUrl = 'blob:panel/local-1', remoteUrl = 'blob:panel/remo
     setStatus: () => {},
     scrollMessageStreamToBottom: () => {},
   });
-  vm.runInContext(`${videoCode}\nglobalThis.api = { setVideoGenerationActivity, dropRunningVideoPlaceholders, settleAwaitingVideoCards, renderImageGenPlaceholder };`, context);
+  vm.runInContext(`${videoCode}\nglobalThis.api = { setVideoGenerationActivity, dropRunningVideoPlaceholders, settleAwaitingVideoCards, renderImageGenPlaceholder, fillVideoCardsFromTurnRows, expireAwaitingVideoCards, expireAwaitingVideoCardsLater };`, context);
   const { api } = context;
   const cardsIn = (target) => [...target.querySelectorAll('.message-tool-activity .video-gen-card')];
   return {
@@ -70,6 +73,7 @@ function harness({ localUrl = 'blob:panel/local-1', remoteUrl = 'blob:panel/remo
     other,
     log,
     calls,
+    timers,
     api,
     tool: (activity, target = node) => api.setVideoGenerationActivity(target, { rawName: 'video_generate', ...activity }),
     placeholders: () => [...node.querySelectorAll('.video-gen-placeholder')],
@@ -343,4 +347,91 @@ test('a card that gets a different video lets go of the blob it played before', 
   await settle();
   assert.deepEqual(panel.calls.released, ['blob:panel/local-1-1']);
   assert.equal(card.querySelector('video').src, 'blob:panel/local-1-2');
+});
+
+test('a card still waiting when the turn ends says no video came back after the grace period, and stops moving', () => {
+  const panel = harness();
+  const card = panel.tool({ activityId: 'call-w', status: 'started' });
+  panel.tool({ activityId: 'call-w', status: 'completed' });
+  assert.equal(card.dataset.videoState, 'awaiting');
+  panel.api.expireAwaitingVideoCardsLater(panel.node);
+  assert.equal(panel.timers.timeouts.length, 1);
+  assert.equal(panel.timers.timeouts[0][1], 30000);
+  assert.equal(card.dataset.videoState, 'awaiting', 'nothing changes before the grace period ends');
+  panel.timers.timeouts[0][0]();
+  assert.deepEqual(panel.cards(), [card]);
+  assert.equal(card.dataset.videoState, 'unknown');
+  assert.ok(card.classList.contains('video-gen-card-unknown'));
+  assert.equal(card.querySelector('canvas'), null);
+  assert.equal(card.querySelector('.video-gen-name').textContent, 'No video came back');
+  assert.equal(card.querySelector('.video-gen-error').textContent, 'The turn ended before Hermes sent this video.');
+  assert.equal(card.querySelector('svg').getAttribute('data-icon'), 'circle-info');
+  assert.equal(card.getAttribute('aria-label'), 'No video came back');
+  assert.ok(panel.log.some(([kind]) => kind === 'stop'));
+  assert.ok(panel.timers.cleared.length > 0, 'the elapsed clock is cleared');
+  panel.tool({ activityId: 'call-w', status: 'progress' });
+  assert.equal(card.dataset.videoState, 'unknown', 'a late progress event does not bring the film strip back');
+});
+
+test('a turn with nothing waiting sets no grace timer', () => {
+  const panel = harness();
+  panel.tool({ activityId: 'call-x', status: 'started' });
+  panel.api.expireAwaitingVideoCardsLater(panel.node);
+  assert.equal(panel.timers.timeouts.length, 0);
+});
+
+test('a card that said no video came back still takes the video or the failure history finds later', () => {
+  const panel = harness();
+  const card = panel.tool({ activityId: 'call-y', status: 'started' });
+  panel.tool({ activityId: 'call-y', status: 'completed', result: null });
+  panel.api.expireAwaitingVideoCards(panel.node);
+  assert.equal(card.dataset.videoState, 'unknown');
+  panel.tool({ activityId: 'call-y', status: 'completed', result: '{"success": false, "error": "Quota reached"}' });
+  assert.equal(card.dataset.videoState, 'failed');
+  assert.equal(card.querySelector('.video-gen-error').textContent, 'Quota reached');
+  const other = harness();
+  const late = other.tool({ activityId: 'call-z', status: 'started' });
+  other.tool({ activityId: 'call-z', status: 'completed' });
+  other.api.expireAwaitingVideoCards(other.node);
+  other.tool({ activityId: 'call-z', status: 'completed', result: done(LOCAL) });
+  assert.equal(late.dataset.videoState, 'ready');
+  assert.equal(other.node.dataset.videoCard, 'ready');
+});
+
+const storedTurn = (callId, result) => [
+  { role: 'user', content: 'make a clip' },
+  { role: 'assistant', content: '', tool_calls: [{ id: callId, function: { name: 'video_generate' } }] },
+  { role: 'tool', tool_call_id: callId, content: result },
+  { role: 'assistant', content: 'Here it is.' },
+];
+
+test('stored turn rows fill the waiting card by its call id, then nothing is left waiting', () => {
+  const panel = harness();
+  const card = panel.tool({ activityId: 'call-1', status: 'started' });
+  panel.tool({ activityId: 'call-1', status: 'completed' });
+  panel.api.fillVideoCardsFromTurnRows(panel.node, [{ role: 'user', content: 'older' }, ...storedTurn('call-1', done(LOCAL))]);
+  panel.api.expireAwaitingVideoCards(panel.node);
+  assert.deepEqual(panel.cards(), [card]);
+  assert.equal(card.dataset.videoState, 'ready');
+  assert.equal(card.dataset.videoSource, LOCAL);
+});
+
+test('a stored result under another call id goes to the waiting card instead of a second card', () => {
+  const panel = harness();
+  const card = panel.tool({ activityId: 'live-7', status: 'started' });
+  panel.tool({ activityId: 'live-7', status: 'completed' });
+  panel.api.fillVideoCardsFromTurnRows(panel.node, storedTurn('call-9', done(REMOTE)));
+  assert.deepEqual(panel.cards(), [card]);
+  assert.equal(card.dataset.videoState, 'ready');
+  assert.equal(card.dataset.videoSource, REMOTE);
+});
+
+test('stored rows without the result leave the waiting card to say no video came back', () => {
+  const panel = harness();
+  const card = panel.tool({ activityId: 'call-2', status: 'started' });
+  panel.tool({ activityId: 'call-2', status: 'completed' });
+  panel.api.fillVideoCardsFromTurnRows(panel.node, [{ role: 'user', content: 'make a clip' }, { role: 'assistant', content: 'Working on it.' }]);
+  panel.api.expireAwaitingVideoCards(panel.node);
+  assert.deepEqual(panel.cards(), [card]);
+  assert.equal(card.dataset.videoState, 'unknown');
 });
