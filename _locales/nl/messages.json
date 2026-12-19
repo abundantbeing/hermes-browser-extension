@@ -9319,6 +9319,10 @@
     "message": "Turn on wake word",
     "description": "Runtime interface message wake.turn_on"
   },
+  "runtime_webapp_already_open_title": {
+    "message": "Hermes Web is al geopend",
+    "description": "Runtime interface message webapp.already_open_title"
+  },
   "runtime_webapp_assist_detail": {
     "message": "Open de Hermes Web-app in een nieuw browsertabblad.",
     "description": "Runtime interface message webapp.assist_detail"

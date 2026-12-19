@@ -104,6 +104,7 @@ export default Object.freeze({
   "webapp.open_title": "開啟 Hermes Web",
   "webapp.opened_title": "已開啟 Hermes Web",
   "webapp.chat_not_moved": "它仍停留在另一個聊天上。請從 Hermes Web 的聊天清單開啟此聊天。",
+  "webapp.already_open_title": "Hermes Web 已經開啟",
   "webapp.open_failed": "無法開啟 Hermes Web",
   "webapp.dialog_title": "Hermes Web 無法使用",
   "webapp.dialog_body": "閘道啟用後會提供 Hermes Web。請在執行 Hermes 的電腦上執行這些指令。",

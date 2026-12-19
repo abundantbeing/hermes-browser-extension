@@ -104,6 +104,7 @@ export default Object.freeze({
   "webapp.open_title": "Hermes Web 열기",
   "webapp.opened_title": "Hermes Web을 열었습니다",
   "webapp.chat_not_moved": "다른 채팅에 머물러 있습니다. Hermes Web의 채팅 목록에서 이 채팅을 여세요.",
+  "webapp.already_open_title": "Hermes Web이 이미 열려 있습니다",
   "webapp.open_failed": "Hermes Web을 열 수 없습니다",
   "webapp.dialog_title": "Hermes Web을 사용할 수 없습니다",
   "webapp.dialog_body": "게이트웨이는 켜져 있을 때 Hermes Web을 제공합니다. Hermes가 실행 중인 컴퓨터에서 다음 명령을 실행하세요.",

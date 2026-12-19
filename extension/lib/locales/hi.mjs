@@ -104,6 +104,7 @@ export default Object.freeze({
   "webapp.open_title": "Hermes Web खोलें",
   "webapp.opened_title": "Hermes Web खुल गया",
   "webapp.chat_not_moved": "यह किसी दूसरी चैट पर ही रहा। Hermes Web की चैट सूची से यह चैट खोलें।",
+  "webapp.already_open_title": "Hermes Web पहले से खुला है",
   "webapp.open_failed": "Hermes Web नहीं खुल सका",
   "webapp.dialog_title": "Hermes Web उपलब्ध नहीं है",
   "webapp.dialog_body": "आपका गेटवे चालू होने पर Hermes Web उपलब्ध कराता है। जिस कंप्यूटर पर Hermes चलता है, उस पर ये कमांड चलाएँ।",

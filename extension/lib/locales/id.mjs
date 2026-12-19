@@ -104,6 +104,7 @@ export default Object.freeze({
   "webapp.open_title": "Buka Hermes Web",
   "webapp.opened_title": "Hermes Web terbuka",
   "webapp.chat_not_moved": "Masih menampilkan obrolan lain. Buka obrolan ini dari daftar obrolan di Hermes Web.",
+  "webapp.already_open_title": "Hermes Web sudah terbuka",
   "webapp.open_failed": "Hermes Web tidak dapat dibuka",
   "webapp.dialog_title": "Hermes Web tidak tersedia",
   "webapp.dialog_body": "Gateway Anda menyajikan Hermes Web setelah diaktifkan. Di komputer yang menjalankan Hermes, jalankan perintah berikut.",

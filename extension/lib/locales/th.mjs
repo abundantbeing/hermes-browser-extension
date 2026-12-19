@@ -104,6 +104,7 @@ export default Object.freeze({
   "webapp.open_title": "เปิด Hermes Web",
   "webapp.opened_title": "เปิด Hermes Web แล้ว",
   "webapp.chat_not_moved": "ยังคงแสดงแชตอื่นอยู่ เปิดแชตนี้จากรายการแชตใน Hermes Web",
+  "webapp.already_open_title": "Hermes Web เปิดอยู่แล้ว",
   "webapp.open_failed": "เปิด Hermes Web ไม่ได้",
   "webapp.dialog_title": "ไม่มี Hermes Web ให้ใช้งาน",
   "webapp.dialog_body": "เกตเวย์ของคุณให้บริการ Hermes Web เมื่อเปิดใช้งานแล้ว บนคอมพิวเตอร์ที่รัน Hermes ให้รันคำสั่งเหล่านี้",

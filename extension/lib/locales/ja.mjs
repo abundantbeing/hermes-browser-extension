@@ -104,6 +104,7 @@ export default Object.freeze({
   "webapp.open_title": "Hermes Web を開く",
   "webapp.opened_title": "Hermes Web を開きました",
   "webapp.chat_not_moved": "別のチャットのままです。Hermes Web のチャット一覧からこのチャットを開いてください。",
+  "webapp.already_open_title": "Hermes Web はすでに開いています",
   "webapp.open_failed": "Hermes Web を開けませんでした",
   "webapp.dialog_title": "Hermes Web は利用できません",
   "webapp.dialog_body": "ゲートウェイは、有効にすると Hermes Web を提供します。Hermes が動いているコンピューターで、次のコマンドを実行してください。",

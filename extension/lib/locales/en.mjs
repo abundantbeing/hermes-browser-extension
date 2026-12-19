@@ -104,6 +104,7 @@ export default Object.freeze({
   "webapp.open_title": "Open Hermes Web",
   "webapp.opened_title": "Hermes Web opened",
   "webapp.chat_not_moved": "It stayed on another chat. Open this one from the chat list in Hermes Web.",
+  "webapp.already_open_title": "Hermes Web is already open",
   "webapp.open_failed": "Could not open Hermes Web",
   "webapp.dialog_title": "Hermes Web is not available",
   "webapp.dialog_body": "Your gateway serves Hermes Web once it is turned on. On the computer that runs Hermes, run these commands.",

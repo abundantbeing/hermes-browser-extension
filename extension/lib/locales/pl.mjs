@@ -104,6 +104,7 @@ export default Object.freeze({
   "webapp.open_title": "Otwórz Hermes Web",
   "webapp.opened_title": "Otwarto Hermes Web",
   "webapp.chat_not_moved": "Został na innym czacie. Otwórz ten czat z listy czatów w Hermes Web.",
+  "webapp.already_open_title": "Hermes Web jest już otwarty",
   "webapp.open_failed": "Nie udało się otworzyć Hermes Web",
   "webapp.dialog_title": "Hermes Web jest niedostępny",
   "webapp.dialog_body": "Brama udostępnia Hermes Web po jego włączeniu. Na komputerze, na którym działa Hermes, uruchom te polecenia.",

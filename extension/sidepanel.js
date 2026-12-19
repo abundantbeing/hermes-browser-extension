@@ -5330,7 +5330,7 @@ async function openHermesWeb() {
         duration: 10000,
       });
     } else if (result.status === 'focused' && result.chat === 'not-moved') {
-      showOperationToast({ kind: 'warn', title: t('webapp.opened_title'), detail: t('webapp.chat_not_moved') });
+      showOperationToast({ kind: 'warn', title: t('webapp.already_open_title'), detail: t('webapp.chat_not_moved') });
     } else if (result.status === 'open-failed') {
       showOperationToast({ kind: 'warn', title: t('webapp.open_failed'), detail: result.reason || '' });
     } else if (!['opened', 'focused'].includes(result.status)) {

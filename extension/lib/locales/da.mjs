@@ -104,6 +104,7 @@ export default Object.freeze({
   "webapp.open_title": "Åbn Hermes Web",
   "webapp.opened_title": "Hermes Web er åbnet",
   "webapp.chat_not_moved": "Den blev på en anden chat. Åbn denne fra chatlisten i Hermes Web.",
+  "webapp.already_open_title": "Hermes Web er allerede åben",
   "webapp.open_failed": "Hermes Web kunne ikke åbnes",
   "webapp.dialog_title": "Hermes Web er ikke tilgængelig",
   "webapp.dialog_body": "Din gateway leverer Hermes Web, når det er slået til. Kør disse kommandoer på den computer, hvor Hermes kører.",
