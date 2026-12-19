@@ -1168,6 +1168,7 @@ const INLINE_DRAFT_STORAGE_KEY = 'hermesBrowserInlineDraftRequest';
 const INLINE_SESSION_STATE_KEY = 'hermesBrowserInlineSessionState';
 const CONTEXT_MENU_STORAGE_KEY = 'hermesBrowserContextMenuRequest';
 const OPEN_SESSION_STORAGE_KEY = 'hermesBrowserOpenSessionRequest';
+const COMPOSER_POPOVER_GAP = 8;
 const TASK_STACKS_STORAGE_KEY = 'hermesBrowserTaskStacks';
 // Durable per-room display-only transcript rows (member pass/failure and
 // model change/reset notices) so they survive a room close/reopen.
@@ -34157,8 +34158,6 @@ void initializeUpdateFlow();
 // width, and is capped to the space between the top bar and the card. The card
 // moves when the text area is dragged, so the values are re-measured on open,
 // on resize and on any size change of the card, the top bar or the text area.
-const COMPOSER_POPOVER_GAP = 8;
-
 function positionComposerPopovers() {
   const style = document.documentElement.style;
   const viewportHeight = globalThis.innerHeight || document.documentElement.clientHeight || 0;
