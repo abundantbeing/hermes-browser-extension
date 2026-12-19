@@ -113,8 +113,38 @@ export function containPreviewLinks(host, root = host) {
   });
 }
 
+const FOCUSABLE = 'button:not([disabled]), a[href], area[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), iframe, audio[controls], video[controls], [tabindex]:not([tabindex="-1"])';
+
 function focusables(root) {
-  return [...root.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')].filter((node) => !node.hidden && !node.closest('[hidden]'));
+  const found = [];
+  const walk = (scope) => {
+    for (const node of scope.querySelectorAll('*')) {
+      if (node.matches(FOCUSABLE) && !node.hidden && !node.closest('[hidden]') && node.getAttribute('tabindex') !== '-1') found.push(node);
+      if (node.shadowRoot) walk(node.shadowRoot);
+    }
+  };
+  walk(root);
+  return found;
+}
+
+function deepActiveElement(doc) {
+  let active = doc.activeElement;
+  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+  return active;
+}
+
+function inertBackground(root, doc) {
+  const marked = [];
+  let node = root;
+  while (node?.parentElement && node !== doc.body) {
+    for (const sibling of node.parentElement.children) {
+      if (sibling === node || sibling.hasAttribute('inert')) continue;
+      sibling.setAttribute('inert', '');
+      marked.push(sibling);
+    }
+    node = node.parentElement;
+  }
+  return () => { for (const sibling of marked) sibling.removeAttribute('inert'); };
 }
 
 export function createFilePreview({
@@ -215,6 +245,10 @@ export function createFilePreview({
   root.append(head, body);
 
   let closed = false;
+  let releaseBackground = null;
+  const holdBackground = () => {
+    if (!closed && !releaseBackground && root.isConnected) releaseBackground = inertBackground(root, doc);
+  };
   const onKeydown = (event) => {
     if (closed || !root.isConnected) return;
     if (event.key === 'Escape') {
@@ -228,8 +262,8 @@ export function createFilePreview({
     if (!items.length) return;
     const first = items[0];
     const last = items[items.length - 1];
-    const active = doc.activeElement;
-    if (!active || !root.contains(active)) {
+    const active = deepActiveElement(doc);
+    if (!active || !root.contains(doc.activeElement)) {
       event.preventDefault();
       (event.shiftKey ? last : first).focus();
     } else if (event.shiftKey && active === first) {
@@ -245,6 +279,8 @@ export function createFilePreview({
     closed = true;
     doc.removeEventListener('keydown', onKeydown, true);
     root.remove();
+    releaseBackground?.();
+    releaseBackground = null;
     for (const url of objectUrls) {
       try { revokeObjectUrl(url); } catch { continue; }
     }
@@ -374,6 +410,9 @@ export function createFilePreview({
     element: root,
     ready,
     close: closePreview,
-    focus() { close.focus({ preventScroll: true }); },
+    focus() {
+      holdBackground();
+      close.focus({ preventScroll: true });
+    },
   };
 }
