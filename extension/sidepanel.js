@@ -23136,6 +23136,10 @@ function setVideoGenerationActivity(node, activity) {
   return card;
 }
 
+function hasAwaitingVideoCards(node) {
+  return videoGenerationCards(node).some((card) => card.dataset.videoState === 'awaiting');
+}
+
 function settleAwaitingVideoCards(node, text = '') {
   const waiting = videoGenerationCards(node).filter((card) => card.dataset.videoState === 'awaiting');
   if (!waiting.length) return;
@@ -24235,13 +24239,16 @@ function renderMessageReasoning(node, text = '', { live = false } = {}) {
 // The REST stream carries the notes a model writes beside its tool calls, but
 // never its reasoning, which Hermes stores with the turn's rows. Once the reply
 // is in, the newest history page is read once and the turn's stored reasoning
-// is shown on the reply and kept with it. Best effort: nothing else changes.
+// is shown on the reply and kept with it. A video card still waiting for its
+// result takes it from the same rows. Best effort: nothing else changes.
 async function showStoredTurnReasoning({ sessionId, reply, node }) {
   try {
     const { messages: rows } = await fetchSessionMessagesQuietly(sessionId, { transport: 'rest' });
     if (String(settings.sessionId || '').trim() !== sessionId || !node?.isConnected || !reply) return;
     const turnStart = rows.findLastIndex((row) => row?.role === 'user');
-    const summaries = storedTurnSummaries(turnStart >= 0 ? rows.slice(turnStart) : rows);
+    const turnRows = turnStart >= 0 ? rows.slice(turnStart) : rows;
+    for (const videos of finishedVideosByReply(turnRows).values()) for (const video of videos) setVideoGenerationActivity(node, video);
+    const summaries = storedTurnSummaries(turnRows);
     const [[lastReply, summary] = []] = [...summaries];
     const sameReply = String(lastReply?.content || '').trim() === String(reply.content || '').trim();
     if (!sameReply || !summary?.reasoning || reply.reasoning) return;
@@ -30260,7 +30267,7 @@ ${streamError.message}`);
       const turnReasoning = streamView.reasoningText;
       messages.push({ role: 'assistant', content: finalAnswerForStorage, ts: Date.now(), responseStyle: assistantStyle, ...(turnReasoning ? { reasoning: turnReasoning } : {}) });
       await trimAndSaveMessages();
-      if (!dashboardTransport && !turnReasoning) {
+      if (!dashboardTransport && (!turnReasoning || hasAwaitingVideoCards(streamView.node))) {
         void showStoredTurnReasoning({ sessionId: runSessionId, reply: messages.at(-1), node: streamView.node });
       }
     }
