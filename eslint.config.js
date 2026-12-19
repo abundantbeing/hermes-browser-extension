@@ -73,6 +73,7 @@ export default [
       'no-var': 'error',
       'prefer-const': 'error',
       'prefer-template': 'error',
+      'template-curly-spacing': ['warn', 'never'],
       'no-throw-literal': 'warn',
       'prefer-object-spread': 'warn',
     },
