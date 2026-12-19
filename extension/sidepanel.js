@@ -31241,7 +31241,11 @@ async function openPickedAgent(mode) {
   if (!selection.active) {
     const record = agentPickRecord({ connectionId: selection.connectionId, profileName, mode });
     try { globalThis.sessionStorage?.setItem(AGENT_PICK_STORAGE_KEY, JSON.stringify(record)); } catch { /* the switch still happens */ }
-    await updateSavedConnection('select', { id: selection.connectionId });
+    const switched = await updateSavedConnection('select', { id: selection.connectionId });
+    if (!switched) {
+      try { globalThis.sessionStorage?.removeItem(AGENT_PICK_STORAGE_KEY); } catch { /* nothing waits */ }
+      setStatus('warn', t('agent_menu.switch_failed'), t('agent_menu.switch_failed_detail', { name: selection.agent.displayName }), { translateTitle: false, translateDetail: false });
+    }
     return;
   }
   try {
