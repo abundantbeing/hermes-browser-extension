@@ -51,7 +51,7 @@ html[data-hermes-mode="light"][data-backdrop-source="upload"] .shell::before { o
   -webkit-mask: none;
   mask: none;
   background: var(--backdrop-thumb) center / cover no-repeat;
-  opacity: 0.4;
+  opacity: 0.55;
 }
 .backdrop-preview-art[hidden] { display: none; }
 .backdrop-preview-dither {
@@ -156,6 +156,7 @@ html[data-hermes-mode="light"][data-backdrop-source="upload"] .shell::before { o
   color: var(--hermes-ink);
 }
 .backdrop-art-thumb svg { width: 20px; height: 20px; }
+.backdrop-art-choice strong { white-space: normal; overflow-wrap: anywhere; line-height: 1.15; }
 .backdrop-art-ink::before {
   content: "";
   position: absolute;
@@ -165,8 +166,8 @@ html[data-hermes-mode="light"][data-backdrop-source="upload"] .shell::before { o
   mask: var(--backdrop-thumb) center / cover no-repeat;
   opacity: 0.85;
 }
-.backdrop-art-upload-thumb { background: var(--backdrop-thumb, none) center / cover no-repeat, rgba(var(--hermes-ink-rgb), 0.06); }
-.backdrop-art-upload .backdrop-art-thumb { border: 1px dashed rgba(var(--hermes-ink-rgb), 0.4); background: transparent; }
+.backdrop-setting .backdrop-art-upload-thumb { background: var(--backdrop-thumb, none) center / cover no-repeat, rgba(var(--hermes-ink-rgb), 0.06); }
+.backdrop-setting .backdrop-art-upload .backdrop-art-thumb { border: 1px dashed rgba(var(--hermes-ink-rgb), 0.4); background: transparent; }
 .backdrop-art-remove {
   position: absolute;
   top: 6px;
@@ -222,3 +223,4 @@ html[data-panel-style="new"] .backdrop-style-canvas { border-radius: 5px; }
   .backdrop-style-choice { transition: none; }
 }
 .backdrop-setting .backdrop-art-cell { display: grid; margin: 0; }
+.backdrop-setting .backdrop-motion-choices span { margin: 0; color: inherit; font-size: inherit; }
