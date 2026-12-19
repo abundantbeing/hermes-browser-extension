@@ -340,6 +340,9 @@ import { buildContextUsageView, resolveContextOccupancy } from './lib/context-us
 import { liveStateBadge, mergeLiveSignals } from './lib/session-live-state.mjs';
 import { createProjectsController } from './lib/projects-controller.mjs';
 import { renderProjectsPanel } from './lib/projects-panel.mjs';
+import { createHistorySheet } from './lib/history-sheet.mjs';
+import { chatContextFor, renderChatContextHeader } from './lib/chat-context-header.mjs';
+import { gatewayLabel } from './lib/agent-menu.mjs';
 import { SESSION_MENU_TABS, SESSION_MENU_TAB_KEY, normalizeSessionMenuTab } from './lib/projects-view.mjs';
 import { friendlyModelName } from './lib/model-friendly-name.mjs';
 import { classicThinkingFace, createToolCallGroup, updateToolCallGroup, groupToolHistoryMessages, mergeToolCallActivity, setToolCallGroupTime } from './lib/tool-call-group.mjs';
@@ -1128,6 +1131,7 @@ const yoloModePanel = createYoloModePanel({
   translate: (key) => t(key),
 });
 subscribeLocale(() => yoloModePanel?.render());
+subscribeLocale(() => renderHistorySheetIfOpen());
 const dashboardFetch = createBackgroundLoopbackFetch({
   sendMessage: (message) => browserApi.runtime.sendMessage(message),
   fetchFn: globalThis.fetch?.bind(globalThis),
@@ -1299,6 +1303,9 @@ const els = {
   botModeLoadingAgentSubtitle: $('#botModeLoadingAgentSubtitle'),
   botModeRoster: $('#botModeRoster'),
   botModeGroupList: $('#botModeGroupList'),
+  historyButton: $('#historyButton'),
+  historySheet: $('#historySheet'),
+  chatContextHeader: $('#chatContextHeader'),
   botModeViewAgents: $('#botModeViewAgents'),
   botModeViewGroups: $('#botModeViewGroups'),
   botModeStatus: $('#botModeStatus'),
@@ -14279,6 +14286,7 @@ function renderBotModeRoster(query = '') {
   }
   if (els.botModeStatus) els.botModeStatus.textContent = `${botModeRoster.length} agent${botModeRoster.length === 1 ? '' : 's'} · current connected Hermes instance`;
   syncBotModeFooterState();
+  renderHistorySheetIfOpen();
 }
 
 // Bot Mode → Group Chats: dedicated roster for synced group projections.
@@ -14387,6 +14395,7 @@ function renderBotModeGroupChats(query = '') {
     empty.textContent = botModeGroupChats.length ? 'No group chats match this search.' : 'No group chats synced yet.';
     host.append(empty);
   }
+  renderHistorySheetIfOpen();
 }
 
 // View switch for the deck: 'agents' shows the verified agent roster, 'groups'
@@ -14406,6 +14415,156 @@ function setBotModeView(view = 'agents') {
   if (groupsActive) renderBotModeGroupChats(els.botModeSearch?.value);
   else renderBotModeRoster(els.botModeSearch?.value);
   syncBotModeFooterState();
+}
+
+let historySheet = null;
+
+function historyAgentProfile() {
+  return String(isBotModeEngaged() && settings.botModeSelectedProfile ? settings.botModeSelectedProfile : settings.activeProfile || 'default');
+}
+
+function historyMemberName(name) {
+  const row = botModeRoster.find((entry) => entry.profileName === name);
+  return row ? botProfileDisplayName(row) : name;
+}
+
+function historyConnectionName() {
+  const id = agentMenuActiveConnectionId();
+  const entry = agentMenuConnections().find((item) => item.id === id);
+  return entry ? gatewayLabel(entry) : gatewayLabel({ connection: { gatewayUrl: settings.gatewayUrl } });
+}
+
+function historySheetData() {
+  const profileName = historyAgentProfile();
+  const row = botModeRoster.find((entry) => entry.profileName === profileName) || null;
+  const loadedIds = new Set(availableSessions.map((item) => item.id));
+  const sessions = [...availableSessions, ...liveDiscoveredSessions.filter((item) => !loadedIds.has(item.id))];
+  const botChatId = String(row?.canonical?.durableId || '');
+  const botChat = row ? {
+    profileName,
+    agentName: botProfileDisplayName(row),
+    sessionId: botChatId,
+    title: BOT_CHAT_TITLE,
+    preview: row.canonical?.preview || row.preview || '',
+    startedAt: row.canonical?.startedAt || 0,
+    lastActive: row.canonical?.lastActive || row.lastActive || 0,
+    current: Boolean(botChatId) && isBotModeEngaged() && !activeGroupProjection && String(settings.sessionId || '') === botChatId,
+  } : null;
+  return {
+    agentName: row ? botProfileDisplayName(row) : historyMemberName(profileName),
+    connectionName: historyConnectionName(),
+    sessions: botChat ? sessions.filter((item) => String(item.title || '') !== BOT_CHAT_TITLE) : sessions,
+    botChat,
+    rooms: botModeGroupChats,
+    memberName: historyMemberName,
+    currentSessionId: activeGroupProjection ? '' : String(settings.sessionId || ''),
+    activeRoomId: activeGroupProjection?.id || '',
+  };
+}
+
+let activeProjectChat = null;
+
+function rememberProjectChat(sessionId, name, path = '') {
+  const id = String(sessionId || '').trim();
+  activeProjectChat = id && String(name || '').trim() ? { sessionId: id, name: String(name).trim(), path: String(path || '') } : null;
+  renderChatContextHeaderNow();
+}
+
+function openProjectsFromChatHeader() {
+  closeFloatingPanels();
+  els.sessionMenu.hidden = false;
+  els.sessionMenuButton.setAttribute('aria-expanded', 'true');
+  setSessionMenuTab(SESSION_MENU_TABS.projects);
+}
+
+function renderChatContextHeaderNow() {
+  if (!els.chatContextHeader) return;
+  const context = chatContextFor({
+    room: activeGroupProjection,
+    projectChat: activeProjectChat,
+    sessionId: activeGroupProjection ? '' : settings.sessionId,
+  });
+  renderChatContextHeader(els.chatContextHeader, context, {
+    t,
+    memberName: historyMemberName,
+    renderFace: renderHistoryFace,
+    onRoom: (event) => {
+      event.stopPropagation();
+      toggleRoomPopover();
+    },
+    onProject: (event) => {
+      event.stopPropagation();
+      openProjectsFromChatHeader();
+    },
+  });
+}
+
+function renderHistoryFace(container, profileName, displayName) {
+  const row = botModeRoster.find((entry) => entry.profileName === profileName) || null;
+  appendBotModeAvatar(container, displayName || profileName, profileName, row?.avatar || null);
+  if (row?.hasAvatar && !remoteAvatarImageOf(row.avatar)) void hydrateBotModeRemoteAvatar(row, container);
+}
+
+function getHistorySheet() {
+  if (!historySheet && els.historySheet) {
+    historySheet = createHistorySheet({
+      container: els.historySheet,
+      t,
+      getLocale,
+      renderFace: renderHistoryFace,
+      onClose: () => closeHistorySheet({ restoreFocus: true }),
+      openSession: (session) => { void openSessionFromHistory(session); },
+      openBotChat: (botChat) => { void openBotChatFromHistory(botChat); },
+      openRoom: (room) => {
+        closeHistorySheet();
+        void openBotGroupChat(room);
+      },
+      newGroup: () => {
+        closeHistorySheet();
+        openNewGroupModal();
+      },
+    });
+  }
+  return historySheet;
+}
+
+function renderHistorySheetIfOpen() {
+  if (!els.historySheet || els.historySheet.hidden || !historySheet) return;
+  historySheet.render(historySheetData());
+}
+
+function openHistorySheet({ tab = '' } = {}) {
+  const sheet = getHistorySheet();
+  if (!sheet) return;
+  closeFloatingPanels();
+  if (tab) sheet.setTab(tab);
+  els.historySheet.hidden = false;
+  els.historyButton?.setAttribute('aria-expanded', 'true');
+  sheet.render(historySheetData());
+  sheet.focusSearch();
+  if (!botModeRoster.length) void loadProfiles({ quiet: true, allowDashboardTrust: true });
+  void loadSessions({ quiet: true }).then(renderHistorySheetIfOpen, () => undefined);
+}
+
+function closeHistorySheet({ restoreFocus = false } = {}) {
+  if (!els.historySheet || els.historySheet.hidden) return;
+  els.historySheet.hidden = true;
+  els.historyButton?.setAttribute('aria-expanded', 'false');
+  if (restoreFocus) els.historyButton?.focus();
+}
+
+async function openSessionFromHistory(session) {
+  const profileName = historyAgentProfile();
+  closeHistorySheet();
+  if (isBotModeEngaged() && !(await leaveBotModeForRegularSession())) return false;
+  return openHermesSession({ ...session, profile: session.profile || profileName });
+}
+
+async function openBotChatFromHistory(botChat) {
+  closeHistorySheet();
+  const row = botModeRoster.find((entry) => entry.profileName === botChat?.profileName);
+  if (!row) return false;
+  return openBotProfile(row);
 }
 
 function groupRuntimeMembers(row = activeGroupProjection) {
@@ -19404,6 +19563,7 @@ function sessionDisplayName(session = {}) {
 function updateSessionLabel() {
   promptController.refresh();
   renderGatewayQueue();
+  renderChatContextHeaderNow();
   if (activeGroupProjection) {
     const label = `${activeGroupProjection.displayName} · Group Chat`;
     els.currentSessionName.textContent = label;
@@ -19842,6 +20002,8 @@ function getProjectsController() {
 
 function openProjectSessionFromDrawer(row) {
   const known = availableSessions.find((item) => item.id === row.id);
+  const project = projectsController?.state?.project;
+  rememberProjectChat(row.id, project?.name || '', project?.node?.path || project?.row?.path || '');
   return openHermesSession(known || {
     id: row.id,
     title: row.title,
@@ -19881,6 +20043,7 @@ async function createSessionInProjectFolder({ cwd, projectName, idea = '' }) {
   }
   els.sessionMenu.hidden = true;
   els.sessionMenuButton.setAttribute('aria-expanded', 'false');
+  rememberProjectChat(settings.sessionId, projectName, cwd);
   const ideaText = String(idea || '').trim();
   if (ideaText) {
     // The idea written in Create project: the gateway has no file-write call this panel can reach, so the message that
@@ -31378,6 +31541,7 @@ function closeFloatingPanels() {
   els.contextPopover.hidden = true;
   els.contextBarButton.setAttribute('aria-expanded', 'false');
   els.botModeThreadsButton?.setAttribute('aria-expanded', 'false');
+  closeHistorySheet();
 }
 
 function openBotModeLeaveDialog() {
@@ -31501,6 +31665,17 @@ function bindEvents() {
       setBotModeView(botModeView);
       els.botModeSearch?.focus();
     }
+  });
+  els.historyButton?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    if (els.historySheet && !els.historySheet.hidden) closeHistorySheet();
+    else openHistorySheet();
+  });
+  els.historySheet?.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    closeHistorySheet({ restoreFocus: true });
   });
   els.botModeViewAgents?.addEventListener('click', () => setBotModeView('agents'));
   els.botModeViewGroups?.addEventListener('click', () => setBotModeView('groups'));

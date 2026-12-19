@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="lib/adaptive-ui.css" />
     <link rel="stylesheet" href="lib/panel-layout.css" />
     <link rel="stylesheet" href="lib/new-look.css" />
+    <link rel="stylesheet" href="lib/new-look-bot-mode.css" />
   </head>
   <body>
     <span id="testConnectionAnnouncement" class="sr-only" role="status" aria-live="polite"></span>
@@ -38,6 +39,9 @@
         </button>
         <button id="botModeButton" class="settings-button icon-button bot-mode-button" type="button" data-i18n-title="bot_mode.open_title" data-i18n-aria-label="bot_mode.open_title" aria-label="Open Bot Mode" title="Open Bot Mode" aria-expanded="false" hidden>
           <svg class="bot-mode-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="avatar-circle"><path d="M6 2h12v2H6zm0 18h12v2H6zM2 6h2v12H2zm18 0h2v12h-2zM6 18h2v2H6zm10 0h2v2h-2zm2-14h2v2h-2zM4 4h2v2H4zm0 14h2v2H4zm14 0h2v2h-2zM8 16h8v2H8zm2-4h4v2h-4zM8 8h2v4H8zm2-2h4v2h-4zm4 2h2v4h-2z"/></svg><span class="sr-only" data-i18n="bot_mode.title">Bot Mode</span>
+        </button>
+        <button id="historyButton" class="settings-button icon-button history-button" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="historySheet" title="Chats and group chats" aria-label="Chats and group chats" data-i18n-title="history.open" data-i18n-aria-label="history.open">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="history"><path d="M8 0h10v2h-10zM6 2h2v2h-2zM18 2h2v2h-2zM0 4h2v2h-2zM4 4h2v2h-2zM20 4h2v2h-2zM0 6h4v2h-4zM12 6h2v2h-2zM22 6h2v2h-2zM0 8h6v2h-6zM12 8h2v2h-2zM22 8h2v2h-2zM12 10h2v2h-2zM22 10h2v2h-2zM0 12h2v2h-2zM12 12h6v2h-6zM22 12h2v2h-2zM0 14h2v2h-2zM22 14h2v2h-2zM2 16h2v2h-2zM20 16h2v2h-2zM4 18h2v2h-2zM18 18h2v2h-2zM6 20h12v2h-12z"/></svg>
         </button>
         <button id="openFullViewButton" class="settings-button icon-button" type="button" title="Open Hermes Web" aria-label="Hermes Web" data-i18n-title="webapp.open_title" data-i18n-aria-label="ui.hermes.web">
           <svg class="web-view-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="globe"><path d="M6 2h12v2H6zm0 18h12v2H6zM4 4h2v2H4zm5 0h2v2H9zm0 14h2v2H9zm4 0h2v2h-2zM7 6h2v12H7zm8 0h2v12h-2zm-2-2h2v2h-2zm7 0h-2v2h2zM2 6h2v12H2zm20 0h-2v12h2zM4 18h2v2H4zm16 0h-2v2h2z"/><path d="M3 11h18v2H3z"/></svg>
@@ -75,6 +79,8 @@
           <button id="refreshProjectsButton" class="secondary" type="button" data-i18n="projects.refresh">Refresh Projects</button>
         </footer>
       </section>
+
+      <section id="historySheet" class="history-sheet" role="dialog" aria-label="Chats and group chats" data-i18n-aria-label="history.open" hidden></section>
 
       <section id="botModePanel" class="bot-mode-panel" role="dialog" data-i18n-aria-label="bot_mode.dialog_label" aria-label="Bot Mode" hidden>
         <header class="bot-mode-head">
@@ -405,6 +411,7 @@
 
         <section id="onboardingFlow" class="onboarding" role="dialog" aria-modal="true" aria-label="Set up Hermes" data-i18n-aria-label="onboarding.aria" hidden></section>
 
+        <div id="chatContextHeader" class="chat-context-header" hidden></div>
         <!-- A Bot Chat Hermes moved aside keeps the bot's earlier messages (lib/bot-chat-delivery.mjs movedAsideBotChat). -->
         <details id="botChatEarlier" class="bot-chat-earlier" hidden>
           <summary id="botChatEarlierSummary"></summary>
