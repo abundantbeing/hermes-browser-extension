@@ -2,8 +2,6 @@ import { sanitizeToolPreview } from './common.mjs';
 import { isReasoningPseudoTool } from './turn-activity.mjs';
 import { pixelGlyph } from './message-glyphs.mjs';
 
-const DONE = ['completed', 'failed', 'done', 'error'];
-
 function glyphSpan(document, name, className) {
   const span = document.createElement('span');
   span.className = className;
