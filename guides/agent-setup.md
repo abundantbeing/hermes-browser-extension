@@ -119,14 +119,16 @@ There is no Chrome Web Store listing. Chromium browsers load the extension unpac
 tag=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/abundantbeing/hermes-browser-extension/releases/latest)
 tag=${tag##*/}
 base=https://github.com/abundantbeing/hermes-browser-extension/releases/download/$tag
-mkdir -p ~/Downloads/hermes-browser-extension-$tag && cd ~/Downloads/hermes-browser-extension-$tag
-curl -fsSLO "$base/hermes-browser-extension-$tag-chromium.tar.gz"
-curl -fsSLO "$base/SHA256SUMS-$tag.txt"
-sha256sum --ignore-missing -c "SHA256SUMS-$tag.txt"
-mkdir -p ~/hermes-browser-extension && tar -xzf "hermes-browser-extension-$tag-chromium.tar.gz" -C ~/hermes-browser-extension
+mkdir -p ~/Downloads/hermes-browser-extension-$tag && cd ~/Downloads/hermes-browser-extension-$tag &&
+  curl -fsSLO "$base/hermes-browser-extension-$tag-chromium.tar.gz" &&
+  curl -fsSLO "$base/SHA256SUMS-$tag.txt" &&
+  sha256sum --ignore-missing -c "SHA256SUMS-$tag.txt" &&
+  mkdir -p ~/hermes-browser-extension &&
+  tar -xzf "hermes-browser-extension-$tag-chromium.tar.gz" -C ~/hermes-browser-extension
 ```
 
-- On macOS, use `shasum -a 256 --ignore-missing -c` in place of `sha256sum --ignore-missing -c`. Stop if the check does not print `OK`.
+- On macOS, use `shasum -a 256 --ignore-missing -c` in place of `sha256sum --ignore-missing -c`.
+- The commands are chained, so a failed download or a checksum that does not print `OK` stops the block before anything is extracted.
 - Keep `~/hermes-browser-extension` where it is: Chrome derives an unpacked extension's id, and so its origin, from the folder's path.
 - To update later, extract the next release into the same folder and click **Reload** on the extension's card.
 
