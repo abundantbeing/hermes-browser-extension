@@ -604,7 +604,12 @@ export default Object.freeze({
   "video.phase_frames": "KARELER",
   "video.phase_encoding": "KODLAMA",
   "video.generated": "Oluşturulan video",
-  "video.open": "Videoyu aç",
+  "video.open_tab": "Yeni sekmede aç",
+  "video.save": "Videoyu kaydet",
+  "video.local_source": "Bu bilgisayarda",
+  "video.failed": "Video oluşturulamadı",
+  "video.failed_detail": "Hermes bu videoyu oluşturamadı.",
+  "video.cannot_play": "Bu video burada oynatılamıyor. İzlemek için yeni bir sekmede açın.",
   "items.count": {
     "one": "{count} öğe",
     "other": "{count} öğe"

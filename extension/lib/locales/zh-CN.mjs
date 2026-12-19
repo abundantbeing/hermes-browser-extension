@@ -581,7 +581,12 @@ export default Object.freeze({
   "video.phase_frames": "帧",
   "video.phase_encoding": "编码",
   "video.generated": "生成的视频",
-  "video.open": "打开视频",
+  "video.open_tab": "在新标签页中打开",
+  "video.save": "保存视频",
+  "video.local_source": "在此电脑上",
+  "video.failed": "视频生成失败",
+  "video.failed_detail": "Hermes 无法生成此视频。",
+  "video.cannot_play": "此视频无法在这里播放。请在新标签页中打开观看。",
   "items.count": Object.freeze({
     "other": "{count} 项",
   }),

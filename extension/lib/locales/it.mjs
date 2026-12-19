@@ -604,7 +604,12 @@ export default Object.freeze({
   "video.phase_frames": "FOTOGRAMMI",
   "video.phase_encoding": "CODIFICA",
   "video.generated": "Video generato",
-  "video.open": "Apri video",
+  "video.open_tab": "Apri in una nuova scheda",
+  "video.save": "Salva video",
+  "video.local_source": "Su questo computer",
+  "video.failed": "Generazione del video non riuscita",
+  "video.failed_detail": "Hermes non è riuscito a creare questo video.",
+  "video.cannot_play": "Questo video non può essere riprodotto qui. Aprilo in una nuova scheda per guardarlo.",
   "items.count": {
     "one": "Articolo {count}",
     "other": "Articoli {count}"

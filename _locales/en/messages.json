@@ -9263,6 +9263,18 @@
     "message": "No local checkout of the repository on this machine?",
     "description": "Runtime interface message update.no_local_checkout"
   },
+  "runtime_video_cannot_play": {
+    "message": "This video cannot play here. Open it in a new tab to watch it.",
+    "description": "Runtime interface message video.cannot_play"
+  },
+  "runtime_video_failed": {
+    "message": "Video generation failed",
+    "description": "Runtime interface message video.failed"
+  },
+  "runtime_video_failed_detail": {
+    "message": "Hermes could not make this video.",
+    "description": "Runtime interface message video.failed_detail"
+  },
   "runtime_video_generated": {
     "message": "Generated video",
     "description": "Runtime interface message video.generated"
@@ -9271,9 +9283,13 @@
     "message": "Hermes is generating a video",
     "description": "Runtime interface message video.generating"
   },
-  "runtime_video_open": {
-    "message": "Open video",
-    "description": "Runtime interface message video.open"
+  "runtime_video_local_source": {
+    "message": "On this computer",
+    "description": "Runtime interface message video.local_source"
+  },
+  "runtime_video_open_tab": {
+    "message": "Open in new tab",
+    "description": "Runtime interface message video.open_tab"
   },
   "runtime_video_phase_encoding": {
     "message": "ENCODING",
@@ -9290,6 +9306,10 @@
   "runtime_video_phase_storyboard": {
     "message": "STORYBOARD",
     "description": "Runtime interface message video.phase_storyboard"
+  },
+  "runtime_video_save": {
+    "message": "Save video",
+    "description": "Runtime interface message video.save"
   },
   "runtime_video_synthesis": {
     "message": "Hermes video synthesis",

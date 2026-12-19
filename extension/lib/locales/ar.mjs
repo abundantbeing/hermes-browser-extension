@@ -604,7 +604,12 @@ export default Object.freeze({
   "video.phase_frames": "الإطارات",
   "video.phase_encoding": "الترميز",
   "video.generated": "فيديو مُنشأ",
-  "video.open": "فتح الفيديو",
+  "video.open_tab": "فتح في علامة تبويب جديدة",
+  "video.save": "حفظ الفيديو",
+  "video.local_source": "على هذا الكمبيوتر",
+  "video.failed": "فشل إنشاء الفيديو",
+  "video.failed_detail": "تعذّر على Hermes إنشاء هذا الفيديو.",
+  "video.cannot_play": "لا يمكن تشغيل هذا الفيديو هنا. افتحه في علامة تبويب جديدة لمشاهدته.",
   "items.count": {
     "one": "{count} عنصر",
     "other": "{count} عناصر"

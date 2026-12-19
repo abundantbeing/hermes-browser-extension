@@ -9263,6 +9263,18 @@
     "message": "Нет локальной копии репозитория на этой машине?",
     "description": "Runtime interface message update.no_local_checkout"
   },
+  "runtime_video_cannot_play": {
+    "message": "Это видео нельзя воспроизвести здесь. Откройте его в новой вкладке, чтобы посмотреть.",
+    "description": "Runtime interface message video.cannot_play"
+  },
+  "runtime_video_failed": {
+    "message": "Не удалось создать видео",
+    "description": "Runtime interface message video.failed"
+  },
+  "runtime_video_failed_detail": {
+    "message": "Hermes не смог создать это видео.",
+    "description": "Runtime interface message video.failed_detail"
+  },
   "runtime_video_generated": {
     "message": "Созданное видео",
     "description": "Runtime interface message video.generated"
@@ -9271,9 +9283,13 @@
     "message": "Hermes создаёт видео",
     "description": "Runtime interface message video.generating"
   },
-  "runtime_video_open": {
-    "message": "Открыть видео",
-    "description": "Runtime interface message video.open"
+  "runtime_video_local_source": {
+    "message": "На этом компьютере",
+    "description": "Runtime interface message video.local_source"
+  },
+  "runtime_video_open_tab": {
+    "message": "Открыть в новой вкладке",
+    "description": "Runtime interface message video.open_tab"
   },
   "runtime_video_phase_encoding": {
     "message": "КОДИРОВАНИЕ",
@@ -9290,6 +9306,10 @@
   "runtime_video_phase_storyboard": {
     "message": "РАСКАДРОВКА",
     "description": "Runtime interface message video.phase_storyboard"
+  },
+  "runtime_video_save": {
+    "message": "Сохранить видео",
+    "description": "Runtime interface message video.save"
   },
   "runtime_video_synthesis": {
     "message": "Синтез видео Hermes",

@@ -9263,6 +9263,18 @@
     "message": "Ingen lokal klon af repositoryet på denne maskine?",
     "description": "Runtime interface message update.no_local_checkout"
   },
+  "runtime_video_cannot_play": {
+    "message": "Videoen kan ikke afspilles her. Åbn den i en ny fane for at se den.",
+    "description": "Runtime interface message video.cannot_play"
+  },
+  "runtime_video_failed": {
+    "message": "Videoen kunne ikke laves",
+    "description": "Runtime interface message video.failed"
+  },
+  "runtime_video_failed_detail": {
+    "message": "Hermes kunne ikke lave denne video.",
+    "description": "Runtime interface message video.failed_detail"
+  },
   "runtime_video_generated": {
     "message": "Genereret video",
     "description": "Runtime interface message video.generated"
@@ -9271,9 +9283,13 @@
     "message": "Hermes laver en video",
     "description": "Runtime interface message video.generating"
   },
-  "runtime_video_open": {
-    "message": "Åbn video",
-    "description": "Runtime interface message video.open"
+  "runtime_video_local_source": {
+    "message": "På denne computer",
+    "description": "Runtime interface message video.local_source"
+  },
+  "runtime_video_open_tab": {
+    "message": "Åbn i ny fane",
+    "description": "Runtime interface message video.open_tab"
   },
   "runtime_video_phase_encoding": {
     "message": "KODNING",
@@ -9290,6 +9306,10 @@
   "runtime_video_phase_storyboard": {
     "message": "STORYBOARD",
     "description": "Runtime interface message video.phase_storyboard"
+  },
+  "runtime_video_save": {
+    "message": "Gem video",
+    "description": "Runtime interface message video.save"
   },
   "runtime_video_synthesis": {
     "message": "Hermes videosyntese",

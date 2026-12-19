@@ -9263,6 +9263,18 @@
     "message": "इस मशीन पर रिपॉज़िटरी का स्थानीय चेकआउट नहीं है?",
     "description": "Runtime interface message update.no_local_checkout"
   },
+  "runtime_video_cannot_play": {
+    "message": "यह वीडियो यहाँ नहीं चल सकता। देखने के लिए इसे नए टैब में खोलें।",
+    "description": "Runtime interface message video.cannot_play"
+  },
+  "runtime_video_failed": {
+    "message": "वीडियो नहीं बन सका",
+    "description": "Runtime interface message video.failed"
+  },
+  "runtime_video_failed_detail": {
+    "message": "Hermes यह वीडियो नहीं बना सका।",
+    "description": "Runtime interface message video.failed_detail"
+  },
   "runtime_video_generated": {
     "message": "बनाया गया वीडियो",
     "description": "Runtime interface message video.generated"
@@ -9271,9 +9283,13 @@
     "message": "Hermes वीडियो बना रहा है",
     "description": "Runtime interface message video.generating"
   },
-  "runtime_video_open": {
-    "message": "वीडियो खोलें",
-    "description": "Runtime interface message video.open"
+  "runtime_video_local_source": {
+    "message": "इस कंप्यूटर पर",
+    "description": "Runtime interface message video.local_source"
+  },
+  "runtime_video_open_tab": {
+    "message": "नए टैब में खोलें",
+    "description": "Runtime interface message video.open_tab"
   },
   "runtime_video_phase_encoding": {
     "message": "एन्कोडिंग",
@@ -9290,6 +9306,10 @@
   "runtime_video_phase_storyboard": {
     "message": "स्टोरीबोर्ड",
     "description": "Runtime interface message video.phase_storyboard"
+  },
+  "runtime_video_save": {
+    "message": "वीडियो सहेजें",
+    "description": "Runtime interface message video.save"
   },
   "runtime_video_synthesis": {
     "message": "Hermes वीडियो संश्लेषण",

@@ -9263,6 +9263,18 @@
     "message": "لا يوجد نسخ محلي للمستودع على هذا الجهاز؟",
     "description": "Runtime interface message update.no_local_checkout"
   },
+  "runtime_video_cannot_play": {
+    "message": "لا يمكن تشغيل هذا الفيديو هنا. افتحه في علامة تبويب جديدة لمشاهدته.",
+    "description": "Runtime interface message video.cannot_play"
+  },
+  "runtime_video_failed": {
+    "message": "فشل إنشاء الفيديو",
+    "description": "Runtime interface message video.failed"
+  },
+  "runtime_video_failed_detail": {
+    "message": "تعذّر على Hermes إنشاء هذا الفيديو.",
+    "description": "Runtime interface message video.failed_detail"
+  },
   "runtime_video_generated": {
     "message": "فيديو مُنشأ",
     "description": "Runtime interface message video.generated"
@@ -9271,9 +9283,13 @@
     "message": "يُنشئ Hermes مقطع فيديو",
     "description": "Runtime interface message video.generating"
   },
-  "runtime_video_open": {
-    "message": "فتح الفيديو",
-    "description": "Runtime interface message video.open"
+  "runtime_video_local_source": {
+    "message": "على هذا الكمبيوتر",
+    "description": "Runtime interface message video.local_source"
+  },
+  "runtime_video_open_tab": {
+    "message": "فتح في علامة تبويب جديدة",
+    "description": "Runtime interface message video.open_tab"
   },
   "runtime_video_phase_encoding": {
     "message": "الترميز",
@@ -9290,6 +9306,10 @@
   "runtime_video_phase_storyboard": {
     "message": "لوحة القصة",
     "description": "Runtime interface message video.phase_storyboard"
+  },
+  "runtime_video_save": {
+    "message": "حفظ الفيديو",
+    "description": "Runtime interface message video.save"
   },
   "runtime_video_synthesis": {
     "message": "تركيب فيديو Hermes",

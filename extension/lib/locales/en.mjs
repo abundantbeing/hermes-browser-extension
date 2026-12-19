@@ -582,7 +582,12 @@ export default Object.freeze({
   "video.phase_frames": "FRAMES",
   "video.phase_encoding": "ENCODING",
   "video.generated": "Generated video",
-  "video.open": "Open video",
+  "video.open_tab": "Open in new tab",
+  "video.save": "Save video",
+  "video.local_source": "On this computer",
+  "video.failed": "Video generation failed",
+  "video.failed_detail": "Hermes could not make this video.",
+  "video.cannot_play": "This video cannot play here. Open it in a new tab to watch it.",
   "items.count": Object.freeze({
     "one": "{count} item",
     "other": "{count} items",

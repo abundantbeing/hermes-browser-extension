@@ -604,7 +604,12 @@ export default Object.freeze({
   "video.phase_frames": "เฟรม",
   "video.phase_encoding": "การเข้ารหัส",
   "video.generated": "วิดีโอที่สร้าง",
-  "video.open": "เปิดวิดีโอ",
+  "video.open_tab": "เปิดในแท็บใหม่",
+  "video.save": "บันทึกวิดีโอ",
+  "video.local_source": "ในคอมพิวเตอร์เครื่องนี้",
+  "video.failed": "สร้างวิดีโอไม่สำเร็จ",
+  "video.failed_detail": "Hermes สร้างวิดีโอนี้ไม่ได้",
+  "video.cannot_play": "เล่นวิดีโอนี้ที่นี่ไม่ได้ เปิดในแท็บใหม่เพื่อดู",
   "items.count": {
     "one": "{count} รายการ",
     "other": "{count} รายการ"

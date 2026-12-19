@@ -604,7 +604,12 @@ export default Object.freeze({
   "video.phase_frames": "影格",
   "video.phase_encoding": "編碼",
   "video.generated": "產生的影片",
-  "video.open": "開啟影片",
+  "video.open_tab": "在新分頁中開啟",
+  "video.save": "儲存影片",
+  "video.local_source": "在這台電腦上",
+  "video.failed": "影片產生失敗",
+  "video.failed_detail": "Hermes 無法產生這部影片。",
+  "video.cannot_play": "這部影片無法在這裡播放。請在新分頁中開啟觀看。",
   "items.count": {
     "one": "{count} 個項目",
     "other": "{count} 個項目"

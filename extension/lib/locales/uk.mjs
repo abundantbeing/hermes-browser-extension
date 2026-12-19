@@ -604,7 +604,12 @@ export default Object.freeze({
   "video.phase_frames": "КАДРИ",
   "video.phase_encoding": "КОДУВАННЯ",
   "video.generated": "Створене відео",
-  "video.open": "Відкрити відео",
+  "video.open_tab": "Відкрити в новій вкладці",
+  "video.save": "Зберегти відео",
+  "video.local_source": "На цьому комп’ютері",
+  "video.failed": "Не вдалося створити відео",
+  "video.failed_detail": "Hermes не зміг створити це відео.",
+  "video.cannot_play": "Це відео не можна відтворити тут. Відкрийте його в новій вкладці, щоб переглянути.",
   "items.count": {
     "one": "{count} елемент",
     "other": "{count} елементів"

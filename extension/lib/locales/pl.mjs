@@ -604,7 +604,12 @@ export default Object.freeze({
   "video.phase_frames": "KLATKI",
   "video.phase_encoding": "KODOWANIE",
   "video.generated": "Utworzone wideo",
-  "video.open": "Otwórz wideo",
+  "video.open_tab": "Otwórz w nowej karcie",
+  "video.save": "Zapisz wideo",
+  "video.local_source": "Na tym komputerze",
+  "video.failed": "Nie udało się utworzyć wideo",
+  "video.failed_detail": "Hermes nie mógł utworzyć tego wideo.",
+  "video.cannot_play": "Tego wideo nie można tu odtworzyć. Otwórz je w nowej karcie, aby je obejrzeć.",
   "items.count": {
     "one": "Pozycja {count}",
     "other": "Elementy {count}"

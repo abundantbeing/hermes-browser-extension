@@ -604,7 +604,12 @@ export default Object.freeze({
   "video.phase_frames": "BINGKAI",
   "video.phase_encoding": "PENGODEAN",
   "video.generated": "Video yang dibuat",
-  "video.open": "Buka video",
+  "video.open_tab": "Buka di tab baru",
+  "video.save": "Simpan video",
+  "video.local_source": "Di komputer ini",
+  "video.failed": "Pembuatan video gagal",
+  "video.failed_detail": "Hermes tidak dapat membuat video ini.",
+  "video.cannot_play": "Video ini tidak dapat diputar di sini. Buka di tab baru untuk menontonnya.",
   "items.count": {
     "one": "{count} item",
     "other": "{count} item"

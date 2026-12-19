@@ -604,7 +604,12 @@ export default Object.freeze({
   "video.phase_frames": "フレーム",
   "video.phase_encoding": "エンコード",
   "video.generated": "生成された動画",
-  "video.open": "動画を開く",
+  "video.open_tab": "新しいタブで開く",
+  "video.save": "動画を保存",
+  "video.local_source": "このコンピューター上",
+  "video.failed": "動画を生成できませんでした",
+  "video.failed_detail": "Hermes はこの動画を作成できませんでした。",
+  "video.cannot_play": "この動画はここでは再生できません。新しいタブで開いて視聴してください。",
   "items.count": {
     "one": "{count} アイテム",
     "other": "{count} アイテム"

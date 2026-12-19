@@ -604,7 +604,12 @@ export default Object.freeze({
   "video.phase_frames": "BEELDEN",
   "video.phase_encoding": "CODERING",
   "video.generated": "Gemaakte video",
-  "video.open": "Video openen",
+  "video.open_tab": "Openen in nieuw tabblad",
+  "video.save": "Video opslaan",
+  "video.local_source": "Op deze computer",
+  "video.failed": "Video maken mislukt",
+  "video.failed_detail": "Hermes kon deze video niet maken.",
+  "video.cannot_play": "Deze video kan hier niet worden afgespeeld. Open hem in een nieuw tabblad om hem te bekijken.",
   "items.count": {
     "one": "{count}-artikel",
     "other": "{count}-artikelen"

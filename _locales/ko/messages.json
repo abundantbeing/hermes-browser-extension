@@ -9263,6 +9263,18 @@
     "message": "이 컴퓨터에 저장소의 로컬 체크아웃이 없나요?",
     "description": "Runtime interface message update.no_local_checkout"
   },
+  "runtime_video_cannot_play": {
+    "message": "이 동영상은 여기에서 재생할 수 없습니다. 새 탭에서 열어 시청하세요.",
+    "description": "Runtime interface message video.cannot_play"
+  },
+  "runtime_video_failed": {
+    "message": "동영상을 생성하지 못했습니다",
+    "description": "Runtime interface message video.failed"
+  },
+  "runtime_video_failed_detail": {
+    "message": "Hermes가 이 동영상을 만들지 못했습니다.",
+    "description": "Runtime interface message video.failed_detail"
+  },
   "runtime_video_generated": {
     "message": "생성된 동영상",
     "description": "Runtime interface message video.generated"
@@ -9271,9 +9283,13 @@
     "message": "Hermes가 동영상을 만들고 있습니다",
     "description": "Runtime interface message video.generating"
   },
-  "runtime_video_open": {
-    "message": "동영상 열기",
-    "description": "Runtime interface message video.open"
+  "runtime_video_local_source": {
+    "message": "이 컴퓨터에 있음",
+    "description": "Runtime interface message video.local_source"
+  },
+  "runtime_video_open_tab": {
+    "message": "새 탭에서 열기",
+    "description": "Runtime interface message video.open_tab"
   },
   "runtime_video_phase_encoding": {
     "message": "인코딩",
@@ -9290,6 +9306,10 @@
   "runtime_video_phase_storyboard": {
     "message": "스토리보드",
     "description": "Runtime interface message video.phase_storyboard"
+  },
+  "runtime_video_save": {
+    "message": "동영상 저장",
+    "description": "Runtime interface message video.save"
   },
   "runtime_video_synthesis": {
     "message": "Hermes 동영상 합성",

@@ -604,7 +604,12 @@ export default Object.freeze({
   "video.phase_frames": "फ़्रेम",
   "video.phase_encoding": "एन्कोडिंग",
   "video.generated": "बनाया गया वीडियो",
-  "video.open": "वीडियो खोलें",
+  "video.open_tab": "नए टैब में खोलें",
+  "video.save": "वीडियो सहेजें",
+  "video.local_source": "इस कंप्यूटर पर",
+  "video.failed": "वीडियो नहीं बन सका",
+  "video.failed_detail": "Hermes यह वीडियो नहीं बना सका।",
+  "video.cannot_play": "यह वीडियो यहाँ नहीं चल सकता। देखने के लिए इसे नए टैब में खोलें।",
   "items.count": {
     "one": "{count} आइटम",
     "other": "{count} आइटम"

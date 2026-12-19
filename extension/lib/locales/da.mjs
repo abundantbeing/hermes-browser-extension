@@ -604,7 +604,12 @@ export default Object.freeze({
   "video.phase_frames": "BILLEDER",
   "video.phase_encoding": "KODNING",
   "video.generated": "Genereret video",
-  "video.open": "Åbn video",
+  "video.open_tab": "Åbn i ny fane",
+  "video.save": "Gem video",
+  "video.local_source": "På denne computer",
+  "video.failed": "Videoen kunne ikke laves",
+  "video.failed_detail": "Hermes kunne ikke lave denne video.",
+  "video.cannot_play": "Videoen kan ikke afspilles her. Åbn den i en ny fane for at se den.",
   "items.count": {
     "one": "{count} element",
     "other": "{count} elementer"

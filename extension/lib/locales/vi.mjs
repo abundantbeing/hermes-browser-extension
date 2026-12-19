@@ -604,7 +604,12 @@ export default Object.freeze({
   "video.phase_frames": "KHUNG HÌNH",
   "video.phase_encoding": "MÃ HÓA",
   "video.generated": "Video đã tạo",
-  "video.open": "Mở video",
+  "video.open_tab": "Mở trong thẻ mới",
+  "video.save": "Lưu video",
+  "video.local_source": "Trên máy tính này",
+  "video.failed": "Không tạo được video",
+  "video.failed_detail": "Hermes không thể tạo video này.",
+  "video.cannot_play": "Không thể phát video này ở đây. Hãy mở trong thẻ mới để xem.",
   "items.count": {
     "one": "{count} mục",
     "other": "{count} mục"

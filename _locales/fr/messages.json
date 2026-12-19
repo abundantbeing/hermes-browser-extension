@@ -9263,6 +9263,18 @@
     "message": "Pas de copie locale du dépôt sur cette machine ?",
     "description": "Runtime interface message update.no_local_checkout"
   },
+  "runtime_video_cannot_play": {
+    "message": "Cette vidéo ne peut pas être lue ici. Ouvrez-la dans un nouvel onglet pour la regarder.",
+    "description": "Runtime interface message video.cannot_play"
+  },
+  "runtime_video_failed": {
+    "message": "Échec de la génération de la vidéo",
+    "description": "Runtime interface message video.failed"
+  },
+  "runtime_video_failed_detail": {
+    "message": "Hermes n’a pas pu créer cette vidéo.",
+    "description": "Runtime interface message video.failed_detail"
+  },
   "runtime_video_generated": {
     "message": "Vidéo générée",
     "description": "Runtime interface message video.generated"
@@ -9271,9 +9283,13 @@
     "message": "Hermes génère une vidéo",
     "description": "Runtime interface message video.generating"
   },
-  "runtime_video_open": {
-    "message": "Ouvrir la vidéo",
-    "description": "Runtime interface message video.open"
+  "runtime_video_local_source": {
+    "message": "Sur cet ordinateur",
+    "description": "Runtime interface message video.local_source"
+  },
+  "runtime_video_open_tab": {
+    "message": "Ouvrir dans un nouvel onglet",
+    "description": "Runtime interface message video.open_tab"
   },
   "runtime_video_phase_encoding": {
     "message": "ENCODAGE",
@@ -9290,6 +9306,10 @@
   "runtime_video_phase_storyboard": {
     "message": "STORYBOARD",
     "description": "Runtime interface message video.phase_storyboard"
+  },
+  "runtime_video_save": {
+    "message": "Enregistrer la vidéo",
+    "description": "Runtime interface message video.save"
   },
   "runtime_video_synthesis": {
     "message": "Synthèse vidéo Hermes",

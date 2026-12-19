@@ -9263,6 +9263,18 @@
     "message": "此机器上没有仓库的本地检出?",
     "description": "Runtime interface message update.no_local_checkout"
   },
+  "runtime_video_cannot_play": {
+    "message": "此视频无法在这里播放。请在新标签页中打开观看。",
+    "description": "Runtime interface message video.cannot_play"
+  },
+  "runtime_video_failed": {
+    "message": "视频生成失败",
+    "description": "Runtime interface message video.failed"
+  },
+  "runtime_video_failed_detail": {
+    "message": "Hermes 无法生成此视频。",
+    "description": "Runtime interface message video.failed_detail"
+  },
   "runtime_video_generated": {
     "message": "生成的视频",
     "description": "Runtime interface message video.generated"
@@ -9271,9 +9283,13 @@
     "message": "Hermes 正在生成视频",
     "description": "Runtime interface message video.generating"
   },
-  "runtime_video_open": {
-    "message": "打开视频",
-    "description": "Runtime interface message video.open"
+  "runtime_video_local_source": {
+    "message": "在此电脑上",
+    "description": "Runtime interface message video.local_source"
+  },
+  "runtime_video_open_tab": {
+    "message": "在新标签页中打开",
+    "description": "Runtime interface message video.open_tab"
   },
   "runtime_video_phase_encoding": {
     "message": "编码",
@@ -9290,6 +9306,10 @@
   "runtime_video_phase_storyboard": {
     "message": "分镜",
     "description": "Runtime interface message video.phase_storyboard"
+  },
+  "runtime_video_save": {
+    "message": "保存视频",
+    "description": "Runtime interface message video.save"
   },
   "runtime_video_synthesis": {
     "message": "Hermes 视频合成",
