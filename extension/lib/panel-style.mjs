@@ -1,6 +1,7 @@
 export const PANEL_STYLES = Object.freeze(['new', 'classic']);
 export const PANEL_STYLE_STORAGE_KEY = 'hermesBrowserPanelStyle';
 export const NEW_LOOK_INTRO_STORAGE_KEY = 'hermesBrowserNewLookIntroSeen';
+export const EXISTING_USER_STORAGE_KEYS = Object.freeze(['hermesOnboardingCompleted', 'hermesBrowserIntroSeen']);
 
 export function normalizePanelStyle(value) {
   return value === 'classic' ? 'classic' : 'new';
@@ -35,14 +36,38 @@ export function shouldShowNewLookIntro({ seen = false, style = 'new', onboarding
 
 export async function readPanelStylePreferences(storageArea) {
   try {
-    const saved = await storageArea?.get?.([PANEL_STYLE_STORAGE_KEY, NEW_LOOK_INTRO_STORAGE_KEY]) || {};
+    const saved = await storageArea?.get?.([PANEL_STYLE_STORAGE_KEY, NEW_LOOK_INTRO_STORAGE_KEY, ...EXISTING_USER_STORAGE_KEYS]) || {};
     return {
       style: normalizePanelStyle(saved[PANEL_STYLE_STORAGE_KEY]),
       introSeen: saved[NEW_LOOK_INTRO_STORAGE_KEY] === true,
+      existingUser: EXISTING_USER_STORAGE_KEYS.some((key) => saved[key] === true),
+      loaded: true,
     };
   } catch {
-    return { style: 'new', introSeen: false };
+    return { style: 'new', introSeen: false, existingUser: false, loaded: false };
   }
+}
+
+export function newLookIntroDecision({ loaded = false, introSeen = false, existingUser = false, style = 'new' } = {}) {
+  if (loaded !== true || introSeen === true) return 'none';
+  if (existingUser !== true) return 'skip';
+  return shouldShowNewLookIntro({ seen: introSeen, style }) ? 'show' : 'skip';
+}
+
+export function keepFocusInDialog(event, dialog) {
+  if (event?.key !== 'Tab' || !dialog) return false;
+  const items = [...dialog.querySelectorAll('button:not([disabled]):not([hidden])')];
+  if (!items.length) return false;
+  const first = items[0];
+  const last = items[items.length - 1];
+  const active = dialog.ownerDocument?.activeElement;
+  const outside = !dialog.contains(active);
+  if (event.shiftKey ? (active === first || outside) : (active === last || outside)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+    return true;
+  }
+  return false;
 }
 
 export async function savePanelStyle(storageArea, style, { introSeen = true } = {}) {

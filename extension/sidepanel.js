@@ -3,13 +3,15 @@ import {
   NEW_LOOK_INTRO_STORAGE_KEY,
   PANEL_STYLE_STORAGE_KEY,
   applyPanelStyle,
+  keepFocusInDialog,
+  newLookIntroDecision,
   normalizePanelStyle,
   readPanelStyleHint,
   readPanelStylePreferences,
   savePanelStyle,
-  shouldShowNewLookIntro,
   writePanelStyleHint,
 } from './lib/panel-style.mjs';
+import { holdFocusInside } from './lib/dialog-focus.mjs';
 import {
   AGENT_PICK_STORAGE_KEY,
   agentMenuGroups,
@@ -31380,22 +31382,41 @@ async function setPanelStyle(style, { persist = true } = {}) {
   }
 }
 
+let newLookIntroFocusHold = null;
+
+function openNewLookIntro() {
+  if (!els.newLookIntro) return;
+  els.newLookIntro.hidden = false;
+  newLookIntroFocusHold ||= holdFocusInside(document, els.newLookIntro, () => els.newLookKeepButton);
+  newLookIntroFocusHold.start();
+  els.newLookKeepButton?.focus();
+}
+
 function closeNewLookIntro() {
-  if (els.newLookIntro) els.newLookIntro.hidden = true;
+  newLookIntroFocusHold?.stop();
+  if (!els.newLookIntro || els.newLookIntro.hidden) return;
+  els.newLookIntro.hidden = true;
+  els.input?.focus?.({ preventScroll: true });
+}
+
+function handleNewLookIntroKeydown(event) {
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    event.stopPropagation();
+    closeNewLookIntro();
+    void setPanelStyle('new');
+    return;
+  }
+  keepFocusInDialog(event, els.newLookIntro);
 }
 
 async function initializePanelStyle() {
   const preferences = await readPanelStylePreferences(browserApi.storage.local);
   await setPanelStyle(preferences.style, { persist: false });
-  const existingUser = onboardingCompleted || browserIntroSeen;
-  if (!preferences.introSeen && !existingUser) {
-    try { await browserApi.storage.local.set({ [NEW_LOOK_INTRO_STORAGE_KEY]: true }); } catch { /* shown next time */ }
-    return;
-  }
-  if (shouldShowNewLookIntro({ seen: preferences.introSeen, style: preferences.style }) && els.newLookIntro) {
-    els.newLookIntro.hidden = false;
-    els.newLookKeepButton?.focus();
-  }
+  const decision = newLookIntroDecision(preferences);
+  if (decision === 'none') return;
+  try { await browserApi.storage.local.set({ [NEW_LOOK_INTRO_STORAGE_KEY]: true }); } catch { /* shown again next time */ }
+  if (decision === 'show') openNewLookIntro();
 }
 
 function bindAgentMenuAndPanelStyle() {
@@ -31430,6 +31451,7 @@ function bindAgentMenuAndPanelStyle() {
     const button = event.target.closest('[data-panel-style-choice]');
     if (button) void setPanelStyle(normalizePanelStyle(button.dataset.panelStyleChoice));
   });
+  els.newLookIntro?.addEventListener('keydown', handleNewLookIntroKeydown);
   els.newLookKeepButton?.addEventListener('click', () => {
     closeNewLookIntro();
     void setPanelStyle('new');
