@@ -44,7 +44,8 @@ class PluginState:
 
 class Ctx:
     state = PluginState()
-    profile_name = "default"
+    def __init__(self, profile_name="default"):
+        self.profile_name = profile_name
     def get_config(self, key, default=None):
         return default
     def register_tool(self, *a, **k): pass
@@ -68,10 +69,16 @@ BODY = {"protocol_version": 1, "controller_id": "ctl-1", "browser_profile_id": "
 async def main():
     ctx = Ctx()
     module.register(ctx)
+    second = Ctx("atlas")
+    module.register(second)
     out = {}
-    for label, adapter in (("no_store", StoreWithoutOpener()), ("raises", StoreThatRaises())):
+    for label, context, adapter in (
+        ("no_store", ctx, StoreWithoutOpener()),
+        ("raises", ctx, StoreThatRaises()),
+        ("second_profile", second, StoreThatRaises()),
+    ):
         app = web.Application()
-        ctx.factory(app, adapter)
+        context.factory(app, adapter)
         async with TestClient(TestServer(app)) as client:
             answers = []
             for _ in range(3):
@@ -85,10 +92,10 @@ async def main():
 print(json.dumps(asyncio.run(main())))
 `;
 
-test('a session store the plugin cannot open is refused with a message that says where to look, and logged once per cause', () => {
+test('a session store the plugin cannot open is refused with a message that says where to look, and logged once per profile and cause', () => {
   const data = runPython(SCRIPT);
   if (data.skipped) return;
-  for (const label of ['no_store', 'raises']) {
+  for (const label of ['no_store', 'raises', 'second_profile']) {
     for (const [status, code, message] of data[label]) {
       assert.equal(status, 503, label);
       assert.equal(code, 'session_db_unavailable', label);
@@ -96,9 +103,13 @@ test('a session store the plugin cannot open is refused with a message that says
       assert.match(message, /gateway log/, label);
     }
   }
-  assert.equal(data.warnings.length, 2, JSON.stringify(data.warnings));
+  assert.equal(data.warnings.length, 3, JSON.stringify(data.warnings));
   assert.match(data.warnings[0], /no session store/);
+  assert.match(data.warnings[0], /'default'/);
   assert.match(data.warnings[1], /PermissionError/);
+  assert.match(data.warnings[1], /'default'/);
+  assert.match(data.warnings[2], /PermissionError/);
+  assert.match(data.warnings[2], /'atlas'/);
   for (const warning of data.warnings) {
     assert.doesNotMatch(warning, /sess-secret-id/, 'the log never names the session');
     assert.doesNotMatch(warning, /example-user/, 'the log never carries the error text, which can hold paths and names');
