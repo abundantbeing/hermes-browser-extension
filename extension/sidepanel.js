@@ -871,7 +871,7 @@ import {
 } from './lib/message-rewind.mjs';
 import { rewindSessionToMessage, usesAuthorityRewind } from './lib/session-rewind.mjs';
 import { botChatDeliveryFrame, botChatRefusalState, isPendingBotChatDelivery, movedAsideBotChat, movedBotChatSessionId } from './lib/bot-chat-delivery.mjs';
-import { applyModelOptionPick, switchSessionModel } from './lib/session-runtime-pick.mjs';
+import { applyModelOptionPick, reasoningLevel, switchSessionModel } from './lib/session-runtime-pick.mjs';
 import { INLINE_SITE_CONTEXT_STORAGE_KEY, explicitSiteCaptureAction, inlineSiteForHost, inlineSiteFromInput, inlineSiteLabel, isGmailThreadUrl, normalizeInlineSiteContextPreferences } from './lib/site-adapters.mjs';
 import { SURFACE_KINDS } from './lib/surface-protocol.mjs';
 import { resolveBrowserApi } from './lib/browser-api.mjs';
@@ -11461,13 +11461,16 @@ function setModelRuntimeOption(key, value) {
 }
 
 function resyncModelOptionsAfterModelSwitch({ sessionId, version } = {}) {
-  if (sessionId !== settings.sessionId || version !== modelSelectionVersion || !authoritySessionConnection(sessionId)) return null;
+  if (sessionId !== settings.sessionId || version !== modelSelectionVersion) return null;
   const options = resolveBrowserEffectiveModelOptions({
     sessionId,
     sessionModelOptionBindings: settings.sessionModelOptionBindings,
     extensionPreferredModelOptions: settings.extensionPreferredModelOptions,
   });
   if (options?.thinkingEnabled === false) return null;
+  if (!authoritySessionConnection(sessionId)) {
+    return usesDashboardWsChatTransport() ? resyncDashboardWsReasoning({ sessionId, version, options }) : null;
+  }
   return syncSessionModelOptions({
     sessionId,
     optionVersion: modelOptionSelectionVersion,
@@ -11476,6 +11479,31 @@ function resyncModelOptionsAfterModelSwitch({ sessionId, version } = {}) {
     previousPreferredModelOptions: settings.extensionPreferredModelOptions,
     previousSessionModelOptionBindings: { ...(settings.sessionModelOptionBindings || {}) },
   });
+}
+
+async function resyncDashboardWsReasoning({ sessionId, version, options } = {}) {
+  const level = reasoningLevel(modelOptionsForModel(options, currentSelectedModel()));
+  if (!level) return null;
+  const isCurrent = () => sessionId === settings.sessionId && version === modelSelectionVersion;
+  try {
+    const connection = await ensureActiveDashboardWsConnection();
+    if (!isCurrent()) return { state: 'stale' };
+    const liveSessionId = await ensureRemoteWsSession(connection);
+    if (!isCurrent() || (connection.wsStoredSessionId && connection.wsStoredSessionId !== sessionId)) return { state: 'stale' };
+    const payload = await connection.client.request(WS_METHODS.configSet, { session_id: liveSessionId, key: 'reasoning', value: level });
+    if (!isCurrent()) return { state: 'stale' };
+    const confirmed = String(payload?.value ?? '').trim().toLowerCase() === level;
+    setStatus(
+      confirmed ? 'ok' : 'warn',
+      confirmed ? 'Hermes model options confirmed' : 'Hermes model options pending',
+      `Reasoning effort ${level} for this session.`,
+    );
+    return { state: confirmed ? 'confirmed' : 'pending' };
+  } catch (error) {
+    if (!isCurrent()) return { state: 'stale' };
+    setStatus('error', 'Hermes model options failed', error?.message || String(error), { translateDetail: false });
+    return { state: 'failed', error };
+  }
 }
 
 async function fetchAcknowledgedSessionModelOptions(sessionId) {
@@ -11496,6 +11524,7 @@ async function syncSessionModelOptions({
 } = {}) {
   if (!sessionId) return { state: 'pending' };
   if (sessionId !== settings.sessionId) return { state: 'stale' };
+  requestedOptions = modelOptionsForModel(requestedOptions, currentSelectedModel());
   const authority = authoritySessionConnection(sessionId);
   if (authority) {
     // Serialize the whole write/read-back transaction per gateway, profile and session.
