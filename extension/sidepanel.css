@@ -5879,20 +5879,20 @@ button.active-profile-indicator {
 }
 .session-menu-button {
   position: relative;
-  padding-right: 22px;
+  justify-content: center;
+  gap: 2px;
+  padding-inline: 10px;
 }
-.session-menu-button > span[aria-hidden="true"] { display: none; }
-.session-menu-button::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  right: 8px;
-  width: 6px;
-  height: 6px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: translateY(-70%) rotate(45deg);
+.session-menu-button > #currentSessionName { flex: 0 1 auto; }
+.session-menu-chevron {
+  flex: 0 0 auto;
+  opacity: 0.85;
+  transition: transform 140ms ease-out;
   pointer-events: none;
+}
+.session-menu-button[aria-expanded="true"] .session-menu-chevron { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .session-menu-chevron { transition: none; }
 }
 .inline-assist-model-setting > span {
   display: block;

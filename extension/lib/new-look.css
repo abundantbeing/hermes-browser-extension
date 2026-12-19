@@ -28,7 +28,7 @@ html[data-panel-style="new"] .agent-menu-hint { border-radius: var(--look-radius
 
 html[data-panel-style="new"] .topbar .settings-button,
 html[data-panel-style="new"] .topbar .startup-test-connection { border-radius: var(--look-radius-sm); }
-html[data-panel-style="new"] .topbar .session-menu-button { border-radius: 999px; padding-inline: 14px 12px; }
+html[data-panel-style="new"] .topbar .session-menu-button { border-radius: 999px; padding-inline: 14px; }
 
 /* Settings keeps square corners and carries the Hermes wing. */
 html[data-panel-style="new"] .settings-wing {
