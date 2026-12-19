@@ -379,7 +379,6 @@ import { createBackdropUploadStore, indexedDbBackdropBackend, readBackdropChoice
 import { createBackdropController } from './lib/backdrop-panel.mjs';
 import { createStartupScreen } from './lib/startup-screen.mjs';
 import { applyStartupComposerLock, startupComposerLocked } from './lib/startup-composer-lock.mjs';
-import { createLoadingStyleControl } from './lib/startup-look.mjs';
 import {
   activeSubagentView,
   applySubagentEvent,
@@ -1511,7 +1510,6 @@ const els = {
   agentMenuCloseButton: $('#agentMenuCloseButton'),
   agentMenuBackButton: $('#agentMenuBackButton'),
   panelStyleGrid: $('#panelStyleGrid'),
-  loadingStyleGrid: $('#loadingStyleGrid'),
   newLookIntro: $('#newLookIntro'),
   newLookKeepButton: $('#newLookKeepButton'),
   newLookClassicButton: $('#newLookClassicButton'),
@@ -34108,15 +34106,6 @@ bindEvents();
 bindAgentMenuAndPanelStyle();
 void loadBotProfileOverrides().then(renderAgentMenuTrigger);
 void refreshPetAvatarCache().then(renderAgentMenuTrigger);
-const loadingStyleControl = createLoadingStyleControl({
-  grid: els.loadingStyleGrid,
-  root: document.documentElement,
-  storageArea: browserApi.storage.local,
-});
-browserApi.storage?.onChanged?.addListener?.((changes, area) => {
-  if (area === 'local') loadingStyleControl.adopt(changes);
-});
-void loadingStyleControl.load();
 await runStartupReadiness();
 await initializePanelStyle();
 void consumePendingAgentPick();
