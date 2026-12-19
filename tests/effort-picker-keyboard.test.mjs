@@ -42,6 +42,7 @@ function settingsPane(stored = {}) {
     EFFORT_STYLE_STORAGE_KEY,
     effortPickerChoice,
     effortPickerPreferences,
+    handleRadioCardKeydown,
     translateUiText: (text) => text,
     browserApi: {
       storage: {
@@ -59,12 +60,11 @@ function settingsPane(stored = {}) {
     'adoptSettingsEffortPickerChange',
     'selectSettingsEffortPicker',
     'handleSettingsRuntimeClick',
+    'handleSettingsModelsKeydown',
   ].map(fn).join('\n'), context);
   const pane = document.getElementById('settingsPane-models');
   pane.addEventListener('click', (event) => context.handleSettingsRuntimeClick(event));
-  pane.addEventListener('keydown', (event) => {
-    if (event.target.closest?.('[data-effort-picker]')) handleRadioCardKeydown(event);
-  });
+  pane.addEventListener('keydown', (event) => context.handleSettingsModelsKeydown(event));
   const card = (value) => document.querySelector(`[data-effort-picker="${value}"]`);
   const checked = () => [...document.querySelectorAll('[data-effort-picker]')].filter((node) => node.getAttribute('aria-checked') === 'true').map((node) => node.dataset.effortPicker);
   const tabbable = () => [...document.querySelectorAll('[data-effort-picker]')].filter((node) => node.tabIndex === 0).map((node) => node.dataset.effortPicker);
@@ -135,6 +135,15 @@ test('a choice that cannot be saved shows what is still saved', async () => {
   assert.equal(view.document.getElementById('settingsEffortPickerStatus').hidden, false);
 });
 
-test('the Models pane hands arrow keys on an effort picker card to the radio group keys', () => {
-  assert.match(source, /addEventListener\('keydown', \(event\) => \{\n\s+if \(event\.target\.closest\?\.\('\[data-effort-picker\]'\)\) handleRadioCardKeydown\(event\);/);
+test('the Models pane listens for keys with the handler the card tests drive', () => {
+  assert.ok(source.includes("getElementById('settingsPane-models')?.addEventListener('keydown', handleSettingsModelsKeydown)"));
+});
+
+test('arrow keys outside the effort picker cards change nothing', async () => {
+  const view = settingsPane({ [EFFORT_PRESENTATION_STORAGE_KEY]: 'slider', [EFFORT_STYLE_STORAGE_KEY]: 'wave' });
+  await view.context.renderSettingsEffortPicker();
+  view.press(view.document.getElementById('settingsPane-models'), 'ArrowRight');
+  await view.settle();
+  assert.deepEqual(view.checked(), ['wave']);
+  assert.equal(view.calls.set.length, 0);
 });
