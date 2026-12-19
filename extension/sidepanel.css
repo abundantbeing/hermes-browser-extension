@@ -3314,6 +3314,7 @@ html[data-hermes-font-profile] .browser-control-dialog .browser-control-action {
 .video-gen-action:hover,
 .video-gen-action:focus-visible {
   background: rgba(var(--hermes-accent-rgb),0.18);
+  color: var(--hermes-ink);
   outline: none;
 }
 .video-gen-action:focus-visible { box-shadow: 0 0 0 1px var(--hermes-accent); }
@@ -3324,6 +3325,8 @@ html[data-hermes-font-profile] .browser-control-dialog .browser-control-action {
   color: var(--hermes-paper);
 }
 .video-gen-play svg { width: 22px; height: 22px; }
+.video-gen-play:hover,
+.video-gen-play:focus-visible { color: var(--hermes-paper); }
 .video-gen-card-failed {
   display: flex;
   align-items: flex-start;
@@ -12802,6 +12805,7 @@ html[dir="rtl"] .tool-activity-label,
 html[dir="rtl"] .transcript-provider-field > span,
 html[dir="rtl"] .update-change-group h3,
 html[dir="rtl"] .user-file-kind,
+html[dir="rtl"] .video-gen-elapsed,
 html[dir="rtl"] .voice-activity strong,
 html[dir="rtl"] .web-settings-dialog #settingsTitle,
 html[dir="rtl"] .yolo-mode-chip,
