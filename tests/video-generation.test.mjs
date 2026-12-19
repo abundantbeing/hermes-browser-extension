@@ -122,7 +122,19 @@ function fakeResponse({ ok = true, type = 'video/mp4', length = '', bytes = 64 }
   return {
     ok,
     headers: { get: (name) => ({ 'content-type': type, 'content-length': length })[name.toLowerCase()] || '' },
-    blob: async () => ({ size: bytes }),
+    body: {
+      getReader: () => {
+        let sent = false;
+        return {
+          read: async () => {
+            if (sent) return { done: true, value: undefined };
+            sent = true;
+            return { done: false, value: new Uint8Array(bytes) };
+          },
+          cancel: async () => {},
+        };
+      },
+    },
   };
 }
 
@@ -195,6 +207,21 @@ test('a remote video streams into the blob and stops reading once it passes the 
   assert.equal(refused, '');
   assert.deepEqual(big.read, [0, 1], 'nothing past the cap is read');
   assert.equal(big.cancelled(), true);
+});
+
+test('a remote video whose body cannot be read as a stream is refused without buffering it', async () => {
+  let buffered = false;
+  const url = await fetchRemoteVideoObjectUrl('https://cdn.example.test/clip.mp4', {
+    fetchFn: async () => ({
+      ok: true,
+      headers: { get: (name) => ({ 'content-type': 'video/mp4' })[name.toLowerCase()] || '' },
+      body: null,
+      blob: async () => { buffered = true; return { size: 64 }; },
+    }),
+    createObjectUrl: () => 'blob:never',
+  });
+  assert.equal(url, '');
+  assert.equal(buffered, false);
 });
 
 test('a remote video that redirects is checked again where it landed', async () => {
