@@ -9263,6 +9263,66 @@
     "message": "Geen lokale checkout van de repository op deze machine?",
     "description": "Runtime interface message update.no_local_checkout"
   },
+  "runtime_video_cannot_play": {
+    "message": "Deze video kan hier niet worden afgespeeld. Open hem in een nieuw tabblad om hem te bekijken.",
+    "description": "Runtime interface message video.cannot_play"
+  },
+  "runtime_video_failed": {
+    "message": "Video maken mislukt",
+    "description": "Runtime interface message video.failed"
+  },
+  "runtime_video_failed_detail": {
+    "message": "Hermes kon deze video niet maken.",
+    "description": "Runtime interface message video.failed_detail"
+  },
+  "runtime_video_generated": {
+    "message": "Gemaakte video",
+    "description": "Runtime interface message video.generated"
+  },
+  "runtime_video_generating": {
+    "message": "Hermes maakt een video",
+    "description": "Runtime interface message video.generating"
+  },
+  "runtime_video_local_source": {
+    "message": "Op deze computer",
+    "description": "Runtime interface message video.local_source"
+  },
+  "runtime_video_open_tab": {
+    "message": "Openen in nieuw tabblad",
+    "description": "Runtime interface message video.open_tab"
+  },
+  "runtime_video_phase_encoding": {
+    "message": "CODERING",
+    "description": "Runtime interface message video.phase_encoding"
+  },
+  "runtime_video_phase_frames": {
+    "message": "BEELDEN",
+    "description": "Runtime interface message video.phase_frames"
+  },
+  "runtime_video_phase_motion": {
+    "message": "BEWEGING",
+    "description": "Runtime interface message video.phase_motion"
+  },
+  "runtime_video_phase_storyboard": {
+    "message": "STORYBOARD",
+    "description": "Runtime interface message video.phase_storyboard"
+  },
+  "runtime_video_save": {
+    "message": "Video opslaan",
+    "description": "Runtime interface message video.save"
+  },
+  "runtime_video_synthesis": {
+    "message": "Hermes videosynthese",
+    "description": "Runtime interface message video.synthesis"
+  },
+  "runtime_video_unknown": {
+    "message": "Er kwam geen video terug",
+    "description": "Runtime interface message video.unknown"
+  },
+  "runtime_video_unknown_detail": {
+    "message": "De beurt eindigde voordat Hermes deze video stuurde.",
+    "description": "Runtime interface message video.unknown_detail"
+  },
   "runtime_voice_browser_preview": {
     "message": "Spraakmodus: terugval in browserspraak\n\n{preview}",
     "description": "Runtime interface message voice.browser.preview"

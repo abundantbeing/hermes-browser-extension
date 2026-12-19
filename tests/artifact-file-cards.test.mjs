@@ -629,7 +629,7 @@ test('hydration ignores code blocks and content it has already processed', async
 // ---------------------------------------------------------------------------
 
 test('the side panel hydrates returned-file cards and keeps the honest chip fallback', () => {
-  assert.match(sidepanelSource, /import \{ hydrateArtifactCards, setArtifactCardBusy, setArtifactCardNote \} from '\.\/lib\/artifact-card\.mjs';/);
+  assert.match(sidepanelSource, /import \{ (?:artifactFileChipMarkup, )?hydrateArtifactCards, setArtifactCardBusy, setArtifactCardNote \} from '\.\/lib\/artifact-card\.mjs';/);
   const sourceImport = sidepanelSource.match(/import\s*\{([\s\S]*?)\}\s*from '\.\/lib\/media-source\.mjs';/);
   assert.ok(sourceImport, 'the side panel should import from the media-source module');
   for (const name of ['mediaDisplayName', 'mediaSourcePlan', 'probeArtifactFileSource', 'resolveArtifactFileSource']) {
