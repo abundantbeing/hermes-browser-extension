@@ -31206,12 +31206,21 @@ function showAgentMenuChoice(selection) {
   els.agentMenu.querySelector('[data-agent-open="bot"]')?.focus();
 }
 
-function hideAgentMenuChoice() {
+function agentMenuRowFor(selection) {
+  if (!selection || !els.agentMenuList) return null;
+  return [...els.agentMenuList.querySelectorAll('.agent-menu-row')]
+    .find((row) => row.dataset.profile === selection.agent?.profileName
+      && row.closest('.agent-menu-group')?.dataset.connectionId === selection.connectionId) || null;
+}
+
+function hideAgentMenuChoice({ restoreFocus = false } = {}) {
+  const selection = agentMenuSelection;
   agentMenuSelection = null;
   if (!els.agentMenuChoice) return;
   els.agentMenuChoice.hidden = true;
   els.agentMenuList.hidden = false;
   if (els.agentMenuSearch) els.agentMenuSearch.hidden = false;
+  if (restoreFocus) (agentMenuRowFor(selection) || els.agentMenuSearch)?.focus();
 }
 
 function flapAgentMenuWing() {
@@ -31234,12 +31243,24 @@ function openAgentMenu() {
   els.agentMenuSearch?.focus();
 }
 
-function closeAgentMenu() {
+function closeAgentMenu({ restoreFocus = false } = {}) {
   if (!els.agentMenu) return;
+  const wasOpen = !els.agentMenu.hidden;
+  const focused = document.activeElement;
+  const focusLost = wasOpen && (!focused || focused === document.body || els.agentMenu.contains(focused));
   els.agentMenu.hidden = true;
   hideAgentMenuChoice();
   clearTimeout(agentMenuSearchTimer);
   els.agentMenuButton?.setAttribute('aria-expanded', 'false');
+  if (wasOpen && (restoreFocus || focusLost)) els.agentMenuButton?.focus();
+}
+
+function handleAgentMenuKeydown(event) {
+  if (event.key !== 'Escape') return;
+  event.preventDefault();
+  event.stopPropagation();
+  if (agentMenuSelection) hideAgentMenuChoice({ restoreFocus: true });
+  else closeAgentMenu({ restoreFocus: true });
 }
 
 async function openAgentRegularSession(profileName) {
@@ -31376,15 +31397,7 @@ function bindAgentMenuAndPanelStyle() {
     const open = event.target.closest('[data-agent-open]');
     if (open) void openPickedAgent(open.dataset.agentOpen);
   });
-  els.agentMenu?.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return;
-    event.stopPropagation();
-    if (agentMenuSelection) hideAgentMenuChoice();
-    else {
-      closeAgentMenu();
-      els.agentMenuButton?.focus();
-    }
-  });
+  els.agentMenu?.addEventListener('keydown', handleAgentMenuKeydown);
   document.addEventListener('click', (event) => {
     if (!els.agentMenu || els.agentMenu.hidden) return;
     if (eventPathContains(event, els.agentMenu) || eventPathContains(event, els.agentMenuButton)) return;
