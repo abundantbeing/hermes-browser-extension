@@ -32,6 +32,7 @@ export const WEBAPP_SIGN_IN_HINT_STORAGE_KEY = 'hermesWebappSignInHintSeen';
 const MAX_ADDRESS_LENGTH = 2048;
 const PROFILE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 const PROBE_TIMEOUT_MS = 3500;
+const CHAT_MOVE_TIMEOUT_MS = 3000;
 
 // Why an address was refused. Callers map these to messages.
 export const WEBAPP_ADDRESS_REASONS = Object.freeze({
@@ -251,18 +252,24 @@ export function followTabToSession(tabsApi, tabId, target, sessionUrl, { timeout
   });
 }
 
-async function showChatInOpenTab({ tab, target, sessionUrl, tabsApi }) {
+async function showChatInOpenTab({ tab, target, sessionUrl, tabsApi, timeoutMs = CHAT_MOVE_TIMEOUT_MS }) {
   if (!sessionUrl || sessionUrl === target.url) return '';
   if (!onWebappPage(tab, target)) {
     void followTabToSession(tabsApi, tab.id, target, sessionUrl).catch(() => false);
     return 'following';
   }
   if (sameWebappChat(tab.url, sessionUrl)) return 'shown';
+  let timer = null;
+  const stalled = new Promise((resolve) => {
+    timer = setTimeout(() => resolve('not-moved'), timeoutMs);
+  });
+  const move = Promise.resolve()
+    .then(() => tabsApi.update(tab.id, { url: sessionUrl }))
+    .then(() => 'moved', () => 'not-moved');
   try {
-    await Promise.resolve().then(() => tabsApi.update(tab.id, { url: sessionUrl }));
-    return 'moved';
-  } catch {
-    return 'not-moved';
+    return await Promise.race([move, stalled]);
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -538,6 +545,7 @@ export async function openHermesWebapp({
   opener = null,
   selectedProfile = null,
   sessionId = '',
+  chatMoveTimeoutMs = CHAT_MOVE_TIMEOUT_MS,
 } = {}) {
   const target = resolveWebappTarget(settings);
   if (!target.ok) return { status: target.reason };
@@ -573,7 +581,7 @@ export async function openHermesWebapp({
         /* the tab closed while focusing it: fall through to a fresh one */
       }
       if (focused) {
-        const chat = await showChatInOpenTab({ tab: existing, target, sessionUrl, tabsApi });
+        const chat = await showChatInOpenTab({ tab: existing, target, sessionUrl, tabsApi, timeoutMs: chatMoveTimeoutMs });
         return {
           status: 'focused',
           tabId: existing.id,
