@@ -101,10 +101,11 @@ function fakeCanvasHost({ still = false } = {}) {
   let nextFrame = 0;
   const counts = { created: 0, painted: 0, styleReads: 0 };
   const observers = { resize: null, theme: null };
+  const theme = { color: 'rgb(10, 20, 30)' };
   const view = {
     requestAnimationFrame(callback) { nextFrame += 1; frames.set(nextFrame, callback); return nextFrame; },
     cancelAnimationFrame(id) { frames.delete(id); },
-    getComputedStyle() { counts.styleReads += 1; return { color: 'rgb(10, 20, 30)' }; },
+    getComputedStyle() { counts.styleReads += 1; return { color: theme.color }; },
     matchMedia: () => ({ matches: still }),
     ResizeObserver: class { constructor(callback) { observers.resize = callback; } observe() {} disconnect() { observers.resize = null; } },
     MutationObserver: class { constructor(callback) { observers.theme = callback; } observe() {} disconnect() { observers.theme = null; } },
@@ -135,7 +136,7 @@ function fakeCanvasHost({ still = false } = {}) {
     canvas.rect = { width, height };
     observers.resize?.([{ contentRect: { width, height } }]);
   };
-  return { documentRef, canvas, frames, counts, observers, runFrames, resize };
+  return { documentRef, canvas, frames, counts, observers, runFrames, resize, theme };
 }
 
 test('a drawn picker in a closed menu stops repainting, and opening it measures the real size', () => {
@@ -188,9 +189,26 @@ test('a burst of root style writes reads the theme once, on the next frame', () 
   drawn.start();
   const reads = host.counts.styleReads;
   const paints = host.counts.painted;
+  host.theme.color = 'rgb(200, 40, 90)';
   for (let i = 0; i < 6; i += 1) host.observers.theme();
   assert.equal(host.counts.styleReads, reads);
   host.runFrames(1);
   assert.equal(host.counts.styleReads, reads + 3);
+  assert.equal(host.counts.painted, paints + 1);
+});
+
+test('a root style write that leaves the theme colours alone does not repaint', () => {
+  const host = fakeCanvasHost({ still: true });
+  const drawn = createEffortCanvas({ documentRef: host.documentRef, kind: 'dither' });
+  host.canvas.rect = { width: 120, height: 30 };
+  drawn.start();
+  host.runFrames(1);
+  const paints = host.counts.painted;
+  host.observers.theme();
+  host.runFrames(1);
+  assert.equal(host.counts.painted, paints);
+  host.theme.color = 'rgb(1, 2, 3)';
+  host.observers.theme();
+  host.runFrames(1);
   assert.equal(host.counts.painted, paints + 1);
 });
