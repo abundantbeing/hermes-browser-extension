@@ -4,8 +4,7 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { parseHTML } from 'linkedom';
 import { createToolCallGroup, updateToolCallGroup, mergeToolCallActivity, setToolCallGroupTime } from '../extension/lib/tool-call-group.mjs';
-import { emptyTurnReasoning, formatTurnDuration, liveTurnStartedAt, reduceTurnReasoning, replyTextAfterCommentary, turnReasoningFromRestEvent } from '../extension/lib/turn-activity.mjs';
-import { bindDashboardReasoning, ensureSessionShowsReasoning } from '../extension/lib/turn-reasoning-socket.mjs';
+import { emptyTurnReasoning, formatTurnDuration, reduceTurnReasoning } from '../extension/lib/turn-activity.mjs';
 import { sessionIsLiveFromStatus } from '../extension/lib/live-session-attach.mjs';
 import { resolveMessageResponseStyle, responsePresentationFromSettings } from '../extension/lib/response-presentation.mjs';
 

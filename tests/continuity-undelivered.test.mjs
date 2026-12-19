@@ -9,7 +9,6 @@ import { dashboardWatchdogTimeoutAction, matchesDashboardSessionEvent } from '..
 import { messageDisplayText } from '../extension/lib/common.mjs';
 import { hermesGatewayTurnError } from '../extension/lib/turn-recovery.mjs';
 import { turnNotDeliveredError } from '../extension/lib/gateway-refusal.mjs';
-import { emptyTurnReasoning, formatTurnDuration, liveTurnStartedAt, reduceTurnReasoning, replyTextAfterCommentary, turnReasoningFromRestEvent } from '../extension/lib/turn-activity.mjs';
 import { bindDashboardReasoning, ensureSessionShowsReasoning } from '../extension/lib/turn-reasoning-socket.mjs';
 
 const source = await readFile(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');

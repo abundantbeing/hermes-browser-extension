@@ -254,7 +254,7 @@ test('the roster carries no active-now chip strip', () => {
 
 test('Bot Mode settings expose an Active Cron Jobs viewer card', () => {
   for (const id of ['botModeCronCard', 'botModeCronList', 'botModeCronStatus', 'botModeCronRefreshButton']) {
-    assert.match(sidepanelHtml, new RegExp());
+    assert.ok(sidepanelHtml.includes(`id="${id}"`), id);
   }
   assert.match(sidepanelHtml, /data-i18n="bot_mode.cron_title"/);
   assert.match(sidepanelCss, /.bot-mode-cron-card/);

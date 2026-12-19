@@ -219,15 +219,6 @@ async function pressKey(panel, key) {
   }
 }
 
-async function nameConnection(panel, trigger, name, { how = 'button', reloads = false } = {}) {
-  await click(panel, trigger);
-  await waitFor(() => visible(panel, '#savedConnectionEditor'));
-  await setField(panel, '#savedConnectionNameInput', name);
-  if (reloads) await markPanel(panel);
-  if (how === 'enter') await pressKey(panel, 'Enter');
-  else await click(panel, '#savedConnectionNameSave');
-}
-
 async function addThroughWindow(panel, { type = 'remote', name = '', address = '', method = 'token', key = '', headers = [], untested = false, failureShot = '' } = {}) {
   await click(panel, '#savedConnectionAdd');
   await waitFor(() => visible(panel, '#addConnectionDialog'));
@@ -255,11 +246,6 @@ async function addThroughWindow(panel, { type = 'remote', name = '', address = '
     await click(panel, '#addConnectionAnyway');
   }
   await panelReady(panel);
-}
-
-async function saveSettings(panel) {
-  await panel.evaluate("document.querySelector('#saveSettingsTopButton').click(); true");
-  await new Promise((resolve) => setTimeout(resolve, 700));
 }
 
 async function setField(panel, selector, value) {
