@@ -3459,6 +3459,30 @@
     "message": "Bruger {count} værktøjer",
     "description": "Runtime interface message live_tools.using_count"
   },
+  "runtime_loading_style_detail": {
+    "message": "Det, det nye udseende viser, mens Hermes forbinder. Klassisk beholder sin egen.",
+    "description": "Runtime interface message loading_style.detail"
+  },
+  "runtime_loading_style_label": {
+    "message": "Indlæsningsskærm",
+    "description": "Runtime interface message loading_style.label"
+  },
+  "runtime_loading_style_logo": {
+    "message": "Logo",
+    "description": "Runtime interface message loading_style.logo"
+  },
+  "runtime_loading_style_logo_hint": {
+    "message": "Udvidelsens logo inde i den græske meanderkant",
+    "description": "Runtime interface message loading_style.logo_hint"
+  },
+  "runtime_loading_style_wing": {
+    "message": "Vinge",
+    "description": "Runtime interface message loading_style.wing"
+  },
+  "runtime_loading_style_wing_hint": {
+    "message": "Hermes-vingen i flugt med et dithret spor",
+    "description": "Runtime interface message loading_style.wing_hint"
+  },
   "runtime_manifest_extension_description": {
     "message": "Browserintegreret sidepanel til Hermes Agent. Forbind webkontekst med din lokale eller eksterne Hermes-runtime.",
     "description": "Runtime interface message manifest.extension_description"
@@ -3634,6 +3658,22 @@
   "runtime_onboarding_layout_title": {
     "message": "Vælg en chatlayout",
     "description": "Runtime interface message onboarding.layout.title"
+  },
+  "runtime_onboarding_look_body": {
+    "message": "Det nye udseende er afrundet og roligt med din agent øverst. Klassisk beholder det oprindelige firkantede panel. Du kan skifte når som helst i Indstillinger.",
+    "description": "Runtime interface message onboarding.look.body"
+  },
+  "runtime_onboarding_look_classic_detail": {
+    "message": "Det oprindelige firkantede panel med Hermes-vingen.",
+    "description": "Runtime interface message onboarding.look.classic_detail"
+  },
+  "runtime_onboarding_look_new_detail": {
+    "message": "Afrundede kort, din agents ansigt øverst, værktøjer i +-menuen.",
+    "description": "Runtime interface message onboarding.look.new_detail"
+  },
+  "runtime_onboarding_look_title": {
+    "message": "Vælg dit udseende",
+    "description": "Runtime interface message onboarding.look.title"
   },
   "runtime_onboarding_next": {
     "message": "Næste",

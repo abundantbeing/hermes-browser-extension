@@ -3459,6 +3459,30 @@
     "message": "الأدوات قيد الاستخدام: {count}",
     "description": "Runtime interface message live_tools.using_count"
   },
+  "runtime_loading_style_detail": {
+    "message": "ما يعرضه المظهر الجديد أثناء اتصال Hermes. يحتفظ الكلاسيكي بشاشته.",
+    "description": "Runtime interface message loading_style.detail"
+  },
+  "runtime_loading_style_label": {
+    "message": "شاشة التحميل",
+    "description": "Runtime interface message loading_style.label"
+  },
+  "runtime_loading_style_logo": {
+    "message": "الشعار",
+    "description": "Runtime interface message loading_style.logo"
+  },
+  "runtime_loading_style_logo_hint": {
+    "message": "شعار الإضافة داخل إطار المفتاح اليوناني",
+    "description": "Runtime interface message loading_style.logo_hint"
+  },
+  "runtime_loading_style_wing": {
+    "message": "الجناح",
+    "description": "Runtime interface message loading_style.wing"
+  },
+  "runtime_loading_style_wing_hint": {
+    "message": "جناح Hermes يطير مع أثر منقّط",
+    "description": "Runtime interface message loading_style.wing_hint"
+  },
   "runtime_manifest_extension_description": {
     "message": "لوحة جانبية مدمجة في المتصفح لـ Hermes Agent. اربط سياق الويب ببيئة تشغيل Hermes المحلية أو البعيدة.",
     "description": "Runtime interface message manifest.extension_description"
@@ -3634,6 +3658,22 @@
   "runtime_onboarding_layout_title": {
     "message": "اختر تخطيط المحادثة",
     "description": "Runtime interface message onboarding.layout.title"
+  },
+  "runtime_onboarding_look_body": {
+    "message": "المظهر الجديد مستدير وهادئ، ووكيلك في الأعلى. يحتفظ الكلاسيكي باللوحة المربعة الأصلية. يمكنك التبديل في أي وقت من الإعدادات.",
+    "description": "Runtime interface message onboarding.look.body"
+  },
+  "runtime_onboarding_look_classic_detail": {
+    "message": "اللوحة المربعة الأصلية مع جناح Hermes.",
+    "description": "Runtime interface message onboarding.look.classic_detail"
+  },
+  "runtime_onboarding_look_new_detail": {
+    "message": "بطاقات مستديرة، ووجه وكيلك في الأعلى، والأدوات في قائمة +.",
+    "description": "Runtime interface message onboarding.look.new_detail"
+  },
+  "runtime_onboarding_look_title": {
+    "message": "اختر مظهرك",
+    "description": "Runtime interface message onboarding.look.title"
   },
   "runtime_onboarding_next": {
     "message": "التالي",

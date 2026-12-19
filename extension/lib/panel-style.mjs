@@ -48,9 +48,9 @@ export async function readPanelStylePreferences(storageArea) {
   }
 }
 
-export function newLookIntroDecision({ loaded = false, introSeen = false, existingUser = false, style = 'new' } = {}) {
+export function newLookIntroDecision({ loaded = false, introSeen = false, existingUser = false, style = 'new', onboarding = false } = {}) {
   if (loaded !== true || introSeen === true) return 'none';
-  if (existingUser !== true) return 'skip';
+  if (existingUser !== true || onboarding === true) return 'skip';
   return shouldShowNewLookIntro({ seen: introSeen, style }) ? 'show' : 'skip';
 }
 

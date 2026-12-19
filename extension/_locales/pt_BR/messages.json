@@ -3459,6 +3459,30 @@
     "message": "Usando {count} ferramentas",
     "description": "Runtime interface message live_tools.using_count"
   },
+  "runtime_loading_style_detail": {
+    "message": "O que o novo visual mostra enquanto o Hermes se conecta. O Clássico mantém a sua.",
+    "description": "Runtime interface message loading_style.detail"
+  },
+  "runtime_loading_style_label": {
+    "message": "Tela de carregamento",
+    "description": "Runtime interface message loading_style.label"
+  },
+  "runtime_loading_style_logo": {
+    "message": "Logo",
+    "description": "Runtime interface message loading_style.logo"
+  },
+  "runtime_loading_style_logo_hint": {
+    "message": "O logo da extensão dentro da borda de grega",
+    "description": "Runtime interface message loading_style.logo_hint"
+  },
+  "runtime_loading_style_wing": {
+    "message": "Asa",
+    "description": "Runtime interface message loading_style.wing"
+  },
+  "runtime_loading_style_wing_hint": {
+    "message": "A asa do Hermes em voo com um rastro pontilhado",
+    "description": "Runtime interface message loading_style.wing_hint"
+  },
   "runtime_manifest_extension_description": {
     "message": "Painel lateral nativo do navegador para Hermes Agent. Conecta o contexto da web ao seu ambiente Hermes local ou remoto.",
     "description": "Runtime interface message manifest.extension_description"
@@ -3634,6 +3658,22 @@
   "runtime_onboarding_layout_title": {
     "message": "Escolha um layout de chat",
     "description": "Runtime interface message onboarding.layout.title"
+  },
+  "runtime_onboarding_look_body": {
+    "message": "O novo visual é arredondado e calmo, com seu agente no topo. O Clássico mantém o painel quadrado original. Você pode trocar a qualquer momento em Configurações.",
+    "description": "Runtime interface message onboarding.look.body"
+  },
+  "runtime_onboarding_look_classic_detail": {
+    "message": "O painel quadrado original com a asa do Hermes.",
+    "description": "Runtime interface message onboarding.look.classic_detail"
+  },
+  "runtime_onboarding_look_new_detail": {
+    "message": "Cartões arredondados, o rosto do seu agente no topo, ferramentas no menu +.",
+    "description": "Runtime interface message onboarding.look.new_detail"
+  },
+  "runtime_onboarding_look_title": {
+    "message": "Escolha seu visual",
+    "description": "Runtime interface message onboarding.look.title"
   },
   "runtime_onboarding_next": {
     "message": "Próximo",

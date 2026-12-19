@@ -3459,6 +3459,30 @@
     "message": "Menggunakan {count} alat",
     "description": "Runtime interface message live_tools.using_count"
   },
+  "runtime_loading_style_detail": {
+    "message": "Yang ditampilkan tampilan baru saat Hermes tersambung. Klasik memakai layarnya sendiri.",
+    "description": "Runtime interface message loading_style.detail"
+  },
+  "runtime_loading_style_label": {
+    "message": "Layar memuat",
+    "description": "Runtime interface message loading_style.label"
+  },
+  "runtime_loading_style_logo": {
+    "message": "Logo",
+    "description": "Runtime interface message loading_style.logo"
+  },
+  "runtime_loading_style_logo_hint": {
+    "message": "Logo ekstensi di dalam bingkai meander Yunani",
+    "description": "Runtime interface message loading_style.logo_hint"
+  },
+  "runtime_loading_style_wing": {
+    "message": "Sayap",
+    "description": "Runtime interface message loading_style.wing"
+  },
+  "runtime_loading_style_wing_hint": {
+    "message": "Sayap Hermes terbang dengan jejak dither",
+    "description": "Runtime interface message loading_style.wing_hint"
+  },
   "runtime_manifest_extension_description": {
     "message": "Panel samping bawaan browser untuk Hermes Agent. Hubungkan konteks web ke runtime Hermes lokal atau jarak jauh Anda.",
     "description": "Runtime interface message manifest.extension_description"
@@ -3634,6 +3658,22 @@
   "runtime_onboarding_layout_title": {
     "message": "Pilih tata letak chat",
     "description": "Runtime interface message onboarding.layout.title"
+  },
+  "runtime_onboarding_look_body": {
+    "message": "Tampilan baru membulat dan tenang, dengan agen Anda di atas. Klasik mempertahankan panel persegi asli. Anda bisa beralih kapan saja di Setelan.",
+    "description": "Runtime interface message onboarding.look.body"
+  },
+  "runtime_onboarding_look_classic_detail": {
+    "message": "Panel persegi asli dengan sayap Hermes.",
+    "description": "Runtime interface message onboarding.look.classic_detail"
+  },
+  "runtime_onboarding_look_new_detail": {
+    "message": "Kartu membulat, wajah agen Anda di atas, alat di menu +.",
+    "description": "Runtime interface message onboarding.look.new_detail"
+  },
+  "runtime_onboarding_look_title": {
+    "message": "Pilih tampilan Anda",
+    "description": "Runtime interface message onboarding.look.title"
   },
   "runtime_onboarding_next": {
     "message": "Berikutnya",

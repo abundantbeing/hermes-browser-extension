@@ -64,6 +64,7 @@ function introHarness(stored) {
       newLookClassicButton: document.getElementById('newLookClassicButton'),
     },
     browserApi: { storage: { local: area } },
+    onboardingFlow: null,
     NEW_LOOK_INTRO_STORAGE_KEY,
     readPanelStylePreferences,
     newLookIntroDecision,

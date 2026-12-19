@@ -3459,6 +3459,30 @@
     "message": "Utilisation de {count} outils",
     "description": "Runtime interface message live_tools.using_count"
   },
+  "runtime_loading_style_detail": {
+    "message": "Ce que le nouveau look affiche pendant la connexion de Hermes. Le classique garde le sien.",
+    "description": "Runtime interface message loading_style.detail"
+  },
+  "runtime_loading_style_label": {
+    "message": "Écran de chargement",
+    "description": "Runtime interface message loading_style.label"
+  },
+  "runtime_loading_style_logo": {
+    "message": "Logo",
+    "description": "Runtime interface message loading_style.logo"
+  },
+  "runtime_loading_style_logo_hint": {
+    "message": "Le logo de l’extension dans la bordure à grecque",
+    "description": "Runtime interface message loading_style.logo_hint"
+  },
+  "runtime_loading_style_wing": {
+    "message": "Aile",
+    "description": "Runtime interface message loading_style.wing"
+  },
+  "runtime_loading_style_wing_hint": {
+    "message": "L’aile de Hermes en vol avec une traînée tramée",
+    "description": "Runtime interface message loading_style.wing_hint"
+  },
   "runtime_manifest_extension_description": {
     "message": "Panneau latéral natif du navigateur pour Hermes Agent. Connecte le contexte web à votre environnement d’exécution Hermes local ou distant.",
     "description": "Runtime interface message manifest.extension_description"
@@ -3634,6 +3658,22 @@
   "runtime_onboarding_layout_title": {
     "message": "Choisissez une mise en page du chat",
     "description": "Runtime interface message onboarding.layout.title"
+  },
+  "runtime_onboarding_look_body": {
+    "message": "Le nouveau look est arrondi et apaisé, avec votre agent en haut. Le classique garde le panneau carré d’origine. Vous pouvez changer à tout moment dans les Paramètres.",
+    "description": "Runtime interface message onboarding.look.body"
+  },
+  "runtime_onboarding_look_classic_detail": {
+    "message": "Le panneau carré d’origine avec l’aile de Hermes.",
+    "description": "Runtime interface message onboarding.look.classic_detail"
+  },
+  "runtime_onboarding_look_new_detail": {
+    "message": "Cartes arrondies, le visage de votre agent en haut, les outils dans le menu +.",
+    "description": "Runtime interface message onboarding.look.new_detail"
+  },
+  "runtime_onboarding_look_title": {
+    "message": "Choisissez votre look",
+    "description": "Runtime interface message onboarding.look.title"
   },
   "runtime_onboarding_next": {
     "message": "Suivant",

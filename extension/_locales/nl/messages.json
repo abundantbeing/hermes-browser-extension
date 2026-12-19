@@ -3459,6 +3459,30 @@
     "message": "Gebruikt {count} hulpmiddelen",
     "description": "Runtime interface message live_tools.using_count"
   },
+  "runtime_loading_style_detail": {
+    "message": "Wat de nieuwe look toont terwijl Hermes verbindt. Klassiek houdt zijn eigen scherm.",
+    "description": "Runtime interface message loading_style.detail"
+  },
+  "runtime_loading_style_label": {
+    "message": "Laadscherm",
+    "description": "Runtime interface message loading_style.label"
+  },
+  "runtime_loading_style_logo": {
+    "message": "Logo",
+    "description": "Runtime interface message loading_style.logo"
+  },
+  "runtime_loading_style_logo_hint": {
+    "message": "Het logo van de extensie binnen de Griekse meanderrand",
+    "description": "Runtime interface message loading_style.logo_hint"
+  },
+  "runtime_loading_style_wing": {
+    "message": "Vleugel",
+    "description": "Runtime interface message loading_style.wing"
+  },
+  "runtime_loading_style_wing_hint": {
+    "message": "De Hermes-vleugel in vlucht met een gerasterd spoor",
+    "description": "Runtime interface message loading_style.wing_hint"
+  },
   "runtime_manifest_extension_description": {
     "message": "Browser-native zijbalk voor Hermes Agent. Verbind webcontext met uw lokale of externe Hermes-runtime.",
     "description": "Runtime interface message manifest.extension_description"
@@ -3634,6 +3658,22 @@
   "runtime_onboarding_layout_title": {
     "message": "Kies een chatlay-out",
     "description": "Runtime interface message onboarding.layout.title"
+  },
+  "runtime_onboarding_look_body": {
+    "message": "De nieuwe look is afgerond en rustig, met je agent bovenaan. Klassiek houdt het oorspronkelijke vierkante paneel. Je kunt altijd wisselen in Instellingen.",
+    "description": "Runtime interface message onboarding.look.body"
+  },
+  "runtime_onboarding_look_classic_detail": {
+    "message": "Het oorspronkelijke vierkante paneel met de Hermes-vleugel.",
+    "description": "Runtime interface message onboarding.look.classic_detail"
+  },
+  "runtime_onboarding_look_new_detail": {
+    "message": "Afgeronde kaarten, het gezicht van je agent bovenaan, gereedschap in het +-menu.",
+    "description": "Runtime interface message onboarding.look.new_detail"
+  },
+  "runtime_onboarding_look_title": {
+    "message": "Kies je look",
+    "description": "Runtime interface message onboarding.look.title"
   },
   "runtime_onboarding_next": {
     "message": "Volgende",

@@ -3459,6 +3459,30 @@
     "message": "Narzędzia w użyciu: {count}",
     "description": "Runtime interface message live_tools.using_count"
   },
+  "runtime_loading_style_detail": {
+    "message": "Co nowy wygląd pokazuje, gdy Hermes się łączy. Klasyczny zachowuje własny.",
+    "description": "Runtime interface message loading_style.detail"
+  },
+  "runtime_loading_style_label": {
+    "message": "Ekran ładowania",
+    "description": "Runtime interface message loading_style.label"
+  },
+  "runtime_loading_style_logo": {
+    "message": "Logo",
+    "description": "Runtime interface message loading_style.logo"
+  },
+  "runtime_loading_style_logo_hint": {
+    "message": "Logo rozszerzenia w ramce z greckim meandrem",
+    "description": "Runtime interface message loading_style.logo_hint"
+  },
+  "runtime_loading_style_wing": {
+    "message": "Skrzydło",
+    "description": "Runtime interface message loading_style.wing"
+  },
+  "runtime_loading_style_wing_hint": {
+    "message": "Skrzydło Hermesa w locie z rastrowanym śladem",
+    "description": "Runtime interface message loading_style.wing_hint"
+  },
   "runtime_manifest_extension_description": {
     "message": "Natywny dla przeglądarki panel boczny dla Hermes Agent. Połącz kontekst internetowy z lokalnym lub zdalnym środowiskiem wykonawczym Hermes.",
     "description": "Runtime interface message manifest.extension_description"
@@ -3634,6 +3658,22 @@
   "runtime_onboarding_layout_title": {
     "message": "Wybierz układ czatu",
     "description": "Runtime interface message onboarding.layout.title"
+  },
+  "runtime_onboarding_look_body": {
+    "message": "Nowy wygląd jest zaokrąglony i spokojny, z agentem na górze. Klasyczny zachowuje oryginalny kwadratowy panel. Możesz zmienić go w dowolnej chwili w Ustawieniach.",
+    "description": "Runtime interface message onboarding.look.body"
+  },
+  "runtime_onboarding_look_classic_detail": {
+    "message": "Oryginalny kwadratowy panel ze skrzydłem Hermesa.",
+    "description": "Runtime interface message onboarding.look.classic_detail"
+  },
+  "runtime_onboarding_look_new_detail": {
+    "message": "Zaokrąglone karty, twarz agenta na górze, narzędzia w menu +.",
+    "description": "Runtime interface message onboarding.look.new_detail"
+  },
+  "runtime_onboarding_look_title": {
+    "message": "Wybierz wygląd",
+    "description": "Runtime interface message onboarding.look.title"
   },
   "runtime_onboarding_next": {
     "message": "Dalej",

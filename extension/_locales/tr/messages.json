@@ -3459,6 +3459,30 @@
     "message": "{count} araç kullanılıyor",
     "description": "Runtime interface message live_tools.using_count"
   },
+  "runtime_loading_style_detail": {
+    "message": "Hermes bağlanırken yeni görünümün gösterdiği ekran. Klasik kendi ekranını korur.",
+    "description": "Runtime interface message loading_style.detail"
+  },
+  "runtime_loading_style_label": {
+    "message": "Yükleme ekranı",
+    "description": "Runtime interface message loading_style.label"
+  },
+  "runtime_loading_style_logo": {
+    "message": "Logo",
+    "description": "Runtime interface message loading_style.logo"
+  },
+  "runtime_loading_style_logo_hint": {
+    "message": "Yunan meander çerçevesi içindeki eklenti logosu",
+    "description": "Runtime interface message loading_style.logo_hint"
+  },
+  "runtime_loading_style_wing": {
+    "message": "Kanat",
+    "description": "Runtime interface message loading_style.wing"
+  },
+  "runtime_loading_style_wing_hint": {
+    "message": "Taramalı bir iz bırakarak uçan Hermes kanadı",
+    "description": "Runtime interface message loading_style.wing_hint"
+  },
   "runtime_manifest_extension_description": {
     "message": "Hermes Agent için tarayıcıya özgü yan panel. Web bağlamını yerel veya uzak Hermes çalışma zamanınıza bağlayın.",
     "description": "Runtime interface message manifest.extension_description"
@@ -3634,6 +3658,22 @@
   "runtime_onboarding_layout_title": {
     "message": "Bir sohbet düzeni seç",
     "description": "Runtime interface message onboarding.layout.title"
+  },
+  "runtime_onboarding_look_body": {
+    "message": "Yeni görünüm yuvarlak ve sakin, ajanın en üstte. Klasik, özgün köşeli paneli korur. Ayarlar'dan istediğin zaman değiştirebilirsin.",
+    "description": "Runtime interface message onboarding.look.body"
+  },
+  "runtime_onboarding_look_classic_detail": {
+    "message": "Hermes kanatlı özgün köşeli panel.",
+    "description": "Runtime interface message onboarding.look.classic_detail"
+  },
+  "runtime_onboarding_look_new_detail": {
+    "message": "Yuvarlak kartlar, en üstte ajanının yüzü, araçlar + menüsünde.",
+    "description": "Runtime interface message onboarding.look.new_detail"
+  },
+  "runtime_onboarding_look_title": {
+    "message": "Görünümünü seç",
+    "description": "Runtime interface message onboarding.look.title"
   },
   "runtime_onboarding_next": {
     "message": "İleri",

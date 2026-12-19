@@ -376,6 +376,8 @@ import { createBackgroundArtRotation, isFirstRunStorage } from './lib/background
 import { createBackdropUploadStore, indexedDbBackdropBackend, readBackdropChoices } from './lib/backdrop.mjs';
 import { createBackdropController } from './lib/backdrop-panel.mjs';
 import { createStartupScreen } from './lib/startup-screen.mjs';
+import { applyStartupComposerLock, startupComposerLocked } from './lib/startup-composer-lock.mjs';
+import { createLoadingStyleControl } from './lib/startup-look.mjs';
 import {
   activeSubagentView,
   applySubagentEvent,
@@ -1497,6 +1499,7 @@ const els = {
   agentMenuCloseButton: $('#agentMenuCloseButton'),
   agentMenuBackButton: $('#agentMenuBackButton'),
   panelStyleGrid: $('#panelStyleGrid'),
+  loadingStyleGrid: $('#loadingStyleGrid'),
   newLookIntro: $('#newLookIntro'),
   newLookKeepButton: $('#newLookKeepButton'),
   newLookClassicButton: $('#newLookClassicButton'),
@@ -3207,6 +3210,7 @@ function watchTopbarHeight() {
 }
 
 let startupScreenView = null;
+let composerStartupLocked = true;
 
 // The Meander startup screen paints the Greek key progress border, the
 // current check and the screen-reader step list. Built on first use so the
@@ -3247,10 +3251,11 @@ function renderStartupReadiness() {
   document.body?.classList.toggle('startup-active', view.visible);
   positionStartupSettings(view.visible);
   startupScreenUi()?.render(view);
-  els.composer?.classList.toggle('startup-blocked', view.visible);
-  if (els.input) els.input.disabled = view.visible;
-  if (els.sendButton) els.sendButton.disabled = view.visible || els.sendButton.disabled;
-  if (els.inlineSendButton) els.inlineSendButton.disabled = view.visible || els.inlineSendButton.disabled;
+  composerStartupLocked = applyStartupComposerLock({
+    composer: els.composer,
+    input: els.input,
+    controls: [els.sendButton, els.inlineSendButton],
+  }, startupComposerLocked(view));
   if (els.modelMenuButton) els.modelMenuButton.disabled = view.visible;
   if (els.newSessionButton) els.newSessionButton.disabled = view.visible && !startupOffersNewChat();
   if (!view.visible) {
@@ -19321,6 +19326,7 @@ function onboardingState() {
     colorMode: normalizeColorMode(settings.colorMode),
     resolvedMode: resolvedColorMode(),
     fontProfile: settings.fontProfile || 'signature',
+    panelStyle: currentPanelStyle,
     ...responsePresentationFromSettings(settings),
     connection: {
       connected: isConnected(),
@@ -19343,7 +19349,11 @@ function ensureOnboardingFlow() {
     renderReply: (style, text) => renderResponseSafe(text, { style, labels: adaptiveUiLabels(), streaming: false }),
     roleLabels: { user: 'user', assistant: assistantMessageRoleLabel() },
     onSelectLanguage: (locale) => chooseOnboardingLanguage(locale),
-    onLeaveStep: (step) => { if (step === 'language') keepSuggestedOnboardingLanguage(); },
+    onSelectLook: (style) => { void setPanelStyle(normalizePanelStyle(style)); },
+    onLeaveStep: (step) => {
+      if (step === 'language') keepSuggestedOnboardingLanguage();
+      if (step === 'look') void setPanelStyle(currentPanelStyle);
+    },
     onSelectTheme: (theme) => {
       customThemeDeleteArmedId = '';
       themeFontPinned = false;
@@ -19477,7 +19487,7 @@ async function completeOnboarding(reason = 'done') {
     renderConnectDialog();
   }
   await setResponsePresentation(responsePresentationFromSettings(settings));
-  await browserApi.storage.local.set({ [ONBOARDING_COMPLETED_STORAGE_KEY]: true });
+  await browserApi.storage.local.set({ [ONBOARDING_COMPLETED_STORAGE_KEY]: true, [NEW_LOOK_INTRO_STORAGE_KEY]: true });
   hbeBootEmit(`panel:onboarding-${reason}`);
 }
 
@@ -31660,7 +31670,7 @@ function handleNewLookIntroKeydown(event) {
 async function initializePanelStyle() {
   const preferences = await readPanelStylePreferences(browserApi.storage.local);
   await setPanelStyle(preferences.style, { persist: false });
-  const decision = newLookIntroDecision(preferences);
+  const decision = newLookIntroDecision({ ...preferences, onboarding: Boolean(onboardingFlow?.isOpen || onboardingFlow?.isExiting) });
   if (decision === 'none') return;
   try { await browserApi.storage.local.set({ [NEW_LOOK_INTRO_STORAGE_KEY]: true }); } catch { /* shown again next time */ }
   if (decision === 'show') openNewLookIntro();
@@ -33183,6 +33193,7 @@ function bindEvents() {
   });
   els.composer.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (composerStartupLocked) return;
     if (activeGroupProjection) {
       // Group rooms bypass browser-command parsing: "@name" / "@everyone" are
       // room routing syntax, not extension commands.
@@ -33626,6 +33637,15 @@ bindEvents();
 bindAgentMenuAndPanelStyle();
 void loadBotProfileOverrides().then(renderAgentMenuTrigger);
 void refreshPetAvatarCache().then(renderAgentMenuTrigger);
+const loadingStyleControl = createLoadingStyleControl({
+  grid: els.loadingStyleGrid,
+  root: document.documentElement,
+  storageArea: browserApi.storage.local,
+});
+browserApi.storage?.onChanged?.addListener?.((changes, area) => {
+  if (area === 'local') loadingStyleControl.adopt(changes);
+});
+void loadingStyleControl.load();
 await runStartupReadiness();
 await initializePanelStyle();
 void consumePendingAgentPick();

@@ -6,6 +6,7 @@
     <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src http: https: wss: ws://127.0.0.1:* ws://localhost:*;" />
     <title data-i18n="manifest.extension_name">Hermes Browser Extension</title>
     <script src="panel-style-boot.js"></script>
+    <script src="startup-look-boot.js"></script>
     <link rel="icon" href="assets/icons/icon-32.png" />
     <link rel="stylesheet" href="lib/fonts.css" />
     <link rel="stylesheet" href="lib/branded-select.css" />
@@ -22,6 +23,8 @@
     <link rel="stylesheet" href="lib/new-look.css" />
     <link rel="stylesheet" href="lib/new-look-bot-mode.css" />
     <link rel="stylesheet" href="lib/backdrop.css" />
+    <link rel="stylesheet" href="lib/new-look-startup.css" />
+    <link rel="stylesheet" href="lib/new-look-onboarding.css" />
   </head>
   <body>
     <span id="testConnectionAnnouncement" class="sr-only" role="status" aria-live="polite"></span>
@@ -35,7 +38,7 @@
         </button>
         <button id="sessionMenuButton" class="session-menu-button" type="button" aria-haspopup="dialog" aria-expanded="false">
           <span id="currentSessionName" data-i18n-runtime>Hermes Browser Extension</span>
-          <span aria-hidden="true">⌄</span>
+          <svg class="session-menu-chevron" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-down"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></svg>
         </button>
         <button id="newSessionButton" class="settings-button icon-button" type="button" title="New Hermes Browser Extension session" aria-label="New session" data-i18n-title="ui.new.hermes.browser.extension.session" data-i18n-aria-label="ui.new.session">
           <svg class="new-session-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="plus"><path d="M13 11h7v2h-7v7h-2v-7H4v-2h7V4h2v7Z"/></svg>
@@ -465,7 +468,7 @@
         <div id="firstPromptChips" class="first-prompt-chips" role="group" aria-label="Try a first prompt" data-i18n-aria-label="onboarding.first_prompt" hidden>
           <button id="firstPromptChip" class="first-prompt-chip" type="button" data-i18n="onboarding.preview.user">Summarise this page</button>
         </div>
-        <form id="composer" class="composer">
+        <form id="composer" class="composer startup-blocked" aria-busy="true">
           <button id="statusStackToggle" class="status-stack-toggle" type="button" aria-expanded="true" aria-controls="composerStatusStack" title="Show or hide status" aria-label="Show or hide status" data-i18n-title="ui.show.or.hide.status" data-i18n-aria-label="ui.show.or.hide.status"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-down"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></svg></button>
           <div class="composer-header" id="composerStatusStack">
             <label class="composer-label sr-only" id="composerLabel" for="promptInput" data-i18n="ui.ask.hermes.36d55d5a">ASK HERMES</label>
@@ -527,7 +530,7 @@
             <span id="voiceActivityBars" class="voice-activity-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
           </div>
           <div class="composer-input-wrap" id="composerDropZone">
-            <textarea id="promptInput" rows="3" placeholder="Ask Hermes about this page..." data-i18n-placeholder="ui.ask.hermes.about.this.page"></textarea>
+            <textarea id="promptInput" rows="3" placeholder="Ask Hermes about this page..." data-i18n-placeholder="ui.ask.hermes.about.this.page" disabled></textarea>
             <div class="composer-resize" aria-hidden="true"><span></span></div>
             <div id="dropOverlay" class="drop-overlay" hidden data-i18n="ui.drop.files.to.attach">Drop files to attach</div>
             <button id="attachMenuButton" class="attach-menu-button composer-plus" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Attach context" title="Attach context" data-i18n-title="ui.attach.context" data-i18n-aria-label="ui.attach.context">
@@ -899,6 +902,17 @@
                 <button class="mode-choice" type="button" role="radio" aria-checked="false" data-backdrop-motion="still"><span data-i18n="backdrop.still">Still</span></button>
               </div>
               <span id="backdropReducedMotionNote" class="backdrop-reduced-note" data-i18n="backdrop.reduced_motion" hidden>Your system asks for less motion, so the dither stays still.</span>
+            </div>
+          </div>
+
+          <div class="appearance-control-stack loading-style-setting">
+            <div>
+              <strong data-i18n="loading_style.label">Loading screen</strong>
+              <span data-i18n="loading_style.detail">What the new look shows while Hermes connects. Classic keeps its own.</span>
+            </div>
+            <div id="loadingStyleGrid" class="panel-style-grid loading-style-grid" role="radiogroup" aria-label="Loading screen" data-i18n-aria-label="loading_style.label">
+              <button type="button" data-loading-style-choice="logo" role="radio" aria-checked="true" title="The extension logo inside the Greek key border" data-i18n-title="loading_style.logo_hint"><span class="loading-style-swatch loading-style-swatch-logo" aria-hidden="true"><i></i></span><strong data-i18n="loading_style.logo">Logo</strong><small data-i18n="loading_style.logo_hint">The extension logo inside the Greek key border</small></button>
+              <button type="button" data-loading-style-choice="wing" role="radio" aria-checked="false" title="The Hermes wing in flight with a dithered trail" data-i18n-title="loading_style.wing_hint"><span class="loading-style-swatch loading-style-swatch-wing" aria-hidden="true"><i></i></span><strong data-i18n="loading_style.wing">Wing</strong><small data-i18n="loading_style.wing_hint">The Hermes wing in flight with a dithered trail</small></button>
             </div>
           </div>
 
