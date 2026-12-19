@@ -384,14 +384,20 @@ export function createEffortCanvas({ documentRef = globalThis.document, kind = '
   let paletteDirty = true;
   let paletteFrame = 0;
 
+  let paletteKey = '';
   const readPalette = () => {
     paletteDirty = false;
     const probe = (name, fallback) => {
       canvas.style.color = `var(${name})`;
       return parseCssColor(view.getComputedStyle?.(canvas)?.color, fallback);
     };
-    palette = effortPalette({ paper: probe('--effort-paper', FALLBACK.paper), ink: probe('--effort-ink', FALLBACK.ink), color: probe('--effort-color', FALLBACK.color) });
+    const colors = { paper: probe('--effort-paper', FALLBACK.paper), ink: probe('--effort-ink', FALLBACK.ink), color: probe('--effort-color', FALLBACK.color) };
     canvas.style.color = '';
+    const key = JSON.stringify(colors);
+    if (key === paletteKey) return false;
+    paletteKey = key;
+    palette = effortPalette(colors);
+    return true;
   };
   const size = () => {
     const rect = canvas.getBoundingClientRect?.() || { width: 0, height: 0 };
@@ -438,7 +444,7 @@ export function createEffortCanvas({ documentRef = globalThis.document, kind = '
     if (frame || paletteFrame || !shown || !motion.still) return;
     paletteFrame = view.requestAnimationFrame?.(() => {
       paletteFrame = 0;
-      if (paletteDirty && shown && canvas.isConnected) paint();
+      if (paletteDirty && shown && canvas.isConnected && readPalette()) paint();
     }) || 0;
   };
   const tick = (time) => {
