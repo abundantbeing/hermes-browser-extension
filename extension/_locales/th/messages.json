@@ -3751,6 +3751,150 @@
     "message": "ยินดีต้อนรับสู่ Hermes Browser",
     "description": "Runtime interface message onboarding.welcome.title"
   },
+  "runtime_page_comments_add_more": {
+    "message": "แสดงความคิดเห็นในส่วนอื่นของหน้า",
+    "description": "Runtime interface message page_comments.add_more"
+  },
+  "runtime_page_comments_announce_attached": {
+    "message": "แนบความคิดเห็น {n} แล้ว",
+    "description": "Runtime interface message page_comments.announce_attached"
+  },
+  "runtime_page_comments_announce_removed": {
+    "message": "ลบความคิดเห็น {n} แล้ว",
+    "description": "Runtime interface message page_comments.announce_removed"
+  },
+  "runtime_page_comments_announce_sent": {
+    "message": "ส่งความคิดเห็นไปยัง Hermes แล้ว",
+    "description": "Runtime interface message page_comments.announce_sent"
+  },
+  "runtime_page_comments_area_target": {
+    "message": "พื้นที่ {w} × {h}",
+    "description": "Runtime interface message page_comments.area_target"
+  },
+  "runtime_page_comments_attached": {
+    "message": "แนบแล้ว",
+    "description": "Runtime interface message page_comments.attached"
+  },
+  "runtime_page_comments_card": {
+    "message": "ความคิดเห็น {n}",
+    "description": "Runtime interface message page_comments.card"
+  },
+  "runtime_page_comments_card_hint": {
+    "message": "Enter เพื่อแนบ Shift+Enter เพื่อขึ้นบรรทัดใหม่ Esc เพื่อยกเลิก",
+    "description": "Runtime interface message page_comments.card_hint"
+  },
+  "runtime_page_comments_cleared": {
+    "message": "ล้างความคิดเห็นทั้งหมดในหน้าแล้ว",
+    "description": "Runtime interface message page_comments.cleared"
+  },
+  "runtime_page_comments_done_title": {
+    "message": "ปิดโหมดความคิดเห็น (Esc)",
+    "description": "Runtime interface message page_comments.done_title"
+  },
+  "runtime_page_comments_edit_comment": {
+    "message": "แก้ไขความคิดเห็น {n}",
+    "description": "Runtime interface message page_comments.edit_comment"
+  },
+  "runtime_page_comments_element_only": {
+    "message": "องค์ประกอบที่แนบ",
+    "description": "Runtime interface message page_comments.element_only"
+  },
+  "runtime_page_comments_empty_note": {
+    "message": "ยังไม่มีบันทึก แก้ไขเพื่อเพิ่ม",
+    "description": "Runtime interface message page_comments.empty_note"
+  },
+  "runtime_page_comments_footer": {
+    "message": "{count} ในหน้านี้ พร้อมส่ง {ready}",
+    "description": "Runtime interface message page_comments.footer"
+  },
+  "runtime_page_comments_hide_list": {
+    "message": "ซ่อนความคิดเห็น",
+    "description": "Runtime interface message page_comments.hide_list"
+  },
+  "runtime_page_comments_hint_comment": {
+    "message": "คลิกหรือลากบนหน้าเพื่อแสดงความคิดเห็น",
+    "description": "Runtime interface message page_comments.hint_comment"
+  },
+  "runtime_page_comments_hint_pick": {
+    "message": "คลิกองค์ประกอบเพื่อแนบ",
+    "description": "Runtime interface message page_comments.hint_pick"
+  },
+  "runtime_page_comments_hud_area": {
+    "message": "พื้นที่ {w} × {h}: ปล่อยเพื่อแสดงความคิดเห็น",
+    "description": "Runtime interface message page_comments.hud_area"
+  },
+  "runtime_page_comments_hud_comment": {
+    "message": "ความคิดเห็น {n}",
+    "description": "Runtime interface message page_comments.hud_comment"
+  },
+  "runtime_page_comments_hud_pick": {
+    "message": "เลือก {n}",
+    "description": "Runtime interface message page_comments.hud_pick"
+  },
+  "runtime_page_comments_keys_hint": {
+    "message": "ลูกศรขึ้น: องค์ประกอบแม่ ลูกศรลง: องค์ประกอบลูก Enter: เลือก Esc: เสร็จ",
+    "description": "Runtime interface message page_comments.keys_hint"
+  },
+  "runtime_page_comments_mode_comment": {
+    "message": "ความคิดเห็น",
+    "description": "Runtime interface message page_comments.mode_comment"
+  },
+  "runtime_page_comments_mode_comment_title": {
+    "message": "โหมดความคิดเห็น: คลิกหรือลากบนหน้าเพื่อแสดงความคิดเห็นแบบมีหมายเลข",
+    "description": "Runtime interface message page_comments.mode_comment_title"
+  },
+  "runtime_page_comments_mode_pick_title": {
+    "message": "โหมดเลือก: คลิกองค์ประกอบเพื่อแนบโดยไม่มีบันทึก",
+    "description": "Runtime interface message page_comments.mode_pick_title"
+  },
+  "runtime_page_comments_note_label": {
+    "message": "บันทึกความคิดเห็น",
+    "description": "Runtime interface message page_comments.note_label"
+  },
+  "runtime_page_comments_note_placeholder": {
+    "message": "เพิ่มบันทึกถึง Hermes หรือเว้นว่างไว้เพื่อแนบองค์ประกอบนี้",
+    "description": "Runtime interface message page_comments.note_placeholder"
+  },
+  "runtime_page_comments_pick_menu": {
+    "message": "เลือกองค์ประกอบของหน้า",
+    "description": "Runtime interface message page_comments.pick_menu"
+  },
+  "runtime_page_comments_pin_label": {
+    "message": "ความคิดเห็น {n}: {note}",
+    "description": "Runtime interface message page_comments.pin_label"
+  },
+  "runtime_page_comments_protected_field": {
+    "message": "ไม่สามารถเลือกช่องรหัสผ่านและการชำระเงินได้",
+    "description": "Runtime interface message page_comments.protected_field"
+  },
+  "runtime_page_comments_remove_comment": {
+    "message": "ลบความคิดเห็น {n}",
+    "description": "Runtime interface message page_comments.remove_comment"
+  },
+  "runtime_page_comments_send_all": {
+    "message": "ส่งทั้งหมด ({count})",
+    "description": "Runtime interface message page_comments.send_all"
+  },
+  "runtime_page_comments_send_all_title": {
+    "message": "ส่งความคิดเห็นทั้งหมดที่ยังไม่ได้ส่ง",
+    "description": "Runtime interface message page_comments.send_all_title"
+  },
+  "runtime_page_comments_sent": {
+    "message": "ส่งแล้ว",
+    "description": "Runtime interface message page_comments.sent"
+  },
+  "runtime_page_comments_show_list": {
+    "message": "แสดงความคิดเห็น",
+    "description": "Runtime interface message page_comments.show_list"
+  },
+  "runtime_page_comments_show_on_page": {
+    "message": "แสดงความคิดเห็น {n} บนหน้า",
+    "description": "Runtime interface message page_comments.show_on_page"
+  },
+  "runtime_page_comments_tray_button": {
+    "message": "ความคิดเห็น · {count}",
+    "description": "Runtime interface message page_comments.tray_button"
+  },
   "runtime_pairing_approve_below": {
     "message": "อนุมัติการเชื่อมต่อด้านล่าง",
     "description": "Runtime interface message pairing.approve_below"

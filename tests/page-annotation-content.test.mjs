@@ -33,8 +33,10 @@ test('content protocol names and schema version are exact', () => {
     CARD_SUBMIT: 'HERMES_PAGE_COMMENT_CARD_SUBMIT',
     CARD_CANCEL: 'HERMES_PAGE_COMMENT_CARD_CANCEL',
     ABORT: 'HERMES_ABORT_PAGE_OVERLAYS',
+    PIN_EVENT: 'HERMES_PAGE_ANNOTATION_PIN_EVENT',
+    FOCUS: 'HERMES_PAGE_ANNOTATION_FOCUS',
   });
-  assert.deepEqual(PAGE_ANNOTATION_MODES, { ELEMENT: 'element', AREA: 'area' });
+  assert.deepEqual(PAGE_ANNOTATION_MODES, { ELEMENT: 'element', AREA: 'area', COMMENT: 'comment', PICK: 'pick' });
   assert.equal(PAGE_ANNOTATION_SCHEMA_VERSION, 1);
   assert.equal(PAGE_ANNOTATION_CONTENT_API.PAGE_ANNOTATION_SCHEMA_VERSION, 1);
 });
@@ -107,23 +109,25 @@ test('createDocumentKey is stable across duplicate controller init', () => {
   assert.ok(first);
 });
 
-test('controller start emits picking and a click emits one element result', () => {
+test('controller start emits picking and a pick-mode click emits one element pin', () => {
   const { document, Event } = parseHTML('<!doctype html><html><body><main><button id="save">Save</button></main></body></html>');
   const sent = [];
   const controller = createPageAnnotationController({
     document,
     sendMessage: (message) => sent.push(message),
+    isTrustedEvent: () => true,
   });
-  const started = controller.start({ sessionId: 's1', mode: PAGE_ANNOTATION_MODES.ELEMENT });
+  const started = controller.start({ sessionId: 's1', mode: PAGE_ANNOTATION_MODES.PICK });
   assert.equal(started.ok, true);
   assert.equal(sent[0].type, PAGE_ANNOTATION_MESSAGES.PICKING);
   const button = document.getElementById('save');
-  button.dispatchEvent(new Event('click', { bubbles: true }));
-  const result = sent.find((message) => message.type === PAGE_ANNOTATION_MESSAGES.RESULT);
+  for (const type of ['pointerdown', 'pointerup']) button.dispatchEvent(new Event(type, { bubbles: true }));
+  const result = sent.find((message) => message.type === PAGE_ANNOTATION_MESSAGES.PIN_EVENT);
   assert.ok(result);
-  assert.equal(result.kind, 'element');
+  assert.equal(result.event, 'attach');
+  assert.equal(result.pin.kind, 'element');
   assert.equal(result.sessionId, 's1');
-  assert.ok(result.identity?.selector);
+  assert.equal(result.pin.target.selector, 'button#save');
   controller.destroy();
 });
 
