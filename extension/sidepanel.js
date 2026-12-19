@@ -21676,7 +21676,7 @@ let artifactDashboardContext = { baseUrl: '', token: '' };
 function artifactCardLabels() {
   return {
     preview: translateUiText('Preview'),
-    open: translateUiText('Open'),
+    open: translateUiText('Open in new tab'),
     'open-on-computer': translateUiText('Open on computer'),
     save: translateUiText('Save'),
     localSource: translateUiText('On this computer'),
