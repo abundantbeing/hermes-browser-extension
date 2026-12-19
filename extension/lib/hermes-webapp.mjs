@@ -161,38 +161,93 @@ function onWebappPage(tab, target) {
   return !target.basePath || url.pathname === target.basePath || url.pathname.startsWith(`${target.basePath}/`);
 }
 
+function chatRoute(raw) {
+  let url;
+  try {
+    url = new URL(String(raw || ''));
+  } catch {
+    return null;
+  }
+  const hash = url.hash.replace(/^#/, '');
+  const queryAt = hash.indexOf('?');
+  const path = queryAt < 0 ? hash : hash.slice(0, queryAt);
+  let route = path;
+  try {
+    route = decodeURIComponent(path);
+  } catch {
+    route = path;
+  }
+  const profile = new URLSearchParams(queryAt < 0 ? '' : hash.slice(queryAt + 1)).get('profile') || url.searchParams.get('profile') || '';
+  return {
+    origin: url.origin,
+    path: url.pathname.replace(/\/+$/, ''),
+    route: route.replace(/^\/+|\/+$/g, ''),
+    profile: profile.toLowerCase() === 'default' ? '' : profile,
+  };
+}
+
+export function sameWebappChat(current, wanted) {
+  const left = chatRoute(current);
+  const right = chatRoute(wanted);
+  return Boolean(left && right)
+    && left.origin === right.origin
+    && left.path === right.path
+    && left.route === right.route
+    && left.profile === right.profile;
+}
+
+function quietly(run) {
+  try {
+    run();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function followTabToSession(tabsApi, tabId, target, sessionUrl, { timeoutMs = 20_000 } = {}) {
   if (!Number.isInteger(tabId) || !sessionUrl || sessionUrl === target?.url || typeof tabsApi?.onUpdated?.addListener !== 'function') {
     return Promise.resolve(false);
   }
   return new Promise((resolve) => {
     let done = false;
+    let timer = null;
+    let listener = null;
+    let gone = null;
     const finish = (moved) => {
       if (done) return;
       done = true;
       clearTimeout(timer);
-      tabsApi.onUpdated.removeListener?.(listener);
-      tabsApi.onRemoved?.removeListener?.(gone);
+      quietly(() => tabsApi.onUpdated.removeListener?.(listener));
+      quietly(() => tabsApi.onRemoved?.removeListener?.(gone));
       resolve(moved);
     };
     let moving = false;
-    const move = () => {
-      if (done || moving) return;
+    const arrive = (tab) => {
+      if (done || moving || tab?.status !== 'complete' || !onWebappPage(tab, target)) return;
       moving = true;
-      Promise.resolve(tabsApi.update(tabId, { url: sessionUrl })).then(() => finish(true), () => finish(false));
+      if (sameWebappChat(tab.url, sessionUrl)) {
+        finish(true);
+        return;
+      }
+      Promise.resolve()
+        .then(() => tabsApi.update(tabId, { url: sessionUrl }))
+        .then(() => finish(true), () => finish(false));
     };
-    const listener = (updatedId, change = {}, tab = {}) => {
-      if (updatedId !== tabId || change.status !== 'complete' || !onWebappPage(tab, target)) return;
-      move();
+    listener = (updatedId, change = {}, tab = {}) => {
+      if (updatedId !== tabId || change.status !== 'complete') return;
+      arrive({ ...tab, status: 'complete' });
     };
-    const gone = (removedId) => { if (removedId === tabId) finish(false); };
-    const timer = setTimeout(() => finish(false), timeoutMs);
-    tabsApi.onUpdated.addListener(listener);
-    tabsApi.onRemoved?.addListener?.(gone);
+    gone = (removedId) => { if (removedId === tabId) finish(false); };
+    timer = setTimeout(() => finish(false), timeoutMs);
+    if (!quietly(() => tabsApi.onUpdated.addListener(listener)) || !quietly(() => tabsApi.onRemoved?.addListener?.(gone))) {
+      finish(false);
+      return;
+    }
     if (typeof tabsApi.get !== 'function') return;
-    Promise.resolve(tabsApi.get(tabId)).then((tab) => {
-      if (tab?.status === 'complete' && onWebappPage(tab, target)) move();
-    }, () => undefined);
+    Promise.resolve()
+      .then(() => tabsApi.get(tabId))
+      .then(arrive, () => undefined);
   });
 }
 
@@ -474,7 +529,7 @@ export async function openHermesWebapp({
   const sessionUrl = webappSessionUrl(target, sessionId);
   const follow = (result, landed = target) => {
     const landedSessionUrl = webappSessionUrl(landed, sessionId);
-    if (result?.status === 'opened' && landedSessionUrl !== landed.url) void followTabToSession(tabsApi, result.tabId, landed, landedSessionUrl);
+    if (result?.status === 'opened' && landedSessionUrl !== landed.url) void followTabToSession(tabsApi, result.tabId, landed, landedSessionUrl).catch(() => false);
     return result;
   };
   if (!(await hostAccess(target, permissionsApi, permissionMode))) {
