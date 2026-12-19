@@ -43,15 +43,19 @@ test('the release block extracts nothing when a download or the checksum fails, 
   for (const line of steps.slice(0, -1)) assert.ok(line.endsWith('&&'), `"${line}" must gate the steps after it`);
   const checkIndex = steps.findIndex((line) => line.startsWith('sha256sum --ignore-missing -c'));
   const tarIndex = steps.findIndex((line) => line.startsWith('tar -xzf'));
-  const swapIndex = steps.findIndex((line) => line === 'mv ~/hermes-browser-extension.new ~/hermes-browser-extension &&');
+  const swapIndex = steps.findIndex((line) => line.startsWith('{ mv ~/hermes-browser-extension.new ~/hermes-browser-extension ||'));
   assert.ok(checkIndex > 0, 'the checksum check is part of the chain');
   assert.ok(tarIndex > checkIndex, 'extraction comes after the checksum check');
   assert.ok(steps[tarIndex].endsWith('-C ~/hermes-browser-extension.new &&'), 'the release is extracted into a fresh folder');
   assert.ok(swapIndex > tarIndex, 'the fresh folder is moved to the path Chrome loads after extraction');
   for (const line of steps.slice(0, checkIndex)) assert.doesNotMatch(line, /rm -rf|mv /, `"${line}" changes nothing before the check`);
+  const oldRemovals = steps.map((line, index) => [line, index]).filter(([line]) => /rm -rf ~\/hermes-browser-extension\.old/.test(line));
+  for (const [line, index] of oldRemovals) {
+    assert.ok(index === steps.length - 1 || /\[ ! -e ~\/hermes-browser-extension \] \|\|/.test(line), `"${line}" removes the previous folder only after the swap, or when the current folder replaces it`);
+  }
 });
 
-function runReleaseBlock(archiveFiles, { tamper = false, existing = null } = {}) {
+function runReleaseBlock(archiveFiles, { tamper = false, existing = null, previous = null, failSwap = false, retry = false } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'release-block-'));
   try {
     const home = join(root, 'home');
@@ -67,11 +71,22 @@ function runReleaseBlock(archiveFiles, { tamper = false, existing = null } = {})
     assert.equal(sum.status, 0, sum.stderr);
     writeFileSync(join(served, 'SHA256SUMS-v9.9.9.txt'), sum.stdout);
     if (tamper) writeFileSync(archive, 'not the published archive');
-    if (existing) {
-      const folder = join(home, 'hermes-browser-extension');
+    for (const [name, files] of [['hermes-browser-extension', existing], ['hermes-browser-extension.old', previous]]) {
+      if (!files) continue;
+      const folder = join(home, name);
       mkdirSync(folder);
-      for (const [name, body] of Object.entries(existing)) writeFileSync(join(folder, name), body);
+      for (const [file, body] of Object.entries(files)) writeFileSync(join(folder, file), body);
     }
+    const realMv = spawnSync('sh', ['-c', 'command -v mv'], { encoding: 'utf8' }).stdout.trim();
+    const mv = join(bin, 'mv');
+    writeFileSync(mv, [
+      '#!/bin/sh',
+      `if [ -e "${join(root, 'fail-swap')}" ]; then case "$1" in *.new) exit 1 ;; esac; fi`,
+      `exec "${realMv}" "$@"`,
+      '',
+    ].join('\n'));
+    chmodSync(mv, 0o755);
+    if (failSwap) writeFileSync(join(root, 'fail-swap'), '');
     const curl = join(bin, 'curl');
     writeFileSync(curl, [
       '#!/bin/sh',
@@ -84,17 +99,25 @@ function runReleaseBlock(archiveFiles, { tamper = false, existing = null } = {})
       '',
     ].join('\n'));
     chmodSync(curl, 0o755);
-    const run = spawnSync('bash', ['-c', releaseBlock], {
+    const runBlock = () => spawnSync('bash', ['-c', releaseBlock], {
       encoding: 'utf8',
       env: { ...process.env, HOME: home, PATH: `${bin}:${process.env.PATH}` },
     });
+    const first = runBlock();
+    let run = first;
+    if (retry) {
+      rmSync(join(root, 'fail-swap'), { force: true });
+      run = runBlock();
+    }
     const folder = join(home, 'hermes-browser-extension');
     return {
+      firstStatus: first.status,
       status: run.status,
       output: `${run.stdout}${run.stderr}`,
       files: existsSync(folder) ? readdirSync(folder).sort() : null,
       manifest: existsSync(join(folder, 'manifest.json')) ? readFileSync(join(folder, 'manifest.json'), 'utf8') : null,
-      leftovers: readdirSync(home).filter((name) => name.startsWith('hermes-browser-extension.')),
+      leftovers: readdirSync(home).filter((name) => name.startsWith('hermes-browser-extension.')).sort(),
+      previous: existsSync(join(home, 'hermes-browser-extension.old')) ? readdirSync(join(home, 'hermes-browser-extension.old')).sort() : null,
     };
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -122,6 +145,43 @@ test('running the release block installs, updates without leaving old files, and
   assert.deepEqual(tampered.files, ['kept.js', 'manifest.json'], 'the installed folder is untouched');
   assert.equal(tampered.manifest, '{"version":"0.0.1"}');
   assert.deepEqual(tampered.leftovers, [], 'nothing was extracted');
+});
+
+test('the release block keeps the previous folder until the swap succeeds and puts it back when the swap fails', { skip: !canRunReleaseBlock }, () => {
+  const release = { 'manifest.json': '{"version":"9.9.9"}', 'sidepanel.js': 'new' };
+  const installed = { 'manifest.json': '{"version":"0.0.1"}', 'kept.js': 'old' };
+
+  const failedSwap = runReleaseBlock(release, { existing: installed, failSwap: true });
+  assert.notEqual(failedSwap.status, 0, 'a failed swap stops the block');
+  assert.deepEqual(failedSwap.files, ['kept.js', 'manifest.json'], 'the previous folder is moved back into place');
+  assert.equal(failedSwap.manifest, '{"version":"0.0.1"}');
+  assert.equal(failedSwap.previous, null);
+
+  const retried = runReleaseBlock(release, { existing: installed, failSwap: true, retry: true });
+  assert.notEqual(retried.firstStatus, 0);
+  assert.equal(retried.status, 0, retried.output);
+  assert.deepEqual(retried.files, ['manifest.json', 'sidepanel.js']);
+  assert.deepEqual(retried.leftovers, []);
+
+  const interrupted = { 'manifest.json': '{"version":"0.0.1"}', 'kept.js': 'old' };
+  const tamperedAfterInterrupt = runReleaseBlock(release, { tamper: true, previous: interrupted });
+  assert.notEqual(tamperedAfterInterrupt.status, 0);
+  assert.equal(tamperedAfterInterrupt.files, null);
+  assert.deepEqual(tamperedAfterInterrupt.previous, ['kept.js', 'manifest.json'], 'a failed checksum leaves the previous folder alone');
+
+  const failedSwapAfterInterrupt = runReleaseBlock(release, { previous: interrupted, failSwap: true });
+  assert.notEqual(failedSwapAfterInterrupt.status, 0);
+  assert.deepEqual(failedSwapAfterInterrupt.files, ['kept.js', 'manifest.json'], 'the previous folder is put back even when it was left by an earlier run');
+
+  const retryAfterInterrupt = runReleaseBlock(release, { previous: interrupted });
+  assert.equal(retryAfterInterrupt.status, 0, retryAfterInterrupt.output);
+  assert.deepEqual(retryAfterInterrupt.files, ['manifest.json', 'sidepanel.js']);
+  assert.deepEqual(retryAfterInterrupt.leftovers, []);
+
+  const staleOld = runReleaseBlock(release, { existing: installed, previous: { 'stale.js': 'stale' } });
+  assert.equal(staleOld.status, 0, staleOld.output);
+  assert.deepEqual(staleOld.files, ['manifest.json', 'sidepanel.js'], 'a stale previous folder is not nested inside the new one');
+  assert.deepEqual(staleOld.leftovers, []);
 });
 
 test('the shortcuts and the plugin status route in the guide are the ones the code uses', () => {
