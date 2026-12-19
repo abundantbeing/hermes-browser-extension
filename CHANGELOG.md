@@ -12,6 +12,8 @@
 
 - **Effort picker styles.** Settings > Models has a new Effort picker choice: the Line slider you have today, five drawn sliders (Sparks, Wave, Dither, Bars and Stars) that grow livelier as effort rises, or Buttons for a plain list with no slider. The choice applies to the effort picker in the model menu and is kept across restarts. The drawn sliders follow the current theme, hold still when reduced motion is on, step aside for the system slider in high contrast mode, and keep the same keyboard and screen reader behavior as before. In all 21 languages.
 
+- **Preview files in the panel.** Every file Hermes returns in a reply now has a Preview button, and a file you send opens in the same preview. Markdown shows formatted, text, code, CSV and JSON show as text (JSON up to 1 MB neatly indented), PDFs and images show in place, video and audio up to 100 MB play in place, and HTML shows without its scripts, with its links opening in a new tab. Long files show their first 200,000 characters. From the preview you can open the file in a new tab, put it in a split view beside this window, open it on your computer or save it. Office files, and files too large for the panel, show their details with the same buttons. The panel's security policy now allows a frame only for a PDF the panel itself holds, and plays only audio and video that ship with the extension or that the panel itself holds. Escape or the close button returns you to the chat. In all 21 languages.
+
 ### Changed
 
 - **Bot Mode is always on.** Every agent on your Hermes has its own Bot Chat beside its regular sessions, so the roster button is always in the header and Settings > Agents & Bot Mode no longer has an Enable Bot Mode switch. Roster density, animated avatars and cron jobs stay there.
@@ -29,6 +31,8 @@
 - **Connected background task tabs no longer read as permission to use them.** While Background task tabs are on, the Hermes plugin tells the agent before each turn that the tabs are connected. That note used to tell the agent to open pages with them, which an agent could read as the person's go-ahead even when the person had told it to ask first. It now says the tabs act in the person's own signed-in browser, that being connected is not permission, and to ask first when the person has not asked for browser work. The bundled skill says the same. ([#220](https://github.com/abundantbeing/hermes-browser-extension/issues/220))
 
 ### Fixed
+
+- **Two files in one sentence.** When a reply named two files with a few words between them, such as "the plan is in …/plan.md and the theme check is in …/contrast.csv", only the second got a file card. Both do now.
 
 - **A chat another Hermes app started opens read only when the panel cannot send into it.** On a remote gateway reached with only an API key, Hermes takes new messages in a chat from Hermes Desktop, the TUI, the CLI, cron or a messaging app only from that app, but the panel let you type and refused the message only at send. Such a chat now opens with a notice that names where it started and offers **Start a new chat**, and the composer stays read only. The panel shows it on Hermes 0.23 and later, and on any gateway that has refused such a message before; chats it can continue over the Hermes Web socket stay writable. ([#238](https://github.com/abundantbeing/hermes-browser-extension/issues/238))
 

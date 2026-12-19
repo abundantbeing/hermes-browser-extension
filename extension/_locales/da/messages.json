@@ -563,10 +563,6 @@
     "message": "Filer på op til 25 MiB kan vedhæftes.",
     "description": "Runtime interface message attachments.attachment_too_large"
   },
-  "runtime_attachments_download_to_open": {
-    "message": "Download filen for at åbne den i en kompatibel app.",
-    "description": "Runtime interface message attachments.download_to_open"
-  },
   "runtime_attachments_file_unavailable": {
     "message": "Originalfilen er ikke tilgængelig. Vedhæft den igen.",
     "description": "Runtime interface message attachments.file_unavailable"
@@ -574,10 +570,6 @@
   "runtime_attachments_paste_excerpt_notice": {
     "message": "Only the first {head} and last {tail} characters of this {total}-character paste are sent to Hermes. The {omitted} characters in the middle stay on this device and are never uploaded.",
     "description": "Runtime interface message attachments.paste_excerpt_notice"
-  },
-  "runtime_attachments_preview_limited": {
-    "message": "Begrænset forhåndsvisning. Download hele filen.",
-    "description": "Runtime interface message attachments.preview_limited"
   },
   "runtime_attachments_upload_unavailable": {
     "message": "Upload af hele filen blev ikke bekræftet. Kontrollér forbindelsen, eller brug en WebSocket-forbindelse til dashboardet, og prøv igen.",
@@ -4907,6 +4899,10 @@
     "message": "Approve document access",
     "description": "Runtime interface message ui.approve_document_access"
   },
+  "runtime_ui_artifact_open_on_computer": {
+    "message": "Åbn på computeren",
+    "description": "Runtime interface message ui.artifact.open_on_computer"
+  },
   "runtime_ui_artifact_open_on_computer_blocked": {
     "message": "\"{name}\" is a program or script, so it cannot be opened from here. Save it instead and check it before running it.",
     "description": "Runtime interface message ui.artifact.open_on_computer.blocked"
@@ -6362,6 +6358,42 @@
   "runtime_ui_file": {
     "message": "Fil",
     "description": "Runtime interface message ui.file"
+  },
+  "runtime_ui_file_preview_close": {
+    "message": "Luk visning",
+    "description": "Runtime interface message ui.file_preview.close"
+  },
+  "runtime_ui_file_preview_failed": {
+    "message": "Filen kunne ikke vises.",
+    "description": "Runtime interface message ui.file_preview.failed"
+  },
+  "runtime_ui_file_preview_loading": {
+    "message": "Indlæser visning…",
+    "description": "Runtime interface message ui.file_preview.loading"
+  },
+  "runtime_ui_file_preview_no_preview": {
+    "message": "Denne filtype kan ikke vises i panelet.",
+    "description": "Runtime interface message ui.file_preview.no_preview"
+  },
+  "runtime_ui_file_preview_open_tab": {
+    "message": "Åbn i ny fane",
+    "description": "Runtime interface message ui.file_preview.open_tab"
+  },
+  "runtime_ui_file_preview_split": {
+    "message": "Delt visning",
+    "description": "Runtime interface message ui.file_preview.split"
+  },
+  "runtime_ui_file_preview_title": {
+    "message": "Filvisning",
+    "description": "Runtime interface message ui.file_preview.title"
+  },
+  "runtime_ui_file_preview_too_large": {
+    "message": "Filen er for stor til at blive vist i panelet.",
+    "description": "Runtime interface message ui.file_preview.too_large"
+  },
+  "runtime_ui_file_preview_truncated": {
+    "message": "Viser de første {count} tegn.",
+    "description": "Runtime interface message ui.file_preview.truncated"
   },
   "runtime_ui_files": {
     "message": "▧ Filer...",
