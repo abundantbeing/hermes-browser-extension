@@ -2132,7 +2132,6 @@ export default Object.freeze({
   "projects.picker.choose": "Chọn thư mục này",
   "projects.picker.current": "Thư mục:",
   "projects.picker.browse": "Duyệt thư mục…",
-  "projects.move.action": "Chuyển",
   "projects.move.action_title": "Chuyển vào dự án",
   "projects.move.action_for": "Chuyển {title} vào dự án",
   "projects.move.title": "Chuyển vào dự án",

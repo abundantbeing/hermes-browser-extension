@@ -3895,10 +3895,6 @@
     "message": "กำลังโหลดเซสชันของโปรเจกต์นี้…",
     "description": "Runtime interface message projects.loading_sessions"
   },
-  "runtime_projects_move_action": {
-    "message": "ย้าย",
-    "description": "Runtime interface message projects.move.action"
-  },
   "runtime_projects_move_action_for": {
     "message": "ย้าย {title} ไปยังโปรเจกต์",
     "description": "Runtime interface message projects.move.action_for"

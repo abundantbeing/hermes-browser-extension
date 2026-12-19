@@ -2132,7 +2132,6 @@ export default Object.freeze({
   "projects.picker.choose": "यह फ़ोल्डर चुनें",
   "projects.picker.current": "फ़ोल्डर:",
   "projects.picker.browse": "फ़ोल्डर ब्राउज़ करें…",
-  "projects.move.action": "स्थानांतरित करें",
   "projects.move.action_title": "प्रोजेक्ट में स्थानांतरित करें",
   "projects.move.action_for": "{title} को प्रोजेक्ट में स्थानांतरित करें",
   "projects.move.title": "प्रोजेक्ट में स्थानांतरित करें",

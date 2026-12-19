@@ -3895,10 +3895,6 @@
     "message": "इस प्रोजेक्ट के सत्र लोड हो रहे हैं…",
     "description": "Runtime interface message projects.loading_sessions"
   },
-  "runtime_projects_move_action": {
-    "message": "स्थानांतरित करें",
-    "description": "Runtime interface message projects.move.action"
-  },
   "runtime_projects_move_action_for": {
     "message": "{title} को प्रोजेक्ट में स्थानांतरित करें",
     "description": "Runtime interface message projects.move.action_for"

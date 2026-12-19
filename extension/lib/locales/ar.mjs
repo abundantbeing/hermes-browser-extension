@@ -2140,7 +2140,6 @@ export default Object.freeze({
   "projects.picker.choose": "اختيار هذا المجلد",
   "projects.picker.current": "المجلد:",
   "projects.picker.browse": "تصفح المجلدات…",
-  "projects.move.action": "نقل",
   "projects.move.action_title": "النقل إلى مشروع",
   "projects.move.action_for": "نقل {title} إلى مشروع",
   "projects.move.title": "النقل إلى مشروع",

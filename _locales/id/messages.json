@@ -3895,10 +3895,6 @@
     "message": "Memuat sesi proyek ini…",
     "description": "Runtime interface message projects.loading_sessions"
   },
-  "runtime_projects_move_action": {
-    "message": "Pindahkan",
-    "description": "Runtime interface message projects.move.action"
-  },
   "runtime_projects_move_action_for": {
     "message": "Pindahkan {title} ke proyek",
     "description": "Runtime interface message projects.move.action_for"

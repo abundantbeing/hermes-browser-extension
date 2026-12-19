@@ -2132,7 +2132,6 @@ export default Object.freeze({
   "projects.picker.choose": "Pilih folder ini",
   "projects.picker.current": "Folder:",
   "projects.picker.browse": "Telusuri folder…",
-  "projects.move.action": "Pindahkan",
   "projects.move.action_title": "Pindahkan ke proyek",
   "projects.move.action_for": "Pindahkan {title} ke proyek",
   "projects.move.title": "Pindahkan ke proyek",

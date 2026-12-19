@@ -3895,10 +3895,6 @@
     "message": "Sessies van dit project laden…",
     "description": "Runtime interface message projects.loading_sessions"
   },
-  "runtime_projects_move_action": {
-    "message": "Verplaatsen",
-    "description": "Runtime interface message projects.move.action"
-  },
   "runtime_projects_move_action_for": {
     "message": "{title} naar een project verplaatsen",
     "description": "Runtime interface message projects.move.action_for"

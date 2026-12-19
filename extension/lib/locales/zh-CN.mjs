@@ -2131,7 +2131,6 @@ export default Object.freeze({
   "projects.picker.choose": "选择此文件夹",
   "projects.picker.current": "文件夹：",
   "projects.picker.browse": "浏览文件夹…",
-  "projects.move.action": "移动",
   "projects.move.action_title": "移动到项目",
   "projects.move.action_for": "将 {title} 移动到项目",
   "projects.move.title": "移动到项目",

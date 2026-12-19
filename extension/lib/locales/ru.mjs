@@ -2136,7 +2136,6 @@ export default Object.freeze({
   "projects.picker.choose": "Выбрать эту папку",
   "projects.picker.current": "Папка:",
   "projects.picker.browse": "Обзор папок…",
-  "projects.move.action": "Перенести",
   "projects.move.action_title": "Перенести в проект",
   "projects.move.action_for": "Перенести {title} в проект",
   "projects.move.title": "Перенос в проект",

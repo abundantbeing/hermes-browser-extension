@@ -3895,10 +3895,6 @@
     "message": "正在加载此项目的会话…",
     "description": "Runtime interface message projects.loading_sessions"
   },
-  "runtime_projects_move_action": {
-    "message": "移动",
-    "description": "Runtime interface message projects.move.action"
-  },
   "runtime_projects_move_action_for": {
     "message": "将 {title} 移动到项目",
     "description": "Runtime interface message projects.move.action_for"

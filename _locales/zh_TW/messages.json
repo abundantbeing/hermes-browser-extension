@@ -3895,10 +3895,6 @@
     "message": "正在載入此專案的工作階段…",
     "description": "Runtime interface message projects.loading_sessions"
   },
-  "runtime_projects_move_action": {
-    "message": "移動",
-    "description": "Runtime interface message projects.move.action"
-  },
   "runtime_projects_move_action_for": {
     "message": "將 {title} 移動到專案",
     "description": "Runtime interface message projects.move.action_for"

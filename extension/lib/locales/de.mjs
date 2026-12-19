@@ -2132,7 +2132,6 @@ export default Object.freeze({
   "projects.picker.choose": "Diesen Ordner wählen",
   "projects.picker.current": "Ordner:",
   "projects.picker.browse": "Ordner durchsuchen…",
-  "projects.move.action": "Verschieben",
   "projects.move.action_title": "In ein Projekt verschieben",
   "projects.move.action_for": "{title} in ein Projekt verschieben",
   "projects.move.title": "In Projekt verschieben",

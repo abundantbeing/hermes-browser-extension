@@ -2132,7 +2132,6 @@ export default Object.freeze({
   "projects.picker.choose": "Deze map kiezen",
   "projects.picker.current": "Map:",
   "projects.picker.browse": "Mappen doorbladeren…",
-  "projects.move.action": "Verplaatsen",
   "projects.move.action_title": "Naar een project verplaatsen",
   "projects.move.action_for": "{title} naar een project verplaatsen",
   "projects.move.title": "Naar project verplaatsen",

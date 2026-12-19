@@ -3895,10 +3895,6 @@
     "message": "Caricamento delle sessioni di questo progetto…",
     "description": "Runtime interface message projects.loading_sessions"
   },
-  "runtime_projects_move_action": {
-    "message": "Sposta",
-    "description": "Runtime interface message projects.move.action"
-  },
   "runtime_projects_move_action_for": {
     "message": "Sposta {title} in un progetto",
     "description": "Runtime interface message projects.move.action_for"

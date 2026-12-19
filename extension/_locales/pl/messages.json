@@ -3895,10 +3895,6 @@
     "message": "Wczytywanie sesji tego projektu…",
     "description": "Runtime interface message projects.loading_sessions"
   },
-  "runtime_projects_move_action": {
-    "message": "Przenieś",
-    "description": "Runtime interface message projects.move.action"
-  },
   "runtime_projects_move_action_for": {
     "message": "Przenieś {title} do projektu",
     "description": "Runtime interface message projects.move.action_for"

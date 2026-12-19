@@ -2132,7 +2132,6 @@ export default Object.freeze({
   "projects.picker.choose": "เลือกโฟลเดอร์นี้",
   "projects.picker.current": "โฟลเดอร์:",
   "projects.picker.browse": "เรียกดูโฟลเดอร์…",
-  "projects.move.action": "ย้าย",
   "projects.move.action_title": "ย้ายไปยังโปรเจกต์",
   "projects.move.action_for": "ย้าย {title} ไปยังโปรเจกต์",
   "projects.move.title": "ย้ายไปยังโปรเจกต์",

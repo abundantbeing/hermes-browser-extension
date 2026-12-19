@@ -2132,7 +2132,6 @@ export default Object.freeze({
   "projects.picker.choose": "このフォルダーを選択",
   "projects.picker.current": "フォルダー：",
   "projects.picker.browse": "フォルダーを参照…",
-  "projects.move.action": "移動",
   "projects.move.action_title": "プロジェクトへ移動",
   "projects.move.action_for": "{title} をプロジェクトへ移動",
   "projects.move.title": "プロジェクトへ移動",

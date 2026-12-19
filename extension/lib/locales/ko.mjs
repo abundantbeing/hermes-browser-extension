@@ -2132,7 +2132,6 @@ export default Object.freeze({
   "projects.picker.choose": "이 폴더 선택",
   "projects.picker.current": "폴더:",
   "projects.picker.browse": "폴더 찾아보기…",
-  "projects.move.action": "이동",
   "projects.move.action_title": "프로젝트로 이동",
   "projects.move.action_for": "{title}을(를) 프로젝트로 이동",
   "projects.move.title": "프로젝트로 이동",

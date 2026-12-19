@@ -2132,7 +2132,6 @@ export default Object.freeze({
   "projects.picker.choose": "Bu klasörü seç",
   "projects.picker.current": "Klasör:",
   "projects.picker.browse": "Klasörlere göz at…",
-  "projects.move.action": "Taşı",
   "projects.move.action_title": "Bir projeye taşı",
   "projects.move.action_for": "{title} oturumunu bir projeye taşı",
   "projects.move.title": "Projeye taşı",

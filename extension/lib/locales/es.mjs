@@ -2132,7 +2132,6 @@ export default Object.freeze({
   "projects.picker.choose": "Elegir esta carpeta",
   "projects.picker.current": "Carpeta:",
   "projects.picker.browse": "Explorar carpetas…",
-  "projects.move.action": "Mover",
   "projects.move.action_title": "Mover a un proyecto",
   "projects.move.action_for": "Mover {title} a un proyecto",
   "projects.move.title": "Mover a un proyecto",

@@ -2132,7 +2132,6 @@ export default Object.freeze({
   "projects.picker.choose": "選擇此資料夾",
   "projects.picker.current": "資料夾：",
   "projects.picker.browse": "瀏覽資料夾…",
-  "projects.move.action": "移動",
   "projects.move.action_title": "移動到專案",
   "projects.move.action_for": "將 {title} 移動到專案",
   "projects.move.title": "移動到專案",

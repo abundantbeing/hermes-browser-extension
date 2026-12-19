@@ -3895,10 +3895,6 @@
     "message": "Đang tải các phiên của dự án này…",
     "description": "Runtime interface message projects.loading_sessions"
   },
-  "runtime_projects_move_action": {
-    "message": "Chuyển",
-    "description": "Runtime interface message projects.move.action"
-  },
   "runtime_projects_move_action_for": {
     "message": "Chuyển {title} vào dự án",
     "description": "Runtime interface message projects.move.action_for"

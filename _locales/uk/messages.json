@@ -3895,10 +3895,6 @@
     "message": "Завантаження сеансів цього проєкту…",
     "description": "Runtime interface message projects.loading_sessions"
   },
-  "runtime_projects_move_action": {
-    "message": "Перенести",
-    "description": "Runtime interface message projects.move.action"
-  },
   "runtime_projects_move_action_for": {
     "message": "Перенести {title} до проєкту",
     "description": "Runtime interface message projects.move.action_for"

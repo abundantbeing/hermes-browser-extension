@@ -3895,10 +3895,6 @@
     "message": "이 프로젝트의 세션을 불러오는 중…",
     "description": "Runtime interface message projects.loading_sessions"
   },
-  "runtime_projects_move_action": {
-    "message": "이동",
-    "description": "Runtime interface message projects.move.action"
-  },
   "runtime_projects_move_action_for": {
     "message": "{title}을(를) 프로젝트로 이동",
     "description": "Runtime interface message projects.move.action_for"

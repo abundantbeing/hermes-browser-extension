@@ -2132,7 +2132,6 @@ export default Object.freeze({
   "projects.picker.choose": "Vælg denne mappe",
   "projects.picker.current": "Mappe:",
   "projects.picker.browse": "Gennemse mapper…",
-  "projects.move.action": "Flyt",
   "projects.move.action_title": "Flyt til et projekt",
   "projects.move.action_for": "Flyt {title} til et projekt",
   "projects.move.title": "Flyt til projekt",

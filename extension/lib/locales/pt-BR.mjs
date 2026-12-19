@@ -2132,7 +2132,6 @@ export default Object.freeze({
   "projects.picker.choose": "Escolher esta pasta",
   "projects.picker.current": "Pasta:",
   "projects.picker.browse": "Procurar pastas…",
-  "projects.move.action": "Mover",
   "projects.move.action_title": "Mover para um projeto",
   "projects.move.action_for": "Mover {title} para um projeto",
   "projects.move.title": "Mover para o projeto",
