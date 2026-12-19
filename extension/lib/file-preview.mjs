@@ -166,6 +166,7 @@ export function createFilePreview({
   const text = filePreviewLabels(labels);
   let mode = requestedMode || artifactPreviewMode(plan?.kind);
   let knownSize = size;
+  let excerptOnly = false;
   const objectUrls = [];
   const opener = doc.activeElement;
   const make = (tag, className, content) => {
@@ -385,12 +386,13 @@ export function createFilePreview({
         meta.textContent = metaText();
       }
       if (prepared?.actions) renderActions(prepared.actions);
+      excerptOnly = prepared?.excerpt === true;
     }
     if (mode === 'details') {
       showDetails(text.noPreview);
       return root.dataset.previewState;
     }
-    if (mode !== 'media' && Number(knownSize) > FILE_PREVIEW_BYTE_LIMIT) {
+    if (!excerptOnly && mode !== 'media' && Number(knownSize) > FILE_PREVIEW_BYTE_LIMIT) {
       showDetails(text.tooLarge);
       return root.dataset.previewState;
     }

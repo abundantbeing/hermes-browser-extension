@@ -21943,6 +21943,7 @@ async function openUserFilePreview(item) {
     const textLike = item.isText && artifactPreviewMode(plan.kind) === 'details';
     return {
       mode: excerpt || textLike ? 'text' : '',
+      excerpt: Boolean(excerpt),
       actions: retained ? {
         openTab: () => openBlob(openArtifactUrlInTab),
         split: () => openBlob(openUrlInSplitView),
