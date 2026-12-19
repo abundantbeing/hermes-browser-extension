@@ -22756,11 +22756,13 @@ function renderImageGenPlaceholder(activity = {}) {
 }
 
 const VIDEO_CARD_LIMIT = 24;
+const VIDEO_AWAITING_GRACE_MS = 30_000;
 const videoCardsByKey = new Map();
 const VIDEO_CARD_GLYPHS = {
   'open-tab': 'M12 2h10v2H12zm8 2h2v8h-2zm-2 0h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zM2 4h8v2H2zm0 2h2v14H2zm0 14h20v2H2zm18-6h2v6h-2z',
   download: 'M11 3h2v14h-2zM7 11h2v2H7zm8 0h2v2h-2zm-6 2h2v2H9zm4 0h2v2h-2zM3 15h2v4H3zm16 0h2v4h-2zM3 19h18v2H3z',
   play: 'M15 11h-2V9h2zm0 4h-2v-2h2zm-2 2h-2v-2h2zm0-8h-2V7h2zm-2-2H9V5h2zM9 21H7V3h2zm6-8h2v-2h-2zm-6 4h2v2H9z',
+  'circle-info': 'M18 22H6V20H18V22ZM6 20H4V18H6V20ZM20 20H18V18H20V20ZM4 18H2V6H4V18ZM22 18H20V6H22V18ZM13 17H11V11H13V17ZM13 9H11V7H13V9ZM6 6H4V4H6V6ZM20 6H18V4H20V6ZM18 4H6V2H18V4Z',
   'warning-diamond': 'M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z',
 };
 
@@ -23026,26 +23028,27 @@ function paintFinishedVideoCard(card, outcome) {
   return card;
 }
 
-function paintFailedVideoCard(card, outcome) {
+function paintFailedVideoCard(card, outcome, { unknown = false } = {}) {
   stopVideoCardMotion(card);
   const shape = card.dataset.shape || 'landscape';
-  card.className = `video-gen-card video-gen-card-failed video-gen-card-${shape}`;
-  card.dataset.videoState = 'failed';
+  const heading = translateUiText(unknown ? 'No video came back' : 'Video generation failed');
+  card.className = `video-gen-card video-gen-card-failed${unknown ? ' video-gen-card-unknown' : ''} video-gen-card-${shape}`;
+  card.dataset.videoState = unknown ? 'unknown' : 'failed';
   card.dataset.videoError = outcome.error || '';
   card.setAttribute('role', 'status');
   card.setAttribute('aria-live', 'polite');
-  card.setAttribute('aria-label', translateUiText('Video generation failed'));
+  card.setAttribute('aria-label', heading);
   const icon = document.createElement('span');
   icon.className = 'video-gen-failed-icon';
-  icon.appendChild(videoCardGlyph('warning-diamond'));
+  icon.appendChild(videoCardGlyph(unknown ? 'circle-info' : 'warning-diamond'));
   const copy = document.createElement('div');
   copy.className = 'video-gen-copy';
   const title = document.createElement('strong');
   title.className = 'video-gen-name';
-  title.textContent = translateUiText('Video generation failed');
+  title.textContent = heading;
   const detail = document.createElement('small');
   detail.className = 'video-gen-error';
-  detail.textContent = outcome.error || translateUiText('Hermes could not make this video.');
+  detail.textContent = outcome.error || translateUiText(unknown ? 'The turn ended before Hermes sent this video.' : 'Hermes could not make this video.');
   copy.append(title, detail);
   card.replaceChildren(icon, copy);
   return card;
@@ -23103,9 +23106,10 @@ function setVideoGenerationActivity(node, activity) {
   const outcome = videoGenerationOutcome(activity);
   let card = findVideoCard(node, key, outcome);
   const state = card?.dataset.videoState || '';
-  if (card && (state === 'ready' || (state === 'failed' && outcome.state !== 'ready'))) {
+  if (card && (state === 'ready' || ((state === 'failed' || state === 'unknown') && outcome.state !== 'ready'))) {
     if (outcome.state === 'ready' && card.dataset.videoSource !== outcome.video) paintFinishedVideoCard(card, outcome);
     if (state === 'failed' && outcome.error && card.dataset.videoError !== outcome.error) paintFailedVideoCard(card, outcome);
+    if (state === 'unknown' && outcome.state === 'failed') paintFailedVideoCard(card, outcome);
     syncVideoCardMarker(node);
     return card;
   }
@@ -23150,6 +23154,33 @@ function settleAwaitingVideoCards(node, text = '') {
       result: { success: true, video, aspect_ratio: card.dataset.aspectRatio || '' },
     });
   });
+}
+
+function fillVideoCardsFromTurnRows(node, rows = []) {
+  const turnStart = rows.findLastIndex((row) => row?.role === 'user');
+  const turnRows = turnStart >= 0 ? rows.slice(turnStart) : rows;
+  const stored = [...finishedVideosByReply(turnRows).values()].flat();
+  const keys = new Set(videoGenerationCards(node).map((card) => card.dataset.activityKey).filter(Boolean));
+  const claimed = new Set(stored.map((video) => video.activityId).filter((id) => keys.has(id)));
+  const spare = videoGenerationCards(node).filter((card) => card.dataset.videoState === 'awaiting' && !claimed.has(card.dataset.activityKey));
+  for (const video of stored) {
+    const own = keys.has(video.activityId);
+    const stand = own || !spare.length ? video : { ...video, activityId: spare.shift().dataset.activityKey };
+    setVideoGenerationActivity(node, stand);
+  }
+  return turnRows;
+}
+
+function expireAwaitingVideoCards(node) {
+  for (const card of videoGenerationCards(node)) {
+    if (card.dataset.videoState === 'awaiting') paintFailedVideoCard(card, { error: '' }, { unknown: true });
+  }
+  syncVideoCardMarker(node);
+}
+
+function expireAwaitingVideoCardsLater(node, delay = VIDEO_AWAITING_GRACE_MS) {
+  if (!hasAwaitingVideoCards(node)) return;
+  setTimeout(() => expireAwaitingVideoCards(node), delay);
 }
 
 function renderToolActivity(activity = {}) {
@@ -24024,6 +24055,7 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
     settleAwaitingVideoCards(node, pending);
     // Drops the generations that never produced a picture; revealed pictures stay.
     setToolActivity(node, null);
+    expireAwaitingVideoCardsLater(node);
     node.classList.remove('image-cards-pending');
     node.hermesStreaming = false;
     setMessageContent(node, pending);
@@ -24241,9 +24273,7 @@ async function showStoredTurnReasoning({ sessionId, reply, node }) {
   try {
     const { messages: rows } = await fetchSessionMessagesQuietly(sessionId, { transport: 'rest' });
     if (String(settings.sessionId || '').trim() !== sessionId || !node?.isConnected || !reply) return;
-    const turnStart = rows.findLastIndex((row) => row?.role === 'user');
-    const turnRows = turnStart >= 0 ? rows.slice(turnStart) : rows;
-    for (const videos of finishedVideosByReply(turnRows).values()) for (const video of videos) setVideoGenerationActivity(node, video);
+    const turnRows = fillVideoCardsFromTurnRows(node, rows);
     const summaries = storedTurnSummaries(turnRows);
     const [[lastReply, summary] = []] = [...summaries];
     const sameReply = String(lastReply?.content || '').trim() === String(reply.content || '').trim();
@@ -24253,6 +24283,19 @@ async function showStoredTurnReasoning({ sessionId, reply, node }) {
     await trimAndSaveMessages();
   } catch {
     // The reply stands without its reasoning.
+  } finally {
+    if (node) expireAwaitingVideoCards(node);
+  }
+}
+
+async function fillAwaitingVideoCardsFromDashboard({ sessionId, node }) {
+  try {
+    const { messages: rows } = await fetchDashboardHistoryWithResume(sessionId);
+    if (String(settings.sessionId || '').trim() === sessionId && node?.isConnected) fillVideoCardsFromTurnRows(node, rows || []);
+  } catch {
+    return;
+  } finally {
+    if (node) expireAwaitingVideoCards(node);
   }
 }
 
@@ -30265,6 +30308,8 @@ ${streamError.message}`);
       await trimAndSaveMessages();
       if (!dashboardTransport && (!turnReasoning || hasAwaitingVideoCards(streamView.node))) {
         void showStoredTurnReasoning({ sessionId: runSessionId, reply: messages.at(-1), node: streamView.node });
+      } else if (dashboardTransport && hasAwaitingVideoCards(streamView.node)) {
+        void fillAwaitingVideoCardsFromDashboard({ sessionId: runSessionId, node: streamView.node });
       }
     }
     if (profileContextHandoff
