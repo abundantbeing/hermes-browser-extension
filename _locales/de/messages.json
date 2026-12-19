@@ -1491,6 +1491,14 @@
     "message": "Pausieren",
     "description": "Runtime interface message browser_control.pause"
   },
+  "runtime_browser_control_plugin_store_detail": {
+    "message": "Das Hermes-Plugin konnte den Sitzungsspeicher dieses Hermes nicht öffnen, daher kann sich Hermes Control nicht verbinden. Eine mögliche Ursache: Plugin 0.4.1 oder älter, die Kopie, die der Hermes-Plugin-Katalog installiert, auf Hermes 0.23.5 oder neuer. Führe hermes plugins list auf dem Hermes-Rechner aus; zeigt es 0.4.1, entferne die Katalogkopie mit hermes plugins remove hermes-browser-extension, installiere dann aus dem Repository dieser Erweiterung mit hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable und starte das Gateway neu. Andernfalls prüfe das Gateway-Log.",
+    "description": "Runtime interface message browser_control.plugin_store_detail"
+  },
+  "runtime_browser_control_plugin_store_profile_detail": {
+    "message": "Das Hermes-Plugin konnte den Sitzungsspeicher dieses Hermes nicht öffnen, daher kann sich Hermes Control nicht verbinden. Eine mögliche Ursache: Plugin 0.4.1 oder älter, die Kopie, die der Hermes-Plugin-Katalog installiert, auf Hermes 0.23.5 oder neuer. Führe hermes plugins list --profile {profile} auf dem Hermes-Rechner aus; zeigt es 0.4.1, entferne die Katalogkopie mit hermes plugins remove hermes-browser-extension --profile {profile}, installiere dann aus dem Repository dieser Erweiterung mit hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile} und starte das Gateway neu. Andernfalls prüfe das Gateway-Log.",
+    "description": "Runtime interface message browser_control.plugin_store_profile_detail"
+  },
   "runtime_browser_control_reject": {
     "message": "Ablehnen",
     "description": "Runtime interface message browser_control.reject"

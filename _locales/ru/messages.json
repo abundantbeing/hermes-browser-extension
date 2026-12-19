@@ -1491,6 +1491,14 @@
     "message": "Пауза",
     "description": "Runtime interface message browser_control.pause"
   },
+  "runtime_browser_control_plugin_store_detail": {
+    "message": "Плагин Hermes не смог открыть хранилище сессий этого Hermes, поэтому Hermes Control не может подключиться. Одна из возможных причин: плагин 0.4.1 или старше, копия, которую устанавливает каталог плагинов Hermes, на Hermes 0.23.5 или новее. Выполните hermes plugins list на машине с Hermes; если там 0.4.1, удалите копию из каталога командой hermes plugins remove hermes-browser-extension, затем установите из репозитория этого расширения командой hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable и перезапустите шлюз. В остальных случаях проверьте журнал шлюза.",
+    "description": "Runtime interface message browser_control.plugin_store_detail"
+  },
+  "runtime_browser_control_plugin_store_profile_detail": {
+    "message": "Плагин Hermes не смог открыть хранилище сессий этого Hermes, поэтому Hermes Control не может подключиться. Одна из возможных причин: плагин 0.4.1 или старше, копия, которую устанавливает каталог плагинов Hermes, на Hermes 0.23.5 или новее. Выполните hermes plugins list --profile {profile} на машине с Hermes; если там 0.4.1, удалите копию из каталога командой hermes plugins remove hermes-browser-extension --profile {profile}, затем установите из репозитория этого расширения командой hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile} и перезапустите шлюз. В остальных случаях проверьте журнал шлюза.",
+    "description": "Runtime interface message browser_control.plugin_store_profile_detail"
+  },
   "runtime_browser_control_reject": {
     "message": "Отклонить",
     "description": "Runtime interface message browser_control.reject"

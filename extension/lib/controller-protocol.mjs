@@ -54,6 +54,14 @@ export const CONTROLLER_SESSION_PENDING = 'session_pending';
 
 export const CONTROLLER_SOCKET_REFUSED_PREFIX = 'Control socket closed before open (code 1006).';
 
+export const CONTROLLER_PLUGIN_STORE_PREFIX = 'The Hermes plugin could not open the session store.';
+
+export function pluginCommandProfile(profile = '') {
+  const name = String(profile || '').trim();
+  if (!name || name === 'default') return '';
+  return /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name) ? name : '<name>';
+}
+
 // Every entry must be an action the Chromium adapter implements
 // (CHROMIUM_ACTIONS in browser-controller-adapter.mjs); a drift test pins it.
 // browser_batch is run by the executor itself: every step goes through the same
