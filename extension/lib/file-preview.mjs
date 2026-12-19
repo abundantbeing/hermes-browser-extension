@@ -389,7 +389,7 @@ export function createFilePreview({
   const ready = (async () => {
     if (typeof prepare === 'function') {
       let prepared;
-      try { prepared = await prepare(plan); }
+      try { prepared = await prepare(plan, { signal: loading?.signal }); }
       catch (error) {
         if (!closed) showMessage(String(error?.message || '') || text.failed, 'failed');
         return closed ? 'closed' : root.dataset.previewState;
@@ -415,8 +415,12 @@ export function createFilePreview({
       return root.dataset.previewState;
     }
     try {
-      const result = await load(plan, { signal: loading?.signal });
+      const result = await load(plan, { signal: loading?.signal, maxBytes: previewByteLimit(mode) });
       if (closed) return 'closed';
+      if (result?.tooLarge) {
+        showDetails(text.tooLarge);
+        return root.dataset.previewState;
+      }
       if (!result?.blob) throw new Error(result?.message || text.failed);
       await renderBlob(result.blob);
       if (result.notice && !closed) body.prepend(make('p', 'file-preview-note', String(result.notice)));

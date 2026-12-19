@@ -21701,15 +21701,15 @@ async function resolveArtifactDashboardContext() {
 
 // One HEAD probe decides whether a card may offer buttons at all; the result is
 // cached briefly so a streaming render does not re-ask per token.
-async function probeArtifactReadable(filePath) {
+async function probeArtifactReadable(filePath, { signal } = {}) {
   if (!artifactDashboardContext.baseUrl) await resolveArtifactDashboardContext();
   const { baseUrl, token } = artifactDashboardContext;
   if (!baseUrl) return { ok: false, reason: 'missing-base-url' };
   const key = `${baseUrl}|${filePath}`;
   const cached = artifactProbeCache.get(key);
   if (cached && Date.now() - cached.at < ARTIFACT_PROBE_CACHE_MS) return cached.state;
-  const state = await probeArtifactFileSource(filePath, { baseUrl, token });
-  artifactProbeCache.set(key, { at: Date.now(), state });
+  const state = await probeArtifactFileSource(filePath, { baseUrl, token, signal });
+  if (state?.reason !== 'aborted') artifactProbeCache.set(key, { at: Date.now(), state });
   return state;
 }
 
@@ -21876,12 +21876,13 @@ function filePreviewLabels() {
   };
 }
 
-async function loadArtifactPreviewBytes(plan, { signal } = {}) {
+async function loadArtifactPreviewBytes(plan, { signal, maxBytes } = {}) {
   const { baseUrl, token } = artifactDashboardContext.baseUrl
     ? artifactDashboardContext
     : await resolveArtifactDashboardContext();
   if (signal?.aborted) throw new Error(artifactFailureNotice('aborted'));
-  const result = await resolveArtifactFileSource(plan.source, { baseUrl, token, withUrl: false, signal });
+  const result = await resolveArtifactFileSource(plan.source, { baseUrl, token, withUrl: false, signal, maxBytes });
+  if (!result.ok && result.reason === 'file-too-large') return { tooLarge: true };
   if (!result.ok) throw new Error(artifactFailureNotice(result.reason));
   return { blob: result.blob };
 }
@@ -21971,10 +21972,10 @@ async function openUserFilePreview(item) {
 async function openArtifactPreview(plan) {
   const request = ++filePreviewRequest;
   activeFilePreview?.close();
-  const prepare = async () => {
+  const prepare = async (_plan, { signal } = {}) => {
     let size = null;
     try {
-      const probe = await probeArtifactReadable(plan.source);
+      const probe = await probeArtifactReadable(plan.source, { signal });
       if (probe?.ok) size = probe.size ?? null;
     } catch (error) {
       console.debug('[Hermes] preview size check failed', error);
