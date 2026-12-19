@@ -148,3 +148,60 @@ test('a remote video that is not https, not a video, too big or unreachable give
   assert.equal(await fetchRemoteVideoObjectUrl('https://cdn.example.test/clip.mp4', { fetchFn: async () => fakeResponse({ ok: false }), createObjectUrl: create }), '');
   assert.equal(await fetchRemoteVideoObjectUrl('https://cdn.example.test/clip.mp4', { fetchFn: async () => { throw new Error('offline'); }, createObjectUrl: create }), '');
 });
+
+function streamedResponse(chunks, { url = 'https://cdn.example.test/clip.mp4', type = 'video/mp4' } = {}) {
+  const read = [];
+  let cancelled = false;
+  let index = 0;
+  return {
+    read,
+    cancelled: () => cancelled,
+    response: {
+      ok: true,
+      url,
+      headers: { get: (name) => ({ 'content-type': type })[name.toLowerCase()] || '' },
+      blob: async () => { throw new Error('the body is read as a stream'); },
+      body: {
+        getReader: () => ({
+          read: async () => {
+            if (index >= chunks.length) return { done: true, value: undefined };
+            read.push(index);
+            return { done: false, value: new Uint8Array(chunks[index++]) };
+          },
+          cancel: async () => { cancelled = true; },
+        }),
+      },
+    },
+  };
+}
+
+test('a remote video streams into the blob and stops reading once it passes the size cap', async () => {
+  const blobs = [];
+  const small = streamedResponse([40, 40]);
+  const url = await fetchRemoteVideoObjectUrl('https://cdn.example.test/clip.mp4', {
+    fetchFn: async () => small.response,
+    createObjectUrl: (blob) => { blobs.push(blob); return 'blob:x'; },
+    maxBytes: 100,
+  });
+  assert.equal(url, 'blob:x');
+  assert.equal(blobs[0].size, 80);
+  assert.equal(blobs[0].type, 'video/mp4');
+  const big = streamedResponse([60, 60, 60, 60]);
+  const refused = await fetchRemoteVideoObjectUrl('https://cdn.example.test/clip.mp4', {
+    fetchFn: async () => big.response,
+    createObjectUrl: () => 'blob:never',
+    maxBytes: 100,
+  });
+  assert.equal(refused, '');
+  assert.deepEqual(big.read, [0, 1], 'nothing past the cap is read');
+  assert.equal(big.cancelled(), true);
+});
+
+test('a remote video that redirects is checked again where it landed', async () => {
+  const calls = [];
+  const fetchFn = (landing) => async (address, init) => { calls.push(init.redirect); return streamedResponse([10], { url: landing }).response; };
+  assert.equal(await fetchRemoteVideoObjectUrl('https://cdn.example.test/clip.mp4', { fetchFn: fetchFn('https://media.example.test/signed/clip.mp4'), createObjectUrl: () => 'blob:ok' }), 'blob:ok');
+  assert.equal(await fetchRemoteVideoObjectUrl('https://cdn.example.test/clip.mp4', { fetchFn: fetchFn('http://media.example.test/clip.mp4'), createObjectUrl: () => 'blob:no' }), '');
+  assert.equal(await fetchRemoteVideoObjectUrl('https://cdn.example.test/clip.mp4', { fetchFn: fetchFn('https://bad host/clip.mp4'), createObjectUrl: () => 'blob:no' }), '');
+  assert.deepEqual(calls, ['follow', 'follow', 'follow']);
+});
