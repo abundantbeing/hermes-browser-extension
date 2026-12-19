@@ -369,3 +369,21 @@ test('a video of unknown size that turns out past the media cap is not played', 
   assert.deepEqual(made, []);
   assert.equal(preview.element.querySelector('video'), null);
 });
+
+test('a link to a part of the same previewed page scrolls the preview there without moving the panel', async () => {
+  const ctx = setup('/tmp/page.html', { content: '<a id="jump" href="#part%20two">jump</a><a id="old" href="#legacy">old</a><a id="none" href="#missing">none</a><h2 id="part two">Part two</h2><a name="legacy">Legacy</a>' });
+  assert.equal(await ctx.preview.ready, 'ready');
+  const root = ctx.preview.element.querySelector('.file-preview-page').shadowRoot;
+  const scrolled = [];
+  ctx.dom.window.Element.prototype.scrollIntoView = function scrollIntoView() { scrolled.push(this.textContent); };
+  const click = (id) => {
+    const event = new ctx.dom.window.MouseEvent('click', { bubbles: true, cancelable: true, composed: true });
+    root.querySelector(`#${id}`).dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  assert.equal(click('jump'), true);
+  assert.equal(click('old'), true);
+  assert.equal(click('none'), true);
+  assert.deepEqual(scrolled, ['Part two', 'Legacy']);
+  assert.equal(ctx.dom.window.location.href, 'about:blank');
+});
