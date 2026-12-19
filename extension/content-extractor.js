@@ -4601,7 +4601,7 @@ const OVERLAY_SCROLLBAR_API = Object.freeze({
   hermesGlobal.HermesOverlayScrollbar = OVERLAY_SCROLLBAR_API;
 })(globalThis);
 
-/* extension/lib/page-annotation-content.mjs · SHA-256 1c88e6b62cffe0bb */
+/* extension/lib/page-annotation-content.mjs · SHA-256 958e522af82e9834 */
 (function hermesPageAnnotationRuntime(hermesGlobal) {
   'use strict';
 
@@ -5110,7 +5110,7 @@ function overlayStyles() {
     '.chip{flex:none;padding:1px 5px;border:2px solid var(--line);font:700 9px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-transform:uppercase}',
     '.chip.sent{border-color:var(--ok);color:var(--ok)}',
     '.foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;color:var(--muted);font:500 10px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}',
-    '.pin{position:fixed;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;padding:0;min-height:0;border:2px solid var(--bg);background:var(--accent);color:var(--accent-fg);font:700 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;box-shadow:2px 2px 0 var(--shadow);pointer-events:auto;animation:pop 150ms steps(3,end);}',
+    '.pin{position:fixed;left:0;top:0;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:24px;height:24px;margin:-12px 0 0 -12px;padding:0;min-height:0;border:2px solid var(--bg);background:var(--accent);color:var(--accent-fg);font:700 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;box-shadow:2px 2px 0 var(--shadow);pointer-events:auto;animation:pop 150ms steps(3,end);}',
     '.pin:hover{background:var(--accent);filter:brightness(1.12)}',
     '.pin.element{background:var(--bg);color:var(--accent);border-color:var(--accent)}',
     '.pin.sent{outline:2px solid var(--ok);outline-offset:1px}',
@@ -5207,6 +5207,7 @@ function createPageAnnotationController({ document, sendMessage, isTrustedEvent 
   let dragMoved = false;
   let card = null;
   let drawerOpen = false;
+  let swallowPointerUp = false;
   let rafId = 0;
   let previousUserSelect = '';
   let listening = false;
@@ -5340,6 +5341,7 @@ function createPageAnnotationController({ document, sendMessage, isTrustedEvent 
     ui.listButton.setAttribute('aria-expanded', 'false');
     ui.listButton.onclick = () => {
       drawerOpen = !drawerOpen;
+      if (drawerOpen) setHover(null);
       render();
     };
     ui.sendAll = makeButton({ className: 'go', icon: 'send', label: str('send'), title: str('sendAllTitle') });
@@ -5901,6 +5903,12 @@ function createPageAnnotationController({ document, sendMessage, isTrustedEvent 
     event.preventDefault?.();
     event.stopPropagation?.();
     if (card?.popover) closeCard();
+    if (drawerOpen) {
+      drawerOpen = false;
+      swallowPointerUp = true;
+      render();
+      return;
+    }
     if (card || Number(event.button || 0) !== 0) return;
     if (controller.mode === PAGE_COMMENT_MODES.COMMENT) {
       dragStart = { x: Number(event.clientX) || 0, y: Number(event.clientY) || 0 };
@@ -5909,7 +5917,7 @@ function createPageAnnotationController({ document, sendMessage, isTrustedEvent 
   }
 
   function onPointerMove(event) {
-    if (!controller.overlayLive || card || isOverlayEvent(event, host)) return;
+    if (!controller.overlayLive || card || drawerOpen || isOverlayEvent(event, host)) return;
     if (!trusted(event)) return;
     const x = Number(event.clientX) || 0;
     const y = Number(event.clientY) || 0;
@@ -5939,7 +5947,8 @@ function createPageAnnotationController({ document, sendMessage, isTrustedEvent 
     if (!trusted(event)) return;
     event.preventDefault?.();
     event.stopPropagation?.();
-    if (card || Number(event.button || 0) !== 0) {
+    if (swallowPointerUp || card || Number(event.button || 0) !== 0) {
+      swallowPointerUp = false;
       dragStart = null;
       return;
     }
