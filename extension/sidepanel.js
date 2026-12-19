@@ -5301,7 +5301,9 @@ function webappHintKey(hint = '') {
 function hermesWebChatId() {
   if (activeGroupProjection) return '';
   if (!messages.some((message) => message?.role === 'assistant')) return '';
-  return String(settings.sessionId || '').trim();
+  const sessionId = String(settings.sessionId || '').trim();
+  if (isUnsavedBrowserDraftSession({ sessionId, sessions: availableSessions })) return '';
+  return sessionId;
 }
 
 async function openHermesWeb() {
