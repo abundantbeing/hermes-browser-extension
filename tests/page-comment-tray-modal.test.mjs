@@ -51,7 +51,7 @@ async function harness() {
   });
   const names = [
     'pageCommentIcon', 'pageCommentIconButton', 'pageCommentReadyPins', 'pageCommentTrayPopover', 'openPageCommentTray',
-    'closePageCommentTray', 'renderPageCommentTray', 'renderPageCommentTrayInNewLanguage', 'renderPageCommentTrayRow', 'commitPageCommentStack',
+    'closePageCommentTray', 'renderPageCommentTray', 'pageCommentTrayFocusSpot', 'pageCommentTrayFocusTarget', 'renderPageCommentTrayInNewLanguage', 'renderPageCommentTrayRow', 'commitPageCommentStack',
   ];
   const lib = Object.keys(annotation).map((name) => `const ${name} = annotation.${name};`).join('\n');
   vm.runInContext([
@@ -164,4 +164,58 @@ test('a language switch while a comment is being edited keeps what was typed', a
   els.pageCommentTray.querySelector('.page-comment-tray-edit').value = 'Half written note';
   await i18n.setLocale('fr');
   assert.equal(els.pageCommentTray.querySelector('.page-comment-tray-edit').value, 'Half written note');
+});
+
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+const rowControl = (els, pinId, action) => [...els.pageCommentTray.querySelectorAll('[data-pin-id]')]
+  .find((row) => row.dataset.pinId === pinId)
+  ?.querySelector(`[data-action="${action}"]`);
+
+test('a language switch keeps keyboard focus on the same row action and on the tray header buttons', async () => {
+  const { document, els, api, i18n } = await harness();
+  api.openPageCommentTray({ focus: true });
+  const before = rowControl(els, 'pin-2', 'remove');
+  before.focus();
+  await i18n.setLocale('de');
+  await settle();
+  assert.equal(before.isConnected, false, 'the row was rebuilt in the new language');
+  assert.equal(document.activeElement, rowControl(els, 'pin-2', 'remove'), 'focus lands on the rebuilt remove button of the same comment');
+  assert.equal(document.activeElement.getAttribute('aria-label'), i18n.t('page_comments.remove_comment', { n: 2 }));
+  els.pageCommentTray.querySelector('.page-comment-tray-head [data-action="close"]').focus();
+  await i18n.setLocale('fr');
+  await settle();
+  assert.equal(document.activeElement, els.pageCommentTray.querySelector('.page-comment-tray-head [data-action="close"]'));
+});
+
+test('a language switch with a comment being edited keeps focus where it was, not on the draft', async () => {
+  const { document, els, api, i18n } = await harness();
+  api.openPageCommentTray({ focus: true });
+  api.editing('pin-1');
+  api.renderPageCommentTray();
+  await settle();
+  els.pageCommentTray.querySelector('.page-comment-tray-edit').value = 'Half written note';
+  rowControl(els, 'pin-2', 'edit').focus();
+  await i18n.setLocale('es');
+  await settle();
+  assert.equal(document.activeElement, rowControl(els, 'pin-2', 'edit'), 'focus stays on the other comment\'s edit button');
+  assert.equal(els.pageCommentTray.querySelector('.page-comment-tray-edit').value, 'Half written note');
+});
+
+test('a language switch while typing in a comment keeps focus and the caret in the draft', async () => {
+  const { document, els, api, i18n } = await harness();
+  api.openPageCommentTray({ focus: true });
+  api.editing('pin-1');
+  api.renderPageCommentTray();
+  await settle();
+  const field = els.pageCommentTray.querySelector('.page-comment-tray-edit');
+  field.value = 'Half written note';
+  field.focus();
+  field.setSelectionRange(5, 12);
+  await i18n.setLocale('it');
+  await settle();
+  const rebuilt = els.pageCommentTray.querySelector('.page-comment-tray-edit');
+  assert.notEqual(rebuilt, field);
+  assert.equal(document.activeElement, rebuilt);
+  assert.equal(rebuilt.value, 'Half written note');
+  assert.deepEqual([rebuilt.selectionStart, rebuilt.selectionEnd], [5, 12]);
 });
