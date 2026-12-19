@@ -14,6 +14,7 @@ import {
 import { MAX_CONNECTION_HEADERS, normalizeConnectionHeaders } from './connection-headers.mjs';
 import { holdFocusInside } from './dialog-focus.mjs';
 import { probeConnection } from './probe-connection.mjs';
+import { setPixelIconButton } from './pixel-icon-button.mjs';
 
 const TITLE_KEYS = Object.freeze({ where: 'addconn.title_where', signin: 'addconn.title_signin', options: 'addconn.title_options' });
 const ADDRESS_ERRORS = Object.freeze({
@@ -132,9 +133,7 @@ export function createAddConnectionDialog({
       const remove = root.createElement('button');
       remove.type = 'button';
       remove.dataset.headerRemove = String(index);
-      remove.textContent = '×';
-      remove.setAttribute('aria-label', translate('addconn.header_remove'));
-      remove.title = translate('addconn.header_remove');
+      setPixelIconButton(remove, { icon: 'close', label: translate('addconn.header_remove') });
       const error = root.createElement('p');
       error.className = 'add-connection-error';
       error.dataset.headerError = String(index);

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
+import { setPixelIconButton } from '../extension/lib/pixel-icon-button.mjs';
 
 const sidepanelSource = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../extension/sidepanel.css', import.meta.url), 'utf8');
@@ -22,7 +23,7 @@ function buildHarness({ sessionId = 'session-A' } = {}) {
   // eslint-disable-next-line no-new-func
   const factory = new Function(
     'document', 'els', 'settings', 'translateUiText', 'renderMessageContentElement',
-    'scrollMessageStreamToBottom', 'navigator', 'setTimeout', 'setStatus', 'THINKING_PLACEHOLDER',
+    'scrollMessageStreamToBottom', 'navigator', 'setTimeout', 'setStatus', 'THINKING_PLACEHOLDER', 'setPixelIconButton',
     `let sideQuestionCardState = null;\nlet sideQuestionSequence = 0;\n${slice}\nreturn { showSideQuestionCard, settleSideQuestionCard, dismissSideQuestionCard, renderSideQuestionCard, sideQuestionMetaLabel, state: () => sideQuestionCardState };`,
   );
   const api = factory(
@@ -36,6 +37,7 @@ function buildHarness({ sessionId = 'session-A' } = {}) {
     () => 0,
     (level, title, detail) => { statusCalls.push({ level, title, detail }); },
     'THINKING',
+    setPixelIconButton,
   );
   return { messages, settings, copied, statusCalls, api };
 }

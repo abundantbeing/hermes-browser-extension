@@ -6,6 +6,7 @@ import { SUBAGENT_STEER_ICON } from '../extension/lib/subagent-stack.mjs';
 import { ONBOARDING_ICONS } from '../extension/lib/onboarding-flow.mjs';
 import { HISTORY_SHEET_ICONS } from '../extension/lib/history-sheet.mjs';
 import { CHAT_CONTEXT_ICONS } from '../extension/lib/chat-context-header.mjs';
+import { PIXEL_UI_ICONS } from '../extension/lib/pixel-icon-button.mjs';
 
 // UI icons come from pixelarticons 2.4.2, the set hermes-agent.nousresearch.com
 // uses. The vendored SVGs are the source of truth for every inlined copy.
@@ -32,6 +33,7 @@ const onboardingIcons = Object.entries(ONBOARDING_ICONS).map(([name, svg]) => [`
 const moduleIcons = [
   ...Object.entries(HISTORY_SHEET_ICONS).map(([name, svg]) => [`HISTORY_SHEET_ICONS.${name}`, svg]),
   ...Object.entries(CHAT_CONTEXT_ICONS).map(([name, svg]) => [`CHAT_CONTEXT_ICONS.${name}`, svg]),
+  ...Object.entries(PIXEL_UI_ICONS).map(([name, svg]) => [`PIXEL_UI_ICONS.${name}`, svg]),
 ];
 const allIcons = [...pageIcons, ...scriptIcons, ...onboardingIcons, ...moduleIcons];
 
