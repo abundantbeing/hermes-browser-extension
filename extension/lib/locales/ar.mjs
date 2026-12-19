@@ -1,5 +1,6 @@
 export default Object.freeze({
   "browser_control.socket_refused_detail": "أُغلق اتصال Control قبل أن يُفتح (الرمز 1006). أحد الأسباب المحتملة: رفض Hermes اتصال التحكم. أضف أصل هذا الامتداد إلى API_SERVER_CORS_ORIGINS في ملف .env الخاص بـ Hermes ثم أعد تشغيل البوابة. تحقق من سجلات البوابة قبل تغيير الإعداد. يعرض Settings > About & Diagnostics > Copy Diagnostics هذا الأصل.",
+  "browser_control.plugin_store_detail": "تعذّر على إضافة Hermes فتح مخزن الجلسات في Hermes هذا، لذا لا يمكن لـ Hermes Control الاتصال. أحد الأسباب المحتملة: الإضافة بالإصدار 0.4.1 أو أقدم، وهي النسخة التي يثبّتها فهرس إضافات Hermes، على Hermes 0.23.5 أو أحدث. شغّل hermes plugins list على جهاز Hermes؛ إذا ظهر 0.4.1 فأعد تثبيت الإضافة من مستودع هذا الامتداد وأعد تشغيل البوابة. وإلا فراجع سجل البوابة.",
   "browser_control.background_label": "علامات تبويب المهام في الخلفية",
   "browser_control.active_tabs_label": "علامات تبويب المهام النشطة",
   "browser_control.active_tabs_help": "بديل عن علامات تبويب المهام في الخلفية. بعد موافقتك على التبويب المحدد، تُفتح علامات تبويب المهام في الواجهة ويمكن لـ Hermes التبديل إليها. أبقِ هذا الخيار مغلقًا لإبقاء علامات تبويب المهام في الخلفية.",

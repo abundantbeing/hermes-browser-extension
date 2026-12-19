@@ -1,5 +1,6 @@
 export default Object.freeze({
   "browser_control.socket_refused_detail": "Control bağlantısı açılmadan önce kapandı (kod 1006). Olası nedenlerden biri: Hermes Control bağlantısını reddetti. Bu uzantının origin değerini Hermes'in .env dosyasındaki API_SERVER_CORS_ORIGINS'e ekleyin ve ağ geçidini yeniden başlatın. Ayarı değiştirmeden önce ağ geçidi günlüklerini kontrol edin. Origin değeri Settings > About & Diagnostics > Copy Diagnostics içinde görünür.",
+  "browser_control.plugin_store_detail": "Hermes eklentisi bu Hermes'in oturum deposunu açamadı, bu yüzden Hermes Control bağlanamıyor. Olası nedenlerden biri: Hermes 0.23.5 veya sonrasında, Hermes eklenti kataloğunun kurduğu kopya olan eklenti 0.4.1 veya daha eskisi. Hermes makinesinde hermes plugins list komutunu çalıştırın; 0.4.1 gösteriyorsa eklentiyi bu uzantının deposundan yeniden kurun ve ağ geçidini yeniden başlatın. Aksi halde ağ geçidi günlüğünü kontrol edin.",
   "browser_control.background_label": "Arka plan görev sekmeleri",
   "browser_control.active_tabs_label": "Etkin görev sekmeleri",
   "browser_control.active_tabs_help": "Arka plan sekmelerine bir alternatiftir. Adı belirtilen sekmeyi onayladıktan sonra görev sekmeleri önde açılır ve Hermes bunlara geçebilir. Arka plan görev sekmelerini arkada tutmak için bunu kapalı bırakın.",

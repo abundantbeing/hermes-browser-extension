@@ -1,5 +1,6 @@
 export default Object.freeze({
   "browser_control.socket_refused_detail": "Control कनेक्शन खुलने से पहले ही बंद हो गया (कोड 1006)। एक संभावित कारण: Hermes ने Control कनेक्शन अस्वीकार कर दिया। इस एक्सटेंशन का origin Hermes की .env में API_SERVER_CORS_ORIGINS में जोड़ें और गेटवे को पुनः आरंभ करें। सेटिंग बदलने से पहले गेटवे लॉग देखें। Settings > About & Diagnostics > Copy Diagnostics में यह origin दिखता है।",
+  "browser_control.plugin_store_detail": "Hermes प्लगइन इस Hermes का सत्र संग्रह नहीं खोल सका, इसलिए Hermes Control जुड़ नहीं सकता। एक संभावित कारण: Hermes 0.23.5 या बाद के संस्करण पर प्लगइन 0.4.1 या पुराना, यानी वह प्रति जो Hermes प्लगइन कैटलॉग इंस्टॉल करता है। Hermes मशीन पर hermes plugins list चलाएँ; अगर वह 0.4.1 दिखाए, तो इस एक्सटेंशन की रिपॉज़िटरी से प्लगइन फिर से इंस्टॉल करें और गेटवे को फिर से शुरू करें। अन्यथा गेटवे लॉग देखें।",
   "browser_control.background_label": "पृष्ठभूमि कार्य टैब",
   "browser_control.active_tabs_label": "सक्रिय कार्य टैब",
   "browser_control.active_tabs_help": "पृष्ठभूमि टैब का विकल्प। आपके द्वारा नामित टैब स्वीकृत करने के बाद, कार्य टैब आगे खुलते हैं और Hermes उन पर स्विच कर सकता है। पृष्ठभूमि कार्य टैब को पीछे रखने के लिए इसे बंद रखें।",

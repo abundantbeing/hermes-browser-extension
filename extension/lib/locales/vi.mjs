@@ -1,5 +1,6 @@
 export default Object.freeze({
   "browser_control.socket_refused_detail": "Kết nối Control đã đóng trước khi mở (mã 1006). Một nguyên nhân có thể: Hermes đã từ chối kết nối Control. Hãy thêm origin của tiện ích này vào API_SERVER_CORS_ORIGINS trong .env của Hermes rồi khởi động lại gateway. Hãy kiểm tra nhật ký gateway trước khi thay đổi cài đặt. Settings > About & Diagnostics > Copy Diagnostics hiển thị origin này.",
+  "browser_control.plugin_store_detail": "Plugin Hermes không mở được kho phiên của Hermes này, nên Hermes Control không thể kết nối. Một nguyên nhân có thể: plugin 0.4.1 hoặc cũ hơn, bản mà danh mục plugin Hermes cài đặt, trên Hermes 0.23.5 trở lên. Chạy hermes plugins list trên máy chạy Hermes; nếu hiện 0.4.1, hãy cài lại plugin từ kho mã của tiện ích này và khởi động lại gateway. Nếu không, hãy xem nhật ký gateway.",
   "browser_control.background_label": "Thẻ tác vụ nền",
   "browser_control.active_tabs_label": "Thẻ tác vụ đang hoạt động",
   "browser_control.active_tabs_help": "Phương án thay cho thẻ nền. Sau khi bạn chấp thuận thẻ được nêu, các thẻ tác vụ mở ở phía trước và Hermes có thể chuyển sang chúng. Để tắt nếu muốn giữ thẻ tác vụ nền ở chế độ nền.",

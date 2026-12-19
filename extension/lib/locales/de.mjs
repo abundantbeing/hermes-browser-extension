@@ -1,5 +1,6 @@
 export default Object.freeze({
   "browser_control.socket_refused_detail": "Die Control-Verbindung wurde geschlossen, bevor sie geöffnet wurde (Code 1006). Eine mögliche Ursache: Hermes hat die Control-Verbindung abgelehnt. Füge den Ursprung dieser Erweiterung in der .env von Hermes zu API_SERVER_CORS_ORIGINS hinzu und starte das Gateway neu. Prüfe die Gateway-Logs, bevor du die Einstellung änderst. Settings > About & Diagnostics > Copy Diagnostics zeigt den Ursprung an.",
+  "browser_control.plugin_store_detail": "Das Hermes-Plugin konnte den Sitzungsspeicher dieses Hermes nicht öffnen, daher kann sich Hermes Control nicht verbinden. Eine mögliche Ursache: Plugin 0.4.1 oder älter, die Kopie, die der Hermes-Plugin-Katalog installiert, auf Hermes 0.23.5 oder neuer. Führe hermes plugins list auf dem Hermes-Rechner aus; zeigt es 0.4.1, installiere das Plugin aus dem Repository dieser Erweiterung neu und starte das Gateway neu. Andernfalls prüfe das Gateway-Log.",
   "browser_control.background_label": "Hintergrund-Tabs für Aufgaben",
   "browser_control.active_tabs_label": "Aktive Aufgaben-Tabs",
   "browser_control.active_tabs_help": "Alternative zu Hintergrund-Tabs. Nachdem du den genannten Tab bestätigt hast, öffnen sich Aufgaben-Tabs im Vordergrund, und Hermes kann zu ihnen wechseln. Lass dies aus, damit Hintergrund-Tabs für Aufgaben im Hintergrund bleiben.",

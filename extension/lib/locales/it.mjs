@@ -1,5 +1,6 @@
 export default Object.freeze({
   "browser_control.socket_refused_detail": "La connessione Control si è chiusa prima di aprirsi (codice 1006). Una possibile causa: Hermes ha rifiutato la connessione Control. Aggiungi l'origine di questa estensione a API_SERVER_CORS_ORIGINS nel .env di Hermes e riavvia il gateway. Controlla i log del gateway prima di modificare l'impostazione. Settings > About & Diagnostics > Copy Diagnostics mostra l'origine.",
+  "browser_control.plugin_store_detail": "Il plugin di Hermes non è riuscito ad aprire l'archivio delle sessioni di questo Hermes, quindi Hermes Control non può collegarsi. Una possibile causa: il plugin 0.4.1 o precedente, la copia che installa il catalogo dei plugin di Hermes, su Hermes 0.23.5 o successivo. Esegui hermes plugins list sulla macchina di Hermes; se mostra 0.4.1, reinstalla il plugin dal repository di questa estensione e riavvia il gateway. Altrimenti controlla il log del gateway.",
   "browser_control.background_label": "Schede delle attività in background",
   "browser_control.active_tabs_label": "Schede delle attività attive",
   "browser_control.active_tabs_help": "Alternativa alle schede in background. Dopo che approvi la scheda indicata, le schede delle attività si aprono in primo piano e Hermes può passare a esse. Lascia disattivata l’opzione per tenere le schede delle attività in background.",
