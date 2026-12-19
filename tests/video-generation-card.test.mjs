@@ -447,3 +447,21 @@ test('a running card that a re-render detached stops its clock and film strip on
   assert.equal(panel.timers.cleared.length, 1);
   assert.deepEqual(panel.log.at(-1), ['stop', 'landscape']);
 });
+
+test('two waiting cards are not guessed from the reply, and a video a card already plays is not handed to another', async () => {
+  const panel = harness();
+  const first = panel.tool({ activityId: 'call-4', status: 'started' });
+  const second = panel.tool({ activityId: 'call-5', status: 'started' });
+  panel.tool({ activityId: 'call-4', status: 'completed' });
+  panel.tool({ activityId: 'call-5', status: 'completed' });
+  const OTHER = '/home/example/.hermes/cache/videos/atlas-2.mp4';
+  panel.api.settleAwaitingVideoCards(panel.node, `MEDIA:${LOCAL}\nMEDIA:${OTHER}`);
+  assert.equal(first.dataset.videoState, 'awaiting');
+  assert.equal(second.dataset.videoState, 'awaiting');
+  panel.tool({ activityId: 'call-4', status: 'completed', result: done(LOCAL) });
+  panel.api.settleAwaitingVideoCards(panel.node, `First: MEDIA:${LOCAL}\nSecond: MEDIA:${OTHER}`);
+  await settle();
+  assert.equal(first.dataset.videoSource, LOCAL);
+  assert.equal(second.dataset.videoState, 'ready');
+  assert.equal(second.dataset.videoSource, OTHER);
+});
