@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { finishedVideosByReply, isFinishedVideoStatus, isVideoGenerationTool, videoAspectClass, videoGenerationOutcome } from '../extension/lib/video-generation.mjs';
+import { fetchRemoteVideoObjectUrl, finishedVideosByReply, isFinishedVideoStatus, isVideoGenerationTool, videoAspectClass, videoFileName, videoGenerationOutcome, videoReferencesInText } from '../extension/lib/video-generation.mjs';
 
-test('only video_generate counts as a video generation', () => {
+test('video_generate and the xAI edit and extend tools count as video generations', () => {
   assert.equal(isVideoGenerationTool('video_generate'), true);
   assert.equal(isVideoGenerationTool('mcp_video_generate'), true);
+  assert.equal(isVideoGenerationTool('xai_video_edit'), true);
+  assert.equal(isVideoGenerationTool('xai_video_extend'), true);
+  assert.equal(isVideoGenerationTool('xai_video_upscale'), false);
   assert.equal(isVideoGenerationTool('image_generate'), false);
   assert.equal(isVideoGenerationTool(''), false);
 });
@@ -51,7 +54,7 @@ test('a result with a video but no success flag is still a finished video', () =
   assert.deepEqual(videoGenerationOutcome({ status: 'completed', result: { success: false, video: '/home/example/clip.mp4' } }), { state: 'failed', error: '' });
 });
 
-test('history hands each finished video to the reply that follows it in the same turn', () => {
+test('history hands each finished or failed video to the reply that follows it in the same turn', () => {
   const clip = '/home/example/.hermes/cache/videos/atlas.mp4';
   const ask = { role: 'user', content: 'make a clip' };
   const call = { role: 'assistant', content: '', tool_calls: [{ id: 'call-1', function: { name: 'video_generate', arguments: '{"aspect_ratio":"9:16"}' } }] };
@@ -62,7 +65,9 @@ test('history hands each finished video to the reply that follows it in the same
   const failed = { role: 'tool', tool_call_id: 'call-2', content: '{"success": false, "error": "No provider"}' };
   const otherReply = { role: 'assistant', content: 'That one failed.' };
   const replies = finishedVideosByReply([ask, call, result, reply, nextAsk, failedCall, failed, otherReply]);
-  assert.deepEqual([...replies.keys()], [reply]);
+  assert.deepEqual([...replies.keys()], [reply, otherReply]);
+  assert.equal(videoGenerationOutcome(replies.get(otherReply)[0]).state, 'failed');
+  assert.equal(videoGenerationOutcome(replies.get(otherReply)[0]).error, 'No provider');
   assert.equal(replies.get(reply).length, 1);
   assert.equal(replies.get(reply)[0].activityId, 'call-1');
   assert.equal(videoGenerationOutcome(replies.get(reply)[0]).video, clip);
@@ -74,4 +79,72 @@ test('a finished video with no reply after it in its turn is not moved into the 
   const nextReply = { role: 'assistant', content: 'Hello again.' };
   assert.equal(finishedVideosByReply([call, result, { role: 'user', content: 'hi' }, nextReply]).size, 0);
   assert.equal(finishedVideosByReply(null).size, 0);
+});
+
+test('the shapes Hermes Agent returns today are read as ready or failed', () => {
+  const fal = { success: true, video: 'https://v3.fal.media/files/example/clip.mp4', model: 'family', prompt: 'a wing', modality: 'text', aspect_ratio: '16:9', duration: 5, provider: 'fal', endpoint: 'fal-ai/x', upscaled: false, file_size: 912, content_type: 'video/mp4' };
+  assert.deepEqual(videoGenerationOutcome({ status: 'completed', result: JSON.stringify(fal) }), {
+    state: 'ready', video: fal.video, remote: true, host: 'v3.fal.media', aspectRatio: '16:9', duration: 5,
+  });
+  const refused = { success: false, video: null, error: "Provider 'fal' error: quota", error_type: 'provider_exception', model: '', prompt: 'a wing', aspect_ratio: '', provider: 'fal' };
+  assert.deepEqual(videoGenerationOutcome({ status: 'completed', result: refused }), { state: 'failed', error: "Provider 'fal' error: quota" });
+  assert.deepEqual(videoGenerationOutcome({ status: 'completed', result: '{"error": "prompt is required for video generation"}' }), { state: 'failed', error: 'prompt is required for video generation' });
+});
+
+test('a finish that arrives without its result waits for it instead of failing', () => {
+  assert.deepEqual(videoGenerationOutcome({ status: 'completed', result: null }), { state: 'awaiting', error: '' });
+  assert.deepEqual(videoGenerationOutcome({ status: 'completed', result: '' }), { state: 'awaiting', error: '' });
+  assert.deepEqual(videoGenerationOutcome({ status: 'failed', result: null }), { state: 'failed', error: '' });
+});
+
+test('a result cut short in a preview still gives its video and ratio', () => {
+  const preview = '{"success": true, "video": "/home/example/.hermes/cache/generated/videos/video_01.mp4", "model": "m", "prompt": "a very long prompt that was cut off at the edge of the prev...';
+  const outcome = videoGenerationOutcome({ status: 'completed', preview });
+  assert.equal(outcome.state, 'ready');
+  assert.equal(outcome.video, '/home/example/.hermes/cache/generated/videos/video_01.mp4');
+  const cut = videoGenerationOutcome({ status: 'completed', result: '{"success": false, "video": null, "error": "Timed out after 300s", "error_type": "time' });
+  assert.deepEqual(cut, { state: 'failed', error: 'Timed out after 300s' });
+});
+
+test('a reply names its videos by MEDIA tag, web address or file path', () => {
+  const text = 'Done. MEDIA:/home/example/videos/atlas.mp4\nAlso at https://cdn.example.test/clips/atlas.webm?sig=1, and C:\\clips\\atlas.mov.\nNot a video: /home/example/notes.txt';
+  assert.deepEqual(videoReferencesInText(text), ['/home/example/videos/atlas.mp4', 'https://cdn.example.test/clips/atlas.webm?sig=1', 'C:\\clips\\atlas.mov']);
+  assert.deepEqual(videoReferencesInText('no video here'), []);
+});
+
+test('a video file name comes from its path or address', () => {
+  assert.equal(videoFileName('/home/example/videos/atlas.mp4'), 'atlas.mp4');
+  assert.equal(videoFileName('https://cdn.example.test/a/atlas%20clip.webm?x=1'), 'atlas clip.webm');
+  assert.equal(videoFileName('https://cdn.example.test/watch'), 'video.mp4');
+});
+
+function fakeResponse({ ok = true, type = 'video/mp4', length = '', bytes = 64 } = {}) {
+  return {
+    ok,
+    headers: { get: (name) => ({ 'content-type': type, 'content-length': length })[name.toLowerCase()] || '' },
+    blob: async () => ({ size: bytes }),
+  };
+}
+
+test('a remote video is fetched without credentials into a blob the panel may play', async () => {
+  const calls = [];
+  const url = await fetchRemoteVideoObjectUrl('https://cdn.example.test/clip.mp4', {
+    fetchFn: async (address, init) => { calls.push([address, init]); return fakeResponse(); },
+    createObjectUrl: () => 'blob:chrome-extension://id/1',
+  });
+  assert.equal(url, 'blob:chrome-extension://id/1');
+  assert.equal(calls[0][1].credentials, 'omit');
+  assert.equal(calls[0][1].referrerPolicy, 'no-referrer');
+});
+
+test('a remote video that is not https, not a video, too big or unreachable gives no blob', async () => {
+  const create = () => 'blob:x';
+  const never = async () => { throw new Error('should not fetch'); };
+  assert.equal(await fetchRemoteVideoObjectUrl('http://cdn.example.test/clip.mp4', { fetchFn: never, createObjectUrl: create }), '');
+  assert.equal(await fetchRemoteVideoObjectUrl('/home/example/clip.mp4', { fetchFn: never, createObjectUrl: create }), '');
+  assert.equal(await fetchRemoteVideoObjectUrl('https://cdn.example.test/clip.mp4', { fetchFn: async () => fakeResponse({ type: 'text/html' }), createObjectUrl: create }), '');
+  assert.equal(await fetchRemoteVideoObjectUrl('https://cdn.example.test/clip.mp4', { fetchFn: async () => fakeResponse({ length: '999' }), createObjectUrl: create, maxBytes: 100 }), '');
+  assert.equal(await fetchRemoteVideoObjectUrl('https://cdn.example.test/clip.mp4', { fetchFn: async () => fakeResponse({ bytes: 500 }), createObjectUrl: create, maxBytes: 100 }), '');
+  assert.equal(await fetchRemoteVideoObjectUrl('https://cdn.example.test/clip.mp4', { fetchFn: async () => fakeResponse({ ok: false }), createObjectUrl: create }), '');
+  assert.equal(await fetchRemoteVideoObjectUrl('https://cdn.example.test/clip.mp4', { fetchFn: async () => { throw new Error('offline'); }, createObjectUrl: create }), '');
 });
