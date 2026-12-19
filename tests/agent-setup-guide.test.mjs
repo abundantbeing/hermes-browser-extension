@@ -32,6 +32,17 @@ test('the release commands in the guide name the files scripts/package.mjs publi
   assert.match(agent, /There is no Chrome Web Store listing/);
 });
 
+test('the release block extracts nothing when a download or the checksum fails', () => {
+  const block = agent.split('```bash').map((part) => part.split('```')[0]).find((part) => part.includes('-chromium.tar.gz" -C'));
+  assert.ok(block, 'the guide has the release install block');
+  const steps = block.slice(block.indexOf('mkdir -p ~/Downloads')).trim().split('\n').map((line) => line.trim());
+  const tarIndex = steps.findIndex((line) => line.startsWith('tar -xzf'));
+  assert.ok(tarIndex > 0, 'extraction is the last step of the chain');
+  assert.equal(tarIndex, steps.length - 1);
+  for (const line of steps.slice(0, tarIndex)) assert.ok(line.endsWith('&&'), `"${line}" must gate the steps after it`);
+  assert.ok(steps.some((line) => line.startsWith('sha256sum --ignore-missing -c')), 'the checksum check is part of the chain');
+});
+
 test('the shortcuts and the plugin status route in the guide are the ones the code uses', () => {
   const commands = JSON.stringify(manifest.commands || {});
   assert.match(commands, /"default":"Alt\+H"/);
