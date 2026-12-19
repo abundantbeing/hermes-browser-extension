@@ -43,6 +43,27 @@ function ordered(px, w, h, palette, field) {
   }
 }
 
+let rippleCache = null;
+
+function rippleGeometry(w, h) {
+  if (rippleCache?.w === w && rippleCache?.h === h) return rippleCache;
+  const aspect = h / Math.max(1, w);
+  const reach = 1.5 + aspect * 0.4;
+  const distance = new Float64Array(w * h);
+  const fade = new Float64Array(w * h);
+  for (let y = 0; y < h; y += 1) {
+    const dy = (y / h - 1) * aspect;
+    for (let x = 0; x < w; x += 1) {
+      const dx = x / w - 0.12;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      distance[y * w + x] = d * 14;
+      fade[y * w + x] = clamp01(1 - d / reach);
+    }
+  }
+  rippleCache = { w, h, distance, fade };
+  return rippleCache;
+}
+
 const PAINTERS = {
   bayer(px, w, h, t, palette) {
     ordered(px, w, h, palette, (x, y) => {
@@ -128,13 +149,11 @@ const PAINTERS = {
     });
   },
   ripple(px, w, h, t, palette) {
-    const aspect = h / Math.max(1, w);
+    const rings = rippleGeometry(w, h);
     ordered(px, w, h, palette, (x, y) => {
-      const dx = x / w - 0.12;
-      const dy = (y / h - 1) * aspect;
-      const distance = Math.sqrt(dx * dx + dy * dy);
-      const fade = clamp01(1 - distance / (1.5 + aspect * 0.4));
-      const ring = Math.sin(distance * 14 - t * 1.6) * 0.5 + 0.5;
+      const k = y * w + x;
+      const fade = rings.fade[k];
+      const ring = Math.sin(rings.distance[k] - t * 1.6) * 0.5 + 0.5;
       return ring ** 4 * fade * 0.95 + fade * 0.06;
     });
   },
