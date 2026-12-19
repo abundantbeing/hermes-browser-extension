@@ -103,6 +103,7 @@ export default Object.freeze({
   "ui.adjust.extension.text.without.changing.browser.zoom": "اضبط النص في أنحاء الإضافة دون تغيير تكبير المتصفح.",
   "webapp.open_title": "فتح Hermes Web",
   "webapp.opened_title": "تم فتح Hermes Web",
+  "webapp.chat_not_moved": "بقي على محادثة أخرى. افتح هذه المحادثة من قائمة المحادثات في Hermes Web.",
   "webapp.open_failed": "تعذّر فتح Hermes Web",
   "webapp.dialog_title": "Hermes Web غير متاح",
   "webapp.dialog_body": "تقدّم البوابة Hermes Web بمجرد تشغيله. على الكمبيوتر الذي يشغّل Hermes، نفّذ هذه الأوامر.",

@@ -9323,6 +9323,10 @@
     "message": "Hermes Web 앱을 새 브라우저 탭에서 엽니다.",
     "description": "Runtime interface message webapp.assist_detail"
   },
+  "runtime_webapp_chat_not_moved": {
+    "message": "다른 채팅에 머물러 있습니다. Hermes Web의 채팅 목록에서 이 채팅을 여세요.",
+    "description": "Runtime interface message webapp.chat_not_moved"
+  },
   "runtime_webapp_copy_command": {
     "message": "명령 복사",
     "description": "Runtime interface message webapp.copy_command"

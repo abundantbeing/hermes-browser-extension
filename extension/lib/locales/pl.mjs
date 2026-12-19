@@ -103,6 +103,7 @@ export default Object.freeze({
   "ui.adjust.extension.text.without.changing.browser.zoom": "Dostosuj tekst w całym rozszerzeniu bez zmiany powiększenia przeglądarki.",
   "webapp.open_title": "Otwórz Hermes Web",
   "webapp.opened_title": "Otwarto Hermes Web",
+  "webapp.chat_not_moved": "Został na innym czacie. Otwórz ten czat z listy czatów w Hermes Web.",
   "webapp.open_failed": "Nie udało się otworzyć Hermes Web",
   "webapp.dialog_title": "Hermes Web jest niedostępny",
   "webapp.dialog_body": "Brama udostępnia Hermes Web po jego włączeniu. Na komputerze, na którym działa Hermes, uruchom te polecenia.",

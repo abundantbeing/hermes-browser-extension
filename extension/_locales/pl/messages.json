@@ -9323,6 +9323,10 @@
     "message": "Otwórz aplikację Hermes Web w nowej karcie.",
     "description": "Runtime interface message webapp.assist_detail"
   },
+  "runtime_webapp_chat_not_moved": {
+    "message": "Został na innym czacie. Otwórz ten czat z listy czatów w Hermes Web.",
+    "description": "Runtime interface message webapp.chat_not_moved"
+  },
   "runtime_webapp_copy_command": {
     "message": "Kopiuj polecenie",
     "description": "Runtime interface message webapp.copy_command"

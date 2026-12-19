@@ -103,6 +103,7 @@ export default Object.freeze({
   "ui.adjust.extension.text.without.changing.browser.zoom": "ブラウザーのズームを変更せずに、拡張機能全体のテキストを調整します。",
   "webapp.open_title": "Hermes Web を開く",
   "webapp.opened_title": "Hermes Web を開きました",
+  "webapp.chat_not_moved": "別のチャットのままです。Hermes Web のチャット一覧からこのチャットを開いてください。",
   "webapp.open_failed": "Hermes Web を開けませんでした",
   "webapp.dialog_title": "Hermes Web は利用できません",
   "webapp.dialog_body": "ゲートウェイは、有効にすると Hermes Web を提供します。Hermes が動いているコンピューターで、次のコマンドを実行してください。",

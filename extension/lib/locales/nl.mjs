@@ -103,6 +103,7 @@ export default Object.freeze({
   "ui.adjust.extension.text.without.changing.browser.zoom": "Pas tekst aan in de hele extensie zonder de browserzoom te wijzigen.",
   "webapp.open_title": "Hermes Web openen",
   "webapp.opened_title": "Hermes Web geopend",
+  "webapp.chat_not_moved": "Het bleef op een andere chat staan. Open deze via de chatlijst in Hermes Web.",
   "webapp.open_failed": "Hermes Web kon niet worden geopend",
   "webapp.dialog_title": "Hermes Web is niet beschikbaar",
   "webapp.dialog_body": "Je gateway levert Hermes Web zodra het is ingeschakeld. Voer deze opdrachten uit op de computer waarop Hermes draait.",

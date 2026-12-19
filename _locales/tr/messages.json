@@ -9323,6 +9323,10 @@
     "message": "Hermes Web uygulamasını yeni bir sekmede açın.",
     "description": "Runtime interface message webapp.assist_detail"
   },
+  "runtime_webapp_chat_not_moved": {
+    "message": "Başka bir sohbette kaldı. Bu sohbeti Hermes Web'deki sohbet listesinden açın.",
+    "description": "Runtime interface message webapp.chat_not_moved"
+  },
   "runtime_webapp_copy_command": {
     "message": "Komutu kopyala",
     "description": "Runtime interface message webapp.copy_command"

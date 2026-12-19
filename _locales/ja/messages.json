@@ -9323,6 +9323,10 @@
     "message": "Hermes Web アプリを新しいタブで開きます。",
     "description": "Runtime interface message webapp.assist_detail"
   },
+  "runtime_webapp_chat_not_moved": {
+    "message": "別のチャットのままです。Hermes Web のチャット一覧からこのチャットを開いてください。",
+    "description": "Runtime interface message webapp.chat_not_moved"
+  },
   "runtime_webapp_copy_command": {
     "message": "コマンドをコピー",
     "description": "Runtime interface message webapp.copy_command"

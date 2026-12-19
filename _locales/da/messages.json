@@ -9323,6 +9323,10 @@
     "message": "Åbn Hermes Web-appen i en ny fane.",
     "description": "Runtime interface message webapp.assist_detail"
   },
+  "runtime_webapp_chat_not_moved": {
+    "message": "Den blev på en anden chat. Åbn denne fra chatlisten i Hermes Web.",
+    "description": "Runtime interface message webapp.chat_not_moved"
+  },
   "runtime_webapp_copy_command": {
     "message": "Kopiér kommando",
     "description": "Runtime interface message webapp.copy_command"

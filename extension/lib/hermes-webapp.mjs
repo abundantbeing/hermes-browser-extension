@@ -586,7 +586,7 @@ export async function openHermesWebapp({
           status: 'focused',
           tabId: existing.id,
           address: target.baseUrl,
-          ...(chat ? { chat, chatUrl: sessionUrl } : {}),
+          ...(chat ? { chat } : {}),
         };
       }
     }

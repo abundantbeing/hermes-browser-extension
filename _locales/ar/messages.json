@@ -9323,6 +9323,10 @@
     "message": "افتح تطبيق Hermes Web في علامة تبويب جديدة.",
     "description": "Runtime interface message webapp.assist_detail"
   },
+  "runtime_webapp_chat_not_moved": {
+    "message": "بقي على محادثة أخرى. افتح هذه المحادثة من قائمة المحادثات في Hermes Web.",
+    "description": "Runtime interface message webapp.chat_not_moved"
+  },
   "runtime_webapp_copy_command": {
     "message": "نسخ الأمر",
     "description": "Runtime interface message webapp.copy_command"

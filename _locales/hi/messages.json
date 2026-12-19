@@ -9323,6 +9323,10 @@
     "message": "Hermes Web ऐप को नए ब्राउज़र टैब में खोलें।",
     "description": "Runtime interface message webapp.assist_detail"
   },
+  "runtime_webapp_chat_not_moved": {
+    "message": "यह किसी दूसरी चैट पर ही रहा। Hermes Web की चैट सूची से यह चैट खोलें।",
+    "description": "Runtime interface message webapp.chat_not_moved"
+  },
   "runtime_webapp_copy_command": {
     "message": "कमांड कॉपी करें",
     "description": "Runtime interface message webapp.copy_command"

@@ -9323,6 +9323,10 @@
     "message": "เปิดแอป Hermes Web ในแท็บใหม่",
     "description": "Runtime interface message webapp.assist_detail"
   },
+  "runtime_webapp_chat_not_moved": {
+    "message": "ยังคงแสดงแชตอื่นอยู่ เปิดแชตนี้จากรายการแชตใน Hermes Web",
+    "description": "Runtime interface message webapp.chat_not_moved"
+  },
   "runtime_webapp_copy_command": {
     "message": "คัดลอกคำสั่ง",
     "description": "Runtime interface message webapp.copy_command"

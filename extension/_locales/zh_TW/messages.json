@@ -9323,6 +9323,10 @@
     "message": "在新的瀏覽器分頁中開啟 Hermes Web 應用程式。",
     "description": "Runtime interface message webapp.assist_detail"
   },
+  "runtime_webapp_chat_not_moved": {
+    "message": "它仍停留在另一個聊天上。請從 Hermes Web 的聊天清單開啟此聊天。",
+    "description": "Runtime interface message webapp.chat_not_moved"
+  },
   "runtime_webapp_copy_command": {
     "message": "複製指令",
     "description": "Runtime interface message webapp.copy_command"

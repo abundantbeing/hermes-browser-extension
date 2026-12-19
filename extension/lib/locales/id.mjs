@@ -103,6 +103,7 @@ export default Object.freeze({
   "ui.adjust.extension.text.without.changing.browser.zoom": "Sesuaikan teks di seluruh ekstensi tanpa mengubah zoom browser.",
   "webapp.open_title": "Buka Hermes Web",
   "webapp.opened_title": "Hermes Web terbuka",
+  "webapp.chat_not_moved": "Masih menampilkan obrolan lain. Buka obrolan ini dari daftar obrolan di Hermes Web.",
   "webapp.open_failed": "Hermes Web tidak dapat dibuka",
   "webapp.dialog_title": "Hermes Web tidak tersedia",
   "webapp.dialog_body": "Gateway Anda menyajikan Hermes Web setelah diaktifkan. Di komputer yang menjalankan Hermes, jalankan perintah berikut.",
