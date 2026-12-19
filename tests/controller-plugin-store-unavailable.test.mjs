@@ -37,6 +37,18 @@ function connectAgainst(routes) {
   return { attempt, requests };
 }
 
+const REMOVE_CATALOG_COPY = 'hermes plugins remove hermes-browser-extension';
+const INSTALL_FROM_REPOSITORY = 'hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable';
+const LOCALES = ['ar', 'da', 'de', 'en', 'es', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'th', 'tr', 'uk', 'vi', 'zh-CN', 'zh-TW'];
+
+function assertRemovesBeforeInstalling(text, label) {
+  const removeAt = text.indexOf(REMOVE_CATALOG_COPY);
+  const installAt = text.indexOf(INSTALL_FROM_REPOSITORY);
+  assert.ok(removeAt >= 0, `${label}: names the remove command`);
+  assert.ok(installAt > removeAt, `${label}: installs from the repository after removing the catalog copy`);
+  assert.doesNotMatch(text, /reinstall/i, label);
+}
+
 const STORE_REFUSAL = jsonResponse(503, { error: { code: 'session_db_unavailable', message: 'Session database unavailable.' } });
 
 test('a plugin that cannot open the session store is named as a possible older copy, not a network fault', async () => {
@@ -47,6 +59,7 @@ test('a plugin that cannot open the session store is named as a possible older c
   assert.ok(error.message.startsWith(CONTROLLER_PLUGIN_STORE_PREFIX), error.message);
   assert.match(error.message, /0\.4\.1/);
   assert.match(error.message, /hermes plugins list/);
+  assertRemovesBeforeInstalling(error.message, 'thrown message');
 });
 
 test('the same 503 on Hermes core keeps the gateway message', async () => {
@@ -74,4 +87,17 @@ test('the Control card shows the plugin store refusal as a translated detail tha
   }
   const english = readFileSync(new URL('../extension/lib/locales/en.mjs', import.meta.url), 'utf8');
   assert.ok(english.includes(JSON.stringify(view.detail)), 'the detail has a catalog entry');
+  assertRemovesBeforeInstalling(view.detail, 'card detail');
+});
+
+test('every locale tells the reader to remove the catalog copy before installing from the repository, with the commands untranslated', async () => {
+  const catalogs = await Promise.all(LOCALES.map((locale) => import(`../extension/lib/locales/${locale}.mjs`)));
+  const english = catalogs[LOCALES.indexOf('en')].default['browser_control.plugin_store_detail'];
+  LOCALES.forEach((locale, index) => {
+    const text = catalogs[index].default['browser_control.plugin_store_detail'];
+    assert.ok(text, locale);
+    assertRemovesBeforeInstalling(text, locale);
+    assert.match(text, /hermes plugins list/, locale);
+    if (locale !== 'en') assert.notEqual(text, english, `${locale} is translated`);
+  });
 });
