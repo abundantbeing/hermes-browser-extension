@@ -15,9 +15,9 @@ test('Settings > Models lists one card per effort picker choice', () => {
 });
 
 test('a card writes both saved values and every open picker follows the change', () => {
-  assert.match(sidepanel, /await browserApi\.storage\.local\.set\(effortPickerPreferences\(choice\)\)/);
+  assert.match(sidepanel, /const preferences = effortPickerPreferences\(choice\);[\s\S]*?await browserApi\.storage\.local\.set\(preferences\)/);
   assert.match(sidepanel, /void selectSettingsEffortPicker\(picker\.dataset\.effortPicker\)/);
-  assert.match(sidepanel, /Object\.hasOwn\(changes, EFFORT_STYLE_STORAGE_KEY\)\)\) void renderSettingsEffortPicker\(\)/);
+  assert.match(sidepanel, /Object\.hasOwn\(changes, EFFORT_STYLE_STORAGE_KEY\)\)\) adoptSettingsEffortPickerChange\(changes\)/);
 });
 
 test('a drawn style hides the line lane and thumb but never the range', () => {

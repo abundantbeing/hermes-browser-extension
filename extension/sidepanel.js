@@ -3508,29 +3508,66 @@ function renderSettingsModelSummary() {
   void renderSettingsEffortPicker();
 }
 
+let settingsEffortPickerSaved = null;
+
+function settingsEffortPickerSavedValues(saved = {}) {
+  return {
+    [EFFORT_PRESENTATION_STORAGE_KEY]: saved?.[EFFORT_PRESENTATION_STORAGE_KEY],
+    [EFFORT_STYLE_STORAGE_KEY]: saved?.[EFFORT_STYLE_STORAGE_KEY],
+  };
+}
+
+function applySettingsEffortPickerChoice() {
+  if (!settingsEffortPickerSaved) return;
+  const choice = effortPickerChoice({
+    presentation: settingsEffortPickerSaved[EFFORT_PRESENTATION_STORAGE_KEY],
+    style: settingsEffortPickerSaved[EFFORT_STYLE_STORAGE_KEY],
+  });
+  for (const card of document.querySelectorAll('[data-effort-picker]')) {
+    const chosen = card.dataset.effortPicker === choice;
+    card.setAttribute('aria-checked', String(chosen));
+    card.tabIndex = chosen ? 0 : -1;
+  }
+}
+
 async function renderSettingsEffortPicker() {
-  const cards = document.querySelectorAll('[data-effort-picker]');
-  if (!cards.length) return;
-  let saved = {};
-  try { saved = await browserApi.storage.local.get([EFFORT_PRESENTATION_STORAGE_KEY, EFFORT_STYLE_STORAGE_KEY]) || {}; }
-  catch { saved = {}; }
-  const choice = effortPickerChoice({ presentation: saved[EFFORT_PRESENTATION_STORAGE_KEY], style: saved[EFFORT_STYLE_STORAGE_KEY] });
-  for (const card of cards) card.setAttribute('aria-checked', String(card.dataset.effortPicker === choice));
+  if (!document.querySelector('[data-effort-picker]')) return;
+  if (!settingsEffortPickerSaved) {
+    let saved = {};
+    try { saved = await browserApi.storage.local.get([EFFORT_PRESENTATION_STORAGE_KEY, EFFORT_STYLE_STORAGE_KEY]) || {}; }
+    catch { saved = {}; }
+    if (!settingsEffortPickerSaved) settingsEffortPickerSaved = settingsEffortPickerSavedValues(saved);
+  }
+  applySettingsEffortPickerChoice();
+}
+
+function adoptSettingsEffortPickerChange(changes) {
+  if (settingsEffortPickerSaved) {
+    const next = { ...settingsEffortPickerSaved };
+    for (const key of [EFFORT_PRESENTATION_STORAGE_KEY, EFFORT_STYLE_STORAGE_KEY]) {
+      if (Object.hasOwn(changes, key)) next[key] = changes[key]?.newValue;
+    }
+    settingsEffortPickerSaved = next;
+  }
+  void renderSettingsEffortPicker();
 }
 
 async function selectSettingsEffortPicker(choice) {
   const status = document.getElementById('settingsEffortPickerStatus');
   if (status) status.hidden = true;
-  for (const card of document.querySelectorAll('[data-effort-picker]')) card.setAttribute('aria-checked', String(card.dataset.effortPicker === choice));
+  const preferences = effortPickerPreferences(choice);
+  settingsEffortPickerSaved = { ...settingsEffortPickerSavedValues(settingsEffortPickerSaved), ...preferences };
+  applySettingsEffortPickerChoice();
   try {
-    await browserApi.storage.local.set(effortPickerPreferences(choice));
+    await browserApi.storage.local.set(preferences);
   } catch {
+    settingsEffortPickerSaved = null;
     if (status) {
       status.textContent = translateUiText('Could not save the effort display.');
       status.hidden = false;
     }
+    await renderSettingsEffortPicker();
   }
-  await renderSettingsEffortPicker();
 }
 
 function handleSettingsRuntimeClick(event) {
@@ -31154,8 +31191,11 @@ function bindEvents() {
     }, 900);
   });
   document.getElementById('settingsPane-models')?.addEventListener('click', handleSettingsRuntimeClick);
+  document.getElementById('settingsPane-models')?.addEventListener('keydown', (event) => {
+    if (event.target.closest?.('[data-effort-picker]')) handleRadioCardKeydown(event);
+  });
   browserApi.storage.onChanged?.addListener((changes, area) => {
-    if (area === 'local' && (Object.hasOwn(changes, EFFORT_PRESENTATION_STORAGE_KEY) || Object.hasOwn(changes, EFFORT_STYLE_STORAGE_KEY))) void renderSettingsEffortPicker();
+    if (area === 'local' && (Object.hasOwn(changes, EFFORT_PRESENTATION_STORAGE_KEY) || Object.hasOwn(changes, EFFORT_STYLE_STORAGE_KEY))) adoptSettingsEffortPickerChange(changes);
   });
   const settingsRefreshStatus = document.getElementById('settingsModelRefreshStatus');
   if (els.modelRefreshStatus && settingsRefreshStatus) {
