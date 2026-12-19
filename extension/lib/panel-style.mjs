@@ -54,9 +54,18 @@ export function newLookIntroDecision({ loaded = false, introSeen = false, existi
   return shouldShowNewLookIntro({ seen: introSeen, style }) ? 'show' : 'skip';
 }
 
+const FOCUSABLE_SELECTOR = 'button, input, select, textarea, a[href], [tabindex]';
+
+export function focusableInDialog(dialog) {
+  return [...(dialog?.querySelectorAll?.(FOCUSABLE_SELECTOR) || [])].filter((item) => !item.disabled
+    && item.type !== 'hidden'
+    && item.getAttribute('tabindex') !== '-1'
+    && !item.closest('[hidden], [inert]'));
+}
+
 export function keepFocusInDialog(event, dialog) {
   if (event?.key !== 'Tab' || !dialog) return false;
-  const items = [...dialog.querySelectorAll('button:not([disabled]):not([hidden])')];
+  const items = focusableInDialog(dialog);
   if (!items.length) return false;
   const first = items[0];
   const last = items[items.length - 1];
