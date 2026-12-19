@@ -172,3 +172,24 @@ test('a browser error on save from the preview is passed on as it reads', async 
   await context.openUserFilePreview({ name: 'notes.txt', isText: true });
   await assert.rejects(sheets[0].prepared.actions.save(), { message: 'Download blocked' });
 });
+
+test('the file card preview reads the file with the signal the sheet aborts on close', async () => {
+  const calls = [];
+  const context = {
+    artifactDashboardContext: { baseUrl: 'http://127.0.0.1:9119', token: 'example-token' },
+    resolveArtifactDashboardContext: async () => ({}),
+    resolveArtifactFileSource: async (source, options) => { calls.push({ source, ...options }); return { ok: true, blob: new Blob(['hi']) }; },
+    artifactFailureNotice: (reason) => `notice:${reason}`,
+    Blob,
+  };
+  vm.createContext(context);
+  vm.runInContext(`${previewFunction('loadArtifactPreviewBytes')}\nthis.loadArtifactPreviewBytes = loadArtifactPreviewBytes;`, context);
+  const controller = new AbortController();
+  const result = await context.loadArtifactPreviewBytes({ source: '/home/example/notes.txt' }, { signal: controller.signal });
+  assert.equal(await result.blob.text(), 'hi');
+  assert.equal(calls[0].signal, controller.signal);
+  assert.equal(calls[0].withUrl, false);
+  controller.abort();
+  await assert.rejects(context.loadArtifactPreviewBytes({ source: '/home/example/notes.txt' }, { signal: controller.signal }), /notice:aborted/);
+  assert.equal(calls.length, 1);
+});

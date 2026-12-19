@@ -387,3 +387,22 @@ test('a link to a part of the same previewed page scrolls the preview there with
   assert.deepEqual(scrolled, ['Part two', 'Legacy']);
   assert.equal(ctx.dom.window.location.href, 'about:blank');
 });
+
+test('closing the sheet while the file loads stops the read it started', async () => {
+  const dom = new JSDOM('<!doctype html><html><body></body></html>');
+  let signal = null;
+  const preview = createFilePreview({
+    documentRef: dom.window.document,
+    plan: artifactActionPlan('/home/example/big.txt', { readable: true }),
+    load: (plan, options) => {
+      signal = options.signal;
+      return new Promise((resolve, reject) => { signal.addEventListener('abort', () => reject(new Error('aborted'))); });
+    },
+  });
+  dom.window.document.body.append(preview.element);
+  await Promise.resolve();
+  assert.equal(signal.aborted, false);
+  preview.close();
+  assert.equal(signal.aborted, true);
+  assert.equal(await preview.ready, 'closed');
+});
