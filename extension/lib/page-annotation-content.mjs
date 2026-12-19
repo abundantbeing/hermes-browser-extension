@@ -433,7 +433,7 @@ export function pageCommentTargetSnapshot(element, overrideRect = null) {
     || { x: Math.round(Number(box.left) || 0), y: Math.round(Number(box.top) || 0), width: 1, height: 1 };
   return {
     tag: String(element.tagName || 'div').toLowerCase(),
-    selector: clip(buildCssSelector(element), ANNOTATION_SELECTOR_BUDGET),
+    selector: clip(buildCssSelector(element).replace(/^body > /, ''), ANNOTATION_SELECTOR_BUDGET),
     text: clip(element.innerText || element.textContent || element.getAttribute?.('aria-label') || '', OVERLAY_SNAPSHOT_TEXT),
     html: isSensitivePageElement(element) ? '' : scrubbedOuterHtml(element),
     css,
@@ -522,7 +522,7 @@ function overlayStyles() {
     '.view-note{white-space:pre-wrap;word-break:break-word;font-size:13px}',
     '.view-note.empty{color:var(--muted);font-size:12px}',
     '.excerpt{margin-top:6px;padding-top:6px;border-top:2px solid color-mix(in srgb,var(--line) 40%,transparent);color:var(--muted);font:11px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-    '.card-ft{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px 8px}',
+    '.card-ft{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px 8px}',
     '.card-ft div{display:flex;align-items:center;gap:4px}',
     '.card-ft .hint{font-size:10px;white-space:normal;max-width:150px}',
     '.sr{position:fixed;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
@@ -1165,7 +1165,7 @@ export function createPageAnnotationController({ document, sendMessage, isTruste
     const foot = make('div', 'card-ft');
     const left = make('div');
     const right = make('div');
-    const remove = makeButton({ className: 'danger', icon: 'trash', label: str('remove'), title: str('remove') });
+    const remove = makeButton({ className: 'danger', icon: 'trash', title: str('remove'), text: false });
     remove.dataset.action = 'remove';
     remove.onclick = () => {
       closeCard();
