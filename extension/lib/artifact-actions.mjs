@@ -500,8 +500,8 @@ function extensionSuffixCandidate(value = '') {
   let prefix = '';
   for (let keep = 0; keep < tokens.length - 1; keep += 1) {
     prefix = keep ? `${prefix} ${tokens[keep]}` : tokens[keep];
+    if (!hasKnownArtifactExtension(stripTrailingPunctuation(tokens[keep]))) continue;
     const candidate = stripTrailingPunctuation(prefix);
-    if (!candidate || !hasKnownArtifactExtension(candidate)) continue;
     if (found) return '';
     found = candidate;
   }

@@ -719,3 +719,18 @@ test('a very long sentence before a second path still gives no card for an ambig
   const sources = extractArtifactPaths(text, { limit: 5 }).map((entry) => entry.source);
   assert.deepEqual(sources, ['/home/example/other.csv']);
 });
+
+test('the scan before a second path grows with the sentence, not with its square', () => {
+  const words = Array.from({ length: 40000 }, (_, index) => `word${index}`).join(' ');
+  const text = `/home/example/a.pdf ${words} b.pdf ${words} /home/example/other.csv`;
+  const started = performance.now();
+  const sources = extractArtifactPaths(text, { limit: 5 }).map((entry) => entry.source);
+  const elapsed = performance.now() - started;
+  assert.deepEqual(sources, ['/home/example/other.csv']);
+  assert.ok(elapsed < 1500, `80,000 words took ${Math.round(elapsed)} ms; a scan that re-reads every prefix takes several seconds`);
+});
+
+test('a stray full stop after the first path does not hide its card', () => {
+  const sources = extractArtifactPaths('~/f.png .. it it and . see /home/x/a.pdf', { limit: 5 }).map((entry) => entry.source);
+  assert.deepEqual(sources, ['~/f.png', '/home/x/a.pdf']);
+});
