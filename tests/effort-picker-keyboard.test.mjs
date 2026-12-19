@@ -137,6 +137,17 @@ test('a choice that cannot be saved shows what is still saved', async () => {
   assert.equal(view.document.getElementById('settingsEffortPickerStatus').hidden, false);
 });
 
+test('a save that fails after an earlier good save goes back to that save, not to the startup choice', async () => {
+  const view = settingsPane({ [EFFORT_PRESENTATION_STORAGE_KEY]: 'slider', [EFFORT_STYLE_STORAGE_KEY]: 'dither' });
+  await view.ready;
+  await view.context.selectSettingsEffortPicker('bars');
+  assert.deepEqual(view.checked(), ['bars']);
+  view.context.browserApi.storage.local.set = async () => { throw new Error('quota'); };
+  await view.context.selectSettingsEffortPicker('wave');
+  assert.deepEqual(view.checked(), ['bars']);
+  assert.equal(view.store[EFFORT_STYLE_STORAGE_KEY], 'bars');
+});
+
 test('startup binds the Models pane and shows the saved choice before Settings is opened', async () => {
   const view = settingsPane({ [EFFORT_PRESENTATION_STORAGE_KEY]: 'slider', [EFFORT_STYLE_STORAGE_KEY]: 'wave' });
   await view.ready;
