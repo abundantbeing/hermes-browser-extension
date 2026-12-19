@@ -20043,7 +20043,7 @@ async function createSessionInProjectFolder({ cwd, projectName, idea = '' }) {
   }
   els.sessionMenu.hidden = true;
   els.sessionMenuButton.setAttribute('aria-expanded', 'false');
-  rememberProjectChat(settings.sessionId, projectName, cwd);
+  rememberProjectChat(created?.id || settings.sessionId, projectName, cwd);
   const ideaText = String(idea || '').trim();
   if (ideaText) {
     // The idea written in Create project: the gateway has no file-write call this panel can reach, so the message that
