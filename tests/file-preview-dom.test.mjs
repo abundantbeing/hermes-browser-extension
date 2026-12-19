@@ -289,3 +289,30 @@ test('an audio file plays in the panel, and one the browser cannot play says so'
   assert.equal(preview.element.dataset.previewState, 'failed');
   assert.equal(preview.element.querySelector('.file-preview-status').textContent, 'Could not show this file.');
 });
+
+test('Tab from the last link in a previewed HTML file wraps back to the top of the sheet', async () => {
+  const ctx = setup('/tmp/page.html', { content: '<p>Read <a id="one" href="https://example.com/a">one</a> and <a id="two" href="https://example.com/b">two</a>.</p>' });
+  assert.equal(await ctx.preview.ready, 'ready');
+  const host = ctx.preview.element.querySelector('.file-preview-page');
+  const last = host.shadowRoot.querySelector('#two');
+  last.focus();
+  assert.equal(host.shadowRoot.activeElement, last);
+  const tab = new ctx.dom.window.KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true, composed: true });
+  last.dispatchEvent(tab);
+  assert.equal(tab.defaultPrevented, true);
+  assert.equal(ctx.document.activeElement, ctx.preview.element.querySelector('[data-preview-action="open-tab"]'));
+  const back = new ctx.dom.window.KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true, composed: true });
+  ctx.document.activeElement.dispatchEvent(back);
+  assert.equal(back.defaultPrevented, true);
+  assert.equal(host.shadowRoot.activeElement, last);
+});
+
+test('the rest of the panel is inert while the sheet is open and comes back when it closes', async () => {
+  const ctx = setup('/tmp/notes.txt');
+  assert.equal(await ctx.preview.ready, 'ready');
+  assert.equal(ctx.opener.hasAttribute('inert'), true);
+  assert.equal(ctx.preview.element.hasAttribute('inert'), false);
+  ctx.preview.close();
+  assert.equal(ctx.opener.hasAttribute('inert'), false);
+  assert.equal(ctx.document.activeElement, ctx.opener);
+});
