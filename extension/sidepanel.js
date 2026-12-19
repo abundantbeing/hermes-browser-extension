@@ -12,6 +12,7 @@ import {
   writePanelStyleHint,
 } from './lib/panel-style.mjs';
 import { holdFocusInside } from './lib/dialog-focus.mjs';
+import { createModalLayer } from './lib/modal-layer.mjs';
 import {
   AGENT_PICK_STORAGE_KEY,
   agentMenuGroups,
@@ -27011,15 +27012,34 @@ function pageCommentReadyPins() {
   return pendingPageAnnotations(pageAnnotationStack);
 }
 
+let pageCommentTrayLayer = null;
+
+function pageCommentTrayModal() {
+  pageCommentTrayLayer ||= createModalLayer({
+    dialog: els.pageCommentTray,
+    keep: () => [els.pageCommentTrayButton],
+    onEscape: () => closePageCommentTray({ restoreFocus: true }),
+    onOutsidePointer: () => closePageCommentTray(),
+    inertOutside: false,
+  });
+  return pageCommentTrayLayer;
+}
+
 function openPageCommentTray({ focus = false } = {}) {
   if (!els.pageCommentTray || !(pageAnnotationStack.pins || []).length) return;
   els.pageCommentTray.hidden = false;
   els.pageCommentTrayButton?.setAttribute('aria-expanded', 'true');
-  if (focus) els.pageCommentTray.querySelector('button, textarea')?.focus?.({ preventScroll: true });
+  if (focus) {
+    pageCommentTrayModal().open();
+    els.pageCommentTray.querySelector('button, textarea')?.focus?.({ preventScroll: true });
+  } else if (!pageCommentTrayLayer?.isOpen) {
+    els.pageCommentTray.setAttribute('aria-modal', 'false');
+  }
 }
 
 function closePageCommentTray({ restoreFocus = false } = {}) {
   if (!els.pageCommentTray) return;
+  pageCommentTrayLayer?.close();
   els.pageCommentTray.hidden = true;
   els.pageCommentTrayButton?.setAttribute('aria-expanded', 'false');
   pageCommentEditingId = '';
@@ -32777,7 +32797,7 @@ function bindEvents() {
   });
   els.pageCommentTrayClear?.addEventListener('click', clearAllPageComments);
   els.pageCommentTray?.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return;
+    if (event.key !== 'Escape' || pageCommentTrayLayer?.isOpen) return;
     event.preventDefault();
     event.stopPropagation();
     closePageCommentTray({ restoreFocus: true });
