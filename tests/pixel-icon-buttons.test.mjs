@@ -204,7 +204,7 @@ test('setPixelIconButton draws the icon and moves the words into the label and t
   assert.equal(button.querySelector('svg').getAttribute('data-icon'), 'pencil', 'relabelling keeps the icon');
 });
 
-test('one tooltip shows on hover after a short wait and on keyboard focus, and hides on leave, press and Escape', async () => {
+test('one tooltip shows on hover after a short wait, and hides on leave, press and Escape', async () => {
   const dom = new JSDOM('<!doctype html><body><button id="a" class="pixel-icon-button" data-tip="Refresh models"></button><button id="b">plain</button></body>', { pretendToBeVisual: true });
   const { document } = dom.window;
   const { tip } = installPixelIconTips(document);
