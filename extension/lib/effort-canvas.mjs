@@ -379,9 +379,13 @@ export function createEffortCanvas({ documentRef = globalThis.document, kind = '
   let themeObserver = null;
   let sizeObserver = null;
   let shown = true;
+  let image = null;
   let measured = false;
+  let paletteDirty = true;
+  let paletteFrame = 0;
 
   const readPalette = () => {
+    paletteDirty = false;
     const probe = (name, fallback) => {
       canvas.style.color = `var(${name})`;
       return parseCssColor(view.getComputedStyle?.(canvas)?.color, fallback);
@@ -406,13 +410,17 @@ export function createEffortCanvas({ documentRef = globalThis.document, kind = '
   const paint = () => {
     const context = canvas.getContext?.('2d');
     if (!context) return;
-    const image = context.createImageData(canvas.width, canvas.height);
+    if (paletteDirty) readPalette();
+    if (!image || image.width !== canvas.width || image.height !== canvas.height) image = context.createImageData(canvas.width, canvas.height);
+    else image.data.fill(0);
     drawEffortFrame(image.data, canvas.width, canvas.height, { ...motion, palette });
     context.putImageData(image, 0, 0);
   };
   const pause = () => {
     if (frame) view.cancelAnimationFrame?.(frame);
+    if (paletteFrame) view.cancelAnimationFrame?.(paletteFrame);
     frame = 0;
+    paletteFrame = 0;
   };
   const stop = () => {
     pause();
@@ -423,6 +431,15 @@ export function createEffortCanvas({ documentRef = globalThis.document, kind = '
     sizeObserver?.disconnect();
     sizeObserver = null;
     shown = true;
+    paletteDirty = true;
+  };
+  const themeChanged = () => {
+    paletteDirty = true;
+    if (frame || paletteFrame || !shown || !motion.still) return;
+    paletteFrame = view.requestAnimationFrame?.(() => {
+      paletteFrame = 0;
+      if (paletteDirty && shown && canvas.isConnected) paint();
+    }) || 0;
   };
   const tick = (time) => {
     frame = 0;
@@ -440,7 +457,7 @@ export function createEffortCanvas({ documentRef = globalThis.document, kind = '
   };
   const watch = () => {
     if (!themeObserver && typeof view.MutationObserver === 'function') {
-      themeObserver = new view.MutationObserver(() => { readPalette(); if (motion.still && shown) paint(); });
+      themeObserver = new view.MutationObserver(themeChanged);
       themeObserver.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-hermes-theme', 'data-hermes-mode', 'style', 'class'] });
     }
     if (!sizeObserver && typeof view.ResizeObserver === 'function') {
@@ -466,7 +483,7 @@ export function createEffortCanvas({ documentRef = globalThis.document, kind = '
     if (!shown) return;
     size();
     if (frame) return;
-    readPalette();
+    paletteDirty = true;
     last = 0;
     motion.still = isStill();
     if (motion.still) {
