@@ -12,8 +12,8 @@ import {
   resolveBrowserEffectiveModelOptions,
   updateBrowserModelOptionScope,
 } from '../extension/lib/common.mjs';
-import { applyModelOptionPick } from '../extension/lib/session-runtime-pick.mjs';
-import { sessionRuntimeFromSnapshot } from '../extension/lib/gateway-ws.mjs';
+import { applyModelOptionPick, reasoningLevel } from '../extension/lib/session-runtime-pick.mjs';
+import { WS_METHODS, sessionRuntimeFromSnapshot } from '../extension/lib/gateway-ws.mjs';
 import { modelOptionsForModel, reasoningEffortMovesWithModel } from '../extension/lib/model-runtime-options.mjs';
 
 const source = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
@@ -45,8 +45,9 @@ function authorityBackend(reasoning = 'persistent') {
   return backend;
 }
 
-function harness({ model, authority = null, lock = null } = {}) {
+function harness({ model, authority = null, lock = null, dashboardWs = null } = {}) {
   const statuses = [];
+  const apiCalls = [];
   const c = vm.createContext({
     settings: {
       sessionId: 'A',
@@ -82,14 +83,27 @@ function harness({ model, authority = null, lock = null } = {}) {
     modelOptionsForModel,
     reasoningEffortMovesWithModel,
     applyModelOptionPick,
+    reasoningLevel,
     sessionRuntimeFromSnapshot,
+    buildHermesModelOptions,
+    WS_METHODS,
+    usesDashboardWsChatTransport: () => Boolean(dashboardWs),
+    ensureActiveDashboardWsConnection: async () => dashboardWs,
+    ensureRemoteWsSession: async () => 'live-A',
+    apiFetch: async (url, init) => {
+      apiCalls.push({ url, init });
+      return { ok: true, status: 200 };
+    },
+    readJsonResponse: async () => ({}),
+    encodeSessionId: (id) => id,
+    currentModelProviderSlug: () => 'relay',
+    currentModelRequestId: () => c.settings.model,
     currentEffectiveModelBinding: () => null,
     currentSelectedModel: () => [atlas, orbit, comet].find((entry) => entry.id === c.settings.model) || null,
     authoritySessionConnection: (sessionId) => (authority && sessionId === 'A' ? { wsSessionId: 'A', client: authority.client } : null),
     isRemoteWsMode: () => false,
     isUnsavedBrowserDraftSession: () => false,
     sessionIsOwnedByAnotherApp: async () => false,
-    requestSessionModelLock: async () => ({ model_options: lock ? lock() : null }),
     fetchAcknowledgedSessionModelOptions: async () => null,
     keepDraftModelPickPending: () => false,
     rollBackModelOptionPick: async () => ({ state: 'failed' }),
@@ -114,8 +128,13 @@ function harness({ model, authority = null, lock = null } = {}) {
     fn('resyncModelOptionsAfterModelSwitch'),
     fn('syncSessionModelOptions'),
     fn('applySelectedModel'),
+    fn('resyncDashboardWsReasoning'),
+    fn('requestSessionModelLock'),
+    fn('modelLockPickIdentity'),
+    fn('currentModelOptionsPayload'),
   ].join('\n'), c);
-  return { c, statuses };
+  if (lock) c.requestSessionModelLock = async () => ({ model_options: lock() });
+  return { c, statuses, apiCalls };
 }
 
 test('Persistent, then a model without it, then Fast: the session authority gets Ultra and confirms it', async () => {
@@ -174,4 +193,62 @@ test('a model switch the gateway refuses leaves the options alone', async () => 
   c.applySelectedModel('orbit');
   await delay(20);
   assert.deepEqual(authority.sent, []);
+});
+
+function legacyDashboardWs(reasoning = 'persistent') {
+  const socket = { reasoning, sent: [] };
+  socket.client = {
+    request: async (method, params) => {
+      socket.sent.push({ method, ...params });
+      if (method === 'config.set' && params.key === 'reasoning') socket.reasoning = params.value;
+      return { key: params.key, value: params.value };
+    },
+  };
+  return socket;
+}
+
+test('a model switch on a dashboard socket without session authority moves a saved Persistent effort to Ultra', async () => {
+  const dashboardWs = legacyDashboardWs('persistent');
+  const { c, statuses } = harness({ model: atlas, dashboardWs });
+  c.applySelectedModel('orbit');
+  await delay(20);
+  assert.deepEqual(dashboardWs.sent, [{ method: 'config.set', session_id: 'live-A', key: 'reasoning', value: 'ultra' }]);
+  assert.equal(dashboardWs.reasoning, 'ultra');
+  assert.equal(statuses.at(-1).title, 'Hermes model options confirmed');
+});
+
+test('on a dashboard socket without session authority, switching back to Atlas sends Persistent again', async () => {
+  const dashboardWs = legacyDashboardWs('ultra');
+  const { c } = harness({ model: orbit, dashboardWs });
+  c.applySelectedModel('atlas');
+  await delay(20);
+  assert.equal(dashboardWs.reasoning, 'persistent');
+});
+
+test('on a dashboard socket without session authority, a refused switch sends no reasoning', async () => {
+  const dashboardWs = legacyDashboardWs('persistent');
+  const { c } = harness({ model: atlas, dashboardWs });
+  c.syncSessionModelLock = async () => ({ state: 'failed' });
+  c.applySelectedModel('orbit');
+  await delay(20);
+  assert.deepEqual(dashboardWs.sent, []);
+});
+
+test('the REST model lock for a model without Persistent asks for Ultra', async () => {
+  const { c, apiCalls } = harness({ model: atlas });
+  c.settings.model = 'orbit';
+  await c.requestSessionModelLock(c.currentSelectedModel(), { sessionId: 'A' });
+  const lock = apiCalls.find((call) => call.url === '/api/sessions/A/model');
+  assert.ok(lock, 'the lock was posted');
+  const body = JSON.parse(lock.init.body);
+  assert.equal(body.model, 'orbit');
+  assert.equal(body.model_options.reasoning_effort, 'ultra');
+  assert.deepEqual(body.model_options.reasoning, { enabled: true, effort: 'ultra' });
+});
+
+test('the REST model lock for Atlas keeps Persistent', async () => {
+  const { c, apiCalls } = harness({ model: atlas });
+  await c.requestSessionModelLock(c.currentSelectedModel(), { sessionId: 'A' });
+  const body = JSON.parse(apiCalls.find((call) => call.url === '/api/sessions/A/model').init.body);
+  assert.equal(body.model_options.reasoning_effort, 'persistent');
 });
