@@ -3036,7 +3036,8 @@ html[data-hermes-font-profile] .browser-control-dialog .browser-control-action {
 .tool-call-group-state, .tool-call-status { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: rgba(var(--hermes-ink-rgb),0.65); font-size: 11px; }
 .tool-call-status { margin-left: auto; }
 .tool-call-list { list-style: none; padding: 4px 12px; margin: 0; max-height: min(42vh,360px); overflow: auto; overscroll-behavior: contain; }
-.tool-call-entry > summary > span:first-of-type { min-width: 0; overflow-wrap: anywhere; font-family: var(--hermes-font-mono); }
+.tool-call-entry > summary > .tool-call-name { min-width: 0; overflow-wrap: anywhere; font-family: var(--hermes-font-mono); }
+.tool-call-chevron, .tool-call-glyph, .tool-call-preview, .tool-call-duration { display: none; }
 .tool-call-entry pre { margin: 0 0 8px 17px; padding: 8px; max-height: 180px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: rgba(var(--hermes-ink-rgb),0.04); font: 11px/1.5 var(--hermes-font-mono); }
 .tool-call-group summary:focus-visible { outline: 2px solid var(--hermes-accent); outline-offset: 2px; }
 .live-thinking-slot { margin-bottom: 8px; }
@@ -3062,6 +3063,8 @@ html[data-hermes-font-profile] .browser-control-dialog .browser-control-action {
 .message-reasoning > summary:focus-visible { outline: 2px solid var(--hermes-accent); outline-offset: 2px; }
 .message-reasoning-body { margin: 7px 0 0; padding-left: 9px; border-left: 2px solid rgba(var(--hermes-fg-rgb),0.16); max-height: 7.6em; overflow: auto; overscroll-behavior: contain; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; font-size: calc(11.5px * var(--hermes-text-zoom, 1)); }
 .message-reasoning:not(.is-live) .message-reasoning-body { max-height: min(42vh,360px); }
+.message-reasoning-chevron, .message-reasoning-glyph, .message-reasoning-label, .message-reasoning-preview { display: none; }
+.message-role .reply-agent-avatar, .message-role .reply-agent-name { display: none; }
 
 .thinking-words {
   position: relative;
@@ -10071,6 +10074,8 @@ html[data-hermes-font-profile="signature"] .bot-mode-sheet-tab {
 
 .message-time { padding: 0 6px 0 2px; white-space: nowrap; }
 .message-duration { padding: 0 6px 0 2px; white-space: nowrap; }
+.message-timer { padding: 0 6px 0 2px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.message-row:has(> .message-rail .message-timer) > .message-rail { opacity: 1; }
 body:not(.hide-message-times) .message-time + .message-duration::before { content: '·'; margin-right: 6px; }
 body.hide-message-times .message-time { display: none; }
 
