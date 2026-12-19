@@ -445,12 +445,16 @@ function extensionSuffixCandidate(value = '') {
     if (hasKnownArtifactExtension(candidate)) return candidate;
   }
   if (cut <= 0) return '';
-  const matches = [];
-  for (let keep = 1; keep < tokens.length; keep += 1) {
-    const candidate = stripTrailingPunctuation(tokens.slice(0, keep).join(' '));
-    if (candidate && hasKnownArtifactExtension(candidate)) matches.push(candidate);
+  let found = '';
+  let prefix = '';
+  for (let keep = 0; keep < tokens.length - 1; keep += 1) {
+    prefix = keep ? `${prefix} ${tokens[keep]}` : tokens[keep];
+    const candidate = stripTrailingPunctuation(prefix);
+    if (!candidate || !hasKnownArtifactExtension(candidate)) continue;
+    if (found) return '';
+    found = candidate;
   }
-  return matches.length === 1 ? matches[0] : '';
+  return found;
 }
 
 function candidateStartIsPathRoot(text = '', index = 0) {
