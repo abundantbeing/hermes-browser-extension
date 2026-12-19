@@ -21655,6 +21655,7 @@ async function hydrateSessionMediaInElement(element) {
         if (video.isConnected) video.replaceWith(node);
       }, { once: true });
       replaceHydratedMediaNode(node, video);
+      markVideoCardCopies(video.closest?.('.message'));
     }
   }));
 }
@@ -21866,13 +21867,15 @@ function artifactCardHandlers() {
 // become the same card; the shared hydrator owns the mechanics so the side
 // panel and the full tab cannot drift apart.
 async function hydrateArtifactFileCards(root, { scanText = true } = {}) {
-  return hydrateArtifactCards(root, {
+  const placed = await hydrateArtifactCards(root, {
     buildPlan: artifactPlanForFile,
     labels: artifactCardLabels,
     handlers: artifactCardHandlers,
     scanText,
     limit: ARTIFACT_CARD_LIMIT,
   });
+  markVideoCardCopies(root?.closest?.('.message') || root);
+  return placed;
 }
 
 async function commitFetchedSessionMessages(result, { sessionId, requestId = null, scopeRevisionId = scopeRevision.current() } = {}) {
@@ -22303,13 +22306,12 @@ function renderMessageContentElement(element, content = '') {
       inkFor: (owner) => roomIdentityForMember(owner)?.ink || '',
     });
   }
+  markVideoCardCopies(element?.closest?.('.message'));
   wrapGeneratedImagesForInspection(element);
-  const scope = element?.closest?.('.message');
-  markVideoCardCopies(scope);
-  void hydrateSessionMediaInElement(element).then(() => markVideoCardCopies(scope));
+  void hydrateSessionMediaInElement(element);
   // Only Hermes' own replies can name a file it just produced; a path the user
   // typed stays ordinary text.
-  if (!element?.closest?.('.message.user')) void hydrateArtifactFileCards(element).then(() => markVideoCardCopies(scope));
+  if (!element?.closest?.('.message.user')) void hydrateArtifactFileCards(element);
 }
 
 // Any generated picture in the transcript gets the same inspect affordance the
@@ -24105,10 +24107,10 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
     settleAwaitingVideoCards(node, pending);
     // Drops the generations that never produced a picture; revealed pictures stay.
     setToolActivity(node, null);
-    expireAwaitingVideoCardsLater(node);
     node.classList.remove('image-cards-pending');
     node.hermesStreaming = false;
     setMessageContent(node, pending);
+    expireAwaitingVideoCardsLater(node);
     const row = node.closest('.message-row');
     panelMessageThread?.setStreaming(row, false);
     setRailCopyEnabled(row?.querySelector('.message-rail'), true);
@@ -24854,7 +24856,6 @@ function renderMessagesFromStorage() {
     }
     await hydrateSessionMediaInElement(els.messages);
     await hydrateArtifactFileCards(els.messages);
-    markVideoCardCopies(els.messages);
   })();
 }
 
