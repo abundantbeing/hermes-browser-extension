@@ -19310,6 +19310,7 @@ function onboardingState() {
     colorMode: normalizeColorMode(settings.colorMode),
     resolvedMode: resolvedColorMode(),
     fontProfile: settings.fontProfile || 'signature',
+    panelStyle: currentPanelStyle,
     ...responsePresentationFromSettings(settings),
     connection: {
       connected: isConnected(),
@@ -19332,7 +19333,11 @@ function ensureOnboardingFlow() {
     renderReply: (style, text) => renderResponseSafe(text, { style, labels: adaptiveUiLabels(), streaming: false }),
     roleLabels: { user: 'user', assistant: assistantMessageRoleLabel() },
     onSelectLanguage: (locale) => chooseOnboardingLanguage(locale),
-    onLeaveStep: (step) => { if (step === 'language') keepSuggestedOnboardingLanguage(); },
+    onSelectLook: (style) => { void setPanelStyle(normalizePanelStyle(style)); },
+    onLeaveStep: (step) => {
+      if (step === 'language') keepSuggestedOnboardingLanguage();
+      if (step === 'look') void setPanelStyle(currentPanelStyle);
+    },
     onSelectTheme: (theme) => {
       customThemeDeleteArmedId = '';
       themeFontPinned = false;
@@ -19466,7 +19471,7 @@ async function completeOnboarding(reason = 'done') {
     renderConnectDialog();
   }
   await setResponsePresentation(responsePresentationFromSettings(settings));
-  await browserApi.storage.local.set({ [ONBOARDING_COMPLETED_STORAGE_KEY]: true });
+  await browserApi.storage.local.set({ [ONBOARDING_COMPLETED_STORAGE_KEY]: true, [NEW_LOOK_INTRO_STORAGE_KEY]: true });
   hbeBootEmit(`panel:onboarding-${reason}`);
 }
 
@@ -31648,7 +31653,7 @@ function handleNewLookIntroKeydown(event) {
 async function initializePanelStyle() {
   const preferences = await readPanelStylePreferences(browserApi.storage.local);
   await setPanelStyle(preferences.style, { persist: false });
-  const decision = newLookIntroDecision(preferences);
+  const decision = newLookIntroDecision({ ...preferences, onboarding: Boolean(onboardingFlow?.isOpen || onboardingFlow?.isExiting) });
   if (decision === 'none') return;
   try { await browserApi.storage.local.set({ [NEW_LOOK_INTRO_STORAGE_KEY]: true }); } catch { /* shown again next time */ }
   if (decision === 'show') openNewLookIntro();
