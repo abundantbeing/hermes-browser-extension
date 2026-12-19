@@ -355,9 +355,25 @@
     "message": "正在載入智慧體…",
     "description": "Runtime interface message agent_menu.loading"
   },
+  "runtime_agent_menu_no_matches": {
+    "message": "沒有符合搜尋的代理程式。",
+    "description": "Runtime interface message agent_menu.no_matches"
+  },
   "runtime_agent_menu_none": {
     "message": "尚無智慧體。",
     "description": "Runtime interface message agent_menu.none"
+  },
+  "runtime_agent_menu_not_found": {
+    "message": "找不到代理程式",
+    "description": "Runtime interface message agent_menu.not_found"
+  },
+  "runtime_agent_menu_not_found_detail": {
+    "message": "{name} 不在此 Hermes 連線上。",
+    "description": "Runtime interface message agent_menu.not_found_detail"
+  },
+  "runtime_agent_menu_open_failed": {
+    "message": "無法開啟該代理程式",
+    "description": "Runtime interface message agent_menu.open_failed"
   },
   "runtime_agent_menu_regular": {
     "message": "一般工作階段",
@@ -374,6 +390,14 @@
   "runtime_agent_menu_switch": {
     "message": "切換連線",
     "description": "Runtime interface message agent_menu.switch"
+  },
+  "runtime_agent_menu_switch_failed": {
+    "message": "無法切換連線",
+    "description": "Runtime interface message agent_menu.switch_failed"
+  },
+  "runtime_agent_menu_switch_failed_detail": {
+    "message": "未能開啟 {name}。請稍後再試。",
+    "description": "Runtime interface message agent_menu.switch_failed_detail"
   },
   "runtime_agent_menu_switch_to_see": {
     "message": "切換到此連線以查看其智慧體。",
@@ -622,6 +646,14 @@
   "runtime_assist_sites_listed": {
     "message": "{site} 已在清單中",
     "description": "Runtime interface message assist.sites.listed"
+  },
+  "runtime_attach_tools_chat_only_hint": {
+    "message": "Hermes 不會讀取你的分頁或此頁面",
+    "description": "Runtime interface message attach_tools.chat_only_hint"
+  },
+  "runtime_attach_tools_chat_only_on": {
+    "message": "僅交談已開啟",
+    "description": "Runtime interface message attach_tools.chat_only_on"
   },
   "runtime_attach_tools_commands": {
     "message": "指令",
@@ -3119,6 +3151,98 @@
     "message": "表格",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_bot_chat_meta": {
+    "message": "與代理直接聊天",
+    "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_close": {
+    "message": "關閉聊天與群組聊天",
+    "description": "Runtime interface message history.close"
+  },
+  "runtime_history_earlier": {
+    "message": "更早",
+    "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_eyebrow_groups": {
+    "message": "群組聊天",
+    "description": "Runtime interface message history.eyebrow_groups"
+  },
+  "runtime_history_eyebrow_sessions": {
+    "message": "歷史記錄",
+    "description": "Runtime interface message history.eyebrow_sessions"
+  },
+  "runtime_history_message_count": {
+    "message": "{count} 則訊息",
+    "description": "Runtime interface message history.message_count"
+  },
+  "runtime_history_new_group": {
+    "message": "新增群組聊天",
+    "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_groups": {
+    "message": "還沒有群組聊天。",
+    "description": "Runtime interface message history.no_groups"
+  },
+  "runtime_history_no_match": {
+    "message": "沒有符合此搜尋的內容。",
+    "description": "Runtime interface message history.no_match"
+  },
+  "runtime_history_no_sessions": {
+    "message": "還沒有工作階段。",
+    "description": "Runtime interface message history.no_sessions"
+  },
+  "runtime_history_now": {
+    "message": "剛剛",
+    "description": "Runtime interface message history.now"
+  },
+  "runtime_history_open": {
+    "message": "聊天與群組聊天",
+    "description": "Runtime interface message history.open"
+  },
+  "runtime_history_room_members": {
+    "message": "{count} 個代理",
+    "description": "Runtime interface message history.room_members"
+  },
+  "runtime_history_search_groups": {
+    "message": "搜尋群組聊天與代理",
+    "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_tab_groups": {
+    "message": "群組聊天",
+    "description": "Runtime interface message history.tab_groups"
+  },
+  "runtime_history_tab_sessions": {
+    "message": "工作階段",
+    "description": "Runtime interface message history.tab_sessions"
+  },
+  "runtime_history_tag_failed": {
+    "message": "同步失敗",
+    "description": "Runtime interface message history.tag_failed"
+  },
+  "runtime_history_tag_hosted": {
+    "message": "已託管",
+    "description": "Runtime interface message history.tag_hosted"
+  },
+  "runtime_history_tag_local": {
+    "message": "此裝置",
+    "description": "Runtime interface message history.tag_local"
+  },
+  "runtime_history_tag_pending": {
+    "message": "等待同步",
+    "description": "Runtime interface message history.tag_pending"
+  },
+  "runtime_history_today": {
+    "message": "今天",
+    "description": "Runtime interface message history.today"
+  },
+  "runtime_history_untitled": {
+    "message": "未命名工作階段",
+    "description": "Runtime interface message history.untitled"
+  },
+  "runtime_history_yesterday": {
+    "message": "昨天",
+    "description": "Runtime interface message history.yesterday"
+  },
   "runtime_image_generated": {
     "message": "已產生的圖片",
     "description": "Runtime interface message image.generated"
@@ -3427,6 +3551,150 @@
     "message": "歡迎使用 Hermes Browser",
     "description": "Runtime interface message onboarding.welcome.title"
   },
+  "runtime_page_comments_add_more": {
+    "message": "在頁面其他位置留言",
+    "description": "Runtime interface message page_comments.add_more"
+  },
+  "runtime_page_comments_announce_attached": {
+    "message": "已附加留言 {n}",
+    "description": "Runtime interface message page_comments.announce_attached"
+  },
+  "runtime_page_comments_announce_removed": {
+    "message": "已移除留言 {n}",
+    "description": "Runtime interface message page_comments.announce_removed"
+  },
+  "runtime_page_comments_announce_sent": {
+    "message": "留言已傳送給 Hermes",
+    "description": "Runtime interface message page_comments.announce_sent"
+  },
+  "runtime_page_comments_area_target": {
+    "message": "區域 {w} × {h}",
+    "description": "Runtime interface message page_comments.area_target"
+  },
+  "runtime_page_comments_attached": {
+    "message": "已附加",
+    "description": "Runtime interface message page_comments.attached"
+  },
+  "runtime_page_comments_card": {
+    "message": "留言 {n}",
+    "description": "Runtime interface message page_comments.card"
+  },
+  "runtime_page_comments_card_hint": {
+    "message": "Enter 附加。Shift+Enter 換行。Esc 取消。",
+    "description": "Runtime interface message page_comments.card_hint"
+  },
+  "runtime_page_comments_cleared": {
+    "message": "已清除本頁所有留言。",
+    "description": "Runtime interface message page_comments.cleared"
+  },
+  "runtime_page_comments_done_title": {
+    "message": "關閉留言模式（Esc）",
+    "description": "Runtime interface message page_comments.done_title"
+  },
+  "runtime_page_comments_edit_comment": {
+    "message": "編輯留言 {n}",
+    "description": "Runtime interface message page_comments.edit_comment"
+  },
+  "runtime_page_comments_element_only": {
+    "message": "已附加的元素",
+    "description": "Runtime interface message page_comments.element_only"
+  },
+  "runtime_page_comments_empty_note": {
+    "message": "還沒有備註。編輯即可加入。",
+    "description": "Runtime interface message page_comments.empty_note"
+  },
+  "runtime_page_comments_footer": {
+    "message": "本頁 {count} 則，{ready} 則待傳送",
+    "description": "Runtime interface message page_comments.footer"
+  },
+  "runtime_page_comments_hide_list": {
+    "message": "隱藏留言",
+    "description": "Runtime interface message page_comments.hide_list"
+  },
+  "runtime_page_comments_hint_comment": {
+    "message": "在頁面上點擊或拖曳來留言",
+    "description": "Runtime interface message page_comments.hint_comment"
+  },
+  "runtime_page_comments_hint_pick": {
+    "message": "點擊元素即可附加",
+    "description": "Runtime interface message page_comments.hint_pick"
+  },
+  "runtime_page_comments_hud_area": {
+    "message": "區域 {w} × {h}：放開即可留言",
+    "description": "Runtime interface message page_comments.hud_area"
+  },
+  "runtime_page_comments_hud_comment": {
+    "message": "留言 {n}",
+    "description": "Runtime interface message page_comments.hud_comment"
+  },
+  "runtime_page_comments_hud_pick": {
+    "message": "選取 {n}",
+    "description": "Runtime interface message page_comments.hud_pick"
+  },
+  "runtime_page_comments_keys_hint": {
+    "message": "上方向鍵：父元素。下方向鍵：子元素。Enter：選取。Esc：完成。",
+    "description": "Runtime interface message page_comments.keys_hint"
+  },
+  "runtime_page_comments_mode_comment": {
+    "message": "留言",
+    "description": "Runtime interface message page_comments.mode_comment"
+  },
+  "runtime_page_comments_mode_comment_title": {
+    "message": "留言模式：在頁面上點擊或拖曳，留下有編號的留言",
+    "description": "Runtime interface message page_comments.mode_comment_title"
+  },
+  "runtime_page_comments_mode_pick_title": {
+    "message": "選取模式：點擊元素即可附加，不需備註",
+    "description": "Runtime interface message page_comments.mode_pick_title"
+  },
+  "runtime_page_comments_note_label": {
+    "message": "留言備註",
+    "description": "Runtime interface message page_comments.note_label"
+  },
+  "runtime_page_comments_note_placeholder": {
+    "message": "為 Hermes 加上備註，或留白以附加此元素",
+    "description": "Runtime interface message page_comments.note_placeholder"
+  },
+  "runtime_page_comments_pick_menu": {
+    "message": "選取頁面元素",
+    "description": "Runtime interface message page_comments.pick_menu"
+  },
+  "runtime_page_comments_pin_label": {
+    "message": "留言 {n}：{note}",
+    "description": "Runtime interface message page_comments.pin_label"
+  },
+  "runtime_page_comments_protected_field": {
+    "message": "無法選取密碼與付款欄位。",
+    "description": "Runtime interface message page_comments.protected_field"
+  },
+  "runtime_page_comments_remove_comment": {
+    "message": "移除留言 {n}",
+    "description": "Runtime interface message page_comments.remove_comment"
+  },
+  "runtime_page_comments_send_all": {
+    "message": "全部傳送（{count}）",
+    "description": "Runtime interface message page_comments.send_all"
+  },
+  "runtime_page_comments_send_all_title": {
+    "message": "傳送所有尚未傳送的留言",
+    "description": "Runtime interface message page_comments.send_all_title"
+  },
+  "runtime_page_comments_sent": {
+    "message": "已傳送",
+    "description": "Runtime interface message page_comments.sent"
+  },
+  "runtime_page_comments_show_list": {
+    "message": "顯示留言",
+    "description": "Runtime interface message page_comments.show_list"
+  },
+  "runtime_page_comments_show_on_page": {
+    "message": "在頁面上顯示留言 {n}",
+    "description": "Runtime interface message page_comments.show_on_page"
+  },
+  "runtime_page_comments_tray_button": {
+    "message": "留言 · {count}",
+    "description": "Runtime interface message page_comments.tray_button"
+  },
   "runtime_pairing_approve_below": {
     "message": "請在下方核准連線。",
     "description": "Runtime interface message pairing.approve_below"
@@ -3526,6 +3794,14 @@
   "runtime_profile_using": {
     "message": "正在使用 {name}{model}{skills}",
     "description": "Runtime interface message profile.using"
+  },
+  "runtime_project_chip_eyebrow": {
+    "message": "專案",
+    "description": "Runtime interface message project_chip.eyebrow"
+  },
+  "runtime_project_chip_open": {
+    "message": "開啟專案 {name}",
+    "description": "Runtime interface message project_chip.open"
   },
   "runtime_projects_back": {
     "message": "返回",
@@ -4230,6 +4506,10 @@
   "runtime_responses_style_vivid_hint": {
     "message": "在有幫助時顯示卡片、表格和圖表。",
     "description": "Runtime interface message responses.style.vivid_hint"
+  },
+  "runtime_room_header_members": {
+    "message": "{name} 中的代理",
+    "description": "Runtime interface message room_header.members"
   },
   "runtime_run_release": {
     "message": "Release",

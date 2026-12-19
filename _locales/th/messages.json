@@ -355,9 +355,25 @@
     "message": "กำลังโหลดเอเจนต์…",
     "description": "Runtime interface message agent_menu.loading"
   },
+  "runtime_agent_menu_no_matches": {
+    "message": "ไม่มีเอเจนต์ที่ตรงกับการค้นหา",
+    "description": "Runtime interface message agent_menu.no_matches"
+  },
   "runtime_agent_menu_none": {
     "message": "ยังไม่มีเอเจนต์",
     "description": "Runtime interface message agent_menu.none"
+  },
+  "runtime_agent_menu_not_found": {
+    "message": "ไม่พบเอเจนต์",
+    "description": "Runtime interface message agent_menu.not_found"
+  },
+  "runtime_agent_menu_not_found_detail": {
+    "message": "{name} ไม่ได้อยู่ในการเชื่อมต่อ Hermes นี้",
+    "description": "Runtime interface message agent_menu.not_found_detail"
+  },
+  "runtime_agent_menu_open_failed": {
+    "message": "เปิดเอเจนต์นั้นไม่ได้",
+    "description": "Runtime interface message agent_menu.open_failed"
   },
   "runtime_agent_menu_regular": {
     "message": "เซสชันปกติ",
@@ -374,6 +390,14 @@
   "runtime_agent_menu_switch": {
     "message": "สลับการเชื่อมต่อ",
     "description": "Runtime interface message agent_menu.switch"
+  },
+  "runtime_agent_menu_switch_failed": {
+    "message": "สลับการเชื่อมต่อไม่ได้",
+    "description": "Runtime interface message agent_menu.switch_failed"
+  },
+  "runtime_agent_menu_switch_failed_detail": {
+    "message": "ไม่ได้เปิด {name} โปรดลองอีกครั้งในอีกสักครู่",
+    "description": "Runtime interface message agent_menu.switch_failed_detail"
   },
   "runtime_agent_menu_switch_to_see": {
     "message": "สลับไปที่การเชื่อมต่อนี้เพื่อดูเอเจนต์",
@@ -622,6 +646,14 @@
   "runtime_assist_sites_listed": {
     "message": "{site} อยู่ในรายการแล้ว",
     "description": "Runtime interface message assist.sites.listed"
+  },
+  "runtime_attach_tools_chat_only_hint": {
+    "message": "Hermes จะไม่อ่านแท็บหรือหน้านี้ของคุณ",
+    "description": "Runtime interface message attach_tools.chat_only_hint"
+  },
+  "runtime_attach_tools_chat_only_on": {
+    "message": "เปิดโหมดแชทเท่านั้นอยู่",
+    "description": "Runtime interface message attach_tools.chat_only_on"
   },
   "runtime_attach_tools_commands": {
     "message": "คำสั่ง",
@@ -3119,6 +3151,98 @@
     "message": "ตาราง",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_bot_chat_meta": {
+    "message": "แชทโดยตรงกับเอเจนต์",
+    "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_close": {
+    "message": "ปิดแชทและแชทกลุ่ม",
+    "description": "Runtime interface message history.close"
+  },
+  "runtime_history_earlier": {
+    "message": "ก่อนหน้านี้",
+    "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_eyebrow_groups": {
+    "message": "แชทกลุ่ม",
+    "description": "Runtime interface message history.eyebrow_groups"
+  },
+  "runtime_history_eyebrow_sessions": {
+    "message": "ประวัติ",
+    "description": "Runtime interface message history.eyebrow_sessions"
+  },
+  "runtime_history_message_count": {
+    "message": "{count} ข้อความ",
+    "description": "Runtime interface message history.message_count"
+  },
+  "runtime_history_new_group": {
+    "message": "แชทกลุ่มใหม่",
+    "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_groups": {
+    "message": "ยังไม่มีแชทกลุ่ม",
+    "description": "Runtime interface message history.no_groups"
+  },
+  "runtime_history_no_match": {
+    "message": "ไม่มีรายการที่ตรงกับการค้นหานี้",
+    "description": "Runtime interface message history.no_match"
+  },
+  "runtime_history_no_sessions": {
+    "message": "ยังไม่มีเซสชัน",
+    "description": "Runtime interface message history.no_sessions"
+  },
+  "runtime_history_now": {
+    "message": "ตอนนี้",
+    "description": "Runtime interface message history.now"
+  },
+  "runtime_history_open": {
+    "message": "แชทและแชทกลุ่ม",
+    "description": "Runtime interface message history.open"
+  },
+  "runtime_history_room_members": {
+    "message": "เอเจนต์ {count} ตัว",
+    "description": "Runtime interface message history.room_members"
+  },
+  "runtime_history_search_groups": {
+    "message": "ค้นหาแชทกลุ่มและเอเจนต์",
+    "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_tab_groups": {
+    "message": "แชทกลุ่ม",
+    "description": "Runtime interface message history.tab_groups"
+  },
+  "runtime_history_tab_sessions": {
+    "message": "เซสชัน",
+    "description": "Runtime interface message history.tab_sessions"
+  },
+  "runtime_history_tag_failed": {
+    "message": "ซิงค์ไม่สำเร็จ",
+    "description": "Runtime interface message history.tag_failed"
+  },
+  "runtime_history_tag_hosted": {
+    "message": "โฮสต์แล้ว",
+    "description": "Runtime interface message history.tag_hosted"
+  },
+  "runtime_history_tag_local": {
+    "message": "อุปกรณ์นี้",
+    "description": "Runtime interface message history.tag_local"
+  },
+  "runtime_history_tag_pending": {
+    "message": "รอการซิงค์",
+    "description": "Runtime interface message history.tag_pending"
+  },
+  "runtime_history_today": {
+    "message": "วันนี้",
+    "description": "Runtime interface message history.today"
+  },
+  "runtime_history_untitled": {
+    "message": "เซสชันที่ไม่มีชื่อ",
+    "description": "Runtime interface message history.untitled"
+  },
+  "runtime_history_yesterday": {
+    "message": "เมื่อวาน",
+    "description": "Runtime interface message history.yesterday"
+  },
   "runtime_image_generated": {
     "message": "รูปภาพที่สร้างขึ้น",
     "description": "Runtime interface message image.generated"
@@ -3427,6 +3551,150 @@
     "message": "ยินดีต้อนรับสู่ Hermes Browser",
     "description": "Runtime interface message onboarding.welcome.title"
   },
+  "runtime_page_comments_add_more": {
+    "message": "แสดงความคิดเห็นในส่วนอื่นของหน้า",
+    "description": "Runtime interface message page_comments.add_more"
+  },
+  "runtime_page_comments_announce_attached": {
+    "message": "แนบความคิดเห็น {n} แล้ว",
+    "description": "Runtime interface message page_comments.announce_attached"
+  },
+  "runtime_page_comments_announce_removed": {
+    "message": "ลบความคิดเห็น {n} แล้ว",
+    "description": "Runtime interface message page_comments.announce_removed"
+  },
+  "runtime_page_comments_announce_sent": {
+    "message": "ส่งความคิดเห็นไปยัง Hermes แล้ว",
+    "description": "Runtime interface message page_comments.announce_sent"
+  },
+  "runtime_page_comments_area_target": {
+    "message": "พื้นที่ {w} × {h}",
+    "description": "Runtime interface message page_comments.area_target"
+  },
+  "runtime_page_comments_attached": {
+    "message": "แนบแล้ว",
+    "description": "Runtime interface message page_comments.attached"
+  },
+  "runtime_page_comments_card": {
+    "message": "ความคิดเห็น {n}",
+    "description": "Runtime interface message page_comments.card"
+  },
+  "runtime_page_comments_card_hint": {
+    "message": "Enter เพื่อแนบ Shift+Enter เพื่อขึ้นบรรทัดใหม่ Esc เพื่อยกเลิก",
+    "description": "Runtime interface message page_comments.card_hint"
+  },
+  "runtime_page_comments_cleared": {
+    "message": "ล้างความคิดเห็นทั้งหมดในหน้าแล้ว",
+    "description": "Runtime interface message page_comments.cleared"
+  },
+  "runtime_page_comments_done_title": {
+    "message": "ปิดโหมดความคิดเห็น (Esc)",
+    "description": "Runtime interface message page_comments.done_title"
+  },
+  "runtime_page_comments_edit_comment": {
+    "message": "แก้ไขความคิดเห็น {n}",
+    "description": "Runtime interface message page_comments.edit_comment"
+  },
+  "runtime_page_comments_element_only": {
+    "message": "องค์ประกอบที่แนบ",
+    "description": "Runtime interface message page_comments.element_only"
+  },
+  "runtime_page_comments_empty_note": {
+    "message": "ยังไม่มีบันทึก แก้ไขเพื่อเพิ่ม",
+    "description": "Runtime interface message page_comments.empty_note"
+  },
+  "runtime_page_comments_footer": {
+    "message": "{count} ในหน้านี้ พร้อมส่ง {ready}",
+    "description": "Runtime interface message page_comments.footer"
+  },
+  "runtime_page_comments_hide_list": {
+    "message": "ซ่อนความคิดเห็น",
+    "description": "Runtime interface message page_comments.hide_list"
+  },
+  "runtime_page_comments_hint_comment": {
+    "message": "คลิกหรือลากบนหน้าเพื่อแสดงความคิดเห็น",
+    "description": "Runtime interface message page_comments.hint_comment"
+  },
+  "runtime_page_comments_hint_pick": {
+    "message": "คลิกองค์ประกอบเพื่อแนบ",
+    "description": "Runtime interface message page_comments.hint_pick"
+  },
+  "runtime_page_comments_hud_area": {
+    "message": "พื้นที่ {w} × {h}: ปล่อยเพื่อแสดงความคิดเห็น",
+    "description": "Runtime interface message page_comments.hud_area"
+  },
+  "runtime_page_comments_hud_comment": {
+    "message": "ความคิดเห็น {n}",
+    "description": "Runtime interface message page_comments.hud_comment"
+  },
+  "runtime_page_comments_hud_pick": {
+    "message": "เลือก {n}",
+    "description": "Runtime interface message page_comments.hud_pick"
+  },
+  "runtime_page_comments_keys_hint": {
+    "message": "ลูกศรขึ้น: องค์ประกอบแม่ ลูกศรลง: องค์ประกอบลูก Enter: เลือก Esc: เสร็จ",
+    "description": "Runtime interface message page_comments.keys_hint"
+  },
+  "runtime_page_comments_mode_comment": {
+    "message": "ความคิดเห็น",
+    "description": "Runtime interface message page_comments.mode_comment"
+  },
+  "runtime_page_comments_mode_comment_title": {
+    "message": "โหมดความคิดเห็น: คลิกหรือลากบนหน้าเพื่อแสดงความคิดเห็นแบบมีหมายเลข",
+    "description": "Runtime interface message page_comments.mode_comment_title"
+  },
+  "runtime_page_comments_mode_pick_title": {
+    "message": "โหมดเลือก: คลิกองค์ประกอบเพื่อแนบโดยไม่มีบันทึก",
+    "description": "Runtime interface message page_comments.mode_pick_title"
+  },
+  "runtime_page_comments_note_label": {
+    "message": "บันทึกความคิดเห็น",
+    "description": "Runtime interface message page_comments.note_label"
+  },
+  "runtime_page_comments_note_placeholder": {
+    "message": "เพิ่มบันทึกถึง Hermes หรือเว้นว่างไว้เพื่อแนบองค์ประกอบนี้",
+    "description": "Runtime interface message page_comments.note_placeholder"
+  },
+  "runtime_page_comments_pick_menu": {
+    "message": "เลือกองค์ประกอบของหน้า",
+    "description": "Runtime interface message page_comments.pick_menu"
+  },
+  "runtime_page_comments_pin_label": {
+    "message": "ความคิดเห็น {n}: {note}",
+    "description": "Runtime interface message page_comments.pin_label"
+  },
+  "runtime_page_comments_protected_field": {
+    "message": "ไม่สามารถเลือกช่องรหัสผ่านและการชำระเงินได้",
+    "description": "Runtime interface message page_comments.protected_field"
+  },
+  "runtime_page_comments_remove_comment": {
+    "message": "ลบความคิดเห็น {n}",
+    "description": "Runtime interface message page_comments.remove_comment"
+  },
+  "runtime_page_comments_send_all": {
+    "message": "ส่งทั้งหมด ({count})",
+    "description": "Runtime interface message page_comments.send_all"
+  },
+  "runtime_page_comments_send_all_title": {
+    "message": "ส่งความคิดเห็นทั้งหมดที่ยังไม่ได้ส่ง",
+    "description": "Runtime interface message page_comments.send_all_title"
+  },
+  "runtime_page_comments_sent": {
+    "message": "ส่งแล้ว",
+    "description": "Runtime interface message page_comments.sent"
+  },
+  "runtime_page_comments_show_list": {
+    "message": "แสดงความคิดเห็น",
+    "description": "Runtime interface message page_comments.show_list"
+  },
+  "runtime_page_comments_show_on_page": {
+    "message": "แสดงความคิดเห็น {n} บนหน้า",
+    "description": "Runtime interface message page_comments.show_on_page"
+  },
+  "runtime_page_comments_tray_button": {
+    "message": "ความคิดเห็น · {count}",
+    "description": "Runtime interface message page_comments.tray_button"
+  },
   "runtime_pairing_approve_below": {
     "message": "อนุมัติการเชื่อมต่อด้านล่าง",
     "description": "Runtime interface message pairing.approve_below"
@@ -3526,6 +3794,14 @@
   "runtime_profile_using": {
     "message": "กำลังใช้ {name}{model}{skills}",
     "description": "Runtime interface message profile.using"
+  },
+  "runtime_project_chip_eyebrow": {
+    "message": "โปรเจกต์",
+    "description": "Runtime interface message project_chip.eyebrow"
+  },
+  "runtime_project_chip_open": {
+    "message": "เปิดโปรเจกต์ {name}",
+    "description": "Runtime interface message project_chip.open"
   },
   "runtime_projects_back": {
     "message": "กลับ",
@@ -4230,6 +4506,10 @@
   "runtime_responses_style_vivid_hint": {
     "message": "การ์ด ตาราง และแผนภูมิเมื่อจำเป็น",
     "description": "Runtime interface message responses.style.vivid_hint"
+  },
+  "runtime_room_header_members": {
+    "message": "เอเจนต์ใน {name}",
+    "description": "Runtime interface message room_header.members"
   },
   "runtime_run_release": {
     "message": "Release",
