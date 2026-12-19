@@ -90,3 +90,13 @@ test('after a REST turn the stored rows fill a video card that waited for its re
   assert.match(call, /if \(!dashboardTransport && \(!turnReasoning \|\| hasAwaitingVideoCards\(streamView\.node\)\)\) \{\s*void showStoredTurnReasoning\(\{[^}]*replyText: finalAnswerForStorage, earlierReply \}\);/);
   assert.match(call, /void fillAwaitingVideoCardsFromDashboard\(\{[^}]*replyText: finalAnswerForStorage, earlierReply \}\);/);
 });
+
+test('the lint rule sends the stored reply text to the turn fill', async () => {
+  const { ESLint } = await import('eslint');
+  const lint = async (code) => {
+    const [result] = await new ESLint().lintText(code, { filePath: 'extension/lint-probe.js' });
+    return result.messages.filter((message) => message.ruleId === 'no-restricted-syntax').length;
+  };
+  assert.equal(await lint('export function readTurn(finalAnswer) { return fillAwaitingVideoCardsFromDashboard({ replyText: finalAnswer }); }\n'), 1);
+  assert.equal(await lint('export function readTurn(finalAnswerForStorage) { return fillAwaitingVideoCardsFromDashboard({ replyText: finalAnswerForStorage }); }\n'), 0);
+});
