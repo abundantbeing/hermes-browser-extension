@@ -343,7 +343,7 @@ import { MAX_TURN_SCREENSHOTS } from './lib/screenshot-limits.mjs';
 import { settleGroupComposer } from './lib/group-composer-settle.mjs';
 import { describeGroupContextOutcome, groupBrowserContextAllowed, prepareBotBrowserTurn } from './lib/bot-browser-turn.mjs';
 import { artifactFileChipMarkup, hydrateArtifactCards, setArtifactCardBusy, setArtifactCardNote } from './lib/artifact-card.mjs';
-import { finishedVideosByReply, isVideoGenerationTool, videoAspectClass, videoGenerationOutcome } from './lib/video-generation.mjs';
+import { fetchRemoteVideoObjectUrl, finishedVideosByReply, isVideoGenerationTool, videoAspectClass, videoFileName, videoGenerationOutcome, videoReferencesInText } from './lib/video-generation.mjs';
 import { pickSidecarArt, sidecarArtCssValue } from './lib/sidecar-art.mjs';
 import { createBackgroundArtRotation, isFirstRunStorage } from './lib/background-art.mjs';
 import { createStartupScreen } from './lib/startup-screen.mjs';
@@ -22755,16 +22755,74 @@ function renderImageGenPlaceholder(activity = {}) {
   return root;
 }
 
-function renderVideoGenPlaceholder(activity = {}) {
-  const root = document.createElement('div');
+const VIDEO_CARD_LIMIT = 24;
+const videoCardsByKey = new Map();
+const VIDEO_CARD_GLYPHS = {
+  'open-tab': 'M12 2h10v2H12zm8 2h2v8h-2zm-2 0h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zM2 4h8v2H2zm0 2h2v14H2zm0 14h20v2H2zm18-6h2v6h-2z',
+  download: 'M11 3h2v14h-2zM7 11h2v2H7zm8 0h2v2h-2zm-6 2h2v2H9zm4 0h2v2h-2zM3 15h2v4H3zm16 0h2v4h-2zM3 19h18v2H3z',
+  play: 'M15 11h-2V9h2zm0 4h-2v-2h2zm-2 2h-2v-2h2zm0-8h-2V7h2zm-2-2H9V5h2zM9 21H7V3h2zm6-8h2v-2h-2zm-6 4h2v2H9z',
+  'warning-diamond': 'M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z',
+};
+
+function videoCardGlyph(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', '16');
+  svg.setAttribute('height', '16');
+  svg.setAttribute('fill', 'currentColor');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('data-icon', name);
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', VIDEO_CARD_GLYPHS[name] || '');
+  svg.appendChild(path);
+  return svg;
+}
+
+function videoCardButton(action, label, glyph, onClick) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = `video-gen-action video-gen-action-${action}`;
+  button.dataset.videoAction = action;
+  button.setAttribute('aria-label', label);
+  button.title = label;
+  button.appendChild(videoCardGlyph(glyph));
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+function videoElapsedLabel(ms) {
+  const seconds = Math.max(0, Math.floor(ms / 1000));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+function startVideoCardMotion(root) {
+  const canvas = root.querySelector('.image-gen-diffusion-canvas');
+  if (!root._diffusion && canvas) root._diffusion = createDiffusionCanvas(canvas, { aspectRatio: root.dataset.shape || 'landscape', seed: root.dataset.visualSeed || '' });
+  root._diffusion?.start();
+  clearInterval(root._clock);
+  const elapsed = root.querySelector('.video-gen-elapsed');
+  const startedAt = Number(root.dataset.startedAt) || Date.now();
+  const tick = () => { if (elapsed) elapsed.textContent = videoElapsedLabel(Date.now() - startedAt); };
+  tick();
+  root._clock = setInterval(tick, 1000);
+}
+
+function stopVideoCardMotion(root) {
+  root._diffusion?.stop();
+  root._diffusion = null;
+  clearInterval(root._clock);
+  root._clock = 0;
+}
+
+function paintRunningVideoCard(root, activity = {}) {
+  const shape = videoAspectClass(activity.aspectRatio);
   const visualSeed = imageVisualSeed(activity);
   const variant = diffusionVariantForSeed(visualSeed);
-  const shape = videoAspectClass(activity.aspectRatio);
-  root.className = `video-gen-placeholder video-gen-placeholder-${shape}`;
+  root.className = `video-gen-card video-gen-placeholder video-gen-placeholder-${shape}`;
+  root.dataset.videoState = 'running';
   root.dataset.shape = shape;
   root.dataset.aspectRatio = String(activity.aspectRatio || '').trim();
-  root.dataset.toolName = activity.rawName || 'video_generate';
-  root.dataset.toolStatus = activity.status || 'progress';
+  root.dataset.visualSeed = String(visualSeed);
   root.setAttribute('role', 'status');
   root.setAttribute('aria-live', 'polite');
   root.setAttribute('aria-label', translateUiText('Hermes is generating a video'));
@@ -22784,10 +22842,23 @@ function renderVideoGenPlaceholder(activity = {}) {
     phases: ['STORYBOARD', 'MOTION', 'FRAMES', 'ENCODING'],
   });
   meta.className = 'video-gen-meta';
-  root.append(canvas, vhs, strip, chrome, status);
-  const diffusion = createDiffusionCanvas(canvas, { aspectRatio: shape, seed: visualSeed });
-  root._start = () => diffusion.start();
-  root._dispose = () => diffusion.stop();
+  const elapsed = document.createElement('span');
+  elapsed.className = 'video-gen-elapsed';
+  elapsed.setAttribute('aria-hidden', 'true');
+  status.insertBefore(elapsed, status.lastChild);
+  root.replaceChildren(canvas, vhs, strip, chrome, status);
+  root._diffusion = createDiffusionCanvas(canvas, { aspectRatio: shape, seed: visualSeed });
+  return root;
+}
+
+function renderVideoGenPlaceholder(activity = {}) {
+  const root = document.createElement('div');
+  root.dataset.toolName = activity.rawName || 'video_generate';
+  root.dataset.toolStatus = activity.status || 'progress';
+  root.dataset.startedAt = String(Date.now());
+  paintRunningVideoCard(root, activity);
+  root._start = () => startVideoCardMotion(root);
+  root._dispose = () => stopVideoCardMotion(root);
   return root;
 }
 
@@ -22795,52 +22866,192 @@ function videoGenerationPlaceholders(node) {
   return [...(node?.querySelectorAll?.('.message-tool-activity .video-gen-placeholder') || [])];
 }
 
-function dropRunningVideoPlaceholders(node) {
+function videoGenerationCards(node) {
+  return [...(node?.querySelectorAll?.('.message-tool-activity .video-gen-card') || [])];
+}
+
+function dropRunningVideoPlaceholders(node, { keepAwaiting = true } = {}) {
   for (const placeholder of videoGenerationPlaceholders(node)) {
+    if (keepAwaiting && placeholder.dataset.videoState === 'awaiting') continue;
     placeholder._dispose?.();
     placeholder.remove();
   }
+  syncVideoCardMarker(node);
 }
 
-function openGeneratedVideoLink(url) {
-  void openArtifactUrlInTab(url).catch((error) => setStatus('warn', translateUiText('Generated video'), String(error?.message || error)));
+function syncVideoCardMarker(node) {
+  if (!node?.dataset) return;
+  if (videoGenerationCards(node).some((card) => card.dataset.videoState === 'ready')) node.dataset.videoCard = 'ready';
+  else delete node.dataset.videoCard;
 }
 
-function generatedVideoCard(outcome) {
-  if (!outcome.remote) {
-    const holder = document.createElement('div');
-    holder.innerHTML = artifactFileChipMarkup(outcome.video);
-    return holder.firstElementChild;
+function rememberVideoCard(key, card) {
+  if (!key) return;
+  videoCardsByKey.delete(key);
+  videoCardsByKey.set(key, card);
+  for (const [oldKey, oldCard] of videoCardsByKey) {
+    if (videoCardsByKey.size <= VIDEO_CARD_LIMIT) break;
+    if (oldCard.isConnected) continue;
+    videoCardsByKey.delete(oldKey);
+    releaseVideoCardSource(oldCard);
   }
-  const card = document.createElement('section');
-  card.className = 'artifact-card generated-video-link';
-  card.dataset.artifactFamily = 'media';
-  const head = document.createElement('div');
-  head.className = 'artifact-card-head';
-  const badge = document.createElement('span');
-  badge.className = 'artifact-card-kind';
-  badge.setAttribute('aria-hidden', 'true');
-  badge.textContent = 'VIDEO';
+}
+
+function releaseVideoCardSource(card) {
+  const url = card?._videoUrl || '';
+  card._videoUrl = '';
+  if (!url) return;
+  if (card._videoUrlKind === 'remote') {
+    try { URL.revokeObjectURL(url); }
+    catch { return; }
+  } else {
+    releaseDashboardStreamBlob(url);
+  }
+}
+
+function openGeneratedVideo(outcome) {
+  const action = outcome.remote
+    ? openArtifactUrlInTab(outcome.video)
+    : openArtifactCardInBrowser(artifactActionPlan(outcome.video, { readable: true }));
+  void Promise.resolve(action).catch((error) => setStatus('warn', translateUiText('Generated video'), String(error?.message || error)));
+}
+
+async function saveRemoteVideo(outcome, card) {
+  const url = card?._videoUrl || outcome.video;
+  const downloadId = await browserApi.downloads.download({ url, filename: videoFileName(outcome.video), saveAs: true });
+  if (!Number.isInteger(downloadId)) throw new Error('The browser did not start the download.');
+}
+
+function saveGeneratedVideo(outcome, card) {
+  const action = outcome.remote
+    ? saveRemoteVideo(outcome, card)
+    : saveArtifactCardFile(artifactActionPlan(outcome.video, { readable: true }));
+  void Promise.resolve(action).catch((error) => setStatus('warn', translateUiText('Generated video'), String(error?.message || error)));
+}
+
+async function loadGeneratedVideoSource(outcome) {
+  if (outcome.remote) {
+    const url = await fetchRemoteVideoObjectUrl(outcome.video);
+    return { url, kind: 'remote' };
+  }
+  const { baseUrl, token } = artifactDashboardContext.baseUrl
+    ? artifactDashboardContext
+    : await resolveArtifactDashboardContext();
+  const url = baseUrl ? await fetchDashboardFileStreamObjectUrl({ baseUrl, filePath: artifactActionPlan(outcome.video).source || outcome.video, token }) : '';
+  return { url, kind: 'local' };
+}
+
+function showVideoCardFallback(card, outcome) {
+  card.dataset.playback = 'external';
+  const frame = card.querySelector('.video-gen-frame');
+  if (!frame) return;
+  const play = videoCardButton('play', translateUiText('Open in new tab'), 'play', () => openGeneratedVideo(outcome));
+  play.classList.add('video-gen-play');
+  const note = document.createElement('p');
+  note.className = 'video-gen-note';
+  note.textContent = translateUiText('This video cannot play here. Open it in a new tab to watch it.');
+  frame.replaceChildren(play, note);
+}
+
+async function attachVideoCardSource(card, outcome) {
+  const player = card.querySelector('video.video-gen-player');
+  if (!player) return;
+  if (card._videoUrl && card._videoSource === outcome.video) {
+    player.src = card._videoUrl;
+    return;
+  }
+  const loading = (card._videoLoading = loadGeneratedVideoSource(outcome).catch(() => ({ url: '', kind: '' })));
+  const { url, kind } = await loading;
+  if (card._videoLoading !== loading || card.dataset.videoSource !== outcome.video) {
+    if (url && kind === 'remote') URL.revokeObjectURL(url);
+    else if (url) releaseDashboardStreamBlob(url);
+    return;
+  }
+  card._videoLoading = null;
+  if (!url) {
+    showVideoCardFallback(card, outcome);
+    return;
+  }
+  card._videoUrl = url;
+  card._videoUrlKind = kind;
+  card._videoSource = outcome.video;
+  if (kind === 'local') attachDashboardStreamBlob(url, player);
+  player.addEventListener('error', () => {
+    if (player.src !== url) return;
+    releaseVideoCardSource(card);
+    showVideoCardFallback(card, outcome);
+  }, { once: true });
+  player.src = url;
+  card.dataset.playback = 'ready';
+}
+
+function paintFinishedVideoCard(card, outcome) {
+  stopVideoCardMotion(card);
+  const shape = videoAspectClass(outcome.aspectRatio || card.dataset.aspectRatio);
+  card.className = `video-gen-card video-gen-card-ready video-gen-card-${shape}`;
+  card.dataset.videoState = 'ready';
+  card.dataset.shape = shape;
+  card.dataset.videoSource = outcome.video;
+  card.dataset.playback = 'loading';
+  card.removeAttribute('aria-live');
+  card.setAttribute('role', 'group');
+  card.setAttribute('aria-label', translateUiText('Generated video'));
+  const frame = document.createElement('div');
+  frame.className = 'video-gen-frame';
+  const player = document.createElement('video');
+  player.className = 'video-gen-player';
+  player.controls = true;
+  player.preload = 'metadata';
+  player.playsInline = true;
+  player.setAttribute('playsinline', '');
+  frame.appendChild(player);
+  const bar = document.createElement('div');
+  bar.className = 'video-gen-bar';
   const copy = document.createElement('div');
-  copy.className = 'artifact-card-copy';
+  copy.className = 'video-gen-copy';
   const name = document.createElement('strong');
-  name.className = 'artifact-card-name';
-  name.textContent = translateUiText('Generated video');
+  name.className = 'video-gen-name';
+  name.textContent = videoFileName(outcome.video);
+  name.title = outcome.video;
   const source = document.createElement('small');
-  source.className = 'artifact-card-source';
-  source.textContent = outcome.host;
-  source.title = outcome.video;
+  source.className = 'video-gen-source';
+  source.textContent = [outcome.remote ? outcome.host : translateUiText('On this computer'), outcome.aspectRatio, outcome.duration ? `${outcome.duration}s` : '']
+    .filter(Boolean).join(' · ');
   copy.append(name, source);
-  head.append(badge, copy);
   const actions = document.createElement('div');
-  actions.className = 'artifact-card-actions';
-  const open = document.createElement('button');
-  open.type = 'button';
-  open.className = 'artifact-card-action artifact-card-action-primary';
-  open.textContent = translateUiText('Open video');
-  open.addEventListener('click', () => openGeneratedVideoLink(outcome.video));
-  actions.append(open);
-  card.append(head, actions);
+  actions.className = 'video-gen-actions';
+  actions.append(
+    videoCardButton('open-tab', translateUiText('Open in new tab'), 'open-tab', () => openGeneratedVideo(outcome)),
+    videoCardButton('save', translateUiText('Save video'), 'download', () => saveGeneratedVideo(outcome, card)),
+  );
+  bar.append(copy, actions);
+  card.replaceChildren(frame, bar);
+  void attachVideoCardSource(card, outcome);
+  return card;
+}
+
+function paintFailedVideoCard(card, outcome) {
+  stopVideoCardMotion(card);
+  const shape = card.dataset.shape || 'landscape';
+  card.className = `video-gen-card video-gen-card-failed video-gen-card-${shape}`;
+  card.dataset.videoState = 'failed';
+  card.dataset.videoError = outcome.error || '';
+  card.setAttribute('role', 'status');
+  card.setAttribute('aria-live', 'polite');
+  card.setAttribute('aria-label', translateUiText('Video generation failed'));
+  const icon = document.createElement('span');
+  icon.className = 'video-gen-failed-icon';
+  icon.appendChild(videoCardGlyph('warning-diamond'));
+  const copy = document.createElement('div');
+  copy.className = 'video-gen-copy';
+  const title = document.createElement('strong');
+  title.className = 'video-gen-name';
+  title.textContent = translateUiText('Video generation failed');
+  const detail = document.createElement('small');
+  detail.className = 'video-gen-error';
+  detail.textContent = outcome.error || translateUiText('Hermes could not make this video.');
+  copy.append(title, detail);
+  card.replaceChildren(icon, copy);
   return card;
 }
 
@@ -22856,35 +23067,34 @@ function videoActivitySlot(node) {
   return slot;
 }
 
-function shownVideoCard(node, outcome) {
-  const slot = node.querySelector('.message-tool-activity');
-  const path = outcome.remote ? '' : artifactActionPlan(outcome.video).source;
-  return [...(slot?.children || [])].find((card) => card.dataset?.videoSource === outcome.video
-    || (path && card.getAttribute?.('data-artifact-path') === path)) || null;
-}
-
-function placeFinishedVideo(node, outcome, placeholder = null) {
-  const card = shownVideoCard(node, outcome) ? null : generatedVideoCard(outcome);
-  if (card) {
-    card.dataset.videoSource = outcome.video;
-    if (placeholder) placeholder.replaceWith(card);
-    else videoActivitySlot(node).appendChild(card);
-    if (!outcome.remote) void hydrateArtifactFileCards(card.parentElement, { scanText: false });
-  } else {
-    placeholder?.remove();
+function findVideoCard(node, key, outcome) {
+  const cards = videoGenerationCards(node);
+  if (key) {
+    const own = cards.find((card) => card.dataset.activityKey === key);
+    if (own) return own;
+    const kept = videoCardsByKey.get(key);
+    if (kept) {
+      videoActivitySlot(node).appendChild(kept);
+      return kept;
+    }
   }
+  if (outcome.state === 'ready') {
+    const shown = cards.find((card) => card.dataset.videoSource === outcome.video);
+    if (shown) return shown;
+  }
+  if (!key) return cards.filter((card) => card.dataset.videoState === 'running' || card.dataset.videoState === 'awaiting').at(-1) || null;
+  return null;
 }
 
 function reshapeVideoPlaceholder(placeholder, activity) {
   const aspect = String(activity.aspectRatio || '').trim();
   if (!aspect || aspect === placeholder.dataset.aspectRatio) return placeholder;
   if (videoAspectClass(aspect) !== placeholder.dataset.shape) {
-    const next = renderVideoGenPlaceholder(activity);
-    next.dataset.activityKey = placeholder.dataset.activityKey || '';
-    placeholder._dispose?.();
-    placeholder.replaceWith(next);
-    next._start?.();
-    return next;
+    const running = Boolean(placeholder._clock);
+    stopVideoCardMotion(placeholder);
+    paintRunningVideoCard(placeholder, activity);
+    if (running || placeholder.isConnected) placeholder._start?.();
+    return placeholder;
   }
   placeholder.dataset.aspectRatio = aspect;
   const meta = placeholder.querySelector('.video-gen-meta');
@@ -22895,32 +23105,51 @@ function reshapeVideoPlaceholder(placeholder, activity) {
 function setVideoGenerationActivity(node, activity) {
   const key = String(activity.activityId || '').trim();
   const outcome = videoGenerationOutcome(activity);
-  const cards = videoGenerationPlaceholders(node);
-  let placeholder = (key ? cards.find((item) => item.dataset.activityKey === key) : cards.at(-1)) || null;
-  if (!placeholder) {
-    if (outcome.state === 'ready') {
-      placeFinishedVideo(node, outcome);
-      scrollMessageStreamToBottom();
-      return;
-    }
-    if (outcome.state !== 'running') return;
-    placeholder = renderVideoGenPlaceholder(activity);
-    placeholder.dataset.activityKey = key;
-    videoActivitySlot(node).appendChild(placeholder);
-    placeholder._start?.();
+  let card = findVideoCard(node, key, outcome);
+  const state = card?.dataset.videoState || '';
+  if (card && (state === 'ready' || (state === 'failed' && outcome.state !== 'ready'))) {
+    if (outcome.state === 'ready' && card.dataset.videoSource !== outcome.video) paintFinishedVideoCard(card, outcome);
+    if (state === 'failed' && outcome.error && card.dataset.videoError !== outcome.error) paintFailedVideoCard(card, outcome);
+    syncVideoCardMarker(node);
+    return card;
   }
-  placeholder.dataset.toolStatus = activity.status || 'progress';
-  if (outcome.state === 'running') {
-    reshapeVideoPlaceholder(placeholder, activity).dataset.toolStatus = activity.status || 'progress';
-    scrollMessageStreamToBottom();
-    return;
+  if (!card) {
+    if (outcome.state !== 'ready' && outcome.state !== 'failed' && outcome.state !== 'running') return null;
+    card = renderVideoGenPlaceholder(activity);
+    card.dataset.activityKey = key;
+    videoActivitySlot(node).appendChild(card);
+    if (outcome.state === 'running') card._start?.();
   }
-  placeholder._dispose?.();
-  if (outcome.state === 'ready') placeFinishedVideo(node, outcome, placeholder);
-  else placeholder.remove();
-  const slot = node.querySelector('.message-tool-activity');
-  if (slot && !slot.childElementCount) slot.remove();
+  rememberVideoCard(key || outcome.video || '', card);
+  card.dataset.toolStatus = activity.status || 'progress';
+  if (outcome.state === 'running' || outcome.state === 'awaiting') {
+    reshapeVideoPlaceholder(card, activity);
+    card.dataset.videoState = outcome.state;
+    if (!card._clock) card._start?.();
+  } else if (outcome.state === 'ready') {
+    paintFinishedVideoCard(card, outcome);
+  } else {
+    paintFailedVideoCard(card, outcome);
+  }
+  syncVideoCardMarker(node);
   scrollMessageStreamToBottom();
+  return card;
+}
+
+function settleAwaitingVideoCards(node, text = '') {
+  const waiting = videoGenerationCards(node).filter((card) => card.dataset.videoState === 'awaiting');
+  if (!waiting.length) return;
+  const references = videoReferencesInText(text);
+  waiting.forEach((card, index) => {
+    const video = references[index];
+    if (!video) return;
+    setVideoGenerationActivity(node, {
+      rawName: card.dataset.toolName,
+      activityId: card.dataset.activityKey,
+      status: 'completed',
+      result: { success: true, video, aspect_ratio: card.dataset.aspectRatio || '' },
+    });
+  });
 }
 
 function renderToolActivity(activity = {}) {
@@ -22968,7 +23197,7 @@ function renderToolActivity(activity = {}) {
 function setToolActivity(node, activity = null, { settle = false } = {}) {
   if (!node) return;
   if (!activity) {
-    dropRunningVideoPlaceholders(node);
+    dropRunningVideoPlaceholders(node, { keepAwaiting: !settle });
     dropUnrevealedImagePlaceholders(node, { settle });
     return;
   }
@@ -23792,6 +24021,7 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
     // reply takes over.
     if (node.classList.contains('image-cards-pending')) setMessageContent(node, pending);
     await settleTurnImages(node, { content: pending, imageSources });
+    settleAwaitingVideoCards(node, pending);
     // Drops the generations that never produced a picture; revealed pictures stay.
     setToolActivity(node, null);
     node.classList.remove('image-cards-pending');
