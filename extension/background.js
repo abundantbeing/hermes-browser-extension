@@ -625,7 +625,7 @@ async function queueOpenSessionRequest(message, sender) {
       sessionId,
     });
     if (result.status === 'opened' || result.status === 'focused') {
-      return { ok: true, sessionId, surface, webapp: result.status, hint: result.hint || '' };
+      return { ok: true, sessionId, surface, webapp: result.status, hint: result.hint || '', ...(result.chat ? { chat: result.chat } : {}) };
     }
     return { ok: false, webapp: result.status, address: result.address || '', reason: 'Hermes Web is not available.' };
   }
