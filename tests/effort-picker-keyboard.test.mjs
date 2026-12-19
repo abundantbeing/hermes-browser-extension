@@ -35,9 +35,11 @@ function settingsPane(stored = {}) {
   const { document } = dom.window;
   const store = { ...stored };
   const calls = { get: 0, set: [] };
+  const storageListeners = [];
   const context = vm.createContext({
     document,
     settingsEffortPickerSaved: null,
+    settingsEffortPickerRead: null,
     EFFORT_PRESENTATION_STORAGE_KEY,
     EFFORT_STYLE_STORAGE_KEY,
     effortPickerChoice,
@@ -46,6 +48,7 @@ function settingsPane(stored = {}) {
     translateUiText: (text) => text,
     browserApi: {
       storage: {
+        onChanged: { addListener: (listener) => { storageListeners.push(listener); } },
         local: {
           get: async (keys) => { calls.get += 1; return Object.fromEntries(keys.filter((key) => key in store).map((key) => [key, store[key]])); },
           set: async (values) => { calls.set.push(values); Object.assign(store, values); },
@@ -61,16 +64,15 @@ function settingsPane(stored = {}) {
     'selectSettingsEffortPicker',
     'handleSettingsRuntimeClick',
     'handleSettingsModelsKeydown',
+    'bindSettingsModelsPane',
   ].map(fn).join('\n'), context);
-  const pane = document.getElementById('settingsPane-models');
-  pane.addEventListener('click', (event) => context.handleSettingsRuntimeClick(event));
-  pane.addEventListener('keydown', (event) => context.handleSettingsModelsKeydown(event));
   const card = (value) => document.querySelector(`[data-effort-picker="${value}"]`);
   const checked = () => [...document.querySelectorAll('[data-effort-picker]')].filter((node) => node.getAttribute('aria-checked') === 'true').map((node) => node.dataset.effortPicker);
   const tabbable = () => [...document.querySelectorAll('[data-effort-picker]')].filter((node) => node.tabIndex === 0).map((node) => node.dataset.effortPicker);
   const press = (target, key) => target.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
   const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
-  return { context, document, store, calls, card, checked, tabbable, press, settle };
+  const ready = context.bindSettingsModelsPane();
+  return { context, document, store, calls, card, checked, tabbable, press, settle, ready, storageListeners };
 }
 
 test('only one effort picker card is in the tab order, before and after the saved choice loads', async () => {
@@ -135,8 +137,15 @@ test('a choice that cannot be saved shows what is still saved', async () => {
   assert.equal(view.document.getElementById('settingsEffortPickerStatus').hidden, false);
 });
 
-test('the Models pane listens for keys with the handler the card tests drive', () => {
-  assert.ok(source.includes("getElementById('settingsPane-models')?.addEventListener('keydown', handleSettingsModelsKeydown)"));
+test('startup binds the Models pane and shows the saved choice before Settings is opened', async () => {
+  const view = settingsPane({ [EFFORT_PRESENTATION_STORAGE_KEY]: 'slider', [EFFORT_STYLE_STORAGE_KEY]: 'wave' });
+  await view.ready;
+  assert.deepEqual(view.checked(), ['wave']);
+  assert.equal(view.storageListeners.length, 1);
+  view.storageListeners[0]({ [EFFORT_STYLE_STORAGE_KEY]: { newValue: 'bars' } }, 'local');
+  await view.settle();
+  assert.deepEqual(view.checked(), ['bars']);
+  assert.match(source, /\bvoid bindSettingsModelsPane\(\);/);
 });
 
 test('arrow keys outside the effort picker cards change nothing', async () => {
