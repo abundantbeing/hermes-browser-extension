@@ -1,8 +1,3 @@
-/* The new look. Every rule here is scoped to html[data-panel-style="new"], so
-   Classic keeps today's square panel. Settings stays square in both styles.
-   Rounded surfaces, accent bubbles for your messages, flat replies from the
-   agent, a glass composer with a dithered rim, and no drop shadows on menus. */
-
 html[data-panel-style="new"] {
   --look-radius-sm: 8px;
   --look-radius: 12px;
