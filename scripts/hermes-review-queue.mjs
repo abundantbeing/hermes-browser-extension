@@ -261,8 +261,8 @@ export async function reviewQueueTarget({ repo, target, token, env, dryRun, prev
     return publishPullReview({ repo, number: target.number, token, bundle, result, previousLabels, journalFile: path.join(env.HERMES_REVIEW_ARTIFACT_DIR, `publication-${target.number}.json`) });
   }
   const comments = await reviewList(repo, `/issues/${target.number}/comments`, { token });
-  const prompt = `${buildHermesReviewPrompt({ target, repo, title: target.title, author: target.author, body: target.body, url: target.url })
-     }\nUNTRUSTED_PRIOR_DISCUSSION\n${JSON.stringify(comments.slice(-15).map((c) => ({ author: c.user?.login, body: String(c.body || '').slice(0, 2500) })))}`;
+  const reviewPrompt = buildHermesReviewPrompt({ target, repo, title: target.title, author: target.author, body: target.body, url: target.url });
+  const prompt = `${reviewPrompt}\nUNTRUSTED_PRIOR_DISCUSSION\n${JSON.stringify(comments.slice(-15).map((c) => ({ author: c.user?.login, body: String(c.body || '').slice(0, 2500) })))}`;
   if (dryRun) return { action: 'dry-run', body: prompt, labels: [] };
   const response = await callNativeReview(prompt, env);
   const art = await generateReviewArt(JSON.stringify({ kind: target.kind, number: target.number, title: target.title, body: target.body, headSha: String(target.number), paths: [], directory: env.HERMES_REVIEW_ART_DIR || '' }), env, path.join(env.HERMES_REVIEW_ARTIFACT_DIR, `art-${target.number}-${target.kind}.json`));
@@ -282,8 +282,8 @@ export async function reviewQueueFollowUp({ repo, target, token, env, reply, com
     const bundle = await collectPullReview({ repo, number: target.number, token, expectedHead: target.headSha });
     context = { ...context, head: bundle.headSha, base: bundle.baseSha, checks: bundle.checks, files: bundle.files.map((f) => ({ path: f.filename, patch: f.patch?.slice(0, 10000) })) };
   }
-  const prompt = `${buildFollowUpReviewPrompt({ target, repo, title: target.title, body: target.body, reply, url: target.url })
-     }\nUNTRUSTED_REVIEW_CONTEXT\n${JSON.stringify(context).slice(0, 130000)}\nRespond to the human comment only. Other automated reviewers are context, not participants to reply to. Context can be partial; do not make a merge-readiness claim.`;
+  const followUpPrompt = buildFollowUpReviewPrompt({ target, repo, title: target.title, body: target.body, reply, url: target.url });
+  const prompt = `${followUpPrompt}\nUNTRUSTED_REVIEW_CONTEXT\n${JSON.stringify(context).slice(0, 130000)}\nRespond to the human comment only. Other automated reviewers are context, not participants to reply to. Context can be partial; do not make a merge-readiness claim.`;
   const response = await callNativeReview(prompt, env);
   const body = formatFollowUpComment(target, reply, response.text);
   return writeTextComment({ repo, target, token, body, reply });
