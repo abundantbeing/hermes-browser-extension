@@ -693,6 +693,7 @@ test('the side panel styles the card, its disabled state, and its unreadable bou
   assert.match(sidepanelHover, /background: var\(--hermes-primary-bg, var\(--hermes-ink\)\)/);
   assert.doesNotMatch(sidepanelHover, /255,\s*255,\s*255|#fff/i);
 });
+
 test('two paths in one sentence both get a card, however much prose sits between them', () => {
   const text = 'Done. The plan is in /home/jon/notes/launch-plan.md and the theme check is in /home/jon/notes/contrast.csv.';
   assert.deepEqual(extractArtifactPaths(text, { limit: 5 }).map((entry) => entry.source), [
@@ -701,4 +702,18 @@ test('two paths in one sentence both get a card, however much prose sits between
   ]);
   assert.deepEqual(extractArtifactPaths('Wrote C:\\work\\a.docx, which the team asked for yesterday, and C:\\work\\b.xlsx', { limit: 5 }).map((entry) => entry.name), ['a.docx', 'b.xlsx']);
   assert.deepEqual(extractArtifactPaths('See /Users/me/My Docs/report final.pdf for details', { limit: 5 }).map((entry) => entry.source), ['/Users/me/My Docs/report final.pdf']);
+});
+
+test('a filename holding two extensions with long prose after it gets no card for its first half', () => {
+  const text = '/home/example/report.pdf final version.pdf and the team reviewed this file yesterday /home/example/other.csv';
+  const sources = extractArtifactPaths(text, { limit: 5 }).map((entry) => entry.source);
+  assert.ok(!sources.includes('/home/example/report.pdf'));
+  assert.ok(sources.includes('/home/example/other.csv'));
+});
+
+test('a very long sentence before a second path still gives no card for an ambiguous first name', () => {
+  const words = Array.from({ length: 4000 }, (_, index) => `word${index}`).join(' ');
+  const text = `/home/example/a.pdf ${words} b.pdf ${words} /home/example/other.csv`;
+  const sources = extractArtifactPaths(text, { limit: 5 }).map((entry) => entry.source);
+  assert.deepEqual(sources, ['/home/example/other.csv']);
 });
