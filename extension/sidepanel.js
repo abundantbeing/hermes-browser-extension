@@ -27108,15 +27108,48 @@ function renderPageCommentTray() {
   }
 }
 
+function pageCommentTrayFocusSpot() {
+  const list = els.pageCommentTrayList;
+  const active = document.activeElement;
+  if (!list || !active || !list.contains(active)) return null;
+  const draft = active.classList.contains('page-comment-tray-edit');
+  return {
+    pinId: active.closest('[data-pin-id]')?.dataset.pinId || '',
+    action: active.dataset.action || '',
+    draft,
+    selection: draft ? [active.selectionStart, active.selectionEnd, active.selectionDirection] : null,
+  };
+}
+
+function pageCommentTrayFocusTarget(spot) {
+  const list = els.pageCommentTrayList;
+  if (!list || !spot) return null;
+  const scope = spot.pinId
+    ? [...list.querySelectorAll('[data-pin-id]')].find((row) => row.dataset.pinId === spot.pinId)
+    : list.querySelector('.page-comment-tray-head');
+  if (!scope) return null;
+  if (spot.draft) return scope.querySelector('.page-comment-tray-edit');
+  if (!spot.action) return null;
+  return [...scope.querySelectorAll('[data-action]')].find((item) => item.dataset.action === spot.action) || null;
+}
+
 function renderPageCommentTrayInNewLanguage() {
   const draft = els.pageCommentTrayList?.querySelector('.page-comment-tray-edit');
   const draftValue = draft ? draft.value : null;
   const focused = document.activeElement;
+  const spot = pageCommentTrayFocusSpot();
   renderPageCommentTray();
   const field = els.pageCommentTrayList?.querySelector('.page-comment-tray-edit');
-  if (!field || draftValue === null) return;
-  field.value = draftValue;
-  if (focused !== draft && focused?.isConnected) queueMicrotask(() => focused.focus?.({ preventScroll: true }));
+  if (field && draftValue !== null) field.value = draftValue;
+  if (!spot && !(field && focused?.isConnected && focused !== document.body)) return;
+  queueMicrotask(() => {
+    const target = spot
+      ? pageCommentTrayFocusTarget(spot) || els.pageCommentTray?.querySelector('button:not([disabled]), textarea')
+      : focused;
+    if (!target?.isConnected) return;
+    target.focus?.({ preventScroll: true });
+    if (spot?.draft && spot.selection && target === field) target.setSelectionRange?.(...spot.selection);
+  });
 }
 
 function renderPageCommentTrayRow(pin) {
