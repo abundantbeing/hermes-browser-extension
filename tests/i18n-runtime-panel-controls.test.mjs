@@ -6,6 +6,7 @@ import { JSDOM } from 'jsdom';
 import { MODEL_EFFORTS, escapeHtml, normalizeFastMode, normalizeReasoningEffort } from '../extension/lib/common.mjs';
 import { createI18nRuntime, LOCALE_STORAGE_KEY } from '../extension/lib/i18n.mjs';
 import { loadLocaleMessages } from '../extension/lib/i18n-registry.mjs';
+import { setPixelIconButton } from '../extension/lib/pixel-icon-button.mjs';
 
 // These controls are built in sidepanel.js at run time, so the static HTML check in check-i18n.mjs never
 // sees them. Each test runs the real function from sidepanel.js against a real locale catalog.
@@ -174,16 +175,17 @@ test('the group Settings button speaks the panel language', async () => {
     openGroupSettingsModal: () => {},
     openSessionRenameEditor: () => {},
     activeGroupProjection: { id: 'group-1', displayName: 'Room' },
+    setPixelIconButton,
     t: runtime.t,
     translateUiText: runtime.translateText,
   }, document);
   context.renderSessionMenu();
   const button = document.querySelector('.session-action-button');
   assert.ok(button, 'the group row renders its Settings button');
-  assert.equal(button.textContent, messages['ui.settings']);
-  assert.equal(button.title, messages['ui.group.settings']);
+  assert.equal(button.textContent, '');
+  assert.equal(button.querySelector('svg[data-icon]')?.getAttribute('data-icon'), 'settings-cog');
+  assert.equal(button.dataset.tip, messages['ui.group.settings']);
   assert.equal(button.getAttribute('aria-label'), messages['ui.group.settings']);
-  assert.notEqual(button.textContent, 'Settings');
   assert.notEqual(button.getAttribute('aria-label'), 'Group settings');
 });
 
@@ -271,6 +273,7 @@ test('subagent and group controls are relabelled when the language changes', asy
     openGroupSettingsModal: () => {},
     openSessionRenameEditor: () => {},
     activeGroupProjection: { id: 'group-1', displayName: 'Room' },
+    setPixelIconButton,
     t: runtime.t,
     translateUiText: runtime.translateText,
   });
@@ -280,7 +283,7 @@ test('subagent and group controls are relabelled when the language changes', asy
   const [steer, stop] = document.querySelectorAll('.subagent-stack-icon');
   const input = document.getElementById('subagentSteerInput');
   const settings = document.querySelector('.session-action-button');
-  const before = { steer: steer.getAttribute('aria-label'), placeholder: input.placeholder, settings: settings.textContent };
+  const before = { steer: steer.getAttribute('aria-label'), placeholder: input.placeholder, settings: settings.dataset.tip };
 
   await runtime.setLocale('ja');
   const japanese = await loadLocaleMessages('ja');
@@ -291,10 +294,9 @@ test('subagent and group controls are relabelled when the language changes', asy
   assert.equal(input.placeholder, japanese['ui.steer.this.subagent']);
   assert.notEqual(steer.getAttribute('aria-label'), before.steer);
   assert.notEqual(input.placeholder, before.placeholder);
-  assert.equal(settings.textContent, japanese['ui.settings']);
-  assert.equal(settings.title, japanese['ui.group.settings']);
+  assert.equal(settings.dataset.tip, japanese['ui.group.settings']);
   assert.equal(settings.getAttribute('aria-label'), japanese['ui.group.settings']);
-  assert.notEqual(settings.textContent, before.settings);
+  assert.notEqual(settings.dataset.tip, before.settings);
 });
 
 test('every new control string exists in every locale', async () => {
