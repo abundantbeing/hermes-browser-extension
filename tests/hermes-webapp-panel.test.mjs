@@ -94,7 +94,7 @@ test('an open Hermes Web tab that cannot switch to the chat is brought forward a
     };
     await p.open();
     assert.deepEqual(p.calls.update, [[8, { active: true }], [8, { url: 'http://127.0.0.1:9120/#/hermes-browser-extension-42' }]]);
-    assert.deepEqual(p.calls.toasts.map(({ kind, title, detail }) => ({ kind, title, detail })), [{ kind: 'warn', title: 'webapp.opened_title', detail: 'webapp.chat_not_moved' }]);
+    assert.deepEqual(p.calls.toasts.map(({ kind, title, detail }) => ({ kind, title, detail })), [{ kind: 'warn', title: 'webapp.already_open_title', detail: 'webapp.chat_not_moved' }]);
     assert.equal(p.dialog.hidden, true);
   } finally {
     p.close();
