@@ -449,7 +449,8 @@ test('a kind the browser cannot open still leads with Preview, and has no Open',
   assert.equal(card.dataset.artifactFamily, 'sheet');
   const primary = card.querySelector(`.${ARTIFACT_CARD_PRIMARY_CLASS}`);
   assert.equal(primary.dataset.artifactAction, 'preview');
-  assert.equal(primary.textContent, 'Preview');
+  assert.equal(primary.getAttribute('aria-label'), 'Preview');
+  assert.equal(primary.dataset.tip, 'Preview');
   assert.equal(card.querySelector(`[data-artifact-action="open"]`), null);
   assert.equal(card.querySelector('.artifact-card-source').textContent, 'On this computer · 2 KB');
   assert.equal(card.querySelector('.artifact-card-name-ext').textContent, '.xlsx');
@@ -491,7 +492,8 @@ test('labels and sizes stay honest and localizable', () => {
     labels: { preview: 'Aperçu', open: 'Ouvrir', save: 'Enregistrer sous' },
     size: 1_500_000,
   });
-  assert.deepEqual(buttons(card).map((button) => button.textContent), ['Aperçu', 'Ouvrir', 'Open on computer', 'Enregistrer sous']);
+  assert.deepEqual(buttons(card).map((button) => button.getAttribute('aria-label')), ['Aperçu', 'Ouvrir', 'Open on computer', 'Enregistrer sous']);
+  assert.deepEqual(buttons(card).map((button) => button.dataset.tip), ['Aperçu', 'Ouvrir', 'Open on computer', 'Enregistrer sous']);
   assert.match(card.querySelector('.artifact-card-source').textContent, /1\.4 MB/);
 
   assert.equal(formatArtifactBytes(0), '0 B');
