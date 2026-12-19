@@ -375,6 +375,7 @@ test('an empty authoritative roster hides the stale active-profile indicator but
     groupRuntimeMembers: () => [],
     closeProfileSwitchMenu: () => { closedMenus.count += 1; },
     renderAgentMenuTrigger: () => {},
+    refreshReplyAgentHeaders: () => {},
   };
   vm.createContext(context);
   vm.runInContext(`${indicatorSource}\nthis.run = renderActiveProfileIndicator;`, context);
