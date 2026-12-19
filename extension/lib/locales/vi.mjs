@@ -1918,6 +1918,7 @@ export default Object.freeze({
   "settings.models.effort.xhigh": "Rất cao",
   "settings.models.effort.max": "Tối đa",
   "settings.models.effort.ultra": "Ultra",
+  "settings.models.effort.persistent": "Bền bỉ",
   "settings.mode.light": "Ánh sáng",
   "settings.mode.dark": "Tối",
   "settings.mode.system": "Hệ thống",

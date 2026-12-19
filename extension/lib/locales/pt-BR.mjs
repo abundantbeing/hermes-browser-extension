@@ -1918,6 +1918,7 @@ export default Object.freeze({
   "settings.models.effort.xhigh": "Muito alto",
   "settings.models.effort.max": "Máx.",
   "settings.models.effort.ultra": "Ultra",
+  "settings.models.effort.persistent": "Persistente",
   "settings.mode.light": "Luz",
   "settings.mode.dark": "Escuro",
   "settings.mode.system": "Sistema",

@@ -1918,6 +1918,7 @@ export default Object.freeze({
   "settings.models.effort.xhigh": "Дуже високий",
   "settings.models.effort.max": "Макс.",
   "settings.models.effort.ultra": "Ультра",
+  "settings.models.effort.persistent": "Наполегливий",
   "settings.mode.light": "Світла",
   "settings.mode.dark": "Темна",
   "settings.mode.system": "Системна",
