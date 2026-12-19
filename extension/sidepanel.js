@@ -31333,15 +31333,29 @@ async function consumePendingAgentPick({ waitMs = 15_000 } = {}) {
   else await openAgentRegularSession(pick.profileName);
 }
 
+function agentAvatarSignature(profileName, name, avatar) {
+  const override = botProfileOverrideFor(profileName);
+  const pet = profileName ? petAvatarsByProfile.get(profileName) : null;
+  return JSON.stringify([
+    name,
+    remoteAvatarImageOf(avatar) || '',
+    typeof override?.icon === 'string' ? override.icon : '',
+    override?.blobatarSeed || '',
+    pet?.icon || '',
+    animatedPetFor(profileName)?.spritesheetUrl || '',
+  ]);
+}
+
 function renderAgentMenuTrigger() {
   const face = els.agentMenuAvatar;
   if (!face) return;
   const profileName = String(settings.botModeSelectedProfile && isBotModeEngaged() ? settings.botModeSelectedProfile : settings.activeProfile || 'default');
   const row = botModeRoster.find((entry) => entry.profileName === profileName) || null;
   const name = row ? botProfileDisplayName(row) : profileName;
-  if (face.dataset.profile === profileName && face.dataset.avatarReady === String(Boolean(row))) return;
+  const signature = agentAvatarSignature(profileName, name, row?.avatar || null);
+  if (face.dataset.profile === profileName && agentMenuTriggerSignature === signature) return;
   face.dataset.profile = profileName;
-  face.dataset.avatarReady = String(Boolean(row));
+  agentMenuTriggerSignature = signature;
   face.replaceChildren();
   appendBotModeAvatar(face, name, profileName, row?.avatar || null);
   if (row?.hasAvatar && !remoteAvatarImageOf(row?.avatar)) void hydrateBotModeRemoteAvatar(row, face);
@@ -33328,8 +33342,8 @@ await initI18n();
 hbeBootEmit('panel:i18n-ready');
 bindEvents();
 bindAgentMenuAndPanelStyle();
-void loadBotProfileOverrides();
-void refreshPetAvatarCache();
+void loadBotProfileOverrides().then(renderAgentMenuTrigger);
+void refreshPetAvatarCache().then(renderAgentMenuTrigger);
 await runStartupReadiness();
 await initializePanelStyle();
 void consumePendingAgentPick();
