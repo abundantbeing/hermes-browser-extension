@@ -1491,6 +1491,10 @@
     "message": "Duraklat",
     "description": "Runtime interface message browser_control.pause"
   },
+  "runtime_browser_control_plugin_store_detail": {
+    "message": "Hermes eklentisi bu Hermes'in oturum deposunu açamadı, bu yüzden Hermes Control bağlanamıyor. Olası nedenlerden biri: Hermes 0.23.5 veya sonrasında, Hermes eklenti kataloğunun kurduğu kopya olan eklenti 0.4.1 veya daha eskisi. Hermes makinesinde hermes plugins list komutunu çalıştırın; 0.4.1 gösteriyorsa eklentiyi bu uzantının deposundan yeniden kurun ve ağ geçidini yeniden başlatın. Aksi halde ağ geçidi günlüğünü kontrol edin.",
+    "description": "Runtime interface message browser_control.plugin_store_detail"
+  },
   "runtime_browser_control_reject": {
     "message": "Reddet",
     "description": "Runtime interface message browser_control.reject"

@@ -1491,6 +1491,10 @@
     "message": "一時停止",
     "description": "Runtime interface message browser_control.pause"
   },
+  "runtime_browser_control_plugin_store_detail": {
+    "message": "Hermes プラグインがこの Hermes のセッションストアを開けなかったため、Hermes Control を接続できません。考えられる原因の一つ: Hermes 0.23.5 以降で、プラグイン 0.4.1 以前（Hermes のプラグインカタログがインストールするコピー）を使っています。Hermes のマシンで hermes plugins list を実行し、0.4.1 と表示された場合は、この拡張機能のリポジトリからプラグインを再インストールしてゲートウェイを再起動してください。それ以外の場合はゲートウェイのログを確認してください。",
+    "description": "Runtime interface message browser_control.plugin_store_detail"
+  },
   "runtime_browser_control_reject": {
     "message": "拒否",
     "description": "Runtime interface message browser_control.reject"

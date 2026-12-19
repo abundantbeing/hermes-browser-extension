@@ -1491,6 +1491,10 @@
     "message": "Wstrzymaj",
     "description": "Runtime interface message browser_control.pause"
   },
+  "runtime_browser_control_plugin_store_detail": {
+    "message": "Wtyczka Hermes nie mogła otworzyć magazynu sesji tego Hermes, więc Hermes Control nie może się podłączyć. Jedna z możliwych przyczyn: wtyczka 0.4.1 lub starsza, kopia instalowana przez katalog wtyczek Hermes, na Hermes 0.23.5 lub nowszym. Uruchom hermes plugins list na komputerze z Hermes; jeśli pokazuje 0.4.1, zainstaluj ponownie wtyczkę z repozytorium tego rozszerzenia i uruchom ponownie bramę. W przeciwnym razie sprawdź dziennik bramy.",
+    "description": "Runtime interface message browser_control.plugin_store_detail"
+  },
   "runtime_browser_control_reject": {
     "message": "Odrzuć",
     "description": "Runtime interface message browser_control.reject"

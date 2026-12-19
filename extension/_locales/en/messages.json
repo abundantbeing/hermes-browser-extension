@@ -1491,6 +1491,10 @@
     "message": "Pause",
     "description": "Runtime interface message browser_control.pause"
   },
+  "runtime_browser_control_plugin_store_detail": {
+    "message": "The Hermes plugin could not open this Hermes's session store, so Hermes Control cannot attach. One possible cause: plugin 0.4.1 or older, the copy the Hermes plugin catalog installs, on Hermes 0.23.5 or later. Run hermes plugins list on the Hermes machine; if it shows 0.4.1, reinstall the plugin from this extension's repository and restart the gateway. Otherwise check the gateway log.",
+    "description": "Runtime interface message browser_control.plugin_store_detail"
+  },
   "runtime_browser_control_reject": {
     "message": "Reject",
     "description": "Runtime interface message browser_control.reject"

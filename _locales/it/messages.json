@@ -1491,6 +1491,10 @@
     "message": "Pausa",
     "description": "Runtime interface message browser_control.pause"
   },
+  "runtime_browser_control_plugin_store_detail": {
+    "message": "Il plugin di Hermes non è riuscito ad aprire l'archivio delle sessioni di questo Hermes, quindi Hermes Control non può collegarsi. Una possibile causa: il plugin 0.4.1 o precedente, la copia che installa il catalogo dei plugin di Hermes, su Hermes 0.23.5 o successivo. Esegui hermes plugins list sulla macchina di Hermes; se mostra 0.4.1, reinstalla il plugin dal repository di questa estensione e riavvia il gateway. Altrimenti controlla il log del gateway.",
+    "description": "Runtime interface message browser_control.plugin_store_detail"
+  },
   "runtime_browser_control_reject": {
     "message": "Rifiuta",
     "description": "Runtime interface message browser_control.reject"

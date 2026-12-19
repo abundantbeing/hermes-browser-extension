@@ -1491,6 +1491,10 @@
     "message": "إيقاف مؤقت",
     "description": "Runtime interface message browser_control.pause"
   },
+  "runtime_browser_control_plugin_store_detail": {
+    "message": "تعذّر على إضافة Hermes فتح مخزن الجلسات في Hermes هذا، لذا لا يمكن لـ Hermes Control الاتصال. أحد الأسباب المحتملة: الإضافة بالإصدار 0.4.1 أو أقدم، وهي النسخة التي يثبّتها فهرس إضافات Hermes، على Hermes 0.23.5 أو أحدث. شغّل hermes plugins list على جهاز Hermes؛ إذا ظهر 0.4.1 فأعد تثبيت الإضافة من مستودع هذا الامتداد وأعد تشغيل البوابة. وإلا فراجع سجل البوابة.",
+    "description": "Runtime interface message browser_control.plugin_store_detail"
+  },
   "runtime_browser_control_reject": {
     "message": "رفض",
     "description": "Runtime interface message browser_control.reject"
