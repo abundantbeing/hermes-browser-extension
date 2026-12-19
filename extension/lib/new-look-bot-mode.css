@@ -521,3 +521,119 @@ html[data-panel-style="new"] .room-member-popover {
   box-shadow: none;
 }
 html[data-panel-style="new"] .room-member-row { border-radius: var(--look-radius-sm); }
+
+/* Settings in the new look: the same categories and wing, with rounded cards,
+   pill buttons, round switches, no drop shadows and calmer body type. */
+html[data-panel-style="new"] .settings-dialog :is(
+  .settings-section, .settings-category-card, .settings-toggle-card, .settings-choice-card, .conn-mode-card,
+  .appearance-control-stack, .browser-release-card, .compatibility-panel, .yolo-mode-card, .assist-icon-card,
+  .assist-open-card, .settings-subsection, .browser-control-config, .presentation-setting, .settings-choice-group,
+  .add-connection-card, .context-preview, .session-ownership-card, .bot-mode-density-row,
+  .status-card, .browser-control-card, .yolo-mode-setting, .bot-mode-cron-body, .agent-roster-preview-row,
+  .agent-discovery-advanced, .connection-security, .assist-setting-rows, .assist-setting-row, .inline-assist-site-new,
+  .context-menu-actions-disclosure, .context-menu-editor-card, .segmented-control, .theme-card, .theme-preview,
+  .custom-theme-manager, .custom-theme-manager-body, .agent-theme-studio, .presentation-card, .presentation-preview,
+  .support-diagnostics, .compatibility-row, .settings-setup-row, .models-select-card, .custom-theme-file-control,
+  .text-zoom-stepper, .panel-style-grid button
+) {
+  border-radius: var(--look-radius);
+  box-shadow: none;
+}
+html[data-panel-style="new"] .settings-dialog :is(.browser-release-card, .text-zoom-stepper, .segmented-control) { overflow: hidden; }
+html[data-panel-style="new"] .settings-dialog button { border-radius: var(--look-radius-sm); }
+html[data-panel-style="new"] .settings-dialog header { box-shadow: none; }
+html[data-panel-style="new"] .settings-dialog :is(.hermes-switch-track, .help-tip, .yolo-mode-mark, .yolo-mode-state) { border-radius: 999px; }
+html[data-panel-style="new"] .settings-dialog .text-zoom-stepper :is(button, span, input) { border-radius: 0; }
+html[data-panel-style="new"] .settings-dialog .hint {
+  font-family: var(--hermes-font-ui);
+  font-size: calc(12px * var(--hermes-text-zoom, 1));
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgba(var(--hermes-fg-rgb), 0.72);
+}
+html[data-panel-style="new"] .settings-dialog :is(.settings-toggle-card, .settings-choice-card):has(input:checked) { box-shadow: none; }
+html[data-panel-style="new"] .settings-dialog :is(
+  button.secondary, button.primary, button.ghost, button.tiny, .settings-button, .settings-pane-back, .settings-back-to-top,
+  .browser-control-action, .agent-scan-action, .text-zoom-preset-grid button, .settings-category-icon,
+  .release-actions button, .compatibility-toggle, .runtime-toggle, .assist-icon-swatch
+) {
+  border-radius: var(--look-radius-sm);
+  box-shadow: none;
+}
+html[data-panel-style="new"] .settings-dialog :is(
+  input[type="text"], input[type="url"], input[type="password"], input[type="search"], input[type="number"], input:not([type]),
+  textarea, select, .branded-select-button, .branded-select-list, .language-select
+) {
+  border-radius: var(--look-radius-sm);
+  box-shadow: none;
+}
+html[data-panel-style="new"] .settings-dialog .settings-switch,
+html[data-panel-style="new"] .settings-dialog .settings-switch::after { border-radius: 999px; }
+html[data-panel-style="new"] .settings-dialog :is(.settings-choice-mark, .conn-mode-check) { border-radius: 6px; }
+html[data-panel-style="new"] .settings-dialog .settings-header-actions :is(button, .settings-button) { border-radius: var(--look-radius-sm); box-shadow: none; }
+html[data-panel-style="new"] .settings-dialog :is(.settings-toggle-copy, .settings-choice-copy, .conn-mode-head) strong,
+html[data-panel-style="new"] .settings-dialog .conn-mode-title {
+  font-family: var(--hermes-font-ui);
+  font-size: calc(12.5px * var(--hermes-text-zoom, 1));
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+html[data-panel-style="new"] .settings-dialog :is(.settings-toggle-copy, .settings-choice-copy) small,
+html[data-panel-style="new"] .settings-dialog :is(.settings-section-head.compact p, .settings-control-group-head small, .conn-mode-desc) {
+  font-family: var(--hermes-font-ui);
+  font-size: calc(11.5px * var(--hermes-text-zoom, 1));
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: rgba(var(--hermes-fg-rgb), 0.7);
+}
+
+/* Panel style: two small drawings of the panel, so the choice reads at a glance. */
+.panel-style-grid button { align-content: start; }
+.panel-style-grid .panel-style-swatch {
+  position: relative;
+  display: grid;
+  grid-template-rows: 8px 10px 12px 14px;
+  gap: 5px;
+  min-height: 74px;
+  padding: 7px 8px;
+  border: 1px solid rgba(var(--hermes-ink-rgb), 0.22);
+  background: rgba(var(--hermes-ink-rgb), 0.06);
+}
+.panel-style-grid .panel-style-swatch::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 8px;
+  background:
+    linear-gradient(rgba(var(--hermes-ink-rgb), 0.38), rgba(var(--hermes-ink-rgb), 0.38)) left center / 8px 8px no-repeat,
+    linear-gradient(rgba(var(--hermes-ink-rgb), 0.22), rgba(var(--hermes-ink-rgb), 0.22)) 14px center / 46% 6px no-repeat;
+}
+.panel-style-grid .panel-style-swatch i { display: block; height: auto; margin: 0; background: rgba(var(--hermes-ink-rgb), 0.3); box-shadow: none; }
+.panel-style-grid .panel-style-swatch i:nth-child(1) { width: 52%; justify-self: end; background: rgba(var(--hermes-accent-rgb, var(--hermes-ink-rgb)), 0.7); }
+.panel-style-grid .panel-style-swatch i:nth-child(2) { width: 82%; }
+.panel-style-grid .panel-style-swatch i:nth-child(3) { width: 100%; border: 1px solid rgba(var(--hermes-ink-rgb), 0.4); background: transparent; }
+.panel-style-grid .panel-style-swatch-new { border-radius: 12px; }
+.panel-style-grid .panel-style-swatch-new::before {
+  background:
+    radial-gradient(circle, rgba(var(--hermes-ink-rgb), 0.38) 60%, transparent 64%) left center / 8px 8px no-repeat,
+    linear-gradient(rgba(var(--hermes-ink-rgb), 0.22), rgba(var(--hermes-ink-rgb), 0.22)) 14px center / 46% 6px no-repeat;
+}
+.panel-style-grid .panel-style-swatch-new i:nth-child(1) { border-radius: 6px 6px 2px 6px; }
+.panel-style-grid .panel-style-swatch-new i:nth-child(2) { height: 4px; align-self: center; border-radius: 999px; background: rgba(var(--hermes-ink-rgb), 0.3); box-shadow: 0 6px 0 rgba(var(--hermes-ink-rgb), 0.2); }
+.panel-style-grid .panel-style-swatch-new i:nth-child(3) { border-radius: 7px; }
+.panel-style-grid .panel-style-swatch-classic { border-radius: 0; }
+.panel-style-grid .panel-style-swatch-classic i { border-radius: 0; }
+.panel-style-grid .panel-style-swatch-classic i:nth-child(2) { border: 1px solid rgba(var(--hermes-ink-rgb), 0.34); background: rgba(var(--hermes-ink-rgb), 0.1); }
+.panel-style-grid strong { font-family: var(--hermes-font-ui); font-weight: 600; }
+html[data-panel-style="new"] .panel-style-grid strong { letter-spacing: 0.02em; text-transform: none; }
+html[data-panel-style="new"] .settings-dialog :is(.yolo-mode-warning, .browser-control-note, .browser-control-field small, .bot-mode-cron-head small, .bot-mode-cron-body small, #activeTaskTabsStatus) {
+  font-family: var(--hermes-font-ui);
+  font-size: calc(11.5px * var(--hermes-text-zoom, 1));
+  line-height: 1.45;
+  letter-spacing: 0;
+}
