@@ -17,7 +17,7 @@ import {
   agentRowsFromRoster,
   canReadRemoteRoster,
   readAgentPick,
-  rosterCacheFresh,
+  shouldFetchRemoteRoster,
 } from './lib/agent-menu.mjs';
 import { chatOnlyToggleState, renderChatOnlyToggle } from './lib/chat-only-toggle.mjs';
 import {
@@ -31080,17 +31080,21 @@ function agentMenuActiveConnectionId() {
 async function loadAgentMenuRemoteRosters() {
   const active = agentMenuActiveConnectionId();
   const reads = agentMenuConnections()
-    .filter((entry) => entry.id !== active && canReadRemoteRoster(entry) && !rosterCacheFresh(agentMenuRemoteRosters.get(entry.id)))
+    .filter((entry) => entry.id !== active && canReadRemoteRoster(entry) && shouldFetchRemoteRoster(agentMenuRemoteRosters.get(entry.id)))
     .map(async (entry) => {
-      agentMenuRemoteRosters.set(entry.id, { state: 'loading', agents: [], at: Date.now() });
+      const pending = { state: 'loading', agents: [], at: Date.now() };
+      agentMenuRemoteRosters.set(entry.id, pending);
+      let next;
       try {
         const gatewayUrl = normalizeGatewayUrl(entry.connection.gatewayUrl);
         const payload = await fetchRosterFromGatewayApi({ gatewayUrl, apiKey: entry.connection.apiKey });
         const agents = agentRowsFromRoster(splitBotRosterRows(payload, { sourceId: gatewayUrl }).agents);
-        agentMenuRemoteRosters.set(entry.id, { state: agents.length ? 'ready' : 'empty', agents, at: Date.now() });
+        next = { state: agents.length ? 'ready' : 'empty', agents, at: Date.now() };
       } catch {
-        agentMenuRemoteRosters.set(entry.id, { state: 'error', agents: [], at: Date.now() });
+        next = { state: 'error', agents: [], at: Date.now() };
       }
+      if (agentMenuRemoteRosters.get(entry.id) !== pending) return;
+      agentMenuRemoteRosters.set(entry.id, next);
       if (!els.agentMenu?.hidden) renderAgentMenu();
     });
   await Promise.allSettled(reads);

@@ -43,6 +43,16 @@ export function rosterCacheFresh(record, now = Date.now()) {
   return Boolean(record && record.state === 'ready' && now - Number(record.at || 0) < ROSTER_CACHE_MS);
 }
 
+export function shouldFetchRemoteRoster(record, now = Date.now()) {
+  if (!record) return true;
+  const age = now - Number(record.at || 0);
+  if (!(age >= 0)) return true;
+  if (record.state === 'loading') return age >= ROSTER_LOADING_STALE_MS;
+  if (record.state === 'error') return age >= ROSTER_ERROR_BACKOFF_MS;
+  if (record.state === 'ready' || record.state === 'empty') return age >= ROSTER_CACHE_MS;
+  return true;
+}
+
 function matches(query, ...values) {
   if (!query) return true;
   return values.some((value) => String(value || '').toLowerCase().includes(query));
