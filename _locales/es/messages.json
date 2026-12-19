@@ -4383,6 +4383,10 @@
     "message": "Mínimo",
     "description": "Runtime interface message settings.models.effort.minimal"
   },
+  "runtime_settings_models_effort_persistent": {
+    "message": "Persistente",
+    "description": "Runtime interface message settings.models.effort.persistent"
+  },
   "runtime_settings_models_effort_ultra": {
     "message": "Ultra",
     "description": "Runtime interface message settings.models.effort.ultra"

@@ -1916,6 +1916,7 @@ export default Object.freeze({
   "settings.models.effort.xhigh": "बहुत उच्च",
   "settings.models.effort.max": "अधिकतम",
   "settings.models.effort.ultra": "Ultra",
+  "settings.models.effort.persistent": "निरंतर",
   "settings.mode.light": "प्रकाश",
   "settings.mode.dark": "अंधेरा",
   "settings.mode.system": "सिस्टम",

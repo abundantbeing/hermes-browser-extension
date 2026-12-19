@@ -65,6 +65,7 @@ function preferenceStore(storage) {
 export function createEffortControl({
   documentRef = globalThis.document,
   value = 'medium',
+  options = MODEL_REASONING_EFFORTS,
   buttons,
   storage,
   translate = (text) => text,
@@ -75,6 +76,7 @@ export function createEffortControl({
   surface = 'panel',
 } = {}) {
   const doc = documentRef;
+  const levels = Array.isArray(options) && options.length > 1 ? options : MODEL_REASONING_EFFORTS;
   const make = (tag, className, text) => {
     const element = doc.createElement(tag);
     if (className) element.className = className;
@@ -109,15 +111,15 @@ export function createEffortControl({
   const lane = make('div', 'effort-control-lane');
   lane.setAttribute('aria-hidden', 'true');
   lane.append(make('span', 'effort-control-fill'));
-  for (const [index] of MODEL_REASONING_EFFORTS.entries()) {
+  for (const [index] of levels.entries()) {
     const stop = make('i', 'effort-control-stop');
-    stop.style.setProperty('--effort-stop', `${index / (MODEL_REASONING_EFFORTS.length - 1) * 100}%`);
+    stop.style.setProperty('--effort-stop', `${index / (levels.length - 1) * 100}%`);
     lane.append(stop);
   }
   const range = make('input', 'effort-control-range');
   range.type = 'range';
   range.min = '0';
-  range.max = String(MODEL_REASONING_EFFORTS.length - 1);
+  range.max = String(levels.length - 1);
   range.step = '1';
   range.disabled = disabled;
   range.setAttribute('aria-label', translate('Reasoning effort'));
@@ -142,20 +144,21 @@ export function createEffortControl({
   status.hidden = true;
   root.append(header, slider, legacyButtons, status);
 
-  const initial = MODEL_REASONING_EFFORTS.findIndex((option) => option.value === value);
+  const shown = value === 'persistent' && !levels.some((option) => option.value === value) ? 'ultra' : value;
+  const initial = levels.findIndex((option) => option.value === shown);
   let committedIndex = initial >= 0 ? initial : 2;
   let cancelled = false;
   let pointerActive = false;
   const preview = (index) => {
-    const bounded = Math.max(0, Math.min(MODEL_REASONING_EFFORTS.length - 1, Math.round(Number(index) || 0)));
-    const option = MODEL_REASONING_EFFORTS[bounded];
+    const bounded = Math.max(0, Math.min(levels.length - 1, Math.round(Number(index) || 0)));
+    const option = levels[bounded];
     range.value = String(bounded);
     const label = effortLabel(option);
     selected.textContent = label;
     range.setAttribute('aria-valuetext', label);
-    root.style.setProperty('--effort-progress', String(bounded / (MODEL_REASONING_EFFORTS.length - 1)));
+    root.style.setProperty('--effort-progress', String(bounded / (levels.length - 1)));
     root.dataset.effortValue = option.value;
-    root.dataset.effortCharge = option.value === 'ultra' || option.value === 'max' ? option.value : 'standard';
+    root.dataset.effortCharge = option.value === 'persistent' ? 'ultra' : (option.value === 'ultra' || option.value === 'max' ? option.value : 'standard');
     for (const [position, stop] of lane.querySelectorAll('.effort-control-stop').entries()) {
       stop.dataset.reached = String(position <= bounded);
     }
@@ -188,7 +191,7 @@ export function createEffortControl({
     if (nextIndex === committedIndex) return;
     committedIndex = nextIndex;
     preview(nextIndex);
-    onCommit(MODEL_REASONING_EFFORTS[nextIndex].value);
+    onCommit(levels[nextIndex].value);
   });
   preview(committedIndex);
 

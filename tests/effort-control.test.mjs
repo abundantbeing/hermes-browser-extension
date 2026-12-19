@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { setImmediate } from 'node:timers';
 import { JSDOM } from 'jsdom';
-import { MODEL_REASONING_EFFORTS } from '../extension/lib/model-runtime-options.mjs';
+import { MODEL_REASONING_EFFORTS, reasoningEffortOptions } from '../extension/lib/model-runtime-options.mjs';
 
 const moduleUrl = new URL('../extension/lib/effort-control.mjs', import.meta.url);
 const control = existsSync(moduleUrl) ? await import(moduleUrl.href) : {};
@@ -70,6 +70,31 @@ test('native slider names all seven canonical effort levels', () => {
     assert.equal(ctx.buttons.hidden, true);
     assert.equal(ctx.root.dataset.effortPresentation, 'slider');
   }
+});
+
+test('a model that offers Persistent gets an eighth stop that commits persistent', () => {
+  const ctx = setup({ value: 'persistent', options: reasoningEffortOptions({ persistentReasoning: true }) });
+  assert.equal(ctx.range.max, '7');
+  assert.equal(ctx.range.value, '7');
+  assert.equal(ctx.root.querySelectorAll('.effort-control-stop').length, 8);
+  assert.equal(ctx.range.getAttribute('aria-valuetext'), 'Persistent');
+  assert.equal(ctx.root.dataset.effortValue, 'persistent');
+  assert.equal(ctx.root.dataset.effortCharge, 'ultra');
+  ctx.range.value = '6';
+  event(ctx, 'input');
+  event(ctx, 'change');
+  ctx.range.value = '7';
+  event(ctx, 'input');
+  event(ctx, 'change');
+  assert.deepEqual(ctx.commits, ['ultra', 'persistent']);
+});
+
+test('a saved Persistent shows as Ultra on a model that does not offer it', () => {
+  const ctx = setup({ value: 'persistent' });
+  assert.equal(ctx.range.max, '6');
+  assert.equal(ctx.range.value, '6');
+  assert.equal(ctx.range.getAttribute('aria-valuetext'), 'Ultra');
+  assert.deepEqual(ctx.commits, []);
 });
 
 test('input previews without committing or writing storage', async () => {

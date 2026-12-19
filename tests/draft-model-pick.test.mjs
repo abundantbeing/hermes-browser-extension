@@ -10,6 +10,7 @@ import vm from 'node:vm';
 import * as common from '../extension/lib/common.mjs';
 import { selectedModelReadiness } from '../extension/lib/readiness.mjs';
 import { packedHermesBrowserSettingsWrite } from '../extension/lib/saved-connections.mjs';
+import { modelOptionsForModel } from '../extension/lib/model-runtime-options.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const source = readFileSync(path.join(root, 'extension/sidepanel.js'), 'utf8');
@@ -63,6 +64,7 @@ function panel({ sessionId = DEFAULT_ID, sessions = [], lockAnswer = NOT_FOUND, 
     encodeSessionId: encodeURIComponent,
     currentModelOptionsPayload: () => ({}),
     currentSelectedModel: () => GROK,
+    modelOptionsForModel,
     currentModelProviderSlug: () => 'xai',
     currentModelRequestId: () => 'grok-4.7',
     readJsonResponse: async (response) => response.payload,

@@ -358,7 +358,7 @@ export function modelsFromModelOptionsPayload(payload = {}) {
       const dedupeKey = `${slug || deriveProviderFromModelId(modelId) || providerLabel}::${modelId}`.toLowerCase();
       if (seen.has(dedupeKey)) continue;
       seen.add(dedupeKey);
-      const modelCaps = caps[modelId] || {};
+      const modelCaps = caps[modelId] || caps[modelId.replace(/-900k$/i, '')] || {};
       const uiId = slug ? `${slug}::${modelId}` : modelId;
       const entryContext = contextTokensFromObject(entry);
       const capsContext = contextTokensFromObject(modelCaps);
@@ -373,6 +373,7 @@ export function modelsFromModelOptionsPayload(payload = {}) {
         hermesContextTokens: entryContext || capsContext || 0,
         fast: typeof modelCaps.fast === 'boolean' ? modelCaps.fast : undefined,
         reasoning: typeof modelCaps.reasoning === 'boolean' ? modelCaps.reasoning : undefined,
+        ...(modelCaps.persistent_reasoning === true ? { persistentReasoning: true } : {}),
         authenticated: provider?.authenticated !== false,
         current: provider?.is_current === true || provider?.isCurrent === true,
         available: !unavailable.has(modelId),

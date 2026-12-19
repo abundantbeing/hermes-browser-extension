@@ -1916,6 +1916,7 @@ export default Object.freeze({
   "settings.models.effort.xhigh": "極高",
   "settings.models.effort.max": "最大",
   "settings.models.effort.ultra": "Ultra",
+  "settings.models.effort.persistent": "持久",
   "settings.mode.light": "淺色",
   "settings.mode.dark": "深色",
   "settings.mode.system": "跟隨系統",

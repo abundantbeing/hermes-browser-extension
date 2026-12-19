@@ -335,6 +335,28 @@ test('gateway model options never fabricate a Hermes provider row', () => {
   assert.equal(models[0].current, true);
 });
 
+test('model options mark Persistent only where Hermes says the route offers it', () => {
+  const models = modelsFromModelOptionsPayload({
+    providers: [
+      {
+        slug: 'openai-codex',
+        name: 'OpenAI Codex',
+        models: ['gpt-6.3-astra', 'gpt-6.3-astra-900k', 'gpt-6.1-sol'],
+        capabilities: {
+          'gpt-6.3-astra': { reasoning: true, persistent_reasoning: true },
+          'gpt-6.1-sol': { reasoning: true },
+        },
+      },
+      { slug: 'openrouter', name: 'OpenRouter', models: ['openai/gpt-6.3-astra'], capabilities: { 'openai/gpt-6.3-astra': { reasoning: true } } },
+    ],
+  });
+  const byId = Object.fromEntries(models.map((model) => [model.id, model]));
+  assert.equal(byId['openai-codex::gpt-6.3-astra'].persistentReasoning, true);
+  assert.equal(byId['openai-codex::gpt-6.3-astra-900k'].persistentReasoning, true);
+  assert.equal(byId['openai-codex::gpt-6.1-sol'].persistentReasoning, undefined);
+  assert.equal(byId['openrouter::openai/gpt-6.3-astra'].persistentReasoning, undefined);
+});
+
 test('gateway virtual model rows come only from the live OpenAI models endpoint', () => {
   const models = gatewayVirtualModelRows({
     data: [
