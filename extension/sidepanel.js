@@ -5406,6 +5406,14 @@ function webappHintKey(hint = '') {
   return '';
 }
 
+function hermesWebChatId() {
+  if (activeGroupProjection) return '';
+  if (!messages.some((message) => message?.role === 'assistant')) return '';
+  const sessionId = String(settings.sessionId || '').trim();
+  if (isUnsavedBrowserDraftSession({ sessionId, sessions: availableSessions })) return '';
+  return sessionId;
+}
+
 async function openHermesWeb() {
   if (webappOpening) return;
   webappOpening = true;
@@ -5421,6 +5429,7 @@ async function openHermesWeb() {
       credentials: webappCredentialStore(),
       tickets: webappGatewayTickets(),
       opener: hermesWebOpener(),
+      sessionId: hermesWebChatId(),
     });
     if (result.status === 'opened' && webappHintKey(result.hint)) {
       showOperationToast({
@@ -5428,6 +5437,8 @@ async function openHermesWeb() {
         detail: t(webappHintKey(result.hint)),
         duration: 10000,
       });
+    } else if (result.status === 'focused' && result.chat === 'not-moved') {
+      showOperationToast({ kind: 'warn', title: t('webapp.already_open_title'), detail: t('webapp.chat_not_moved') });
     } else if (result.status === 'open-failed') {
       showOperationToast({ kind: 'warn', title: t('webapp.open_failed'), detail: result.reason || '' });
     } else if (!['opened', 'focused'].includes(result.status)) {

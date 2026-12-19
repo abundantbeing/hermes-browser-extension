@@ -9467,9 +9467,17 @@
     "message": "开启唤醒词",
     "description": "Runtime interface message wake.turn_on"
   },
+  "runtime_webapp_already_open_title": {
+    "message": "Hermes Web 已经打开",
+    "description": "Runtime interface message webapp.already_open_title"
+  },
   "runtime_webapp_assist_detail": {
     "message": "在新的浏览器标签页中打开 Hermes Web 应用。",
     "description": "Runtime interface message webapp.assist_detail"
+  },
+  "runtime_webapp_chat_not_moved": {
+    "message": "它仍停留在另一个聊天上。请从 Hermes Web 的聊天列表中打开此聊天。",
+    "description": "Runtime interface message webapp.chat_not_moved"
   },
   "runtime_webapp_copy_command": {
     "message": "复制命令",

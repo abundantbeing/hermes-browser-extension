@@ -103,6 +103,8 @@ export default Object.freeze({
   "ui.adjust.extension.text.without.changing.browser.zoom": "Настройте текст во всём расширении, не меняя масштаб браузера.",
   "webapp.open_title": "Открыть Hermes Web",
   "webapp.opened_title": "Hermes Web открыт",
+  "webapp.chat_not_moved": "Он остался на другом чате. Откройте этот чат из списка чатов в Hermes Web.",
+  "webapp.already_open_title": "Hermes Web уже открыт",
   "webapp.open_failed": "Не удалось открыть Hermes Web",
   "webapp.dialog_title": "Hermes Web недоступен",
   "webapp.dialog_body": "Шлюз предоставляет Hermes Web, когда он включён. На компьютере, где работает Hermes, выполните эти команды.",

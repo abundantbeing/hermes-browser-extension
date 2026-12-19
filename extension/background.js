@@ -610,8 +610,7 @@ async function queueOpenSessionRequest(message, sender) {
   if (!/^[A-Za-z0-9_.:-]{8,200}$/.test(sessionId)) return { ok: false, reason: 'Invalid session binding.' };
   const surface = message?.surface === 'web' ? 'web' : 'sidepanel';
   if (surface === 'web') {
-    // Hermes Web is the Webapp the user's own gateway serves. It cannot be opened on one
-    // session, so this opens (or focuses) it and the session is found in its own list.
+    // Hermes Web is the Webapp the user's own gateway serves.
     const stored = await browserApi.storage.local.get('hermesBrowserSettings');
     const result = await openHermesWebapp({
       settings: stored?.hermesBrowserSettings || {},
@@ -623,9 +622,10 @@ async function queueOpenSessionRequest(message, sender) {
       credentials: webappCredentials,
       tickets: webappGatewayTickets,
       opener: hermesWebOpener,
+      sessionId,
     });
     if (result.status === 'opened' || result.status === 'focused') {
-      return { ok: true, sessionId, surface, webapp: result.status, hint: result.hint || '' };
+      return { ok: true, sessionId, surface, webapp: result.status, hint: result.hint || '', ...(result.chat ? { chat: result.chat } : {}) };
     }
     return { ok: false, webapp: result.status, address: result.address || '', reason: 'Hermes Web is not available.' };
   }
