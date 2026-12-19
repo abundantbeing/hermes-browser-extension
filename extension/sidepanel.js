@@ -14611,12 +14611,24 @@ function renderHistorySheetIfOpen() {
   historySheet.render(historySheetData());
 }
 
+let historySheetLayer = null;
+
+function historySheetModal() {
+  historySheetLayer ||= createModalLayer({
+    dialog: els.historySheet,
+    keep: () => [els.historyButton],
+    onEscape: () => closeHistorySheet({ restoreFocus: true }),
+  });
+  return historySheetLayer;
+}
+
 function openHistorySheet({ tab = '' } = {}) {
   const sheet = getHistorySheet();
   if (!sheet) return;
   closeFloatingPanels();
   if (tab) sheet.setTab(tab);
   els.historySheet.hidden = false;
+  historySheetModal().open();
   els.historyButton?.setAttribute('aria-expanded', 'true');
   sheet.render(historySheetData());
   sheet.focusSearch();
@@ -14625,6 +14637,7 @@ function openHistorySheet({ tab = '' } = {}) {
 }
 
 function closeHistorySheet({ restoreFocus = false } = {}) {
+  historySheetLayer?.close();
   if (!els.historySheet || els.historySheet.hidden) return;
   els.historySheet.hidden = true;
   els.historyButton?.setAttribute('aria-expanded', 'false');
@@ -32035,6 +32048,7 @@ function renderPanelStyleControls() {
 async function setPanelStyle(style, { persist = true } = {}) {
   currentPanelStyle = applyPanelStyle(document.documentElement, style);
   writePanelStyleHint(currentPanelStyle);
+  if (currentPanelStyle !== 'new') closeHistorySheet();
   renderPanelStyleControls();
   backdropController.setLook(currentPanelStyle);
   renderAgentMenuTrigger();
@@ -32282,12 +32296,6 @@ function bindEvents() {
     event.stopPropagation();
     if (els.historySheet && !els.historySheet.hidden) closeHistorySheet();
     else openHistorySheet();
-  });
-  els.historySheet?.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return;
-    event.preventDefault();
-    event.stopPropagation();
-    closeHistorySheet({ restoreFocus: true });
   });
   els.botModeViewAgents?.addEventListener('click', () => setBotModeView('agents'));
   els.botModeViewGroups?.addEventListener('click', () => setBotModeView('groups'));
@@ -32682,6 +32690,7 @@ function bindEvents() {
   });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
+      if (historySheetLayer?.isOpen || pageCommentTrayLayer?.isOpen) return;
       if (document.querySelector('.generated-image-lightbox')) {
         closeGeneratedImageLightbox();
         return;
