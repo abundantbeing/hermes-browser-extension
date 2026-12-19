@@ -178,7 +178,10 @@ test('pins from the page fill the tray and the tray lists every comment', async 
   await harness.enqueuePageCommentPinEvent(attach(harness, 'pin-2-b', 2, ''), { tab: harness.tab });
   const rows = [...harness.document.querySelectorAll('.page-comment-tray-row')];
   assert.equal(rows.length, 2);
-  assert.equal(harness.document.getElementById('pageCommentTray').hidden, false);
+  const tray = harness.document.getElementById('pageCommentTray');
+  assert.equal(tray.hidden, false);
+  assert.equal(tray.getAttribute('role'), 'dialog');
+  assert.equal(harness.document.getElementById(tray.getAttribute('aria-labelledby')).textContent, english['ui.page.comments']);
   assert.equal(rows[0].querySelector('.page-comment-number').textContent, '1');
   assert.equal(rows[0].querySelector('.page-comment-tray-note').textContent, 'Make it bigger');
   assert.equal(rows[1].querySelector('.page-comment-tray-note').textContent, english['page_comments.element_only']);
