@@ -343,7 +343,7 @@ import { MAX_TURN_SCREENSHOTS } from './lib/screenshot-limits.mjs';
 import { settleGroupComposer } from './lib/group-composer-settle.mjs';
 import { describeGroupContextOutcome, groupBrowserContextAllowed, prepareBotBrowserTurn } from './lib/bot-browser-turn.mjs';
 import { artifactFileChipMarkup, hydrateArtifactCards, setArtifactCardBusy, setArtifactCardNote } from './lib/artifact-card.mjs';
-import { currentTurnRows, fetchRemoteVideoObjectUrl, finishedVideosByReply, isVideoGenerationTool, videoAspectClass, videoFileName, videoGenerationOutcome, videoReferencesInText, videoSourceKey } from './lib/video-generation.mjs';
+import { currentTurnRows, fetchRemoteVideoObjectUrl, finishedVideosByReply, isVideoGenerationTool, videoAspectClass, videoFileName, videoGenerationOutcome, videoReferencesInText, sameVideoSource } from './lib/video-generation.mjs';
 import { pickSidecarArt, sidecarArtCssValue } from './lib/sidecar-art.mjs';
 import { createBackgroundArtRotation, isFirstRunStorage } from './lib/background-art.mjs';
 import { createStartupScreen } from './lib/startup-screen.mjs';
@@ -22905,14 +22905,18 @@ function syncVideoCardMarker(node) {
 const VIDEO_CARD_COPY_SELECTOR = '[data-session-media="video"][data-media-path], video.session-media-player[data-media-path], .artifact-card[data-artifact-path]';
 
 function readyVideoCardSources(scope) {
-  return new Set(videoGenerationCards(scope)
+  return videoGenerationCards(scope)
     .filter((card) => card.dataset.videoState === 'ready' && card.dataset.videoSource)
-    .map((card) => videoSourceKey(card.dataset.videoSource)));
+    .map((card) => card.dataset.videoSource);
+}
+
+function videoSourceListed(sources, source) {
+  return sources.some((shown) => sameVideoSource(shown, source));
 }
 
 function videoCardPlaysSource(element, source) {
   const scope = element?.closest?.('.message');
-  return Boolean(scope) && readyVideoCardSources(scope).has(videoSourceKey(source));
+  return Boolean(scope) && videoSourceListed(readyVideoCardSources(scope), source);
 }
 
 function markVideoCardCopies(root) {
@@ -22922,10 +22926,10 @@ function markVideoCardCopies(root) {
     const content = scope.querySelector('.message-content');
     if (!content) continue;
     const sources = readyVideoCardSources(scope);
-    const items = sources.size ? content.querySelectorAll(VIDEO_CARD_COPY_SELECTOR) : content.querySelectorAll('[data-video-card-copy]');
+    const items = sources.length ? content.querySelectorAll(VIDEO_CARD_COPY_SELECTOR) : content.querySelectorAll('[data-video-card-copy]');
     for (const item of items) {
       const path = item.getAttribute('data-media-path') || item.getAttribute('data-artifact-path') || '';
-      if (sources.has(videoSourceKey(path))) item.setAttribute('data-video-card-copy', '');
+      if (videoSourceListed(sources, path)) item.setAttribute('data-video-card-copy', '');
       else item.removeAttribute('data-video-card-copy');
     }
   }
@@ -23192,8 +23196,8 @@ function settleAwaitingVideoCards(node, text = '') {
   const cards = videoGenerationCards(node);
   const waiting = cards.filter((card) => card.dataset.videoState === 'awaiting');
   if (waiting.length !== 1) return;
-  const shown = new Set(cards.filter((card) => card.dataset.videoState === 'ready').map((card) => videoSourceKey(card.dataset.videoSource)));
-  const references = videoReferencesInText(text).filter((reference) => !shown.has(videoSourceKey(reference)));
+  const shown = cards.filter((card) => card.dataset.videoState === 'ready').map((card) => card.dataset.videoSource || '');
+  const references = videoReferencesInText(text).filter((reference) => !videoSourceListed(shown, reference));
   if (references.length !== 1) return;
   const [card] = waiting;
   setVideoGenerationActivity(node, {
@@ -30379,9 +30383,9 @@ ${streamError.message}`);
       await trimAndSaveMessages();
       const earlierReply = messages.slice(0, -1).findLast((message) => message?.role === 'assistant')?.content || '';
       if (!dashboardTransport && (!turnReasoning || hasAwaitingVideoCards(streamView.node))) {
-        void showStoredTurnReasoning({ sessionId: runSessionId, reply: messages.at(-1), node: streamView.node, replyText: finalAnswer, earlierReply });
+        void showStoredTurnReasoning({ sessionId: runSessionId, reply: messages.at(-1), node: streamView.node, replyText: finalAnswerForStorage, earlierReply });
       } else if (dashboardTransport && hasAwaitingVideoCards(streamView.node)) {
-        void fillAwaitingVideoCardsFromDashboard({ sessionId: runSessionId, node: streamView.node, replyText: finalAnswer, earlierReply });
+        void fillAwaitingVideoCardsFromDashboard({ sessionId: runSessionId, node: streamView.node, replyText: finalAnswerForStorage, earlierReply });
       }
     }
     if (profileContextHandoff
