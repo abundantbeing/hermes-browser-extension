@@ -15,6 +15,7 @@ import {
   shortenPath,
 } from './projects-view.mjs';
 import { PROJECTS_UNAVAILABLE } from './projects-client.mjs';
+import { pixelUiIcon, setPixelIconButton } from './pixel-icon-button.mjs';
 import { HOST_FOLDER_PAGE, breadcrumbs, filterFolders, parentPath, samePathLoose } from './host-folders.mjs';
 
 function h(doc, tag, attrs = {}, ...children) {
@@ -30,6 +31,14 @@ function h(doc, tag, attrs = {}, ...children) {
     if (child === undefined || child === null || child === false) continue;
     node.append(typeof child === 'string' ? doc.createTextNode(child) : child);
   }
+  return node;
+}
+
+function iconButton(doc, attrs, icon, tip) {
+  const label = attrs['aria-label'];
+  const node = h(doc, 'button', attrs);
+  setPixelIconButton(node, { icon, label: tip });
+  if (label) node.setAttribute('aria-label', label);
   return node;
 }
 
@@ -122,13 +131,11 @@ function noticeBar({ doc, state, controller, t }) {
     role: notice.tone === 'error' ? 'alert' : 'status',
   },
   h(doc, 'span', { class: 'projects-notice-text', text: t(notice.key, notice.params) }),
-  h(doc, 'button', {
+  iconButton(doc, {
     type: 'button',
     class: 'session-action-button',
-    'aria-label': t('projects.dismiss'),
     onClick: () => controller.dismissNotice(),
-    text: '×',
-  }));
+  }, 'close', t('projects.dismiss')));
 }
 
 function messageBlock({ doc, tone = 'info', title = '', text = '', reason = '', t, actions = [], testid = '' }) {
@@ -363,15 +370,13 @@ function sessionRow({ doc, session, controller, t, locale, now }) {
     h(doc, 'span', { class: 'session-option-meta', title: meta, text: meta }),
     session.cwd && h(doc, 'span', { class: 'projects-path', title: session.cwd, text: shortenPath(session.cwd).text })),
     h(doc, 'span', { class: 'session-actions' },
-      h(doc, 'button', {
+      iconButton(doc, {
         type: 'button',
         class: 'session-action-button',
-        title: t('projects.move.action_title'),
         'aria-label': t('projects.move.action_for', { title: session.title }),
         'data-fk': `move:${session.id}`,
         onClick: () => controller.startMove(session, { returnTo: 'project' }),
-        text: t('projects.move.action'),
-      })));
+      }, 'folder', t('projects.move.action_title'))));
 }
 
 // ---- Create ----------------------------------------------------------------
@@ -443,16 +448,13 @@ function foldersSection({ doc, draft, controller, t, host, submitting, pathError
       draft.folders.map((folderPath, index) => h(doc, 'li', { class: 'projects-folder-item', 'data-folder': folderPath },
         h(doc, 'code', { class: 'projects-folder-path', title: folderPath, text: folderPath }),
         index === 0 && h(doc, 'span', { class: 'projects-choice-badge', text: t('projects.create.primary') }),
-        h(doc, 'button', {
+        iconButton(doc, {
           type: 'button',
           class: 'session-action-button projects-folder-remove',
           disabled: submitting,
-          'aria-label': t('projects.create.remove_folder', { folder: folderPath }),
-          title: t('projects.create.remove_folder', { folder: folderPath }),
           'data-fk': `remove-folder:${folderPath}`,
           onClick: () => controller.removeCreateFolder(folderPath),
-          text: '×',
-        }))))
+        }, 'close', t('projects.create.remove_folder', { folder: folderPath })))))
     : h(doc, 'p', { class: 'projects-hint', 'data-testid': 'projects-create-no-folders', text: t('projects.create.no_folders') });
   return h(doc, 'div', { class: 'projects-field projects-folders', role: 'group', 'aria-labelledby': 'projectsCreateFoldersLabel' },
     h(doc, 'span', { id: 'projectsCreateFoldersLabel', class: 'projects-label', text: t('projects.create.folders') }),
@@ -686,7 +688,7 @@ function renderPicker({ doc, state, controller, t }) {
           title: folder.path,
           'data-fk': `folder:${folder.path}`,
           onClick: () => controller.pickerNavigate(folder.path),
-        }, h(doc, 'span', { 'aria-hidden': 'true', class: 'projects-picker-glyph', text: '▸' }), h(doc, 'span', { class: 'projects-picker-name', text: folder.name }))));
+        }, h(doc, 'span', { 'aria-hidden': 'true', class: 'projects-picker-glyph' }, pixelUiIcon(doc, 'folder')), h(doc, 'span', { class: 'projects-picker-name', text: folder.name }))));
     }
     out.push(h(doc, 'ul', { class: 'projects-picker-list', 'data-testid': 'projects-picker-list', 'aria-busy': loading ? 'true' : undefined }, rows));
     if (!loading && !shown.length) {

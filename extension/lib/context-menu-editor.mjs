@@ -1,3 +1,4 @@
+import { setPixelIconButton } from './pixel-icon-button.mjs';
 import {
   CONTEXT_MENU_ACTION_TYPES,
   CONTEXT_MENU_CONTEXTS,
@@ -60,6 +61,13 @@ export function createContextMenuEditor({
     node.type = 'button';
     node.setAttribute('aria-label', label);
     node.title = label;
+    return node;
+  }
+
+  function iconButton(className, label, icon) {
+    const node = element('button', className);
+    node.type = 'button';
+    setPixelIconButton(node, { icon, label });
     return node;
   }
 
@@ -146,9 +154,9 @@ export function createContextMenuEditor({
 
     const controls = element('div', 'context-menu-editor-controls');
     controls.hidden = !expanded;
-    const up = button('context-menu-icon-button', text('ui.context.menu.editor.move.up', 'Move up'), '↑');
-    const down = button('context-menu-icon-button', text('ui.context.menu.editor.move.down', 'Move down'), '↓');
-    const remove = button('context-menu-icon-button context-menu-remove-button', text('ui.context.menu.editor.remove', 'Remove action'), '×');
+    const up = iconButton('context-menu-icon-button', text('ui.context.menu.editor.move.up', 'Move up'), 'arrow-up');
+    const down = iconButton('context-menu-icon-button', text('ui.context.menu.editor.move.down', 'Move down'), 'arrow-down');
+    const remove = iconButton('context-menu-icon-button context-menu-remove-button', text('ui.context.menu.editor.remove', 'Remove action'), 'trash');
     up.disabled = index === 0;
     down.disabled = index === currentConfig.items.length - 1;
     up.addEventListener('click', () => perform({ type: 'move', id: item.id, offset: -1 }));
