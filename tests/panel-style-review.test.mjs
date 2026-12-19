@@ -11,6 +11,7 @@ import {
   newLookIntroDecision,
   readPanelStylePreferences,
 } from '../extension/lib/panel-style.mjs';
+import { makeOutsideInert } from '../extension/lib/modal-layer.mjs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const html = read('extension/sidepanel.html');
@@ -69,6 +70,7 @@ function introHarness(stored) {
     readPanelStylePreferences,
     newLookIntroDecision,
     keepFocusInDialog,
+    makeOutsideInert,
     holdFocusInside: (root, dialog, fallback) => {
       const pull = (event) => { if (!dialog.hidden && !dialog.contains(event.target)) fallback().focus(); };
       return { start: () => root.addEventListener('focusin', pull), stop: () => root.removeEventListener('focusin', pull) };
@@ -76,7 +78,7 @@ function introHarness(stored) {
     setPanelStyle: async (style) => { styles.push(style); },
   });
   const names = ['openNewLookIntro', 'closeNewLookIntro', 'handleNewLookIntroKeydown', 'initializePanelStyle'];
-  vm.runInContext(`let newLookIntroFocusHold = null;\n${names.map(functionSource).join('\n')}\nthis.api = { ${names.join(', ')} };`, context);
+  vm.runInContext(`let newLookIntroFocusHold = null;\nlet restoreNewLookIntroBackground = null;\n${names.map(functionSource).join('\n')}\nthis.api = { ${names.join(', ')} };`, context);
   context.els.newLookIntro.addEventListener('keydown', context.api.handleNewLookIntroKeydown);
   return { document, window: dom.window, area, styles, api: context.api, els: context.els };
 }
@@ -123,6 +125,26 @@ test('the notice keeps focus inside, and Escape keeps the new look', async () =>
   assert.equal(els.newLookIntro.hidden, true);
   assert.deepEqual(harness.styles.slice(-1), ['new']);
   assert.equal(document.activeElement, els.input, 'focus goes back to the message box');
+});
+
+test('while the notice is open the panel behind it is out of reach, and comes back when it closes', async () => {
+  const harness = introHarness({ hermesOnboardingCompleted: true });
+  const { window, document, els } = harness;
+  els.input.setAttribute('aria-hidden', 'false');
+  await harness.api.initializePanelStyle();
+  assert.equal(els.newLookIntro.hidden, false);
+  assert.equal(els.input.hasAttribute('inert'), true, 'the panel behind cannot be reached');
+  assert.equal(els.input.getAttribute('aria-hidden'), 'true', 'screen readers skip the panel behind');
+  assert.equal(els.newLookIntro.hasAttribute('inert'), false);
+  document.activeElement.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  assert.equal(els.newLookIntro.hidden, true);
+  assert.equal(els.input.hasAttribute('inert'), false);
+  assert.equal(els.input.getAttribute('aria-hidden'), 'false', 'what was there before is put back');
+  assert.equal(document.activeElement, els.input);
+  harness.api.openNewLookIntro();
+  assert.equal(els.input.hasAttribute('inert'), true);
+  harness.api.closeNewLookIntro();
+  assert.equal(els.input.hasAttribute('inert'), false, 'a second open and close also restores');
 });
 
 function runBoot(storage) {
