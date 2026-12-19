@@ -1563,11 +1563,11 @@ export function createControllerServiceWorker({
         stopBackgroundTasks();
       }
       await withSavedConnectionsLock(async () => {
-        const stored = await storageArea.get(['hermesBrowserSettings', SAVED_CONNECTION_SECRETS_STORAGE_KEY]);
-        const fromStorage = stored?.hermesBrowserSettings && typeof stored.hermesBrowserSettings === 'object'
-          ? await hydrateSavedConnectionSecrets(stored.hermesBrowserSettings, stored[SAVED_CONNECTION_SECRETS_STORAGE_KEY])
-          : settings;
         if (paused === true) {
+          const stored = await storageArea.get(['hermesBrowserSettings', SAVED_CONNECTION_SECRETS_STORAGE_KEY]);
+          const fromStorage = stored?.hermesBrowserSettings && typeof stored.hermesBrowserSettings === 'object'
+            ? await hydrateSavedConnectionSecrets(stored.hermesBrowserSettings, stored[SAVED_CONNECTION_SECRETS_STORAGE_KEY])
+            : settings;
           // Newest list/credentials from storage, but this worker's chat route until Resume runs syncSettingsTransition.
           settings = mergePauseSettingsWithStorage(settings, fromStorage);
           const pausedForStorage = {
