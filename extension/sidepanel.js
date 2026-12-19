@@ -11484,15 +11484,23 @@ function resyncModelOptionsAfterModelSwitch({ sessionId, version } = {}) {
 async function resyncDashboardWsReasoning({ sessionId, version, options } = {}) {
   const level = reasoningLevel(modelOptionsForModel(options, currentSelectedModel()));
   if (!level) return null;
-  const isCurrent = () => sessionId === settings.sessionId && version === modelSelectionVersion;
+  const loadId = sessionLoadRequestId;
+  const scopeId = scopeRevision.current();
+  const profile = settings.activeProfile;
+  const gatewayScope = JSON.stringify([settings.connectionTransport, settings.gatewayUrl]);
+  const isCurrent = () => sessionId === settings.sessionId && version === modelSelectionVersion
+    && settings.activeProfile === profile && sessionLoadRequestId === loadId && scopeRevision.isCurrent(scopeId)
+    && gatewayScope === JSON.stringify([settings.connectionTransport, settings.gatewayUrl]);
   try {
     const connection = await ensureActiveDashboardWsConnection();
     if (!isCurrent()) return { state: 'stale' };
     const liveSessionId = await ensureRemoteWsSession(connection);
     if (!isCurrent() || (connection.wsStoredSessionId && connection.wsStoredSessionId !== sessionId)) return { state: 'stale' };
-    const payload = await connection.client.request(WS_METHODS.configSet, { session_id: liveSessionId, key: 'reasoning', value: level });
+    await connection.client.request(WS_METHODS.configSet, { session_id: liveSessionId, key: 'reasoning', value: level });
     if (!isCurrent()) return { state: 'stale' };
-    const confirmed = String(payload?.value ?? '').trim().toLowerCase() === level;
+    const readBack = await connection.client.request(WS_METHODS.configGet, { session_id: liveSessionId, key: 'reasoning' }).catch(() => null);
+    if (!isCurrent()) return { state: 'stale' };
+    const confirmed = String(readBack?.value ?? '').trim().toLowerCase() === level;
     setStatus(
       confirmed ? 'ok' : 'warn',
       confirmed ? 'Hermes model options confirmed' : 'Hermes model options pending',
