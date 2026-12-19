@@ -107,10 +107,7 @@ export function videoReferencesInText(text = '') {
 
 async function readCappedVideoBody(response, maxBytes, type) {
   const reader = response.body?.getReader?.();
-  if (!reader) {
-    const blob = await response.blob();
-    return blob && blob.size > 0 && blob.size <= maxBytes ? blob : null;
-  }
+  if (!reader) return null;
   const chunks = [];
   let total = 0;
   for (;;) {
