@@ -27053,6 +27053,7 @@ function renderPageCommentTray() {
     els.pageCommentTraySend.disabled = ready === 0;
   }
   if (els.pageCommentTrayClear) {
+    if (!els.pageCommentTrayClear.querySelector('svg')) els.pageCommentTrayClear.append(pageCommentIcon('trash'));
     els.pageCommentTrayClear.title = t('ui.clear.comments');
     els.pageCommentTrayClear.setAttribute('aria-label', t('ui.clear.comments'));
   }
