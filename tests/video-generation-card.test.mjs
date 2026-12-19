@@ -333,3 +333,14 @@ test('a failure that history explains later shows the reason in the same card', 
   assert.deepEqual(panel.cards(panel.other), [card]);
   assert.equal(card.querySelector('.video-gen-error').textContent, 'Timed out after 300s');
 });
+
+test('a card that gets a different video lets go of the blob it played before', async () => {
+  const panel = harness();
+  const card = panel.tool({ activityId: 'call-v', status: 'completed', result: done(LOCAL) });
+  await settle();
+  assert.equal(card.querySelector('video').src, 'blob:panel/local-1-1');
+  panel.tool({ activityId: 'call-v', status: 'completed', result: done('/home/example/.hermes/cache/videos/atlas-2.mp4') });
+  await settle();
+  assert.deepEqual(panel.calls.released, ['blob:panel/local-1-1']);
+  assert.equal(card.querySelector('video').src, 'blob:panel/local-1-2');
+});

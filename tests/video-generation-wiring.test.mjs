@@ -26,7 +26,7 @@ test('the end of a live turn finishes a waiting video card from the reply before
 });
 
 test('a reply with a finished video card hides its own inline copy of the video', () => {
-  assert.match(css, /\[data-video-card="ready"\] \.message-content :is\(\.session-media\[data-session-media="video"\], video\.session-media-player\) \{\s*display: none;/);
+  assert.match(css, /\[data-video-card="ready"\] \.message-content :is\(\.session-media\[data-session-media="video"\], video\.session-media-player, [^{]*\) \{\s*display: none;/);
 });
 
 test('the film strip and the loading line hold still for reduced motion', () => {
@@ -73,4 +73,8 @@ test('after a REST turn the stored rows fill a video card that waited for its re
   assert.deepEqual(placed, [['bubble', 'call-1', rows[2].content]]);
   const call = sidepanel.slice(sidepanel.indexOf('const turnReasoning = streamView.reasoningText;'));
   assert.match(call, /if \(!dashboardTransport && \(!turnReasoning \|\| hasAwaitingVideoCards\(streamView\.node\)\)\) \{\s*void showStoredTurnReasoning/);
+});
+
+test('a reply with a finished video card also hides its own file card for a video path', () => {
+  assert.match(css, /\[data-video-card="ready"\] \.message-content :is\([^{]*\.artifact-card:is\(\[data-artifact-path\$="\.mp4" i\]/);
 });
