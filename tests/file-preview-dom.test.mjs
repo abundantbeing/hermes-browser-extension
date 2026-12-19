@@ -406,3 +406,40 @@ test('closing the sheet while the file loads stops the read it started', async (
   assert.equal(signal.aborted, true);
   assert.equal(await preview.ready, 'closed');
 });
+
+test('a video of unknown size is read with the media cap, and a read stopped at the cap offers its buttons instead', async () => {
+  const dom = new JSDOM('<!doctype html><html><body></body></html>');
+  globalThis.Blob = dom.window.Blob;
+  const asked = [];
+  const preview = createFilePreview({
+    documentRef: dom.window.document,
+    plan: artifactActionPlan('/home/example/long.mp4', { readable: true }),
+    load: async (plan, options) => { asked.push(options.maxBytes); return { tooLarge: true }; },
+    actions: { openTab: async () => {}, split: async () => {}, save: async () => {} },
+  });
+  dom.window.document.body.append(preview.element);
+  assert.equal(await preview.ready, 'details');
+  assert.deepEqual(asked, [FILE_PREVIEW_MEDIA_LIMIT]);
+  assert.equal(preview.element.querySelector('video'), null);
+  assert.equal(preview.element.querySelector('.file-preview-status').textContent, 'This file is too large to preview in the panel.');
+  assert.deepEqual([...preview.element.querySelectorAll('[data-preview-action]')].map((b) => b.dataset.previewAction), ['open-tab', 'split', 'save']);
+});
+
+test('closing the sheet during the size check stops that check too', async () => {
+  const dom = new JSDOM('<!doctype html><html><body></body></html>');
+  let signal = null;
+  const preview = createFilePreview({
+    documentRef: dom.window.document,
+    plan: artifactActionPlan('/home/example/notes.txt', { readable: true }),
+    prepare: (plan, options) => {
+      signal = options.signal;
+      return new Promise((resolve) => { signal.addEventListener('abort', () => resolve({ size: null })); });
+    },
+    load: async () => ({ blob: new Blob(['x']) }),
+  });
+  dom.window.document.body.append(preview.element);
+  assert.equal(signal.aborted, false);
+  preview.close();
+  assert.equal(signal.aborted, true);
+  assert.equal(await preview.ready, 'closed');
+});

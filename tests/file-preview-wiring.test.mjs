@@ -193,3 +193,54 @@ test('the file card preview reads the file with the signal the sheet aborts on c
   await assert.rejects(context.loadArtifactPreviewBytes({ source: '/home/example/notes.txt' }, { signal: controller.signal }), /notice:aborted/);
   assert.equal(calls.length, 1);
 });
+
+test('the file card preview passes the sheet cap to the read and reports a read stopped at the cap as too large', async () => {
+  const calls = [];
+  const context = {
+    artifactDashboardContext: { baseUrl: 'http://127.0.0.1:9119', token: 'example-token' },
+    resolveArtifactDashboardContext: async () => ({}),
+    resolveArtifactFileSource: async (source, options) => { calls.push(options); return { ok: false, reason: 'file-too-large' }; },
+    artifactFailureNotice: (reason) => `notice:${reason}`,
+    Blob,
+  };
+  vm.createContext(context);
+  vm.runInContext(`${previewFunction('loadArtifactPreviewBytes')}\nthis.loadArtifactPreviewBytes = loadArtifactPreviewBytes;`, context);
+  const result = await context.loadArtifactPreviewBytes({ source: '/home/example/long.mp4' }, { maxBytes: 1024 });
+  assert.equal(result.tooLarge, true);
+  assert.equal(calls[0].maxBytes, 1024);
+  context.resolveArtifactFileSource = async () => ({ ok: false, reason: 'stream-unavailable' });
+  await assert.rejects(context.loadArtifactPreviewBytes({ source: '/home/example/long.mp4' }, { maxBytes: 1024 }), /notice:stream-unavailable/);
+});
+
+test('the file card size check runs with the signal the sheet aborts on close, and an interrupted check is not remembered', async () => {
+  const probes = [];
+  const context = {
+    artifactDashboardContext: { baseUrl: 'http://127.0.0.1:9119', token: 'example-token' },
+    resolveArtifactDashboardContext: async () => ({}),
+    artifactProbeCache: new Map(),
+    ARTIFACT_PROBE_CACHE_MS: 60_000,
+    probeArtifactFileSource: async (filePath, options) => {
+      probes.push(options);
+      return options.signal?.aborted ? { ok: false, reason: 'aborted' } : { ok: true, size: 3 };
+    },
+    Date,
+  };
+  vm.createContext(context);
+  vm.runInContext(`${previewFunction('probeArtifactReadable')}\nthis.probeArtifactReadable = probeArtifactReadable;`, context);
+  const controller = new AbortController();
+  controller.abort();
+  assert.deepEqual({ ...(await context.probeArtifactReadable('/home/example/notes.txt', { signal: controller.signal })) }, { ok: false, reason: 'aborted' });
+  assert.equal(probes[0].signal, controller.signal);
+  assert.equal(context.artifactProbeCache.size, 0);
+  assert.deepEqual({ ...(await context.probeArtifactReadable('/home/example/notes.txt')) }, { ok: true, size: 3 });
+  assert.equal(probes.length, 2);
+
+  const { context: sheetContext, sheets } = previewHarness();
+  const seen = [];
+  sheetContext.probeArtifactReadable = async (source, options) => { seen.push(options?.signal); return { ok: true, size: 1 }; };
+  const sheetSignal = new AbortController().signal;
+  const opened = sheetContext.openArtifactPreview({ source: '/home/example/a.txt', name: 'a.txt' });
+  await sheets[0].options.prepare(sheets[0].options.plan, { signal: sheetSignal });
+  await opened;
+  assert.ok(seen.includes(sheetSignal));
+});
