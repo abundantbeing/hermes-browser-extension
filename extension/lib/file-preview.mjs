@@ -102,6 +102,15 @@ function isExternalLink(link) {
   return Boolean(href) && !href.startsWith('#') && /^[a-z][a-z0-9+.-]*:/i.test(href) && SAFE_LINK_PROTOCOLS.has(linkProtocol(link));
 }
 
+function fragmentTarget(root, link) {
+  const href = String(link.getAttribute('href') || '').trim();
+  if (!href.startsWith('#')) return null;
+  let id = href.slice(1);
+  try { id = decodeURIComponent(id); } catch { return null; }
+  if (!id) return null;
+  return [...root.querySelectorAll('[id], a[name]')].find((node) => node.id === id || (node.localName === 'a' && node.getAttribute('name') === id)) || null;
+}
+
 export function containPreviewLinks(host, root = host) {
   for (const link of root.querySelectorAll('a[href], area[href]')) {
     if (isExternalLink(link)) {
@@ -114,7 +123,9 @@ export function containPreviewLinks(host, root = host) {
   host.addEventListener('click', (event) => {
     const path = typeof event.composedPath === 'function' ? event.composedPath() : [event.target];
     const link = path.find((node) => node?.matches?.('a[href], area[href]'));
-    if (link && !isExternalLink(link)) event.preventDefault();
+    if (!link || isExternalLink(link)) return;
+    event.preventDefault();
+    fragmentTarget(root, link)?.scrollIntoView?.({ block: 'start' });
   });
 }
 
