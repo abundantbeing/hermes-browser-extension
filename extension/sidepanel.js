@@ -7124,6 +7124,11 @@ function bindConnectDialog() {
     event.preventDefault();
     openConnectDialog();
   }, { capture: true });
+  els.inlineSendButton?.addEventListener('click', (event) => {
+    if (isConnected() || isRemoteWsMode()) return;
+    event.preventDefault();
+    openConnectDialog();
+  }, { capture: true });
   // A click on the dimmed backdrop, outside the card, closes it too.
   els.connectPanel.addEventListener('click', (event) => {
     if (event.target === els.connectPanel) dismissConnectDialog();
@@ -7290,6 +7295,9 @@ function updateComposerBusyState() {
   setComposerButtonState(els.steerButton, state.controls.steer);
   if (startupBlocking) {
     [els.inlineSendButton, els.stopButton, els.queueButton, els.steerButton, els.voiceButton].filter(Boolean).forEach((button) => { button.disabled = true; });
+  }
+  if (!startupBlocking && !foreignSource && !isConnected() && !isRemoteWsMode() && els.inlineSendButton && !document.body.classList.contains('startup-active')) {
+    els.inlineSendButton.disabled = false;
   }
   if (foreignSource) {
     [els.inlineSendButton, els.queueButton, els.steerButton, els.voiceButton].filter(Boolean).forEach((button) => { button.disabled = true; });
