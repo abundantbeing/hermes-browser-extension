@@ -29,7 +29,7 @@ test('the session title bar ends in the pixel chevron right after the title', ()
 });
 
 test('the title and chevron sit together in the middle of the bar with even padding', () => {
-  const own = /\.session-menu-button \{\n  position: relative;([^}]*)\}/.exec(css)?.[1] || '';
+  const own = /\.session-menu-button \{\n {2}position: relative;([^}]*)\}/.exec(css)?.[1] || '';
   assert.match(own, /justify-content:\s*center;/);
   assert.match(own, /padding-inline:\s*10px;/);
   assert.doesNotMatch(css, /\.session-menu-button::after\s*\{/, 'the drawn border chevron pinned to the right edge is gone');
