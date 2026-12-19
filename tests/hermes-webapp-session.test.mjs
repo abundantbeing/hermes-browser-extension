@@ -179,19 +179,42 @@ test('an open tab that cannot be moved is still the one brought forward, and say
   assert.deepEqual(browser.calls.create, [], 'no second Hermes Web tab');
 });
 
+test('an open tab whose move never settles is reported as not moved once the short wait runs out', async () => {
+  const browser = fakeBrowser({ tabs: [{ id: 4, url: 'http://127.0.0.1:9120/#/other' }] });
+  browser.tabsApi.update = (id, info) => {
+    browser.calls.update.push([id, info]);
+    return info.url ? new Promise(() => {}) : Promise.resolve({ id });
+  };
+  const started = Date.now();
+  const result = await openHermesWebapp({ settings: local, ...browser, sessionId: 'chat-1', chatMoveTimeoutMs: 20 });
+  assert.deepEqual(result, { status: 'focused', tabId: 4, address: 'http://127.0.0.1:9120', chat: 'not-moved' });
+  assert.ok(Date.now() - started < 1000);
+  assert.deepEqual(browser.calls.update, [[4, { active: true }], [4, { url: 'http://127.0.0.1:9120/#/chat-1' }]]);
+});
+
+test('a move that settles before the wait runs out is reported as moved', async () => {
+  const browser = fakeBrowser({ tabs: [{ id: 4, url: 'http://127.0.0.1:9120/#/other' }] });
+  browser.tabsApi.update = (id, info) => {
+    browser.calls.update.push([id, info]);
+    return new Promise((resolve) => setTimeout(() => resolve({ id }), 5));
+  };
+  const result = await openHermesWebapp({ settings: local, ...browser, sessionId: 'chat-1', chatMoveTimeoutMs: 500 });
+  assert.equal(result.chat, 'moved');
+});
+
 test('an open tab already on the chat is left alone, however its address is spelled', async () => {
   const browser = fakeBrowser({ tabs: [{ id: 4, url: 'http://127.0.0.1:9120/?theme=dark&profile=work#/chat:1/?profile=work' }] });
   const result = await openHermesWebapp({ settings: { ...local, activeProfile: 'work' }, ...browser, sessionId: 'chat:1' });
   assert.equal(result.status, 'focused');
   assert.equal(result.chat, 'shown');
-  assert.equal(result.chatUrl, 'http://127.0.0.1:9120/?profile=work#/chat%3A1?profile=work');
+  assert.equal('chatUrl' in result, false);
   assert.deepEqual(browser.calls.update, [[4, { active: true }]]);
 });
 
 test('an open tab on another chat reports the chat it was moved to', async () => {
   const browser = fakeBrowser({ tabs: [{ id: 4, url: 'http://127.0.0.1:9120/?profile=work#/other?profile=work' }] });
   const result = await openHermesWebapp({ settings: { ...local, activeProfile: 'work' }, ...browser, sessionId: 'chat-1' });
-  assert.deepEqual(result, { status: 'focused', tabId: 4, address: 'http://127.0.0.1:9120', chat: 'moved', chatUrl: 'http://127.0.0.1:9120/?profile=work#/chat-1?profile=work' });
+  assert.deepEqual(result, { status: 'focused', tabId: 4, address: 'http://127.0.0.1:9120', chat: 'moved' });
   assert.deepEqual(browser.calls.update, [[4, { active: true }], [4, { url: 'http://127.0.0.1:9120/?profile=work#/chat-1?profile=work' }]]);
 });
 
