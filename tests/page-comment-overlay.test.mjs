@@ -413,3 +413,10 @@ test('a click on the page while the list is open only closes the list', () => {
   ctx.click(buttons[1], 210, 310);
   assert.equal(ctx.pinEvents().length, 2);
 });
+
+test('selectors start below body so they stay short', () => {
+  const { document } = setup();
+  assert.equal(pageCommentTargetSnapshot(document.querySelector('.fine')).selector, 'section#pricing > p');
+  const { document: plain } = parseHTML('<!doctype html><html><body><main><p>One</p><p>Two</p></main></body></html>');
+  assert.equal(pageCommentTargetSnapshot(plain.querySelectorAll('p')[1]).selector, 'main > p:nth-of-type(2)');
+});
