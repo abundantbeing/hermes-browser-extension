@@ -1492,7 +1492,7 @@
     "description": "Runtime interface message browser_control.pause"
   },
   "runtime_browser_control_plugin_store_detail": {
-    "message": "Wtyczka Hermes nie mogła otworzyć magazynu sesji tego Hermes, więc Hermes Control nie może się podłączyć. Jedna z możliwych przyczyn: wtyczka 0.4.1 lub starsza, kopia instalowana przez katalog wtyczek Hermes, na Hermes 0.23.5 lub nowszym. Uruchom hermes plugins list na komputerze z Hermes; jeśli pokazuje 0.4.1, zainstaluj ponownie wtyczkę z repozytorium tego rozszerzenia i uruchom ponownie bramę. W przeciwnym razie sprawdź dziennik bramy.",
+    "message": "Wtyczka Hermes nie mogła otworzyć magazynu sesji tego Hermes, więc Hermes Control nie może się podłączyć. Jedna z możliwych przyczyn: wtyczka 0.4.1 lub starsza, kopia instalowana przez katalog wtyczek Hermes, na Hermes 0.23.5 lub nowszym. Uruchom hermes plugins list na komputerze z Hermes; jeśli pokazuje 0.4.1, usuń kopię z katalogu poleceniem hermes plugins remove hermes-browser-extension, następnie zainstaluj z repozytorium tego rozszerzenia poleceniem hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable i uruchom ponownie bramę. W przeciwnym razie sprawdź dziennik bramy.",
     "description": "Runtime interface message browser_control.plugin_store_detail"
   },
   "runtime_browser_control_reject": {

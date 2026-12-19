@@ -1492,7 +1492,7 @@
     "description": "Runtime interface message browser_control.pause"
   },
   "runtime_browser_control_plugin_store_detail": {
-    "message": "Plugin Hermes tidak dapat membuka penyimpanan sesi Hermes ini, sehingga Hermes Control tidak dapat terhubung. Salah satu kemungkinan penyebab: plugin 0.4.1 atau lebih lama, salinan yang dipasang oleh katalog plugin Hermes, di Hermes 0.23.5 atau lebih baru. Jalankan hermes plugins list di mesin Hermes; jika menampilkan 0.4.1, pasang ulang plugin dari repositori ekstensi ini dan mulai ulang gateway. Jika tidak, periksa log gateway.",
+    "message": "Plugin Hermes tidak dapat membuka penyimpanan sesi Hermes ini, sehingga Hermes Control tidak dapat terhubung. Salah satu kemungkinan penyebab: plugin 0.4.1 atau lebih lama, salinan yang dipasang oleh katalog plugin Hermes, di Hermes 0.23.5 atau lebih baru. Jalankan hermes plugins list di mesin Hermes; jika menampilkan 0.4.1, hapus salinan katalog dengan hermes plugins remove hermes-browser-extension, lalu pasang dari repositori ekstensi ini dengan hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable, dan mulai ulang gateway. Jika tidak, periksa log gateway.",
     "description": "Runtime interface message browser_control.plugin_store_detail"
   },
   "runtime_browser_control_reject": {

@@ -1492,7 +1492,7 @@
     "description": "Runtime interface message browser_control.pause"
   },
   "runtime_browser_control_plugin_store_detail": {
-    "message": "De Hermes-plug-in kon de sessieopslag van deze Hermes niet openen, dus Hermes Control kan niet koppelen. Een mogelijke oorzaak: plug-in 0.4.1 of ouder, de kopie die de Hermes-plug-incatalogus installeert, op Hermes 0.23.5 of nieuwer. Voer hermes plugins list uit op de Hermes-machine; als die 0.4.1 toont, installeer de plug-in opnieuw vanuit de repository van deze extensie en start de gateway opnieuw. Controleer anders het gatewaylogboek.",
+    "message": "De Hermes-plug-in kon de sessieopslag van deze Hermes niet openen, dus Hermes Control kan niet koppelen. Een mogelijke oorzaak: plug-in 0.4.1 of ouder, de kopie die de Hermes-plug-incatalogus installeert, op Hermes 0.23.5 of nieuwer. Voer hermes plugins list uit op de Hermes-machine; als die 0.4.1 toont, verwijder de catalogus-kopie met hermes plugins remove hermes-browser-extension, installeer daarna vanuit de repository van deze extensie met hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable en start de gateway opnieuw. Controleer anders het gatewaylogboek.",
     "description": "Runtime interface message browser_control.plugin_store_detail"
   },
   "runtime_browser_control_reject": {

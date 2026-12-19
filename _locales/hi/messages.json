@@ -1492,7 +1492,7 @@
     "description": "Runtime interface message browser_control.pause"
   },
   "runtime_browser_control_plugin_store_detail": {
-    "message": "Hermes प्लगइन इस Hermes का सत्र संग्रह नहीं खोल सका, इसलिए Hermes Control जुड़ नहीं सकता। एक संभावित कारण: Hermes 0.23.5 या बाद के संस्करण पर प्लगइन 0.4.1 या पुराना, यानी वह प्रति जो Hermes प्लगइन कैटलॉग इंस्टॉल करता है। Hermes मशीन पर hermes plugins list चलाएँ; अगर वह 0.4.1 दिखाए, तो इस एक्सटेंशन की रिपॉज़िटरी से प्लगइन फिर से इंस्टॉल करें और गेटवे को फिर से शुरू करें। अन्यथा गेटवे लॉग देखें।",
+    "message": "Hermes प्लगइन इस Hermes का सत्र संग्रह नहीं खोल सका, इसलिए Hermes Control जुड़ नहीं सकता। एक संभावित कारण: Hermes 0.23.5 या बाद के संस्करण पर प्लगइन 0.4.1 या पुराना, यानी वह प्रति जो Hermes प्लगइन कैटलॉग इंस्टॉल करता है। Hermes मशीन पर hermes plugins list चलाएँ; अगर वह 0.4.1 दिखाए, तो पहले hermes plugins remove hermes-browser-extension से कैटलॉग वाली प्रति हटाएँ, फिर hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable से इस एक्सटेंशन की रिपॉज़िटरी से इंस्टॉल करें और गेटवे को फिर से शुरू करें। अन्यथा गेटवे लॉग देखें।",
     "description": "Runtime interface message browser_control.plugin_store_detail"
   },
   "runtime_browser_control_reject": {
