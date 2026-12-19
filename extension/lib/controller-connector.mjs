@@ -265,7 +265,7 @@ export function createControllerConnector({
         throw pending;
       }
       if (route === CONTROLLER_ROUTES.plugin && payload?.error?.code === 'session_db_unavailable') {
-        throw new Error(`${CONTROLLER_PLUGIN_STORE_PREFIX} One possible cause: plugin 0.4.1 or older on Hermes 0.23.5 or later. Run hermes plugins list; if it shows 0.4.1, reinstall the plugin from the extension's repository and restart the gateway.`);
+        throw new Error(`${CONTROLLER_PLUGIN_STORE_PREFIX} One possible cause: plugin 0.4.1 or older on Hermes 0.23.5 or later. Run hermes plugins list; if it shows 0.4.1, run hermes plugins remove hermes-browser-extension first, then hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable, and restart the gateway.`);
       }
       const message = String(payload?.error?.message || payload?.detail || '').trim();
       throw new Error(message || `Controller registration failed (HTTP ${response.status}).`);

@@ -3,7 +3,7 @@ import { CONTROLLER_PLUGIN_STORE_PREFIX, CONTROLLER_SESSION_PENDING, CONTROLLER_
 import { isGatewayAuthRejection, isGatewayControlKeyUnconfigured, isMissingGatewayCredential } from './connection-modes.mjs';
 
 const SOCKET_REFUSED_DETAIL = "The Control connection closed before it opened (code 1006). One possible cause: Hermes refused the Control connection. Add this extension's origin to API_SERVER_CORS_ORIGINS in the Hermes .env and restart the gateway. Check the gateway logs before changing the setting. Settings > About & Diagnostics > Copy Diagnostics lists the origin.";
-const PLUGIN_STORE_DETAIL = "The Hermes plugin could not open this Hermes's session store, so Hermes Control cannot attach. One possible cause: plugin 0.4.1 or older, the copy the Hermes plugin catalog installs, on Hermes 0.23.5 or later. Run hermes plugins list on the Hermes machine; if it shows 0.4.1, reinstall the plugin from this extension's repository and restart the gateway. Otherwise check the gateway log.";
+const PLUGIN_STORE_DETAIL = "The Hermes plugin could not open this Hermes's session store, so Hermes Control cannot attach. One possible cause: plugin 0.4.1 or older, the copy the Hermes plugin catalog installs, on Hermes 0.23.5 or later. Run hermes plugins list on the Hermes machine; if it shows 0.4.1, remove the catalog copy with hermes plugins remove hermes-browser-extension, then install from this extension's repository with hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable, and restart the gateway. Otherwise check the gateway log.";
 const CONTROL_SCOPES = new Set(['this-tab', 'selected-tabs', 'task-set']);
 
 const ACTION_LABELS = Object.freeze({
