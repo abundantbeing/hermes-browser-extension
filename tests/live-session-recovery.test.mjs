@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { parseHTML } from 'linkedom';
-import { createToolCallGroup, updateToolCallGroup, mergeToolCallActivity, setToolCallGroupTime } from '../extension/lib/tool-call-group.mjs';
+import { createToolCallGroup, updateToolCallGroup, mergeToolCallActivity, refreshToolCallDurations, setToolCallGroupTime } from '../extension/lib/tool-call-group.mjs';
+import { messageReasoningBox, renderReasoningBox } from '../extension/lib/reply-activity.mjs';
 import { emptyTurnReasoning, formatTurnDuration, liveTurnStartedAt, reduceTurnReasoning, replyTextAfterCommentary, turnReasoningFromRestEvent } from '../extension/lib/turn-activity.mjs';
 import { bindDashboardReasoning, ensureSessionShowsReasoning } from '../extension/lib/turn-reasoning-socket.mjs';
 import { sessionIsLiveFromStatus } from '../extension/lib/live-session-attach.mjs';
@@ -22,7 +23,7 @@ test('a live updater restores accumulated text and tool activity after its DOM n
   const { document } = parseHTML('<html><body><div class=message-row><article id=old></article></div><div class=message-row><article id=new></article></div></body></html>');
   const painted = new Map();
   const tools = new Map();
-  const context = vm.createContext({resolveMessageResponseStyle,responsePresentationFromSettings,settings:{},emptyTurnReasoning,reduceTurnReasoning,formatTurnDuration,setToolCallGroupTime,getLocale:()=>"en",setInterval,clearInterval,
+  const context = vm.createContext({resolveMessageResponseStyle,responsePresentationFromSettings,settings:{},emptyTurnReasoning,reduceTurnReasoning,formatTurnDuration,setToolCallGroupTime,refreshToolCallDurations,renderReasoningBox,messageReasoningBox,currentPanelStyle:"classic",getLocale:()=>"en",setInterval,clearInterval,
     document, createToolCallGroup, updateToolCallGroup, mergeToolCallActivity, translateUiText: value => value, t: (_key, {count}) => `${count} tools`,
     renderThinkingIndicator: element => { element.textContent = 'Thinking'; },
     THINKING_PLACEHOLDER: 'Thinking',
@@ -60,7 +61,7 @@ test('disposing a live updater paints text that was still waiting for its frame'
   const painted = [];
   const frames = new Map();
   let nextFrame = 0;
-  const context = vm.createContext({resolveMessageResponseStyle,responsePresentationFromSettings,settings:{},emptyTurnReasoning,reduceTurnReasoning,formatTurnDuration,setToolCallGroupTime,getLocale:()=>"en",setInterval,clearInterval,
+  const context = vm.createContext({resolveMessageResponseStyle,responsePresentationFromSettings,settings:{},emptyTurnReasoning,reduceTurnReasoning,formatTurnDuration,setToolCallGroupTime,refreshToolCallDurations,renderReasoningBox,messageReasoningBox,currentPanelStyle:"classic",getLocale:()=>"en",setInterval,clearInterval,
     document, createToolCallGroup, updateToolCallGroup, mergeToolCallActivity, translateUiText: value => value, t: (_key, {count}) => `${count} tools`,
     renderThinkingIndicator: () => {},
     THINKING_PLACEHOLDER: 'Hermes is thinking...',
