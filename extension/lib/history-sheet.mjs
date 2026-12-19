@@ -1,13 +1,20 @@
 export const HISTORY_TABS = Object.freeze(['sessions', 'groups']);
 
-const ICONS = Object.freeze({
-  history: 'M8 0h10v2h-10zM6 2h2v2h-2zM18 2h2v2h-2zM0 4h2v2h-2zM4 4h2v2h-2zM20 4h2v2h-2zM0 6h4v2h-4zM12 6h2v2h-2zM22 6h2v2h-2zM0 8h6v2h-6zM12 8h2v2h-2zM22 8h2v2h-2zM12 10h2v2h-2zM22 10h2v2h-2zM0 12h2v2h-2zM12 12h6v2h-6zM22 12h2v2h-2zM0 14h2v2h-2zM22 14h2v2h-2zM2 16h2v2h-2zM20 16h2v2h-2zM4 18h2v2h-2zM18 18h2v2h-2zM6 20h12v2h-12z',
-  users: 'M4 2h4v2h-4zM16 2h4v2h-4zM2 4h2v2h-2zM8 4h2v2h-2zM14 4h2v2h-2zM20 4h2v2h-2zM2 6h2v2h-2zM8 6h2v2h-2zM14 6h2v2h-2zM20 6h2v2h-2zM4 8h4v2h-4zM16 8h4v2h-4zM4 12h6v2h-6zM14 12h6v2h-6zM2 14h2v2h-2zM10 14h4v2h-4zM20 14h2v2h-2zM0 16h2v2h-2zM10 16h4v2h-4zM22 16h2v2h-2zM0 18h2v2h-2zM10 18h4v2h-4zM22 18h2v2h-2zM0 20h2v2h-2zM10 20h4v2h-4zM22 20h2v2h-2z',
-  search: 'M6 2h8v2h-8zM4 4h2v2h-2zM14 4h2v2h-2zM2 6h2v2h-2zM16 6h2v2h-2zM2 8h2v2h-2zM16 8h2v2h-2zM2 10h2v2h-2zM16 10h2v2h-2zM2 12h2v2h-2zM16 12h2v2h-2zM4 14h2v2h-2zM14 14h2v2h-2zM6 16h8v2h-8zM16 16h2v2h-2zM16 18h4v2h-4zM18 20h4v2h-4z',
-  close: 'M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z',
-  plus: 'M13 11h7v2h-7v7h-2v-7H4v-2h7V4h2v7Z',
-  arrowRight: 'M4 11v2h16v-2zm12 2v2h2v-2zm-2 2v2h2v-2zm-2 2v2h2v-2zm4-6V9h2v2zM14 15V7h2v8zm-2 2V5h2v12z',
+const ICON_PATHS = Object.freeze({
+  history: ['M8 0h10v2h-10zM6 2h2v2h-2zM18 2h2v2h-2zM0 4h2v2h-2zM4 4h2v2h-2zM20 4h2v2h-2zM0 6h4v2h-4zM12 6h2v2h-2zM22 6h2v2h-2zM0 8h6v2h-6zM12 8h2v2h-2zM22 8h2v2h-2zM12 10h2v2h-2zM22 10h2v2h-2zM0 12h2v2h-2zM12 12h6v2h-6zM22 12h2v2h-2zM0 14h2v2h-2zM22 14h2v2h-2zM2 16h2v2h-2zM20 16h2v2h-2zM4 18h2v2h-2zM18 18h2v2h-2zM6 20h12v2h-12z'],
+  users: ['M4 2h4v2h-4zM16 2h4v2h-4zM2 4h2v2h-2zM8 4h2v2h-2zM14 4h2v2h-2zM20 4h2v2h-2zM2 6h2v2h-2zM8 6h2v2h-2zM14 6h2v2h-2zM20 6h2v2h-2zM4 8h4v2h-4zM16 8h4v2h-4zM4 12h6v2h-6zM14 12h6v2h-6zM2 14h2v2h-2zM10 14h4v2h-4zM20 14h2v2h-2zM0 16h2v2h-2zM10 16h4v2h-4zM22 16h2v2h-2zM0 18h2v2h-2zM10 18h4v2h-4zM22 18h2v2h-2zM0 20h2v2h-2zM10 20h4v2h-4zM22 20h2v2h-2z'],
+  search: ['M6 2h8v2h-8zM4 4h2v2h-2zM14 4h2v2h-2zM2 6h2v2h-2zM16 6h2v2h-2zM2 8h2v2h-2zM16 8h2v2h-2zM2 10h2v2h-2zM16 10h2v2h-2zM2 12h2v2h-2zM16 12h2v2h-2zM4 14h2v2h-2zM14 14h2v2h-2zM6 16h8v2h-8zM16 16h2v2h-2zM16 18h4v2h-4zM18 20h4v2h-4z'],
+  close: ['M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z'],
+  plus: ['M13 11h7v2h-7v7h-2v-7H4v-2h7V4h2v7Z'],
+  'arrow-right': ['M4 11v2h16v-2zm12 2v2h2v-2zm-2 2v2h2v-2zm-2 2v2h2v-2zm4-6V9h2v2z', 'M14 15V7h2v8zm-2 2V5h2v12z'],
 });
+
+function iconMarkup(name) {
+  const paths = ICON_PATHS[name].map((d) => `<path d="${d}"/>`).join('');
+  return `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="${name}">${paths}</svg>`;
+}
+
+export const HISTORY_SHEET_ICONS = Object.freeze(Object.fromEntries(Object.keys(ICON_PATHS).map((name) => [name, iconMarkup(name)])));
 
 const SOURCE_TAGS = Object.freeze({
   desktop: 'Desktop',
@@ -182,18 +189,10 @@ export function filterHistoryRooms(rooms = [], query = '', nameOf = (name) => na
   });
 }
 
-function svgIcon(doc, name, size = 16) {
-  const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('width', String(size));
-  svg.setAttribute('height', String(size));
-  svg.setAttribute('fill', 'currentColor');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('data-icon', name === 'arrowRight' ? 'arrow-right' : name);
-  const path = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
-  path.setAttribute('d', ICONS[name]);
-  svg.append(path);
-  return svg;
+function svgIcon(doc, name) {
+  const template = doc.createElement('template');
+  template.innerHTML = HISTORY_SHEET_ICONS[name];
+  return template.content.firstChild;
 }
 
 function h(doc, tag, attrs = {}, ...children) {
@@ -242,7 +241,7 @@ export function createHistorySheet({
       class: 'history-tab',
       'data-history-tab': name,
       onClick: () => setTab(name),
-    }, svgIcon(doc, icon, 14), label, count);
+    }, svgIcon(doc, icon), label, count);
     return { button, label, count };
   };
   const sessionsTab = tabButton('sessions', 'history');
@@ -258,7 +257,7 @@ export function createHistorySheet({
       h(doc, 'div', { class: 'history-title' }, eyebrow, who),
       closeButton),
     h(doc, 'div', { class: 'history-tabs', role: 'tablist' }, sessionsTab.button, groupsTab.button),
-    h(doc, 'label', { class: 'history-search' }, svgIcon(doc, 'search', 14), searchInput),
+    h(doc, 'label', { class: 'history-search' }, svgIcon(doc, 'search'), searchInput),
     list,
   );
 
@@ -309,7 +308,7 @@ export function createHistorySheet({
         h(doc, 'strong', { text: t('agent_menu.bot_chat') }),
         h(doc, 'span', { class: 'history-agent-tag', text: botChat.agentName })),
       h(doc, 'span', { class: 'history-bot-meta', text: age ? `${t('history.bot_chat_meta')} · ${age}` : t('history.bot_chat_meta') })),
-    h(doc, 'span', { class: 'history-bot-arrow' }, svgIcon(doc, 'arrowRight', 14)));
+    h(doc, 'span', { class: 'history-bot-arrow' }, svgIcon(doc, 'arrow-right')));
   }
 
   function emptyLine(key) {
@@ -380,7 +379,7 @@ export function createHistorySheet({
       class: 'history-new-group',
       'data-history-new-group': '',
       onClick: () => newGroup(),
-    }, h(doc, 'span', { class: 'history-new-group-plus' }, svgIcon(doc, 'plus', 14)), h(doc, 'span', { text: t('history.new_group') }))];
+    }, h(doc, 'span', { class: 'history-new-group-plus' }, svgIcon(doc, 'plus')), h(doc, 'span', { text: t('history.new_group') }))];
     for (const room of shown) nodes.push(roomRow(room));
     if (!shown.length) nodes.push(emptyLine(query ? 'history.no_match' : 'history.no_groups'));
     return { nodes, count: rooms.length };

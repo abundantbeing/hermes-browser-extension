@@ -20,17 +20,15 @@ export function chatContextFor({ room = null, projectChat = null, sessionId = ''
   return null;
 }
 
-function icon(doc, path) {
-  const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('width', '14');
-  svg.setAttribute('height', '14');
-  svg.setAttribute('fill', 'currentColor');
-  svg.setAttribute('aria-hidden', 'true');
-  const node = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
-  node.setAttribute('d', path);
-  svg.append(node);
-  return svg;
+export const CHAT_CONTEXT_ICONS = Object.freeze({
+  folder: `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="folder"><path d="${FOLDER_PATH}"/></svg>`,
+  chevron: `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-down"><path d="${CHEVRON_PATH}"/></svg>`,
+});
+
+function icon(doc, name) {
+  const template = doc.createElement('template');
+  template.innerHTML = CHAT_CONTEXT_ICONS[name];
+  return template.content.firstChild;
 }
 
 function span(doc, className, text) {
@@ -70,7 +68,7 @@ export function renderChatContextHeader(container, context, {
     const copy = span(doc, 'chat-context-copy');
     copy.append(span(doc, 'chat-context-name', context.name), span(doc, 'chat-context-meta', t('history.room_members', { count: context.members.length })));
     button.append(faces, copy, span(doc, 'chat-context-chevron'));
-    button.lastChild.append(icon(doc, CHEVRON_PATH));
+    button.lastChild.append(icon(doc, 'chevron'));
     const label = t('room_header.members', { name: context.name });
     button.setAttribute('aria-label', label);
     button.setAttribute('aria-haspopup', 'dialog');
@@ -80,7 +78,7 @@ export function renderChatContextHeader(container, context, {
     const copy = span(doc, 'chat-context-copy');
     copy.append(span(doc, 'chat-context-eyebrow', t('project_chip.eyebrow')), span(doc, 'chat-context-name', context.name));
     const glyph = span(doc, 'chat-context-folder');
-    glyph.append(icon(doc, FOLDER_PATH));
+    glyph.append(icon(doc, 'folder'));
     button.append(glyph, copy);
     const label = t('project_chip.open', { name: context.name });
     button.setAttribute('aria-label', label);
