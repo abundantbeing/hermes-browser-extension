@@ -610,6 +610,8 @@ export default Object.freeze({
   "video.failed": "Nie udało się utworzyć wideo",
   "video.failed_detail": "Hermes nie mógł utworzyć tego wideo.",
   "video.cannot_play": "Tego wideo nie można tu odtworzyć. Otwórz je w nowej karcie, aby je obejrzeć.",
+  "video.unknown": "Nie otrzymano wideo",
+  "video.unknown_detail": "Tura zakończyła się, zanim Hermes wysłał to wideo.",
   "items.count": {
     "one": "Pozycja {count}",
     "other": "Elementy {count}"

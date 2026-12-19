@@ -9315,6 +9315,14 @@
     "message": "Tổng hợp video Hermes",
     "description": "Runtime interface message video.synthesis"
   },
+  "runtime_video_unknown": {
+    "message": "Không nhận được video",
+    "description": "Runtime interface message video.unknown"
+  },
+  "runtime_video_unknown_detail": {
+    "message": "Lượt đã kết thúc trước khi Hermes gửi video này.",
+    "description": "Runtime interface message video.unknown_detail"
+  },
   "runtime_voice_browser_preview": {
     "message": "Chế độ giọng nói: Dự phòng giọng nói của trình duyệt\n\n{preview}",
     "description": "Runtime interface message voice.browser.preview"

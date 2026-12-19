@@ -9315,6 +9315,14 @@
     "message": "Sintesis video Hermes",
     "description": "Runtime interface message video.synthesis"
   },
+  "runtime_video_unknown": {
+    "message": "Tidak ada video yang kembali",
+    "description": "Runtime interface message video.unknown"
+  },
+  "runtime_video_unknown_detail": {
+    "message": "Giliran berakhir sebelum Hermes mengirim video ini.",
+    "description": "Runtime interface message video.unknown_detail"
+  },
   "runtime_voice_browser_preview": {
     "message": "Mode suara: Penggantian ucapan browser\n\n{preview}",
     "description": "Runtime interface message voice.browser.preview"

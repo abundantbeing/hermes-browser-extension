@@ -610,6 +610,8 @@ export default Object.freeze({
   "video.failed": "Videoen kunne ikke laves",
   "video.failed_detail": "Hermes kunne ikke lave denne video.",
   "video.cannot_play": "Videoen kan ikke afspilles her. Åbn den i en ny fane for at se den.",
+  "video.unknown": "Ingen video kom tilbage",
+  "video.unknown_detail": "Turen sluttede, før Hermes sendte denne video.",
   "items.count": {
     "one": "{count} element",
     "other": "{count} elementer"

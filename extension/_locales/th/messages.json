@@ -9315,6 +9315,14 @@
     "message": "การสังเคราะห์วิดีโอของ Hermes",
     "description": "Runtime interface message video.synthesis"
   },
+  "runtime_video_unknown": {
+    "message": "ไม่ได้รับวิดีโอกลับมา",
+    "description": "Runtime interface message video.unknown"
+  },
+  "runtime_video_unknown_detail": {
+    "message": "รอบนี้จบลงก่อนที่ Hermes จะส่งวิดีโอนี้",
+    "description": "Runtime interface message video.unknown_detail"
+  },
   "runtime_voice_browser_preview": {
     "message": "โหมดเสียง: ทางเลือกคำพูดของเบราว์เซอร์\n\n{preview}",
     "description": "Runtime interface message voice.browser.preview"

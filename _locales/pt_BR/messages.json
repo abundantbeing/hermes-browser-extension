@@ -9315,6 +9315,14 @@
     "message": "Síntese de vídeo do Hermes",
     "description": "Runtime interface message video.synthesis"
   },
+  "runtime_video_unknown": {
+    "message": "Nenhum vídeo voltou",
+    "description": "Runtime interface message video.unknown"
+  },
+  "runtime_video_unknown_detail": {
+    "message": "O turno terminou antes de o Hermes enviar este vídeo.",
+    "description": "Runtime interface message video.unknown_detail"
+  },
   "runtime_voice_browser_preview": {
     "message": "Modo de voz: alternativa de reconhecimento de fala do navegador\n\n{preview}",
     "description": "Runtime interface message voice.browser.preview"

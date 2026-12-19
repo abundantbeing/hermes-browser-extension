@@ -9315,6 +9315,14 @@
     "message": "Hermes videosyntese",
     "description": "Runtime interface message video.synthesis"
   },
+  "runtime_video_unknown": {
+    "message": "Ingen video kom tilbage",
+    "description": "Runtime interface message video.unknown"
+  },
+  "runtime_video_unknown_detail": {
+    "message": "Turen sluttede, før Hermes sendte denne video.",
+    "description": "Runtime interface message video.unknown_detail"
+  },
   "runtime_voice_browser_preview": {
     "message": "Stemmetilstand: Browser tale fallback\n\n{preview}",
     "description": "Runtime interface message voice.browser.preview"

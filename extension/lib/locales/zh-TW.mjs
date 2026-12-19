@@ -610,6 +610,8 @@ export default Object.freeze({
   "video.failed": "影片產生失敗",
   "video.failed_detail": "Hermes 無法產生這部影片。",
   "video.cannot_play": "這部影片無法在這裡播放。請在新分頁中開啟觀看。",
+  "video.unknown": "沒有收到影片",
+  "video.unknown_detail": "這一輪在 Hermes 傳送此影片之前就結束了。",
   "items.count": {
     "one": "{count} 個項目",
     "other": "{count} 個項目"

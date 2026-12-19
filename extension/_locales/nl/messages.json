@@ -9315,6 +9315,14 @@
     "message": "Hermes videosynthese",
     "description": "Runtime interface message video.synthesis"
   },
+  "runtime_video_unknown": {
+    "message": "Er kwam geen video terug",
+    "description": "Runtime interface message video.unknown"
+  },
+  "runtime_video_unknown_detail": {
+    "message": "De beurt eindigde voordat Hermes deze video stuurde.",
+    "description": "Runtime interface message video.unknown_detail"
+  },
   "runtime_voice_browser_preview": {
     "message": "Spraakmodus: terugval in browserspraak\n\n{preview}",
     "description": "Runtime interface message voice.browser.preview"

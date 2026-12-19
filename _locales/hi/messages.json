@@ -9315,6 +9315,14 @@
     "message": "Hermes वीडियो संश्लेषण",
     "description": "Runtime interface message video.synthesis"
   },
+  "runtime_video_unknown": {
+    "message": "कोई वीडियो वापस नहीं आया",
+    "description": "Runtime interface message video.unknown"
+  },
+  "runtime_video_unknown_detail": {
+    "message": "Hermes के यह वीडियो भेजने से पहले ही बारी खत्म हो गई।",
+    "description": "Runtime interface message video.unknown_detail"
+  },
   "runtime_voice_browser_preview": {
     "message": "वॉयस मोड: ब्राउज़र स्पीच फ़ॉलबैक\n\n{preview}",
     "description": "Runtime interface message voice.browser.preview"

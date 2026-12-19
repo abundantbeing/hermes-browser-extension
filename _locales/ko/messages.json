@@ -9315,6 +9315,14 @@
     "message": "Hermes 동영상 합성",
     "description": "Runtime interface message video.synthesis"
   },
+  "runtime_video_unknown": {
+    "message": "동영상이 돌아오지 않았습니다",
+    "description": "Runtime interface message video.unknown"
+  },
+  "runtime_video_unknown_detail": {
+    "message": "Hermes가 이 동영상을 보내기 전에 턴이 끝났습니다.",
+    "description": "Runtime interface message video.unknown_detail"
+  },
   "runtime_voice_browser_preview": {
     "message": "음성 모드: 브라우저 음성 폴백\n\n{preview}",
     "description": "Runtime interface message voice.browser.preview"

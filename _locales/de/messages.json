@@ -9315,6 +9315,14 @@
     "message": "Hermes Videosynthese",
     "description": "Runtime interface message video.synthesis"
   },
+  "runtime_video_unknown": {
+    "message": "Kein Video zurückgekommen",
+    "description": "Runtime interface message video.unknown"
+  },
+  "runtime_video_unknown_detail": {
+    "message": "Der Durchgang endete, bevor Hermes dieses Video gesendet hat.",
+    "description": "Runtime interface message video.unknown_detail"
+  },
   "runtime_voice_browser_preview": {
     "message": "Sprachmodus: Browser-Sprach-Fallback\n\n{preview}",
     "description": "Runtime interface message voice.browser.preview"

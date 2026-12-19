@@ -9315,6 +9315,14 @@
     "message": "Hermes video sentezi",
     "description": "Runtime interface message video.synthesis"
   },
+  "runtime_video_unknown": {
+    "message": "Video gelmedi",
+    "description": "Runtime interface message video.unknown"
+  },
+  "runtime_video_unknown_detail": {
+    "message": "Tur, Hermes bu videoyu göndermeden bitti.",
+    "description": "Runtime interface message video.unknown_detail"
+  },
   "runtime_voice_browser_preview": {
     "message": "Ses modu: Browser konuşma geri dönüşü\n\n{preview}",
     "description": "Runtime interface message voice.browser.preview"

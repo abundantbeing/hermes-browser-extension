@@ -610,6 +610,8 @@ export default Object.freeze({
   "video.failed": "वीडियो नहीं बन सका",
   "video.failed_detail": "Hermes यह वीडियो नहीं बना सका।",
   "video.cannot_play": "यह वीडियो यहाँ नहीं चल सकता। देखने के लिए इसे नए टैब में खोलें।",
+  "video.unknown": "कोई वीडियो वापस नहीं आया",
+  "video.unknown_detail": "Hermes के यह वीडियो भेजने से पहले ही बारी खत्म हो गई।",
   "items.count": {
     "one": "{count} आइटम",
     "other": "{count} आइटम"

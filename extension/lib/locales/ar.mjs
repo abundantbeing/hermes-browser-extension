@@ -610,6 +610,8 @@ export default Object.freeze({
   "video.failed": "فشل إنشاء الفيديو",
   "video.failed_detail": "تعذّر على Hermes إنشاء هذا الفيديو.",
   "video.cannot_play": "لا يمكن تشغيل هذا الفيديو هنا. افتحه في علامة تبويب جديدة لمشاهدته.",
+  "video.unknown": "لم يصل أي فيديو",
+  "video.unknown_detail": "انتهى الدور قبل أن يرسل Hermes هذا الفيديو.",
   "items.count": {
     "one": "{count} عنصر",
     "other": "{count} عناصر"

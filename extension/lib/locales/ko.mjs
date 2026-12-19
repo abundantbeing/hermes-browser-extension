@@ -610,6 +610,8 @@ export default Object.freeze({
   "video.failed": "동영상을 생성하지 못했습니다",
   "video.failed_detail": "Hermes가 이 동영상을 만들지 못했습니다.",
   "video.cannot_play": "이 동영상은 여기에서 재생할 수 없습니다. 새 탭에서 열어 시청하세요.",
+  "video.unknown": "동영상이 돌아오지 않았습니다",
+  "video.unknown_detail": "Hermes가 이 동영상을 보내기 전에 턴이 끝났습니다.",
   "items.count": {
     "one": "{count} 항목",
     "other": "{count} 항목"

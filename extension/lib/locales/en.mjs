@@ -588,6 +588,8 @@ export default Object.freeze({
   "video.failed": "Video generation failed",
   "video.failed_detail": "Hermes could not make this video.",
   "video.cannot_play": "This video cannot play here. Open it in a new tab to watch it.",
+  "video.unknown": "No video came back",
+  "video.unknown_detail": "The turn ended before Hermes sent this video.",
   "items.count": Object.freeze({
     "one": "{count} item",
     "other": "{count} items",

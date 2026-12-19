@@ -610,6 +610,8 @@ export default Object.freeze({
   "video.failed": "Не удалось создать видео",
   "video.failed_detail": "Hermes не смог создать это видео.",
   "video.cannot_play": "Это видео нельзя воспроизвести здесь. Откройте его в новой вкладке, чтобы посмотреть.",
+  "video.unknown": "Видео не пришло",
+  "video.unknown_detail": "Ход завершился до того, как Hermes отправил это видео.",
   "items.count": {
     "one": "{count} элемент",
     "other": "{count} элементов"

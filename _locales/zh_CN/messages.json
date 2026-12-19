@@ -9315,6 +9315,14 @@
     "message": "Hermes 视频合成",
     "description": "Runtime interface message video.synthesis"
   },
+  "runtime_video_unknown": {
+    "message": "没有收到视频",
+    "description": "Runtime interface message video.unknown"
+  },
+  "runtime_video_unknown_detail": {
+    "message": "这一轮在 Hermes 发送此视频之前就结束了。",
+    "description": "Runtime interface message video.unknown_detail"
+  },
   "runtime_voice_browser_preview": {
     "message": "语音模式：浏览器语音识别后备方案\n\n{preview}",
     "description": "Runtime interface message voice.browser.preview"

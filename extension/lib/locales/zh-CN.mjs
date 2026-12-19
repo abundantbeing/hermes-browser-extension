@@ -587,6 +587,8 @@ export default Object.freeze({
   "video.failed": "视频生成失败",
   "video.failed_detail": "Hermes 无法生成此视频。",
   "video.cannot_play": "此视频无法在这里播放。请在新标签页中打开观看。",
+  "video.unknown": "没有收到视频",
+  "video.unknown_detail": "这一轮在 Hermes 发送此视频之前就结束了。",
   "items.count": Object.freeze({
     "other": "{count} 项",
   }),

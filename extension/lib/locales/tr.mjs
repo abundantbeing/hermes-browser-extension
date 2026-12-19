@@ -610,6 +610,8 @@ export default Object.freeze({
   "video.failed": "Video oluşturulamadı",
   "video.failed_detail": "Hermes bu videoyu oluşturamadı.",
   "video.cannot_play": "Bu video burada oynatılamıyor. İzlemek için yeni bir sekmede açın.",
+  "video.unknown": "Video gelmedi",
+  "video.unknown_detail": "Tur, Hermes bu videoyu göndermeden bitti.",
   "items.count": {
     "one": "{count} öğe",
     "other": "{count} öğe"

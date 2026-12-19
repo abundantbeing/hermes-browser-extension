@@ -9315,6 +9315,14 @@
     "message": "تركيب فيديو Hermes",
     "description": "Runtime interface message video.synthesis"
   },
+  "runtime_video_unknown": {
+    "message": "لم يصل أي فيديو",
+    "description": "Runtime interface message video.unknown"
+  },
+  "runtime_video_unknown_detail": {
+    "message": "انتهى الدور قبل أن يرسل Hermes هذا الفيديو.",
+    "description": "Runtime interface message video.unknown_detail"
+  },
   "runtime_voice_browser_preview": {
     "message": "وضع الصوت: احتياطي كلام المتصفح\n\n{preview}",
     "description": "Runtime interface message voice.browser.preview"

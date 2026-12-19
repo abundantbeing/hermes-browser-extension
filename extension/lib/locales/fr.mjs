@@ -610,6 +610,8 @@ export default Object.freeze({
   "video.failed": "Échec de la génération de la vidéo",
   "video.failed_detail": "Hermes n’a pas pu créer cette vidéo.",
   "video.cannot_play": "Cette vidéo ne peut pas être lue ici. Ouvrez-la dans un nouvel onglet pour la regarder.",
+  "video.unknown": "Aucune vidéo reçue",
+  "video.unknown_detail": "Le tour s’est terminé avant que Hermes n’envoie cette vidéo.",
   "items.count": {
     "one": "{count} élément",
     "other": "{count} éléments"
