@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { parseHTML } from 'linkedom';
 import { artifactActionPlan } from '../extension/lib/artifact-actions.mjs';
-import { currentTurnRows, finishedVideosByReply, videoAspectClass, videoFileName, videoGenerationOutcome, videoReferencesInText, videoSourceKey } from '../extension/lib/video-generation.mjs';
+import { currentTurnRows, finishedVideosByReply, videoAspectClass, videoFileName, videoGenerationOutcome, videoReferencesInText, sameVideoSource } from '../extension/lib/video-generation.mjs';
 
 const source = await readFile(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
 
@@ -35,7 +35,7 @@ function harness({ localUrl = 'blob:panel/local-1', remoteUrl = 'blob:panel/remo
     videoGenerationOutcome,
     videoReferencesInText,
     finishedVideosByReply,
-    videoSourceKey,
+    sameVideoSource,
     imageVisualSeed: (activity) => `seed-${activity.activityId || 'none'}`,
     diffusionVariantForSeed: () => ({ seed: 1, profile: 'test', scan: {} }),
     configureImageVhsLayer: () => {},

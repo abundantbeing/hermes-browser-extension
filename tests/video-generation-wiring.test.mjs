@@ -87,6 +87,6 @@ test('after a REST turn the stored rows fill a video card that waited for its re
   await context.run({ sessionId: 'chat-2', reply: { content: 'Here it is.' }, node: { id: 'gone', isConnected: true } });
   assert.deepEqual(expired, ['bubble'], 'a reply the person left is left to its grace time');
   const call = sidepanel.slice(sidepanel.indexOf('const turnReasoning = streamView.reasoningText;'));
-  assert.match(call, /if \(!dashboardTransport && \(!turnReasoning \|\| hasAwaitingVideoCards\(streamView\.node\)\)\) \{\s*void showStoredTurnReasoning\(\{[^}]*replyText: finalAnswer, earlierReply \}\);/);
-  assert.match(call, /void fillAwaitingVideoCardsFromDashboard\(\{[^}]*replyText: finalAnswer, earlierReply \}\);/);
+  assert.match(call, /if \(!dashboardTransport && \(!turnReasoning \|\| hasAwaitingVideoCards\(streamView\.node\)\)\) \{\s*void showStoredTurnReasoning\(\{[^}]*replyText: finalAnswerForStorage, earlierReply \}\);/);
+  assert.match(call, /void fillAwaitingVideoCardsFromDashboard\(\{[^}]*replyText: finalAnswerForStorage, earlierReply \}\);/);
 });

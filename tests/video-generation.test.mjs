@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { currentTurnRows, fetchRemoteVideoObjectUrl, finishedVideosByReply, isFinishedVideoStatus, isVideoGenerationTool, videoAspectClass, videoFileName, videoGenerationOutcome, videoReferencesInText, videoSourceKey } from '../extension/lib/video-generation.mjs';
+import { currentTurnRows, fetchRemoteVideoObjectUrl, finishedVideosByReply, isFinishedVideoStatus, isVideoGenerationTool, videoAspectClass, videoFileName, videoGenerationOutcome, videoReferencesInText, videoSourceKey, sameVideoSource } from '../extension/lib/video-generation.mjs';
 
 test('video_generate and the xAI edit and extend tools count as video generations', () => {
   assert.equal(isVideoGenerationTool('video_generate'), true);
@@ -112,22 +112,40 @@ test('a reply names its videos by MEDIA tag, web address or file path', () => {
   assert.deepEqual(videoReferencesInText('no video here'), []);
 });
 
-test('one video written different ways gives one source key, and different videos stay apart', () => {
-  const key = videoSourceKey('/home/example/videos/atlas clip.mp4');
-  assert.equal(videoSourceKey('~/videos/atlas clip.mp4'), key);
-  assert.equal(videoSourceKey('file:///home/example/videos/atlas%20clip.mp4'), key);
-  assert.equal(videoSourceKey('/home/example/videos/atlas%20clip.mp4'), key);
-  assert.equal(videoSourceKey('/Users/example/videos/atlas clip.mp4'), key);
-  assert.notEqual(videoSourceKey('/home/example/videos/Atlas clip.mp4'), key);
-  assert.notEqual(videoSourceKey('/srv/videos/atlas clip.mp4'), key);
-  const windows = videoSourceKey('C:\\Users\\Example\\Videos\\Atlas.mp4');
-  assert.equal(videoSourceKey('c:/users/example/videos/atlas.mp4'), windows);
-  assert.equal(videoSourceKey('file:///C:/Users/Example/Videos/Atlas.mp4'), windows);
-  assert.equal(videoSourceKey('~\\Videos\\ATLAS.mp4'), windows);
-  const remote = videoSourceKey('https://cdn.example.test/clips/atlas%20one.mp4?sig=1');
-  assert.equal(videoSourceKey('HTTPS://CDN.Example.test/clips/atlas one.mp4?sig=1'), remote);
-  assert.notEqual(videoSourceKey('https://cdn.example.test/Clips/atlas one.mp4?sig=1'), remote);
-  assert.equal(videoSourceKey('/home/example/videos/100%.mp4'), '~/videos/100%.mp4');
+test('one video written different ways is one source, and different videos stay apart', () => {
+  const path = '/home/example/videos/atlas clip.mp4';
+  assert.ok(sameVideoSource(path, '~/videos/atlas clip.mp4'));
+  assert.ok(sameVideoSource('~/videos/atlas clip.mp4', path));
+  assert.ok(sameVideoSource(path, 'file:///home/example/videos/atlas%20clip.mp4'));
+  assert.ok(sameVideoSource(path, '/home/example/videos/atlas%20clip.mp4'));
+  assert.ok(sameVideoSource('/Users/example/videos/atlas clip.mp4', '~/videos/atlas clip.mp4'));
+  assert.ok(!sameVideoSource(path, '/home/example/videos/Atlas clip.mp4'));
+  assert.ok(!sameVideoSource(path, '/srv/videos/atlas clip.mp4'));
+  assert.ok(sameVideoSource('C:\\Users\\Example\\Videos\\Atlas.mp4', 'c:/users/example/videos/atlas.mp4'));
+  assert.ok(sameVideoSource('C:\\Users\\Example\\Videos\\Atlas.mp4', 'file:///C:/Users/Example/Videos/Atlas.mp4'));
+  assert.ok(sameVideoSource('C:\\Users\\Example\\Videos\\Atlas.mp4', '~\\Videos\\ATLAS.mp4'));
+  assert.ok(sameVideoSource('https://cdn.example.test/clips/atlas%20one.mp4?sig=1', 'HTTPS://CDN.Example.test/clips/atlas one.mp4?sig=1'));
+  assert.ok(!sameVideoSource('https://cdn.example.test/clips/atlas one.mp4?sig=1', 'https://cdn.example.test/Clips/atlas one.mp4?sig=1'));
+  assert.equal(videoSourceKey('/home/example/videos/100%.mp4'), '/home/example/videos/100%.mp4');
+});
+
+test('two people\'s home folders and an encoded slash stay different sources', () => {
+  assert.ok(!sameVideoSource('/home/alice/a.mp4', '/home/bob/a.mp4'));
+  assert.ok(!sameVideoSource('/Users/alice/a.mp4', '/home/alice/a.mp4'));
+  assert.ok(!sameVideoSource('C:\\Users\\alice\\a.mp4', 'C:\\Users\\bob\\a.mp4'));
+  assert.ok(!sameVideoSource('/home/example/a%2Fb.mp4', '/home/example/a/b.mp4'));
+  assert.ok(sameVideoSource('/home/example/a%2Fb.mp4', '/home/example/a%2fb.mp4'));
+});
+
+test('a turn whose stored reply carries recovered image links is found only by the stored text', () => {
+  const said = 'Here is the clip.';
+  const stored = `${said}\n\n![frame](/home/example/frame.png)`;
+  const rows = [
+    { role: 'user', content: 'make a clip' },
+    { role: 'assistant', content: stored },
+  ];
+  assert.equal(currentTurnRows(rows, { reply: said }), null);
+  assert.deepEqual(currentTurnRows(rows, { reply: stored }), rows);
 });
 
 test('a video file name comes from its path or address', () => {
