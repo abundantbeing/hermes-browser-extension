@@ -204,7 +204,7 @@ hermes gateway restart
 hermes plugins list
 ```
 
-`hermes plugins list` should show `hermes-browser-extension` at 0.4.2 or later. The catalog name (`hermes plugins install hermes-browser-extension --enable`) installs the commit the Hermes catalog pinned, which through Hermes 1.0.7 is plugin 0.4.1: it loads on Hermes 0.23.5 and newer, but Hermes Control cannot attach, and the panel says the plugin could not open the session store. If you already have that copy, replace it:
+`hermes plugins list` should show `hermes-browser-extension` at 0.4.2 or later. The catalog name (`hermes plugins install hermes-browser-extension --enable`) installs the commit the Hermes catalog pinned, which through Hermes 1.0.8 is plugin 0.4.1: it loads on Hermes 0.23.5 and newer, but Hermes Control cannot attach, and the panel says the plugin could not open the session store. If you already have that copy, replace it:
 
 ```bash
 hermes plugins remove hermes-browser-extension

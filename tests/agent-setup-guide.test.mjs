@@ -198,7 +198,7 @@ test('the guide installs the plugin from the repository and checks its version, 
   assert.ok(step.includes(`hermes plugins install ${REPO_INSTALL} --enable`));
   assert.ok(step.includes(`hermes -p <profile> plugins install ${REPO_INSTALL} --enable`));
   assert.match(step, /0\.4\.2 or later/);
-  assert.match(step, /0\.4\.1 through Hermes 1\.0\.7/);
+  assert.match(step, /0\.4\.1 through Hermes 1\.0\.8/);
   assert.doesNotMatch(step, /^hermes plugins install hermes-browser-extension --enable$/m, 'no catalog install as a command line');
   const floor = /^requires_hermes: ">=(\d+\.\d+)"$/m.exec(pluginManifest)?.[1];
   assert.equal(floor, '0.22');

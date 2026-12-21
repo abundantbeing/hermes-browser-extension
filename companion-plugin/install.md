@@ -31,8 +31,9 @@ through a few tools. The plugin version is the `version` in `plugin.yaml`.
 - Hermes Agent 0.22 or newer (`requires_hermes: ">=0.22"`): plugin manifest v2,
   the `pre_llm_call`, `pre_tool_call` and `post_tool_call` hooks and
   `register_platform_handler("api_server", ...)`. Every Hermes interface it uses
-  was checked against Hermes 1.0.7 and `main` of December 18, 2026, and nothing it
-  relies on changed from 1.0.6; the tests simulate gateways from 0.22.5 to `main`.
+  was checked against Hermes 1.0.8, by running this plugin on a 1.0.8 gateway, and
+  nothing it relies on changed from 1.0.6; the tests simulate gateways from 0.22.5 to
+  1.0.8.
 - The Hermes API server on for the profile: `API_SERVER_KEY` set, 16 or more
   characters, which is what turns it on. Hermes refuses a shorter key even on
   loopback, and a named profile needs its own key.
@@ -72,7 +73,7 @@ The catalog copy is the commit the Hermes catalog pinned, and `hermes plugins in
 hermes-browser-extension` shows its version. On Hermes 0.23.5 and newer a catalog copy
 older than 0.4.2 loads, but Hermes Control cannot attach: registration answers 503
 `session_db_unavailable`, because that copy cannot find the gateway's session store.
-Through Hermes 1.0.7 the catalog still pins 0.4.1, so install from the repository URL
+Through Hermes 1.0.8 the catalog still pins 0.4.1, so install from the repository URL
 for Hermes Control.
 Hermes 0.22.x has no plugin catalog, so the bare name is refused there ("not in the
 Hermes plugin catalog"); use the repository URL.

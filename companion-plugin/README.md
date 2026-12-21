@@ -66,7 +66,7 @@ hermes plugins list
 Both commands install the same plugin. The catalog name installs the commit the
 Hermes plugin catalog pinned (`hermes plugins info hermes-browser-extension` shows its
 version), which can lag a release; a catalog copy older than 0.4.2 cannot attach Hermes
-Control on Hermes 0.23.5 and newer. Through Hermes 1.0.7 the catalog still pins 0.4.1,
+Control on Hermes 0.23.5 and newer. Through Hermes 1.0.8 the catalog still pins 0.4.1,
 so use the repository URL for Hermes Control. The repository URL installs the newest commit, and
 is the only form Hermes 0.22.x accepts.
 

@@ -288,7 +288,7 @@ hermes -p <profile> plugins install https://github.com/abundantbeing/hermes-brow
 hermes gateway restart
 ```
 
-The catalog name, `hermes plugins install hermes-browser-extension --enable`, installs the version pinned in the Hermes plugin catalog (`hermes plugins info hermes-browser-extension` shows it). Through Hermes 1.0.7 that is 0.4.1, and Hermes Control cannot attach with it on Hermes 0.23.5 and newer: registration answers 503 `session_db_unavailable`, and the panel says the plugin could not open the session store. Hermes 0.22.x has no plugin catalog. Hermes refuses `--force` over a catalog copy (*is pinned*), so to replace one, remove it first:
+The catalog name, `hermes plugins install hermes-browser-extension --enable`, installs the version pinned in the Hermes plugin catalog (`hermes plugins info hermes-browser-extension` shows it). Through Hermes 1.0.8 that is 0.4.1, and Hermes Control cannot attach with it on Hermes 0.23.5 and newer: registration answers 503 `session_db_unavailable`, and the panel says the plugin could not open the session store. Hermes 0.22.x has no plugin catalog. Hermes refuses `--force` over a catalog copy (*is pinned*), so to replace one, remove it first:
 
 ```bash
 hermes plugins remove hermes-browser-extension

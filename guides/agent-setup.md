@@ -31,8 +31,8 @@ hermes gateway status
 | --- | --- | --- |
 | Older than 0.22 | Update Hermes first (`hermes update`). | Update Hermes first. |
 | 0.22.x | Works. | Built into Hermes 0.22.5 and earlier. The plugin adds the browser-context tools; install it from the repository URL, because 0.22.x has no plugin catalog. |
-| 0.23.x and 1.0.x, up to 1.0.7 | Works. | Needs the plugin, installed from the repository URL: the Hermes plugin catalog still pins plugin 0.4.1, which cannot attach Hermes Control on Hermes 0.23.5 and later. |
-| Newer than 1.0.7 | Works. | Needs the plugin. Use the repository URL unless `hermes plugins info hermes-browser-extension` shows a catalog version of 0.4.2 or later. |
+| 0.23.x and 1.0.x, up to 1.0.8 | Works. | Needs the plugin, installed from the repository URL: the Hermes plugin catalog still pins plugin 0.4.1, which cannot attach Hermes Control on Hermes 0.23.5 and later. |
+| Newer than 1.0.8 | Works. | Needs the plugin. Use the repository URL unless `hermes plugins info hermes-browser-extension` shows a catalog version of 0.4.2 or later. |
 
 For Hermes Cloud, skip to the [connection guide's Hermes Cloud section](./connection-guide.md#hermes-cloud). It needs no key and no Hermes-side change.
 
@@ -176,7 +176,7 @@ hermes plugins list
 ```
 
 - Hermes runs its own security scan on install. If it asks whether to continue, show the person what it flagged and let them decide.
-- `hermes plugins list` must show `hermes-browser-extension` at 0.4.2 or later. If a catalog copy is already installed (`hermes plugins install hermes-browser-extension` installs the catalog's pin, 0.4.1 through Hermes 1.0.7), remove it first: `hermes plugins remove hermes-browser-extension`, then the repository install. `hermes plugins install … --force` is refused over a catalog copy ("is pinned").
+- `hermes plugins list` must show `hermes-browser-extension` at 0.4.2 or later. If a catalog copy is already installed (`hermes plugins install hermes-browser-extension` installs the catalog's pin, 0.4.1 through Hermes 1.0.8), remove it first: `hermes plugins remove hermes-browser-extension`, then the repository install. `hermes plugins install … --force` is refused over a catalog copy ("is pinned").
 - Use `--profile <profile>` (or `-p <profile>` before `plugins`) for a named profile.
 
 Check that the gateway loaded it, without printing the key:
