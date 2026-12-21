@@ -22241,8 +22241,8 @@ async function commitFetchedSessionMessages(result, { sessionId, requestId = nul
   const paintedCount = messages.length;
   const paintedMedia = hydratedMediaCount();
   renderMessagesFromStorage();
-  renderContextWindow();
   void noteLongSharedSessionIfDue();
+  renderContextWindow();
   if (!mediaInTime) {
     void mediaRead.then(() => {
       if (!scopeRevision.isCurrent(scopeRevisionId)) return;
