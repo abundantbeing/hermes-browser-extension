@@ -127,6 +127,7 @@ test('the face carries a small square online dot: green only when Hermes answers
   }
   assert.equal(colors.online, 'rgb(58, 208, 107)');
   assert.notEqual(colors.offline, colors.online);
+  assert.equal(colors.offline, 'rgb(139, 144, 153)', 'a neutral grey that does not take the theme tint');
   assert.equal(colors.unknown, colors.offline, 'offline and unknown share the neutral grey');
   assert.notEqual(style('#agentPresenceDot').borderRadius, '50%', 'a square pixel, not a round badge');
   assert.equal(`${style('#agentPresenceDot').width} ${style('#agentPresenceDot').height}`, '8px 8px');
