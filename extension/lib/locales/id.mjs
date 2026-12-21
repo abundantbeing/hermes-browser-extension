@@ -278,6 +278,8 @@ export default Object.freeze({
   "history.no_sessions": "Belum ada sesi.",
   "history.no_groups": "Belum ada obrolan grup.",
   "history.no_match": "Tidak ada yang cocok dengan pencarian ini.",
+  "history.tab_bots": "Chat bot",
+  "history.row_options": "Opsi untuk {title}",
   "room_header.members": "Agen di {name}",
   "project_chip.eyebrow": "Proyek",
   "project_chip.open": "Buka proyek {name}",

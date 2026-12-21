@@ -3383,9 +3383,17 @@
     "message": "{count} 个智能体",
     "description": "Runtime interface message history.room_members"
   },
+  "runtime_history_row_options": {
+    "message": "{title} 的选项",
+    "description": "Runtime interface message history.row_options"
+  },
   "runtime_history_search_groups": {
     "message": "搜索群聊和智能体",
     "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_tab_bots": {
+    "message": "机器人聊天",
+    "description": "Runtime interface message history.tab_bots"
   },
   "runtime_history_tab_groups": {
     "message": "群聊",

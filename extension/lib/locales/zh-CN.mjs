@@ -278,6 +278,8 @@ export default Object.freeze({
   "history.no_sessions": "还没有会话。",
   "history.no_groups": "还没有群聊。",
   "history.no_match": "没有与此搜索匹配的内容。",
+  "history.tab_bots": "机器人聊天",
+  "history.row_options": "{title} 的选项",
   "room_header.members": "{name} 中的智能体",
   "project_chip.eyebrow": "项目",
   "project_chip.open": "打开项目 {name}",

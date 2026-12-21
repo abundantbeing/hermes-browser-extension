@@ -3383,9 +3383,17 @@
     "message": "{count} एजेंट",
     "description": "Runtime interface message history.room_members"
   },
+  "runtime_history_row_options": {
+    "message": "{title} के विकल्प",
+    "description": "Runtime interface message history.row_options"
+  },
   "runtime_history_search_groups": {
     "message": "समूह चैट और एजेंट खोजें",
     "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_tab_bots": {
+    "message": "बॉट चैट",
+    "description": "Runtime interface message history.tab_bots"
   },
   "runtime_history_tab_groups": {
     "message": "समूह चैट",

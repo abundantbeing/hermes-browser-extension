@@ -278,6 +278,8 @@ export default Object.freeze({
   "history.no_sessions": "Nog geen sessies.",
   "history.no_groups": "Nog geen groepschats.",
   "history.no_match": "Niets komt overeen met deze zoekopdracht.",
+  "history.tab_bots": "Botchats",
+  "history.row_options": "Opties voor {title}",
   "room_header.members": "Agenten in {name}",
   "project_chip.eyebrow": "Project",
   "project_chip.open": "Project {name} openen",

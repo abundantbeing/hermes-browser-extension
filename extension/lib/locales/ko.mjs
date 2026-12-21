@@ -278,6 +278,8 @@ export default Object.freeze({
   "history.no_sessions": "아직 세션이 없습니다.",
   "history.no_groups": "아직 그룹 채팅이 없습니다.",
   "history.no_match": "검색과 일치하는 항목이 없습니다.",
+  "history.tab_bots": "봇 채팅",
+  "history.row_options": "{title} 옵션",
   "room_header.members": "{name}의 에이전트",
   "project_chip.eyebrow": "프로젝트",
   "project_chip.open": "{name} 프로젝트 열기",

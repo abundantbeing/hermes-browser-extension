@@ -282,6 +282,8 @@ export default Object.freeze({
   "history.no_sessions": "Nie ma jeszcze sesji.",
   "history.no_groups": "Nie ma jeszcze czatów grupowych.",
   "history.no_match": "Nic nie pasuje do tego wyszukiwania.",
+  "history.tab_bots": "Czaty botów",
+  "history.row_options": "Opcje dla {title}",
   "room_header.members": "Agenci w {name}",
   "project_chip.eyebrow": "Projekt",
   "project_chip.open": "Otwórz projekt {name}",

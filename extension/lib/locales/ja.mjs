@@ -278,6 +278,8 @@ export default Object.freeze({
   "history.no_sessions": "まだセッションはありません。",
   "history.no_groups": "まだグループチャットはありません。",
   "history.no_match": "この検索に一致するものはありません。",
+  "history.tab_bots": "ボットチャット",
+  "history.row_options": "{title} のオプション",
   "room_header.members": "{name} のエージェント",
   "project_chip.eyebrow": "プロジェクト",
   "project_chip.open": "プロジェクト {name} を開く",

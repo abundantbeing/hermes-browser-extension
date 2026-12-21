@@ -278,6 +278,8 @@ export default Object.freeze({
   "history.no_sessions": "還沒有工作階段。",
   "history.no_groups": "還沒有群組聊天。",
   "history.no_match": "沒有符合此搜尋的內容。",
+  "history.tab_bots": "機器人聊天",
+  "history.row_options": "{title} 的選項",
   "room_header.members": "{name} 中的代理",
   "project_chip.eyebrow": "專案",
   "project_chip.open": "開啟專案 {name}",

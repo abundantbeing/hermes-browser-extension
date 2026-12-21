@@ -3383,9 +3383,17 @@
     "message": "{count} agents",
     "description": "Runtime interface message history.room_members"
   },
+  "runtime_history_row_options": {
+    "message": "Options for {title}",
+    "description": "Runtime interface message history.row_options"
+  },
   "runtime_history_search_groups": {
     "message": "Search group chats and agents",
     "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_tab_bots": {
+    "message": "Bot chats",
+    "description": "Runtime interface message history.tab_bots"
   },
   "runtime_history_tab_groups": {
     "message": "Group chats",

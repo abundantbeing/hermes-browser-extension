@@ -3383,9 +3383,17 @@
     "message": "{count} ajan",
     "description": "Runtime interface message history.room_members"
   },
+  "runtime_history_row_options": {
+    "message": "{title} seçenekleri",
+    "description": "Runtime interface message history.row_options"
+  },
   "runtime_history_search_groups": {
     "message": "Grup sohbetlerinde ve ajanlarda ara",
     "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_tab_bots": {
+    "message": "Bot sohbetleri",
+    "description": "Runtime interface message history.tab_bots"
   },
   "runtime_history_tab_groups": {
     "message": "Grup sohbetleri",

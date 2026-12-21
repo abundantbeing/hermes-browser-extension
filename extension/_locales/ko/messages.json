@@ -3383,9 +3383,17 @@
     "message": "에이전트 {count}명",
     "description": "Runtime interface message history.room_members"
   },
+  "runtime_history_row_options": {
+    "message": "{title} 옵션",
+    "description": "Runtime interface message history.row_options"
+  },
   "runtime_history_search_groups": {
     "message": "그룹 채팅과 에이전트 검색",
     "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_tab_bots": {
+    "message": "봇 채팅",
+    "description": "Runtime interface message history.tab_bots"
   },
   "runtime_history_tab_groups": {
     "message": "그룹 채팅",

@@ -3383,9 +3383,17 @@
     "message": "{count} tác tử",
     "description": "Runtime interface message history.room_members"
   },
+  "runtime_history_row_options": {
+    "message": "Tùy chọn cho {title}",
+    "description": "Runtime interface message history.row_options"
+  },
   "runtime_history_search_groups": {
     "message": "Tìm trò chuyện nhóm và tác tử",
     "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_tab_bots": {
+    "message": "Trò chuyện với bot",
+    "description": "Runtime interface message history.tab_bots"
   },
   "runtime_history_tab_groups": {
     "message": "Trò chuyện nhóm",

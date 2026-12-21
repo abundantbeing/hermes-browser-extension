@@ -278,6 +278,8 @@ export default Object.freeze({
   "history.no_sessions": "Ingen sessioner endnu.",
   "history.no_groups": "Ingen gruppechats endnu.",
   "history.no_match": "Intet matcher denne søgning.",
+  "history.tab_bots": "Botchats",
+  "history.row_options": "Indstillinger for {title}",
   "room_header.members": "Agenter i {name}",
   "project_chip.eyebrow": "Projekt",
   "project_chip.open": "Åbn projektet {name}",

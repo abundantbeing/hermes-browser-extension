@@ -278,6 +278,8 @@ export default Object.freeze({
   "history.no_sessions": "अभी कोई सत्र नहीं।",
   "history.no_groups": "अभी कोई समूह चैट नहीं।",
   "history.no_match": "इस खोज से कुछ मेल नहीं खाता।",
+  "history.tab_bots": "बॉट चैट",
+  "history.row_options": "{title} के विकल्प",
   "room_header.members": "{name} में एजेंट",
   "project_chip.eyebrow": "प्रोजेक्ट",
   "project_chip.open": "प्रोजेक्ट {name} खोलें",

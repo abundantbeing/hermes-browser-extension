@@ -278,6 +278,8 @@ export default Object.freeze({
   "history.no_sessions": "ยังไม่มีเซสชัน",
   "history.no_groups": "ยังไม่มีแชทกลุ่ม",
   "history.no_match": "ไม่มีรายการที่ตรงกับการค้นหานี้",
+  "history.tab_bots": "แชทบอท",
+  "history.row_options": "ตัวเลือกสำหรับ {title}",
   "room_header.members": "เอเจนต์ใน {name}",
   "project_chip.eyebrow": "โปรเจกต์",
   "project_chip.open": "เปิดโปรเจกต์ {name}",

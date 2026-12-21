@@ -1,4 +1,4 @@
-export const HISTORY_TABS = Object.freeze(['sessions', 'groups']);
+export const HISTORY_TABS = Object.freeze(['sessions', 'bots', 'groups']);
 
 const ICON_PATHS = Object.freeze({
   history: ['M8 0h10v2h-10zM6 2h2v2h-2zM18 2h2v2h-2zM0 4h2v2h-2zM4 4h2v2h-2zM20 4h2v2h-2zM0 6h4v2h-4zM12 6h2v2h-2zM22 6h2v2h-2zM0 8h6v2h-6zM12 8h2v2h-2zM22 8h2v2h-2zM12 10h2v2h-2zM22 10h2v2h-2zM0 12h2v2h-2zM12 12h6v2h-6zM22 12h2v2h-2zM0 14h2v2h-2zM22 14h2v2h-2zM2 16h2v2h-2zM20 16h2v2h-2zM4 18h2v2h-2zM18 18h2v2h-2zM6 20h12v2h-12z'],
@@ -7,7 +7,23 @@ const ICON_PATHS = Object.freeze({
   close: ['M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z'],
   plus: ['M13 11h7v2h-7v7h-2v-7H4v-2h7V4h2v7Z'],
   'arrow-right': ['M4 11v2h16v-2zm12 2v2h2v-2zm-2 2v2h2v-2zm-2 2v2h2v-2zm4-6V9h2v2z', 'M14 15V7h2v8zm-2 2V5h2v12z'],
+  robot: ['M5 7h14v2H5zm0 12h14v2H5zM3 9h2v10H3zm16 0h2v10h-2zM1 13h2v2H1zm20 0h2v2h-2zM11 5h2v2h-2zM7 3h4v2H7zm1 9h2v4H8zm6 0h2v4h-2z'],
+  more: ['M2 10h4v2h-4zM10 10h4v2h-4zM18 10h4v2h-4zM2 12h4v2h-4zM10 12h4v2h-4zM18 12h4v2h-4z'],
+  pencil: ['M4 16H6V18H8V20H10V22H2V14H4V16ZM12 20H10V18H12V20ZM14 18H12V16H14V18ZM10 16H8V14H10V16ZM16 16H14V14H16V16ZM6 14H4V12H6V14ZM12 14H10V12H12V14ZM18 14H16V12H18V14ZM8 12H6V10H8V12ZM14 12H12V10H14V12ZM20 12H18V10H20V12ZM10 10H8V8H10V10ZM18 10H16V8H18V10ZM22 10H20V8H22V10ZM12 8H10V6H12V8ZM16 8H14V6H16V8ZM20 8H18V6H20V8ZM14 6H12V4H14V6ZM18 6H16V4H18V6ZM16 4H14V2H16V4Z'],
+  copy: ['M8 6h12v2H8zM4 2h12v2H4zm2 6h2v12H6zM2 4h2v12H2zm6 16h12v2H8zM20 8h2v12h-2zm-4-4h2v2h-2zM4 16h2v2H4z'],
+  folder: ['M2 4h8v2h-8zM2 6h2v2h-2zM8 6h14v2h-14zM2 8h2v2h-2zM20 8h2v2h-2zM2 10h2v2h-2zM20 10h2v2h-2zM2 12h2v2h-2zM20 12h2v2h-2zM2 14h2v2h-2zM20 14h2v2h-2zM2 16h2v2h-2zM20 16h2v2h-2zM2 18h2v2h-2zM20 18h2v2h-2zM2 20h20v2h-20z'],
 });
+
+export const HISTORY_SESSION_ACTIONS = Object.freeze([
+  Object.freeze({ id: 'rename', icon: 'pencil', label: 'ui.rename', handler: 'renameSession' }),
+  Object.freeze({ id: 'copy-id', icon: 'copy', label: 'ui.copy.session.id', handler: 'copySessionId' }),
+  Object.freeze({ id: 'move', icon: 'folder', label: 'projects.move.action_title', handler: 'moveSession', when: 'canMoveSession' }),
+]);
+
+export function historySessionActions(handlers = {}) {
+  return HISTORY_SESSION_ACTIONS.filter((action) => typeof handlers[action.handler] === 'function'
+    && (!action.when || (typeof handlers[action.when] === 'function' && handlers[action.when]() === true)));
+}
 
 function iconMarkup(name) {
   const paths = ICON_PATHS[name].map((d) => `<path d="${d}"/>`).join('');
@@ -58,7 +74,7 @@ export function timestampMs(value) {
 }
 
 export function normalizeHistoryTab(value) {
-  return value === 'groups' ? 'groups' : 'sessions';
+  return HISTORY_TABS.includes(value) ? value : 'sessions';
 }
 
 export function sessionSourceTag(session = {}) {
@@ -92,6 +108,19 @@ export function filterHistorySessions(sessions = [], query = '') {
   const needle = clean(query).toLowerCase();
   if (!needle) return [...sessions];
   return sessions.filter((session) => haystackMatches(needle, session.title, session.preview, session.rootTitle, sessionSourceTag(session), session.sourceLabel));
+}
+
+export function historyBotChats(botChats = []) {
+  const seen = new Set();
+  const rows = [];
+  for (const botChat of Array.isArray(botChats) ? botChats : []) {
+    const profileName = clean(botChat?.profileName);
+    if (!profileName || seen.has(profileName)) continue;
+    seen.add(profileName);
+    rows.push(botChat);
+  }
+  return rows.sort((a, b) => timestampMs(b.lastActive) - timestampMs(a.lastActive)
+    || clean(a.agentName).localeCompare(clean(b.agentName)));
 }
 
 export function botChatMatches(botChat, query = '') {
@@ -222,12 +251,21 @@ export function createHistorySheet({
   openBotChat = () => {},
   openRoom = () => {},
   newGroup = () => {},
+  newBot = null,
+  renameSession = null,
+  copySessionId = null,
+  moveSession = null,
+  canMoveSession = null,
 } = {}) {
   if (!container) throw new Error('A container is required.');
   const doc = container.ownerDocument;
+  const handlers = { renameSession, copySessionId, moveSession, canMoveSession };
   let tab = 'sessions';
   let query = '';
   let data = {};
+  let rowMenu = null;
+  let renaming = null;
+  const titleOverrides = new Map();
 
   const eyebrow = h(doc, 'span', { class: 'history-eyebrow' });
   const who = h(doc, 'strong', { class: 'history-who' });
@@ -245,18 +283,36 @@ export function createHistorySheet({
     return { button, label, count };
   };
   const sessionsTab = tabButton('sessions', 'history');
+  const botsTab = tabButton('bots', 'robot');
   const groupsTab = tabButton('groups', 'users');
+  const tabs = { sessions: sessionsTab, bots: botsTab, groups: groupsTab };
+  const tabList = h(doc, 'div', { class: 'history-tabs', role: 'tablist' }, sessionsTab.button, botsTab.button, groupsTab.button);
+  tabList.addEventListener('keydown', (event) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const rtl = doc.documentElement?.dir === 'rtl' ? -1 : 1;
+    const next = HISTORY_TABS[(HISTORY_TABS.indexOf(tab) + step * rtl + HISTORY_TABS.length) % HISTORY_TABS.length];
+    setTab(next);
+    tabs[next].button.focus();
+  });
   const searchInput = h(doc, 'input', { type: 'search', class: 'history-search-input', autocomplete: 'off', spellcheck: 'false' });
   searchInput.addEventListener('input', () => {
     query = searchInput.value;
     renderList();
   });
   const list = h(doc, 'div', { class: 'history-list' });
+  list.addEventListener('scroll', () => closeRowMenu());
+  container.addEventListener('pointerdown', (event) => {
+    if (!rowMenu) return;
+    if (rowMenu.node.contains(event.target) || rowMenu.anchor.contains(event.target)) return;
+    closeRowMenu();
+  });
   container.replaceChildren(
     h(doc, 'header', { class: 'history-head' },
       h(doc, 'div', { class: 'history-title' }, eyebrow, who),
       closeButton),
-    h(doc, 'div', { class: 'history-tabs', role: 'tablist' }, sessionsTab.button, groupsTab.button),
+    tabList,
     h(doc, 'label', { class: 'history-search' }, svgIcon(doc, 'search'), searchInput),
     list,
   );
@@ -269,11 +325,170 @@ export function createHistorySheet({
     return typeof data.memberName === 'function' ? data.memberName(member) || member : member;
   }
 
+  function sessionTitle(session) {
+    return titleOverrides.get(clean(session.id)) || clean(session.title) || t('history.untitled');
+  }
+
+  function closeRowMenu({ restoreFocus = false } = {}) {
+    if (!rowMenu) return;
+    const { node, anchor } = rowMenu;
+    rowMenu = null;
+    node.remove();
+    anchor.setAttribute('aria-expanded', 'false');
+    if (restoreFocus && anchor.isConnected) anchor.focus();
+  }
+
+  function moreButtonFor(sessionId) {
+    return [...list.querySelectorAll('.history-row-more')].find((button) => button.dataset.sessionId === sessionId) || null;
+  }
+
+  function placeRowMenu(node, anchor) {
+    const host = container.getBoundingClientRect();
+    const box = anchor.getBoundingClientRect();
+    const height = node.offsetHeight || 0;
+    const below = box.bottom - host.top + 4;
+    const above = box.top - host.top - height - 4;
+    node.style.top = `${below + height > host.height && above > 0 ? above : below}px`;
+    node.style.insetInlineEnd = `${Math.max(8, host.right - box.right)}px`;
+  }
+
+  function startRename(session) {
+    closeRowMenu();
+    renaming = { id: clean(session.id), draft: sessionTitle(session), title: sessionTitle(session), session };
+    renderList();
+    const input = list.querySelector('.history-rename-input');
+    input?.focus();
+    input?.select();
+  }
+
+  function finishRename(commit) {
+    const state = renaming;
+    if (!state) return;
+    renaming = null;
+    const next = clean(state.draft);
+    if (commit && next && next !== state.title && typeof renameSession === 'function') {
+      titleOverrides.set(state.id, next);
+      let saving;
+      try {
+        saving = Promise.resolve(renameSession(state.session, next));
+      } catch {
+        saving = Promise.resolve(false);
+      }
+      saving
+        .catch(() => false)
+        .then(() => {
+          titleOverrides.delete(state.id);
+          renderList();
+        });
+    }
+    renderList();
+    moreButtonFor(state.id)?.focus();
+  }
+
+  function runSessionAction(id, session) {
+    if (id === 'rename') {
+      startRename(session);
+      return;
+    }
+    if (id === 'copy-id') {
+      closeRowMenu({ restoreFocus: true });
+      copySessionId(session);
+      return;
+    }
+    if (id === 'move') {
+      closeRowMenu();
+      moveSession(session);
+    }
+  }
+
+  function menuKeydown(event) {
+    const items = [...event.currentTarget.querySelectorAll('[role="menuitem"]')];
+    const index = items.indexOf(doc.activeElement);
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      closeRowMenu({ restoreFocus: true });
+      return;
+    }
+    if (event.key === 'Tab') {
+      closeRowMenu();
+      return;
+    }
+    const target = {
+      ArrowDown: (index + 1) % items.length,
+      ArrowUp: (index - 1 + items.length) % items.length,
+      Home: 0,
+      End: items.length - 1,
+    }[event.key];
+    if (target === undefined || !items.length) return;
+    event.preventDefault();
+    items[target].focus();
+  }
+
+  function openRowMenu(session, anchor) {
+    const sessionId = clean(session.id);
+    const same = rowMenu?.sessionId === sessionId;
+    closeRowMenu();
+    if (same) return;
+    const actions = historySessionActions(handlers);
+    if (!actions.length) return;
+    const items = actions.map((action) => h(doc, 'button', {
+      type: 'button',
+      role: 'menuitem',
+      tabindex: '-1',
+      class: 'history-menu-item',
+      'data-history-action': action.id,
+      onClick: (event) => {
+        event.stopPropagation();
+        runSessionAction(action.id, session);
+      },
+    }, svgIcon(doc, action.icon), h(doc, 'span', { text: action.id === 'rename' ? `${t(action.label)}…` : t(action.label) })));
+    const node = h(doc, 'div', {
+      class: 'history-row-menu',
+      role: 'menu',
+      'aria-label': t('history.row_options', { title: sessionTitle(session) }),
+      'data-menu-session': sessionId,
+    }, ...items);
+    node.addEventListener('keydown', menuKeydown);
+    container.append(node);
+    placeRowMenu(node, anchor);
+    anchor.setAttribute('aria-expanded', 'true');
+    rowMenu = { node, anchor, sessionId, session };
+    items[0].focus();
+  }
+
+  function renameEditor(session) {
+    const input = h(doc, 'input', {
+      type: 'text',
+      class: 'history-rename-input',
+      autocomplete: 'off',
+      spellcheck: 'false',
+      'aria-label': t('session.rename_named', { title: renaming.title }),
+    });
+    input.value = renaming.draft;
+    input.addEventListener('input', () => {
+      if (renaming) renaming.draft = input.value;
+    });
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        finishRename(true);
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        finishRename(false);
+      }
+    });
+    input.addEventListener('blur', () => finishRename(true));
+    return h(doc, 'div', { class: 'history-row-wrap is-renaming', 'data-session-row': session.id }, input);
+  }
+
   function sessionRow(session, currentId) {
+    if (renaming && renaming.id === clean(session.id)) return renameEditor(session);
     const ms = timestampMs(session.lastActive);
     const count = Number(session.messageCount || 0);
-    const tag = sessionSourceTag(session);
-    const title = clean(session.title) || t('history.untitled');
+    const tag = sessionSourceTag(session) || clean(data.connectionName);
+    const title = sessionTitle(session);
     const button = h(doc, 'button', {
       type: 'button',
       class: 'history-row',
@@ -287,14 +502,38 @@ export function createHistorySheet({
       tag ? h(doc, 'span', { class: 'history-source-tag', text: tag }) : null,
       count ? h(doc, 'span', { class: 'history-row-count', text: t('history.message_count', { count }) }) : null));
     button.title = title;
-    return button;
+    if (!historySessionActions(handlers).length) return h(doc, 'div', { class: 'history-row-wrap', 'data-session-row': session.id }, button);
+    const label = t('history.row_options', { title });
+    const more = h(doc, 'button', {
+      type: 'button',
+      class: 'history-row-more',
+      'data-session-id': session.id,
+      'aria-haspopup': 'menu',
+      'aria-expanded': 'false',
+      'aria-label': label,
+      title: label,
+    }, svgIcon(doc, 'more'));
+    more.addEventListener('click', (event) => {
+      event.stopPropagation();
+      openRowMenu(session, more);
+    });
+    const wrap = h(doc, 'div', { class: 'history-row-wrap', 'data-session-row': session.id }, button, more);
+    wrap.addEventListener('contextmenu', (event) => {
+      event.preventDefault();
+      openRowMenu(session, more);
+    });
+    return wrap;
+  }
+
+  function botChatAge(botChat) {
+    const started = timestampMs(botChat.startedAt) || timestampMs(botChat.lastActive);
+    return compactAge(started, { now: now(), locale: locale(), nowLabel: t('history.now') });
   }
 
   function botChatCard(botChat) {
     const face = h(doc, 'span', { class: 'history-bot-face' });
     renderFace(face, botChat.profileName, botChat.agentName);
-    const started = timestampMs(botChat.startedAt) || timestampMs(botChat.lastActive);
-    const age = compactAge(started, { now: now(), locale: locale(), nowLabel: t('history.now') });
+    const age = botChatAge(botChat);
     return h(doc, 'button', {
       type: 'button',
       class: 'history-bot-chat',
@@ -309,6 +548,28 @@ export function createHistorySheet({
         h(doc, 'span', { class: 'history-agent-tag', text: botChat.agentName })),
       h(doc, 'span', { class: 'history-bot-meta', text: age ? `${t('history.bot_chat_meta')} · ${age}` : t('history.bot_chat_meta') })),
     h(doc, 'span', { class: 'history-bot-arrow' }, svgIcon(doc, 'arrow-right')));
+  }
+
+  function botRow(botChat) {
+    const face = h(doc, 'span', { class: 'history-bot-face' });
+    renderFace(face, botChat.profileName, botChat.agentName);
+    const ms = timestampMs(botChat.lastActive) || timestampMs(botChat.startedAt);
+    const button = h(doc, 'button', {
+      type: 'button',
+      class: 'history-bot-row',
+      'data-history-bot-chat': botChat.profileName,
+      'aria-current': botChat.current ? 'true' : undefined,
+      onClick: () => openBotChat(botChat),
+    },
+    face,
+    h(doc, 'span', { class: 'history-bot-copy' },
+      h(doc, 'span', { class: 'history-bot-row-name', text: botChat.agentName || botChat.profileName }),
+      h(doc, 'span', { class: 'history-bot-meta', text: clean(botChat.preview) || t('history.bot_chat_meta') })),
+    h(doc, 'span', { class: 'history-room-side' },
+      h(doc, 'span', { class: 'history-room-time', text: ms ? compactAge(ms, { now: now(), locale: locale(), nowLabel: t('history.now') }) : '' }),
+      h(doc, 'span', { class: 'history-room-tag', text: t('agent_menu.bot_chat') })));
+    button.title = botChat.agentName || botChat.profileName;
+    return button;
   }
 
   function emptyLine(key) {
@@ -333,6 +594,23 @@ export function createHistorySheet({
     }
     if (!groups.length) nodes.push(emptyLine(query ? 'history.no_match' : 'history.no_sessions'));
     return { nodes, count: sessions.length };
+  }
+
+  function renderBots() {
+    const botChats = historyBotChats(data.botChats);
+    const shown = botChats.filter((botChat) => botChatMatches(botChat, query) || haystackMatches(clean(query).toLowerCase(), botChat.profileName));
+    const nodes = [];
+    if (typeof newBot === 'function') {
+      nodes.push(h(doc, 'button', {
+        type: 'button',
+        class: 'history-new-group history-new-bot',
+        'data-history-new-bot': '',
+        onClick: () => newBot(),
+      }, h(doc, 'span', { class: 'history-new-group-plus' }, svgIcon(doc, 'plus')), h(doc, 'span', { text: t('bot_mode.new_agent') })));
+    }
+    for (const botChat of shown) nodes.push(botRow(botChat));
+    if (!shown.length) nodes.push(emptyLine(query ? 'history.no_match' : 'agent_menu.none'));
+    return { nodes, count: botChats.length };
   }
 
   function roomRow(room) {
@@ -386,31 +664,46 @@ export function createHistorySheet({
   }
 
   function renderList() {
-    const sessions = renderSessions();
-    const groups = renderGroups();
-    const active = tab === 'groups' ? groups : sessions;
-    list.replaceChildren(...active.nodes);
+    const openMenu = rowMenu;
+    if (openMenu) {
+      rowMenu = null;
+      openMenu.node.remove();
+    }
+    const rendered = { sessions: renderSessions(), bots: renderBots(), groups: renderGroups() };
+    list.replaceChildren(...rendered[tab].nodes);
     list.dataset.tab = tab;
-    sessionsTab.count.textContent = String(sessions.count);
-    groupsTab.count.textContent = String(groups.count);
+    for (const name of HISTORY_TABS) tabs[name].count.textContent = String(rendered[name].count);
+    if (!openMenu) return;
+    const anchor = tab === 'sessions' ? moreButtonFor(openMenu.sessionId) : null;
+    if (!anchor) {
+      if (openMenu.anchor.isConnected) openMenu.anchor.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    const focused = openMenu.node.contains(doc.activeElement) ? doc.activeElement?.dataset?.historyAction : '';
+    container.append(openMenu.node);
+    placeRowMenu(openMenu.node, anchor);
+    anchor.setAttribute('aria-expanded', 'true');
+    rowMenu = { ...openMenu, anchor };
+    if (focused) openMenu.node.querySelector(`[data-history-action="${focused}"]`)?.focus();
   }
 
   function renderChrome() {
-    const groupsActive = tab === 'groups';
     container.dataset.tab = tab;
-    eyebrow.textContent = t(groupsActive ? 'history.eyebrow_groups' : 'history.eyebrow_sessions');
-    who.textContent = clean(groupsActive ? data.connectionName : data.agentName) || 'Hermes';
+    const eyebrowKey = { sessions: 'history.eyebrow_sessions', bots: 'history.tab_bots', groups: 'history.eyebrow_groups' }[tab];
+    eyebrow.textContent = t(eyebrowKey);
+    who.textContent = clean(tab === 'sessions' ? data.agentName : data.connectionName) || 'Hermes';
     closeButton.setAttribute('aria-label', t('history.close'));
     closeButton.title = t('history.close');
     sessionsTab.label.textContent = t('history.tab_sessions');
+    botsTab.label.textContent = t('history.tab_bots');
     groupsTab.label.textContent = t('history.tab_groups');
-    sessionsTab.button.setAttribute('aria-selected', String(!groupsActive));
-    groupsTab.button.setAttribute('aria-selected', String(groupsActive));
-    sessionsTab.button.tabIndex = groupsActive ? -1 : 0;
-    groupsTab.button.tabIndex = groupsActive ? 0 : -1;
+    for (const name of HISTORY_TABS) {
+      tabs[name].button.setAttribute('aria-selected', String(name === tab));
+      tabs[name].button.tabIndex = name === tab ? 0 : -1;
+    }
     list.setAttribute('role', 'tabpanel');
-    list.setAttribute('aria-label', t(groupsActive ? 'history.tab_groups' : 'history.tab_sessions'));
-    const placeholder = t(groupsActive ? 'history.search_groups' : 'ui.search.sessions');
+    list.setAttribute('aria-label', t({ sessions: 'history.tab_sessions', bots: 'history.tab_bots', groups: 'history.tab_groups' }[tab]));
+    const placeholder = t({ sessions: 'ui.search.sessions', bots: 'agent_menu.search', groups: 'history.search_groups' }[tab]);
     searchInput.placeholder = placeholder;
     searchInput.setAttribute('aria-label', placeholder);
   }
@@ -424,6 +717,8 @@ export function createHistorySheet({
   function setTab(next) {
     const value = normalizeHistoryTab(next);
     if (value === tab) return;
+    closeRowMenu();
+    renaming = null;
     tab = value;
     query = '';
     searchInput.value = '';
@@ -435,11 +730,13 @@ export function createHistorySheet({
     setTab,
     get tab() { return tab; },
     get query() { return query; },
+    get menuOpen() { return Boolean(rowMenu); },
     setQuery(value) {
       query = String(value ?? '');
       searchInput.value = query;
       renderList();
     },
+    closeMenu() { closeRowMenu(); },
     focusSearch() { searchInput.focus(); },
   };
 }

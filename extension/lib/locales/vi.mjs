@@ -278,6 +278,8 @@ export default Object.freeze({
   "history.no_sessions": "Chưa có phiên nào.",
   "history.no_groups": "Chưa có trò chuyện nhóm nào.",
   "history.no_match": "Không có kết quả phù hợp.",
+  "history.tab_bots": "Trò chuyện với bot",
+  "history.row_options": "Tùy chọn cho {title}",
   "room_header.members": "Tác tử trong {name}",
   "project_chip.eyebrow": "Dự án",
   "project_chip.open": "Mở dự án {name}",

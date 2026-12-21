@@ -278,6 +278,8 @@ export default Object.freeze({
   "history.no_sessions": "Henüz oturum yok.",
   "history.no_groups": "Henüz grup sohbeti yok.",
   "history.no_match": "Bu aramayla eşleşen bir şey yok.",
+  "history.tab_bots": "Bot sohbetleri",
+  "history.row_options": "{title} seçenekleri",
   "room_header.members": "{name} içindeki ajanlar",
   "project_chip.eyebrow": "Proje",
   "project_chip.open": "{name} projesini aç",

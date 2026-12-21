@@ -286,6 +286,8 @@ export default Object.freeze({
   "history.no_sessions": "لا توجد جلسات بعد.",
   "history.no_groups": "لا توجد محادثات مجموعات بعد.",
   "history.no_match": "لا شيء يطابق هذا البحث.",
+  "history.tab_bots": "محادثات البوتات",
+  "history.row_options": "خيارات {title}",
   "room_header.members": "الوكلاء في {name}",
   "project_chip.eyebrow": "مشروع",
   "project_chip.open": "افتح المشروع {name}",

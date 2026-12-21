@@ -282,6 +282,8 @@ export default Object.freeze({
   "history.no_sessions": "Сеансів ще немає.",
   "history.no_groups": "Групових чатів ще немає.",
   "history.no_match": "За цим запитом нічого не знайдено.",
+  "history.tab_bots": "Чати з ботами",
+  "history.row_options": "Параметри: {title}",
   "room_header.members": "Агенти в {name}",
   "project_chip.eyebrow": "Проєкт",
   "project_chip.open": "Відкрити проєкт {name}",
