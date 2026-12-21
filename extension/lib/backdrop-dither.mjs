@@ -158,17 +158,19 @@ const PAINTERS = {
       }
       const ny = y / h;
       const sweep = Math.exp(-(((ny - band) / 0.08) ** 2));
-      const value = clamp01(0.18 + 0.2 * ny + 0.6 * sweep);
+      const value = clamp01(0.05 + 0.2 * ny * ny + 0.62 * sweep);
       for (let x = 0; x < w; x += 1) px[row + x] = value > bayer(x, y >> 2) ? palette[levelOf(value)] : 0;
     }
   },
   grain(px, w, h, t, palette) {
-    const frame = Math.floor(t * 8);
+    const frame = Math.floor(t * 3);
     for (let y = 0; y < h; y += 1) {
       const row = y * w;
-      const density = 0.025 + 0.12 * (y / h);
+      const ny = y / h;
+      const density = 0.008 + 0.07 * ny * ny;
       for (let x = 0; x < w; x += 1) {
-        px[row + x] = hash3(x, y, frame) < density ? palette[levelOf(hash3(y, x, frame + 7))] : 0;
+        const seed = hash3(x, y, frame);
+        px[row + x] = seed < density ? palette[seed < density * 0.18 ? 2 : seed < density * 0.5 ? 1 : 0] : 0;
       }
     }
   },
