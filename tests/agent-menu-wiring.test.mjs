@@ -93,11 +93,13 @@ test('the page comment tray now hangs above the composer box', () => {
 });
 
 test('the wing flaps once per click, and holds still for reduced motion', () => {
-  assert.match(functionBody('flapAgentMenuWing'), /prefers-reduced-motion: reduce/);
-  assert.match(layout, /\.agent-menu-button\.is-flapping \.brand-mini-mark \{ animation: hermes-wing-flap/);
-  assert.match(layout, /\.agent-menu-button\.is-flapping \.brand-mini-trail \{ animation: hermes-wing-trail/);
-  assert.match(layout, /@media \(prefers-reduced-motion: reduce\) \{\s*\.agent-menu-button:hover \.brand-mini-mark,\s*\.agent-menu-button\.is-flapping \.brand-mini-mark,\s*\.agent-menu-button\.is-flapping \.brand-mini-trail \{ animation: none; \}/);
-  assert.match(js, /event\.animationName === 'hermes-wing-flap'\) els\.agentMenuButton\.classList\.remove\('is-flapping'\)/);
+  const body = functionBody('flapAgentMenuWing');
+  assert.match(body, /prefers-reduced-motion: reduce/);
+  assert.match(body, /createWingFlap\(\{\s*button,\s*mark: button\.querySelector\('\.brand-mini-mark'\),\s*layer: button\.querySelector\('\.brand-mini-trail'\),/);
+  assert.match(body, /agentMenuWingFlap\.play\(\)/);
+  assert.match(layout, /\.agent-menu-button \.brand-mini-mark \{ position: relative; z-index: 1; transform-origin: 6% 90%; \}/);
+  assert.match(layout, /@media \(prefers-reduced-motion: reduce\) \{\s*\.agent-menu-button:hover \.brand-mini-mark \{ animation: none; \}\s*\.brand-mini-trail \{ display: none; \}/);
+  assert.doesNotMatch(layout, /hermes-wing-flap|hermes-wing-trail/);
 });
 
 test('every new string is translated in every language', async () => {
