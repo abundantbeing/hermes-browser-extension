@@ -15,9 +15,10 @@ const PIXEL_DIR = 'extension/assets/icons/pixel';
 const innerOf = (svg) => svg.trim().replace(/^<svg[^>]*>|<\/svg>$/g, '').replace(/>\s+</g, '><').trim();
 const svgsIn = (source) => source.match(/<svg\b[\s\S]*?<\/svg>/g) || [];
 
-const vendored = new Map(readdirSync(new URL(`../${PIXEL_DIR}`, import.meta.url))
+const svgFilesIn = (dir) => readdirSync(new URL(`../${dir}`, import.meta.url))
   .filter((name) => name.endsWith('.svg'))
-  .map((name) => [innerOf(read(`${PIXEL_DIR}/${name}`)), name.replace(/\.svg$/, '')]));
+  .map((name) => [innerOf(read(`${dir}/${name}`)), name.replace(/\.svg$/, '')]);
+const vendored = new Map([...svgFilesIn(PIXEL_DIR), ...svgFilesIn(`${PIXEL_DIR}/drawn`)]);
 
 // Wordmarks (role="img") are brand art, not UI icons.
 const PAGES = ['extension/sidepanel.html', 'extension/voice-dictation.html'];
@@ -55,6 +56,22 @@ test('every UI icon is an unmodified 16px fill-based pixelarticons glyph named b
     assert.doesNotMatch(svg, /stroke/, `${where}: pixel icons are filled, never stroked`);
     assert.ok(vendored.has(innerOf(svg)), `${where}: ${head} must match a vendored pixelarticons SVG`);
     assert.equal(head.match(/\bdata-icon="([^"]+)"/)?.[1], vendored.get(innerOf(svg)), `${where}: data-icon must name the vendored glyph`);
+  }
+});
+
+test('icons drawn for this panel sit on the same 24 by 24 grid in whole 2px cells, with names of their own', () => {
+  const drawn = svgFilesIn(`${PIXEL_DIR}/drawn`);
+  assert.ok(drawn.length >= 2);
+  const shipped = new Set(svgFilesIn(PIXEL_DIR).map(([, name]) => name));
+  for (const [inner, name] of drawn) {
+    assert.ok(!shipped.has(name), `${name} does not shadow a pixelarticons glyph`);
+    const path = inner.match(/<path d="([^"]+)"\/>/)?.[1] || '';
+    assert.ok(path, `${name} is one filled path`);
+    for (const [, x, y, w] of path.matchAll(/M(\d+) (\d+)h(\d+)v2h-\3z/g)) {
+      for (const value of [x, y, w]) assert.equal(Number(value) % 2, 0, `${name} keeps to whole cells`);
+      assert.ok(Number(x) + Number(w) <= 24 && Number(y) + 2 <= 24, `${name} stays inside the grid`);
+    }
+    assert.equal(path.replace(/M\d+ \d+h(\d+)v2h-\1z/g, ''), '', `${name} is drawn only from whole cell runs`);
   }
 });
 
