@@ -28929,6 +28929,11 @@ function applyTurnRuntimePayload(payload = {}) {
     source: 'Hermes turn',
   });
   applyPendingModelRuntimeAck(runtime);
+  const ended = ['completed', 'failed', 'cancelled'].includes(String(payload.status || '').trim().toLowerCase());
+  const turnSessionId = durableContextSessionId(payload.session_id || payload.sessionId || settings.sessionId);
+  if (ended && !usesDashboardWsChatTransport() && turnSessionId === String(settings.sessionId || '').trim()) {
+    setTimeout(() => refreshSessionContextTelemetry({ force: true }), 250);
+  }
 }
 
 async function requestDashboardOriginTrust(baseUrl, { local = false } = {}) {
