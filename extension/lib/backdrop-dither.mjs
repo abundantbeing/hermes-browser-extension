@@ -3,10 +3,13 @@ import { DITHER_STYLES } from './backdrop.mjs';
 export const BAYER4 = Object.freeze([0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((value) => (value + 0.5) / 16));
 export const DITHER_FPS = 12;
 export const STILL_TIME = 4.2;
-export const HALFTONE_CELL = 6;
+export const HALFTONE_CELL = 7;
+export const HALFTONE_ANGLE = 45;
+export const VECTOR_DITHER_STYLES = Object.freeze(['halftone']);
 
 const bayer = (x, y) => BAYER4[(y & 3) * 4 + (x & 3)];
 const clamp01 = (value) => (value < 0 ? 0 : value > 1 ? 1 : value);
+const smoothstep01 = (value) => { const x = clamp01(value); return x * x * (3 - 2 * x); };
 
 export function packColor([r, g, b], alpha = 255) {
   return ((alpha << 24) | (b << 16) | (g << 8) | r) >>> 0;
@@ -64,6 +67,75 @@ function rippleGeometry(w, h) {
   return rippleCache;
 }
 
+export function halftoneTone(nx, ny, t) {
+  const ramp = 0.1 + 0.62 * ny ** 1.4;
+  const swell = 0.5 + 0.5 * Math.sin(nx * 2.4 + ny * 1.6 + t * 0.16) * Math.sin(nx * -1.5 + ny * 3.4 - t * 0.11 + 1.3);
+  const drift = 0.5 + 0.5 * Math.sin(nx * 4.2 - ny * 2.1 + t * 0.07 + 0.6);
+  const shape = smoothstep01((swell * 0.8 + drift * 0.2 - 0.18) / 0.62);
+  return Math.min(0.78, ramp * (0.16 + 1.04 * shape));
+}
+
+export function halftoneDotRadius(tone, cell = HALFTONE_CELL) {
+  return cell * Math.sqrt(clamp01(tone) / Math.PI);
+}
+
+export function halftoneDots(w, h, t, { cell = HALFTONE_CELL, angle = HALFTONE_ANGLE, tone = halftoneTone, minRadius = 0.35 } = {}) {
+  const a = (angle * Math.PI) / 180;
+  const c = Math.cos(a);
+  const s = Math.sin(a);
+  const corners = [[0, 0], [w, 0], [0, h], [w, h]].map(([x, y]) => [(x * c + y * s) / cell, (-x * s + y * c) / cell]);
+  const i0 = Math.floor(Math.min(...corners.map((p) => p[0]))) - 1;
+  const i1 = Math.ceil(Math.max(...corners.map((p) => p[0]))) + 1;
+  const j0 = Math.floor(Math.min(...corners.map((p) => p[1]))) - 1;
+  const j1 = Math.ceil(Math.max(...corners.map((p) => p[1]))) + 1;
+  const dots = [];
+  for (let j = j0; j <= j1; j += 1) {
+    for (let i = i0; i <= i1; i += 1) {
+      const u = (i + 0.5) * cell;
+      const v = (j + 0.5) * cell;
+      const x = u * c - v * s;
+      const y = u * s + v * c;
+      if (x < -cell || y < -cell || x > w + cell || y > h + cell) continue;
+      const value = tone(clamp01(x / Math.max(1, w)), clamp01(y / Math.max(1, h)), t);
+      const r = halftoneDotRadius(value, cell);
+      if (r >= minRadius) dots.push({ x, y, r, tone: value });
+    }
+  }
+  return dots;
+}
+
+export function paintHalftone(px, w, h, t, palette, options = {}) {
+  px.fill(0);
+  const color = palette[1];
+  for (const dot of halftoneDots(w, h, t, options)) {
+    const r2 = dot.r * dot.r;
+    const y0 = Math.max(0, Math.floor(dot.y - dot.r));
+    const y1 = Math.min(h - 1, Math.ceil(dot.y + dot.r));
+    const x0 = Math.max(0, Math.floor(dot.x - dot.r));
+    const x1 = Math.min(w - 1, Math.ceil(dot.x + dot.r));
+    for (let y = y0; y <= y1; y += 1) {
+      const dy = y + 0.5 - dot.y;
+      for (let x = x0; x <= x1; x += 1) {
+        const dx = x + 0.5 - dot.x;
+        if (dx * dx + dy * dy <= r2) px[y * w + x] = color;
+      }
+    }
+  }
+  return px;
+}
+
+export function drawHalftone(context, w, h, t, colors, options = {}) {
+  const dots = halftoneDots(w, h, t, options);
+  context.beginPath();
+  for (const dot of dots) {
+    context.moveTo(dot.x + dot.r, dot.y);
+    context.arc(dot.x, dot.y, dot.r, 0, Math.PI * 2);
+  }
+  context.fillStyle = colors[1];
+  context.fill();
+  return dots.length;
+}
+
 const PAINTERS = {
   bayer(px, w, h, t, palette) {
     ordered(px, w, h, palette, (x, y) => {
@@ -74,22 +146,7 @@ const PAINTERS = {
     });
   },
   halftone(px, w, h, t, palette) {
-    const cell = HALFTONE_CELL;
-    const half = (cell - 1) / 2;
-    for (let y = 0; y < h; y += 1) {
-      const cy = Math.floor(y / cell);
-      const shift = cy & 1 ? Math.floor(cell / 2) : 0;
-      const dy = (y % cell) - half;
-      const lift = 0.15 + 0.7 * Math.min(1, (cy * cell) / Math.max(1, h));
-      for (let x = 0; x < w; x += 1) {
-        const sx = x + shift;
-        const cx = Math.floor(sx / cell);
-        const dx = (sx % cell) - half;
-        const value = (Math.sin(cx * 0.55 + cy * 0.35 - t * 1.1) * 0.5 + 0.5) * lift;
-        const radius = value * cell * 0.62;
-        px[y * w + x] = dx * dx + dy * dy <= radius * radius ? palette[levelOf(value)] : 0;
-      }
-    }
+    paintHalftone(px, w, h, t, palette);
   },
   scanline(px, w, h, t, palette) {
     const band = ((t * 0.12) % 1.3) - 0.15;
@@ -101,17 +158,19 @@ const PAINTERS = {
       }
       const ny = y / h;
       const sweep = Math.exp(-(((ny - band) / 0.08) ** 2));
-      const value = clamp01(0.18 + 0.2 * ny + 0.6 * sweep);
+      const value = clamp01(0.05 + 0.2 * ny * ny + 0.62 * sweep);
       for (let x = 0; x < w; x += 1) px[row + x] = value > bayer(x, y >> 2) ? palette[levelOf(value)] : 0;
     }
   },
   grain(px, w, h, t, palette) {
-    const frame = Math.floor(t * 8);
+    const frame = Math.floor(t * 3);
     for (let y = 0; y < h; y += 1) {
       const row = y * w;
-      const density = 0.025 + 0.12 * (y / h);
+      const ny = y / h;
+      const density = 0.008 + 0.07 * ny * ny;
       for (let x = 0; x < w; x += 1) {
-        px[row + x] = hash3(x, y, frame) < density ? palette[levelOf(hash3(y, x, frame + 7))] : 0;
+        const seed = hash3(x, y, frame);
+        px[row + x] = seed < density ? palette[seed < density * 0.18 ? 2 : seed < density * 0.5 ? 1 : 0] : 0;
       }
     }
   },
@@ -184,6 +243,10 @@ export function hasDitherPainter(style) {
   return DITHER_STYLES.includes(style) && typeof PAINTERS[style] === 'function';
 }
 
+export function paletteCss(palette) {
+  return palette.map((value) => `rgba(${value & 255}, ${(value >>> 8) & 255}, ${(value >>> 16) & 255}, ${(((value >>> 24) & 255) / 255).toFixed(3)})`);
+}
+
 export function readThemePalette(root) {
   const view = root?.ownerDocument?.defaultView || globalThis;
   const computed = view.getComputedStyle?.(root);
@@ -218,10 +281,17 @@ export function createDitherLayer({
   const reducedMotion = () => Boolean(reduced?.matches);
   const moving = () => Boolean(state.enabled && state.motion && state.inView && !reducedMotion() && !doc?.hidden && !destroyed);
 
+  const vector = () => VECTOR_DITHER_STYLES.includes(state.style);
+  let boxWidth = 0;
+  let boxHeight = 0;
+
   function measure() {
     const box = canvas.getBoundingClientRect?.() || { width: canvas.clientWidth, height: canvas.clientHeight };
-    const nextWidth = Math.max(1, Math.ceil((box.width || 0) / pixel));
-    const nextHeight = Math.max(1, Math.ceil((box.height || 0) / pixel));
+    boxWidth = Math.max(1, box.width || 0);
+    boxHeight = Math.max(1, box.height || 0);
+    const scale = vector() ? Math.max(1, view.devicePixelRatio || 1) : 1 / pixel;
+    const nextWidth = Math.max(1, Math.ceil(boxWidth * scale));
+    const nextHeight = Math.max(1, Math.ceil(boxHeight * scale));
     if (nextWidth === width && nextHeight === height) return;
     width = nextWidth;
     height = nextHeight;
@@ -236,9 +306,18 @@ export function createDitherLayer({
     const context = canvas.getContext?.('2d');
     if (!context) return false;
     palette ||= readThemePalette(root);
-    if (!image || image.width !== width || image.height !== height) image = context.createImageData(width, height);
-    paintDither(new Uint32Array(image.data.buffer, image.data.byteOffset, width * height), width, height, moving() ? time : STILL_TIME, state.style, palette);
-    context.putImageData(image, 0, 0);
+    const at = moving() ? time : STILL_TIME;
+    if (vector()) {
+      context.setTransform?.(1, 0, 0, 1, 0, 0);
+      context.clearRect?.(0, 0, width, height);
+      context.setTransform?.(width / boxWidth, 0, 0, height / boxHeight, 0, 0);
+      drawHalftone(context, boxWidth, boxHeight, at, paletteCss(palette));
+      context.setTransform?.(1, 0, 0, 1, 0, 0);
+    } else {
+      if (!image || image.width !== width || image.height !== height) image = context.createImageData(width, height);
+      paintDither(new Uint32Array(image.data.buffer, image.data.byteOffset, width * height), width, height, at, state.style, palette);
+      context.putImageData(image, 0, 0);
+    }
     state.frames += 1;
     return true;
   }
@@ -296,7 +375,10 @@ export function createDitherLayer({
 
   return {
     update(patch = {}) {
-      if (typeof patch.style === 'string') state.style = hasDitherPainter(patch.style) ? patch.style : 'bayer';
+      if (typeof patch.style === 'string') {
+        state.style = hasDitherPainter(patch.style) ? patch.style : 'bayer';
+        measure();
+      }
       if (typeof patch.motion === 'boolean') state.motion = patch.motion;
       if (typeof patch.enabled === 'boolean') state.enabled = patch.enabled;
       sync();

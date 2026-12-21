@@ -9,7 +9,7 @@
 // DOM only through the host and document passed in; no storage here.
 
 import { escapeHtml } from './common.mjs';
-import { themePreviewForMode } from './appearance-themes.mjs';
+import { themeSwatchHtml } from './theme-swatches.mjs';
 import { fontFamilyPreview } from './appearance-preferences.mjs';
 import { handleRadioCardKeydown, presentationCardsHtml, presentationOptionLabelKey } from './presentation-previews.mjs';
 import { contrastRatio, meanderGeometry } from './startup-screen.mjs';
@@ -99,14 +99,7 @@ export function onboardingPreviewReply(style, t = (key) => key) {
 }
 
 function themeCard(theme, selected, mode) {
-  const p = themePreviewForMode(theme, mode);
-  const style = `--preview-bg:${p.bg};--preview-panel:${p.panel};--preview-text:${p.text};--preview-muted:${p.muted};--preview-accent:${p.accent};`;
-  return `
-    <button class="theme-card${selected ? ' selected' : ''}" type="button" data-onboarding-theme="${escapeHtml(theme.value)}" data-radio-key="${escapeHtml(`theme:${theme.value}`)}" role="radio" aria-checked="${selected}" tabindex="${selected ? 0 : -1}" aria-label="${escapeHtml(theme.name)}" title="${escapeHtml(`${theme.name}: ${theme.description || ''}`)}" style="${escapeHtml(style)}">
-      <span class="theme-preview" aria-hidden="true"><span></span><span></span><span></span></span>
-      <span class="theme-card-copy"><strong>${escapeHtml(theme.name)}</strong></span>
-      <span class="theme-check" aria-hidden="true"></span>
-    </button>`;
+  return themeSwatchHtml(theme, { selected, mode, attribute: 'data-onboarding-theme' });
 }
 
 const SWIPE_DISTANCE = 56;

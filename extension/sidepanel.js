@@ -12,6 +12,7 @@ import {
   writePanelStyleHint,
 } from './lib/panel-style.mjs';
 import { holdFocusInside } from './lib/dialog-focus.mjs';
+import { createWingFlap } from './lib/wing-dust.mjs';
 import { createModalLayer, createPopoverLayer, makeOutsideInert } from './lib/modal-layer.mjs';
 import {
   AGENT_PICK_STORAGE_KEY,
@@ -245,6 +246,7 @@ import {
 import { createOnboardingFlow } from './lib/onboarding-flow.mjs';
 import { approvalFrameUrl, createApprovalFrame, pairingStartBody } from './lib/pairing-approval.mjs';
 import { handleRadioCardKeydown, syncPresentationCards } from './lib/presentation-previews.mjs';
+import { replaceRadioGroupHtml, themeSwatchHtml } from './lib/theme-swatches.mjs';
 import { isClarifyToolEvent, isPromptEventName, isPromptRequestEvent, isRunStatusTerminal } from './lib/gateway-prompts.mjs';
 import { createPromptCard } from './lib/prompt-card.mjs';
 import { createPendingControlsPoller, createPromptController } from './lib/prompt-controller.mjs';
@@ -286,7 +288,6 @@ import {
   APPEARANCE_THEMES,
   normalizeAppearanceTheme,
   normalizeColorMode,
-  themePreviewForMode,
 } from './lib/appearance-themes.mjs';
 import {
   ZOOM_PRESETS,
@@ -9984,7 +9985,7 @@ function renderCustomThemeCards(activeTheme) {
       : customThemeText('custom_theme.delete_theme', 'Delete');
     return `
       <div class="custom-theme-card-shell ${selected ? 'selected' : ''}" data-custom-theme-id="${escapeHtml(record.id)}">
-        <button class="custom-theme-card-select" type="button" data-theme="${escapeHtml(record.id)}" role="radio" aria-checked="${selected}" aria-label="${escapeHtml(record.document.name)}: ${escapeHtml(userInstalled)}">
+        <button class="custom-theme-card-select" type="button" data-theme="${escapeHtml(record.id)}" data-radio-key="${escapeHtml(`theme:${record.id}`)}" role="radio" aria-checked="${selected}" tabindex="${selected ? 0 : -1}" aria-label="${escapeHtml(record.document.name)}: ${escapeHtml(userInstalled)}">
           ${customThemePreviewMarkup(record.document.colors)}
           <span class="custom-theme-card-copy"><strong>${escapeHtml(record.document.name)}</strong><small>${escapeHtml(userInstalled)}</small></span>
         </button>
@@ -10352,18 +10353,14 @@ function renderAppearanceControls() {
   renderResponsePresentationControls();
   onboardingFlow?.render();
   if (!els.themeGrid) return;
-  const builtInCards = APPEARANCE_THEMES.map((theme) => {
-    const selected = theme.value === activeTheme;
-    const p = themePreviewForMode(theme, resolvedColorMode(colorMode));
-    return `
-      <button class="theme-card ${selected ? 'selected' : ''}" type="button" data-theme="${theme.value}" role="radio" aria-checked="${selected}" aria-label="${theme.name}: ${theme.description}" title="${theme.name}: ${theme.description}" style="--preview-bg:${p.bg};--preview-panel:${p.panel};--preview-text:${p.text};--preview-muted:${p.muted};--preview-accent:${p.accent};">
-        <span class="theme-preview" aria-hidden="true"><span></span><span></span><span></span></span>
-        <span class="theme-card-copy"><strong>${theme.name}</strong></span>
-        <span class="theme-check" aria-hidden="true"></span>
-      </button>
-    `;
-  }).join('');
-  els.themeGrid.innerHTML = sanitizeHtml(`${builtInCards}${renderCustomThemeCards(activeTheme)}`);
+  const mode = resolvedColorMode(colorMode);
+  const anySelected = APPEARANCE_THEMES.some((theme) => theme.value === activeTheme) || customThemeStoreState.themes.some((record) => record.id === activeTheme);
+  const builtInCards = APPEARANCE_THEMES.map((theme, index) => themeSwatchHtml(theme, {
+    selected: theme.value === activeTheme,
+    focusable: theme.value === activeTheme || (!anySelected && index === 0),
+    mode,
+  })).join('');
+  replaceRadioGroupHtml(els.themeGrid, sanitizeHtml(`${builtInCards}${renderCustomThemeCards(activeTheme)}`));
 }
 
 async function persistAppearanceSettings(preferences) {
@@ -31999,12 +31996,17 @@ function hideAgentMenuChoice({ restoreFocus = false } = {}) {
   if (restoreFocus) (agentMenuRowFor(selection) || els.agentMenuSearch)?.focus();
 }
 
+let agentMenuWingFlap = null;
+
 function flapAgentMenuWing() {
   const button = els.agentMenuButton;
   if (!button || currentPanelStyle === 'new' || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
-  button.classList.remove('is-flapping');
-  void button.offsetWidth;
-  button.classList.add('is-flapping');
+  agentMenuWingFlap ||= createWingFlap({
+    button,
+    mark: button.querySelector('.brand-mini-mark'),
+    layer: button.querySelector('.brand-mini-trail'),
+  });
+  void agentMenuWingFlap.play();
 }
 
 function openAgentMenu() {
@@ -32215,9 +32217,7 @@ function bindAgentMenuAndPanelStyle() {
     if (els.agentMenu && !els.agentMenu.hidden) closeAgentMenu();
     else openAgentMenu();
   });
-  els.agentMenuButton?.addEventListener('animationend', (event) => {
-    if (event.animationName === 'hermes-wing-flap') els.agentMenuButton.classList.remove('is-flapping');
-  });
+  els.agentMenuButton?.addEventListener('pointerleave', () => els.agentMenuButton.classList.remove('has-flapped'));
   els.agentMenuCloseButton?.addEventListener('click', () => closeAgentMenu({ restoreFocus: true }));
   els.agentMenuBackButton?.addEventListener('click', () => hideAgentMenuChoice({ restoreFocus: true }));
   els.agentMenuNewBotButton?.addEventListener('click', () => newBotFromAgentMenu());
@@ -33608,6 +33608,7 @@ function bindEvents() {
   };
   els.customFontFamilyInput?.addEventListener('change', commitCustomFontFamily);
   handleEnterInSettingsField(els.customFontFamilyInput, commitCustomFontFamily);
+  els.themeGrid?.addEventListener('keydown', (event) => handleRadioCardKeydown(event, els.themeGrid));
   els.themeGrid?.addEventListener('click', (event) => {
     const exportButton = event.target.closest('[data-custom-theme-export]');
     if (exportButton) {
