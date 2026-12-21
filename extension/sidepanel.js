@@ -14514,6 +14514,25 @@ function historyConnectionName() {
   return entry ? gatewayLabel(entry) : gatewayLabel({ connection: { gatewayUrl: settings.gatewayUrl } });
 }
 
+function historyBotChatRows() {
+  const currentId = isBotModeEngaged() && !activeGroupProjection ? String(settings.sessionId || '') : '';
+  return botModeRoster
+    .filter((entry) => entry && entry.type !== 'group' && entry.profileName)
+    .map((entry) => {
+      const sessionId = String(entry.canonical?.durableId || '');
+      return {
+        profileName: entry.profileName,
+        agentName: botProfileDisplayName(entry),
+        sessionId,
+        title: BOT_CHAT_TITLE,
+        preview: entry.canonical?.preview || entry.preview || '',
+        startedAt: entry.canonical?.startedAt || 0,
+        lastActive: entry.canonical?.lastActive || entry.lastActive || 0,
+        current: Boolean(sessionId) && sessionId === currentId,
+      };
+    });
+}
+
 function historySheetData() {
   const profileName = historyAgentProfile();
   const row = botModeRoster.find((entry) => entry.profileName === profileName) || null;
@@ -14535,6 +14554,7 @@ function historySheetData() {
     connectionName: historyConnectionName(),
     sessions: botChat ? sessions.filter((item) => String(item.title || '') !== BOT_CHAT_TITLE) : sessions,
     botChat,
+    botChats: historyBotChatRows(),
     rooms: botModeGroupChats,
     memberName: historyMemberName,
     currentSessionId: activeGroupProjection ? '' : String(settings.sessionId || ''),
@@ -14603,9 +14623,46 @@ function getHistorySheet() {
         closeHistorySheet();
         openNewGroupModal();
       },
+      newBot: () => {
+        closeHistorySheet();
+        openBotProfileSheet({ mode: 'create' });
+      },
+      renameSession: (session, title) => renameSessionFromHistory(session, title),
+      copySessionId: (session) => { void copyTextToClipboard(session.id, { label: translateUiText('Copy session ID') }); },
+      moveSession: (session) => moveSessionFromHistory(session),
+      canMoveSession: () => getProjectsController().availability().available === true,
     });
   }
   return historySheet;
+}
+
+async function renameSessionFromHistory(session = {}, rawTitle = '') {
+  const sessionId = String(session.id || '').trim();
+  const previousTitle = sessionDisplayName(session);
+  const nextTitle = String(rawTitle || '').trim().slice(0, SESSION_RENAME_MAX_CHARS).trim();
+  if (!sessionId || !nextTitle || nextTitle === previousTitle) return false;
+  applySessionTitleLocally(sessionId, nextTitle);
+  renderHistorySheetIfOpen();
+  updateSessionLabel();
+  try {
+    await renameHermesSessionTitle(sessionId, nextTitle);
+    renderHistorySheetIfOpen();
+    return true;
+  } catch (error) {
+    applySessionTitleLocally(sessionId, previousTitle);
+    renderHistorySheetIfOpen();
+    updateSessionLabel();
+    setStatus('warn', 'Could not rename session', error?.message || String(error), { translateDetail: false });
+    return false;
+  }
+}
+
+function moveSessionFromHistory(session) {
+  closeHistorySheet();
+  closeFloatingPanels();
+  els.sessionMenu.hidden = false;
+  els.sessionMenuButton.setAttribute('aria-expanded', 'true');
+  openMoveToProjectFromRecents(session);
 }
 
 function renderHistorySheetIfOpen() {
