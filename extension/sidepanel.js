@@ -332,6 +332,7 @@ import { formatTokenCount } from './lib/session-context-telemetry.mjs';
 import {
   SESSION_CONTEXT_STORAGE_KEY,
   emptySessionContextStore,
+  forgetContextWindow,
   markContextBreakdownStale,
   pruneSessionContextStore,
   recordContextBreakdown,
@@ -9671,6 +9672,11 @@ function applySessionRuntimeSnapshot({ session = null, usage = null, runtime = n
   const contextTokens = accounting.contextLimitTokens;
   const existingModel = sameSession ? String(activeSessionRuntime.model || '').trim() : '';
   const existingProvider = sameSession ? String(activeSessionRuntime.provider || '').trim() : '';
+  const reportedModel = String(runtime?.model || '').trim();
+  if (existingModel && reportedModel && existingModel.toLowerCase() !== reportedModel.toLowerCase()) {
+    sessionContextStore = forgetContextWindow(sessionContextStore, durableContextSessionId(id));
+    scheduleSessionContextPersist();
+  }
   activeSessionRuntime = {
     sessionId: id,
     usedTokens: Math.max(
