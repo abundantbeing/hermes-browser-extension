@@ -12,6 +12,7 @@ import {
   writePanelStyleHint,
 } from './lib/panel-style.mjs';
 import { holdFocusInside } from './lib/dialog-focus.mjs';
+import { createWingFlap } from './lib/wing-dust.mjs';
 import { createModalLayer, createPopoverLayer, makeOutsideInert } from './lib/modal-layer.mjs';
 import {
   AGENT_PICK_STORAGE_KEY,
@@ -31934,12 +31935,17 @@ function hideAgentMenuChoice({ restoreFocus = false } = {}) {
   if (restoreFocus) (agentMenuRowFor(selection) || els.agentMenuSearch)?.focus();
 }
 
+let agentMenuWingFlap = null;
+
 function flapAgentMenuWing() {
   const button = els.agentMenuButton;
   if (!button || currentPanelStyle === 'new' || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
-  button.classList.remove('is-flapping');
-  void button.offsetWidth;
-  button.classList.add('is-flapping');
+  agentMenuWingFlap ||= createWingFlap({
+    button,
+    mark: button.querySelector('.brand-mini-mark'),
+    layer: button.querySelector('.brand-mini-trail'),
+  });
+  void agentMenuWingFlap.play();
 }
 
 function openAgentMenu() {
@@ -32139,9 +32145,7 @@ function bindAgentMenuAndPanelStyle() {
     if (els.agentMenu && !els.agentMenu.hidden) closeAgentMenu();
     else openAgentMenu();
   });
-  els.agentMenuButton?.addEventListener('animationend', (event) => {
-    if (event.animationName === 'hermes-wing-flap') els.agentMenuButton.classList.remove('is-flapping');
-  });
+  els.agentMenuButton?.addEventListener('pointerleave', () => els.agentMenuButton.classList.remove('has-flapped'));
   els.agentMenuCloseButton?.addEventListener('click', () => closeAgentMenu({ restoreFocus: true }));
   els.agentMenuBackButton?.addEventListener('click', () => hideAgentMenuChoice({ restoreFocus: true }));
   els.agentMenuSearch?.addEventListener('input', () => scheduleAgentMenuRender());
