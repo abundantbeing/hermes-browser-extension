@@ -333,6 +333,7 @@ import { formatTokenCount } from './lib/session-context-telemetry.mjs';
 import {
   SESSION_CONTEXT_STORAGE_KEY,
   emptySessionContextStore,
+  forgetContextWindow,
   markContextBreakdownStale,
   pruneSessionContextStore,
   recordContextBreakdown,
@@ -5586,6 +5587,7 @@ async function loadMessagesForActiveScope({ scopeRevisionId = scopeRevision.curr
     visibleTokens,
   };
   renderMessagesFromStorage();
+  renderContextWindow();
   return true;
 }
 
@@ -9678,6 +9680,13 @@ function applySessionRuntimeSnapshot({ session = null, usage = null, runtime = n
   const contextTokens = accounting.contextLimitTokens;
   const existingModel = sameSession ? String(activeSessionRuntime.model || '').trim() : '';
   const existingProvider = sameSession ? String(activeSessionRuntime.provider || '').trim() : '';
+  const reportedModel = String(runtime?.model || '').trim();
+  const contextEntry = sessionContextEntry(sessionContextStore, durableContextSessionId(id));
+  const measuredModel = String(contextEntry?.usage?.model || contextEntry?.breakdown?.model || existingModel || '').trim();
+  if (measuredModel && reportedModel && measuredModel.toLowerCase() !== reportedModel.toLowerCase()) {
+    sessionContextStore = forgetContextWindow(sessionContextStore, durableContextSessionId(id));
+    scheduleSessionContextPersist();
+  }
   activeSessionRuntime = {
     sessionId: id,
     usedTokens: Math.max(
@@ -21217,6 +21226,7 @@ async function beginHermesBrowserDraft({ title = makeBrowserSessionTitle(), focu
   // The model picker still names the chat opened before this one until it is redrawn.
   renderModelOptions(availableModels);
   renderMessagesFromStorage();
+  renderContextWindow();
   updateSessionLabel();
   renderSessionMenu();
   if (focus) els.input.focus();
@@ -21315,6 +21325,7 @@ async function createHermesBrowserSession({ title = makeBrowserSessionTitle(), f
       await saveSessionBindingForActiveScope(session, { scopeRevisionId });
       if (!scopeRevision.isCurrent(scopeRevisionId)) return false;
       renderMessagesFromStorage();
+      renderContextWindow();
       updateSessionLabel();
       renderSessionMenu();
       if (focus) els.input.focus();
@@ -21392,6 +21403,7 @@ async function createHermesBrowserSession({ title = makeBrowserSessionTitle(), f
   await saveSessionBindingForActiveScope(session, { scopeRevisionId });
   if (!scopeRevision.isCurrent(scopeRevisionId)) return false;
   renderMessagesFromStorage();
+  renderContextWindow();
   updateSessionLabel();
   renderSessionMenu();
   if (focus) els.input.focus();
@@ -22289,6 +22301,7 @@ async function commitFetchedSessionMessages(result, { sessionId, requestId = nul
   const paintedMedia = hydratedMediaCount();
   renderMessagesFromStorage();
   void noteLongSharedSessionIfDue();
+  renderContextWindow();
   if (!mediaInTime) {
     void mediaRead.then(() => {
       if (!scopeRevision.isCurrent(scopeRevisionId)) return;
@@ -28983,6 +28996,11 @@ function applyTurnRuntimePayload(payload = {}) {
     source: 'Hermes turn',
   });
   applyPendingModelRuntimeAck(runtime);
+  const ended = ['completed', 'failed', 'cancelled'].includes(String(payload.status || '').trim().toLowerCase());
+  const turnSessionId = durableContextSessionId(payload.session_id || payload.sessionId || settings.sessionId);
+  if (ended && !usesDashboardWsChatTransport() && turnSessionId === String(settings.sessionId || '').trim()) {
+    setTimeout(() => refreshSessionContextTelemetry({ force: true }), 250);
+  }
 }
 
 async function requestDashboardOriginTrust(baseUrl, { local = false } = {}) {
