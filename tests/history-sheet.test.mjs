@@ -84,7 +84,7 @@ test('the Sessions tab pins the agent Bot Chat on top and groups the other sessi
   assert.equal(container.querySelector('[data-session-id="bot-atlas"]'), null, 'the Bot Chat is not listed twice');
   assert.equal(container.querySelector('[data-session-id="s-hidden"]'), null);
   assert.equal(container.querySelector('[data-session-id="s-today"]').getAttribute('aria-current'), 'true');
-  assert.equal(container.querySelector('.history-eyebrow').textContent, 'History');
+  assert.equal(container.querySelector('.history-eyebrow').textContent, 'Chats and groups');
   assert.equal(container.querySelector('.history-who').textContent, 'Atlas');
 });
 
@@ -203,4 +203,24 @@ test('the side panel wires the sheet to its own session, Bot Chat, room and room
   const html = readFileSync(new URL('../extension/sidepanel.html', import.meta.url), 'utf8');
   assert.match(html, /<button id="historyButton"[^>]*data-i18n-title="history\.open"[^>]*data-i18n-aria-label="history\.open"/);
   assert.match(html, /<button id="historyButton"[^>]*>\s*<svg[^>]*data-icon="chat-bubbles"/);
+});
+
+test('the sheet is titled Chats and groups in its heading, its close button and the button that opens it, in every language', async () => {
+  const { container } = mount();
+  assert.equal(container.querySelector('.history-eyebrow').textContent, 'Chats and groups');
+  assert.equal(container.querySelector('.history-close').getAttribute('aria-label'), 'Close chats and groups');
+  assert.equal(container.querySelector('.history-close').title, 'Close chats and groups');
+  const html = readFileSync(new URL('../extension/sidepanel.html', import.meta.url), 'utf8');
+  const doc = new JSDOM(html).window.document;
+  for (const node of [doc.getElementById('historyButton'), doc.getElementById('historySheet')]) {
+    assert.equal(node.getAttribute('aria-label'), 'Chats and groups');
+    assert.equal(node.dataset.i18nAriaLabel, 'history.open');
+  }
+  assert.equal(doc.getElementById('historyButton').title, 'Chats and groups');
+  const { SUPPORTED_LOCALES, loadLocaleMessages } = await import('../extension/lib/i18n-registry.mjs');
+  for (const locale of SUPPORTED_LOCALES) {
+    const messages = await loadLocaleMessages(locale.id);
+    assert.equal(messages['history.eyebrow_sessions'], messages['history.open'], `${locale.id} heads the sheet with its own name`);
+    if (locale.id !== 'en') assert.notEqual(messages['history.open'], en['history.open'], `${locale.id} is translated`);
+  }
 });
