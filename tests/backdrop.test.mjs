@@ -15,11 +15,18 @@ import {
   validateBackdropUpload,
 } from '../extension/lib/backdrop.mjs';
 import {
+  HALFTONE_ANGLE,
+  HALFTONE_CELL,
   STILL_TIME,
   createDitherLayer,
   ditherPalette,
+  halftoneDotRadius,
+  halftoneDots,
+  halftoneTone,
   hasDitherPainter,
   paintDither,
+  paintHalftone,
+  paletteCss,
   parseRgbTriplet,
 } from '../extension/lib/backdrop-dither.mjs';
 import { createBackdropController } from '../extension/lib/backdrop-panel.mjs';
@@ -76,6 +83,14 @@ function fakeCanvasWorld({ reduce = false, width = 90, height = 60 } = {}) {
   const context = {
     createImageData(w, h) { return { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }; },
     putImageData(image) { puts.push(new Uint32Array(image.data.buffer.slice(0))); },
+    arcs: [],
+    fills: [],
+    beginPath() {},
+    moveTo() {},
+    arc(x, y, r) { this.arcs.push({ x, y, r }); },
+    fill() { this.fills.push(this.fillStyle); },
+    clearRect() { this.arcs.length = 0; this.fills.length = 0; },
+    setTransform() {},
   };
   const canvas = {
     ownerDocument: doc,
@@ -85,7 +100,7 @@ function fakeCanvasWorld({ reduce = false, width = 90, height = 60 } = {}) {
     getBoundingClientRect: () => ({ width, height }),
     getContext: () => context,
   };
-  return { doc, view, root, canvas, frames, puts, docListeners };
+  return { doc, view, root, canvas, frames, puts, docListeners, context };
 }
 
 test('the new look defaults to the image on shuffle with a moving Bayer dither; Classic keeps the dither off', () => {
@@ -163,6 +178,52 @@ test('every dither style has its own renderer and draws a different pattern', ()
   );
 });
 
+test('halftone dots grow with the tone: each dot covers the share of its cell the tone asks for', () => {
+  assert.equal(halftoneDotRadius(0), 0);
+  for (const tone of [0.05, 0.2, 0.4, 0.7]) {
+    const r = halftoneDotRadius(tone);
+    assert.ok(Math.abs((Math.PI * r * r) / (HALFTONE_CELL * HALFTONE_CELL) - tone) < 1e-9, `area follows tone ${tone}`);
+  }
+  const split = (nx) => (nx < 0.5 ? 0.08 : 0.6);
+  const dots = halftoneDots(240, 160, 0, { tone: split });
+  const left = dots.filter((dot) => dot.x < 100);
+  const right = dots.filter((dot) => dot.x > 140);
+  assert.ok(left.length > 20 && right.length > 20);
+  assert.ok(Math.max(...left.map((dot) => dot.r)) < Math.min(...right.map((dot) => dot.r)), 'brighter areas get bigger dots');
+  const w = 240;
+  const h = 160;
+  const px = paintHalftone(new Uint32Array(w * h), w, h, 0, PALETTE, { tone: split });
+  const coverage = (x0, x1) => {
+    let lit = 0;
+    for (let y = 20; y < h - 20; y += 1) for (let x = x0; x < x1; x += 1) if (px[y * w + x]) lit += 1;
+    return lit / ((x1 - x0) * (h - 40));
+  };
+  assert.ok(Math.abs(coverage(10, 100) - 0.08) < 0.03, `dark side inks about 8% (${coverage(10, 100)})`);
+  assert.ok(Math.abs(coverage(140, 230) - 0.6) < 0.06, `bright side inks about 60% (${coverage(140, 230)})`);
+});
+
+test('halftone dots sit on a screen turned to the print angle, and the tone stays calm behind text', () => {
+  const a = (HALFTONE_ANGLE * Math.PI) / 180;
+  for (const dot of halftoneDots(200, 300, STILL_TIME)) {
+    const u = (dot.x * Math.cos(a) + dot.y * Math.sin(a)) / HALFTONE_CELL - 0.5;
+    const v = (-dot.x * Math.sin(a) + dot.y * Math.cos(a)) / HALFTONE_CELL - 0.5;
+    assert.ok(Math.abs(u - Math.round(u)) < 1e-6 && Math.abs(v - Math.round(v)) < 1e-6);
+  }
+  assert.equal(HALFTONE_ANGLE % 90 !== 0, true);
+  let top = 0;
+  let bottom = 0;
+  for (let i = 0; i <= 20; i += 1) {
+    top += halftoneTone(i / 20, 0.1, STILL_TIME);
+    bottom += halftoneTone(i / 20, 0.95, STILL_TIME);
+    for (let j = 0; j <= 20; j += 1) assert.ok(halftoneTone(i / 20, j / 20, STILL_TIME) <= 0.78, 'dots never merge into a solid fill');
+  }
+  assert.ok(top / 21 < 0.12, 'the top of the panel stays light');
+  assert.ok(bottom > top * 2.5, 'the screen deepens toward the foot');
+  const still = halftoneDots(120, 90, STILL_TIME).map((dot) => dot.r).join(',');
+  assert.equal(halftoneDots(120, 90, STILL_TIME).map((dot) => dot.r).join(','), still);
+  assert.notEqual(halftoneDots(120, 90, STILL_TIME + 4).map((dot) => dot.r).join(','), still);
+});
+
 test('motion changes the frame over time; the palette follows the theme tokens', () => {
   const a = paintDither(new Uint32Array(40 * 30), 40, 30, 1, 'ripple', PALETTE).join(',');
   const b = paintDither(new Uint32Array(40 * 30), 40, 30, 3, 'ripple', PALETTE).join(',');
@@ -178,12 +239,20 @@ test('the layer paints the chosen style at the canvas resolution divided by the 
   const layer = createDitherLayer({ canvas: world.canvas, root: world.root, pixel: 3, style: 'bayer', motion: false });
   assert.equal(world.canvas.width, 30);
   assert.equal(world.canvas.height, 20);
-  layer.update({ style: 'halftone' });
-  assert.equal(layer.style, 'halftone');
-  const expected = paintDither(new Uint32Array(30 * 20), 30, 20, STILL_TIME, 'halftone', PALETTE);
+  layer.update({ style: 'scanline' });
+  assert.equal(layer.style, 'scanline');
+  const expected = paintDither(new Uint32Array(30 * 20), 30, 20, STILL_TIME, 'scanline', PALETTE);
   assert.deepEqual([...world.puts.at(-1)], [...expected]);
+  const rasterFrames = world.puts.length;
+  layer.update({ style: 'halftone' });
+  assert.equal(world.canvas.width, 90);
+  assert.equal(world.canvas.height, 60);
+  assert.equal(world.puts.length, rasterFrames);
+  assert.deepEqual(world.context.arcs, halftoneDots(90, 60, STILL_TIME).map(({ x, y, r }) => ({ x, y, r })));
+  assert.deepEqual(world.context.fills, [paletteCss(PALETTE)[1]]);
   layer.update({ style: 'nonsense' });
   assert.equal(layer.style, 'bayer');
+  assert.equal(world.canvas.width, 30);
   layer.destroy();
 });
 
