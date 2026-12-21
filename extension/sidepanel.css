@@ -8137,7 +8137,7 @@ html[dir="rtl"] .composer-input-wrap.busy-draft.can-steer textarea { padding-rig
   border: 1px solid var(--preview-accent);
   background: color-mix(in srgb, var(--preview-accent) 24%, transparent);
 }
-.theme-card-copy { min-width: 0; padding-right: 17px; }
+.theme-card-copy { min-width: 0; }
 .theme-card-copy strong {
   display: block;
   color: var(--hermes-ink);
@@ -8152,8 +8152,8 @@ html[dir="rtl"] .composer-input-wrap.busy-draft.can-steer textarea { padding-rig
 .theme-check { display: none; }
 .theme-card.selected .theme-check {
   position: absolute;
-  right: 6px;
-  bottom: 5px;
+  top: 9px;
+  left: 9px;
   display: grid;
   place-items: center;
   width: 14px;
