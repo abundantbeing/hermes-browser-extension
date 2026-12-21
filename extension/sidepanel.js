@@ -5698,6 +5698,8 @@ function renderChatOnlyControls(visibleScope = effectiveContextGate(contextScope
     toggle: els.chatOnlyToggle,
     plus: els.attachMenuButton,
     scopeButton: els.contextScopeButton,
+    contextChip: els.contextChip,
+    contextPreview: els.contextPreview,
     state: chatOnlyToggleState({ requestedMode: contextScope.mode, effectiveMode: visibleScope.mode }),
     plusTitle: t('ui.attach.context'),
     onTitle: t('attach_tools.chat_only_on'),
@@ -11881,8 +11883,6 @@ function renderContextWindow(userText = els.input?.value || '') {
 
   const pc = currentContext?.pageContext;
   if (contextScope.mode === CONTEXT_SCOPE_MODES.CHAT_ONLY) {
-    // The composer's scope button already reads "Chat only"; the chip row
-    // would only repeat it and eat vertical space.
     if (els.contextChip) els.contextChip.hidden = true;
     els.contextChipLabel.textContent = withoutChipGlyph(translateUiText('💬 Chat only'));
     els.contextChip.title = translateUiText('No browser tab, selected text, open tabs, metadata, transcript, or page text will be attached.');

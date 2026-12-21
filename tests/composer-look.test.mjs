@@ -16,24 +16,26 @@ function px(body, prop) {
   return value;
 }
 
-test('the new look draws no box behind the tool row while the draft fits', () => {
-  assert.match(rule(look, 'html[data-panel-style="new"] .composer-input-wrap:not(.composer-text-below)::before'), /background:\s*transparent;/);
-  assert.doesNotMatch(look, /html\[data-panel-style="new"\] \.composer-input-wrap::before \{[^}]*background:/, 'the glass for text scrolled under the tools still shows');
-  assert.match(rule(look, 'html[data-panel-style="new"] .composer-input-wrap'), /--composer-glass-color:\s*var\(--hermes-paper\);/);
+test('the new look leaves the field clear, so the rounded composer is the only surface', () => {
+  assert.doesNotMatch(look, /composer-input-wrap[^{]*::before/, 'no strip is drawn under the tools');
+  const field = look.match(/html\[data-panel-style="new"\] \.composer-input-wrap,[^{]*\{([^}]*)\}/)?.[1] || '';
+  assert.match(field, /background:\s*transparent;/);
+  assert.match(field, /border-color:\s*transparent;/);
+  assert.match(field, /box-shadow:\s*none;/);
 });
 
 test('one line of text sits just above the tool row in both looks', () => {
   const field = rule(layout, '.composer #promptInput');
   const [top, , bottom] = px(field, 'padding').split(/\s+/).map((value) => Number.parseFloat(value));
-  const strip = Number.parseFloat(px(rule(layout, '.composer-input-wrap::before'), 'height'));
+  const room = Number.parseFloat(px(rule(layout, '.composer-input-wrap'), 'padding-bottom'));
   const minHeight = Number.parseFloat(px(field, 'min-height'));
   const lineHeight = 13 * 1.35;
   const toolRowTop = 9 + 22;
   assert.ok(minHeight <= 64, `the empty field is ${minHeight}px tall`);
   assert.ok(minHeight >= top + lineHeight + bottom, 'one line still fits above the tools');
-  const gap = bottom - toolRowTop;
+  const gap = room - toolRowTop + bottom;
   assert.ok(gap >= 4 && gap <= 8, `the gap between the text and the tools is ${gap}px`);
-  assert.ok(strip < bottom && strip > toolRowTop, 'the strip under the tools never covers the last line');
+  assert.ok(room >= toolRowTop, 'the tool row has its own room under the text');
 });
 
 test('the chip row above the field folds away when it shows nothing', () => {
