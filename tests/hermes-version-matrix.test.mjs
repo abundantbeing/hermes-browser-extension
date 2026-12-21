@@ -80,7 +80,15 @@ const GATEWAYS = Object.freeze({
     [TOOLSETS]: toolsets([{ name: 'hermes-browser-extension', enabled: false, tools: [...CONTEXT_TOOLS, ...CONTROL_TOOLS] }]),
     [PLUGIN_REGISTER]: json(201, TICKET),
   },
-  'Hermes main after 1.0.7, plugin from this branch': {
+  'Hermes 1.0.8, no plugin': {
+    [TOOLSETS]: toolsets([{ name: 'web', enabled: true, tools: ['web_search'] }]),
+  },
+  'Hermes 1.0.8, catalog plugin 0.4.1': {
+    [STATUS]: json(200, statusBody('0.4.1')),
+    [TOOLSETS]: toolsets([{ name: 'hermes-browser-extension', enabled: true, tools: [...CONTEXT_TOOLS, ...CONTROL_TOOLS] }]),
+    [PLUGIN_REGISTER]: json(503, { error: { code: 'session_db_unavailable', message: 'Session database unavailable.' } }),
+  },
+  'Hermes 1.0.8, plugin from this branch': {
     [STATUS]: json(200, statusBody('0.4.2')),
     [TOOLSETS]: toolsets([{ name: 'hermes-browser-extension', enabled: true, tools: [...CONTEXT_TOOLS, ...CONTROL_TOOLS] }]),
     [PLUGIN_REGISTER]: json(201, TICKET),
@@ -178,7 +186,15 @@ const EXPECTED = Object.freeze({
     attach: { ok: true, socket: PLUGIN_WS_PATH },
     companion: { state: COMPANION_STATES.disabled, reasonCode: 'companion-toolset-off', background: true },
   },
-  'Hermes main after 1.0.7, plugin from this branch': {
+  'Hermes 1.0.8, no plugin': {
+    attach: { ok: false, code: CONTROLLER_UNSUPPORTED_GATEWAY },
+    companion: { state: COMPANION_STATES.notInstalled, reasonCode: 'companion-not-loaded', background: false },
+  },
+  'Hermes 1.0.8, catalog plugin 0.4.1': {
+    attach: { ok: false, storeRefused: true },
+    companion: { state: COMPANION_STATES.ready, reasonCode: 'companion-ready', background: true },
+  },
+  'Hermes 1.0.8, plugin from this branch': {
     attach: { ok: true, socket: PLUGIN_WS_PATH },
     companion: { state: COMPANION_STATES.ready, reasonCode: 'companion-ready', background: true },
   },
@@ -207,13 +223,27 @@ function replayToolStream(events) {
   return calls.map((call) => [call.preview, call.status]);
 }
 
-test('Hermes main: parallel calls of one tool finish in any order and each result lands on its own row', () => {
+test('Hermes 1.0.8: parallel calls of one tool finish in any order and each result lands on its own row', () => {
   const calls = replayToolStream([
     ['tool.started', { tool_name: 'read_file', tool_call_id: 'call-a', preview: 'notes.txt' }],
     ['tool.started', { tool_name: 'read_file', tool_call_id: 'call-b', preview: 'plan.txt' }],
     ['tool.completed', { tool_name: 'read_file', tool_call_id: 'call-a', preview: '' }],
   ]);
   assert.deepEqual(calls, [['notes.txt', 'completed'], ['plan.txt', 'progress']]);
+});
+
+test('Hermes 1.0.8: the session stream closes each parallel call by its id even when the later call finishes first', () => {
+  const started = (id, preview) => ['tool.started', {
+    message_id: 'msg-fixture', tool_name: 'read_file', preview, args: { path: `/home/example/${preview}` },
+    tool_call_id: id, session_id: 'session-fixture', run_id: 'run-fixture',
+  }];
+  const completed = (id) => ['tool.completed', {
+    message_id: 'msg-fixture', tool_name: 'read_file', preview: null, args: null,
+    tool_call_id: id, session_id: 'session-fixture', run_id: 'run-fixture',
+  }];
+  const stream = [started('call-a', 'notes.txt'), started('call-b', 'plan.txt'), completed('call-b')];
+  assert.deepEqual(replayToolStream(stream), [['notes.txt', 'progress'], ['plan.txt', 'completed']]);
+  assert.deepEqual(replayToolStream([...stream, completed('call-a')]), [['notes.txt', 'completed'], ['plan.txt', 'completed']]);
 });
 
 test('Hermes 1.0.7 and older: tool events without a call id still close every row by tool name', () => {
