@@ -5581,6 +5581,7 @@ async function loadMessagesForActiveScope({ scopeRevisionId = scopeRevision.curr
     visibleTokens,
   };
   renderMessagesFromStorage();
+  renderContextWindow();
   return true;
 }
 
@@ -21158,6 +21159,7 @@ async function beginHermesBrowserDraft({ title = makeBrowserSessionTitle(), focu
   // The model picker still names the chat opened before this one until it is redrawn.
   renderModelOptions(availableModels);
   renderMessagesFromStorage();
+  renderContextWindow();
   updateSessionLabel();
   renderSessionMenu();
   if (focus) els.input.focus();
@@ -21256,6 +21258,7 @@ async function createHermesBrowserSession({ title = makeBrowserSessionTitle(), f
       await saveSessionBindingForActiveScope(session, { scopeRevisionId });
       if (!scopeRevision.isCurrent(scopeRevisionId)) return false;
       renderMessagesFromStorage();
+      renderContextWindow();
       updateSessionLabel();
       renderSessionMenu();
       if (focus) els.input.focus();
@@ -21333,6 +21336,7 @@ async function createHermesBrowserSession({ title = makeBrowserSessionTitle(), f
   await saveSessionBindingForActiveScope(session, { scopeRevisionId });
   if (!scopeRevision.isCurrent(scopeRevisionId)) return false;
   renderMessagesFromStorage();
+  renderContextWindow();
   updateSessionLabel();
   renderSessionMenu();
   if (focus) els.input.focus();
@@ -22229,6 +22233,7 @@ async function commitFetchedSessionMessages(result, { sessionId, requestId = nul
   const paintedCount = messages.length;
   const paintedMedia = hydratedMediaCount();
   renderMessagesFromStorage();
+  renderContextWindow();
   void noteLongSharedSessionIfDue();
   if (!mediaInTime) {
     void mediaRead.then(() => {
