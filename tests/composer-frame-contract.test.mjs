@@ -5,16 +5,14 @@ import test from 'node:test';
 const css = readFileSync('extension/sidepanel.css', 'utf8');
 const source = readFileSync('extension/sidepanel.js', 'utf8');
 
-test('only the prompt reserves enough bottom padding for the overlaid controls', () => {
+test('the field frames the prompt, and the prompt keeps no padding the tools would sit in', () => {
   const block = css.match(/#promptInput\s*\{([^}]*)\}/)?.[1] || '';
-  assert.match(block, /padding-bottom:\s*44px;/);
+  assert.match(block, /padding-bottom:\s*4px;/);
+  assert.match(block, /background:\s*transparent;/);
+  assert.match(block, /resize:\s*none;/, 'the drawn grip resizes the field, not a native corner above the tools');
   assert.match(css, /textarea\s*\{[^}]*resize:\s*vertical;[^}]*max-height:\s*28vh;/);
-  assert.match(css, /\.composer-input-wrap::before\s*\{[^}]*pointer-events:\s*none;/);
-  assert.match(css, /\.composer-input-wrap::before\s*\{[^}]*background:\s*var\(--hermes-input-bg, var\(--hermes-paper\)\);/, 'the strip is solid when nothing is scrolled under it');
-  const glass = css.match(/\.composer-input-wrap\.composer-text-below::before\s*\{([^}]*)\}/)?.[1] || '';
-  assert.match(glass, /backdrop-filter:\s*blur\(var\(--composer-glass-blur\)\)/, 'scrolled-up drafts frost under the controls');
-  assert.match(glass, /var\(--composer-glass-tint\)/);
-  assert.match(css, /prefers-reduced-transparency: reduce[^{]*\{\s*\.composer-input-wrap\.composer-text-below::before\s*\{[^}]*backdrop-filter:\s*none;/);
+  assert.doesNotMatch(css, /\.composer-input-wrap[^{]*::before/, 'no strip is drawn under the tools');
+  assert.match(css, /\.composer-input-wrap:has\(#promptInput:focus\)\s*\{[^}]*border-color:\s*var\(--hermes-accent\);/);
 });
 
 test('the composer input handler synchronizes height and caret after a user edit', () => {
