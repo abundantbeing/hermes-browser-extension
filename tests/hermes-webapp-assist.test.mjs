@@ -45,6 +45,7 @@ test('the Assist chooser opens the retained session itself in Hermes Web', async
     webappCredentials: null,
     webappGatewayTickets: null,
     hermesWebOpener: null,
+    cloudWebappLocator: () => null,
   };
   const queueOpenSessionRequest = vm.runInNewContext(`(${source})`, scope);
   const answer = await queueOpenSessionRequest({ sessionId: '20261218_101500_ab12cd', surface: 'web' }, {});
@@ -52,6 +53,35 @@ test('the Assist chooser opens the retained session itself in Hermes Web', async
   assert.equal(calls.length, 1);
   assert.equal(calls[0].sessionId, '20261218_101500_ab12cd');
   assert.equal(calls[0].permissionMode, 'contains');
+});
+
+test('the Assist chooser on Hermes Cloud asks the remembered agent tab for its Hermes Web too', async () => {
+  const background = read('background.js');
+  const start = background.indexOf('async function queueOpenSessionRequest');
+  const source = background.slice(start, background.indexOf('\n}\n', start) + 2);
+  const settings = { connectionMode: 'cloud', gatewayUrl: 'https://agent.cloud.example', trustedDashboardTabId: 7 };
+  const located = [];
+  const locate = async () => 'https://web.agent.cloud.example';
+  const calls = [];
+  const scope = {
+    browserApi: {
+      storage: { local: { get: async () => ({ hermesBrowserSettings: settings }) } },
+      tabs: { id: 'tabs' }, windows: {}, permissions: {}, scripting: { id: 'scripting' },
+    },
+    openHermesWebapp: async (options) => { calls.push(options); return { status: 'opened', hint: '' }; },
+    webappCredentials: null,
+    webappGatewayTickets: null,
+    hermesWebOpener: null,
+    cloudWebappLocator: (options) => { located.push(options); return locate; },
+  };
+  const queueOpenSessionRequest = vm.runInNewContext(`(${source})`, scope);
+  await queueOpenSessionRequest({ sessionId: '20261218_101500_ab12cd', surface: 'web' }, {});
+  assert.equal(located.length, 1);
+  assert.equal(located[0].settings, settings);
+  assert.equal(located[0].tabId, 7);
+  assert.equal(located[0].tabsApi, scope.browserApi.tabs);
+  assert.equal(located[0].scriptingApi, scope.browserApi.scripting);
+  assert.equal(calls[0].locateWebapp, locate);
 });
 
 function backgroundHandler(openResult) {
@@ -67,6 +97,7 @@ function backgroundHandler(openResult) {
     webappCredentials: null,
     webappGatewayTickets: null,
     hermesWebOpener: null,
+    cloudWebappLocator: () => null,
   };
   return vm.runInNewContext(`(${source})`, scope);
 }
