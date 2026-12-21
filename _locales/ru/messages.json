@@ -3336,7 +3336,7 @@
     "description": "Runtime interface message history.bot_chat_meta"
   },
   "runtime_history_close": {
-    "message": "Закрыть чаты и групповые чаты",
+    "message": "Закрыть чаты и группы",
     "description": "Runtime interface message history.close"
   },
   "runtime_history_earlier": {
@@ -3348,7 +3348,7 @@
     "description": "Runtime interface message history.eyebrow_groups"
   },
   "runtime_history_eyebrow_sessions": {
-    "message": "История",
+    "message": "Чаты и группы",
     "description": "Runtime interface message history.eyebrow_sessions"
   },
   "runtime_history_message_count": {
@@ -3376,7 +3376,7 @@
     "description": "Runtime interface message history.now"
   },
   "runtime_history_open": {
-    "message": "Чаты и групповые чаты",
+    "message": "Чаты и группы",
     "description": "Runtime interface message history.open"
   },
   "runtime_history_room_members": {
