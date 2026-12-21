@@ -9673,7 +9673,9 @@ function applySessionRuntimeSnapshot({ session = null, usage = null, runtime = n
   const existingModel = sameSession ? String(activeSessionRuntime.model || '').trim() : '';
   const existingProvider = sameSession ? String(activeSessionRuntime.provider || '').trim() : '';
   const reportedModel = String(runtime?.model || '').trim();
-  if (existingModel && reportedModel && existingModel.toLowerCase() !== reportedModel.toLowerCase()) {
+  const contextEntry = sessionContextEntry(sessionContextStore, durableContextSessionId(id));
+  const measuredModel = String(contextEntry?.usage?.model || contextEntry?.breakdown?.model || existingModel || '').trim();
+  if (measuredModel && reportedModel && measuredModel.toLowerCase() !== reportedModel.toLowerCase()) {
     sessionContextStore = forgetContextWindow(sessionContextStore, durableContextSessionId(id));
     scheduleSessionContextPersist();
   }
