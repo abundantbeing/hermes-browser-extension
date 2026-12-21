@@ -703,6 +703,7 @@
         </header>
         <input id="agentMenuSearch" class="agent-menu-search" type="search" autocomplete="off" placeholder="Search agents" aria-label="Search agents" data-i18n-placeholder="agent_menu.search" data-i18n-aria-label="agent_menu.search" />
         <div id="agentMenuList" class="agent-menu-list"></div>
+        <button id="agentMenuNewBotButton" class="agent-menu-new-bot" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="plus"><path d="M13 11h7v2h-7v7h-2v-7H4v-2h7V4h2v7Z"/></svg><span data-i18n="bot_mode.new_agent">New Bot</span></button>
         <section id="agentMenuChoice" class="agent-menu-choice" hidden aria-labelledby="agentMenuChoiceName">
           <div class="agent-menu-choice-head">
             <span id="agentMenuChoiceFace" class="agent-menu-face" aria-hidden="true"></span>
@@ -712,6 +713,7 @@
             <button id="agentMenuBotChatButton" type="button" class="agent-menu-choice-button" data-agent-open="bot"><strong data-i18n="agent_menu.bot_chat">Bot chat</strong><small data-i18n="agent_menu.bot_chat_hint">This agent's own chat</small></button>
             <button id="agentMenuRegularButton" type="button" class="agent-menu-choice-button" data-agent-open="regular"><strong data-i18n="agent_menu.regular">Regular session</strong><small data-i18n="agent_menu.regular_hint">A new chat on this agent</small></button>
           </div>
+          <button id="agentMenuEditButton" class="agent-menu-edit" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="pencil"><path d="M4 16H6V18H8V20H10V22H2V14H4V16ZM12 20H10V18H12V20ZM14 18H12V16H14V18ZM10 16H8V14H10V16ZM16 16H14V14H16V16ZM6 14H4V12H6V14ZM12 14H10V12H12V14ZM18 14H16V12H18V14ZM8 12H6V10H8V12ZM14 12H12V10H14V12ZM20 12H18V10H20V12ZM10 10H8V8H10V10ZM18 10H16V8H18V10ZM22 10H20V8H22V10ZM12 8H10V6H12V8ZM16 8H14V6H16V8ZM20 8H18V6H20V8ZM14 6H12V4H14V6ZM18 6H16V4H18V6ZM16 4H14V2H16V4Z"/></svg><span data-i18n="bot_mode.edit_profile">Edit Profile</span></button>
           <button id="agentMenuBackButton" class="agent-menu-back pixel-icon-button" type="button" aria-label="Back to agents" data-tip="Back to agents" data-i18n-aria-label="agent_menu.back" data-i18n-tip="agent_menu.back"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="arrow-left"><path d="M20 11v2H4v-2zM8 13v2H6v-2zm2 2v2H8v-2zm2 2v2h-2v-2zm-4-6V9H6v2z"/><path d="M10 15V7H8v8zm2 2V5h-2v12z"/></svg></button>
         </section>
       </section>

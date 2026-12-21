@@ -1502,6 +1502,8 @@ const els = {
   agentMenuButton: $('#agentMenuButton'),
   agentMenuAvatar: $('#agentMenuAvatar'),
   agentPresenceDot: $('#agentPresenceDot'),
+  agentMenuNewBotButton: $('#agentMenuNewBotButton'),
+  agentMenuEditButton: $('#agentMenuEditButton'),
   agentMenu: $('#agentMenu'),
   agentMenuSearch: $('#agentMenuSearch'),
   agentMenuList: $('#agentMenuList'),
@@ -31973,6 +31975,8 @@ function showAgentMenuChoice(selection) {
   els.agentMenuChoiceGateway.textContent = selection.gateway;
   els.agentMenuList.hidden = true;
   if (els.agentMenuSearch) els.agentMenuSearch.hidden = true;
+  if (els.agentMenuNewBotButton) els.agentMenuNewBotButton.hidden = true;
+  if (els.agentMenuEditButton) els.agentMenuEditButton.hidden = !selection.active;
   els.agentMenuChoice.hidden = false;
   els.agentMenu.querySelector('[data-agent-open="bot"]')?.focus();
 }
@@ -31991,6 +31995,7 @@ function hideAgentMenuChoice({ restoreFocus = false } = {}) {
   els.agentMenuChoice.hidden = true;
   els.agentMenuList.hidden = false;
   if (els.agentMenuSearch) els.agentMenuSearch.hidden = false;
+  if (els.agentMenuNewBotButton) els.agentMenuNewBotButton.hidden = false;
   if (restoreFocus) (agentMenuRowFor(selection) || els.agentMenuSearch)?.focus();
 }
 
@@ -32024,6 +32029,17 @@ function closeAgentMenu({ restoreFocus = false } = {}) {
   clearTimeout(agentMenuSearchTimer);
   els.agentMenuButton?.setAttribute('aria-expanded', 'false');
   if (wasOpen && (restoreFocus || focusLost)) els.agentMenuButton?.focus();
+}
+
+function newBotFromAgentMenu() {
+  closeAgentMenu();
+  return openBotProfileSheet({ mode: 'create' });
+}
+
+function editProfileFromAgentMenu() {
+  const profileName = agentMenuSelection?.active ? agentMenuSelection.agent.profileName : '';
+  closeAgentMenu();
+  return profileName ? openBotProfileSheet({ mode: 'edit', profileName }) : false;
 }
 
 function handleAgentMenuKeydown(event) {
@@ -32204,6 +32220,8 @@ function bindAgentMenuAndPanelStyle() {
   });
   els.agentMenuCloseButton?.addEventListener('click', () => closeAgentMenu({ restoreFocus: true }));
   els.agentMenuBackButton?.addEventListener('click', () => hideAgentMenuChoice({ restoreFocus: true }));
+  els.agentMenuNewBotButton?.addEventListener('click', () => newBotFromAgentMenu());
+  els.agentMenuEditButton?.addEventListener('click', () => editProfileFromAgentMenu());
   els.agentMenuSearch?.addEventListener('input', () => scheduleAgentMenuRender());
   els.agentMenu?.addEventListener('click', (event) => {
     const open = event.target.closest('[data-agent-open]');
