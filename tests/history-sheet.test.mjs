@@ -202,5 +202,5 @@ test('the side panel wires the sheet to its own session, Bot Chat, room and room
   assert.match(source, /async function openSessionFromHistory\(session\) \{[\s\S]*?leaveBotModeForRegularSession\(\)[\s\S]*?return openHermesSession\(/);
   const html = readFileSync(new URL('../extension/sidepanel.html', import.meta.url), 'utf8');
   assert.match(html, /<button id="historyButton"[^>]*data-i18n-title="history\.open"[^>]*data-i18n-aria-label="history\.open"/);
-  assert.match(html, /<svg[^>]*data-icon="history"/);
+  assert.match(html, /<button id="historyButton"[^>]*>\s*<svg[^>]*data-icon="chat-bubbles"/);
 });
