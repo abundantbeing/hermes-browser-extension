@@ -279,6 +279,7 @@ import {
 import { mountBrandedSelect } from './lib/branded-select.mjs';
 import { OVERLAY_SCROLLBAR_CSS, installOverlayScrollbars } from './lib/overlay-scrollbar.mjs';
 import { EFFORT_PRESENTATION_STORAGE_KEY, EFFORT_STYLE_STORAGE_KEY, createEffortControl, effortPickerChoice, effortPickerPreferences } from './lib/effort-control.mjs';
+import { mountEffortPickerPreviews } from './lib/effort-picker-preview.mjs';
 import { modelOffersPersistentReasoning, modelOptionsForModel, reasoningEffortForModel, reasoningEffortMovesWithModel, reasoningEffortOptions } from './lib/model-runtime-options.mjs';
 import { probeSignatureFonts } from './lib/font-availability.mjs';
 import { refreshHermesContextRegistry } from './lib/hermes-context-sync.mjs';
@@ -3546,6 +3547,12 @@ function applySettingsEffortPickerChoice() {
     card.setAttribute('aria-checked', String(chosen));
     card.tabIndex = chosen ? 0 : -1;
   }
+  syncSettingsEffortPreviews(choice);
+}
+
+function syncSettingsEffortPreviews(choice) {
+  const grid = document.querySelector('.models-effort-picker-grid');
+  mountEffortPickerPreviews(grid, { effortLabel: (option) => t(`settings.models.effort.${option.value}`) })?.sync(choice);
 }
 
 function bindSettingsModelsPane() {

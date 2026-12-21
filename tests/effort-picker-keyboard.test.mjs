@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
-import { JSDOM } from 'jsdom';
+import { JSDOM, VirtualConsole } from 'jsdom';
 import {
   EFFORT_PRESENTATION_STORAGE_KEY,
   EFFORT_STYLE_STORAGE_KEY,
@@ -10,6 +10,7 @@ import {
   effortPickerPreferences,
 } from '../extension/lib/effort-control.mjs';
 import { handleRadioCardKeydown } from '../extension/lib/presentation-previews.mjs';
+import { mountEffortPickerPreviews } from '../extension/lib/effort-picker-preview.mjs';
 
 const source = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
 const html = readFileSync(new URL('../extension/sidepanel.html', import.meta.url), 'utf8');
@@ -31,8 +32,11 @@ function pickerGroup() {
 }
 
 function settingsPane(stored = {}) {
-  const dom = new JSDOM(`<!doctype html><html><body><section id="settingsPane-models">${pickerGroup()}</section></body></html>`);
+  const dom = new JSDOM(`<!doctype html><html><body><section id="settingsPane-models">${pickerGroup()}</section></body></html>`, { virtualConsole: new VirtualConsole() });
   const { document } = dom.window;
+  const intervals = new Set();
+  dom.window.setInterval = () => { const id = intervals.size + 1; intervals.add(id); return id; };
+  dom.window.clearInterval = (id) => { intervals.delete(id); };
   const store = { ...stored };
   const calls = { get: 0, set: [] };
   const storageListeners = [];
@@ -45,6 +49,8 @@ function settingsPane(stored = {}) {
     effortPickerChoice,
     effortPickerPreferences,
     handleRadioCardKeydown,
+    mountEffortPickerPreviews,
+    t: (key) => key,
     translateUiText: (text) => text,
     browserApi: {
       storage: {
@@ -59,6 +65,7 @@ function settingsPane(stored = {}) {
   vm.runInContext([
     'settingsEffortPickerSavedValues',
     'applySettingsEffortPickerChoice',
+    'syncSettingsEffortPreviews',
     'renderSettingsEffortPicker',
     'adoptSettingsEffortPickerChange',
     'selectSettingsEffortPicker',
@@ -166,4 +173,19 @@ test('arrow keys outside the effort picker cards change nothing', async () => {
   await view.settle();
   assert.deepEqual(view.checked(), ['wave']);
   assert.equal(view.calls.set.length, 0);
+});
+
+test('clicking a card on its preview saves the choice as before and that card\u2019s preview follows it', async () => {
+  const view = settingsPane({ [EFFORT_PRESENTATION_STORAGE_KEY]: 'slider', [EFFORT_STYLE_STORAGE_KEY]: 'wave' });
+  await view.ready;
+  const preview = (choice) => view.card(choice).querySelector('.effort-picker-preview');
+  assert.equal(view.document.querySelectorAll('.effort-picker-preview').length, 7);
+  assert.equal(preview('wave').dataset.effortPlaying, 'live');
+  preview('bars').querySelector('canvas').dispatchEvent(new view.document.defaultView.MouseEvent('click', { bubbles: true }));
+  await view.settle();
+  assert.deepEqual(view.calls.set, [{ [EFFORT_PRESENTATION_STORAGE_KEY]: 'slider', [EFFORT_STYLE_STORAGE_KEY]: 'bars' }]);
+  assert.deepEqual(view.checked(), ['bars']);
+  assert.equal(preview('bars').dataset.effortPlaying, 'live');
+  assert.equal(preview('wave').dataset.effortPlaying, undefined);
+  assert.equal(view.card('bars').firstElementChild, preview('bars'));
 });
