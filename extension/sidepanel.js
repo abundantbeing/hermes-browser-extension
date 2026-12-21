@@ -345,6 +345,7 @@ import { liveStateBadge, mergeLiveSignals } from './lib/session-live-state.mjs';
 import { createProjectsController } from './lib/projects-controller.mjs';
 import { renderProjectsPanel } from './lib/projects-panel.mjs';
 import { createHistorySheet } from './lib/history-sheet.mjs';
+import { paintAgentPresence } from './lib/agent-presence.mjs';
 import { ATTACHMENT_PIXEL_ICONS, commandPixelIcon, installPixelIconTips, pixelUiIcon, setPixelIconButton, setPixelIconLabel } from './lib/pixel-icon-button.mjs';
 import { chatContextFor, renderChatContextHeader } from './lib/chat-context-header.mjs';
 import { gatewayLabel } from './lib/agent-menu.mjs';
@@ -1500,6 +1501,7 @@ const els = {
   chatOnlyToggle: $('#chatOnlyToggle'),
   agentMenuButton: $('#agentMenuButton'),
   agentMenuAvatar: $('#agentMenuAvatar'),
+  agentPresenceDot: $('#agentPresenceDot'),
   agentMenu: $('#agentMenu'),
   agentMenuSearch: $('#agentMenuSearch'),
   agentMenuList: $('#agentMenuList'),
@@ -7041,6 +7043,7 @@ function gatewayTitleText(summary = currentGatewaySummary()) {
 
 function updateConnectionPrompt() {
   const state = currentConnectionState();
+  paintAgentPresence(els.agentPresenceDot, state);
   const connected = state.connected;
   const summary = currentGatewaySummary();
   // Connected is connected: the first-run setup card never comes back for a

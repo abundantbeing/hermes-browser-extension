@@ -1,0 +1,73 @@
+html:not([data-panel-style="new"]) .agent-presence-dot { display: none !important; }
+
+html[data-panel-style="new"] .topbar,
+html[data-panel-style="new"][data-hermes-theme][data-hermes-mode] .topbar {
+  gap: 2px;
+  min-height: 48px;
+  padding: 8px 8px 8px 12px;
+  border-bottom-width: 1px;
+  border-bottom-style: solid;
+  border-bottom-color: rgba(var(--hermes-fg-rgb), 0.1);
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-panel-style="new"] .topbar .session-menu-button,
+html[data-panel-style="new"] .topbar .bot-mode-button { display: none !important; }
+
+html[data-panel-style="new"] .agent-menu-button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  min-width: 32px;
+  max-width: 32px;
+  height: 32px;
+  margin-inline-end: auto;
+  border-radius: var(--look-radius-sm);
+}
+html[data-panel-style="new"] .agent-menu-button .brand-mini-mark,
+html[data-panel-style="new"] .agent-menu-button .brand-mini-trail { display: none; }
+html[data-panel-style="new"] .agent-menu-avatar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  transition: transform 140ms ease;
+}
+html[data-panel-style="new"] .agent-menu-avatar > * { display: block; width: 100%; height: 100%; object-fit: contain; }
+html[data-panel-style="new"] .agent-menu-button:hover .agent-menu-avatar,
+html[data-panel-style="new"] .agent-menu-button[aria-expanded="true"] .agent-menu-avatar { transform: translateY(-1px); }
+html[data-panel-style="new"] .agent-presence-dot {
+  position: absolute;
+  inset-inline-end: 1px;
+  bottom: 1px;
+  width: 8px;
+  height: 8px;
+  box-shadow: 0 0 0 2px var(--hermes-app-bg, var(--hermes-panel-bg));
+  background: rgba(var(--hermes-fg-rgb), 0.42);
+  pointer-events: none;
+}
+html[data-panel-style="new"] .agent-presence-dot[data-presence="online"] { background: #3ad06b; }
+html[data-panel-style="new"][data-hermes-mode="light"] .agent-presence-dot[data-presence="online"] { background: #1f9d4c; }
+
+html[data-panel-style="new"] .topbar :is(#newSessionButton, #historyButton, #openFullViewButton, #settingsButton):not([hidden]) {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--look-radius-sm);
+  background: transparent;
+  box-shadow: none;
+  color: rgba(var(--hermes-fg-rgb), 0.84);
+}
+html[data-panel-style="new"] .topbar :is(#newSessionButton, #historyButton, #openFullViewButton, #settingsButton):is(:hover, :focus-visible, [aria-expanded="true"]) {
+  border: 0;
+  background: rgba(var(--hermes-fg-rgb), 0.09);
+  color: var(--hermes-fg);
+}
+html[data-panel-style="new"] .topbar :is(#newSessionButton, #historyButton, #openFullViewButton, #settingsButton):focus-visible { outline: 2px solid var(--hermes-accent); outline-offset: -2px; }
+html[data-panel-style="new"] .topbar :is(#newSessionButton, #historyButton, #openFullViewButton, #settingsButton) svg { width: 18px; height: 18px; }

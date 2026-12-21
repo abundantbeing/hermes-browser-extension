@@ -6,24 +6,6 @@ html[data-panel-style="new"] {
   --look-dither: repeating-conic-gradient(var(--look-rim) 0 25%, transparent 0 50%) 0 0 / 2px 2px;
 }
 
-/* Top bar: the active agent's face opens the agent menu; the wing moves to Settings. */
-html[data-panel-style="new"] .agent-menu-button { min-width: 34px; max-width: 34px; height: 34px; }
-html[data-panel-style="new"] .agent-menu-button .brand-mini-mark,
-html[data-panel-style="new"] .agent-menu-button .brand-mini-trail { display: none; }
-html[data-panel-style="new"] .agent-menu-avatar {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 1px solid rgba(var(--hermes-fg-rgb),0.36);
-  background: rgba(var(--hermes-fg-rgb),0.08);
-  transition: border-color 140ms ease, transform 140ms ease;
-}
-html[data-panel-style="new"] .agent-menu-avatar > * { max-width: 100%; max-height: 100%; }
-html[data-panel-style="new"] .agent-menu-button:hover .agent-menu-avatar,
-html[data-panel-style="new"] .agent-menu-button[aria-expanded="true"] .agent-menu-avatar { border-color: var(--hermes-fg); }
 html[data-panel-style="new"] .agent-menu-hint { border-radius: var(--look-radius-sm); }
 
 html[data-panel-style="new"] .topbar .settings-button,
