@@ -92,8 +92,8 @@ html[dir="rtl"] .attach-chat-only[aria-checked="true"] .attach-switch i { transf
 
 /* A compact composer: one line of text sits just above the tool row, and the
    chip row above the field folds away when it has nothing to show. */
-.composer #promptInput { min-height: 64px; padding: 8px 12px 38px; }
-.composer-input-wrap::before { height: 37px; }
+.composer #promptInput { min-height: 30px; padding: 8px 12px 4px; }
+.composer-input-wrap { padding-bottom: 34px; }
 .composer-header:not(:has(> button:not([hidden]))) { margin-bottom: 0; }
 
 /* The wing: still at rest, a small lift and a note on hover, a flap with a

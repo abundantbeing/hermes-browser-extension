@@ -102,9 +102,14 @@ html[data-panel-style="new"] .composer #promptInput {
   box-shadow: none;
 }
 html[data-panel-style="new"] .composer #promptInput:focus { border: 0; box-shadow: none; }
-html[data-panel-style="new"] .composer-input-wrap { --composer-glass-color: var(--hermes-paper); }
-html[data-panel-style="new"] .composer-input-wrap::before { border-radius: 0 0 var(--look-radius) var(--look-radius); }
-html[data-panel-style="new"] .composer-input-wrap:not(.composer-text-below)::before { background: transparent; }
+html[data-panel-style="new"] .composer-input-wrap,
+html[data-panel-style="new"] .composer-input-wrap:has(#promptInput:focus),
+html[data-panel-style="new"] .composer-input-wrap.dragging {
+  border-color: transparent;
+  border-radius: var(--look-radius);
+  background: transparent;
+  box-shadow: none;
+}
 html[data-panel-style="new"] .composer-header .context-chip,
 html[data-panel-style="new"] .context-scope-button,
 html[data-panel-style="new"] .composer-model-chip,
