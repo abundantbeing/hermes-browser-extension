@@ -438,6 +438,7 @@ import {
 } from './lib/bot-group-runtime.mjs';
 import { createHostedGroupRuntime, createHostedRoomBindings, probeHostedGroups } from './lib/hosted-group-room.mjs';
 import {
+  cloudWebappLocator,
   dashboardTrustPrompt,
   findDashboardTab,
   isTrustedDashboardOrigin,
@@ -5322,6 +5323,12 @@ async function openHermesWeb() {
       tickets: webappGatewayTickets(),
       opener: hermesWebOpener(),
       sessionId: hermesWebChatId(),
+      locateWebapp: cloudWebappLocator({
+        settings,
+        tabsApi: browserApi.tabs,
+        scriptingApi: browserApi.scripting,
+        tabId: trustedDashboardTabId,
+      }),
     });
     if (result.status === 'opened' && webappHintKey(result.hint)) {
       showOperationToast({

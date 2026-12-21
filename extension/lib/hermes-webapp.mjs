@@ -504,6 +504,20 @@ const GATEWAY_ANSWERED = new Set([
   WEBAPP_TICKET_REASONS.PROFILE,
 ]);
 
+async function locatedWebappTarget(settings, locateWebapp) {
+  const target = resolveWebappTarget(settings);
+  if (target.ok || target.reason !== 'needs-address' || typeof locateWebapp !== 'function') return target;
+  let found = '';
+  try {
+    found = String((await locateWebapp()) || '').trim();
+  } catch {
+    found = '';
+  }
+  if (!found) return target;
+  const located = resolveWebappTarget({ ...settings, hermesWebAddress: found });
+  return located.ok ? { ...located, source: 'gateway-status' } : target;
+}
+
 /**
  * The Hermes Web button.
  *   1. work out the address (setting, else the local default),
@@ -546,8 +560,9 @@ export async function openHermesWebapp({
   selectedProfile = null,
   sessionId = '',
   chatMoveTimeoutMs = CHAT_MOVE_TIMEOUT_MS,
+  locateWebapp = null,
 } = {}) {
-  const target = resolveWebappTarget(settings);
+  const target = await locatedWebappTarget(settings, locateWebapp);
   if (!target.ok) return { status: target.reason };
   const sessionUrl = webappSessionUrl(target, sessionId);
   const follow = (result, landed = target) => {

@@ -28,6 +28,7 @@ import { CONTEXT_CONSENT_STORAGE_KEY } from './lib/context-consent.mjs';
 import { gateInlineDraftRequestContext } from './lib/inline-draft-consent.mjs';
 import { createHermesClient } from './lib/hermes-client.mjs';
 import { isLocalGatewayConnection, openHermesWebapp } from './lib/hermes-webapp.mjs';
+import { cloudWebappLocator } from './lib/dashboard-bridge.mjs';
 import { resolveWebappTarget } from './lib/hermes-webapp.mjs';
 import { createWebappCredentialStore, keepSignedInEnabled } from './lib/webapp-credential.mjs';
 import { createWebappGatewayTickets } from './lib/webapp-gateway-tickets.mjs';
@@ -612,8 +613,9 @@ async function queueOpenSessionRequest(message, sender) {
   if (surface === 'web') {
     // Hermes Web is the Webapp the user's own gateway serves.
     const stored = await browserApi.storage.local.get('hermesBrowserSettings');
+    const webSettings = stored?.hermesBrowserSettings || {};
     const result = await openHermesWebapp({
-      settings: stored?.hermesBrowserSettings || {},
+      settings: webSettings,
       tabsApi: browserApi.tabs,
       windowsApi: browserApi.windows,
       permissionsApi: browserApi.permissions,
@@ -623,6 +625,12 @@ async function queueOpenSessionRequest(message, sender) {
       tickets: webappGatewayTickets,
       opener: hermesWebOpener,
       sessionId,
+      locateWebapp: cloudWebappLocator({
+        settings: webSettings,
+        tabsApi: browserApi.tabs,
+        scriptingApi: browserApi.scripting,
+        tabId: webSettings.trustedDashboardTabId,
+      }),
     });
     if (result.status === 'opened' || result.status === 'focused') {
       return { ok: true, sessionId, surface, webapp: result.status, hint: result.hint || '', ...(result.chat ? { chat: result.chat } : {}) };
