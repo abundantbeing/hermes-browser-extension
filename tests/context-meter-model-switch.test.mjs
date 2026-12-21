@@ -119,3 +119,10 @@ test('the first model a freshly opened session learns is not a switch', () => {
   p.context.applySessionRuntimeSnapshot({ sessionId: ID, runtime: { model: 'atlas-small', provider: 'custom' }, source: 'Hermes session' });
   assert.equal(p.entry().usage.limitTokens, 128_000);
 });
+
+test('a switch made right after opening a session, before any turn, still drops the window measured on the old model', () => {
+  const p = panel({ model: '' });
+  p.context.applySessionRuntimeSnapshot({ sessionId: ID, runtime: { model: 'atlas-large', provider: 'custom', context_length: 400_000 }, source: 'Session model switch' });
+  assert.equal(p.entry().usage.limitTokens, null);
+  assert.equal(p.entry().usage.usedTokens, 12_084);
+});
