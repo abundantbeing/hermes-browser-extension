@@ -46,7 +46,7 @@ html[data-panel-style="new"] .agent-presence-dot {
   width: 8px;
   height: 8px;
   box-shadow: 0 0 0 2px var(--hermes-app-bg, var(--hermes-panel-bg));
-  background: rgba(var(--hermes-fg-rgb), 0.42);
+  background: #8b9099;
   pointer-events: none;
 }
 html[data-panel-style="new"] .agent-presence-dot[data-presence="online"] { background: #3ad06b; }
