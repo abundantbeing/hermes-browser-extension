@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import vm from 'node:vm';
 
 import { cloudWebappLocator, readWebappMoveInPage, readWebappMoveViaTab } from '../extension/lib/dashboard-bridge.mjs';
 
 function serialized() {
-  return new Function(`return (${readWebappMoveInPage.toString()})`)(); // eslint-disable-line no-new-func
+  const inPage = vm.runInNewContext(`(${readWebappMoveInPage.toString()})`, { URL, String, fetch: (...args) => globalThis.fetch(...args) });
+  return async (...args) => structuredClone(await inPage(...args));
 }
 
 async function withFetch(reply, run) {
