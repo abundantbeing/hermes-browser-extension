@@ -92,8 +92,12 @@ export function createComposerDrawer({ drawer, host, hostFor = null, win = globa
     drawer.style.removeProperty('height');
     drawer.style.removeProperty('--drawer-fit');
     drawer.removeAttribute(SCROLLS_ATTR);
+    drawer.style.removeProperty('--drawer-bar');
     if (drawer.scrollHeight > drawer.clientHeight + 1) {
       drawer.setAttribute(SCROLLS_ATTR, '');
+      const edges = view?.getComputedStyle?.(drawer);
+      const bar = drawer.offsetWidth - drawer.clientWidth - (parseFloat(edges?.borderLeftWidth) || 0) - (parseFloat(edges?.borderRightWidth) || 0);
+      if (bar > 0) drawer.style.setProperty('--drawer-bar', `${bar}px`);
       const pad = parseFloat(view?.getComputedStyle?.(drawer).paddingBottom) || 0;
       const fit = fittedHeight(rowBottoms(), drawer.clientHeight - pad);
       if (fit > 0) drawer.style.setProperty('--drawer-fit', `${Math.floor(fit + pad + drawer.clientTop)}px`);
