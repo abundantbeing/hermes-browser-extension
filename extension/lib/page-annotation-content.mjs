@@ -279,6 +279,7 @@ const OVERLAY_SNAPSHOT_CSS_KEYS = Object.freeze([
 const CARD_WIDTH = 320;
 const CARD_HEIGHT = 208;
 const PIN_MARGIN = 28;
+const PIN_SIZE = 24;
 const SENSITIVE_SELECTOR = 'input[type="password"],input[autocomplete*="password"],input[autocomplete*="one-time-code"],input[autocomplete^="cc-"]';
 const LANDMARK_TAGS = new Set(['header', 'nav', 'main', 'section', 'article', 'aside', 'footer', 'form', 'dialog']);
 
@@ -318,6 +319,24 @@ export function pinAnchorPoint(rect, anchor = {}) {
     x: Math.round(left + (Number(anchor.rx) || 0) * width),
     y: Math.round(top + (Number(anchor.ry) || 0) * height),
   };
+}
+
+export function pinCornerPoint(rect, viewport = {}, size = PIN_SIZE) {
+  const left = Number(rect?.left ?? rect?.x) || 0;
+  const top = Number(rect?.top ?? rect?.y) || 0;
+  const right = left + Math.max(0, Number(rect?.width) || 0);
+  const bottom = top + Math.max(0, Number(rect?.height) || 0);
+  const half = size / 2;
+  const gap = half + 1;
+  const width = Number(viewport.width) || 0;
+  const height = Number(viewport.height) || 0;
+  const fitsRight = !width || right + gap + half <= width;
+  const fitsAbove = top - gap - half >= 0;
+  const fitsBelow = !height || bottom + gap + half <= height;
+  const x = fitsRight ? right + gap : left - gap;
+  let y = top - gap;
+  if (!fitsAbove) y = fitsBelow ? bottom + gap : top + half;
+  return { x: Math.round(x), y: Math.round(y) };
 }
 
 export function pinPointVisible(point, viewport = {}, margin = PIN_MARGIN) {
@@ -901,7 +920,9 @@ export function createPageAnnotationController({ document, sendMessage, isTruste
 
   function positionPin(pin) {
     let point;
-    if (pin.targetEl?.isConnected) {
+    if (pin.targetEl?.isConnected && !pin.element?.area) {
+      point = pinCornerPoint(pin.targetEl.getBoundingClientRect?.() || {}, viewport());
+    } else if (pin.targetEl?.isConnected) {
       point = pinAnchorPoint(pin.targetEl.getBoundingClientRect?.() || {}, pin);
     } else {
       point = { x: pin.fx, y: pin.fy };
@@ -1034,7 +1055,8 @@ export function createPageAnnotationController({ document, sendMessage, isTruste
       ghost = make('span', 'pin');
       ghost.textContent = String(number);
       ghost.setAttribute('aria-hidden', 'true');
-      ghost.style.transform = `translate(${at.x}px, ${at.y}px)`;
+      const spot = target && !area ? pinCornerPoint(target.getBoundingClientRect?.() || {}, viewport()) : at;
+      ghost.style.transform = `translate(${spot.x}px, ${spot.y}px)`;
       ui.pins.append(ghost);
     }
     const cancel = () => {
