@@ -33,3 +33,9 @@ test('a session row moves the message count to its own line instead of breaking 
   assert.match(css, /html\[data-panel-style\] \.history-row-count \{ white-space: nowrap; \}/);
   assert.match(css, /html\[data-panel-style\] \.history-row-meta \{[^}]*flex-wrap: wrap;/);
 });
+
+test('the context card in the New look has rounded buttons and a rounded bar', () => {
+  const css = read('extension/lib/new-look.css');
+  assert.match(css, /html\[data-panel-style="new"\] \.context-compact-button \{[^}]*border-radius: var\(--look-radius-sm\);[^}]*text-transform: none;/);
+  assert.match(css, /html\[data-panel-style="new"\] \.context-usage-bar \{[^}]*border-radius: 999px;/);
+});
