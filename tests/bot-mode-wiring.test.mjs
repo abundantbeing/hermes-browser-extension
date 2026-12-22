@@ -269,7 +269,7 @@ test('Bot Mode settings expose an Active Cron Jobs viewer card', () => {
   assert.match(sidepanelSource, /bot-mode-cron-run/);
   assert.match(sidepanelCss, /\.bot-mode-cron-run/);
   assert.match(sidepanelCss, /\.bot-mode-cron-refresh[\s\S]*line-height:\s*1/);
-  assert.match(sidepanelSource, /Next fire \$\{cronRelativeTime\(job\.nextRunAt, now\)\}/);
+  assert.match(sidepanelSource, /t\('panel\.cron_next', \{ when: formatLastActive\(job\.nextRunAt, \{ now, locale: getLocale\(\) \}\) \}\)/);
 });
 
 test('verified agent count belongs to Active profile instead of the cron card', () => {

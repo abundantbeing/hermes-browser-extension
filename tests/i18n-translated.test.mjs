@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import english from '../extension/lib/locales/en.mjs';
 import { loadLocaleMessages, SUPPORTED_LOCALES } from '../extension/lib/i18n-registry.mjs';
+import { codeTextErrors, findCodeTexts } from '../scripts/i18n-code-texts.mjs';
 import { findUntranslated, readSameAsEnglishList } from '../scripts/i18n-translated.mjs';
 
 const sameAsEnglish = readSameAsEnglishList();
@@ -52,4 +53,17 @@ test('the New group chat labels sit on the right parts in every language', async
       assert.ok(texts[key].length > texts['bot_mode.group_cancel'].length, `${locale} ${key}`);
     }
   }
+});
+
+test('the panel writes no English text straight into the page', () => {
+  assert.deepEqual(codeTextErrors(new URL('..', import.meta.url).pathname), []);
+  const texts = findCodeTexts([
+    "a.textContent = 'Save changes';",
+    "a.title = on ? `Stop ${name}` : t('ui.start');",
+    "a.setAttribute('aria-label', `Open ${name}`);",
+    "a.textContent = t('ui.save');",
+    "a.textContent = `${count} · ${name}`;",
+    "a.textContent = 'Hermes';",
+  ].join('\n')).map(({ text }) => text);
+  assert.deepEqual(texts, ['Save changes', 'Stop {}', 'Open {}']);
 });
