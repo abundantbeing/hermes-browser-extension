@@ -6,6 +6,17 @@ export function planRows(plan, items = []) {
   return items.map((item) => byId.get(String(item.id)) || { id: item.id, goes: true, reason: '', text: '' });
 }
 
+export function heldLast(items = [], plan = null) {
+  const rows = planRows(plan, items);
+  const going = items.filter((_, index) => rows[index].goes);
+  const held = items.filter((_, index) => !rows[index].goes);
+  return [...going, ...held];
+}
+
+export function attachmentPreviewSrc(item = {}) {
+  return item.kind === 'image' ? String(item.thumbUrl || item.dataUrl || '') : '';
+}
+
 export function attachmentDisplayName(item = {}) {
   return String(item.label || item.name || item.savedFilename || '').trim();
 }
@@ -95,6 +106,7 @@ export function renderAttachmentPill({
   items = [],
   plan = null,
   previousIds = new Set(),
+  keptIds = new Set(),
   iconFor = () => null,
   closeIcon = () => null,
   labels = {},
@@ -108,12 +120,17 @@ export function renderAttachmentPill({
   track.replaceChildren();
   track.setAttribute('role', 'list');
   const added = [];
+  let heldSeen = false;
   items.forEach((item, index) => {
     const row = rows[index];
     const name = attachmentDisplayName(item) || String(item.kind || '');
-    const image = item.kind === 'image' && item.dataUrl;
+    const preview = attachmentPreviewSrc(item);
+    const image = Boolean(preview);
+    const firstHeld = !row.goes && !heldSeen;
+    if (!row.goes) heldSeen = true;
+    const kept = row.goes && keptIds.has(String(item.id));
     const entry = doc.createElement('div');
-    entry.className = `attachment-float-item${image ? ' is-image' : ''}${row.goes ? '' : ' is-held'}`;
+    entry.className = `attachment-float-item${image ? ' is-image' : ''}${row.goes ? '' : ' is-held'}${firstHeld ? ' is-first-held' : ''}${kept ? ' is-kept' : ''}`;
     entry.setAttribute('role', 'listitem');
     entry.dataset.attachmentId = String(item.id);
     entry.dataset.kind = String(item.kind || 'file');
@@ -127,7 +144,7 @@ export function renderAttachmentPill({
     if (image) {
       const thumb = doc.createElement('img');
       thumb.className = 'attachment-float-thumb';
-      thumb.src = item.dataUrl;
+      thumb.src = preview;
       thumb.alt = '';
       thumb.draggable = false;
       open.append(thumb);
@@ -168,6 +185,47 @@ export function renderAttachmentPill({
     if (!previousIds.has(String(item.id))) added.push(entry);
   });
   return { added };
+}
+
+export function fitWholeItems(track, { anchor = 'auto' } = {}) {
+  if (!track) return 0;
+  const keptEnd = track.dataset.fitted != null && track.dataset.fitEnd === 'true';
+  track.style.removeProperty('max-width');
+  delete track.dataset.fitted;
+  delete track.dataset.fitEnd;
+  const width = track.clientWidth;
+  const box = track.getBoundingClientRect();
+  const items = [...track.children].filter((child) => child.getBoundingClientRect().width > 0);
+  if (!width || !items.length || track.scrollWidth <= width + 1) return 0;
+  const rtl = isRtl(track);
+  const scrolled = Math.abs(track.scrollLeft);
+  const spans = items.map((item) => {
+    const rect = item.getBoundingClientRect();
+    const start = (rtl ? box.right - rect.right : rect.left - box.left) + scrolled;
+    return { start, end: start + rect.width };
+  });
+  const atEnd = keptEnd || (scrolled > 0 && scrolled + width >= track.scrollWidth - 1);
+  const fromEnd = anchor === 'end' || (anchor === 'auto' && atEnd);
+  let first = 0;
+  let last = 0;
+  if (fromEnd) {
+    last = spans.length - 1;
+    first = last;
+    while (first > 0 && spans[last].end - spans[first - 1].start <= width) first -= 1;
+  } else {
+    first = spans.findIndex((span) => span.start >= scrolled - 1);
+    if (first < 0) first = spans.length - 1;
+    last = first;
+    while (last < spans.length - 1 && spans[last + 1].end - spans[first].start <= width) last += 1;
+  }
+  const fitted = Math.max(1, Math.ceil(spans[last].end - spans[first].start));
+  if (fitted >= width - 1 && first === 0) return 0;
+  track.style.maxWidth = `${fitted}px`;
+  const offset = Math.round(spans[first].start);
+  track.scrollLeft = rtl ? -offset : offset;
+  track.dataset.fitted = String(offset);
+  track.dataset.fitEnd = String(fromEnd);
+  return fitted;
 }
 
 export function focusAfterRemoval(track, removedIndex, fallback) {

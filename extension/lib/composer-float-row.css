@@ -45,6 +45,7 @@
 .attachment-float-track[data-overflow="end"] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent); }
 .attachment-float-track[data-overflow="start"] { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 18px), transparent); }
 .attachment-float-track[data-overflow="start end"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 18px, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(to right, transparent, #000 18px, #000 calc(100% - 18px), transparent); }
+.attachment-float-track[data-fitted] { -webkit-mask-image: none; mask-image: none; }
 html[dir="rtl"] .attachment-float-track[data-overflow="end"] { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 18px), transparent); }
 html[dir="rtl"] .attachment-float-track[data-overflow="start"] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent); }
 .attachment-float-item {
@@ -134,6 +135,12 @@ html body .attachment-float-remove:focus-visible { opacity: 1; outline: 2px soli
   border-color: var(--hermes-red, #ff6b6b);
   opacity: 0.6;
 }
+.attachment-float-item.is-first-held {
+  margin-inline-start: 2px;
+  padding-inline-start: 6px;
+  border-inline-start: 1px solid rgba(var(--hermes-fg-rgb),0.24);
+}
+.attachment-float-item.is-kept .attachment-float-open { border-color: var(--look-rim, var(--hermes-accent)); }
 .attachment-float-more {
   flex: none;
   padding-inline: 3px 6px;
@@ -151,7 +158,8 @@ html body .attachment-float-remove:focus-visible { opacity: 1; outline: 2px soli
 }
 .attachment-float-notes[hidden] { display: none; }
 .attachment-float-notes p,
-.attachment-held-notice {
+.attachment-held-notice,
+.attachment-kept-notice {
   margin: 0;
   color: var(--hermes-muted);
   font-size: calc(11px * var(--hermes-text-zoom, 1));
@@ -159,6 +167,7 @@ html body .attachment-float-remove:focus-visible { opacity: 1; outline: 2px soli
   overflow-wrap: anywhere;
 }
 .attachment-held-notice { color: var(--hermes-red, #ff6b6b); flex: 0 0 100%; }
+.attachment-kept-notice { flex: 0 0 100%; }
 
 html[data-panel-style="classic"] .attachment-list:has(.attachment-pill ~ .attachment-pill ~ .attachment-pill ~ .attachment-pill) {
   max-height: calc(3 * 38px + 2 * 6px);
@@ -167,6 +176,14 @@ html[data-panel-style="classic"] .attachment-list:has(.attachment-pill ~ .attach
   overscroll-behavior: contain;
 }
 html[data-panel-style="classic"] .attachment-list .attachment-pill { max-width: min(100%, 220px); }
+html[data-panel-style="classic"] .attachment-list > :is(.attachment-held-notice, .attachment-kept-notice) {
+  position: sticky;
+  bottom: 0;
+  padding: 4px 0 2px;
+  background: var(--hermes-menu-bg, var(--hermes-paper));
+}
+html[data-panel-style="classic"] .composer-float-row { margin-bottom: 0; }
+html[data-panel-style="classic"] body .page-comment-pill { margin-bottom: -1px; }
 .attachment-pill .attachment-open {
   min-width: 0;
   overflow: hidden;
@@ -176,6 +193,7 @@ html[data-panel-style="classic"] .attachment-list .attachment-pill { max-width: 
 }
 .attachment-pill .attachment-thumb { cursor: zoom-in; }
 .attachment-pill.is-held { border-style: dashed; opacity: 0.65; }
+.attachment-pill.is-kept { border-color: var(--hermes-accent); }
 
 html body .page-comment-pill {
   display: inline-flex;

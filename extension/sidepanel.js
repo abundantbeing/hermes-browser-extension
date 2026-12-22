@@ -34,7 +34,7 @@ import {
 import { chatOnlyToggleState, renderChatOnlyToggle } from './lib/chat-only-toggle.mjs';
 import { attachPageRowState, attachTabsRowState, contextChipRowState, pageContextUnreadable, placeContextControls } from './lib/attach-page-controls.mjs';
 import { createComposerDrawer } from './lib/composer-drawer.mjs';
-import { focusAfterRemoval, fitTwoRows, galleryStep, imageGallery, planRows, renderAttachmentPill, revealItem, updateOverflowBadges } from './lib/composer-float-row.mjs';
+import { attachmentPreviewSrc, fitWholeItems, focusAfterRemoval, fitTwoRows, galleryStep, heldLast, imageGallery, planRows, renderAttachmentPill, revealItem, updateOverflowBadges } from './lib/composer-float-row.mjs';
 import {
   INLINE_ASSIST_AUTO_REPLACE_STORAGE_KEY,
   INLINE_ASSIST_HIDDEN_SITES_STORAGE_KEY,
@@ -10953,6 +10953,11 @@ function removeAttachmentFromPill(attachment, { viaKeyboard = false } = {}) {
   if (viaKeyboard) focusAfterRemoval(els.attachmentFloatTrack, index, els.input);
 }
 
+function keptAttachmentIds(plan) {
+  const going = new Set((plan?.rows || []).filter((row) => row.goes).map((row) => String(row.id)));
+  return new Set(attachments.filter((item) => heldAttachmentIds.has(item.id) && going.has(String(item.id))).map((item) => String(item.id)));
+}
+
 function attachmentNotes(plan) {
   const notes = [];
   for (const attachment of attachments) {
@@ -10970,11 +10975,20 @@ function attachmentNotes(plan) {
     notes.push(note);
   }
   if (plan?.summary) {
+    const reasons = [...new Set((plan.rows || []).filter((row) => !row.goes && row.text).map((row) => row.text))];
     const held = document.createElement('p');
     held.className = 'attachment-held-notice';
     held.setAttribute('role', 'status');
-    held.textContent = plan.summary;
+    held.textContent = [plan.summary, ...reasons].join(' ');
     notes.push(held);
+  }
+  const kept = keptAttachmentIds(plan);
+  if (kept.size) {
+    const note = document.createElement('p');
+    note.className = 'attachment-kept-notice';
+    note.setAttribute('role', 'status');
+    note.textContent = t('attachments.kept', { count: kept.size });
+    notes.push(note);
   }
   return notes;
 }
@@ -10982,19 +10996,22 @@ function attachmentNotes(plan) {
 function renderClassicAttachmentRow(items, plan) {
   els.attachmentList.innerHTML = '';
   els.attachmentList.hidden = items.length === 0;
-  const rows = planRows(plan, items);
-  items.forEach((attachment, index) => {
+  const ordered = heldLast(items, plan);
+  const rows = planRows(plan, ordered);
+  const kept = keptAttachmentIds(plan);
+  ordered.forEach((attachment, index) => {
     const row = rows[index];
     const pill = document.createElement('div');
-    pill.className = `attachment-pill ${attachment.kind === 'image' ? 'image' : ''}${row.goes ? '' : ' is-held'}`.trim();
+    pill.className = `attachment-pill ${attachment.kind === 'image' ? 'image' : ''}${row.goes ? '' : ' is-held'}${kept.has(String(attachment.id)) ? ' is-kept' : ''}`.trim();
     pill.title = row.goes || !row.text ? (attachment.detail || attachment.label) : `${attachment.label}\n${row.text}`;
 
-    const icon = attachment.kind === 'image' && attachment.dataUrl
+    const preview = attachmentPreviewSrc(attachment);
+    const icon = preview
       ? document.createElement('img')
       : document.createElement('strong');
     if (icon.tagName === 'IMG') {
       icon.className = 'attachment-thumb';
-      icon.src = attachment.dataUrl;
+      icon.src = preview;
       icon.alt = '';
       icon.addEventListener('click', () => openAttachment(attachment, items));
     } else {
@@ -11021,9 +11038,39 @@ function renderClassicAttachmentRow(items, plan) {
 
 let floatAttachmentIds = new Set();
 let floatOverflowObserver = null;
+let floatSettleTimer = 0;
 
 function refreshAttachmentOverflow() {
   updateOverflowBadges(els.attachmentFloatTrack, { before: els.attachmentFloatBefore, after: els.attachmentFloatMore }, (count) => t('attachments.more', { count }));
+}
+
+function fitAttachmentTrack(anchor = 'auto') {
+  const track = els.attachmentFloatTrack;
+  if (!track || els.attachmentFloat?.hidden) return;
+  let side = anchor;
+  if (side === 'auto') {
+    const kept = track.dataset.fitted == null ? null : track.dataset.fitEnd === 'true';
+    track.style.removeProperty('max-width');
+    const scrolled = Math.abs(track.scrollLeft);
+    side = (kept ?? (scrolled > 0 && scrolled + track.clientWidth >= track.scrollWidth - 1)) ? 'end' : 'start';
+  }
+  for (let pass = 0; pass < 2; pass += 1) {
+    refreshAttachmentOverflow();
+    fitWholeItems(track, { anchor: side });
+  }
+  refreshAttachmentOverflow();
+}
+
+function onAttachmentTrackScroll() {
+  const track = els.attachmentFloatTrack;
+  if (track.dataset.fitted && Math.abs(Math.round(track.scrollLeft)) !== Number(track.dataset.fitted)) {
+    delete track.dataset.fitted;
+    delete track.dataset.fitEnd;
+    track.style.removeProperty('max-width');
+  }
+  refreshAttachmentOverflow();
+  clearTimeout(floatSettleTimer);
+  floatSettleTimer = setTimeout(() => fitAttachmentTrack(), 160);
 }
 
 function renderFloatingAttachments(items, plan) {
@@ -11031,9 +11078,10 @@ function renderFloatingAttachments(items, plan) {
   els.attachmentFloat.hidden = items.length === 0;
   const { added } = renderAttachmentPill({
     track: els.attachmentFloatTrack,
-    items,
+    items: heldLast(items, plan),
     plan,
     previousIds: floatAttachmentIds,
+    keptIds: keptAttachmentIds(plan),
     iconFor: (kind) => attachmentIcon(kind),
     closeIcon: () => pixelUiIcon(document, 'close'),
     labels: { remove: (name) => `${t('ui.remove')} ${name}` },
@@ -11042,16 +11090,19 @@ function renderFloatingAttachments(items, plan) {
   });
   floatAttachmentIds = new Set(items.map((item) => String(item.id)));
   if (!floatOverflowObserver && typeof globalThis.ResizeObserver === 'function') {
-    floatOverflowObserver = new globalThis.ResizeObserver(refreshAttachmentOverflow);
-    floatOverflowObserver.observe(els.attachmentFloatTrack);
-    els.attachmentFloatTrack.addEventListener('scroll', refreshAttachmentOverflow, { passive: true });
+    floatOverflowObserver = new globalThis.ResizeObserver(() => fitAttachmentTrack());
+    floatOverflowObserver.observe(els.composerFloatRow || els.attachmentFloatTrack);
+    els.attachmentFloatTrack.addEventListener('scroll', onAttachmentTrackScroll, { passive: true });
   }
   const reveal = () => {
-    refreshAttachmentOverflow();
-    if (!added.length) return;
-    revealItem(els.attachmentFloatTrack, added[added.length - 1]);
-    refreshAttachmentOverflow();
-    revealItem(els.attachmentFloatTrack, added[added.length - 1]);
+    const track = els.attachmentFloatTrack;
+    track.style.removeProperty('max-width');
+    if (added.length) {
+      delete track.dataset.fitted;
+      delete track.dataset.fitEnd;
+      revealItem(track, plan?.held ? track.lastElementChild : added[added.length - 1]);
+    }
+    fitAttachmentTrack();
   };
   if (globalThis.requestAnimationFrame) globalThis.requestAnimationFrame(reveal);
   else reveal();
@@ -11079,6 +11130,7 @@ function renderAttachments() {
     }
     for (const note of notes) els.attachmentList.appendChild(note);
     if (notes.length) els.attachmentList.hidden = false;
+    if (plan.held) els.attachmentList.scrollTop = els.attachmentList.scrollHeight;
   }
   updateComposerFloatRow();
   updateComposerBusyState();
