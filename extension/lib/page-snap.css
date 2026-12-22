@@ -3,9 +3,9 @@
 .attach-menu .attach-snap-option {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
-.attach-menu .attach-snap-option { gap: 8px; }
+html[data-panel-style] .composer-drawer button:is(.attach-screenshot-row, .attach-snap-option) > .attach-menu-icon { margin-inline-end: 0; }
 .attach-menu .attach-comment-row,
 .attach-menu .attach-snap-option { min-height: 40px; }
 .attach-screenshot-row > svg.attach-menu-icon,
