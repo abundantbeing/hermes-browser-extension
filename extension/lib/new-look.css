@@ -194,10 +194,10 @@ html[data-panel-style="new"] .message.assistant .message-role .room-avatar {
   width: 20px;
   height: 20px;
   flex: 0 0 20px;
-  overflow: hidden;
-  border-radius: 50%;
-  background: rgba(var(--hermes-fg-rgb),0.08);
-  box-shadow: inset 0 0 0 1px rgba(var(--hermes-fg-rgb),0.22);
+  overflow: visible;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 html[data-panel-style="new"] .message.assistant .message-role .reply-agent-avatar > *,
 html[data-panel-style="new"] .message.assistant .message-role .room-avatar > * { width: 100%; height: 100%; }
