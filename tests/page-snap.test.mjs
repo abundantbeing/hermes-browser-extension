@@ -325,3 +325,16 @@ test('Screenshot, its three choices and Comment on page put their labels where F
   assert.match(drawerCss, /\.composer-drawer button:not\([^)]*\) > \.attach-menu-icon \{ margin-inline-end: 8px; \}/);
   assert.match(snapCss, /html\[data-panel-style\] \.composer-drawer button:is\(\.attach-screenshot-row, \.attach-snap-option\) > \.attach-menu-icon \{ margin-inline-end: 0; \}/);
 });
+
+test('every Screenshot and + menu text in English is used by the panel or the page', async () => {
+  const { readdirSync } = await import('node:fs');
+  const english = read('extension/lib/locales/en.mjs');
+  const keys = [...english.matchAll(/"((?:attach_tools|attach_menu|screenshot)\.[a-z_]+)"/g)].map((match) => match[1]);
+  assert.ok(keys.length > 10);
+  const sources = ['extension/sidepanel.html', 'extension/sidepanel.js', 'extension/content.js']
+    .concat(readdirSync(new URL('../extension/lib/', import.meta.url)).filter((name) => name.endsWith('.mjs')).map((name) => `extension/lib/${name}`))
+    .map(read)
+    .join('\n');
+  const unused = keys.filter((key) => !sources.includes(`'${key}'`) && !sources.includes(`"${key}"`));
+  assert.deepEqual(unused, []);
+});
