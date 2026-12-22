@@ -83,3 +83,11 @@ html[data-activity-paused] .thinking-indicator > .thinking-phrase { animation-pl
     -webkit-text-fill-color: rgba(var(--hermes-fg-rgb), 0.82);
   }
 }
+
+.messages:has(> .new-session-loading) { flex: 1 0 auto; }
+.messages > .new-session-loading {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  min-height: 100%;
+}
+
