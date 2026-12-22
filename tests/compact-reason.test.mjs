@@ -77,3 +77,12 @@ test('a press on the unavailable button does nothing', () => {
   const handler = source.slice(source.indexOf("els.contextCompactButton?.addEventListener('click'"));
   assert.match(handler.slice(0, 300), /getAttribute\('aria-disabled'\) === 'true'\) return;/);
 });
+
+test('hovering or focusing the unavailable button never lights it up like a button that works', () => {
+  const css = readFileSync(new URL('../extension/sidepanel.css', import.meta.url), 'utf8');
+  const rule = css.match(/\.context-compact-button\[aria-disabled="true"\],\n\.context-compact-button\[aria-disabled="true"\]:is\(:hover, :focus-visible, :active\) \{([^}]*)\}/)?.[1] || '';
+  assert.match(rule, /background:\s*var\(--hermes-paper\)/);
+  assert.match(rule, /opacity:\s*0\.55/);
+  assert.match(rule, /cursor:\s*not-allowed/);
+  assert.match(css, /\.context-compact-button\[aria-disabled="true"\]:focus-visible \{ outline: 2px solid/);
+});
