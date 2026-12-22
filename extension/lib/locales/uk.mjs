@@ -335,7 +335,6 @@ export default Object.freeze({
   "screenshot.firefox_permission": "Firefox потрібен дозвіл на знімки. Дозвольте його й зніміть знову.",
   "screenshot.parts": "Всю сторінку прикріплено в {count} частинах.",
   "screenshot.truncated": "Сторінка дуже довга, тому знімок обривається посередині.",
-  "attach_tools.comment_hint": "Закріплюйте нотатки або вибирайте елементи",
   "ui.discard.comment": "Відкинути",
   "ui.done": "Готово",
   "ui.page.comments": "Коментарі до сторінки",

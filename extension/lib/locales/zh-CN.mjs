@@ -942,7 +942,6 @@ export default Object.freeze({
   "screenshot.firefox_permission": "Firefox 需要截图权限。请允许后再截图。",
   "screenshot.parts": "整个页面已分成 {count} 部分附加。",
   "screenshot.truncated": "页面很长，因此截图只截到中途。",
-  "attach_tools.comment_hint": "固定备注或选取元素",
   "ui.commit": "提交",
   "ui.compact.context": "压缩上下文",
   "ui.compacting": "正在压缩…",

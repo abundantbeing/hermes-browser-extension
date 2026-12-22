@@ -331,7 +331,6 @@ export default Object.freeze({
   "screenshot.firefox_permission": "Firefox cần quyền chụp màn hình. Hãy cho phép rồi chụp lại.",
   "screenshot.parts": "Toàn trang được đính kèm thành {count} phần.",
   "screenshot.truncated": "Trang rất dài nên ảnh chụp dừng giữa chừng.",
-  "attach_tools.comment_hint": "Ghim ghi chú hoặc chọn phần tử",
   "ui.discard.comment": "Bỏ",
   "ui.done": "Xong",
   "ui.page.comments": "Bình luận trang",

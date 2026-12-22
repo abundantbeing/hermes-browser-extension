@@ -331,7 +331,6 @@ export default Object.freeze({
   "screenshot.firefox_permission": "Firefox memerlukan izin tangkapan layar. Izinkan, lalu tangkap lagi.",
   "screenshot.parts": "Seluruh halaman dilampirkan dalam {count} bagian.",
   "screenshot.truncated": "Halamannya sangat panjang, jadi tangkapan layar berhenti di tengah.",
-  "attach_tools.comment_hint": "Sematkan catatan atau pilih elemen",
   "ui.discard.comment": "Buang",
   "ui.done": "Selesai",
   "ui.page.comments": "Komentar halaman",

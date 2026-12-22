@@ -331,7 +331,6 @@ export default Object.freeze({
   "screenshot.firefox_permission": "Firefox にはスクリーンショットの権限が必要です。許可してからもう一度スナップしてください。",
   "screenshot.parts": "ページ全体を {count} 枚に分けて添付しました。",
   "screenshot.truncated": "ページがとても長いため、スクリーンショットは途中で終わります。",
-  "attach_tools.comment_hint": "メモをピン留めまたは要素を選択",
   "ui.discard.comment": "破棄",
   "ui.done": "完了",
   "ui.page.comments": "ページコメント",

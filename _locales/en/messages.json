@@ -1955,10 +1955,6 @@
     "message": "Commands",
     "description": "Runtime interface message attach_tools.commands"
   },
-  "runtime_attach_tools_comment_hint": {
-    "message": "Pin notes or pick elements",
-    "description": "Runtime interface message attach_tools.comment_hint"
-  },
   "runtime_attach_tools_heading": {
     "message": "Tools",
     "description": "Runtime interface message attach_tools.heading"

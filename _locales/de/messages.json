@@ -1955,10 +1955,6 @@
     "message": "Befehle",
     "description": "Runtime interface message attach_tools.commands"
   },
-  "runtime_attach_tools_comment_hint": {
-    "message": "Notizen anheften oder Elemente auswählen",
-    "description": "Runtime interface message attach_tools.comment_hint"
-  },
   "runtime_attach_tools_heading": {
     "message": "Werkzeuge",
     "description": "Runtime interface message attach_tools.heading"

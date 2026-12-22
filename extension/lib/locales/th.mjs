@@ -331,7 +331,6 @@ export default Object.freeze({
   "screenshot.firefox_permission": "Firefox ต้องการสิทธิ์ถ่ายภาพหน้าจอ อนุญาตแล้วจับภาพอีกครั้ง",
   "screenshot.parts": "แนบหน้าทั้งหมดเป็น {count} ส่วนแล้ว",
   "screenshot.truncated": "หน้านี้ยาวมาก ภาพหน้าจอจึงหยุดกลางทาง",
-  "attach_tools.comment_hint": "ปักหมุดโน้ตหรือเลือกองค์ประกอบ",
   "ui.discard.comment": "ทิ้ง",
   "ui.done": "เสร็จแล้ว",
   "ui.page.comments": "ความคิดเห็นบนหน้า",

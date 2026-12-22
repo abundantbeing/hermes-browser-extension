@@ -331,7 +331,6 @@ export default Object.freeze({
   "screenshot.firefox_permission": "Firefox 需要截圖權限。請允許後再擷取。",
   "screenshot.parts": "整個頁面已分成 {count} 部分附加。",
   "screenshot.truncated": "頁面很長，因此截圖只擷取到中途。",
-  "attach_tools.comment_hint": "釘選備註或選取元素",
   "ui.discard.comment": "捨棄",
   "ui.done": "完成",
   "ui.page.comments": "頁面留言",

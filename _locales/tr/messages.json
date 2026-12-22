@@ -1955,10 +1955,6 @@
     "message": "Komutlar",
     "description": "Runtime interface message attach_tools.commands"
   },
-  "runtime_attach_tools_comment_hint": {
-    "message": "Not iğneleyin veya öğe seçin",
-    "description": "Runtime interface message attach_tools.comment_hint"
-  },
   "runtime_attach_tools_heading": {
     "message": "Araçlar",
     "description": "Runtime interface message attach_tools.heading"

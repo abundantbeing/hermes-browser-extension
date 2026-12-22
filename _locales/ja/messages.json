@@ -1955,10 +1955,6 @@
     "message": "コマンド",
     "description": "Runtime interface message attach_tools.commands"
   },
-  "runtime_attach_tools_comment_hint": {
-    "message": "メモをピン留めまたは要素を選択",
-    "description": "Runtime interface message attach_tools.comment_hint"
-  },
   "runtime_attach_tools_heading": {
     "message": "ツール",
     "description": "Runtime interface message attach_tools.heading"

@@ -331,7 +331,6 @@ export default Object.freeze({
   "screenshot.firefox_permission": "Firefox necesita el permiso de capturas. Permítelo y vuelve a capturar.",
   "screenshot.parts": "La página completa se adjuntó en {count} partes.",
   "screenshot.truncated": "La página es muy larga, así que la captura se detiene a mitad.",
-  "attach_tools.comment_hint": "Fija notas o elige elementos",
   "ui.discard.comment": "Descartar",
   "ui.done": "Listo",
   "ui.page.comments": "Comentarios en la página",

@@ -1955,10 +1955,6 @@
     "message": "Commandes",
     "description": "Runtime interface message attach_tools.commands"
   },
-  "runtime_attach_tools_comment_hint": {
-    "message": "Épinglez des notes ou choisissez des éléments",
-    "description": "Runtime interface message attach_tools.comment_hint"
-  },
   "runtime_attach_tools_heading": {
     "message": "Outils",
     "description": "Runtime interface message attach_tools.heading"

@@ -335,7 +335,6 @@ export default Object.freeze({
   "screenshot.firefox_permission": "Firefox нужно разрешение на снимки. Разрешите его и снимите снова.",
   "screenshot.parts": "Вся страница прикреплена в {count} частях.",
   "screenshot.truncated": "Страница очень длинная, поэтому снимок обрывается на середине.",
-  "attach_tools.comment_hint": "Закрепляйте заметки или выбирайте элементы",
   "ui.discard.comment": "Отбросить",
   "ui.done": "Готово",
   "ui.page.comments": "Комментарии к странице",

@@ -1955,10 +1955,6 @@
     "message": "Команды",
     "description": "Runtime interface message attach_tools.commands"
   },
-  "runtime_attach_tools_comment_hint": {
-    "message": "Закрепляйте заметки или выбирайте элементы",
-    "description": "Runtime interface message attach_tools.comment_hint"
-  },
   "runtime_attach_tools_heading": {
     "message": "Инструменты",
     "description": "Runtime interface message attach_tools.heading"
