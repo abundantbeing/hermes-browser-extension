@@ -1653,6 +1653,8 @@ export default Object.freeze({
   "ui.steer.sent.to.active.run": "Lenkung wird an den aktiven Lauf gesendet",
   "ui.steer.the.current.run": "Steuern Sie den aktuellen Lauf",
   "ui.steered.label": "Gelenkt",
+  "steer.pending_label": "Lenkung vorgemerkt · kommt nach dem nächsten Werkzeugaufruf",
+  "queue.remove": "Aus der Warteschlange entfernen",
   "ui.stop": "Stoppen",
   "ui.stop.hermes": "Stoppt Hermes",
   "ui.stop.the.active.run.before.switching.sessions": "Stoppe den aktiven Lauf, bevor du die Sitzung wechselst.",

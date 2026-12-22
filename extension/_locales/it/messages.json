@@ -5107,6 +5107,10 @@
     "message": "Progetti richiede l’accesso a Hermes Web. Apri Hermes Web una volta (esegui hermes webapp), poi riprova.",
     "description": "Runtime interface message projects.unavailable.webapp_sign_in"
   },
+  "runtime_queue_remove": {
+    "message": "Rimuovi dalla coda",
+    "description": "Runtime interface message queue.remove"
+  },
   "runtime_read_aloud_failed": {
     "message": "Impossibile leggere questa risposta ad alta voce",
     "description": "Runtime interface message read_aloud.failed"
@@ -5854,6 +5858,10 @@
   "runtime_status_profile_switch_unavailable": {
     "message": "{error}. L'estensione utilizzerà il profilo Hermes attualmente in esecuzione.",
     "description": "Runtime interface message status.profile_switch_unavailable"
+  },
+  "runtime_steer_pending_label": {
+    "message": "Reindirizzamento in coda · arriva dopo la prossima chiamata a uno strumento",
+    "description": "Runtime interface message steer.pending_label"
   },
   "runtime_tasks_summary": {
     "message": "{complete} completo · {active} attivo",

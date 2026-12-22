@@ -5107,6 +5107,10 @@
     "message": "تحتاج المشاريع إلى تسجيل الدخول في Hermes Web. افتح Hermes Web مرة واحدة (شغّل hermes webapp) ثم حاول مجددًا.",
     "description": "Runtime interface message projects.unavailable.webapp_sign_in"
   },
+  "runtime_queue_remove": {
+    "message": "إزالة من قائمة الانتظار",
+    "description": "Runtime interface message queue.remove"
+  },
   "runtime_read_aloud_failed": {
     "message": "تعذّرت قراءة هذا الرد بصوت عالٍ",
     "description": "Runtime interface message read_aloud.failed"
@@ -5854,6 +5858,10 @@
   "runtime_status_profile_switch_unavailable": {
     "message": "{error}. ستستخدم الإضافة ملف تعريف Hermes قيد التشغيل حاليًا.",
     "description": "Runtime interface message status.profile_switch_unavailable"
+  },
+  "runtime_steer_pending_label": {
+    "message": "التوجيه في الانتظار · يصل بعد استدعاء الأداة التالي",
+    "description": "Runtime interface message steer.pending_label"
   },
   "runtime_tasks_summary": {
     "message": "{complete} مكتمل · {active} نشط",

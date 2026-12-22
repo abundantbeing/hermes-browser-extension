@@ -1683,6 +1683,8 @@ export default Object.freeze({
   "ui.steer.sent.to.active.run": "Steer sent to active run",
   "ui.steer.the.current.run": "Steer the current run",
   "ui.steered.label": "Steered",
+  "steer.pending_label": "Steer queued · arrives after the next tool call",
+  "queue.remove": "Remove from queue",
   "ui.stop": "Stop",
   "ui.stop.hermes": "Stop Hermes",
   "ui.stop.the.active.run.before.switching.sessions": "Stop the active run before switching sessions.",

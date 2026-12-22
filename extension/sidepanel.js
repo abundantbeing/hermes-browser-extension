@@ -377,6 +377,7 @@ import { resolveReplyModel, resolveRoomReplyModel, roomReplyDuration, setReplyHe
 import { branchChatFromReply, canBranchFromReply } from './lib/message-branch.mjs';
 import { emptyTurnReasoning, formatTurnDuration, liveTurnStartedAt, reduceTurnReasoning, replyTextAfterCommentary, storedTurnSummaries, turnReasoningFromRestEvent } from './lib/turn-activity.mjs';
 import { parkUnusedSteer, pendingSteerFromRestEvent, takeParkedSteer } from './lib/rest-pending-steer.mjs';
+import { STEER_PHASE, nextSteerPhase } from './lib/steer-delivery.mjs';
 import { bindDashboardReasoning, ensureSessionShowsReasoning } from './lib/turn-reasoning-socket.mjs';
 import { discoverLiveSessions, readIdleRowSubagents, readLiveAttachSnapshot, rosterAfterFailure, rosterStopTarget, sessionIsLiveFromStatus, shouldAttachLiveSession, sessionToolDisplayMessages, sessionLiveRoster } from './lib/live-session-attach.mjs';
 import { appendUserImageAttachments, extractHistoryMediaAttachments, normalizeUserImageAttachments, preserveUserImageAttachments, rawGeneratedImageCandidatesFromResult, resolveImageSource, resolvedGeneratedImageSources, resolvedGeneratedImageSourcesFromMessages } from './lib/image-render.mjs';
@@ -1978,6 +1979,7 @@ let activeRunId = '';
 let activeRunControl = null;
 let runControlGeneration = 0;
 let pendingSteerText = '';
+let pendingSteerPhase = STEER_PHASE.NONE;
 const returnedSteerDrafts = new Set();
 const parkedUnusedSteers = new Map();
 let completionSettlePending = false;
@@ -7652,7 +7654,7 @@ function queuedTurnSteerText(turn = queuedTurn) {
 
 function renderQueueNotice() {
   if (!els.queueNotice) return;
-  if (!queuedTurn || (queuedTurn.sessionId && queuedTurn.sessionId !== String(settings.sessionId || '').trim())) {
+  if (!queuedTurn || queuedTurn.kind === 'sending' || (queuedTurn.sessionId && queuedTurn.sessionId !== String(settings.sessionId || '').trim())) {
     els.queueNotice.hidden = true;
     els.queueNotice.textContent = '';
     return;
@@ -7663,36 +7665,41 @@ function renderQueueNotice() {
   els.queueNotice.hidden = false;
   els.queueNotice.textContent = '';
 
+  const label = document.createElement('span');
+  label.className = 'queue-notice-label';
+  label.textContent = t('ui.queued');
+
   const main = document.createElement('span');
   main.className = 'queue-notice-main';
-  main.textContent = `Queued next message${count ? ` · ${count} attachment${count === 1 ? '' : 's'}` : ''}. It will send after the current turn stops or finishes.`;
+  main.textContent = steerText;
+  if (steerText) main.title = steerText;
 
   const actions = document.createElement('div');
   actions.className = 'queue-notice-actions';
+  const action = (name, icon, text) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.queuedAction = name;
+    setPixelIconButton(button, { icon, label: text });
+    return button;
+  };
 
-  const steer = document.createElement('button');
-  steer.type = 'button';
-  steer.dataset.queuedAction = 'steer';
-  steer.textContent = actionState.steer.label;
-  steer.title = actionState.steer.title;
-  steer.disabled = actionState.steer.disabled;
-
-  const remove = document.createElement('button');
-  remove.type = 'button';
-  remove.dataset.queuedAction = 'delete';
-  remove.textContent = actionState.delete.label;
-  remove.title = actionState.delete.title;
-
-  if (!actionState.steer.hidden) actions.append(steer);
-  if (queuedTurn.autoSend === false) {
-    const restore = document.createElement('button');
-    restore.type = 'button';
-    restore.dataset.queuedAction = 'restore';
-    restore.textContent = translateUiText('Restore draft');
-    actions.append(restore);
+  if (!actionState.steer.hidden) {
+    const steer = action('steer', 'compass', t('ui.steer.the.current.run'));
+    steer.disabled = actionState.steer.disabled;
+    actions.append(steer);
   }
-  actions.append(remove);
-  els.queueNotice.append(main, actions);
+  if (queuedTurn.autoSend === false) actions.append(action('restore', 'undo', t('composer.restore_held_draft')));
+  actions.append(action('delete', 'close', t('queue.remove')));
+
+  els.queueNotice.append(label, main);
+  if (count) {
+    const files = document.createElement('span');
+    files.className = 'queue-notice-files';
+    files.append(pixelUiIcon(document, 'file'), document.createTextNode(String(count)));
+    els.queueNotice.append(files);
+  }
+  els.queueNotice.append(actions);
 }
 
 // Steer feedback belongs in the transcript, not the composer dock: a dashed
@@ -7713,6 +7720,7 @@ function renderSteerNotice() {
       body.dataset.steerText = steerText;
       renderMessageContentElement(body, messageDisplayText('user', steerText));
     }
+    markSteerPendingPhase(existing);
     placeSteerPendingRow(existing);
     return;
   }
@@ -7722,12 +7730,29 @@ function renderSteerNotice() {
   node.classList.add('steer-pending-row');
   node.dataset.role = 'pending-steer';
   (node.matches('.message') ? node : node.querySelector('.message'))?.classList.add('user', 'steer-pending-row');
-  node.querySelector('.message-role').textContent = translateUiText('Steer queued · arrives after the next tool call');
   const body = node.querySelector('.message-content');
   body.dataset.steerText = steerText;
   renderMessageContentElement(body, messageDisplayText('user', steerText));
+  markSteerPendingPhase(node);
   placeSteerPendingRow(node);
   scrollMessageStreamToBottom();
+}
+
+function markSteerPendingPhase(node) {
+  const delivered = pendingSteerPhase === STEER_PHASE.DELIVERED;
+  (node.matches('.message') ? node : node.querySelector('.message'))?.classList.toggle('steer-sent', delivered);
+  node.dataset.steerPhase = delivered ? 'delivered' : 'queued';
+  node.querySelector('.message-role').textContent = delivered
+    ? translateUiText('Steered')
+    : translateUiText('Steer queued · arrives after the next tool call');
+}
+
+function noteSteerTurnEvent(event) {
+  if (!pendingSteerText) return;
+  const next = nextSteerPhase(pendingSteerPhase, event);
+  if (next === pendingSteerPhase) return;
+  pendingSteerPhase = next;
+  renderSteerNotice();
 }
 
 // A queued steer belongs directly under the message it steers (the newest user
@@ -8023,6 +8048,7 @@ async function sendSteerText(text) {
   const steerScopeRevisionId = scopeRevision.current();
   const steerIsCurrent = () => steerRequestId === sessionLoadRequestId && scopeRevision.isCurrent(steerScopeRevisionId) && localRunIsViewed();
   pendingSteerText = steerText;
+  pendingSteerPhase = STEER_PHASE.QUEUED;
   if (liveAttach?.sessionId === String(settings.sessionId || '').trim()) {
     const attach = liveAttach;
     const result = await attach.client.request(WS_METHODS.sessionSteer, { session_id: attach.liveId, text: steerText });
@@ -8261,8 +8287,11 @@ async function flushQueuedTurnForSession(sessionId, scopeRevisionId) {
   // Holding during submission prevents the new turn's completion from
   // recursively auto-submitting the same draft. A refused send keeps it.
   next.autoSend = false;
+  next.kind = 'sending';
+  renderQueueNotice();
   const accepted = await askHermes(next.text, next.attachments || [], {preserveComposer:true});
   if (queuedTurn === next && accepted !== false) queuedTurn = null;
+  else if (queuedTurn === next) next.kind = 'held';
   renderQueueNotice();
   return accepted !== false;
 }
@@ -8279,11 +8308,13 @@ async function settleActiveRunTerminal() {
   activeAbortController?.abort();
   activeAbortController = null;
   activeRunId = '';
+  const steeredTurn = Boolean(pendingSteerText) && localRunIsViewed();
   pendingSteerText = '';
   sending = false;
   updateComposerBusyState();
   renderContextWindow();
   recheckBuildIdentityAfterUpdateTurn();
+  if (steeredTurn) await refreshActiveSessionHistoryQuietly(runControlGeneration, { turnRan: true }).catch(() => false);
   const shouldFlushQueue = shouldAutoFlushQueuedTurn(queuedTurn, settledRunControl);
   if (!shouldFlushQueue) return true;
   await flushQueuedTurnForSession(settledRunControl.sessionId, settledRunControl.scopeRevisionId);
@@ -23251,10 +23282,10 @@ async function loadSessionMessages(sessionId = settings.sessionId, {
 // landed on the server; this picks it up without replaying the prompt. Never
 // commits when a new turn started (generation), the composer is busy, or a group
 // chat owns the transcript.
-async function refreshActiveSessionHistoryQuietly(expectedGeneration = runControlGeneration) {
+async function refreshActiveSessionHistoryQuietly(expectedGeneration = runControlGeneration, { turnRan = false } = {}) {
   const sessionId = String(settings.sessionId || '').trim();
   if (!sessionId || sending || activeGroupProjection) return false;
-  if (isUnsavedBrowserDraftSession({ sessionId, sessions: availableSessions })) return false;
+  if (!turnRan && isUnsavedBrowserDraftSession({ sessionId, sessions: availableSessions })) return false;
   try {
     const result = usesDashboardWsChatTransport()
       ? await fetchDashboardHistoryWithResume(sessionId)
@@ -31982,6 +32013,7 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
           }
           streamPacer.push(liveText.slice(pushedLive));
           pushedLive = liveText.length;
+          if (liveText) noteSteerTurnEvent({ kind: 'text' });
           turnOptions.onDelta?.(liveText);
         },
         (tool) => {
@@ -31994,6 +32026,7 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
           const sources = rawGeneratedImageCandidatesFromResult(activity.result);
           if (sources.length) turnImageSources = [...new Set([...turnImageSources, ...sources])];
           streamView.updateTool(activity);
+          noteSteerTurnEvent({ kind: 'tool', status: tool?.status });
           turnOptions.onTool?.(activity);
         },
         {
@@ -32004,6 +32037,7 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
           sessionRoutesEnsured: ensuredSessionRoutes?.sessionId === String(settings.sessionId || '').trim() ? ensuredSessionRoutes.value : undefined,
           onReasoning: (update) => {
             if (!update || !runControlGenerationMatches(turnRunControlGeneration, runControlGeneration)) return;
+            if (update.kind !== 'wait') noteSteerTurnEvent({ kind: 'reasoning' });
             if (update.kind === 'wait') {
               // Hermes explained a wait on the provider: name it instead of the generic notice.
               if (runIsViewed()) {

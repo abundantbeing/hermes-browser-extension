@@ -5107,6 +5107,10 @@
     "message": "專案需要 Hermes Web 的登入。請開啟一次 Hermes Web（執行 hermes webapp），然後重試。",
     "description": "Runtime interface message projects.unavailable.webapp_sign_in"
   },
+  "runtime_queue_remove": {
+    "message": "從佇列中移除",
+    "description": "Runtime interface message queue.remove"
+  },
   "runtime_read_aloud_failed": {
     "message": "無法朗讀此回覆",
     "description": "Runtime interface message read_aloud.failed"
@@ -5854,6 +5858,10 @@
   "runtime_status_profile_switch_unavailable": {
     "message": "{error}。擴充功能將使用目前執行中的 Hermes 設定檔。",
     "description": "Runtime interface message status.profile_switch_unavailable"
+  },
+  "runtime_steer_pending_label": {
+    "message": "轉向已排入佇列 · 將在下一次工具呼叫後送達",
+    "description": "Runtime interface message steer.pending_label"
   },
   "runtime_tasks_summary": {
     "message": "已完成 {complete} · 進行中 {active}",

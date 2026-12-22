@@ -221,8 +221,8 @@ test('the side panel re-fetches the open session history after terminal reconcil
   // Side panel: after settleActiveRunTerminal, a race-guarded quiet refresh
   // re-reads the session history so late image/tool results are not missing.
   assert.match(sidepanelSource, /await settleActiveRunTerminal\(\);[\s\S]*?void refreshActiveSessionHistoryQuietly\(runControlGeneration\)\.catch/);
-  assert.match(sidepanelSource, /async function refreshActiveSessionHistoryQuietly\(expectedGeneration = runControlGeneration\)/);
-  assert.match(sidepanelSource, /isUnsavedBrowserDraftSession\(\{ sessionId, sessions: availableSessions \}\)\) return false;/);
+  assert.match(sidepanelSource, /async function refreshActiveSessionHistoryQuietly\(expectedGeneration = runControlGeneration, \{ turnRan = false \} = \{\}\)/);
+  assert.match(sidepanelSource, /!turnRan && isUnsavedBrowserDraftSession\(\{ sessionId, sessions: availableSessions \}\)\) return false;/);
   assert.match(sidepanelSource, /return commitFetchedSessionMessages\(result, \{ sessionId \}\);/);
 });
 

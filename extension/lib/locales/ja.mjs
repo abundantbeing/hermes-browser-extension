@@ -1653,6 +1653,8 @@ export default Object.freeze({
   "ui.steer.sent.to.active.run": "ステアがアクティブランに送られる",
   "ui.steer.the.current.run": "現在の走行を制御する",
   "ui.steered.label": "軌道修正",
+  "steer.pending_label": "軌道修正を待機中 · 次のツール呼び出しの後に届きます",
+  "queue.remove": "キューから削除",
   "ui.stop": "停止",
   "ui.stop.hermes": "Hermesを停止します",
   "ui.stop.the.active.run.before.switching.sessions": "セッションを切り替える前に、実行中の処理を停止してください。",

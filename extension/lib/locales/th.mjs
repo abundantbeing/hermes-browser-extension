@@ -1653,6 +1653,8 @@ export default Object.freeze({
   "ui.steer.sent.to.active.run": "คัดท้ายส่งไปใช้งาน",
   "ui.steer.the.current.run": "คัดท้ายการวิ่งปัจจุบัน",
   "ui.steered.label": "ปรับทิศทาง",
+  "steer.pending_label": "การปรับทิศทางอยู่ในคิว · จะถึงหลังการเรียกใช้เครื่องมือครั้งถัดไป",
+  "queue.remove": "นำออกจากคิว",
   "ui.stop": "หยุด",
   "ui.stop.hermes": "หยุด Hermes",
   "ui.stop.the.active.run.before.switching.sessions": "หยุดการทำงานที่กำลังใช้งานอยู่ก่อนสลับเซสชัน",

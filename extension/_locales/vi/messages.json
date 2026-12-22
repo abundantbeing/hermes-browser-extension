@@ -5107,6 +5107,10 @@
     "message": "Dự án cần phiên đăng nhập của Hermes Web. Hãy mở Hermes Web một lần (chạy hermes webapp), rồi thử lại.",
     "description": "Runtime interface message projects.unavailable.webapp_sign_in"
   },
+  "runtime_queue_remove": {
+    "message": "Xóa khỏi hàng đợi",
+    "description": "Runtime interface message queue.remove"
+  },
   "runtime_read_aloud_failed": {
     "message": "Không thể đọc to phản hồi này",
     "description": "Runtime interface message read_aloud.failed"
@@ -5854,6 +5858,10 @@
   "runtime_status_profile_switch_unavailable": {
     "message": "{error}. Tiện ích mở rộng sẽ sử dụng hồ sơ Hermes hiện đang chạy.",
     "description": "Runtime interface message status.profile_switch_unavailable"
+  },
+  "runtime_steer_pending_label": {
+    "message": "Điều hướng đang chờ · sẽ đến sau lần gọi công cụ tiếp theo",
+    "description": "Runtime interface message steer.pending_label"
   },
   "runtime_tasks_summary": {
     "message": "{complete} đã hoàn thành · {active} đang hoạt động",

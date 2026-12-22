@@ -1653,6 +1653,8 @@ export default Object.freeze({
   "ui.steer.sent.to.active.run": "Yönlendirme aktif çalıştırmaya gönderildi",
   "ui.steer.the.current.run": "Mevcut koşuyu yönlendir",
   "ui.steered.label": "Yönlendirildi",
+  "steer.pending_label": "Yönlendirme sırada · bir sonraki araç çağrısından sonra ulaşır",
+  "queue.remove": "Sıradan kaldır",
   "ui.stop": "Durdur",
   "ui.stop.hermes": "Hermes'i durdur",
   "ui.stop.the.active.run.before.switching.sessions": "Oturum değiştirmeden önce etkin çalıştırmayı durdurun.",

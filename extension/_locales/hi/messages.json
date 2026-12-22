@@ -5107,6 +5107,10 @@
     "message": "प्रोजेक्ट को Hermes Web के साइन-इन की ज़रूरत है। Hermes Web को एक बार खोलें (hermes webapp चलाएँ), फिर दोबारा कोशिश करें।",
     "description": "Runtime interface message projects.unavailable.webapp_sign_in"
   },
+  "runtime_queue_remove": {
+    "message": "कतार से हटाएँ",
+    "description": "Runtime interface message queue.remove"
+  },
   "runtime_read_aloud_failed": {
     "message": "इस उत्तर को ज़ोर से नहीं पढ़ा जा सका",
     "description": "Runtime interface message read_aloud.failed"
@@ -5854,6 +5858,10 @@
   "runtime_status_profile_switch_unavailable": {
     "message": "{error}. एक्सटेंशन वर्तमान में चल रहे Hermes प्रोफ़ाइल का उपयोग करेगा।",
     "description": "Runtime interface message status.profile_switch_unavailable"
+  },
+  "runtime_steer_pending_label": {
+    "message": "निर्देश कतार में · अगले टूल कॉल के बाद पहुँचेगा",
+    "description": "Runtime interface message steer.pending_label"
   },
   "runtime_tasks_summary": {
     "message": "{complete} पूर्ण · {active} सक्रिय",

@@ -1653,6 +1653,8 @@ export default Object.freeze({
   "ui.steer.sent.to.active.run": "활성 실행으로 전송된 조종",
   "ui.steer.the.current.run": "현재 실행을 조종",
   "ui.steered.label": "방향 전환",
+  "steer.pending_label": "방향 전환 대기 중 · 다음 도구 호출 후 전달됩니다",
+  "queue.remove": "대기열에서 제거",
   "ui.stop": "멈추다",
   "ui.stop.hermes": "Hermes 중지",
   "ui.stop.the.active.run.before.switching.sessions": "세션을 전환하기 전에 활성 실행을 중지하세요.",

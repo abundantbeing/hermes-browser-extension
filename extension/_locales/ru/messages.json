@@ -5107,6 +5107,10 @@
     "message": "Для проектов нужен вход в Hermes Web. Один раз откройте Hermes Web (выполните hermes webapp) и повторите попытку.",
     "description": "Runtime interface message projects.unavailable.webapp_sign_in"
   },
+  "runtime_queue_remove": {
+    "message": "Убрать из очереди",
+    "description": "Runtime interface message queue.remove"
+  },
   "runtime_read_aloud_failed": {
     "message": "Не удалось прочитать этот ответ вслух",
     "description": "Runtime interface message read_aloud.failed"
@@ -5854,6 +5858,10 @@
   "runtime_status_profile_switch_unavailable": {
     "message": "{error}. Расширение будет использовать текущий запущенный профиль Hermes.",
     "description": "Runtime interface message status.profile_switch_unavailable"
+  },
+  "runtime_steer_pending_label": {
+    "message": "Корректировка в очереди · поступит после следующего вызова инструмента",
+    "description": "Runtime interface message steer.pending_label"
   },
   "runtime_tasks_summary": {
     "message": "{complete} выполнено · {active} активно",

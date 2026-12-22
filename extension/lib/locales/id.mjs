@@ -1653,6 +1653,8 @@ export default Object.freeze({
   "ui.steer.sent.to.active.run": "Steer dikirim ke proses aktif",
   "ui.steer.the.current.run": "Arahkan lari saat ini",
   "ui.steered.label": "Diarahkan",
+  "steer.pending_label": "Arahan diantrekan · tiba setelah panggilan alat berikutnya",
+  "queue.remove": "Hapus dari antrean",
   "ui.stop": "Berhenti",
   "ui.stop.hermes": "Hentikan Hermes",
   "ui.stop.the.active.run.before.switching.sessions": "Hentikan proses aktif sebelum beralih sesi.",

@@ -5107,6 +5107,10 @@
     "message": "Les projets ont besoin de la connexion à Hermes Web. Ouvrez Hermes Web une fois (lancez hermes webapp), puis réessayez.",
     "description": "Runtime interface message projects.unavailable.webapp_sign_in"
   },
+  "runtime_queue_remove": {
+    "message": "Retirer de la file d'attente",
+    "description": "Runtime interface message queue.remove"
+  },
   "runtime_read_aloud_failed": {
     "message": "Impossible de lire cette réponse à voix haute",
     "description": "Runtime interface message read_aloud.failed"
@@ -5854,6 +5858,10 @@
   "runtime_status_profile_switch_unavailable": {
     "message": "{error}. L’extension utilisera le profil Hermes actuellement en cours d’exécution.",
     "description": "Runtime interface message status.profile_switch_unavailable"
+  },
+  "runtime_steer_pending_label": {
+    "message": "Réorientation en attente · arrive après le prochain appel d'outil",
+    "description": "Runtime interface message steer.pending_label"
   },
   "runtime_tasks_summary": {
     "message": "{complete} terminées · {active} actives",

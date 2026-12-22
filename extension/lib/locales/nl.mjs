@@ -1653,6 +1653,8 @@ export default Object.freeze({
   "ui.steer.sent.to.active.run": "Stuur verzonden naar actieve run",
   "ui.steer.the.current.run": "Stuur de huidige run",
   "ui.steered.label": "Bijgestuurd",
+  "steer.pending_label": "Bijsturing in de wachtrij · komt na de volgende toolaanroep",
+  "queue.remove": "Uit de wachtrij verwijderen",
   "ui.stop": "Stop",
   "ui.stop.hermes": "Hermes stoppen",
   "ui.stop.the.active.run.before.switching.sessions": "Stop de actieve uitvoering voordat je van sessie wisselt.",

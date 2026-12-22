@@ -1653,6 +1653,8 @@ export default Object.freeze({
   "ui.steer.sent.to.active.run": "Sterzo inviato alla corsa attiva",
   "ui.steer.the.current.run": "Guida la corsa corrente",
   "ui.steered.label": "Reindirizzato",
+  "steer.pending_label": "Reindirizzamento in coda · arriva dopo la prossima chiamata a uno strumento",
+  "queue.remove": "Rimuovi dalla coda",
   "ui.stop": "Fermare",
   "ui.stop.hermes": "Interrompere Hermes",
   "ui.stop.the.active.run.before.switching.sessions": "Interrompi l’esecuzione attiva prima di cambiare sessione.",
