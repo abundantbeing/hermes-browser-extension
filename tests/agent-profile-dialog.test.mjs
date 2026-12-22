@@ -5,8 +5,8 @@ import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
 
 import { WS_METHODS } from '../extension/lib/gateway-ws.mjs';
-import { agentSettingLabel, applyProfileModel, profileModelChange } from '../extension/lib/agent-profile-editor.mjs';
-import { agentSourceNote, createAgentProfileSections } from '../extension/lib/agent-profile-sections.mjs';
+import { agentSettingTab, applyProfileModel, profileModelChange } from '../extension/lib/agent-profile-editor.mjs';
+import { agentSettingName, agentSourceNote, createAgentProfileSections } from '../extension/lib/agent-profile-sections.mjs';
 import { createSocketAgentSource } from '../extension/lib/agent-profile-source.mjs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -131,7 +131,8 @@ function harness(server, openSource = async () => createSocketAgentSource(server
   const context = vm.createContext({
     document,
     agentProfileSections,
-    agentSettingLabel,
+    agentSettingName,
+    agentSettingTab,
     agentSourceNote,
     structuredClone,
     els: {
