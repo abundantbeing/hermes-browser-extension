@@ -424,3 +424,4 @@ html[data-panel-style="new"] .user-message-image-open {
 }
 html[data-panel-style="new"] .user-message-image-open:is(:hover, :focus-visible) { border-color: color-mix(in srgb, currentColor 48%, transparent); }
 html[data-panel-style="new"] .user-message-image-name { font-family: var(--hermes-font-ui); letter-spacing: 0; text-transform: none; }
+html[data-panel-style="new"] .message-row:has(.thinking-indicator) > .message-rail :is(.message-copy-wrap, .message-action-copy) { display: none; }
