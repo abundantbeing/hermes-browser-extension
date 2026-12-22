@@ -13,12 +13,9 @@
   max-width: none !important;
   max-height: none !important;
   contain: size;
-  filter: none !important;
+  filter: none;
   image-rendering: pixelated;
 }
-.face-stack > .has-pet > .pet-sprite,
-.history-room-face.has-pet > .pet-sprite,
-.agent-menu-group-face.has-pet > .pet-sprite { filter: drop-shadow(0 0 1.5px var(--hermes-app-bg)) !important; }
 .group-dialog-crest .pet-sprite { image-rendering: auto; }
 .profile-switch-option > .has-pet { width: 28px; height: 28px; }
 .message-role .room-avatar-button.has-pet:hover { transform: translateY(-1px); }

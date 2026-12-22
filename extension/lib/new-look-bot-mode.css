@@ -402,7 +402,7 @@ html[data-panel-style] .history-room-face {
   border-radius: 0;
   background: transparent;
 }
-html[data-panel-style] .history-room-face > :is(img, svg) { filter: drop-shadow(0 0 1.5px var(--hermes-app-bg)); }
+html[data-panel-style] .history-room-face > :is(img, svg, canvas) { filter: drop-shadow(0 0 1.5px var(--hermes-app-bg)); }
 html[data-panel-style] .history-room-face:nth-child(2) { top: 13px; left: 14px; }
 html[data-panel-style] .history-room-face:nth-child(3) { top: 0; left: 16px; }
 html[data-panel-style] .history-room-faces:has(> :nth-child(3)) .history-room-face:nth-child(2) { top: 14px; left: 8px; z-index: 1; }
@@ -439,7 +439,7 @@ html[data-panel-style="new"] .bot-mode-avatar {
   box-shadow: none;
 }
 html[data-panel-style="new"] .face-stack > span { border-radius: 0; box-shadow: none; overflow: visible; }
-html[data-panel-style="new"] .face-stack > span > :is(img, svg) { filter: drop-shadow(0 0 1.5px var(--hermes-app-bg)) drop-shadow(0 0 1px var(--hermes-app-bg)); }
+html[data-panel-style="new"] .face-stack > span > :is(img, svg, canvas) { filter: drop-shadow(0 0 1.5px var(--hermes-app-bg)) drop-shadow(0 0 1px var(--hermes-app-bg)); }
 html[data-panel-style="new"] .group-settings-btn { border-radius: 50%; }
 html[data-panel-style="new"] .bot-mode-action {
   border-color: rgba(var(--hermes-fg-rgb), 0.4);

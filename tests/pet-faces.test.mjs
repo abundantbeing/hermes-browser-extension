@@ -63,12 +63,18 @@ for (const look of ['new', 'classic']) {
 
 test('the pet styles never bring a shadow and stay the last word', () => {
   const css = read('extension/lib/pets.css');
-  for (const [, value] of css.matchAll(/(?:box-shadow|filter|text-shadow)\s*:\s*([^;]+);/g)) assert.match(value, /^(none( !important)?|drop-shadow\(0 0 1\.5px var\(--hermes-app-bg\)\) !important)$/);
-  for (const face of ['.face-stack > .has-pet', '.history-room-face.has-pet', '.agent-menu-group-face.has-pet']) assert.ok(css.includes(`${face} > .pet-sprite`), `${face}: an edge in the page color keeps overlapping pets apart`);
-  assert.equal((css.match(/drop-shadow/g) || []).length, 1);
+  for (const [, value] of css.matchAll(/(?:box-shadow|filter|text-shadow)\s*:\s*([^;]+);/g)) assert.match(value, /^none( !important)?$/);
   assert.doesNotMatch(css, /border-radius:\s*(50%|999px|100%)/);
   const links = [...read('extension/sidepanel.html').matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((match) => match[1]);
   assert.equal(links.at(-1), 'lib/pets.css');
+});
+
+test('overlapping pets in a group keep the same page colored edge as normal faces', () => {
+  const css = `${read('extension/lib/new-look-bot-mode.css')}\n${read('extension/lib/new-look-topbar.css')}`;
+  for (const face of ['.history-room-face > :is(img, svg, canvas)', '.face-stack > span > :is(img, svg, canvas)', '.agent-menu-group-face > *']) {
+    assert.ok(css.split('\n').some((line) => line.includes(face) && line.includes('var(--hermes-app-bg)')), face);
+  }
+  assert.doesNotMatch(read('extension/lib/pets.css'), /\.pet-sprite \{[^}]*filter: none !important/);
 });
 
 test('pets are always drawn by the one stage, never as a plain picture of the sheet', () => {
