@@ -2248,7 +2248,7 @@
     "description": "Runtime interface message bot_mode.roster_names_only_action"
   },
   "runtime_bot_mode_save_profile": {
-    "message": "Save changes",
+    "message": "Änderungen speichern",
     "description": "Runtime interface message bot_mode.save_profile"
   },
   "runtime_bot_mode_search": {
@@ -3828,7 +3828,7 @@
     "description": "Runtime interface message context.card.sign_in"
   },
   "runtime_context_follow_active_tab": {
-    "message": "Folgen Sie der aktiven Registerkarte",
+    "message": "Aktivem Tab folgen",
     "description": "Runtime interface message context.follow_active_tab"
   },
   "runtime_context_in": {

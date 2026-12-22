@@ -206,7 +206,7 @@ export default Object.freeze({
   "bot_mode.field_name": "Profile name",
   "bot_mode.field_title": "Display title",
   "bot_mode.field_description": "Description",
-  "bot_mode.save_profile": "Save changes",
+  "bot_mode.save_profile": "Wijzigingen opslaan",
   "bot_mode.sheet_edit_title": "Edit profile",
   "bot_mode.sheet_meta_profile": "Profile {name}",
   "bot_mode.sheet_meta_create": "Creates a verified Hermes agent profile",
