@@ -1,7 +1,3 @@
-/* The new look for Bot Mode: the Chats and group chats sheet, the Bot Mode
-   roster, rooms and projects. Scoped to html[data-panel-style="new"] like
-   new-look.css, so Classic keeps its own session menu and Bot Mode panel. */
-
 html[data-panel-style] .history-sheet {
   position: fixed;
   inset: var(--topbar-height, 49px) 0 0;
@@ -550,8 +546,6 @@ html[data-panel-style="new"] .room-member-popover {
 }
 html[data-panel-style="new"] .room-member-row { border-radius: var(--look-radius-sm); }
 
-/* Settings in the new look: the same categories and wing, with rounded cards,
-   pill buttons, round switches, no drop shadows and calmer body type. */
 html[data-panel-style="new"] .settings-dialog :is(
   .settings-section, .settings-category-card, .settings-toggle-card, .settings-choice-card, .conn-mode-card,
   .appearance-control-stack, .browser-release-card, .compatibility-panel, .yolo-mode-card, .assist-icon-card,
@@ -620,7 +614,6 @@ html[data-panel-style="new"] .settings-dialog :is(.settings-section-head.compact
   color: rgba(var(--hermes-fg-rgb), 0.7);
 }
 
-/* Panel style: two small drawings of the panel, so the choice reads at a glance. */
 .panel-style-grid button { align-content: start; }
 .panel-style-grid .panel-style-swatch {
   position: relative;

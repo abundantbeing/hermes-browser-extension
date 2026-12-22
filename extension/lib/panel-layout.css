@@ -1,7 +1,3 @@
-/* Layout shared by both panel styles: the agent menu on the wing, the tools
-   that moved into the + menu, the composer as the last thing in the panel, the
-   wing's hover hint and flap, the Panel style cards and the new look notice. */
-
 .composer-actions { display: none; }
 
 .attach-tools { display: block; }
@@ -33,8 +29,6 @@
 .attach-tools button:focus-visible { background: rgba(var(--hermes-fg-rgb),0.08); color: var(--hermes-fg); }
 .attach-tools .browser-control-launcher-indicator { position: static; order: 3; margin-inline-start: auto; }
 
-/* Chat only lives in the + menu as a switch. While it is on, the + button
-   carries a small mark so the state shows without opening the menu. */
 .attach-menu .attach-chat-only {
   display: flex;
   align-items: center;
@@ -88,8 +82,6 @@ html[dir="rtl"] .attach-chat-only[aria-checked="true"] .attach-switch i { transf
   .attach-switch i { transition: none; }
 }
 
-/* A compact composer: one line of text sits just above the tool row, and the
-   chip row above the field folds away when it has nothing to show. */
 .composer #promptInput { min-height: 30px; padding: 8px 12px 4px; }
 .composer-input-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0 7px; padding: 0 9px 9px; }
 .composer-input-wrap > #promptInput { flex: 0 0 calc(100% + 18px); min-width: 0; margin: 0 -9px 3px; }
@@ -183,7 +175,6 @@ html[dir="rtl"] .attach-chat-only[aria-checked="true"] .attach-switch i { transf
   .agent-menu-hint { transition: none; }
 }
 
-/* The agent menu drops from the top bar over the conversation. */
 .agent-menu {
   position: fixed;
   z-index: 110;
@@ -402,7 +393,6 @@ html[dir="rtl"] .attach-chat-only[aria-checked="true"] .attach-switch i { transf
   .agent-menu-choice-actions { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* Panel style cards in Settings > Appearance. */
 .panel-style-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .panel-style-grid button {
   display: grid;
@@ -434,7 +424,6 @@ html[dir="rtl"] .attach-chat-only[aria-checked="true"] .attach-switch i { transf
 
 .settings-wing { display: none; }
 
-/* The one-time notice for the new look. */
 .new-look-intro {
   position: fixed;
   inset: 0;
