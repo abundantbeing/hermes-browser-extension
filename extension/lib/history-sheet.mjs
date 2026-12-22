@@ -612,7 +612,7 @@ export function createHistorySheet({
         class: 'history-new-group history-new-bot',
         'data-history-new-bot': '',
         onClick: () => newBot(),
-      }, h(doc, 'span', { class: 'history-new-group-plus' }, svgIcon(doc, 'plus')), h(doc, 'span', { text: t('bot_mode.new_agent') })));
+      }, h(doc, 'span', { class: 'history-new-group-plus' }, svgIcon(doc, 'plus')), h(doc, 'span', { text: t('agent_menu.new_agent') })));
     }
     for (const botChat of shown) nodes.push(botRow(botChat));
     if (!shown.length) nodes.push(emptyLine(query ? 'history.no_match' : 'agent_menu.none'));
