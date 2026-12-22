@@ -5,7 +5,8 @@ import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
 
 import { escapeHtml } from '../extension/lib/common.mjs';
-import { activeActivityPack, applyActivityPackToRoot, createActivityIcon, createSessionLoader } from '../extension/lib/activity-icon.mjs';
+import { activeActivityPack, applyActivityDisplayToRoot, applyActivityPackToRoot, createActivityIcon, createSessionLoader } from '../extension/lib/activity-icon.mjs';
+import { thinkingPhraseKey } from '../extension/lib/thinking-phrases.mjs';
 import { createToolCallGroup, refreshToolCallActivities, updateToolCallGroup } from '../extension/lib/tool-call-group.mjs';
 import { classicThinkingFace } from '../extension/lib/thinking-faces.mjs';
 
@@ -55,15 +56,15 @@ test('each tool call row carries the icon for what it does; it moves while it ru
   assert.equal(group.querySelector(':scope > summary > .tool-call-glyph').hidden, false);
 });
 
-test('the faces only choice drops the tool icons, and choosing a pack again brings them back', () => {
+test('the kaomoji choice drops the tool icons, and choosing packs again brings them back', () => {
   const win = window();
   const doc = win.document;
-  applyActivityPackToRoot(doc.documentElement, 'faces');
+  applyActivityDisplayToRoot(doc.documentElement, { style: 'kaomoji', pack: 'signal-minimal' });
   const group = createToolCallGroup({ document: doc, calls: [{ activityId: 'a', rawName: 'write_file', status: 'progress' }], running: true, formatCountLabel: label });
   doc.body.append(group);
   assert.equal(group.querySelector('.activity-icon'), null);
   assert.equal(group.querySelector('.tool-call-list .tool-call-activity').hidden, true);
-  applyActivityPackToRoot(doc.documentElement, 'signal-minimal');
+  applyActivityDisplayToRoot(doc.documentElement, { style: 'packs', pack: 'signal-minimal' });
   refreshToolCallActivities(doc, label);
   const icon = group.querySelector('.tool-call-list .activity-icon');
   assert.equal(icon.dataset.pack, 'signal-minimal');
@@ -80,6 +81,7 @@ function thinkingContext(doc) {
     scheduleClassicThinkingFaces: () => {},
     THINKING_STATUSES: ['thinking', 'pondering'],
     classicThinkingFace,
+    thinkingPhraseKey,
     thinkingFaceStep: 0,
     createActivityIcon,
     activeActivityPack,
@@ -90,27 +92,44 @@ function thinkingContext(doc) {
   return context;
 }
 
-test('the thinking card shows the pack icon first, then the kaomoji face and the rolling words', () => {
+test('the thinking card leads with the pack icon or the kaomoji face, never both, then the words', () => {
   const win = window();
   const doc = win.document;
-  applyActivityPackToRoot(doc.documentElement, 'cobalt-matrix');
+  applyActivityDisplayToRoot(doc.documentElement, { style: 'packs', pack: 'cobalt-matrix' });
   const host = doc.createElement('div');
   doc.body.append(host);
   const context = thinkingContext(doc);
   context.renderThinkingIndicator(host);
   const indicator = host.querySelector('.thinking-indicator');
-  assert.deepEqual([...indicator.children].map((node) => node.className), ['activity-icon', 'thinking-glyph', 'thinking-words']);
+  assert.deepEqual([...indicator.children].map((node) => node.className), ['activity-icon', 'thinking-words', 'thinking-phrase']);
   assert.equal(indicator.firstElementChild.dataset.activity, 'thinking');
-  assert.equal(indicator.querySelector('.thinking-glyph').textContent, classicThinkingFace(0));
+  assert.equal(indicator.querySelector('.thinking-phrase').textContent, '#activity.phrase.wondering');
   const icon = indicator.firstElementChild;
   context.renderThinkingIndicator(host);
   assert.equal(indicator.firstElementChild, icon, 'streaming frames do not rebuild the icon');
-  applyActivityPackToRoot(doc.documentElement, 'faces');
+  applyActivityDisplayToRoot(doc.documentElement, { style: 'kaomoji', pack: 'cobalt-matrix' });
   context.refreshThinkingActivityIcons();
-  assert.deepEqual([...indicator.children].map((node) => node.className), ['thinking-glyph', 'thinking-words']);
-  applyActivityPackToRoot(doc.documentElement, 'signal-minimal');
+  assert.deepEqual([...indicator.children].map((node) => node.className), ['thinking-glyph', 'thinking-words', 'thinking-phrase']);
+  assert.equal(indicator.querySelector('.thinking-glyph').textContent, classicThinkingFace(0));
   context.refreshThinkingActivityIcons();
+  assert.equal(indicator.querySelectorAll('.thinking-glyph').length, 1);
+  applyActivityDisplayToRoot(doc.documentElement, { style: 'packs', pack: 'signal-minimal' });
+  context.refreshThinkingActivityIcons();
+  assert.deepEqual([...indicator.children].map((node) => node.className), ['activity-icon', 'thinking-words', 'thinking-phrase']);
   assert.equal(indicator.firstElementChild.dataset.pack, 'signal-minimal');
+  const fresh = doc.createElement('div');
+  doc.body.append(fresh);
+  applyActivityDisplayToRoot(doc.documentElement, { style: 'kaomoji' });
+  context.renderThinkingIndicator(fresh);
+  assert.equal(fresh.querySelectorAll('.activity-icon').length, 0);
+  assert.equal(fresh.querySelectorAll('.thinking-glyph').length, 1);
+});
+
+test('the thinking words roll through four phrases, starting with Wondering', () => {
+  assert.equal(thinkingPhraseKey(0), 'activity.phrase.wondering');
+  assert.deepEqual([0, 1, 2, 3, 4].map(thinkingPhraseKey), [
+    'activity.phrase.wondering', 'activity.phrase.pondering', 'activity.phrase.mulling', 'activity.phrase.connecting', 'activity.phrase.wondering',
+  ]);
 });
 
 function loadingContext(doc, overrides = {}) {
@@ -151,7 +170,7 @@ test('opening a session shows the pack loader with the session name, and a new s
   assert.equal(overlay.querySelector('.session-loader-title').textContent, '#activity.opening_session');
   assert.equal(overlay.querySelector('.session-loader-detail').textContent, 'Launch plan');
   assert.equal(overlay.querySelector('.activity-icon').dataset.activity, 'loading');
-  assert.ok(overlay.querySelector('.session-loader-face').textContent);
+  assert.equal(overlay.querySelector('.session-loader-face'), null, 'the pack icon alone, no face beside it');
   assert.ok(overlay.querySelector('.session-history-loading-rail'));
 
   const started = context.beginDraftWithLoader();
