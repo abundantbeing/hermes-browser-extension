@@ -35,6 +35,7 @@
     <link rel="stylesheet" href="lib/new-look-onboarding.css" />
     <link rel="stylesheet" href="lib/new-look-topbar.css" />
     <link rel="stylesheet" href="lib/agent-profile-dialog.css" />
+    <link rel="stylesheet" href="lib/pets.css" />
   </head>
   <body>
     <span id="testConnectionAnnouncement" class="sr-only" role="status" aria-live="polite"></span>
@@ -152,10 +153,11 @@
                 </summary>
                 <div class="bot-mode-pet-body">
                   <input id="botModePetSearch" type="search" placeholder="Search pets" autocomplete="off" data-i18n-placeholder="bot_mode.pet_search" data-i18n-aria-label="bot_mode.pet_search" aria-label="Search pets" />
-                  <p class="hint" id="botModePetHint" data-i18n-runtime></p>
-                  <div id="botModePetGrid" class="bot-mode-pet-grid" role="listbox" data-i18n-aria-label="bot_mode.pet_grid_label" aria-label="Petdex pets"></div>
-                  <button id="botModePetApply" class="secondary" type="button" data-i18n="ui.apply" hidden>Apply</button>
-                  <button id="botModePetClear" class="agent-profile-secondary" type="button" data-i18n="bot_mode.pet_clear" hidden>Clear pet</button>
+                  <div class="pet-status">
+                    <p class="hint" id="botModePetHint" role="status" data-i18n-runtime></p>
+                    <button id="botModePetRetry" class="agent-profile-secondary" type="button" data-i18n="addconn.try_again" hidden>Try again</button>
+                  </div>
+                  <div id="botModePetGrid" class="pet-grid" role="listbox" data-i18n-aria-label="bot_mode.pet_grid_label" aria-label="Petdex pets"></div>
                 </div>
               </details>
               <label class="agent-profile-field" id="botModeSheetNameField" hidden>
@@ -1258,8 +1260,8 @@
         <section class="settings-section bot-mode-settings" aria-labelledby="botModeSettingsTitle">
           <div class="settings-section-head"><div><h3 id="botModeSettingsTitle" data-i18n="bot_mode.settings_title">Agents &amp; Bot Mode</h3><p data-i18n="bot_mode.settings_copy_sidepanel">Each agent on this Hermes has its own Bot Chat beside its regular sessions. Choose how the agent roster looks here.</p></div></div>
           <label class="bot-mode-density-row" for="botModeDisplayDensity"><span data-i18n="bot_mode.density">Roster density</span><select id="botModeDisplayDensity" aria-label="Roster density" data-i18n-aria-label="bot_mode.density"><option value="comfortable" data-i18n="bot_mode.density_comfortable">Comfortable</option><option value="compact" data-i18n="bot_mode.density_compact">Compact</option></select><span id="botModeDensityCards" class="density-cards"></span></label>
-          <label class="bot-mode-density-row" for="botModeAnimateAvatars"><span data-i18n="bot_mode.animate_avatars">Animate avatars</span><select id="botModeAnimateAvatars"><option value="off">Off</option><option value="on">On</option></select></label>
-          <p class="hint" data-i18n="bot_mode.pet_picker_moved">Profile pictures (petdex pets, custom images) are edited per agent in Bot Mode via Edit Profile.</p>
+          <label class="bot-mode-density-row" for="petMotion"><span data-i18n="bot_mode.pet_motion">Pet avatars</span><select id="petMotion" aria-label="Pet avatars" data-i18n-aria-label="bot_mode.pet_motion"><option value="moving" data-i18n="bot_mode.pet_motion_moving">Moving</option><option value="still" data-i18n="bot_mode.pet_motion_still">Still</option></select><span id="petMotionCards" class="density-cards"></span></label>
+          <p class="hint" data-i18n="bot_mode.pet_picker_moved">Pick a pet or a picture for an agent with Edit profile in the agent menu.</p>
           <details class="bot-mode-cron-card" id="botModeCronCard">
             <summary class="bot-mode-cron-head">
               <div class="bot-mode-cron-title">

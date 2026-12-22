@@ -1391,10 +1391,6 @@
     "message": "Active now",
     "description": "Runtime interface message bot_mode.active_now"
   },
-  "runtime_bot_mode_animate_avatars": {
-    "message": "Animasikan avatar",
-    "description": "Runtime interface message bot_mode.animate_avatars"
-  },
   "runtime_bot_mode_avatar_preview": {
     "message": "Pratinjau avatar",
     "description": "Runtime interface message bot_mode.avatar_preview"
@@ -1647,20 +1643,16 @@
     "message": "Buka Mode Bot",
     "description": "Runtime interface message bot_mode.open_title"
   },
-  "runtime_bot_mode_pet_apply": {
-    "message": "Terapkan ke agen terpilih",
-    "description": "Runtime interface message bot_mode.pet_apply"
-  },
-  "runtime_bot_mode_pet_clear": {
-    "message": "Hapus",
-    "description": "Runtime interface message bot_mode.pet_clear"
+  "runtime_bot_mode_pet_count": {
+    "message": "Hewan: {count}",
+    "description": "Runtime interface message bot_mode.pet_count"
   },
   "runtime_bot_mode_pet_gallery_empty": {
     "message": "Belum ada hewan di galeri petdex.",
     "description": "Runtime interface message bot_mode.pet_gallery_empty"
   },
   "runtime_bot_mode_pet_gallery_failed": {
-    "message": "Hermes tidak dapat memuat galeri hewan. Tetap terhubung dan buka lagi.",
+    "message": "Petdex dan Hermes Anda tidak dapat dijangkau saat ini. Periksa koneksi lalu coba lagi.",
     "description": "Runtime interface message bot_mode.pet_gallery_failed"
   },
   "runtime_bot_mode_pet_grid_label": {
@@ -1675,6 +1667,18 @@
     "message": "Memuat sisa petdex…",
     "description": "Runtime interface message bot_mode.pet_loading_rest"
   },
+  "runtime_bot_mode_pet_motion": {
+    "message": "Avatar hewan",
+    "description": "Runtime interface message bot_mode.pet_motion"
+  },
+  "runtime_bot_mode_pet_motion_moving": {
+    "message": "Bergerak",
+    "description": "Runtime interface message bot_mode.pet_motion_moving"
+  },
+  "runtime_bot_mode_pet_motion_still": {
+    "message": "Diam",
+    "description": "Runtime interface message bot_mode.pet_motion_still"
+  },
   "runtime_bot_mode_pet_no_match": {
     "message": "Tidak ada hewan yang cocok dengan pencarian ini.",
     "description": "Runtime interface message bot_mode.pet_no_match"
@@ -1683,9 +1687,29 @@
     "message": "Tidak ada",
     "description": "Runtime interface message bot_mode.pet_none"
   },
+  "runtime_bot_mode_pet_normal_face": {
+    "message": "Wajah biasa",
+    "description": "Runtime interface message bot_mode.pet_normal_face"
+  },
+  "runtime_bot_mode_pet_offline_installed": {
+    "message": "Petdex tidak dapat dijangkau saat ini. Hewan ini terpasang di Hermes Anda.",
+    "description": "Runtime interface message bot_mode.pet_offline_installed"
+  },
+  "runtime_bot_mode_pet_offline_saved": {
+    "message": "Petdex tidak dapat dijangkau saat ini. Ini hewan dari terakhir kali.",
+    "description": "Runtime interface message bot_mode.pet_offline_saved"
+  },
   "runtime_bot_mode_pet_picker_moved": {
-    "message": "Profile pictures (petdex pets, custom images) are edited per agent in Bot Mode via Edit Profile.",
+    "message": "Pilih hewan atau gambar untuk agen lewat Edit profil di menu agen.",
     "description": "Runtime interface message bot_mode.pet_picker_moved"
+  },
+  "runtime_bot_mode_pet_saved_here": {
+    "message": "Hermes ini tidak dapat diubah dari sini, jadi hewannya hanya tampil di browser ini.",
+    "description": "Runtime interface message bot_mode.pet_saved_here"
+  },
+  "runtime_bot_mode_pet_saved_here_title": {
+    "message": "Hewan disimpan di browser ini",
+    "description": "Runtime interface message bot_mode.pet_saved_here_title"
   },
   "runtime_bot_mode_pet_search": {
     "message": "Cari hewan peliharaan",
@@ -1694,6 +1718,10 @@
   "runtime_bot_mode_pet_title": {
     "message": "Avatar hewan peliharaan",
     "description": "Runtime interface message bot_mode.pet_title"
+  },
+  "runtime_bot_mode_pet_unavailable": {
+    "message": "{name} tidak dapat dimuat saat ini. Pilih hewan lain atau coba lagi.",
+    "description": "Runtime interface message bot_mode.pet_unavailable"
   },
   "runtime_bot_mode_picture_generate": {
     "message": "Buat gambar",

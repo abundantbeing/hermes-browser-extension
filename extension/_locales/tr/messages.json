@@ -1391,10 +1391,6 @@
     "message": "Active now",
     "description": "Runtime interface message bot_mode.active_now"
   },
-  "runtime_bot_mode_animate_avatars": {
-    "message": "Avatarları canlandır",
-    "description": "Runtime interface message bot_mode.animate_avatars"
-  },
   "runtime_bot_mode_avatar_preview": {
     "message": "Avatar önizlemesi",
     "description": "Runtime interface message bot_mode.avatar_preview"
@@ -1647,20 +1643,16 @@
     "message": "Bot modunu aç",
     "description": "Runtime interface message bot_mode.open_title"
   },
-  "runtime_bot_mode_pet_apply": {
-    "message": "Seçili aracıya uygula",
-    "description": "Runtime interface message bot_mode.pet_apply"
-  },
-  "runtime_bot_mode_pet_clear": {
-    "message": "Temizle",
-    "description": "Runtime interface message bot_mode.pet_clear"
+  "runtime_bot_mode_pet_count": {
+    "message": "Evcil hayvanlar: {count}",
+    "description": "Runtime interface message bot_mode.pet_count"
   },
   "runtime_bot_mode_pet_gallery_empty": {
     "message": "petdex galerisinde henüz evcil hayvan yok.",
     "description": "Runtime interface message bot_mode.pet_gallery_empty"
   },
   "runtime_bot_mode_pet_gallery_failed": {
-    "message": "Hermes evcil hayvan galerisini yükleyemedi. Bağlı kalıp yeniden açın.",
+    "message": "Petdex'e ve Hermes kurulumunuza şu anda ulaşılamıyor. Bağlantıyı kontrol edip yeniden deneyin.",
     "description": "Runtime interface message bot_mode.pet_gallery_failed"
   },
   "runtime_bot_mode_pet_grid_label": {
@@ -1675,6 +1667,18 @@
     "message": "petdexin geri kalanı yükleniyor…",
     "description": "Runtime interface message bot_mode.pet_loading_rest"
   },
+  "runtime_bot_mode_pet_motion": {
+    "message": "Evcil hayvan avatarları",
+    "description": "Runtime interface message bot_mode.pet_motion"
+  },
+  "runtime_bot_mode_pet_motion_moving": {
+    "message": "Hareketli",
+    "description": "Runtime interface message bot_mode.pet_motion_moving"
+  },
+  "runtime_bot_mode_pet_motion_still": {
+    "message": "Sabit",
+    "description": "Runtime interface message bot_mode.pet_motion_still"
+  },
   "runtime_bot_mode_pet_no_match": {
     "message": "Bu aramayla eşleşen evcil hayvan yok.",
     "description": "Runtime interface message bot_mode.pet_no_match"
@@ -1683,9 +1687,29 @@
     "message": "Yok",
     "description": "Runtime interface message bot_mode.pet_none"
   },
+  "runtime_bot_mode_pet_normal_face": {
+    "message": "Normal yüz",
+    "description": "Runtime interface message bot_mode.pet_normal_face"
+  },
+  "runtime_bot_mode_pet_offline_installed": {
+    "message": "Petdex'e şu anda ulaşılamıyor. Bu evcil hayvanlar Hermes kurulumunuzda yüklü.",
+    "description": "Runtime interface message bot_mode.pet_offline_installed"
+  },
+  "runtime_bot_mode_pet_offline_saved": {
+    "message": "Petdex'e şu anda ulaşılamıyor. Bunlar son seferki evcil hayvanlar.",
+    "description": "Runtime interface message bot_mode.pet_offline_saved"
+  },
   "runtime_bot_mode_pet_picker_moved": {
-    "message": "Profile pictures (petdex pets, custom images) are edited per agent in Bot Mode via Edit Profile.",
+    "message": "Bir aracı için evcil hayvanı veya resmi, aracı menüsündeki Profili düzenle ile seçin.",
     "description": "Runtime interface message bot_mode.pet_picker_moved"
+  },
+  "runtime_bot_mode_pet_saved_here": {
+    "message": "Bu Hermes buradan değiştirilemiyor, bu yüzden evcil hayvan yalnızca bu tarayıcıda görünür.",
+    "description": "Runtime interface message bot_mode.pet_saved_here"
+  },
+  "runtime_bot_mode_pet_saved_here_title": {
+    "message": "Evcil hayvan bu tarayıcıda saklandı",
+    "description": "Runtime interface message bot_mode.pet_saved_here_title"
   },
   "runtime_bot_mode_pet_search": {
     "message": "Evcil hayvan ara",
@@ -1694,6 +1718,10 @@
   "runtime_bot_mode_pet_title": {
     "message": "Evcil hayvan avatarı",
     "description": "Runtime interface message bot_mode.pet_title"
+  },
+  "runtime_bot_mode_pet_unavailable": {
+    "message": "{name} şu anda yüklenemiyor. Başka bir evcil hayvan seçin veya yeniden deneyin.",
+    "description": "Runtime interface message bot_mode.pet_unavailable"
   },
   "runtime_bot_mode_picture_generate": {
     "message": "Resim oluştur",

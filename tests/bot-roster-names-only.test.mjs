@@ -140,6 +140,9 @@ function renderHarness({ roster, note }) {
     appendBotModeAvatar() {},
     remoteAvatarImageOf: () => '',
     hydrateBotModeRemoteAvatar() {},
+    hydrateElsewhereFace: async () => {},
+    petGateway: () => 'http://127.0.0.1:8642',
+    normalizeGatewayUrl: (value) => value,
     rosterHasNamesOnlyRows,
     closeAgentMenu: () => { calls.closed += 1; },
     openSettingsDialog: (arg) => calls.settings.push(arg),
@@ -147,7 +150,7 @@ function renderHarness({ roster, note }) {
     String,
   };
   vm.createContext(context);
-  const names = ['agentMenuConnections', 'agentMenuActiveConnectionId', 'agentMenuStateText', 'agentMenuFace', 'renderAgentMenu', 'buildAgentMenuRow', 'manageConnectionsFromAgentMenu'];
+  const names = ['agentMenuConnections', 'agentMenuActiveConnectionId', 'agentMenuStateText', 'agentMenuGateway', 'agentMenuFace', 'renderAgentMenu', 'buildAgentMenuRow', 'manageConnectionsFromAgentMenu'];
   vm.runInContext(`const AGENT_MENU_MORE_ICON = '';\n${names.map(functionSource).join('\n')}\nthis.render = renderAgentMenu;`, context);
   return { context, calls, host: context.els.agentMenuList };
 }

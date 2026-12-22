@@ -1391,10 +1391,6 @@
     "message": "Active now",
     "description": "Runtime interface message bot_mode.active_now"
   },
-  "runtime_bot_mode_animate_avatars": {
-    "message": "अवतार एनिमेट करें",
-    "description": "Runtime interface message bot_mode.animate_avatars"
-  },
   "runtime_bot_mode_avatar_preview": {
     "message": "अवतार पूर्वावलोकन",
     "description": "Runtime interface message bot_mode.avatar_preview"
@@ -1647,20 +1643,16 @@
     "message": "बॉट मोड खोलें",
     "description": "Runtime interface message bot_mode.open_title"
   },
-  "runtime_bot_mode_pet_apply": {
-    "message": "चयनित एजेंट पर लागू करें",
-    "description": "Runtime interface message bot_mode.pet_apply"
-  },
-  "runtime_bot_mode_pet_clear": {
-    "message": "साफ़ करें",
-    "description": "Runtime interface message bot_mode.pet_clear"
+  "runtime_bot_mode_pet_count": {
+    "message": "पालतू: {count}",
+    "description": "Runtime interface message bot_mode.pet_count"
   },
   "runtime_bot_mode_pet_gallery_empty": {
     "message": "पेटडेक्स गैलरी में अभी कोई पालतू नहीं है।",
     "description": "Runtime interface message bot_mode.pet_gallery_empty"
   },
   "runtime_bot_mode_pet_gallery_failed": {
-    "message": "Hermes पालतू गैलरी लोड नहीं कर सका। कनेक्टेड रहें और इसे दोबारा खोलें।",
+    "message": "अभी Petdex या आपके Hermes तक पहुँच नहीं है। कनेक्शन जाँचें और फिर कोशिश करें।",
     "description": "Runtime interface message bot_mode.pet_gallery_failed"
   },
   "runtime_bot_mode_pet_grid_label": {
@@ -1675,6 +1667,18 @@
     "message": "शेष पेटडेक्स लोड हो रहा है…",
     "description": "Runtime interface message bot_mode.pet_loading_rest"
   },
+  "runtime_bot_mode_pet_motion": {
+    "message": "पालतू अवतार",
+    "description": "Runtime interface message bot_mode.pet_motion"
+  },
+  "runtime_bot_mode_pet_motion_moving": {
+    "message": "चलते हुए",
+    "description": "Runtime interface message bot_mode.pet_motion_moving"
+  },
+  "runtime_bot_mode_pet_motion_still": {
+    "message": "स्थिर",
+    "description": "Runtime interface message bot_mode.pet_motion_still"
+  },
   "runtime_bot_mode_pet_no_match": {
     "message": "इस खोज से कोई पालतू मेल नहीं खाता।",
     "description": "Runtime interface message bot_mode.pet_no_match"
@@ -1683,9 +1687,29 @@
     "message": "कोई नहीं",
     "description": "Runtime interface message bot_mode.pet_none"
   },
+  "runtime_bot_mode_pet_normal_face": {
+    "message": "सामान्य चेहरा",
+    "description": "Runtime interface message bot_mode.pet_normal_face"
+  },
+  "runtime_bot_mode_pet_offline_installed": {
+    "message": "अभी Petdex तक पहुँच नहीं है। ये पालतू आपके Hermes में इंस्टॉल हैं।",
+    "description": "Runtime interface message bot_mode.pet_offline_installed"
+  },
+  "runtime_bot_mode_pet_offline_saved": {
+    "message": "अभी Petdex तक पहुँच नहीं है। ये पिछली बार के पालतू हैं।",
+    "description": "Runtime interface message bot_mode.pet_offline_saved"
+  },
   "runtime_bot_mode_pet_picker_moved": {
-    "message": "Profile pictures (petdex pets, custom images) are edited per agent in Bot Mode via Edit Profile.",
+    "message": "एजेंट मेनू में प्रोफ़ाइल संपादित करें से किसी एजेंट के लिए पालतू या तस्वीर चुनें।",
     "description": "Runtime interface message bot_mode.pet_picker_moved"
+  },
+  "runtime_bot_mode_pet_saved_here": {
+    "message": "इस Hermes को यहाँ से बदला नहीं जा सकता, इसलिए पालतू केवल इसी ब्राउज़र में दिखता है।",
+    "description": "Runtime interface message bot_mode.pet_saved_here"
+  },
+  "runtime_bot_mode_pet_saved_here_title": {
+    "message": "पालतू इस ब्राउज़र में रखा गया",
+    "description": "Runtime interface message bot_mode.pet_saved_here_title"
   },
   "runtime_bot_mode_pet_search": {
     "message": "पालतू खोजें",
@@ -1694,6 +1718,10 @@
   "runtime_bot_mode_pet_title": {
     "message": "पालतू अवतार",
     "description": "Runtime interface message bot_mode.pet_title"
+  },
+  "runtime_bot_mode_pet_unavailable": {
+    "message": "{name} अभी लोड नहीं हो सकता। कोई दूसरा पालतू चुनें या फिर कोशिश करें।",
+    "description": "Runtime interface message bot_mode.pet_unavailable"
   },
   "runtime_bot_mode_picture_generate": {
     "message": "चित्र बनाएँ",

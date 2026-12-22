@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { chromeStubSource, launchLayoutBrowser, serveDirectory, startMockGateway, wait } from './helpers/layout-guard-harness.mjs';
 import { collectLayoutSnapshot, judgeLayout, normalizeUiText } from './helpers/layout-guard-judge.mjs';
 import { CHAT_TITLE, LONG_GROUP_NAME, LONG_TEXTS, RUNNING_TITLE, gatewayData, pageText, panelStorage, tabs } from './fixtures/layout-guard/mock-data.mjs';
+import { LONG_PET_NAME, petdexWeb, savedPets } from './fixtures/layout-guard/pets.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DIST = process.env.LAYOUT_GUARD_DIST ? path.resolve(process.env.LAYOUT_GUARD_DIST) : path.join(ROOT, 'dist');
@@ -137,6 +138,18 @@ const VIEWS = {
     await page.evaluate(() => document.querySelector('[data-agent-more="quill"]')?.click());
     return page.waitFor(dialogShown);
   },
+  'pet-picker': async (page) => {
+    const opened = await VIEWS['edit-profile'](page);
+    if (opened !== true) return opened;
+    if (!(await page.waitFor(() => Boolean(document.querySelector('#botModePetPicker > summary')?.offsetParent)))) return false;
+    await page.evaluate(() => {
+      const picker = document.querySelector('#botModePetPicker');
+      picker.open = true;
+      picker.scrollIntoView({ block: 'start' });
+    });
+    return page.waitFor(() => document.querySelectorAll('.pet-tile-art[data-state="ready"]').length > 5
+      && Boolean(document.querySelector('.pet-tile[aria-selected="true"][data-slug="drift"]')), { timeout: 6000 });
+  },
   'chats-sessions': async (page) => openHistory(page, 'sessions'),
   'session-menu': async (page) => {
     if (!(await openHistory(page, 'sessions'))) return false;
@@ -202,6 +215,15 @@ const VIEWS = {
     await wait(500);
     await page.evaluate(() => document.querySelector('[data-settings-category="appearance"]')?.click());
     return page.waitFor(() => Boolean(document.querySelector('#themeGrid, [data-settings-pane="appearance"]')?.offsetParent));
+  },
+  'settings-pets': async (page) => {
+    if (!(await clickIfVisible(page, '#settingsButton'))) return false;
+    await wait(500);
+    await page.evaluate(() => {
+      document.querySelector('[data-settings-category="agents"]')?.click();
+      document.querySelector('#petMotionCards')?.scrollIntoView({ block: 'center' });
+    });
+    return page.waitFor(() => Boolean(document.querySelector('#petMotionCards .pet-motion-preview')?.offsetParent));
   },
   running: async (page) => {
     if (!(await openSession(page, RUNNING_TITLE))) return false;
@@ -277,7 +299,8 @@ function messagesFor(locale) {
 async function runCase(browser, ctx, job) {
   const { look, locale, width, view } = job;
   const initScript = chromeStubSource(ctx.messages.get(locale), {
-    local: panelStorage(ctx.gateway.baseUrl, { look, locale }),
+    local: { ...panelStorage(ctx.gateway.baseUrl, { look, locale }), ...savedPets(ctx.gateway.baseUrl) },
+    web: ctx.web,
     tabs,
     pageText,
     uiLanguage: locale,
@@ -293,7 +316,7 @@ async function runCase(browser, ctx, job) {
     if (!opened) return [{ ...job, kind: 'view-did-not-open', target: view, detail: `could not open the ${view} view` }];
     await settle(page, 500);
     const snapshot = await page.evaluate(collectLayoutSnapshot);
-    const findings = judgeLayout(snapshot, { longTexts: LONG_TEXTS, uiStrings: ctx.uiStrings.get(locale) }).map((finding) => ({ ...job, ...finding }));
+    const findings = judgeLayout(snapshot, { longTexts: [...LONG_TEXTS, LONG_PET_NAME], uiStrings: ctx.uiStrings.get(locale) }).map((finding) => ({ ...job, ...finding }));
     if (SHOTS && (SHOTS_ALL || findings.some((finding) => !allowed(finding, ctx.allowlist)))) {
       mkdirSync(SHOTS, { recursive: true });
       await page.screenshot(path.join(SHOTS, `${view}-${look}-${locale}-${width}.png`));
@@ -309,7 +332,7 @@ async function main() {
   const server = await serveDirectory(DIST);
   const gateway = await startMockGateway(gatewayData());
   const browser = await launchLayoutBrowser();
-  const ctx = { server, gateway, allowlist: readAllowlist(), messages: new Map(LOCALES.map((locale) => [locale, messagesFor(locale)])), uiStrings: new Map() };
+  const ctx = { server, gateway, web: petdexWeb(), allowlist: readAllowlist(), messages: new Map(LOCALES.map((locale) => [locale, messagesFor(locale)])), uiStrings: new Map() };
   for (const locale of LOCALES) ctx.uiStrings.set(locale, await uiStringsFor(locale));
   const jobs = [];
   for (const look of LOOKS) for (const locale of LOCALES) for (const view of VIEW_NAMES) for (const width of WIDTHS) jobs.push({ look, locale, width, view });

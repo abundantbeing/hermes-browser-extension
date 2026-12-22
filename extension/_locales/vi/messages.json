@@ -1391,10 +1391,6 @@
     "message": "Active now",
     "description": "Runtime interface message bot_mode.active_now"
   },
-  "runtime_bot_mode_animate_avatars": {
-    "message": "Tạo hiệu ứng cho ảnh đại diện",
-    "description": "Runtime interface message bot_mode.animate_avatars"
-  },
   "runtime_bot_mode_avatar_preview": {
     "message": "Xem trước ảnh đại diện",
     "description": "Runtime interface message bot_mode.avatar_preview"
@@ -1647,20 +1643,16 @@
     "message": "Mở chế độ Bot",
     "description": "Runtime interface message bot_mode.open_title"
   },
-  "runtime_bot_mode_pet_apply": {
-    "message": "Áp dụng cho tác nhân đã chọn",
-    "description": "Runtime interface message bot_mode.pet_apply"
-  },
-  "runtime_bot_mode_pet_clear": {
-    "message": "Xóa",
-    "description": "Runtime interface message bot_mode.pet_clear"
+  "runtime_bot_mode_pet_count": {
+    "message": "Thú cưng: {count}",
+    "description": "Runtime interface message bot_mode.pet_count"
   },
   "runtime_bot_mode_pet_gallery_empty": {
     "message": "Chưa có thú cưng nào trong thư viện petdex.",
     "description": "Runtime interface message bot_mode.pet_gallery_empty"
   },
   "runtime_bot_mode_pet_gallery_failed": {
-    "message": "Hermes không tải được thư viện thú cưng. Hãy giữ kết nối và mở lại.",
+    "message": "Hiện không kết nối được với Petdex hoặc Hermes của bạn. Hãy kiểm tra kết nối rồi thử lại.",
     "description": "Runtime interface message bot_mode.pet_gallery_failed"
   },
   "runtime_bot_mode_pet_grid_label": {
@@ -1675,6 +1667,18 @@
     "message": "Đang tải phần còn lại của petdex…",
     "description": "Runtime interface message bot_mode.pet_loading_rest"
   },
+  "runtime_bot_mode_pet_motion": {
+    "message": "Avatar thú cưng",
+    "description": "Runtime interface message bot_mode.pet_motion"
+  },
+  "runtime_bot_mode_pet_motion_moving": {
+    "message": "Chuyển động",
+    "description": "Runtime interface message bot_mode.pet_motion_moving"
+  },
+  "runtime_bot_mode_pet_motion_still": {
+    "message": "Đứng yên",
+    "description": "Runtime interface message bot_mode.pet_motion_still"
+  },
   "runtime_bot_mode_pet_no_match": {
     "message": "Không có thú cưng nào khớp với tìm kiếm này.",
     "description": "Runtime interface message bot_mode.pet_no_match"
@@ -1683,9 +1687,29 @@
     "message": "Không có",
     "description": "Runtime interface message bot_mode.pet_none"
   },
+  "runtime_bot_mode_pet_normal_face": {
+    "message": "Khuôn mặt thường",
+    "description": "Runtime interface message bot_mode.pet_normal_face"
+  },
+  "runtime_bot_mode_pet_offline_installed": {
+    "message": "Hiện không kết nối được với Petdex. Những thú cưng này đã cài trong Hermes của bạn.",
+    "description": "Runtime interface message bot_mode.pet_offline_installed"
+  },
+  "runtime_bot_mode_pet_offline_saved": {
+    "message": "Hiện không kết nối được với Petdex. Đây là thú cưng từ lần trước.",
+    "description": "Runtime interface message bot_mode.pet_offline_saved"
+  },
   "runtime_bot_mode_pet_picker_moved": {
-    "message": "Profile pictures (petdex pets, custom images) are edited per agent in Bot Mode via Edit Profile.",
+    "message": "Chọn thú cưng hoặc ảnh cho tác nhân bằng Sửa hồ sơ trong menu tác nhân.",
     "description": "Runtime interface message bot_mode.pet_picker_moved"
+  },
+  "runtime_bot_mode_pet_saved_here": {
+    "message": "Không thể thay đổi Hermes này từ đây, nên thú cưng chỉ hiện trong trình duyệt này.",
+    "description": "Runtime interface message bot_mode.pet_saved_here"
+  },
+  "runtime_bot_mode_pet_saved_here_title": {
+    "message": "Thú cưng được giữ trong trình duyệt này",
+    "description": "Runtime interface message bot_mode.pet_saved_here_title"
   },
   "runtime_bot_mode_pet_search": {
     "message": "Tìm kiếm thú cưng",
@@ -1694,6 +1718,10 @@
   "runtime_bot_mode_pet_title": {
     "message": "Avatar thú cưng",
     "description": "Runtime interface message bot_mode.pet_title"
+  },
+  "runtime_bot_mode_pet_unavailable": {
+    "message": "Hiện không tải được {name}. Hãy chọn thú cưng khác hoặc thử lại.",
+    "description": "Runtime interface message bot_mode.pet_unavailable"
   },
   "runtime_bot_mode_picture_generate": {
     "message": "Tạo ảnh",

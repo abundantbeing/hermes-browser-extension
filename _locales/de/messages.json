@@ -1391,10 +1391,6 @@
     "message": "Active now",
     "description": "Runtime interface message bot_mode.active_now"
   },
-  "runtime_bot_mode_animate_avatars": {
-    "message": "Avatare animieren",
-    "description": "Runtime interface message bot_mode.animate_avatars"
-  },
   "runtime_bot_mode_avatar_preview": {
     "message": "Avatar-Vorschau",
     "description": "Runtime interface message bot_mode.avatar_preview"
@@ -1647,20 +1643,16 @@
     "message": "Bot-Modus öffnen",
     "description": "Runtime interface message bot_mode.open_title"
   },
-  "runtime_bot_mode_pet_apply": {
-    "message": "Auf ausgewählten Agenten anwenden",
-    "description": "Runtime interface message bot_mode.pet_apply"
-  },
-  "runtime_bot_mode_pet_clear": {
-    "message": "Löschen",
-    "description": "Runtime interface message bot_mode.pet_clear"
+  "runtime_bot_mode_pet_count": {
+    "message": "Haustiere: {count}",
+    "description": "Runtime interface message bot_mode.pet_count"
   },
   "runtime_bot_mode_pet_gallery_empty": {
     "message": "Noch keine Haustiere in der Petdex-Galerie.",
     "description": "Runtime interface message bot_mode.pet_gallery_empty"
   },
   "runtime_bot_mode_pet_gallery_failed": {
-    "message": "Hermes konnte die Haustier-Galerie nicht laden. Verbunden bleiben und erneut öffnen.",
+    "message": "Petdex und dein Hermes sind gerade nicht erreichbar. Prüfe die Verbindung und versuche es erneut.",
     "description": "Runtime interface message bot_mode.pet_gallery_failed"
   },
   "runtime_bot_mode_pet_grid_label": {
@@ -1675,6 +1667,18 @@
     "message": "Restliches Petdex wird geladen…",
     "description": "Runtime interface message bot_mode.pet_loading_rest"
   },
+  "runtime_bot_mode_pet_motion": {
+    "message": "Haustier-Avatare",
+    "description": "Runtime interface message bot_mode.pet_motion"
+  },
+  "runtime_bot_mode_pet_motion_moving": {
+    "message": "Bewegt",
+    "description": "Runtime interface message bot_mode.pet_motion_moving"
+  },
+  "runtime_bot_mode_pet_motion_still": {
+    "message": "Ruhig",
+    "description": "Runtime interface message bot_mode.pet_motion_still"
+  },
   "runtime_bot_mode_pet_no_match": {
     "message": "Keine Haustiere passen zu dieser Suche.",
     "description": "Runtime interface message bot_mode.pet_no_match"
@@ -1683,9 +1687,29 @@
     "message": "Keine",
     "description": "Runtime interface message bot_mode.pet_none"
   },
+  "runtime_bot_mode_pet_normal_face": {
+    "message": "Normales Gesicht",
+    "description": "Runtime interface message bot_mode.pet_normal_face"
+  },
+  "runtime_bot_mode_pet_offline_installed": {
+    "message": "Petdex ist gerade nicht erreichbar. Diese Haustiere sind in deinem Hermes installiert.",
+    "description": "Runtime interface message bot_mode.pet_offline_installed"
+  },
+  "runtime_bot_mode_pet_offline_saved": {
+    "message": "Petdex ist gerade nicht erreichbar. Das sind die Haustiere vom letzten Mal.",
+    "description": "Runtime interface message bot_mode.pet_offline_saved"
+  },
   "runtime_bot_mode_pet_picker_moved": {
-    "message": "Profile pictures (petdex pets, custom images) are edited per agent in Bot Mode via Edit Profile.",
+    "message": "Wähle ein Haustier oder ein Bild für einen Agenten über „Profil bearbeiten“ im Agentenmenü.",
     "description": "Runtime interface message bot_mode.pet_picker_moved"
+  },
+  "runtime_bot_mode_pet_saved_here": {
+    "message": "Dieser Hermes lässt sich von hier nicht ändern, daher erscheint das Haustier nur in diesem Browser.",
+    "description": "Runtime interface message bot_mode.pet_saved_here"
+  },
+  "runtime_bot_mode_pet_saved_here_title": {
+    "message": "Haustier in diesem Browser gespeichert",
+    "description": "Runtime interface message bot_mode.pet_saved_here_title"
   },
   "runtime_bot_mode_pet_search": {
     "message": "Haustiere suchen",
@@ -1694,6 +1718,10 @@
   "runtime_bot_mode_pet_title": {
     "message": "Haustier-Avatar",
     "description": "Runtime interface message bot_mode.pet_title"
+  },
+  "runtime_bot_mode_pet_unavailable": {
+    "message": "{name} kann gerade nicht geladen werden. Wähle ein anderes Haustier oder versuche es erneut.",
+    "description": "Runtime interface message bot_mode.pet_unavailable"
   },
   "runtime_bot_mode_picture_generate": {
     "message": "Bild erzeugen",

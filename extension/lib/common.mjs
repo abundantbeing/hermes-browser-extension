@@ -79,6 +79,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   sessionSource: 'hermes_browser',
   activeProfile: '',
   botModeDisplayDensity: 'comfortable',
+  petMotion: 'moving',
   botModeActivityNotifications: true,
   botModeSelectedProfile: '',
   botModeReturnProfile: '',
