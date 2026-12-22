@@ -311,6 +311,7 @@ export function createHistorySheet({
   let data = {};
   let rowMenu = null;
   let renaming = null;
+  let pendingFocus = null;
   let archivedOpen = false;
   let noticeTimer = 0;
   const titleOverrides = new Map();
@@ -468,6 +469,7 @@ export function createHistorySheet({
     const next = rowAfter(id);
     notice();
     closeRowMenu();
+    pendingFocus = action.flag === 'archived' ? [next, id] : [id, next];
     changeSession(session, { [action.flag]: session[action.flag] !== true });
     focusRow(id, next);
   }
@@ -521,7 +523,7 @@ export function createHistorySheet({
       return;
     }
     if (event.key === 'Tab') {
-      closeRowMenu();
+      closeRowMenu({ restoreFocus: true });
       return;
     }
     const target = {
@@ -886,7 +888,15 @@ export function createHistorySheet({
       openMenu.node.remove();
     }
     const rendered = { sessions: renderSessions(), bots: renderBots(), groups: renderGroups() };
+    const active = doc.activeElement;
+    const focusWasInList = Boolean(active && list.contains(active));
+    const focusedSessionId = focusWasInList && active.classList.contains('history-row-more') ? active.dataset.sessionId : '';
     list.replaceChildren(...rendered[tab].nodes);
+    if (focusWasInList && !active.isConnected) {
+      const refocus = pendingFocus || (focusedSessionId ? [focusedSessionId] : null);
+      pendingFocus = null;
+      if (refocus) focusRow(...refocus);
+    }
     list.dataset.tab = tab;
     for (const name of HISTORY_TABS) tabs[name].count.textContent = String(rendered[name].count);
     if (!openMenu) return;
@@ -940,6 +950,7 @@ export function createHistorySheet({
     closeRowMenu();
     notice();
     renaming = null;
+    pendingFocus = null;
     archivedOpen = false;
     tab = value;
     query = '';
@@ -965,6 +976,7 @@ export function createHistorySheet({
       closeRowMenu();
       notice();
       renaming = null;
+      pendingFocus = null;
       archivedOpen = false;
     },
     focusSearch() { searchInput.focus(); },
