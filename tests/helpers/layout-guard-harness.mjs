@@ -118,6 +118,11 @@ export async function startMockGateway(data) {
       json(res, 200, { object: 'hermes.session', session: row, ...row });
       return;
     }
+    if (one && !one[2] && (req.method === 'PATCH' || req.method === 'DELETE')) {
+      req.resume();
+      json(res, 200, { object: 'hermes.session', id: decodeURIComponent(one[1]), deleted: req.method === 'DELETE' });
+      return;
+    }
     req.resume();
     json(res, 404, { error: { message: `mock: ${req.method} ${url.pathname}` } });
   });

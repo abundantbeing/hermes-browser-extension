@@ -97,6 +97,19 @@ async function openChat(page) {
   return true;
 }
 
+async function sessionOption(page, sessionId, action = '') {
+  const opened = await page.evaluate((id) => {
+    const more = [...document.querySelectorAll('.history-row-more')].find((button) => button.dataset.sessionId === id);
+    more?.click();
+    return Boolean(more);
+  }, sessionId);
+  if (!opened || !(await page.waitFor(() => Boolean(document.querySelector('.history-row-menu'))))) return false;
+  if (!action) return true;
+  await page.evaluate((id) => document.querySelector(`[data-history-action="${id}"]`)?.click(), action);
+  await wait(250);
+  return true;
+}
+
 function dialogShown() {
   return [...document.querySelectorAll('dialog[open], [role="dialog"]:not([hidden])')].some((el) => {
     const rect = el.getBoundingClientRect();
@@ -125,6 +138,26 @@ const VIEWS = {
     return page.waitFor(dialogShown);
   },
   'chats-sessions': async (page) => openHistory(page, 'sessions'),
+  'session-menu': async (page) => {
+    if (!(await openHistory(page, 'sessions'))) return false;
+    return sessionOption(page, 'desk-quotes');
+  },
+  'session-marks': async (page) => {
+    if (!(await openHistory(page, 'sessions'))) return false;
+    if (!(await sessionOption(page, 'cli-tests', 'pin')) || !(await sessionOption(page, 'desk-quotes', 'unread'))) return false;
+    if (!(await sessionOption(page, 'tg-reading', 'archive'))) return false;
+    return page.waitFor(() => Boolean(document.querySelector('.history-pinned') && document.querySelector('.history-unread') && document.querySelector('.history-archived-open')));
+  },
+  'session-archive': async (page) => {
+    if (!(await VIEWS['session-marks'](page))) return false;
+    await page.evaluate(() => document.querySelector('.history-archived-open')?.click());
+    return page.waitFor(() => Boolean(document.querySelector('.history-archived-back')));
+  },
+  'session-delete': async (page) => {
+    if (!(await openHistory(page, 'sessions'))) return false;
+    if (!(await sessionOption(page, 'desk-quotes', 'delete'))) return false;
+    return page.waitFor(() => Boolean(document.querySelector('[role="alertdialog"]')));
+  },
   'chats-bots': async (page) => openHistory(page, 'bots'),
   'chats-groups': async (page) => openHistory(page, 'groups'),
   'new-group': async (page) => {
