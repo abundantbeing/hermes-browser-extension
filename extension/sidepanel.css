@@ -9645,6 +9645,7 @@ html:not([data-panel-style="new"]) .presence-notice-retry,
 html:not([data-panel-style="new"]) .agent-prompt-command,
 html:not([data-panel-style="new"]) .agent-prompt-diff,
 html:not([data-panel-style="new"]) .agent-prompt-input,
+html:not([data-panel-style="new"]) .room-mention,
 html:not([data-panel-style="new"]) .projects-back { border-radius: 0; }
 html:not([data-panel-style="new"]) .side-question-card::before { border-radius: 0; }
 .group-settings-head {
