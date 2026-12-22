@@ -126,4 +126,7 @@ test('the room\'s agent list also turns Change off with the same reason when Her
   assert.match(row, /if \(activeGroupRuntime\?\.hosted === true\) \{\s*change\.disabled = true;\s*change\.setAttribute\('aria-describedby', 'roomMemberHostedNote'\);/);
   const render = source.slice(source.indexOf('function renderRoomPopover'), source.indexOf('function openRoomPopover'));
   assert.match(render, /note\.textContent = t\('ui\.room\.agent\.model\.hosted'\);\s*list\.after\(note\);/);
+  assert.match(render, /roomOnlyNote\.hidden = activeGroupRuntime\?\.hosted === true/, 'the "this room only" promise is hidden where it cannot hold');
+  const css = read('extension/lib/room-agents.css');
+  assert.match(css, /\.room-member-change:disabled,\s*\.room-member-change:disabled:hover \{[^}]*background: transparent;/, 'an unavailable Change does not look like a primary button');
 });
