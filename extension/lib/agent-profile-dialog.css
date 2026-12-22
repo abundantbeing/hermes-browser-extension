@@ -42,12 +42,10 @@
 .agent-profile-head-copy { display: grid; flex: 1 1 auto; min-width: 0; gap: 1px; }
 .agent-profile-head h2 {
   margin: 0;
-  overflow: hidden;
   font: 500 calc(20px * var(--hermes-text-zoom, 1))/var(--hermes-display-line-height, 1.2) var(--hermes-font-display);
   letter-spacing: var(--hermes-display-tracking);
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
   text-transform: uppercase;
-  white-space: nowrap;
 }
 .agent-profile-head p {
   margin: 0;
