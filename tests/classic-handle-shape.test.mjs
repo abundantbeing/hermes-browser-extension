@@ -17,7 +17,8 @@ test('the Classic handle is only a line, never a box or a tab', () => {
   const line = block(css, `${TOGGLE}::before`);
   assert.doesNotMatch(line, /border\s*:/, 'no frame around the handle');
   assert.doesNotMatch(line, /hermes-paper|linear-gradient/, 'no filled tab and no grip bar inside it');
-  assert.match(line, /border-radius:\s*999px/);
+  assert.match(line, /border-radius:\s*0;/, 'Classic is square: the line has square ends');
+  assert.match(block(css, TOGGLE), /border-radius:\s*0;/, 'the handle itself and its focus outline are square');
   assert.equal(px(line, 'height'), 3, 'a 3px line on the 1px border at rest');
   const shared = block(base, '.status-stack-toggle::before');
   assert.match(shared, /background:\s*currentColor/);
@@ -39,4 +40,13 @@ test('the handle keeps the border colour of the theme at rest and while typing',
   const colour = block(css, `${TOGGLE},\n${TOGGLE}:is(:hover, :focus-visible, :active)`);
   assert.match(colour, /color:\s*var\(--composer-edge-top, var\(--composer-edge\)\)/);
   assert.match(css, /:has\(#promptInput:focus\)[^{]*\{[^}]*--composer-edge-top:\s*var\(--composer-focus-edge\)/);
+});
+
+test('no Classic handle rule rounds the line again, at rest or while typing', () => {
+  const rules = [...css.matchAll(/([^{}]*status-stack-toggle[^{}]*)\{([^}]*)\}/g)];
+  assert.ok(rules.length >= 4);
+  for (const [, selector, body] of rules) {
+    const radius = body.match(/border-radius:\s*([^;]+)/)?.[1]?.trim();
+    if (radius !== undefined) assert.equal(radius, '0', `${selector.trim()} must keep square ends`);
+  }
 });
