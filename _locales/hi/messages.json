@@ -519,6 +519,10 @@
     "message": "{name} की प्रोफ़ाइल संपादित करें",
     "description": "Runtime interface message agent_menu.edit_profile_for"
   },
+  "runtime_agent_menu_group_trigger": {
+    "message": "समूह चैट {name}: चैट और समूह खोलें",
+    "description": "Runtime interface message agent_menu.group_trigger"
+  },
   "runtime_agent_menu_hint": {
     "message": "अपने किसी भी Hermes कनेक्शन से एजेंट चुनें",
     "description": "Runtime interface message agent_menu.hint"

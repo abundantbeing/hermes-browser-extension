@@ -519,6 +519,10 @@
     "message": "تعديل ملف {name}",
     "description": "Runtime interface message agent_menu.edit_profile_for"
   },
+  "runtime_agent_menu_group_trigger": {
+    "message": "محادثة المجموعة {name}: افتح المحادثات والمجموعات",
+    "description": "Runtime interface message agent_menu.group_trigger"
+  },
   "runtime_agent_menu_hint": {
     "message": "اختر وكيلًا من أي اتصال Hermes لديك",
     "description": "Runtime interface message agent_menu.hint"

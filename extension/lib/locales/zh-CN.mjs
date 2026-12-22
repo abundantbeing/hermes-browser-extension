@@ -2500,6 +2500,7 @@ export default Object.freeze({
   "yolo.save_error": "无法更改 YOLO 模式。",
   "agent_menu.trigger": "选择智能体",
   "agent_menu.hint": "从任一 Hermes 连接中选择智能体",
+  "agent_menu.group_trigger": "群聊 {name}：打开聊天和群组",
   "agent_menu.title": "智能体",
   "agent_menu.close": "关闭",
   "agent_menu.search": "搜索智能体",

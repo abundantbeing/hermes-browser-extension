@@ -519,6 +519,10 @@
     "message": "Sửa hồ sơ của {name}",
     "description": "Runtime interface message agent_menu.edit_profile_for"
   },
+  "runtime_agent_menu_group_trigger": {
+    "message": "Trò chuyện nhóm {name}: mở trò chuyện và nhóm",
+    "description": "Runtime interface message agent_menu.group_trigger"
+  },
   "runtime_agent_menu_hint": {
     "message": "Chọn tác tử từ bất kỳ kết nối Hermes nào",
     "description": "Runtime interface message agent_menu.hint"

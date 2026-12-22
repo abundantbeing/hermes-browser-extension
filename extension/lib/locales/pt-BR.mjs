@@ -2501,6 +2501,7 @@ export default Object.freeze({
   "yolo.save_error": "Não foi possível alterar o modo YOLO.",
   "agent_menu.trigger": "Escolher um agente",
   "agent_menu.hint": "Escolha um agente de qualquer conexão do Hermes",
+  "agent_menu.group_trigger": "Chat em grupo {name}: abrir chats e grupos",
   "agent_menu.title": "Agentes",
   "agent_menu.close": "Fechar",
   "agent_menu.search": "Buscar agentes",

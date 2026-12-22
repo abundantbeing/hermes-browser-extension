@@ -2501,6 +2501,7 @@ export default Object.freeze({
   "yolo.save_error": "YOLO-tilstand kunne ikke ændres.",
   "agent_menu.trigger": "Vælg en agent",
   "agent_menu.hint": "Vælg en agent fra en af dine Hermes-forbindelser",
+  "agent_menu.group_trigger": "Gruppechatten {name}: åbn chats og grupper",
   "agent_menu.title": "Agenter",
   "agent_menu.close": "Luk",
   "agent_menu.search": "Søg efter agenter",

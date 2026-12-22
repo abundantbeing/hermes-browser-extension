@@ -519,6 +519,10 @@
     "message": "Edit profil {name}",
     "description": "Runtime interface message agent_menu.edit_profile_for"
   },
+  "runtime_agent_menu_group_trigger": {
+    "message": "Obrolan grup {name}: buka obrolan dan grup",
+    "description": "Runtime interface message agent_menu.group_trigger"
+  },
   "runtime_agent_menu_hint": {
     "message": "Pilih agen dari koneksi Hermes mana pun",
     "description": "Runtime interface message agent_menu.hint"

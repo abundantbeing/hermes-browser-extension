@@ -2501,6 +2501,7 @@ export default Object.freeze({
   "yolo.save_error": "Không thể thay đổi chế độ YOLO.",
   "agent_menu.trigger": "Chọn tác tử",
   "agent_menu.hint": "Chọn tác tử từ bất kỳ kết nối Hermes nào",
+  "agent_menu.group_trigger": "Trò chuyện nhóm {name}: mở trò chuyện và nhóm",
   "agent_menu.title": "Tác tử",
   "agent_menu.close": "Đóng",
   "agent_menu.search": "Tìm tác tử",

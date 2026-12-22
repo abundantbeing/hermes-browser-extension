@@ -519,6 +519,10 @@
     "message": "编辑 {name} 的资料",
     "description": "Runtime interface message agent_menu.edit_profile_for"
   },
+  "runtime_agent_menu_group_trigger": {
+    "message": "群聊 {name}：打开聊天和群组",
+    "description": "Runtime interface message agent_menu.group_trigger"
+  },
   "runtime_agent_menu_hint": {
     "message": "从任一 Hermes 连接中选择智能体",
     "description": "Runtime interface message agent_menu.hint"

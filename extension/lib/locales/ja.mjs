@@ -2501,6 +2501,7 @@ export default Object.freeze({
   "yolo.save_error": "YOLO モードを変更できませんでした。",
   "agent_menu.trigger": "エージェントを選択",
   "agent_menu.hint": "Hermes のどの接続からでもエージェントを選べます",
+  "agent_menu.group_trigger": "グループチャット {name}: チャットとグループを開く",
   "agent_menu.title": "エージェント",
   "agent_menu.close": "閉じる",
   "agent_menu.search": "エージェントを検索",

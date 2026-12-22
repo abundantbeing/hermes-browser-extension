@@ -519,6 +519,10 @@
     "message": "編輯 {name} 的個人檔案",
     "description": "Runtime interface message agent_menu.edit_profile_for"
   },
+  "runtime_agent_menu_group_trigger": {
+    "message": "群組聊天 {name}：開啟聊天與群組",
+    "description": "Runtime interface message agent_menu.group_trigger"
+  },
   "runtime_agent_menu_hint": {
     "message": "從任一 Hermes 連線中選擇智慧體",
     "description": "Runtime interface message agent_menu.hint"

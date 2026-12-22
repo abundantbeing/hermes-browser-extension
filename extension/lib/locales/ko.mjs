@@ -2501,6 +2501,7 @@ export default Object.freeze({
   "yolo.save_error": "YOLO 모드를 변경할 수 없습니다.",
   "agent_menu.trigger": "에이전트 선택",
   "agent_menu.hint": "Hermes 연결 어디에서든 에이전트를 고르세요",
+  "agent_menu.group_trigger": "그룹 채팅 {name}: 채팅 및 그룹 열기",
   "agent_menu.title": "에이전트",
   "agent_menu.close": "닫기",
   "agent_menu.search": "에이전트 검색",

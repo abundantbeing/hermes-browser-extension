@@ -519,6 +519,10 @@
     "message": "Rediger profil for {name}",
     "description": "Runtime interface message agent_menu.edit_profile_for"
   },
+  "runtime_agent_menu_group_trigger": {
+    "message": "Gruppechatten {name}: åbn chats og grupper",
+    "description": "Runtime interface message agent_menu.group_trigger"
+  },
   "runtime_agent_menu_hint": {
     "message": "Vælg en agent fra en af dine Hermes-forbindelser",
     "description": "Runtime interface message agent_menu.hint"

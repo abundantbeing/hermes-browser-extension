@@ -519,6 +519,10 @@
     "message": "{name} のプロフィールを編集",
     "description": "Runtime interface message agent_menu.edit_profile_for"
   },
+  "runtime_agent_menu_group_trigger": {
+    "message": "グループチャット {name}: チャットとグループを開く",
+    "description": "Runtime interface message agent_menu.group_trigger"
+  },
   "runtime_agent_menu_hint": {
     "message": "Hermes のどの接続からでもエージェントを選べます",
     "description": "Runtime interface message agent_menu.hint"

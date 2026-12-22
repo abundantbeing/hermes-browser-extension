@@ -519,6 +519,10 @@
     "message": "Edit profile for {name}",
     "description": "Runtime interface message agent_menu.edit_profile_for"
   },
+  "runtime_agent_menu_group_trigger": {
+    "message": "Group chat {name}: open chats and groups",
+    "description": "Runtime interface message agent_menu.group_trigger"
+  },
   "runtime_agent_menu_hint": {
     "message": "Pick an agent from any of your Hermes connections",
     "description": "Runtime interface message agent_menu.hint"

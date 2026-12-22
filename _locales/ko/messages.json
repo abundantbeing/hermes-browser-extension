@@ -519,6 +519,10 @@
     "message": "{name} 프로필 편집",
     "description": "Runtime interface message agent_menu.edit_profile_for"
   },
+  "runtime_agent_menu_group_trigger": {
+    "message": "그룹 채팅 {name}: 채팅 및 그룹 열기",
+    "description": "Runtime interface message agent_menu.group_trigger"
+  },
   "runtime_agent_menu_hint": {
     "message": "Hermes 연결 어디에서든 에이전트를 고르세요",
     "description": "Runtime interface message agent_menu.hint"
