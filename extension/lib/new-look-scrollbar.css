@@ -38,7 +38,6 @@
 }
 :root[data-panel-style="new"] [data-overlay-scroll] {
   scrollbar-width: auto;
-  scrollbar-gutter: stable;
 }
 :root[data-panel-style="new"] [data-overlay-scroll]::-webkit-scrollbar { display: block; }
 :root[data-panel-style="new"] [data-overlay-scroll]::before,
