@@ -105,7 +105,7 @@ def _schema(action: str, description: str, properties: dict[str, Any] | None = N
         properties["tab_id"] = copy.deepcopy(_TAB_ID)
     return {
         "name": TOOL_NAMES[action],
-        "description": _WHERE + description,
+        "description": f"{description} {_WHERE.strip()}",
         "parameters": {
             "type": "object",
             "properties": properties,
