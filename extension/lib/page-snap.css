@@ -1,0 +1,54 @@
+.attach-menu .attach-screenshot-row,
+.attach-menu .attach-comment-row,
+.attach-menu .attach-snap-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.attach-menu .attach-snap-option { gap: 8px; }
+.attach-menu .attach-comment-row,
+.attach-menu .attach-snap-option { min-height: 40px; }
+.attach-screenshot-row > svg.attach-menu-icon,
+.attach-comment-row > svg.attach-menu-icon,
+.attach-snap-option > svg.attach-menu-icon { flex: 0 0 16px; margin: 0; vertical-align: 0; }
+.attach-snap-option > svg.attach-menu-icon { color: var(--hermes-accent); image-rendering: pixelated; }
+.attach-screenshot-row .attach-row-copy,
+.attach-comment-row .attach-row-copy,
+.attach-snap-option .attach-row-copy { display: grid; gap: 1px; flex: 1 1 auto; min-width: 0; }
+.attach-screenshot-row .attach-row-copy > *,
+.attach-comment-row .attach-row-copy > *,
+.attach-snap-option .attach-row-copy > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attach-comment-row .attach-row-detail,
+.attach-snap-option .attach-row-detail {
+  color: rgba(var(--hermes-fg-rgb),0.6);
+  font-size: calc(10px * var(--hermes-text-zoom, 1));
+  line-height: 1.25;
+}
+.attach-screenshot-row .attach-row-chevron { flex: 0 0 14px; width: 14px; height: 14px; color: rgba(var(--hermes-fg-rgb),0.5); transform: rotate(-90deg); }
+html[dir="rtl"] .attach-screenshot-row .attach-row-chevron { transform: rotate(90deg); }
+.attach-screenshot-view .attach-view-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px 6px;
+  color: rgba(var(--hermes-fg-rgb),0.56);
+  font-size: calc(10px * var(--hermes-text-zoom, 1));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.attach-menu .attach-screenshot-view .attach-view-head button.attach-view-back {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  margin: 0;
+  padding: 0;
+  border-radius: 6px;
+  color: rgba(var(--hermes-fg-rgb),0.8);
+}
+.attach-screenshot-view .attach-view-back svg { width: 14px; height: 14px; transform: rotate(90deg); }
+html[dir="rtl"] .attach-screenshot-view .attach-view-back svg { transform: rotate(-90deg); }
+.attach-menu:has(#attachScreenshotView:not([hidden])) > :not(.attach-screenshot-view) { display: none !important; }
+.attach-menu .attach-screenshot-view { min-width: 220px; }

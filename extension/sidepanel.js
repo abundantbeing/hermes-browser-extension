@@ -389,8 +389,18 @@ import { isFinishedImageStatus, pickImageGenerationCard, planImageReveals } from
 import { classifyMediaKind, resolveMediaFetchPlan } from './lib/media-persistence.mjs';
 import { artifactActionPlan, artifactFailureNotice, artifactPreviewMode } from './lib/artifact-actions.mjs';
 import { revealArtifactOnComputer } from './lib/artifact-folder.mjs';
-import { captureBotTabScreenshot, collectBotPageContext, queryPanelActiveTab } from './lib/bot-browser-capture.mjs';
+import { collectBotPageContext, queryPanelActiveTab } from './lib/bot-browser-capture.mjs';
 import { MAX_TURN_SCREENSHOTS } from './lib/screenshot-limits.mjs';
+import {
+  PAGE_SNAP_MESSAGES,
+  PageSnapError,
+  SNAP_AREAS,
+  freeScreenshotSlots,
+  runPageSnap,
+  snapAttachment,
+  snapReasonMessageKey,
+  snapUnavailableReason,
+} from './lib/page-snap.mjs';
 import { settleGroupComposer } from './lib/group-composer-settle.mjs';
 import { describeGroupContextOutcome, groupBrowserContextAllowed, prepareBotBrowserTurn } from './lib/bot-browser-turn.mjs';
 import { hydrateArtifactCards, setArtifactCardBusy, setArtifactCardNote } from './lib/artifact-card.mjs';
@@ -1533,6 +1543,9 @@ const els = {
   attachTabsCount: $('#attachTabsCount'),
   attachScopeView: $('#attachScopeView'),
   attachScopeBack: $('#attachScopeBack'),
+  attachScreenshotRow: $('#attachScreenshotRow'),
+  attachScreenshotView: $('#attachScreenshotView'),
+  attachScreenshotBack: $('#attachScreenshotBack'),
   attachmentList: $('#attachmentList'),
   pageAnnotationPanel: $('#pageAnnotationPanel'),
   pageAnnotationElementButton: $('#pageAnnotationElementButton'),
@@ -5895,6 +5908,191 @@ function closeAttachScopeView({ focusRow = true } = {}) {
   if (els.contextScopeMenu) els.contextScopeMenu.hidden = true;
   renderContextScopeControls();
   if (focusRow) els.attachTabsRow?.focus({ preventScroll: true });
+}
+
+function openAttachScreenshotView() {
+  if (!els.attachScreenshotView) return;
+  els.attachScreenshotView.hidden = false;
+  els.attachScreenshotRow?.setAttribute('aria-expanded', 'true');
+  requestAnimationFrame(() => els.attachScreenshotView.querySelector('[data-snap]')?.focus({ preventScroll: true }));
+}
+
+function closeAttachScreenshotView({ focusRow = true } = {}) {
+  if (!els.attachScreenshotView) return;
+  const wasOpen = !els.attachScreenshotView.hidden;
+  els.attachScreenshotView.hidden = true;
+  els.attachScreenshotRow?.setAttribute('aria-expanded', 'false');
+  if (wasOpen && focusRow) els.attachScreenshotRow?.focus({ preventScroll: true });
+}
+
+function closeAttachMenuForSnap() {
+  closeAttachScreenshotView({ focusRow: false });
+  els.attachMenu.hidden = true;
+  els.attachMenuButton.setAttribute('aria-expanded', 'false');
+}
+
+function handleSnapOptionClick(event) {
+  const option = event.target.closest('[data-snap]');
+  if (!option) return;
+  const area = option.dataset.snap;
+  closeAttachMenuForSnap();
+  if (isFirefoxProduct(browserProduct) && firefoxScreenshotState === SCREENSHOT_PERMISSION_STATES.MISSING) {
+    requestScreenshotPermission(browserApi)
+      .catch(() => false)
+      .then(async (granted) => {
+        await refreshFirefoxScreenshotState();
+        if (granted) await snapToComposer(area);
+        else setStatus('warn', t('screenshot.failed'), t('screenshot.firefox_permission'), { translateTitle: false, translateDetail: false });
+      });
+    return;
+  }
+  void snapToComposer(area);
+}
+
+async function loadSnapImage(dataUrl) {
+  const image = new globalThis.Image();
+  await new Promise((resolve, reject) => {
+    image.onload = resolve;
+    image.onerror = () => reject(new PageSnapError('capture-failed'));
+    image.src = dataUrl;
+  });
+  return image;
+}
+
+function createSnapSurface(width, height) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d');
+  context.imageSmoothingEnabled = true;
+  context.imageSmoothingQuality = 'high';
+  return {
+    draw: (image, ...box) => context.drawImage(image, ...box),
+    encode: (type, quality) => canvas.toDataURL(type, quality),
+  };
+}
+
+function pageSnapDeps(tab) {
+  return {
+    getTab: (id) => browserApi.tabs.get(id),
+    activeTabIn: async (windowId) => (await browserApi.tabs.query({ active: true, windowId }))[0] || null,
+    captureVisible: (windowId) => browserApi.tabs.captureVisibleTab(windowId, { format: 'png' }),
+    sendToTab: (message) => sendContentMessageWithInstallFallback(tab.id, message, { tabUrl: tab.url }),
+    loadImage: loadSnapImage,
+    createSurface: createSnapSurface,
+    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    now: () => Date.now(),
+  };
+}
+
+function pageSnapOverlayStrings() {
+  return {
+    hint: t('screenshot.overlay_hint'),
+    tooSmall: t('screenshot.overlay_too_small'),
+    dims: t('screenshot.dims'),
+  };
+}
+
+async function snapTargetTab(gate) {
+  if (gate.scope.mode === CONTEXT_SCOPE_MODES.PINNED_TAB) {
+    return browserApi.tabs.get(Number(gate.scope.pinnedTabId)).catch(() => null);
+  }
+  return queryPanelActiveTab(browserApi);
+}
+
+function warnSnap(reason, values = {}) {
+  setStatus('warn', t('screenshot.failed'), t(snapReasonMessageKey(reason), values), { translateTitle: false, translateDetail: false });
+}
+
+async function snapToComposer(area = SNAP_AREAS.VISIBLE) {
+  const gate = effectiveContextGate(contextScope);
+  const chatOnly = gate.scope.mode === CONTEXT_SCOPE_MODES.CHAT_ONLY;
+  const free = freeScreenshotSlots(attachments);
+  if (!free.slots) {
+    warnSnap('limit', { count: MAX_TURN_SCREENSHOTS });
+    return false;
+  }
+  const tab = await snapTargetTab(gate);
+  if (!tab?.id) {
+    setStatus('warn', 'No tab', 'Open a normal page tab first.');
+    return false;
+  }
+  const hostDecision = pageContextInjectionDecision(tab.url, settings);
+  const reason = snapUnavailableReason(tab.url, {
+    area,
+    allowLocalDocuments: pageContextAllowLocalDocumentsForUrl(tab.url, settings),
+    hostDecision,
+  });
+  if (reason === 'excluded-origin' || reason === 'private-network') {
+    setStatus('warn', t('screenshot.failed'), t(pageContextSkipMessageKey(reason), { url: tab.url }), { translateTitle: false, translateDetail: false });
+    return false;
+  }
+  if (reason) {
+    warnSnap(reason);
+    return false;
+  }
+  if (!chatOnly && gate.allowed === false) {
+    setStatus('warn', t('screenshot.failed'), translateUiText(gate.reason === 'principal-unavailable' ? 'Verify this connection first' : 'Page context approval required'), { translateTitle: false, translateDetail: false });
+    return false;
+  }
+  if (area === SNAP_AREAS.REGION) {
+    setStatus('ok', t('screenshot.region'), t('screenshot.status_region'), { translateTitle: false, translateDetail: false });
+  } else if (area === SNAP_AREAS.FULL) {
+    setStatus('ok', t('screenshot.full'), t('screenshot.status_full'), { translateTitle: false, translateDetail: false });
+  }
+  let result;
+  const cancelFromPanel = () => {
+    void sendContentMessageWithInstallFallback(tab.id, { type: PAGE_SNAP_MESSAGES.CANCEL }, { tabUrl: tab.url }).catch(() => {});
+  };
+  if (area === SNAP_AREAS.REGION) document.addEventListener('pointerdown', cancelFromPanel, true);
+  try {
+    result = await runPageSnap({
+      area,
+      tab,
+      deps: pageSnapDeps(tab),
+      options: {
+        strings: pageSnapOverlayStrings(),
+        theme: pageCommentThemeFromPanel(),
+        slots: free.slots,
+        maxTotalChars: free.chars,
+      },
+    });
+  } catch (error) {
+    const why = error?.reason || '';
+    if (why === 'cancelled') {
+      setStatus('ok', t('screenshot.cancelled'), '', { translateTitle: false, translateDetail: false });
+      return false;
+    }
+    if (why === 'not-visible' || why === 'tab-changed' || why === 'no-page-script' || why === 'too-small' || why === 'too-large') {
+      warnSnap(why);
+      return false;
+    }
+    setStatus('warn', t('screenshot.failed'), error?.message || String(error), { translateTitle: false, translateDetail: false });
+    return false;
+  } finally {
+    document.removeEventListener('pointerdown', cancelFromPanel, true);
+  }
+  const date = new Date();
+  const parts = result.shots.length;
+  result.shots.forEach((shot, part) => {
+    addAttachment(snapAttachment({
+      dataUrl: shot.dataUrl,
+      type: shot.type,
+      tab,
+      area,
+      browserContext: !chatOnly,
+      date,
+      part,
+      parts,
+      title: tab.title || '',
+    }));
+  });
+  const notes = [];
+  if (parts > 1) notes.push(t('screenshot.parts', { count: parts }));
+  if (result.truncated) notes.push(t('screenshot.truncated'));
+  setStatus('ok', t('screenshot.attached'), notes.join(' '), { translateTitle: false, translateDetail: false });
+  els.input?.focus?.({ preventScroll: true });
+  return true;
 }
 
 function visibleAttachMenuItems() {
@@ -34658,6 +34856,7 @@ function bindEvents() {
     event.stopPropagation();
     const nextHidden = !els.attachMenu.hidden;
     closeFloatingPanels();
+    if (!nextHidden) closeAttachScreenshotView({ focusRow: false });
     if (!nextHidden && currentPanelStyle === 'new') {
       if (els.contextScopeMenu) els.contextScopeMenu.hidden = true;
       if (els.contextPreview) els.contextPreview.hidden = true;
@@ -34677,6 +34876,15 @@ function bindEvents() {
     else openAttachScopeView();
   });
   els.attachScopeBack?.addEventListener('click', () => closeAttachScopeView());
+  els.attachScreenshotRow?.addEventListener('click', () => openAttachScreenshotView());
+  els.attachScreenshotBack?.addEventListener('click', () => closeAttachScreenshotView());
+  els.attachScreenshotView?.addEventListener('click', handleSnapOptionClick);
+  els.attachMenu.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !els.attachScreenshotView || els.attachScreenshotView.hidden) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    closeAttachScreenshotView();
+  }, true);
   els.contextScopeMenu?.addEventListener('click', () => {
     if (currentPanelStyle !== 'new') return;
     setTimeout(() => {
@@ -34719,16 +34927,6 @@ function bindEvents() {
       if (kind === 'images') els.imageInput.click();
       if (kind === 'paste-image') await pasteClipboardImage();
       if (kind === 'url') attachUrl();
-      if (kind === 'tab-screenshot') {
-        const gate = effectiveContextGate(contextScope);
-        if (attachments.filter((item) => item.browserTabScreenshot === true).length >= MAX_TURN_SCREENSHOTS) {
-          throw new Error(`A turn carries at most ${MAX_TURN_SCREENSHOTS} tab screenshots. Remove one first.`);
-        }
-        const target = gate.scope.mode === 'pinned-tab'
-          ? await browserApi.tabs.get(Number(gate.scope.pinnedTabId))
-          : await queryPanelActiveTab(browserApi);
-        addAttachment(await captureBotTabScreenshot({ browserApi, tab: target, scopeMode: gate.scope.mode, allowed: gate.allowed }));
-      }
     } catch (error) {
       addMessage('system', `Attach failed: ${error?.message || String(error)}`);
     }
