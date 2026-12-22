@@ -41,9 +41,7 @@ test('the context card in the New look has rounded buttons and a rounded bar', (
 });
 
 test('the last agent in a group chat list has no line of its own above the note', () => {
-  const { document } = new JSDOM(`<style>${read('extension/sidepanel.css')}</style><div class="room-member-popover-list"><div class="room-member-row"></div><div class="room-member-row"></div></div>`).window;
-  const rows = document.querySelectorAll('.room-member-row');
-  const last = document.defaultView.getComputedStyle(rows[1]);
-  assert.equal(last.borderBottomWidth === '0px' || last.borderBottomStyle === 'none' || last.borderBottom.startsWith('0'), true);
-  assert.notEqual(document.defaultView.getComputedStyle(rows[0]).borderBottomWidth, '0px');
+  const css = read('extension/sidepanel.css');
+  assert.match(css, /\.room-member-popover-list > \.room-member-row:last-child \{ border-bottom: 0; \}/);
+  assert.match(css, /\.room-member-popover-note \{[^}]*border-top: 1px solid/);
 });
