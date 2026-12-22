@@ -57,7 +57,8 @@ function snapNextFrames(win, count = 2) {
   });
 }
 
-function snapStyles(theme) {
+export function snapStyles(theme = {}) {
+  const rounded = theme?.look === 'new';
   const accent = snapColor(theme.accent, '#4d7dff');
   const bg = snapColor(theme.bg, '#0b1226');
   const fg = snapColor(theme.fg, '#eef3ff');
@@ -70,13 +71,13 @@ function snapStyles(theme) {
     .guide { position: absolute; background: ${accent}; opacity: 0.32; pointer-events: none; }
     .guide.h { left: 0; right: 0; height: 1px; }
     .guide.v { top: 0; bottom: 0; width: 1px; }
-    .sel { position: absolute; box-sizing: border-box; border: 1.5px solid ${accent}; box-shadow: 0 0 0 3px color-mix(in srgb, ${accent} 34%, transparent); pointer-events: none; }
+    .sel { position: absolute; box-sizing: border-box; border-radius: ${rounded ? '4px' : '0'}; border: 1.5px solid ${accent}; box-shadow: 0 0 0 3px color-mix(in srgb, ${accent} 34%, transparent); pointer-events: none; }
     .tick { position: absolute; width: 10px; height: 10px; border: 0 solid #fff; }
     .tick.tl { left: -2px; top: -2px; border-left-width: 2.5px; border-top-width: 2.5px; }
     .tick.tr { right: -2px; top: -2px; border-right-width: 2.5px; border-top-width: 2.5px; }
     .tick.bl { left: -2px; bottom: -2px; border-left-width: 2.5px; border-bottom-width: 2.5px; }
     .tick.br { right: -2px; bottom: -2px; border-right-width: 2.5px; border-bottom-width: 2.5px; }
-    .pill { position: absolute; padding: 6px 12px; border-radius: 7px; border: 1px solid color-mix(in srgb, ${accent} 76%, transparent); background: color-mix(in srgb, ${bg} 92%, transparent); color: ${fg}; font: 500 12px/1.3 ${font}; white-space: nowrap; pointer-events: none; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
+    .pill { position: absolute; padding: 6px 12px; border-radius: ${rounded ? '999px' : '0'}; border: ${rounded ? '1px' : '2px'} solid color-mix(in srgb, ${accent} 76%, transparent); background: color-mix(in srgb, ${bg} 92%, transparent); color: ${fg}; font: 500 12px/1.3 ${font}; white-space: nowrap; pointer-events: none; }
     .pill.hint { top: 14px; left: 50%; transform: translateX(-50%); max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis; }
     .pill.dims { padding: 4px 8px; font-weight: 600; font-variant-numeric: tabular-nums; }
     [hidden] { display: none !important; }

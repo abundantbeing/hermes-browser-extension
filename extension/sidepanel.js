@@ -28427,6 +28427,7 @@ function pageCommentThemeFromPanel() {
     accent: read('--hermes-accent', read('--hermes-ink', '#e5e5e5')),
     accentFg: read('--hermes-menu-bg', read('--hermes-paper', '#111111')),
     font: String(body?.fontFamily || 'ui-sans-serif, system-ui, sans-serif'),
+    look: currentPanelStyle === 'classic' ? 'classic' : 'new',
   };
 }
 
