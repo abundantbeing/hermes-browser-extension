@@ -215,9 +215,17 @@
     "message": "جارٍ تحميل الملف الشخصي والنموذج ومحادثة البوت…",
     "description": "Runtime interface message activity.opening_agent_detail"
   },
+  "runtime_activity_opening_group": {
+    "message": "جارٍ فتح الدردشة الجماعية",
+    "description": "Runtime interface message activity.opening_group"
+  },
   "runtime_activity_opening_session": {
     "message": "جارٍ فتح الجلسة",
     "description": "Runtime interface message activity.opening_session"
+  },
+  "runtime_activity_pack_detail": {
+    "message": "تعمل في كل شاشة تحميل، وأثناء تفكير Hermes عند اختيار حزم النشاط.",
+    "description": "Runtime interface message activity.pack_detail"
   },
   "runtime_activity_pack_title": {
     "message": "حزمة النشاط",
@@ -272,7 +280,7 @@
     "description": "Runtime interface message activity.restoring_sessions_detail"
   },
   "runtime_activity_setting_detail": {
-    "message": "ما يظهر بينما يحمّل Hermes محادثة ويفكر ويشغّل كل أداة: حزم نشاط بكسلية أو وجوه كاوموجي.",
+    "message": "تعرض شاشات التحميل دائمًا حزمة النشاط الخاصة بك. اختر ما تعرضه فقاعة التفكير وصفوف الأدوات.",
     "description": "Runtime interface message activity.setting_detail"
   },
   "runtime_activity_setting_title": {
@@ -288,7 +296,7 @@
     "description": "Runtime interface message activity.style.kaomoji"
   },
   "runtime_activity_style_kaomoji_hint": {
-    "message": "وجوه كاوموجي متحركة، بلا رسوم بكسلية.",
+    "message": "وجوه كاوموجي أثناء تفكير Hermes. تبقى الحزمة في شاشات التحميل.",
     "description": "Runtime interface message activity.style.kaomoji_hint"
   },
   "runtime_activity_style_packs": {
@@ -296,8 +304,12 @@
     "description": "Runtime interface message activity.style.packs"
   },
   "runtime_activity_style_packs_hint": {
-    "message": "رسوم بكسلية متحركة، واحدة لكل نوع من العمل.",
+    "message": "رسوم البكسل المتحركة من الحزمة، واحدة لكل نوع من العمل.",
     "description": "Runtime interface message activity.style.packs_hint"
+  },
+  "runtime_activity_thinking_title": {
+    "message": "فقاعة التفكير",
+    "description": "Runtime interface message activity.thinking_title"
   },
   "runtime_addconn_add": {
     "message": "أضف الاتصال",

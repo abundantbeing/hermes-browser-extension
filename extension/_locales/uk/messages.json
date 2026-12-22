@@ -215,9 +215,17 @@
     "message": "Завантаження профілю, моделі й чату з ботом…",
     "description": "Runtime interface message activity.opening_agent_detail"
   },
+  "runtime_activity_opening_group": {
+    "message": "Відкриваємо груповий чат",
+    "description": "Runtime interface message activity.opening_group"
+  },
   "runtime_activity_opening_session": {
     "message": "Відкриття сеансу",
     "description": "Runtime interface message activity.opening_session"
+  },
+  "runtime_activity_pack_detail": {
+    "message": "Грає на кожному екрані завантаження і, якщо вибрано пакети активності, поки Hermes думає.",
+    "description": "Runtime interface message activity.pack_detail"
   },
   "runtime_activity_pack_title": {
     "message": "Пакет активності",
@@ -272,7 +280,7 @@
     "description": "Runtime interface message activity.restoring_sessions_detail"
   },
   "runtime_activity_setting_detail": {
-    "message": "Що показувати, поки Hermes завантажує чат, думає й запускає кожен інструмент: піксельні пакети активності або обличчя каомодзі.",
+    "message": "На екранах завантаження завжди грає ваш пакет активності. Виберіть, що показують хмарка роздумів і рядки інструментів.",
     "description": "Runtime interface message activity.setting_detail"
   },
   "runtime_activity_setting_title": {
@@ -288,7 +296,7 @@
     "description": "Runtime interface message activity.style.kaomoji"
   },
   "runtime_activity_style_kaomoji_hint": {
-    "message": "Анімовані обличчя каомодзі, без піксельної анімації.",
+    "message": "Обличчя каомодзі, поки Hermes думає. Екрани завантаження лишаються з пакетом.",
     "description": "Runtime interface message activity.style.kaomoji_hint"
   },
   "runtime_activity_style_packs": {
@@ -296,8 +304,12 @@
     "description": "Runtime interface message activity.style.packs"
   },
   "runtime_activity_style_packs_hint": {
-    "message": "Піксельні анімації, своя для кожного виду роботи.",
+    "message": "Піксельна анімація пакета, своя для кожного виду роботи.",
     "description": "Runtime interface message activity.style.packs_hint"
+  },
+  "runtime_activity_thinking_title": {
+    "message": "Хмарка роздумів",
+    "description": "Runtime interface message activity.thinking_title"
   },
   "runtime_addconn_add": {
     "message": "Додати підключення",

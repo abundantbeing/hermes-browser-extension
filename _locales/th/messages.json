@@ -215,9 +215,17 @@
     "message": "กำลังโหลดโปรไฟล์ โมเดล และแชตบอต…",
     "description": "Runtime interface message activity.opening_agent_detail"
   },
+  "runtime_activity_opening_group": {
+    "message": "กำลังเปิดแชทกลุ่ม",
+    "description": "Runtime interface message activity.opening_group"
+  },
   "runtime_activity_opening_session": {
     "message": "กำลังเปิดเซสชัน",
     "description": "Runtime interface message activity.opening_session"
+  },
+  "runtime_activity_pack_detail": {
+    "message": "เล่นในทุกหน้าจอโหลด และขณะ Hermes คิดเมื่อเลือกแพ็กกิจกรรม",
+    "description": "Runtime interface message activity.pack_detail"
   },
   "runtime_activity_pack_title": {
     "message": "แพ็กกิจกรรม",
@@ -272,7 +280,7 @@
     "description": "Runtime interface message activity.restoring_sessions_detail"
   },
   "runtime_activity_setting_detail": {
-    "message": "สิ่งที่แสดงขณะ Hermes โหลดแชต คิด และเรียกใช้แต่ละเครื่องมือ: แพ็กกิจกรรมแบบพิกเซลหรือใบหน้าคาโอโมจิ",
+    "message": "หน้าจอโหลดจะเล่นแพ็กกิจกรรมของคุณเสมอ เลือกสิ่งที่บับเบิลความคิดและแถวเครื่องมือแสดง",
     "description": "Runtime interface message activity.setting_detail"
   },
   "runtime_activity_setting_title": {
@@ -288,7 +296,7 @@
     "description": "Runtime interface message activity.style.kaomoji"
   },
   "runtime_activity_style_kaomoji_hint": {
-    "message": "ใบหน้าคาโอโมจิแบบเคลื่อนไหว ไม่มีแอนิเมชันพิกเซล",
+    "message": "หน้าคาโอโมจิขณะ Hermes คิด หน้าจอโหลดยังใช้แพ็กเหมือนเดิม",
     "description": "Runtime interface message activity.style.kaomoji_hint"
   },
   "runtime_activity_style_packs": {
@@ -296,8 +304,12 @@
     "description": "Runtime interface message activity.style.packs"
   },
   "runtime_activity_style_packs_hint": {
-    "message": "แอนิเมชันพิกเซล หนึ่งแบบต่องานแต่ละประเภท",
+    "message": "แอนิเมชันพิกเซลของแพ็ก หนึ่งแบบสำหรับงานแต่ละประเภท",
     "description": "Runtime interface message activity.style.packs_hint"
+  },
+  "runtime_activity_thinking_title": {
+    "message": "บับเบิลความคิด",
+    "description": "Runtime interface message activity.thinking_title"
   },
   "runtime_addconn_add": {
     "message": "เพิ่มการเชื่อมต่อ",

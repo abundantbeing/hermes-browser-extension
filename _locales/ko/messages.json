@@ -215,9 +215,17 @@
     "message": "프로필, 모델, 봇 채팅을 불러오는 중…",
     "description": "Runtime interface message activity.opening_agent_detail"
   },
+  "runtime_activity_opening_group": {
+    "message": "그룹 채팅 여는 중",
+    "description": "Runtime interface message activity.opening_group"
+  },
   "runtime_activity_opening_session": {
     "message": "세션 여는 중",
     "description": "Runtime interface message activity.opening_session"
+  },
+  "runtime_activity_pack_detail": {
+    "message": "모든 로딩 화면에서 재생되고, 활동 팩을 고르면 Hermes가 생각하는 동안에도 재생됩니다.",
+    "description": "Runtime interface message activity.pack_detail"
   },
   "runtime_activity_pack_title": {
     "message": "활동 팩",
@@ -272,7 +280,7 @@
     "description": "Runtime interface message activity.restoring_sessions_detail"
   },
   "runtime_activity_setting_detail": {
-    "message": "Hermes가 채팅을 불러오고, 생각하고, 각 도구를 실행하는 동안 보여 줄 것: 픽셀 활동 팩 또는 카오모지 얼굴.",
+    "message": "로딩 화면에는 항상 활동 팩이 재생됩니다. 생각 말풍선과 도구 행에 표시할 것을 고르세요.",
     "description": "Runtime interface message activity.setting_detail"
   },
   "runtime_activity_setting_title": {
@@ -288,7 +296,7 @@
     "description": "Runtime interface message activity.style.kaomoji"
   },
   "runtime_activity_style_kaomoji_hint": {
-    "message": "움직이는 카오모지 얼굴, 픽셀 애니메이션 없음.",
+    "message": "Hermes가 생각하는 동안 카오모지 얼굴. 로딩 화면은 팩을 그대로 씁니다.",
     "description": "Runtime interface message activity.style.kaomoji_hint"
   },
   "runtime_activity_style_packs": {
@@ -296,8 +304,12 @@
     "description": "Runtime interface message activity.style.packs"
   },
   "runtime_activity_style_packs_hint": {
-    "message": "작업 종류마다 하나씩 있는 픽셀 애니메이션.",
+    "message": "팩의 픽셀 애니메이션, 작업 종류마다 하나씩.",
     "description": "Runtime interface message activity.style.packs_hint"
+  },
+  "runtime_activity_thinking_title": {
+    "message": "생각 말풍선",
+    "description": "Runtime interface message activity.thinking_title"
   },
   "runtime_addconn_add": {
     "message": "연결 추가",

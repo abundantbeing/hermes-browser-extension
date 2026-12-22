@@ -215,9 +215,17 @@
     "message": "プロフィール、モデル、ボットチャットを読み込んでいます…",
     "description": "Runtime interface message activity.opening_agent_detail"
   },
+  "runtime_activity_opening_group": {
+    "message": "グループチャットを開いています",
+    "description": "Runtime interface message activity.opening_group"
+  },
   "runtime_activity_opening_session": {
     "message": "セッションを開いています",
     "description": "Runtime interface message activity.opening_session"
+  },
+  "runtime_activity_pack_detail": {
+    "message": "すべての読み込み画面で表示され、アクティビティパックを選ぶと Hermes の考え中にも表示されます。",
+    "description": "Runtime interface message activity.pack_detail"
   },
   "runtime_activity_pack_title": {
     "message": "アクティビティパック",
@@ -272,7 +280,7 @@
     "description": "Runtime interface message activity.restoring_sessions_detail"
   },
   "runtime_activity_setting_detail": {
-    "message": "Hermes がチャットを読み込み、考え、各ツールを実行している間に表示するもの：ピクセルのアクティビティパック、または顔文字。",
+    "message": "読み込み画面では常にアクティビティパックが表示されます。考え中の吹き出しとツール行の表示を選べます。",
     "description": "Runtime interface message activity.setting_detail"
   },
   "runtime_activity_setting_title": {
@@ -288,7 +296,7 @@
     "description": "Runtime interface message activity.style.kaomoji"
   },
   "runtime_activity_style_kaomoji_hint": {
-    "message": "動く顔文字。ピクセルアニメーションなし。",
+    "message": "Hermes が考えている間は顔文字を表示。読み込み画面はパックのままです。",
     "description": "Runtime interface message activity.style.kaomoji_hint"
   },
   "runtime_activity_style_packs": {
@@ -296,8 +304,12 @@
     "description": "Runtime interface message activity.style.packs"
   },
   "runtime_activity_style_packs_hint": {
-    "message": "作業の種類ごとのピクセルアニメーション。",
+    "message": "パックのピクセルアニメーション。作業の種類ごとに1つ。",
     "description": "Runtime interface message activity.style.packs_hint"
+  },
+  "runtime_activity_thinking_title": {
+    "message": "考え中の吹き出し",
+    "description": "Runtime interface message activity.thinking_title"
   },
   "runtime_addconn_add": {
     "message": "接続を追加",
