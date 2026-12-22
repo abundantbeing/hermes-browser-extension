@@ -2,7 +2,7 @@ import { ACTIVITY_PACK_SPRITES } from './activity-sprites.mjs';
 
 export const ACTIVITY_PACK_STORAGE_KEY = 'hermesBrowserActivityPack';
 export const ACTIVITY_STYLE_STORAGE_KEY = 'hermesBrowserActivityStyle';
-export const ACTIVITY_PACKS = Object.freeze(['cobalt-matrix', 'signal-minimal']);
+export const ACTIVITY_PACKS = Object.freeze(['cobalt-matrix', 'signal-minimal', 'pixel-pulse']);
 export const DEFAULT_ACTIVITY_PACK = 'cobalt-matrix';
 export const ACTIVITY_STYLES = Object.freeze(['packs', 'kaomoji']);
 export const DEFAULT_ACTIVITY_STYLE = 'packs';
