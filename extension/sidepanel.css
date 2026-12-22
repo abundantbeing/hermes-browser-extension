@@ -4350,10 +4350,10 @@ html[data-hermes-theme^="custom:"] .message.user .message-content pre code.hljs 
 .status-stack-toggle {
   position: absolute;
   z-index: 5;
-  top: -15px;
+  top: -11px;
   left: 50%;
-  width: 56px;
-  height: 14px;
+  width: 52px;
+  height: 12px;
   min-height: 0;
   margin: 0;
   padding: 0;
@@ -4362,11 +4362,24 @@ html[data-hermes-theme^="custom:"] .message.user .message-content pre code.hljs 
   background: transparent;
   cursor: pointer;
 }
+.status-stack-toggle::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 -1px;
+  z-index: -1;
+  border: 1px solid var(--hermes-line-strong);
+  border-bottom: 0;
+  border-radius: 7px 7px 0 0;
+  background: var(--hermes-paper);
+  transition: border-color 120ms ease;
+}
+.status-stack-toggle:hover::after,
+.status-stack-toggle:focus-visible::after { border-color: color-mix(in srgb, var(--hermes-ink) 55%, transparent); }
 .status-stack-toggle::before {
   content: "";
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: 60%;
   width: 30px;
   height: 3px;
   border-radius: 999px;
