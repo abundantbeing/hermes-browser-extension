@@ -7648,7 +7648,7 @@ function queuedTurnSteerText(turn = queuedTurn) {
 
 function renderQueueNotice() {
   if (!els.queueNotice) return;
-  if (!queuedTurn || (queuedTurn.sessionId && queuedTurn.sessionId !== String(settings.sessionId || '').trim())) {
+  if (!queuedTurn || queuedTurn.kind === 'sending' || (queuedTurn.sessionId && queuedTurn.sessionId !== String(settings.sessionId || '').trim())) {
     els.queueNotice.hidden = true;
     els.queueNotice.textContent = '';
     return;
@@ -8257,8 +8257,11 @@ async function flushQueuedTurnForSession(sessionId, scopeRevisionId) {
   // Holding during submission prevents the new turn's completion from
   // recursively auto-submitting the same draft. A refused send keeps it.
   next.autoSend = false;
+  next.kind = 'sending';
+  renderQueueNotice();
   const accepted = await askHermes(next.text, next.attachments || [], {preserveComposer:true});
   if (queuedTurn === next && accepted !== false) queuedTurn = null;
+  else if (queuedTurn === next) next.kind = 'held';
   renderQueueNotice();
   return accepted !== false;
 }
