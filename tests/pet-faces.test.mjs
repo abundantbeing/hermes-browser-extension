@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { loadPanelDom } from '../scripts/check-layout-guards.mjs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+const OVERLAPPING = new Set(['group faces', 'group list', 'group in the top bar']);
 const FACES = {
   'top bar': ['#agentMenuAvatar'],
   'active agent': ['#activeProfileIndicator'],
@@ -14,6 +15,9 @@ const FACES = {
   'group reply': ['#messages', '<div class="message-row assistant"><article class="message assistant"><div class="message-role"><span class="room-avatar" data-face></span></div></article></div>'],
   'group reply button': ['#messages', '<div class="message-row assistant"><article class="message assistant"><div class="message-role"><button class="room-avatar room-avatar-button pixel-icon-button" data-face></button></div></article></div>'],
   'group faces': ['body', '<span class="face-stack face-stack-preview"><span data-face></span></span>'],
+  'bot chat list': ['#historySheet', '<div class="history-row"><span class="history-bot-face" data-face></span></div>'],
+  'group list': ['#historySheet', '<div class="history-row"><span class="history-room-faces"><span class="history-room-face" data-face></span><span class="history-room-face"></span></span></div>'],
+  'group in the top bar': ['#agentMenuButton', '<span class="agent-menu-group-faces"><span class="agent-menu-group-face" data-face></span></span>', 'new'],
   'new chat': ['#botChatIntroAvatar'],
   'opening a chat': ['#botModeLoadingAvatar'],
   'Edit profile': ['#botModeSheetAvatarPreview'],
@@ -25,7 +29,8 @@ for (const look of ['new', 'classic']) {
   test(`a pet fills its face with no ring, circle, background or shadow in the ${look} look`, () => {
     const { window } = loadPanelDom('extension/sidepanel.html', { look });
     const { document } = window;
-    for (const [name, [selector, markup]] of Object.entries(FACES)) {
+    for (const [name, [selector, markup, only = look]] of Object.entries(FACES)) {
+      if (only !== look) continue;
       const host = document.querySelector(selector);
       assert.ok(host, `${name}: ${selector} is in the panel`);
       let face = host;
@@ -50,14 +55,17 @@ for (const look of ['new', 'classic']) {
       }
       if (/px$/.test(size[0])) assert.deepEqual([style.width, style.height], size, `${name}: a pet takes the same room as the normal face`);
       const sprite = window.getComputedStyle(canvas);
-      assert.deepEqual([sprite.display, sprite.width, sprite.height, sprite.filter, sprite.imageRendering], ['block', '100%', '100%', 'none', 'pixelated'], `${name}: the pet fills the face`);
+      assert.deepEqual([sprite.display, sprite.width, sprite.height, sprite.imageRendering], ['block', '100%', '100%', 'pixelated'], `${name}: the pet fills the face`);
+      if (!OVERLAPPING.has(name)) assert.equal(sprite.filter, 'none', `${name}: no glow or shadow on the pet`);
     }
   });
 }
 
 test('the pet styles never bring a shadow and stay the last word', () => {
   const css = read('extension/lib/pets.css');
-  for (const [, value] of css.matchAll(/(?:box-shadow|filter|text-shadow)\s*:\s*([^;]+);/g)) assert.match(value, /^none( !important)?$/);
+  for (const [, value] of css.matchAll(/(?:box-shadow|filter|text-shadow)\s*:\s*([^;]+);/g)) assert.match(value, /^(none( !important)?|drop-shadow\(0 0 1\.5px var\(--hermes-app-bg\)\) !important)$/);
+  for (const face of ['.face-stack > .has-pet', '.history-room-face.has-pet', '.agent-menu-group-face.has-pet']) assert.ok(css.includes(`${face} > .pet-sprite`), `${face}: an edge in the page color keeps overlapping pets apart`);
+  assert.equal((css.match(/drop-shadow/g) || []).length, 1);
   assert.doesNotMatch(css, /border-radius:\s*(50%|999px|100%)/);
   const links = [...read('extension/sidepanel.html').matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((match) => match[1]);
   assert.equal(links.at(-1), 'lib/pets.css');
