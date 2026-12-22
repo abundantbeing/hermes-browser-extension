@@ -35,6 +35,7 @@ import {
   shouldFetchRemoteRoster,
 } from './lib/agent-menu.mjs';
 import { chatOnlyToggleState, renderChatOnlyToggle } from './lib/chat-only-toggle.mjs';
+import { attachPageRowState, attachTabsRowState, placeContextControls } from './lib/attach-page-controls.mjs';
 import {
   INLINE_ASSIST_AUTO_REPLACE_STORAGE_KEY,
   INLINE_ASSIST_HIDDEN_SITES_STORAGE_KEY,
@@ -1522,6 +1523,16 @@ const els = {
   newLookKeepButton: $('#newLookKeepButton'),
   newLookClassicButton: $('#newLookClassicButton'),
   attachMenu: $('#attachMenu'),
+  attachPageSection: $('#attachPageSection'),
+  attachPageRow: $('#attachPageRow'),
+  attachPageDetail: $('#attachPageDetail'),
+  attachPreviewSlot: $('#attachPreviewSlot'),
+  attachTabsRow: $('#attachTabsRow'),
+  attachTabsLabel: $('#attachTabsLabel'),
+  attachTabsDetail: $('#attachTabsDetail'),
+  attachTabsCount: $('#attachTabsCount'),
+  attachScopeView: $('#attachScopeView'),
+  attachScopeBack: $('#attachScopeBack'),
   attachmentList: $('#attachmentList'),
   pageAnnotationPanel: $('#pageAnnotationPanel'),
   pageAnnotationElementButton: $('#pageAnnotationElementButton'),
@@ -5820,6 +5831,86 @@ function renderContextScopeControls() {
         : `Hermes is pinned to ${visibleScope.pinnedUrl || visibleScope.pinnedTitle || 'this tab'}`)
       : (isGlobalPanelResidency() ? 'Hermes follows the active browser tab' : 'Hermes is attached to this browser tab');
   renderChatOnlyControls(visibleScope);
+  renderAttachPageControls();
+}
+
+function applyContextControlPlacement() {
+  placeContextControls({
+    style: currentPanelStyle,
+    preview: els.contextPreview,
+    scopeMenu: els.contextScopeMenu,
+    previewSlot: els.attachPreviewSlot,
+    scopeView: els.attachScopeView,
+    anchor: els.explicitSiteCaptureWrap,
+  });
+  els.contextChip?.setAttribute('aria-expanded', 'false');
+  renderAttachPageControls();
+}
+
+function renderAttachPageControls() {
+  if (!els.attachPageRow || !els.attachTabsRow) return;
+  const gate = effectiveContextGate(contextScope);
+  const visibleScope = gate.scope;
+  const chatOnly = visibleScope.mode === CONTEXT_SCOPE_MODES.CHAT_ONLY;
+  const pc = currentContext?.pageContext;
+  const page = attachPageRowState({
+    chatOnly,
+    gateAllowed: gate.allowed !== false,
+    pageTitle: currentContext?.activeTab?.title || '',
+    chipLabel: els.contextChipLabel?.textContent || '',
+    restricted: Boolean(pc && (pc.restricted || pc.ok === false || pc.meta?.siteAdapter?.suppressed)),
+    chatOnlyText: t('attach_tools.chat_only_on'),
+    blockedText: translateUiText(gate.reason === 'principal-unavailable' ? 'Verify this connection first' : 'Page context approval required'),
+  });
+  if (els.attachPageDetail) els.attachPageDetail.textContent = page.detail;
+  els.attachPageRow.classList.toggle('is-restricted', page.restricted);
+  els.attachPageRow.title = els.contextChip?.title || '';
+  els.attachPageRow.setAttribute('aria-expanded', String(Boolean(els.contextPreview && !els.contextPreview.hidden && currentPanelStyle === 'new')));
+  const tabs = currentContext?.tabs || [];
+  const tabsRow = attachTabsRowState({
+    chatOnly,
+    label: translateUiText(contextScopeLabel(visibleScope)),
+    detail: translateUiText('Tabs in prompt'),
+    inPrompt: promptTabsCount(tabs),
+    total: tabs.length,
+  });
+  els.attachTabsRow.hidden = tabsRow.hidden;
+  if (els.attachTabsLabel) els.attachTabsLabel.textContent = tabsRow.label;
+  if (els.attachTabsDetail) els.attachTabsDetail.textContent = tabsRow.detail;
+  if (els.attachTabsCount) {
+    els.attachTabsCount.textContent = tabsRow.count;
+    els.attachTabsCount.hidden = !tabsRow.count;
+  }
+  els.attachTabsRow.title = els.contextScopeButton?.title || '';
+  els.attachTabsRow.setAttribute('aria-expanded', String(Boolean(els.contextScopeMenu && !els.contextScopeMenu.hidden && currentPanelStyle === 'new')));
+}
+
+function openAttachScopeView() {
+  renderContextScopeMenu();
+  requestAnimationFrame(() => els.contextScopeMenu?.querySelector('button')?.focus({ preventScroll: true }));
+}
+
+function closeAttachScopeView({ focusRow = true } = {}) {
+  if (els.contextScopeMenu) els.contextScopeMenu.hidden = true;
+  renderContextScopeControls();
+  if (focusRow) els.attachTabsRow?.focus({ preventScroll: true });
+}
+
+function handleAttachMenuKeydown(event) {
+  if (event.key !== 'Escape' || currentPanelStyle !== 'new' || els.attachMenu.hidden) return;
+  event.stopPropagation();
+  if (event.target?.matches?.('.context-scope-search') && event.defaultPrevented) {
+    if (els.contextScopeMenu?.hidden) closeAttachScopeView();
+    return;
+  }
+  event.preventDefault();
+  if (els.contextScopeMenu && !els.contextScopeMenu.hidden) {
+    closeAttachScopeView();
+    return;
+  }
+  els.attachMenu.hidden = true;
+  els.attachMenuButton.setAttribute('aria-expanded', 'false');
+  els.attachMenuButton.focus({ preventScroll: true });
 }
 
 function renderChatOnlyControls(visibleScope = effectiveContextGate(contextScope).scope) {
@@ -12281,6 +12372,7 @@ function renderContextWindow(userText = els.input?.value || '') {
     ].filter(Boolean).join('\n');
   }
 
+  renderAttachPageControls();
   if (els.explicitSiteCaptureButton && els.explicitSiteCaptureWrap) {
     const action = contextScope.mode === CONTEXT_SCOPE_MODES.CHAT_ONLY
       ? null
@@ -33523,6 +33615,7 @@ function renderPanelStyleControls() {
 async function setPanelStyle(style, { persist = true } = {}) {
   currentPanelStyle = applyPanelStyle(document.documentElement, style);
   writePanelStyleHint(currentPanelStyle);
+  applyContextControlPlacement();
   renderPanelStyleControls();
   backdropController.setLook(currentPanelStyle);
   renderAgentMenuTrigger();
@@ -34535,8 +34628,32 @@ function bindEvents() {
     event.stopPropagation();
     const nextHidden = !els.attachMenu.hidden;
     closeFloatingPanels();
+    if (!nextHidden && currentPanelStyle === 'new') {
+      if (els.contextScopeMenu) els.contextScopeMenu.hidden = true;
+      if (els.contextPreview) els.contextPreview.hidden = true;
+      renderAttachPageControls();
+    }
     els.attachMenu.hidden = nextHidden;
     els.attachMenuButton.setAttribute('aria-expanded', String(!nextHidden));
+  });
+  els.attachMenu.addEventListener('keydown', handleAttachMenuKeydown);
+  els.attachPageRow?.addEventListener('click', () => {
+    if (!els.contextPreview) return;
+    els.contextPreview.hidden = !els.contextPreview.hidden;
+    renderAttachPageControls();
+  });
+  els.attachTabsRow?.addEventListener('click', () => {
+    if (els.contextScopeMenu && !els.contextScopeMenu.hidden) closeAttachScopeView();
+    else openAttachScopeView();
+  });
+  els.attachScopeBack?.addEventListener('click', () => closeAttachScopeView());
+  els.contextScopeMenu?.addEventListener('click', () => {
+    if (currentPanelStyle !== 'new') return;
+    setTimeout(() => {
+      if (!els.contextScopeMenu.hidden || els.attachMenu.hidden) return;
+      renderAttachPageControls();
+      if (!els.attachMenu.contains(document.activeElement) || !document.activeElement?.offsetParent) els.attachTabsRow?.focus({ preventScroll: true });
+    }, 0);
   });
   els.attachMenu.addEventListener('click', async (event) => {
     const attachButton = event.target.closest('[data-attach]');

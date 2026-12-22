@@ -98,6 +98,6 @@ test('turning the switch off goes back to reading tabs, and asks for page consen
 });
 
 test('the scope controls keep the switch and the + mark in step', () => {
-  assert.match(functionSource('renderContextScopeControls'), /renderChatOnlyControls\(visibleScope\);\n\}$/);
+  assert.match(functionSource('renderContextScopeControls'), /renderChatOnlyControls\(visibleScope\);\n  renderAttachPageControls\(\);\n\}$/);
   assert.match(js, /els\.chatOnlyToggle\?\.addEventListener\('click', \(event\) => \{\s*event\.stopPropagation\(\);\s*toggleChatOnlyFromMenu\(\)/);
 });
