@@ -107,4 +107,4 @@ Alt+H runs the toolbar button on both browsers. Ctrl+Shift+H (Command+Shift+H on
 
 ## Not covered
 
-Not audited in this guide, and so not in the tables: Bot Mode group rooms, Projects, theme marketplace downloads and page comments. They use no Chromium-only API that was found, but nobody has run them in the Firefox sidebar. File an issue with your Firefox version, Windows version and extension build from **Copy Diagnostics** if one fails.
+Not audited in this guide, and so not in the tables: Bot Mode group rooms, Projects, theme marketplace downloads, page comments, and the v0.5.0 panel screens (the New and Classic panel styles, the agent menu with Edit profile and New agent, Chats and groups, activity packs, backgrounds off and the effort picker styles). They use no Chromium-only API that was found, but nobody has run them in the Firefox sidebar. File an issue with your Firefox version, Windows version and extension build from **Copy Diagnostics** if one fails.
