@@ -45,3 +45,9 @@ test('the last agent in a group chat list has no line of its own above the note'
   assert.match(css, /\.room-member-popover-list > \.room-member-row:last-child \{ border-bottom: 0; \}/);
   assert.match(css, /\.room-member-popover-note \{[^}]*border-top: 1px solid/);
 });
+
+test('the Opening session cover fades the panel in the theme color, never black', () => {
+  const rule = read('extension/sidepanel.css').match(/\n\.bot-mode-loading-overlay \{[^}]*\}/)[0];
+  assert.match(rule, /background: color-mix\(in srgb, var\(--hermes-app-bg\) 74%, transparent\);/);
+  assert.doesNotMatch(rule, /rgba\(0, 0, 0/);
+});
