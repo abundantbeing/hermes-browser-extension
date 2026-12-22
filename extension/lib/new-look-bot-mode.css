@@ -318,9 +318,9 @@ html[data-panel-style] .history-bot-face {
   flex: none;
   width: 34px;
   height: 34px;
-  overflow: hidden;
-  border-radius: 50%;
-  background: rgba(var(--hermes-fg-rgb), 0.08);
+  overflow: visible;
+  border-radius: 0;
+  background: transparent;
 }
 html[data-panel-style] .history-bot-face > *,
 html[data-panel-style] .history-room-face > * { max-width: 100%; max-height: 100%; }
@@ -391,11 +391,12 @@ html[data-panel-style] .history-room-face {
   place-items: center;
   width: 22px;
   height: 22px;
-  overflow: hidden;
-  border: 1.5px solid var(--hermes-app-bg);
-  border-radius: 50%;
-  background: rgba(var(--hermes-fg-rgb), 0.12);
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
+html[data-panel-style] .history-room-face > :is(img, svg) { filter: drop-shadow(0 0 1.5px var(--hermes-app-bg)); }
 html[data-panel-style] .history-room-face:nth-child(2) { top: 13px; left: 14px; }
 html[data-panel-style] .history-room-face:nth-child(3) { top: 0; left: 16px; }
 html[data-panel-style] .history-room-faces:has(> :nth-child(3)) .history-room-face:nth-child(2) { top: 14px; left: 8px; z-index: 1; }
