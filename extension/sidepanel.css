@@ -2881,7 +2881,6 @@ html[data-hermes-font-profile] .browser-control-dialog .browser-control-action {
   gap: 10px;
   padding-bottom: 0;
 }
-.messages:has(.message-row) { padding-bottom: 52px; }
 .messages::after {
   content: "";
   display: block;
@@ -4276,36 +4275,26 @@ html[data-hermes-theme^="custom:"] .message.user .message-content pre code.hljs 
   background: rgba(var(--hermes-panel-rgb),0.97);
   backdrop-filter: blur(8px);
 }
-/* Jump to latest: rides the top edge of the dock, so it floats over the foot of
-   the message list and never over the composer. Centred with auto margins rather
-   than a transform, which the global button:active nudge would otherwise fight. */
 .jump-to-latest {
   position: absolute;
-  inset-inline: 0;
-  inset-block-end: calc(100% + 10px);
+  inset-inline-end: 8px;
+  inset-block-end: calc(100% + 8px);
   z-index: 6;
-  margin-inline: auto;
-  inline-size: max-content;
-  max-inline-size: calc(100% - 24px);
+  inline-size: 32px;
+  block-size: 32px;
   min-block-size: 32px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 7px 12px 5px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
   border: 1px solid color-mix(in srgb, var(--hermes-accent) 55%, var(--hermes-ink));
   border-radius: 0;
   background: var(--hermes-paper);
   color: var(--hermes-ink);
-  font-family: var(--hermes-font-mono);
-  font-size: calc(10px * var(--hermes-text-zoom, 1));
-  letter-spacing: 0.1em;
-  white-space: nowrap;
   animation: jumpToLatestIn 160ms ease-out both;
 }
 .jump-to-latest[hidden] { display: none; }
 .jump-to-latest svg { flex: none; inline-size: 16px; block-size: 16px; fill: currentColor; }
-.jump-to-latest-label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+.jump-to-latest-label { display: none; }
 .jump-to-latest:active { transform: translateY(1px); }
 @keyframes jumpToLatestIn {
   from { opacity: 0; transform: translateY(6px); }
