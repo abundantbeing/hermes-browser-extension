@@ -347,3 +347,13 @@ test('a page that stops scrolling before its end is reported as cut short', asyn
   assert.equal(result.cssHeight, 1000);
   assert.equal(result.truncated, true);
 });
+
+test('full page slices meet edge to edge at uneven scales, with no hairline gap or overlap', async () => {
+  const h = harness({ pageHeight: 2500, viewportHeight: 777, ratio: 1.25 });
+  const result = await runPageSnap({ area: SNAP_AREAS.FULL, tab: h.tab, deps: h.deps, options: {} });
+  assert.equal(result.shots.length, 1);
+  const placed = h.draws.filter((draw) => draw.box.length === 8 && draw.height > 1000).map((draw) => [draw.box[5], draw.box[5] + draw.box[7]]);
+  assert.ok(placed.length >= 4);
+  for (let index = 1; index < placed.length; index += 1) assert.equal(placed[index][0], placed[index - 1][1]);
+  assert.equal(placed.at(-1)[1], h.draws.at(-1).height);
+});
