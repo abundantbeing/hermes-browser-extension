@@ -108,18 +108,22 @@ function fakeImage(width, height, label) {
   return { width, height, label };
 }
 
-function harness({ pageHeight = 2500, viewportHeight = 1000, ratio = 2, switchAfter = Infinity, region = null } = {}) {
+function harness({ pageHeight = 2500, viewportHeight = 1000, ratio = 2, switchAfter = Infinity, region = null, encodeSize = 64 } = {}) {
   const tab = { id: 7, windowId: 3, url: 'https://example.com/pricing', title: 'Pricing', active: true };
   const sent = [];
   const draws = [];
   let scrollY = 0;
   let captures = 0;
   let clock = 0;
+  let surfaces = 0;
+  const events = [];
+  const released = new Set();
   const deps = {
     getTab: async () => ({ ...tab, url: captures >= switchAfter ? 'https://example.com/other' : tab.url }),
     activeTabIn: async () => tab,
     captureVisible: async () => {
       captures += 1;
+      events.push('capture');
       return `data:image/png;base64,frame${captures}at${scrollY}`;
     },
     sendToTab: async (message) => {
@@ -133,14 +137,23 @@ function harness({ pageHeight = 2500, viewportHeight = 1000, ratio = 2, switchAf
       return { ok: true };
     },
     loadImage: async (dataUrl) => fakeImage(1000 * ratio, viewportHeight * ratio, dataUrl),
-    createSurface: (width, height) => ({
-      draw: (image, ...box) => draws.push({ image: image.label, box, width, height }),
-      encode: (type) => `data:${type};base64,${'A'.repeat(64)}`,
-    }),
+    createSurface: (width, height) => {
+      surfaces += 1;
+      const label = `surface${surfaces}`;
+      return {
+        source: { label },
+        draw: (image, ...box) => {
+          draws.push({ image: image.label, box, width, height, target: label });
+          events.push(`draw ${image.label} into ${label}`);
+        },
+        encode: (type) => `data:${type};base64,${'A'.repeat(encodeSize)}`,
+        release: () => released.add(label),
+      };
+    },
     sleep: async (ms) => { clock += ms; },
     now: () => clock,
   };
-  return { tab, deps, sent, draws, waits: () => clock };
+  return { tab, deps, sent, draws, events, released, surfaces: () => surfaces, waits: () => clock };
 }
 
 test('full page scrolls, waits between captures, stitches the slices and restores the page', async () => {
@@ -152,7 +165,7 @@ test('full page scrolls, waits between captures, stitches the slices and restore
   assert.deepEqual(scrolls.map((message) => [message.y, message.hideFixed]), [[0, false], [1000, true], [1500, true]]);
   assert.equal(h.sent.at(-1).type, PAGE_SNAP_MESSAGES.RESTORE);
   assert.ok(h.waits() >= 1000, 'captures are spaced out for the browser rate limit');
-  const pngDraws = h.draws.filter((draw) => draw.width === 1600);
+  const pngDraws = h.draws.filter((draw) => draw.image.startsWith('data:image/'));
   assert.equal(pngDraws.length, 3);
   assert.deepEqual(pngDraws[2].box.slice(0, 4), [0, 1000, 1970, 1000], 'the last slice starts where the page was already covered');
 });
@@ -352,8 +365,28 @@ test('full page slices meet edge to edge at uneven scales, with no hairline gap 
   const h = harness({ pageHeight: 2500, viewportHeight: 777, ratio: 1.25 });
   const result = await runPageSnap({ area: SNAP_AREAS.FULL, tab: h.tab, deps: h.deps, options: {} });
   assert.equal(result.shots.length, 1);
-  const placed = h.draws.filter((draw) => draw.box.length === 8 && draw.height > 1000).map((draw) => [draw.box[5], draw.box[5] + draw.box[7]]);
+  const placed = h.draws.filter((draw) => draw.image.startsWith('surface')).map((draw) => [draw.box[5], draw.box[5] + draw.box[7]]);
   assert.ok(placed.length >= 4);
   for (let index = 1; index < placed.length; index += 1) assert.equal(placed[index][0], placed[index - 1][1]);
   assert.equal(placed.at(-1)[1], h.draws.at(-1).height);
+});
+
+test('a full page keeps no full-size frame: each is shrunk as it is captured, and every canvas is let go', async () => {
+  const h = harness();
+  await runPageSnap({ area: SNAP_AREAS.FULL, tab: h.tab, deps: h.deps, options: {} });
+  const order = h.events.filter((event) => event === 'capture' || event.startsWith('draw data:image/'));
+  assert.deepEqual(order, ['capture', order[1], 'capture', order[3], 'capture', order[5]]);
+  assert.ok(order.filter((event) => event.startsWith('draw')).length === 3, 'each frame is drawn once, before the next capture');
+  assert.equal(h.released.size, h.surfaces(), 'strips and part canvases are all released');
+  const tooBig = harness({ encodeSize: 9_000_000 });
+  await assert.rejects(runPageSnap({ area: SNAP_AREAS.FULL, tab: tooBig.tab, deps: tooBig.deps, options: {} }), (error) => error.reason === 'too-large');
+  assert.ok(tooBig.surfaces() > 6, 'the encoder retried at smaller sizes');
+  assert.equal(tooBig.released.size, tooBig.surfaces(), 'every retry canvas is released, even when nothing fits');
+});
+
+test('a visible or region snap releases its canvas after each try', async () => {
+  const h = harness({ encodeSize: 9_000_000 });
+  await assert.rejects(runPageSnap({ area: SNAP_AREAS.VISIBLE, tab: h.tab, deps: h.deps, options: {} }), (error) => error.reason === 'too-large');
+  assert.ok(h.surfaces() > 2);
+  assert.equal(h.released.size, h.surfaces());
 });
