@@ -446,6 +446,7 @@ export default Object.freeze({
   "browser_control.error_approval_failed": "لم يقبل Hermes Control هذا القرار.",
   "attachments.attachment_too_large": "يمكن إرفاق ملفات حتى {max}.",
   "attachments.file_unavailable": "الملف الأصلي غير متاح. أعد إرفاقه لاستعادة الوصول.",
+  "attachments.kept": "متبقية من رسالتك السابقة: {count}. تُرسل مع رسالتك التالية.",
   "attachments.limit.count_images": "يقبل Hermes حتى {max} صور في الرسالة الواحدة.",
   "attachments.limit.count_items": "تقبل المحادثات الجماعية حتى {max} من الصور والملفات في الرسالة الواحدة.",
   "attachments.limit.list": "قائمة المرفقات أطول من أن تتسع لها رسالة واحدة.",

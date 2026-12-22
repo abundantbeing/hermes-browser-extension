@@ -1631,6 +1631,10 @@
     "message": "原始檔案無法使用。請重新附加以恢復存取。",
     "description": "Runtime interface message attachments.file_unavailable"
   },
+  "runtime_attachments_kept": {
+    "message": "上一則訊息留下的：{count} 個。會隨下一則訊息傳送。",
+    "description": "Runtime interface message attachments.kept"
+  },
   "runtime_attachments_limit_count_images": {
     "message": "Hermes 每則訊息最多接收 {max} 張圖片。",
     "description": "Runtime interface message attachments.limit.count_images"

@@ -1631,6 +1631,10 @@
     "message": "Het oorspronkelijke bestand is niet beschikbaar. Voeg het opnieuw toe.",
     "description": "Runtime interface message attachments.file_unavailable"
   },
+  "runtime_attachments_kept": {
+    "message": "Over van je vorige bericht: {count}. Ze gaan mee met het volgende.",
+    "description": "Runtime interface message attachments.kept"
+  },
   "runtime_attachments_limit_count_images": {
     "message": "Hermes neemt tot {max} afbeeldingen per bericht aan.",
     "description": "Runtime interface message attachments.limit.count_images"

@@ -438,6 +438,7 @@ export default Object.freeze({
   "browser_control.error_approval_failed": "Hermes-styring accepterede ikke denne beslutning.",
   "attachments.attachment_too_large": "Filer på op til {max} kan vedhæftes.",
   "attachments.file_unavailable": "Originalfilen er ikke tilgængelig. Vedhæft den igen.",
+  "attachments.kept": "Tilbage fra din sidste besked: {count}. De sendes med den næste.",
   "attachments.limit.count_images": "Hermes tager imod op til {max} billeder i én besked.",
   "attachments.limit.count_items": "Gruppechats tager imod op til {max} billeder og filer i én besked.",
   "attachments.limit.list": "Listen over vedhæftninger er for lang til én besked.",

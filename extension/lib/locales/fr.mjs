@@ -438,6 +438,7 @@ export default Object.freeze({
   "browser_control.error_approval_failed": "Hermes Control n’a pas accepté cette décision.",
   "attachments.attachment_too_large": "Vous pouvez joindre des fichiers jusqu’à {max}.",
   "attachments.file_unavailable": "Fichier original indisponible. Joignez-le à nouveau.",
+  "attachments.kept": "Restés de votre dernier message : {count}. Ils partiront avec le suivant.",
   "attachments.limit.count_images": "Hermes accepte jusqu’à {max} images par message.",
   "attachments.limit.count_items": "Les discussions de groupe acceptent jusqu’à {max} images et fichiers par message.",
   "attachments.limit.list": "La liste des pièces jointes est trop longue pour un seul message.",

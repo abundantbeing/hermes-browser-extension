@@ -1631,6 +1631,10 @@
     "message": "मूल फ़ाइल उपलब्ध नहीं है। पहुँच वापस पाने के लिए इसे फिर संलग्न करें।",
     "description": "Runtime interface message attachments.file_unavailable"
   },
+  "runtime_attachments_kept": {
+    "message": "आपके पिछले संदेश से बचे: {count}। ये अगले संदेश के साथ जाएँगे।",
+    "description": "Runtime interface message attachments.kept"
+  },
   "runtime_attachments_limit_count_images": {
     "message": "Hermes एक संदेश में {max} तक इमेज लेता है।",
     "description": "Runtime interface message attachments.limit.count_images"

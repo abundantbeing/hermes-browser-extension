@@ -438,6 +438,7 @@ export default Object.freeze({
   "browser_control.error_approval_failed": "Hermes 컨트롤이 이 결정을 수락하지 않았습니다.",
   "attachments.attachment_too_large": "최대 {max}의 파일을 첨부할 수 있습니다.",
   "attachments.file_unavailable": "원본 파일을 사용할 수 없습니다. 다시 첨부하세요.",
+  "attachments.kept": "지난 메시지에서 남은 항목: {count}. 다음 메시지와 함께 보냅니다.",
   "attachments.limit.count_images": "Hermes는 메시지 하나에 이미지를 최대 {max}개까지 받습니다.",
   "attachments.limit.count_items": "그룹 채팅은 메시지 하나에 이미지와 파일을 최대 {max}개까지 받습니다.",
   "attachments.limit.list": "첨부 목록이 메시지 하나에 담기에는 너무 깁니다.",

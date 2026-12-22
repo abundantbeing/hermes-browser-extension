@@ -438,6 +438,7 @@ export default Object.freeze({
   "browser_control.error_approval_failed": "Hermes Control ने यह निर्णय स्वीकार नहीं किया।",
   "attachments.attachment_too_large": "{max} तक की फ़ाइलें संलग्न की जा सकती हैं।",
   "attachments.file_unavailable": "मूल फ़ाइल उपलब्ध नहीं है। पहुँच वापस पाने के लिए इसे फिर संलग्न करें।",
+  "attachments.kept": "आपके पिछले संदेश से बचे: {count}। ये अगले संदेश के साथ जाएँगे।",
   "attachments.limit.count_images": "Hermes एक संदेश में {max} तक इमेज लेता है।",
   "attachments.limit.count_items": "ग्रुप चैट एक संदेश में {max} तक इमेज और फ़ाइलें लेते हैं।",
   "attachments.limit.list": "अटैचमेंट की सूची एक संदेश के लिए बहुत लंबी है।",

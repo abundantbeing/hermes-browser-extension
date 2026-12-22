@@ -1631,6 +1631,10 @@
     "message": "원본 파일을 사용할 수 없습니다. 다시 첨부하세요.",
     "description": "Runtime interface message attachments.file_unavailable"
   },
+  "runtime_attachments_kept": {
+    "message": "지난 메시지에서 남은 항목: {count}. 다음 메시지와 함께 보냅니다.",
+    "description": "Runtime interface message attachments.kept"
+  },
   "runtime_attachments_limit_count_images": {
     "message": "Hermes는 메시지 하나에 이미지를 최대 {max}개까지 받습니다.",
     "description": "Runtime interface message attachments.limit.count_images"

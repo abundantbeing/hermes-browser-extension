@@ -1631,6 +1631,10 @@
     "message": "الملف الأصلي غير متاح. أعد إرفاقه لاستعادة الوصول.",
     "description": "Runtime interface message attachments.file_unavailable"
   },
+  "runtime_attachments_kept": {
+    "message": "متبقية من رسالتك السابقة: {count}. تُرسل مع رسالتك التالية.",
+    "description": "Runtime interface message attachments.kept"
+  },
   "runtime_attachments_limit_count_images": {
     "message": "يقبل Hermes حتى {max} صور في الرسالة الواحدة.",
     "description": "Runtime interface message attachments.limit.count_images"

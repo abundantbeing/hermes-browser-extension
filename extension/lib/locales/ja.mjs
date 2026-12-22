@@ -438,6 +438,7 @@ export default Object.freeze({
   "browser_control.error_approval_failed": "Hermes コントロールはこの判断を受け付けませんでした。",
   "attachments.attachment_too_large": "{max}までのファイルを添付できます。",
   "attachments.file_unavailable": "元のファイルを利用できません。もう一度添付してください。",
+  "attachments.kept": "前回のメッセージで残ったもの: {count}。次のメッセージと一緒に送られます。",
   "attachments.limit.count_images": "Hermesが1通のメッセージで受け取れる画像は{max}枚までです。",
   "attachments.limit.count_items": "グループチャットが1通のメッセージで受け取れる画像とファイルは合計{max}個までです。",
   "attachments.limit.list": "添付の一覧が1通のメッセージには長すぎます。",

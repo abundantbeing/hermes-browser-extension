@@ -1631,6 +1631,10 @@
     "message": "ไม่มีไฟล์ต้นฉบับ โปรดแนบไฟล์อีกครั้งเพื่อเรียกคืนการเข้าถึง",
     "description": "Runtime interface message attachments.file_unavailable"
   },
+  "runtime_attachments_kept": {
+    "message": "เหลือจากข้อความก่อนหน้า: {count} รายการ จะส่งไปพร้อมข้อความถัดไป",
+    "description": "Runtime interface message attachments.kept"
+  },
   "runtime_attachments_limit_count_images": {
     "message": "Hermes รับรูปภาพได้สูงสุด {max} รูปต่อหนึ่งข้อความ",
     "description": "Runtime interface message attachments.limit.count_images"

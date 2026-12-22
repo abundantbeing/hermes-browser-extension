@@ -438,6 +438,7 @@ export default Object.freeze({
   "browser_control.error_approval_failed": "Hermes Control ไม่ได้รับการตัดสินใจนี้",
   "attachments.attachment_too_large": "แนบไฟล์ขนาดไม่เกิน {max} ได้",
   "attachments.file_unavailable": "ไม่มีไฟล์ต้นฉบับ โปรดแนบไฟล์อีกครั้งเพื่อเรียกคืนการเข้าถึง",
+  "attachments.kept": "เหลือจากข้อความก่อนหน้า: {count} รายการ จะส่งไปพร้อมข้อความถัดไป",
   "attachments.limit.count_images": "Hermes รับรูปภาพได้สูงสุด {max} รูปต่อหนึ่งข้อความ",
   "attachments.limit.count_items": "แชทกลุ่มรับรูปภาพและไฟล์รวมกันได้สูงสุด {max} รายการต่อหนึ่งข้อความ",
   "attachments.limit.list": "รายการไฟล์แนบยาวเกินไปสำหรับหนึ่งข้อความ",

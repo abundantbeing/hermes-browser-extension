@@ -415,6 +415,7 @@ export default Object.freeze({
   "browser_control.error_approval_failed": "Hermes 控制未接受此决定。",
   "attachments.attachment_too_large": "可附加最大 {max} 的文件。",
   "attachments.file_unavailable": "原始文件不可用。请重新附加以恢复访问。",
+  "attachments.kept": "上一条消息留下的：{count} 个。会随下一条消息发送。",
   "attachments.limit.count_images": "Hermes 每条消息最多接收 {max} 张图片。",
   "attachments.limit.count_items": "群聊每条消息最多接收 {max} 个图片和文件。",
   "attachments.limit.list": "附件列表太长，无法放进一条消息。",

@@ -1631,6 +1631,10 @@
     "message": "Fichier original indisponible. Joignez-le à nouveau.",
     "description": "Runtime interface message attachments.file_unavailable"
   },
+  "runtime_attachments_kept": {
+    "message": "Restés de votre dernier message : {count}. Ils partiront avec le suivant.",
+    "description": "Runtime interface message attachments.kept"
+  },
   "runtime_attachments_limit_count_images": {
     "message": "Hermes accepte jusqu’à {max} images par message.",
     "description": "Runtime interface message attachments.limit.count_images"

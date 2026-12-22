@@ -438,6 +438,7 @@ export default Object.freeze({
   "browser_control.error_approval_failed": "Hermes Control no aceptó esta decisión.",
   "attachments.attachment_too_large": "Puedes adjuntar archivos de hasta {max}.",
   "attachments.file_unavailable": "El archivo original no está disponible. Vuelve a adjuntarlo.",
+  "attachments.kept": "Quedaron de tu último mensaje: {count}. Se envían con el siguiente.",
   "attachments.limit.count_images": "Hermes admite hasta {max} imágenes por mensaje.",
   "attachments.limit.count_items": "Los chats de grupo admiten hasta {max} imágenes y archivos por mensaje.",
   "attachments.limit.list": "La lista de adjuntos es demasiado larga para un mensaje.",

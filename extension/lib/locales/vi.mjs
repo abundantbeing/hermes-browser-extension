@@ -438,6 +438,7 @@ export default Object.freeze({
   "browser_control.error_approval_failed": "Điều khiển Hermes không chấp nhận quyết định này.",
   "attachments.attachment_too_large": "Có thể đính kèm tệp tối đa {max}.",
   "attachments.file_unavailable": "Không có tệp gốc. Hãy đính kèm lại để khôi phục quyền truy cập.",
+  "attachments.kept": "Còn lại từ tin nhắn trước: {count}. Sẽ được gửi cùng tin nhắn tiếp theo.",
   "attachments.limit.count_images": "Hermes nhận tối đa {max} ảnh trong một tin nhắn.",
   "attachments.limit.count_items": "Trò chuyện nhóm nhận tối đa {max} ảnh và tệp trong một tin nhắn.",
   "attachments.limit.list": "Danh sách tệp đính kèm quá dài cho một tin nhắn.",

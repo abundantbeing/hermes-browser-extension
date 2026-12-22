@@ -1631,6 +1631,10 @@
     "message": "File asli tidak tersedia. Lampirkan kembali untuk memulihkan akses.",
     "description": "Runtime interface message attachments.file_unavailable"
   },
+  "runtime_attachments_kept": {
+    "message": "Tersisa dari pesan terakhir Anda: {count}. Akan dikirim bersama pesan berikutnya.",
+    "description": "Runtime interface message attachments.kept"
+  },
   "runtime_attachments_limit_count_images": {
     "message": "Hermes menerima hingga {max} gambar dalam satu pesan.",
     "description": "Runtime interface message attachments.limit.count_images"

@@ -438,6 +438,7 @@ export default Object.freeze({
   "browser_control.error_approval_failed": "Hermes Control tidak menerima keputusan ini.",
   "attachments.attachment_too_large": "File hingga {max} dapat dilampirkan.",
   "attachments.file_unavailable": "File asli tidak tersedia. Lampirkan kembali untuk memulihkan akses.",
+  "attachments.kept": "Tersisa dari pesan terakhir Anda: {count}. Akan dikirim bersama pesan berikutnya.",
   "attachments.limit.count_images": "Hermes menerima hingga {max} gambar dalam satu pesan.",
   "attachments.limit.count_items": "Obrolan grup menerima hingga {max} gambar dan file dalam satu pesan.",
   "attachments.limit.list": "Daftar lampiran terlalu panjang untuk satu pesan.",

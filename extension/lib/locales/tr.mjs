@@ -438,6 +438,7 @@ export default Object.freeze({
   "browser_control.error_approval_failed": "Hermes Kontrolü bu kararı kabul etmedi.",
   "attachments.attachment_too_large": "En fazla {max} boyutunda dosya eklenebilir.",
   "attachments.file_unavailable": "Orijinal dosya kullanılamıyor. Erişimi geri getirmek için yeniden ekleyin.",
+  "attachments.kept": "Son mesajınızdan kalan: {count}. Bir sonrakiyle gidecek.",
   "attachments.limit.count_images": "Hermes bir mesajda en fazla {max} görsel alır.",
   "attachments.limit.count_items": "Grup sohbetleri bir mesajda en fazla {max} görsel ve dosya alır.",
   "attachments.limit.list": "Ek listesi tek bir mesaj için çok uzun.",

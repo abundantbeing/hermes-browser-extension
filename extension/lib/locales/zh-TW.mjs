@@ -438,6 +438,7 @@ export default Object.freeze({
   "browser_control.error_approval_failed": "Hermes 控制未接受此決定。",
   "attachments.attachment_too_large": "可附加最大 {max} 的檔案。",
   "attachments.file_unavailable": "原始檔案無法使用。請重新附加以恢復存取。",
+  "attachments.kept": "上一則訊息留下的：{count} 個。會隨下一則訊息傳送。",
   "attachments.limit.count_images": "Hermes 每則訊息最多接收 {max} 張圖片。",
   "attachments.limit.count_items": "群組聊天每則訊息最多接收 {max} 個圖片和檔案。",
   "attachments.limit.list": "附件清單太長，無法放進一則訊息。",

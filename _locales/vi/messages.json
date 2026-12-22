@@ -1631,6 +1631,10 @@
     "message": "Không có tệp gốc. Hãy đính kèm lại để khôi phục quyền truy cập.",
     "description": "Runtime interface message attachments.file_unavailable"
   },
+  "runtime_attachments_kept": {
+    "message": "Còn lại từ tin nhắn trước: {count}. Sẽ được gửi cùng tin nhắn tiếp theo.",
+    "description": "Runtime interface message attachments.kept"
+  },
   "runtime_attachments_limit_count_images": {
     "message": "Hermes nhận tối đa {max} ảnh trong một tin nhắn.",
     "description": "Runtime interface message attachments.limit.count_images"

@@ -442,6 +442,7 @@ export default Object.freeze({
   "browser_control.error_approval_failed": "Управление Hermes не приняло это решение.",
   "attachments.attachment_too_large": "Можно прикреплять файлы размером до {max}.",
   "attachments.file_unavailable": "Исходный файл недоступен. Прикрепите его заново.",
+  "attachments.kept": "Осталось от прошлого сообщения: {count}. Они уйдут со следующим.",
   "attachments.limit.count_images": "Hermes принимает до {max} изображений в одном сообщении.",
   "attachments.limit.count_items": "Групповые чаты принимают в одном сообщении изображения и файлы, всего до {max}.",
   "attachments.limit.list": "Список вложений слишком длинный для одного сообщения.",

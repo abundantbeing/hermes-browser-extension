@@ -416,6 +416,7 @@ export default Object.freeze({
   "browser_control.error_approval_failed": "Hermes Control did not accept this decision.",
   "attachments.attachment_too_large": "Files up to {max} can be attached.",
   "attachments.file_unavailable": "Original file unavailable. Reattach it to restore access.",
+  "attachments.kept": "Left from your last message: {count}. They go with your next one.",
   "attachments.limit.count_images": "Hermes takes up to {max} images in one message.",
   "attachments.limit.count_items": "Group chats take up to {max} images and files in one message.",
   "attachments.limit.list": "The list of attachments is too long for one message.",

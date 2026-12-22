@@ -438,6 +438,7 @@ export default Object.freeze({
   "browser_control.error_approval_failed": "Hermes-bediening heeft deze beslissing niet geaccepteerd.",
   "attachments.attachment_too_large": "Je kunt bestanden tot {max} bijvoegen.",
   "attachments.file_unavailable": "Het oorspronkelijke bestand is niet beschikbaar. Voeg het opnieuw toe.",
+  "attachments.kept": "Over van je vorige bericht: {count}. Ze gaan mee met het volgende.",
   "attachments.limit.count_images": "Hermes neemt tot {max} afbeeldingen per bericht aan.",
   "attachments.limit.count_items": "Groepschats nemen tot {max} afbeeldingen en bestanden per bericht aan.",
   "attachments.limit.list": "De lijst met bijlagen is te lang voor één bericht.",

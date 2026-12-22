@@ -1631,6 +1631,10 @@
     "message": "El archivo original no está disponible. Vuelve a adjuntarlo.",
     "description": "Runtime interface message attachments.file_unavailable"
   },
+  "runtime_attachments_kept": {
+    "message": "Quedaron de tu último mensaje: {count}. Se envían con el siguiente.",
+    "description": "Runtime interface message attachments.kept"
+  },
   "runtime_attachments_limit_count_images": {
     "message": "Hermes admite hasta {max} imágenes por mensaje.",
     "description": "Runtime interface message attachments.limit.count_images"

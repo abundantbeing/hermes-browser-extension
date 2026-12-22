@@ -442,6 +442,7 @@ export default Object.freeze({
   "browser_control.error_approval_failed": "Sterowanie Hermes nie przyjęło tej decyzji.",
   "attachments.attachment_too_large": "Można załączać pliki do {max}.",
   "attachments.file_unavailable": "Oryginalny plik jest niedostępny. Załącz go ponownie.",
+  "attachments.kept": "Zostało z ostatniej wiadomości: {count}. Pójdą z następną.",
   "attachments.limit.count_images": "Hermes przyjmuje do {max} obrazów w jednej wiadomości.",
   "attachments.limit.count_items": "Czaty grupowe przyjmują łącznie do {max} obrazów i plików w jednej wiadomości.",
   "attachments.limit.list": "Lista załączników jest za długa na jedną wiadomość.",
