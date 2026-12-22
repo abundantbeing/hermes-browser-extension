@@ -95,7 +95,7 @@ html[dir="rtl"] .attach-chat-only[aria-checked="true"] .attach-switch i { transf
 .composer #promptInput { min-height: 30px; padding: 8px 12px 4px; }
 .composer-input-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0 7px; padding: 0 9px 9px; }
 .composer-input-wrap > #promptInput { flex: 0 0 calc(100% + 18px); min-width: 0; margin: 0 -9px 3px; }
-.composer-input-wrap > :is(.composer-plus, .composer-icon, .composer-context-ring) { flex: none; }
+.composer-input-wrap > :is(.composer-plus, .composer-icon, .composer-context-ring) { position: relative; flex: none; }
 .composer-input-wrap > .composer-model-chip { flex: 1 1 0; max-width: max-content; margin-inline-end: auto; }
 .composer-input-wrap > .composer-plus { order: 1; }
 .composer-input-wrap > .composer-model-chip { order: 2; }
