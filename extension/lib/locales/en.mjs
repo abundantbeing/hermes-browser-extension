@@ -1724,6 +1724,7 @@ export default Object.freeze({
   "reply.thought": "Thought",
   "reply.time_taken": "Time taken",
   "reply.time_so_far": "Time so far",
+  "reply.ran": "Ran {time}",
   "reply.branch_from_here": "Branch chat from here",
   "reply.branching": "Branching chat…",
   "reply.branch_failed": "Could not branch this chat.",

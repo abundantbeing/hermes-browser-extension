@@ -1693,6 +1693,7 @@ export default Object.freeze({
   "reply.thought": "ความคิด",
   "reply.time_taken": "เวลาที่ใช้",
   "reply.time_so_far": "เวลาจนถึงตอนนี้",
+  "reply.ran": "ใช้เวลา {time}",
   "reply.branch_from_here": "แยกแชตจากตรงนี้",
   "reply.branching": "กำลังแยกแชต…",
   "reply.branch_failed": "แยกแชตนี้ไม่ได้",

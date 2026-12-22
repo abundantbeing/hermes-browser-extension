@@ -1693,6 +1693,7 @@ export default Object.freeze({
   "reply.thought": "Gedanke",
   "reply.time_taken": "Benötigte Zeit",
   "reply.time_so_far": "Bisherige Zeit",
+  "reply.ran": "Lief {time}",
   "reply.branch_from_here": "Chat ab hier abzweigen",
   "reply.branching": "Chat wird abgezweigt…",
   "reply.branch_failed": "Dieser Chat konnte nicht abgezweigt werden.",

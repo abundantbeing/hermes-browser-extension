@@ -5135,6 +5135,10 @@
     "message": "Mencabangkan chat…",
     "description": "Runtime interface message reply.branching"
   },
+  "runtime_reply_ran": {
+    "message": "Berjalan {time}",
+    "description": "Runtime interface message reply.ran"
+  },
   "runtime_reply_thought": {
     "message": "Pikiran",
     "description": "Runtime interface message reply.thought"

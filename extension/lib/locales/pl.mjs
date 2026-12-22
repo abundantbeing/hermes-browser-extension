@@ -1697,6 +1697,7 @@ export default Object.freeze({
   "reply.thought": "Myśl",
   "reply.time_taken": "Czas trwania",
   "reply.time_so_far": "Czas do tej pory",
+  "reply.ran": "Trwało {time}",
   "reply.branch_from_here": "Rozgałęź czat od tego miejsca",
   "reply.branching": "Rozgałęzianie czatu…",
   "reply.branch_failed": "Nie udało się rozgałęzić tego czatu.",

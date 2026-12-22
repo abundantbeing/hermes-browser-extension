@@ -1693,6 +1693,7 @@ export default Object.freeze({
   "reply.thought": "Pikiran",
   "reply.time_taken": "Waktu yang dipakai",
   "reply.time_so_far": "Waktu sejauh ini",
+  "reply.ran": "Berjalan {time}",
   "reply.branch_from_here": "Cabangkan chat dari sini",
   "reply.branching": "Mencabangkan chat…",
   "reply.branch_failed": "Tidak dapat mencabangkan chat ini.",

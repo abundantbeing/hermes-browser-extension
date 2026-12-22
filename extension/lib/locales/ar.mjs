@@ -1701,6 +1701,7 @@ export default Object.freeze({
   "reply.thought": "فكرة",
   "reply.time_taken": "الوقت المستغرق",
   "reply.time_so_far": "الوقت حتى الآن",
+  "reply.ran": "استغرق {time}",
   "reply.branch_from_here": "تفريع الدردشة من هنا",
   "reply.branching": "جارٍ تفريع الدردشة…",
   "reply.branch_failed": "تعذّر تفريع هذه الدردشة.",

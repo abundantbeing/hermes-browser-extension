@@ -1693,6 +1693,7 @@ export default Object.freeze({
   "reply.thought": "생각",
   "reply.time_taken": "걸린 시간",
   "reply.time_so_far": "지금까지 걸린 시간",
+  "reply.ran": "{time} 걸림",
   "reply.branch_from_here": "여기서 채팅 분기",
   "reply.branching": "채팅 분기 중…",
   "reply.branch_failed": "이 채팅을 분기할 수 없습니다.",

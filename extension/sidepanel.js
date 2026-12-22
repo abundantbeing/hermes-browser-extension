@@ -369,6 +369,7 @@ import { SESSION_MENU_TABS, SESSION_MENU_TAB_KEY, normalizeSessionMenuTab } from
 import { friendlyModelName } from './lib/model-friendly-name.mjs';
 import { classicThinkingFace, createToolCallGroup, refreshToolCallActivities, updateToolCallGroup, groupToolHistoryMessages, mergeToolCallActivity, refreshToolCallDurations, setToolCallGroupTime } from './lib/tool-call-group.mjs';
 import { messageReasoningBox, renderReasoningBox, renderReplyAgentHeader, replyAgentIdentity } from './lib/reply-activity.mjs';
+import { resolveReplyModel, setReplyHeadModel, startReplyHeadClock } from './lib/reply-header.mjs';
 import { branchChatFromReply, canBranchFromReply } from './lib/message-branch.mjs';
 import { emptyTurnReasoning, formatTurnDuration, liveTurnStartedAt, reduceTurnReasoning, replyTextAfterCommentary, storedTurnSummaries, turnReasoningFromRestEvent } from './lib/turn-activity.mjs';
 import { parkUnusedSteer, pendingSteerFromRestEvent, takeParkedSteer } from './lib/rest-pending-steer.mjs';
@@ -22752,7 +22753,7 @@ function revealCompletionReply(node, fullText) {
   const plan = completionRevealPlan(text);
   if (!text || !plan.total) return;
   const token = ++completionRevealSequence;
-  const updater = createStreamingMessageUpdater(node);
+  const updater = createStreamingMessageUpdater(node, undefined, { liveHead: false });
   setMessageContent(node, revealSlice(text, plan.initialCount));
   const startedAt = performance.now();
   const step = (now) => {
@@ -24331,13 +24332,25 @@ function replyAgentIdentityNow() {
   return replyAgentIdentity({ profileName, row, displayName: row ? botProfileDisplayName(row) : '' });
 }
 
-function applyReplyAgentIdentity(node, record, identity = replyAgentIdentityNow()) {
+function replyModelId(record) {
+  return resolveReplyModel(record, { sessionModel: activeSessionRuntime?.model, selectedModel: currentModelRequestId() });
+}
+
+function replyHeadTime(record) {
+  const ms = turnDurationByRecord.get(record);
+  return Number.isFinite(ms) ? { ms, live: false } : { ms: null };
+}
+
+function applyReplyAgentIdentity(node, record, identity = replyAgentIdentityNow(), { meta = true, streaming = false } = {}) {
   if (record?.role !== 'assistant') return;
   const header = node?.querySelector?.('.message-role');
   if (!header || header.querySelector('.room-avatar')) return;
   renderReplyAgentHeader(header, {
     document,
     identity,
+    translate: t,
+    ...(meta ? { model: replyModelId(record) } : {}),
+    ...(meta && !streaming ? { time: replyHeadTime(record) } : {}),
     classicText: assistantMessageRoleLabel(),
     renderAvatar: (container, who) => {
       const row = botModeRoster.find((entry) => entry.profileName === who.profileName) || null;
@@ -24352,7 +24365,7 @@ function refreshReplyAgentHeaders() {
   const identity = replyAgentIdentityNow();
   for (const header of els.messages.querySelectorAll('.message.assistant > .message-role')) {
     if (!header.querySelector('.reply-agent-avatar')) continue;
-    applyReplyAgentIdentity(header.parentElement, { role: 'assistant' }, identity);
+    applyReplyAgentIdentity(header.parentElement, { role: 'assistant' }, identity, { meta: false });
   }
 }
 
@@ -24879,7 +24892,7 @@ function addMessage(role, content, {
   if (Array.isArray(attachments) && attachments.length) record.attachments = attachments;
   applyRoomMessageIdentity(node, record);
   applySoloBotIdentity(node, record);
-  if (!steered && (!roleLabel || roleLabel === assistantMessageRoleLabel())) applyReplyAgentIdentity(node, record);
+  if (!steered && (!roleLabel || roleLabel === assistantMessageRoleLabel())) applyReplyAgentIdentity(node, record, replyAgentIdentityNow(), { streaming });
   messageThreadUi().attach({
     row, node, record, room: Boolean(activeGroupProjection), streaming,
     entering,
@@ -24929,9 +24942,32 @@ function setMessageContent(node, content) {
   scrollMessageStreamToBottom();
 }
 
-function createStreamingMessageUpdater(node, record = {role:'assistant',content:''}, { startedAt = Date.now() } = {}) {
+let liveReplyModelTarget = null;
+
+function replyHeaderOf(node) {
+  const header = node?.querySelector?.(':scope > .message-role');
+  return header?.querySelector(':scope > .reply-agent-avatar') ? header : null;
+}
+
+function noteLiveReplyModel(model = '') {
+  const reported = String(model || '').trim();
+  if (reported && typeof liveReplyModelTarget === 'function') liveReplyModelTarget(reported);
+}
+
+function createStreamingMessageUpdater(node, record = {role:'assistant',content:''}, { startedAt = Date.now(), liveHead = true } = {}) {
   node.hermesStreamRecord = record;
   node.hermesStreaming = true;
+  let headClock = null;
+  if (liveHead && replyHeaderOf(node)) {
+    if (record && typeof record === 'object' && !record.model) record.model = String(currentModelRequestId() || '').trim();
+    setReplyHeadModel(replyHeaderOf(node), replyModelId(record));
+    headClock = startReplyHeadClock(replyHeaderOf(node), { startedAt, translate: t });
+    liveReplyModelTarget = (model) => {
+      if (record && typeof record === 'object') record.model = model;
+      const header = replyHeaderOf(node);
+      if (header) setReplyHeadModel(header, model);
+    };
+  }
   if (record && typeof record === 'object') liveTurnStartedAtByRecord.set(record, startedAt);
   if (record?.role === 'assistant' || node?.classList?.contains?.('assistant')) {
     const streamStyle = resolveMessageResponseStyle(
@@ -24970,6 +25006,7 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
     running = false;
     stopClock();
     turnDurationByRecord.set(record, elapsed());
+    headClock?.finish(elapsed());
     renderCalls();
     paintReasoning();
     if (frame) {
@@ -25102,6 +25139,11 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
     node = nextNode;
     node.hermesStreamRecord = record;
     if (record?.responseStyle && node?.dataset) node.dataset.responseStyle = record.responseStyle;
+    if (headClock && replyHeaderOf(node)) {
+      setReplyHeadModel(replyHeaderOf(node), replyModelId(record));
+      if (running) headClock.rebind(replyHeaderOf(node));
+      else headClock.finish(turnDurationByRecord.get(record) ?? elapsed());
+    }
     paintStream();
     renderCalls();
     paintReasoning();
@@ -25114,6 +25156,7 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
     activity = null;
     running = false;
     stopClock();
+    headClock?.finish(elapsed());
     renderCalls();
     paintReasoning();
     // A paint still waiting for its frame would be lost when the frame is
@@ -29959,6 +30002,7 @@ function applyTurnRuntimePayload(payload = {}) {
     source: 'Hermes turn',
   });
   applyPendingModelRuntimeAck(runtime);
+  noteLiveReplyModel(runtime.model);
   const ended = ['completed', 'failed', 'cancelled'].includes(String(payload.status || '').trim().toLowerCase());
   const turnSessionId = durableContextSessionId(payload.session_id || payload.sessionId || settings.sessionId);
   if (ended && !usesDashboardWsChatTransport() && turnSessionId === String(settings.sessionId || '').trim()) {
@@ -31675,7 +31719,7 @@ ${streamError.message}`);
       );
       // The turn's reasoning rides on its reply, under the field Hermes stores it in.
       const turnReasoning = streamView.reasoningText;
-      messages.push({ role: 'assistant', content: finalAnswerForStorage, ts: Date.now(), responseStyle: assistantStyle, ...(turnReasoning ? { reasoning: turnReasoning } : {}) });
+      messages.push({ role: 'assistant', content: finalAnswerForStorage, ts: Date.now(), responseStyle: assistantStyle, ...(record?.model ? { model: record.model } : {}), ...(turnReasoning ? { reasoning: turnReasoning } : {}) });
       await trimAndSaveMessages();
       const earlierReply = messages.slice(0, -1).findLast((message) => message?.role === 'assistant')?.content || '';
       if (!dashboardTransport && (!turnReasoning || hasAwaitingVideoCards(streamView.node))) {

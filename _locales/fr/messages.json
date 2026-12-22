@@ -5135,6 +5135,10 @@
     "message": "Création de la branche…",
     "description": "Runtime interface message reply.branching"
   },
+  "runtime_reply_ran": {
+    "message": "A pris {time}",
+    "description": "Runtime interface message reply.ran"
+  },
   "runtime_reply_thought": {
     "message": "Réflexion",
     "description": "Runtime interface message reply.thought"

@@ -1693,6 +1693,7 @@ export default Object.freeze({
   "reply.thought": "想法",
   "reply.time_taken": "耗時",
   "reply.time_so_far": "目前耗時",
+  "reply.ran": "用時 {time}",
   "reply.branch_from_here": "從這裡分支聊天",
   "reply.branching": "正在分支聊天…",
   "reply.branch_failed": "無法分支此聊天。",

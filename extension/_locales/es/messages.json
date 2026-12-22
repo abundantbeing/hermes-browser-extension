@@ -5135,6 +5135,10 @@
     "message": "Ramificando el chat…",
     "description": "Runtime interface message reply.branching"
   },
+  "runtime_reply_ran": {
+    "message": "Tardó {time}",
+    "description": "Runtime interface message reply.ran"
+  },
   "runtime_reply_thought": {
     "message": "Pensamiento",
     "description": "Runtime interface message reply.thought"

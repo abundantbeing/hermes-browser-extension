@@ -5135,6 +5135,10 @@
     "message": "チャットを分岐中…",
     "description": "Runtime interface message reply.branching"
   },
+  "runtime_reply_ran": {
+    "message": "{time} かかりました",
+    "description": "Runtime interface message reply.ran"
+  },
   "runtime_reply_thought": {
     "message": "思考",
     "description": "Runtime interface message reply.thought"

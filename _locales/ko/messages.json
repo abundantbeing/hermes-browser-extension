@@ -5135,6 +5135,10 @@
     "message": "채팅 분기 중…",
     "description": "Runtime interface message reply.branching"
   },
+  "runtime_reply_ran": {
+    "message": "{time} 걸림",
+    "description": "Runtime interface message reply.ran"
+  },
   "runtime_reply_thought": {
     "message": "생각",
     "description": "Runtime interface message reply.thought"

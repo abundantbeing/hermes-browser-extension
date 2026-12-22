@@ -1693,6 +1693,7 @@ export default Object.freeze({
   "reply.thought": "Réflexion",
   "reply.time_taken": "Temps passé",
   "reply.time_so_far": "Temps écoulé",
+  "reply.ran": "A pris {time}",
   "reply.branch_from_here": "Créer une branche du chat à partir d’ici",
   "reply.branching": "Création de la branche…",
   "reply.branch_failed": "Impossible de créer une branche de ce chat.",

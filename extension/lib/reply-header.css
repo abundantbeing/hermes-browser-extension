@@ -1,3 +1,31 @@
+.message-role .reply-head-model,
+.message-role .reply-head-time { display: none; }
+
+html[data-panel-style="new"] .message.assistant .message-role { gap: 8px; }
+html[data-panel-style="new"] .message.assistant .message-role .reply-agent-name { flex: 0 1 auto; font-weight: 650; }
+html[data-panel-style="new"] .message.assistant .message-role .reply-head-model:not([hidden]) {
+  display: inline;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: rgba(var(--hermes-fg-rgb), 0.5);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-panel-style="new"] .message.assistant .message-role .reply-head-time:not([hidden]) {
+  display: inline;
+  flex: 0 0 auto;
+  color: rgba(var(--hermes-fg-rgb), 0.5);
+  font: 500 calc(10.5px * var(--hermes-text-zoom, 1))/1.2 var(--hermes-font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+html[data-panel-style="new"] .message.assistant .message-role .reply-head-time[data-state="live"] {
+  color: color-mix(in srgb, var(--hermes-accent, var(--hermes-fg)) 70%, var(--hermes-fg) 30%);
+}
+html[data-panel-style="new"] .message-row:has(> .message.assistant > .message-role > .reply-head-time:not([hidden])) > .message-rail :is(.message-timer, .message-duration) { display: none; }
+
 html[data-panel-style="new"] .thinking-indicator {
   --thinking-accent: var(--hermes-accent, var(--hermes-fg));
   gap: 9px;

@@ -1693,6 +1693,7 @@ export default Object.freeze({
   "reply.thought": "Gedachte",
   "reply.time_taken": "Benodigde tijd",
   "reply.time_so_far": "Tijd tot nu toe",
+  "reply.ran": "Duurde {time}",
   "reply.branch_from_here": "Chat vanaf hier vertakken",
   "reply.branching": "Chat wordt vertakt…",
   "reply.branch_failed": "Kon deze chat niet vertakken.",

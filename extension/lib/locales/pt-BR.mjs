@@ -1693,6 +1693,7 @@ export default Object.freeze({
   "reply.thought": "Pensamento",
   "reply.time_taken": "Tempo gasto",
   "reply.time_so_far": "Tempo até agora",
+  "reply.ran": "Levou {time}",
   "reply.branch_from_here": "Ramificar o chat a partir daqui",
   "reply.branching": "Ramificando o chat…",
   "reply.branch_failed": "Não foi possível ramificar este chat.",

@@ -5135,6 +5135,10 @@
     "message": "Branching chat…",
     "description": "Runtime interface message reply.branching"
   },
+  "runtime_reply_ran": {
+    "message": "Ran {time}",
+    "description": "Runtime interface message reply.ran"
+  },
   "runtime_reply_thought": {
     "message": "Thought",
     "description": "Runtime interface message reply.thought"

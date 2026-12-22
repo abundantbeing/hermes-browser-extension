@@ -1697,6 +1697,7 @@ export default Object.freeze({
   "reply.thought": "Думка",
   "reply.time_taken": "Витрачено часу",
   "reply.time_so_far": "Минуло часу",
+  "reply.ran": "Тривало {time}",
   "reply.branch_from_here": "Відгалузити чат звідси",
   "reply.branching": "Відгалуження чату…",
   "reply.branch_failed": "Не вдалося відгалузити цей чат.",

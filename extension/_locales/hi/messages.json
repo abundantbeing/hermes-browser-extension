@@ -5135,6 +5135,10 @@
     "message": "चैट की शाखा बन रही है…",
     "description": "Runtime interface message reply.branching"
   },
+  "runtime_reply_ran": {
+    "message": "{time} लगे",
+    "description": "Runtime interface message reply.ran"
+  },
   "runtime_reply_thought": {
     "message": "विचार",
     "description": "Runtime interface message reply.thought"

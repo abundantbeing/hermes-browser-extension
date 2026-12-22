@@ -1693,6 +1693,7 @@ export default Object.freeze({
   "reply.thought": "Suy nghĩ",
   "reply.time_taken": "Thời gian đã dùng",
   "reply.time_so_far": "Thời gian đến giờ",
+  "reply.ran": "Mất {time}",
   "reply.branch_from_here": "Tách nhánh cuộc trò chuyện từ đây",
   "reply.branching": "Đang tách nhánh cuộc trò chuyện…",
   "reply.branch_failed": "Không thể tách nhánh cuộc trò chuyện này.",

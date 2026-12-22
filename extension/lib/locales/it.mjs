@@ -1693,6 +1693,7 @@ export default Object.freeze({
   "reply.thought": "Pensiero",
   "reply.time_taken": "Tempo impiegato",
   "reply.time_so_far": "Tempo finora",
+  "reply.ran": "Durata {time}",
   "reply.branch_from_here": "Dirama la chat da qui",
   "reply.branching": "Diramazione della chat…",
   "reply.branch_failed": "Impossibile diramare questa chat.",

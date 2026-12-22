@@ -5135,6 +5135,10 @@
     "message": "Forgrener chatten…",
     "description": "Runtime interface message reply.branching"
   },
+  "runtime_reply_ran": {
+    "message": "Brugte {time}",
+    "description": "Runtime interface message reply.ran"
+  },
   "runtime_reply_thought": {
     "message": "Tanke",
     "description": "Runtime interface message reply.thought"

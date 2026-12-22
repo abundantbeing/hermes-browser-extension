@@ -1693,6 +1693,7 @@ export default Object.freeze({
   "reply.thought": "Tanke",
   "reply.time_taken": "Tid brugt",
   "reply.time_so_far": "Tid indtil nu",
+  "reply.ran": "Brugte {time}",
   "reply.branch_from_here": "Forgren chatten herfra",
   "reply.branching": "Forgrener chatten…",
   "reply.branch_failed": "Kunne ikke forgrene denne chat.",

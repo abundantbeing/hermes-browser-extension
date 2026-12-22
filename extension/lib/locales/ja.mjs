@@ -1693,6 +1693,7 @@ export default Object.freeze({
   "reply.thought": "思考",
   "reply.time_taken": "かかった時間",
   "reply.time_so_far": "経過時間",
+  "reply.ran": "{time} かかりました",
   "reply.branch_from_here": "ここからチャットを分岐",
   "reply.branching": "チャットを分岐中…",
   "reply.branch_failed": "このチャットを分岐できませんでした。",

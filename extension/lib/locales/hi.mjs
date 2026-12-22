@@ -1693,6 +1693,7 @@ export default Object.freeze({
   "reply.thought": "विचार",
   "reply.time_taken": "लगा समय",
   "reply.time_so_far": "अब तक का समय",
+  "reply.ran": "{time} लगे",
   "reply.branch_from_here": "यहाँ से चैट की शाखा बनाएं",
   "reply.branching": "चैट की शाखा बन रही है…",
   "reply.branch_failed": "इस चैट की शाखा नहीं बन सकी।",

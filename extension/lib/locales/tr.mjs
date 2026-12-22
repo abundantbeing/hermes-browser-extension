@@ -1693,6 +1693,7 @@ export default Object.freeze({
   "reply.thought": "Düşünce",
   "reply.time_taken": "Geçen süre",
   "reply.time_so_far": "Şu ana kadar geçen süre",
+  "reply.ran": "{time} sürdü",
   "reply.branch_from_here": "Sohbeti buradan dallandır",
   "reply.branching": "Sohbet dallandırılıyor…",
   "reply.branch_failed": "Bu sohbet dallandırılamadı.",

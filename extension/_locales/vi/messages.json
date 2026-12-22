@@ -5135,6 +5135,10 @@
     "message": "Đang tách nhánh cuộc trò chuyện…",
     "description": "Runtime interface message reply.branching"
   },
+  "runtime_reply_ran": {
+    "message": "Mất {time}",
+    "description": "Runtime interface message reply.ran"
+  },
   "runtime_reply_thought": {
     "message": "Suy nghĩ",
     "description": "Runtime interface message reply.thought"
