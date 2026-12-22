@@ -15229,6 +15229,7 @@ function historyBotChatRows() {
       return {
         profileName: entry.profileName,
         agentName: botProfileDisplayName(entry),
+        model: entry.model ? friendlyModelName(entry.model) : '',
         sessionId,
         title: BOT_CHAT_TITLE,
         preview: entry.canonical?.preview || entry.preview || '',
