@@ -1123,10 +1123,6 @@
     "message": "Fastgør noter eller vælg elementer",
     "description": "Runtime interface message attach_menu.comment_hint"
   },
-  "runtime_attach_menu_page_tools": {
-    "message": "Side og værktøjer",
-    "description": "Runtime interface message attach_menu.page_tools"
-  },
   "runtime_attach_tools_chat_only_hint": {
     "message": "Hermes læser ikke dine faner eller denne side",
     "description": "Runtime interface message attach_tools.chat_only_hint"
@@ -8095,10 +8091,6 @@
     "message": "Billede",
     "description": "Runtime interface message ui.image"
   },
-  "runtime_ui_image_attached_from_clipboard": {
-    "message": "Billede vedhæftet fra udklipsholder",
-    "description": "Runtime interface message ui.image.attached.from.clipboard"
-  },
   "runtime_ui_image_pasted_into_hermes": {
     "message": "Billede indsat i Hermes",
     "description": "Runtime interface message ui.image.pasted.into.hermes"
@@ -8883,10 +8875,6 @@
     "message": "Indsæt en Gateway API-nøgle eller genopret forbindelse, når du er klar.",
     "description": "Runtime interface message ui.paste.a.gateway.api.key.or.reconnect.when.you.are.ready"
   },
-  "runtime_ui_paste_image": {
-    "message": "Indsæt billede",
-    "description": "Runtime interface message ui.paste.image"
-  },
   "runtime_ui_paste_this_into_the_hermes_api_server_environment_on_the_remote_machine": {
     "message": "Indsæt dette i Hermes API-server-miljøet på den eksterne maskine.",
     "description": "Runtime interface message ui.paste.this.into.the.hermes.api.server.environment.on.the.remote.machine"
@@ -9030,10 +9018,6 @@
   "runtime_ui_prompt_snippet": {
     "message": "▤ Prompt uddrag...",
     "description": "Runtime interface message ui.prompt.snippet"
-  },
-  "runtime_ui_prompt_snippets": {
-    "message": "Prompt-uddrag...",
-    "description": "Runtime interface message ui.prompt.snippets"
   },
   "runtime_ui_property": {
     "message": "Ejendom",
@@ -10290,10 +10274,6 @@
   "runtime_ui_upload": {
     "message": "Upload",
     "description": "Runtime interface message ui.upload"
-  },
-  "runtime_ui_url": {
-    "message": "URL...",
-    "description": "Runtime interface message ui.url"
   },
   "runtime_ui_url_0e2d9b07": {
     "message": "URL",

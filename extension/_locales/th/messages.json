@@ -1123,10 +1123,6 @@
     "message": "ปักหมุดโน้ตหรือเลือกองค์ประกอบ",
     "description": "Runtime interface message attach_menu.comment_hint"
   },
-  "runtime_attach_menu_page_tools": {
-    "message": "หน้าเว็บและเครื่องมือ",
-    "description": "Runtime interface message attach_menu.page_tools"
-  },
   "runtime_attach_tools_chat_only_hint": {
     "message": "Hermes จะไม่อ่านแท็บหรือหน้านี้ของคุณ",
     "description": "Runtime interface message attach_tools.chat_only_hint"
@@ -8095,10 +8091,6 @@
     "message": "รูปภาพ",
     "description": "Runtime interface message ui.image"
   },
-  "runtime_ui_image_attached_from_clipboard": {
-    "message": "รูปภาพที่แนบมาจากคลิปบอร์ด",
-    "description": "Runtime interface message ui.image.attached.from.clipboard"
-  },
   "runtime_ui_image_pasted_into_hermes": {
     "message": "วางรูปภาพใน Hermes แล้ว",
     "description": "Runtime interface message ui.image.pasted.into.hermes"
@@ -8883,10 +8875,6 @@
     "message": "วางคีย์ Gateway API หรือเชื่อมต่อใหม่เมื่อคุณพร้อม",
     "description": "Runtime interface message ui.paste.a.gateway.api.key.or.reconnect.when.you.are.ready"
   },
-  "runtime_ui_paste_image": {
-    "message": "วางภาพ",
-    "description": "Runtime interface message ui.paste.image"
-  },
   "runtime_ui_paste_this_into_the_hermes_api_server_environment_on_the_remote_machine": {
     "message": "วางสิ่งนี้ลงในสภาพแวดล้อม Hermes API-server บนเครื่องระยะไกล",
     "description": "Runtime interface message ui.paste.this.into.the.hermes.api.server.environment.on.the.remote.machine"
@@ -9030,10 +9018,6 @@
   "runtime_ui_prompt_snippet": {
     "message": "▤ ตัวอย่างข้อความแจ้ง...",
     "description": "Runtime interface message ui.prompt.snippet"
-  },
-  "runtime_ui_prompt_snippets": {
-    "message": "ตัวอย่างข้อความแจ้ง...",
-    "description": "Runtime interface message ui.prompt.snippets"
   },
   "runtime_ui_property": {
     "message": "คุณสมบัติ",
@@ -10290,10 +10274,6 @@
   "runtime_ui_upload": {
     "message": "อัปโหลด",
     "description": "Runtime interface message ui.upload"
-  },
-  "runtime_ui_url": {
-    "message": "URL...",
-    "description": "Runtime interface message ui.url"
   },
   "runtime_ui_url_0e2d9b07": {
     "message": "URL",

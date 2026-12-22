@@ -1123,10 +1123,6 @@
     "message": "메모를 고정하거나 요소 선택",
     "description": "Runtime interface message attach_menu.comment_hint"
   },
-  "runtime_attach_menu_page_tools": {
-    "message": "페이지 및 도구",
-    "description": "Runtime interface message attach_menu.page_tools"
-  },
   "runtime_attach_tools_chat_only_hint": {
     "message": "Hermes가 탭이나 이 페이지를 읽지 않습니다",
     "description": "Runtime interface message attach_tools.chat_only_hint"
@@ -8095,10 +8091,6 @@
     "message": "이미지",
     "description": "Runtime interface message ui.image"
   },
-  "runtime_ui_image_attached_from_clipboard": {
-    "message": "클립보드에서 이미지를 첨부했습니다",
-    "description": "Runtime interface message ui.image.attached.from.clipboard"
-  },
   "runtime_ui_image_pasted_into_hermes": {
     "message": "Hermes에 이미지를 붙여넣었습니다",
     "description": "Runtime interface message ui.image.pasted.into.hermes"
@@ -8883,10 +8875,6 @@
     "message": "Gateway API 키를 붙여넣거나 준비가 되면 다시 연결하세요.",
     "description": "Runtime interface message ui.paste.a.gateway.api.key.or.reconnect.when.you.are.ready"
   },
-  "runtime_ui_paste_image": {
-    "message": "이미지 붙여넣기",
-    "description": "Runtime interface message ui.paste.image"
-  },
   "runtime_ui_paste_this_into_the_hermes_api_server_environment_on_the_remote_machine": {
     "message": "이를 원격 시스템의 Hermes API 서버 환경에 붙여넣습니다.",
     "description": "Runtime interface message ui.paste.this.into.the.hermes.api.server.environment.on.the.remote.machine"
@@ -9030,10 +9018,6 @@
   "runtime_ui_prompt_snippet": {
     "message": "▤ 프롬프트 스니펫…",
     "description": "Runtime interface message ui.prompt.snippet"
-  },
-  "runtime_ui_prompt_snippets": {
-    "message": "프롬프트 스니펫...",
-    "description": "Runtime interface message ui.prompt.snippets"
   },
   "runtime_ui_property": {
     "message": "재산",
@@ -10290,10 +10274,6 @@
   "runtime_ui_upload": {
     "message": "업로드",
     "description": "Runtime interface message ui.upload"
-  },
-  "runtime_ui_url": {
-    "message": "URL...",
-    "description": "Runtime interface message ui.url"
   },
   "runtime_ui_url_0e2d9b07": {
     "message": "URL",

@@ -11053,27 +11053,6 @@ async function attachFolder(fileList) {
   });
 }
 
-async function pasteClipboardImage() {
-  if (!navigator.clipboard?.read) {
-    throw new Error('Use Ctrl+V inside the Ask Hermes box to paste images. This extension surface does not expose global clipboard image read.');
-  }
-  try {
-    const items = await navigator.clipboard.read();
-    for (const item of items) {
-      const type = item.types.find((candidate) => candidate.startsWith('image/'));
-      if (!type) continue;
-      const blob = await item.getType(type);
-      const file = new File([blob], `clipboard-${Date.now()}.png`, { type });
-      await attachFiles([file], { imagesOnly: true });
-      setStatus('ok', 'Image attached from clipboard', file.name);
-      return;
-    }
-    throw new Error('Clipboard does not contain an image.');
-  } catch (error) {
-    throw new Error(`${error?.message || String(error)} Try Ctrl+V in the message box; Hermes Browser Extension handles pasted image data directly from that paste event.`);
-  }
-}
-
 function imageFilesFromPasteEvent(event) {
   const data = event?.clipboardData;
   if (!data) return [];
@@ -11210,20 +11189,6 @@ async function handleComposerDrop(event) {
   await attachFiles(files);
   setStatus('ok', 'Files attached', `${files.length} file${files.length === 1 ? '' : 's'} added from drag/drop`);
   els.input.focus();
-}
-
-function attachUrl() {
-  const value = window.prompt('Attach URL');
-  if (!value) return;
-  let url = value.trim();
-  if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
-  addAttachment({
-    id: attachmentId('url', url),
-    kind: 'url',
-    label: url,
-    detail: url,
-    text: `URL attachment: ${url}`,
-  });
 }
 
 function imageAttachmentPromptLine(image, index) {
@@ -34828,14 +34793,6 @@ function bindEvents() {
   });
   els.attachMenu.addEventListener('click', async (event) => {
     const attachButton = event.target.closest('[data-attach]');
-    const snippetButton = event.target.closest('[data-snippet]');
-    if (snippetButton) {
-      const text = snippetButton.dataset.snippet || '';
-      els.input.value = els.input.value ? `${els.input.value}\n${text}` : text;
-      renderContextWindow();
-      els.input.focus();
-      return;
-    }
     if (!attachButton) return;
     const kind = attachButton.dataset.attach;
     try {
@@ -34858,8 +34815,6 @@ function bindEvents() {
       if (kind === 'files') els.fileInput.click();
       if (kind === 'folder') els.folderInput.click();
       if (kind === 'images') els.imageInput.click();
-      if (kind === 'paste-image') await pasteClipboardImage();
-      if (kind === 'url') attachUrl();
       if (kind === 'tab-screenshot') {
         const gate = effectiveContextGate(contextScope);
         if (attachments.filter((item) => item.browserTabScreenshot === true).length >= MAX_TURN_SCREENSHOTS) {

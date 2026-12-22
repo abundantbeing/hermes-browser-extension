@@ -494,7 +494,7 @@ html[dir="rtl"] .attach-chat-only[aria-checked="true"] .attach-switch i { transf
 /* New look: the page Hermes reads and the tab choice sit at the top of the +
    menu. Classic keeps them in the row above the chat box. */
 html[data-panel-style="classic"] :is(.attach-page-row, .attach-preview-slot, .attach-tabs-row, .attach-scope-view) { display: none; }
-html[data-panel-style="classic"] .attach-page-section:not(:has(.attach-comment-row:not([hidden]))) { display: none; }
+html[data-panel-style="classic"] .attach-page-section { display: none; }
 html[data-panel-style="new"] .status-stack-toggle,
 html[data-panel-style="new"] #composerStatusStack { display: none !important; }
 html[data-panel-style="new"] .attach-menu {
