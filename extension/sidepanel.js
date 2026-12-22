@@ -18801,6 +18801,7 @@ function applyAgentProfileSource(source, reason = '') {
   if (capabilities) capabilities.hidden = source?.kind !== 'socket';
   setAgentProfileFieldsReadOnly(source?.readOnly === true);
   refreshBotModeSheetDirtyState();
+  if (!source && document.getElementById('agentProfileTabSettings')?.getAttribute('aria-selected') !== 'true') switchBotModeSheetTab('settings');
 }
 
 async function loadBotSheetModelOptions(profileName = '') {
