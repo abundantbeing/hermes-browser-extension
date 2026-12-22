@@ -12376,10 +12376,14 @@ function renderContextWindow(userText = els.input?.value || '') {
       chip.label = translateUiText('Thread context off');
       chip.title = translateUiText('Page text is not shared. Enable Gmail thread context once in Settings.');
     }
+    const chipGate = effectiveContextGate(contextScope);
+    const chipBlocked = chipGate.allowed === false;
     const chipRow = contextChipRowState({
       pageTitle: currentContext.activeTab?.title || pc?.title || '',
-      chipLabel: withoutChipGlyph(translateUiText(chip.label)),
-      restricted: Boolean(pc && (pc.restricted || pc.skipped === true || pc.ok === false || pc.meta?.siteAdapter?.suppressed)),
+      chipLabel: chipBlocked
+        ? translateUiText(chipGate.reason === 'principal-unavailable' ? 'Verify this connection first' : 'Page context approval required')
+        : withoutChipGlyph(translateUiText(chip.label)),
+      restricted: chipBlocked || Boolean(pc && (pc.restricted || pc.skipped === true || pc.ok === false || pc.meta?.siteAdapter?.suppressed)),
     });
     els.contextChipLabel.textContent = chipRow.stats;
     els.contextChip?.classList.toggle('is-restricted', chipRow.restricted);
