@@ -5,7 +5,9 @@ import {
   activitySpriteFrames,
   normalizeActivityKind,
   normalizeActivityPack,
+  normalizeActivityStyle,
   packHasSprites,
+  resolveActivityDisplay,
 } from './activity-packs.mjs';
 import { classicThinkingFace } from './thinking-faces.mjs';
 
@@ -13,6 +15,14 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 
 export function activeActivityPack(doc = globalThis.document) {
   return normalizeActivityPack(doc?.documentElement?.dataset?.activityPack);
+}
+
+export function activeActivityStyle(doc = globalThis.document) {
+  return normalizeActivityStyle(doc?.documentElement?.dataset?.activityStyle);
+}
+
+export function activityIconsOn(doc = globalThis.document) {
+  return activeActivityStyle(doc) === 'packs';
 }
 
 function reducedMotion(doc) {
@@ -72,6 +82,7 @@ function applyLabel(node, label) {
 export function createActivityIcon(doc, { kind = 'thinking', pack = activeActivityPack(doc), size = 16, still = false, label = '', fixedPack = false } = {}) {
   const resolvedPack = normalizeActivityPack(pack);
   if (!packHasSprites(resolvedPack)) return null;
+  if (!fixedPack && !activityIconsOn(doc)) return null;
   const resolvedKind = normalizeActivityKind(kind);
   const node = doc.createElement('span');
   node.className = 'activity-icon';
@@ -124,6 +135,15 @@ export function applyActivityPackToRoot(root, pack) {
   return resolved;
 }
 
+export function applyActivityDisplayToRoot(root, display = {}) {
+  const resolved = resolveActivityDisplay(display);
+  if (root?.dataset) {
+    root.dataset.activityStyle = resolved.style;
+    root.dataset.activityPack = resolved.pack;
+  }
+  return resolved;
+}
+
 export function watchActivityVisibility(doc = globalThis.document) {
   const root = doc?.documentElement;
   if (!root) return () => {};
@@ -148,13 +168,16 @@ export function createSessionLoader(doc, { pack = activeActivityPack(doc), title
   let step = 0;
   const kinds = cycle.length ? cycle : SESSION_LOADER_CYCLE;
   const icon = createActivityIcon(doc, { kind: kinds[0], pack: resolvedPack, size: compact ? 40 : 56 });
-  if (icon) stage.append(icon);
-  else stage.dataset.faces = 'true';
-  const face = doc.createElement('span');
-  face.className = 'session-loader-face';
-  face.setAttribute('aria-hidden', 'true');
-  face.textContent = classicThinkingFace(0);
-  stage.append(face);
+  const face = icon ? null : doc.createElement('span');
+  if (icon) {
+    stage.append(icon);
+  } else {
+    stage.dataset.faces = 'true';
+    face.className = 'session-loader-face';
+    face.setAttribute('aria-hidden', 'true');
+    face.textContent = classicThinkingFace(0);
+    stage.append(face);
+  }
   const copy = doc.createElement('span');
   copy.className = 'session-loader-copy';
   const heading = doc.createElement('strong');
@@ -178,7 +201,7 @@ export function createSessionLoader(doc, { pack = activeActivityPack(doc), title
     step += 1;
     const kind = kinds[step % kinds.length];
     if (icon) setActivityIcon(icon, { kind });
-    face.textContent = classicThinkingFace(step);
+    if (face) face.textContent = classicThinkingFace(step);
     activity.textContent = t(activityKindLabelKey(kind));
     node.dataset.step = String(step);
   };

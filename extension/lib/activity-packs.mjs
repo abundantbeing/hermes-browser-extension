@@ -1,8 +1,12 @@
 import { ACTIVITY_PACK_SPRITES } from './activity-sprites.mjs';
 
 export const ACTIVITY_PACK_STORAGE_KEY = 'hermesBrowserActivityPack';
-export const ACTIVITY_PACKS = Object.freeze(['cobalt-matrix', 'signal-minimal', 'faces']);
+export const ACTIVITY_STYLE_STORAGE_KEY = 'hermesBrowserActivityStyle';
+export const ACTIVITY_PACKS = Object.freeze(['cobalt-matrix', 'signal-minimal']);
 export const DEFAULT_ACTIVITY_PACK = 'cobalt-matrix';
+export const ACTIVITY_STYLES = Object.freeze(['packs', 'kaomoji']);
+export const DEFAULT_ACTIVITY_STYLE = 'packs';
+const LEGACY_FACES_PACK = 'faces';
 
 export const ACTIVITY_KINDS = Object.freeze([
   'thinking', 'brainstorming', 'searching', 'browsing', 'writing', 'coding',
@@ -16,6 +20,16 @@ export const SESSION_LOADER_STEP_MS = 1350;
 
 export function normalizeActivityPack(value) {
   return ACTIVITY_PACKS.includes(value) ? value : DEFAULT_ACTIVITY_PACK;
+}
+
+export function normalizeActivityStyle(value) {
+  return ACTIVITY_STYLES.includes(value) ? value : DEFAULT_ACTIVITY_STYLE;
+}
+
+export function resolveActivityDisplay({ style, pack } = {}) {
+  if (ACTIVITY_STYLES.includes(style)) return { style, pack: normalizeActivityPack(pack) };
+  if (pack === LEGACY_FACES_PACK) return { style: 'kaomoji', pack: DEFAULT_ACTIVITY_PACK };
+  return { style: DEFAULT_ACTIVITY_STYLE, pack: normalizeActivityPack(pack) };
 }
 
 export function normalizeActivityKind(value) {
@@ -95,17 +109,31 @@ export function toolCallActivityKind(call = {}, state = 'running') {
   return classifyToolActivity(call.rawName || call.tool_name || call.name || '', call.preview || '');
 }
 
-export async function readActivityPack(storageArea) {
+export async function readActivityDisplay(storageArea) {
+  let saved = {};
   try {
-    const saved = await storageArea?.get?.(ACTIVITY_PACK_STORAGE_KEY);
-    return normalizeActivityPack(saved?.[ACTIVITY_PACK_STORAGE_KEY]);
+    saved = await storageArea?.get?.([ACTIVITY_STYLE_STORAGE_KEY, ACTIVITY_PACK_STORAGE_KEY]) || {};
   } catch {
-    return DEFAULT_ACTIVITY_PACK;
+    return { style: DEFAULT_ACTIVITY_STYLE, pack: DEFAULT_ACTIVITY_PACK };
   }
+  const storedStyle = saved[ACTIVITY_STYLE_STORAGE_KEY];
+  const storedPack = saved[ACTIVITY_PACK_STORAGE_KEY];
+  const display = resolveActivityDisplay({ style: storedStyle, pack: storedPack });
+  const migrate = storedPack === LEGACY_FACES_PACK
+    || (storedStyle !== undefined && storedStyle !== display.style)
+    || (storedStyle === undefined && storedPack !== undefined);
+  if (migrate) {
+    try {
+      await storageArea?.set?.({ [ACTIVITY_STYLE_STORAGE_KEY]: display.style, [ACTIVITY_PACK_STORAGE_KEY]: display.pack });
+    } catch {
+      return display;
+    }
+  }
+  return display;
 }
 
-export async function saveActivityPack(storageArea, pack) {
-  const next = normalizeActivityPack(pack);
-  await storageArea?.set?.({ [ACTIVITY_PACK_STORAGE_KEY]: next });
+export async function saveActivityDisplay(storageArea, display = {}) {
+  const next = resolveActivityDisplay(display);
+  await storageArea?.set?.({ [ACTIVITY_STYLE_STORAGE_KEY]: next.style, [ACTIVITY_PACK_STORAGE_KEY]: next.pack });
   return next;
 }
