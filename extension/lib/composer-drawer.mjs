@@ -4,6 +4,7 @@ const VIEW_ATTR = 'data-drawer-view';
 const PANEL_ATTR = 'data-drawer-panel';
 const ACTIVE_ATTR = 'data-drawer-active';
 const DEFAULT_TOP_GAP = 64;
+const MOTION_FALLBACK_MS = 600;
 
 export function drawerOffsets(hostRect, parentRect, parentBox) {
   const left = hostRect.left - (parentRect.left + parentBox.clientLeft);
@@ -99,10 +100,13 @@ export function createComposerDrawer({ drawer, host, hostFor = null, win = globa
       return;
     }
     drawer.setAttribute(STATE_ATTR, 'opening');
-    closeTimer = setTimeout(() => {
-      if (isOpen()) drawer.setAttribute(STATE_ATTR, 'open');
-      closeTimer = 0;
-    }, 260);
+    closeTimer = setTimeout(settleOpen, MOTION_FALLBACK_MS);
+  }
+
+  function settleOpen() {
+    clearTimeout(closeTimer);
+    closeTimer = 0;
+    if (isOpen() && drawer.getAttribute(STATE_ATTR) === 'opening') drawer.setAttribute(STATE_ATTR, 'open');
   }
 
   function closed() {
@@ -114,7 +118,18 @@ export function createComposerDrawer({ drawer, host, hostFor = null, win = globa
     drawer.inert = true;
     drawer.setAttribute(STATE_ATTR, 'closing');
     clearTimeout(closeTimer);
-    closeTimer = setTimeout(finishClose, 200);
+    closeTimer = setTimeout(finishClose, MOTION_FALLBACK_MS);
+  }
+
+  function onAnimationEnd(event) {
+    if (event.target !== drawer) return;
+    const state = drawer.getAttribute(STATE_ATTR);
+    if (state === 'closing') finishClose();
+    else if (state === 'opening') settleOpen();
+  }
+
+  function onTransitionEnd(event) {
+    if (event.target === drawer && event.propertyName === 'height') clearHeight();
   }
 
   function animateHeight() {
@@ -137,7 +152,7 @@ export function createComposerDrawer({ drawer, host, hostFor = null, win = globa
     drawer.style.height = `${to}px`;
     measuring = false;
     clearTimeout(heightTimer);
-    heightTimer = setTimeout(clearHeight, 220);
+    heightTimer = setTimeout(clearHeight, MOTION_FALLBACK_MS);
   }
 
   const observer = view?.MutationObserver ? new view.MutationObserver((records) => {
@@ -157,6 +172,8 @@ export function createComposerDrawer({ drawer, host, hostFor = null, win = globa
   }) : null;
   observer?.observe(drawer, { attributes: true, attributeFilter: ['hidden', VIEW_ATTR, ACTIVE_ATTR, 'class'], childList: true, subtree: true });
 
+  drawer.addEventListener('animationend', onAnimationEnd);
+  drawer.addEventListener('transitionend', onTransitionEnd);
   const onResize = () => { if (isOpen()) place(); };
   view?.addEventListener?.('resize', onResize);
   const resizeObserver = view?.ResizeObserver ? new view.ResizeObserver(onResize) : null;
@@ -229,6 +246,8 @@ export function createComposerDrawer({ drawer, host, hostFor = null, win = globa
       observer?.disconnect();
       resizeObserver?.disconnect();
       view?.removeEventListener?.('resize', onResize);
+      drawer.removeEventListener('animationend', onAnimationEnd);
+      drawer.removeEventListener('transitionend', onTransitionEnd);
       finishClose();
     },
   };
