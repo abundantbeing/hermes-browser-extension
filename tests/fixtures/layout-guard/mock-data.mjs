@@ -69,7 +69,7 @@ export const roster = {
   profiles: [
     profile('default', 'Hermes', nowS - 600, 'Your reminders for tomorrow are set.'),
     profile('scout', 'Scout', nowS - DAY, 'Found three venues near the station.'),
-    profile('ledger', 'Ledger', nowS - 4 * DAY, 'December invoices are reconciled.'),
+    { ...profile('ledger', 'Ledger', nowS - 4 * DAY, 'December invoices are reconciled.'), ui_meta: { 'hermes-bots': { shape: 'hexagon', color: 'hsl(30 68% 58%)', imageKind: 'shape' } } },
     profile('muse', 'Muse', nowS - 10 * DAY, 'Here are five names for the newsletter.'),
     profile('quill', LONG_AGENT_NAME, nowS - 12 * DAY, 'The long-form draft is ready for review.'),
   ],
