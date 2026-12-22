@@ -63,6 +63,7 @@ async function renderOptionsMenu(locale, target, model = { id: 'gpt-5.5' }) {
     setRoomMemberRuntimeOption: () => {},
     setModelRuntimeOption: () => {},
   }, document);
+  vm.runInContext(`${functionSource('modelEffortRowsHtml')}\nthis.modelEffortRowsHtml = modelEffortRowsHtml;`, context);
   context.renderModelRuntimeOptions();
   return { list, messages };
 }

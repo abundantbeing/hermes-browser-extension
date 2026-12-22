@@ -14,7 +14,7 @@ import {
 } from '../extension/lib/common.mjs';
 import { applyModelOptionPick, reasoningLevel } from '../extension/lib/session-runtime-pick.mjs';
 import { WS_METHODS, sessionRuntimeFromSnapshot } from '../extension/lib/gateway-ws.mjs';
-import { modelOptionsForModel, reasoningEffortMovesWithModel } from '../extension/lib/model-runtime-options.mjs';
+import { modelOptionsForModel, reasoningEffortForModel, reasoningEffortMovesWithModel } from '../extension/lib/model-runtime-options.mjs';
 
 const source = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
 function fn(name) {
@@ -29,6 +29,7 @@ function fn(name) {
 const atlas = Object.freeze({ id: 'atlas', provider: 'relay', persistentReasoning: true });
 const orbit = Object.freeze({ id: 'orbit', provider: 'relay' });
 const comet = Object.freeze({ id: 'comet', provider: 'relay' });
+const ledger = Object.freeze({ id: 'ledger', provider: 'relay', reasoningEfforts: ['none', 'low', 'medium', 'high'] });
 const persistentOptions = Object.freeze({ thinkingEnabled: true, reasoningEffort: 'persistent', fastMode: false, serviceTier: null });
 
 function authorityBackend(reasoning = 'persistent') {
@@ -45,7 +46,8 @@ function authorityBackend(reasoning = 'persistent') {
   return backend;
 }
 
-function harness({ model, authority = null, lock = null, dashboardWs = null } = {}) {
+function harness({ model, authority = null, lock = null, dashboardWs = null, effort = 'persistent' } = {}) {
+  const savedOptions = { ...persistentOptions, reasoningEffort: effort };
   const statuses = [];
   const apiCalls = [];
   const c = vm.createContext({
@@ -55,14 +57,14 @@ function harness({ model, authority = null, lock = null, dashboardWs = null } = 
       connectionTransport: 'rest',
       gatewayUrl: 'http://example.test',
       model: model.id,
-      reasoningEffort: 'persistent',
+      reasoningEffort: effort,
       thinkingEnabled: true,
       fastMode: false,
       sessionModelBindings: {},
-      sessionModelOptionBindings: { A: persistentOptions },
-      extensionPreferredModelOptions: persistentOptions,
+      sessionModelOptionBindings: { A: savedOptions },
+      extensionPreferredModelOptions: savedOptions,
     },
-    availableModels: [atlas, orbit, comet],
+    availableModels: [atlas, orbit, comet, ledger],
     availableSessions: [],
     DEFAULT_SETTINGS,
     modelSelectionVersion: 0,
@@ -99,7 +101,7 @@ function harness({ model, authority = null, lock = null, dashboardWs = null } = 
     currentModelProviderSlug: () => 'relay',
     currentModelRequestId: () => c.settings.model,
     currentEffectiveModelBinding: () => null,
-    currentSelectedModel: () => [atlas, orbit, comet].find((entry) => entry.id === c.settings.model) || null,
+    currentSelectedModel: () => [atlas, orbit, comet, ledger].find((entry) => entry.id === c.settings.model) || null,
     authoritySessionConnection: (sessionId) => (authority && sessionId === 'A' ? { wsSessionId: 'A', client: authority.client } : null),
     isRemoteWsMode: () => false,
     isUnsavedBrowserDraftSession: () => false,
@@ -302,4 +304,50 @@ test('a model switch the gateway leaves pending still moves a saved Persistent e
   c.applySelectedModel('orbit');
   await delay(20);
   assert.equal(dashboardWs.reasoning, 'ultra');
+});
+
+test('Max, then a model whose top level is High: the session authority gets High, the shown level', async () => {
+  const authority = authorityBackend('max');
+  const { c, statuses } = harness({ model: orbit, authority, effort: 'max' });
+  c.applySelectedModel('ledger');
+  await delay(20);
+  assert.deepEqual(authority.sent, ['reasoning:high', 'fast:normal']);
+  assert.equal(authority.reasoning, reasoningEffortForModel(c.settings.reasoningEffort, c.currentSelectedModel()));
+  assert.equal(c.settings.reasoningEffort, 'max');
+  assert.equal(statuses.at(-1).title, 'Hermes model options confirmed');
+});
+
+test('back on a model with Max, the session authority gets Max again', async () => {
+  const authority = authorityBackend('high');
+  const { c } = harness({ model: ledger, authority, effort: 'max' });
+  c.applySelectedModel('orbit');
+  await delay(20);
+  assert.equal(authority.reasoning, 'max');
+});
+
+test('Minimal, then a model without it: the dashboard socket gets the model floor and reads it back', async () => {
+  const dashboardWs = legacyDashboardWs('minimal');
+  const { c, statuses } = harness({ model: orbit, dashboardWs, effort: 'minimal' });
+  c.applySelectedModel('ledger');
+  await delay(20);
+  assert.deepEqual(dashboardWs.sent, [{ method: 'config.set', session_id: 'live-A', key: 'reasoning', value: 'low' }]);
+  assert.equal(dashboardWs.reasoning, reasoningEffortForModel('minimal', ledger));
+  assert.equal(statuses.at(-1).title, 'Hermes model options confirmed');
+});
+
+test('the REST model lock for a declared model asks for the level its picker shows', async () => {
+  const { c, apiCalls } = harness({ model: orbit, effort: 'ultra' });
+  c.settings.model = 'ledger';
+  await c.requestSessionModelLock(c.currentSelectedModel(), { sessionId: 'A' });
+  const body = JSON.parse(apiCalls.find((call) => call.url === '/api/sessions/A/model').init.body);
+  assert.equal(body.model_options.reasoning_effort, 'high');
+  assert.deepEqual(body.model_options.reasoning, { enabled: true, effort: reasoningEffortForModel('ultra', ledger) });
+});
+
+test('a switch between two models that both send the pick unchanged writes no options', async () => {
+  const authority = authorityBackend('high');
+  const { c } = harness({ model: orbit, authority, effort: 'high' });
+  c.applySelectedModel('ledger');
+  await delay(20);
+  assert.deepEqual(authority.sent, []);
 });

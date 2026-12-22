@@ -357,6 +357,27 @@ test('model options mark Persistent only where Hermes says the route offers it',
   assert.equal(byId['openrouter::openai/gpt-6.3-astra'].persistentReasoning, undefined);
 });
 
+test('model options carry the reasoning levels Hermes declares for a model, and none where it declares none', () => {
+  const models = modelsFromModelOptionsPayload({
+    providers: [
+      {
+        slug: 'local',
+        name: 'Local',
+        models: ['ledger-7b', 'quill-13b', 'muse-1'],
+        capabilities: {
+          'ledger-7b': { reasoning: true, reasoning_efforts: ['none', 'high', 'low', 'medium'] },
+          'quill-13b': { reasoning: true, reasoning_efforts: ['none'] },
+          'muse-1': { reasoning: true },
+        },
+      },
+    ],
+  });
+  const byId = Object.fromEntries(models.map((model) => [model.id, model]));
+  assert.deepEqual(byId['local::ledger-7b'].reasoningEfforts, ['low', 'medium', 'high']);
+  assert.equal(Object.hasOwn(byId['local::quill-13b'], 'reasoningEfforts'), false);
+  assert.equal(Object.hasOwn(byId['local::muse-1'], 'reasoningEfforts'), false);
+});
+
 test('gateway virtual model rows come only from the live OpenAI models endpoint', () => {
   const models = gatewayVirtualModelRows({
     data: [

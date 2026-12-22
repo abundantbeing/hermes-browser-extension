@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   MODEL_REASONING_EFFORTS,
+  clampReasoningEffort,
+  declaredReasoningEfforts,
   PERSISTENT_REASONING_EFFORT,
   REASONING_EFFORT_CHOICES,
   modelOffersPersistentReasoning,
@@ -105,4 +107,93 @@ test('one frozen list holds every effort, Persistent last', () => {
   assert.ok(Object.isFrozen(REASONING_EFFORT_CHOICES));
   assert.deepEqual(REASONING_EFFORT_CHOICES.map((option) => option.value), [...MODEL_REASONING_EFFORTS.map((option) => option.value), 'persistent']);
   assert.equal(reasoningEffortOptions({ persistentReasoning: true }), REASONING_EFFORT_CHOICES);
+});
+
+const values = (options) => options.map((option) => option.value);
+const ledger = Object.freeze({ id: 'ledger', reasoningEfforts: ['none', 'low', 'medium', 'high'] });
+const quill = Object.freeze({ id: 'quill', reasoningEfforts: ['low', 'high', 'max'] });
+const scout = Object.freeze({ id: 'scout', reasoningEfforts: ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'] });
+const astra = Object.freeze({ id: 'astra', persistentReasoning: true });
+
+test('declared levels are read in Hermes ladder order, without the Thinking-off value or unknown names', () => {
+  assert.deepEqual(declaredReasoningEfforts(['MAX', ' low ', 'none', 'xhigh', 'turbo', 'low', 'minimal']), ['minimal', 'low', 'xhigh', 'max']);
+  assert.deepEqual(declaredReasoningEfforts(undefined), []);
+  assert.deepEqual(declaredReasoningEfforts('low,high'), []);
+});
+
+test('a model that declares its levels offers exactly those, Minimal to Ultra order', () => {
+  assert.deepEqual(values(reasoningEffortOptions(ledger)), ['low', 'medium', 'high']);
+  assert.deepEqual(values(reasoningEffortOptions(quill)), ['low', 'high', 'max']);
+  assert.deepEqual(values(reasoningEffortOptions(scout)), ['minimal', 'low', 'medium', 'high', 'xhigh', 'max']);
+  assert.deepEqual(values(reasoningEffortOptions({ reasoningEfforts: ['max', 'minimal', 'medium'] })), ['minimal', 'medium', 'max']);
+});
+
+test('a model with no declared levels offers the full ladder, as the Hermes desktop picker does', () => {
+  assert.equal(reasoningEffortOptions({ id: 'muse' }), MODEL_REASONING_EFFORTS);
+  assert.equal(reasoningEffortOptions({ reasoningEfforts: [] }), MODEL_REASONING_EFFORTS);
+  assert.equal(reasoningEffortOptions({ reasoningEfforts: ['none'] }), MODEL_REASONING_EFFORTS);
+  assert.deepEqual(values(MODEL_REASONING_EFFORTS), ['minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra']);
+});
+
+test('Persistent stays on GPT 6.3 Astra alone, even when another model lists it', () => {
+  assert.deepEqual(values(reasoningEffortOptions(astra)), ['minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra', 'persistent']);
+  assert.deepEqual(values(reasoningEffortOptions({ reasoningEfforts: ['low', 'high', 'persistent'] })), ['low', 'high']);
+  assert.deepEqual(values(reasoningEffortOptions({ ...ledger, persistentReasoning: true, reasoningEfforts: ['low', 'high', 'persistent'] })), ['low', 'high', 'persistent']);
+});
+
+test('a level above the model\'s top drops to its highest one', () => {
+  assert.equal(reasoningEffortForModel('max', ledger), 'high');
+  assert.equal(reasoningEffortForModel('ultra', ledger), 'high');
+  assert.equal(reasoningEffortForModel('persistent', ledger), 'high');
+  assert.equal(reasoningEffortForModel('ultra', scout), 'max');
+  assert.equal(reasoningEffortForModel('persistent', {}), 'ultra');
+});
+
+test('a level below the model\'s floor rises to its lowest one', () => {
+  assert.equal(reasoningEffortForModel('minimal', ledger), 'low');
+  assert.equal(reasoningEffortForModel('minimal', quill), 'low');
+  assert.equal(reasoningEffortForModel('minimal', { reasoningEfforts: ['high', 'max'] }), 'high');
+});
+
+test('a level inside a gap takes the nearest weaker level, never a costlier one', () => {
+  assert.equal(reasoningEffortForModel('medium', quill), 'low');
+  assert.equal(reasoningEffortForModel('xhigh', quill), 'high');
+  assert.equal(clampReasoningEffort('xhigh', reasoningEffortOptions({ reasoningEfforts: ['low', 'medium', 'max'] })), 'medium');
+});
+
+test('a level the model has is sent as is', () => {
+  for (const level of ['low', 'medium', 'high']) assert.equal(reasoningEffortForModel(level, ledger), level);
+  assert.equal(reasoningEffortForModel('minimal', scout), 'minimal');
+  assert.equal(reasoningEffortForModel('ultra', {}), 'ultra');
+});
+
+test('the saved pick comes back on a model that has it, and the switch writes only when the sent level changes', () => {
+  const saved = { thinkingEnabled: true, reasoningEffort: 'max', fastMode: false, serviceTier: null };
+  assert.equal(modelOptionsForModel(saved, ledger).reasoningEffort, 'high');
+  assert.equal(saved.reasoningEffort, 'max');
+  assert.equal(modelOptionsForModel(saved, scout), saved);
+  assert.equal(reasoningEffortMovesWithModel('max', scout, ledger), true);
+  assert.equal(reasoningEffortMovesWithModel('max', ledger, scout), true);
+  assert.equal(reasoningEffortMovesWithModel('high', scout, ledger), false);
+  assert.equal(reasoningEffortMovesWithModel('max', ledger, { reasoningEfforts: ['low', 'high'] }), false);
+});
+
+test('the model list keeps the declared reasoning levels from the catalog row', async () => {
+  const { normalizeHermesModels } = await import('../extension/lib/common.mjs');
+  const [ledgerRow, museRow] = normalizeHermesModels({
+    data: [
+      { id: 'ledger-7b', provider: 'local', reasoningEfforts: ['low', 'medium', 'high'] },
+      { id: 'muse-1', provider: 'local', reasoningEfforts: 'low' },
+    ],
+  }, 'local::ledger-7b');
+  assert.deepEqual(ledgerRow.reasoningEfforts, ['low', 'medium', 'high']);
+  assert.equal(Object.hasOwn(museRow, 'reasoningEfforts'), false);
+});
+
+test('options built for a declared model send the level its picker shows', async () => {
+  const common = await import('../extension/lib/common.mjs');
+  const built = common.buildHermesModelOptions({ reasoningEffort: 'max', thinkingEnabled: true }, ledger);
+  assert.equal(built.reasoning_effort, 'high');
+  assert.deepEqual(built.reasoning, { enabled: true, effort: 'high' });
+  assert.equal(built.reasoning_effort, reasoningEffortForModel('max', ledger));
 });
