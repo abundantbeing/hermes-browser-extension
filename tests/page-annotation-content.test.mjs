@@ -15,7 +15,6 @@ import {
   createDocumentKey,
   createPageAnnotationController,
   normalizeAnnotationRect,
-  normalizeAnnotationViewport,
 } from '../extension/lib/page-annotation-content.mjs';
 
 test('content protocol names and schema version are exact', () => {
@@ -33,8 +32,10 @@ test('content protocol names and schema version are exact', () => {
     CARD_SUBMIT: 'HERMES_PAGE_COMMENT_CARD_SUBMIT',
     CARD_CANCEL: 'HERMES_PAGE_COMMENT_CARD_CANCEL',
     ABORT: 'HERMES_ABORT_PAGE_OVERLAYS',
+    PIN_EVENT: 'HERMES_PAGE_ANNOTATION_PIN_EVENT',
+    FOCUS: 'HERMES_PAGE_ANNOTATION_FOCUS',
   });
-  assert.deepEqual(PAGE_ANNOTATION_MODES, { ELEMENT: 'element', AREA: 'area' });
+  assert.deepEqual(PAGE_ANNOTATION_MODES, { ELEMENT: 'element', AREA: 'area', COMMENT: 'comment', PICK: 'pick' });
   assert.equal(PAGE_ANNOTATION_SCHEMA_VERSION, 1);
   assert.equal(PAGE_ANNOTATION_CONTENT_API.PAGE_ANNOTATION_SCHEMA_VERSION, 1);
 });
@@ -91,7 +92,7 @@ test('compactAnnotationSnapshot clips text, html, and css', () => {
     tag: 'div',
     selector: 'div',
     text: 'x'.repeat(120),
-    html: '<div>' + 'y'.repeat(700) + '</div>',
+    html: `<div>${'y'.repeat(700)}</div>`,
     css: { color: 'red', display: 'none' },
   });
   assert.equal(compact.text.length, 80);
@@ -107,23 +108,25 @@ test('createDocumentKey is stable across duplicate controller init', () => {
   assert.ok(first);
 });
 
-test('controller start emits picking and a click emits one element result', () => {
+test('controller start emits picking and a pick-mode click emits one element pin', () => {
   const { document, Event } = parseHTML('<!doctype html><html><body><main><button id="save">Save</button></main></body></html>');
   const sent = [];
   const controller = createPageAnnotationController({
     document,
     sendMessage: (message) => sent.push(message),
+    isTrustedEvent: () => true,
   });
-  const started = controller.start({ sessionId: 's1', mode: PAGE_ANNOTATION_MODES.ELEMENT });
+  const started = controller.start({ sessionId: 's1', mode: PAGE_ANNOTATION_MODES.PICK });
   assert.equal(started.ok, true);
   assert.equal(sent[0].type, PAGE_ANNOTATION_MESSAGES.PICKING);
   const button = document.getElementById('save');
-  button.dispatchEvent(new Event('click', { bubbles: true }));
-  const result = sent.find((message) => message.type === PAGE_ANNOTATION_MESSAGES.RESULT);
+  for (const type of ['pointerdown', 'pointerup']) button.dispatchEvent(new Event(type, { bubbles: true }));
+  const result = sent.find((message) => message.type === PAGE_ANNOTATION_MESSAGES.PIN_EVENT);
   assert.ok(result);
-  assert.equal(result.kind, 'element');
+  assert.equal(result.event, 'attach');
+  assert.equal(result.pin.kind, 'element');
   assert.equal(result.sessionId, 's1');
-  assert.ok(result.identity?.selector);
+  assert.equal(result.pin.target.selector, 'button#save');
   controller.destroy();
 });
 
@@ -175,6 +178,21 @@ test('page comment card queues, sends, and cancels without leaving a host', () =
   document.querySelector('[data-comment-cancel]').onclick();
   assert.equal(events.at(-1)[0], 'cancel');
   assert.equal(document.querySelector('[data-hermes-page-comment-card]'), null);
+});
+
+test('page comment card shows its texts in the chosen language', () => {
+  const { document } = parseHTML('<!doctype html><html><body></body></html>');
+  const seen = [];
+  const host = PAGE_ANNOTATION_CONTENT_API.mountPageCommentCard(document, {
+    label: 'button#save',
+    translate: (text) => { seen.push(text); return `[${text}]`; },
+  });
+  assert.equal(host.querySelector('[data-comment-send]').textContent, '[Send now]');
+  assert.equal(host.querySelector('[data-comment-label]').textContent, 'button#save');
+  const bridge = readFileSync(new URL('../extension/lib/i18n-content.js', import.meta.url), 'utf8');
+  const english = JSON.parse(bridge.match(/const catalogs = Object\.freeze\((\{.*\})\);/)[1]).en;
+  assert.equal(seen.length, 5);
+  for (const text of seen) assert.ok(Object.hasOwn(english, text), `${text} reaches the page`);
 });
 
 test('page comment card follows the active appearance theme', () => {

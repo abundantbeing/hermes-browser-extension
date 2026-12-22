@@ -1,5 +1,42 @@
 import { controllerProfilePath } from './lib/controller-protocol.mjs';
 import {
+  NEW_LOOK_INTRO_STORAGE_KEY,
+  PANEL_STYLE_STORAGE_KEY,
+  applyPanelStyle,
+  keepFocusInDialog,
+  newLookIntroDecision,
+  normalizePanelStyle,
+  readPanelStyleHint,
+  readPanelStylePreferences,
+  savePanelStyle,
+  writePanelStyleHint,
+} from './lib/panel-style.mjs';
+import { holdFocusInside } from './lib/dialog-focus.mjs';
+import { createWingFlap } from './lib/wing-dust.mjs';
+import {
+  agentSettingTab,
+  applyProfileModel,
+  profileModelChange,
+  runProfileManage,
+} from './lib/agent-profile-editor.mjs';
+import { createModelPicker } from './lib/agent-model-picker.mjs';
+import { agentSettingName, agentSourceNote, createAgentProfileSections } from './lib/agent-profile-sections.mjs';
+import { createSocketAgentSource, openCompanionAgentSource } from './lib/agent-profile-source.mjs';
+import { createModalLayer, createPopoverLayer, makeOutsideInert } from './lib/modal-layer.mjs';
+import {
+  AGENT_PICK_STORAGE_KEY,
+  agentMenuGroups,
+  agentPickRecord,
+  agentRowsFromRoster,
+  canReadRemoteRoster,
+  readAgentPick,
+  shouldFetchRemoteRoster,
+} from './lib/agent-menu.mjs';
+import { chatOnlyToggleState, renderChatOnlyToggle } from './lib/chat-only-toggle.mjs';
+import { attachPageRowState, attachTabsRowState, contextChipRowState, pageContextUnreadable, placeContextControls } from './lib/attach-page-controls.mjs';
+import { createComposerDrawer } from './lib/composer-drawer.mjs';
+import { attachmentPreviewSrc, fitWholeItems, focusAfterRemoval, fitTwoRows, galleryStep, heldLast, imageGallery, planRows, renderAttachmentPill, revealItem, updateOverflowBadges } from './lib/composer-float-row.mjs';
+import {
   INLINE_ASSIST_AUTO_REPLACE_STORAGE_KEY,
   INLINE_ASSIST_HIDDEN_SITES_STORAGE_KEY,
   inlineAssistSiteEntries,
@@ -122,7 +159,6 @@ import {
   isSessionBindingValid,
   withSessionBindingIdentity,
   agentDiscoveryAppliesToMode,
-  agentDiscoveryModeNote,
   interceptChatLinkClick,
   sessionOwnedByAnotherApp,
 } from './lib/common.mjs';
@@ -186,19 +222,12 @@ import {
   fetchGatewayProfileAvatar,
 } from './lib/desktop-roster.mjs';
 import { createBackgroundLoopbackFetch } from './lib/loopback-cors.mjs';
-import {
-  fetchPetGallery,
-  petFrameIcon,
-  readAllPetAvatars,
-  readPetAvatar,
-  writePetAvatar,
-} from './lib/pet-avatar.mjs';
-import {
-  createPetStripCache,
-  loadPetIdleStrip,
-  petAnimationAllowed,
-  petStripCssVars,
-} from './lib/pet-animation.mjs';
+import { PET_FACE_CLASS } from './lib/pet-stage.mjs';
+import { PET_STORE_KEY } from './lib/pet-store.mjs';
+import { createPetPicker } from './lib/pet-picker.mjs';
+import { petMotionPreview } from './lib/pet-sample.mjs';
+import { createPets, petAgentKey } from './lib/pets.mjs';
+import { CLASSIC_FACE_SHAPES, FACE_BODIES, chosenFaceShape, faceMeta, faceOptions, faceSeed } from './lib/agent-face.mjs';
 import { blobatar as blobatarSvg } from './lib/vendor/blobatar-2.0.0.js';
 import { renderMarkdownSafe, renderResponseSafe, sanitizeHtml } from './lib/sanitizer.mjs';
 import { containsAdaptiveBlocks, dispatchAdaptiveAction, readAdaptiveAction } from './lib/adaptive-ui.mjs';
@@ -212,6 +241,7 @@ import {
   lockAssistantResponseStyles,
   preserveAssistantResponseStyles,
   resolveMessageResponseStyle,
+  contextReceiptShown,
   responsePresentationFromSettings,
   responseStyleInstructions,
   responseStyleTurnContract,
@@ -221,6 +251,7 @@ import {
 import { createOnboardingFlow } from './lib/onboarding-flow.mjs';
 import { approvalFrameUrl, createApprovalFrame, pairingStartBody } from './lib/pairing-approval.mjs';
 import { handleRadioCardKeydown, syncPresentationCards } from './lib/presentation-previews.mjs';
+import { replaceRadioGroupHtml, themeSwatchHtml } from './lib/theme-swatches.mjs';
 import { isClarifyToolEvent, isPromptEventName, isPromptRequestEvent, isRunStatusTerminal } from './lib/gateway-prompts.mjs';
 import { createPromptCard } from './lib/prompt-card.mjs';
 import { createPendingControlsPoller, createPromptController } from './lib/prompt-controller.mjs';
@@ -243,13 +274,13 @@ import {
   assertAssistModelSelectionAcknowledged,
   assistChatTurnOverride,
   assistModelFallbackNotice,
+  assistModelFromCatalog,
   assistModelRoutingSupported,
   buildAssistModelRouteRequest,
   resolveAssistModelBindingFromCatalog,
 } from './lib/assist-model-contract.mjs';
 import { serializeBrowserTurnEnvelope } from './lib/browser-context-protocol.mjs';
 import {
-  PASTE_ARTIFACT_MAX_ATTACHMENTS,
   PASTE_ARTIFACT_MAX_CHARS,
   buildPasteArtifact,
   classifyPastedText,
@@ -262,7 +293,6 @@ import {
   APPEARANCE_THEMES,
   normalizeAppearanceTheme,
   normalizeColorMode,
-  themePreviewForMode,
 } from './lib/appearance-themes.mjs';
 import {
   ZOOM_PRESETS,
@@ -278,7 +308,9 @@ import {
 } from './lib/appearance-preferences.mjs';
 import { mountBrandedSelect } from './lib/branded-select.mjs';
 import { OVERLAY_SCROLLBAR_CSS, installOverlayScrollbars } from './lib/overlay-scrollbar.mjs';
-import { createEffortControl } from './lib/effort-control.mjs';
+import { EFFORT_PRESENTATION_STORAGE_KEY, EFFORT_STYLE_STORAGE_KEY, createEffortControl, effortPickerChoice, effortPickerPreferences, syncEffortCards } from './lib/effort-control.mjs';
+import { mountEffortPickerPreviews } from './lib/effort-picker-preview.mjs';
+import { modelOptionsForModel, reasoningEffortForModel, reasoningEffortMovesWithModel, reasoningEffortOptions } from './lib/model-runtime-options.mjs';
 import { probeSignatureFonts } from './lib/font-availability.mjs';
 import { refreshHermesContextRegistry } from './lib/hermes-context-sync.mjs';
 import { GATEWAY_MODEL_CONTEXT_STORAGE_KEY, gatewayModelContext } from './lib/gateway-model-context.mjs';
@@ -308,6 +340,7 @@ import { formatTokenCount } from './lib/session-context-telemetry.mjs';
 import {
   SESSION_CONTEXT_STORAGE_KEY,
   emptySessionContextStore,
+  forgetContextWindow,
   markContextBreakdownStale,
   pruneSessionContextStore,
   recordContextBreakdown,
@@ -317,35 +350,73 @@ import {
   sessionContextEntry,
 } from './lib/session-context-store.mjs';
 import { buildContextUsageView, resolveContextOccupancy } from './lib/context-usage-view.mjs';
+import { createContextReadings } from './lib/context-readings.mjs';
 import { liveStateBadge, mergeLiveSignals } from './lib/session-live-state.mjs';
 import { createProjectsController } from './lib/projects-controller.mjs';
 import { renderProjectsPanel } from './lib/projects-panel.mjs';
-import { SESSION_MENU_TABS, SESSION_MENU_TAB_KEY, normalizeSessionMenuTab } from './lib/projects-view.mjs';
-import { friendlyModelName } from './lib/model-friendly-name.mjs';
-import { classicThinkingFace, createToolCallGroup, updateToolCallGroup, groupToolHistoryMessages, mergeToolCallActivity, setToolCallGroupTime } from './lib/tool-call-group.mjs';
+import { createHistorySheet } from './lib/history-sheet.mjs';
+import {
+  SESSION_MARKS_STORAGE_KEY,
+  changeSessionFlags,
+  createApiSessionRoute,
+  createDashboardSessionRoute,
+  createSocketSessionRoute,
+  createTabSessionRoute,
+  sessionExportFilename,
+  sessionExportPayload,
+  sessionFailureKey,
+  sessionPath,
+} from './lib/session-options.mjs';
+import { createSessionOptions } from './lib/session-options-controller.mjs';
+import { readSessionTranscriptViaSocket } from './lib/session-transcript-export.mjs';
+import { createNewGroupDialog } from './lib/new-group-dialog.mjs';
+import { paintAgentPresence } from './lib/agent-presence.mjs';
+import { ATTACHMENT_PIXEL_ICONS, commandPixelIcon, installPixelIconTips, pixelUiIcon, setPixelIconButton, setPixelIconLabel } from './lib/pixel-icon-button.mjs';
+import { chatContextFor, renderChatContextHeader } from './lib/chat-context-header.mjs';
+import { applyGroupTrigger, groupTriggerFor, groupTriggerSignature, groupTriggerText } from './lib/group-trigger.mjs';
+import { gatewayLabel } from './lib/agent-menu.mjs';
+import { SESSION_MENU_TABS, SESSION_MENU_TAB_KEY, formatLastActive, normalizeSessionMenuTab } from './lib/projects-view.mjs';
+import { friendlyModelName, shownModelName } from './lib/model-friendly-name.mjs';
+import { modelLogoElement } from './lib/model-logos.mjs';
+import { FAVORITE_MODELS_STORAGE_KEY, loadFavoriteModels, modelMenuSections, moveModelMenuCursor, normalizeFavoriteModels, renderModelMenuSections, saveFavoriteModels, toggleFavoriteModel } from './lib/model-menu-list.mjs';
+import { classicThinkingFace, createToolCallGroup, refreshToolCallActivities, updateToolCallGroup, groupToolHistoryMessages, mergeToolCallActivity, refreshToolCallDurations, setToolCallGroupTime } from './lib/tool-call-group.mjs';
+import { messageReasoningBox, renderReasoningBox, renderReplyAgentHeader, replyAgentIdentity } from './lib/reply-activity.mjs';
+import { resolveReplyModel, resolveRoomReplyModel, roomReplyDuration, setReplyHeadModel, setReplyHeadTime, startReplyHeadClock } from './lib/reply-header.mjs';
+import { branchChatFromReply, canBranchFromReply } from './lib/message-branch.mjs';
 import { emptyTurnReasoning, formatTurnDuration, liveTurnStartedAt, reduceTurnReasoning, replyTextAfterCommentary, storedTurnSummaries, turnReasoningFromRestEvent } from './lib/turn-activity.mjs';
 import { parkUnusedSteer, pendingSteerFromRestEvent, takeParkedSteer } from './lib/rest-pending-steer.mjs';
+import { STEER_PHASE, nextSteerPhase } from './lib/steer-delivery.mjs';
 import { bindDashboardReasoning, ensureSessionShowsReasoning } from './lib/turn-reasoning-socket.mjs';
 import { discoverLiveSessions, readIdleRowSubagents, readLiveAttachSnapshot, rosterAfterFailure, rosterStopTarget, sessionIsLiveFromStatus, shouldAttachLiveSession, sessionToolDisplayMessages, sessionLiveRoster } from './lib/live-session-attach.mjs';
 import { appendUserImageAttachments, extractHistoryMediaAttachments, normalizeUserImageAttachments, preserveUserImageAttachments, rawGeneratedImageCandidatesFromResult, resolveImageSource, resolvedGeneratedImageSources, resolvedGeneratedImageSourcesFromMessages } from './lib/image-render.mjs';
 import { createRestFollowState, messageCountFromSessionPayload, restFollowDue, restFollowStep } from './lib/session-follow.mjs';
 import { collectSessionPages, DASHBOARD_SESSION_MAX_PAGES, DASHBOARD_SESSION_PAGE_LIMIT } from './lib/session-paging.mjs';
 import { CORS_ORIGINS_SETTING, materializeSessionRoute, restSessionCreateSource, sessionRouteError, sessionRouteOriginRefusal } from './lib/session-materialization.mjs';
-import { createUserFileAttachment, createPageContextAttachment, appendUserFileAttachments, stageUserFiles, attachmentFileContext, attachmentSourceKey, rememberUserFileAttachments, restoreUserFileAttachments, openUserFileAttachment, downloadUserFileAttachment } from './lib/user-file-attachments.mjs';
+import { createUserFileAttachment, blobDataUrl, dataUrlBlob, saveDraftImage, readDraftImage, forgetDraftImage, sweepDraftImages, createPageContextAttachment, appendUserFileAttachments, stageUserFiles, attachmentFileContext, attachmentSourceKey, rememberUserFileAttachments, restoreUserFileAttachments, readUserFileAttachment, downloadUserFileAttachment } from './lib/user-file-attachments.mjs';
+import { ATTACHMENT_HOLD_REASONS, ATTACHMENT_ROUTES, HERMES_FILE_MAX_BYTES, attachmentKindForFile, imageTypeFromBytes, imageUploadName, inlineImages, planAttachments } from './lib/attachment-limits.mjs';
+import { attachmentThumbnail } from './lib/attachment-thumbnail.mjs';
 import { mediaDisplayName, mediaSourcePlan, probeArtifactFileSource, resolveArtifactDownloadSource, resolveArtifactFileSource } from './lib/media-source.mjs';
 import { createGatewayMediaReader } from './lib/media-data-cache.mjs';
 import { isFinishedImageStatus, pickImageGenerationCard, planImageReveals } from './lib/image-reveal-plan.mjs';
 import { classifyMediaKind, resolveMediaFetchPlan } from './lib/media-persistence.mjs';
-import { artifactActionPlan, artifactFailureNotice } from './lib/artifact-actions.mjs';
+import { artifactActionPlan, artifactFailureNotice, artifactPreviewMode } from './lib/artifact-actions.mjs';
 import { revealArtifactOnComputer } from './lib/artifact-folder.mjs';
 import { captureBotTabScreenshot, collectBotPageContext, queryPanelActiveTab } from './lib/bot-browser-capture.mjs';
-import { MAX_TURN_SCREENSHOTS } from './lib/screenshot-limits.mjs';
 import { settleGroupComposer } from './lib/group-composer-settle.mjs';
 import { describeGroupContextOutcome, groupBrowserContextAllowed, prepareBotBrowserTurn } from './lib/bot-browser-turn.mjs';
 import { hydrateArtifactCards, setArtifactCardBusy, setArtifactCardNote } from './lib/artifact-card.mjs';
+import { currentTurnRows, fetchRemoteVideoObjectUrl, finishedVideosByReply, isVideoGenerationTool, videoAspectClass, videoFileName, videoGenerationOutcome, videoReferencesInText, sameVideoSource } from './lib/video-generation.mjs';
+import { createFilePreview, splitViewBounds } from './lib/file-preview.mjs';
 import { pickSidecarArt, sidecarArtCssValue } from './lib/sidecar-art.mjs';
 import { createBackgroundArtRotation, isFirstRunStorage } from './lib/background-art.mjs';
+import { createBackdropUploadStore, indexedDbBackdropBackend, readBackdropChoices } from './lib/backdrop.mjs';
+import { createBackdropController } from './lib/backdrop-panel.mjs';
+import { createActivityPackPicker } from './lib/activity-pack-settings.mjs';
+import { mountSelectCards } from './lib/select-cards.mjs';
+import { activeActivityPack, createActivityIcon, createCompactLoader, createSessionLoader, handOffFromLoader, holdLoaderReveal, watchActivityVisibility } from './lib/activity-icon.mjs';
+import { thinkingPhraseKey } from './lib/thinking-phrases.mjs';
 import { createStartupScreen } from './lib/startup-screen.mjs';
+import { applyStartupComposerLock, startupComposerLocked } from './lib/startup-composer-lock.mjs';
 import {
   activeSubagentView,
   applySubagentEvent,
@@ -389,6 +460,10 @@ import {
   sessionRuntimeFromSnapshot,
   WS_EVENTS,
   WS_METHODS,
+  gatewayRefusalText,
+  isGatewayRefusal,
+  sendUpload,
+  useExplicitAttachments,
 } from './lib/gateway-ws.mjs';
 import { createDashboardStreamWatchdog, dashboardWatchdogTimeoutAction, isDashboardIdleTimeout, matchesDashboardSessionEvent, shouldReattachDashboardStream } from './lib/dashboard-stream-watchdog.mjs';
 import { clearComposerDraft, loadComposerDraft, persistComposerDraft } from './lib/composer-draft.mjs';
@@ -401,13 +476,11 @@ import {
   botModeRouteKey,
   botProfileRowsToHermesProfiles,
   canSwitchBotProfile,
-  cronRelativeTime,
   groupProjectionMessagesForDisplay,
   groupThreadMenuEntries,
   groupThreadsFromProjection,
   mergeGroupChatLists,
   normalizeCronJobRows,
-  relativeTimeFromTs,
   shouldUseBotDashboardTransport,
   splitBotRosterRows,
   } from './lib/bot-mode.mjs';
@@ -438,6 +511,7 @@ import {
 } from './lib/bot-group-runtime.mjs';
 import { createHostedGroupRuntime, createHostedRoomBindings, probeHostedGroups } from './lib/hosted-group-room.mjs';
 import {
+  cloudWebappLocator,
   dashboardTrustPrompt,
   findDashboardTab,
   isTrustedDashboardOrigin,
@@ -445,6 +519,7 @@ import {
   originOf,
   renameFailureDetail,
   renameSessionViaTab,
+  runSessionRequestViaTab,
   sessionMutationFence,
   summarizeRenameFailures,
   ticketFailureHelp,
@@ -482,6 +557,7 @@ import { companionContextSummary, companionUploadPlan, readCompanionActions, rea
 import { stageImageViaSessionSocket } from './lib/session-socket-image.mjs';
 import { DASHBOARD_ROUTE_CAPABILITIES, dashboardRouteRecordFields, probeDashboardRoutes, readDashboardModelInfo, uploadImageViaDashboard } from './lib/dashboard-routes.mjs';
 import {
+  applyCompactControl,
   capabilitySummaryText,
   compactControlState,
   compactResultMessage,
@@ -630,10 +706,18 @@ import {
 import {
   PAGE_ANNOTATION_MESSAGES,
   PAGE_ANNOTATION_MODES,
+  PAGE_COMMENT_ICON_PATHS,
+  PAGE_COMMENT_MODES,
 } from './lib/page-annotation-content.mjs';
 import {
   addPageAnnotation,
+  applyPageCommentPinEvent,
   buildPageAnnotationComposerBundle,
+  clearPageAnnotationStack,
+  markPageAnnotationsSent,
+  normalizePageCommentPinEvent,
+  pageAnnotationSyncPins,
+  pendingPageAnnotations,
   compactPageAnnotationIdentity,
   emptyPageAnnotationStack,
   formatPageCommentTargetLabel,
@@ -721,6 +805,7 @@ import {
 } from './lib/run-control-lifecycle.mjs';
 import {
   PANEL_RESIDENCY_MODES,
+  buildSidePanelPath,
   normalizePanelResidencyMode,
   parseSidePanelParams,
 } from './lib/panel-residency.mjs';
@@ -858,6 +943,7 @@ import {
   transcriptViewKey,
 } from './lib/scroll-latest.mjs';
 import { highlightMentions, insertMention } from './lib/room-mentions.mjs';
+import { buildRoomAgentMenu, placeRoomAgentMenu, roomAgentModelState, roomMemberModelText } from './lib/room-agent-menu.mjs';
 import {
   truncateSubmitParams,
   resolveRowIdByDisplayText,
@@ -870,7 +956,7 @@ import {
 } from './lib/message-rewind.mjs';
 import { rewindSessionToMessage, usesAuthorityRewind } from './lib/session-rewind.mjs';
 import { botChatDeliveryFrame, botChatRefusalState, isPendingBotChatDelivery, movedAsideBotChat, movedBotChatSessionId } from './lib/bot-chat-delivery.mjs';
-import { applyModelOptionPick, switchSessionModel } from './lib/session-runtime-pick.mjs';
+import { applyModelOptionPick, reasoningLevel, switchSessionModel } from './lib/session-runtime-pick.mjs';
 import { INLINE_SITE_CONTEXT_STORAGE_KEY, explicitSiteCaptureAction, inlineSiteForHost, inlineSiteFromInput, inlineSiteLabel, isGmailThreadUrl, normalizeInlineSiteContextPreferences } from './lib/site-adapters.mjs';
 import { SURFACE_KINDS } from './lib/surface-protocol.mjs';
 import { resolveBrowserApi } from './lib/browser-api.mjs';
@@ -1108,6 +1194,8 @@ const yoloModePanel = createYoloModePanel({
   translate: (key) => t(key),
 });
 subscribeLocale(() => yoloModePanel?.render());
+subscribeLocale(() => renderHistorySheetIfOpen());
+subscribeLocale(() => renderPageCommentTrayInNewLanguage());
 const dashboardFetch = createBackgroundLoopbackFetch({
   sendMessage: (message) => browserApi.runtime.sendMessage(message),
   fetchFn: globalThis.fetch?.bind(globalThis),
@@ -1124,10 +1212,20 @@ const INLINE_DRAFT_STORAGE_KEY = 'hermesBrowserInlineDraftRequest';
 const INLINE_SESSION_STATE_KEY = 'hermesBrowserInlineSessionState';
 const CONTEXT_MENU_STORAGE_KEY = 'hermesBrowserContextMenuRequest';
 const OPEN_SESSION_STORAGE_KEY = 'hermesBrowserOpenSessionRequest';
+const COMPOSER_POPOVER_GAP = 8;
 const TASK_STACKS_STORAGE_KEY = 'hermesBrowserTaskStacks';
 // Durable per-room display-only transcript rows (member pass/failure and
 // model change/reset notices) so they survive a room close/reopen.
 const ROOM_EVENTS_STORAGE_KEY = 'hermesBrowserRoomEvents';
+
+let attachDrawer = null;
+let pageCommentDrawer = null;
+let currentPanelStyle = applyPanelStyle(document.documentElement, readPanelStyleHint());
+const agentMenuRemoteRosters = new Map();
+let agentMenuSelection = null;
+let agentMenuSearchTimer = 0;
+let agentMenuTriggerSignature = '';
+let historySheetOpener = null;
 
 const els = {
   shell: $('.shell'),
@@ -1155,6 +1253,7 @@ const els = {
   firstPromptChip: $('#firstPromptChip'),
   responseStyleChoices: $('#responseStyleChoices'),
   messageLayoutChoices: $('#messageLayoutChoices'),
+  contextReceiptChoices: $('#contextReceiptChoices'),
   rerunOnboardingButton: $('#rerunOnboardingButton'),
   sessionMenuButton: $('#sessionMenuButton'),
   currentSessionName: $('#currentSessionName'),
@@ -1173,7 +1272,6 @@ const els = {
   createSessionButton: $('#createSessionButton'),
   refreshSessionsButton: $('#refreshSessionsButton'),
   sessionRefreshIcon: $('#sessionRefreshIcon'),
-  refreshSessionsLabel: $('#refreshSessionsLabel'),
   messages: $('#messages'),
   taskStack: $('#taskStack'),
   taskStackToggle: $('#taskStackToggle'),
@@ -1191,6 +1289,7 @@ const els = {
   contextChip: $('#contextChip'),
   statusStackToggle: $('#statusStackToggle'),
   contextChipLabel: $('#contextChipLabel'),
+  contextChipTitle: $('#contextChipTitle'),
   contextPreview: $('#contextPreview'),
   explicitSiteCaptureWrap: $('#explicitSiteCaptureWrap'),
   explicitSiteCaptureButton: $('#explicitSiteCaptureButton'),
@@ -1250,6 +1349,7 @@ const els = {
   pageCommentTray: $('#pageCommentTray'),
   pageCommentTrayList: $('#pageCommentTrayList'),
   pageCommentTraySend: $('#pageCommentTraySend'),
+  pageCommentTrayClear: $('#pageCommentTrayClear'),
   botModeThreadsButton: $('#botModeThreadsButton'),
   botModeNewThreadButton: $('#botModeNewThreadButton'),
   inlineSendButton: $('#inlineSendButton'),
@@ -1265,21 +1365,13 @@ const els = {
   voiceActivityBars: $('#voiceActivityBars'),
   contextPageRefreshButton: $('#contextPageRefreshButton'),
   settingsButton: $('#settingsButton'),
-  botModeButton: $('#botModeButton'),
-  botModePanel: $('#botModePanel'),
-  botModeCloseButton: $('#botModeCloseButton'),
-  botModeSearch: $('#botModeSearch'),
   botModeLoadingOverlay: $('#botModeLoadingOverlay'),
   botModeLoadingAvatar: $('#botModeLoadingAvatar'),
   botModeLoadingAgentTitle: $('#botModeLoadingAgentTitle'),
   botModeLoadingAgentSubtitle: $('#botModeLoadingAgentSubtitle'),
-  botModeRoster: $('#botModeRoster'),
-  botModeGroupList: $('#botModeGroupList'),
-  botModeViewAgents: $('#botModeViewAgents'),
-  botModeViewGroups: $('#botModeViewGroups'),
-  botModeStatus: $('#botModeStatus'),
-  botModeRefreshButton: $('#botModeRefreshButton'),
-  botModeOpenButton: $('#botModeOpenButton'),
+  historyButton: $('#historyButton'),
+  historySheet: $('#historySheet'),
+  chatContextHeader: $('#chatContextHeader'),
   activeProfileIndicator: $('#activeProfileIndicator'),
   groupThreadStrip: $('#groupThreadStrip'),
   groupThreadSelect: $('#groupThreadSelect'),
@@ -1296,17 +1388,6 @@ const els = {
   roomMemberPopoverList: $('#roomMemberPopoverList'),
   roomMemberPopoverTitle: $('#roomMemberPopoverTitle'),
   newGroupModal: $('#newGroupModal'),
-  newGroupSearch: $('#newGroupSearch'),
-  newGroupBotList: $('#newGroupBotList'),
-  newGroupIcon: $('#newGroupIcon'),
-  newGroupIconUpload: $('#newGroupIconUpload'),
-  newGroupIconGenerate: $('#newGroupIconGenerate'),
-  newGroupIconRemove: $('#newGroupIconRemove'),
-  newGroupFileInput: $('#newGroupFileInput'),
-  newGroupNameInput: $('#newGroupNameInput'),
-  newGroupCreateButton: $('#newGroupCreateButton'),
-  newGroupCancelButton: $('#newGroupCancelButton'),
-  newGroupCloseButton: $('#newGroupCloseButton'),
   groupSettingsModal: $('#groupSettingsModal'),
   groupSettingsCloseButton: $('#groupSettingsCloseButton'),
   groupSettingsCancelButton: $('#groupSettingsCancelButton'),
@@ -1317,10 +1398,6 @@ const els = {
   groupSettingsGenerateButton: $('#groupSettingsGenerateButton'),
   groupSettingsRemoveImageButton: $('#groupSettingsRemoveImageButton'),
   groupSettingsFileInput: $('#groupSettingsFileInput'),
-  botModeVerify: $('#botModeVerify'),
-  botModeEditButton: $('#botModeEditButton'),
-  botModeNewAgentButton: $('#botModeNewAgentButton'),
-  botModeNewGroupButton: $('#botModeNewGroupButton'),
   botChatIntro: $('#botChatIntro'),
   botChatIntroAvatar: $('#botChatIntroAvatar'),
   botChatIntroTitle: $('#botChatIntroTitle'),
@@ -1349,11 +1426,11 @@ const els = {
   botModeSheetTitleInput: $('#botModeSheetTitleInput'),
   botModeSheetDescriptionInput: $('#botModeSheetDescriptionInput'),
   botModeSheetSaveButton: $('#botModeSheetSaveButton'),
+  botModeSheetCancelButton: $('#botModeSheetCancelButton'),
+  botModeSheetHeadFace: $('#botModeSheetHeadFace'),
   botModeSheetWarning: $('#botModeSheetWarning'),
-  botModeEnabledInput: $('#botModeEnabledInput'),
   botModeDisplayDensity: $('#botModeDisplayDensity'),
-  botModeAnimateAvatars: $('#botModeAnimateAvatars'),
-  botModeSettingsStatus: $('#botModeSettingsStatus'),
+  petMotion: $('#petMotion'),
   botModeCronCard: $('#botModeCronCard'),
   botModeCronList: $('#botModeCronList'),
   botModeCronStatus: $('#botModeCronStatus'),
@@ -1363,8 +1440,6 @@ const els = {
   scanAgentRosterButton: $('#scanAgentRosterButton'),
   botModePetSearch: $('#botModePetSearch'),
   botModePetGrid: $('#botModePetGrid'),
-  botModePetApply: $('#botModePetApply'),
-  botModePetClear: $('#botModePetClear'),
   botModePetHint: $('#botModePetHint'),
   startupActions: $('#startupActions'),
   startupTestConnectionButton: $('#startupTestConnectionButton'),
@@ -1431,6 +1506,7 @@ const els = {
   browserControlRejectButton: $('#browserControlRejectButton'),
   modelMenuButton: $('#modelMenuButton'),
   currentModelName: $('#currentModelName'),
+  currentModelLogo: $('#currentModelLogo'),
   currentModelEffort: $('#currentModelEffort'),
   modelMenu: $('#modelMenu'),
   modelMenuTitle: $('#modelMenuTitle'),
@@ -1444,8 +1520,46 @@ const els = {
   editModelsButton: $('#editModelsButton'),
   contextBarButton: $('#contextBarButton'),
   attachMenuButton: $('#attachMenuButton'),
+  chatOnlyToggle: $('#chatOnlyToggle'),
+  agentMenuButton: $('#agentMenuButton'),
+  agentMenuHint: $('#agentMenuHint'),
+  agentMenuAvatar: $('#agentMenuAvatar'),
+  agentPresenceDot: $('#agentPresenceDot'),
+  agentMenuNewAgentButton: $('#agentMenuNewAgentButton'),
+  agentMenuConnectionsButton: $('#agentMenuConnectionsButton'),
+  agentMenuRefreshButton: $('#agentMenuRefreshButton'),
+  agentMenuFoot: $('#agentMenuFoot'),
+  agentMenu: $('#agentMenu'),
+  agentMenuSearch: $('#agentMenuSearch'),
+  agentMenuList: $('#agentMenuList'),
+  agentMenuChoice: $('#agentMenuChoice'),
+  agentMenuChoiceFace: $('#agentMenuChoiceFace'),
+  agentMenuChoiceName: $('#agentMenuChoiceName'),
+  agentMenuChoiceGateway: $('#agentMenuChoiceGateway'),
+  agentMenuCloseButton: $('#agentMenuCloseButton'),
+  agentMenuBackButton: $('#agentMenuBackButton'),
+  panelStyleGrid: $('#panelStyleGrid'),
+  newLookIntro: $('#newLookIntro'),
+  newLookKeepButton: $('#newLookKeepButton'),
+  newLookClassicButton: $('#newLookClassicButton'),
   attachMenu: $('#attachMenu'),
+  attachPageSection: $('#attachPageSection'),
+  attachPageRow: $('#attachPageRow'),
+  attachPageDetail: $('#attachPageDetail'),
+  attachPreviewSlot: $('#attachPreviewSlot'),
+  attachTabsRow: $('#attachTabsRow'),
+  attachTabsLabel: $('#attachTabsLabel'),
+  attachTabsDetail: $('#attachTabsDetail'),
+  attachTabsCount: $('#attachTabsCount'),
+  attachScopeView: $('#attachScopeView'),
+  attachScopeBack: $('#attachScopeBack'),
   attachmentList: $('#attachmentList'),
+  composerFloatRow: $('#composerFloatRow'),
+  attachmentFloat: $('#attachmentFloat'),
+  attachmentFloatTrack: $('#attachmentFloatTrack'),
+  attachmentFloatMore: $('#attachmentFloatMore'),
+  attachmentFloatBefore: $('#attachmentFloatBefore'),
+  attachmentFloatNotes: $('#attachmentFloatNotes'),
   pageAnnotationPanel: $('#pageAnnotationPanel'),
   pageAnnotationElementButton: $('#pageAnnotationElementButton'),
   pageAnnotationAreaButton: $('#pageAnnotationAreaButton'),
@@ -1478,6 +1592,7 @@ const els = {
   contextControlRow: $('#contextControlRow'),
   contextControlStatus: $('#contextControlStatus'),
   contextCompactButton: $('#contextCompactButton'),
+  contextCompactReason: $('#contextCompactReason'),
   connectionModeInput: $('#connectionModeInput'),
   gatewayModeInput: $('#gatewayModeInput'),
   remoteTransportRow: $('#remoteTransportRow'),
@@ -1664,6 +1779,10 @@ let pageAnnotationDraft = null;
 let pageAnnotationMode = PAGE_ANNOTATION_MODES.ELEMENT;
 let pageAnnotationStale = false;
 let pageCommentPickActive = false;
+let pageCommentEventQueue = Promise.resolve();
+let pageCommentCaptureQueue = Promise.resolve();
+let pageCommentSendIds = null;
+let pageCommentEditingId = '';
 const pageAnnotationImages = createPageAnnotationImageStore();
 let selectedTabs = []; // null = all tabs; array of SafeTab = user-filtered set
 let messages = [];
@@ -1771,6 +1890,7 @@ let subagentControlError = '';
 let subagentTimer = null;
 const subagentBoundClients = new WeakSet();
 let loadedSessionContextEstimate = { sessionId: '', contextTokens: 0, visibleTokens: 0 };
+const contextReadings = createContextReadings();
 let availableModels = [];
 let availableSessions = [];
 let availableSkills = [];
@@ -1780,12 +1900,12 @@ let botModeRoster = [];
 // Its avatars are read from the same place.
 let botModeRosterSource = '';
 let botModeRosterGeneration = 0;
+let panelNavigationGeneration = 0;
 let rosterRetryCount = 0;
 // Group chats are kept in their own roster, separated from agent profiles.
 // Synced rows (dashboard / gateway) remain in memory for the current Bot Mode
 // lifecycle. Browser never persists or fabricates group-room state.
 let botModeGroupChats = [];
-let botModeView = 'agents';
 // Honest-state line for the deck: when the verified roster is empty this says
 // exactly why the last roster load came back empty (per the Bot Mode product
 // constraint that disabled/failed sources state their reason).
@@ -1815,6 +1935,7 @@ let activeGroupPresence = createPresenceState();
 let activeGroupPresenceTimer = 0;
 let activeGroupPresenceThread = '';
 let activeGroupLiveMessage = null;
+const activeGroupTurnStarts = new Map();
 let activeGroupLiveFrame = 0;
 let activeGroupDisplayEvents = [];
 let activeRoomIdentityKey = '';
@@ -1827,8 +1948,13 @@ let botHistoryVisibleCount = BOT_HISTORY_PAGE_SIZE;
 // The bot's earlier messages from a Bot Chat Hermes moved aside (refreshBotChatEarlier).
 let botChatEarlier = { profile: '', session: null, loaded: false };
 let attachments = [];
+let heldAttachmentIds = new Set();
+let draftImagesReady = Promise.resolve();
 let selectedModelProvider = '';
 let modelSelectionTarget = 'chat';
+let favoriteModels = [];
+let modelMenuPicks = [];
+let modelMenuCursor = -1;
 const modelMenuHome = { parent: els.modelMenu?.parentElement || null, next: els.modelMenu?.nextSibling || null };
 let modelSelectionVersion = 0;
 let modelOptionSelectionVersion = 0;
@@ -1878,6 +2004,7 @@ let activeRunId = '';
 let activeRunControl = null;
 let runControlGeneration = 0;
 let pendingSteerText = '';
+let pendingSteerPhase = STEER_PHASE.NONE;
 const returnedSteerDrafts = new Set();
 const parkedUnusedSteers = new Map();
 let completionSettlePending = false;
@@ -2204,10 +2331,18 @@ function openContextChannel({ force = false } = {}) {
     contextChannelOpening = false;
     if (connection?.client) bindContextTelemetryClient(connection.client);
     if (dashboardContextTarget()) refreshSessionContextTelemetry({ force: true });
-    else renderContextWindow();
+    else {
+      renderContextWindow();
+      void readContextFromSessionRow(durableId);
+    }
     refreshCapabilityViews();
   });
   return true;
+}
+
+async function readContextFromSessionRow(sessionId) {
+  const session = await readSessionThroughApi(sessionId).catch(() => null);
+  if (session && contextReadings.record(session) && String(settings.sessionId || '').trim() === sessionId) renderContextWindow();
 }
 
 // Whether the context card can ask Hermes for a breakdown: 'open' (a socket is there or being opened),
@@ -2967,8 +3102,9 @@ const capabilityClientTokens = new WeakMap();
 let capabilityLastWsClient = null;
 let capabilityClientCounter = 0;
 let compactInFlight = false;
-let compactPending = new Map();
+const compactPending = new Map();
 let compactRecommendedHint = false;
+let contextKeyOnlyNote = '';
 
 // Sanitizer-proof accessor: the file-write sanitizer redacts the literal
 // key name in this file, so resolve it from char codes at runtime.
@@ -3150,6 +3286,7 @@ function watchTopbarHeight() {
 }
 
 let startupScreenView = null;
+let composerStartupLocked = true;
 
 // The Meander startup screen paints the Greek key progress border, the
 // current check and the screen-reader step list. Built on first use so the
@@ -3190,10 +3327,11 @@ function renderStartupReadiness() {
   document.body?.classList.toggle('startup-active', view.visible);
   positionStartupSettings(view.visible);
   startupScreenUi()?.render(view);
-  els.composer?.classList.toggle('startup-blocked', view.visible);
-  if (els.input) els.input.disabled = view.visible;
-  if (els.sendButton) els.sendButton.disabled = view.visible || els.sendButton.disabled;
-  if (els.inlineSendButton) els.inlineSendButton.disabled = view.visible || els.inlineSendButton.disabled;
+  composerStartupLocked = applyStartupComposerLock({
+    composer: els.composer,
+    input: els.input,
+    controls: [els.sendButton, els.inlineSendButton],
+  }, startupComposerLocked(view));
   if (els.modelMenuButton) els.modelMenuButton.disabled = view.visible;
   if (els.newSessionButton) els.newSessionButton.disabled = view.visible && !startupOffersNewChat();
   if (!view.visible) {
@@ -3474,11 +3612,23 @@ async function trackInstantSave(pane, work) {
   }
 }
 
+let settingsRuntimeCardsCache = null;
+
+function settingsRuntimeCards() {
+  if (!settingsRuntimeCardsCache) {
+    settingsRuntimeCardsCache = {
+      toggles: [...document.querySelectorAll('[data-runtime-toggle]')],
+      efforts: [...document.querySelectorAll('[data-runtime-effort]')],
+    };
+  }
+  return settingsRuntimeCardsCache;
+}
+
 function renderSettingsModelSummary() {
   const nameEl = document.getElementById('settingsCurrentModel');
   if (!nameEl) return;
   const selected = availableModels.find((model) => model.id === settings.model || model.rawModelId === settings.model) || null;
-  const label = selected ? modelDisplayName(selected) : String(settings.model || '').trim();
+  const label = selected ? modelDisplayName(selected) : shownModelName(settings.model);
   nameEl.textContent = label || t('settings.models.none');
   const meta = [];
   const provider = selected ? modelProviderLabel(selected) : '';
@@ -3492,20 +3642,113 @@ function renderSettingsModelSummary() {
   }
   const thinking = settings.thinkingEnabled !== false;
   const fast = normalizeFastMode(settings.fastMode);
-  const effort = normalizeReasoningEffort(settings.reasoningEffort);
-  for (const toggle of document.querySelectorAll('[data-runtime-toggle]')) {
+  const runtimeModel = currentSelectedModel();
+  const effort = reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), runtimeModel);
+  const runtimeCards = settingsRuntimeCards();
+  for (const toggle of runtimeCards.toggles) {
     toggle.setAttribute('aria-checked', String(toggle.dataset.runtimeToggle === 'fast' ? fast : thinking));
   }
-  for (const card of document.querySelectorAll('[data-runtime-effort]')) {
-    card.setAttribute('aria-checked', String(card.dataset.runtimeEffort === effort));
-  }
+  syncEffortCards(runtimeCards.efforts, reasoningEffortOptions(runtimeModel), effort);
   const countEl = document.getElementById('settingsModelCatalogCount');
   if (countEl) countEl.textContent = t('settings.models.catalog_count', { count: availableModels.filter(isModelRuntimeSelectable).length });
+  void renderSettingsEffortPicker();
+}
+
+let settingsEffortPickerSaved = null;
+let settingsEffortPickerRead = null;
+
+function settingsEffortPickerSavedValues(saved = {}) {
+  return {
+    [EFFORT_PRESENTATION_STORAGE_KEY]: saved?.[EFFORT_PRESENTATION_STORAGE_KEY],
+    [EFFORT_STYLE_STORAGE_KEY]: saved?.[EFFORT_STYLE_STORAGE_KEY],
+  };
+}
+
+function applySettingsEffortPickerChoice() {
+  if (!settingsEffortPickerSaved) return;
+  const choice = effortPickerChoice({
+    presentation: settingsEffortPickerSaved[EFFORT_PRESENTATION_STORAGE_KEY],
+    style: settingsEffortPickerSaved[EFFORT_STYLE_STORAGE_KEY],
+  });
+  for (const card of document.querySelectorAll('[data-effort-picker]')) {
+    const chosen = card.dataset.effortPicker === choice;
+    card.setAttribute('aria-checked', String(chosen));
+    card.tabIndex = chosen ? 0 : -1;
+  }
+  syncSettingsEffortPreviews(choice);
+}
+
+function syncSettingsEffortPreviews(choice) {
+  const grid = document.querySelector('.models-effort-picker-grid');
+  mountEffortPickerPreviews(grid, { effortLabel: (option) => t(`settings.models.effort.${option.value}`) })?.sync(choice);
+}
+
+function bindSettingsModelsPane() {
+  const pane = document.getElementById('settingsPane-models');
+  pane?.addEventListener('click', handleSettingsRuntimeClick);
+  pane?.addEventListener('keydown', handleSettingsModelsKeydown);
+  browserApi.storage.onChanged?.addListener((changes, area) => {
+    if (area === 'local' && (Object.hasOwn(changes, EFFORT_PRESENTATION_STORAGE_KEY) || Object.hasOwn(changes, EFFORT_STYLE_STORAGE_KEY))) adoptSettingsEffortPickerChange(changes);
+  });
+  return renderSettingsEffortPicker();
+}
+
+function handleSettingsModelsKeydown(event) {
+  if (event.target.closest?.('[data-effort-picker]')) handleRadioCardKeydown(event);
+}
+
+async function renderSettingsEffortPicker() {
+  if (!document.querySelector('[data-effort-picker]')) return;
+  if (!settingsEffortPickerSaved) {
+    settingsEffortPickerRead ||= Promise.resolve()
+      .then(() => browserApi.storage.local.get([EFFORT_PRESENTATION_STORAGE_KEY, EFFORT_STYLE_STORAGE_KEY]))
+      .then((saved) => saved || {}, () => ({}));
+    const read = settingsEffortPickerRead;
+    const saved = await read;
+    if (settingsEffortPickerRead === read) settingsEffortPickerRead = null;
+    if (!settingsEffortPickerSaved) settingsEffortPickerSaved = settingsEffortPickerSavedValues(saved);
+  }
+  applySettingsEffortPickerChoice();
+}
+
+function adoptSettingsEffortPickerChange(changes) {
+  if (settingsEffortPickerSaved) {
+    const next = { ...settingsEffortPickerSaved };
+    for (const key of [EFFORT_PRESENTATION_STORAGE_KEY, EFFORT_STYLE_STORAGE_KEY]) {
+      if (Object.hasOwn(changes, key)) next[key] = changes[key]?.newValue;
+    }
+    settingsEffortPickerSaved = next;
+  }
+  void renderSettingsEffortPicker();
+}
+
+async function selectSettingsEffortPicker(choice) {
+  const status = document.getElementById('settingsEffortPickerStatus');
+  if (status) status.hidden = true;
+  const preferences = effortPickerPreferences(choice);
+  settingsEffortPickerSaved = { ...settingsEffortPickerSavedValues(settingsEffortPickerSaved), ...preferences };
+  applySettingsEffortPickerChoice();
+  try {
+    await browserApi.storage.local.set(preferences);
+  } catch {
+    settingsEffortPickerSaved = null;
+    settingsEffortPickerRead = null;
+    if (status) {
+      status.textContent = translateUiText('Could not save the effort display.');
+      status.hidden = false;
+    }
+    await renderSettingsEffortPicker();
+  }
 }
 
 function handleSettingsRuntimeClick(event) {
   const toggle = event.target.closest?.('[data-runtime-toggle]');
   const effort = event.target.closest?.('[data-runtime-effort]');
+  const picker = event.target.closest?.('[data-effort-picker]');
+  if (picker) {
+    void selectSettingsEffortPicker(picker.dataset.effortPicker);
+    return;
+  }
   if (toggle) {
     if (toggle.dataset.runtimeToggle === 'fast') setModelRuntimeOption('fastMode', !normalizeFastMode(settings.fastMode));
     else setModelRuntimeOption('thinkingEnabled', settings.thinkingEnabled === false);
@@ -4386,13 +4629,13 @@ function renderBrowserContextConsentControl() {
   els.browserContextConsentInput.disabled = !identity;
   if (els.browserContextConsentIdentity) {
     els.browserContextConsentIdentity.textContent = identity
-      ? `${identity.origin} · ${identity.profile} · verified ${transportUsesDashboardTicket(identity.transport) ? 'dashboard account' : 'API credential'}`
-      : 'Reconnect or test this connection to verify its account before sharing page context.';
+      ? `${identity.origin} · ${identity.profile} · ${t(transportUsesDashboardTicket(identity.transport) ? 'panel.consent_account' : 'panel.consent_key')}`
+      : t('panel.consent_none');
   }
   for (const contextInput of [els.includeTabsInput, els.includePageTextInput, els.includeSelectedTextInput]) {
     if (!contextInput) continue;
     contextInput.disabled = !granted;
-    contextInput.title = granted ? '' : 'Chat only until this exact connection is approved.';
+    contextInput.title = granted ? '' : t('panel.consent_chat_only');
   }
 }
 
@@ -4434,8 +4677,8 @@ function renderAgentDiscoveryAvailability() {
   }
   if (els.agentPickerStatus) {
     els.agentPickerStatus.textContent = applicable
-      ? 'Agent discovery has not run yet.'
-      : agentDiscoveryModeNote(els.gatewayModeInput?.value || settings.gatewayMode);
+      ? t('ui.agent.discovery.has.not.run.yet')
+      : t('panel.scan_skipped');
   }
 }
 
@@ -4742,6 +4985,17 @@ function forgetComposerDraft() {
   clearComposerDraft(composerDraftStorage(), { instanceId: connectionLocalStorageKey(ensureSidepanelInstanceId()) });
 }
 
+async function restoreDraftImages(items = []) {
+  const waiting = items.filter((item) => item.kind === 'image' && item.blobId && !item.dataUrl);
+  if (!waiting.length) return;
+  for (const item of waiting) {
+    const blob = await readDraftImage(item.blobId).catch(() => null);
+    if (!blob) continue;
+    [item.dataUrl, item.thumbUrl] = await Promise.all([blobDataUrl(blob), attachmentThumbnail(blob, { toDataUrl: blobDataUrl })]);
+  }
+  renderAttachments();
+}
+
 function restoreComposerDraft() {
   const draft = loadComposerDraft(composerDraftStorage(), { instanceId: connectionLocalStorageKey(ensureSidepanelInstanceId()) });
   if (!draft) return false;
@@ -4754,6 +5008,7 @@ function restoreComposerDraft() {
     if (!attachments.length && draft.attachments.length) {
       attachments = draft.attachments;
       renderAttachments();
+      draftImagesReady = restoreDraftImages(attachments);
     } else {
       renderContextWindow();
       updateComposerBusyState();
@@ -5298,6 +5553,14 @@ function webappHintKey(hint = '') {
   return '';
 }
 
+function hermesWebChatId() {
+  if (activeGroupProjection) return '';
+  if (!messages.some((message) => message?.role === 'assistant')) return '';
+  const sessionId = String(settings.sessionId || '').trim();
+  if (isUnsavedBrowserDraftSession({ sessionId, sessions: availableSessions })) return '';
+  return sessionId;
+}
+
 async function openHermesWeb() {
   if (webappOpening) return;
   webappOpening = true;
@@ -5313,6 +5576,13 @@ async function openHermesWeb() {
       credentials: webappCredentialStore(),
       tickets: webappGatewayTickets(),
       opener: hermesWebOpener(),
+      sessionId: hermesWebChatId(),
+      locateWebapp: cloudWebappLocator({
+        settings,
+        tabsApi: browserApi.tabs,
+        scriptingApi: browserApi.scripting,
+        tabId: trustedDashboardTabId,
+      }),
     });
     if (result.status === 'opened' && webappHintKey(result.hint)) {
       showOperationToast({
@@ -5320,6 +5590,8 @@ async function openHermesWeb() {
         detail: t(webappHintKey(result.hint)),
         duration: 10000,
       });
+    } else if (result.status === 'focused' && result.chat === 'not-moved') {
+      showOperationToast({ kind: 'warn', title: t('webapp.already_open_title'), detail: t('webapp.chat_not_moved') });
     } else if (result.status === 'open-failed') {
       showOperationToast({ kind: 'warn', title: t('webapp.open_failed'), detail: result.reason || '' });
     } else if (!['opened', 'focused'].includes(result.status)) {
@@ -5505,6 +5777,7 @@ async function loadMessagesForActiveScope({ scopeRevisionId = scopeRevision.curr
     visibleTokens,
   };
   renderMessagesFromStorage();
+  renderContextWindow();
   return true;
 }
 
@@ -5604,12 +5877,135 @@ function renderContextScopeControls() {
   els.contextScopeButton.classList.toggle('active', pinned || chatOnly);
   els.contextScopeButton.setAttribute('aria-expanded', String(!els.contextScopeMenu?.hidden));
   els.contextScopeButton.title = chatOnly
-    ? 'Hermes is in Chat only mode and will not read browser context'
+    ? t('panel.scope_chat_only')
     : pinned
       ? (isAttachedPanelResidency() && Number(visibleScope.pinnedTabId) === Number(sidePanelParams.tabId)
-        ? `Hermes is attached to ${visibleScope.pinnedUrl || visibleScope.pinnedTitle || 'this browser tab'}`
-        : `Hermes is pinned to ${visibleScope.pinnedUrl || visibleScope.pinnedTitle || 'this tab'}`)
-      : (isGlobalPanelResidency() ? 'Hermes follows the active browser tab' : 'Hermes is attached to this browser tab');
+        ? t('panel.scope_attached', { page: visibleScope.pinnedUrl || visibleScope.pinnedTitle || t('browser_control.this_tab') })
+        : t('panel.scope_pinned', { page: visibleScope.pinnedUrl || visibleScope.pinnedTitle || t('browser_control.this_tab') }))
+      : t(isGlobalPanelResidency() ? 'panel.scope_follows' : 'panel.scope_attached_here');
+  renderChatOnlyControls(visibleScope);
+  renderAttachPageControls();
+}
+
+function applyContextControlPlacement() {
+  placeContextControls({
+    style: currentPanelStyle,
+    preview: els.contextPreview,
+    scopeMenu: els.contextScopeMenu,
+    previewSlot: els.attachPreviewSlot,
+    scopeView: els.attachScopeView,
+    anchor: els.explicitSiteCaptureWrap,
+  });
+  els.contextChip?.setAttribute('aria-expanded', 'false');
+  renderAttachPageControls();
+}
+
+function renderAttachPageControls() {
+  if (!els.attachPageRow || !els.attachTabsRow) return;
+  const gate = effectiveContextGate(contextScope);
+  const visibleScope = gate.scope;
+  const chatOnly = visibleScope.mode === CONTEXT_SCOPE_MODES.CHAT_ONLY;
+  const pc = currentContext?.pageContext;
+  const page = attachPageRowState({
+    chatOnly,
+    gateAllowed: gate.allowed !== false,
+    pageTitle: currentContext?.activeTab?.title || '',
+    chipLabel: els.contextChipLabel?.textContent || '',
+    restricted: pageContextUnreadable(pc),
+    chatOnlyText: t('attach_tools.chat_only_on'),
+    blockedText: translateUiText(gate.reason === 'principal-unavailable' ? 'Verify this connection first' : 'Page context approval required'),
+  });
+  if (els.attachPageDetail) els.attachPageDetail.textContent = page.detail;
+  els.attachPageRow.classList.toggle('is-restricted', page.restricted);
+  els.attachPageRow.title = els.contextChip?.title || '';
+  els.attachPageRow.setAttribute('aria-expanded', String(Boolean(els.contextPreview && !els.contextPreview.hidden && currentPanelStyle === 'new')));
+  const tabs = currentContext?.tabs || [];
+  const tabsRow = attachTabsRowState({
+    chatOnly,
+    label: translateUiText(contextScopeLabel(visibleScope)),
+    detail: translateUiText('Tabs in prompt'),
+    inPrompt: promptTabsCount(tabs),
+    total: tabs.length,
+  });
+  els.attachTabsRow.hidden = tabsRow.hidden;
+  if (els.attachTabsLabel) els.attachTabsLabel.textContent = tabsRow.label;
+  if (els.attachTabsDetail) els.attachTabsDetail.textContent = tabsRow.detail;
+  if (els.attachTabsCount) {
+    els.attachTabsCount.textContent = tabsRow.count;
+    els.attachTabsCount.hidden = !tabsRow.count;
+  }
+  els.attachTabsRow.title = els.contextScopeButton?.title || '';
+  els.attachTabsRow.setAttribute('aria-expanded', String(Boolean(els.contextScopeMenu && !els.contextScopeMenu.hidden && currentPanelStyle === 'new')));
+}
+
+function openAttachScopeView() {
+  renderContextScopeMenu();
+  requestAnimationFrame(() => els.contextScopeMenu?.querySelector('button')?.focus({ preventScroll: true }));
+}
+
+function closeAttachScopeView({ focusRow = true } = {}) {
+  if (els.contextScopeMenu) els.contextScopeMenu.hidden = true;
+  renderContextScopeControls();
+  if (focusRow) els.attachTabsRow?.focus({ preventScroll: true });
+}
+
+function visibleAttachMenuItems() {
+  return [...els.attachMenu.querySelectorAll('button, input')].filter((item) => !item.disabled && item.getClientRects().length > 0);
+}
+
+function handleAttachMenuKeydown(event) {
+  if (els.attachMenu.hidden) return;
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    const items = visibleAttachMenuItems();
+    if (!items.length) return;
+    event.preventDefault();
+    const at = items.indexOf(document.activeElement);
+    const step = event.key === 'ArrowDown' ? 1 : -1;
+    const next = at < 0 ? (step > 0 ? 0 : items.length - 1) : (at + step + items.length) % items.length;
+    items[next].focus({ preventScroll: false });
+    return;
+  }
+  if (event.key !== 'Escape') return;
+  event.stopPropagation();
+  if (event.target?.matches?.('.context-scope-search') && event.defaultPrevented) {
+    if (els.contextScopeMenu?.hidden) closeAttachScopeView();
+    return;
+  }
+  event.preventDefault();
+  if (els.contextScopeMenu && !els.contextScopeMenu.hidden && els.attachMenu.contains(els.contextScopeMenu)) {
+    closeAttachScopeView();
+    return;
+  }
+  els.attachMenu.hidden = true;
+  els.attachMenuButton.setAttribute('aria-expanded', 'false');
+  els.attachMenuButton.focus({ preventScroll: true });
+}
+
+function renderChatOnlyControls(visibleScope = effectiveContextGate(contextScope).scope) {
+  renderChatOnlyToggle({
+    toggle: els.chatOnlyToggle,
+    plus: els.attachMenuButton,
+    scopeButton: els.contextScopeButton,
+    contextChip: els.contextChip,
+    contextPreview: els.contextPreview,
+    state: chatOnlyToggleState({ requestedMode: contextScope.mode, effectiveMode: visibleScope.mode }),
+    plusTitle: t('ui.attach.context'),
+    onTitle: t('attach_tools.chat_only_on'),
+  });
+}
+
+async function toggleChatOnlyFromMenu() {
+  const state = chatOnlyToggleState({ requestedMode: contextScope.mode, effectiveMode: effectiveContextGate(contextScope).scope.mode });
+  if (!state.on) {
+    await applyContextScope({ mode: CONTEXT_SCOPE_MODES.CHAT_ONLY }, { ensureSession: false });
+    return true;
+  }
+  const unlocked = await unlockContextScope();
+  if (!unlocked && els.contextScopeMenu && !els.contextScopeMenu.hidden) {
+    els.attachMenu.hidden = true;
+    els.attachMenuButton.setAttribute('aria-expanded', 'false');
+  }
+  return unlocked;
 }
 
 function appendContextScopeMenuButton({ action, label, detail = '', title = '', selected = false, parent = els.contextScopeMenu }) {
@@ -6020,6 +6416,10 @@ function markSavedConnectionSwitchSeen() {
 async function initializeSessionForPanelOpen({ focus = false } = {}) {
   if (!minimumConnectionReady()) return;
   const switchPending = pendingSavedConnectionSwitch();
+  if (await openLinkedSession({ focus })) {
+    if (switchPending) markSavedConnectionSwitchSeen();
+    return;
+  }
   if (switchPending || shouldCreateFreshSessionOnOpen(settings)) {
     await beginHermesBrowserDraft({ title: makeBrowserSessionTitle(), focus });
     if (switchPending) markSavedConnectionSwitchSeen();
@@ -6939,6 +7339,7 @@ function gatewayTitleText(summary = currentGatewaySummary()) {
 
 function updateConnectionPrompt() {
   const state = currentConnectionState();
+  paintAgentPresence(els.agentPresenceDot, state);
   const connected = state.connected;
   const summary = currentGatewaySummary();
   // Connected is connected: the first-run setup card never comes back for a
@@ -7052,6 +7453,11 @@ function bindConnectDialog() {
   if (!els.connectPanel) return;
   els.connectPanelCloseButton?.addEventListener('click', dismissConnectDialog);
   els.sendButton?.addEventListener('click', (event) => {
+    if (isConnected() || isRemoteWsMode()) return;
+    event.preventDefault();
+    openConnectDialog();
+  }, { capture: true });
+  els.inlineSendButton?.addEventListener('click', (event) => {
     if (isConnected() || isRemoteWsMode()) return;
     event.preventDefault();
     openConnectDialog();
@@ -7205,13 +7611,27 @@ function renderForeignChatNotice(source) {
   els.foreignChatNoticeDetail.textContent = t('session.read_only_detail', { source: label });
 }
 
+function syncComposerModelButton() {
+  const button = els.modelMenuButton;
+  if (!button) return;
+  const hide = Boolean(activeGroupProjection) && activeGroupRuntime?.hosted === true;
+  if (button.hidden === hide) return;
+  button.hidden = hide;
+  if (hide && els.modelMenu && !els.modelMenu.hidden && modelSelectionTarget === 'chat') {
+    els.modelMenu.hidden = true;
+    button.setAttribute('aria-expanded', 'false');
+  }
+}
+
 function updateComposerBusyState() {
+  syncComposerModelButton();
   const foreignSource = readOnlyForeignChat();
   renderForeignChatNotice(foreignSource);
   const turnRunning = viewedSessionIsRunning();
   if (turnRunning && !readAloudTurnWasRunning) readAloudPlayer.turnStarted();
   readAloudTurnWasRunning = turnRunning;
   document.body.classList.toggle('turn-running', turnRunning);
+  syncPetPrompts();
   panelMessageThread?.refreshActions();
   renderRunControlRecovery();
   const state = currentComposerDraftState();
@@ -7222,6 +7642,9 @@ function updateComposerBusyState() {
   setComposerButtonState(els.steerButton, state.controls.steer);
   if (startupBlocking) {
     [els.inlineSendButton, els.stopButton, els.queueButton, els.steerButton, els.voiceButton].filter(Boolean).forEach((button) => { button.disabled = true; });
+  }
+  if (!startupBlocking && !foreignSource && !isConnected() && !isRemoteWsMode() && els.inlineSendButton && !document.body.classList.contains('startup-active')) {
+    els.inlineSendButton.disabled = false;
   }
   if (foreignSource) {
     [els.inlineSendButton, els.queueButton, els.steerButton, els.voiceButton].filter(Boolean).forEach((button) => { button.disabled = true; });
@@ -7295,7 +7718,7 @@ function queuedTurnSteerText(turn = queuedTurn) {
 
 function renderQueueNotice() {
   if (!els.queueNotice) return;
-  if (!queuedTurn || (queuedTurn.sessionId && queuedTurn.sessionId !== String(settings.sessionId || '').trim())) {
+  if (!queuedTurn || queuedTurn.kind === 'sending' || (queuedTurn.sessionId && queuedTurn.sessionId !== String(settings.sessionId || '').trim())) {
     els.queueNotice.hidden = true;
     els.queueNotice.textContent = '';
     return;
@@ -7306,36 +7729,41 @@ function renderQueueNotice() {
   els.queueNotice.hidden = false;
   els.queueNotice.textContent = '';
 
+  const label = document.createElement('span');
+  label.className = 'queue-notice-label';
+  label.textContent = t('ui.queued');
+
   const main = document.createElement('span');
   main.className = 'queue-notice-main';
-  main.textContent = `Queued next message${count ? ` · ${count} attachment${count === 1 ? '' : 's'}` : ''}. It will send after the current turn stops or finishes.`;
+  main.textContent = steerText;
+  if (steerText) main.title = steerText;
 
   const actions = document.createElement('div');
   actions.className = 'queue-notice-actions';
+  const action = (name, icon, text) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.queuedAction = name;
+    setPixelIconButton(button, { icon, label: text });
+    return button;
+  };
 
-  const steer = document.createElement('button');
-  steer.type = 'button';
-  steer.dataset.queuedAction = 'steer';
-  steer.textContent = actionState.steer.label;
-  steer.title = actionState.steer.title;
-  steer.disabled = actionState.steer.disabled;
-
-  const remove = document.createElement('button');
-  remove.type = 'button';
-  remove.dataset.queuedAction = 'delete';
-  remove.textContent = actionState.delete.label;
-  remove.title = actionState.delete.title;
-
-  if (!actionState.steer.hidden) actions.append(steer);
-  if (queuedTurn.autoSend === false) {
-    const restore = document.createElement('button');
-    restore.type = 'button';
-    restore.dataset.queuedAction = 'restore';
-    restore.textContent = translateUiText('Restore draft');
-    actions.append(restore);
+  if (!actionState.steer.hidden) {
+    const steer = action('steer', 'compass', t('ui.steer.the.current.run'));
+    steer.disabled = actionState.steer.disabled;
+    actions.append(steer);
   }
-  actions.append(remove);
-  els.queueNotice.append(main, actions);
+  if (queuedTurn.autoSend === false) actions.append(action('restore', 'undo', t('composer.restore_held_draft')));
+  actions.append(action('delete', 'close', t('queue.remove')));
+
+  els.queueNotice.append(label, main);
+  if (count) {
+    const files = document.createElement('span');
+    files.className = 'queue-notice-files';
+    files.append(pixelUiIcon(document, 'file'), document.createTextNode(String(count)));
+    els.queueNotice.append(files);
+  }
+  els.queueNotice.append(actions);
 }
 
 // Steer feedback belongs in the transcript, not the composer dock: a dashed
@@ -7356,6 +7784,7 @@ function renderSteerNotice() {
       body.dataset.steerText = steerText;
       renderMessageContentElement(body, messageDisplayText('user', steerText));
     }
+    markSteerPendingPhase(existing);
     placeSteerPendingRow(existing);
     return;
   }
@@ -7365,12 +7794,29 @@ function renderSteerNotice() {
   node.classList.add('steer-pending-row');
   node.dataset.role = 'pending-steer';
   (node.matches('.message') ? node : node.querySelector('.message'))?.classList.add('user', 'steer-pending-row');
-  node.querySelector('.message-role').textContent = translateUiText('Steer queued · arrives after the next tool call');
   const body = node.querySelector('.message-content');
   body.dataset.steerText = steerText;
   renderMessageContentElement(body, messageDisplayText('user', steerText));
+  markSteerPendingPhase(node);
   placeSteerPendingRow(node);
   scrollMessageStreamToBottom();
+}
+
+function markSteerPendingPhase(node) {
+  const delivered = pendingSteerPhase === STEER_PHASE.DELIVERED;
+  (node.matches('.message') ? node : node.querySelector('.message'))?.classList.toggle('steer-sent', delivered);
+  node.dataset.steerPhase = delivered ? 'delivered' : 'queued';
+  node.querySelector('.message-role').textContent = delivered
+    ? translateUiText('Steered')
+    : translateUiText('Steer queued · arrives after the next tool call');
+}
+
+function noteSteerTurnEvent(event) {
+  if (!pendingSteerText) return;
+  const next = nextSteerPhase(pendingSteerPhase, event);
+  if (next === pendingSteerPhase) return;
+  pendingSteerPhase = next;
+  renderSteerNotice();
 }
 
 // A queued steer belongs directly under the message it steers (the newest user
@@ -7477,9 +7923,7 @@ function renderSideQuestionCard() {
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'side-question-close';
-    close.setAttribute('aria-label', translateUiText('Dismiss side question result'));
-    close.title = translateUiText('Dismiss');
-    close.textContent = '✕';
+    setPixelIconButton(close, { icon: 'close', label: translateUiText('Dismiss side question result') });
     close.addEventListener('click', () => dismissSideQuestionCard());
     head.append(label, meta, close);
     const question = document.createElement('p');
@@ -7668,6 +8112,7 @@ async function sendSteerText(text) {
   const steerScopeRevisionId = scopeRevision.current();
   const steerIsCurrent = () => steerRequestId === sessionLoadRequestId && scopeRevision.isCurrent(steerScopeRevisionId) && localRunIsViewed();
   pendingSteerText = steerText;
+  pendingSteerPhase = STEER_PHASE.QUEUED;
   if (liveAttach?.sessionId === String(settings.sessionId || '').trim()) {
     const attach = liveAttach;
     const result = await attach.client.request(WS_METHODS.sessionSteer, { session_id: attach.liveId, text: steerText });
@@ -7817,8 +8262,8 @@ function renderRunControlRecovery() {
   els.runControlRecovery.hidden = !unconfirmed;
   if (!unconfirmed) return;
   els.runControlRecoveryDetail.textContent = activeRunControl?.detail
-    ? `Hermes has not confirmed a terminal run state. ${activeRunControl.detail}`
-    : 'Hermes has not confirmed a terminal run state. Retry status before starting another turn.';
+    ? `${t('panel.run_unconfirmed')} ${activeRunControl.detail}`
+    : `${t('panel.run_unconfirmed')} ${t('panel.run_retry')}`;
   els.retryRunStatusButton.disabled = false;
   els.discardHeldQueueButton.disabled = !queuedTurn;
   // Without a run id there is nothing for Retry to ask about, so the person
@@ -7906,8 +8351,11 @@ async function flushQueuedTurnForSession(sessionId, scopeRevisionId) {
   // Holding during submission prevents the new turn's completion from
   // recursively auto-submitting the same draft. A refused send keeps it.
   next.autoSend = false;
+  next.kind = 'sending';
+  renderQueueNotice();
   const accepted = await askHermes(next.text, next.attachments || [], {preserveComposer:true});
   if (queuedTurn === next && accepted !== false) queuedTurn = null;
+  else if (queuedTurn === next) next.kind = 'held';
   renderQueueNotice();
   return accepted !== false;
 }
@@ -7924,11 +8372,13 @@ async function settleActiveRunTerminal() {
   activeAbortController?.abort();
   activeAbortController = null;
   activeRunId = '';
+  const steeredTurn = Boolean(pendingSteerText) && localRunIsViewed();
   pendingSteerText = '';
   sending = false;
   updateComposerBusyState();
   renderContextWindow();
   recheckBuildIdentityAfterUpdateTurn();
+  if (steeredTurn) await refreshActiveSessionHistoryQuietly(runControlGeneration, { turnRan: true }).catch(() => false);
   const shouldFlushQueue = shouldAutoFlushQueuedTurn(queuedTurn, settledRunControl);
   if (!shouldFlushQueue) return true;
   await flushQueuedTurnForSession(settledRunControl.sessionId, settledRunControl.scopeRevisionId);
@@ -8261,7 +8711,7 @@ async function executeNativeBrowserCommand(parsedCommand) {
       openBotModeLeaveDialog();
     } else {
       await persistBrowserIntroSeen();
-      await beginHermesBrowserDraft();
+      await beginDraftWithLoader();
       await loadSessions({ quiet: true });
       setStatus('ok', 'New Hermes Browser Extension draft', 'Saved when you send the first message.');
     }
@@ -8607,10 +9057,10 @@ function updateVoiceButtonState() {
     ? 'Hermes API STT'
     : (canUseLocalDashboardVoiceTranscription()
       ? 'Hermes Dashboard STT'
-      : (browserSpeech ? 'browser speech fallback' : 'Hermes Voice Dictation tab'));
+      : t(browserSpeech ? 'panel.voice_browser' : 'ui.hermes.voice.dictation'));
   els.voiceButton.title = !supported
-    ? 'Voice dictation is not supported in this browser or connected Hermes runtime'
-    : (dictating ? `Stop voice dictation (${mode})` : `Start voice dictation (${mode})`);
+    ? t('panel.voice_unsupported')
+    : t(dictating ? 'panel.voice_stop' : 'panel.voice_start', { mode });
   els.voiceButton.setAttribute('aria-label', els.voiceButton.title);
   els.voiceButton.setAttribute('aria-busy', String(voiceTransitionInFlight || transcribingVoice));
   updateLiveVoiceButtonState();
@@ -8764,10 +9214,10 @@ function updateLiveVoiceButtonState() {
   els.liveVoiceButton.classList.toggle('live', live);
   els.liveVoiceButton.setAttribute('aria-pressed', String(live));
   els.liveVoiceButton.title = live
-    ? 'End live voice chat'
+    ? t('panel.live_end')
     : (status?.available
-      ? 'Start live voice chat (GPT-Live)'
-      : `Live voice chat is unavailable: ${status?.reason || 'GPT-Live needs an OpenAI API key on the Hermes host.'}`);
+      ? t('panel.live_start')
+      : t('panel.live_unavailable', { reason: status?.reason || t('panel.live_needs_key') }));
   els.liveVoiceButton.setAttribute('aria-label', els.liveVoiceButton.title);
 }
 
@@ -9562,6 +10012,13 @@ function applySessionRuntimeSnapshot({ session = null, usage = null, runtime = n
   const contextTokens = accounting.contextLimitTokens;
   const existingModel = sameSession ? String(activeSessionRuntime.model || '').trim() : '';
   const existingProvider = sameSession ? String(activeSessionRuntime.provider || '').trim() : '';
+  const reportedModel = String(runtime?.model || '').trim();
+  const contextEntry = sessionContextEntry(sessionContextStore, durableContextSessionId(id));
+  const measuredModel = String(contextEntry?.usage?.model || contextEntry?.breakdown?.model || existingModel || '').trim();
+  if (measuredModel && reportedModel && measuredModel.toLowerCase() !== reportedModel.toLowerCase()) {
+    sessionContextStore = forgetContextWindow(sessionContextStore, durableContextSessionId(id));
+    scheduleSessionContextPersist();
+  }
   activeSessionRuntime = {
     sessionId: id,
     usedTokens: Math.max(
@@ -9869,7 +10326,7 @@ function renderCustomThemeCards(activeTheme) {
       : customThemeText('custom_theme.delete_theme', 'Delete');
     return `
       <div class="custom-theme-card-shell ${selected ? 'selected' : ''}" data-custom-theme-id="${escapeHtml(record.id)}">
-        <button class="custom-theme-card-select" type="button" data-theme="${escapeHtml(record.id)}" role="radio" aria-checked="${selected}" aria-label="${escapeHtml(record.document.name)}: ${escapeHtml(userInstalled)}">
+        <button class="custom-theme-card-select" type="button" data-theme="${escapeHtml(record.id)}" data-radio-key="${escapeHtml(`theme:${record.id}`)}" role="radio" aria-checked="${selected}" tabindex="${selected ? 0 : -1}" aria-label="${escapeHtml(record.document.name)}: ${escapeHtml(userInstalled)}">
           ${customThemePreviewMarkup(record.document.colors)}
           <span class="custom-theme-card-copy"><strong>${escapeHtml(record.document.name)}</strong><small>${escapeHtml(userInstalled)}</small></span>
         </button>
@@ -10233,21 +10690,18 @@ function renderAppearanceControls() {
     els.appearanceSaveStatus.textContent = [appearanceSaveStatus, overlay].filter(Boolean).join(' ');
   }
   renderCustomThemeManagement();
+  renderPanelStyleControls();
   renderResponsePresentationControls();
   onboardingFlow?.render();
   if (!els.themeGrid) return;
-  const builtInCards = APPEARANCE_THEMES.map((theme) => {
-    const selected = theme.value === activeTheme;
-    const p = themePreviewForMode(theme, resolvedColorMode(colorMode));
-    return `
-      <button class="theme-card ${selected ? 'selected' : ''}" type="button" data-theme="${theme.value}" role="radio" aria-checked="${selected}" aria-label="${theme.name}: ${theme.description}" title="${theme.name}: ${theme.description}" style="--preview-bg:${p.bg};--preview-panel:${p.panel};--preview-text:${p.text};--preview-muted:${p.muted};--preview-accent:${p.accent};">
-        <span class="theme-preview" aria-hidden="true"><span></span><span></span><span></span></span>
-        <span class="theme-card-copy"><strong>${theme.name}</strong></span>
-        <span class="theme-check" aria-hidden="true"></span>
-      </button>
-    `;
-  }).join('');
-  els.themeGrid.innerHTML = sanitizeHtml(`${builtInCards}${renderCustomThemeCards(activeTheme)}`);
+  const mode = resolvedColorMode(colorMode);
+  const anySelected = APPEARANCE_THEMES.some((theme) => theme.value === activeTheme) || customThemeStoreState.themes.some((record) => record.id === activeTheme);
+  const builtInCards = APPEARANCE_THEMES.map((theme, index) => themeSwatchHtml(theme, {
+    selected: theme.value === activeTheme,
+    focusable: theme.value === activeTheme || (!anySelected && index === 0),
+    mode,
+  })).join('');
+  replaceRadioGroupHtml(els.themeGrid, sanitizeHtml(`${builtInCards}${renderCustomThemeCards(activeTheme)}`));
 }
 
 async function persistAppearanceSettings(preferences) {
@@ -10323,8 +10777,12 @@ function formatBytes(bytes = 0) {
   return `${Math.round(value)} B`;
 }
 
+function withoutChipGlyph(label = '') {
+  return String(label).replace(/(^|\s)(?:📎|💬)\s*/gu, '$1').trim();
+}
+
 function attachmentIcon(kind = '') {
-  return ({ file: '📄', folder: '📁', image: '🖼', url: '🔗', text: '▤' })[kind] || '📎';
+  return pixelUiIcon(document, ATTACHMENT_PIXEL_ICONS[kind] || 'file');
 }
 
 function attachmentId(kind, label) {
@@ -10355,13 +10813,49 @@ function isLikelyTextFile(file) {
 }
 
 function addAttachment(attachment) {
-  attachments = [...attachments.filter((item) => item.id !== attachment.id), attachment];
+  addAttachments([attachment]);
+}
+
+async function keepDraftImage(item, blob) {
+  const blobId = globalThis.crypto.randomUUID();
+  const [thumbUrl, saved] = await Promise.all([
+    attachmentThumbnail(blob, { toDataUrl: blobDataUrl }),
+    saveDraftImage(blobId, blob, { name: item.label }).then(() => true, () => false),
+  ]);
+  item.thumbUrl = thumbUrl;
+  if (saved) item.blobId = blobId;
+}
+
+async function keepLooseDraftImages(items) {
+  for (const item of items) {
+    const blob = dataUrlBlob(item.dataUrl);
+    if (!blob) continue;
+    await keepDraftImage(item, blob);
+    const live = attachments.find((entry) => entry.id === item.id);
+    if (live && live !== item) Object.assign(live, { thumbUrl: item.thumbUrl, ...(item.blobId ? { blobId: item.blobId } : {}) });
+  }
+  const ids = new Set(items.map((item) => item.id));
+  if (attachments.some((item) => ids.has(item.id))) {
+    renderAttachments();
+    persistCurrentComposerDraft();
+  }
+}
+
+function addAttachments(items = []) {
+  const added = items.filter(Boolean);
+  if (!added.length) return;
+  const loose = added.filter((item) => item.kind === 'image' && item.dataUrl && !item.blobId);
+  if (loose.length) void keepLooseDraftImages(loose);
+  const ids = new Set(added.map((item) => item.id));
+  attachments = [...attachments.filter((item) => !ids.has(item.id)), ...added];
   renderAttachments();
   renderContextWindow();
   persistCurrentComposerDraft();
 }
 
 function removeAttachment(id) {
+  const removed = attachments.find((item) => item.id === id);
+  if (removed?.kind === 'image' && removed.blobId) void forgetDraftImage(removed.blobId).catch(() => {});
   attachments = attachments.filter((item) => item.id !== id);
   renderAttachments();
   renderContextWindow();
@@ -10375,44 +10869,118 @@ function clearAttachments() {
   persistCurrentComposerDraft({ immediate: true });
 }
 
-function renderAttachments() {
-  els.attachmentList.innerHTML = '';
-  els.attachmentList.hidden = attachments.length === 0;
-  for (const attachment of attachments) {
-    const pill = document.createElement('div');
-    pill.className = `attachment-pill ${attachment.kind === 'image' ? 'image' : ''}`.trim();
-    pill.title = attachment.detail || attachment.label;
+function currentAttachmentRoute() {
+  if (activeGroupProjection) return activeGroupRuntime?.hosted ? ATTACHMENT_ROUTES.HOSTED_GROUP : ATTACHMENT_ROUTES.MEMBER_GROUP;
+  if (!usesDashboardWsChatTransport()) return ATTACHMENT_ROUTES.API;
+  const ready = activeDashboardWsConnection?.client?.readyPayload;
+  return ready && ready.session_authority !== true ? ATTACHMENT_ROUTES.LEGACY_SOCKET : ATTACHMENT_ROUTES.SOCKET;
+}
 
-    const icon = attachment.kind === 'image' && attachment.dataUrl
-      ? document.createElement('img')
-      : document.createElement('strong');
-    if (icon.tagName === 'IMG') {
-      icon.className = 'attachment-thumb';
-      icon.src = attachment.dataUrl;
-      icon.alt = '';
-    } else {
-      icon.textContent = attachmentIcon(attachment.kind);
-    }
+function currentAttachmentPlan(items = []) {
+  return planAttachments(items, { route: currentAttachmentRoute() });
+}
 
-    const label = document.createElement(attachment.kind === 'file' ? 'button' : 'span');
-    label.textContent = attachment.localPath ? `${attachment.label} · saved` : attachment.label;
-    if (attachment.kind === 'file') {
-      label.type = 'button'; label.className = 'attachment-open';
-      label.addEventListener('click', () => { void openUserFileAttachment(attachment, { translate: t }).catch(() => setStatus('warn', t('ui.file'), t('attachments.file_unavailable'))); });
-    }
+function pendingCommentPictures() {
+  if (activeGroupProjection) return [];
+  return pendingPageAnnotations(pageAnnotationStack, pageCommentSendIds)
+    .filter((pin) => pin.imageDataUrl)
+    .map((pin) => ({ id: `comment:${pin.id}`, pinId: pin.id, kind: 'image', label: `Comment_${pin.number}.png`, dataUrl: pin.imageDataUrl }));
+}
 
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.setAttribute('aria-label', `Remove ${attachment.label}`);
-    close.textContent = '×';
-    close.addEventListener('click', () => removeAttachment(attachment.id));
+function commentPinsThatFit(pins = []) {
+  const pictures = pendingCommentPictures();
+  if (!pictures.length) return pins;
+  const plan = currentAttachmentPlan(pictures);
+  const waiting = new Set(pictures.filter((_, index) => !plan.rows[index].goes).map((picture) => picture.pinId));
+  return pins.filter((pin) => !waiting.has(pin.id));
+}
 
-    pill.append(icon, label, close);
-    els.attachmentList.appendChild(pill);
+function limitSizeLabel(bytes) {
+  const value = Number(bytes) || 0;
+  return value % 1_000_000 === 0 ? `${value / 1_000_000} MB` : `${Math.round((value / 1_048_576) * 10) / 10} MB`;
+}
+
+function attachmentHoldText({ reason = '', values = {} } = {}) {
+  if (!reason) return '';
+  if (reason === ATTACHMENT_HOLD_REASONS.COUNT) return t(values.kind === 'image' ? 'attachments.limit.count_images' : 'attachments.limit.count_items', { max: values.max });
+  if (reason === ATTACHMENT_HOLD_REASONS.SIZE) return t(values.kind === 'image' ? 'attachments.limit.size_image' : 'attachments.limit.size_file', { size: formatBytes(values.bytes), max: limitSizeLabel(values.max) });
+  if (reason === ATTACHMENT_HOLD_REASONS.TOTAL) return t('attachments.limit.total', { max: limitSizeLabel(values.max) });
+  if (reason === ATTACHMENT_HOLD_REASONS.TYPE) return t('attachments.limit.type');
+  if (reason === ATTACHMENT_HOLD_REASONS.ROUTE) {
+    if (values.kind !== 'file') return t('attachments.limit.route_note');
+    return t(values.route === ATTACHMENT_ROUTES.MEMBER_GROUP ? 'attachments.limit.route_group' : 'attachments.limit.route_file');
   }
-  // Issue #94: a long paste is sent as a head and tail excerpt. Say so in the
-  // composer for as long as the paste is attached, not only in a status line
-  // that disappears, so the user knows what Hermes will receive.
+  if (reason === ATTACHMENT_HOLD_REASONS.LIST) return t('attachments.limit.list');
+  if (reason === ATTACHMENT_HOLD_REASONS.REFUSED) return t('attachments.limit.refused', { reason: values.reason });
+  return t('attachments.file_unavailable');
+}
+
+function attachmentSendPlan(items = attachments) {
+  const comments = pendingCommentPictures();
+  const list = (Array.isArray(items) ? items : []).filter(Boolean);
+  const rows = currentAttachmentPlan([...comments, ...list]).rows.slice(comments.length)
+    .map((row) => ({ id: row.id, goes: row.goes, reason: row.reason, text: attachmentHoldText(row) }));
+  const going = rows.filter((row) => row.goes).length;
+  const held = rows.length - going;
+  return { rows, going, held, summary: held ? t('attachments.limit.summary', { going, total: rows.length, held }) : '' };
+}
+
+function attachmentLineShows() {
+  return [els.attachmentFloatNotes, els.attachmentList]
+    .some((root) => root && !root.hidden && Boolean(root.querySelector?.('.attachment-held-notice, .attachment-kept-notice')));
+}
+
+function splitTurnAttachments(items = []) {
+  const comments = items.filter((item) => item?.source === 'page-annotations');
+  const plan = currentAttachmentPlan([...comments, ...items.filter((item) => item?.source !== 'page-annotations')]);
+  const waiting = new Map(plan.rows.filter((row) => !row.goes).map((row) => [row.id, row]));
+  const held = items.filter((item) => waiting.has(item.id));
+  return { going: items.filter((item) => !waiting.has(item.id)), held, firstReason: held.length ? attachmentHoldText(waiting.get(held[0].id)) : '' };
+}
+
+function composerIsFree() {
+  return !els.input.value.trim() && attachments.every((item) => heldAttachmentIds.has(item.id));
+}
+
+function withHeldAttachments(items = []) {
+  const ids = new Set(items.map((item) => item.id));
+  return [...items, ...attachments.filter((item) => heldAttachmentIds.has(item.id) && !ids.has(item.id))];
+}
+
+function keepInComposer(items = []) {
+  const kept = items.filter(Boolean);
+  if (!kept.length) return;
+  heldAttachmentIds = new Set([...heldAttachmentIds, ...kept.map((item) => item.id)]);
+  addAttachments(kept);
+}
+
+function takeRefusedAttachments(items = []) {
+  return { accepted: items.filter((item) => !item?.refusal), refused: items.filter((item) => item?.refusal) };
+}
+
+function openAttachment(attachment, items = attachments) {
+  if (attachment?.kind === 'image' && attachment.dataUrl) {
+    const gallery = imageGallery(items);
+    const index = Math.max(0, gallery.findIndex((entry) => entry.id === attachment.id));
+    openImageGallery(gallery, index);
+    return;
+  }
+  void openUserFilePreview(attachment).catch(() => setStatus('warn', t('ui.file'), t('attachments.file_unavailable')));
+}
+
+function removeAttachmentFromPill(attachment, { viaKeyboard = false } = {}) {
+  const index = attachments.findIndex((item) => item.id === attachment.id);
+  removeAttachment(attachment.id);
+  if (viaKeyboard) focusAfterRemoval(els.attachmentFloatTrack, index, els.input);
+}
+
+function keptAttachmentIds(plan) {
+  const going = new Set((plan?.rows || []).filter((row) => row.goes).map((row) => String(row.id)));
+  return new Set(attachments.filter((item) => heldAttachmentIds.has(item.id) && going.has(String(item.id))).map((item) => String(item.id)));
+}
+
+function attachmentNotes(plan) {
+  const notes = [];
   for (const attachment of attachments) {
     const shortening = pasteArtifactShortening(attachment);
     if (!shortening) continue;
@@ -10425,8 +10993,167 @@ function renderAttachments() {
       total: shortening.total.toLocaleString(),
       omitted: shortening.omitted.toLocaleString(),
     })}`;
-    els.attachmentList.appendChild(note);
+    notes.push(note);
   }
+  if (plan?.summary) {
+    const reasons = [...new Set((plan.rows || []).filter((row) => !row.goes && row.text).map((row) => row.text))];
+    const held = document.createElement('p');
+    held.className = 'attachment-held-notice';
+    held.setAttribute('role', 'status');
+    held.textContent = [plan.summary, ...reasons].join(' ');
+    notes.push(held);
+  }
+  const kept = keptAttachmentIds(plan);
+  if (kept.size) {
+    const note = document.createElement('p');
+    note.className = 'attachment-kept-notice';
+    note.setAttribute('role', 'status');
+    note.textContent = t('attachments.kept', { count: kept.size });
+    notes.push(note);
+  }
+  return notes;
+}
+
+function renderClassicAttachmentRow(items, plan) {
+  els.attachmentList.innerHTML = '';
+  els.attachmentList.hidden = items.length === 0;
+  const ordered = heldLast(items, plan);
+  const rows = planRows(plan, ordered);
+  const kept = keptAttachmentIds(plan);
+  ordered.forEach((attachment, index) => {
+    const row = rows[index];
+    const pill = document.createElement('div');
+    pill.className = `attachment-pill ${attachment.kind === 'image' ? 'image' : ''}${row.goes ? '' : ' is-held'}${kept.has(String(attachment.id)) ? ' is-kept' : ''}`.trim();
+    pill.title = row.goes || !row.text ? (attachment.detail || attachment.label) : `${attachment.label}\n${row.text}`;
+
+    const preview = attachmentPreviewSrc(attachment);
+    const icon = preview
+      ? document.createElement('img')
+      : document.createElement('strong');
+    if (icon.tagName === 'IMG') {
+      icon.className = 'attachment-thumb';
+      icon.src = preview;
+      icon.alt = '';
+      icon.addEventListener('click', () => openAttachment(attachment, items));
+    } else {
+      icon.className = 'attachment-pixel-icon';
+      icon.append(attachmentIcon(attachment.kind));
+    }
+
+    const label = document.createElement('button');
+    label.type = 'button';
+    label.className = 'attachment-open';
+    label.textContent = attachment.localPath ? `${attachment.label} · ${t('panel.saved')}` : attachment.label;
+    if (!row.goes && row.text) label.setAttribute('aria-label', `${attachment.label}. ${row.text}`);
+    label.addEventListener('click', () => openAttachment(attachment, items));
+
+    const close = document.createElement('button');
+    close.type = 'button';
+    setPixelIconButton(close, { icon: 'close', label: `${t('ui.remove')} ${attachment.label}` });
+    close.addEventListener('click', () => removeAttachment(attachment.id));
+
+    pill.append(icon, label, close);
+    els.attachmentList.appendChild(pill);
+  });
+}
+
+let floatAttachmentIds = new Set();
+let floatOverflowObserver = null;
+let floatSettleTimer = 0;
+
+function refreshAttachmentOverflow() {
+  updateOverflowBadges(els.attachmentFloatTrack, { before: els.attachmentFloatBefore, after: els.attachmentFloatMore }, (count) => t('attachments.more', { count }));
+}
+
+function fitAttachmentTrack(anchor = 'auto') {
+  const track = els.attachmentFloatTrack;
+  if (!track || els.attachmentFloat?.hidden) return;
+  let side = anchor;
+  if (side === 'auto') {
+    const kept = track.dataset.fitted == null ? null : track.dataset.fitEnd === 'true';
+    track.style.removeProperty('max-width');
+    const scrolled = Math.abs(track.scrollLeft);
+    side = (kept ?? (scrolled > 0 && scrolled + track.clientWidth >= track.scrollWidth - 1)) ? 'end' : 'start';
+  }
+  for (let pass = 0; pass < 2; pass += 1) {
+    refreshAttachmentOverflow();
+    fitWholeItems(track, { anchor: side });
+  }
+  refreshAttachmentOverflow();
+}
+
+function onAttachmentTrackScroll() {
+  const track = els.attachmentFloatTrack;
+  if (track.dataset.fitted && Math.abs(Math.round(track.scrollLeft)) !== Number(track.dataset.fitted)) {
+    delete track.dataset.fitted;
+    delete track.dataset.fitEnd;
+    track.style.removeProperty('max-width');
+  }
+  refreshAttachmentOverflow();
+  clearTimeout(floatSettleTimer);
+  floatSettleTimer = setTimeout(() => fitAttachmentTrack(), 160);
+}
+
+function renderFloatingAttachments(items, plan) {
+  if (!els.attachmentFloat || !els.attachmentFloatTrack) return;
+  els.attachmentFloat.hidden = items.length === 0;
+  const { added } = renderAttachmentPill({
+    track: els.attachmentFloatTrack,
+    items: heldLast(items, plan),
+    plan,
+    previousIds: floatAttachmentIds,
+    keptIds: keptAttachmentIds(plan),
+    iconFor: (kind) => attachmentIcon(kind),
+    closeIcon: () => pixelUiIcon(document, 'close'),
+    labels: { remove: (name) => `${t('ui.remove')} ${name}` },
+    onOpen: (item) => openAttachment(item, items),
+    onRemove: removeAttachmentFromPill,
+  });
+  floatAttachmentIds = new Set(items.map((item) => String(item.id)));
+  if (!floatOverflowObserver && typeof globalThis.ResizeObserver === 'function') {
+    floatOverflowObserver = new globalThis.ResizeObserver(() => fitAttachmentTrack());
+    floatOverflowObserver.observe(els.composerFloatRow || els.attachmentFloatTrack);
+    els.attachmentFloatTrack.addEventListener('scroll', onAttachmentTrackScroll, { passive: true });
+  }
+  const reveal = () => {
+    const track = els.attachmentFloatTrack;
+    track.style.removeProperty('max-width');
+    if (added.length) {
+      delete track.dataset.fitted;
+      delete track.dataset.fitEnd;
+      revealItem(track, plan?.held ? track.lastElementChild : added[added.length - 1]);
+    }
+    fitAttachmentTrack();
+  };
+  if (globalThis.requestAnimationFrame) globalThis.requestAnimationFrame(reveal);
+  else reveal();
+}
+
+function updateComposerFloatRow() {
+  if (!els.composerFloatRow) return;
+  const shown = [els.attachmentFloat, els.pageCommentTrayButton, els.attachmentFloatNotes].some((element) => element && !element.hidden);
+  els.composerFloatRow.hidden = !shown;
+}
+
+function renderAttachments() {
+  const plan = attachmentSendPlan(attachments);
+  const floating = currentPanelStyle === 'new' && Boolean(els.attachmentFloat);
+  renderClassicAttachmentRow(floating ? [] : attachments, plan);
+  renderFloatingAttachments(floating ? attachments : [], plan);
+  const notes = attachmentNotes(plan);
+  if (floating && els.attachmentFloatNotes) {
+    els.attachmentFloatNotes.replaceChildren(...notes);
+    els.attachmentFloatNotes.hidden = notes.length === 0;
+  } else {
+    if (els.attachmentFloatNotes) {
+      els.attachmentFloatNotes.replaceChildren();
+      els.attachmentFloatNotes.hidden = true;
+    }
+    for (const note of notes) els.attachmentList.appendChild(note);
+    if (notes.length) els.attachmentList.hidden = false;
+    if (plan.held) els.attachmentList.scrollTop = els.attachmentList.scrollHeight;
+  }
+  updateComposerFloatRow();
   updateComposerBusyState();
 }
 
@@ -10489,8 +11216,8 @@ async function uploadImageAttachment(attachment) {
 async function ensureImageAttachmentsSaved() {
   if (!attachments.some((attachment) => attachment.kind === 'image' && attachment.dataUrl && !attachment.localPath)) return;
   if (!settings.apiKey) return;
-  const next = await saveImageAttachmentsForTurn(attachments);
-  attachments = next;
+  const saved = new Map((await saveImageAttachmentsForTurn(attachments)).map((item) => [item.id, item]));
+  attachments = attachments.map((item) => saved.get(item.id) || item);
   renderAttachments();
   renderContextWindow();
 }
@@ -10561,6 +11288,12 @@ async function stageImageViaGatewaySocket(attachment) {
   }
 }
 
+function stagedTurnImages(items = [], sessionId = '') {
+  return items
+    .filter((item) => item?.stagedImage?.sessionId === sessionId && item.stagedImage.path && item.stagedImage.mime)
+    .map((item) => ({ path: item.stagedImage.path, mime: item.stagedImage.mime }));
+}
+
 // Local dashboard turns carry no pixels through `prompt.submit`, so pasted
 // images must ride the gateway's session-scoped `image.attach_bytes` RPC (the
 // same contract Hermes Desktop uses) before the prompt submits. The gateway
@@ -10571,29 +11304,33 @@ async function attachDashboardTurnImages(client, sessionId, items = []) {
     && attachment.dataUrl
     && attachment.dashboardAttachedSessionId !== sessionId);
   if (!pending.length || !client || !sessionId) return items;
+  await useExplicitAttachments(client);
   let attached = 0;
   let failed = 0;
   for (const attachment of pending) {
     try {
-      const result = await client.request(WS_METHODS.imageAttachBytes, {
+      const result = await sendUpload(client, WS_METHODS.imageAttachBytes, {
         session_id: sessionId,
         content_base64: attachment.dataUrl,
-        filename: attachment.label || 'image.png',
-      });
-      if (result?.attached !== true) throw new Error(result?.message || 'Hermes did not confirm the image attach.');
+        filename: imageUploadName(attachment.label, attachment.dataUrl),
+      }, attachment.dataUrl.length);
+      if (result?.attached !== true) throw Object.assign(new Error(result?.message || 'Hermes did not confirm the image attach.'), { data: { reason: result?.message || 'not attached' } });
       attachment.dashboardAttachedSessionId = sessionId;
+      attachment.stagedImage = { sessionId, path: String(result.path || ''), mime: String(result.mime || '') };
       if (result.path) {
         attachment.localPath = result.path;
         attachment.detail = `${attachment.detail || 'image'} · attached for Hermes vision`;
       }
       attached += 1;
     } catch (error) {
+      if (!isGatewayRefusal(error)) throw Object.assign(new Error('attachments.upload_unavailable'), { attachmentFailure: true, uiKey: 'attachments.upload_unavailable', cause: error });
       failed += 1;
       attachment.uploadError = error?.message || String(error);
+      attachment.refusal = gatewayRefusalText(error);
     }
   }
   if (attached) setStatus('ok', 'Image ready for Hermes vision', `${attached} pasted image${attached === 1 ? '' : 's'} attached to this session`);
-  if (failed) setStatus('warn', 'Image stayed inline only', `${failed} image${failed === 1 ? '' : 's'} could not be attached to the live session`);
+  if (failed) setStatus('warn', t('ui.attachment'), t('attachments.limit.refused', { reason: pending.find((attachment) => attachment.refusal)?.refusal || '' }), { translateTitle: false, translateDetail: false });
   return items;
 }
 
@@ -10611,29 +11348,35 @@ function noteDashboardImageAttach(items = [], sessionId = '') {
   renderCompatibilityPanel();
 }
 
+async function createImageAttachment(file, label = file?.name || 'image') {
+  const dataUrl = await readFileAsDataUrl(file);
+  if (!imageTypeFromBytes(dataUrl)) return null;
+  const item = {
+    id: attachmentId('image', label),
+    kind: 'image',
+    label,
+    detail: `${file.type || 'image'} · ${formatBytes(file.size)}`,
+    size: file.size,
+    dataUrl,
+  };
+  await keepDraftImage(item, file);
+  return item;
+}
+
 async function attachFiles(fileList, { imagesOnly = false } = {}) {
   const files = Array.from(fileList || []);
+  const added = [];
   for (const file of files) {
     if (!file) continue;
-    const isImage = String(file.type || '').startsWith('image/');
-    if (imagesOnly && !isImage) continue;
-    if (isImage) {
-      const dataUrl = await readFileAsDataUrl(file);
-      addAttachment({
-        id: attachmentId('image', file.name),
-        kind: 'image',
-        label: file.name || 'image',
-        detail: `${file.type || 'image'} · ${formatBytes(file.size)}`,
-        dataUrl,
-      });
-      continue;
-    }
+    if (imagesOnly && !String(file.type || '').startsWith('image/')) continue;
     try {
-      addAttachment(await createUserFileAttachment(file));
+      const image = attachmentKindForFile(file) === 'image' ? await createImageAttachment(file) : null;
+      added.push(image || await createUserFileAttachment(file));
     } catch (error) {
-      setStatus('warn', t('ui.attachment'), t(error.uiKey || 'attachments.file_unavailable'), { translateTitle: false, translateDetail: false });
+      setStatus('warn', t('ui.attachment'), t(error.uiKey || 'attachments.file_unavailable', { max: limitSizeLabel(HERMES_FILE_MAX_BYTES) }), { translateTitle: false, translateDetail: false });
     }
   }
+  addAttachments(added);
   await ensureImageAttachmentsSaved();
   persistCurrentComposerDraft({ immediate: true });
 }
@@ -10655,27 +11398,6 @@ async function attachFolder(fileList) {
     detail: `${files.length} file${files.length === 1 ? '' : 's'}`,
     text: `Folder: ${folderName}\nFiles:\n${manifest}${omitted}`,
   });
-}
-
-async function pasteClipboardImage() {
-  if (!navigator.clipboard?.read) {
-    throw new Error('Use Ctrl+V inside the Ask Hermes box to paste images. This extension surface does not expose global clipboard image read.');
-  }
-  try {
-    const items = await navigator.clipboard.read();
-    for (const item of items) {
-      const type = item.types.find((candidate) => candidate.startsWith('image/'));
-      if (!type) continue;
-      const blob = await item.getType(type);
-      const file = new File([blob], `clipboard-${Date.now()}.png`, { type });
-      await attachFiles([file], { imagesOnly: true });
-      setStatus('ok', 'Image attached from clipboard', file.name);
-      return;
-    }
-    throw new Error('Clipboard does not contain an image.');
-  } catch (error) {
-    throw new Error(`${error?.message || String(error)} Try Ctrl+V in the message box; Hermes Browser Extension handles pasted image data directly from that paste event.`);
-  }
 }
 
 function imageFilesFromPasteEvent(event) {
@@ -10707,7 +11429,7 @@ function imageDataUrlsFromPasteEvent(event) {
       if (!urls.includes(match[0])) urls.push(match[0]);
     }
   }
-  return urls.slice(0, 6);
+  return urls;
 }
 
 async function handlePasteImages(event) {
@@ -10716,15 +11438,13 @@ async function handlePasteImages(event) {
   if (!imageFiles.length && !dataUrls.length) return false;
   event.preventDefault();
   if (imageFiles.length) await attachFiles(imageFiles, { imagesOnly: true });
-  for (const dataUrl of dataUrls) {
-    addAttachment({
-      id: attachmentId('image', 'pasted-image'),
-      kind: 'image',
-      label: `pasted-image-${Date.now()}.png`,
-      detail: 'image data pasted from clipboard',
-      dataUrl,
-    });
-  }
+  addAttachments(dataUrls.map((dataUrl, index) => ({
+    id: attachmentId('image', `pasted-image-${index}`),
+    kind: 'image',
+    label: `pasted-image-${Date.now()}${dataUrls.length > 1 ? `-${index + 1}` : ''}.png`,
+    detail: 'image data pasted from clipboard',
+    dataUrl,
+  })));
   const total = imageFiles.length + dataUrls.length;
   setStatus('ok', 'Image pasted into Hermes', `${total} image${total === 1 ? '' : 's'} attached`);
   els.input.focus();
@@ -10758,14 +11478,8 @@ function addPasteArtifact(text) {
 function handlePasteText(event) {
   const text = String(event?.clipboardData?.getData?.('text/plain') || '');
   if (!classifyPastedText(text).large) return false;
-  // Group rooms cannot carry attachments today. Warn honestly instead of a
-  // silent no-op that leaves the user thinking the paste was preserved.
   if (activeGroupProjection) {
-    setStatus('warn', 'Large paste not attached', `Group rooms cannot carry attachments yet, so this ${text.length.toLocaleString()}-character paste was not attached. Only the first 6,000 characters are sent inline; the full text stays on this device.`);
-    return false;
-  }
-  if (attachments.length >= PASTE_ARTIFACT_MAX_ATTACHMENTS) {
-    setStatus('warn', 'Paste kept as plain text', `Hermes turns carry at most ${PASTE_ARTIFACT_MAX_ATTACHMENTS} attachments; remove one to paste this as a file instead. Only the first 6,000 characters of an inline message are sent; the rest stays on this device.`);
+    setStatus('warn', 'Large paste not attached', `Group chats take images and files, not long pastes, so this ${text.length.toLocaleString()}-character paste was not attached. Only the first 6,000 characters are sent inline; the full text stays on this device.`);
     return false;
   }
   // Reject over the local preservation ceiling before preventDefault so the
@@ -10816,20 +11530,6 @@ async function handleComposerDrop(event) {
   els.input.focus();
 }
 
-function attachUrl() {
-  const value = window.prompt('Attach URL');
-  if (!value) return;
-  let url = value.trim();
-  if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
-  addAttachment({
-    id: attachmentId('url', url),
-    kind: 'url',
-    label: url,
-    detail: url,
-    text: `URL attachment: ${url}`,
-  });
-}
-
 function imageAttachmentPromptLine(image, index) {
   const lines = [`- Image ${index + 1}: ${image.label} (${image.detail || 'image'})`];
   if (image.localPath) {
@@ -10864,11 +11564,11 @@ function userTextWithAttachments(userText = '', items = attachments) {
 }
 
 function outboundContent(prompt = '', items = attachments) {
-  const images = items.filter((attachment) => attachment.kind === 'image' && attachment.dataUrl);
+  const images = inlineImages(items);
   if (!images.length) return prompt;
   return [
     { type: 'text', text: prompt },
-    ...images.slice(0, 6).map((image) => ({ type: 'image_url', image_url: { url: image.dataUrl, detail: 'auto' } })),
+    ...images.map((image) => ({ type: 'image_url', image_url: { url: image.dataUrl, detail: 'auto' } })),
   ];
 }
 
@@ -10998,11 +11698,11 @@ function preferredModelBindingForNewSession() {
 }
 
 function updateModelButtonMeta() {
-  const effort = reasoningEffortShortLabel(settings.reasoningEffort);
+  const effort = reasoningEffortShortLabel(reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), currentSelectedModel()));
   const fastMode = normalizeFastMode(settings.fastMode);
   const fast = fastMode ? ' Fast' : '';
   els.currentModelEffort.textContent = `${fast}${effort}`.trim();
-  els.currentModelEffort.title = `Reasoning effort: ${effort}${fastMode ? ' · Fast' : ''}`;
+  els.currentModelEffort.title = `${t('ui.reasoning.effort')}: ${effort}${fastMode ? ` · ${t('ui.fast')}` : ''}`;
 }
 
 function inlineAssistRuntimeOptions() {
@@ -11018,18 +11718,18 @@ function renderInlineAssistRuntimeOptions() {
   const options = inlineAssistRuntimeOptions();
   const effortRows = MODEL_EFFORTS.map((item) => `
     <button class="model-effort-option ${item.value === options.reasoningEffort ? 'selected' : ''}" type="button" data-assist-effort="${item.value}">
-      <span>${item.label}</span><strong>${item.value === options.reasoningEffort ? '✓' : ''}</strong>
+      <span>${escapeHtml(translateUiText(item.label))}</span><strong>${item.value === options.reasoningEffort ? '✓' : ''}</strong>
     </button>
   `).join('');
   els.inlineAssistRuntimeOptions.innerHTML = `
-    <div class="model-options-heading">Assist options</div>
+    <div class="model-options-heading">${escapeHtml(t('ui.assist.options'))}</div>
     <button class="model-toggle-option" type="button" data-assist-toggle="thinking" aria-pressed="${String(options.thinkingEnabled)}">
-      <span>Thinking</span><strong class="toggle-switch ${options.thinkingEnabled ? 'on' : ''}" aria-hidden="true"></strong>
+      <span>${escapeHtml(t('ui.thinking'))}</span><strong class="toggle-switch ${options.thinkingEnabled ? 'on' : ''}" aria-hidden="true"></strong>
     </button>
     <button class="model-toggle-option" type="button" data-assist-toggle="fast" aria-pressed="${String(options.fastMode)}">
-      <span>Fast</span><strong class="toggle-switch ${options.fastMode ? 'on' : ''}" aria-hidden="true"></strong>
+      <span>${escapeHtml(t('ui.fast'))}</span><strong class="toggle-switch ${options.fastMode ? 'on' : ''}" aria-hidden="true"></strong>
     </button>
-    <div class="model-options-heading effort-heading">Effort</div>
+    <div class="model-options-heading effort-heading">${escapeHtml(t('ui.effort.title'))}</div>
     <div class="model-effort-list">${effortRows}</div>
   `;
 }
@@ -11042,7 +11742,7 @@ function renderInlineAssistModelOptions(models = availableModels) {
     || (!selectedId ? models.find(isModelRuntimeSelectable) : null)
     || null;
   els.inlineAssistModel.value = selected?.id || selectedId;
-  if (els.inlineAssistModelLabel) els.inlineAssistModelLabel.textContent = selected ? modelDisplayName(selected) : (selectedId || translateUiText('Choose model'));
+  if (els.inlineAssistModelLabel) els.inlineAssistModelLabel.textContent = selected ? modelDisplayName(selected) : (shownModelName(selectedId) || translateUiText('Choose model'));
   if (els.inlineAssistModelButton) {
     els.inlineAssistModelButton.disabled = false;
     els.inlineAssistModelButton.title = selected
@@ -11122,6 +11822,7 @@ function renderModelOptions(models = availableModels) {
     }
     const runtimeStatus = modelRuntimeStatus(selected);
     els.currentModelName.textContent = friendlyModelName(selected.rawModelId || selected.id || selected.label || '');
+    els.currentModelLogo?.replaceChildren(modelLogoElement(document, selected, { size: 14 }));
     els.currentModelName.title = `${selected.providerLabel || selected.provider || ''} ${selected.rawModelId || selected.id} · ${runtimeStatus.detail}`.trim();
     updateModelButtonMeta();
   }
@@ -11140,6 +11841,7 @@ async function applyAssistSelectedModel(model) {
     inlineAssistProvider: model.provider || '',
   };
   renderInlineAssistModelOptions();
+  renderModelRuntimeOptions();
   await setPackedBrowserSettings(settings);
   els.modelMenu.hidden = true;
   els.modelMenuButton.setAttribute('aria-expanded', 'false');
@@ -11240,6 +11942,10 @@ function renderModelMenu(query = els.modelSearchInput?.value || '') {
   const menuModelId = modelSelectionTarget === 'assist'
     ? (settings.inlineAssistModel || settings.model)
     : String(roomPick?.model || settings.model);
+  if (currentPanelStyle === 'new') {
+    renderNewLookModelMenu(query, menuModelId);
+    return;
+  }
   const allGroups = groupModelsForMenu(availableModels, menuModelId, '');
   const needle = String(query || '').trim().toLowerCase();
   const matchingGroups = needle ? groupModelsForMenu(availableModels, menuModelId, needle) : allGroups;
@@ -11323,7 +12029,7 @@ function renderModelMenu(query = els.modelSearchInput?.value || '') {
       meta.className = 'model-option-meta';
       meta.textContent = model.id === menuModelId
         ? '✓'
-        : (!requestable ? 'observed' : formatTokens(model.contextTokens || 256_000).replace(' tokens', ''));
+        : (!requestable ? t('panel.model_seen') : formatTokens(model.contextTokens || 256_000).replace(' tokens', ''));
 
       button.append(name, meta);
       button.addEventListener('click', async () => {
@@ -11336,6 +12042,166 @@ function renderModelMenu(query = els.modelSearchInput?.value || '') {
   }
 }
 
+function newLookModelRowToggles() {
+  const wrap = document.createElement('span');
+  wrap.className = 'model-row-toggles';
+  for (const [key, label, icon] of [['thinking', 'ui.thinking', ''], ['fast', 'ui.fast', 'zap']]) {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'model-row-toggle';
+    chip.dataset.rowToggle = key;
+    if (icon) chip.append(pixelUiIcon(document, icon));
+    const text = document.createElement('span');
+    text.textContent = t(label);
+    chip.append(text);
+    wrap.append(chip);
+  }
+  syncNewLookModelRowToggles(wrap);
+  return wrap;
+}
+
+function syncNewLookModelRowToggles(root = els.modelMenuList) {
+  for (const chip of root?.querySelectorAll?.('[data-row-toggle]') || []) {
+    const source = els.modelOptionsList?.querySelector(`[data-toggle="${chip.dataset.rowToggle}"]`);
+    chip.setAttribute('aria-pressed', source?.getAttribute('aria-pressed') === 'true' ? 'true' : 'false');
+    chip.disabled = !source || source.disabled;
+  }
+}
+
+function setModelMenuCursor(index, { focus = false } = {}) {
+  modelMenuCursor = index;
+  for (const [position, pick] of modelMenuPicks.entries()) {
+    pick.closest('.model-row')?.toggleAttribute('data-active', position === index);
+  }
+  const active = modelMenuPicks[index];
+  if (active) {
+    els.modelSearchInput.setAttribute('aria-activedescendant', active.id);
+    active.scrollIntoView?.({ block: 'nearest' });
+    if (focus) active.focus({ preventScroll: true });
+  } else {
+    els.modelSearchInput.removeAttribute('aria-activedescendant');
+  }
+}
+
+function renderNewLookModelMenu(query, menuModelId) {
+  els.modelProviderList.replaceChildren();
+  const sections = modelMenuSections({
+    models: availableModels,
+    favorites: favoriteModels,
+    query,
+    displayName: (model) => friendlyModelName(model.rawModelId || model.id || model.label || ''),
+  });
+  modelMenuPicks = renderModelMenuSections({
+    doc: document,
+    container: els.modelMenuList,
+    sections,
+    selectedId: menuModelId,
+    favorites: favoriteModels,
+    translate: (key, values) => t(key, values),
+    displayName: (model) => friendlyModelName(model.rawModelId || model.id || model.label || ''),
+    detail: (model) => modelRuntimeStatus(model).detail,
+    contextText: (model) => (isModelRuntimeSelectable(model) ? formatTokens(model.contextTokens || 256_000).replace(' tokens', '') : translateUiText('observed')),
+    isDisabled: (model) => model.source === 'external',
+    isObserved: (model) => !isModelRuntimeSelectable(model),
+    selectedExtras: () => newLookModelRowToggles(),
+    emptyText: translateUiText(availableModels.length ? 'No models match' : 'No providers found'),
+  });
+  if (!availableModels.length && modelsRefreshing) {
+    els.modelMenuList.querySelector('.model-menu-empty')?.replaceWith(createCompactLoader(document, { label: t('ui.loading'), t, className: 'model-menu-loading' }));
+  }
+  els.modelSearchInput.setAttribute('aria-controls', els.modelMenuList.id);
+  const count = document.getElementById('modelMenuCount');
+  if (count) {
+    count.textContent = `${historyConnectionName()} · ${t('model_menu.count', { count: availableModels.length })}`;
+    count.hidden = false;
+  }
+  const selectedIndex = modelMenuPicks.findIndex((pick) => pick.dataset.modelId === menuModelId);
+  setModelMenuCursor(String(query || '').trim() ? (modelMenuPicks.length ? 0 : -1) : selectedIndex);
+}
+
+async function pickNewLookModel(modelId) {
+  const model = availableModels.find((item) => item.id === modelId);
+  if (!model) return;
+  if (modelSelectionTarget === 'assist') await applyAssistSelectedModel(model);
+  else if (modelSelectionTarget === 'room-member') await setRoomMemberModel(model);
+  else requestSelectedModelWithContextConfirm(model);
+}
+
+async function toggleFavoriteModelFromMenu(modelId) {
+  const previous = favoriteModels;
+  favoriteModels = toggleFavoriteModel(favoriteModels, modelId);
+  const focusId = modelId;
+  renderModelMenu();
+  [...els.modelMenuList.querySelectorAll('.model-row-star')].find((star) => star.dataset.favoriteModel === focusId)?.focus({ preventScroll: true });
+  try {
+    favoriteModels = await saveFavoriteModels(browserApi.storage.local, favoriteModels);
+  } catch {
+    favoriteModels = previous;
+    renderModelMenu();
+  }
+}
+
+function closeNewLookModelMenu() {
+  const floatingAnchor = els.modelMenu.dataset.floating === 'settings' ? document.getElementById('settingsOpenModelPickerButton') : null;
+  const focusTarget = floatingAnchor || (modelSelectionTarget === 'assist' ? els.inlineAssistModelButton : els.modelMenuButton);
+  closeFloatingPanels();
+  focusTarget?.focus?.();
+}
+
+function handleNewLookModelMenuKeydown(event) {
+  if (currentPanelStyle !== 'new' || els.modelMenu.hidden) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    event.stopPropagation();
+    closeNewLookModelMenu();
+    return;
+  }
+  const inSearch = event.target === els.modelSearchInput;
+  const inList = els.modelMenuList.contains(event.target) && event.target.matches?.('.model-row-pick');
+  if (!inSearch && !inList) return;
+  if (['ArrowDown', 'ArrowUp'].includes(event.key) || (inList && ['Home', 'End'].includes(event.key))) {
+    event.preventDefault();
+    const from = inList ? modelMenuPicks.indexOf(event.target) : modelMenuCursor;
+    setModelMenuCursor(moveModelMenuCursor(modelMenuPicks, from, event.key), { focus: inList });
+    return;
+  }
+  if (event.key === 'Enter' && inSearch) {
+    const active = modelMenuPicks[modelMenuCursor];
+    if (!active || active.disabled) return;
+    event.preventDefault();
+    void pickNewLookModel(active.dataset.modelId);
+  }
+}
+
+function handleNewLookModelMenuClick(event) {
+  if (currentPanelStyle !== 'new') return;
+  const star = event.target.closest('[data-favorite-model]');
+  if (star) {
+    event.preventDefault();
+    void toggleFavoriteModelFromMenu(star.dataset.favoriteModel);
+    return;
+  }
+  const chip = event.target.closest('[data-row-toggle]');
+  if (chip) {
+    event.preventDefault();
+    els.modelOptionsList?.querySelector(`[data-toggle="${chip.dataset.rowToggle}"]`)?.click();
+    return;
+  }
+  const pick = event.target.closest('.model-row-pick');
+  if (pick && !pick.disabled) {
+    event.preventDefault();
+    void pickNewLookModel(pick.dataset.modelId);
+  }
+}
+
+function modelEffortRowsHtml(effortOptions, { selected = '', locked = false } = {}) {
+  return effortOptions.map((item) => `
+    <button class="model-effort-option ${item.value === selected ? 'selected' : ''}" type="button" data-effort="${item.value}"${locked ? ' disabled' : ''}>
+      <span>${escapeHtml(t(`settings.models.effort.${item.value}`))}</span><strong>${item.value === selected ? '✓' : ''}</strong>
+    </button>
+  `).join('');
+}
+
 function renderModelRuntimeOptions() {
   if (!els.modelOptionsList) return;
   const restoreRangeFocus = els.modelOptionsList.contains(document.activeElement)
@@ -11345,6 +12211,7 @@ function renderModelRuntimeOptions() {
   const assistTarget = modelSelectionTarget === 'assist';
   const roomTarget = modelSelectionTarget === 'room-member';
   const assistOptions = inlineAssistRuntimeOptions();
+  const assistModel = assistTarget ? (assistModelFromCatalog({ settings, models: availableModels }) || {}) : null;
   // A room member shows its OWN session options. Until they are read they are
   // shown as unavailable, never borrowed from the 1:1 chat.
   const memberOptions = roomTarget ? currentRoomMemberRuntimeOptions() : null;
@@ -11358,19 +12225,16 @@ function renderModelRuntimeOptions() {
   const memberEffortListed = memberReady && MODEL_EFFORTS.some((item) => item.value === memberOptions.reasoningEffort);
   const effort = roomTarget
     ? (memberEffortListed ? memberOptions.reasoningEffort : 'medium')
-    : assistTarget ? assistOptions.reasoningEffort : normalizeReasoningEffort(settings.reasoningEffort);
+    : assistTarget ? reasoningEffortForModel(assistOptions.reasoningEffort, assistModel) : reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), currentSelectedModel());
+  const effortOptions = roomTarget ? MODEL_EFFORTS : reasoningEffortOptions(assistTarget ? assistModel : currentSelectedModel());
   const roomLocked = roomTarget && !memberReady;
   const showSelectedEffort = !roomTarget || (memberReady && memberEffortListed && thinkingEnabled);
   const roomStatusText = !roomTarget ? ''
     : !memberOptions ? translateUiText('Reading this bot’s settings…')
-      : memberOptions.state === 'no-session' ? translateUiText('This bot has no active session in this room yet. Its settings apply once it has replied.')
+      : memberOptions.state === 'no-session' ? translateUiText('This agent has no active session in this group chat yet. Its settings apply once it has replied.')
         : memberOptions.state !== 'ok' ? translateUiText('Could not read this bot’s settings.')
           : (!memberEffortListed && thinkingEnabled ? `${translateUiText('Effort')}: ${memberOptions.reasoningEffort}` : '');
-  const effortRows = MODEL_EFFORTS.map((item) => `
-    <button class="model-effort-option ${showSelectedEffort && item.value === effort ? 'selected' : ''}" type="button" data-effort="${item.value}"${roomLocked ? ' disabled' : ''}>
-      <span>${escapeHtml(t(`settings.models.effort.${item.value}`))}</span><strong>${showSelectedEffort && item.value === effort ? '✓' : ''}</strong>
-    </button>
-  `).join('');
+  const effortRows = modelEffortRowsHtml(effortOptions, { selected: showSelectedEffort ? effort : '', locked: roomLocked });
   const heading = t(assistTarget ? 'assist.options_heading' : roomTarget ? 'ui.bot.options' : 'ui.options');
   els.modelOptionsList.innerHTML = `
     <div class="model-options-heading">${escapeHtml(heading)}</div>
@@ -11386,6 +12250,7 @@ function renderModelRuntimeOptions() {
   const effortButtons = els.modelOptionsList.querySelector('.model-effort-list');
   const control = createEffortControl({
     value: effort,
+    options: effortOptions,
     buttons: effortButtons,
     storage: browserApi.storage,
     translate: translateUiText,
@@ -11408,6 +12273,7 @@ function renderModelRuntimeOptions() {
   });
   els.modelOptionsList.append(control);
   if (restoreRangeFocus) control.querySelector('.effort-control-range')?.focus({ preventScroll: true });
+  syncNewLookModelRowToggles();
 }
 
 function persistModelRuntimeOptions() {
@@ -11447,11 +12313,65 @@ function setModelRuntimeOption(key, value) {
   void syncSessionModelOptions({
     sessionId: settings.sessionId,
     optionVersion: modelOptionSelectionVersion,
-    requestedOptions: scope.extensionPreferredModelOptions,
+    requestedOptions: modelOptionsForModel(scope.extensionPreferredModelOptions, currentSelectedModel()),
     previousOptions,
     previousPreferredModelOptions,
     previousSessionModelOptionBindings,
   });
+}
+
+function resyncModelOptionsAfterModelSwitch({ sessionId, version } = {}) {
+  if (sessionId !== settings.sessionId || version !== modelSelectionVersion) return null;
+  const options = resolveBrowserEffectiveModelOptions({
+    sessionId,
+    sessionModelOptionBindings: settings.sessionModelOptionBindings,
+    extensionPreferredModelOptions: settings.extensionPreferredModelOptions,
+  });
+  if (options?.thinkingEnabled === false) return null;
+  if (!authoritySessionConnection(sessionId)) {
+    return usesDashboardWsChatTransport() ? resyncDashboardWsReasoning({ sessionId, version, options }) : null;
+  }
+  return syncSessionModelOptions({
+    sessionId,
+    optionVersion: modelOptionSelectionVersion,
+    requestedOptions: modelOptionsForModel(options, currentSelectedModel()),
+    previousOptions: options,
+    previousPreferredModelOptions: settings.extensionPreferredModelOptions,
+    previousSessionModelOptionBindings: { ...(settings.sessionModelOptionBindings || {}) },
+  });
+}
+
+async function resyncDashboardWsReasoning({ sessionId, version, options } = {}) {
+  const level = reasoningLevel(modelOptionsForModel(options, currentSelectedModel()));
+  if (!level) return null;
+  const loadId = sessionLoadRequestId;
+  const scopeId = scopeRevision.current();
+  const profile = settings.activeProfile;
+  const gatewayScope = JSON.stringify([settings.connectionTransport, settings.gatewayUrl]);
+  const isCurrent = () => sessionId === settings.sessionId && version === modelSelectionVersion
+    && settings.activeProfile === profile && sessionLoadRequestId === loadId && scopeRevision.isCurrent(scopeId)
+    && gatewayScope === JSON.stringify([settings.connectionTransport, settings.gatewayUrl]);
+  try {
+    const connection = await ensureActiveDashboardWsConnection();
+    if (!isCurrent()) return { state: 'stale' };
+    const liveSessionId = await ensureRemoteWsSession(connection);
+    if (!isCurrent() || (connection.wsStoredSessionId && connection.wsStoredSessionId !== sessionId)) return { state: 'stale' };
+    await connection.client.request(WS_METHODS.configSet, { session_id: liveSessionId, key: 'reasoning', value: level });
+    if (!isCurrent()) return { state: 'stale' };
+    const readBack = await connection.client.request(WS_METHODS.configGet, { session_id: liveSessionId, key: 'reasoning' }).catch(() => null);
+    if (!isCurrent()) return { state: 'stale' };
+    const confirmed = String(readBack?.value ?? '').trim().toLowerCase() === level;
+    setStatus(
+      confirmed ? 'ok' : 'warn',
+      confirmed ? 'Hermes model options confirmed' : 'Hermes model options pending',
+      `Reasoning effort ${level} for this session.`,
+    );
+    return { state: confirmed ? 'confirmed' : 'pending' };
+  } catch (error) {
+    if (!isCurrent()) return { state: 'stale' };
+    setStatus('error', 'Hermes model options failed', error?.message || String(error), { translateDetail: false });
+    return { state: 'failed', error };
+  }
 }
 
 async function fetchAcknowledgedSessionModelOptions(sessionId) {
@@ -11472,6 +12392,7 @@ async function syncSessionModelOptions({
 } = {}) {
   if (!sessionId) return { state: 'pending' };
   if (sessionId !== settings.sessionId) return { state: 'stale' };
+  requestedOptions = modelOptionsForModel(requestedOptions, currentSelectedModel());
   const authority = authoritySessionConnection(sessionId);
   if (authority) {
     // Serialize the whole write/read-back transaction per gateway, profile and session.
@@ -11617,7 +12538,54 @@ const backgroundArtRotation = createBackgroundArtRotation({
     await browserApi.storage.local.get([ONBOARDING_COMPLETED_STORAGE_KEY, HERMES_BROWSER_INTRO_SEEN_STORAGE_KEY]),
     { completedKey: ONBOARDING_COMPLETED_STORAGE_KEY, introSeenKey: HERMES_BROWSER_INTRO_SEEN_STORAGE_KEY },
   ),
+  preferred: async () => {
+    const choices = await readBackdropChoices(browserApi?.storage?.local);
+    return choices.source === 'builtin' ? choices.art : '';
+  },
 });
+const backdropController = createBackdropController({
+  doc: document,
+  storage: browserApi?.storage?.local,
+  uploadStore: createBackdropUploadStore({ backend: indexedDbBackdropBackend() }),
+  rotation: backgroundArtRotation,
+  t,
+  look: currentPanelStyle,
+});
+void backdropController.init().catch(() => undefined);
+subscribeLocale(() => backdropController.renderText());
+watchActivityVisibility(document);
+const activityPackPicker = createActivityPackPicker({
+  doc: document,
+  container: document.getElementById('activityPackGrid'),
+  styleContainer: document.getElementById('activityStyleGrid'),
+  packSection: document.getElementById('activityPackChoices'),
+  storage: browserApi?.storage?.local,
+  t,
+  onChange: () => refreshThinkingActivityIcons(),
+});
+void activityPackPicker.init().then(() => refreshThinkingActivityIcons()).catch(() => undefined);
+subscribeLocale(() => activityPackPicker.renderText());
+const densityCards = mountSelectCards({
+  select: els.botModeDisplayDensity,
+  container: document.getElementById('botModeDensityCards'),
+  cardClass: 'density-card',
+  preview: (value) => {
+    const preview = document.createElement('span');
+    preview.className = 'density-preview';
+    preview.dataset.density = value;
+    preview.setAttribute('aria-hidden', 'true');
+    preview.append(...[0, 1, 2, 3].map(() => document.createElement('b')));
+    return preview;
+  },
+});
+subscribeLocale(() => queueMicrotask(() => densityCards?.rebuild()));
+const petMotionCards = mountSelectCards({
+  select: els.petMotion,
+  container: document.getElementById('petMotionCards'),
+  cardClass: 'density-card',
+  preview: (value) => petMotionPreview(document, value),
+});
+subscribeLocale(() => queueMicrotask(() => petMotionCards?.rebuild()));
 
 function renderContextWindow(userText = els.input?.value || '') {
   const stats = estimateContextWindow({
@@ -11641,11 +12609,17 @@ function renderContextWindow(userText = els.input?.value || '') {
     loadedContextTokens: loadedContextEstimate.contextTokens,
     loadedVisibleTokens: loadedContextEstimate.visibleTokens,
   });
+  const reading = contextReadings.resolve({
+    sessions: availableSessions,
+    sessionId: settings.sessionId,
+    model: runtime.model || session.model || settings.model,
+    localTokens: localSessionContextTokens,
+  });
   const accounting = contextAccountingSnapshot({
-    localPromptTokens: localSessionContextTokens,
+    localPromptTokens: reading.estimatedTokens,
     draftTokens: attachmentTokens,
     runtime,
-    session,
+    session: { ...session, lastPromptTokens: session.lastPromptTokens || reading.measuredTokens },
     modelContextTokens: stats.modelContextTokens,
   });
   const contextLimit = accounting.contextLimitTokens || stats.modelContextTokens;
@@ -11657,7 +12631,8 @@ function renderContextWindow(userText = els.input?.value || '') {
   const contextView = buildContextUsageView({
     entry: viewedSessionContextEntry(),
     local: {
-      usedTokens: compaction.usedTokens || localSessionContextTokens,
+      usedTokens: compaction.usedTokens || reading.estimatedTokens,
+      fixedTokens: reading.fixedTokens,
       limitTokens: contextLimit,
       source: accounting.source,
       estimated: accounting.source === 'local-estimate',
@@ -11670,10 +12645,11 @@ function renderContextWindow(userText = els.input?.value || '') {
     loading: contextChannelOpening || Boolean(sessionContextRefreshes.get(durableSessionId)?.inFlight),
     translate: translateUiText,
   });
+  contextKeyOnlyNote = contextView.insights.find((insight) => insight.id === 'api-key')?.reason || '';
   const meterPercent = contextView.percent ?? 0;
   const meterLimit = contextView.limitTokens || 0;
   els.contextCompactLabel.textContent = meter.compactLabel;
-  els.contextPercentLabel.textContent = contextView.percent === null ? meter.percentLabel : `${contextView.percent}%`;
+  els.contextPercentLabel.textContent = contextView.percent === null ? meter.percentLabel : `${contextView.estimated ? '~' : ''}${contextView.percent}%`;
   els.contextBarButton.title = contextView.summaryLabel
     ? [contextView.summaryLabel, contextView.percentLabel, contextView.sourceLabel].filter(Boolean).join(' · ')
     : meter.title;
@@ -11749,10 +12725,8 @@ function renderContextWindow(userText = els.input?.value || '') {
 
   const pc = currentContext?.pageContext;
   if (contextScope.mode === CONTEXT_SCOPE_MODES.CHAT_ONLY) {
-    // The composer's scope button already reads "Chat only"; the chip row
-    // would only repeat it and eat vertical space.
     if (els.contextChip) els.contextChip.hidden = true;
-    els.contextChipLabel.textContent = translateUiText('💬 Chat only');
+    els.contextChipLabel.textContent = withoutChipGlyph(translateUiText('💬 Chat only'));
     els.contextChip.title = translateUiText('No browser tab, selected text, open tabs, metadata, transcript, or page text will be attached.');
     els.contextPreview.textContent = translateUiText('Chat only mode is active. Hermes will not read or attach browser context for this turn.');
   } else {
@@ -11762,7 +12736,21 @@ function renderContextWindow(userText = els.input?.value || '') {
       chip.label = translateUiText('Thread context off');
       chip.title = translateUiText('Page text is not shared. Enable Gmail thread context once in Settings.');
     }
-    els.contextChipLabel.textContent = translateUiText(chip.label);
+    const chipGate = effectiveContextGate(contextScope);
+    const chipBlocked = chipGate.allowed === false;
+    const chipRow = contextChipRowState({
+      pageTitle: currentContext.activeTab?.title || pc?.title || '',
+      chipLabel: chipBlocked
+        ? translateUiText(chipGate.reason === 'principal-unavailable' ? 'Verify this connection first' : 'Page context approval required')
+        : withoutChipGlyph(translateUiText(chip.label)),
+      restricted: chipBlocked || pageContextUnreadable(pc),
+    });
+    els.contextChipLabel.textContent = chipRow.stats;
+    els.contextChip?.classList.toggle('is-restricted', chipRow.restricted);
+    if (els.contextChipTitle) {
+      els.contextChipTitle.textContent = chipRow.title;
+      els.contextChipTitle.hidden = !chipRow.title;
+    }
     // DOM means the page's structure and text; explain it rather than echo the URL the user is already on.
     els.contextChip.title = (pc && !pc.restricted && pc.ok !== false && !pc.meta?.siteAdapter?.suppressed)
       ? translateUiText('DOM is the page content Hermes reads: the text and structure of the tab you are on. Click to preview exactly what gets sent with your message.')
@@ -11775,6 +12763,7 @@ function renderContextWindow(userText = els.input?.value || '') {
     ].filter(Boolean).join('\n');
   }
 
+  renderAttachPageControls();
   if (els.explicitSiteCaptureButton && els.explicitSiteCaptureWrap) {
     const action = contextScope.mode === CONTEXT_SCOPE_MODES.CHAT_ONLY
       ? null
@@ -11826,7 +12815,8 @@ function currentSessionContextUsedTokens() {
     loadedContextTokens: loaded.contextTokens,
     loadedVisibleTokens: loaded.visibleTokens,
   });
-  const occupancy = resolveContextOccupancy(viewedSessionContextEntry(), { usedTokens: localSessionContextTokens });
+  const reading = contextReadings.resolve({ sessions: availableSessions, sessionId: settings.sessionId, model: settings.model, localTokens: localSessionContextTokens });
+  const occupancy = resolveContextOccupancy(viewedSessionContextEntry(), { usedTokens: reading.measuredTokens || reading.estimatedTokens });
   return Math.max(0, Math.floor(Number(occupancy.usedTokens) || 0));
 }
 
@@ -11866,6 +12856,7 @@ function closeModelSwitchDialog() {
 function applySelectedModel(selectedId, { persist = true, keepOpen = false } = {}) {
   const previousId = settings.model;
   const previousBinding = currentEffectiveModelBinding();
+  const previousModel = persist ? currentSelectedModel() : null;
   const nextId = selectedId || DEFAULT_SETTINGS.model;
   const listed = availableModels.find((model) => model.id === nextId);
   if (listed?.source === 'external') {
@@ -11920,12 +12911,19 @@ function applySelectedModel(selectedId, { persist = true, keepOpen = false } = {
     };
     const status = modelRuntimeStatus(selected);
     const requestedDetail = `${modelProviderLabel(selected)} · ${modelDisplayName(selected)}`;
-    void syncSessionModelLock(selected, {
+    const lock = syncSessionModelLock(selected, {
       previousId,
       previousBinding,
       requestedDetail,
       statusDetail: status.detail,
     });
+    if (reasoningEffortMovesWithModel(normalizeReasoningEffort(settings.reasoningEffort), previousModel, selected)) {
+      const sessionId = settings.sessionId;
+      const version = modelSelectionVersion;
+      void Promise.resolve(lock).then((result) => (
+        result?.state === 'confirmed' || result?.state === 'pending' ? resyncModelOptionsAfterModelSwitch({ sessionId, version }) : null
+      )).catch(() => undefined);
+    }
   }
 }
 
@@ -12276,9 +13274,7 @@ function renderModelRefreshState() {
   const state = modelRefreshControlState({ refreshing: modelsRefreshing });
   if (els.refreshModelsButton) {
     els.refreshModelsButton.disabled = state.disabled;
-    els.refreshModelsButton.textContent = translateUiText(state.label);
-    els.refreshModelsButton.title = translateUiText(state.title);
-    els.refreshModelsButton.setAttribute('aria-label', translateUiText(state.title));
+    setPixelIconLabel(els.refreshModelsButton, translateUiText(state.title));
     els.refreshModelsButton.setAttribute('aria-busy', state.ariaBusy);
     els.refreshModelsButton.classList.toggle('model-refreshing', modelsRefreshing);
   }
@@ -12992,10 +13988,19 @@ function renderSkillSuggestions() {
     button.dataset.command = mention.token;
     const name = document.createElement('span');
     name.className = 'skill-option-name';
-    name.textContent = mention.token;
+    name.textContent = mention.member ? `@${mention.detail}` : mention.token;
     const detail = document.createElement('span');
     detail.className = 'skill-option-command';
-    detail.textContent = mention.detail;
+    detail.textContent = mention.member ? mention.token : mention.detail;
+    if (mention.member) {
+      const avatar = document.createElement('span');
+      avatar.className = 'mention-option-avatar';
+      avatar.setAttribute('aria-hidden', 'true');
+      renderRoomMemberAvatar(avatar, { name: mention.member, title: mention.detail });
+      const ink = roomIdentityForMember(mention.member)?.ink;
+      if (ink) button.style.setProperty('--mention-ink', ink);
+      button.append(avatar);
+    }
     button.append(name, detail);
     button.addEventListener('click', () => {
       replaceGroupMentionToken(mention.token);
@@ -13012,7 +14017,7 @@ function renderSkillSuggestions() {
     button.dataset.command = `/${cmd.name}`;
     const name = document.createElement('span');
     name.className = 'skill-option-name';
-    name.textContent = `${cmd.icon} ${cmd.name}`;
+    name.append(commandPixelIcon(document, cmd), document.createTextNode(` ${cmd.name}`));
     const command = document.createElement('span');
     command.className = 'skill-option-command';
     command.textContent = `/${cmd.name}`;
@@ -13056,7 +14061,8 @@ function groupMentionSuggestionsForInput(value = '') {
   const members = groupRuntimeMembers();
   const options = members.map((member) => ({
     token: `@${member.name}`,
-    detail: member.title || 'bot',
+    member: member.name,
+    detail: member.title || member.name,
     needle: [member.name, member.title].filter(Boolean),
   }));
   options.push({ token: '@everyone', detail: 'all bots', needle: ['everyone', 'all'] });
@@ -13238,7 +14244,7 @@ function renderProfileRosterPreview() {
     const name = document.createElement('strong');
     name.textContent = profile.name;
     const meta = document.createElement('span');
-    meta.textContent = [profile.model, profile.provider, profile.skillCount ? `${profile.skillCount} ${translateUiText('skills')}` : ''].filter(Boolean).join(' · ') || translateUiText('profile');
+    meta.textContent = [shownModelName(profile.model), profile.provider, profile.skillCount ? `${profile.skillCount} ${translateUiText('skills')}` : ''].filter(Boolean).join(' · ') || translateUiText('profile');
     copy.append(name, meta);
     if (profile.name === settings.activeProfile) {
       const activeTag = document.createElement('em');
@@ -13269,7 +14275,7 @@ function renderProfiles() {
   for (const profile of availableProfiles) {
     const option = document.createElement('option');
     option.value = profile.name;
-    option.textContent = `${profile.name}${profile.active ? ` · ${translateUiText('active')}` : ''}${profile.model ? ` · ${profile.model}` : ''}`;
+    option.textContent = `${profile.name}${profile.active ? ` · ${translateUiText('active')}` : ''}${profile.model ? ` · ${shownModelName(profile.model)}` : ''}`;
     option.selected = profile.name === selected;
     els.profileSelect.appendChild(option);
   }
@@ -13278,22 +14284,22 @@ function renderProfiles() {
   renderProfileRosterPreview();
   if (els.profileVerifiedCount) {
     els.profileVerifiedCount.textContent = availableProfiles.length
-      ? `${availableProfiles.length} verified agent${availableProfiles.length === 1 ? '' : 's'} available.`
-      : 'No verified agents synced.';
+      ? t('panel.agents_verified', { count: availableProfiles.length })
+      : t('panel.agents_none');
   }
   if (availableProfiles.length) {
     const active = availableProfiles.find((profile) => profile.name === selected) || availableProfiles.find((profile) => profile.active);
     els.profileStatus.textContent = active
       ? t('profile.using', {
         name: active.name,
-        model: active.model ? ` · ${active.model}` : '',
+        model: active.model ? ` · ${shownModelName(active.model)}` : '',
         skills: active.skillCount ? ` · ${active.skillCount} ${translateUiText('skills')}` : '',
       })
       : t('profile.available', { count: availableProfiles.length });
   } else if (botModeRosterNote) {
     els.profileStatus.textContent = botModeRosterNote;
   } else if (isRemoteWsMode()) {
-    els.profileStatus.textContent = 'Profile API unavailable from the extension origin. Open the Hermes dashboard and sign in to select a profile.';
+    els.profileStatus.textContent = t('panel.profile_sign_in');
   } else {
     els.profileStatus.textContent = translateUiText('Profile API unavailable. The extension will use the currently running Hermes gateway profile.');
   }
@@ -13768,12 +14774,6 @@ async function activateLocalDashboardTransport({ timeoutMs = 5_000 } = {}) {
   }
 }
 
-// Bot Mode avatar: custom image or petdex pet override (hermesBotProfileOverrides),
-// legacy pet store, then the same deterministic blobatar the desktop Bot Mode
-// renders (vendored, identical SVG). Remote ui_meta avatars (normalizeBotProfileList
-// row.avatar) win over everything when they carry a usable image.
-const petAvatarsByProfile = new Map();
-
 // Legacy local cache retained only for draft migration/cleanup. It is never
 // roster authority; server profile metadata/assets win on every render.
 const BOT_PROFILE_OVERRIDES_KEY = 'hermesBotProfileOverrides';
@@ -13826,157 +14826,212 @@ function botProfileDisplayName(row) {
 // remoteAvatarImageOf is imported from ./lib/room-avatar.mjs so the same pure
 // rule is unit tested and shared with the resolver.
 
-async function refreshPetAvatarCache() {
+const PET_LINK_REST_MS = 60_000;
+const PET_CONNECT_MS = 30_000;
+const FACE_REPAINT_MS = 10_000;
+const FACE_LIMIT = 300;
+let petLinkJob = null;
+let petLinkRestUntil = 0;
+let petsConnectedAt = 0;
+
+function petGateway() {
+  return normalizeGatewayUrl(settings.gatewayUrl);
+}
+
+function activePetKey() {
+  const chosen = isBotModeEngaged() ? settings.botModeSelectedProfile : '';
+  return petAgentKey(petGateway(), chosen || safeActiveProfile() || 'default');
+}
+
+function petLink() {
+  if (activeDashboardWsConnection?.client?.readyState === 1) return Promise.resolve(activeDashboardWsConnection.client);
+  if (petLinkJob) return petLinkJob;
+  if (Date.now() < petLinkRestUntil) return Promise.reject(new Error('pets-offline'));
+  petLinkJob = ensureProfileWsConnection({ readyTimeoutMs: 5_000 })
+    .then((connection) => connection.client)
+    .catch((error) => {
+      petLinkRestUntil = Date.now() + PET_LINK_REST_MS;
+      throw error;
+    })
+    .finally(() => { petLinkJob = null; });
+  return petLinkJob;
+}
+
+async function requestPet(gateway, method, params = {}) {
+  if (gateway !== petGateway()) throw new Error('pets-other-gateway');
+  const client = await petLink();
+  if (gateway !== petGateway()) throw new Error('pets-other-gateway');
+  return client.request(method, params, { timeoutMs: 20_000 });
+}
+
+const agentFaces = new Map();
+const elsewherePictures = new Map();
+const pets = createPets({
+  doc: document,
+  storage: browserApi?.storage?.local,
+  request: requestPet,
+  animate: () => settings.petMotion !== 'still',
+  onChange: (key) => {
+    repaintAgentFaces(key);
+    if (els.botModeSheet && !els.botModeSheet.hidden) syncPetPickerState();
+  },
+});
+
+function rememberAgentFace(container, key, paint) {
+  if (agentFaces.size >= FACE_LIMIT) {
+    for (const [held] of agentFaces) if (!held.isConnected) agentFaces.delete(held);
+  }
+  agentFaces.set(container, { key, paint, node: container.firstChild, at: Date.now() });
+}
+
+function repaintAgentFaces(key = '') {
+  for (const [container, face] of [...agentFaces]) {
+    if ((!container.isConnected && Date.now() - face.at > FACE_REPAINT_MS) || container.firstChild !== face.node) agentFaces.delete(container);
+    else if (!key || face.key === key) face.paint();
+  }
+}
+
+async function loadPets() {
+  const gateways = [settings.gatewayUrl, ...agentMenuConnections().map((entry) => entry.connection?.gatewayUrl)]
+    .filter(Boolean)
+    .map((url) => normalizeGatewayUrl(url));
+  await pets.load({ gateways }).catch(() => undefined);
+  repaintAgentFaces();
+}
+
+function refreshPets() {
+  petLinkRestUntil = 0;
+  pets.refresh();
+  repaintAgentFaces();
+}
+
+function refreshPetsOnConnect() {
+  if (Date.now() - petsConnectedAt < PET_CONNECT_MS) return;
+  petsConnectedAt = Date.now();
+  refreshPets();
+}
+
+const PET_TOOL_OVER = /^(completed|failed|done|error|cancelled|canceled)$/i;
+
+function startPetTurn(key = activePetKey()) {
+  const tools = new Set();
+  let open = true;
+  const show = (flags) => { if (open) pets.stage.setActivity(key, flags); };
+  show({ busy: true, tool: false, reasoning: false });
+  return {
+    tool(activity) {
+      if (!activity) return;
+      const id = String(activity.activityId || activity.tool_call_id || activity.rawName || 'tool');
+      if (PET_TOOL_OVER.test(String(activity.status || ''))) tools.delete(id);
+      else tools.add(id);
+      show({ tool: tools.size > 0 });
+    },
+    reasoning: () => show({ reasoning: true }),
+    writing: () => show({ reasoning: false }),
+    end(reaction = '') {
+      if (!open) return;
+      show({ busy: false });
+      open = false;
+      if (reaction) pets.stage.react(key, reaction);
+    },
+    failed: () => pets.stage.react(key, 'failed'),
+  };
+}
+
+let petPromptKey = '';
+
+function syncPetPrompts() {
+  const key = activePetKey();
+  if (petPromptKey && petPromptKey !== key) pets.stage.setActivity(petPromptKey, { awaiting: false });
+  petPromptKey = key;
+  pets.stage.setActivity(key, { awaiting: !activeGroupProjection && promptController.hasPending(promptViewedSessionIds()) });
+}
+
+function syncGroupPets(activity = {}) {
+  const over = activity.kind === 'idle';
+  for (const entry of activeGroupPresence.members) {
+    pets.stage.setActivity(petAgentKey(petGateway(), entry.member), {
+      busy: !over && ['working', 'typing', 'tool'].includes(entry.state),
+      tool: !over && entry.state === 'tool',
+    });
+  }
+  const reaction = { reply: 'waving', failed: 'failed' }[activity.kind];
+  if (reaction && activity.member) pets.stage.react(petAgentKey(petGateway(), activity.member), reaction);
+}
+
+function petFollowsAgent(container) {
+  const message = container.closest?.('.message');
+  if (!message || message.hermesStreaming) return true;
+  let next = (message.closest('.message-row') || message).nextElementSibling;
+  while (next) {
+    if (next.matches('.message-row, .message')) return false;
+    next = next.nextElementSibling;
+  }
+  return true;
+}
+
+function paintFacePicture(container, picture) {
+  const shown = container.firstElementChild;
+  if (container.childElementCount === 1 && shown.localName === 'img' && shown.getAttribute('src') === picture) return;
+  const img = document.createElement('img');
+  img.src = picture;
+  img.alt = '';
+  img.className = 'bot-mode-avatar-pet';
+  container.replaceChildren(img);
+}
+
+function paintNormalFace(container, displayName, profileName = '', seed = '', body = '') {
+  let face = null;
   try {
-    const all = await readAllPetAvatars();
-    petAvatarsByProfile.clear();
-    for (const [profileName, entry] of Object.entries(all || {})) {
-      if (entry && typeof entry.icon === 'string') petAvatarsByProfile.set(profileName, entry);
-    }
-  } catch {
-    /* storage unavailable — blobatar fallback */
-  }
-}
-
-// Same gate as the desktop avatars: the setting must be on and the OS must not
-// have asked for reduced motion. Otherwise the static frame-0 icon renders.
-function petAvatarMotionAllowed() {
-  return petAnimationAllowed({
-    animateAvatars: settings.botModeAnimateAvatars === true,
-    reducedMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true,
-  });
-}
-
-function animatedPetFor(profileName) {
-  if (!profileName || !petAvatarMotionAllowed()) return null;
-  const pet = petAvatarsByProfile.get(profileName);
-  if (!pet) return null;
-  const sheet = pet.spritesheetUrl
-    || petGalleryCache.find((entry) => entry.slug === pet.slug || entry.displayName === pet.displayName)?.spritesheetUrl
-    || '';
-  if (!sheet) void ensurePetSheets();
-  return sheet ? { ...pet, spritesheetUrl: sheet } : null;
-}
-
-// A pet saved before its sheet address was stored carries only its slug and
-// frame icon, so it could not animate until the pet picker happened to load the
-// gallery. With Animate avatars on, the missing sheets are looked up once (the
-// gateway's pet gallery, then the public Petdex manifest), kept on the saved
-// pets, and the roster repaints.
-let petSheetLookup = null;
-function ensurePetSheets() {
-  if (petSheetLookup || !petAvatarMotionAllowed()) return petSheetLookup;
-  const missing = [...petAvatarsByProfile].filter(([, pet]) => !pet?.spritesheetUrl);
-  if (!missing.length) return null;
-  petSheetLookup = (async () => {
-    const sheetIn = (list, pet) => list.find((entry) => entry.slug === pet.slug || entry.displayName === pet.displayName)?.spritesheetUrl || '';
-    let gallery = petGalleryCache;
-    if (!gallery.length) gallery = await loadPetGalleryFromGateway().catch(() => []);
-    const manifest = missing.some(([, pet]) => !sheetIn(gallery, pet)) ? await fetchPetGallery().catch(() => []) : [];
-    let found = 0;
-    for (const [profileName, pet] of missing) {
-      const spritesheetUrl = sheetIn(gallery, pet) || sheetIn(manifest, pet);
-      if (!spritesheetUrl || petAvatarsByProfile.get(profileName) !== pet) continue;
-      const entry = { ...pet, spritesheetUrl };
-      petAvatarsByProfile.set(profileName, entry);
-      found += 1;
-      await writePetAvatar(profileName, entry).catch(() => undefined);
-    }
-    if (found) renderBotModeRoster(els.botModeSearch?.value || '');
-  })().catch(() => undefined);
-  return petSheetLookup;
-}
-
-// The remote sheet cannot be a CSS background here (the extension CSP only
-// allows self/data/blob images), so each pet's idle row is baked once into a
-// small strip data URL and stepped by CSS. Until it is ready the span shows the
-// static frame 0.
-const petIdleStrip = createPetStripCache(loadPetIdleStrip);
-let petAvatarVisibility = null;
-
-// Park the CSS loop for avatars scrolled out of view, like the desktop pauses
-// its offscreen faces.
-function watchPetAvatarVisibility(node) {
-  if (typeof IntersectionObserver !== 'function') return;
-  petAvatarVisibility ||= new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      entry.target.classList.toggle('is-paused', !entry.isIntersecting);
-      if (!entry.target.isConnected) petAvatarVisibility.unobserve(entry.target);
-    }
-  });
-  petAvatarVisibility.observe(node);
-}
-
-function appendAnimatedPetAvatar(container, pet) {
-  const live = document.createElement('span');
-  live.className = 'bot-mode-pet-live';
-  if (typeof pet.icon === 'string' && pet.icon.startsWith('data:image/')) live.style.backgroundImage = `url("${pet.icon}")`;
-  live.title = pet.displayName || pet.slug || '';
-  container.replaceChildren(live);
-  void petIdleStrip(pet.spritesheetUrl).then((strip) => {
-    const vars = strip && petStripCssVars(strip.frames);
-    if (!vars) return;
-    live.style.backgroundImage = `url("${strip.url}")`;
-    for (const [name, value] of Object.entries(vars)) live.style.setProperty(name, value);
-    live.classList.add('is-animated');
-    watchPetAvatarVisibility(live);
-  });
-}
-
-function appendBotModeAvatar(container, displayName, profileName = '', remoteAvatar = null) {
-  const livePet = animatedPetFor(profileName);
-  if (livePet) {
-    appendAnimatedPetAvatar(container, livePet);
-    return;
-  }
-  const override = botProfileOverrideFor(profileName);
-  const overrideImage = typeof override?.icon === 'string' && override.icon.startsWith('data:image/')
-    ? override.icon
-    : '';
-  const remoteImage = remoteAvatarImageOf(remoteAvatar);
-  if (remoteImage) {
-    const img = document.createElement('img');
-    img.src = remoteImage;
-    img.alt = '';
-    img.className = 'bot-mode-avatar-pet';
-    container.replaceChildren(img);
-    return;
-  }
-  if (overrideImage) {
-    const img = document.createElement('img');
-    img.src = overrideImage;
-    img.alt = '';
-    img.className = 'bot-mode-avatar-pet';
-    container.replaceChildren(img);
-    return;
-  }
-  const pet = profileName ? petAvatarsByProfile.get(profileName) : null;
-    if (pet) {
-    const img = document.createElement('img');
-    img.src = pet.icon;
-    img.alt = '';
-    img.className = 'bot-mode-avatar-pet';
-    img.title = pet.displayName || pet.slug;
-    container.replaceChildren(img);
-    return;
-  }
-  const seed = override?.blobatarSeed || displayName || profileName || 'agent';
-  let svgMarkup = '';
-  try {
-    svgMarkup = blobatarSvg(seed, { size: 40 });
-  } catch {
-    svgMarkup = '';
-  }
-  if (svgMarkup) {
     const template = document.createElement('template');
-    template.innerHTML = svgMarkup.trim();
-    const svgNode = template.content.firstElementChild;
-    if (svgNode) {
-      container.replaceChildren(svgNode);
-      return;
-    }
+    template.innerHTML = blobatarSvg(seed || faceSeed(displayName || profileName) || 'agent', faceOptions(body)).trim();
+    face = template.content.firstElementChild;
+    face?.setAttribute('aria-hidden', 'true');
+  } catch {
+    face = null;
   }
-  container.textContent = (displayName || profileName || '?').charAt(0).toUpperCase();
+  if (face) container.replaceChildren(face);
+  else container.textContent = (displayName || profileName || '?').charAt(0).toUpperCase();
+}
+
+function agentFaceOf(profileName = '', remoteAvatar = null, scope = {}) {
+  const gateway = scope.gateway || petGateway();
+  const here = gateway === petGateway();
+  const key = petAgentKey(gateway, profileName);
+  const row = scope.row || (here && profileName ? botModeRoster.find((entry) => entry.profileName === profileName) : null) || null;
+  const fetched = here ? botModeRemoteAvatarCache.get(botModeAvatarCacheKey(profileName)) : elsewherePictures.get(key)?.picture;
+  const picture = remoteAvatarImageOf(row?.avatar) || (row?.hasAvatar === false ? '' : fetched) || remoteAvatarImageOf(remoteAvatar) || '';
+  const face = pets.resolve({
+    gateway,
+    profile: profileName,
+    picture,
+    hasPicture: Boolean(picture) || row?.hasAvatar === true,
+    chosenShape: row?.imageKind === 'shape',
+    petSlug: row?.petSlug || '',
+    listed: here && Boolean(row) && row.namesOnly !== true,
+  });
+  const shape = face.kind === 'pet' ? null : chosenFaceShape(row, face.picture || '');
+  return { face, key, row, shape };
+}
+
+function paintChosenShape(container, shape, { displayName = '', profileName = '', color = '' } = {}) {
+  if (shape.kind === 'classic') container.innerHTML = classicShapeSvg(shape.shape, color || nameAvatarColor(profileName || displayName));
+  else paintNormalFace(container, displayName, profileName, shape.seed || profileName, shape.body);
+}
+
+function appendBotModeAvatar(container, displayName, profileName = '', remoteAvatar = null, scope = {}) {
+  const { face, key, row, shape } = agentFaceOf(profileName, remoteAvatar, scope);
+  if (face.kind === 'pet') {
+    pets.stage.mount(container, face.pet, { agent: key, follows: () => petFollowsAgent(container) });
+  } else {
+    container.classList.remove(PET_FACE_CLASS);
+    const override = botProfileOverrideFor(profileName);
+    const custom = typeof override?.icon === 'string' && override.icon.startsWith('data:image/') ? override.icon : '';
+    if (shape && !custom) paintChosenShape(container, shape, { displayName, profileName, color: row.color });
+    else if (face.picture || custom) paintFacePicture(container, face.picture || custom);
+    else paintNormalFace(container, row ? botProfileDisplayName(row) : displayName, profileName, override?.blobatarSeed);
+  }
+  rememberAgentFace(container, key, () => appendBotModeAvatar(container, displayName, profileName, remoteAvatar, scope));
 }
 
 // Server avatar hydration for has_avatar roster rows. The canonical avatar is
@@ -14094,12 +15149,21 @@ async function hydrateBotModeRemoteAvatar(row, container) {
   if (!row?.profileName || !container) return;
   const dataUrl = await fetchBotModeRemoteAvatar(row);
   if (!dataUrl || !container.isConnected) return;
-  const img = document.createElement('img');
-  img.src = dataUrl;
-  img.alt = '';
-  img.className = 'bot-mode-avatar-pet';
-  img.title = botProfileDisplayName(row);
-  container.replaceChildren(img);
+  const face = agentFaces.get(container);
+  if (face && face.key !== petAgentKey(petGateway(), row.profileName)) return;
+  appendBotModeAvatar(container, botProfileDisplayName(row), row.profileName, { image: dataUrl });
+}
+
+async function hydrateElsewhereFace(connectionId, agent, gateway) {
+  const key = petAgentKey(gateway, agent.profileName);
+  const known = elsewherePictures.get(key);
+  if (known && isAvatarCacheFresh(known.at)) return;
+  const entry = agentMenuConnections().find((item) => item.id === connectionId);
+  elsewherePictures.set(key, { picture: known?.picture || '', at: Date.now() });
+  const picture = await fetchGatewayProfileAvatar({ gatewayUrl: gateway, apiKey: entry?.connection?.apiKey || '', profileName: agent.profileName });
+  if (!picture || picture === known?.picture) return;
+  elsewherePictures.set(key, { picture, at: Date.now() });
+  repaintAgentFaces(key);
 }
 
 // Single resolver for every Bot Mode room avatar surface: the room message
@@ -14134,237 +15198,435 @@ function renderRoomMemberAvatar(container, { name = '', title = '' } = {}) {
   }
 }
 
-function renderBotModeRoster(query = '') {
-  if (!els.botModeRoster || !els.botModeButton) return;
-  const enabled = settings.botModeEnabled === true;
-  els.botModeButton.hidden = !enabled;
-  // Roster density setting (Settings → Agents & Bot Mode): compact rows drop
-  // the preview line and shrink the row box; comfortable is the default.
-  els.botModeRoster.classList.toggle('bot-mode-roster--compact', settings.botModeDisplayDensity === 'compact');
-  if (els.botModeSettingsStatus) {
-    els.botModeSettingsStatus.textContent = enabled
-      ? 'Bot Mode is on. Agent availability is shown under Active profile.'
-      : 'Bot Mode is off.';
-  }
-  if (!enabled) {
-    els.botModePanel.hidden = true;
-    els.botModeButton.setAttribute('aria-expanded', 'false');
-    els.botModeRoster.replaceChildren();
-    return;
-  }
-  const needle = String(query || '').trim().toLowerCase();
-  // Agents only: group chats (e.g. the launch room) render in the dedicated
-  // Group Chats view and never appear in the agent roster.
-  const rows = botModeRoster.filter((row) => row.type !== 'group'
-    && `${botProfileDisplayName(row)} ${row.profileName} ${row.title} ${row.description}`.toLowerCase().includes(needle));
-  els.botModeRoster.replaceChildren();
-  for (const row of rows) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'bot-mode-row';
-    button.dataset.profile = row.profileName;
-    button.setAttribute('role', 'option');
-    button.setAttribute('aria-selected', String(row.profileName === (settings.botModeSelectedProfile || settings.activeProfile)));
-
-    const avatar = document.createElement('span');
-    avatar.className = `bot-mode-avatar${row.activity.activeNow ? ' working' : ''}`;
-    appendBotModeAvatar(avatar, botProfileDisplayName(row), row.profileName, row.avatar);
-    button.append(avatar);
-    if (row.hasAvatar && !remoteAvatarImageOf(row.avatar)) {
-      void hydrateBotModeRemoteAvatar(row, avatar);
-    }
-
-    const copy = document.createElement('span');
-    copy.className = 'bot-mode-row-copy';
-    // Desktop-parity row header: Bot name + relative last-activity stamp.
-    const nameRow = document.createElement('span');
-    nameRow.className = 'bot-mode-row-name-row';
-    const name = document.createElement('strong');
-    name.textContent = botProfileDisplayName(row);
-    if (row.activity.activeNow) {
-      const unread = document.createElement('i');
-      unread.className = 'unread';
-      name.append(unread);
-    }
-    nameRow.append(name);
-    const stamp = document.createElement('span');
-    stamp.className = 'bot-mode-row-stamp';
-    stamp.textContent = row.activity.lastActiveText || '';
-    if (stamp.textContent) nameRow.append(stamp);
-    const meta = document.createElement('span');
-        meta.className = 'bot-mode-row-meta';
-        meta.hidden = true;
-    const preview = document.createElement('span');
-    preview.className = 'bot-mode-row-preview';
-    // Last thing the Bot said (or was asked) — desktop roster preview parity.
-    preview.textContent = row.preview || row.canonical.preview || 'Ready for operations.';
-    copy.append(nameRow, meta, preview);
-
-    // Online/offline presence: filled green dot = active in the last 90s,
-    // hollow dot = idle. Replaces the READY/WORKING text pill (desktop parity).
-    const state = document.createElement('span');
-    state.className = `bot-mode-row-state${row.activity.activeNow ? ' active' : ''}`;
-    const presence = document.createElement('i');
-    presence.className = 'presence-dot';
-    presence.setAttribute('aria-hidden', 'true');
-    presence.title = row.activity.activeNow ? 'Online' : 'Offline';
-    state.append(presence);
-    button.append(copy, state);
-    button.addEventListener('click', () => { void openBotProfile(row); });
-    els.botModeRoster.append(button);
-  }
-  if (!rows.length) {
-    const empty = document.createElement('p');
-    empty.className = 'bot-mode-empty';
-    empty.textContent = botModeRoster.length ? 'No agents match this search.' : 'No verified Hermes profiles are available.';
-    els.botModeRoster.append(empty);
-  }
-  // A names-only roster lists real bots but says what it cannot show, with a way
-  // to fix it; an empty roster keeps explaining why it is empty.
-  const namesOnlyRoster = rosterHasNamesOnlyRows(botModeRoster);
-  if (botModeRosterNote && (!botModeRoster.length || namesOnlyRoster)) {
-    const note = document.createElement('p');
-    note.className = 'bot-mode-empty bot-mode-empty-note';
-    note.textContent = botModeRosterNote;
-    els.botModeRoster.append(note);
-    if (namesOnlyRoster) {
-      const action = document.createElement('button');
-      action.type = 'button';
-      action.className = 'secondary tiny bot-mode-roster-note-action';
-      action.textContent = t('bot_mode.roster_names_only_action');
-      action.addEventListener('click', () => { openSettingsDialog({ pane: 'connections' }); });
-      els.botModeRoster.append(action);
-    }
-  }
-  if (els.botModeStatus) els.botModeStatus.textContent = `${botModeRoster.length} agent${botModeRoster.length === 1 ? '' : 's'} · current connected Hermes instance`;
-  syncBotModeFooterState();
+function renderRosterSurfaces() {
+  if (els.agentMenu && !els.agentMenu.hidden) renderAgentMenu();
+  renderHistorySheetIfOpen();
 }
 
-// Bot Mode → Group Chats: dedicated roster for synced group projections.
-// Separate from the agent roster by design; Browser has no group authority.
-function renderBotModeGroupChats(query = '') {
-  const host = els.botModeGroupList;
-  if (!host) return;
-  host.classList.toggle('bot-mode-roster--compact', settings.botModeDisplayDensity === 'compact');
-  const needle = String(query || '').trim().toLowerCase();
-  const rows = botModeGroupChats.filter((row) => `${row.displayName} ${row.id} ${row.title} ${row.members.join(' ')}`.toLowerCase().includes(needle));
-  host.replaceChildren();
-  for (const row of rows) {
-    const syntheticFallback = row.sourceId === 'canonical';
-    const button = document.createElement('div');
-    button.className = `bot-mode-row group-row${syntheticFallback ? ' is-sync-pending' : ''}`;
-    button.dataset.group = row.id;
-    button.setAttribute('role', 'option');
-    button.setAttribute('aria-selected', 'false');
-    button.setAttribute('aria-disabled', String(syntheticFallback));
-    button.title = syntheticFallback
-      ? 'Waiting for the connected Hermes instance to sync this group room.'
-      : `${row.displayName} · ${row.members.length} member${row.members.length === 1 ? '' : 's'}`;
+let historySheet = null;
 
-    if (row.image) {
-      const avatarWrap = document.createElement('span');
-      avatarWrap.className = 'bot-mode-avatar';
-      const img = document.createElement('img');
-      img.src = row.image;
-      img.alt = '';
-      img.className = 'bot-mode-avatar-pet';
-      avatarWrap.append(img);
-      button.append(avatarWrap);
-    } else {
-      const faceStack = document.createElement('span');
-      faceStack.className = 'face-stack';
-      const members = row.members.length ? row.members : ['default'];
-            members.slice(0, 3).forEach((memberName, idx) => {
-              const span = document.createElement('span');
-              span.style.setProperty('--i', idx);
-              const rosterRow = botModeRoster.find((entry) => entry.profileName === memberName);
-              appendBotModeAvatar(span, memberName, memberName, rosterRow?.avatar || null);
-              if (rosterRow?.hasAvatar && !remoteAvatarImageOf(rosterRow.avatar)) {
-                void hydrateBotModeRemoteAvatar(rosterRow, span);
-              }
-              faceStack.append(span);
-            });
-            button.append(faceStack);
-    }
+function historyAgentProfile() {
+  return String(isBotModeEngaged() && settings.botModeSelectedProfile ? settings.botModeSelectedProfile : settings.activeProfile || 'default');
+}
 
-    const copy = document.createElement('span');
-    copy.className = 'bot-mode-row-copy';
-    const name = document.createElement('strong');
-    name.textContent = row.displayName;
-    const meta = document.createElement('span');
-    meta.className = 'bot-mode-row-meta';
-    meta.textContent = row.title || `${row.members.length} member${row.members.length === 1 ? '' : 's'} · synced projection`;
-    const preview = document.createElement('span');
-    preview.className = 'bot-mode-row-preview';
-    const unsynced = row.syncState === 'local-only' || row.syncState === 'sync-failed';
-    preview.textContent = row.canonical?.preview || (unsynced ? 'Only on this device until it syncs.' : 'Synced group projection.');
-    copy.append(name, meta, preview);
+function historyMemberName(name) {
+  const row = botModeRoster.find((entry) => entry.profileName === name);
+  return row ? botProfileDisplayName(row) : name;
+}
 
-    const actions = document.createElement('span');
-    actions.className = 'group-row-actions';
+function historyConnectionName() {
+  const id = agentMenuActiveConnectionId();
+  const entry = agentMenuConnections().find((item) => item.id === id);
+  return entry ? gatewayLabel(entry) : gatewayLabel({ connection: { gatewayUrl: settings.gatewayUrl } });
+}
 
-    const topRow = document.createElement('span');
-    topRow.className = 'group-row-top';
-    const roomStamp = document.createElement('span');
-    roomStamp.className = 'group-row-stamp';
-    roomStamp.textContent = relativeTimeFromTs(row.activity?.lastActive || row.canonical?.lastActive);
-    if (roomStamp.textContent) topRow.append(roomStamp);
-
-    const bottomRow = document.createElement('span');
-    bottomRow.className = 'group-row-bottom';
-    const pill = document.createElement('span');
-    pill.className = 'room-pill';
-    pill.textContent = syntheticFallback
-      ? 'Awaiting sync'
-      : row.syncState === 'local-only'
-        ? 'Not synced'
-        : row.syncState === 'sync-failed' ? 'Sync failed' : 'Synced room';
-    if (unsynced) pill.title = row.syncError || 'This room has not been saved to the connected Hermes instance yet.';
-
-    const settingsBtn = document.createElement('button');
-    settingsBtn.type = 'button';
-    settingsBtn.disabled = syntheticFallback;
-    settingsBtn.className = 'group-settings-btn';
-    settingsBtn.title = `Group settings for ${row.displayName}`;
-    settingsBtn.setAttribute('aria-label', `Group settings for ${row.displayName}`);
-    settingsBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="settings-cog"><path d="M4 20h3v-2h4v4h2v-4h4v2h-2v4H9v-4H7v2H2v-5h2v3Zm18 2h-5v-2h3v-3h2v5ZM6 11H2v2h4v4H4v-2H0V9h4V7h2v4Zm14-2h4v6h-4v2h-2v-4h4v-2h-4V7h2v2Zm-6 7h-4v-2h4v2Zm-4-2H8v-4h2v4Zm6 0h-2v-4h2v4Zm-2-4h-4V8h4v2ZM7 4H4v3H2V2h5v2Zm8 0h2V2h5v5h-2V4h-3v2h-4V2h-2v4H7V4h2V0h6v4Z"/></svg>';
-    settingsBtn.addEventListener('click', (ev) => {
-      ev.stopPropagation();
-      openGroupSettingsModal(row);
+function historyBotChatRows() {
+  const currentId = isBotModeEngaged() && !activeGroupProjection ? String(settings.sessionId || '') : '';
+  return botModeRoster
+    .filter((entry) => entry && entry.type !== 'group' && entry.profileName)
+    .map((entry) => {
+      const sessionId = String(entry.canonical?.durableId || '');
+      return {
+        profileName: entry.profileName,
+        agentName: botProfileDisplayName(entry),
+        ...(entry.model ? { model: friendlyModelName(entry.model) } : {}),
+        sessionId,
+        title: BOT_CHAT_TITLE,
+        preview: entry.canonical?.preview || entry.preview || '',
+        startedAt: entry.canonical?.startedAt || 0,
+        lastActive: entry.canonical?.lastActive || entry.lastActive || 0,
+        current: Boolean(sessionId) && sessionId === currentId,
+      };
     });
+}
 
-    bottomRow.append(pill, settingsBtn);
-    actions.append(topRow, bottomRow);
+function historySheetData() {
+  const profileName = historyAgentProfile();
+  const row = botModeRoster.find((entry) => entry.profileName === profileName) || null;
+  const loadedIds = new Set(availableSessions.map((item) => item.id));
+  const sessions = [...availableSessions, ...liveDiscoveredSessions.filter((item) => !loadedIds.has(item.id))];
+  const options = getSessionOptions();
+  const listed = options.decorate(sessions);
+  const archivedView = options.archived();
+  const botChatId = String(row?.canonical?.durableId || '');
+  const botChat = row ? {
+    profileName,
+    agentName: botProfileDisplayName(row),
+    sessionId: botChatId,
+    title: BOT_CHAT_TITLE,
+    preview: row.canonical?.preview || row.preview || '',
+    startedAt: row.canonical?.startedAt || 0,
+    lastActive: row.canonical?.lastActive || row.lastActive || 0,
+    current: Boolean(botChatId) && isBotModeEngaged() && !activeGroupProjection && String(settings.sessionId || '') === botChatId,
+  } : null;
+  return {
+    agentName: row ? botProfileDisplayName(row) : historyMemberName(profileName),
+    connectionName: historyConnectionName(),
+    sessions: botChat ? listed.filter((item) => String(item.title || '') !== BOT_CHAT_TITLE) : listed,
+    archived: archivedView.sessions,
+    archivedPartial: archivedView.partial,
+    botChat,
+    botChats: historyBotChatRows(),
+    rooms: botModeGroupChats,
+    memberName: historyMemberName,
+    currentSessionId: activeGroupProjection ? '' : String(settings.sessionId || ''),
+    activeRoomId: activeGroupProjection?.id || '',
+  };
+}
 
-    button.append(copy, actions);
-    if (!syntheticFallback) button.addEventListener('click', () => { void openBotGroupChat(row); });
-    host.append(button);
+let activeProjectChat = null;
+
+function rememberProjectChat(sessionId, name, path = '') {
+  const id = String(sessionId || '').trim();
+  activeProjectChat = id && String(name || '').trim() ? { sessionId: id, name: String(name).trim(), path: String(path || '') } : null;
+  renderChatContextHeaderNow();
+}
+
+function openProjectsFromChatHeader() {
+  closeFloatingPanels();
+  els.sessionMenu.hidden = false;
+  els.sessionMenuButton.setAttribute('aria-expanded', 'true');
+  setSessionMenuTab(SESSION_MENU_TABS.projects);
+}
+
+function renderChatContextHeaderNow() {
+  renderAgentMenuGroupTrigger();
+  if (!els.chatContextHeader) return;
+  const context = chatContextFor({
+    projectChat: activeProjectChat,
+    sessionId: activeGroupProjection ? '' : settings.sessionId,
+  });
+  renderChatContextHeader(els.chatContextHeader, context, {
+    t,
+    onProject: (event) => {
+      event.stopPropagation();
+      openProjectsFromChatHeader();
+    },
+  });
+}
+
+function renderHistoryFace(container, profileName, displayName) {
+  const row = botModeRoster.find((entry) => entry.profileName === profileName) || null;
+  appendBotModeAvatar(container, displayName || profileName, profileName, row?.avatar || null);
+  if (row?.hasAvatar && !remoteAvatarImageOf(row.avatar)) void hydrateBotModeRemoteAvatar(row, container);
+}
+
+function getHistorySheet() {
+  if (!historySheet && els.historySheet) {
+    historySheet = createHistorySheet({
+      container: els.historySheet,
+      t,
+      getLocale,
+      renderFace: renderHistoryFace,
+      onClose: () => closeHistorySheet({ restoreFocus: true }),
+      openSession: (session) => { void openSessionFromHistory(session); },
+      openBotChat: (botChat) => { void openBotChatFromHistory(botChat); },
+      openRoom: (room) => {
+        closeHistorySheet();
+        void openBotGroupChat(room);
+      },
+      newGroup: () => openNewGroupModal({ fromHistorySheet: true }),
+      newBot: () => {
+        closeHistorySheet();
+        openBotProfileSheet({ mode: 'create' });
+      },
+      renameSession: (session, title) => renameSessionFromHistory(session, title),
+      copySessionId: (session) => { void copyTextToClipboard(session.id, { label: translateUiText('Copy session ID') }); },
+      moveSession: (session) => moveSessionFromHistory(session),
+      canMoveSession: () => getProjectsController().availability().available === true,
+      openSessionInTab: (session) => { void openSessionPage(session, 'tab'); },
+      openSessionInWindow: (session) => { void openSessionPage(session, 'window'); },
+      changeSession: (session, change) => { void changeSessionFromHistory(session, change); },
+      exportSession: (session) => { void exportSessionFromHistory(session); },
+      deleteSession: (session) => deleteSessionFromHistory(session),
+      openRoomAgents: (room) => { void openRoomAgentsFromHistory(room); },
+      openRoomSettings: (room) => openRoomSettingsFromHistory(room),
+      canRoomActions: () => currentPanelStyle === 'new',
+    });
   }
-  if (!rows.length) {
-    const empty = document.createElement('p');
-    empty.className = 'bot-mode-empty';
-    empty.textContent = botModeGroupChats.length ? 'No group chats match this search.' : 'No group chats synced yet.';
-    host.append(empty);
+  return historySheet;
+}
+
+let sessionOptions = null;
+
+function getSessionOptions() {
+  sessionOptions ||= createSessionOptions({
+    routes: sessionOptionRoutes,
+    scope: () => JSON.stringify([liveSessionScopeKey(), settings.activeSavedConnectionId || '']),
+    storageKey: () => connectionLocalStorageKey(`${SESSION_MARKS_STORAGE_KEY}:${safeActiveProfile() || 'default'}`),
+    storage: browserApi.storage.local,
+    readRows: readSessionOptionRows,
+    readSession: readSessionThroughApi,
+    patchSession: (sessionId, change) => {
+      const patch = (item) => (item.id === sessionId ? { ...item, ...change } : item);
+      availableSessions = availableSessions.map(patch);
+      liveDiscoveredSessions = liveDiscoveredSessions.map(patch);
+    },
+    dropSession: (sessionId) => {
+      availableSessions = availableSessions.filter((item) => item.id !== sessionId);
+      liveDiscoveredSessions = liveDiscoveredSessions.filter((item) => item.id !== sessionId);
+      renderSessionMenu();
+    },
+    currentSessionId: () => (activeGroupProjection ? '' : settings.sessionId),
+    onChange: renderHistorySheetIfOpen,
+  });
+  return sessionOptions;
+}
+
+function sessionSocketRoute() {
+  return createSocketSessionRoute({
+    client: () => (isRemoteWsMode() ? remoteWsConnection?.client : sessionAuthoritySideSocket()) || null,
+    profile: safeActiveProfile,
+  });
+}
+
+function requestSessionViaTab(input) {
+  return runSessionRequestViaTab({
+    tabsApi: browserApi.tabs,
+    scriptingApi: browserApi.scripting,
+    baseUrl: normalizeGatewayUrl(settings.gatewayUrl),
+    tabId: Number.isFinite(trustedDashboardTabId) ? trustedDashboardTabId : null,
+    profile: safeActiveProfile(),
+    ...input,
+  });
+}
+
+async function requestSessionViaDashboard(path, options) {
+  return readJsonResponse(await dashboardApiRequest(path, options));
+}
+
+function sessionOptionRoutes() {
+  const socket = sessionSocketRoute();
+  if (isRemoteWsMode()) {
+    const tab = createTabSessionRoute({ run: requestSessionViaTab });
+    return remoteWsConnection?.client?.readyPayload?.session_authority === true ? [socket, tab] : [tab, socket];
+  }
+  return [
+    settings.apiKey ? createApiSessionRoute({ request: apiFetch }) : null,
+    localDashboardUrl() ? createDashboardSessionRoute({ request: requestSessionViaDashboard, fence: sessionMutationFence, profile: safeActiveProfile }) : null,
+    sessionAuthoritySideSocket() ? socket : null,
+  ].filter(Boolean);
+}
+
+async function readDashboardSessionPage(query) {
+  if (isRemoteWsMode()) {
+    const result = await requestSessionViaTab({ action: 'list', query });
+    return result?.ok ? result.payload : null;
+  }
+  if (!localDashboardUrl()) return null;
+  const params = new URLSearchParams({ ...query, ...(safeActiveProfile() ? { profile: safeActiveProfile() } : {}) });
+  return requestSessionViaDashboard(`/api/sessions?${params}`, { method: 'GET' }).catch(() => null);
+}
+
+async function readSessionOptionRows({ archived = false } = {}) {
+  const query = { limit: DASHBOARD_SESSION_PAGE_LIMIT, order: 'recent', ...(archived ? { archived: 'only' } : {}) };
+  const first = await readDashboardSessionPage({ ...query, offset: 0 });
+  if (first) {
+    const rows = normalizeHermesSessions(first);
+    const second = rows.length < DASHBOARD_SESSION_PAGE_LIMIT ? null : await readDashboardSessionPage({ ...query, offset: DASHBOARD_SESSION_PAGE_LIMIT });
+    return second ? [...rows, ...normalizeHermesSessions(second)] : rows;
+  }
+  const client = isRemoteWsMode() ? remoteWsConnection?.client : sessionAuthoritySideSocket();
+  if (archived || client?.readyState !== 1 || client.readyPayload?.session_authority !== true) return null;
+  const payload = await client.request(WS_METHODS.sessionList, { ...sessionListParamsFor(client, { limit: 200, profile: safeActiveProfile() }), picker: true });
+  return normalizeHermesSessions(payload);
+}
+
+async function readSessionThroughApi(sessionId) {
+  if (isRemoteWsMode() || !settings.apiKey) return undefined;
+  const response = await apiFetch(sessionPath(sessionId), { method: 'GET' });
+  if (response.status === 404) return null;
+  if (!response.ok) return undefined;
+  const payload = await readJsonResponse(response);
+  return normalizeHermesSessions([payload?.session || payload])[0];
+}
+
+async function changeSessionFromHistory(session = {}, change = {}) {
+  const result = await getSessionOptions().change(session, change);
+  if (!result.ok) {
+    historySheet?.notice(t(sessionFailureKey(result.failures)), { kind: 'warn', duration: 12_000 });
+    return false;
+  }
+  renderSessionMenu();
+  if (change.archived === false) await loadSessions({ quiet: true });
+  renderHistorySheetIfOpen();
+  return true;
+}
+
+async function deleteSessionFromHistory(session = {}) {
+  const sessionId = String(session.id || '').trim();
+  const wasOpen = !activeGroupProjection && String(settings.sessionId || '') === sessionId;
+  const result = await getSessionOptions().remove(session);
+  if (!result.ok) return { ok: false, message: t(sessionFailureKey(result.failures)) };
+  if (wasOpen) {
+    await beginHermesBrowserDraft({ focus: false });
+    renderHistorySheetIfOpen();
+  }
+  return { ok: true };
+}
+
+async function openSessionPage(session = {}, target = 'tab') {
+  const url = browserApi.runtime.getURL(buildSidePanelPath({ mode: PANEL_RESIDENCY_MODES.GLOBAL, sessionId: session.id }));
+  try {
+    if (target === 'window') await browserApi.windows.create({ url, type: 'popup', width: 420, height: 800 });
+    else await browserApi.tabs.create({ url, active: true });
+    void getSessionOptions().opened(session);
+    return true;
+  } catch (error) {
+    console.warn('[Hermes Browser] Could not open the session page:', error?.message || error);
+    historySheet?.notice(t('history.open_failed'), { kind: 'warn' });
+    return false;
   }
 }
 
-// View switch for the deck: 'agents' shows the verified agent roster, 'groups'
-// shows the released read-only Group Chats projection.
-function setBotModeView(view = 'agents') {
-  botModeView = view === 'groups' ? 'groups' : 'agents';
-  const groupsActive = botModeView === 'groups';
-  els.botModeViewAgents?.setAttribute('aria-pressed', String(!groupsActive));
-  els.botModeViewGroups?.setAttribute('aria-pressed', String(groupsActive));
-  if (els.botModeRoster) els.botModeRoster.hidden = groupsActive;
-  if (els.botModeGroupList) els.botModeGroupList.hidden = !groupsActive;
-  if (els.botModeSearch) {
-    els.botModeSearch.placeholder = groupsActive
-      ? translateUiText('Search group chats')
-      : translateUiText('Search agents');
+async function readSessionTranscript(sessionId) {
+  if (isRemoteWsMode()) {
+    const result = await requestSessionViaTab({ action: 'export', sessionId });
+    if (result?.ok) return result.payload;
+    return readSessionTranscriptViaSocket(remoteWsConnection?.client, sessionId, { profile: safeActiveProfile() });
   }
-  if (groupsActive) renderBotModeGroupChats(els.botModeSearch?.value);
-  else renderBotModeRoster(els.botModeSearch?.value);
-  syncBotModeFooterState();
+  const throughApi = async () => {
+    const [session, history] = await Promise.all([
+      apiFetch(sessionPath(sessionId), { method: 'GET' }).then(readJsonResponse).then((payload) => payload?.session || payload).catch(() => null),
+      fetchSessionHistoryPages(async (query) => {
+        const response = await apiFetch(`${sessionPath(sessionId, '/messages')}${query ? `?${query}` : ''}`, { method: 'GET' });
+        if (!response.ok) throw new Error(`messages-${response.status}`);
+        return readJsonResponse(response);
+      }),
+    ]);
+    return { session, messages: history.rows };
+  };
+  if (!localDashboardUrl()) return throughApi();
+  const query = safeActiveProfile() ? { profile: safeActiveProfile() } : {};
+  return requestSessionViaDashboard(sessionPath(sessionId, '/export', query), { method: 'GET' })
+    .catch((error) => (settings.apiKey ? throughApi() : Promise.reject(error)));
+}
+
+async function exportSessionFromHistory(session = {}) {
+  let url = '';
+  try {
+    const { messages: rows, session: nested, ...fields } = await readSessionTranscript(session.id);
+    if (!Array.isArray(rows)) throw new Error('no-messages');
+    const payload = sessionExportPayload({ sessionId: session.id, title: session.title, session: nested || fields, messages: rows });
+    url = URL.createObjectURL(new Blob([`${JSON.stringify(payload, null, 2)}\n`], { type: 'application/json' }));
+  } catch (error) {
+    console.warn('[Hermes Browser] Session export failed:', error?.message || error);
+    historySheet?.notice(t('history.export_failed'), { kind: 'warn', duration: 12_000 });
+    return false;
+  }
+  scheduleArtifactBlobRevoke(url);
+  try {
+    await browserApi.downloads.download({ url, filename: sessionExportFilename(session.id, session.title), saveAs: true });
+    return true;
+  } catch (error) {
+    if (!/cancel/i.test(error?.message || '')) historySheet?.notice(t('history.export_failed'), { kind: 'warn', duration: 12_000 });
+    return false;
+  }
+}
+
+let linkedSessionId = sidePanelParams.sessionId;
+
+async function openLinkedSession({ focus = false } = {}) {
+  const sessionId = linkedSessionId;
+  linkedSessionId = '';
+  if (!sessionId) return false;
+  await loadSessions({ quiet: true });
+  const session = availableSessions.find((item) => item.id === sessionId)
+    || await readSessionThroughApi(sessionId).catch(() => null)
+    || { id: sessionId, title: t('history.untitled') };
+  const opened = await openHermesSession({ ...session, profile: session.profile || safeActiveProfile() });
+  if (!opened) return false;
+  void getSessionOptions().opened(session);
+  if (focus) els.input.focus();
+  return true;
+}
+
+async function renameSessionFromHistory(session = {}, rawTitle = '') {
+  const sessionId = String(session.id || '').trim();
+  const previousTitle = sessionDisplayName(session);
+  const nextTitle = String(rawTitle || '').trim().slice(0, SESSION_RENAME_MAX_CHARS).trim();
+  if (!sessionId || !nextTitle || nextTitle === previousTitle) return false;
+  applySessionTitleLocally(sessionId, nextTitle);
+  renderHistorySheetIfOpen();
+  updateSessionLabel();
+  try {
+    await renameHermesSessionTitle(sessionId, nextTitle);
+    renderHistorySheetIfOpen();
+    return true;
+  } catch (error) {
+    applySessionTitleLocally(sessionId, previousTitle);
+    renderHistorySheetIfOpen();
+    updateSessionLabel();
+    setStatus('warn', 'Could not rename session', error?.message || String(error), { translateDetail: false });
+    return false;
+  }
+}
+
+function moveSessionFromHistory(session) {
+  closeHistorySheet();
+  closeFloatingPanels();
+  els.sessionMenu.hidden = false;
+  els.sessionMenuButton.setAttribute('aria-expanded', 'true');
+  openMoveToProjectFromRecents(session);
+}
+
+function renderHistorySheetIfOpen() {
+  if (!els.historySheet || els.historySheet.hidden || !historySheet) return;
+  historySheet.render(historySheetData());
+}
+
+let historySheetLayer = null;
+
+function historySheetModal() {
+  historySheetLayer ||= createModalLayer({
+    dialog: els.historySheet,
+    keep: () => [els.historyButton, els.agentMenuButton?.dataset.trigger === 'group' ? els.agentMenuButton : null],
+    onEscape: () => closeHistorySheet({ restoreFocus: true }),
+  });
+  return historySheetLayer;
+}
+
+function openHistorySheet({ tab = '', opener = els.historyButton } = {}) {
+  const sheet = getHistorySheet();
+  if (!sheet) return;
+  closeFloatingPanels();
+  sheet.reset?.();
+  if (tab) sheet.setTab(tab);
+  els.historySheet.hidden = false;
+  historySheetOpener = opener || els.historyButton;
+  historySheetModal().open();
+  els.historyButton?.setAttribute('aria-expanded', 'true');
+  if (historySheetOpener !== els.historyButton) historySheetOpener?.setAttribute('aria-expanded', 'true');
+  sheet.render(historySheetData());
+  sheet.focusSearch();
+  if (!botModeRoster.length) void loadProfiles({ quiet: true, allowDashboardTrust: true });
+  void loadSessions({ quiet: true }).then(renderHistorySheetIfOpen, () => undefined);
+  void getSessionOptions().refresh();
+}
+
+function closeHistorySheet({ restoreFocus = false } = {}) {
+  historySheetLayer?.close();
+  if (!els.historySheet || els.historySheet.hidden) return;
+  els.historySheet.hidden = true;
+  const opener = historySheetOpener?.isConnected && !historySheetOpener.hidden ? historySheetOpener : els.historyButton;
+  historySheetOpener = null;
+  for (const button of new Set([els.historyButton, opener])) button?.setAttribute('aria-expanded', 'false');
+  if (restoreFocus) opener?.focus();
+}
+
+async function openSessionFromHistory(session) {
+  const profileName = historyAgentProfile();
+  closeHistorySheet();
+  if (isBotModeEngaged() && !(await leaveBotModeForRegularSession())) return false;
+  void getSessionOptions().opened(session);
+  return openHermesSession({ ...session, profile: session.profile || profileName });
+}
+
+async function openBotChatFromHistory(botChat) {
+  closeHistorySheet();
+  const row = botModeRoster.find((entry) => entry.profileName === botChat?.profileName);
+  if (!row) return false;
+  return openBotProfile(row);
 }
 
 function groupRuntimeMembers(row = activeGroupProjection) {
@@ -14403,22 +15665,37 @@ function applyRoomMessageIdentity(node, record) {
   const identity = member ? roomIdentityForMember(member.name) : null;
   if (!member || !identity) return;
   node.closest('.message-row')?.classList.add('room-message');
-  node.style.setProperty('--bot-ink', identity.ink);
-  node.style.setProperty('--bot-bar', identity.bar);
-  node.style.setProperty('--bot-tint', identity.tint);
+  node.dataset.roomSpeaker = member.name;
   const header = node.querySelector('.message-role');
   header.replaceChildren();
-  const avatar = document.createElement('span');
-  avatar.className = 'room-avatar';
-  avatar.setAttribute('aria-hidden', 'true');
+  const title = member.title || member.name;
+  const avatar = document.createElement('button');
+  avatar.type = 'button';
+  avatar.className = 'room-avatar room-avatar-button pixel-icon-button';
+  avatar.setAttribute('aria-haspopup', 'menu');
+  avatar.setAttribute('aria-expanded', 'false');
+  setPixelIconLabel(avatar, t('ui.room.agent.options', { name: title }));
   renderRoomMemberAvatar(avatar, { name: member.name, title: member.title });
+  avatar.addEventListener('click', (event) => {
+    event.stopPropagation();
+    toggleRoomAgentMenu(member, avatar);
+  });
   const name = document.createElement('span');
   name.className = 'room-name';
-  name.textContent = member.title || member.name;
+  name.textContent = title;
   header.append(avatar, name);
+  applyRoomReplyMeta(header, record, member);
+}
+
+function applyRoomReplyMeta(header, record, member) {
+  const binding = readRoomModelBinding(roomMemberBindings(), activeRoomId(), member.name);
+  const rosterRow = botModeRoster.find((entry) => entry.profileName === member.name);
+  setReplyHeadModel(header, resolveRoomReplyModel(record, { boundModel: binding?.model, profileModel: rosterRow?.model }));
+  setReplyHeadTime(header, { ...roomReplyDuration(record), translate: t });
 }
 
 function clearActiveGroupLiveMessage() {
+  activeGroupLiveMessage?.clock?.stop();
   if (activeGroupLiveFrame) cancelAnimationFrame(activeGroupLiveFrame);
   activeGroupLiveFrame = 0;
   activeGroupLiveMessage?.row?.remove();
@@ -14480,7 +15757,7 @@ async function setRoomMemberRuntimeOption(option) {
     roomMemberRuntimeOptions.set(key, result);
   } else {
     if (previous) roomMemberRuntimeOptions.set(key, previous);
-    setStatus('warn', t('ui.room.unknown'), result?.error || 'The bot did not confirm that setting.', { translateDetail: false });
+    setStatus('warn', t('ui.room.unknown'), result?.error || 'The agent did not confirm that setting.', { translateDetail: false });
     await refreshRoomMemberRuntimeOptions(roomId, member);
   }
   if (!els.modelMenu.hidden && modelSelectionTarget === 'room-member') renderModelRuntimeOptions();
@@ -14610,19 +15887,117 @@ function roomMemberRow(roomId, member) {
     });
     actions.append(reset);
   }
-  const change = document.createElement('button');
-  change.type = 'button';
-  change.className = 'room-member-change';
-  change.textContent = translateUiText('Change');
-  change.setAttribute('aria-label', `${change.textContent} · ${name.textContent}`);
-  change.addEventListener('click', (event) => {
-    event.stopPropagation();
-    openRoomMemberModelMenu(roomId, member);
-  });
-  actions.append(change);
+  let change = null;
+  if (activeGroupRuntime?.hosted !== true) {
+    change = document.createElement('button');
+    change.type = 'button';
+    change.className = 'room-member-change';
+    change.textContent = translateUiText('Change');
+    change.setAttribute('aria-label', `${change.textContent} · ${name.textContent}`);
+    change.addEventListener('click', (event) => {
+      event.stopPropagation();
+      openRoomMemberModelMenu(roomId, member);
+    });
+    actions.append(change);
+  }
 
   row.append(avatar, name, model, actions);
   return { row, model, change, binding };
+}
+
+function roomMemberReplyModel(memberName) {
+  const members = groupRuntimeMembers();
+  for (const record of [...(activeGroupMessages || [])].reverse()) {
+    if (record?.role !== 'assistant') continue;
+    if (resolveRoomSpeaker(record, members)?.name !== memberName) continue;
+    const model = String(record.model || record.runtime?.model || '').trim();
+    if (model) return model;
+  }
+  return '';
+}
+
+let roomAgentMenuState = null;
+
+function roomAgentProfileModel(name) {
+  return botModeRoster.find((entry) => entry.profileName === name)?.model || '';
+}
+
+function closeRoomAgentMenu({ restoreFocus = false } = {}) {
+  const state = roomAgentMenuState;
+  if (!state) return;
+  roomAgentMenuState = null;
+  document.removeEventListener('pointerdown', state.onPointer, true);
+  document.removeEventListener('keydown', state.onKey, true);
+  state.menu.remove();
+  state.anchor?.setAttribute('aria-expanded', 'false');
+  if (restoreFocus) state.anchor?.focus?.();
+}
+
+function mentionRoomAgent(member) {
+  const field = els.input;
+  if (!field) return;
+  const result = insertMention(field.value, field.selectionStart, field.selectionEnd, member.name);
+  field.value = result.value;
+  field.focus();
+  field.setSelectionRange?.(result.caret, result.caret);
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+  renderSkillSuggestions();
+  renderContextWindow(result.value);
+}
+
+function toggleRoomAgentMenu(member, anchor) {
+  if (roomAgentMenuState?.anchor === anchor) {
+    closeRoomAgentMenu({ restoreFocus: true });
+    return;
+  }
+  closeRoomAgentMenu();
+  if (!activeGroupProjection || !member?.name) return;
+  const roomId = activeRoomId();
+  const state = roomAgentModelState({
+    runtime: activeGroupRuntime,
+    binding: readRoomModelBinding(roomMemberBindings(), roomId, member.name),
+    profileModel: roomAgentProfileModel(member.name),
+    busy: roomMemberBusyNow(member.name),
+  });
+  const menu = buildRoomAgentMenu(document, {
+    member,
+    state,
+    t,
+    modelLabel: (id) => friendlyModelName(id),
+    renderAvatar: (slot, who) => renderRoomMemberAvatar(slot, { name: who.name, title: who.title }),
+    onChangeModel: (who) => {
+      closeRoomAgentMenu();
+      openRoomMemberModelMenu(roomId, who);
+    },
+    onReset: (who) => {
+      closeRoomAgentMenu();
+      void resetRoomMemberModel(roomId, who);
+    },
+    onMention: (who) => {
+      closeRoomAgentMenu();
+      mentionRoomAgent(who);
+    },
+  });
+  document.body.append(menu);
+  placeRoomAgentMenu(menu, anchor.getBoundingClientRect(), window);
+  anchor.setAttribute('aria-expanded', 'true');
+  const next = {
+    menu,
+    anchor,
+    onPointer: (event) => {
+      if (!menu.contains(event.target) && !anchor.contains(event.target)) closeRoomAgentMenu();
+    },
+    onKey: (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeRoomAgentMenu({ restoreFocus: true });
+      }
+    },
+  };
+  roomAgentMenuState = next;
+  document.addEventListener('pointerdown', next.onPointer, true);
+  document.addEventListener('keydown', next.onKey, true);
+  menu.querySelector('.room-agent-item:not(:disabled)')?.focus?.();
 }
 
 function renderRoomPopover() {
@@ -14645,6 +16020,16 @@ function renderRoomPopover() {
   roomPopoverMemberReads = generation;
   const rows = members.map((member) => roomMemberRow(roomId, member));
   for (const entry of rows) list.append(entry.row);
+  document.getElementById('roomMemberHostedNote')?.remove();
+  const roomOnlyNote = popover.querySelector('.room-member-popover-note[data-i18n="ui.room.model.note"]');
+  if (roomOnlyNote) roomOnlyNote.hidden = activeGroupRuntime?.hosted === true;
+  if (activeGroupRuntime?.hosted === true) {
+    const note = document.createElement('p');
+    note.id = 'roomMemberHostedNote';
+    note.className = 'room-member-popover-note';
+    note.textContent = t('ui.room.agent.model.hosted');
+    list.after(note);
+  }
   // Independent per-member status reads: never block the popover from opening.
   const reads = Promise.all(rows.map(async (entry, index) => {
     const member = members[index];
@@ -14658,10 +16043,13 @@ function renderRoomPopover() {
     if (!list.contains(entry.row)) return;
     // Show the confirmed provider beside the model, matching the standing
     // model/provider disclosure convention; never an assumed value.
-    const label = read?.state === 'ok' && read.model
-      ? `${read.model}${read.provider ? ` · ${read.provider}` : ''}`
-      : t(read?.state === 'no-session' ? 'ui.room.profile.default' : 'ui.room.unknown');
-    entry.model.textContent = label;
+    entry.model.textContent = roomMemberModelText(read, {
+      boundModel: activeGroupRuntime?.hosted === true ? '' : entry.binding?.model,
+      replyModel: roomMemberReplyModel(member.name),
+      profileModel: roomAgentProfileModel(member.name),
+      modelLabel: friendlyModelName,
+      t,
+    });
     if (read?.state === 'ok') roomMemberModelReads.set(roomMemberReadKey(roomId, member.name), { model: read.model, provider: read.provider });
     if (read?.state === 'ok' && entry.binding?.model === read.model) {
       entry.row.title = t('ui.room.model.note');
@@ -14691,20 +16079,42 @@ function closeRoomPopover() {
   if (activeGroupProjection) els.activeProfileIndicator?.setAttribute('aria-expanded', 'false');
 }
 
+function roomPopoverReturnTarget() {
+  const indicator = els.activeProfileIndicator;
+  if (indicator && !indicator.hidden && indicator.getClientRects().length) return indicator;
+  return els.agentMenuButton;
+}
+
 function toggleRoomPopover() {
   if (!activeGroupProjection) return;
   if (roomPopoverOpen) {
     closeRoomPopover();
-    els.activeProfileIndicator?.focus?.();
+    roomPopoverReturnTarget()?.focus?.();
     return;
   }
   openRoomPopover();
 }
 
+async function openRoomAgentsFromHistory(room) {
+  closeHistorySheet();
+  if (!room?.id) return;
+  if (activeGroupProjection?.id !== room.id) {
+    await openBotGroupChat(room);
+    if (activeGroupProjection?.id !== room.id) return;
+  }
+  openRoomPopover();
+}
+
+function openRoomSettingsFromHistory(room) {
+  closeHistorySheet();
+  if (!room?.id) return;
+  openGroupSettingsModal(activeGroupProjection?.id === room.id ? activeGroupProjection : room);
+}
+
 function openRoomMemberModelMenu(roomId, member) {
   if (!activeGroupRuntime) {
     // Never fail silently: a Change click with no live room runtime used to do nothing.
-    setStatus('warn', t('ui.room.unknown'), 'This room is not connected to a live Hermes session yet. Reopen the group chat and try again.', { translateDetail: false });
+    setStatus('warn', t('ui.room.unknown'), 'This group chat is not connected to a live Hermes session yet. Reopen it and try again.', { translateDetail: false });
     return;
   }
   if (roomMemberBusyNow(member.name)) {
@@ -14783,7 +16193,7 @@ function openRoomModelConfirm({ member, model, provider, message, onConfirm }) {
   title.textContent = name;
   const detail = document.createElement('p');
   detail.className = 'room-model-confirm-detail';
-  detail.textContent = `${model}${providerLabel} — ${message || ''}`.trim();
+  detail.textContent = `${shownModelName(model)}${providerLabel} — ${message || ''}`.trim();
   const actions = document.createElement('div');
   actions.className = 'profile-switch-actions';
   const confirmButton = document.createElement('button');
@@ -14862,7 +16272,7 @@ async function setRoomMemberModel(model, { confirm = false } = {}) {
     provider: result.provider || '',
     setAt: Date.now(),
   }));
-  const content = t('ui.room.member.now.uses', { name: member.title || member.name, model: result.model || modelId });
+  const content = t('ui.room.member.now.uses', { name: member.title || member.name, model: shownModelName(result.model || modelId) });
   appendRoomEventLine(content);
   setStatus('ok', content, '', { translateDetail: false });
   roomModelPickTarget = { roomId, member, model: result.model || modelId, hasBinding: true };
@@ -15074,6 +16484,7 @@ function showGroupWorkingFrame(frame) {
 function updateActiveGroupActivity(activity = {}) {
   if (!activeGroupProjection) return;
   activeGroupPresence = reducePresence(activeGroupPresence, activity);
+  syncGroupPets(activity);
   if (activity.kind === 'turn_start') {
     clearTimeout(activeGroupPresenceTimer);
     activeGroupPresenceThread = activity.thread || 'main';
@@ -15081,6 +16492,7 @@ function updateActiveGroupActivity(activity = {}) {
   if (activity.kind === 'working') {
     // The line under the thread says who is working; a bubble opens only once a reply streams in.
     clearActiveGroupLiveMessage();
+    activeGroupTurnStarts.set(activity.member, Date.now());
   } else if (activity.kind === 'typing' && String(activity.text || '') && activeGroupLiveMessage?.member !== activity.member) {
     clearActiveGroupLiveMessage();
     activeGroupLiveMessage = {
@@ -15091,6 +16503,12 @@ function updateActiveGroupActivity(activity = {}) {
     };
     activeGroupLiveMessage.row.classList.add('is-live');
     activeGroupLiveMessage.node.querySelector('.message-content').style.whiteSpace = 'pre-wrap';
+    const liveHeader = activeGroupLiveMessage.node.querySelector('.message-role');
+    if (liveHeader?.querySelector('.room-avatar')) {
+      activeGroupLiveMessage.clock = startReplyHeadClock(liveHeader, {
+        startedAt: activeGroupTurnStarts.get(activity.member) || Date.now(), translate: t,
+      });
+    }
   }
   if (activity.kind === 'typing' && activeGroupLiveMessage?.member === activity.member) {
     const live = activeGroupLiveMessage;
@@ -15128,6 +16546,7 @@ function updateActiveGroupActivity(activity = {}) {
 
 function resetActiveGroupTypingIndicator({ clearPresence = true } = {}) {
   clearActiveGroupLiveMessage();
+  syncGroupPets({ kind: 'idle' });
   if (clearPresence) {
     clearTimeout(activeGroupPresenceTimer);
     activeGroupPresenceTimer = 0;
@@ -15225,8 +16644,6 @@ function reattachBackgroundGroupTurn(row) {
   sending = true;
   updateComposerBusyState();
   document.body.classList.add('bot-mode-engaged');
-  if (els.botModePanel) els.botModePanel.hidden = true;
-  els.botModeButton?.setAttribute?.('aria-expanded', 'false');
   renderGroupThreadStrip();
   renderMessagesFromStorage();
   updateSessionLabel();
@@ -15252,15 +16669,7 @@ async function persistActiveGroupProjection(client, displayMessages) {
 async function sendActiveGroupMessage(text = '', turnAttachments = []) {
   if (!activeGroupProjection) return false;
   if (!activeGroupRuntime) {
-    setStatus('warn', 'Group chat unavailable', 'This room has no verified Dashboard transport on the current Hermes runtime.', { translateDetail: false });
-    return false;
-  }
-  if (Array.isArray(turnAttachments) && turnAttachments.some((item) => item?.browserTabScreenshot !== true)) {
-    setStatus('warn', 'Group attachments unavailable', 'Only explicitly captured tab screenshots are supported here. Remove other attachments or open an agent chat.', { translateDetail: false });
-    return false;
-  }
-  if (activeGroupRuntime.hosted && Array.isArray(turnAttachments) && turnAttachments.length) {
-    setStatus('warn', 'Group attachments unavailable', 'Tab screenshots are not sent to a group room Hermes runs itself yet. Remove the screenshot to send the message.', { translateDetail: false });
+    setStatus('warn', 'Group chat unavailable', 'This group chat has no verified Dashboard transport on the current Hermes runtime.', { translateDetail: false });
     return false;
   }
   if (sending) {
@@ -15268,11 +16677,17 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
     return false;
   }
   const value = String(text || '').trim();
+  const split = splitTurnAttachments(turnAttachments);
   if (!value) {
-    if (Array.isArray(turnAttachments) && turnAttachments.length) {
-      setStatus('warn', 'Add a message', 'A tab screenshot is sent together with a message to the room.', { translateDetail: false });
+    if (!turnAttachments.length) return false;
+    if (!split.going.length) {
+      if (!attachmentLineShows()) setStatus('warn', t('ui.attachment'), split.firstReason, { translateTitle: false, translateDetail: false });
+      return false;
     }
-    return false;
+    if (!activeGroupRuntime.hosted) {
+      setStatus('warn', 'Add a message', 'Images are sent together with a message to the group chat.', { translateDetail: false });
+      return false;
+    }
   }
   const groupProjection = activeGroupProjection;
   const groupRuntime = activeGroupRuntime;
@@ -15289,7 +16704,7 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
     // A room Hermes runs itself is its own record; only a client-driven room syncs its projection.
     if (!groupRuntime.hosted && (groupProjection.syncState === 'local-only' || groupProjection.syncState === 'sync-failed')) {
       await syncLocalGroupRoom(groupProjection);
-      renderBotModeGroupChats(els.botModeSearch?.value);
+      renderRosterSurfaces();
     }
     const isStartingNewThread = Boolean(activeGroupPendingNewThread);
     let targetThreadId = '';
@@ -15304,12 +16719,15 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
     const browserScopeKey = JSON.stringify(browserScope);
     const turnGatewayUrl = settings.gatewayUrl;
     // A hosted room shows everything sent to it to every bot and in its log, so no page rides along.
-    const browserTurn = groupRuntime.hosted ? { browserContext: null, screenshotAttachments: [] } : await prepareBotBrowserTurn({
+    if (groupRuntime.hosted && split.going.some((item) => item.browserTabScreenshot === true) && !groupBrowserContextAllowed({ scope: browserScope, gatewayUrl: turnGatewayUrl })) {
+      throw new Error('Browser context is disabled. Remove the tab screenshot or enable approved context.');
+    }
+    const browserTurn = groupRuntime.hosted ? { attachments: split.going } : await prepareBotBrowserTurn({
       group: true,
       scope: browserScope,
       settings,
       gatewayUrl: turnGatewayUrl,
-      attachments: turnAttachments,
+      attachments: split.going,
       getContext: () => collectBotPageContext({ browserApi, scope: browserScope, settings }),
       isCurrent: () => !abortController.signal.aborted
         && groupGeneration === activeGroupGeneration
@@ -15317,6 +16735,11 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
         && settings.gatewayUrl === turnGatewayUrl
         && JSON.stringify(effectiveContextGate(contextScope).scope) === browserScopeKey,
     });
+    if (!groupRuntime.hosted) {
+      browserTurn.screenshotAttachments.push(...split.going
+        .filter((item) => item.browserTabScreenshot !== true)
+        .map((item) => ({ type: 'image', mime: imageTypeFromBytes(item.dataUrl), name: item.label || item.name, title: item.label || item.name, data: item.dataUrl })));
+    }
     contextNote = groupRuntime.hosted
       ? (groupBrowserContextAllowed({ scope: browserScope, gatewayUrl: turnGatewayUrl })
         ? 'This page was not shared: a group room Hermes runs itself shows everything sent to it to every bot and in the room log.'
@@ -15324,8 +16747,12 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
       : describeGroupContextOutcome({ scope: browserScope, gatewayUrl: turnGatewayUrl, browserContext: browserTurn.browserContext }).note;
     // From here the turn is dispatched: the draft, its attachments and a pending new-thread intent are spent.
     activeGroupPendingNewThread = false;
-    settleGroupComposerUi(value, turnAttachments);
+    heldAttachmentIds = new Set(split.held.map((item) => item.id));
+    settleGroupComposerUi(value, split.going);
     draftSettled = true;
+    if (split.held.length && !attachmentLineShows()) {
+      showOperationToast({ kind: 'warn', title: t('ui.attachment'), detail: t('attachments.limit.summary', { going: split.going.length, total: turnAttachments.length, held: split.held.length }), duration: 9_000 });
+    }
     const result = await groupRuntime.send({
       roomId: groupProjection.roomId || groupProjection.id,
       groupName: groupProjection.displayName,
@@ -15336,6 +16763,11 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
       signal: abortController.signal,
       thread: targetThreadId,
     });
+    const refusedItems = Array.isArray(result.refused) ? result.refused : [];
+    if (refusedItems.length) {
+      keepInComposer(refusedItems.map(({ item, reason }) => Object.assign(item, { refusal: reason })));
+      setStatus('warn', t('ui.attachment'), t('attachments.limit.refused', { reason: refusedItems[0].reason }), { translateTitle: false, translateDetail: false });
+    }
     // Staleness is the generation/runtime token only. An in-place roster sync
     // replaces the projection object for the SAME open room, so identity here
     // would silently discard a legitimate completed turn mid-send.
@@ -15367,14 +16799,14 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
       const live = activeGroupProjection || groupProjection;
       if (live.syncState !== 'local-only') live.syncState = 'sync-failed';
       live.syncError = syncFailures.at(-1)?.error || '';
-      renderBotModeGroupChats(els.botModeSearch?.value);
+      renderRosterSurfaces();
     }
     if (result.failures.length) {
       setStatus('warn', 'Group message partially delivered', `${result.failures.length} member${result.failures.length === 1 ? '' : 's'} did not complete a reply.${contextNote ? ` ${contextNote}` : ''}`, { translateDetail: false });
     } else if (syncFailures.length) {
-      setStatus('warn', 'Group room not synced', `Members replied, but ${syncFailures.length} message${syncFailures.length === 1 ? '' : 's'} could not be saved to the synced room. ${syncFailures.at(-1)?.error || ''}${contextNote ? ` ${contextNote}` : ''}`.trim(), { translateDetail: false });
+      setStatus('warn', 'Group chat not synced', `Agents replied, but ${syncFailures.length} message${syncFailures.length === 1 ? '' : 's'} could not be saved to the synced group chat. ${syncFailures.at(-1)?.error || ''}${contextNote ? ` ${contextNote}` : ''}`.trim(), { translateDetail: false });
     } else {
-      setStatus(contextNote ? 'warn' : 'ok', 'Group message sent', `${groupProjection.displayName} · ${result.messages.length} messages in the current room view.${contextNote ? ` ${contextNote}` : ''}`, { translateDetail: false });
+      setStatus(contextNote ? 'warn' : 'ok', 'Group message sent', `${groupProjection.displayName} · ${result.messages.length} messages in the current group chat view.${contextNote ? ` ${contextNote}` : ''}`, { translateDetail: false });
     }
     return result.ok;
   } catch (error) {
@@ -15388,8 +16820,11 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
       // back it may be in the room, but the room keeps its event id, so the same text sent again is not posted twice.
       const deliveryUnknown = error?.deliveryUnknown === true;
       const draftRestored = draftSettled && (error?.notSent === true || deliveryUnknown) && !els.input.value.trim();
+      for (const { item, reason } of Array.isArray(error?.refused) ? error.refused : []) item.refusal = reason;
       if (draftRestored) {
         els.input.value = value;
+        attachments = withHeldAttachments(split.going);
+        renderAttachments();
         persistCurrentComposerDraft({ immediate: true });
       }
       const draftNote = !draftSettled
@@ -15483,7 +16918,7 @@ async function retryFailedGroupMember(memberName) {
     if (result.failures.length) {
       setStatus('warn', 'Retry did not complete', `${name} still could not complete a reply.`, { translateDetail: false });
     } else {
-      setStatus('ok', 'Member retried', `${name} replied again in the room.`, { translateDetail: false });
+      setStatus('ok', 'Agent retried', `${name} replied again in the group chat.`, { translateDetail: false });
     }
     return true;
   } catch (error) {
@@ -15506,9 +16941,6 @@ async function retryFailedGroupMember(memberName) {
 // Desktop-parity threads strip: one collapsed row per thread (root text +
 // reply count + relative recency), click to expand into the iMessage stream.
 // Rendered above the message stream while a group room is open.
-// ── New Group Chat modal (desktop parity: pick 2-6 bots, name, create) ──
-const newGroupSelection = new Set();
-let newGroupPendingImage = null;
 
 function renderGroupAvatarCrest(container, row = null, image = null) {
   if (!container) return;
@@ -15548,38 +16980,44 @@ async function generateGroupRoomPicture(seedName, members = []) {
   return image;
   }
 
-  function updateNewGroupIconPreview() {
-    if (!els.newGroupIcon) return;
-  const members = [...newGroupSelection];
-  const selectedMembers = members.length ? members : ['default'];
-  if (newGroupPendingImage) {
-    renderGroupAvatarCrest(els.newGroupIcon, { members: selectedMembers }, newGroupPendingImage);
-    if (els.newGroupIconRemove) els.newGroupIconRemove.hidden = false;
-  } else {
-    renderGroupAvatarCrest(els.newGroupIcon, { members: selectedMembers }, null);
-    if (els.newGroupIconRemove) els.newGroupIconRemove.hidden = true;
+let newGroupDialog = null;
+
+function getNewGroupDialog() {
+  if (!newGroupDialog && els.newGroupModal) {
+    newGroupDialog = createNewGroupDialog({
+      root: els.newGroupModal,
+      t,
+      renderFace: renderHistoryFace,
+      renderCrest: (container, members, image) => renderGroupAvatarCrest(container, { members: members.length ? members : ['default'] }, image),
+      readImage: (file) => normalizeAvatarImageFile(file),
+      generateImage: (name, members) => generateGroupRoomPicture(name || 'a bot team', members),
+      onCreate: (draft) => createNewGroupChat(draft),
+      onClose: ({ created }) => {
+        if (created || !els.historySheet || els.historySheet.hidden) return;
+        historySheetModal().open();
+      },
+    });
   }
+  return newGroupDialog;
 }
 
-function openNewGroupModal() {
-  if (!els.newGroupModal) return;
-  newGroupSelection.clear();
-  newGroupPendingImage = null;
-  updateNewGroupIconPreview();
-  if (els.newGroupFileInput) els.newGroupFileInput.value = '';
-  if (els.newGroupSearch) els.newGroupSearch.value = '';
-  if (els.newGroupNameInput) els.newGroupNameInput.value = '';
-  renderNewGroupBotList('');
-  refreshNewGroupState();
-  els.newGroupModal.hidden = false;
+function newGroupDialogAgents() {
+  return botModeRoster
+    .filter((row) => row && row.type !== 'group' && row.profileName)
+    .map((row) => ({ profileName: row.profileName, name: botProfileDisplayName(row) }));
 }
 
-function closeNewGroupModal() {
-  if (!els.newGroupModal) return;
-  els.newGroupModal.hidden = true;
-  newGroupSelection.clear();
-  newGroupPendingImage = null;
-  if (els.newGroupFileInput) els.newGroupFileInput.value = '';
+function openNewGroupModal({ fromHistorySheet = false } = {}) {
+  const dialog = getNewGroupDialog();
+  if (!dialog) return;
+  const fromSheet = fromHistorySheet && els.historySheet && !els.historySheet.hidden;
+  if (fromSheet) historySheetLayer?.close();
+  const opener = document.activeElement;
+  dialog.open({
+    agents: newGroupDialogAgents(),
+    focusAfter: () => (fromSheet ? els.historySheet.querySelector('[data-history-new-group]') : opener),
+  });
+  if (!botModeRoster.length) void loadProfiles({ quiet: true, allowDashboardTrust: true }).then(() => newGroupDialog?.setAgents(newGroupDialogAgents()), () => undefined);
 }
 
 // ── Group Settings modal (desktop parity: rename group or update room picture) ──
@@ -15644,11 +17082,11 @@ async function saveGroupSettings() {
     activeGroupProjection.displayName = newName;
     activeGroupProjection.title = newName;
     activeGroupProjection.image = newImage;
-    if (els.currentSessionName) els.currentSessionName.textContent = `${newName} - Group Chat`;
-    if (els.composerLabel) els.composerLabel.textContent = `GROUP CHAT · ${newName.toUpperCase()}`;
+    if (els.currentSessionName) els.currentSessionName.textContent = t('panel.group_name', { name: newName });
+    if (els.composerLabel) els.composerLabel.textContent = `${t('ui.composer.group_chat')} · ${newName.toUpperCase()}`;
   }
 
-  renderBotModeGroupChats(els.botModeSearch?.value);
+  renderRosterSurfaces();
   closeGroupSettingsModal();
 
   try {
@@ -15673,76 +17111,13 @@ async function saveGroupSettings() {
   }
 }
 
-function renderNewGroupBotList(query = '') {
-  const host = els.newGroupBotList;
-  if (!host) return;
-  const needle = String(query || '').trim().toLowerCase();
-  host.replaceChildren();
-  const rows = botModeRoster.filter((row) => row.type !== 'group'
-    && `${botProfileDisplayName(row)} ${row.profileName}`.toLowerCase().includes(needle));
-  for (const row of rows) {
-    const label = document.createElement('label');
-    label.className = 'new-group-bot-row';
-    const avatar = document.createElement('span');
-    avatar.className = 'bot-mode-avatar bot-mode-avatar-mini';
-        appendBotModeAvatar(avatar, botProfileDisplayName(row), row.profileName, row.avatar);
-        if (row.hasAvatar && !remoteAvatarImageOf(row.avatar)) {
-          void hydrateBotModeRemoteAvatar(row, avatar);
-        }
-        const copy = document.createElement('span');
-        copy.className = 'new-group-bot-copy';
-    const name = document.createElement('strong');
-    name.textContent = botProfileDisplayName(row);
-    const meta = document.createElement('span');
-    meta.textContent = `@${row.profileName}`;
-    copy.append(name, meta);
-    const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
-    checkbox.checked = newGroupSelection.has(row.profileName);
-    checkbox.addEventListener('change', () => {
-      if (checkbox.checked) {
-        if (newGroupSelection.size >= 6) {
-          checkbox.checked = false;
-          setStatus('warn', 'Group limit reached', 'A group chat supports 2 to 6 bots.');
-          return;
-        }
-        newGroupSelection.add(row.profileName);
-      } else {
-        newGroupSelection.delete(row.profileName);
-      }
-      refreshNewGroupState();
-    });
-    label.append(avatar, copy, checkbox);
-    host.append(label);
-  }
-  if (!rows.length) {
-    const empty = document.createElement('p');
-    empty.className = 'bot-mode-empty';
-    empty.textContent = 'No bots match this search.';
-    host.append(empty);
-  }
-}
-
-function refreshNewGroupState() {
-  if (els.newGroupCreateButton) {
-    const size = newGroupSelection.size;
-    els.newGroupCreateButton.disabled = !(size >= 2 && size <= 6);
-    const name = String(els.newGroupNameInput?.value || '').trim();
-    els.newGroupCreateButton.textContent = size >= 2
-      ? (name ? `Create Group` : 'Create Group')
-      : `Select ${size >= 2 ? '' : (2 - size) + ' more bot' + (2 - size === 1 ? '' : 's')}`;
-  }
-}
-
-async function createNewGroupChat() {
-  const members = [...newGroupSelection];
-  if (members.length < 2) return;
-  const customName = String(els.newGroupNameInput?.value || '').trim();
-  const displayNames = members.map((profileName) => {
-    const row = botModeRoster.find((entry) => entry.profileName === profileName);
-    return botProfileDisplayName(row || { profileName });
-  });
-  const roomName = customName || displayNames.join(', ');
+async function createNewGroupChat({ name = '', members: picked = [], image = null } = {}) {
+  const members = [...picked];
+  if (members.length < 2) return null;
+  const roomName = String(name || '').trim() || members.map((profileName) => {
+    const rosterRow = botModeRoster.find((entry) => entry.profileName === profileName);
+    return botProfileDisplayName(rosterRow || { profileName });
+  }).join(', ');
   const roomId = `browser-room-${Date.now().toString(36)}`;
   const row = {
     id: roomId,
@@ -15751,24 +17126,23 @@ async function createNewGroupChat() {
     type: 'group',
     displayName: roomName,
     title: `${members.length} members · new room`,
-    description: 'Created from Bot Mode in the Hermes Browser Extension.',
+    description: 'Created in the Hermes Browser Extension.',
     members,
-    image: newGroupPendingImage || null,
+    image: image || null,
     canonical: { durableId: '', resolvedRuntimeId: '', status: 'missing', preview: '' },
     activity: { activeNow: false, lastActive: Date.now(), unread: 0, attention: false },
     messages: [],
     syncState: 'local-only',
   };
-  if (els.newGroupCreateButton) els.newGroupCreateButton.disabled = true;
   await syncLocalGroupRoom(row);
   botModeGroupChats = mergeGroupChatLists([row], botModeGroupChats);
-  renderBotModeGroupChats(els.botModeSearch?.value);
-  closeNewGroupModal();
-  els.botModePanel.hidden = true;
+  renderRosterSurfaces();
+  closeHistorySheet();
   await openBotGroupChat(row);
   if (row.syncState !== 'synced') {
-    setStatus('warn', 'Group room not synced', `Bots can still reply, but this room is only on this device until it syncs. ${row.syncError || ''}`.trim(), { translateDetail: false });
+    setStatus('warn', 'Group chat not synced', `Agents can still reply, but this group chat is only on this device until it syncs. ${row.syncError || ''}`.trim(), { translateDetail: false });
   }
+  return row;
 }
 
 // Writes a browser-created room to the synced group projection so members,
@@ -15856,8 +17230,8 @@ function renderGroupThreadStrip() {
     // Only show banner when starting a new thread, never clutter with redundant 'active thread'
     if (activeGroupPendingNewThread) {
       banner.hidden = false;
-      if (badge) badge.textContent = 'NEW THREAD';
-      if (hint) hint.textContent = 'Next message starts a new discussion thread';
+      if (badge) badge.textContent = t('ui.composer.new_thread');
+      if (hint) hint.textContent = t('panel.thread_next');
     } else {
       banner.hidden = true;
     }
@@ -15870,7 +17244,7 @@ function renderGroupThreadStrip() {
 
   const allOption = document.createElement('option');
   allOption.value = '';
-  allOption.textContent = `All messages (${activeGroupMessages.length})`;
+  allOption.textContent = t('panel.thread_all', { count: activeGroupMessages.length });
   select.append(allOption);
 
   for (const thread of threads) {
@@ -15878,7 +17252,7 @@ function renderGroupThreadStrip() {
     option.value = thread.id;
     const preview = thread.root.text.slice(0, 46);
     const count = thread.replies.length;
-    option.textContent = `${preview}${preview.length >= 46 ? '…' : ''} · ${count} ${count === 1 ? 'reply' : 'replies'} · ${relativeTimeFromTs(thread.latestAt)}`;
+    option.textContent = `${preview}${preview.length >= 46 ? '…' : ''} · ${t(count === 1 ? 'bot_mode.thread_reply' : 'bot_mode.thread_replies', { count })} · ${formatLastActive(thread.latestAt, { locale: getLocale() })}`;
     select.append(option);
   }
   select.value = activeGroupThreadId || '';
@@ -15928,11 +17302,11 @@ async function syncActiveGroupRoomFromGateway() {
 async function openBotGroupChat(row) {
   if (!row) return false;
   if (isRemoteMode() && !isRemoteWsMode()) {
-    setStatus('warn', 'Group chat unavailable', 'Group chats require the connected Hermes Dashboard. Switch to Dashboard mode to open this room.', { translateDetail: false });
+    setStatus('warn', 'Group chat unavailable', 'Group chats require the connected Hermes Dashboard. Switch to Dashboard mode to open this group chat.', { translateDetail: false });
     return false;
   }
   if (!sending && reattachBackgroundGroupTurn(row)) {
-    setStatus('ok', 'Group chat still running', `${row.displayName || 'This room'} kept replying in the background.`, { translateDetail: false });
+    setStatus('ok', 'Group chat still running', `${row.displayName || 'This group chat'} kept replying in the background.`, { translateDetail: false });
     return true;
   }
   releaseBackgroundLocalRun();
@@ -15964,10 +17338,9 @@ async function openBotGroupChat(row) {
   // Opening a room from inside a bot chat must fully hand off: the bot's own
   // send path is disconnected so the room composer owns the transcript.
   document.body.classList.add('bot-mode-engaged');
-  els.botModePanel.hidden = true;
-  els.botModeButton.setAttribute('aria-expanded', 'false');
   renderGroupThreadStrip();
   renderMessagesFromStorage();
+  if (!activeGroupMessages.length) renderGroupOpeningLoading(row);
   updateSessionLabel();
   let groupRuntime = null;
   // Liveness is the generation token, never the projection object's identity.
@@ -15989,7 +17362,7 @@ async function openBotGroupChat(row) {
     const groupMode = await probeHostedGroups(connection.client, settings.activeProfile || 'default');
     if (!isCurrentOpen()) return false;
     if (groupMode.mode === 'unavailable' && connection.client?.readyPayload?.session_authority === true) {
-      setStatus('warn', 'Group chat unavailable', `This Hermes runs group rooms itself, and its room service is not answering right now${groupMode.error?.message ? ` (${groupMode.error.message})` : ''}. Reopen the room in a moment.`, { translateDetail: false });
+      setStatus('warn', 'Group chat unavailable', `This Hermes runs group chats itself, and its group chat service is not answering right now${groupMode.error?.message ? ` (${groupMode.error.message})` : ''}. Reopen the group chat in a moment.`, { translateDetail: false });
       els.input.focus();
       return false;
     }
@@ -16014,6 +17387,7 @@ async function openBotGroupChat(row) {
           const live = activeGroupLiveMessage;
           if (activeGroupLiveFrame) cancelAnimationFrame(activeGroupLiveFrame);
           activeGroupLiveFrame = 0;
+          live.clock?.stop();
           Object.assign(live.record, message);
           live.node.querySelector('.message-content').style.removeProperty('white-space');
           setMessageContent(live.node, message.content);
@@ -16036,7 +17410,7 @@ async function openBotGroupChat(row) {
         updateActiveGroupActivity(activity);
         const projection = liveProjection();
         if (activity.kind === 'working') {
-          setStatus('ok', 'Group member responding', `${activity.roleLabel || activity.member} is working on the room message.`, { translateDetail: false });
+          setStatus('ok', 'Agent responding', `${activity.roleLabel || activity.member} is working on the group chat message.`, { translateDetail: false });
         } else if (activity.kind === 'approval') {
           setStatus('warn', 'Group member needs approval', `${activity.roleLabel || activity.member} is waiting for approval to run${activity.command ? `: ${activity.command}` : ' a command'}. Approve it in Hermes Desktop, or press Stop.`, { translateDetail: false });
         } else if (activity.kind === 'tool_start') {
@@ -16074,11 +17448,13 @@ async function openBotGroupChat(row) {
         client: connection.client,
         profile: groupMode.profile,
         bindings: createHostedRoomBindings({ storage: browserApi.storage.local, gatewayKey: normalizeGatewayUrl(settings.gatewayUrl) }),
+        readDataUrl: async (item) => (item.kind === 'image' ? String(item.dataUrl || '') : blobDataUrl((await readUserFileAttachment(item)).blob)),
         onMessage: runtimeHooks.onMessage,
         onActivity: runtimeHooks.onActivity,
       })
       : createBotGroupRuntime({ client: connection.client, ...runtimeHooks });
     activeGroupRuntime = groupRuntime;
+    syncComposerModelButton();
     const prepared = await groupRuntime.prepare({
       roomId: row.roomId || row.id,
       groupName: row.displayName,
@@ -16096,9 +17472,14 @@ async function openBotGroupChat(row) {
   } catch {
     if (groupRuntime ? !isCurrentRuntime() : !isCurrentOpen()) return false;
     activeGroupRuntime = null;
-    setStatus('warn', 'Group chat transport unavailable', 'The connected Hermes runtime could not open the existing member sessions for this room.', { translateDetail: false });
+    setStatus('warn', 'Group chat transport unavailable', 'The connected Hermes runtime could not open the existing agent sessions for this group chat.', { translateDetail: false });
     els.input.focus();
     return false;
+  } finally {
+    if (isCurrentOpen() && els.messages?.querySelector(':scope > .group-opening-loading')) {
+      stopSessionLoader();
+      renderMessagesFromStorage();
+    }
   }
 }
 
@@ -16136,7 +17517,7 @@ async function finishHostedGroupOpen(row, runtime, prepared, isCurrentRuntime) {
     updateSessionLabel();
   }
   if (!historyFailed) {
-    setStatus('ok', 'Group chat opened', `${row.displayName} · Hermes runs this room, and the bots answer one at a time.`, { translateDetail: false });
+    setStatus('ok', 'Group chat opened', `${row.displayName} · Hermes runs this group chat, and the agents answer one at a time.`, { translateDetail: false });
   }
   els.input.focus();
   return true;
@@ -16203,7 +17584,7 @@ async function loadProfilesFromGatewayRoutes({ quiet = false, generation = 0, ga
         adoptSyncedGroupChats(split.groupChats, { allowCanonicalFallback: false });
         await writeLastKnownRoster({ agents: split.agents, groupChats: botModeGroupChats, sourceId: gatewayUrl });
         renderProfiles();
-        renderBotModeRoster(els.botModeSearch?.value);
+        renderRosterSurfaces();
         renderActiveProfileIndicator();
         const count = split.agents.length;
         if (!quiet) setStatus('ok', 'Hermes profiles synced', `${count} profile${count === 1 ? '' : 's'} available`);
@@ -16247,7 +17628,7 @@ async function loadProfilesFromGatewayRoutes({ quiet = false, generation = 0, ga
     botModeRosterNote = t(namesOnly.noteKey);
     rosterRetryCount = 0;
     renderProfiles();
-    renderBotModeRoster(els.botModeSearch?.value);
+    renderRosterSurfaces();
     renderActiveProfileIndicator();
     if (!quiet) setStatus('warn', 'Hermes profiles listed by name', botModeRosterNote, { translateDetail: false });
     return { status: namesOnly.state, detail: namesOnly.detail };
@@ -16287,7 +17668,7 @@ function renderBotChatEarlier() {
   if (!box) return;
   const { profile, session } = botChatEarlier;
   const viewedProfile = settings.botModeSelectedProfile || settings.activeProfile || '';
-  const show = Boolean(session) && settings.botModeEnabled === true && !activeGroupProjection
+  const show = Boolean(session) && !activeGroupProjection
     && document.body.classList.contains('bot-mode-engaged') && profile === viewedProfile;
   if (!show) {
     box.hidden = true;
@@ -16310,7 +17691,7 @@ async function loadBotChatEarlierMessages() {
     line.textContent = t(key, { title: String(session.title || '') });
     return line;
   };
-  els.botChatEarlierList.replaceChildren(note('bot_mode.earlier_messages_loading'));
+  els.botChatEarlierList.replaceChildren(createCompactLoader(document, { label: t('bot_mode.earlier_messages_loading'), t }));
   try {
     const response = await hermesClient.fetch(`/p/${encodeURIComponent(profile)}/api/sessions/${encodeSessionId(session.id)}/messages`, { method: 'GET' });
     const payload = await hermesClient.readJson(response);
@@ -16412,11 +17793,6 @@ async function loadProfiles({ quiet = false, allowDashboardTrust = !quiet } = {}
       messages = [];
       document.body.classList.remove('bot-mode-engaged');
       if (els.botChatIntro) els.botChatIntro.hidden = true;
-      if (settings.botModeEnabled === true) {
-        setBotModeView('agents');
-        if (els.botModePanel) els.botModePanel.hidden = false;
-        els.botModeButton?.setAttribute('aria-expanded', 'true');
-      }
       renderGroupThreadStrip();
       renderMessagesFromStorage();
       updateSessionLabel();
@@ -16432,7 +17808,7 @@ async function loadProfiles({ quiet = false, allowDashboardTrust = !quiet } = {}
       if (served) return served;
     }
     renderProfiles();
-    renderBotModeRoster(els.botModeSearch?.value);
+    renderRosterSurfaces();
     renderActiveProfileIndicator();
     if (!quiet || clearedActiveGroup) setStatus('warn', 'Profile roster unavailable', botModeRosterNote, { translateDetail: false });
     return { status: 'degraded', detail: botModeRosterNote };
@@ -16474,8 +17850,7 @@ async function loadProfiles({ quiet = false, allowDashboardTrust = !quiet } = {}
       return { status: 'skipped', detail: 'Profile sync was superseded.' };
     }
     renderProfiles();
-    renderBotModeRoster(els.botModeSearch?.value);
-    renderBotModeGroupChats(els.botModeSearch?.value);
+    renderRosterSurfaces();
     renderActiveProfileIndicator();
     void loadSessions({ quiet: true });
     const count = botModeRoster.length;
@@ -16499,8 +17874,7 @@ async function loadProfiles({ quiet = false, allowDashboardTrust = !quiet } = {}
     // versions persisted status-only rows without authority or connection scope.
     botModeRosterNote = 'Desktop profile sync unavailable. Existing bot details are preserved. Open the connected Dashboard and refresh profiles to reconnect.';
     renderProfiles();
-    renderBotModeRoster(els.botModeSearch?.value);
-    renderBotModeGroupChats(els.botModeSearch?.value);
+    renderRosterSurfaces();
     renderActiveProfileIndicator();
     if (!quiet) setStatus('warn', 'Desktop profile sync unavailable', botModeRosterNote, { translateDetail: false });
     scheduleRosterRetry({ force: true });
@@ -16696,7 +18070,7 @@ function adoptSyncedGroupChats(syncedRows = [], { authoritative = false, allowCa
   if (!botModeGroupChats.length && allowCanonicalFallback) {
     botModeGroupChats = [...CANONICAL_FALLBACK_GROUP_CHATS];
   }
-  renderBotModeGroupChats(els.botModeSearch?.value);
+  renderRosterSurfaces();
 }
 
 async function applySelectedProfile(profileName = '', { quiet = false, viaBotMode = false } = {}) {
@@ -16738,8 +18112,7 @@ async function applySelectedProfile(profileName = '', { quiet = false, viaBotMod
   await setPackedBrowserSettings(settings);
   renderProfiles();
   renderActiveProfileIndicator();
-  renderBotModeRoster(els.botModeSearch?.value);
-  syncBotModeFooterState();
+  renderRosterSurfaces();
   if (!profileName) return true;
   if (!quiet && !viaBotMode && previousProfile && !sameProfile) {
     setStatus(
@@ -16802,30 +18175,30 @@ function renderCronJobs() {
       const tag = document.createElement('span');
       tag.className = 'bot-mode-cron-tag';
       tag.textContent = job.scheduleTag;
-      tag.title = `Schedule: ${job.scheduleTag}`;
+      tag.title = t('panel.cron_schedule', { when: job.scheduleTag });
       badges.append(tag);
     }
     const badge = document.createElement('span');
     const status = cronJobStatusBadge(job.status);
     badge.className = `bot-mode-cron-badge ${status}`;
-    badge.textContent = status;
+    badge.textContent = t(`panel.cron_${status}`);
     badges.append(badge);
     top.append(name, badges);
     row.append(top);
     const lastRun = document.createElement('div');
     lastRun.className = 'bot-mode-cron-meta';
-    const lastRunLabel = cronRelativeTime(job.lastRunAt, now);
+    const lastRunLabel = t('panel.cron_last', { when: formatLastActive(job.lastRunAt, { now, locale: getLocale() }) });
     if (job.lastRunAt && job.lastRunStatus && !['ok', 'success', 'completed'].includes(job.lastRunStatus)) {
-      lastRun.textContent = `Last run ${lastRunLabel} · ${job.lastRunStatus}`;
+      lastRun.textContent = `${lastRunLabel} · ${job.lastRunStatus}`;
       lastRun.title = job.lastRunError || '';
     } else {
-      lastRun.textContent = job.lastRunAt ? `Last run ${lastRunLabel}` : 'Never run yet';
+      lastRun.textContent = job.lastRunAt ? lastRunLabel : t('panel.cron_never');
     }
     row.append(lastRun);
     if (job.nextRunAt) {
       const next = document.createElement('div');
       next.className = 'bot-mode-cron-meta next';
-      next.textContent = `Next fire ${cronRelativeTime(job.nextRunAt, now)}`;
+      next.textContent = t('panel.cron_next', { when: formatLastActive(job.nextRunAt, { now, locale: getLocale() }) });
       next.title = new Date(job.nextRunAt).toLocaleString();
       row.append(next);
     }
@@ -16834,9 +18207,9 @@ function renderCronJobs() {
     const run = document.createElement('button');
     run.type = 'button';
     run.className = 'bot-mode-cron-run';
-    run.textContent = job.status === 'running' ? 'Running…' : 'Run now';
+    run.textContent = t(job.status === 'running' ? 'panel.cron_running' : 'agent_profile.schedule_run');
     run.disabled = job.status === 'running';
-    run.title = `Run ${job.name || job.id} now`;
+    run.title = t('panel.cron_run', { name: job.name || job.id });
     run.addEventListener('click', () => { void runCronJobNow(job); });
     actions.append(run);
     row.append(actions);
@@ -16844,11 +18217,11 @@ function renderCronJobs() {
   }
   if (els.botModeCronStatus) {
     if (botModeCronJobsLoading) {
-      els.botModeCronStatus.textContent = 'Reading the cron schedule…';
+      els.botModeCronStatus.textContent = t('panel.cron_reading');
     } else if (botModeCronJobs.length) {
-      els.botModeCronStatus.textContent = `${botModeCronJobs.length} scheduled job${botModeCronJobs.length === 1 ? '' : 's'} on this profile.`;
+      els.botModeCronStatus.textContent = t('panel.cron_count', { count: botModeCronJobs.length });
     } else {
-      els.botModeCronStatus.textContent = 'No scheduled cron jobs on this profile.';
+      els.botModeCronStatus.textContent = t('panel.cron_none');
     }
     els.botModeCronStatus.classList.toggle('empty', !botModeCronJobsLoading && !botModeCronJobs.length);
   }
@@ -16887,7 +18260,6 @@ async function runCronJobNow(job) {
 }
 
 async function loadCronJobs({ quiet = false } = {}) {
-  if (settings.botModeEnabled !== true) return;
   if (botModeCronJobsLoading) return;
   botModeCronJobsLoading = true;
   renderCronJobs();
@@ -16952,7 +18324,26 @@ async function listCanonicalBotChatViaGateway(profileName) {
   return rows.find((entry) => String(entry?.title || '') === BOT_CHAT_TITLE) || rows[0] || null;
 }
 
+async function showBotProfileLoading(row) {
+  if (!els.botModeLoadingOverlay) return;
+  const name = botProfileDisplayName(row);
+  if (els.botModeLoadingAgentTitle) els.botModeLoadingAgentTitle.textContent = t('activity.opening_agent', { name });
+  if (els.botModeLoadingAgentSubtitle) els.botModeLoadingAgentSubtitle.textContent = t('activity.opening_agent_detail');
+  if (els.botModeLoadingAvatar) {
+    let avatar = row?.avatar;
+    if (row?.hasAvatar && !remoteAvatarImageOf(avatar)) {
+      const dataUrl = await fetchBotModeRemoteAvatar(row);
+      if (dataUrl) avatar = { ...(avatar || {}), image: dataUrl, data_url: dataUrl };
+    }
+    appendBotModeAvatar(els.botModeLoadingAvatar, name, row?.profileName, avatar);
+  }
+  holdLoaderReveal(els.botModeLoadingOverlay);
+  els.botModeLoadingOverlay.hidden = false;
+  mountBotChatLoader();
+}
+
 async function openBotProfile(row) {
+  panelNavigationGeneration += 1;
   // Bot Mode deck navigation is panel-owned: a stale UNCONFIRMED run-control
   // from a previous failed attempt must never wedge the deck open forever.
   if (!sending && activeRunControl && activeRunControl.phase !== 'terminal') {
@@ -16964,20 +18355,7 @@ async function openBotProfile(row) {
     setStatus('warn', 'Profile switch blocked', 'Stop the active Hermes turn before opening another agent.');
     return false;
   }
-  if (els.botModeLoadingOverlay) {
-    const name = botProfileDisplayName(row);
-    if (els.botModeLoadingAgentTitle) els.botModeLoadingAgentTitle.textContent = `OPENING ${name.toUpperCase()}…`;
-    if (els.botModeLoadingAgentSubtitle) els.botModeLoadingAgentSubtitle.textContent = `Loading profile, model, and Bot Chat session…`;
-    if (els.botModeLoadingAvatar) {
-          let avatar = row?.avatar;
-          if (row?.hasAvatar && !remoteAvatarImageOf(avatar)) {
-            const dataUrl = await fetchBotModeRemoteAvatar(row);
-            if (dataUrl) avatar = { ...(avatar || {}), image: dataUrl, data_url: dataUrl };
-          }
-          appendBotModeAvatar(els.botModeLoadingAvatar, name, row?.profileName, avatar);
-        }
-    els.botModeLoadingOverlay.hidden = false;
-  }
+  await showBotProfileLoading(row);
   activeGroupGeneration += 1;
   abortAttachedGroupTurn();
   activeGroupProjection = null;
@@ -17019,10 +18397,6 @@ async function openBotProfile(row) {
     profileWsConnection.wsStoredSessionId = '';
   }
 
-  // Pin the profile's own default model. /api/model/options?profile=<name>
-  // returns what `hermes <profile>` runs (verified against the live gateway:
-  // default→gemini-3.7-flash-high, namine→z-ai/glm-5.3-flash, riku→deepseek-v4).
-  // Falls back to the roster row's model when the dashboard route is offline.
   await syncProfileModelSelection(row.profileName, { row });
 
   await setPackedBrowserSettings(settings);
@@ -17090,8 +18464,6 @@ async function openBotProfile(row) {
     return false;
   } finally {
     if (els.botModeLoadingOverlay) els.botModeLoadingOverlay.hidden = true;
-    if (els.botModePanel) els.botModePanel.hidden = true;
-    els.botModeButton?.setAttribute?.('aria-expanded', 'false');
     document.body.classList.add('bot-mode-engaged');
     botHistoryVisibleCount = BOT_HISTORY_PAGE_SIZE;
     renderGroupThreadStrip();
@@ -17099,7 +18471,7 @@ async function openBotProfile(row) {
     renderBotChatIntro(row);
     void refreshBotChatEarlier(row);
     if (els.composerInput) {
-      els.composerInput.placeholder = `Ask ${botProfileDisplayName(row)} anything...`;
+      els.composerInput.placeholder = t('panel.ask_agent', { name: botProfileDisplayName(row) });
     }
   }
 }
@@ -17130,8 +18502,9 @@ async function leaveBotModeForRegularSession() {
   }
 
   if (els.botModeLoadingOverlay) {
-    if (els.botModeLoadingAgentTitle) els.botModeLoadingAgentTitle.textContent = 'RESTORING REGULAR SESSIONS…';
-    if (els.botModeLoadingAgentSubtitle) els.botModeLoadingAgentSubtitle.textContent = 'Loading extension session and model state…';
+    if (els.botModeLoadingAgentTitle) els.botModeLoadingAgentTitle.textContent = t('activity.restoring_sessions');
+    if (els.botModeLoadingAgentSubtitle) els.botModeLoadingAgentSubtitle.textContent = t('activity.restoring_sessions_detail');
+    mountBotChatLoader();
     if (els.botModeLoadingAvatar) {
       els.botModeLoadingAvatar.replaceChildren();
       const img = document.createElement('img');
@@ -17142,6 +18515,7 @@ async function leaveBotModeForRegularSession() {
       img.style.objectFit = 'contain';
       els.botModeLoadingAvatar.append(img);
     }
+    holdLoaderReveal(els.botModeLoadingOverlay);
     els.botModeLoadingOverlay.hidden = false;
   }
 
@@ -17185,8 +18559,6 @@ async function leaveBotModeForRegularSession() {
     messages = [];
     els.messages.replaceChildren();
     document.body.classList.remove('bot-mode-engaged');
-    if (els.botModePanel) els.botModePanel.hidden = true;
-    els.botModeButton?.setAttribute('aria-expanded', 'false');
     if (els.botChatIntro) els.botChatIntro.hidden = true;
     renderGroupThreadStrip();
 
@@ -17220,6 +18592,8 @@ async function leaveBotModeForRegularSession() {
 }
 
 function renderActiveProfileIndicator() {
+  renderAgentMenuTrigger();
+  refreshReplyAgentHeaders();
   if (!els.activeProfileIndicator) return;
   els.activeProfileIndicator.replaceChildren();
   if (!botModeRoster.length) {
@@ -17267,7 +18641,7 @@ function renderActiveProfileIndicator() {
       const moreBadge = document.createElement('span');
       moreBadge.className = 'group-more-badge';
       moreBadge.textContent = `+${overflowCount}`;
-      moreBadge.title = `${overflowCount} more members`;
+      moreBadge.title = t('history.room_members', { count: overflowCount });
       els.activeProfileIndicator.append(moreBadge);
     }
 
@@ -17294,7 +18668,7 @@ function renderActiveProfileIndicator() {
   const activeProfile = engaged
     ? (settings.botModeSelectedProfile || settings.activeProfile)
     : settings.activeProfile;
-  if (!activeProfile || settings.botModeEnabled !== true) {
+  if (!activeProfile) {
     els.activeProfileIndicator.hidden = true;
     return;
   }
@@ -17308,7 +18682,7 @@ function renderActiveProfileIndicator() {
   if (row?.hasAvatar && !remoteAvatarImageOf(row?.avatar)) {
     void hydrateBotModeRemoteAvatar(row, els.activeProfileIndicator);
   }
-  els.activeProfileIndicator.title = `Active profile: ${name}`;
+  els.activeProfileIndicator.title = t('panel.active_agent', { name });
   // Restore the 1:1 affordance after a room set aria-haspopup="dialog".
   els.activeProfileIndicator.setAttribute('aria-haspopup', 'menu');
   els.activeProfileIndicator.hidden = false;
@@ -17326,15 +18700,13 @@ function renderActiveProfileIndicator() {
     menu.replaceChildren();
     const modes = document.createElement('div');
     modes.className = 'profile-switch-modes';
-    for (const [value, label] of [['browser', 'Browser chat'], ['bot', 'Bot chat']]) {
+    for (const [value, label] of [['browser', t('panel.browser_chat')], ['bot', t('agent_menu.bot_chat')]]) {
       const mode = document.createElement('button');
       mode.type = 'button';
       mode.className = 'profile-switch-mode';
       mode.classList.toggle('on', profileSwitchMode === value);
             mode.textContent = label;
-            mode.title = value === 'browser'
-        ? 'Switch the Hermes profile for this browser chat. The next message starts a fresh session on that profile.'
-        : 'Open this agent in Bot Chat and load that profile, its skills, and its tools.';
+            mode.title = t(value === 'browser' ? 'panel.browser_chat_hint' : 'panel.bot_chat_hint');
       mode.addEventListener('click', (event) => {
         event.stopPropagation();
         profileSwitchMode = value;
@@ -17406,7 +18778,7 @@ function renderActiveProfileIndicator() {
   const activeRow = row || (isBotChatSession
     ? botModeRoster.find((entry) => entry.profileName === (settings.botModeSelectedProfile || settings.activeProfile))
     : null);
-  if (!activeRow || settings.botModeEnabled !== true || !isBotChatSession) {
+  if (!activeRow || !isBotChatSession) {
     els.botChatIntro.hidden = true;
     return;
   }
@@ -17428,56 +18800,6 @@ function renderActiveProfileIndicator() {
 }
 
 // Footer "Open Bot Mode" opens the selected (or first verified) agent's canonical chat.
-async function openBotModeSelection() {
-  if (!els.botModeOpenButton || els.botModeOpenButton.disabled) return false;
-  const selectedProfile = settings.botModeSelectedProfile || settings.activeProfile || '';
-  const row = botModeRoster.find((entry) => entry.profileName === selectedProfile)
-    || botModeRoster.find((entry) => entry.canonical.status === 'ready')
-    || botModeRoster[0];
-  if (!row) {
-    setStatus('warn', 'No verified agents', 'Refresh the roster or connect to a Hermes instance that exposes Bot Mode.');
-    return false;
-  }
-  return openBotProfile(row);
-}
-
-function syncBotModeFooterState() {
-  if (!els.botModeOpenButton) return;
-  const groupsActive = botModeView === 'groups';
-  const selectedProfile = settings.botModeSelectedProfile || settings.activeProfile || '';
-  const hasVerified = botModeRoster.some((entry) => entry.canonical.status === 'ready');
-  const hasSelection = botModeRoster.some((entry) => entry.profileName === selectedProfile);
-  // In the Group Chats view, agent actions do not apply: rooms own their own
-  // bounded runtime and composer. "Open Bot Chat" is meaningless there — hide
-  // it and let "+ Start A New Group Chat" be the footer's primary action.
-  els.botModeOpenButton.disabled = groupsActive || !(hasVerified || hasSelection);
-  els.botModeOpenButton.hidden = groupsActive;
-  if (els.botModeEditButton) {
-    // Edit Profile targets the selected (or active) agent; it needs a roster row.
-    els.botModeEditButton.disabled = groupsActive || !botModeRoster.some((entry) => entry.profileName === selectedProfile);
-    els.botModeEditButton.hidden = groupsActive;
-  }
-  if (els.botModeNewAgentButton) els.botModeNewAgentButton.hidden = groupsActive;
-  if (els.botModeNewGroupButton) {
-    els.botModeNewGroupButton.hidden = !groupsActive;
-    els.botModeNewGroupButton.disabled = false;
-    // Primary emphasis in the Groups view (matches .bot-mode-action.primary,
-    // full-width like the Open Bot Chat button in the Bots view).
-    els.botModeNewGroupButton.classList.toggle('primary', groupsActive);
-  }
-  if (els.botModeVerify) {
-    if (groupsActive) {
-      els.botModeVerify.textContent = `${botModeGroupChats.length} group chat${botModeGroupChats.length === 1 ? '' : 's'} · synced from the connected Hermes instance`;
-    } else {
-      const readyCount = botModeRoster.filter((entry) => entry.canonical.status === 'ready').length;
-      els.botModeVerify.textContent = readyCount
-        ? `${readyCount} canonical Bot Chat${readyCount === 1 ? '' : 's'} verified · current connected Hermes instance`
-        : 'Current connected Hermes instance';
-    }
-  }
-  void syncPetPickerState();
-}
-
 // ── Bot Mode profile sheet (mockup: full-height Edit profile / New Agent sheet) ──
 // One sheet, two modes: 'edit' mutates the selected agent through the
 // authenticated profile contract; 'create' uses profiles.create. Server state
@@ -17495,70 +18817,142 @@ let botSheetSaving = false;
 
 // Deterministic blobatar variants: the canonical name face plus one face per
 // vendored blobatar shape (seed "${name}::${shape}" keeps each face stable).
-const BLOBATAR_SHAPES = ['round', 'organic', 'boxy', 'capsule', 'nub', 'cloud', 'droplet', 'hexagon', 'sun', 'triangle'];
-const CLASSIC_AVATAR_SHAPES = ['circle', 'blob', 'squircle', 'pill', 'triangle', 'hexagon', 'cloud', 'drop'];
 let botSheetFaceMode = 'blob';
 let botSheetClassicShape = 'squircle';
 let botSheetClassicColor = null; // null = Match the name (desktop ColorSwatches behavior)
 // Same 12 swatches as the desktop picker (PROFILE_SWATCHES: hsl(index*30 68% 58%)).
 const CLASSIC_AVATAR_SWATCHES = Array.from({ length: 12 }, (_, index) => `hsl(${index * 30} 68% 58%)`);
 
-function fillBotCreateModelSelects() {
+let botSheetModelProviders = [];
+let botSheetModelOriginal = { provider: '', model: '' };
+let botSheetModelConfirm = false;
+let botSheetModelPicker = null;
+const botSheetDirty = new Set();
+const agentProfileClient = createHermesClient({ getConnection: () => ({ ...settings, activeProfile: '' }) });
+const agentProfileSections = createAgentProfileSections({
+  t,
+  locale: getLocale,
+  mountSelect: mountBrandedSelect,
+  openSource: openAgentProfileSource,
+  onChange: (section) => markBotSheetDirty(section),
+  onSource: (source, reason) => applyAgentProfileSource(source, reason),
+});
+let botSheetModal = null;
+let botSheetReturnFocus = null;
+let botSheetDeleteArmedUntil = 0;
+let botSheetProfilePath = '';
+
+function profileModelProvidersFromOptions(payload = {}) {
+  return (Array.isArray(payload?.providers) ? payload.providers : [])
+    .map((entry) => ({
+      slug: String(entry?.slug || '').trim(),
+      name: String(entry?.name || entry?.slug || '').trim(),
+      models: (Array.isArray(entry?.models) ? entry.models : []).map((model) => String(model || '').trim()).filter(Boolean),
+    }))
+    .filter((entry) => entry.slug && entry.models.length);
+}
+
+function profileModelProvidersFromCatalog() {
+  const byProvider = new Map();
+  for (const model of availableModels || []) {
+    const slug = String(model.provider || model.owner || '').trim();
+    if (!slug) continue;
+    const id = String(model.rawModelId || model.model || model.id || '').trim();
+    if (!id) continue;
+    if (!byProvider.has(slug)) byProvider.set(slug, { slug, name: slug, models: [] });
+    byProvider.get(slug).models.push(id);
+  }
+  return [...byProvider.values()];
+}
+
+function fillBotCreateModelSelects({ provider = '', model = '' } = {}) {
   const providerSelect = document.getElementById('botModeSheetProvider');
   const modelSelect = document.getElementById('botModeSheetModel');
   if (!providerSelect || !modelSelect) return;
-  const providers = [...new Set((availableModels || []).map((model) => String(model.provider || model.owner || '').trim()).filter(Boolean))];
-  providerSelect.replaceChildren();
-  const inherited = document.createElement('option');
-  inherited.value = '';
-  inherited.textContent = 'Inherited';
-  providerSelect.append(inherited);
-  for (const provider of providers) {
-    const option = document.createElement('option');
-    option.value = provider;
-    option.textContent = provider;
-    providerSelect.append(option);
-  }
-  const paintModels = () => {
-    const provider = providerSelect.value;
-    modelSelect.replaceChildren();
-    const blank = document.createElement('option');
-    blank.value = '';
-    blank.textContent = provider ? 'Select a model' : 'Inherited';
-    modelSelect.append(blank);
-    for (const model of availableModels || []) {
-      const modelProvider = String(model.provider || model.owner || '').trim();
-      if (provider && modelProvider !== provider) continue;
-      const option = document.createElement('option');
-      option.value = model.rawModelId || model.model || model.id;
-      option.textContent = model.name || model.id;
-      modelSelect.append(option);
-    }
-    mountBrandedSelect(modelSelect);
+  const providers = botSheetModelProviders.length ? botSheetModelProviders : profileModelProvidersFromCatalog();
+  const option = (value, label) => {
+    const node = document.createElement('option');
+    node.value = value;
+    node.textContent = label;
+    return node;
   };
-  providerSelect.onchange = paintModels;
-  paintModels();
+  providerSelect.replaceChildren(option('', t('agent_profile.inherited')));
+  for (const entry of providers) providerSelect.append(option(entry.slug, entry.name || entry.slug));
+  if (provider && !providers.some((entry) => entry.slug === provider)) providerSelect.append(option(provider, provider));
+  providerSelect.value = provider;
+  if (!botSheetModelPicker) {
+    botSheetModelPicker = createModelPicker({ select: modelSelect, t, mountSelect: mountBrandedSelect, onChange: () => markBotSheetDirty('model') });
+    modelSelect.parentElement.append(botSheetModelPicker.input);
+  }
+  const paintModels = (selected = '') => {
+    const current = providerSelect.value;
+    botSheetModelPicker.fill({
+      models: providers.find((item) => item.slug === current)?.models || [],
+      value: selected,
+      emptyLabel: current ? t('agent_profile.pick_model') : t('agent_profile.inherited'),
+      custom: Boolean(current),
+    });
+  };
+  providerSelect.onchange = () => {
+    paintModels('');
+    markBotSheetDirty('model');
+  };
+  paintModels(model);
   mountBrandedSelect(providerSelect);
 }
 
-function switchBotAdvancedPane(tab = 'general') {
-  const named = botSheetMode === 'edit' || Boolean(String(document.getElementById('botModeSheetNameInput')?.value || '').trim());
-  for (const button of document.querySelectorAll('[data-advanced-tab]')) {
-    const on = button.dataset.advancedTab === tab;
-    button.classList.toggle('on', on);
-    button.setAttribute('aria-pressed', String(on));
+async function openAgentProfileSource(profileName) {
+  try {
+    await ensureActiveDashboardWsConnection();
+  } catch {
+    return openCompanionAgentSource(agentProfileClient.fetch, profileName);
   }
-  for (const pane of document.querySelectorAll('[data-advanced-pane]')) {
-    pane.hidden = pane.dataset.advancedPane !== tab;
+  return createSocketAgentSource(async (method, params) => (await ensureActiveDashboardWsConnection()).client.request(method, params));
+}
+
+function setAgentProfileFieldsReadOnly(readOnly) {
+  for (const id of ['botModeSheetDescriptionInput', 'botModeSheetSoulInput', 'botModeSheetProvider', 'botModeSheetModel']) {
+    const field = document.getElementById(id);
+    if (!field) continue;
+    field.disabled = readOnly;
+    field.brandedSelect?.sync();
   }
-  const gate = document.getElementById('botModeCapsGate');
-  const lists = document.getElementById('botModeCapsLists');
-  if (gate) gate.hidden = named || tab !== 'capabilities';
-  if (lists) lists.hidden = tab === 'capabilities' && !named;
-  if (tab === 'capabilities' && named) {
-    renderBotModeSheetTools();
-    renderBotModeSheetMcp();
+}
+
+function applyAgentProfileSource(source, reason = '') {
+  if (!els.botModeSheet || botSheetMode !== 'edit') return;
+  els.botModeSheet.dataset.source = source?.kind || 'none';
+  const note = document.getElementById('agentProfileSourceNote');
+  const key = agentSourceNote(source, reason);
+  if (note) {
+    note.hidden = !key;
+    note.textContent = key ? t(key) : '';
   }
+  const capabilities = document.getElementById('agentProfileTabCapabilities');
+  if (capabilities) capabilities.hidden = source?.kind !== 'socket';
+  setAgentProfileFieldsReadOnly(source?.readOnly === true);
+  refreshBotModeSheetDirtyState();
+  if (!source && document.getElementById('agentProfileTabSettings')?.getAttribute('aria-selected') !== 'true') switchBotModeSheetTab('settings');
+}
+
+async function loadBotSheetModelOptions(profileName = '') {
+  try {
+    const source = profileName ? await agentProfileSections.source() : null;
+    const payload = source
+      ? await source.modelOptions(profileName)
+      : await (await ensureActiveDashboardWsConnection()).client.request(WS_METHODS.modelOptions, {});
+    botSheetModelProviders = profileModelProvidersFromOptions(payload);
+  } catch {
+    botSheetModelProviders = [];
+  }
+  if (els.botModeSheet?.hidden || botSheetProfileName !== profileName) return;
+  if (botSheetDirty.has('model')) return;
+  fillBotCreateModelSelects(botSheetMode === 'edit' ? botSheetModelOriginal : {});
+}
+
+function markBotSheetDirty(section) {
+  botSheetDirty.add(section);
+  if (section === 'model') botSheetModelConfirm = false;
 }
 
 function botSheetRosterRow(profileName = botSheetProfileName) {
@@ -17583,7 +18977,12 @@ function clearBotModeSheetWarning() {
 }
 
 function refreshBotModeSheetDirtyState() {
-  if (els.botModeSheetSaveButton) els.botModeSheetSaveButton.disabled = botSheetSaving;
+  if (els.botModeSheetSaveButton) {
+    const source = els.botModeSheet?.dataset.source;
+    const petOnly = source === 'companion' && ['pet', 'clear'].includes(botSheetAvatarChoice?.kind);
+    els.botModeSheetSaveButton.disabled = botSheetSaving || (botSheetMode === 'edit' && (source === 'none' || (source === 'companion' && !petOnly)));
+    els.botModeSheetSaveButton.setAttribute('aria-busy', String(botSheetSaving));
+  }
 }
 
 function nameAvatarColor(name = '') {
@@ -17644,11 +19043,17 @@ function botSheetClassicColorValue() {
   return botSheetClassicColor || nameAvatarColor(botSheetBaseName());
 }
 
+function botSheetClassicShapeShown() {
+  const shown = botSheetAvatarChoice || botSheetSavedShape();
+  return shown?.kind === 'classic' ? shown.shape : '';
+}
+
 function setBotSheetClassicColor(color) {
   botSheetClassicColor = color || null;
-  if (botSheetAvatarChoice?.kind === 'classic') {
+  const shape = botSheetClassicShapeShown();
+  if (shape) {
     const next = botSheetClassicColorValue();
-    botSheetAvatarChoice = { ...botSheetAvatarChoice, color: next, icon: classicShapeDataUrl(botSheetAvatarChoice.shape, next) };
+    botSheetAvatarChoice = { kind: 'classic', shape, color: next, icon: classicShapeDataUrl(shape, next) };
   }
   const hint = document.getElementById('botModeSheetFaceHint');
   if (hint && botSheetFaceMode === 'classic') {
@@ -17720,8 +19125,8 @@ function setBotSheetFaceMode(mode = 'blob') {
       botSheetAvatarChoice = { kind: 'classic', shape: botSheetClassicShape, color, icon: classicShapeDataUrl(botSheetClassicShape, color) };
       renderClassicShapeGrid();
       renderClassicShapeColors();
-    } else if (botSheetAvatarChoice?.kind === 'classic') {
-    botSheetAvatarChoice = null;
+  } else if (botSheetClassicShapeShown()) {
+    botSheetAvatarChoice = botSheetSavedShape()?.kind === 'classic' ? { kind: 'blobatar', seed: botSheetFaceName(), body: '' } : null;
     renderBotModeFaceGrid();
   }
   syncBotSheetFaceSwitch();
@@ -17733,12 +19138,12 @@ function setBotSheetFaceMode(mode = 'blob') {
     if (!grid) return;
     const color = botSheetClassicColorValue();
     grid.replaceChildren();
-    for (const shape of CLASSIC_AVATAR_SHAPES) {
+    for (const shape of CLASSIC_FACE_SHAPES) {
       const tile = document.createElement('button');
       tile.type = 'button';
       tile.className = 'bot-mode-face-tile bot-mode-classic-tile';
       tile.title = shape;
-      tile.setAttribute('aria-selected', String(botSheetAvatarChoice?.kind === 'classic' && botSheetAvatarChoice.shape === shape));
+      tile.setAttribute('aria-selected', String(botSheetClassicShapeShown() === shape));
       tile.innerHTML = classicShapeSvg(shape, color);
       tile.addEventListener('click', () => {
         botSheetClassicShape = shape;
@@ -17753,398 +19158,558 @@ function setBotSheetFaceMode(mode = 'blob') {
     renderClassicShapeColors();
   }
 
+function botSheetFaceName() {
+  const row = botSheetMode === 'create' ? null : botSheetRosterRow();
+  if (row) return faceSeed(botProfileDisplayName(row)) || 'agent';
+  return faceSeed(els.botModeSheetTitleInput?.value) || faceSeed(botSheetBaseName()) || 'agent';
+}
+
+function botSheetSavedShape() {
+  return botSheetMode === 'create' || !botSheetProfileName ? null : agentFaceOf(botSheetProfileName).shape;
+}
+
 function botSheetBaseName() {
   if (botSheetMode === 'create') return String(els.botModeSheetNameInput?.value || '').trim() || 'agent';
   return botSheetProfileName || 'agent';
 }
 
 function renderBotModeSheetAvatarPreview() {
-  const host = els.botModeSheetAvatarPreview;
+  paintBotSheetAvatar(els.botModeSheetAvatarPreview);
+  paintBotSheetAvatar(els.botModeSheetHeadFace);
+}
+
+function paintBotSheetAvatar(host) {
   if (!host) return;
   const choice = botSheetAvatarChoice;
-  if (choice?.kind === 'classic') {
-      host.innerHTML = classicShapeSvg(choice.shape, choice.color || botSheetClassicColorValue());
-      return;
-    }
-  const icon = choice?.kind === 'image' || choice?.kind === 'pet' ? choice.icon : '';
-  if (icon) {
-    const img = document.createElement('img');
-    img.src = icon;
-    img.alt = '';
-    img.className = 'bot-mode-avatar-pet';
-    host.replaceChildren(img);
+  if (choice?.kind === 'pet') {
+    const pet = { ...choice.pet, icon: choice.icon || choice.thumb };
+    pets.stage.mount(host, pets.descriptor(pet, { gateway: petGateway(), profile: botSheetProfileName }));
     return;
   }
   const row = botSheetRosterRow();
-  const seed = choice?.kind === 'blobatar'
-    ? choice.seed
-    : choice?.kind === 'clear' || botSheetMode === 'create'
-      ? botSheetBaseName()
-      : '';
-  if (seed) {
-    let svgMarkup = '';
-    try {
-      svgMarkup = blobatarSvg(seed, { size: 40 });
-    } catch {
-      svgMarkup = '';
-    }
-    if (svgMarkup) {
-      const template = document.createElement('template');
-      template.innerHTML = svgMarkup.trim();
-      const svg = template.content.firstElementChild;
-      if (svg) {
-        svg.setAttribute('aria-hidden', 'true');
-        host.replaceChildren(svg);
-        return;
-      }
-    }
+  if (!choice && row) {
+    appendBotModeAvatar(host, botProfileDisplayName(row) || botSheetBaseName(), botSheetProfileName, row.avatar);
+    if (row.hasAvatar && !remoteAvatarImageOf(row.avatar)) void hydrateBotModeRemoteAvatar(row, host);
+    return;
   }
-  // No pending avatar choice: show what the roster renders today.
-  appendBotModeAvatar(host, botProfileDisplayName(row) || botSheetBaseName(), botSheetProfileName, row?.avatar);
-    if (!choice && row && !host.querySelector('img, .bot-mode-pet-live')) {
-      void hydrateBotModeRemoteAvatar(row, host);
-    }
-  }
+  host.classList.remove(PET_FACE_CLASS);
+  if (choice?.kind === 'classic') host.innerHTML = classicShapeSvg(choice.shape, choice.color || botSheetClassicColorValue());
+  else if (choice?.kind === 'image') paintFacePicture(host, choice.icon);
+  else if (choice?.kind === 'blobatar') paintNormalFace(host, botSheetFaceName(), '', choice.seed, choice.body);
+  else paintNormalFace(host, botSheetFaceName());
+}
 
-function botSheetCurrentBlobatarSeed() {
+function botSheetPet() {
   const choice = botSheetAvatarChoice;
-  if (choice?.kind === 'blobatar') return choice.seed;
-  const override = botProfileOverrideFor(botSheetProfileName);
-  if (!choice && !override?.icon && !override?.petSlug && !override?.blobatarSeed) {
-    const row = botSheetRosterRow();
-    if (!remoteAvatarImageOf(row?.avatar)) return botSheetBaseName();
+  if (choice) return choice.kind === 'pet' ? { slug: choice.petSlug, displayName: choice.petDisplayName } : null;
+  if (botSheetMode === 'create' || !botSheetProfileName) return null;
+  const { face } = agentFaceOf(botSheetProfileName);
+  return face.kind === 'pet' ? face.pet : null;
+}
+
+function stageBotSheetAvatar(choice) {
+  botSheetAvatarChoice = choice;
+  renderBotModeFaceGrid();
+  renderBotModeSheetAvatarPreview();
+  refreshBotModeSheetDirtyState();
+}
+
+function stageBotSheetPet({ pet, thumb = '', ready }) {
+  const choice = { kind: 'pet', pet, petSlug: pet.slug, petDisplayName: pet.displayName, thumb, icon: '', before: botSheetAvatarChoice };
+  choice.ready = ready.then(({ picture }) => {
+    choice.icon = picture;
+    return Boolean(picture);
+  });
+  stageBotSheetAvatar(choice);
+}
+
+const petPicker = createPetPicker({
+  root: document.getElementById('botModePetPicker'),
+  search: els.botModePetSearch,
+  grid: els.botModePetGrid,
+  hint: els.botModePetHint,
+  retry: document.getElementById('botModePetRetry'),
+  summary: document.getElementById('botModePetSummaryValue'),
+  pets,
+  t,
+  formatCount: (count) => count.toLocaleString(getLocale()),
+  scope: () => ({ gateway: petGateway(), profile: botSheetProfileName }),
+  chosen: botSheetPet,
+  normalFace: (host) => paintNormalFace(host, botSheetFaceName()),
+  onPick: stageBotSheetPet,
+  onRemove: ({ failed = false } = {}) => stageBotSheetAvatar(failed ? botSheetAvatarChoice?.before || null : { kind: 'clear' }),
+});
+subscribeLocale(() => { if (els.botModeSheet && !els.botModeSheet.hidden) petPicker.render(); });
+
+function syncPetPickerState() {
+  petPicker.sync();
+}
+
+async function botSheetPetReady() {
+  const choice = botSheetAvatarChoice;
+  if (choice?.kind !== 'pet' || choice.icon) return true;
+  return (await choice.ready) && botSheetAvatarChoice === choice;
+}
+
+async function keepBotSheetPet(profileName, choice, { local = false } = {}) {
+  if (!choice || !profileName) return;
+  const gateway = petGateway();
+  const cacheKey = botModeAvatarCacheKey(profileName);
+  if (choice.kind === 'pet') {
+    await pets.keep(gateway, profileName, { ...choice.pet, icon: choice.icon }, { local, over: botModeRemoteAvatarCache.get(cacheKey) || '' });
+  } else {
+    await pets.forget(gateway, profileName);
   }
-  if (!choice && override?.blobatarSeed) return override.blobatarSeed;
-  return '';
+  if (local) return;
+  const picture = choice.kind === 'pet' || choice.kind === 'image' ? choice.icon : '';
+  botModeRemoteAvatarFetchedAt.delete(cacheKey);
+  if (picture) botModeRemoteAvatarCache.set(cacheKey, picture);
+  else botModeRemoteAvatarCache.delete(cacheKey);
+  const row = botSheetRosterRow(profileName);
+  if (row) {
+    const { shape = row.shape, color = row.color } = faceMeta(choice, { color: botSheetClassicColor });
+    Object.assign(row, { avatar: null, hasAvatar: Boolean(picture), petSlug: choice.kind === 'pet' ? choice.petSlug : '', imageKind: picture ? 'photo' : 'shape', shape: shape || '', color: color || '' });
+  }
+  repaintAgentFaces(petAgentKey(gateway, profileName));
+}
+
+function botSheetCurrentFace() {
+  const name = botSheetFaceName();
+  const choice = botSheetAvatarChoice;
+  if (choice) {
+    if (choice.kind === 'blobatar') return { seed: choice.seed, body: choice.body || '' };
+    return choice.kind === 'clear' ? { seed: name, body: '' } : null;
+  }
+  if (botSheetMode === 'create') return { seed: name, body: '' };
+  const { face, shape } = agentFaceOf(botSheetProfileName);
+  if (shape) return shape.kind === 'classic' ? null : { seed: shape.seed || faceSeed(botSheetProfileName), body: shape.body };
+  return face.kind === 'face' ? { seed: name, body: '' } : null;
 }
 
 function renderBotModeFaceGrid() {
   const grid = els.botModeSheetFaceGrid;
   if (!grid) return;
-  const baseName = botSheetBaseName();
-  const seeds = [...new Set([baseName, ...BLOBATAR_SHAPES.map((shape) => `${baseName}::${shape}`)])];
-  const currentSeed = botSheetCurrentBlobatarSeed();
+  const seed = botSheetFaceName();
+  const current = botSheetCurrentFace();
   grid.replaceChildren();
-  for (const seed of seeds) {
+  for (const body of ['', ...FACE_BODIES]) {
     const tile = document.createElement('button');
     tile.type = 'button';
     tile.className = 'bot-mode-face-tile';
     tile.setAttribute('role', 'option');
-    tile.setAttribute('aria-selected', String(seed === currentSeed));
-    tile.title = seed === baseName ? baseName : seed.split('::').pop();
-    let svgMarkup = '';
-    try {
-      svgMarkup = blobatarSvg(seed, { size: 40 });
-    } catch {
-      svgMarkup = '';
-    }
-    if (svgMarkup) {
-      const template = document.createElement('template');
-      template.innerHTML = svgMarkup.trim();
-      const svg = template.content.firstElementChild;
-      if (svg) {
-        svg.setAttribute('aria-hidden', 'true');
-        tile.append(svg);
-      }
-    }
+    tile.setAttribute('aria-selected', String(Boolean(current) && current.seed === seed && current.body === body));
+    tile.title = body || seed;
+    paintNormalFace(tile, seed, '', '', body);
     tile.addEventListener('click', () => {
-      botSheetAvatarChoice = { kind: 'blobatar', seed };
-      renderBotModeFaceGrid();
-      renderBotModeSheetAvatarPreview();
+      stageBotSheetAvatar({ kind: 'blobatar', seed, body });
       syncPetPickerState();
     });
     grid.append(tile);
   }
 }
 
-function renderBotModeSheetSkills() {
-  const container = document.getElementById('botModeSheetSkillsList');
+function fillAgentProfileList({ part, items, nameOf, textOf = nameOf, titleOf, searchText, isOn, onChange, emptyKey }) {
+  const container = document.getElementById(`botModeSheet${part}List`);
   if (!container) return;
-  const search = document.getElementById('botModeSheetSkillsSearch');
-  const count = document.getElementById('botModeSheetSkillsCount');
-  const skills = Array.isArray(botSheetProfileDescribe?.skills) ? botSheetProfileDescribe.skills : [];
-  const needle = String(search?.value || '').trim().toLowerCase();
-  const matches = skills.filter((skill) => !needle
-    || `${skill.name || ''} ${skill.description || ''}`.toLowerCase().includes(needle));
-  if (count) count.textContent = skills.length ? (needle ? `${matches.length}/${skills.length}` : String(skills.length)) : '';
-  container.replaceChildren();
-  if (!botSheetProfileDescribe) {
+  const count = document.getElementById(`botModeSheet${part}Count`);
+  const needle = String(document.getElementById(`botModeSheet${part}Search`)?.value || '').trim().toLowerCase();
+  const entries = (Array.isArray(items) ? items : []).filter((item) => nameOf(item));
+  const matches = entries.filter((item) => !needle || searchText(item).toLowerCase().includes(needle));
+  const showCount = () => {
+    if (count) count.textContent = entries.length ? t('agent_profile.count_on', { on: entries.filter((item) => isOn(nameOf(item))).length, total: entries.length }) : '';
+  };
+  const note = (key) => {
     const empty = document.createElement('p');
     empty.className = 'hint';
-    empty.textContent = 'Loading profile capabilities from Hermes…';
-    container.append(empty);
-    return;
-  }
-  if (!skills.length) {
-    const empty = document.createElement('p');
-    empty.className = 'hint';
-    empty.textContent = 'No installed skills were returned for this profile.';
-    container.append(empty);
-    return;
-  }
-  if (!matches.length) {
-    const empty = document.createElement('p');
-    empty.className = 'hint';
-    empty.textContent = 'No skills match this search.';
-    container.append(empty);
-    return;
-  }
-  for (const skill of matches) {
-    const name = String(skill?.name || '').trim();
-    if (!name) continue;
+    empty.textContent = t(key);
+    container.replaceChildren(empty);
+  };
+  showCount();
+  if (!botSheetProfileDescribe) return note('agent_profile.settings_loading');
+  if (!entries.length) return note(Array.isArray(items) ? emptyKey : 'agent_profile.list_unavailable');
+  if (!matches.length) return note('agent_profile.list_no_match');
+  container.replaceChildren(...matches.map((item) => {
+    const name = nameOf(item);
     const label = document.createElement('label');
     label.className = 'bot-mode-check-item';
-    const cb = document.createElement('input');
-    cb.type = 'checkbox';
-    cb.checked = !botSheetSkillsDisabled.has(name);
-    cb.addEventListener('change', () => {
-      if (cb.checked) botSheetSkillsDisabled.delete(name);
-      else botSheetSkillsDisabled.add(name);
+    label.title = titleOf(item).slice(0, 240);
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = isOn(name);
+    box.addEventListener('change', () => {
+      onChange(name, box.checked);
+      showCount();
       refreshBotModeSheetDirtyState();
     });
-    const txt = document.createElement('span');
-    txt.textContent = name;
-    if (skill.description) label.title = String(skill.description).slice(0, 240);
-    label.append(cb, txt);
-    container.append(label);
-  }
+    const text = document.createElement('span');
+    text.textContent = textOf(item);
+    label.append(box, text);
+    return label;
+  }));
+}
+
+function renderBotModeSheetSkills() {
+  fillAgentProfileList({
+    part: 'Skills',
+    items: botSheetProfileDescribe?.skills,
+    nameOf: (skill) => String(skill?.name || '').trim(),
+    titleOf: (skill) => String(skill.description || ''),
+    searchText: (skill) => `${skill.name} ${skill.description || ''}`,
+    isOn: (name) => !botSheetSkillsDisabled.has(name),
+    onChange: (name, on) => {
+      if (on) botSheetSkillsDisabled.delete(name);
+      else botSheetSkillsDisabled.add(name);
+      markBotSheetDirty('skills');
+    },
+    emptyKey: 'agent_profile.skills_none',
+  });
 }
 
 function renderBotModeSheetTools() {
-  const container = document.getElementById('botModeSheetToolsList');
-  if (!container) return;
-  const search = document.getElementById('botModeSheetToolsSearch');
-  const count = document.getElementById('botModeSheetToolsCount');
-  const toolsets = Array.isArray(botSheetProfileDescribe?.toolsets) ? botSheetProfileDescribe.toolsets : [];
-  const needle = String(search?.value || '').trim().toLowerCase();
-  const matches = toolsets.filter((toolset) => !needle || `${toolset?.name || ''} ${toolset?.label || ''} ${toolset?.description || ''}`.toLowerCase().includes(needle));
-  if (count) count.textContent = toolsets.length ? (needle ? `${matches.length}/${toolsets.length}` : String(toolsets.length)) : '';
-  container.replaceChildren();
-  if (!botSheetProfileDescribe) {
-    const empty = document.createElement('p');
-    empty.className = 'hint';
-    empty.textContent = 'Loading profile capabilities from Hermes…';
-    container.append(empty);
-    return;
-  }
-  if (!toolsets.length) {
-      const empty = document.createElement('p');
-      empty.className = 'hint';
-      empty.textContent = 'Toolset configuration is not advertised by this Hermes connection.';
-      container.append(empty);
-      return;
-    }
-    if (!matches.length) {
-      const empty = document.createElement('p');
-      empty.className = 'hint';
-      empty.textContent = 'No tools match this search.';
-      container.append(empty);
-      return;
-    }
-    for (const toolset of matches) {
-    const name = String(toolset?.name || '').trim();
-    if (!name) continue;
-    const label = document.createElement('label');
-    label.className = 'bot-mode-check-item';
-    const cb = document.createElement('input');
-    cb.type = 'checkbox';
-    cb.checked = botSheetEnabledToolsets.has(name);
-    cb.addEventListener('change', () => {
-      if (cb.checked) botSheetEnabledToolsets.add(name);
+  fillAgentProfileList({
+    part: 'Tools',
+    items: botSheetProfileDescribe?.toolsets,
+    nameOf: (toolset) => String(toolset?.name || '').trim(),
+    textOf: (toolset) => String(toolset.label || toolset.name),
+    titleOf: (toolset) => String(toolset.description || ''),
+    searchText: (toolset) => `${toolset.name} ${toolset.label || ''} ${toolset.description || ''}`,
+    isOn: (name) => botSheetEnabledToolsets.has(name),
+    onChange: (name, on) => {
+      if (on) botSheetEnabledToolsets.add(name);
       else botSheetEnabledToolsets.delete(name);
-      refreshBotModeSheetDirtyState();
-    });
-    const text = document.createElement('span');
-    text.textContent = String(toolset.label || name);
-    label.title = String(toolset.description || `${toolset.tool_count || 0} tools`).slice(0, 240);
-    label.append(cb, text);
-    container.append(label);
-  }
+      markBotSheetDirty('toolsets');
+    },
+    emptyKey: 'agent_profile.list_unavailable',
+  });
 }
 
 function renderBotModeSheetMcp() {
-  const container = document.getElementById('botModeSheetMcpList');
-  if (!container) return;
-  const search = document.getElementById('botModeSheetMcpSearch');
-  const count = document.getElementById('botModeSheetMcpCount');
-  const servers = Array.isArray(botSheetProfileDescribe?.mcp_servers) ? botSheetProfileDescribe.mcp_servers : [];
-  const needle = String(search?.value || '').trim().toLowerCase();
-  const matches = servers.filter((server) => !needle || `${server?.name || ''} ${server?.transport || ''}`.toLowerCase().includes(needle));
-  if (count) count.textContent = servers.length ? (needle ? `${matches.length}/${servers.length}` : String(servers.length)) : '';
-  container.replaceChildren();
-  if (!botSheetProfileDescribe) {
-    const empty = document.createElement('p');
-    empty.className = 'hint';
-    empty.textContent = 'Loading profile capabilities from Hermes…';
-    container.append(empty);
-    return;
-  }
-  if (!servers.length) {
-      const empty = document.createElement('p');
-      empty.className = 'hint';
-      empty.textContent = 'MCP configuration is not advertised by this Hermes connection.';
-      container.append(empty);
-      return;
-    }
-    if (!matches.length) {
-      const empty = document.createElement('p');
-      empty.className = 'hint';
-      empty.textContent = 'No MCP servers match this search.';
-      container.append(empty);
-      return;
-    }
-    for (const server of matches) {
-    const name = String(server?.name || '').trim();
-    if (!name) continue;
-    const label = document.createElement('label');
-    label.className = 'bot-mode-check-item';
-    const cb = document.createElement('input');
-    cb.type = 'checkbox';
-    cb.checked = botSheetEnabledMcpServers.has(name);
-    cb.addEventListener('change', () => {
-      if (cb.checked) botSheetEnabledMcpServers.add(name);
+  fillAgentProfileList({
+    part: 'Mcp',
+    items: botSheetProfileDescribe?.mcp_servers,
+    nameOf: (server) => String(server?.name || '').trim(),
+    titleOf: (server) => String(server.transport || ''),
+    searchText: (server) => `${server.name} ${server.transport || ''}`,
+    isOn: (name) => botSheetEnabledMcpServers.has(name),
+    onChange: (name, on) => {
+      if (on) botSheetEnabledMcpServers.add(name);
       else botSheetEnabledMcpServers.delete(name);
-      refreshBotModeSheetDirtyState();
-    });
-    const text = document.createElement('span');
-    text.textContent = name;
-    label.title = String(server.transport || 'MCP server').slice(0, 120);
-    label.append(cb, text);
-    container.append(label);
-  }
+      markBotSheetDirty('mcp');
+    },
+    emptyKey: 'agent_profile.mcp_none',
+  });
 }
 
 function switchBotModeSheetTab(tab = 'avatar') {
   for (const button of els.botModeSheetTabs?.querySelectorAll('[data-sheet-tab]') || []) {
-    button.classList.toggle('on', button.dataset.sheetTab === tab);
+    const on = button.dataset.sheetTab === tab;
+    button.classList.toggle('on', on);
+    button.setAttribute('aria-selected', String(on));
+    button.tabIndex = on ? 0 : -1;
+    if (on) button.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   }
   for (const pane of els.botModeSheet?.querySelectorAll('[data-sheet-pane]') || []) {
     pane.hidden = pane.dataset.sheetPane !== tab;
   }
   if (tab === 'avatar') {
-      renderBotModeFaceGrid();
-    // Render immediately on open/tab-switch so the preview mirrors the agent's
-    // equipped avatar before any new face is clicked.
+    renderBotModeFaceGrid();
     renderBotModeSheetAvatarPreview();
   } else if (tab === 'skills') {
-      renderBotModeSheetSkills();
-      renderBotModeSheetTools();
-      renderBotModeSheetMcp();
-    } else if (tab === 'tools') {
-    renderBotModeSheetTools();
-  } else if (tab === 'mcp') {
-    renderBotModeSheetMcp();
-  } else if (tab === 'soul') {
-    // SOUL content is backend-owned. Do not seed a profile with a Browser
-    // identity or a hard-coded default when the runtime has not returned it.
-    const soulInput = document.getElementById('botModeSheetSoulInput');
-    if (soulInput) soulInput.placeholder = translateUiText('SOUL is loaded from the connected Hermes profile.');
-  }
-}
-
-async function loadBotProfileDescribe(profileName) {
-  if (!profileName || settings.botModeEnabled !== true) return false;
-  try {
-    const connection = await ensureActiveDashboardWsConnection();
-    const described = await connection.client.request(WS_METHODS.profilesDescribe, { name: profileName });
-    if (botSheetProfileName !== profileName || botSheetMode !== 'edit') return false;
-    botSheetProfileDescribe = described && typeof described === 'object' ? described : null;
-    botSheetSkillsDisabled.clear();
-    botSheetEnabledToolsets.clear();
-    botSheetEnabledMcpServers.clear();
-    for (const skill of Array.isArray(botSheetProfileDescribe?.skills) ? botSheetProfileDescribe.skills : []) {
-      if (skill?.enabled === false && skill.name) botSheetSkillsDisabled.add(String(skill.name));
-    }
-    for (const toolset of Array.isArray(botSheetProfileDescribe?.toolsets) ? botSheetProfileDescribe.toolsets : []) {
-      if (toolset?.enabled === true && toolset.name) botSheetEnabledToolsets.add(String(toolset.name));
-    }
-    for (const server of Array.isArray(botSheetProfileDescribe?.mcp_servers) ? botSheetProfileDescribe.mcp_servers : []) {
-      if (server?.enabled === true && server.name) botSheetEnabledMcpServers.add(String(server.name));
-    }
-    const soulInput = document.getElementById('botModeSheetSoulInput');
-    if (soulInput) soulInput.value = String(botSheetProfileDescribe?.soul || '');
     renderBotModeSheetSkills();
     renderBotModeSheetTools();
     renderBotModeSheetMcp();
+    if (botSheetMode === 'edit') void agentProfileSections.renderExtras(document.getElementById('agentProfileExtras'));
+  } else if (tab === 'model') {
+    if (botSheetMode === 'edit') void agentProfileSections.renderModels(document.getElementById('agentProfileModels'));
+  } else if (tab === 'settings') {
+    void agentProfileSections.renderSettings(document.getElementById('agentProfileSettings'));
+  }
+}
+
+function moveBotSheetTab(event) {
+  const tabs = [...(els.botModeSheetTabs?.querySelectorAll('[data-sheet-tab]') || [])].filter((button) => !button.hidden);
+  const index = tabs.indexOf(document.activeElement);
+  if (index < 0) return;
+  const rtl = document.documentElement.dir === 'rtl';
+  const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, Home: -index, End: tabs.length - 1 - index }[event.key];
+  if (step === undefined) return;
+  event.preventDefault();
+  const next = tabs[(index + step + tabs.length) % tabs.length];
+  next.focus();
+  switchBotModeSheetTab(next.dataset.sheetTab);
+}
+
+function applyBotSheetCapabilities(described) {
+  botSheetProfileDescribe = described && typeof described === 'object' ? described : null;
+  botSheetSkillsDisabled.clear();
+  botSheetEnabledToolsets.clear();
+  botSheetEnabledMcpServers.clear();
+  for (const skill of Array.isArray(botSheetProfileDescribe?.skills) ? botSheetProfileDescribe.skills : []) {
+    if (skill?.enabled === false && skill.name) botSheetSkillsDisabled.add(String(skill.name));
+  }
+  for (const toolset of Array.isArray(botSheetProfileDescribe?.toolsets) ? botSheetProfileDescribe.toolsets : []) {
+    if (toolset?.enabled === true && toolset.name) botSheetEnabledToolsets.add(String(toolset.name));
+  }
+  for (const server of Array.isArray(botSheetProfileDescribe?.mcp_servers) ? botSheetProfileDescribe.mcp_servers : []) {
+    if (server?.enabled === true && server.name) botSheetEnabledMcpServers.add(String(server.name));
+  }
+  renderBotModeSheetSkills();
+  renderBotModeSheetTools();
+  renderBotModeSheetMcp();
+}
+
+async function loadBotProfileDescribe(profileName) {
+  if (!profileName) return false;
+  try {
+    const source = await agentProfileSections.source();
+    const described = source.snapshot
+      || await (await ensureActiveDashboardWsConnection()).client.request(WS_METHODS.profilesDescribe, { name: profileName });
+    if (botSheetProfileName !== profileName || botSheetMode !== 'edit') return false;
+    applyBotSheetCapabilities(described);
+    if (source.snapshot && els.botModeSheetDescriptionInput) {
+      els.botModeSheetDescriptionInput.value = String(described.description || '');
+    }
+    const soulInput = document.getElementById('botModeSheetSoulInput');
+    if (soulInput && !botSheetDirty.has('soul')) soulInput.value = String(botSheetProfileDescribe?.soul || '');
+    botSheetModelOriginal = {
+      provider: String(described?.model?.provider || '').trim(),
+      model: String(described?.model?.default || '').trim(),
+    };
+    if (!botSheetDirty.has('model')) fillBotCreateModelSelects(botSheetModelOriginal);
     refreshBotModeSheetDirtyState();
     return true;
   } catch {
-    showBotModeSheetWarning(translateUiText('Profile capabilities are unavailable on this Hermes connection.'));
+    if (els.botModeSheet?.dataset.source === 'socket') {
+      showBotModeSheetWarning(translateUiText('Profile capabilities are unavailable on this Hermes connection.'));
+    }
     return false;
   }
 }
 
-function openBotProfileSheet({ mode = 'edit', profileName = '' } = {}) {
+async function stageBotSheetCloneCapabilities() {
+  if (botSheetMode !== 'create') return;
+  const picked = String(document.getElementById('botModeSheetCloneFrom')?.value || '').trim();
+  const noSkills = document.getElementById('botModeSheetNoSkills');
+  if (noSkills) {
+    noSkills.disabled = Boolean(picked);
+    if (picked) noSkills.checked = false;
+  }
+  const source = picked || 'default';
+  try {
+    const connection = await ensureActiveDashboardWsConnection();
+    const described = await connection.client.request(WS_METHODS.profilesDescribe, { name: source });
+    if (botSheetMode !== 'create' || els.botModeSheet?.hidden) return;
+    botSheetDirty.delete('skills');
+    botSheetDirty.delete('toolsets');
+    botSheetDirty.delete('mcp');
+    applyBotSheetCapabilities(described);
+  } catch {
+    applyBotSheetCapabilities({ skills: [], toolsets: [], mcp_servers: [] });
+  }
+}
+
+async function loadBotSheetProfilePath(profileName) {
+  try {
+    const connection = await ensureActiveDashboardWsConnection();
+    const listed = await connection.client.request(WS_METHODS.profilesList, { include_sessions: false });
+    const row = (Array.isArray(listed?.profiles) ? listed.profiles : []).find((entry) => String(entry?.name || '').trim() === profileName);
+    if (botSheetProfileName !== profileName) return;
+    botSheetProfilePath = String(row?.path || '');
+  } catch {
+    botSheetProfilePath = '';
+  }
+  renderBotSheetManage();
+}
+
+function botSheetManageBlocked() {
+  const name = botSheetProfileName;
+  if (!name || name.toLowerCase() === 'default') return t('agent_profile.manage_default_blocked');
+  if (name === String(settings.activeProfile || 'default')) return t('agent_profile.manage_active_blocked');
+  return '';
+}
+
+function renderBotSheetManage() {
+  const manage = document.getElementById('agentProfileManage');
+  if (!manage) return;
+  manage.hidden = botSheetMode !== 'edit';
+  const folder = document.getElementById('agentProfileFolder');
+  if (folder) folder.textContent = botSheetProfilePath || '…';
+  const copy = document.getElementById('agentProfileCopyPath');
+  if (copy) copy.disabled = !botSheetProfilePath;
+  const blocked = botSheetManageBlocked();
+  const rename = document.getElementById('agentProfileRenameButton');
+  const renameInput = document.getElementById('agentProfileRenameInput');
+  const remove = document.getElementById('agentProfileDeleteButton');
+  for (const control of [rename, renameInput, remove]) if (control) control.disabled = Boolean(blocked);
+  const note = document.getElementById('agentProfileDeleteNote');
+  if (note) note.textContent = blocked || t('agent_profile.delete_hint');
+  if (remove) remove.textContent = Date.now() < botSheetDeleteArmedUntil ? t('agent_profile.delete_confirm') : t('agent_profile.delete');
+}
+
+function showBotSheetManageNote(message = '') {
+  const note = document.getElementById('agentProfileManageNote');
+  if (!note) return;
+  note.textContent = message;
+  note.hidden = !message;
+}
+
+async function runBotSheetManage(action, nextName = '') {
+  const profileName = botSheetProfileName;
+  if (!profileName || botSheetSaving) return false;
+  if (botSheetManageBlocked()) return false;
+  showBotSheetManageNote(t('agent_profile.working'));
+  let result;
+  try {
+    const connection = await ensureActiveDashboardWsConnection();
+    result = await runProfileManage((method, params) => connection.client.request(method, params), action, profileName, nextName);
+  } catch {
+    result = { ok: false, reason: 'unreachable' };
+  }
+  if (!result.ok) {
+    showBotSheetManageNote(result.reason === 'invalid' ? t('agent_profile.rename_invalid') : t('agent_profile.manage_failed'));
+    return false;
+  }
+  showBotSheetManageNote('');
+  if (action === 'delete') void pets.forget(petGateway(), profileName).catch(() => undefined);
+  else if (action === 'rename') void pets.rename(petGateway(), profileName, nextName).catch(() => undefined);
+  closeBotModeSheet();
+  setStatus('ok', action === 'delete' ? t('agent_profile.deleted') : t('agent_profile.renamed'), action === 'delete' ? profileName : `${profileName} → ${nextName}`, { translateTitle: false, translateDetail: false });
+  await loadProfiles({ quiet: true }).catch(() => undefined);
+  return true;
+}
+
+function deleteFromBotSheet() {
+  if (Date.now() < botSheetDeleteArmedUntil) {
+    botSheetDeleteArmedUntil = 0;
+    renderBotSheetManage();
+    return runBotSheetManage('delete');
+  }
+  botSheetDeleteArmedUntil = Date.now() + 6000;
+  renderBotSheetManage();
+  setTimeout(() => {
+    if (Date.now() >= botSheetDeleteArmedUntil) renderBotSheetManage();
+  }, 6100);
+  return Promise.resolve(false);
+}
+
+function renameFromBotSheet() {
+  const nextName = String(document.getElementById('agentProfileRenameInput')?.value || '').trim();
+  if (!nextName || nextName === botSheetProfileName) {
+    showBotSheetManageNote(t('agent_profile.rename_invalid'));
+    return Promise.resolve(false);
+  }
+  return runBotSheetManage('rename', nextName);
+}
+
+function duplicateFromBotSheet() {
+  const source = botSheetProfileName;
+  closeBotModeSheet({ restoreFocus: false });
+  return openBotProfileSheet({ mode: 'create', cloneFrom: source });
+}
+
+function getBotSheetModal() {
+  botSheetModal ||= createModalLayer({
+    dialog: els.botModeSheet,
+    onEscape: () => closeBotModeSheet(),
+  });
+  return botSheetModal;
+}
+
+function openBotProfileSheet({ mode = 'edit', profileName = '', cloneFrom = '' } = {}) {
   if (!els.botModeSheet) return false;
   const row = botSheetRosterRow(profileName);
   if (mode === 'edit' && !row) {
     setStatus('warn', 'No agent selected', 'Refresh the roster, then pick an agent to edit.');
     return false;
   }
+  botSheetReturnFocus = els.botModeSheet.hidden ? document.activeElement : botSheetReturnFocus;
   botSheetMode = mode;
-  botSheetProfileName = profileName;
+  botSheetProfileName = mode === 'edit' ? profileName : '';
   botSheetAvatarChoice = null;
   botSheetProfileDescribe = null;
   botSheetSkillsDisabled.clear();
   botSheetEnabledToolsets.clear();
   botSheetEnabledMcpServers.clear();
-  petSelection = null;
+  botSheetDirty.clear();
+  botSheetModelOriginal = { provider: '', model: '' };
+  botSheetModelConfirm = false;
+  agentProfileSections.reset(botSheetProfileName, ['agentProfileSettings', 'agentProfileExtras', 'agentProfileModels'].map((id) => document.getElementById(id)));
+  delete els.botModeSheet.dataset.source;
+  setAgentProfileFieldsReadOnly(false);
+  const sourceNote = document.getElementById('agentProfileSourceNote');
+  if (sourceNote) sourceNote.hidden = true;
+  botSheetDeleteArmedUntil = 0;
+  botSheetProfilePath = '';
+  petPicker.reset();
   botSheetSaving = false;
+  els.botModeSheet.dataset.mode = mode;
   if (els.botModeSheetTitle) {
-    els.botModeSheetTitle.textContent = mode === 'create' ? translateUiText('New Bot') : translateUiText('Edit profile');
+    els.botModeSheetTitle.textContent = mode === 'create' ? t('agent_menu.new_agent') : t('agent_menu.edit_profile');
   }
   if (els.botModeSheetMeta) {
     if (mode === 'create') {
-      els.botModeSheetMeta.textContent = translateUiText('Creates a verified Hermes agent profile');
+      els.botModeSheetMeta.textContent = t('bot_mode.sheet_meta_create');
     } else {
-      const revision = Number(row?.metadataRevision || 0);
-      els.botModeSheetMeta.textContent = t('bot_mode.sheet_meta_profile', {
-        name: revision > 0 ? `${profileName} · revision ${revision}` : profileName,
-      });
+      els.botModeSheetMeta.textContent = t('bot_mode.sheet_meta_profile', { name: profileName });
     }
   }
   if (els.botModeSheetNameField) els.botModeSheetNameField.hidden = mode === 'edit';
-  const advanced = document.getElementById('botModeCreateAdvanced');
-    if (advanced) advanced.hidden = false;
-    const modelFields = document.getElementById('botModeModelFields');
-    const createFlags = document.getElementById('botModeCreateFlags');
-    if (modelFields) modelFields.hidden = mode !== 'create';
-    if (createFlags) createFlags.hidden = mode !== 'create';
-    switchBotAdvancedPane('general');
-  if (mode === 'create') fillBotCreateModelSelects();
+  if (els.botModeSheetSaveButton) {
+    const saveKey = mode === 'create' ? 'ui.create' : 'bot_mode.save_profile';
+    els.botModeSheetSaveButton.dataset.i18n = saveKey;
+    els.botModeSheetSaveButton.textContent = t(saveKey);
+  }
+  for (const [id, show] of [
+    ['agentProfileTabSettings', mode === 'edit'],
+    ['agentProfileTabCapabilities', true],
+    ['agentProfileExtras', mode === 'edit'],
+    ['agentProfileModels', mode === 'edit'],
+    ['botModeSheetSkillsField', mode === 'edit'],
+    ['botModeCloneField', mode === 'create'],
+    ['botModeCreateFlags', mode === 'create'],
+  ]) {
+    const node = document.getElementById(id);
+    if (node) node.hidden = !show;
+  }
+  const soulInput = document.getElementById('botModeSheetSoulInput');
+  if (soulInput) {
+    soulInput.value = '';
+    soulInput.placeholder = mode === 'create' ? t('bot_mode.soul_auto_placeholder') : '';
+  }
+  const soulHint = document.getElementById('botModeSheetSoulHint');
+  if (soulHint) soulHint.textContent = mode === 'create' ? t('bot_mode.soul_optional_hint') : t('agent_profile.soul_hint');
+  const renameInput = document.getElementById('agentProfileRenameInput');
+  if (renameInput) renameInput.value = mode === 'edit' ? profileName : '';
+  showBotSheetManageNote('');
+  renderBotSheetManage();
+  botSheetModelProviders = [];
+  fillBotCreateModelSelects({});
   botSheetFaceMode = 'blob';
   const classicGrid = document.getElementById('botModeClassicShapeGrid');
   if (classicGrid) classicGrid.hidden = true;
   if (els.botModeSheetFaceGrid) els.botModeSheetFaceGrid.hidden = false;
-  const cloneField = document.getElementById('botModeCloneField');
   const cloneSelect = document.getElementById('botModeSheetCloneFrom');
-  if (cloneField) cloneField.hidden = mode !== 'create';
   if (cloneSelect && mode === 'create') {
     cloneSelect.replaceChildren();
     const fresh = document.createElement('option');
     fresh.value = '';
-    fresh.textContent = 'Fresh profile';
+    fresh.textContent = t('agent_profile.fresh_profile');
     cloneSelect.append(fresh);
-    for (const row of botModeRoster || []) {
-      const name = String(row?.profileName || '').trim();
+    for (const entry of botModeRoster || []) {
+      const name = String(entry?.profileName || '').trim();
       if (!name) continue;
       const option = document.createElement('option');
       option.value = name;
-      option.textContent = botProfileDisplayName(row);
+      option.textContent = botProfileDisplayName(entry);
       cloneSelect.append(option);
     }
-    cloneSelect.value = '';
-        mountBrandedSelect(cloneSelect);
-      }
-  if (els.botModeSheetNameInput) els.botModeSheetNameInput.value = mode === 'create' ? '' : profileName;
-  if (els.botModeSheetTitleInput) {
-    els.botModeSheetTitleInput.value = mode === 'edit'
-      ? String(row?.displayName || '')
-      : '';
+    cloneSelect.value = botModeRoster.some((entry) => entry.profileName === cloneFrom) ? cloneFrom : '';
+    cloneSelect.onchange = () => { void stageBotSheetCloneCapabilities(); };
+    mountBrandedSelect(cloneSelect);
   }
-  if (els.botModeSheetDescriptionInput) {
-    els.botModeSheetDescriptionInput.value = mode === 'edit' ? String(row?.description || '') : '';
-  }
+  if (els.botModeSheetNameInput) els.botModeSheetNameInput.value = '';
+  if (els.botModeSheetTitleInput) els.botModeSheetTitleInput.value = mode === 'edit' ? String(row?.displayName || '') : '';
+  if (els.botModeSheetDescriptionInput) els.botModeSheetDescriptionInput.value = mode === 'edit' ? String(row?.description || '') : '';
   if (els.botModeSheetImageInput) els.botModeSheetImageInput.value = '';
   if (els.botModeSheetUploadText) els.botModeSheetUploadText.textContent = translateUiText('Choose an image…');
   els.botModeSheetUploadText?.closest('.bot-mode-upload-card')?.classList.remove('has-file');
@@ -18152,46 +19717,48 @@ function openBotProfileSheet({ mode = 'edit', profileName = '' } = {}) {
   clearBotModeSheetWarning();
   refreshBotModeSheetDirtyState();
   els.botModeSheet.hidden = false;
-    switchBotModeSheetTab('avatar');
-        botSheetFaceMode = 'blob';
-        botSheetClassicShape = 'squircle';
-        botSheetClassicColor = null;
-        // Classic shape selections survive round trips: the local override first,
-        // then the profile ui_meta the desktop picker writes (shape/color).
-        const classicEntry = mode === 'edit' ? botProfileOverrideFor(profileName) : null;
-        const classicRow = mode === 'edit' ? botSheetRosterRow(profileName) : null;
-        const shapeHint = String(classicEntry?.classicShape || classicRow?.shape || '').trim();
-        if (CLASSIC_AVATAR_SHAPES.includes(shapeHint)) {
-          botSheetFaceMode = 'classic';
-          botSheetClassicShape = shapeHint;
-          const colorHint = String(classicEntry?.classicColor || classicRow?.color || '').trim();
-          botSheetClassicColor = colorHint || null;
-        }
-        syncBotSheetFaceSwitch();
-    els.botModeSheet.querySelector('.bot-mode-sheet-body')?.scrollTo(0, 0);
+  getBotSheetModal().open();
+  botSheetFaceMode = 'blob';
+  botSheetClassicShape = 'squircle';
+  botSheetClassicColor = null;
+  const classicEntry = mode === 'edit' ? botProfileOverrideFor(profileName) : null;
+  const shapeHint = String(classicEntry?.classicShape || (mode === 'edit' ? agentFaceOf(profileName).shape?.shape : '') || '').trim();
+  if (CLASSIC_FACE_SHAPES.includes(shapeHint)) {
+    botSheetFaceMode = 'classic';
+    botSheetClassicShape = shapeHint;
+    const colorHint = String(classicEntry?.classicColor || row?.color || '').trim();
+    botSheetClassicColor = colorHint || null;
+  }
+  syncBotSheetFaceSwitch();
+  switchBotModeSheetTab('avatar');
+  els.botModeSheet.querySelector('.agent-profile-body')?.scrollTo(0, 0);
   syncPetPickerState();
   if (mode === 'edit') {
-    void refreshPetAvatarCache().then(() => {
-      if (botSheetMode === 'edit' && botSheetProfileName === profileName && !botSheetAvatarChoice) {
-        renderBotModeSheetAvatarPreview();
-      }
-    });
     void loadBotProfileDescribe(profileName);
+    void loadBotSheetProfilePath(profileName);
+  } else {
+    void stageBotSheetCloneCapabilities();
   }
+  void loadBotSheetModelOptions(mode === 'edit' ? profileName : '');
   if (mode === 'create') els.botModeSheetNameInput?.focus();
+  else els.botModeSheet.querySelector('.agent-profile-tab[aria-selected="true"]')?.focus();
   return true;
 }
 
-function closeBotModeSheet() {
+function closeBotModeSheet({ restoreFocus = true } = {}) {
   if (!els.botModeSheet) return;
+  const wasOpen = !els.botModeSheet.hidden;
   els.botModeSheet.hidden = true;
+  botSheetModal?.close();
   botSheetAvatarChoice = null;
-  petSelection = null;
+  petPicker.reset();
   botSheetSaving = false;
-  if (!els.botModePanel?.hidden) {
-    renderBotModeRoster(els.botModeSearch?.value);
-    renderBotModeGroupChats(els.botModeSearch?.value);
-  }
+  const target = botSheetReturnFocus;
+  botSheetReturnFocus = null;
+  if (!wasOpen || !restoreFocus) return;
+  const fallback = els.agentMenuButton;
+  const next = target && target.isConnected && !target.closest?.('[hidden]') ? target : fallback;
+  next?.focus?.({ preventScroll: true });
 }
 
 // Dashboard REST helper. The desktop dashboard gates /api/* behind its session
@@ -18228,6 +19795,7 @@ async function dashboardApiRequest(path, { method = 'GET', body = null, timeoutM
   if (!response.ok) {
     const error = new Error(`dashboard-${method.toLowerCase()}-${response.status}`);
     error.status = response.status;
+    error.detail = await response.text().catch(() => '');
     throw error;
   }
   return response;
@@ -18319,8 +19887,8 @@ async function writeBotProfileToServer({
       description,
       clone_from: String(document.getElementById('botModeSheetCloneFrom')?.value || '').trim(),
             clone_all: false,
-            no_skills: document.getElementById('botModeSheetNoSkills')?.checked === true,
-                        mirror_credentials: document.getElementById('botModeSheetShareKeys')?.checked === true,
+            no_skills: !document.getElementById('botModeSheetCloneFrom')?.value && document.getElementById('botModeSheetNoSkills')?.checked === true,
+                        share_auth: document.getElementById('botModeSheetShareKeys')?.checked === true,
             ...(document.getElementById('botModeSheetProvider')?.value && document.getElementById('botModeSheetModel')?.value
               ? {
                 provider: document.getElementById('botModeSheetProvider').value,
@@ -18350,12 +19918,7 @@ async function writeBotProfileToServer({
       'hermes-bots': {
         ...currentBotMeta,
         title: title || null,
-        ...(choice?.kind === 'pet' ? { pet: choice.petSlug || null, imageKind: 'photo' } : {}),
-                ...(choice?.kind === 'image' ? { pet: null, imageKind: 'photo' } : {}),
-                ...(choice?.kind === 'clear' || choice?.kind === 'blobatar' ? { pet: null, imageKind: 'shape' } : {}),
-                ...(choice?.kind === 'classic'
-                  ? { pet: null, imageKind: 'shape', shape: choice.shape || null, color: botSheetClassicColor || null }
-                  : {}),
+        ...faceMeta(choice, { color: botSheetClassicColor }),
       },
     },
     ui_meta_expected_revisions: { 'hermes-bots': expectedRevision },
@@ -18378,13 +19941,14 @@ async function writeBotProfileToServer({
     if (field !== undefined && configureResult?.applied?.[key] !== true) throw new Error(`Hermes rejected the profile ${key} update.`);
   }
 
-  const wantsAvatarWrite = choice?.kind === 'clear' || choice?.kind === 'blobatar' || choice?.kind === 'image' || choice?.kind === 'pet';
+  const wantsAvatarWrite = ['clear', 'blobatar', 'classic', 'image', 'pet'].includes(choice?.kind);
+  const wantsPicture = choice?.kind === 'image' || choice?.kind === 'pet';
   if (wantsAvatarWrite) {
-    const icon = typeof entry?.icon === 'string' && entry.icon.startsWith('data:image/') ? entry.icon : '';
+    const icon = wantsPicture && typeof entry?.icon === 'string' && entry.icon.startsWith('data:image/') ? entry.icon : '';
     const assetResult = await client.request(WS_METHODS.profilesSetAsset, {
       name: profileName,
       asset: 'avatar',
-      clear: choice.kind === 'clear' || choice.kind === 'blobatar',
+      clear: !wantsPicture,
       data: icon,
     });
     if (assetResult?.ok !== true) throw new Error('Hermes rejected the profile avatar update.');
@@ -18422,38 +19986,93 @@ async function writeBotProfileToServer({
   if (wantsAvatarWrite) {
     const asset = await client.request(WS_METHODS.profilesGetAsset, { name: profileName, asset: 'avatar' });
     const found = asset?.found === true;
-    if (found === (choice.kind === 'clear' || choice.kind === 'blobatar')) {
+    if (found !== wantsPicture) {
       throw new Error('Profile avatar write verification did not match the requested state.');
     }
   }
   return verified;
 }
 
+function botSheetModelDraft() {
+  return {
+    provider: String(document.getElementById('botModeSheetProvider')?.value || '').trim(),
+    model: String(document.getElementById('botModeSheetModel')?.value || '').trim(),
+  };
+}
+
+function botSheetCapabilityEdits() {
+  return {
+    disabledSkills: botSheetDirty.has('skills') && botSheetProfileDescribe ? [...botSheetSkillsDisabled] : undefined,
+    enabledToolsets: botSheetDirty.has('toolsets') && botSheetProfileDescribe ? [...botSheetEnabledToolsets] : undefined,
+    enabledMcpServers: botSheetDirty.has('mcp') && botSheetProfileDescribe ? [...botSheetEnabledMcpServers] : undefined,
+  };
+}
+
+async function saveBotSheetModelAndSettings(profileName) {
+  const problems = [];
+  if (botSheetDirty.has('model')) {
+    const connection = await ensureActiveDashboardWsConnection();
+    const request = (method, params) => connection.client.request(method, params);
+    const change = profileModelChange(botSheetModelOriginal, botSheetModelDraft());
+    const result = await applyProfileModel(request, profileName, change, { confirmed: botSheetModelConfirm });
+    if (result.reason === 'confirm') return { confirm: result.message || t('agent_profile.model_confirm') };
+    if (!result.ok) problems.push(t('ui.model.68c2cc7f'));
+    else botSheetDirty.delete('model');
+  }
+  problems.push(...(await agentProfileSections.save()).problems);
+  return { problems };
+}
+
+function botSheetTextUnchanged(profileName, title, description) {
+  const row = botSheetRosterRow(profileName);
+  return title === String(row?.displayName || '').trim().slice(0, 120) && description === String(row?.description || '').trim().slice(0, 500);
+}
+
+async function keepPetInThisBrowser(profileName, choice) {
+  const removesLocal = choice && choice.kind !== 'pet' && pets.savedFor(petGateway(), profileName)?.local;
+  if ((choice?.kind !== 'pet' && !removesLocal) || activeDashboardWsConnection?.client?.readyState === 1) return false;
+  try {
+    await keepBotSheetPet(profileName, choice, { local: true });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function saveBotProfileSheet() {
   if (botSheetSaving || !els.botModeSheet || els.botModeSheet.hidden) return;
+  if (!(await botSheetPetReady()) || botSheetSaving) return;
   const title = String(els.botModeSheetTitleInput?.value || '').trim().slice(0, 120);
   const description = String(els.botModeSheetDescriptionInput?.value || '').trim().slice(0, 500);
+  const soulText = String(document.getElementById('botModeSheetSoulInput')?.value || '');
+  if (profileModelChange(botSheetModelOriginal, botSheetModelDraft()).kind === 'incomplete') {
+    switchBotModeSheetTab('model');
+    showBotModeSheetWarning(t('agent_profile.model_incomplete'));
+    return;
+  }
 
   if (botSheetMode === 'create') {
     const profileName = String(els.botModeSheetNameInput?.value || '').trim();
     if (!profileName) {
+      switchBotModeSheetTab('avatar');
       showBotModeSheetWarning(translateUiText('Give the new agent a profile name.'));
+      els.botModeSheetNameInput?.focus();
       return;
     }
     botSheetSaving = true;
     refreshBotModeSheetDirtyState();
     try {
       await writeBotProfileToServer({
-              profileName,
-              title,
-              description,
-              entry: botSheetEntryForSave(profileName, title, description),
-              choice: botSheetAvatarChoice,
-              create: true,
-                            soul: String(document.getElementById('botModeSheetSoulInput')?.value || '').trim()
-                              ? String(document.getElementById('botModeSheetSoulInput')?.value || '')
-                              : undefined,
-            });
+        profileName,
+        title,
+        description,
+        entry: botSheetEntryForSave(profileName, title, description),
+        choice: botSheetAvatarChoice,
+        create: true,
+        soul: soulText.trim() ? soulText : undefined,
+        ...botSheetCapabilityEdits(),
+      });
+      await keepBotSheetPet(profileName, botSheetAvatarChoice).catch(() => undefined);
       closeBotModeSheet();
       setStatus('ok', 'Agent created', `${profileName} was created; refreshing the roster.`);
       await loadProfiles();
@@ -18467,13 +20086,21 @@ async function saveBotProfileSheet() {
 
   const profileName = botSheetProfileName;
   if (!profileName || !botSheetRosterRow(profileName)) {
-    showBotModeSheetWarning(translateUiText('Select an agent in Bot Mode first, then edit its profile.'));
+    showBotModeSheetWarning(t('agent_profile.missing_profile'));
+    return;
+  }
+  if (agentProfileSections.invalidSettings().length) {
+    switchBotModeSheetTab(agentSettingTab(agentProfileSections.invalidSettings()[0]));
+    showBotModeSheetWarning(t('agent_profile.invalid_settings', {
+      items: agentProfileSections.invalidSettings().map((key) => agentSettingName(key, t)).join(', '),
+    }));
     return;
   }
   const entry = botSheetEntryForSave(profileName, title, description);
   const choice = botSheetAvatarChoice;
   botSheetSaving = true;
   refreshBotModeSheetDirtyState();
+  let followUp = { problems: [] };
   try {
     await writeBotProfileToServer({
       profileName,
@@ -18481,29 +20108,38 @@ async function saveBotProfileSheet() {
       description,
       entry,
       choice,
-      disabledSkills: botSheetProfileDescribe ? [...botSheetSkillsDisabled] : undefined,
-      enabledToolsets: botSheetProfileDescribe ? [...botSheetEnabledToolsets] : undefined,
-      enabledMcpServers: botSheetProfileDescribe ? [...botSheetEnabledMcpServers] : undefined,
-      soul: botSheetProfileDescribe ? String(document.getElementById('botModeSheetSoulInput')?.value || '') : undefined,
+      ...botSheetCapabilityEdits(),
+      soul: botSheetDirty.has('soul') && botSheetProfileDescribe ? soulText : undefined,
     });
+    for (const section of ['skills', 'toolsets', 'mcp', 'soul']) botSheetDirty.delete(section);
     await writeBotProfileOverride(profileName, null);
-        if (choice?.kind === 'pet' && choice.spritesheetUrl) {
-          const petEntry = { slug: choice.petSlug, displayName: choice.petDisplayName, icon: entry.icon, spritesheetUrl: choice.spritesheetUrl };
-          petAvatarsByProfile.set(profileName, petEntry);
-          void writePetAvatar(profileName, petEntry);
-        } else {
-          petAvatarsByProfile.delete(profileName);
-          void writePetAvatar(profileName, null);
-        }
-    botModeRemoteAvatarCache.delete(botModeAvatarCacheKey(profileName));
-    botModeRemoteAvatarFetchedAt.delete(botModeAvatarCacheKey(profileName));
+    await keepBotSheetPet(profileName, choice).catch(() => undefined);
+    followUp = await saveBotSheetModelAndSettings(profileName);
   } catch {
-    showBotModeSheetWarning(translateUiText('Hermes could not save this profile. Reload the profile and try again.'));
+    const keptHere = await keepPetInThisBrowser(profileName, choice);
     botSheetSaving = false;
     refreshBotModeSheetDirtyState();
+    if (keptHere && !botSheetDirty.size && botSheetTextUnchanged(profileName, title, description)) {
+      closeBotModeSheet();
+      setStatus('warn', t('bot_mode.pet_saved_here_title'), t('bot_mode.pet_saved_here'), { translateTitle: false, translateDetail: false });
+      return;
+    }
+    const problem = translateUiText('Hermes could not save this profile. Reload the profile and try again.');
+    showBotModeSheetWarning(keptHere ? `${t('bot_mode.pet_saved_here')} ${problem}` : problem);
     return;
   }
   botSheetSaving = false;
+  refreshBotModeSheetDirtyState();
+  if (followUp.confirm) {
+    botSheetModelConfirm = true;
+    switchBotModeSheetTab('model');
+    showBotModeSheetWarning(`${followUp.confirm} ${t('agent_profile.model_confirm_again')}`);
+    return;
+  }
+  if (followUp.problems?.length) {
+    showBotModeSheetWarning(t('agent_profile.partly_saved', { items: followUp.problems.join(', ') }));
+    return;
+  }
   closeBotModeSheet();
   setStatus('ok', 'Profile saved', `${profileName} saved to Hermes; refreshing the roster.`);
   try {
@@ -18511,335 +20147,7 @@ async function saveBotProfileSheet() {
   } catch {
     setStatus('warn', 'Profile saved', 'Hermes accepted the change, but the roster refresh is still pending.');
   }
-  // The Bot Chat under the sheet painted its hero when it opened; repaint it so
-  // the new face shows without reopening the chat.
   renderBotChatIntro();
-}
-
-// ── Petdex pet picker (Bot Mode profile sheet): frame-0 icons, per-profile assignment ──
-let petGalleryCache = [];
-let petGalleryLoading = false;
-let petGalleryLoaded = false;
-let petSelection = null; // { slug, displayName, spritesheetUrl, icon }
-let petIconJobs = new Map();
-let petThumbObserver = null;
-
-// One gateway thumb per pet, cached per slug. The RPC can stall on a cold
-// server-side crop (the desktop caps it at 15s for the same reason), so this
-// races a timeout and never caches a failure: a stalled request must not wedge
-// the tile, the picker, or the avatar apply that awaits it.
-const PET_THUMB_TIMEOUT_MS = 12_000;
-async function petIconFor(spriteUrl, slug = '') {
-  const key = slug || spriteUrl;
-  if (!key) return null;
-  const cached = petIconJobs.get(key);
-  if (cached) {
-    const icon = await cached;
-    if (icon) return icon;
-    petIconJobs.delete(key);
-  }
-  const job = Promise.race([
-    requestPetGateway('pet.thumb', { slug, url: spriteUrl || '' })
-      .then((result) => (result?.ok && result.dataUri ? result.dataUri : null))
-      .catch(() => null),
-    new Promise((resolve) => setTimeout(() => resolve(null), PET_THUMB_TIMEOUT_MS)),
-  ]);
-  petIconJobs.set(key, job);
-  const icon = await job;
-  if (!icon) petIconJobs.delete(key);
-  return icon;
-}
-
-const petSheetBlobJobs = new Map();
-
-async function petSheetBlob(spriteUrl) {
-  if (!spriteUrl) return null;
-  const cached = petSheetBlobJobs.get(spriteUrl);
-  if (cached) {
-    const url = await cached;
-    if (url) return url;
-    petSheetBlobJobs.delete(spriteUrl);
-  }
-  const job = (async () => {
-    try {
-      const response = await fetch(spriteUrl, { signal: AbortSignal.timeout(20000) });
-      if (!response.ok) return null;
-      return URL.createObjectURL(await response.blob());
-    } catch {
-      return null;
-    }
-  })();
-  petSheetBlobJobs.set(spriteUrl, job);
-  const url = await job;
-  if (!url) petSheetBlobJobs.delete(spriteUrl);
-  return url;
-}
-
-function paintPetThumb(thumb, pet, { eager = false } = {}) {
-  const slug = pet?.slug || '';
-  const spriteUrl = pet?.spritesheetUrl || '';
-  if (!thumb || !slug) return;
-  thumb.dataset.sprite = spriteUrl;
-  thumb.dataset.slug = slug;
-  // The first screenful paints immediately: the picker lives inside a details
-  // element that is closed at render time, and a lazy observer alone leaves the
-  // gallery blank until it happens to fire. Everything below the fold still
-  // rides the observer so a 4800-pet catalog stays cheap.
-  if (eager) {
-    enqueuePetThumb(thumb, spriteUrl, slug);
-    return;
-  }
-  if (!petThumbObserver) {
-    petThumbObserver = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        petThumbObserver.unobserve(entry.target);
-        enqueuePetThumb(entry.target, entry.target.dataset.sprite, entry.target.dataset.slug);
-      }
-    }, { root: null, rootMargin: '240px' });
-  }
-  petThumbObserver.observe(thumb);
-}
-
-// Paint whatever the open picker shows but never got a thumb for (observer
-// missed it, or the panel was resized after render).
-function primePetThumbs(limit = 12) {
-  const grid = els.botModePetGrid;
-  if (!grid) return;
-  let queued = 0;
-  for (const thumb of grid.querySelectorAll('.bot-mode-pet-thumb')) {
-    if (queued >= limit) break;
-    if (thumb.querySelector('img')) continue;
-    const slug = thumb.dataset.slug || '';
-    if (!slug || petIconJobs.has(slug)) continue;
-    enqueuePetThumb(thumb, thumb.dataset.sprite || '', slug);
-    queued += 1;
-  }
-}
-
-const petDecodeQueue = [];
-let petDecodeActive = 0;
-
-function enqueuePetThumb(thumb, spriteUrl, slug = '') {
-  const run = () => {
-    petDecodeActive += 1;
-    petIconFor(spriteUrl, slug).then((icon) => {
-      if (!icon || !thumb.isConnected) return;
-      const img = document.createElement('img');
-      img.src = icon;
-      img.alt = '';
-      img.width = 52;
-      img.height = 56;
-      thumb.replaceChildren(img);
-    }).finally(() => {
-      petDecodeActive -= 1;
-      const next = petDecodeQueue.shift();
-      if (next) next();
-    });
-  };
-  if (petDecodeActive < 3) run();
-  else petDecodeQueue.push(run);
-}
-
-async function renderPetGrid() {
-  const grid = els.botModePetGrid;
-  if (!grid) return;
-  petThumbObserver?.disconnect();
-  petDecodeQueue.length = 0;
-  const needle = String(els.botModePetSearch?.value || '').trim().toLowerCase();
-  const seen = new Set();
-  const pets = [];
-  for (const pet of petGalleryCache) {
-    if (!pet?.slug || seen.has(pet.slug)) continue;
-    if (needle && !`${pet.slug} ${pet.displayName}`.toLowerCase().includes(needle)) continue;
-    seen.add(pet.slug);
-    pets.push(pet);
-  }
-  const visible = pets.slice(0, petGridLimit);
-  grid.replaceChildren();
-  for (const [index, pet] of visible.entries()) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'bot-mode-pet-tile';
-    button.setAttribute('role', 'option');
-    button.setAttribute('aria-selected', String(petSelection?.slug === pet.slug));
-    button.title = pet.displayName;
-    const thumb = document.createElement('span');
-    thumb.className = 'bot-mode-pet-thumb';
-    button.append(thumb);
-    const label = document.createElement('span');
-    label.className = 'bot-mode-pet-name';
-    label.textContent = pet.displayName;
-    button.append(label);
-    paintPetThumb(thumb, pet, { eager: index < 12 });
-    button.addEventListener('click', async () => {
-      petSelection = { ...pet };
-      grid.querySelectorAll('[aria-selected]').forEach((el) => el.setAttribute('aria-selected', 'false'));
-      button.setAttribute('aria-selected', 'true');
-      if (!pet.icon) pet.icon = await petIconFor(pet.spritesheetUrl, pet.slug);
-      petSelection = { ...pet, icon: pet.icon };
-      void applyPetSelection();
-    });
-    grid.append(button);
-  }
-  if (!pets.length && petGalleryLoaded) {
-    const empty = document.createElement('p');
-    empty.className = 'hint';
-    empty.textContent = needle
-          ? t('bot_mode.pet_no_match')
-          : (petGalleryFailed ? t('bot_mode.pet_gallery_failed') : t('bot_mode.pet_gallery_empty'));
-    grid.append(empty);
-  }
-  if (pets.length > visible.length) {
-    const more = document.createElement('button');
-    more.type = 'button';
-    more.className = 'bot-mode-action';
-    more.textContent = `Show more (${pets.length - visible.length} left)`;
-    more.addEventListener('click', () => {
-      petGridLimit += 48;
-      renderPetGrid();
-    });
-    grid.append(more);
-  }
-}
-
-async function requestPetGateway(method, params = {}) {
-  const connection = await ensureActiveDashboardWsConnection();
-  return connection.client.request(method, params);
-}
-
-function normalizePetGallery(payload) {
-  const pets = Array.isArray(payload?.pets) ? payload.pets : [];
-  const seen = new Set();
-  const normalized = [];
-  for (const pet of pets) {
-    if (!pet?.slug || seen.has(pet.slug)) continue;
-    seen.add(pet.slug);
-    normalized.push({
-      slug: String(pet.slug),
-      displayName: String(pet.displayName || pet.slug),
-      spritesheetUrl: String(pet.spritesheetUrl || ''),
-      curated: pet.curated === true,
-      installed: pet.installed === true,
-    });
-  }
-  normalized.sort((left, right) => {
-    const rank = (pet) => (pet.installed ? 0 : pet.curated ? 1 : 2);
-    return rank(left) - rank(right) || left.displayName.localeCompare(right.displayName);
-  });
-  return normalized;
-}
-
-async function loadPetGalleryFromGateway() {
-  const local = await requestPetGateway('pet.gallery', { localOnly: true });
-  return normalizePetGallery(local);
-}
-
-let petGalleryFullLoading = false;
-let petGalleryFullLoaded = false;
-let petGridLimit = 48;
-
-async function loadFullPetGallery() {
-  if (petGalleryFullLoading || petGalleryFullLoaded) return;
-  petGalleryFullLoading = true;
-  if (els.botModePetHint) els.botModePetHint.textContent = t('bot_mode.pet_loading_rest');
-  try {
-    const full = await requestPetGateway('pet.gallery', {});
-    const pets = normalizePetGallery(full);
-    if (pets.length) {
-          petGalleryCache = pets;
-          petGalleryFailed = false;
-          petGalleryFullLoaded = true;
-          renderPetGrid();
-        }
-  } catch {
-    /* Keep the installed pets if the full catalog is slow. */
-  } finally {
-    petGalleryFullLoading = false;
-    if (els.botModePetHint && !petGalleryFailed) els.botModePetHint.textContent = '';
-  }
-}
-
-let petGalleryFailed = false;
-
-async function ensurePetGallery() {
-  if (settings.botModeEnabled !== true) return;
-  if (petGalleryLoading) return;
-  if (petGalleryLoaded && petGalleryCache.length) {
-    renderPetGrid();
-    void loadFullPetGallery();
-    return;
-  }
-  petGalleryLoading = true;
-  if (els.botModePetGrid && !petGalleryLoaded) {
-      if (els.botModePetHint) els.botModePetHint.textContent = t('bot_mode.pet_loading_installed');
-    }
-  try {
-    petGalleryCache = await loadPetGalleryFromGateway();
-        petGalleryFailed = false;
-        petGalleryLoaded = true;
-        renderPetGrid();
-        void loadFullPetGallery();
-  } catch {
-    petGalleryCache = [];
-    petGalleryFailed = true;
-    petGalleryLoaded = true;
-  } finally {
-    petGalleryLoading = false;
-  }
-  renderPetGrid();
-}
-
-function syncPetPickerState() {
-  const profile = botSheetProfileName;
-  const pet = profile ? petAvatarsByProfile.get(profile) : null;
-  const override = botProfileOverrideFor(profile);
-  if (els.botModePetClear) els.botModePetClear.hidden = !pet && !override?.icon;
-  const summary = document.getElementById('botModePetSummaryValue');
-    if (summary) {
-      summary.textContent = (botSheetAvatarChoice?.kind === 'pet' && botSheetAvatarChoice.petDisplayName)
-      || pet?.displayName
-      || override?.petDisplayName
-      || (override?.icon ? t('bot_mode.custom_image') : t('bot_mode.pet_none'));
-    }
-    if (els.botModePetHint) {
-      els.botModePetHint.textContent = petGalleryFullLoading ? t('bot_mode.pet_loading_rest') : '';
-    }
-  if (els.botModePetApply) els.botModePetApply.disabled = !(profile && petSelection);
-}
-
-async function applyPetSelection() {
-  // No profile name required: a brand-new bot has none until it is created, and
-  // the pet is staged in botSheetAvatarChoice exactly like a classic face is.
-  if (!petSelection) return;
-  const icon = petSelection.icon || await petIconFor(petSelection.spritesheetUrl, petSelection.slug);
-  if (!icon) {
-    // Never leave a phantom selection: the tile reads as picked while the
-    // avatar never changes. Reset it and say why.
-    petSelection = null;
-    els.botModePetGrid?.querySelectorAll('[aria-selected="true"]').forEach((el) => el.setAttribute('aria-selected', 'false'));
-    syncPetPickerState();
-    showBotModeSheetWarning(translateUiText('Pet unavailable'));
-    return;
-  }
-  // Stage the pet as this agent's avatar; Save commits it to the override store.
-  botSheetAvatarChoice = { kind: 'pet', petSlug: petSelection.slug, petDisplayName: petSelection.displayName, icon, spritesheetUrl: petSelection.spritesheetUrl || '' };
-  petSelection = null;
-  if (els.botModePetApply) els.botModePetApply.disabled = true;
-  renderBotModeSheetAvatarPreview();
-  syncPetPickerState();
-  refreshBotModeSheetDirtyState();
-}
-
-async function clearPetSelection() {
-  if (!botSheetAvatarChoice && !petSelection && !botSheetProfileName) return;
-  // Same as "Clear avatar": revert to the deterministic blobatar face on Save.
-  botSheetAvatarChoice = { kind: 'clear' };
-  petSelection = null;
-  if (els.botModePetApply) els.botModePetApply.disabled = true;
-  renderBotModeSheetAvatarPreview();
-  syncPetPickerState();
-  refreshBotModeSheetDirtyState();
 }
 
 // ---------------------------------------------------------------------------
@@ -18890,16 +20198,16 @@ function renderAgentList(agents = discoveredAgents) {
     }
     const name = document.createElement('strong');
     name.className = 'agent-card-name';
-    name.textContent = agent.name || `port ${agent.port}`;
+    name.textContent = agent.name || t('panel.port', { port: agent.port });
     const meta = document.createElement('span');
     meta.className = 'agent-card-meta';
     if (agent.ok) {
-      const bits = [`port ${agent.port}`];
+      const bits = [t('panel.port', { port: agent.port })];
       if (agent.version) bits.push(agent.version);
       if (agent.model && agent.model !== 'hermes-agent') bits.push(agent.model);
       meta.textContent = bits.join(' · ');
     } else {
-      meta.textContent = agent.error ? `port ${agent.port} · ${agent.error}` : `port ${agent.port} · ${translateUiText('offline')}`;
+      meta.textContent = `${t('panel.port', { port: agent.port })} · ${agent.error || translateUiText('offline')}`;
     }
     const status = document.createElement('span');
     status.className = `agent-card-status ${agent.ok ? 'agent-card-status-ok' : 'agent-card-status-off'}`;
@@ -18924,15 +20232,13 @@ async function loadAgents({ quiet = false } = {}) {
   // would falsely report "no agents online", implying Dashboard Attach is down.
   // Skip it and let the connection indicator own the status.
   if (isRemoteWsMode()) {
-    els.agentList.innerHTML = '<p class="hint">Sidecar agent scan is skipped in Remote dashboard mode. Dashboard Attach connects over the dashboard WebSocket (port 443); use the connection indicator for live status.</p>';
-    if (els.agentPickerStatus) {
-      els.agentPickerStatus.textContent = 'Skipped: remote dashboard mode uses the dashboard WebSocket, not a local sidecar.';
-    }
+    els.agentList.replaceChildren();
+    if (els.agentPickerStatus) els.agentPickerStatus.textContent = t('panel.scan_skipped');
     return;
   }
   const ports = getAgentPorts();
   if (!ports.length) {
-    els.agentList.innerHTML = '<p class="hint">No agent ports configured. Set ports in the field below.</p>';
+    els.agentList.innerHTML = `<p class="hint">${escapeHtml(t('panel.scan_no_ports'))}</p>`;
     return;
   }
   let host;
@@ -18946,19 +20252,16 @@ async function loadAgents({ quiet = false } = {}) {
     setStatus('warn', 'Agent host invalid', error?.message || String(error), { translateDetail: false });
     return;
   }
-  if (els.agentPickerStatus) els.agentPickerStatus.textContent = `Scanning ${scheme}://${host} across ${ports.length} port${ports.length === 1 ? '' : 's'}...`;
+  if (els.agentPickerStatus) els.agentPickerStatus.textContent = t('panel.scan_running', { host: `${scheme}://${host}` });
   const key = settings.apiKey || '';
   discoveredAgents = await discoverLocalAgents({ ports, host, scheme, apiKey: key });
   const healthy = activeAgents(discoveredAgents);
   renderAgentList(discoveredAgents);
   if (els.agentPickerStatus) {
-    if (healthy.length === 0) {
-      els.agentPickerStatus.textContent = `Scanned ${scheme}://${host} across ${ports.length} ports — no Hermes agents online.`;
-    } else if (healthy.length === 1) {
-      els.agentPickerStatus.textContent = `1 agent online at ${scheme}://${host}:${healthy[0].port}.`;
-    } else {
-      els.agentPickerStatus.textContent = `${healthy.length} agents online on ${scheme}://${host} across ${ports.length} ports scanned.`;
-    }
+    const address = `${scheme}://${host}`;
+    els.agentPickerStatus.textContent = healthy.length
+      ? t('panel.scan_found', { count: healthy.length, host: address })
+      : t('panel.scan_none', { host: address });
   }
   if (!quiet) setStatus('ok', 'Agents scanned', `${healthy.length} of ${ports.length} ${scheme}://${host} ports responding as Hermes`);
 }
@@ -19060,6 +20363,7 @@ function onboardingState() {
     colorMode: normalizeColorMode(settings.colorMode),
     resolvedMode: resolvedColorMode(),
     fontProfile: settings.fontProfile || 'signature',
+    panelStyle: currentPanelStyle,
     ...responsePresentationFromSettings(settings),
     connection: {
       connected: isConnected(),
@@ -19082,7 +20386,11 @@ function ensureOnboardingFlow() {
     renderReply: (style, text) => renderResponseSafe(text, { style, labels: adaptiveUiLabels(), streaming: false }),
     roleLabels: { user: 'user', assistant: assistantMessageRoleLabel() },
     onSelectLanguage: (locale) => chooseOnboardingLanguage(locale),
-    onLeaveStep: (step) => { if (step === 'language') keepSuggestedOnboardingLanguage(); },
+    onSelectLook: (style) => { void setPanelStyle(normalizePanelStyle(style)); },
+    onLeaveStep: (step) => {
+      if (step === 'language') keepSuggestedOnboardingLanguage();
+      if (step === 'look') void setPanelStyle(currentPanelStyle);
+    },
     onSelectTheme: (theme) => {
       customThemeDeleteArmedId = '';
       themeFontPinned = false;
@@ -19216,7 +20524,7 @@ async function completeOnboarding(reason = 'done') {
     renderConnectDialog();
   }
   await setResponsePresentation(responsePresentationFromSettings(settings));
-  await browserApi.storage.local.set({ [ONBOARDING_COMPLETED_STORAGE_KEY]: true });
+  await browserApi.storage.local.set({ [ONBOARDING_COMPLETED_STORAGE_KEY]: true, [NEW_LOOK_INTRO_STORAGE_KEY]: true });
   hbeBootEmit(`panel:onboarding-${reason}`);
 }
 
@@ -19283,12 +20591,23 @@ function renderResponsePresentationControls() {
   const translate = (key) => t(key);
   syncPresentationCards(els.responseStyleChoices, 'style', { selected: responseStyle, attribute: 'data-response-style', translate, sanitize: sanitizeHtml });
   syncPresentationCards(els.messageLayoutChoices, 'layout', { selected: messageLayout, attribute: 'data-message-layout', translate, sanitize: sanitizeHtml });
+  syncPresentationCards(els.contextReceiptChoices, 'receipt', { selected: responsePresentationFromSettings(settings).contextReceipt, attribute: 'data-context-receipt', translate, sanitize: sanitizeHtml });
 }
 
 function applyResponsePresentation() {
   const { responseStyle, messageLayout } = responsePresentationFromSettings(settings);
   document.documentElement.dataset.responseStyle = responseStyle;
   document.documentElement.dataset.messageLayout = messageLayout;
+  syncContextReceipts();
+}
+
+function syncContextReceipts() {
+  const shown = contextReceiptShown(settings);
+  document.documentElement.dataset.contextReceipt = shown ? 'on' : 'off';
+  for (const node of els.messages?.querySelectorAll?.('.message') || []) {
+    if (shown && node.hermesContextReceipt) appendContextReceipt(node, node.hermesContextReceipt);
+    else node.querySelector(':scope > .context-receipt')?.remove();
+  }
 }
 
 // Lock the style each existing reply was created with before changing the
@@ -19318,10 +20637,10 @@ function lockExistingMessageResponseStyles(previousStyle) {
 // panel's next full settings write can't put the old style back. A setup
 // preselection that was never saved is left alone.
 function adoptStoredResponsePresentation(stored = {}) {
-  if (!Object.hasOwn(stored, 'responseStyle') && !Object.hasOwn(stored, 'messageLayout')) return;
+  if (!Object.hasOwn(stored, 'responseStyle') && !Object.hasOwn(stored, 'messageLayout') && !Object.hasOwn(stored, 'contextReceipt')) return;
   const before = responsePresentationFromSettings(settings);
   const after = responsePresentationFromSettings({ ...settings, ...stored });
-  if (before.responseStyle === after.responseStyle && before.messageLayout === after.messageLayout) return;
+  if (before.responseStyle === after.responseStyle && before.messageLayout === after.messageLayout && before.contextReceipt === after.contextReceipt) return;
   if (before.responseStyle !== after.responseStyle) lockExistingMessageResponseStyles(before.responseStyle);
   settings = withResponsePresentationUpdate(settings, after);
   applyResponsePresentation();
@@ -19361,20 +20680,17 @@ function sessionDisplayName(session = {}) {
 function updateSessionLabel() {
   promptController.refresh();
   renderGatewayQueue();
+  renderChatContextHeaderNow();
   if (activeGroupProjection) {
-    const label = `${activeGroupProjection.displayName} · Group Chat`;
+    const label = t('panel.group_name', { name: activeGroupProjection.displayName });
     els.currentSessionName.textContent = label;
-    els.currentSessionName.title = `${label} · synced group room`;
+    els.currentSessionName.title = label;
     // Desktop-parity composer hint: the room composer is thread-based with
     // @mention routing, not a page-context prompt.
     if (els.input) {
-      if (activeGroupPendingNewThread) {
-        els.input.placeholder = `Type your message to start a new thread in ${activeGroupProjection.displayName}...`;
-      } else if (activeGroupThreadId) {
-        els.input.placeholder = `Reply to this thread in ${activeGroupProjection.displayName}... (@name to direct, @everyone for all)`;
-      } else {
-        els.input.placeholder = `New thread in ${activeGroupProjection.displayName}... (@name to direct, @everyone for all)`;
-      }
+      els.input.placeholder = t(activeGroupPendingNewThread ? 'ui.room.placeholder.start'
+        : activeGroupThreadId ? 'ui.room.placeholder.reply' : 'ui.room.placeholder.all');
+      els.input.dataset.roomPlaceholder = 'true';
     }
     updateComposerActionLabels();
     renderTaskStack();
@@ -19389,8 +20705,9 @@ function updateSessionLabel() {
     const activeProfile = settings.botModeSelectedProfile || settings.activeProfile;
     const activeRow = isBotChat ? botModeRoster.find((entry) => entry.profileName === activeProfile) : null;
     const botName = activeRow ? botProfileDisplayName(activeRow) : '';
+    delete els.input.dataset.roomPlaceholder;
     els.input.placeholder = botName
-      ? `Ask ${botName}...`
+      ? t('panel.ask_agent', { name: botName })
       : translateUiText('Ask Hermes about this page...');
   }
   updateComposerActionLabels();
@@ -19580,7 +20897,7 @@ function applySessionTitleLocally(sessionId, title) {
         ? { ...room, displayName: clean, title: clean }
         : room
     ));
-    renderBotModeGroupChats(els.botModeSearch?.value);
+    renderRosterSurfaces();
   } else {
     availableSessions = availableSessions.map((session) => (
       String(session.id) === id ? { ...session, title: clean } : session
@@ -19799,6 +21116,8 @@ function getProjectsController() {
 
 function openProjectSessionFromDrawer(row) {
   const known = availableSessions.find((item) => item.id === row.id);
+  const project = projectsController?.state?.project;
+  rememberProjectChat(row.id, project?.name || '', project?.node?.path || project?.row?.path || '');
   return openHermesSession(known || {
     id: row.id,
     title: row.title,
@@ -19838,6 +21157,7 @@ async function createSessionInProjectFolder({ cwd, projectName, idea = '' }) {
   }
   els.sessionMenu.hidden = true;
   els.sessionMenuButton.setAttribute('aria-expanded', 'false');
+  rememberProjectChat(created?.id || settings.sessionId, projectName, cwd);
   const ideaText = String(idea || '').trim();
   if (ideaText) {
     // The idea written in Create project: the gateway has no file-write call this panel can reach, so the message that
@@ -19983,7 +21303,7 @@ function renderSessionMenu(query = els.sessionSearchInput?.value || '') {
       const newThreadBtn = document.createElement('button');
       newThreadBtn.type = 'button';
       newThreadBtn.className = 'session-option new-thread-option';
-      newThreadBtn.innerHTML = '<span class="session-option-name" style="color:var(--hermes-accent, #0505e8); font-weight:700;">＋ Start a new thread</span>';
+      newThreadBtn.innerHTML = `<span class="session-option-name" style="color:var(--hermes-accent, #0505e8); font-weight:700;">＋ ${escapeHtml(t('panel.thread_start'))}</span>`;
       newThreadBtn.addEventListener('click', () => {
         startNewGroupThread();
         closeFloatingPanels();
@@ -20032,11 +21352,8 @@ function renderSessionMenu(query = els.sessionSearchInput?.value || '') {
           const settingsButton = document.createElement('button');
           settingsButton.type = 'button';
           settingsButton.className = 'session-action-button';
-          settingsButton.textContent = t('ui.settings');
-          settingsButton.title = t('ui.group.settings');
-          settingsButton.setAttribute('aria-label', t('ui.group.settings'));
-          settingsButton.setAttribute('data-i18n', 'ui.settings');
-          settingsButton.setAttribute('data-i18n-title', 'ui.group.settings');
+          setPixelIconButton(settingsButton, { icon: 'settings-cog', label: t('ui.group.settings') });
+          settingsButton.setAttribute('data-i18n-tip', 'ui.group.settings');
           settingsButton.setAttribute('data-i18n-aria-label', 'ui.group.settings');
           settingsButton.addEventListener('click', (event) => {
             event.stopPropagation();
@@ -20046,9 +21363,7 @@ function renderSessionMenu(query = els.sessionSearchInput?.value || '') {
           const renameButton = document.createElement('button');
           renameButton.type = 'button';
           renameButton.className = 'session-action-button';
-          renameButton.textContent = translateUiText('Rename');
-          renameButton.title = translateUiText('Rename group room');
-          renameButton.setAttribute('aria-label', translateUiText('Rename group room'));
+          setPixelIconButton(renameButton, { icon: 'pencil', label: translateUiText('Rename group room') });
           renameButton.addEventListener('click', (event) => {
             event.stopPropagation();
             openSessionRenameEditor({ id: activeGroupProjection.id, title: activeGroupProjection.displayName });
@@ -20105,10 +21420,13 @@ function renderSessionMenu(query = els.sessionSearchInput?.value || '') {
         meta.textContent = translateUiText('Running');
       }
 
-      button.setAttribute('aria-label', `${sessionDisplayName(session)}${row.dataset.liveState === 'running' ? ' · ' + translateUiText('Running') : ''}`);
+      button.setAttribute('aria-label', `${sessionDisplayName(session)}${row.dataset.liveState === 'running' ? ` · ${translateUiText('Running')}` : ''}`);
       // An empty meta cell would still cost its grid gap, so it is added only when it has something to say.
       button.append(...(meta.textContent ? [name, meta] : [name]));
-      button.addEventListener('click', () => openHermesSession(session));
+      button.addEventListener('click', () => {
+        void getSessionOptions().opened(session);
+        return openHermesSession(session);
+      });
 
       const actions = document.createElement('span');
       actions.className = 'session-actions';
@@ -20116,8 +21434,7 @@ function renderSessionMenu(query = els.sessionSearchInput?.value || '') {
       const copyButton = document.createElement('button');
       copyButton.type = 'button';
       copyButton.className = 'session-action-button';
-      copyButton.textContent = 'ID';
-      copyButton.title = translateUiText('Copy session ID');
+      setPixelIconButton(copyButton, { icon: 'copy', label: translateUiText('Copy session ID') });
       copyButton.setAttribute('aria-label', t('session.copy_id_for', { title: sessionDisplayName(session) }));
       copyButton.addEventListener('click', (event) => {
         event.stopPropagation();
@@ -20127,8 +21444,7 @@ function renderSessionMenu(query = els.sessionSearchInput?.value || '') {
       const renameButton = document.createElement('button');
       renameButton.type = 'button';
       renameButton.className = 'session-action-button';
-      renameButton.textContent = translateUiText('Rename');
-      renameButton.title = translateUiText('Rename session');
+      setPixelIconButton(renameButton, { icon: 'pencil', label: translateUiText('Rename session') });
       renameButton.setAttribute('aria-label', t('session.rename_named', { title: sessionDisplayName(session) }));
       renameButton.addEventListener('click', (event) => {
         event.stopPropagation();
@@ -20140,8 +21456,7 @@ function renderSessionMenu(query = els.sessionSearchInput?.value || '') {
         const moveButton = document.createElement('button');
         moveButton.type = 'button';
         moveButton.className = 'session-action-button';
-        moveButton.textContent = t('projects.move.action');
-        moveButton.title = t('projects.move.action_title');
+        setPixelIconButton(moveButton, { icon: 'folder', label: t('projects.move.action_title') });
         moveButton.setAttribute('aria-label', t('projects.move.action_for', { title: sessionDisplayName(session) }));
         moveButton.addEventListener('click', (event) => {
           event.stopPropagation();
@@ -20531,7 +21846,7 @@ async function refreshSessionsFromMenu() {
   els.refreshSessionsButton.disabled = true;
   els.refreshSessionsButton.classList.add('is-refreshing');
   els.refreshSessionsButton.setAttribute('aria-busy', 'true');
-  if (els.refreshSessionsLabel) els.refreshSessionsLabel.textContent = translateUiText('Refreshing Sessions…');
+  setPixelIconLabel(els.refreshSessionsButton, translateUiText('Refreshing Sessions…'));
   let outcome;
   try {
     outcome = await loadSessions();
@@ -20542,7 +21857,7 @@ async function refreshSessionsFromMenu() {
     els.refreshSessionsButton.disabled = false;
     els.refreshSessionsButton.classList.remove('is-refreshing');
     els.refreshSessionsButton.removeAttribute('aria-busy');
-    if (els.refreshSessionsLabel) els.refreshSessionsLabel.textContent = translateUiText('Refresh Sessions');
+    setPixelIconLabel(els.refreshSessionsButton, translateUiText('Refresh Sessions'));
   }
   showOperationToast(outcome?.ok
     ? { title: 'Sessions refreshed', detail: `${outcome.count} canonical session${outcome.count === 1 ? '' : 's'} ready.` }
@@ -20655,6 +21970,11 @@ async function renameSessionViaDashboardRest(sessionId, title) {
   }
 }
 
+async function renameSessionViaAuthority(sessionId, title) {
+  const result = await changeSessionFlags([sessionSocketRoute()], sessionId, { title });
+  return result.ok ? { ok: true, title } : { ok: false, reason: 'authority-refused', detail: result.failures[0]?.detail || '' };
+}
+
 function sessionRenameFailureMessage(failures = []) {
   const reasons = failures.map((entry) => String(entry?.reason || ''));
   if (isRemoteWsMode()) {
@@ -20688,7 +22008,7 @@ async function renameHermesSessionTitle(sessionId, title, { quiet = false } = {}
         ? { ...room, displayName: nextTitle, title: nextTitle }
         : room
     ));
-    renderBotModeGroupChats(els.botModeSearch?.value);
+    renderRosterSurfaces();
     updateSessionLabel();
     renderSessionMenu();
     try {
@@ -20736,6 +22056,12 @@ async function renameHermesSessionTitle(sessionId, title, { quiet = false } = {}
     const dashboardRest = await renameSessionViaDashboardRest(sessionId, nextTitle);
     if (dashboardRest.ok) persisted = dashboardRest.title;
     else failures.push(dashboardRest);
+  }
+
+  if (!persisted) {
+    const mutation = await renameSessionViaAuthority(sessionId, nextTitle);
+    if (mutation.ok) persisted = mutation.title;
+    else failures.push(mutation);
   }
 
   if (!persisted) {
@@ -20820,7 +22146,21 @@ function makeBrowserSessionTitle(date = new Date()) {
   return `Hermes Browser Extension · ${stamp}`;
 }
 
+async function beginDraftWithLoader(options = {}) {
+  renderNewSessionLoading();
+  const loader = activeSessionLoader;
+  try {
+    return await beginHermesBrowserDraft(options);
+  } finally {
+    if (activeSessionLoader === loader) {
+      stopSessionLoader();
+      if (els.messages?.querySelector(':scope > .new-session-loading')) renderMessagesFromStorage();
+    }
+  }
+}
+
 async function beginHermesBrowserDraft({ title = makeBrowserSessionTitle(), focus = true, scopeRevisionId = scopeRevision.current() } = {}) {
+  panelNavigationGeneration += 1;
   if (!scopeRevision.isCurrent(scopeRevisionId)) return false;
   detachLiveSession();
   sessionLoadRequestId += 1;
@@ -20863,6 +22203,7 @@ async function beginHermesBrowserDraft({ title = makeBrowserSessionTitle(), focu
   // The model picker still names the chat opened before this one until it is redrawn.
   renderModelOptions(availableModels);
   renderMessagesFromStorage();
+  renderContextWindow();
   updateSessionLabel();
   renderSessionMenu();
   if (focus) els.input.focus();
@@ -20913,7 +22254,7 @@ async function createHermesBrowserSession({ title = makeBrowserSessionTitle(), f
             provider: requestProvider,
             gatewayDefault: preferredModel?.gatewayDefault === true || preferredBinding?.gatewayDefault === true,
           }),
-          reasoning_effort: preferredOptions.thinkingEnabled ? preferredOptions.reasoningEffort : 'none',
+          reasoning_effort: preferredOptions.thinkingEnabled ? reasoningEffortForModel(preferredOptions.reasoningEffort, preferredModel) : 'none',
           fast: preferredOptions.fastMode,
           profile: safeActiveProfile(),
         }),
@@ -20961,6 +22302,7 @@ async function createHermesBrowserSession({ title = makeBrowserSessionTitle(), f
       await saveSessionBindingForActiveScope(session, { scopeRevisionId });
       if (!scopeRevision.isCurrent(scopeRevisionId)) return false;
       renderMessagesFromStorage();
+      renderContextWindow();
       updateSessionLabel();
       renderSessionMenu();
       if (focus) els.input.focus();
@@ -20998,7 +22340,7 @@ async function createHermesBrowserSession({ title = makeBrowserSessionTitle(), f
       source: restSessionCreateSource(settings.sessionSource),
       model: requestModel,
       provider: requestProvider || undefined,
-      model_options: buildHermesModelOptions(preferredOptions),
+      model_options: buildHermesModelOptions(preferredOptions, preferredModel),
       system_prompt: currentHermesBrowserSystemPrompt(),
     }),
   });
@@ -21038,6 +22380,7 @@ async function createHermesBrowserSession({ title = makeBrowserSessionTitle(), f
   await saveSessionBindingForActiveScope(session, { scopeRevisionId });
   if (!scopeRevision.isCurrent(scopeRevisionId)) return false;
   renderMessagesFromStorage();
+  renderContextWindow();
   updateSessionLabel();
   renderSessionMenu();
   if (focus) els.input.focus();
@@ -21045,38 +22388,69 @@ async function createHermesBrowserSession({ title = makeBrowserSessionTitle(), f
 }
 
 function renderSessionHistoryLoading(session = {}) {
+  stopSessionLoader();
   const loading = document.createElement('section');
   loading.className = 'bot-mode-loading-overlay';
   loading.setAttribute('role', 'status');
   loading.setAttribute('aria-live', 'polite');
-
-  const rail = document.createElement('span');
-  rail.className = 'session-history-loading-rail';
-  rail.setAttribute('aria-hidden', 'true');
+  loading.setAttribute('aria-label', t('activity.opening_session'));
 
   const card = document.createElement('div');
   card.className = 'bot-mode-loading-card';
-  const avatar = document.createElement('span');
-  avatar.className = 'bot-mode-avatar bot-mode-avatar-loading';
-  avatar.setAttribute('aria-hidden', 'true');
-  const icon = document.createElement('img');
-  icon.src = 'assets/icons/icon-48.png';
-  icon.alt = '';
-  avatar.append(icon);
-
-  const title = document.createElement('strong');
-  title.textContent = translateUiText('OPENING SESSION');
-
-  const detail = document.createElement('span');
-  detail.className = 'hint';
-  detail.textContent = sessionDisplayName(session);
-
-  card.append(avatar, rail, title, detail);
+  activeSessionLoader = createSessionLoader(document, { title: t('activity.opening_session'), detail: sessionDisplayName(session), t });
+  const rail = document.createElement('span');
+  rail.className = 'session-history-loading-rail';
+  rail.setAttribute('aria-hidden', 'true');
+  card.append(activeSessionLoader.node, rail);
   loading.append(card);
+  holdLoaderReveal(loading);
+  els.messages.replaceChildren(loading);
+}
+
+function renderGroupOpeningLoading(row = {}) {
+  stopSessionLoader();
+  const loading = document.createElement('section');
+  loading.className = 'new-session-loading group-opening-loading';
+  loading.setAttribute('role', 'status');
+  loading.setAttribute('aria-live', 'polite');
+  loading.setAttribute('aria-label', t('activity.opening_group'));
+  activeSessionLoader = createSessionLoader(document, { title: t('activity.opening_group'), detail: String(row?.displayName || ''), t });
+  loading.append(activeSessionLoader.node);
+  holdLoaderReveal(loading);
+  els.messages.replaceChildren(loading);
+}
+
+let activeSessionLoader = null;
+let botChatLoader = null;
+
+function mountBotChatLoader() {
+  const slot = document.getElementById('botModeLoadingActivity');
+  if (!slot) return;
+  botChatLoader?.stop();
+  botChatLoader = createSessionLoader(document, { compact: true, t });
+  slot.replaceChildren(botChatLoader.node);
+}
+
+function stopSessionLoader() {
+  activeSessionLoader?.stop();
+  activeSessionLoader = null;
+}
+
+function renderNewSessionLoading() {
+  stopSessionLoader();
+  const loading = document.createElement('section');
+  loading.className = 'new-session-loading';
+  loading.setAttribute('role', 'status');
+  loading.setAttribute('aria-live', 'polite');
+  loading.setAttribute('aria-label', t('activity.starting_session'));
+  activeSessionLoader = createSessionLoader(document, { title: t('activity.starting_session'), t });
+  loading.append(activeSessionLoader.node);
+  holdLoaderReveal(loading);
   els.messages.replaceChildren(loading);
 }
 
 async function openHermesSession(selectedSession) {
+  panelNavigationGeneration += 1;
   const { scopeRevisionId = scopeRevision.current() } = arguments[1] || {};
   if (!scopeRevision.isCurrent(scopeRevisionId)) return false;
   // Leaving a live run is allowed: the gateway keeps running it and its reply
@@ -21300,6 +22674,7 @@ async function attachLiveSessionIfRunning(sessionId, { scopeRevisionId = scopeRe
     // Paint the final text before tearing down the updater.
     const paint = status && finalText ? view.flush(finalText) : Promise.resolve();
     Promise.resolve(paint).finally(() => {
+      if (status === 'failed') view.failed();
       // Always release this attach's listeners; a view change may have bumped
       // the generation already, in which case this is a no-op.
       if (liveAttach?.generation === generation) detachLiveSession();
@@ -21581,7 +22956,7 @@ async function hydrateSessionMediaInElement(element) {
       figure.dataset.slot = 'aui_generated-image';
       const image = doc.createElement('img');
       image.src = dataUrl;
-      image.alt = filePath.split(/[\\/]/).pop() || 'Image';
+      image.alt = filePath.split(/[\\/]/).pop() || t('ui.context.menu.editor.context.image');
       image.loading = 'lazy';
       image.dataset.slot = 'aui_generated-image';
       figure.append(image);
@@ -21620,7 +22995,7 @@ async function hydrateSessionMediaInElement(element) {
       figure.dataset.slot = 'aui_generated-image';
       const image = doc.createElement('img');
       image.src = dataUrl;
-      image.alt = filePath.split(/[\\/]/).pop() || 'Image';
+      image.alt = filePath.split(/[\\/]/).pop() || t('ui.context.menu.editor.context.image');
       image.loading = 'lazy';
       image.dataset.slot = 'aui_generated-image';
       figure.append(image);
@@ -21629,6 +23004,7 @@ async function hydrateSessionMediaInElement(element) {
       return;
     }
     if (kind === 'video' && plan.transport === 'dashboard-stream') {
+      if (videoCardPlaysSource(node, filePath)) return;
       // A <video> cannot send the session header, so the file is read with it
       // and played from a blob URL that never carries the token.
       const streamUrl = await fetchDashboardFileStreamObjectUrl({ baseUrl, filePath, token });
@@ -21642,6 +23018,7 @@ async function hydrateSessionMediaInElement(element) {
       }
       const video = doc.createElement('video');
       video.className = 'session-media-player';
+      video.dataset.mediaPath = filePath;
       video.controls = true;
       video.preload = 'metadata';
       video.src = streamUrl;
@@ -21652,6 +23029,7 @@ async function hydrateSessionMediaInElement(element) {
         if (video.isConnected) video.replaceWith(node);
       }, { once: true });
       replaceHydratedMediaNode(node, video);
+      markVideoCardCopies(video.closest?.('.message'));
     }
   }));
 }
@@ -21674,7 +23052,8 @@ let artifactDashboardContext = { baseUrl: '', token: '' };
 
 function artifactCardLabels() {
   return {
-    open: translateUiText('Open'),
+    preview: translateUiText('Preview'),
+    open: translateUiText('Open in new tab'),
     'open-on-computer': translateUiText('Open on computer'),
     save: translateUiText('Save'),
     localSource: translateUiText('On this computer'),
@@ -21699,15 +23078,15 @@ async function resolveArtifactDashboardContext() {
 
 // One HEAD probe decides whether a card may offer buttons at all; the result is
 // cached briefly so a streaming render does not re-ask per token.
-async function probeArtifactReadable(filePath) {
+async function probeArtifactReadable(filePath, { signal } = {}) {
   if (!artifactDashboardContext.baseUrl) await resolveArtifactDashboardContext();
   const { baseUrl, token } = artifactDashboardContext;
   if (!baseUrl) return { ok: false, reason: 'missing-base-url' };
   const key = `${baseUrl}|${filePath}`;
   const cached = artifactProbeCache.get(key);
   if (cached && Date.now() - cached.at < ARTIFACT_PROBE_CACHE_MS) return cached.state;
-  const state = await probeArtifactFileSource(filePath, { baseUrl, token });
-  artifactProbeCache.set(key, { at: Date.now(), state });
+  const state = await probeArtifactFileSource(filePath, { baseUrl, token, signal });
+  if (state?.reason !== 'aborted') artifactProbeCache.set(key, { at: Date.now(), state });
   return state;
 }
 
@@ -21746,14 +23125,18 @@ async function openArtifactUrlInTab(url) {
   }
 }
 
-async function openArtifactCardInBrowser(plan) {
+async function artifactBlobUrlFor(plan) {
   const { baseUrl, token } = artifactDashboardContext.baseUrl
     ? artifactDashboardContext
     : await resolveArtifactDashboardContext();
   const result = await resolveArtifactFileSource(plan.source, { baseUrl, token });
   if (!result.ok) throw new Error(artifactFailureNotice(result.reason));
   scheduleArtifactBlobRevoke(result.url);
-  await openArtifactUrlInTab(result.url);
+  return result.url;
+}
+
+async function openArtifactCardInBrowser(plan) {
+  await openArtifactUrlInTab(await artifactBlobUrlFor(plan));
 }
 
 function artifactInterruptedMessage(delta = {}) {
@@ -21851,8 +23234,155 @@ async function runArtifactCardAction(plan, card, busyLabelKey, action) {
   }
 }
 
+let activeFilePreview = null;
+let filePreviewRequest = 0;
+
+function filePreviewLabels() {
+  return {
+    title: translateUiText('File preview'),
+    close: translateUiText('Close preview'),
+    openTab: translateUiText('Open in new tab'),
+    split: translateUiText('Split view'),
+    openOnComputer: translateUiText('Open on computer'),
+    save: translateUiText('Save'),
+    loading: translateUiText('Loading preview…'),
+    failed: translateUiText('Could not show this file.'),
+    noPreview: translateUiText('This kind of file has no preview in the panel.'),
+    tooLarge: translateUiText('This file is too large to preview in the panel.'),
+    truncated: translateUiText('Showing the first {count} characters.'),
+  };
+}
+
+async function loadArtifactPreviewBytes(plan, { signal, maxBytes } = {}) {
+  const { baseUrl, token } = artifactDashboardContext.baseUrl
+    ? artifactDashboardContext
+    : await resolveArtifactDashboardContext();
+  if (signal?.aborted) throw new Error(artifactFailureNotice('aborted'));
+  const result = await resolveArtifactFileSource(plan.source, { baseUrl, token, withUrl: false, signal, maxBytes });
+  if (!result.ok && result.reason === 'file-too-large') return { tooLarge: true };
+  if (!result.ok) throw new Error(artifactFailureNotice(result.reason));
+  return { blob: result.blob };
+}
+
+async function openArtifactInSplitView(plan) {
+  await openUrlInSplitView(await artifactBlobUrlFor(plan));
+}
+
+async function openUrlInSplitView(url) {
+  const windowsApi = browserApi?.windows;
+  if (!windowsApi?.create) {
+    await openArtifactUrlInTab(url);
+    return;
+  }
+  let current = null;
+  try { current = await windowsApi.getCurrent(); }
+  catch (error) { console.debug('[Hermes] split view could not read this window', error); }
+  const bounds = splitViewBounds(window.screen, current);
+  try {
+    if (current?.id != null) {
+      if (current.state && current.state !== 'normal') await windowsApi.update(current.id, { state: 'normal' });
+      await windowsApi.update(current.id, bounds.current);
+    }
+  } catch (error) {
+    console.debug('[Hermes] split view could not move this window', error);
+  }
+  await windowsApi.create({ url, type: 'normal', focused: true, ...bounds.file });
+}
+
+async function saveUserFileFromPreview(item) {
+  try {
+    await downloadUserFileAttachment(item);
+  } catch (error) {
+    throw new Error(error?.uiKey ? t(error.uiKey) : String(error?.message || error || t('attachments.file_unavailable')));
+  }
+}
+
+async function openUserFilePreview(item) {
+  const request = ++filePreviewRequest;
+  activeFilePreview?.close();
+  const plan = artifactActionPlan(item.name || item.label);
+  let retained = null;
+  let excerpt = '';
+  const load = async () => {
+    if (retained) return retained;
+    if (excerpt) return { blob: new Blob([excerpt], { type: 'text/plain' }), notice: t('attachments.file_unavailable') };
+    throw new Error(t('attachments.file_unavailable'));
+  };
+  const openBlob = async (open) => {
+    const { blob } = await load();
+    const url = URL.createObjectURL(plan.mime && blob.type !== plan.mime ? new Blob([blob], { type: plan.mime }) : blob);
+    scheduleArtifactBlobRevoke(url);
+    await open(url);
+  };
+  const prepare = async () => {
+    try { retained = await readUserFileAttachment(item); }
+    catch { retained = null; }
+    if (request !== filePreviewRequest) return null;
+    excerpt = !retained && typeof item.text === 'string' && item.text ? item.text : '';
+    const textLike = item.isText && artifactPreviewMode(plan.kind) === 'details';
+    return {
+      mode: excerpt || textLike ? 'text' : '',
+      excerpt: Boolean(excerpt),
+      actions: retained ? {
+        openTab: () => openBlob(openArtifactUrlInTab),
+        split: () => openBlob(openUrlInSplitView),
+        save: () => saveUserFileFromPreview(item),
+      } : {},
+    };
+  };
+  const preview = createFilePreview({
+    plan,
+    size: item.size || null,
+    labels: filePreviewLabels(),
+    prepare,
+    load,
+    renderMarkdown: renderMarkdownSafe,
+    sanitizeHtml,
+    onClose: () => { if (activeFilePreview === preview) activeFilePreview = null; },
+  });
+  activeFilePreview = preview;
+  document.body.append(preview.element);
+  preview.focus();
+  await preview.ready;
+}
+
+async function openArtifactPreview(plan) {
+  const request = ++filePreviewRequest;
+  activeFilePreview?.close();
+  const prepare = async (_plan, { signal } = {}) => {
+    let size = null;
+    try {
+      const probe = await probeArtifactReadable(plan.source, { signal });
+      if (probe?.ok) size = probe.size ?? null;
+    } catch (error) {
+      console.debug('[Hermes] preview size check failed', error);
+    }
+    return request === filePreviewRequest ? { size } : null;
+  };
+  const preview = createFilePreview({
+    plan,
+    labels: filePreviewLabels(),
+    prepare,
+    load: loadArtifactPreviewBytes,
+    renderMarkdown: renderMarkdownSafe,
+    sanitizeHtml,
+    actions: {
+      openTab: openArtifactCardInBrowser,
+      split: openArtifactInSplitView,
+      openOnComputer: openArtifactCardOnComputer,
+      save: saveArtifactCardFile,
+    },
+    onClose: () => { if (activeFilePreview === preview) activeFilePreview = null; },
+  });
+  activeFilePreview = preview;
+  document.body.append(preview.element);
+  preview.focus();
+  await preview.ready;
+}
+
 function artifactCardHandlers() {
   return {
+    preview: (plan) => { void openArtifactPreview(plan); },
     open: (plan, card) => runArtifactCardAction(plan, card, 'opening', () => openArtifactCardInBrowser(plan)),
     'open-on-computer': (plan, card) => runArtifactCardAction(plan, card, 'openingOnComputer', () => openArtifactCardOnComputer(plan)),
     save: (plan, card) => runArtifactCardAction(plan, card, 'saving', () => saveArtifactCardFile(plan)),
@@ -21863,13 +23393,15 @@ function artifactCardHandlers() {
 // become the same card; the shared hydrator owns the mechanics so the side
 // panel and the full tab cannot drift apart.
 async function hydrateArtifactFileCards(root, { scanText = true } = {}) {
-  return hydrateArtifactCards(root, {
+  const placed = await hydrateArtifactCards(root, {
     buildPlan: artifactPlanForFile,
     labels: artifactCardLabels,
     handlers: artifactCardHandlers,
     scanText,
     limit: ARTIFACT_CARD_LIMIT,
   });
+  markVideoCardCopies(root?.closest?.('.message') || root);
+  return placed;
 }
 
 async function commitFetchedSessionMessages(result, { sessionId, requestId = null, scopeRevisionId = scopeRevision.current() } = {}) {
@@ -21934,6 +23466,7 @@ async function commitFetchedSessionMessages(result, { sessionId, requestId = nul
   const paintedMedia = hydratedMediaCount();
   renderMessagesFromStorage();
   void noteLongSharedSessionIfDue();
+  renderContextWindow();
   if (!mediaInTime) {
     void mediaRead.then(() => {
       if (!scopeRevision.isCurrent(scopeRevisionId)) return;
@@ -21975,7 +23508,7 @@ function revealCompletionReply(node, fullText) {
   const plan = completionRevealPlan(text);
   if (!text || !plan.total) return;
   const token = ++completionRevealSequence;
-  const updater = createStreamingMessageUpdater(node);
+  const updater = createStreamingMessageUpdater(node, undefined, { liveHead: false });
   setMessageContent(node, revealSlice(text, plan.initialCount));
   const startedAt = performance.now();
   const step = (now) => {
@@ -22034,10 +23567,10 @@ async function loadSessionMessages(sessionId = settings.sessionId, {
 // landed on the server; this picks it up without replaying the prompt. Never
 // commits when a new turn started (generation), the composer is busy, or a group
 // chat owns the transcript.
-async function refreshActiveSessionHistoryQuietly(expectedGeneration = runControlGeneration) {
+async function refreshActiveSessionHistoryQuietly(expectedGeneration = runControlGeneration, { turnRan = false } = {}) {
   const sessionId = String(settings.sessionId || '').trim();
   if (!sessionId || sending || activeGroupProjection) return false;
-  if (isUnsavedBrowserDraftSession({ sessionId, sessions: availableSessions })) return false;
+  if (!turnRan && isUnsavedBrowserDraftSession({ sessionId, sessions: availableSessions })) return false;
   try {
     const result = usesDashboardWsChatTransport()
       ? await fetchDashboardHistoryWithResume(sessionId)
@@ -22081,7 +23614,7 @@ function renderLocalDocumentApproval(tab = currentContext?.activeTab) {
   } catch {
     fileName = 'local document';
   }
-  els.localDocumentApprovalTitle.textContent = `Local document · ${fileName}`;
+  els.localDocumentApprovalTitle.textContent = t('panel.local_document', { name: fileName });
   els.localDocumentApprovalDetail.textContent = t('browser_control.local_document_detail');
   els.localDocumentApprovalNotice.hidden = false;
 }
@@ -22146,15 +23679,16 @@ let classicThinkingTimer = 0;
 function scheduleClassicThinkingFaces() {
   if (classicThinkingTimer || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   classicThinkingTimer = window.setInterval(() => {
-    const faces = document.querySelectorAll('.thinking-glyph');
-    if (!faces.length) {
+    const indicators = document.querySelectorAll('.thinking-indicator');
+    if (!indicators.length) {
       window.clearInterval(classicThinkingTimer);
       classicThinkingTimer = 0;
       thinkingFaceStep = 0;
       return;
     }
     thinkingFaceStep += 1;
-    faces.forEach(face => { face.textContent = classicThinkingFace(thinkingFaceStep); });
+    document.querySelectorAll('.thinking-glyph').forEach(face => { face.textContent = classicThinkingFace(thinkingFaceStep); });
+    document.querySelectorAll('.thinking-phrase').forEach(phrase => { phrase.textContent = t(thinkingPhraseKey(thinkingFaceStep)); });
   }, 3000);
 }
 
@@ -22173,10 +23707,40 @@ function renderThinkingIndicator(element) {
     .join('');
   element.innerHTML = `
     <span class="thinking-indicator" role="status" aria-live="polite" data-i18n-aria-label="ui.hermes.is.thinking.brainstorming.contemplating.reasoning.proces.3e8d81c0" aria-label="${escapeHtml(t('ui.hermes.is.thinking.brainstorming.contemplating.reasoning.proces.3e8d81c0'))}">
-      <span class="thinking-glyph" aria-hidden="true">${escapeHtml(classicThinkingFace(thinkingFaceStep))}</span>
       <span class="thinking-words" aria-hidden="true">${phrases}</span>
+      <span class="thinking-phrase" aria-hidden="true">${escapeHtml(t(thinkingPhraseKey(thinkingFaceStep)))}</span>
     </span>
   `;
+  placeThinkingActivityIcon(element.querySelector('.thinking-indicator'));
+}
+
+function placeThinkingActivityIcon(indicator, kind = 'thinking') {
+  if (!indicator) return;
+  const current = indicator.querySelector(':scope > .activity-icon');
+  const face = indicator.querySelector(':scope > .thinking-glyph');
+  const icon = createActivityIcon(document, { kind, pack: activeActivityPack(document), size: 18 });
+  if (!icon) {
+    current?.remove();
+    if (!face) {
+      const glyph = document.createElement('span');
+      glyph.className = 'thinking-glyph';
+      glyph.setAttribute('aria-hidden', 'true');
+      glyph.textContent = classicThinkingFace(thinkingFaceStep);
+      indicator.prepend(glyph);
+    }
+    return;
+  }
+  face?.remove();
+  if (current && current.dataset.pack === icon.dataset.pack && current.dataset.activity === icon.dataset.activity) return;
+  if (current) current.replaceWith(icon);
+  else indicator.prepend(icon);
+}
+
+function refreshThinkingActivityIcons() {
+  document.querySelectorAll('.thinking-indicator').forEach((indicator) => {
+    placeThinkingActivityIcon(indicator, indicator.querySelector(':scope > .activity-icon')?.dataset.activity || 'thinking');
+  });
+  refreshToolCallActivities(document, t);
 }
 
 // Zero-jitter streaming: the incoming markdown HTML is diffed against the live
@@ -22298,8 +23862,10 @@ function renderMessageContentElement(element, content = '') {
     highlightMentions(element, {
       document, members: groupRuntimeMembers(),
       inkFor: (owner) => roomIdentityForMember(owner)?.ink || '',
+      labelFor: (owner) => groupRuntimeMembers().find((member) => member.name === owner)?.title || '',
     });
   }
+  markVideoCardCopies(element?.closest?.('.message'));
   wrapGeneratedImagesForInspection(element);
   void hydrateSessionMediaInElement(element);
   // Only Hermes' own replies can name a file it just produced; a path the user
@@ -22335,7 +23901,30 @@ function wrapGeneratedImagesForInspection(root) {
 }
 
 function closeGeneratedImageLightbox() {
-  document.querySelector('.generated-image-lightbox')?.remove();
+  const dialog = document.querySelector('.generated-image-lightbox');
+  if (!dialog) return;
+  const opener = dialog.hermesOpener;
+  dialog.remove();
+  if (opener?.isConnected && typeof opener.focus === 'function') opener.focus({ preventScroll: true });
+}
+
+function trapLightboxFocus(dialog, event) {
+  const focusable = [...dialog.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])')]
+    .filter((node) => !node.disabled && !node.hidden);
+  if (!focusable.length) {
+    event.preventDefault();
+    return;
+  }
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  const active = document.activeElement;
+  if (event.shiftKey && (active === first || !dialog.contains(active))) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (active === last || !dialog.contains(active))) {
+    event.preventDefault();
+    first.focus();
+  }
 }
 
 function generatedImageDownloadName(source = '') {
@@ -22344,10 +23933,31 @@ function generatedImageDownloadName(source = '') {
   return `hermes-generated-image.${extension || 'png'}`;
 }
 
-function openGeneratedImageLightbox(image) {
+function attachmentDownloadName(name = '', source = '') {
+  const clean = [...String(name || '')].map((ch) => (ch.charCodeAt(0) < 32 || '\\/:*?"<>|'.includes(ch) ? '-' : ch)).join('').trim();
+  return clean || generatedImageDownloadName(source);
+}
+
+function openSentImage(image) {
+  const pictures = [...(image?.closest?.('.user-message-images')?.querySelectorAll('img') || [image])].filter(Boolean);
+  const gallery = pictures.map((picture) => ({ src: String(picture.currentSrc || picture.src || ''), name: picture.alt || '' }));
+  openImageGallery(gallery, Math.max(0, pictures.indexOf(image)));
+}
+
+function openImageGallery(gallery = [], index = 0) {
+  const entry = gallery[index];
+  if (!entry?.src) return;
+  openGeneratedImageLightbox({ src: entry.src, alt: entry.name }, { gallery, index });
+}
+
+function openGeneratedImageLightbox(image, { gallery = null, index = 0 } = {}) {
   const source = String(image?.currentSrc || image?.src || '').trim();
   if (!source) return;
-  closeGeneratedImageLightbox();
+  const existing = document.querySelector('.generated-image-lightbox');
+  const opener = existing?.hermesOpener || document.activeElement;
+  existing?.remove();
+  const entries = Array.isArray(gallery) && gallery.length ? gallery : null;
+  let current = entries ? Math.min(Math.max(0, index), entries.length - 1) : 0;
   let viewerState = createImageViewerState();
   let panGesture = null;
 
@@ -22356,6 +23966,7 @@ function openGeneratedImageLightbox(image) {
   dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-modal', 'true');
   dialog.setAttribute('aria-label', image.alt || translateUiText('Generated image preview'));
+  dialog.hermesOpener = opener && opener !== document.body ? opener : null;
 
   const frame = document.createElement('div');
   frame.className = 'generated-image-lightbox-frame';
@@ -22371,16 +23982,16 @@ function openGeneratedImageLightbox(image) {
   actions.className = 'generated-image-lightbox-actions';
   const zoomOut = document.createElement('button');
   zoomOut.type = 'button';
-  zoomOut.textContent = '−';
-  zoomOut.setAttribute('aria-label', translateUiText('Zoom out'));
+  zoomOut.className = 'generated-image-lightbox-zoom';
+  setPixelIconButton(zoomOut, { icon: 'minus-bold', label: translateUiText('Zoom out') });
   const zoomLabel = document.createElement('button');
   zoomLabel.type = 'button';
   zoomLabel.textContent = '100%';
   zoomLabel.setAttribute('aria-label', translateUiText('Reset zoom'));
   const zoomIn = document.createElement('button');
   zoomIn.type = 'button';
-  zoomIn.textContent = '+';
-  zoomIn.setAttribute('aria-label', translateUiText('Zoom in'));
+  zoomIn.className = 'generated-image-lightbox-zoom';
+  setPixelIconButton(zoomIn, { icon: 'plus-bold', label: translateUiText('Zoom in') });
   const download = document.createElement('a');
   download.className = 'generated-image-lightbox-download';
   download.href = source;
@@ -22393,6 +24004,44 @@ function openGeneratedImageLightbox(image) {
   close.className = 'generated-image-lightbox-close';
   close.textContent = translateUiText('Close');
   close.addEventListener('click', closeGeneratedImageLightbox);
+  const caption = document.createElement('p');
+  caption.className = 'generated-image-lightbox-caption';
+  const captionName = document.createElement('span');
+  captionName.className = 'generated-image-lightbox-name';
+  const captionCount = document.createElement('span');
+  captionCount.className = 'generated-image-lightbox-count';
+  caption.append(captionName, captionCount);
+  const previous = document.createElement('button');
+  previous.type = 'button';
+  previous.className = 'generated-image-lightbox-step';
+  previous.dataset.step = 'previous';
+  setPixelIconButton(previous, { icon: 'arrow-left', label: t('ui.previous') });
+  const next = document.createElement('button');
+  next.type = 'button';
+  next.className = 'generated-image-lightbox-step';
+  next.dataset.step = 'next';
+  setPixelIconButton(next, { icon: 'arrow-right', label: t('ui.next') });
+  const showEntry = () => {
+    if (!entries) return;
+    const entry = entries[current];
+    preview.src = entry.src;
+    preview.alt = entry.name || translateUiText('Generated image');
+    dialog.setAttribute('aria-label', entry.name || translateUiText('Generated image preview'));
+    captionName.textContent = entry.name || '';
+    captionName.title = entry.name || '';
+    captionCount.textContent = entries.length > 1 ? `${current + 1} / ${entries.length}` : '';
+    download.href = entry.src;
+    download.download = attachmentDownloadName(entry.name, entry.src);
+  };
+  const step = (direction) => {
+    if (!entries || entries.length < 2) return;
+    current = galleryStep(current, entries.length, direction);
+    viewerState = createImageViewerState();
+    showEntry();
+    renderViewer();
+  };
+  previous.addEventListener('click', () => step(-1));
+  next.addEventListener('click', () => step(1));
   const renderViewer = () => {
     preview.style.transform = `translate3d(${viewerState.x}px, ${viewerState.y}px, 0) scale(${viewerState.scale})`;
     zoomLabel.textContent = `${Math.round(viewerState.scale * 100)}%`;
@@ -22427,12 +24076,34 @@ function openGeneratedImageLightbox(image) {
   };
   stage.addEventListener('pointerup', endPan);
   stage.addEventListener('pointercancel', endPan);
+  if (entries && entries.length > 1) actions.append(previous, next);
   actions.append(zoomOut, zoomLabel, zoomIn, download, close);
+  if (entries) frame.append(caption);
   frame.append(stage, actions);
   dialog.append(frame);
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) closeGeneratedImageLightbox();
   });
+  dialog.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      closeGeneratedImageLightbox();
+      return;
+    }
+    if (event.key === 'Tab') {
+      trapLightboxFocus(dialog, event);
+      return;
+    }
+    if (!entries || entries.length < 2 || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+    const rtl = window.getComputedStyle(dialog).direction === 'rtl';
+    event.preventDefault();
+    step((event.key === 'ArrowRight') !== rtl ? 1 : -1);
+  });
+  if (entries) {
+    dialog.classList.add('is-gallery');
+    showEntry();
+  }
   document.body.append(dialog);
   renderViewer();
   close.focus();
@@ -22679,6 +24350,31 @@ function configureImageVhsLayer(layer, variant) {
   layer.style.setProperty('--image-gen-vhs-band-opacity', `${scan.bandOpacity}`);
 }
 
+function generationPlaceholderOverlay({ title = '', meta = '', phases = [] } = {}) {
+  const chrome = document.createElement('div');
+  chrome.className = 'image-gen-chrome';
+  const heading = document.createElement('strong');
+  heading.textContent = title;
+  const label = document.createElement('span');
+  label.textContent = meta;
+  chrome.append(heading, label);
+  const status = document.createElement('div');
+  status.className = 'image-gen-status';
+  const phaseTrack = document.createElement('div');
+  phaseTrack.className = 'image-gen-phase-track';
+  for (const phase of phases) {
+    const phaseLabel = document.createElement('span');
+    phaseLabel.textContent = translateUiText(phase);
+    phaseTrack.appendChild(phaseLabel);
+  }
+  const pulse = document.createElement('span');
+  pulse.className = 'image-gen-pulse';
+  pulse.setAttribute('aria-hidden', 'true');
+  pulse.append(document.createElement('i'), document.createElement('i'), document.createElement('i'));
+  status.append(phaseTrack, pulse);
+  return { chrome, status, meta: label };
+}
+
 function renderImageGenPlaceholder(activity = {}) {
   const root = document.createElement('div');
   const aspectRatio = activity.aspectRatio || 'landscape';
@@ -22714,28 +24410,11 @@ function renderImageGenPlaceholder(activity = {}) {
     registration.appendChild(mark);
   }
 
-  const imageChrome = document.createElement('div');
-  imageChrome.className = 'image-gen-chrome';
-  const title = document.createElement('strong');
-  title.textContent = translateUiText('Hermes image synthesis');
-  const meta = document.createElement('span');
-  meta.textContent = t('image.meta_active', { aspectRatio });
-  imageChrome.append(title, meta);
-
-  const status = document.createElement('div');
-  status.className = 'image-gen-status';
-  const phaseTrack = document.createElement('div');
-  phaseTrack.className = 'image-gen-phase-track';
-  for (const phase of ['LATENT FIELD', 'DENOISING', 'RESOLVING', 'FINALIZING']) {
-    const phaseLabel = document.createElement('span');
-    phaseLabel.textContent = translateUiText(phase);
-    phaseTrack.appendChild(phaseLabel);
-  }
-  const pulse = document.createElement('span');
-  pulse.className = 'image-gen-pulse';
-  pulse.setAttribute('aria-hidden', 'true');
-  pulse.append(document.createElement('i'), document.createElement('i'), document.createElement('i'));
-  status.append(phaseTrack, pulse);
+  const { chrome: imageChrome, status } = generationPlaceholderOverlay({
+    title: translateUiText('Hermes image synthesis'),
+    meta: t('image.meta_active', { aspectRatio }),
+    phases: ['LATENT FIELD', 'DENOISING', 'RESOLVING', 'FINALIZING'],
+  });
 
   root.append(canvas, grid, vhs, registration, imageChrome, status);
   const diffusion = createDiffusionCanvas(canvas, { aspectRatio, seed: visualSeed });
@@ -22746,6 +24425,480 @@ function renderImageGenPlaceholder(activity = {}) {
   return root;
 }
 
+const VIDEO_CARD_LIMIT = 24;
+const VIDEO_AWAITING_GRACE_MS = 30_000;
+const VIDEO_HISTORY_RETRY_MS = 5_000;
+const videoCardsByKey = new Map();
+const VIDEO_CARD_GLYPHS = {
+  'open-tab': 'M12 2h10v2H12zm8 2h2v8h-2zm-2 0h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zM2 4h8v2H2zm0 2h2v14H2zm0 14h20v2H2zm18-6h2v6h-2z',
+  download: 'M11 3h2v14h-2zM7 11h2v2H7zm8 0h2v2h-2zm-6 2h2v2H9zm4 0h2v2h-2zM3 15h2v4H3zm16 0h2v4h-2zM3 19h18v2H3z',
+  play: 'M15 11h-2V9h2zm0 4h-2v-2h2zm-2 2h-2v-2h2zm0-8h-2V7h2zm-2-2H9V5h2zM9 21H7V3h2zm6-8h2v-2h-2zm-6 4h2v2H9z',
+  monitor: 'M4 2h16v2H4zm0 14h16v2H4zM2 4h2v12H2zm18 0h2v12h-2zm-9 14h2v2h-2zm-3 2h8v2H8z',
+  'circle-info': 'M18 22H6V20H18V22ZM6 20H4V18H6V20ZM20 20H18V18H20V20ZM4 18H2V6H4V18ZM22 18H20V6H22V18ZM13 17H11V11H13V17ZM13 9H11V7H13V9ZM6 6H4V4H6V6ZM20 6H18V4H20V6ZM18 4H6V2H18V4Z',
+  'warning-diamond': 'M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z',
+};
+
+function videoCardGlyph(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', '16');
+  svg.setAttribute('height', '16');
+  svg.setAttribute('fill', 'currentColor');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('data-icon', name);
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', VIDEO_CARD_GLYPHS[name] || '');
+  svg.appendChild(path);
+  return svg;
+}
+
+function videoCardButton(action, label, glyph, onClick) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = `video-gen-action video-gen-action-${action}`;
+  button.dataset.videoAction = action;
+  button.setAttribute('aria-label', label);
+  button.title = label;
+  button.appendChild(videoCardGlyph(glyph));
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+function videoElapsedLabel(ms) {
+  const seconds = Math.max(0, Math.floor(ms / 1000));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+function startVideoCardMotion(root) {
+  const canvas = root.querySelector('.image-gen-diffusion-canvas');
+  if (!root._diffusion && canvas) root._diffusion = createDiffusionCanvas(canvas, { aspectRatio: root.dataset.shape || 'landscape', seed: root.dataset.visualSeed || '' });
+  root._diffusion?.start();
+  clearInterval(root._clock);
+  const elapsed = root.querySelector('.video-gen-elapsed');
+  const startedAt = Number(root.dataset.startedAt) || Date.now();
+  const tick = () => { if (elapsed) elapsed.textContent = videoElapsedLabel(Date.now() - startedAt); };
+  tick();
+  root._clock = setInterval(() => {
+    if (!root.isConnected) {
+      stopVideoCardMotion(root);
+      return;
+    }
+    tick();
+  }, 1000);
+}
+
+function stopVideoCardMotion(root) {
+  root._diffusion?.stop();
+  root._diffusion = null;
+  clearInterval(root._clock);
+  root._clock = 0;
+}
+
+function paintRunningVideoCard(root, activity = {}) {
+  const shape = videoAspectClass(activity.aspectRatio);
+  const visualSeed = imageVisualSeed(activity);
+  const variant = diffusionVariantForSeed(visualSeed);
+  root.className = `video-gen-card video-gen-placeholder video-gen-placeholder-${shape}`;
+  root.dataset.videoState = 'running';
+  root.dataset.shape = shape;
+  root.dataset.aspectRatio = String(activity.aspectRatio || '').trim();
+  root.dataset.visualSeed = String(visualSeed);
+  root.setAttribute('role', 'status');
+  root.setAttribute('aria-live', 'polite');
+  root.setAttribute('aria-label', translateUiText('Hermes is generating a video'));
+  const canvas = document.createElement('canvas');
+  canvas.className = 'image-gen-diffusion-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  const vhs = document.createElement('div');
+  vhs.className = 'image-gen-vhs';
+  vhs.setAttribute('aria-hidden', 'true');
+  configureImageVhsLayer(vhs, variant);
+  const strip = document.createElement('div');
+  strip.className = 'video-gen-strip';
+  strip.setAttribute('aria-hidden', 'true');
+  const { chrome, status, meta } = generationPlaceholderOverlay({
+    title: translateUiText('Hermes video synthesis'),
+    meta: t('image.meta_active', { aspectRatio: activity.aspectRatio || shape }),
+    phases: ['STORYBOARD', 'MOTION', 'FRAMES', 'ENCODING'],
+  });
+  meta.className = 'video-gen-meta';
+  const elapsed = document.createElement('span');
+  elapsed.className = 'video-gen-elapsed';
+  elapsed.setAttribute('aria-hidden', 'true');
+  status.insertBefore(elapsed, status.lastChild);
+  root.replaceChildren(canvas, vhs, strip, chrome, status);
+  root._diffusion = createDiffusionCanvas(canvas, { aspectRatio: shape, seed: visualSeed });
+  return root;
+}
+
+function renderVideoGenPlaceholder(activity = {}) {
+  const root = document.createElement('div');
+  root.dataset.toolName = activity.rawName || 'video_generate';
+  root.dataset.toolStatus = activity.status || 'progress';
+  root.dataset.startedAt = String(Date.now());
+  paintRunningVideoCard(root, activity);
+  root._start = () => startVideoCardMotion(root);
+  root._dispose = () => stopVideoCardMotion(root);
+  return root;
+}
+
+function videoGenerationPlaceholders(node) {
+  return [...(node?.querySelectorAll?.('.message-tool-activity .video-gen-placeholder') || [])];
+}
+
+function videoGenerationCards(node) {
+  return [...(node?.querySelectorAll?.('.message-tool-activity .video-gen-card') || [])];
+}
+
+function dropRunningVideoPlaceholders(node, { keepAwaiting = true } = {}) {
+  for (const placeholder of videoGenerationPlaceholders(node)) {
+    if (keepAwaiting && placeholder.dataset.videoState === 'awaiting') continue;
+    placeholder._dispose?.();
+    placeholder.remove();
+  }
+  syncVideoCardMarker(node);
+}
+
+function syncVideoCardMarker(node) {
+  if (!node?.dataset) return;
+  if (videoGenerationCards(node).some((card) => card.dataset.videoState === 'ready')) node.dataset.videoCard = 'ready';
+  else delete node.dataset.videoCard;
+  markVideoCardCopies(node);
+}
+
+const VIDEO_CARD_COPY_SELECTOR = '[data-session-media="video"][data-media-path], video.session-media-player[data-media-path], .artifact-card[data-artifact-path]';
+
+function readyVideoCardSources(scope) {
+  return videoGenerationCards(scope)
+    .filter((card) => card.dataset.videoState === 'ready' && card.dataset.videoSource)
+    .map((card) => card.dataset.videoSource);
+}
+
+function videoSourceListed(sources, source) {
+  return sources.some((shown) => sameVideoSource(shown, source));
+}
+
+function videoCardPlaysSource(element, source) {
+  const scope = element?.closest?.('.message');
+  return Boolean(scope) && videoSourceListed(readyVideoCardSources(scope), source);
+}
+
+function markVideoCardCopies(root) {
+  if (!root?.querySelectorAll) return;
+  const scopes = root.matches?.('.message') ? [root] : [...root.querySelectorAll('.message')];
+  for (const scope of scopes) {
+    const content = scope.querySelector('.message-content');
+    if (!content) continue;
+    const sources = readyVideoCardSources(scope);
+    const items = sources.length ? content.querySelectorAll(VIDEO_CARD_COPY_SELECTOR) : content.querySelectorAll('[data-video-card-copy]');
+    for (const item of items) {
+      const path = item.getAttribute('data-media-path') || item.getAttribute('data-artifact-path') || '';
+      if (videoSourceListed(sources, path)) item.setAttribute('data-video-card-copy', '');
+      else item.removeAttribute('data-video-card-copy');
+    }
+  }
+}
+
+function rememberVideoCard(key, card) {
+  if (!key) return;
+  videoCardsByKey.delete(key);
+  videoCardsByKey.set(key, card);
+  for (const [oldKey, oldCard] of videoCardsByKey) {
+    if (videoCardsByKey.size <= VIDEO_CARD_LIMIT) break;
+    if (oldCard.isConnected) continue;
+    videoCardsByKey.delete(oldKey);
+    releaseVideoCardSource(oldCard);
+  }
+}
+
+function releaseVideoCardSource(card) {
+  const url = card?._videoUrl || '';
+  card._videoUrl = '';
+  if (!url) return;
+  if (card._videoUrlKind === 'remote') {
+    try { URL.revokeObjectURL(url); }
+    catch { return; }
+  } else {
+    releaseDashboardStreamBlob(url);
+  }
+}
+
+function openGeneratedVideo(outcome) {
+  const action = outcome.remote
+    ? openArtifactUrlInTab(outcome.video)
+    : openArtifactCardInBrowser(artifactActionPlan(outcome.video, { readable: true }));
+  void Promise.resolve(action).catch((error) => setStatus('warn', translateUiText('Generated video'), String(error?.message || error)));
+}
+
+async function saveRemoteVideo(outcome, card) {
+  const url = card?._videoUrl || outcome.video;
+  const downloadId = await browserApi.downloads.download({ url, filename: videoFileName(outcome.video), saveAs: true });
+  if (!Number.isInteger(downloadId)) throw new Error('The browser did not start the download.');
+}
+
+function openGeneratedVideoOnComputer(outcome) {
+  void Promise.resolve(openArtifactCardOnComputer(artifactActionPlan(outcome.video, { readable: true })))
+    .catch((error) => setStatus('warn', translateUiText('Generated video'), String(error?.message || error)));
+}
+
+function saveGeneratedVideo(outcome, card) {
+  const action = outcome.remote
+    ? saveRemoteVideo(outcome, card)
+    : saveArtifactCardFile(artifactActionPlan(outcome.video, { readable: true }));
+  void Promise.resolve(action).catch((error) => setStatus('warn', translateUiText('Generated video'), String(error?.message || error)));
+}
+
+async function loadGeneratedVideoSource(outcome) {
+  if (outcome.remote) {
+    const url = await fetchRemoteVideoObjectUrl(outcome.video);
+    return { url, kind: 'remote' };
+  }
+  const { baseUrl, token } = artifactDashboardContext.baseUrl
+    ? artifactDashboardContext
+    : await resolveArtifactDashboardContext();
+  const url = baseUrl ? await fetchDashboardFileStreamObjectUrl({ baseUrl, filePath: artifactActionPlan(outcome.video).source || outcome.video, token }) : '';
+  return { url, kind: 'local' };
+}
+
+function showVideoCardFallback(card, outcome) {
+  card.dataset.playback = 'external';
+  const frame = card.querySelector('.video-gen-frame');
+  if (!frame) return;
+  const play = videoCardButton('play', translateUiText('Open in new tab'), 'play', () => openGeneratedVideo(outcome));
+  play.classList.add('video-gen-play');
+  const note = document.createElement('p');
+  note.className = 'video-gen-note';
+  note.textContent = translateUiText('This video cannot play here. Open it in a new tab to watch it.');
+  frame.replaceChildren(play, note);
+}
+
+async function attachVideoCardSource(card, outcome) {
+  const player = card.querySelector('video.video-gen-player');
+  if (!player) return;
+  const loading = (card._videoLoading = loadGeneratedVideoSource(outcome).catch(() => ({ url: '', kind: '' })));
+  const { url, kind } = await loading;
+  if (card._videoLoading !== loading || card.dataset.videoSource !== outcome.video) {
+    if (url && kind === 'remote') URL.revokeObjectURL(url);
+    else if (url) releaseDashboardStreamBlob(url);
+    return;
+  }
+  card._videoLoading = null;
+  if (!url) {
+    showVideoCardFallback(card, outcome);
+    return;
+  }
+  card._videoUrl = url;
+  card._videoUrlKind = kind;
+  if (kind === 'local') attachDashboardStreamBlob(url, player);
+  player.addEventListener('error', () => {
+    if (player.src !== url) return;
+    releaseVideoCardSource(card);
+    showVideoCardFallback(card, outcome);
+  }, { once: true });
+  player.src = url;
+  card.dataset.playback = 'ready';
+}
+
+function paintFinishedVideoCard(card, outcome) {
+  stopVideoCardMotion(card);
+  releaseVideoCardSource(card);
+  const shape = videoAspectClass(outcome.aspectRatio || card.dataset.aspectRatio);
+  card.className = `video-gen-card video-gen-card-ready video-gen-card-${shape}`;
+  card.dataset.videoState = 'ready';
+  card.dataset.shape = shape;
+  card.dataset.videoSource = outcome.video;
+  card.dataset.playback = 'loading';
+  card.removeAttribute('aria-live');
+  card.setAttribute('role', 'group');
+  card.setAttribute('aria-label', translateUiText('Generated video'));
+  const frame = document.createElement('div');
+  frame.className = 'video-gen-frame';
+  const player = document.createElement('video');
+  player.className = 'video-gen-player';
+  player.controls = true;
+  player.preload = 'metadata';
+  player.playsInline = true;
+  player.setAttribute('playsinline', '');
+  frame.appendChild(player);
+  const bar = document.createElement('div');
+  bar.className = 'video-gen-bar';
+  const copy = document.createElement('div');
+  copy.className = 'video-gen-copy';
+  const name = document.createElement('strong');
+  name.className = 'video-gen-name';
+  name.textContent = videoFileName(outcome.video);
+  name.title = outcome.video;
+  const source = document.createElement('small');
+  source.className = 'video-gen-source';
+  source.textContent = [outcome.remote ? outcome.host : translateUiText('On this computer'), outcome.aspectRatio, outcome.duration ? `${outcome.duration}s` : '']
+    .filter(Boolean).join(' · ');
+  copy.append(name, source);
+  const actions = document.createElement('div');
+  actions.className = 'video-gen-actions';
+  actions.append(videoCardButton('open-tab', translateUiText('Open in new tab'), 'open-tab', () => openGeneratedVideo(outcome)));
+  if (!outcome.remote) actions.append(videoCardButton('open-on-computer', translateUiText('Open on computer'), 'monitor', () => openGeneratedVideoOnComputer(outcome)));
+  actions.append(videoCardButton('save', translateUiText('Save video'), 'download', () => saveGeneratedVideo(outcome, card)));
+  bar.append(copy, actions);
+  card.replaceChildren(frame, bar);
+  void attachVideoCardSource(card, outcome);
+  return card;
+}
+
+function paintFailedVideoCard(card, outcome, { unknown = false } = {}) {
+  stopVideoCardMotion(card);
+  const shape = card.dataset.shape || 'landscape';
+  const heading = translateUiText(unknown ? 'No video came back' : 'Video generation failed');
+  card.className = `video-gen-card video-gen-card-failed${unknown ? ' video-gen-card-unknown' : ''} video-gen-card-${shape}`;
+  card.dataset.videoState = unknown ? 'unknown' : 'failed';
+  card.dataset.videoError = outcome.error || '';
+  card.setAttribute('role', 'status');
+  card.setAttribute('aria-live', 'polite');
+  card.setAttribute('aria-label', heading);
+  const icon = document.createElement('span');
+  icon.className = 'video-gen-failed-icon';
+  icon.appendChild(videoCardGlyph(unknown ? 'circle-info' : 'warning-diamond'));
+  const copy = document.createElement('div');
+  copy.className = 'video-gen-copy';
+  const title = document.createElement('strong');
+  title.className = 'video-gen-name';
+  title.textContent = heading;
+  const detail = document.createElement('small');
+  detail.className = 'video-gen-error';
+  detail.textContent = outcome.error || translateUiText(unknown ? 'The turn ended before Hermes sent this video.' : 'Hermes could not make this video.');
+  copy.append(title, detail);
+  card.replaceChildren(icon, copy);
+  return card;
+}
+
+function videoActivitySlot(node) {
+  let slot = node.querySelector('.message-tool-activity');
+  if (!slot) {
+    slot = document.createElement('div');
+    slot.className = 'message-tool-activity';
+    const content = node.querySelector('.message-content');
+    if (content?.nextSibling) node.insertBefore(slot, content.nextSibling);
+    else node.appendChild(slot);
+  }
+  return slot;
+}
+
+function findVideoCard(node, key, outcome) {
+  const cards = videoGenerationCards(node);
+  if (key) {
+    const own = cards.find((card) => card.dataset.activityKey === key);
+    if (own) return own;
+    const kept = videoCardsByKey.get(key);
+    if (kept) {
+      videoActivitySlot(node).appendChild(kept);
+      return kept;
+    }
+  }
+  if (outcome.state === 'ready') {
+    const shown = cards.find((card) => card.dataset.videoSource === outcome.video);
+    if (shown) return shown;
+  }
+  if (!key) return cards.filter((card) => card.dataset.videoState === 'running' || card.dataset.videoState === 'awaiting').at(-1) || null;
+  return null;
+}
+
+function reshapeVideoPlaceholder(placeholder, activity) {
+  const aspect = String(activity.aspectRatio || '').trim();
+  if (!aspect || aspect === placeholder.dataset.aspectRatio) return placeholder;
+  if (videoAspectClass(aspect) !== placeholder.dataset.shape) {
+    const running = Boolean(placeholder._clock);
+    stopVideoCardMotion(placeholder);
+    paintRunningVideoCard(placeholder, activity);
+    if (running || placeholder.isConnected) placeholder._start?.();
+    return placeholder;
+  }
+  placeholder.dataset.aspectRatio = aspect;
+  const meta = placeholder.querySelector('.video-gen-meta');
+  if (meta) meta.textContent = t('image.meta_active', { aspectRatio: aspect });
+  return placeholder;
+}
+
+function setVideoGenerationActivity(node, activity) {
+  const key = String(activity.activityId || '').trim();
+  const outcome = videoGenerationOutcome(activity);
+  let card = findVideoCard(node, key, outcome);
+  const state = card?.dataset.videoState || '';
+  if (card && (state === 'ready' || ((state === 'failed' || state === 'unknown') && outcome.state !== 'ready'))) {
+    if (outcome.state === 'ready' && card.dataset.videoSource !== outcome.video) paintFinishedVideoCard(card, outcome);
+    if (state === 'failed' && outcome.error && card.dataset.videoError !== outcome.error) paintFailedVideoCard(card, outcome);
+    if (state === 'unknown' && outcome.state === 'failed') paintFailedVideoCard(card, outcome);
+    syncVideoCardMarker(node);
+    return card;
+  }
+  if (!card) {
+    if (outcome.state !== 'ready' && outcome.state !== 'failed' && outcome.state !== 'running') return null;
+    card = renderVideoGenPlaceholder(activity);
+    card.dataset.activityKey = key;
+    videoActivitySlot(node).appendChild(card);
+    if (outcome.state === 'running') card._start?.();
+  }
+  rememberVideoCard(key || outcome.video || '', card);
+  card.dataset.toolStatus = activity.status || 'progress';
+  if (outcome.state === 'running' || outcome.state === 'awaiting') {
+    reshapeVideoPlaceholder(card, activity);
+    card.dataset.videoState = outcome.state;
+    if (!card._clock) card._start?.();
+  } else if (outcome.state === 'ready') {
+    paintFinishedVideoCard(card, outcome);
+  } else {
+    paintFailedVideoCard(card, outcome);
+  }
+  syncVideoCardMarker(node);
+  scrollMessageStreamToBottom();
+  return card;
+}
+
+function hasAwaitingVideoCards(node) {
+  return videoGenerationCards(node).some((card) => card.dataset.videoState === 'awaiting');
+}
+
+function settleAwaitingVideoCards(node, text = '') {
+  const cards = videoGenerationCards(node);
+  const waiting = cards.filter((card) => card.dataset.videoState === 'awaiting');
+  if (waiting.length !== 1) return;
+  const shown = cards.filter((card) => card.dataset.videoState === 'ready').map((card) => card.dataset.videoSource || '');
+  const references = videoReferencesInText(text).filter((reference) => !videoSourceListed(shown, reference));
+  if (references.length !== 1) return;
+  const [card] = waiting;
+  setVideoGenerationActivity(node, {
+    rawName: card.dataset.toolName,
+    activityId: card.dataset.activityKey,
+    status: 'completed',
+    result: { success: true, video: references[0], aspect_ratio: card.dataset.aspectRatio || '' },
+  });
+}
+
+function fillVideoCardsFromTurnRows(node, rows = []) {
+  const turnStart = rows.findLastIndex((row) => row?.role === 'user');
+  const turnRows = turnStart >= 0 ? rows.slice(turnStart) : rows;
+  const stored = [...finishedVideosByReply(turnRows).values()].flat();
+  const keys = new Set(videoGenerationCards(node).map((card) => card.dataset.activityKey).filter(Boolean));
+  const claimed = new Set(stored.map((video) => video.activityId).filter((id) => keys.has(id)));
+  const spare = videoGenerationCards(node).filter((card) => card.dataset.videoState === 'awaiting' && !claimed.has(card.dataset.activityKey));
+  for (const video of stored) {
+    const own = keys.has(video.activityId);
+    const stand = own || !spare.length ? video : { ...video, activityId: spare.shift().dataset.activityKey };
+    setVideoGenerationActivity(node, stand);
+  }
+  return turnRows;
+}
+
+function expireAwaitingVideoCards(node) {
+  for (const card of videoGenerationCards(node)) {
+    if (card.dataset.videoState === 'awaiting') paintFailedVideoCard(card, { error: '' }, { unknown: true });
+  }
+  syncVideoCardMarker(node);
+}
+
+function expireAwaitingVideoCardsLater(node, delay = VIDEO_AWAITING_GRACE_MS) {
+  if (!hasAwaitingVideoCards(node)) return;
+  setTimeout(() => expireAwaitingVideoCards(node), delay);
+}
+
 function renderToolActivity(activity = {}) {
   if (!activity.history && /image_generate/i.test(activity.rawName || '')) return renderImageGenPlaceholder(activity);
   const category = activity.category || 'meta';
@@ -22753,7 +24906,7 @@ function renderToolActivity(activity = {}) {
   root.className = `tool-activity tool-kind-${category}`;
   root.setAttribute('role', 'status');
   root.setAttribute('aria-live', 'polite');
-  root.setAttribute('aria-label', `${activity.label || 'Using tool'}${activity.rawName ? `: ${activity.rawName}` : ''}`);
+  root.setAttribute('aria-label', `${activity.label || t('panel.tool_using')}${activity.rawName ? `: ${activity.rawName}` : ''}`);
 
   const head = document.createElement('div');
   head.className = 'tool-activity-head';
@@ -22764,11 +24917,11 @@ function renderToolActivity(activity = {}) {
 
   const label = document.createElement('span');
   label.className = 'tool-activity-label';
-  label.textContent = activity.label || 'Using tool';
+  label.textContent = activity.label || t('panel.tool_using');
 
   const name = document.createElement('span');
   name.className = 'tool-activity-name';
-  name.textContent = activity.rawName || 'Hermes tool';
+  name.textContent = activity.rawName || t('panel.tool_hermes');
 
   head.append(glyph, label, name);
   root.appendChild(head);
@@ -22791,7 +24944,12 @@ function renderToolActivity(activity = {}) {
 function setToolActivity(node, activity = null, { settle = false } = {}) {
   if (!node) return;
   if (!activity) {
+    dropRunningVideoPlaceholders(node, { keepAwaiting: !settle });
     dropUnrevealedImagePlaceholders(node, { settle });
+    return;
+  }
+  if (!activity.history && isVideoGenerationTool(activity.rawName)) {
+    setVideoGenerationActivity(node, activity);
     return;
   }
   // Ordinary tool calls never belong in the bubble; only image generations do.
@@ -22991,8 +25149,6 @@ function bindJumpToLatest() {
   scheduleJumpToLatestUpdate();
 }
 
-// Assistant bubble header: inside an engaged Bot Mode chat the label is the
-// real agent identity (ROXAS / NAMINÉ / RIKU); everywhere else it stays Hermes.
 function assistantMessageRoleLabel() {
   if (!document.body.classList.contains('bot-mode-engaged')) return 'Hermes';
   const selectedProfile = settings.botModeSelectedProfile || settings.activeProfile || '';
@@ -23029,6 +25185,94 @@ function applySoloBotIdentity(node, record) {
   header.append(avatar, name);
 }
 
+function agentFaceNow() {
+  const profileName = String(settings.botModeSelectedProfile && isBotModeEngaged() ? settings.botModeSelectedProfile : settings.activeProfile || 'default');
+  const row = botModeRoster.find((entry) => entry.profileName === profileName) || null;
+  return { profileName, row, name: row ? botProfileDisplayName(row) : profileName };
+}
+
+function replyAgentIdentityNow() {
+  const face = agentFaceNow();
+  const row = face.row?.type !== 'group' ? face.row : null;
+  return replyAgentIdentity({ profileName: face.profileName, row, displayName: row ? botProfileDisplayName(row) : '', face });
+}
+
+function replyModelId(record) {
+  return resolveReplyModel(record, { sessionModel: activeSessionRuntime?.model, selectedModel: currentModelRequestId() });
+}
+
+function replyHeadTime(record) {
+  const ms = turnDurationByRecord.get(record);
+  return Number.isFinite(ms) ? { ms, live: false } : { ms: null };
+}
+
+function applyReplyAgentIdentity(node, record, identity = replyAgentIdentityNow(), { meta = true, streaming = false } = {}) {
+  if (record?.role !== 'assistant') return;
+  const header = node?.querySelector?.('.message-role');
+  if (!header || header.querySelector('.room-avatar')) return;
+  renderReplyAgentHeader(header, {
+    document,
+    identity,
+    translate: t,
+    ...(meta ? { model: replyModelId(record) } : {}),
+    ...(meta && !streaming ? { time: replyHeadTime(record) } : {}),
+    classicText: assistantMessageRoleLabel(),
+    renderAvatar: (container, who) => {
+      const profileName = who.avatarProfile || who.profileName;
+      const row = botModeRoster.find((entry) => entry.profileName === profileName) || null;
+      appendBotModeAvatar(container, who.avatarName || who.name, profileName, row?.avatar || null);
+      if (row?.hasAvatar && !remoteAvatarImageOf(row?.avatar)) void hydrateBotModeRemoteAvatar(row, container);
+    },
+  });
+}
+
+function refreshReplyAgentHeaders() {
+  if (!els.messages) return;
+  const identity = replyAgentIdentityNow();
+  for (const header of els.messages.querySelectorAll('.message.assistant > .message-role')) {
+    if (!header.querySelector('.reply-agent-avatar')) continue;
+    applyReplyAgentIdentity(header.parentElement, { role: 'assistant' }, identity, { meta: false });
+  }
+}
+
+function canBranchReply(record) {
+  return canBranchFromReply({
+    record,
+    messages,
+    sessionId: settings.sessionId,
+    forkAdvertised: gatewayCapabilities.sessionFork === true,
+    busy: sending,
+    room: Boolean(activeGroupProjection),
+    botChat: isBotModeEngaged(),
+    restSession: !isRemoteWsMode() && !isNamedHermesProfile() && activeConversationTransport !== 'dashboard-ws',
+  });
+}
+
+async function branchFromReply(record) {
+  if (!canBranchReply(record)) return false;
+  const sessionId = String(settings.sessionId || '').trim();
+  setStatus('info', t('reply.branching'), '', { translateTitle: false });
+  const result = await branchChatFromReply({
+    sessionId,
+    encodeId: encodeSessionId,
+    makeCopyId: makeBrowserSessionId,
+    fetchJson: async (path, init) => {
+      const response = await apiFetch(path, init);
+      return { ok: response.ok, status: response.status, payload: await readJsonResponse(response).catch(() => null) };
+    },
+    openCopy: (copy) => {
+      const [opened] = normalizeHermesSessions({ data: [{ ...copy, profile: copy.profile || safeActiveProfile() }] });
+      return opened ? openHermesSession({ ...opened, transport: 'rest' }) : false;
+    },
+  });
+  if (!result.ok) {
+    setStatus('error', t('reply.branch_failed'), '', { translateTitle: false });
+    return false;
+  }
+  setStatus('ok', t('reply.branched'), '', { translateTitle: false });
+  return true;
+}
+
 function messageThreadUi() {
   panelMessageThread ||= createMessageThreadUi({
     root: els.messages, document, window, locale: getLocale, translate: translateUiText,
@@ -23039,6 +25283,10 @@ function messageThreadUi() {
     onReadAloud: (record, node) => { void toggleReadAloud(record, node); },
     replyLabelFor: (record) => roomReplyLabel(record),
     durationLabelFor: (record) => turnDurationLabel(turnDurationByRecord.get(record)),
+    look: () => currentPanelStyle,
+    liveTimerFor: (record, attachedAt) => turnDurationLabel(Math.max(0, Date.now() - (liveTurnStartedAtByRecord.get(record) ?? attachedAt))),
+    canBranch: (record) => canBranchReply(record),
+    onBranch: (record) => { void branchFromReply(record); },
     onReply: (record) => replyToRoomMember(record),
     canRewind: (record) => canRewindMessage(record),
     onEdit: (row, record) => beginEditMessage(row, record),
@@ -23490,14 +25738,18 @@ function addMessage(role, content, {
     ? t('ui.steered.label')
     : (roleLabel || (role === 'assistant' ? assistantMessageRoleLabel() : role));
   renderMessageContentElement(node.querySelector('.message-content'), messageDisplayText(role, content || ''));
-  if (contextReceipt && contextReceipt?.items?.length) appendContextReceipt(node, contextReceipt);
+  if (contextReceipt && contextReceipt?.items?.length) {
+    node.hermesContextReceipt = contextReceipt;
+    if (contextReceiptShown(settings)) appendContextReceipt(node, contextReceipt);
+  }
   if (role === 'user') {
     appendUserImageAttachments(node.querySelector('.message-content'), attachments, {
-      onOpen: (image) => openGeneratedImageLightbox(image),
+      onOpen: (image) => openSentImage(image),
+      openLabel: (name) => t('panel.open_image', { name }),
     });
     appendUserFileAttachments(node.querySelector('.message-content'), attachments, {
       translate: t,
-      onOpen: (item) => { void openUserFileAttachment(item, { translate: t }).catch(() => setStatus('warn', t('ui.file'), t('attachments.file_unavailable'))); },
+      onOpen: (item) => { void openUserFilePreview(item).catch(() => setStatus('warn', t('ui.file'), t('attachments.file_unavailable'))); },
       onDownload: (item) => { void downloadUserFileAttachment(item).catch(() => setStatus('warn', t('ui.file'), t('attachments.file_unavailable'))); },
     });
   }
@@ -23510,6 +25762,7 @@ function addMessage(role, content, {
   if (Array.isArray(attachments) && attachments.length) record.attachments = attachments;
   applyRoomMessageIdentity(node, record);
   applySoloBotIdentity(node, record);
+  if (!steered && (!roleLabel || roleLabel === assistantMessageRoleLabel())) applyReplyAgentIdentity(node, record, replyAgentIdentityNow(), { streaming });
   messageThreadUi().attach({
     row, node, record, room: Boolean(activeGroupProjection), streaming,
     entering,
@@ -23540,13 +25793,13 @@ function appendContextReceipt(messageNode, receipt = { title: 'What Hermes saw',
   const details = document.createElement('details');
   details.className = 'context-receipt';
   const summary = document.createElement('summary');
-  summary.textContent = receipt.title || 'What Hermes saw';
+  summary.textContent = translateUiText(receipt.title || 'What Hermes saw');
   const list = document.createElement('dl');
   for (const item of receipt.items) {
     const term = document.createElement('dt');
-    term.textContent = item.label;
+    term.textContent = translateUiText(item.label);
     const value = document.createElement('dd');
-    value.textContent = item.value;
+    value.textContent = translateUiText(item.value);
     list.append(term, value);
   }
   details.append(summary, list);
@@ -23559,9 +25812,34 @@ function setMessageContent(node, content) {
   scrollMessageStreamToBottom();
 }
 
-function createStreamingMessageUpdater(node, record = {role:'assistant',content:''}, { startedAt = Date.now() } = {}) {
+let liveReplyModelTarget = null;
+
+function replyHeaderOf(node) {
+  const header = node?.querySelector?.(':scope > .message-role');
+  return header?.querySelector(':scope > .reply-agent-avatar') ? header : null;
+}
+
+function noteLiveReplyModel(model = '') {
+  const reported = String(model || '').trim();
+  if (reported && typeof liveReplyModelTarget === 'function') liveReplyModelTarget(reported);
+}
+
+function createStreamingMessageUpdater(node, record = {role:'assistant',content:''}, { startedAt = Date.now(), liveHead = true } = {}) {
   node.hermesStreamRecord = record;
   node.hermesStreaming = true;
+  const petTurn = liveHead ? startPetTurn() : null;
+  let headClock = null;
+  if (liveHead && replyHeaderOf(node)) {
+    if (record && typeof record === 'object' && !record.model) record.model = String(currentModelRequestId() || '').trim();
+    setReplyHeadModel(replyHeaderOf(node), replyModelId(record));
+    headClock = startReplyHeadClock(replyHeaderOf(node), { startedAt, translate: t });
+    liveReplyModelTarget = (model) => {
+      if (record && typeof record === 'object') record.model = model;
+      const header = replyHeaderOf(node);
+      if (header) setReplyHeadModel(header, model);
+    };
+  }
+  if (record && typeof record === 'object') liveTurnStartedAtByRecord.set(record, startedAt);
   if (record?.role === 'assistant' || node?.classList?.contains?.('assistant')) {
     const streamStyle = resolveMessageResponseStyle(
       { content: record?.content, responseStyle: record?.responseStyle || node?.dataset?.responseStyle },
@@ -23597,8 +25875,10 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
     pending = content || '';
     activity = null;
     running = false;
+    petTurn?.end('waving');
     stopClock();
     turnDurationByRecord.set(record, elapsed());
+    headClock?.finish(elapsed());
     renderCalls();
     paintReasoning();
     if (frame) {
@@ -23610,11 +25890,13 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
     // reply takes over.
     if (node.classList.contains('image-cards-pending')) setMessageContent(node, pending);
     await settleTurnImages(node, { content: pending, imageSources });
+    settleAwaitingVideoCards(node, pending);
     // Drops the generations that never produced a picture; revealed pictures stay.
     setToolActivity(node, null);
     node.classList.remove('image-cards-pending');
     node.hermesStreaming = false;
     setMessageContent(node, pending);
+    expireAwaitingVideoCardsLater(node);
     const row = node.closest('.message-row');
     panelMessageThread?.setStreaming(row, false);
     setRailCopyEnabled(row?.querySelector('.message-rail'), true);
@@ -23625,6 +25907,7 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
   };
   const updateText = (content = '') => {
     pending = content || '';
+    if (pending) petTurn?.writing();
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
@@ -23648,10 +25931,10 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
     if ((!running || !hasProse) && thinking) thinking.remove();
     row.hidden = false;
     if (!toolHost) {
-      toolHost = createToolCallGroup({ document, calls, running, translate: translateUiText, formatCountLabel: t });
+      toolHost = createToolCallGroup({ document, calls, running, translate: translateUiText, formatCountLabel: t, formatDuration: turnDurationLabel });
       toolHost.classList.add('live-tool-work');
     }
-    const reattaching = toolHost.nextElementSibling !== row;
+    const reattaching = !toolGroupPlaced(toolHost, row, node);
     if (reattaching) {
       // Reuse the SAME native disclosure after a history rebuild: its open
       // state, individual entries and scroll position survive unchanged.
@@ -23673,14 +25956,15 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
         }
         previous = previous.previousElementSibling;
       }
-      row.before(toolHost);
+      placeTurnToolGroup(toolHost, row, node);
     }
-    updateToolCallGroup(toolHost, { calls, running, translate: translateUiText, formatCountLabel: t });
+    updateToolCallGroup(toolHost, { calls, running, translate: translateUiText, formatCountLabel: t, formatDuration: turnDurationLabel });
     setToolCallGroupTime(toolHost, turnDurationLabel(running ? elapsed() : turnDurationByRecord.get(record) ?? elapsed()));
     if (running && !clock) {
       clock = setInterval(() => {
         if (!running || !toolHost?.isConnected) return;
         setToolCallGroupTime(toolHost, turnDurationLabel(elapsed()));
+        refreshToolCallDurations(toolHost, calls, { running, formatDuration: turnDurationLabel });
       }, 1000);
     }
     if (reattaching) toolHost.querySelector('.tool-call-list').scrollTop = toolScrollTop;
@@ -23698,22 +25982,23 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
       return;
     }
     reasoning = next;
+    petTurn?.reasoning();
     if (!reasoningFrame) reasoningFrame = requestAnimationFrame(paintReasoning);
   }
   function rememberImageActivity(tool) {
     const key = String(tool?.activityId || '').trim();
     if (!key) return;
-    imageActivities.set(key, { ...(imageActivities.get(key) || {}), ...tool });
+    const previous = imageActivities.get(key) || {};
+    imageActivities.set(key, { ...previous, ...tool, aspectRatio: tool.aspectRatio || previous.aspectRatio });
   }
   function updateTool(tool = null) {
     activity = tool;
+    petTurn?.tool(tool);
     // A new tool starts a new paragraph of reasoning.
     if (tool && !/^(completed|failed|done|error)$/i.test(String(tool.status || ''))) reasoning = reduceTurnReasoning(reasoning, { kind: 'boundary' });
     if (tool) calls = mergeToolCallActivity(calls, tool);
     renderCalls();
-    // Only a generated picture keeps a place in the bubble. Ordinary tool calls belong in the
-    // disclosure outside it and must not disturb the pictures already waiting there.
-    if (/image_generate/i.test(tool?.rawName || '')) {
+    if (/image_generate/i.test(tool?.rawName || '') || isVideoGenerationTool(tool?.rawName)) {
       rememberImageActivity(tool);
       setToolActivity(node, tool);
     }
@@ -23727,6 +26012,11 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
     node = nextNode;
     node.hermesStreamRecord = record;
     if (record?.responseStyle && node?.dataset) node.dataset.responseStyle = record.responseStyle;
+    if (headClock && replyHeaderOf(node)) {
+      setReplyHeadModel(replyHeaderOf(node), replyModelId(record));
+      if (running) headClock.rebind(replyHeaderOf(node));
+      else headClock.finish(turnDurationByRecord.get(record) ?? elapsed());
+    }
     paintStream();
     renderCalls();
     paintReasoning();
@@ -23738,7 +26028,9 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
     // tool-activity slot so the placeholder cannot keep animating after the turn.
     activity = null;
     running = false;
+    petTurn?.end();
     stopClock();
+    headClock?.finish(elapsed());
     renderCalls();
     paintReasoning();
     // A paint still waiting for its frame would be lost when the frame is
@@ -23752,6 +26044,8 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
     // A picture that already revealed stays, drawn finished, with its animation stopped.
     setToolActivity(node, null, { settle: true });
     node.classList.remove('image-cards-pending');
+    const row = node.closest('.message-row');
+    if (row) panelMessageThread?.setStreaming(row, false);
   }
   return {
     get node() { return node; },
@@ -23764,80 +26058,89 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
     get reasoningText() { return reasoning.text; },
     flush,
     dispose,
+    failed: () => petTurn?.failed(),
   };
 }
 
 // How long a turn ran, per reply record, for the rail beside its time. Kept off
 // the record so the stored transcript never carries a derived value.
 const turnDurationByRecord = new WeakMap();
+const liveTurnStartedAtByRecord = new WeakMap();
+
+function toolGroupPlaced(group, row, node) {
+  if (currentPanelStyle === 'new') return group.parentElement === node;
+  return group.nextElementSibling === row;
+}
+
+function placeTurnToolGroup(group, row, node) {
+  if (!group || !row) return;
+  if (currentPanelStyle !== 'new' || !node) {
+    row.before(group);
+    return;
+  }
+  const anchor = node.querySelector(':scope > .live-thinking-slot, :scope > .message-content');
+  if (anchor) anchor.before(group); else node.append(group);
+}
 
 function turnDurationLabel(ms) {
   return formatTurnDuration(ms, { locale: getLocale() });
 }
 
-// The reply's reasoning disclosure, if it has one.
-function messageReasoningBox(node) {
-  return node?.querySelector?.(':scope > .message-reasoning') || null;
-}
-
-// The agent's reasoning, folded into the top of the reply under its label and
-// built like the "What Hermes saw" receipt, so a long chat gains no extra rows
-// (lib/turn-activity.mjs). Live, it stays open and follows the newest line;
-// once the answer lands it folds to "Thoughts". The thinking faces stay below
-// it while the agent works. Empty text removes it.
 function renderMessageReasoning(node, text = '', { live = false } = {}) {
-  let box = messageReasoningBox(node);
-  const body = String(text || '').trim();
-  if (!body) {
-    box?.remove();
-    return null;
-  }
-  if (!node?.querySelector) return null;
-  if (!box) {
-    box = document.createElement('details');
-    box.className = 'message-reasoning';
-    const summary = document.createElement('summary');
-    const title = document.createElement('span');
-    title.className = 'message-reasoning-title';
-    summary.append(title);
-    const content = document.createElement('div');
-    content.className = 'message-reasoning-body';
-    box.append(summary, content);
-    box.open = live;
-    const anchor = node.querySelector(':scope > .live-thinking-slot') || node.querySelector(':scope > .message-content');
-    if (anchor) anchor.before(box); else node.append(box);
-  }
-  if (box.classList.contains('is-live') && !live) box.open = false;
-  box.classList.toggle('is-live', live);
-  const title = box.querySelector('.message-reasoning-title');
-  const label = translateUiText(live ? 'Thinking' : 'Thoughts');
-  if (title.textContent !== label) title.textContent = label;
-  const content = box.querySelector('.message-reasoning-body');
-  const following = content.scrollHeight - content.scrollTop - content.clientHeight < 24;
-  if (content.textContent !== body) content.textContent = body;
-  if (live && following) content.scrollTop = content.scrollHeight;
-  return box;
+  return renderReasoningBox(node, text, { document, translate: translateUiText, live });
 }
 
-// The REST stream carries the notes a model writes beside its tool calls, but
-// never its reasoning, which Hermes stores with the turn's rows. Once the reply
-// is in, the newest history page is read once and the turn's stored reasoning
-// is shown on the reply and kept with it. Best effort: nothing else changes.
-async function showStoredTurnReasoning({ sessionId, reply, node }) {
+async function readCurrentTurnRows({ sessionId, node, replyText, earlierReply, read }) {
+  const callIds = videoGenerationCards(node).map((card) => card.dataset.activityKey).filter(Boolean);
+  const viewed = () => String(settings.sessionId || '').trim() === sessionId && Boolean(node?.isConnected);
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    if (attempt) await new Promise((resolve) => setTimeout(resolve, VIDEO_HISTORY_RETRY_MS));
+    if (!viewed()) return null;
+    const result = await Promise.resolve().then(read).catch(() => null);
+    if (!viewed()) return null;
+    const turn = currentTurnRows(result?.messages, { reply: replyText, earlierReply, callIds });
+    if (turn) return turn;
+    if (!hasAwaitingVideoCards(node)) return null;
+  }
+  return null;
+}
+
+async function showStoredTurnReasoning({ sessionId, reply, node, replyText = reply?.content, earlierReply = '' }) {
+  if (!node || !reply) return;
+  const turnRows = await readCurrentTurnRows({
+    sessionId,
+    node,
+    replyText,
+    earlierReply,
+    read: () => fetchSessionMessagesQuietly(sessionId, { transport: 'rest' }),
+  });
+  if (!turnRows) return;
   try {
-    const { messages: rows } = await fetchSessionMessagesQuietly(sessionId, { transport: 'rest' });
-    if (String(settings.sessionId || '').trim() !== sessionId || !node?.isConnected || !reply) return;
-    const turnStart = rows.findLastIndex((row) => row?.role === 'user');
-    const summaries = storedTurnSummaries(turnStart >= 0 ? rows.slice(turnStart) : rows);
-    const [[lastReply, summary] = []] = [...summaries];
+    fillVideoCardsFromTurnRows(node, turnRows);
+    expireAwaitingVideoCards(node);
+    const [[lastReply, summary] = []] = [...storedTurnSummaries(turnRows)];
     const sameReply = String(lastReply?.content || '').trim() === String(reply.content || '').trim();
     if (!sameReply || !summary?.reasoning || reply.reasoning) return;
     reply.reasoning = summary.reasoning;
     renderMessageReasoning(node, summary.reasoning);
     await trimAndSaveMessages();
   } catch {
-    // The reply stands without its reasoning.
+    return;
   }
+}
+
+async function fillAwaitingVideoCardsFromDashboard({ sessionId, node, replyText, earlierReply = '' }) {
+  if (!node) return;
+  const turnRows = await readCurrentTurnRows({
+    sessionId,
+    node,
+    replyText,
+    earlierReply,
+    read: () => fetchDashboardHistoryWithResume(sessionId),
+  });
+  if (!turnRows) return;
+  fillVideoCardsFromTurnRows(node, turnRows);
+  expireAwaitingVideoCards(node);
 }
 
 // A turn refused as permission_denied on a chat an older build saved under a
@@ -23885,7 +26188,7 @@ async function offerLegacySessionRecovery({ sessionId, resendText, resendAttachm
             // The draft restored after the refusal is now the message in the copy.
             if (sent !== false && String(els.input?.value || '').trim() === String(resendText || '').trim()) {
               els.input.value = '';
-              attachments = [];
+              attachments = attachments.filter((item) => heldAttachmentIds.has(item.id));
               renderAttachments();
               persistCurrentComposerDraft({ immediate: true });
             }
@@ -23931,7 +26234,7 @@ async function startFreshBrowserDraft() {
     return false;
   }
   try {
-    await beginHermesBrowserDraft();
+    await beginDraftWithLoader();
     await loadSessions({ quiet: true });
     els.input?.focus?.({ preventScroll: true });
     setStatus('ok', 'New Hermes Browser Extension draft', 'Saved when you send the first message.');
@@ -24187,6 +26490,7 @@ async function loadSettings({ restoreMessages = false } = {}) {
   hbeBootEmit('panel:messages-painted', { startMark: 'panel:body-start' });
   renderTaskStack();
   restoreComposerDraft();
+  void sweepDraftImages().catch(() => {});
 }
 
 function renderMessagesFromStorage() {
@@ -24233,6 +26537,7 @@ function renderMessagesFromStorage() {
   const retainedLiveRow = viewedStream?.view.node?.closest?.('.message-row');
   viewedStream?.view.captureViewState?.();
   panelMessageThread?.reset();
+  handOffFromLoader(els.messages);
   els.messages.innerHTML = '';
   // Thread-filtered view: when a group thread is expanded, match threadId strictly or by prefix/content
   let visibleMessages = messages;
@@ -24257,16 +26562,22 @@ function renderMessagesFromStorage() {
   const turnSummaries = activeGroupProjection
     ? new Map()
     : storedTurnSummaries(visibleMessages, { normalizeTs: (value) => normalizeMessageTimestamp(value) });
+  const finishedVideos = finishedVideosByReply(visibleMessages);
   let turnToolGroups = [];
+  let undockedToolGroups = [];
   for (const message of groupToolHistoryMessages(sessionToolDisplayMessages(visibleMessages))) {
     if (message.role === 'tool-group') {
-      const group = createToolCallGroup({ document, calls: message.calls, translate: translateUiText, formatCountLabel: t });
+      const group = createToolCallGroup({ document, calls: message.calls, translate: translateUiText, formatCountLabel: t, formatDuration: turnDurationLabel });
       group.hermesToolCalls = message.calls;
       els.messages.append(group);
       turnToolGroups.push(group);
+      undockedToolGroups.push(group);
       continue;
     }
-    if (message.role === 'user') turnToolGroups = [];
+    if (message.role === 'user') {
+      turnToolGroups = [];
+      undockedToolGroups = [];
+    }
     if (isDelegationCompletionMarkerMessage(message)) continue;
     const summary = turnSummaries.get(message);
     if (summary?.durationMs != null) {
@@ -24287,6 +26598,11 @@ function renderMessagesFromStorage() {
           sourceRecord: message,
         });
     if (summary?.reasoning && added?.node) renderMessageReasoning(added.node, summary.reasoning);
+    if (message.role === 'assistant' && added?.node && undockedToolGroups.length && currentPanelStyle === 'new') {
+      for (const group of undockedToolGroups) placeTurnToolGroup(group, added.row, added.node);
+      undockedToolGroups = [];
+    }
+    if (added?.node) for (const video of finishedVideos.get(message) || []) setVideoGenerationActivity(added.node, video);
   }
   if (viewedStream && !activeGroupProjection) {
     if (retainedLiveRow) {
@@ -24905,9 +27221,7 @@ function renderInlineAssistSites() {
     remove.type = 'button';
     remove.className = 'inline-assist-site-remove';
     remove.dataset.site = site;
-    remove.textContent = '×';
-    remove.title = translateUiText('Remove');
-    remove.setAttribute('aria-label', `${translateUiText('Remove')} ${name.textContent}`);
+    setPixelIconButton(remove, { icon: 'close', label: `${translateUiText('Remove')} ${name.textContent}` });
     row.append(remove);
     return row;
   }));
@@ -24992,10 +27306,14 @@ function syncSettingsForm() {
   renderSavedConnections();
   renderAppearanceControls();
   renderProfiles();
-  if (els.botModeEnabledInput) els.botModeEnabledInput.checked = settings.botModeEnabled === true;
   if (els.botModeDisplayDensity) els.botModeDisplayDensity.value = settings.botModeDisplayDensity === 'compact' ? 'compact' : 'comfortable';
-  if (els.botModeAnimateAvatars) els.botModeAnimateAvatars.value = settings.botModeAnimateAvatars === true ? 'on' : 'off';
-  renderBotModeRoster(els.botModeSearch?.value);
+  densityCards?.sync();
+  if (els.petMotion) {
+    els.petMotion.value = settings.petMotion === 'still' ? 'still' : 'moving';
+    petMotionCards?.sync();
+    pets.stage.refresh();
+  }
+  renderRosterSurfaces();
   renderModelOptions(availableModels);
   if (els.connectionModeInput) els.connectionModeInput.value = normalizeConnectionMode(settings.connectionMode);
   if (els.gatewayModeInput) els.gatewayModeInput.value = settings.gatewayMode || DEFAULT_SETTINGS.gatewayMode;
@@ -25138,9 +27456,8 @@ async function saveSettingsFromForm({ lockHeld = false } = {}) {
       fallback: DEFAULT_SETTINGS.sessionTitle,
     }),
     activeProfile: settings.activeProfile || DEFAULT_SETTINGS.activeProfile,
-    botModeEnabled: els.botModeEnabledInput ? els.botModeEnabledInput.checked : settings.botModeEnabled === true,
     botModeDisplayDensity: els.botModeDisplayDensity?.value === 'compact' ? 'compact' : 'comfortable',
-    botModeAnimateAvatars: els.botModeAnimateAvatars?.value === 'on',
+    petMotion: els.petMotion?.value === 'still' ? 'still' : 'moving',
     contextDepth: els.contextDepthInputs.find((input) => input.checked)?.value || settings.contextDepth || DEFAULT_SETTINGS.contextDepth,
     includeTabs: els.includeTabsInput.checked,
     includePageText: els.includePageTextInput.checked,
@@ -25220,12 +27537,6 @@ async function saveSettingsFromForm({ lockHeld = false } = {}) {
     resetConnectButtonIdle();
   }
   resetLocalDashboardState();
-  if (previousSettings.botModeEnabled === true && settings.botModeEnabled !== true) {
-    botModeRosterGeneration += 1;
-    botModeRoster = [];
-    botModeRosterSource = '';
-    renderBotModeRoster();
-  }
   if (!settings.trustedDashboardOrigin) {
     trustedDashboardTabId = null;
   }
@@ -26331,11 +28642,12 @@ function setPickButtonState() {
   const pickingActive = elementPickActiveForTab();
   const attachPick = document.querySelector('[data-attach="pick-element"]');
   if (attachPick) {
-    attachPick.textContent = pickingActive
+    const label = attachPick.querySelector('span') || attachPick;
+    label.textContent = (pickingActive
       ? translateUiText('◈ Picking element...')
       : hasPick
         ? translateUiText('◈ Pick a different element')
-        : translateUiText('◈ Pick page element');
+        : translateUiText('◈ Pick page element')).replace(/^◈\s*/u, '');
     attachPick.setAttribute('aria-pressed', String(pickingActive || Boolean(hasPick)));
   }
   const attachClear = document.getElementById('clearPickAttachButton');
@@ -26537,8 +28849,11 @@ function pageCommentThemeFromPanel() {
     fg: read('--hermes-fg', '#f1f1f1'),
     muted: read('--hermes-muted', 'rgba(241,241,241,0.62)'),
     border: read('--hermes-line', 'rgba(229,229,229,0.44)'),
+    borderStrong: read('--hermes-line-strong', 'rgba(229,229,229,0.78)'),
     primary: read('--hermes-ink', read('--hermes-blue', '#e5e5e5')),
     primaryFg: read('--hermes-paper', '#111111'),
+    accent: read('--hermes-accent', read('--hermes-ink', '#e5e5e5')),
+    accentFg: read('--hermes-menu-bg', read('--hermes-paper', '#111111')),
     font: String(body?.fontFamily || 'ui-sans-serif, system-ui, sans-serif'),
   };
 }
@@ -26557,37 +28872,6 @@ function renderPageAnnotationPanel() {
   if (commentButton) commentButton.hidden = !enabled;
   if (els.pageAnnotationPanel) els.pageAnnotationPanel.hidden = true;
   renderPageCommentTray();
-}
-
-function renderPageCommentTray() {
-  const pins = pageAnnotationStack.pins || [];
-  const count = pins.length;
-  if (els.pageCommentTrayButton) {
-    els.pageCommentTrayButton.hidden = count === 0;
-    els.pageCommentTrayButton.textContent = count === 1 ? 'Comments · 1' : `Comments · ${count}`;
-    if (!count) els.pageCommentTrayButton.setAttribute('aria-expanded', 'false');
-  }
-  if (els.pageCommentTray && count === 0) els.pageCommentTray.hidden = true;
-  if (!els.pageCommentTrayList) return;
-  els.pageCommentTrayList.replaceChildren();
-  for (const pin of pins) {
-    const row = document.createElement('div');
-    row.className = 'page-comment-tray-row';
-    const number = document.createElement('strong');
-    number.textContent = String(pin.number);
-    const body = document.createElement('span');
-    body.textContent = pin.note || formatPageCommentTargetLabel(pin.target || pin.identity || {});
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.textContent = '×';
-    remove.addEventListener('click', () => {
-      pageAnnotationStack = removePageAnnotation(pageAnnotationStack, pin.id);
-      persistCurrentPageAnnotations();
-      renderPageCommentTray();
-    });
-    row.append(number, body, remove);
-    els.pageCommentTrayList.append(row);
-  }
 }
 
 function persistCurrentPageAnnotations() {
@@ -26620,20 +28904,506 @@ async function cropAnnotationImage(dataUrl, crop) {
   return canvas.toDataURL('image/png');
 }
 
-async function syncPageAnnotationPins() {
+const PAGE_COMMENT_OVERLAY_STRING_KEYS = Object.freeze({
+  toolbar: 'ui.page.comments',
+  modeComment: 'page_comments.mode_comment',
+  modePick: 'ui.pick',
+  modeCommentTitle: 'page_comments.mode_comment_title',
+  modePickTitle: 'page_comments.mode_pick_title',
+  hintComment: 'page_comments.hint_comment',
+  hintPick: 'page_comments.hint_pick',
+  keysHint: 'page_comments.keys_hint',
+  hudComment: 'page_comments.hud_comment',
+  hudPick: 'page_comments.hud_pick',
+  hudArea: 'page_comments.hud_area',
+  showList: 'page_comments.show_list',
+  hideList: 'page_comments.hide_list',
+  sendAll: 'page_comments.send_all',
+  sendAllTitle: 'page_comments.send_all_title',
+  done: 'ui.done',
+  doneTitle: 'page_comments.done_title',
+  card: 'page_comments.card',
+  noteLabel: 'page_comments.note_label',
+  notePlaceholder: 'page_comments.note_placeholder',
+  cardHint: 'page_comments.card_hint',
+  attach: 'ui.attach',
+  save: 'ui.save',
+  send: 'ui.send',
+  edit: 'ui.edit',
+  remove: 'ui.remove',
+  close: 'ui.close',
+  clearAll: 'ui.clear.comments',
+  attached: 'page_comments.attached',
+  sent: 'page_comments.sent',
+  elementOnly: 'page_comments.element_only',
+  emptyNote: 'page_comments.empty_note',
+  protectedField: 'page_comments.protected_field',
+  pinLabel: 'page_comments.pin_label',
+  announceAttached: 'page_comments.announce_attached',
+  announceRemoved: 'page_comments.announce_removed',
+  announceSent: 'page_comments.announce_sent',
+  footer: 'page_comments.footer',
+});
+
+function pageCommentOverlayStrings() {
+  return Object.fromEntries(Object.entries(PAGE_COMMENT_OVERLAY_STRING_KEYS).map(([name, key]) => [name, t(key)]));
+}
+
+function pageCommentIcon(name) {
+  const path = PAGE_COMMENT_ICON_PATHS[name];
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', '16');
+  svg.setAttribute('height', '16');
+  svg.setAttribute('fill', 'currentColor');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('data-icon', `page-comment-${name}`);
+  const shape = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  shape.setAttribute('d', path || '');
+  svg.append(shape);
+  return svg;
+}
+
+function pageCommentIconButton({ icon, label, action, className = '' }) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = `page-comment-icon-button ${className}`.trim();
+  button.dataset.action = action;
+  button.setAttribute('aria-label', label);
+  button.title = label;
+  button.append(pageCommentIcon(icon));
+  return button;
+}
+
+function pageCommentReadyPins() {
+  return pendingPageAnnotations(pageAnnotationStack);
+}
+
+let pageCommentTrayLayer = null;
+
+function pageCommentTrayPopover() {
+  pageCommentTrayLayer ||= createPopoverLayer({
+    popover: els.pageCommentTray,
+    keep: () => [els.pageCommentTrayButton],
+    onEscape: ({ focusInside }) => closePageCommentTray({ restoreFocus: focusInside }),
+    onOutsidePointer: () => closePageCommentTray(),
+  });
+  return pageCommentTrayLayer;
+}
+
+function fitPageCommentList() {
+  const fit = () => {
+    if (!els.pageCommentTray || els.pageCommentTray.hidden) return;
+    fitTwoRows(els.pageCommentTrayList?.querySelector('.page-comment-tray-items'));
+    pageCommentDrawer?.place();
+  };
+  if (globalThis.requestAnimationFrame) globalThis.requestAnimationFrame(fit);
+  else fit();
+}
+
+function openPageCommentTray({ focus = false } = {}) {
+  if (!els.pageCommentTray || !(pageAnnotationStack.pins || []).length) return;
+  if (els.attachMenu && !els.attachMenu.hidden) {
+    els.attachMenu.hidden = true;
+    els.attachMenuButton?.setAttribute('aria-expanded', 'false');
+  }
+  els.pageCommentTray.hidden = false;
+  fitPageCommentList();
+  els.pageCommentTray.setAttribute('aria-modal', 'false');
+  els.pageCommentTrayButton?.setAttribute('aria-expanded', 'true');
+  if (focus) {
+    pageCommentTrayPopover().open();
+    els.pageCommentTray.querySelector('button, textarea')?.focus?.({ preventScroll: true });
+  }
+}
+
+function closePageCommentTray({ restoreFocus = false } = {}) {
+  if (!els.pageCommentTray) return;
+  pageCommentTrayLayer?.close();
+  els.pageCommentTray.hidden = true;
+  els.pageCommentTrayButton?.setAttribute('aria-expanded', 'false');
+  pageCommentEditingId = '';
+  if (!restoreFocus) return;
+  const back = els.pageCommentTrayButton && !els.pageCommentTrayButton.hidden ? els.pageCommentTrayButton : els.attachMenuButton;
+  back?.focus?.({ preventScroll: true });
+}
+
+function pageCommentPillLabel(count) {
+  return t('page_comments.pill', { count });
+}
+
+function renderPageCommentTray() {
+  const pins = pageAnnotationStack.pins || [];
+  const count = pins.length;
+  const ready = pageCommentReadyPins().length;
+  if (els.pageCommentTrayButton) {
+    els.pageCommentTrayButton.hidden = count === 0;
+    const trayLabel = els.pageCommentTrayButton.querySelector('.attach-tool-label') || els.pageCommentTrayButton;
+    trayLabel.textContent = pageCommentPillLabel(count);
+    els.pageCommentTrayButton.title = t('ui.page.comments');
+    if (!count) els.pageCommentTrayButton.setAttribute('aria-expanded', 'false');
+    if (typeof updateComposerFloatRow === 'function') updateComposerFloatRow();
+  }
+  if (els.pageCommentTray && count === 0) closePageCommentTray();
+  if (els.pageCommentTray) {
+    els.pageCommentTray.setAttribute('role', 'dialog');
+    els.pageCommentTray.setAttribute('aria-modal', 'false');
+    els.pageCommentTray.setAttribute('aria-labelledby', 'pageCommentTrayTitle');
+  }
+  if (!els.pageCommentTrayList) return;
+  els.pageCommentTrayList.replaceChildren();
+  const head = document.createElement('div');
+  head.className = 'page-comment-tray-head';
+  const title = document.createElement('strong');
+  title.id = 'pageCommentTrayTitle';
+  title.textContent = t('ui.page.comments');
+  const meta = document.createElement('span');
+  meta.className = 'page-comment-tray-meta';
+  meta.textContent = t('page_comments.footer', { count, ready });
+  const add = pageCommentIconButton({ icon: 'comment', label: t('page_comments.add_more'), action: 'add' });
+  add.addEventListener('click', () => {
+    closePageCommentTray();
+    startPageCommentOverlay(PAGE_COMMENT_MODES.COMMENT).catch((error) => setStatus('warn', t('status.page_comments_unavailable'), error?.message || String(error), { translateTitle: false, translateDetail: false }));
+  });
+  const close = pageCommentIconButton({ icon: 'close', label: t('ui.close'), action: 'close' });
+  close.addEventListener('click', () => closePageCommentTray({ restoreFocus: true }));
+  head.append(title, meta, add, close);
+  const list = document.createElement('ol');
+  list.className = 'page-comment-tray-items';
+  list.setAttribute('aria-labelledby', 'pageCommentTrayTitle');
+  for (const pin of pins) list.append(renderPageCommentTrayRow(pin));
+  els.pageCommentTrayList.append(head, list);
+  if (els.pageCommentTraySend) {
+    const label = els.pageCommentTraySend.querySelector('.page-comment-send-label') || els.pageCommentTraySend;
+    label.textContent = ready > 1 ? t('page_comments.send_all', { count: ready }) : t('ui.send.comments');
+    els.pageCommentTraySend.disabled = ready === 0;
+  }
+  if (els.pageCommentTrayClear) {
+    if (!els.pageCommentTrayClear.querySelector('svg')) els.pageCommentTrayClear.append(pageCommentIcon('trash'));
+    els.pageCommentTrayClear.title = t('ui.clear.comments');
+    els.pageCommentTrayClear.setAttribute('aria-label', t('ui.clear.comments'));
+  }
+  if (count && !els.pageCommentTray?.hidden) fitPageCommentList();
+}
+
+function pageCommentTrayFocusSpot() {
+  const list = els.pageCommentTrayList;
+  const active = document.activeElement;
+  if (!list || !active || !list.contains(active)) return null;
+  const draft = active.classList.contains('page-comment-tray-edit');
+  return {
+    pinId: active.closest('[data-pin-id]')?.dataset.pinId || '',
+    action: active.dataset.action || '',
+    draft,
+    selection: draft ? [active.selectionStart, active.selectionEnd, active.selectionDirection] : null,
+  };
+}
+
+function pageCommentTrayFocusTarget(spot) {
+  const list = els.pageCommentTrayList;
+  if (!list || !spot) return null;
+  const scope = spot.pinId
+    ? [...list.querySelectorAll('[data-pin-id]')].find((row) => row.dataset.pinId === spot.pinId)
+    : list.querySelector('.page-comment-tray-head');
+  if (!scope) return null;
+  if (spot.draft) return scope.querySelector('.page-comment-tray-edit');
+  if (!spot.action) return null;
+  return [...scope.querySelectorAll('[data-action]')].find((item) => item.dataset.action === spot.action) || null;
+}
+
+function renderPageCommentTrayInNewLanguage() {
+  const draft = els.pageCommentTrayList?.querySelector('.page-comment-tray-edit');
+  const draftValue = draft ? draft.value : null;
+  const focused = document.activeElement;
+  const spot = pageCommentTrayFocusSpot();
+  renderPageCommentTray();
+  const field = els.pageCommentTrayList?.querySelector('.page-comment-tray-edit');
+  if (field && draftValue !== null) field.value = draftValue;
+  if (!spot && !(field && focused?.isConnected && focused !== document.body)) return;
+  queueMicrotask(() => {
+    const target = spot
+      ? pageCommentTrayFocusTarget(spot) || els.pageCommentTray?.querySelector('button:not([disabled]), textarea')
+      : focused;
+    if (!target?.isConnected) return;
+    target.focus?.({ preventScroll: true });
+    if (spot?.draft && spot.selection && target === field) target.setSelectionRange?.(...spot.selection);
+  });
+}
+
+function renderPageCommentTrayRow(pin) {
+  const row = document.createElement('li');
+  row.className = `page-comment-tray-row${pin.note ? '' : ' is-element'}${pin.status === 'sent' ? ' is-sent' : ''}`;
+  row.dataset.pinId = pin.id;
+  const number = document.createElement('span');
+  number.className = 'page-comment-number';
+  number.textContent = String(pin.number);
+  number.setAttribute('aria-hidden', 'true');
+  const body = document.createElement('div');
+  body.className = 'page-comment-tray-body';
+  const target = document.createElement('span');
+  target.className = 'page-comment-tray-target';
+  target.textContent = pin.kind === 'area'
+    ? t('page_comments.area_target', { w: Math.round(Number(pin.rect?.width) || 0), h: Math.round(Number(pin.rect?.height) || 0) })
+    : formatPageCommentTargetLabel(pin.identity || pin.target || {});
+  const status = document.createElement('span');
+  status.className = 'page-comment-tray-status';
+  status.textContent = pin.status === 'sent' ? t('page_comments.sent') : t('page_comments.attached');
+  const line = document.createElement('span');
+  line.className = 'page-comment-tray-line';
+  line.append(target, status);
+  body.append(line);
+  if (pageCommentEditingId === pin.id) {
+    const field = document.createElement('textarea');
+    field.className = 'page-comment-tray-edit';
+    field.rows = 2;
+    field.value = pin.note || '';
+    field.placeholder = t('page_comments.note_placeholder');
+    field.setAttribute('aria-label', t('page_comments.card', { n: pin.number }));
+    const saveEdit = () => {
+      pageAnnotationStack = updatePageAnnotationNote(pageAnnotationStack, pin.id, field.value);
+      pageAnnotationStack = {
+        ...pageAnnotationStack,
+        pins: pageAnnotationStack.pins.map((item) => (item.id === pin.id && item.status === 'sent' ? { ...item, status: 'saved' } : item)),
+      };
+      pageCommentEditingId = '';
+      commitPageCommentStack();
+      els.pageCommentTrayList?.querySelector(`[data-pin-id="${pin.id}"] [data-action="edit"]`)?.focus?.();
+    };
+    field.addEventListener('keydown', (event) => {
+      if (event.isComposing) return;
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        event.stopPropagation();
+        saveEdit();
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        pageCommentEditingId = '';
+        renderPageCommentTray();
+        els.pageCommentTrayList?.querySelector(`[data-pin-id="${pin.id}"] [data-action="edit"]`)?.focus?.();
+      }
+    });
+    body.append(field);
+    queueMicrotask(() => field.focus({ preventScroll: true }));
+  } else {
+    const note = document.createElement('p');
+    note.className = 'page-comment-tray-note';
+    note.textContent = pin.note || t('page_comments.element_only');
+    body.append(note);
+  }
+  if (pin.imageDataUrl && /^data:image\/png;base64,/.test(pin.imageDataUrl)) {
+    const thumb = document.createElement('img');
+    thumb.className = 'page-comment-tray-thumb';
+    thumb.alt = '';
+    thumb.src = pin.imageDataUrl;
+    body.append(thumb);
+  }
+  const actions = document.createElement('div');
+  actions.className = 'page-comment-tray-actions';
+  const show = pageCommentIconButton({ icon: 'focus', label: t('page_comments.show_on_page', { n: pin.number }), action: 'focus' });
+  show.addEventListener('click', () => { void focusPageCommentOnPage(pin.id); });
+  const edit = pageCommentIconButton({ icon: 'edit', label: t('page_comments.edit_comment', { n: pin.number }), action: 'edit' });
+  edit.setAttribute('aria-pressed', String(pageCommentEditingId === pin.id));
+  edit.addEventListener('click', () => {
+    pageCommentEditingId = pageCommentEditingId === pin.id ? '' : pin.id;
+    renderPageCommentTray();
+  });
+  const remove = pageCommentIconButton({ icon: 'trash', label: t('page_comments.remove_comment', { n: pin.number }), action: 'remove', className: 'is-danger' });
+  remove.addEventListener('click', () => {
+    pageAnnotationStack = removePageAnnotation(pageAnnotationStack, pin.id);
+    if (pageCommentEditingId === pin.id) pageCommentEditingId = '';
+    commitPageCommentStack();
+    els.pageCommentTray?.querySelector('.page-comment-tray-row [data-action="remove"], [data-action="add"]')?.focus?.();
+  });
+  actions.append(show, edit, remove);
+  row.setAttribute('aria-label', t('page_comments.pin_label', { n: pin.number, note: pin.note || t('page_comments.element_only') }));
+  row.append(number, body, actions);
+  return row;
+}
+
+function commitPageCommentStack() {
+  persistCurrentPageAnnotations();
+  renderPageCommentTray();
+  void syncPageAnnotationPins();
+}
+
+async function focusPageCommentOnPage(id) {
   const tab = annotationTargetTab();
   if (!tab?.id || !pageAnnotationSession) return;
+  const response = await sendContentMessageWithInstallFallback(tab.id, {
+    type: PAGE_ANNOTATION_MESSAGES.FOCUS,
+    sessionId: pageAnnotationSession.sessionId,
+    id,
+  }).catch(() => null);
+  if (!response?.ok) {
+    await syncPageAnnotationPins();
+    await sendContentMessageWithInstallFallback(tab.id, { type: PAGE_ANNOTATION_MESSAGES.FOCUS, sessionId: pageAnnotationSession.sessionId, id }).catch(() => null);
+  }
+}
+
+function clearAllPageComments() {
+  pageAnnotationStack = clearPageAnnotationStack(pageAnnotationStack);
+  pageCommentEditingId = '';
+  commitPageCommentStack();
+  closePageCommentTray({ restoreFocus: true });
+  setStatus('ok', t('ui.page.comments'), t('page_comments.cleared'), { translateTitle: false, translateDetail: false });
+}
+
+function pageCommentConsentRefusal(url) {
+  const injection = pageContextInjectionDecision(url, settings);
+  if (injection.inject) return null;
+  return t(pageContextSkipMessageKey(injection.reason), { url });
+}
+
+async function startPageCommentOverlay(mode = PAGE_COMMENT_MODES.COMMENT) {
+  const pickMode = mode === PAGE_COMMENT_MODES.PICK;
+  const unavailable = t(pickMode ? 'status.element_pick_unavailable' : 'status.page_comments_unavailable');
+  if (contextScope.mode === CONTEXT_SCOPE_MODES.CHAT_ONLY) {
+    setStatus('warn', 'Chat only', pickMode
+      ? 'Enable browser context before picking an element.'
+      : 'Enable browser context before commenting on the page.');
+    return { ok: false, reason: 'chat_only' };
+  }
+  const [active, tabs] = await Promise.all([activeTab(), tabsForCurrentScope()]);
+  const tab = resolveContextTargetTab({ activeTab: active, tabs, scope: contextScope });
+  if (!tab?.id) {
+    setStatus('warn', 'No tab', 'Open a normal page tab first.');
+    return { ok: false, reason: 'no_tab' };
+  }
+  if (isRestrictedUrl(tab.url)) {
+    setStatus('warn', 'Restricted page', pickMode ? 'Element pick is not available on this URL.' : 'Page comments are not available on this URL.');
+    return { ok: false, reason: 'restricted' };
+  }
+  const refusal = pageCommentConsentRefusal(tab.url);
+  if (refusal) {
+    setStatus('warn', unavailable, refusal, { translateTitle: false, translateDetail: false });
+    return { ok: false, reason: 'page_context_capture_refused' };
+  }
+  if (elementPickActiveForTab(tab)) {
+    await browserApi.tabs.sendMessage(tab.id, { type: ELEMENT_PICK_MESSAGES.CANCEL }, contentMessageDeliveryOptions(0)).catch(() => {});
+    await clearElementPickState({ tabId: tab.id });
+  }
+  const sameDocument = pageAnnotationSession
+    && Number(pageAnnotationSession.tabId) === Number(tab.id)
+    && String(pageAnnotationSession.safeUrl) === String(tab.url);
+  if (!sameDocument) {
+    pageAnnotationSession = { sessionId: `page-annotation-${Date.now()}`, tabId: tab.id, safeUrl: tab.url, documentKey: '' };
+    pageAnnotationStack = emptyPageAnnotationStack(pageAnnotationSession);
+    renderPageCommentTray();
+  }
+  if (!pageAnnotationStack.sessionId) pageAnnotationStack = { ...emptyPageAnnotationStack(pageAnnotationSession), nextNumber: pageAnnotationStack.nextNumber || 1, pins: pageAnnotationStack.pins || [] };
+  const response = await sendContentMessageWithInstallFallback(tab.id, {
+    type: PAGE_ANNOTATION_MESSAGES.START,
+    version: 1,
+    sessionId: pageAnnotationSession.sessionId,
+    mode: pickMode ? PAGE_COMMENT_MODES.PICK : PAGE_COMMENT_MODES.COMMENT,
+    strings: pageCommentOverlayStrings(),
+    theme: pageCommentThemeFromPanel(),
+    pins: pageAnnotationSyncPins(pageAnnotationStack),
+    nextNumber: pageAnnotationStack.nextNumber || 1,
+  });
+  if (response?.ok === false) {
+    const detail = response.reasonKey ? t(response.reasonKey) : response.error || '';
+    setStatus('warn', unavailable, detail, { translateTitle: false, translateDetail: false });
+    return { ok: false, reason: response.reason || 'refused' };
+  }
+  if (response?.documentKey) pageAnnotationSession.documentKey = response.documentKey;
+  closePageCommentTray();
+  setStatus('ok', t(pickMode ? 'ui.pick.an.element' : 'ui.comment.on.page'), t(pickMode ? 'page_comments.hint_pick' : 'page_comments.hint_comment'), { translateTitle: false, translateDetail: false });
+  return { ok: true };
+}
+
+function enqueuePageCommentPinEvent(message, sender) {
+  pageCommentEventQueue = pageCommentEventQueue
+    .then(() => handlePageCommentPinEvent(message, sender))
+    .catch((error) => setStatus('warn', t('status.page_comments_unavailable'), error?.message || String(error), { translateTitle: false, translateDetail: false }));
+  return pageCommentEventQueue;
+}
+
+async function capturePageCommentImage(tab, pin) {
+  const run = async () => {
+    await sendContentMessageWithInstallFallback(tab.id, {
+      type: PAGE_ANNOTATION_MESSAGES.CAPTURE_BEGIN,
+      sessionId: pageAnnotationSession?.sessionId,
+      rect: pin.rect,
+    }).catch(() => {});
+    const capture = await captureAnnotationCrop({
+      captureVisibleTab: async (target) => browserApi.tabs.captureVisibleTab(target.windowId || tab.windowId, { format: 'png' }),
+      tab: { ...tab, active: true },
+      rect: pin.rect,
+      viewport: pin.viewport || { width: 1, height: 1, devicePixelRatio: 1 },
+      cropImage: cropAnnotationImage,
+    }).catch((error) => ({ ok: false, error: error?.message || String(error) }));
+    await sendContentMessageWithInstallFallback(tab.id, {
+      type: PAGE_ANNOTATION_MESSAGES.CAPTURE_END,
+      sessionId: pageAnnotationSession?.sessionId,
+    }).catch(() => {});
+    return capture;
+  };
+  const next = pageCommentCaptureQueue.then(run, run);
+  pageCommentCaptureQueue = next.catch(() => null);
+  return next;
+}
+
+async function handlePageCommentPinEvent(message = {}, sender = {}) {
+  if (!pageAnnotationSession) return;
+  const tabId = sender.tab?.id;
+  if (tabId != null && Number(tabId) !== Number(pageAnnotationSession.tabId)) return;
+  if (message.documentKey && !pageAnnotationSession.documentKey) pageAnnotationSession.documentKey = message.documentKey;
+  const normalized = normalizePageCommentPinEvent(message, pageAnnotationSession);
+  if (!normalized) return;
+  const tab = annotationTargetTab() || sender.tab || null;
+  if (pageCommentConsentRefusal(pageAnnotationSession.safeUrl) || contextScope.mode === CONTEXT_SCOPE_MODES.CHAT_ONLY) {
+    if (tab?.id) browserApi.tabs.sendMessage(tab.id, { type: PAGE_ANNOTATION_MESSAGES.ABORT }).catch(() => {});
+    return;
+  }
+  if (normalized.event === 'attach' && tab?.id && Number(tab.id) === Number(pageAnnotationSession.tabId)) {
+    const capture = await capturePageCommentImage(tab, normalized.pin);
+    if (capture?.ok) {
+      normalized.pin.imageDataUrl = capture.dataUrl;
+      normalized.pin.imageRef = `${pageAnnotationSession.sessionId}/${normalized.pin.id}`;
+      pageAnnotationImages.put(normalized.pin.imageRef, capture.dataUrl);
+    }
+  }
+  pageAnnotationStack = applyPageCommentPinEvent(pageAnnotationStack, normalized);
+  if (normalized.event === 'clear') pageCommentEditingId = '';
+  commitPageCommentStack();
+  if (normalized.event === 'attach') openPageCommentTray();
+  if (normalized.event === 'send') await sendPageComments(normalized.ids);
+}
+
+async function sendPageComments(ids = null) {
+  const ready = pendingPageAnnotations(pageAnnotationStack, ids);
+  if (!ready.length) return false;
+  if (sending || viewedSessionIsRunning()) {
+    queuedTurn = queuePageAnnotationTurn(buildPageAnnotationComposerBundle({
+      ...pageAnnotationStack,
+      safeUrl: pageAnnotationSession?.safeUrl || pageAnnotationStack.safeUrl,
+    }, { resolveImage: (pin) => pin.imageDataUrl, ids: ready.map((pin) => pin.id) }));
+    pageAnnotationStack = markPageAnnotationsSent(pageAnnotationStack, ready.map((pin) => pin.id));
+    commitPageCommentStack();
+    renderQueueNotice();
+    setStatus('ok', 'Comments queued', 'Hermes will send them after the current turn finishes.');
+    return true;
+  }
+  closePageCommentTray();
+  pageCommentSendIds = ready.map((pin) => pin.id);
+  try {
+    return await askHermes(String(els.input?.value || '').trim(), [...attachments]);
+  } finally {
+    pageCommentSendIds = null;
+  }
+}
+
+async function syncPageAnnotationPins() {
+  const tab = annotationTargetTab();
+  if (!tab?.id || !pageAnnotationSession || Number(tab.id) !== Number(pageAnnotationSession.tabId)) return;
   await sendContentMessageWithInstallFallback(tab.id, {
     type: PAGE_ANNOTATION_MESSAGES.SYNC,
     sessionId: pageAnnotationSession.sessionId,
     documentKey: pageAnnotationSession.documentKey,
-    pins: (pageAnnotationStack.pins || []).map((pin) => ({
-      id: pin.id,
-      number: pin.number,
-      kind: pin.kind,
-      rect: pin.rect,
-      selector: pin.target?.selector || pin.identity?.selector || '',
-    })),
+    pins: pageAnnotationSyncPins(pageAnnotationStack),
+    nextNumber: pageAnnotationStack.nextNumber || 1,
   }).catch(() => {});
 }
 
@@ -27019,13 +29789,14 @@ function renderCompactControl() {
     recommended: compactRecommendedHint,
     verdict,
     record: capabilityRuntime.record('sessionCompress', { sessionId: settings.sessionId }),
+    explained: contextKeyOnlyNote,
   }, { t, locale: getLocale() });
   if (els.contextControlRow) els.contextControlRow.hidden = false;
-  if (els.contextControlStatus) els.contextControlStatus.textContent = view.status;
-  els.contextCompactButton.hidden = false;
-  els.contextCompactButton.disabled = view.disabled;
-  els.contextCompactButton.textContent = view.label;
-  els.contextCompactButton.title = view.title;
+  if (els.contextControlStatus) {
+    els.contextControlStatus.textContent = view.status;
+    els.contextControlStatus.hidden = !view.status;
+  }
+  applyCompactControl(els.contextCompactButton, view, { reason: els.contextCompactReason, statusId: 'contextControlStatus' });
 }
 
 async function compactCurrentSessionContext({ automaticRecovery = false } = {}) {
@@ -27476,6 +30247,7 @@ async function respondRestPrompt(entry, body) {
 }
 
 function handlePromptNotice({ type, entry, detail = '', reason = '', viewed = true }) {
+  queueMicrotask(syncPetPrompts);
   const clarify = entry?.kind === 'clarify';
   const plain = { translateTitle: false, translateDetail: false };
   const kicker = t(clarify ? 'clarify.kicker' : 'exec_approval.kicker');
@@ -27528,9 +30300,11 @@ function createChatGatewayClient({ replayEndpoint = '', ...options } = {}) {
   gatewayClient.on('close', () => promptController.dropClient(gatewayClient));
   // The capability ledger follows the socket: a handshake turns every positive
   // record current, a close turns it into a cached one.
+  gatewayClient.on('pet.changed', () => refreshPets());
   gatewayClient.on('gateway.ready', () => {
     refreshCapabilityViews();
     void refreshCompanionPluginStatus({ force: true }).catch(() => undefined);
+    refreshPetsOnConnect();
   });
   gatewayClient.on('close', () => refreshCapabilityViews());
   return gatewayClient;
@@ -27997,7 +30771,7 @@ async function readSseResponse(response, onDelta, onTool, { signal, onRun, onSte
 }
 
 function currentModelOptionsPayload() {
-  return buildHermesModelOptions(settings);
+  return buildHermesModelOptions(settings, currentSelectedModel());
 }
 
 // The model, provider, options and lock a turn request carries: the chat's own, or the one-turn override
@@ -28133,6 +30907,12 @@ function applyTurnRuntimePayload(payload = {}) {
     source: 'Hermes turn',
   });
   applyPendingModelRuntimeAck(runtime);
+  noteLiveReplyModel(runtime.model);
+  const ended = ['completed', 'failed', 'cancelled'].includes(String(payload.status || '').trim().toLowerCase());
+  const turnSessionId = durableContextSessionId(payload.session_id || payload.sessionId || settings.sessionId);
+  if (ended && !usesDashboardWsChatTransport() && turnSessionId === String(settings.sessionId || '').trim()) {
+    setTimeout(() => refreshSessionContextTelemetry({ force: true }), 250);
+  }
 }
 
 async function requestDashboardOriginTrust(baseUrl, { local = false } = {}) {
@@ -28304,7 +31084,7 @@ async function ensureRemoteWsSession(connection) {
     createParams: {
       title: settings.sessionTitle,
       ...currentDashboardModelParams(),
-      reasoning_effort: normalizeReasoningEffort(settings.reasoningEffort),
+      reasoning_effort: reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), currentSelectedModel()),
       fast: normalizeFastMode(settings.fastMode),
       profile: safeActiveProfile(),
     },
@@ -28591,8 +31371,10 @@ async function streamDashboardWsChatAttempt(connection, sessionId, prompt, onDel
         try {
           await attachDashboardTurnImages(client, sessionId, turnAttachments);
           noteDashboardImageAttach(turnAttachments, sessionId);
+          keepInComposer(takeRefusedAttachments(turnAttachments).refused);
         } catch (error) {
-          console.warn('[Hermes Browser] Dashboard image attach failed:', error);
+          finish(reject, error);
+          return;
         }
         const quirkGatewayUrl = connection.baseUrl || settings.gatewayUrl;
         await gatewayQuirks.load();
@@ -28604,6 +31386,7 @@ async function streamDashboardWsChatAttempt(connection, sessionId, prompt, onDel
           ...browserTurnDisplayParam(prompt, quirkGatewayUrl),
           ...truncateSubmitParams({ rowId: truncate?.rowId }),
           ...voiceParams,
+          attachments: stagedTurnImages(turnAttachments, sessionId),
         }, submissionId);
         const firstSubmit = submitParams();
         client.request(WS_METHODS.promptSubmit, firstSubmit).catch(async (error) => {
@@ -29008,8 +31791,8 @@ async function connectTicketTransport({ cloud = false } = {}) {
     markGatewayReachable(target);
     setStatus('ok', cloud ? 'Hermes Cloud connected' : 'Remote Hermes dashboard connected', `${target} · Session ${readiness.sessionId}`);
     els.connectStatus.textContent = cloud
-      ? `Connected to the active signed-in Hermes Cloud agent (${target}).`
-      : `Connected to ${target}.`;
+      ? t('panel.connected_cloud', { url: target })
+      : t('panel.connected', { url: target });
     updateConnectionPrompt();
     renderEmptyState();
   } catch (error) {
@@ -29292,19 +32075,20 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
     setStatus('warn', 'Hermes is still working', 'Steer or queue your draft while this session is running.');
     return false;
   }
-  let commentPack = { displayUserText: '', consumed: false };
-  if ((pageAnnotationStack.pins || []).length) {
+  let commentPack = { displayUserText: '', consumed: false, ids: [] };
+  const commentPins = commentPinsThatFit(pendingPageAnnotations(pageAnnotationStack, pageCommentSendIds));
+  if (commentPins.length) {
     const bundle = buildPageAnnotationComposerBundle({
       ...pageAnnotationStack,
       safeUrl: pageAnnotationSession?.safeUrl || pageAnnotationStack.safeUrl,
-      pins: pageAnnotationStack.pins,
-    }, { resolveImage: (pin) => pin.imageDataUrl });
+    }, { resolveImage: (pin) => pin.imageDataUrl, ids: commentPins.map((pin) => pin.id) });
     const visible = String(userText || '').trim();
     const merged = mergePageAnnotationComposerState({ text: userText, attachments: turnAttachments }, bundle);
-    const count = pageAnnotationStack.pins.length;
+    const count = commentPins.length;
     commentPack = {
-      displayUserText: visible || (count === 1 ? '1 page comment' : `${count} page comments`),
+      displayUserText: visible || t('page_comments.count', { count }),
       consumed: true,
+      ids: commentPins.map((pin) => pin.id),
     };
     userText = merged.text;
     turnAttachments = merged.attachments;
@@ -29379,6 +32163,19 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
       updateComposerBusyState();
       return false;
     }
+  await draftImagesReady;
+  const split = splitTurnAttachments(turnAttachments);
+  if (split.held.length && !split.going.length && !String(userText || '').trim()) {
+    activeRunControl = markRunTerminal(activeRunControl, 'failed');
+    updateComposerBusyState();
+    if (!attachmentLineShows()) setStatus('warn', t('ui.attachment'), split.firstReason, { translateTitle: false, translateDetail: false });
+    return false;
+  }
+  turnAttachments = split.going;
+  let returnAfterSend = turnOptions.preserveComposer ? split.held : [];
+  if (split.held.length && !attachmentLineShows()) {
+    showOperationToast({ kind: 'warn', title: t('ui.attachment'), detail: t('attachments.limit.summary', { going: split.going.length, total: split.going.length + split.held.length, held: split.held.length }), duration: 9_000 });
+  }
     activeAbortController = new AbortController();
   sending = true;
   // Bind this run to the session it started in. Once set, the run's reply is
@@ -29391,11 +32188,13 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
   updateComposerBusyState();
   if (!turnOptions.preserveComposer) {
     els.input.value = '';
-    attachments = [];
+    attachments = [...split.held];
+    heldAttachmentIds = new Set(split.held.map((item) => item.id));
     renderAttachments();
     renderSkillSuggestions();
     renderContextWindow('');
-    forgetComposerDraft();
+    if (attachments.length) persistCurrentComposerDraft({ immediate: true });
+    else forgetComposerDraft();
   }
 
   let didSend = false;
@@ -29435,12 +32234,13 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
   try {
     let preparedAttachments = await saveImageAttachmentsForTurn(turnAttachments);
     if (!runIsViewed()) throw new Error('Session changed before submission. The original draft is held and was not sent.');
+    const onRefused = (item, reason) => { item.refusal = reason; };
     if (preparedAttachments.some((item) => item.kind === 'file')) {
       if (!dashboardTransport) throw Object.assign(new Error('attachments.upload_unavailable'), { attachmentFailure: true, uiKey: 'attachments.upload_unavailable' });
       const fileConnection = await ensureActiveDashboardWsConnection();
       const fileSessionId = await ensureRemoteWsSession(fileConnection);
       if (!runIsViewed()) throw new Error('Session changed before upload. The original draft is held.');
-      await stageUserFiles(fileConnection.client, fileSessionId, preparedAttachments, { sourceKey: attachmentSourceKey(settings) });
+      await stageUserFiles(fileConnection.client, fileSessionId, preparedAttachments, { sourceKey: attachmentSourceKey(settings), onRefused });
     }
     if (dashboardTransport && preparedAttachments.some((attachment) => attachment.kind === 'image' && attachment.dataUrl)) {
       try {
@@ -29450,8 +32250,21 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
         preparedAttachments = await attachDashboardTurnImages(attachConnection.client, attachSessionId, preparedAttachments);
         noteDashboardImageAttach(preparedAttachments, attachSessionId);
       } catch (error) {
+        if (error?.attachmentFailure) throw error;
         console.warn('[Hermes Browser] Dashboard image attach failed:', error);
       }
+    }
+    const { accepted, refused } = takeRefusedAttachments(preparedAttachments);
+    if (refused.length) {
+      if (!accepted.length && !String(userText || '').trim() && typeof turnOptions.resolveUserText !== 'function') {
+        turnAttachments = refused;
+        throw Object.assign(new Error('attachments.limit.refused'), { attachmentFailure: true, uiKey: 'attachments.limit.refused', uiValues: { reason: refused[0].refusal } });
+      }
+      const refusedIds = new Set(refused.map((item) => item.id));
+      preparedAttachments = accepted;
+      turnAttachments = turnAttachments.filter((item) => !refusedIds.has(item.id));
+      if (turnOptions.preserveComposer) returnAfterSend = [...returnAfterSend, ...refused];
+      else keepInComposer(refused);
     }
     if (typeof turnOptions.resolveUserText === 'function' && dashboardTransport) {
       const consentConnection = await ensureActiveDashboardWsConnection();
@@ -29666,6 +32479,7 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
           }
           streamPacer.push(liveText.slice(pushedLive));
           pushedLive = liveText.length;
+          if (liveText) noteSteerTurnEvent({ kind: 'text' });
           turnOptions.onDelta?.(liveText);
         },
         (tool) => {
@@ -29678,6 +32492,7 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
           const sources = rawGeneratedImageCandidatesFromResult(activity.result);
           if (sources.length) turnImageSources = [...new Set([...turnImageSources, ...sources])];
           streamView.updateTool(activity);
+          noteSteerTurnEvent({ kind: 'tool', status: tool?.status });
           turnOptions.onTool?.(activity);
         },
         {
@@ -29688,6 +32503,7 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
           sessionRoutesEnsured: ensuredSessionRoutes?.sessionId === String(settings.sessionId || '').trim() ? ensuredSessionRoutes.value : undefined,
           onReasoning: (update) => {
             if (!update || !runControlGenerationMatches(turnRunControlGeneration, runControlGeneration)) return;
+            if (update.kind !== 'wait') noteSteerTurnEvent({ kind: 'reasoning' });
             if (update.kind === 'wait') {
               // Hermes explained a wait on the provider: name it instead of the generic notice.
               if (runIsViewed()) {
@@ -29843,10 +32659,13 @@ ${streamError.message}`);
       );
       // The turn's reasoning rides on its reply, under the field Hermes stores it in.
       const turnReasoning = streamView.reasoningText;
-      messages.push({ role: 'assistant', content: finalAnswerForStorage, ts: Date.now(), responseStyle: assistantStyle, ...(turnReasoning ? { reasoning: turnReasoning } : {}) });
+      messages.push({ role: 'assistant', content: finalAnswerForStorage, ts: Date.now(), responseStyle: assistantStyle, ...(record?.model ? { model: record.model } : {}), ...(turnReasoning ? { reasoning: turnReasoning } : {}) });
       await trimAndSaveMessages();
-      if (!dashboardTransport && !turnReasoning) {
-        void showStoredTurnReasoning({ sessionId: runSessionId, reply: messages.at(-1), node: streamView.node });
+      const earlierReply = messages.slice(0, -1).findLast((message) => message?.role === 'assistant')?.content || '';
+      if (!dashboardTransport && (!turnReasoning || hasAwaitingVideoCards(streamView.node))) {
+        void showStoredTurnReasoning({ sessionId: runSessionId, reply: messages.at(-1), node: streamView.node, replyText: finalAnswerForStorage, earlierReply });
+      } else if (dashboardTransport && hasAwaitingVideoCards(streamView.node)) {
+        void fillAwaitingVideoCardsFromDashboard({ sessionId: runSessionId, node: streamView.node, replyText: finalAnswerForStorage, earlierReply });
       }
     }
     if (profileContextHandoff
@@ -29888,11 +32707,11 @@ ${streamError.message}`);
       activeRunControl = markRunTerminal(activeRunControl, streamTerminalStatus || 'completed');
     }
     didSend = true;
+    keepInComposer(returnAfterSend);
     if (commentPack.consumed) {
-      pageAnnotationStack = emptyPageAnnotationStack(pageAnnotationSession || {});
+      pageAnnotationStack = markPageAnnotationsSent(pageAnnotationStack, commentPack.ids);
       pageAnnotationDraft = null;
-      persistCurrentPageAnnotations();
-      renderPageCommentTray();
+      commitPageCommentStack();
     }
   } catch (error) {
     if (!runIsViewed()) {
@@ -29906,14 +32725,14 @@ ${streamError.message}`);
     if (error?.requestAccepted !== true) holdPostTurnRefresh = true;
     if (turnRefusedBeforeStart(error, { started: turnRunStarted })) turnOptions.onNotAccepted?.(error);
     if (error?.attachmentFailure) {
-      if (!turnOptions.preserveComposer && !els.input.value.trim() && !attachments.length) {
+      if (!turnOptions.preserveComposer && composerIsFree()) {
         els.input.value = userText;
-        attachments = [...turnAttachments];
+        attachments = withHeldAttachments(turnAttachments);
         renderAttachments();
         persistCurrentComposerDraft({ immediate: true });
       }
       activeRunControl = markRunTerminal(activeRunControl, 'failed');
-      setStatus('warn', t('ui.attachment'), t(error.uiKey || 'attachments.upload_unavailable'), { translateTitle: false, translateDetail: false });
+      setStatus('warn', t('ui.attachment'), t(error.uiKey || 'attachments.upload_unavailable', error.uiValues || { max: limitSizeLabel(HERMES_FILE_MAX_BYTES) }), { translateTitle: false, translateDetail: false });
       return false;
     }
     // Terminal stream errors leave the image-generation placeholder (and its
@@ -29924,16 +32743,21 @@ ${streamError.message}`);
       streamPacer?.flush?.();
       streamView?.dispose?.();
     }
+    if (error?.requestAccepted !== true && !isAbortError(error)) {
+      if (streamView) streamView.failed();
+      else pets.stage.react(activePetKey(), 'failed');
+    }
     if (error?.requestAccepted === true) {
-      if (!turnOptions.preserveComposer && !els.input.value.trim() && !attachments.length) {
+      if (!turnOptions.preserveComposer && composerIsFree()) {
         els.input.value = commentPack.consumed ? (commentPack.displayUserText || '') : userText;
-        attachments = commentPack.consumed
-          ? [...turnAttachments].filter((item) => item?.source !== 'page-annotations')
-          : [...turnAttachments];
+        attachments = withHeldAttachments(commentPack.consumed
+          ? turnAttachments.filter((item) => item?.source !== 'page-annotations')
+          : turnAttachments);
         renderAttachments();
         renderSkillSuggestions();
       }
       await streamView?.flush('Hermes accepted the turn, but the extension could not recover the response in time. The turn was not retried.');
+      streamView?.failed();
       addMessage('system', 'The accepted turn could not be recovered. Refresh this session later to check for a late image or response; no duplicate request was sent.');
       setStatus('warn', 'Response recovery timed out', 'The accepted turn was not retried, and the draft was preserved.', { translateDetail: false });
       return didSend;
@@ -29948,11 +32772,11 @@ ${streamError.message}`);
         streamView?.dispose?.();
         markGatewayDegraded(error);
         if (!turnOptions.preserveComposer) {
-          if (!els.input.value.trim() && !attachments.length) {
+          if (composerIsFree()) {
             els.input.value = commentPack.consumed ? (commentPack.displayUserText || '') : userText;
-            attachments = commentPack.consumed
-              ? [...turnAttachments].filter((item) => item?.source !== 'page-annotations')
-              : [...turnAttachments];
+            attachments = withHeldAttachments(commentPack.consumed
+              ? turnAttachments.filter((item) => item?.source !== 'page-annotations')
+              : turnAttachments);
             renderAttachments();
             renderSkillSuggestions();
           } else if (!queuedTurn) {
@@ -29978,9 +32802,9 @@ ${streamError.message}`);
           ? [...turnAttachments].filter((item) => item?.source !== 'page-annotations')
           : [...turnAttachments];
         if (await offerLegacySessionRecovery({ sessionId: runSessionId, resendText, resendAttachments, streamView })) {
-          if (!turnOptions.preserveComposer && !els.input.value.trim() && !attachments.length) {
+          if (!turnOptions.preserveComposer && composerIsFree()) {
             els.input.value = resendText;
-            attachments = [...resendAttachments];
+            attachments = withHeldAttachments(resendAttachments);
             renderAttachments();
             renderSkillSuggestions();
             persistCurrentComposerDraft({ immediate: true });
@@ -29991,11 +32815,11 @@ ${streamError.message}`);
       if (error?.originRefused) {
         // The session route was refused before the chat request, so the turn
         // was not delivered: restore the draft and leave the connection alone.
-        if (!turnOptions.preserveComposer && !els.input.value.trim() && !attachments.length) {
+        if (!turnOptions.preserveComposer && composerIsFree()) {
           els.input.value = commentPack.consumed ? (commentPack.displayUserText || '') : userText;
-          attachments = commentPack.consumed
-            ? [...turnAttachments].filter((item) => item?.source !== 'page-annotations')
-            : [...turnAttachments];
+          attachments = withHeldAttachments(commentPack.consumed
+            ? turnAttachments.filter((item) => item?.source !== 'page-annotations')
+            : turnAttachments);
           renderAttachments();
           renderSkillSuggestions();
           renderContextWindow('');
@@ -30012,11 +32836,11 @@ ${streamError.message}`);
         || botChatRefusalState(error?.botChatDelivery, botChatRefusalNames())
         || turnRequestFailureState(error);
       if (requestFailure?.gatewayStatus === 'connected') {
-        if (!turnOptions.preserveComposer && !els.input.value.trim() && !attachments.length) {
+        if (!turnOptions.preserveComposer && composerIsFree()) {
           els.input.value = commentPack.consumed ? (commentPack.displayUserText || '') : userText;
-          attachments = commentPack.consumed
-            ? [...turnAttachments].filter((item) => item?.source !== 'page-annotations')
-            : [...turnAttachments];
+          attachments = withHeldAttachments(commentPack.consumed
+            ? turnAttachments.filter((item) => item?.source !== 'page-annotations')
+            : turnAttachments);
           renderAttachments();
           renderSkillSuggestions();
         }
@@ -30031,16 +32855,16 @@ ${streamError.message}`);
       }
       const diagnostic = classifyGatewayError(error, { url: normalizeGatewayUrl(settings.gatewayUrl) });
       const recoveryPlan = gatewayFailureRecoveryPlan({ error, diagnostic });
-      if (recoveryPlan.preserveDraft && !turnOptions.preserveComposer && !els.input.value.trim() && !attachments.length) {
+      if (recoveryPlan.preserveDraft && !turnOptions.preserveComposer && composerIsFree()) {
         // Either the turn provably never reached Hermes, or its delivery is
         // unconfirmed because the connection dropped mid-flight. Either way the
         // composer text belongs to the user, so restore it and keep it
         // persisted across panel reloads; the recovery plan never resends it on
         // its own.
         els.input.value = commentPack.consumed ? (commentPack.displayUserText || '') : userText;
-        attachments = commentPack.consumed
-          ? [...turnAttachments].filter((item) => item?.source !== 'page-annotations')
-          : [...turnAttachments];
+        attachments = withHeldAttachments(commentPack.consumed
+          ? turnAttachments.filter((item) => item?.source !== 'page-annotations')
+          : turnAttachments);
         renderAttachments();
         renderSkillSuggestions();
         renderContextWindow('');
@@ -30157,7 +32981,7 @@ async function createInlineBackgroundSession(request) {
       createParams: {
         title,
         ...currentDashboardModelParams(),
-        reasoning_effort: normalizeReasoningEffort(settings.reasoningEffort),
+        reasoning_effort: reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), currentSelectedModel()),
         fast: normalizeFastMode(settings.fastMode),
       },
     });
@@ -30380,7 +33204,7 @@ async function processInlineDraftRequest(rawRequest, { queued = false } = {}) {
     const assistSettings = await savedInlineAssistSettings();
     const inlineAssistRoute = buildAssistModelRouteRequest(assistSettings, gatewayCapabilities).policy;
     const dashboardTurn = usesDashboardWsChatTransport();
-    const modelRoute = dashboardTurn ? null : assistChatTurnOverride(assistSettings, gatewayCapabilities);
+    const modelRoute = dashboardTurn ? null : assistChatTurnOverride(assistSettings, gatewayCapabilities, availableModels);
     let inlineAssistModelNotice = '';
     if (inlineAssistRoute.mode === 'gateway-default-fallback') {
       inlineAssistModelNotice = assistModelFallbackNotice(
@@ -30978,7 +33802,577 @@ async function testConnection() {
   }
 }
 
+
+// The wing (Classic) or the agent's face (new look) opens every agent on every
+// saved Hermes connection. Picking one asks whether to open its Bot Chat or a
+// new regular session. An agent on another connection switches the connection
+// first; the panel reloads for that, so the pick waits in this tab's session
+// storage and runs once the new connection's roster is in.
+
+function agentMenuConnections() {
+  return Array.isArray(settings.savedConnections) ? settings.savedConnections : [];
+}
+
+function agentMenuActiveConnectionId() {
+  return String(settings.activeSavedConnectionId || 'default');
+}
+
+async function loadAgentMenuRemoteRosters() {
+  const active = agentMenuActiveConnectionId();
+  const reads = agentMenuConnections()
+    .filter((entry) => entry.id !== active && canReadRemoteRoster(entry) && shouldFetchRemoteRoster(agentMenuRemoteRosters.get(entry.id)))
+    .map(async (entry) => {
+      const pending = { state: 'loading', agents: [], at: Date.now() };
+      agentMenuRemoteRosters.set(entry.id, pending);
+      let next;
+      try {
+        const gatewayUrl = normalizeGatewayUrl(entry.connection.gatewayUrl);
+        const payload = await fetchRosterFromGatewayApi({ gatewayUrl, apiKey: entry.connection.apiKey });
+        const agents = agentRowsFromRoster(splitBotRosterRows(payload, { sourceId: gatewayUrl }).agents);
+        next = { state: agents.length ? 'ready' : 'empty', agents, at: Date.now() };
+      } catch {
+        next = { state: 'error', agents: [], at: Date.now() };
+      }
+      if (agentMenuRemoteRosters.get(entry.id) !== pending) return;
+      agentMenuRemoteRosters.set(entry.id, next);
+      if (!els.agentMenu?.hidden) renderAgentMenu();
+    });
+  await Promise.allSettled(reads);
+}
+
+function agentMenuStateText(state, { filtered = false } = {}) {
+  if (filtered) return t('agent_menu.no_matches');
+  if (state === 'loading') return t('agent_menu.loading');
+  if (state === 'error') return t('agent_menu.unreachable');
+  if (state === 'switch') return t('agent_menu.switch_to_see');
+  return t('agent_menu.none');
+}
+
+function agentMenuGateway(connectionId) {
+  const entry = connectionId === agentMenuActiveConnectionId() ? null : agentMenuConnections().find((item) => item.id === connectionId);
+  return entry?.connection?.gatewayUrl ? normalizeGatewayUrl(entry.connection.gatewayUrl) : petGateway();
+}
+
+function agentMenuFace(container, agent, connectionId = agentMenuActiveConnectionId()) {
+  const gateway = agentMenuGateway(connectionId);
+  appendBotModeAvatar(container, agent.displayName, agent.profileName, agent.row?.avatar || null, { gateway, row: agent.row });
+  if (!agent.row?.hasAvatar || remoteAvatarImageOf(agent.row.avatar)) return;
+  if (gateway === petGateway()) void hydrateBotModeRemoteAvatar(agent.row, container);
+  else void hydrateElsewhereFace(connectionId, agent, gateway);
+}
+
+function renderAgentMenu() {
+  if (!els.agentMenuList) return;
+  const groups = agentMenuGroups({
+    connections: agentMenuConnections(),
+    activeConnectionId: agentMenuActiveConnectionId(),
+    activeRoster: botModeRoster,
+    remoteRosters: agentMenuRemoteRosters,
+    query: els.agentMenuSearch?.value || '',
+  });
+  const activeProfile = String(settings.activeProfile || '');
+  const fragments = [];
+  groups.forEach((group, index) => {
+    const section = document.createElement('section');
+    section.className = 'agent-menu-group';
+    section.setAttribute('role', 'group');
+    section.setAttribute('aria-labelledby', `agentMenuGroup${index}`);
+    section.dataset.connectionId = group.id;
+    section.dataset.state = group.state;
+    const head = document.createElement('header');
+    head.className = 'agent-menu-group-head';
+    const name = document.createElement('strong');
+    name.id = `agentMenuGroup${index}`;
+    name.textContent = group.label;
+    head.append(name);
+    if (group.active) {
+      const badge = document.createElement('span');
+      badge.className = 'agent-menu-group-badge';
+      badge.textContent = t('agent_menu.connected');
+      head.append(badge);
+    }
+    section.append(head);
+    for (const agent of group.agents) {
+      section.append(buildAgentMenuRow(group, agent, activeProfile));
+    }
+    if (group.active && botModeRosterNote && rosterHasNamesOnlyRows(botModeRoster)) {
+      const note = document.createElement('p');
+      note.className = 'agent-menu-note';
+      note.textContent = botModeRosterNote;
+      const fix = document.createElement('button');
+      fix.type = 'button';
+      fix.className = 'agent-menu-switch';
+      fix.textContent = t('bot_mode.roster_names_only_action');
+      fix.addEventListener('click', () => manageConnectionsFromAgentMenu());
+      section.append(note, fix);
+    }
+    if (!group.agents.length && group.state === 'loading' && !(group.total > 0)) {
+      section.append(createCompactLoader(document, { label: agentMenuStateText('loading'), t, className: 'agent-menu-loading' }));
+    } else if (!group.agents.length) {
+      const note = document.createElement('p');
+      note.className = 'agent-menu-note';
+      note.textContent = agentMenuStateText(group.state, { filtered: group.total > 0 });
+      section.append(note);
+    }
+    if (!group.active && (group.state === 'switch' || group.state === 'error')) {
+      const swap = document.createElement('button');
+      swap.type = 'button';
+      swap.className = 'agent-menu-switch';
+      swap.textContent = t('agent_menu.switch');
+      swap.addEventListener('click', () => {
+        closeAgentMenu();
+        void updateSavedConnection('select', { id: group.id });
+      });
+      section.append(swap);
+    }
+    fragments.push(section);
+  });
+  if (!fragments.length) {
+    const empty = document.createElement('p');
+    empty.className = 'agent-menu-note';
+    empty.setAttribute('role', 'status');
+    empty.textContent = agentMenuStateText('', { filtered: Boolean(String(els.agentMenuSearch?.value || '').trim()) });
+    fragments.push(empty);
+  }
+  els.agentMenuList.replaceChildren(...fragments);
+}
+
+const AGENT_MENU_MORE_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="more"><path d="M2 10h4v2h-4zM10 10h4v2h-4zM18 10h4v2h-4zM2 12h4v2h-4zM10 12h4v2h-4zM18 12h4v2h-4z"/></svg>';
+
+function buildAgentMenuRow(group, agent, activeProfile = '') {
+  const wrap = document.createElement('div');
+  wrap.className = 'agent-menu-row-wrap';
+  const row = document.createElement('button');
+  row.type = 'button';
+  row.className = 'agent-menu-row';
+  row.dataset.profile = agent.profileName;
+  if (group.active && agent.profileName === activeProfile) row.classList.add('is-current');
+  const face = document.createElement('span');
+  face.className = 'agent-menu-face';
+  face.setAttribute('aria-hidden', 'true');
+  agentMenuFace(face, agent, group.id);
+  const label = document.createElement('span');
+  label.className = 'agent-menu-row-name';
+  label.textContent = agent.displayName;
+  row.append(face, label);
+  const selection = { connectionId: group.id, gateway: group.label, active: group.active, agent };
+  row.addEventListener('click', () => showAgentMenuChoice(selection));
+  const more = document.createElement('button');
+  more.type = 'button';
+  more.className = 'agent-menu-row-more pixel-icon-button';
+  more.dataset.agentMore = agent.profileName;
+  const moreLabel = t('agent_menu.edit_profile_for', { name: agent.displayName });
+  more.setAttribute('aria-label', moreLabel);
+  more.dataset.tip = t('agent_menu.edit_profile');
+  more.innerHTML = AGENT_MENU_MORE_ICON;
+  more.addEventListener('click', (event) => {
+    event.stopPropagation();
+    void editProfileFromAgentMenu(selection);
+  });
+  wrap.append(row, more);
+  return wrap;
+}
+
+function scheduleAgentMenuRender(delayMs = 120) {
+  clearTimeout(agentMenuSearchTimer);
+  agentMenuSearchTimer = setTimeout(() => {
+    agentMenuSearchTimer = 0;
+    if (!els.agentMenu?.hidden) renderAgentMenu();
+  }, delayMs);
+}
+
+function showAgentMenuChoice(selection) {
+  agentMenuSelection = selection;
+  agentMenuFace(els.agentMenuChoiceFace, selection.agent, selection.connectionId);
+  els.agentMenuChoiceName.textContent = selection.agent.displayName;
+  els.agentMenuChoiceGateway.textContent = selection.gateway;
+  els.agentMenuList.hidden = true;
+  if (els.agentMenuSearch) els.agentMenuSearch.hidden = true;
+  if (els.agentMenuFoot) els.agentMenuFoot.hidden = true;
+  els.agentMenuChoice.hidden = false;
+  els.agentMenu.querySelector('[data-agent-open="bot"]')?.focus();
+}
+
+function agentMenuRowFor(selection) {
+  if (!selection || !els.agentMenuList) return null;
+  return [...els.agentMenuList.querySelectorAll('.agent-menu-row')]
+    .find((row) => row.dataset.profile === selection.agent?.profileName
+      && row.closest('.agent-menu-group')?.dataset.connectionId === selection.connectionId) || null;
+}
+
+function hideAgentMenuChoice({ restoreFocus = false } = {}) {
+  const selection = agentMenuSelection;
+  agentMenuSelection = null;
+  if (!els.agentMenuChoice) return;
+  els.agentMenuChoice.hidden = true;
+  els.agentMenuList.hidden = false;
+  if (els.agentMenuSearch) els.agentMenuSearch.hidden = false;
+  if (els.agentMenuFoot) els.agentMenuFoot.hidden = false;
+  if (restoreFocus) (agentMenuRowFor(selection) || els.agentMenuSearch)?.focus();
+}
+
+let agentMenuWingFlap = null;
+
+function flapAgentMenuWing() {
+  const button = els.agentMenuButton;
+  if (!button || currentPanelStyle === 'new' || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
+  agentMenuWingFlap ||= createWingFlap({
+    button,
+    mark: button.querySelector('.brand-mini-mark'),
+    layer: button.querySelector('.brand-mini-trail'),
+  });
+  void agentMenuWingFlap.play();
+}
+
+function openAgentMenu() {
+  if (!els.agentMenu) return;
+  closeFloatingPanels();
+  hideAgentMenuChoice();
+  if (els.agentMenuSearch) els.agentMenuSearch.value = '';
+  renderAgentMenu();
+  els.agentMenu.hidden = false;
+  els.agentMenuButton?.setAttribute('aria-expanded', 'true');
+  if (!botModeRoster.length) void loadProfiles({ quiet: true, allowDashboardTrust: true }).then(() => { if (!els.agentMenu?.hidden) renderAgentMenu(); });
+  void loadAgentMenuRemoteRosters();
+  els.agentMenuSearch?.focus();
+}
+
+function closeAgentMenu({ restoreFocus = false } = {}) {
+  if (!els.agentMenu) return;
+  const wasOpen = !els.agentMenu.hidden;
+  const focused = document.activeElement;
+  const focusLost = wasOpen && (!focused || focused === document.body || els.agentMenu.contains(focused));
+  els.agentMenu.hidden = true;
+  hideAgentMenuChoice();
+  clearTimeout(agentMenuSearchTimer);
+  els.agentMenuButton?.setAttribute('aria-expanded', 'false');
+  if (wasOpen && (restoreFocus || focusLost)) els.agentMenuButton?.focus();
+}
+
+function newAgentFromAgentMenu() {
+  closeAgentMenu();
+  return openBotProfileSheet({ mode: 'create' });
+}
+
+function manageConnectionsFromAgentMenu() {
+  closeAgentMenu();
+  openSettingsDialog({ pane: 'connections' });
+}
+
+async function refreshAgentMenu() {
+  els.agentMenuRefreshButton?.classList.add('is-refreshing');
+  for (const id of [...agentMenuRemoteRosters.keys()]) {
+    if (agentMenuRemoteRosters.get(id)?.state !== 'loading') agentMenuRemoteRosters.delete(id);
+  }
+  try {
+    await Promise.allSettled([loadProfiles({ quiet: true, allowDashboardTrust: true }), loadAgentMenuRemoteRosters()]);
+  } finally {
+    els.agentMenuRefreshButton?.classList.remove('is-refreshing');
+    if (!els.agentMenu?.hidden) renderAgentMenu();
+  }
+}
+
+function writeAgentPick(record) {
+  try {
+    if (record) globalThis.sessionStorage?.setItem(AGENT_PICK_STORAGE_KEY, JSON.stringify(record));
+    else globalThis.sessionStorage?.removeItem(AGENT_PICK_STORAGE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function editProfileFromAgentMenu(selection = agentMenuSelection) {
+  const profileName = selection?.agent?.profileName || '';
+  if (!profileName) return false;
+  closeAgentMenu();
+  if (selection.active) return openBotProfileSheet({ mode: 'edit', profileName });
+  const record = agentPickRecord({ connectionId: selection.connectionId, profileName, mode: 'edit' });
+  writeAgentPick(record);
+  const switched = await updateSavedConnection('select', { id: selection.connectionId });
+  if (!switched) {
+    writeAgentPick(null);
+    setStatus('warn', t('agent_menu.switch_failed'), t('agent_menu.switch_failed_detail', { name: selection.agent.displayName }), { translateTitle: false, translateDetail: false });
+  }
+  return false;
+}
+
+function handleAgentMenuKeydown(event) {
+  if (event.key !== 'Escape') return;
+  event.preventDefault();
+  event.stopPropagation();
+  if (agentMenuSelection) hideAgentMenuChoice({ restoreFocus: true });
+  else closeAgentMenu({ restoreFocus: true });
+}
+
+async function openAgentRegularSession(profileName) {
+  if (!(await leaveBotModeForRegularSession())) return false;
+  if (profileName && profileName !== String(settings.activeProfile || '')) {
+    const switched = await handleRegularProfileSelection(profileName);
+    if (!switched) return false;
+  }
+  await persistBrowserIntroSeen();
+  await beginDraftWithLoader();
+  await loadSessions({ quiet: true });
+  return true;
+}
+
+async function openPickedAgent(mode) {
+  const selection = agentMenuSelection;
+  if (!selection) return;
+  closeAgentMenu();
+  const profileName = selection.agent.profileName;
+  if (!selection.active) {
+    const record = agentPickRecord({ connectionId: selection.connectionId, profileName, mode });
+    writeAgentPick(record);
+    const switched = await updateSavedConnection('select', { id: selection.connectionId });
+    if (!switched) {
+      writeAgentPick(null);
+      setStatus('warn', t('agent_menu.switch_failed'), t('agent_menu.switch_failed_detail', { name: selection.agent.displayName }), { translateTitle: false, translateDetail: false });
+    }
+    return;
+  }
+  try {
+    if (mode === 'bot') {
+      const row = botModeRoster.find((entry) => entry.profileName === profileName) || selection.agent.row;
+      await openBotProfile(row);
+    } else {
+      await openAgentRegularSession(profileName);
+    }
+  } catch (error) {
+    setStatus('error', t('agent_menu.open_failed'), error?.message || String(error), { translateTitle: false, translateDetail: false });
+  }
+}
+
+async function consumePendingAgentPick({ waitMs = 15_000 } = {}) {
+  let raw = null;
+  try {
+    raw = globalThis.sessionStorage?.getItem(AGENT_PICK_STORAGE_KEY);
+    globalThis.sessionStorage?.removeItem(AGENT_PICK_STORAGE_KEY);
+  } catch { return; }
+  const pick = readAgentPick(raw, { activeConnectionId: agentMenuActiveConnectionId() });
+  if (!pick) return;
+  const navigation = panelNavigationGeneration;
+  const scope = scopeRevision.current();
+  const connectionId = agentMenuActiveConnectionId();
+  const superseded = () => navigation !== panelNavigationGeneration || !scopeRevision.isCurrent(scope) || connectionId !== agentMenuActiveConnectionId();
+  const deadline = Date.now() + waitMs;
+  let row = null;
+  while (!(row = botModeRoster.find((entry) => entry.profileName === pick.profileName)) && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    if (superseded()) return;
+  }
+  if (superseded()) return;
+  if (!row) {
+    setStatus('warn', t('agent_menu.not_found'), t('agent_menu.not_found_detail', { name: pick.profileName }), { translateTitle: false, translateDetail: false });
+    return;
+  }
+  if (pick.mode === 'bot') await openBotProfile(row);
+  else if (pick.mode === 'edit') openBotProfileSheet({ mode: 'edit', profileName: pick.profileName });
+  else await openAgentRegularSession(pick.profileName);
+}
+
+function agentAvatarSignature(profileName, name, avatar) {
+  const override = botProfileOverrideFor(profileName);
+  const pet = pets.savedFor(petGateway(), profileName);
+  const { shape = '', color = '', imageKind = '' } = botModeRoster.find((entry) => entry.profileName === profileName) || {};
+  return JSON.stringify([
+    petGateway(),
+    name,
+    remoteAvatarImageOf(avatar) || '',
+    typeof override?.icon === 'string' ? override.icon : '',
+    override?.blobatarSeed || '',
+    pet?.slug || '',
+    pet?.icon || '',
+    [shape, color, imageKind],
+  ]);
+}
+
+function topbarGroup() {
+  return currentPanelStyle === 'new' ? groupTriggerFor(activeGroupProjection, historyMemberName) : null;
+}
+
+const AGENT_MENU_TRIGGER_I18N = Object.freeze([
+  ['agentMenuButton', 'data-i18n-aria-label', 'agent_menu.trigger'],
+  ['agentMenuHint', 'data-i18n', 'agent_menu.hint'],
+]);
+
+function renderAgentMenuGroupTrigger() {
+  syncComposerModelButton();
+  const button = els.agentMenuButton;
+  if (!button) return;
+  const group = topbarGroup();
+  const faces = group ? group.members.map((member) => {
+    const row = botModeRoster.find((entry) => entry.profileName === member) || null;
+    return agentAvatarSignature(member, historyMemberName(member), row?.avatar || null);
+  }) : [];
+  const signature = group ? `${groupTriggerSignature(group)}|${faces.join('|')}|${getLocale()}` : '';
+  if (button.dataset.groupSignature === signature && (Boolean(group) === (button.dataset.trigger === 'group'))) return;
+  if (signature) button.dataset.groupSignature = signature;
+  else delete button.dataset.groupSignature;
+  applyGroupTrigger(button, group, { renderFace: renderHistoryFace });
+  const hint = els.agentMenuHint;
+  if (group) {
+    const text = groupTriggerText(group, t);
+    for (const [key, attribute] of AGENT_MENU_TRIGGER_I18N) els[key]?.removeAttribute(attribute);
+    button.setAttribute('aria-label', text.label);
+    button.setAttribute('aria-controls', 'historySheet');
+    button.setAttribute('aria-expanded', String(historySheetOpener === button && !els.historySheet?.hidden));
+    if (hint) hint.textContent = text.hint;
+    if (!els.agentMenu?.hidden) closeAgentMenu();
+    return;
+  }
+  for (const [key, attribute, messageKey] of AGENT_MENU_TRIGGER_I18N) els[key]?.setAttribute(attribute, messageKey);
+  button.setAttribute('aria-label', t('agent_menu.trigger'));
+  button.setAttribute('aria-controls', 'agentMenu');
+  button.setAttribute('aria-expanded', String(Boolean(els.agentMenu && !els.agentMenu.hidden)));
+  if (hint) hint.textContent = t('agent_menu.hint');
+  if (historySheetOpener === button) historySheetOpener = els.historyButton;
+}
+
+function toggleHistoryFromGroupTrigger() {
+  if (els.historySheet && !els.historySheet.hidden) {
+    closeHistorySheet({ restoreFocus: true });
+    return;
+  }
+  openHistorySheet({ tab: 'groups', opener: els.agentMenuButton });
+}
+
+function renderAgentMenuTrigger() {
+  renderAgentMenuGroupTrigger();
+  const face = els.agentMenuAvatar;
+  if (!face) return;
+  const { profileName, row, name } = agentFaceNow();
+  const signature = agentAvatarSignature(profileName, name, row?.avatar || null);
+  if (face.dataset.profile === profileName && agentMenuTriggerSignature === signature) return;
+  face.dataset.profile = profileName;
+  agentMenuTriggerSignature = signature;
+  appendBotModeAvatar(face, name, profileName, row?.avatar || null);
+  if (row?.hasAvatar && !remoteAvatarImageOf(row?.avatar)) void hydrateBotModeRemoteAvatar(row, face);
+}
+
+function renderPanelStyleControls() {
+  for (const button of els.panelStyleGrid?.querySelectorAll('[data-panel-style-choice]') || []) {
+    const selected = button.dataset.panelStyleChoice === currentPanelStyle;
+    button.classList.toggle('selected', selected);
+    button.setAttribute('aria-checked', String(selected));
+  }
+}
+
+async function setPanelStyle(style, { persist = true } = {}) {
+  currentPanelStyle = applyPanelStyle(document.documentElement, style);
+  writePanelStyleHint(currentPanelStyle);
+  applyContextControlPlacement();
+  renderPanelStyleControls();
+  backdropController.setLook(currentPanelStyle);
+  renderAgentMenuTrigger();
+  renderAttachments();
+  if (persist && messages.length) renderMessagesFromStorage();
+  globalThis.requestAnimationFrame?.(() => positionComposerPopovers());
+  if (persist) {
+    try { await savePanelStyle(browserApi.storage.local, currentPanelStyle); } catch { /* the look still applies to this panel */ }
+  }
+}
+
+let newLookIntroFocusHold = null;
+let restoreNewLookIntroBackground = null;
+
+function openNewLookIntro() {
+  if (!els.newLookIntro) return;
+  els.newLookIntro.hidden = false;
+  restoreNewLookIntroBackground?.();
+  restoreNewLookIntroBackground = makeOutsideInert(els.newLookIntro);
+  newLookIntroFocusHold ||= holdFocusInside(document, els.newLookIntro, () => els.newLookKeepButton);
+  newLookIntroFocusHold.start();
+  els.newLookKeepButton?.focus();
+}
+
+function closeNewLookIntro() {
+  newLookIntroFocusHold?.stop();
+  restoreNewLookIntroBackground?.();
+  restoreNewLookIntroBackground = null;
+  if (!els.newLookIntro || els.newLookIntro.hidden) return;
+  els.newLookIntro.hidden = true;
+  els.input?.focus?.({ preventScroll: true });
+}
+
+function handleNewLookIntroKeydown(event) {
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    event.stopPropagation();
+    closeNewLookIntro();
+    void setPanelStyle('new');
+    return;
+  }
+  keepFocusInDialog(event, els.newLookIntro);
+}
+
+async function initializePanelStyle() {
+  const preferences = await readPanelStylePreferences(browserApi.storage.local);
+  await setPanelStyle(preferences.style, { persist: false });
+  const decision = newLookIntroDecision({ ...preferences, onboarding: Boolean(onboardingFlow?.isOpen || onboardingFlow?.isExiting) });
+  if (decision === 'none') return;
+  try { await browserApi.storage.local.set({ [NEW_LOOK_INTRO_STORAGE_KEY]: true }); } catch { /* shown again next time */ }
+  if (decision === 'show') openNewLookIntro();
+}
+
+function bindAgentMenuAndPanelStyle() {
+  els.agentMenuButton?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    if (els.agentMenuButton.dataset.trigger === 'group') {
+      toggleHistoryFromGroupTrigger();
+      return;
+    }
+    flapAgentMenuWing();
+    if (els.agentMenu && !els.agentMenu.hidden) closeAgentMenu();
+    else openAgentMenu();
+  });
+  els.agentMenuButton?.addEventListener('pointerleave', () => els.agentMenuButton.classList.remove('has-flapped'));
+  els.agentMenuCloseButton?.addEventListener('click', () => closeAgentMenu({ restoreFocus: true }));
+  els.agentMenuBackButton?.addEventListener('click', () => hideAgentMenuChoice({ restoreFocus: true }));
+  els.agentMenuNewAgentButton?.addEventListener('click', () => newAgentFromAgentMenu());
+  els.agentMenuConnectionsButton?.addEventListener('click', () => manageConnectionsFromAgentMenu());
+  els.agentMenuRefreshButton?.addEventListener('click', () => { void refreshAgentMenu(); });
+  els.agentMenuSearch?.addEventListener('input', () => scheduleAgentMenuRender());
+  els.agentMenu?.addEventListener('click', (event) => {
+    const open = event.target.closest('[data-agent-open]');
+    if (open) void openPickedAgent(open.dataset.agentOpen);
+  });
+  els.agentMenu?.addEventListener('keydown', handleAgentMenuKeydown);
+  document.addEventListener('click', (event) => {
+    if (!els.agentMenu || els.agentMenu.hidden) return;
+    if (eventPathContains(event, els.agentMenu) || eventPathContains(event, els.agentMenuButton)) return;
+    closeAgentMenu();
+  });
+  els.attachMenu?.addEventListener('click', (event) => {
+    if (!event.target.closest('.attach-tools button')) return;
+    els.attachMenu.hidden = true;
+    els.attachMenuButton.setAttribute('aria-expanded', 'false');
+  });
+  els.panelStyleGrid?.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-panel-style-choice]');
+    if (button) void setPanelStyle(normalizePanelStyle(button.dataset.panelStyleChoice));
+  });
+  els.newLookIntro?.addEventListener('keydown', handleNewLookIntroKeydown);
+  els.newLookKeepButton?.addEventListener('click', () => {
+    closeNewLookIntro();
+    void setPanelStyle('new');
+  });
+  els.newLookClassicButton?.addEventListener('click', () => {
+    closeNewLookIntro();
+    void setPanelStyle('classic');
+  });
+  browserApi.storage?.onChanged?.addListener?.((changes, area) => {
+    if (area !== 'local' || !changes[PANEL_STYLE_STORAGE_KEY]) return;
+    void setPanelStyle(changes[PANEL_STYLE_STORAGE_KEY].newValue, { persist: false });
+  });
+  browserApi.storage?.onChanged?.addListener?.((changes, area) => backdropController.storageChanged(changes, area));
+  browserApi.storage?.onChanged?.addListener?.((changes, area) => { if (activityPackPicker.storageChanged(changes, area)) refreshThinkingActivityIcons(); });
+}
+
 function closeFloatingPanels() {
+  closeAgentMenu();
+  closeRoomAgentMenu();
   els.modelMenu.hidden = true;
   els.modelMenuButton.setAttribute('aria-expanded', 'false');
   els.inlineAssistModelButton?.setAttribute('aria-expanded', 'false');
@@ -30987,11 +34381,7 @@ function closeFloatingPanels() {
   // Closing the session menu cancels an in-panel rename edit (the draft is not
   // persisted anywhere else).
   sessionRenameEditor = null;
-  if (els.botModePanel) {
-    els.botModePanel.hidden = true;
-    if (els.botModeLoadingOverlay) els.botModeLoadingOverlay.hidden = true;
-  }
-  els.botModeButton?.setAttribute('aria-expanded', 'false');
+  if (els.botModeLoadingOverlay) els.botModeLoadingOverlay.hidden = true;
   closeBotModeSheet();
   closeBotModeLeaveDialog();
   els.attachMenu.hidden = true;
@@ -31000,6 +34390,7 @@ function closeFloatingPanels() {
   els.contextPopover.hidden = true;
   els.contextBarButton.setAttribute('aria-expanded', 'false');
   els.botModeThreadsButton?.setAttribute('aria-expanded', 'false');
+  closeHistorySheet();
 }
 
 function openBotModeLeaveDialog() {
@@ -31090,7 +34481,7 @@ function bindEvents() {
       renderSettingsModelSummary();
     }, 900);
   });
-  document.getElementById('settingsPane-models')?.addEventListener('click', handleSettingsRuntimeClick);
+  void bindSettingsModelsPane();
   const settingsRefreshStatus = document.getElementById('settingsModelRefreshStatus');
   if (els.modelRefreshStatus && settingsRefreshStatus) {
     new MutationObserver(() => {
@@ -31112,45 +34503,10 @@ function bindEvents() {
     const node = document.getElementById(id);
     if (node) modelSummaryObserver.observe(node, { childList: true, characterData: true, subtree: true });
   }
-  els.botModeButton?.addEventListener('click', async (event) => {
+  els.historyButton?.addEventListener('click', (event) => {
     event.stopPropagation();
-    const opening = els.botModePanel.hidden;
-    closeFloatingPanels();
-    els.botModePanel.hidden = !opening;
-    els.botModeButton.setAttribute('aria-expanded', String(opening));
-    if (opening) {
-      if (!botModeRoster.length) void loadProfiles({ quiet: true, allowDashboardTrust: true });
-      setBotModeView(botModeView);
-      els.botModeSearch?.focus();
-    }
-  });
-  els.botModeViewAgents?.addEventListener('click', () => setBotModeView('agents'));
-  els.botModeViewGroups?.addEventListener('click', () => setBotModeView('groups'));
-  els.botModeCloseButton?.addEventListener('click', () => {
-    els.botModePanel.hidden = true;
-    els.botModeButton.setAttribute('aria-expanded', 'false');
-    els.botModeButton.focus();
-  });
-  els.botModeSearch?.addEventListener('input', () => {
-    if (botModeView === 'groups') renderBotModeGroupChats(els.botModeSearch.value);
-    else renderBotModeRoster(els.botModeSearch.value);
-  });
-  els.botModeRefreshButton?.addEventListener('click', () => {
-    els.botModeRefreshButton.classList.add('is-refreshing');
-    setTimeout(() => els.botModeRefreshButton?.classList.remove('is-refreshing'), 600);
-    void loadProfiles().then(() => {
-      if (botModeView === 'groups') renderBotModeGroupChats(els.botModeSearch?.value);
-    });
-  });
-  els.botModeOpenButton?.addEventListener('click', () => { void openBotModeSelection(); });
-  els.botModeEditButton?.addEventListener('click', () => {
-    openBotProfileSheet({ mode: 'edit', profileName: settings.botModeSelectedProfile || settings.activeProfile || '' });
-  });
-  els.botModeNewAgentButton?.addEventListener('click', () => {
-    openBotProfileSheet({ mode: 'create' });
-  });
-  els.botModeNewGroupButton?.addEventListener('click', () => {
-    openNewGroupModal();
+    if (els.historySheet && !els.historySheet.hidden) closeHistorySheet();
+    else openHistorySheet();
   });
   els.botModeThreadsButton?.addEventListener('click', (event) => {
     event.stopPropagation();
@@ -31175,47 +34531,6 @@ function bindEvents() {
   els.botChatEarlier?.addEventListener('toggle', () => {
     if (els.botChatEarlier.open) void loadBotChatEarlierMessages();
   });
-  els.newGroupCloseButton?.addEventListener('click', closeNewGroupModal);
-  els.newGroupCancelButton?.addEventListener('click', closeNewGroupModal);
-  els.newGroupSearch?.addEventListener('input', () => renderNewGroupBotList(els.newGroupSearch.value));
-  els.newGroupNameInput?.addEventListener('input', refreshNewGroupState);
-  els.newGroupCreateButton?.addEventListener('click', () => { void createNewGroupChat(); });
-  els.newGroupIconUpload?.addEventListener('click', () => {
-    els.newGroupFileInput?.click();
-  });
-  els.newGroupFileInput?.addEventListener('change', async () => {
-    const file = els.newGroupFileInput?.files?.[0];
-    if (!file) return;
-    try {
-      newGroupPendingImage = await normalizeAvatarImageFile(file);
-      updateNewGroupIconPreview();
-    } catch {
-      setStatus('warn', 'Image upload failed', 'Could not read that image. Please try another file.');
-    }
-  });
-  els.newGroupIconRemove?.addEventListener('click', () => {
-    newGroupPendingImage = null;
-    updateNewGroupIconPreview();
-  });
-  els.newGroupIconGenerate?.addEventListener('click', () => {
-      const name = String(els.newGroupNameInput?.value || 'a bot team').trim();
-      const members = [...newGroupSelection];
-      els.newGroupIconGenerate.disabled = true;
-    els.newGroupIconGenerate.textContent = 'Generating';
-    els.newGroupIconGenerate.classList.add('is-generating');
-      void generateGroupRoomPicture(name, members).then((image) => {
-        newGroupPendingImage = image;
-        updateNewGroupIconPreview();
-      }).catch((error) => {
-        setStatus('warn', 'Room picture failed', error?.message || 'Hermes image generation is not available on this connection.');
-      }).finally(() => {
-        if (els.newGroupIconGenerate) {
-        els.newGroupIconGenerate.disabled = false;
-        els.newGroupIconGenerate.textContent = 'Generate';
-        els.newGroupIconGenerate.classList.remove('is-generating');
-      }
-      });
-    });
   els.groupSettingsCloseButton?.addEventListener('click', closeGroupSettingsModal);
   els.groupSettingsCancelButton?.addEventListener('click', closeGroupSettingsModal);
   els.groupSettingsSaveButton?.addEventListener('click', () => { void saveGroupSettings(); });
@@ -31288,16 +34603,24 @@ function bindEvents() {
     renderBotModeFaceGrid();
     syncPetPickerState();
   });
-  document.getElementById('botModeAdvancedSwitch')?.addEventListener('click', (event) => {
-    const tab = event.target?.closest?.('[data-advanced-tab]')?.dataset.advancedTab;
-    if (tab) switchBotAdvancedPane(tab);
+  els.botModeSheetTabs?.addEventListener('keydown', moveBotSheetTab);
+  els.botModeSheetCancelButton?.addEventListener('click', () => closeBotModeSheet());
+  document.getElementById('botModeSheetSoulInput')?.addEventListener('input', () => markBotSheetDirty('soul'));
+  document.getElementById('agentProfileCopyPath')?.addEventListener('click', () => {
+    if (botSheetProfilePath) void copyTextToClipboard(botSheetProfilePath, { label: t('agent_profile.folder') });
   });
+  document.getElementById('agentProfileDuplicate')?.addEventListener('click', () => { duplicateFromBotSheet(); });
+  document.getElementById('agentProfileRenameButton')?.addEventListener('click', () => { void renameFromBotSheet(); });
+  document.getElementById('agentProfileDeleteButton')?.addEventListener('click', () => { void deleteFromBotSheet(); });
   document.getElementById('botModeBlobFacesButton')?.addEventListener('click', () => setBotSheetFaceMode('blob'));
     document.getElementById('botModeClassicShapesButton')?.addEventListener('click', () => setBotSheetFaceMode('classic'));
+  els.botModeSheetTitleInput?.addEventListener('input', () => {
+    if (botSheetMode !== 'create') return;
+    renderBotModeFaceGrid();
+    renderBotModeSheetAvatarPreview();
+  });
     els.botModeSheetNameInput?.addEventListener('input', () => {
       if (els.botModeSheetNameInput) els.botModeSheetNameInput.title = els.botModeSheetNameInput.value;
-            const capsOpen = document.querySelector('[data-advanced-tab="capabilities"]')?.classList.contains('on');
-            if (capsOpen) switchBotAdvancedPane('capabilities');
             if (botSheetMode !== 'create') return;
       if (botSheetAvatarChoice?.kind === 'classic') {
               const classicColor = botSheetClassicColorValue();
@@ -31333,57 +34656,22 @@ function bindEvents() {
     if (event.key !== 'Escape' || !roomPopoverOpen) return;
     event.preventDefault();
     closeRoomPopover();
-    els.activeProfileIndicator?.focus?.();
+    roomPopoverReturnTarget()?.focus?.();
   });
   els.botModeSheetSaveButton?.addEventListener('click', () => { void saveBotProfileSheet(); });
   els.scanAgentRosterButton?.addEventListener('click', () => { void loadProfiles(); });
-  els.botModePetSearch?.addEventListener('input', () => renderPetGrid());
-  document.getElementById('botModePetPicker')?.addEventListener('toggle', (event) => {
-    if (event.currentTarget.open) {
-      void ensurePetGallery();
-      // Thumbs are painted eagerly on render, but a gallery rendered while the
-      // picker was closed can predate the open: top it up on toggle.
-      primePetThumbs();
-    }
-  });
-  els.botModePetApply?.addEventListener('click', () => { void applyPetSelection(); });
-  els.botModePetClear?.addEventListener('click', () => { void clearPetSelection(); });
-  els.botModePetSearch?.addEventListener('focus', () => { void ensurePetGallery(); });
-  // Observer-independent top-up: whatever the picker shows but has no thumb yet
-  // is painted on scroll, so a closed-then-opened grid never stays blank.
-  let petPrimeTimer = 0;
-  els.botModePetGrid?.addEventListener('scroll', () => {
-    if (petPrimeTimer) return;
-    petPrimeTimer = setTimeout(() => {
-      petPrimeTimer = 0;
-      primePetThumbs(6);
-    }, 250);
-  }, { passive: true });
-  els.botModeEnabledInput?.addEventListener('change', () => {
-    // The switch must act immediately: persist, refresh the status line and
-    // the deck button visibility, and start the roster fetch when enabling.
-    const enabled = els.botModeEnabledInput.checked === true;
-    settings = { ...settings, botModeEnabled: enabled };
-    void trackInstantSave('agents', setPackedBrowserSettings(settings)).catch(() => undefined).then(() => {
-      renderBotModeRoster(els.botModeSearch?.value);
-      if (enabled && !botModeRoster.length) void loadProfiles({ quiet: true });
-    });
-  });
   els.botModeDisplayDensity?.addEventListener('change', () => {
       const density = els.botModeDisplayDensity?.value === 'compact' ? 'compact' : 'comfortable';
       settings = { ...settings, botModeDisplayDensity: density };
       void trackInstantSave('agents', setPackedBrowserSettings(settings)).catch(() => undefined).then(() => {
-        renderBotModeRoster(els.botModeSearch?.value);
+        renderRosterSurfaces();
       });
     });
-    els.botModeAnimateAvatars?.addEventListener('change', () => {
-      settings = { ...settings, botModeAnimateAvatars: els.botModeAnimateAvatars.value === 'on' };
-          void trackInstantSave('agents', setPackedBrowserSettings(settings)).catch(() => undefined).then(async () => {
-            if (settings.botModeAnimateAvatars) await ensurePetGallery().catch(() => undefined);
-            renderBotModeRoster(els.botModeSearch?.value);
-            renderActiveProfileIndicator();
-          });
-    });
+  els.petMotion?.addEventListener('change', () => {
+    settings = { ...settings, petMotion: els.petMotion.value === 'still' ? 'still' : 'moving' };
+    pets.stage.refresh();
+    void trackInstantSave('agents', setPackedBrowserSettings(settings)).catch(() => undefined);
+  });
   els.botModeCronRefreshButton?.addEventListener('click', () => {
     els.botModeCronRefreshButton.classList.add('is-refreshing');
     setTimeout(() => els.botModeCronRefreshButton?.classList.remove('is-refreshing'), 600);
@@ -31414,7 +34702,7 @@ function bindEvents() {
     void signOutHermesAccount();
   });
   els.manualSettingsButton.addEventListener('click', openSettingsDialog);
-  [els.modelMenu, els.sessionMenu, els.botModePanel, els.contextPopover, els.attachMenu, els.skillMenu].filter(Boolean).forEach((panel) => {
+  [els.modelMenu, els.sessionMenu, els.contextPopover, els.attachMenu, els.skillMenu].filter(Boolean).forEach((panel) => {
     panel.addEventListener('click', (event) => event.stopPropagation());
     panel.addEventListener('pointerdown', (event) => event.stopPropagation());
   });
@@ -31460,7 +34748,7 @@ function bindEvents() {
     }
     try {
       await persistBrowserIntroSeen();
-      await beginHermesBrowserDraft();
+      await beginDraftWithLoader();
       await loadSessions({ quiet: true });
       setStatus('ok', 'New Hermes Browser Extension draft', 'Saved when you send the first message.');
     } catch (error) {
@@ -31475,7 +34763,7 @@ function bindEvents() {
     }
     try {
       await persistBrowserIntroSeen();
-      await beginHermesBrowserDraft();
+      await beginDraftWithLoader();
       els.sessionMenu.hidden = true;
       els.sessionMenuButton.setAttribute('aria-expanded', 'false');
       await loadSessions({ quiet: true });
@@ -31517,6 +34805,8 @@ function bindEvents() {
   });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
+      if (historySheetLayer?.isOpen || pageCommentTrayLayer?.isOpen) return;
+      if (newGroupDialog?.isOpen) return;
       if (document.querySelector('.generated-image-lightbox')) {
         closeGeneratedImageLightbox();
         return;
@@ -31605,8 +34895,7 @@ function bindEvents() {
   });
   if (els.explicitSiteCaptureDismiss) {
     const captureDismissLabel = translateUiText('Hide the Gmail capture button');
-    els.explicitSiteCaptureDismiss.setAttribute('aria-label', captureDismissLabel);
-    els.explicitSiteCaptureDismiss.title = captureDismissLabel;
+    setPixelIconLabel(els.explicitSiteCaptureDismiss, captureDismissLabel);
   }
   els.stopButton?.addEventListener('click', () => {
     if (activeGroupAbortController) {
@@ -31620,13 +34909,23 @@ function bindEvents() {
   els.discardHeldQueueButton?.addEventListener('click', discardHeldQueuedTurn);
   els.pageCommentTrayButton?.addEventListener('click', () => {
     if (!els.pageCommentTray) return;
-    const open = els.pageCommentTray.hidden;
-    els.pageCommentTray.hidden = !open;
-    els.pageCommentTrayButton.setAttribute('aria-expanded', String(open));
+    if (els.pageCommentTray.hidden) {
+      els.attachMenu.hidden = true;
+      els.attachMenuButton?.setAttribute('aria-expanded', 'false');
+      openPageCommentTray({ focus: true });
+    } else {
+      closePageCommentTray();
+    }
   });
   els.pageCommentTraySend?.addEventListener('click', () => {
-    if (els.pageCommentTray) els.pageCommentTray.hidden = true;
-    void askHermes(String(els.input?.value || '').trim(), [...attachments]);
+    void sendPageComments();
+  });
+  els.pageCommentTrayClear?.addEventListener('click', clearAllPageComments);
+  els.pageCommentTray?.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || pageCommentTrayLayer?.isOpen) return;
+    event.preventDefault();
+    event.stopPropagation();
+    closePageCommentTray({ restoreFocus: true });
   });
   window.addEventListener('pagehide', () => {
     persistCurrentComposerDraft({ immediate: true });
@@ -31657,6 +34956,14 @@ function bindEvents() {
     }
     if (message?.type === PAGE_ANNOTATION_MESSAGES.RESULT) {
       applyPageAnnotationResult(message, sender);
+      return;
+    }
+    if (message?.type === PAGE_ANNOTATION_MESSAGES.PIN_EVENT) {
+      void enqueuePageCommentPinEvent(message, sender);
+      return;
+    }
+    if (message?.type === PAGE_ANNOTATION_MESSAGES.CANCELLED && pageAnnotationSession && Number(sender?.tab?.id) === Number(pageAnnotationSession.tabId)) {
+      if ((pageAnnotationStack.pins || []).length) openPageCommentTray();
       return;
     }
     if (message?.type === PAGE_ANNOTATION_MESSAGES.PICKING && message.documentKey && pageAnnotationSession) {
@@ -31937,37 +35244,84 @@ function bindEvents() {
     }
   });
   bindWheelScrollX(els.modelProviderList);
+  bindWheelScrollX(els.attachmentFloatTrack);
+  els.modelMenuList.addEventListener('click', handleNewLookModelMenuClick);
+  els.modelMenu.addEventListener('keydown', handleNewLookModelMenuKeydown);
+  void loadFavoriteModels(browserApi.storage.local).then((list) => {
+    favoriteModels = list;
+    if (!els.modelMenu.hidden) renderModelMenu();
+  });
+  browserApi.storage.onChanged?.addListener((changes, area) => {
+    if (area !== 'local' || !Object.hasOwn(changes, FAVORITE_MODELS_STORAGE_KEY)) return;
+    favoriteModels = normalizeFavoriteModels(changes[FAVORITE_MODELS_STORAGE_KEY]?.newValue);
+    if (!els.modelMenu.hidden && currentPanelStyle === 'new') renderModelMenu();
+  });
   els.modelSearchInput.addEventListener('input', () => renderModelMenu(els.modelSearchInput.value));
+  attachDrawer = createComposerDrawer({ drawer: els.attachMenu, host: els.composer });
+  attachDrawer.followView('tabs', els.contextScopeMenu);
+  if (els.pageCommentTray) pageCommentDrawer = createComposerDrawer({ drawer: els.pageCommentTray, host: els.composer });
+  let attachMenuKeyboardOpen = false;
+  els.attachMenuButton.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') attachMenuKeyboardOpen = true;
+  });
+  els.attachMenuButton.addEventListener('pointerdown', () => { attachMenuKeyboardOpen = false; });
   els.attachMenuButton.addEventListener('click', (event) => {
     event.stopPropagation();
+    const fromKeyboard = attachMenuKeyboardOpen && event.detail === 0;
+    attachMenuKeyboardOpen = false;
     const nextHidden = !els.attachMenu.hidden;
     closeFloatingPanels();
+    if (!nextHidden) closePageCommentTray();
+    if (!nextHidden && currentPanelStyle === 'new') {
+      if (els.contextScopeMenu) els.contextScopeMenu.hidden = true;
+      if (els.contextPreview) els.contextPreview.hidden = true;
+      renderAttachPageControls();
+    }
     els.attachMenu.hidden = nextHidden;
     els.attachMenuButton.setAttribute('aria-expanded', String(!nextHidden));
+    if (!nextHidden && fromKeyboard) requestAnimationFrame(() => visibleAttachMenuItems()[0]?.focus({ preventScroll: true, focusVisible: true }));
+  });
+  els.attachMenuButton.addEventListener('keydown', (event) => {
+    if (els.attachMenu.hidden || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return;
+    const items = visibleAttachMenuItems();
+    if (!items.length) return;
+    event.preventDefault();
+    items[event.key === 'ArrowDown' ? 0 : items.length - 1].focus({ preventScroll: false });
+  });
+  els.attachMenu.addEventListener('keydown', handleAttachMenuKeydown);
+  els.attachPageRow?.addEventListener('click', () => {
+    if (!els.contextPreview) return;
+    els.contextPreview.hidden = !els.contextPreview.hidden;
+    renderAttachPageControls();
+  });
+  els.attachTabsRow?.addEventListener('click', () => {
+    if (els.contextScopeMenu && !els.contextScopeMenu.hidden) closeAttachScopeView();
+    else openAttachScopeView();
+  });
+  els.attachScopeBack?.addEventListener('click', () => closeAttachScopeView());
+  els.contextScopeMenu?.addEventListener('click', () => {
+    if (currentPanelStyle !== 'new') return;
+    setTimeout(() => {
+      if (!els.contextScopeMenu.hidden || els.attachMenu.hidden) return;
+      renderAttachPageControls();
+      if (!els.attachMenu.contains(document.activeElement) || !document.activeElement?.offsetParent) els.attachTabsRow?.focus({ preventScroll: true });
+    }, 0);
   });
   els.attachMenu.addEventListener('click', async (event) => {
     const attachButton = event.target.closest('[data-attach]');
-    const snippetButton = event.target.closest('[data-snippet]');
-    if (snippetButton) {
-      const text = snippetButton.dataset.snippet || '';
-      els.input.value = els.input.value ? `${els.input.value}\n${text}` : text;
-      renderContextWindow();
-      els.input.focus();
-      return;
-    }
     if (!attachButton) return;
     const kind = attachButton.dataset.attach;
     try {
       if (kind === 'pick-element') {
         els.attachMenu.hidden = true;
         els.attachMenuButton.setAttribute('aria-expanded', 'false');
-        await startElementPick();
+        await startPageCommentOverlay(PAGE_COMMENT_MODES.PICK);
         return;
       }
       if (kind === 'comment-page') {
         els.attachMenu.hidden = true;
         els.attachMenuButton.setAttribute('aria-expanded', 'false');
-        await startElementPick({ purpose: 'comment' });
+        await startPageCommentOverlay(PAGE_COMMENT_MODES.COMMENT);
         return;
       }
       if (kind === 'clear-pick') {
@@ -31977,13 +35331,8 @@ function bindEvents() {
       if (kind === 'files') els.fileInput.click();
       if (kind === 'folder') els.folderInput.click();
       if (kind === 'images') els.imageInput.click();
-      if (kind === 'paste-image') await pasteClipboardImage();
-      if (kind === 'url') attachUrl();
       if (kind === 'tab-screenshot') {
         const gate = effectiveContextGate(contextScope);
-        if (attachments.filter((item) => item.browserTabScreenshot === true).length >= MAX_TURN_SCREENSHOTS) {
-          throw new Error(`A turn carries at most ${MAX_TURN_SCREENSHOTS} tab screenshots. Remove one first.`);
-        }
         const target = gate.scope.mode === 'pinned-tab'
           ? await browserApi.tabs.get(Number(gate.scope.pinnedTabId))
           : await queryPanelActiveTab(browserApi);
@@ -32062,6 +35411,7 @@ function bindEvents() {
     refreshSessionContextTelemetry({ force: true });
   });
   els.contextCompactButton?.addEventListener('click', () => {
+    if (els.contextCompactButton.getAttribute('aria-disabled') === 'true') return;
     compactCurrentSessionContext().catch((error) => setStatus('warn', 'Context compaction failed', error?.message || String(error), { translateDetail: false }));
   });
   els.testConnectionButton.addEventListener('click', testConnection);
@@ -32193,6 +35543,11 @@ function bindEvents() {
   });
   els.responseStyleChoices?.addEventListener('keydown', (event) => handleRadioCardKeydown(event, els.responseStyleChoices));
   els.messageLayoutChoices?.addEventListener('keydown', (event) => handleRadioCardKeydown(event, els.messageLayoutChoices));
+  els.contextReceiptChoices?.addEventListener('click', (event) => {
+    const choice = event.target.closest('[data-context-receipt]');
+    if (choice) void setResponsePresentation({ contextReceipt: choice.dataset.contextReceipt });
+  });
+  els.contextReceiptChoices?.addEventListener('keydown', (event) => handleRadioCardKeydown(event, els.contextReceiptChoices));
   els.messages?.addEventListener('click', handleAdaptiveUiClick);
   els.rerunOnboardingButton?.addEventListener('click', () => {
     closeSettingsDialog();
@@ -32303,6 +35658,7 @@ function bindEvents() {
   };
   els.customFontFamilyInput?.addEventListener('change', commitCustomFontFamily);
   handleEnterInSettingsField(els.customFontFamilyInput, commitCustomFontFamily);
+  els.themeGrid?.addEventListener('keydown', (event) => handleRadioCardKeydown(event, els.themeGrid));
   els.themeGrid?.addEventListener('click', (event) => {
     const exportButton = event.target.closest('[data-custom-theme-export]');
     if (exportButton) {
@@ -32366,6 +35722,7 @@ function bindEvents() {
     if (Object.hasOwn(changes, INLINE_SITE_CONTEXT_STORAGE_KEY)) adoptInlineAssistSitesChange({ contextPrefs: changes[INLINE_SITE_CONTEXT_STORAGE_KEY]?.newValue });
     if (Object.hasOwn(changes, ONBOARDING_COMPLETED_STORAGE_KEY)) adoptOnboardingCompletedChange(changes);
     if (Object.hasOwn(changes, CUSTOM_THEME_STORAGE_KEY)) void handleCustomThemeStoreChange();
+    if (Object.hasOwn(changes, PET_STORE_KEY)) pets.adopt(changes[PET_STORE_KEY]?.newValue);
     if (Object.hasOwn(changes, CONTEXT_CONSENT_STORAGE_KEY)) {
       settings = {
         ...settings,
@@ -32434,6 +35791,7 @@ function bindEvents() {
   });
   els.composer.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (composerStartupLocked) return;
     if (activeGroupProjection) {
       // Group rooms bypass browser-command parsing: "@name" / "@everyone" are
       // room routing syntax, not extension commands.
@@ -32459,7 +35817,7 @@ function bindEvents() {
       return;
     }
     const userText = els.input.value.trim();
-    if (!userText && !attachments.length) return;
+    if (!userText && !attachments.length && !pendingPageAnnotations(pageAnnotationStack).length) return;
     await askHermes(userText, [...attachments]);
   });
   els.input.addEventListener('keydown', (event) => {
@@ -32538,6 +35896,12 @@ function bindEvents() {
       return;
     }
     renderContextScopeMenu();
+  });
+  els.chatOnlyToggle?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    toggleChatOnlyFromMenu()
+      .catch((error) => setStatus('warn', 'Could not switch to Chat only', error?.message || String(error), { translateDetail: false }))
+      .finally(() => renderContextScopeControls());
   });
   els.contextScopeMenu?.addEventListener('input', (event) => {
     if (!event.target?.matches?.('.context-scope-search')) return;
@@ -32717,6 +36081,7 @@ async function runPanelConnectionReadiness({ restoreSettings = false } = {}) {
       restoreSettings: async () => {
         if (restoreSettings) {
           await loadSettings({ restoreMessages: false });
+          void loadPets();
           await loadElementPickState();
           await loadPageAnnotationState();
           await loadSessionContextStore();
@@ -32830,7 +36195,7 @@ async function runStartupReadiness() {
   try {
     await runPanelConnectionReadiness({ restoreSettings: true });
     hbeBootEmit('panel:readiness-complete');
-    renderBotModeRoster();
+    renderRosterSurfaces();
     renderProfileRosterPreview();
     await hydrateDelegationWatches();
     await refreshWakeState();
@@ -32866,11 +36231,15 @@ subscribeLocale(() => {
 });
 mountOverlayScrollbars();
 await initI18n();
+installPixelIconTips(document);
 hbeBootEmit('panel:i18n-ready');
 bindEvents();
-void loadBotProfileOverrides();
-void refreshPetAvatarCache();
+bindAgentMenuAndPanelStyle();
+void loadBotProfileOverrides().then(renderAgentMenuTrigger);
+void pets.load().then(() => repaintAgentFaces()).catch(() => undefined);
 await runStartupReadiness();
+await initializePanelStyle();
+void consumePendingAgentPick();
 const connectAfterAdd = globalThis.sessionStorage?.getItem('hermesBrowserConnectAfterAdd') === '1';
 if (connectAfterAdd) globalThis.sessionStorage.removeItem('hermesBrowserConnectAfterAdd');
 if (globalThis.sessionStorage?.getItem('hermesBrowserOpenConnections') === '1') {
@@ -32909,8 +36278,6 @@ void initializeUpdateFlow();
 // width, and is capped to the space between the top bar and the card. The card
 // moves when the text area is dragged, so the values are re-measured on open,
 // on resize and on any size change of the card, the top bar or the text area.
-const COMPOSER_POPOVER_GAP = 8;
-
 function positionComposerPopovers() {
   const style = document.documentElement.style;
   const viewportHeight = globalThis.innerHeight || document.documentElement.clientHeight || 0;
@@ -33037,7 +36404,7 @@ function renderContextUsageCard(root, view) {
     parts.push(legend);
   }
   const shownInsights = compact
-    ? view.insights.filter((insight) => insight.tone !== 'info' || insight.id === 'no-breakdown').slice(0, compactInsightLimit)
+    ? view.insights.filter((insight) => insight.tone !== 'info' || insight.id === 'no-breakdown' || insight.id === 'estimate' || insight.id === 'api-key').slice(0, compactInsightLimit)
     : view.insights;
   if (shownInsights.length) {
     const insights = contextUsageNode('ul', 'context-usage-insights');
@@ -33049,7 +36416,7 @@ function renderContextUsageCard(root, view) {
     parts.push(insights);
   }
   const source = [view.sourceLabel, view.updatedLabel].filter(Boolean).join(' · ');
-  if (source && (!compact || !view.reported)) parts.push(contextUsageNode('p', 'context-usage-source', source));
+  if (source && view.showSource !== false && (!compact || !view.reported)) parts.push(contextUsageNode('p', 'context-usage-source', source));
   root.replaceChildren(...parts);
 }
 

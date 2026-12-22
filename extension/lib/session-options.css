@@ -1,0 +1,169 @@
+html[data-panel-style] .history-row-menu {
+  max-width: calc(100% - 16px);
+  max-height: calc(100% - 16px);
+  overflow-y: auto;
+}
+html[data-panel-style] .history-menu-item span { overflow-wrap: anywhere; }
+html[data-panel-style] .history-menu-line {
+  height: 0;
+  margin: 5px 8px;
+  border-top: 1px dashed rgba(var(--hermes-fg-rgb), 0.26);
+}
+html[data-panel-style] .history-sheet .history-menu-item.is-danger,
+html[data-panel-style] .history-sheet .history-menu-item.is-danger svg { color: color-mix(in srgb, var(--hermes-danger, var(--danger)) 72%, var(--hermes-fg)); }
+html[data-panel-style] .history-sheet .history-menu-item.is-danger:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--hermes-danger, var(--danger)) 16%, transparent); }
+
+html[data-panel-style] .history-pinned {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+html[data-panel-style] .history-pinned svg { flex: none; width: 12px; height: 12px; color: var(--hermes-accent); }
+
+html[data-panel-style] .history-row.is-unread .history-row-title { font-weight: 700; }
+html[data-panel-style] .history-unread {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 5px;
+  font-weight: 600;
+  color: var(--hermes-fg);
+}
+html[data-panel-style] .history-unread::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background: var(--hermes-accent);
+}
+html[data-panel-style="new"] .history-unread::before { border-radius: 50%; }
+
+html[data-panel-style] .history-archived-open,
+html[data-panel-style] .history-archived-back {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 0;
+  margin-top: 10px;
+  padding: 10px;
+  border: 0;
+  border-radius: var(--look-radius-sm);
+  background: transparent;
+  box-shadow: none;
+  font: 500 calc(12.5px * var(--hermes-text-zoom, 1))/1.3 var(--hermes-font-ui);
+  letter-spacing: 0;
+  text-align: start;
+  text-transform: none;
+  color: rgba(var(--hermes-fg-rgb), 0.82);
+}
+html[data-panel-style] .history-archived-back { margin-top: 0; }
+html[data-panel-style] :is(.history-archived-open, .history-archived-back) svg { flex: none; width: 15px; height: 15px; }
+html[data-panel-style] .history-archived-label { flex: 1; min-width: 0; }
+html[data-panel-style] .history-archived-count {
+  font: 500 calc(11px * var(--hermes-text-zoom, 1))/1 var(--hermes-font-mono);
+  color: rgba(var(--hermes-fg-rgb), 0.62);
+}
+html[data-panel-style] .history-archived-note {
+  margin: 0;
+  padding: 2px 10px 6px;
+  font: 400 calc(12px * var(--hermes-text-zoom, 1))/1.45 var(--hermes-font-ui);
+  color: rgba(var(--hermes-fg-rgb), 0.7);
+}
+html[dir="rtl"][data-panel-style] :is(.history-archived-back svg, .history-archived-open svg:last-child) { transform: scaleX(-1); }
+
+html[data-panel-style] .history-notice {
+  flex: none;
+  margin: 0;
+  padding: 10px 16px;
+  border-top: 1px solid rgba(var(--hermes-fg-rgb), 0.18);
+  background: var(--hermes-app-bg);
+  font: 500 calc(12px * var(--hermes-text-zoom, 1))/1.45 var(--hermes-font-ui);
+  color: var(--hermes-fg);
+  overflow-wrap: anywhere;
+}
+html[data-panel-style] .history-notice[hidden] { display: none; }
+html[data-panel-style] .history-notice[data-kind="warn"] { color: color-mix(in srgb, var(--hermes-danger, var(--danger)) 60%, var(--hermes-fg)); }
+
+html[data-panel-style] .history-confirm {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow-y: auto;
+  background: color-mix(in srgb, var(--hermes-app-bg) 74%, transparent);
+  backdrop-filter: blur(10px);
+}
+html[data-panel-style] .history-confirm-card {
+  display: grid;
+  gap: 10px;
+  width: min(320px, 100%);
+  padding: 18px;
+  border: 1px solid rgba(var(--hermes-fg-rgb), 0.3);
+  border-radius: var(--look-radius);
+  background: var(--hermes-app-bg);
+  color: var(--hermes-fg);
+}
+html[data-panel-style] .history-confirm-title {
+  margin: 0;
+  font: 600 calc(15px * var(--hermes-text-zoom, 1))/1.35 var(--hermes-font-ui);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--hermes-fg);
+}
+html[data-panel-style] :is(.history-confirm-body, .history-confirm-error) {
+  margin: 0;
+  font: 400 calc(13px * var(--hermes-text-zoom, 1))/1.5 var(--hermes-font-ui);
+  color: rgba(var(--hermes-fg-rgb), 0.82);
+  overflow-wrap: anywhere;
+}
+html[data-panel-style] .history-confirm-error { font-weight: 500; color: color-mix(in srgb, var(--confirm-danger) 72%, var(--hermes-fg)); }
+html[data-panel-style] .history-confirm-error[hidden] { display: none; }
+html[data-panel-style] .history-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+html[data-panel-style] .history-confirm-actions button {
+  flex: 1 1 auto;
+  min-height: 36px;
+  padding: 8px 14px;
+  border: 1px solid rgba(var(--hermes-fg-rgb), 0.3);
+  border-radius: var(--look-radius-sm);
+  background: transparent;
+  box-shadow: none;
+  font: 600 calc(13px * var(--hermes-text-zoom, 1))/1.3 var(--hermes-font-ui);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  color: var(--hermes-fg);
+}
+html[data-panel-style] .history-confirm {
+  --confirm-danger: var(--hermes-danger, #c8234a);
+  --confirm-on-danger: var(--hermes-on-danger, #ffffff);
+}
+html[data-panel-style] .history-confirm-actions .history-confirm-delete {
+  border-color: var(--confirm-danger);
+  background: var(--confirm-danger);
+  color: var(--confirm-on-danger);
+}
+html[data-panel-style] .history-confirm-actions .history-confirm-delete:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--confirm-danger) 86%, var(--confirm-on-danger)); }
+html[data-panel-style] .history-confirm-actions button[aria-disabled="true"] { opacity: 0.6; cursor: default; }
+html[data-panel-style] :is(.history-confirm-actions button, .history-archived-open, .history-archived-back):focus-visible {
+  outline: 2px solid var(--hermes-accent);
+  outline-offset: 1px;
+}
+html[data-panel-style="classic"] :is(.history-archived-open, .history-archived-back) { padding-inline: 4px; }
+html[data-panel-style="classic"] .history-confirm-title {
+  font: 500 calc(24px * var(--hermes-text-zoom, 1))/var(--hermes-display-line-height, 1.2) var(--hermes-font-display);
+  letter-spacing: var(--hermes-display-tracking);
+  text-transform: uppercase;
+}
+html[data-panel-style="classic"]:is(:lang(ar), :lang(zh), :lang(ja), :lang(ko), :lang(hi), :lang(th)) .history-confirm-title {
+  letter-spacing: 0;
+  text-transform: none;
+}

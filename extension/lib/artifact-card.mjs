@@ -12,6 +12,7 @@
 // takes an explicit document, so this module stays testable in node.
 
 import { artifactActionPlan, artifactKindFamily, extractArtifactPaths } from './artifact-actions.mjs';
+import { decorateFileActionButton } from './file-action-icons.mjs';
 
 export const ARTIFACT_CARD_CLASS = 'artifact-card';
 export const ARTIFACT_CARD_CHIP_CLASS = 'artifact-card-pending';
@@ -19,7 +20,8 @@ export const ARTIFACT_CARD_REVEAL_ATTRIBUTE = 'data-artifact-reveal';
 export const ARTIFACT_CARD_PRIMARY_CLASS = 'artifact-card-action-primary';
 
 const DEFAULT_LABELS = Object.freeze({
-  open: 'Open',
+  preview: 'Preview',
+  open: 'Open in new tab',
   'open-on-computer': 'Open on computer',
   save: 'Save',
   localSource: 'On this computer',
@@ -210,7 +212,7 @@ export function buildArtifactFileCard(doc, plan, { labels = {}, handlers = {}, s
     button.type = 'button';
     button.className = index === 0 ? `artifact-card-action ${ARTIFACT_CARD_PRIMARY_CLASS}` : 'artifact-card-action';
     button.dataset.artifactAction = action.id;
-    button.textContent = text[action.id] || action.label;
+    decorateFileActionButton(button, action.id, text[action.id] || action.label);
     if (!action.enabled) {
       button.disabled = true;
       button.dataset.artifactBlocked = 'true';

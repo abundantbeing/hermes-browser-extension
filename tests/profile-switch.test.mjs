@@ -104,7 +104,7 @@ test('opening a bot profile cleanly tears down active group projection and reset
   assert.match(openProfileBody, /activeGroupProjection = null;/);
   assert.match(openProfileBody, /activeGroupMessages = \[\];/);
   assert.match(sidepanelSource, /els\.input\.placeholder = botName/);
-  assert.match(sidepanelSource, /Ask \$\{botName\}\.\.\./);
+  assert.match(sidepanelSource, /t\('panel\.ask_agent', \{ name: botName \}\)/);
   assert.match(sidepanelSource, /persistGroupProjectionRename/);
 });
 

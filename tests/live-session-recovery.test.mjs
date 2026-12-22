@@ -3,11 +3,12 @@ import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { parseHTML } from 'linkedom';
-import { createToolCallGroup, updateToolCallGroup, mergeToolCallActivity, setToolCallGroupTime } from '../extension/lib/tool-call-group.mjs';
-import { emptyTurnReasoning, formatTurnDuration, liveTurnStartedAt, reduceTurnReasoning, replyTextAfterCommentary, turnReasoningFromRestEvent } from '../extension/lib/turn-activity.mjs';
-import { bindDashboardReasoning, ensureSessionShowsReasoning } from '../extension/lib/turn-reasoning-socket.mjs';
+import { createToolCallGroup, updateToolCallGroup, mergeToolCallActivity, refreshToolCallDurations, setToolCallGroupTime } from '../extension/lib/tool-call-group.mjs';
+import { messageReasoningBox, renderReasoningBox } from '../extension/lib/reply-activity.mjs';
+import { emptyTurnReasoning, formatTurnDuration, reduceTurnReasoning } from '../extension/lib/turn-activity.mjs';
 import { sessionIsLiveFromStatus } from '../extension/lib/live-session-attach.mjs';
 import { resolveMessageResponseStyle, responsePresentationFromSettings } from '../extension/lib/response-presentation.mjs';
+import { isVideoGenerationTool } from '../extension/lib/video-generation.mjs';
 
 const source = await readFile(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
 const updaterSource = source.slice(source.indexOf('function createStreamingMessageUpdater('), source.indexOf('// A gateway still running pre-update code'));
@@ -22,16 +23,19 @@ test('a live updater restores accumulated text and tool activity after its DOM n
   const { document } = parseHTML('<html><body><div class=message-row><article id=old></article></div><div class=message-row><article id=new></article></div></body></html>');
   const painted = new Map();
   const tools = new Map();
-  const context = vm.createContext({resolveMessageResponseStyle,responsePresentationFromSettings,settings:{},emptyTurnReasoning,reduceTurnReasoning,formatTurnDuration,setToolCallGroupTime,getLocale:()=>"en",setInterval,clearInterval,
+  const context = vm.createContext({replyHeaderOf:()=>null,startPetTurn:()=>null,resolveMessageResponseStyle,responsePresentationFromSettings,settings:{},emptyTurnReasoning,reduceTurnReasoning,formatTurnDuration,setToolCallGroupTime,refreshToolCallDurations,renderReasoningBox,messageReasoningBox,currentPanelStyle:"classic",getLocale:()=>"en",setInterval,clearInterval,
     document, createToolCallGroup, updateToolCallGroup, mergeToolCallActivity, translateUiText: value => value, t: (_key, {count}) => `${count} tools`,
     renderThinkingIndicator: element => { element.textContent = 'Thinking'; },
     THINKING_PLACEHOLDER: 'Thinking',
     requestAnimationFrame: () => 1,
     cancelAnimationFrame: () => {},
     setMessageContent: (node, text) => painted.set(node, text),
+    isVideoGenerationTool,
     setToolActivity: (node, activity) => tools.set(node, activity),
     activeImageGenerationPlaceholder: () => null,
     settleTurnImages: async () => {},
+    settleAwaitingVideoCards: () => {},
+    expireAwaitingVideoCardsLater: () => {},
     extractRenderableImageSource: () => '',
     panelMessageThread: null,
     setRailCopyEnabled: () => {},
@@ -60,16 +64,19 @@ test('disposing a live updater paints text that was still waiting for its frame'
   const painted = [];
   const frames = new Map();
   let nextFrame = 0;
-  const context = vm.createContext({resolveMessageResponseStyle,responsePresentationFromSettings,settings:{},emptyTurnReasoning,reduceTurnReasoning,formatTurnDuration,setToolCallGroupTime,getLocale:()=>"en",setInterval,clearInterval,
+  const context = vm.createContext({replyHeaderOf:()=>null,startPetTurn:()=>null,resolveMessageResponseStyle,responsePresentationFromSettings,settings:{},emptyTurnReasoning,reduceTurnReasoning,formatTurnDuration,setToolCallGroupTime,refreshToolCallDurations,renderReasoningBox,messageReasoningBox,currentPanelStyle:"classic",getLocale:()=>"en",setInterval,clearInterval,
     document, createToolCallGroup, updateToolCallGroup, mergeToolCallActivity, translateUiText: value => value, t: (_key, {count}) => `${count} tools`,
     renderThinkingIndicator: () => {},
     THINKING_PLACEHOLDER: 'Hermes is thinking...',
     requestAnimationFrame: (callback) => { nextFrame += 1; frames.set(nextFrame, callback); return nextFrame; },
     cancelAnimationFrame: (id) => { frames.delete(id); },
     setMessageContent: (_node, text) => painted.push(text),
+    isVideoGenerationTool,
     setToolActivity: () => {},
     activeImageGenerationPlaceholder: () => null,
     settleTurnImages: async () => {},
+    settleAwaitingVideoCards: () => {},
+    expireAwaitingVideoCardsLater: () => {},
     extractRenderableImageSource: () => '',
     panelMessageThread: null,
     setRailCopyEnabled: () => {},
@@ -87,4 +94,36 @@ test('disposing a live updater paints text that was still waiting for its frame'
   const idle = create(document.getElementById('bubble'));
   idle.dispose();
   assert.deepEqual(painted, [], 'disposing with nothing pending paints nothing');
+});
+
+test('a rebind replays a video generation with the ratio its first event carried', () => {
+  const { document } = parseHTML('<html><body><div class=message-row><article id=old></article></div><div class=message-row><article id=new></article></div></body></html>');
+  const tools = [];
+  const context = vm.createContext({replyHeaderOf:()=>null,startPetTurn:()=>null,resolveMessageResponseStyle,responsePresentationFromSettings,settings:{},emptyTurnReasoning,reduceTurnReasoning,formatTurnDuration,setToolCallGroupTime,refreshToolCallDurations,renderReasoningBox,messageReasoningBox,currentPanelStyle:"classic",getLocale:()=>"en",setInterval,clearInterval,
+    document, createToolCallGroup, updateToolCallGroup, mergeToolCallActivity, translateUiText: value => value, t: (_key, {count}) => `${count} tools`,
+    renderThinkingIndicator: () => {},
+    THINKING_PLACEHOLDER: 'Thinking',
+    requestAnimationFrame: () => 1,
+    cancelAnimationFrame: () => {},
+    setMessageContent: () => {},
+    isVideoGenerationTool,
+    setToolActivity: (node, activity) => tools.push([node.id, activity]),
+    activeImageGenerationPlaceholder: () => null,
+    settleTurnImages: async () => {},
+    settleAwaitingVideoCards: () => {},
+    expireAwaitingVideoCardsLater: () => {},
+    extractRenderableImageSource: () => '',
+    panelMessageThread: null,
+    setRailCopyEnabled: () => {},
+  });
+  const create = vm.runInContext(`${updaterSource}; createStreamingMessageUpdater`, context);
+  const view = create(document.getElementById('old'));
+  view.updateTool({ rawName: 'video_generate', activityId: 'call-1', status: 'started', aspectRatio: '9:16' });
+  view.updateTool({ rawName: 'video_generate', activityId: 'call-1', status: 'progress', aspectRatio: '' });
+  view.rebind(document.getElementById('new'));
+  const replayed = tools.filter(([id, activity]) => id === 'new' && activity).map(([, activity]) => activity);
+  view.dispose();
+  assert.equal(replayed.length, 1);
+  assert.equal(replayed[0].status, 'progress');
+  assert.equal(replayed[0].aspectRatio, '9:16');
 });

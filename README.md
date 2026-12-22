@@ -199,12 +199,12 @@ Chat, page context, sessions, models and attachments work now. Two features need
 Install the plugin on the machine that runs Hermes, then restart the gateway. For a named bot, add `-p <profile>` before `plugins`.
 
 ```bash
-hermes plugins install hermes-browser-extension --enable
+hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable
 hermes gateway restart
 hermes plugins list
 ```
 
-The catalog name installs the commit the Hermes catalog pinned (`hermes plugins info hermes-browser-extension` shows its Version). While that is plugin 0.4.1, it loads on Hermes 0.23.5 and newer but Hermes Control cannot attach: registration answers 503 *Session database unavailable*. If `hermes plugins list` shows 0.4.1 there, replace it with this repository's copy:
+`hermes plugins list` should show `hermes-browser-extension` at 0.4.2 or later. The catalog name (`hermes plugins install hermes-browser-extension --enable`) installs the commit the Hermes catalog pinned, which through Hermes 1.0.8 is plugin 0.4.1: it loads on Hermes 0.23.5 and newer, but Hermes Control cannot attach, and the panel says the plugin could not open the session store. If you already have that copy, replace it:
 
 ```bash
 hermes plugins remove hermes-browser-extension
@@ -212,13 +212,19 @@ hermes plugins install https://github.com/abundantbeing/hermes-browser-extension
 hermes gateway restart
 ```
 
-Hermes 0.22.x has no plugin catalog, so use the repository URL there from the start.
+Hermes 0.22.x has no plugin catalog, so the repository URL is the only form there.
 
 Then turn Hermes Control on under **Settings > Permissions & Control**. [companion-plugin/README.md](./companion-plugin/README.md) lists what the plugin needs and how to get its newest version.
 
 ### Using an AI agent to set this up
 
-Point your agent at this repository and ask it to set the extension up for you. [guides/agent-setup.md](./guides/agent-setup.md) has the exact steps it should follow, including which ones only you can do in the browser.
+Send your agent one link and ask it to set the extension up for you:
+
+```text
+https://github.com/abundantbeing/hermes-browser-extension/blob/main/guides/agent-setup.md
+```
+
+[guides/agent-setup.md](./guides/agent-setup.md) is written for an agent: it checks your Hermes version, sets the API key, installs the extension from the latest release, installs the Hermes plugin for Hermes Control, and verifies each step, and it says which steps only you can do in the browser. [llms.txt](./llms.txt) at the repository root points agents to it.
 
 ## Connect to Hermes
 

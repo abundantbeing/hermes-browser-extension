@@ -14,7 +14,6 @@ const {
   parseAdaptiveFence,
   presentMarkdownParts,
   readAdaptiveAction,
-  renderAdaptiveMarkdown,
   safeAdaptiveUrl,
   splitAdaptiveSegments,
   stripAdaptiveFences,

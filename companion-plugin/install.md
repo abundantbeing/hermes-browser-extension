@@ -8,9 +8,11 @@ through a few tools. The plugin version is the `version` in `plugin.yaml`.
 
 ## What it is, and is not
 
-- It registers **seven context tools**, three lifecycle hooks (`pre_llm_call`,
-  `pre_tool_call`, `post_tool_call`), one bundled skill (`hermes-browser-extension`),
-  the context and readiness routes, and read-only profile roster and avatar routes.
+- It registers **seven context tools**, six lifecycle hooks (`pre_llm_call`,
+  `pre_tool_call`, `post_tool_call`, and `on_session_finalize`, `on_session_reset`,
+  `on_session_delete` for Background task tabs), one bundled skill (`hermes-browser-extension`),
+  the context and readiness routes, and read-only profile roster, avatar and agent
+  settings routes.
   It also carries Hermes Control: **twenty Hermes Control tools** and two more
   routes (see Hermes Control below).
 - The context tools do **not** control the browser. They are metadata-only
@@ -29,7 +31,10 @@ through a few tools. The plugin version is the `version` in `plugin.yaml`.
 
 - Hermes Agent 0.22 or newer (`requires_hermes: ">=0.22"`): plugin manifest v2,
   the `pre_llm_call`, `pre_tool_call` and `post_tool_call` hooks and
-  `register_platform_handler("api_server", ...)`. 0.22.x is the tested runtime.
+  `register_platform_handler("api_server", ...)`. Every Hermes interface it uses
+  was checked against Hermes 1.0.8, by running this plugin on a 1.0.8 gateway, and
+  nothing it relies on changed from 1.0.6; the tests simulate gateways from 0.22.5 to
+  1.0.8.
 - The Hermes API server on for the profile: `API_SERVER_KEY` set, 16 or more
   characters, which is what turns it on. Hermes refuses a shorter key even on
   loopback, and a named profile needs its own key.
@@ -69,6 +74,8 @@ The catalog copy is the commit the Hermes catalog pinned, and `hermes plugins in
 hermes-browser-extension` shows its version. On Hermes 0.23.5 and newer a catalog copy
 older than 0.4.2 loads, but Hermes Control cannot attach: registration answers 503
 `session_db_unavailable`, because that copy cannot find the gateway's session store.
+Through Hermes 1.0.8 the catalog still pins 0.4.1, so install from the repository URL
+for Hermes Control.
 Hermes 0.22.x has no plugin catalog, so the bare name is refused there ("not in the
 Hermes plugin catalog"); use the repository URL.
 
@@ -111,6 +118,18 @@ the extension then keeps its existing degraded fallback. A remote connection
 requires the plugin on the remote host. The roster does not grant access to
 other profile keys, and does not supply group-room or Dashboard WebSocket
 capabilities. Those may still require a Dashboard and separate authorization.
+
+## Edit profile with only an API key
+
+**Edit profile** saves through the gateway's own signed-in session, which the
+extension opens by itself on a local gateway and after a Hermes account sign-in
+elsewhere. A connection with only an API key has no such session. There the
+extension reads
+`GET /api/plugins/hermes-browser-extension/profiles/{name}/settings` and shows the
+agent without letting you change it. The route uses the listener's API key, answers
+only for profiles the listener serves, and returns the description, SOUL.md, the
+model's name and a fixed list of settings. Provider keys and tokens are never part
+of the answer, and the route has no way to write.
 
 ## Upgrading
 
@@ -218,7 +237,8 @@ GET /api/plugins/hermes-browser-extension/status
   On a gateway that serves several profiles at one address, a named profile reaches
   its own plugin routes once Hermes serves them under `/p/<profile>/api/plugins/…`
   (NousResearch/hermes-agent#147703); until then, Hermes Control there works for
-  the default profile. The bot roster and avatar routes are plain-path only.
+  the default profile. The bot roster, avatar and agent settings
+  routes are plain-path only.
 - Dashboard plugin routes (`/api/plugins/<name>/...` on the dashboard port) need
   the Webapp credential and a dashboard manifest, so the plugin does not use them.
 
@@ -329,6 +349,11 @@ GET  /api/plugins/hermes-browser-extension/control/ws   (WebSocket; the ticket r
   (prompt caching). A call reaches only the controller registered for its own Hermes
   session and profile; another session's, none (`no_browser`), or more than one
   answer a plain error. The agent is told to say so, never to look for another browser.
+- **Through tool search on Hermes 0.23.6 and later.** From 0.23.6 (all of 1.0.x
+  included) Hermes keeps every plugin tool out of the model's direct tool list and offers it through `tool_search`,
+  `tool_describe` and `tool_call`, with one line per tool in the search listing.
+  Nothing needs setting up: the model finds the `tab_*` tools there, and a call by
+  their own name is routed the same way.
 - **One credential per session.** A session is bound to the credential that first
   attached its controller, through a dropped connection and for a short grace
   after (until an explicit detach). Another credential is refused (409) at
@@ -338,9 +363,12 @@ GET  /api/plugins/hermes-browser-extension/control/ws   (WebSocket; the ticket r
   (submit-like clicks, Enter, drags, switching or closing tabs) are the
   extension's, and a refusal comes back as the answer. The plugin adds only a
   block on cloud-metadata addresses and on URLs that embed an API key or token.
-- **Screenshots go to a file**, not into the model's context: a private file under
-  the plugin's data directory (the temp directory without one), the eight newest kept
-  for an hour at most.
+- **Screenshots go to a file**: a private file under the plugin's data directory
+  (the temp directory without one), the eight newest kept for an hour at most. On
+  Hermes 1.0.8 and later, when the profile's model takes images in tool results,
+  `tab_screenshot` also hands the picture to the model inline through Hermes'
+  `ctx.media`, the way Hermes' own browser screenshots do; any other model, or an
+  older Hermes, gets the file path only.
 - Raw CDP, page evaluation and artifact upload or download are not part of this.
 - **Why `tab_*`.** Hermes' Camofox plugin owns `browser_navigate`, `browser_click`
   and the other `browser_*` names, and Hermes refuses a second plugin's tool under

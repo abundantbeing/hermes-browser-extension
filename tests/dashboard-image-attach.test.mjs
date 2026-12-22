@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { WS_METHODS } from '../extension/lib/gateway-ws.mjs';
+import { imageUploadName } from '../extension/lib/attachment-limits.mjs';
+import { WS_METHODS, gatewayRefusalText, isGatewayRefusal, sendUpload, useExplicitAttachments } from '../extension/lib/gateway-ws.mjs';
+import { englishText } from './helpers/attachment-harness.mjs';
 
 const sidepanelSource = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
 
@@ -15,7 +17,7 @@ function buildAttachHarness() {
   const statuses = [];
   // eslint-disable-next-line no-new-func
   const factory = new Function(
-    'WS_METHODS', 'setStatus', 'console',
+    'WS_METHODS', 'setStatus', 'console', 'imageUploadName', 'gatewayRefusalText', 'isGatewayRefusal', 'sendUpload', 'useExplicitAttachments', 't',
     `${slice}\nreturn attachDashboardTurnImages;`,
   );
   return {
@@ -25,6 +27,7 @@ function buildAttachHarness() {
       WS_METHODS,
       (...args) => statuses.push(args),
       console,
+      imageUploadName, gatewayRefusalText, isGatewayRefusal, sendUpload, useExplicitAttachments, englishText,
     )(client, sessionId, items),
   };
 }
@@ -49,7 +52,7 @@ test('pending screenshots upload to the live session before the prompt submits',
     },
   };
 
-  const items = await harness.attach(client, 'live-1', [attachment]);
+  await harness.attach(client, 'live-1', [attachment]);
 
   assert.equal(harness.requests.length, 1);
   assert.equal(harness.requests[0].method, 'image.attach_bytes');
@@ -85,13 +88,13 @@ test('image attach is idempotent per session and never blocks non-image turns', 
   assert.equal(attached.dashboardAttachedSessionId, 'live-2');
 });
 
-test('failed attaches record an upload error, keep going, and warn once', async () => {
+test('an image Hermes refuses keeps its reason, the rest goes on, and the warning says so', async () => {
   const harness = buildAttachHarness();
   const bad = { kind: 'image', label: 'bad.png', dataUrl: 'data:image/png;base64,AAAA' };
   const good = { kind: 'image', label: 'good.png', dataUrl: 'data:image/png;base64,BBBB' };
   const client = {
     request: async (method, params) => {
-      if (params.filename === 'bad.png') throw new Error('gateway said no');
+      if (params.filename === 'bad.png') throw Object.assign(new Error('gateway said no'), { rpcCode: 4001, data: { reason: 'invalid_params' } });
       return { attached: true, path: 'C:\\session\\images\\upload_2.png', count: 2 };
     },
   };
@@ -99,11 +102,37 @@ test('failed attaches record an upload error, keep going, and warn once', async 
   await harness.attach(client, 'live-1', [bad, good]);
 
   assert.equal(bad.uploadError, 'gateway said no');
+  assert.equal(bad.refusal, 'invalid_params');
   assert.equal(bad.dashboardAttachedSessionId, undefined);
   assert.equal(good.dashboardAttachedSessionId, 'live-1');
   const warn = harness.statuses.find((entry) => entry[0] === 'warn');
   assert.ok(warn, 'a warn status must surface the failed attach');
-  assert.match(warn[1], /Image stayed inline only/);
+  assert.equal(warn[2], 'Hermes refused this: invalid_params');
+});
+
+test('a connection that drops while an image uploads fails the turn instead of sending it without the image', async () => {
+  const harness = buildAttachHarness();
+  const image = { kind: 'image', label: 'a.png', dataUrl: 'data:image/png;base64,AAAA' };
+  const client = { request: async () => { throw new Error('WebSocket closed'); } };
+  await assert.rejects(harness.attach(client, 'live-1', [image]), (error) => error.attachmentFailure === true);
+  assert.equal(image.refusal, undefined);
+});
+
+test('a session authority is told this client names its images, and what it staged goes with the prompt', async () => {
+  const harness = buildAttachHarness();
+  const calls = [];
+  const client = {
+    readyPayload: { session_authority: true },
+    request: async (method, params) => {
+      calls.push([method, params.filename]);
+      return method === 'runtime.describe' ? {} : { attached: true, path: `/cache/${params.filename}`, mime: 'image/png' };
+    },
+  };
+  const images = Array.from({ length: 13 }, (_, index) => ({ kind: 'image', label: `shot ${index}`, dataUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==' }));
+  await harness.attach(client, 'live-1', images);
+  assert.deepEqual(calls.map(([method]) => method), ['runtime.describe', ...images.map(() => 'image.attach_bytes')]);
+  assert.equal(calls[1][1], 'shot 0.png');
+  assert.deepEqual(images.at(-1).stagedImage, { sessionId: 'live-1', path: '/cache/shot 12.png', mime: 'image/png' });
 });
 
 test('askHermes and the dashboard attempt both stage images before prompt.submit', () => {
@@ -113,7 +142,7 @@ test('askHermes and the dashboard attempt both stage images before prompt.submit
   assert.match(sidepanelSource, /attachments: turnAttachments = \[\]/);
   assert.match(
     sidepanelSource,
-    /if \(submitPrompt\) \{\s*void \(async \(\) => \{\s*try \{\s*await attachDashboardTurnImages\(client, sessionId, turnAttachments\);[\s\S]{0,800}WS_METHODS\.promptSubmit/,
+    /if \(submitPrompt\) \{\s*void \(async \(\) => \{\s*try \{\s*await attachDashboardTurnImages\(client, sessionId, turnAttachments\);[\s\S]{0,1100}WS_METHODS\.promptSubmit/,
     'the attempt must attach images for the attempt session before submitting',
   );
 });

@@ -13,6 +13,8 @@ import { hasCredentialBearingUrl, redactSensitiveText } from './redaction.mjs';
 import { CONNECTION_SCHEMA_VERSION, CONNECTION_TRANSPORTS } from './connection-modes.mjs';
 import { canFlushQueuedTurn } from './run-control-lifecycle.mjs';
 import { hermesContextForModel, HERMES_DEFAULT_FALLBACK_CONTEXT } from './hermes-context-windows.mjs';
+import { shortGptModelName } from './model-friendly-name.mjs';
+import { REASONING_EFFORT_CHOICES, declaredReasoningEfforts, reasoningEffortForModel } from './model-runtime-options.mjs';
 import { contextFromHermesRegistry } from './hermes-context-sync.mjs';
 import { gatewayContextForModel } from './gateway-model-context.mjs';
 import { BOT_CHAT_TITLE } from './bot-canonical-session.mjs';
@@ -77,8 +79,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
   sessionTitle: 'Hermes Browser Extension',
   sessionSource: 'hermes_browser',
   activeProfile: '',
-  botModeEnabled: false,
   botModeDisplayDensity: 'comfortable',
+  petMotion: 'moving',
   botModeActivityNotifications: true,
   botModeSelectedProfile: '',
   botModeReturnProfile: '',
@@ -171,7 +173,7 @@ function messageDisplayTextOnce(role = '', content = '') {
       .replace(/\n{3,}/g, '\n\n')
       .trim();
     if (stripped) return stripped;
-    const count = (source.match(/^Comment \d+$/gm) || []).length;
+    const count = (source.match(/^(?:Comment|Element) \d+$/gm) || []).length;
     if (count === 1) return '1 page comment';
     if (count > 1) return `${count} page comments`;
     return 'Page comments';
@@ -1095,6 +1097,7 @@ const TOOL_LABELS = Object.freeze({
   x_search: 'Checking X',
   vision_analyze: 'Reading image',
   image_generate: 'Generating image',
+  video_generate: 'Generating video',
   text_to_speech: 'Rendering voice',
   todo: 'Updating plan',
   memory: 'Saving memory',
@@ -1129,6 +1132,7 @@ export function toolLabelForName(name = '', category = toolCategoryForName(name)
   if (/navigate|back/i.test(rawName)) return 'Navigating browser';
   if (/console/i.test(rawName)) return 'Reading console';
   if (/image_generate/i.test(rawName)) return 'Generating image';
+  if (/video_generate/i.test(rawName)) return 'Generating video';
   if (/vision|image/i.test(rawName)) return 'Reading image';
   if (/write/i.test(rawName)) return 'Writing file';
   if (/patch|edit/i.test(rawName)) return 'Patching file';
@@ -1184,7 +1188,7 @@ export function normalizeToolActivity(tool = {}) {
     preview: sanitizeToolPreview(tool?.preview || data?.preview || data?.message || data?.input || ''),
     aspectRatio: /image_generate/i.test(rawName)
       ? normalizeImageAspectRatio(args.aspect_ratio || args.aspectRatio || data?.aspect_ratio || data?.aspectRatio)
-      : '',
+      : (/video_generate/i.test(rawName) ? String(args.aspect_ratio || args.aspectRatio || data?.aspect_ratio || data?.aspectRatio || '').trim().slice(0, 12) : ''),
     activityId,
     status,
     result: data?.result ?? tool?.result ?? null,
@@ -1847,95 +1851,6 @@ export function autoSessionTitleFromText(value = '', { maxChars = 58 } = {}) {
   return clipped ? `${clipped.charAt(0).toUpperCase()}${clipped.slice(1)}` : '';
 }
 
-const MODEL_CONTEXT_FALLBACKS = Object.freeze([
-  ['claude-opus-5.5', 1_000_000],
-  ['claude-opus-5-5', 1_000_000],
-  ['opus-5.5', 1_000_000],
-  ['opus-5-5', 1_000_000],
-  ['claude-fable-5', 1_000_000],
-  ['fable-5', 1_000_000],
-  ['claude-mythos', 1_000_000],
-  ['mythos-5', 1_000_000],
-  ['claude-opus-5', 1_000_000],
-  ['opus-5', 1_000_000],
-  ['claude-sonnet-5.5', 1_000_000],
-  ['claude-sonnet-5-5', 1_000_000],
-  ['sonnet-5.5', 1_000_000],
-  ['sonnet-5-5', 1_000_000],
-  ['claude-haiku-5.5', 1_000_000],
-  ['claude-haiku-5-5', 1_000_000],
-  ['haiku-5.5', 1_000_000],
-  ['haiku-5-5', 1_000_000],
-  ['claude-sonnet-5', 1_000_000],
-  ['sonnet-5', 1_000_000],
-  ['claude-opus-4.8', 1_000_000],
-  ['claude-opus-4-8', 1_000_000],
-  ['opus-4.8', 1_000_000],
-  ['opus-4-8', 1_000_000],
-  ['claude-opus-4.7', 1_000_000],
-  ['claude-opus-4-7', 1_000_000],
-  ['opus-4.7', 1_000_000],
-  ['claude-opus-4.6', 1_000_000],
-  ['claude-opus-4-6', 1_000_000],
-  ['claude-sonnet-4.6', 1_000_000],
-  ['claude-sonnet-4-6', 1_000_000],
-  ['sonnet-4.6', 1_000_000],
-  ['claude-fable', 1_000_000],
-  ['opus-4.5', 200_000],
-  ['opus-4-5', 200_000],
-  ['sonnet-4.5', 200_000],
-  ['sonnet-4-5', 200_000],
-  ['opus-4', 200_000],
-  ['sonnet-4', 200_000],
-  ['claude-haiku', 200_000],
-  ['haiku', 200_000],
-  ['claude', 200_000],
-  ['openai-codex:gpt-5.5', 272_000],
-  ['openai-codex::gpt-5.5', 272_000],
-  ['openai-codex-gpt-5-5', 272_000],
-  ['openai/gpt-5.5', 1_050_000],
-  ['openai-gpt-5-5', 1_050_000],
-  ['gpt-5.5', 1_050_000],
-  ['gpt-5.4-nano', 400_000],
-  ['gpt-5.4-mini', 400_000],
-  ['gpt-5.4', 1_050_000],
-  ['gpt-5.3-codex-spark', 128_000],
-  ['gpt-5', 400_000],
-  ['gemini', 1_048_576],
-  ['qwen3.6-plus', 1_048_576],
-  ['qwen3-coder-plus', 1_000_000],
-  ['qwen3-coder', 262_144],
-  ['qwen3.8-max-preview', 1_000_000],
-  ['qwen3.7-max', 1_000_000],
-  ['qwen3.7-plus', 1_000_000],
-  ['qwen3.6-flash', 1_000_000],
-  ['qwen', 131_072],
-  ['minimax-m3', 1_000_000],
-  ['minimax/m3', 1_000_000],
-  ['minimax', 204_800],
-  ['glm-5.3', 1_310_720],
-  ['glm-5.2', 1_048_576],
-  ['glm', 202_752],
-  ['grok-4-fast', 2_000_000],
-  ['grok-4.20', 2_000_000],
-  ['grok-4.7', 500_000],
-  ['grok-4-7', 500_000],
-  ['grok-4.6', 500_000],
-  ['grok-4-6', 500_000],
-  ['grok-4.5', 500_000],
-  ['grok-4-5', 500_000],
-  ['grok-4.3', 1_000_000],
-  ['grok-4', 256_000],
-  ['grok-3', 131_072],
-  ['kimi-k3', 1_048_576],
-  ['kimi', 262_144],
-  ['deepseek-v4', 1_000_000],
-  ['deepseek-chat', 1_000_000],
-  ['deepseek-reasoner', 1_000_000],
-  ['deepseek-flash', 1_000_000],
-  ['deepseek', 128_000],
-]);
-
 function modelProviderIdentity(model = {}) {
   const normalize = (value) => String(value || '').trim().toLowerCase().replace(/[\s_]+/g, '-');
   const explicitProvider = normalize(model.provider);
@@ -1960,17 +1875,17 @@ function fallbackModelContextTokens(model = {}) {
 export function normalizeReasoningEffort(value = DEFAULT_SETTINGS.reasoningEffort) {
   const raw = String(value || DEFAULT_SETTINGS.reasoningEffort).trim().toLowerCase();
   const normalized = ['extra-high', 'extra_high', 'extra high'].includes(raw) ? 'xhigh' : raw;
-  return MODEL_EFFORTS.some((effort) => effort.value === normalized) ? normalized : DEFAULT_SETTINGS.reasoningEffort;
+  return REASONING_EFFORT_CHOICES.some((effort) => effort.value === normalized) ? normalized : DEFAULT_SETTINGS.reasoningEffort;
 }
 
 export function reasoningEffortLabel(value = DEFAULT_SETTINGS.reasoningEffort) {
   const normalized = normalizeReasoningEffort(value);
-  return MODEL_EFFORTS.find((effort) => effort.value === normalized)?.label || 'Medium';
+  return REASONING_EFFORT_CHOICES.find((effort) => effort.value === normalized)?.label || 'Medium';
 }
 
 export function reasoningEffortShortLabel(value = DEFAULT_SETTINGS.reasoningEffort) {
   const normalized = normalizeReasoningEffort(value);
-  return ({ minimal: 'Min', low: 'Low', medium: 'Med', high: 'High', xhigh: 'XHigh', max: 'Max', ultra: 'Ultra' })[normalized] || 'Med';
+  return ({ minimal: 'Min', low: 'Low', medium: 'Med', high: 'High', xhigh: 'XHigh', max: 'Max', ultra: 'Ultra', persistent: 'Persist' })[normalized] || 'Med';
 }
 
 export function normalizeFastMode(value = DEFAULT_SETTINGS.fastMode) {
@@ -2080,9 +1995,9 @@ export function modelOptionsRuntimeAckState({ requested = null, runtime = {} } =
   };
 }
 
-export function buildHermesModelOptions(settings = DEFAULT_SETTINGS) {
+export function buildHermesModelOptions(settings, model) {
   const thinkingEnabled = settings.thinkingEnabled !== false;
-  const reasoningEffort = normalizeReasoningEffort(settings.reasoningEffort);
+  const reasoningEffort = reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), model);
   const fastMode = normalizeFastMode(settings.fastMode);
   return {
     reasoning: thinkingEnabled
@@ -2105,7 +2020,7 @@ function runtimeSelectionValue(value, fallback) {
 
 export function buildHermesRuntimeSelectionNote({ model = '', provider = '', modelOptions = null } = {}) {
   const options = normalizeAcknowledgedModelOptions(modelOptions)
-    || normalizeAcknowledgedModelOptions(buildHermesModelOptions(DEFAULT_SETTINGS));
+    || normalizeAcknowledgedModelOptions(buildHermesModelOptions(DEFAULT_SETTINGS, null));
   const thinkingEnabled = options?.thinkingEnabled !== false;
   const runtimeEffort = thinkingEnabled
     ? normalizeReasoningEffort(options?.reasoningEffort)
@@ -3276,6 +3191,7 @@ export function normalizeHermesModels(payload = {}, selectedModel = DEFAULT_SETT
     const runtimeSelectable = typeof item === 'string'
       ? true
       : item.runtimeSelectable ?? item.runtime_selectable ?? item.requestable ?? item.selectable;
+    const reasoningEfforts = typeof item === 'string' ? [] : declaredReasoningEfforts(item.reasoningEfforts);
     models.push({
       id,
       label: typeof item === 'string' ? item : item.label || item.name || item.id,
@@ -3290,6 +3206,8 @@ export function normalizeHermesModels(payload = {}, selectedModel = DEFAULT_SETT
       ...(typeof item !== 'string' && item.hermesContextTokens > 0 ? { hermesContextTokens: item.hermesContextTokens } : {}),
       fast: typeof item === 'string' ? undefined : item.fast,
       reasoning: typeof item === 'string' ? undefined : item.reasoning,
+      ...(typeof item !== 'string' && item.persistentReasoning === true ? { persistentReasoning: true } : {}),
+      ...(reasoningEfforts.length ? { reasoningEfforts } : {}),
       authenticated: typeof item === 'string' ? undefined : item.authenticated,
       available: typeof item === 'string' ? undefined : item.available,
       ...(typeof item !== 'string' && typeof item.current === 'boolean' ? { current: item.current } : {}),
@@ -3314,8 +3232,9 @@ export function normalizeHermesModels(payload = {}, selectedModel = DEFAULT_SETT
 export function modelDisplayName(model = {}) {
   const raw = String(model.label || model.name || model.rawModelId || model.id || DEFAULT_SETTINGS.model);
   const provider = String(model.provider || model.owner || model.providerLabel || '').trim();
-  if (provider && raw.startsWith(`${provider}:`)) return raw.slice(provider.length + 1);
-  return raw;
+  const shown = provider && raw.startsWith(`${provider}:`) ? raw.slice(provider.length + 1) : raw;
+  const short = shortGptModelName(shown) || (/gpt/i.test(shown) ? shortGptModelName(model.rawModelId || model.id || '') : '');
+  return short || shown;
 }
 
 export function isModelRuntimeSelectable(model = {}) {
@@ -3420,8 +3339,12 @@ export function normalizeHermesSessions(payload = {}) {
         compressionCount: Number(session.compression_count || session.compressionCount || 0),
         compressionCountKnown: (session.compression_count ?? session.compressionCount) !== undefined
           && (session.compression_count ?? session.compressionCount) !== null,
-        lastActive: Number(session.last_active || session.started_at || session.updated_at || 0),
-        parentSessionId: session.parent_session_id || null,
+        apiCallCount: Number(session.api_call_count || session.apiCallCount || 0),
+        pinned: typeof session.pinned === 'boolean' ? session.pinned : null,
+        unread: typeof session.unread === 'boolean' ? session.unread : null,
+        archived: session.archived === true,
+        lastActive: Number(session.last_active || session.lastActive || session.started_at || session.updated_at || 0),
+        parentSessionId: session.parent_session_id || session.parentSessionId || null,
       };
     })
     .sort((a, b) => (b.lastActive || 0) - (a.lastActive || 0));
