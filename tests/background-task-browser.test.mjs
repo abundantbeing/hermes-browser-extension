@@ -2,7 +2,8 @@ import test, { mock } from 'node:test';
 import { setImmediate } from 'node:timers';
 import assert from 'node:assert/strict';
 import {
-  ACTIVE_TASK_TABS, BACKGROUND_BROWSER_CONSENT, backgroundBrowserConsentIdentity, createBackgroundTaskBrowser,
+  ACTIVE_TASK_TABS, BACKGROUND_BROWSER_ACTIONS, BACKGROUND_BROWSER_CONSENT, BACKGROUND_BROWSER_GRANT_OWNER,
+  backgroundBrowserConsentIdentity, createBackgroundTaskBrowser,
 } from '../extension/lib/background-task-browser.mjs';
 import { createBrowserControlApprovalStore } from '../extension/lib/browser-control-safety.mjs';
 import { packSavedConnectionStorage, SAVED_CONNECTION_SECRETS_STORAGE_KEY } from '../extension/lib/saved-connections.mjs';
@@ -66,6 +67,7 @@ test('background tabs hide restricted metadata and lose control on debugger deta
       windows: { getLastFocused: async () => ({ id: 1, type: 'normal' }) },
       tabs: {
         create: async () => opened, group: async () => 2, update: async () => opened, get: async () => opened,
+        query: async () => [opened],
       },
       tabGroups: { update: async () => {} },
     },
@@ -1078,4 +1080,290 @@ test('the first commit of a new task tab is accepted even when its event was mis
   assert.equal(stale.ok, false);
   assert.equal(stale.error, 'stale_document');
   assert.equal((await again).ok, false);
+});
+
+test('background task browser closes owned and unowned tabs and lists other tabs', async () => {
+  const settings = { connectionTransport: 'local-api', gatewayUrl: 'http://127.0.0.1:8642', apiKey: 'test-key' };
+  const saved = {
+    hermesBrowserSettings: settings,
+    [BACKGROUND_BROWSER_CONSENT]: await backgroundBrowserConsentIdentity(settings),
+  };
+  const liveTabs = new Map();
+  const removedIds = [];
+  const released = [];
+  const addTab = (tab) => { liveTabs.set(tab.id, tab); return tab; };
+  addTab({ id: 77, windowId: 1, status: 'complete', url: 'https://elsewhere.test/foreign', title: 'Foreign page' });
+  addTab({ id: 88, windowId: 2, incognito: true, status: 'complete', url: 'https://secret.test/', title: 'Incognito page' });
+  let nextTabId = 21;
+  let nextGroupId = 0;
+  let executions = 0;
+  let capabilities;
+  const replies = new Map();
+  let receive;
+  const controller = createBackgroundTaskBrowser({
+    browserApi: {
+      storage: { local: { get: async () => structuredClone(saved) } },
+      alarms: { create() {}, clear() {} },
+      windows: { getLastFocused: async () => ({ id: 1, type: 'normal' }) },
+      tabs: {
+        get: async (id) => liveTabs.get(Number(id)) ?? null,
+        query: async (queryInfo = {}) => {
+          let list = [...liveTabs.values()];
+          if (queryInfo.groupId !== undefined) list = list.filter((tab) => tab.groupId === queryInfo.groupId);
+          return list;
+        },
+        create: async () => addTab({ id: nextTabId++, windowId: 1, status: 'complete', url: 'about:blank' }),
+        group: async ({ tabIds, groupId }) => {
+          const id = groupId ?? (nextGroupId += 1);
+          for (const tabId of tabIds) {
+            const member = liveTabs.get(Number(tabId));
+            if (member) member.groupId = id;
+          }
+          return id;
+        },
+        update: async (id, changes) => Object.assign(liveTabs.get(Number(id)), changes),
+        remove: async (id) => {
+          if (!liveTabs.has(Number(id))) throw new Error(`No tab with id ${id}.`);
+          liveTabs.delete(Number(id));
+          removedIds.push(Number(id));
+        },
+      },
+      tabGroups: { update: async () => {} },
+    },
+    connector: {
+      async connect({ identity, onFrame }) {
+        capabilities = identity.capabilities;
+        receive = onFrame;
+        return {
+          close() {}, heartbeat: async () => {}, send({ params }) { replies.get(params.command_id).resolve(params); },
+        };
+      },
+    },
+    runtime: {
+      async execute() {
+        executions += 1;
+        return { ok: true, result: {} };
+      },
+      releaseTab(id) {
+        released.push(Number(id));
+      },
+    },
+  });
+  await controller.sync();
+  function command(id, action, args, session = 'bg-session') {
+    const reply = deferred();
+    replies.set(id, reply);
+    receive({ method: 'browser.controller.command', params: {
+      command_id: id, background_session: session, action, arguments: args,
+    } });
+    return reply.promise;
+  }
+  assert.equal(capabilities.includes('browser_tab_close'), true);
+
+  const opened = await command('open', 'browser_tab_create', { url: 'https://example.test/owned' });
+  assert.equal(opened.ok, true);
+  const ownedId = opened.result.tab.id;
+
+  const listed = await command('list', 'browser_tabs');
+  assert.deepEqual(listed.result.tabs.map((tab) => tab.id), [ownedId]);
+  assert.deepEqual(listed.result.other_tabs.map((tab) => tab.id), [77]);
+  assert.equal(listed.result.other_tabs.some((tab) => tab.id === ownedId), false);
+
+  const closed = await command('close-owned', 'browser_tab_close', { tab_id: ownedId });
+  assert.equal(closed.ok, true);
+  assert.deepEqual(closed.result, { status: 'tab-closed', tab_id: ownedId });
+  assert.deepEqual(removedIds, [ownedId]);
+  assert.deepEqual(released, [ownedId], 'the closed tab is released through the runtime, like a session release');
+
+  const relisted = await command('relist', 'browser_tabs');
+  assert.deepEqual(relisted.result.tabs.map((tab) => tab.id), []);
+  assert.deepEqual(relisted.result.other_tabs.map((tab) => tab.id), [77]);
+
+  const snapshot = await command('snapshot-after-close', 'browser_snapshot', { tab_id: ownedId });
+  assert.equal(snapshot.ok, false);
+  assert.equal(snapshot.error.code, 'lease_not_owned');
+  assert.equal(executions, 0);
+
+  const foreign = await command('close-foreign', 'browser_tab_close', { tab_id: 77 });
+  assert.equal(foreign.ok, true);
+  assert.deepEqual(foreign.result, { status: 'tab-closed', tab_id: 77 });
+  assert.deepEqual(removedIds, [ownedId, 77]);
+  assert.deepEqual(released, [ownedId, 77]);
+
+  // Closing is not gated on active task tabs: it works in that mode too.
+  saved[ACTIVE_TASK_TABS] = true;
+  await controller.settingsChanged({ [ACTIVE_TASK_TABS]: { oldValue: undefined, newValue: true } });
+  assert.equal(capabilities.includes('browser_tab_close'), true);
+  addTab({ id: 99, windowId: 1, status: 'complete', url: 'https://another.test/popup', title: 'Popup page' });
+  const activeMode = await command('close-active', 'browser_tab_close', { tab_id: 99 });
+  assert.equal(activeMode.ok, true);
+  assert.deepEqual(activeMode.result, { status: 'tab-closed', tab_id: 99 });
+
+  const final = await command('final-list', 'browser_tabs');
+  assert.deepEqual(final.result.other_tabs.map((tab) => tab.id), []);
+});
+
+test('background task close refuses unknown and incognito tabs without removing them', async () => {
+  const settings = { connectionTransport: 'local-api', gatewayUrl: 'http://127.0.0.1:8642', apiKey: 'test-key' };
+  const saved = {
+    hermesBrowserSettings: settings,
+    [BACKGROUND_BROWSER_CONSENT]: await backgroundBrowserConsentIdentity(settings),
+  };
+  const liveTabs = new Map([
+    [70, { id: 70, windowId: 1, status: 'complete', url: 'https://elsewhere.test/foreign', title: 'Foreign page' }],
+    [88, { id: 88, windowId: 2, incognito: true, status: 'complete', url: 'https://secret.test/', title: 'Incognito page' }],
+  ]);
+  const removedIds = [];
+  const replies = new Map();
+  let receive;
+  const controller = createBackgroundTaskBrowser({
+    browserApi: {
+      storage: { local: { get: async () => structuredClone(saved) } },
+      alarms: { create() {}, clear() {} },
+      tabs: {
+        get: async (id) => liveTabs.get(Number(id)) ?? null,
+        query: async () => [...liveTabs.values()],
+        remove: async (id) => {
+          removedIds.push(Number(id));
+          liveTabs.delete(Number(id));
+        },
+      },
+    },
+    connector: {
+      async connect({ onFrame }) {
+        receive = onFrame;
+        return { close() {}, send({ params }) { replies.get(params.command_id).resolve(params); } };
+      },
+    },
+  });
+  await controller.sync();
+  function command(id, action, args) {
+    const reply = deferred();
+    replies.set(id, reply);
+    receive({ method: 'browser.controller.command', params: {
+      command_id: id, background_session: 'bg-session', action, arguments: args,
+    } });
+    return reply.promise;
+  }
+  const unknown = await command('close-unknown', 'browser_tab_close', { tab_id: 999 });
+  assert.equal(unknown.ok, false);
+  assert.equal(unknown.error.code, 'tab_not_found');
+
+  const incognito = await command('close-incognito', 'browser_tab_close', { tab_id: 88 });
+  assert.equal(incognito.ok, false);
+  assert.equal(incognito.error.code, 'lease_not_owned');
+  assert.equal(incognito.error.message, 'Incognito tabs cannot be closed.');
+
+  const missing = await command('close-missing', 'browser_tab_close', {});
+  assert.equal(missing.ok, false);
+  assert.equal(missing.error.code, 'invalid_arguments');
+  const zero = await command('close-zero', 'browser_tab_close', { tab_id: 0 });
+  assert.equal(zero.ok, false);
+  assert.equal(zero.error.code, 'invalid_arguments');
+
+  assert.deepEqual(removedIds, [], 'a refused close never removes a tab');
+  const listed = await command('list', 'browser_tabs');
+  assert.deepEqual(listed.result.other_tabs.map((tab) => tab.id), [70]);
+});
+
+test('background task close aborts an in-flight page action leased by another session', async () => {
+  const settings = { connectionTransport: 'local-api', gatewayUrl: 'http://127.0.0.1:8642', apiKey: 'test-key' };
+  const consent = await backgroundBrowserConsentIdentity(settings);
+  const saved = {
+    hermesBrowserSettings: settings,
+    [BACKGROUND_BROWSER_CONSENT]: consent,
+    // The remembered grant owner, as a restarted service worker would restore it.
+    [BACKGROUND_BROWSER_GRANT_OWNER]: { grant: consent, session: 'session-a' },
+  };
+  const liveTabs = new Map();
+  const removedIds = [];
+  const released = [];
+  const addTab = (tab) => { liveTabs.set(tab.id, tab); return tab; };
+  let nextGroupId = 0;
+  const started = deferred();
+  let executions = 0;
+  const replies = new Map();
+  let receive;
+  const controller = createBackgroundTaskBrowser({
+    browserApi: {
+      storage: { local: { get: async () => structuredClone(saved) } },
+      alarms: { create() {}, clear() {} },
+      windows: { getLastFocused: async () => ({ id: 1, type: 'normal' }) },
+      tabs: {
+        get: async (id) => liveTabs.get(Number(id)) ?? null,
+        query: async () => [...liveTabs.values()],
+        create: async () => addTab({ id: 31, windowId: 1, status: 'complete', url: 'about:blank' }),
+        group: async ({ tabIds, groupId }) => {
+          const id = groupId ?? (nextGroupId += 1);
+          for (const tabId of tabIds) {
+            const member = liveTabs.get(Number(tabId));
+            if (member) member.groupId = id;
+          }
+          return id;
+        },
+        update: async (id, changes) => Object.assign(liveTabs.get(Number(id)), changes),
+        remove: async (id) => {
+          liveTabs.delete(Number(id));
+          removedIds.push(Number(id));
+        },
+      },
+      tabGroups: { update: async () => {} },
+    },
+    connector: {
+      async connect({ onFrame }) {
+        receive = onFrame;
+        return { close() {}, heartbeat: async () => {}, send({ params }) { replies.get(params.command_id).resolve(params); } };
+      },
+    },
+    runtime: {
+      async execute(_params, { signal }) {
+        executions += 1;
+        started.resolve();
+        await new Promise((resolve) => signal.addEventListener('abort', resolve, { once: true }));
+        throw signal.reason;
+      },
+      releaseTab(id) {
+        released.push(Number(id));
+      },
+    },
+  });
+  await controller.sync();
+  function command(id, action, args, session) {
+    const reply = deferred();
+    replies.set(id, reply);
+    receive({ method: 'browser.controller.command', params: {
+      command_id: id, background_session: session, action, arguments: args,
+    } });
+    return reply.promise;
+  }
+  const opened = await command('open-a', 'browser_tab_create', { url: 'https://example.test/task' }, 'session-a');
+  assert.equal(opened.ok, true);
+  const leasedId = opened.result.tab.id;
+
+  const snapshot = command('snapshot-a', 'browser_snapshot', { tab_id: leasedId }, 'session-a');
+  await started.promise;
+  // The persisted grant owner is cleared, so another chat can act while the old
+  // one's page action is still in flight on its leased tab.
+  const previousOwner = saved[BACKGROUND_BROWSER_GRANT_OWNER];
+  delete saved[BACKGROUND_BROWSER_GRANT_OWNER];
+  await controller.settingsChanged({ [BACKGROUND_BROWSER_GRANT_OWNER]: { oldValue: previousOwner, newValue: undefined } });
+
+  const closed = await command('close-b', 'browser_tab_close', { tab_id: leasedId }, 'session-b');
+  assert.equal(closed.ok, true);
+  assert.deepEqual(closed.result, { status: 'tab-closed', tab_id: leasedId });
+  assert.deepEqual(removedIds, [leasedId]);
+  assert.deepEqual(released, [leasedId]);
+  assert.equal((await snapshot).error.code, 'cancelled');
+  assert.equal(executions, 1);
+
+  // The lease is gone: session-a, its grant restored, can no longer act on the tab.
+  saved[BACKGROUND_BROWSER_GRANT_OWNER] = { grant: consent, session: 'session-a' };
+  await controller.sync();
+  const retry = await command('retry-a', 'browser_snapshot', { tab_id: leasedId }, 'session-a');
+  assert.equal(retry.error.code, 'lease_not_owned');
+  assert.equal(executions, 1);
+});
+
+test('background browser capabilities advertise browser_tab_close', () => {
+  assert.equal(BACKGROUND_BROWSER_ACTIONS.includes('browser_tab_close'), true);
 });

@@ -64,7 +64,7 @@ const PAGE_ACTIONS = new Set([
 ]);
 
 export const BACKGROUND_BROWSER_ACTIONS = [
-  ...PAGE_ACTIONS, 'browser_tabs', 'browser_tab_create', 'browser_tab_group',
+  ...PAGE_ACTIONS, 'browser_tabs', 'browser_tab_close', 'browser_tab_create', 'browser_tab_group',
 ];
 
 export function createBackgroundTaskBrowser({ browserApi, connector, runtime, product, approvalSurface = null }) {
@@ -127,6 +127,21 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
         }
       }
       await runtime.releaseTab?.(id);
+    }
+  }
+
+  // Ends one tab's lease in every session at once: any in-flight page action on it
+  // is aborted and its approval requests cancelled, exactly as a session release
+  // does per leased tab.
+  function releaseLease(id) {
+    for (const [session, state] of sessions) {
+      state.tabs.get(id)?.abort?.();
+      for (const request of runtime.approvals?.pending?.() || []) {
+        if (request.controllerId === controllerId && request.tabId === id) {
+          runtime.approvals.cancelRequest(request.approvalId, 'approval_cancelled');
+        }
+      }
+      if (state.tabs.delete(id) && !state.tabs.size) sessions.delete(session);
     }
   }
 
@@ -390,7 +405,10 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     signal.throwIfAborted();
     if (action === 'browser_tabs') {
       const owned = await Promise.all([...state.tabs.keys()].map(getTab));
-      return { ok: true, result: { tabs: owned.filter(Boolean).map(tabView) } };
+      // Tabs this session did not open (another chat's, or the person's own, such as
+      // an OAuth popup) are listed too, restricted pages redacted like owned ones.
+      const otherTabs = (await tabs.query({})).filter((tab) => !tab.incognito && !state.tabs.has(tab.id));
+      return { ok: true, result: { tabs: owned.filter(Boolean).map(tabView), other_tabs: otherTabs.map(tabView) } };
     }
     if (action === 'browser_tab_group') {
       const ids = args.tab_ids;
@@ -447,6 +465,30 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
         }
       }
       return result;
+    }
+    if (action === 'browser_tab_close') {
+      const id = Number(args.tab_id);
+      if (!Number.isInteger(id) || id <= 0) {
+        return failure('invalid_arguments', 'tab_id is required.');
+      }
+      const tab = await getTab(id);
+      if (!tab) return failure('tab_not_found', 'No tab with that id.');
+      if (tab.incognito) return failure('lease_not_owned', 'Incognito tabs cannot be closed.');
+      // Closing works in both background modes and is not limited to tabs this
+      // session opened, so the lease is released wherever it is held — the same
+      // release a session ending performs, debugger session included — before the
+      // tab itself goes away. No approval is asked and no focus is changed.
+      for (const state of sessions.values()) {
+        if (state.lastTab === id) state.lastTab = null;
+      }
+      releaseLease(id);
+      await runtime.releaseTab?.(id);
+      try {
+        await tabs.remove(id);
+      } catch (error) {
+        return failure('tab_close_failed', String(error?.message || error));
+      }
+      return { ok: true, result: { status: 'tab-closed', tab_id: id } };
     }
     if (action === 'browser_tab_activate') {
       if (!activeTaskTabs) {
@@ -768,15 +810,7 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
       }
     },
     releaseTab(id) {
-      for (const [session, state] of sessions) {
-        state.tabs.get(id)?.abort?.();
-        for (const request of runtime.approvals?.pending?.() || []) {
-          if (request.controllerId === controllerId && request.tabId === id) {
-            runtime.approvals.cancelRequest(request.approvalId, 'approval_cancelled');
-          }
-        }
-        if (state.tabs.delete(id) && !state.tabs.size) sessions.delete(session);
-      }
+      releaseLease(id);
     },
   };
 }
