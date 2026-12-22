@@ -428,92 +428,14 @@ html[data-panel-style="new"] .history-empty {
   color: rgba(var(--hermes-fg-rgb), 0.64);
 }
 
-/* Bot Mode roster: rounded rows, round faces, a soft selected row and pill tabs. */
-html[data-panel-style="new"] .bot-mode-panel { border-top-color: rgba(var(--hermes-fg-rgb), 0.14); }
-html[data-panel-style="new"] .bot-mode-head { padding: 14px 14px 8px 16px; }
-html[data-panel-style="new"] .bot-mode-head h2 {
-  margin: 0 0 2px;
-  font: 600 calc(20px * var(--hermes-text-zoom, 1))/1.2 var(--hermes-font-ui);
-  letter-spacing: 0;
-  text-transform: none;
-}
-html[data-panel-style="new"] .bot-mode-head .bot-mode-head-action,
-html[data-panel-style="new"] .bot-mode-head-action {
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  box-shadow: none;
-}
-html[data-panel-style="new"] .bot-mode-head-action:hover,
-html[data-panel-style="new"] .bot-mode-head-action:focus-visible { background: rgba(var(--hermes-fg-rgb), 0.1); color: var(--hermes-fg); }
-html[data-panel-style="new"] .bot-mode-search-row { gap: 8px; padding: 2px 12px 8px; }
-html[data-panel-style="new"] .bot-mode-search-row input {
-  height: 36px;
-  padding: 0 14px;
-  border: 1px solid rgba(var(--hermes-fg-rgb), 0.28);
-  border-radius: var(--look-radius);
-  background: color-mix(in srgb, var(--hermes-paper) 70%, transparent);
-  font: 400 calc(13px * var(--hermes-text-zoom, 1))/1.2 var(--hermes-font-ui);
-  box-shadow: none;
-}
-html[data-panel-style="new"] .bot-mode-search-row input:focus { border-color: var(--hermes-accent); outline: none; box-shadow: none; }
-html[data-panel-style="new"] .bot-mode-view-toggle {
-  gap: 4px;
-  padding: 3px;
-  border: 1px solid rgba(var(--hermes-fg-rgb), 0.18);
-  border-radius: var(--look-radius);
-  background: rgba(var(--hermes-fg-rgb), 0.04);
-}
-html[data-panel-style="new"] .bot-mode-view-tab {
-  min-height: 30px;
-  border: 0;
-  border-radius: calc(var(--look-radius) - 3px);
-  font: 500 calc(12px * var(--hermes-text-zoom, 1))/1 var(--hermes-font-ui);
-  letter-spacing: 0;
-  text-transform: none;
-  color: rgba(var(--hermes-fg-rgb), 0.72);
-}
-html[data-panel-style="new"] .bot-mode-view-tab + .bot-mode-view-tab { border-left: 0; }
-html[data-panel-style="new"] .bot-mode-view-tab:not([aria-pressed="true"]):hover,
-html[data-panel-style="new"] .bot-mode-view-tab:not([aria-pressed="true"]):focus-visible { background: rgba(var(--hermes-fg-rgb), 0.06); color: var(--hermes-fg); }
-html[data-panel-style="new"] .bot-mode-view-tab[aria-pressed="true"] { background: rgba(var(--hermes-fg-rgb), 0.12); color: var(--hermes-fg); }
-html[data-panel-style="new"] .bot-mode-roster { padding: 4px 8px 14px; }
-html[data-panel-style="new"] .bot-mode-row {
-  min-height: 58px;
-  border: 0;
-  border-radius: var(--look-radius-sm);
-  opacity: 1;
-}
-html[data-panel-style="new"] button.bot-mode-row:hover,
-html[data-panel-style="new"] button.bot-mode-row:focus-visible { border-color: transparent !important; }
-html[data-panel-style="new"] .bot-mode-row[aria-selected="true"] {
-  background: rgba(var(--hermes-accent-rgb, var(--hermes-fg-rgb)), 0.18);
-  color: var(--hermes-fg);
-}
-html[data-panel-style="new"] .bot-mode-row[aria-selected="true"] :is(.bot-mode-row-state, .bot-mode-row-meta, .bot-mode-row-stamp) { color: inherit; }
 html[data-panel-style="new"] .bot-mode-avatar {
   border-radius: 50%;
   border-color: rgba(var(--hermes-fg-rgb), 0.2);
   background: rgba(var(--hermes-fg-rgb), 0.08);
   box-shadow: none;
 }
-html[data-panel-style="new"] .bot-mode-row:hover .bot-mode-avatar { box-shadow: none; }
 html[data-panel-style="new"] .face-stack > span { border-radius: 50%; }
-html[data-panel-style="new"] .group-row {
-  border-color: transparent !important;
-  background: transparent !important;
-  border-radius: var(--look-radius-sm) !important;
-}
-html[data-panel-style="new"] .group-row:hover,
-html[data-panel-style="new"] .group-row:focus-visible {
-  border-color: transparent !important;
-  background: rgba(var(--hermes-fg-rgb), 0.08) !important;
-}
-html[data-panel-style="new"] .room-pill { border-radius: 999px; background: transparent; }
 html[data-panel-style="new"] .group-settings-btn { border-radius: 50%; }
-html[data-panel-style="new"] .bot-mode-foot { border-top-color: rgba(var(--hermes-fg-rgb), 0.12); padding: 10px 12px 12px; }
 html[data-panel-style="new"] .bot-mode-action {
   border-color: rgba(var(--hermes-fg-rgb), 0.4);
   border-radius: 999px;

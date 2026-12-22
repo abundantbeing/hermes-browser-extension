@@ -38,8 +38,3 @@ html[data-panel-style="new"] .pixel-icon-tip { border-radius: 6px; }
 .task-stack-chevron > svg[data-icon] { width: 12px; height: 12px; display: block; margin-inline: auto; }
 .context-chip-icon { display: inline-grid; place-items: center; line-height: 0; margin-inline-end: 4px; }
 .context-chip-icon > svg[data-icon] { width: 14px; height: 14px; }
-.bot-mode-foot .bot-mode-actions { display: flex; flex-wrap: wrap; align-items: center; }
-.bot-mode-foot .bot-mode-actions > .bot-mode-action { flex: 1 1 0; min-width: 0; }
-.bot-mode-foot .bot-mode-actions > .bot-mode-action.pixel-icon-button { flex: 0 0 40px; width: 40px; padding: 0; }
-.bot-mode-foot .bot-mode-actions > .bot-mode-action.full-width { flex-basis: 100%; }
-.bot-mode-foot .bot-mode-actions > [hidden] { display: none; }
