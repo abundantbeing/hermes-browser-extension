@@ -62,7 +62,7 @@ test('Change buttons in the agent list are round in the new look and stay square
 });
 
 test('the Edit profile avatar shows the avatar alone, with no ring, in both looks', () => {
-  const rule = profileCss.match(/\.agent-profile-avatar-stage \.bot-mode-avatar-sheet \{([^}]*)\}/)[1];
+  const rule = profileCss.match(/:is\(html, html\[data-panel-style="new"\]\) \.agent-profile-avatar-stage \.bot-mode-avatar-sheet:hover \{([^}]*)\}/)[1];
   assert.match(rule, /border: 0;/);
   assert.match(rule, /border-radius: 0;/);
   assert.match(rule, /background: transparent;/);
