@@ -6,6 +6,7 @@
 //
 // The actual model used per turn is stored in /api/sessions[*].model, so we
 // can reconstruct a useful model picker from session history.
+import { declaredReasoningEfforts } from './model-runtime-options.mjs';
 
 const SESSION_HISTORY_LIMIT = 100;
 const LOCAL_DASHBOARD_URL = 'http://127.0.0.1:9119';
@@ -362,6 +363,7 @@ export function modelsFromModelOptionsPayload(payload = {}) {
       const uiId = slug ? `${slug}::${modelId}` : modelId;
       const entryContext = contextTokensFromObject(entry);
       const capsContext = contextTokensFromObject(modelCaps);
+      const reasoningEfforts = declaredReasoningEfforts(modelCaps.reasoning_efforts);
       models.push({
         id: uiId,
         rawModelId: modelId,
@@ -374,6 +376,7 @@ export function modelsFromModelOptionsPayload(payload = {}) {
         fast: typeof modelCaps.fast === 'boolean' ? modelCaps.fast : undefined,
         reasoning: typeof modelCaps.reasoning === 'boolean' ? modelCaps.reasoning : undefined,
         ...(modelCaps.persistent_reasoning === true ? { persistentReasoning: true } : {}),
+        ...(reasoningEfforts.length ? { reasoningEfforts } : {}),
         authenticated: provider?.authenticated !== false,
         current: provider?.is_current === true || provider?.isCurrent === true,
         available: !unavailable.has(modelId),
