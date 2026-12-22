@@ -56,6 +56,12 @@ const AUTHORED_MODULES = Object.freeze([
     apiName: 'PAGE_ANNOTATION_CONTENT_API',
   },
   {
+    path: 'extension/lib/page-snap-content.mjs',
+    runtimeName: 'hermesPageSnapRuntime',
+    globalName: 'HermesPageSnap',
+    apiName: 'PAGE_SNAP_CONTENT_API',
+  },
+  {
     path: 'extension/lib/youtube-transcript-page.mjs',
     runtimeName: 'hermesYoutubeTranscriptPageRuntime',
     globalName: 'HermesYoutubeTranscriptPage',

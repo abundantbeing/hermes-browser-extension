@@ -32,6 +32,7 @@
   const HermesContentExtractor = globalThis.HermesContentExtractor;
   const HermesSiteAdapters = globalThis.HermesSiteAdapters;
   const HermesPageAnnotation = globalThis.HermesPageAnnotation;
+  const HermesPageSnap = globalThis.HermesPageSnap;
 
   const TEXT_LIMITS = {
     minimal: 4_000,
@@ -649,6 +650,8 @@
     },
   }) || null;
 
+  const pageSnapController = HermesPageSnap?.createPageSnapController?.({ document, window }) || null;
+
   function annotationCaptureRefusal() {
     if (pageContextCaptureUrlBlocked()) return pageContextCaptureRefusedResponse('status.page_context_capture_blocked');
     if (pageContextCaptureBlockedByGate()) return pageContextCaptureRefusedResponse();
@@ -803,6 +806,40 @@
       } catch (error) {
         sendResponse({ ok: false, error: error?.message || String(error) });
       }
+      return true;
+    }
+    const snapMessages = HermesPageSnap?.PAGE_SNAP_CONTENT_MESSAGES || {};
+    if (snapMessages.REGION && message?.type === snapMessages.REGION) {
+      if (!pageSnapController) {
+        sendResponse({ ok: false, reason: 'no-page-script' });
+        return true;
+      }
+      annotationController?.cancel?.();
+      pageSnapController.selectRegion({ strings: message.strings, theme: message.theme })
+        .then(sendResponse)
+        .catch((error) => sendResponse({ ok: false, reason: error?.message || String(error) }));
+      return true;
+    }
+    if (snapMessages.MEASURE && message?.type === snapMessages.MEASURE) {
+      sendResponse(pageSnapController ? pageSnapController.measure() : { ok: false, reason: 'no-page-script' });
+      return true;
+    }
+    if (snapMessages.SCROLL && message?.type === snapMessages.SCROLL) {
+      if (!pageSnapController) {
+        sendResponse({ ok: false, reason: 'no-page-script' });
+        return true;
+      }
+      pageSnapController.scrollTo({ y: message.y, hideFixed: message.hideFixed === true })
+        .then(sendResponse)
+        .catch((error) => sendResponse({ ok: false, reason: error?.message || String(error) }));
+      return true;
+    }
+    if (snapMessages.RESTORE && message?.type === snapMessages.RESTORE) {
+      sendResponse(pageSnapController ? pageSnapController.restore() : { ok: false });
+      return true;
+    }
+    if (snapMessages.CANCEL && message?.type === snapMessages.CANCEL) {
+      sendResponse(pageSnapController ? pageSnapController.cancelRegion() : { ok: false });
       return true;
     }
     const annotationMessages = HermesPageAnnotation?.PAGE_ANNOTATION_MESSAGES || {};
