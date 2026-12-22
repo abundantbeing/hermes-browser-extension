@@ -44,10 +44,10 @@ html[data-panel-style="classic"] .composer > .status-stack-toggle:is(:hover, :fo
   color: var(--composer-edge-top, var(--composer-edge));
   opacity: 1;
 }
-html[data-panel-style="classic"] .composer > .status-stack-toggle { top: -8px; height: 15px; }
+html[data-panel-style="classic"] .composer > .status-stack-toggle { top: -8px; height: 15px; border-radius: 0; }
 html[data-panel-style="classic"] .composer > .status-stack-toggle::before {
   height: 3px;
-  border-radius: 999px;
+  border-radius: 0;
   transition: width 140ms ease-out, height 120ms ease-out;
 }
 html[data-panel-style="classic"] .composer > .status-stack-toggle:is(:hover, :focus-visible)::before { width: 40px; }
