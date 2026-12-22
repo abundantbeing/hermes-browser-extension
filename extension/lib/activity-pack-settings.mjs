@@ -80,6 +80,7 @@ export function createActivityPackPicker({
   let built = false;
   let faceStep = 0;
   let faceTimer = 0;
+  let faceObserver = null;
 
   function packCard(id) {
     const button = choiceCard(doc, { attribute: 'activityPackChoice', id });
@@ -138,15 +139,26 @@ export function createActivityPackPicker({
     const lead = packsPreview?.querySelector(':scope > .activity-icon');
     if (lead && lead.dataset.pack !== display.pack) lead.replaceWith(...showcaseIcons(doc, display.pack).slice(0, 1));
     const section = packSection || container;
-    if (section) {
-      section.hidden = false;
-      section.dataset.thinkingStyle = display.style;
-    }
+    if (section) section.hidden = false;
+  }
+
+  function startFaces() {
+    if (faceTimer || view.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
+    faceTimer = view.setInterval(tickFaces, FACE_STEP_MS);
+  }
+
+  function stopFaces() {
+    if (faceTimer) view.clearInterval(faceTimer);
+    faceTimer = 0;
   }
 
   function tickFaces() {
     const host = styleContainer || container;
-    if (doc.hidden || !host?.isConnected || host.closest('[hidden]')) return;
+    if (!host?.isConnected || host.closest('[hidden]')) {
+      if (faceObserver) stopFaces();
+      return;
+    }
+    if (doc.hidden) return;
     faceStep += 1;
     for (const face of host.querySelectorAll('.activity-pack-face')) {
       face.textContent = CLASSIC_THINKING_FACES[faceStep % CLASSIC_THINKING_FACES.length];
@@ -165,8 +177,15 @@ export function createActivityPackPicker({
       radioKeys(container, '[data-activity-pack-choice]', (id) => update({ pack: id }), (button) => button.dataset.activityPackChoice);
     }
     renderText();
-    if (!view.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) {
-      faceTimer = view.setInterval(tickFaces, FACE_STEP_MS);
+    const host = styleContainer || container;
+    if (host && typeof view.IntersectionObserver === 'function') {
+      faceObserver = new view.IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) startFaces();
+        else stopFaces();
+      });
+      faceObserver.observe(host);
+    } else {
+      startFaces();
     }
   }
 
@@ -210,8 +229,9 @@ export function createActivityPackPicker({
     chooseStyle: (style) => update({ style }),
     renderText,
     stop() {
-      if (faceTimer) view.clearInterval(faceTimer);
-      faceTimer = 0;
+      faceObserver?.disconnect();
+      faceObserver = null;
+      stopFaces();
     },
     get pack() { return display.pack; },
     get style() { return display.style; },
