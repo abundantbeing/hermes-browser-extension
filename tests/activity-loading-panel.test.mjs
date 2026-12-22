@@ -193,6 +193,44 @@ test('a new session that fails to start puts the chat back instead of leaving th
   assert.deepEqual(calls, ['render']);
 });
 
+test('a draft that ends after a newer one started leaves the newer loader running', async () => {
+  const win = window();
+  const doc = win.document;
+  let releaseFirst;
+  const firstGate = new Promise((resolve) => { releaseFirst = resolve; });
+  let releaseSecond;
+  const secondGate = new Promise((resolve) => { releaseSecond = resolve; });
+  let call = 0;
+  const { context, calls } = loadingContext(doc, {
+    beginHermesBrowserDraft: async () => {
+      call += 1;
+      if (call === 1) {
+        await firstGate;
+        return { id: 'first' };
+      }
+      await secondGate;
+      return { id: 'second' };
+    },
+  });
+  const first = context.beginDraftWithLoader();
+  const second = context.beginDraftWithLoader();
+  const newer = doc.querySelector('#messages > .new-session-loading');
+  const stops = [];
+  const newerLoader = vm.runInContext('activeSessionLoader', context);
+  const stop = newerLoader.stop.bind(newerLoader);
+  newerLoader.stop = () => { stops.push('newer'); stop(); };
+  releaseFirst();
+  assert.deepEqual(await first, { id: 'first' });
+  assert.deepEqual(stops, [], 'the older call does not stop the newer loader');
+  assert.equal(vm.runInContext('activeSessionLoader', context), newerLoader);
+  assert.equal(doc.querySelector('#messages > .new-session-loading'), newer, 'the newer loading screen stays');
+  assert.deepEqual(calls, []);
+  releaseSecond();
+  await second;
+  assert.deepEqual(stops, ['newer'], 'the newer call stops its own loader');
+  assert.deepEqual(calls, ['render']);
+});
+
 test('every new session entry point goes through the loader', () => {
   const direct = [...source.matchAll(/await beginHermesBrowserDraft\(\);/g)];
   assert.equal(direct.length, 0, 'user-started new sessions use beginDraftWithLoader');
