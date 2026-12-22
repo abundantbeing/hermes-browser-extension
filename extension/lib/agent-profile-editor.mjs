@@ -209,7 +209,6 @@ export async function applyProfileModel(request, profileName, change = {}, { con
 export function profileManageArgv(action, profileName, nextName = '') {
   const name = String(profileName || '').trim();
   if (!name) return null;
-  if (action === 'default') return ['profile', 'use', name];
   if (name.toLowerCase() === 'default') return null;
   if (action === 'delete') return ['profile', 'delete', name, '--yes'];
   if (action === 'rename') {

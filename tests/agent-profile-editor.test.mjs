@@ -135,7 +135,7 @@ test('a model pin goes through profiles.configure and waits for the expensive-mo
 });
 
 test('manage actions build the profile CLI commands and refuse the default profile for destructive ones', async () => {
-  assert.deepEqual(profileManageArgv('default', 'scout'), ['profile', 'use', 'scout']);
+  assert.equal(profileManageArgv('default', 'scout'), null);
   assert.deepEqual(profileManageArgv('delete', 'scout'), ['profile', 'delete', 'scout', '--yes']);
   assert.deepEqual(profileManageArgv('rename', 'scout', 'atlas'), ['profile', 'rename', 'scout', 'atlas']);
   assert.equal(profileManageArgv('rename', 'scout', 'bad name'), null);
