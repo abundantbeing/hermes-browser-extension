@@ -405,7 +405,7 @@ import { createBackdropUploadStore, indexedDbBackdropBackend, readBackdropChoice
 import { createBackdropController } from './lib/backdrop-panel.mjs';
 import { createActivityPackPicker } from './lib/activity-pack-settings.mjs';
 import { mountSelectCards } from './lib/select-cards.mjs';
-import { activeActivityPack, createActivityIcon, createSessionLoader, watchActivityVisibility } from './lib/activity-icon.mjs';
+import { activeActivityPack, createActivityIcon, createCompactLoader, createSessionLoader, handOffFromLoader, holdLoaderReveal, watchActivityVisibility } from './lib/activity-icon.mjs';
 import { thinkingPhraseKey } from './lib/thinking-phrases.mjs';
 import { createStartupScreen } from './lib/startup-screen.mjs';
 import { applyStartupComposerLock, startupComposerLocked } from './lib/startup-composer-lock.mjs';
@@ -11801,6 +11801,9 @@ function renderNewLookModelMenu(query, menuModelId) {
     selectedExtras: () => newLookModelRowToggles(),
     emptyText: translateUiText(availableModels.length ? 'No models match' : 'No providers found'),
   });
+  if (!availableModels.length && modelsRefreshing) {
+    els.modelMenuList.querySelector('.model-menu-empty')?.replaceWith(createCompactLoader(document, { label: t('ui.loading'), t, className: 'model-menu-loading' }));
+  }
   els.modelSearchInput.setAttribute('aria-controls', els.modelMenuList.id);
   const count = document.getElementById('modelMenuCount');
   if (count) {
@@ -16729,6 +16732,7 @@ async function openBotGroupChat(row) {
   document.body.classList.add('bot-mode-engaged');
   renderGroupThreadStrip();
   renderMessagesFromStorage();
+  if (!activeGroupMessages.length) renderGroupOpeningLoading(row);
   updateSessionLabel();
   let groupRuntime = null;
   // Liveness is the generation token, never the projection object's identity.
@@ -17072,7 +17076,7 @@ async function loadBotChatEarlierMessages() {
     line.textContent = t(key, { title: String(session.title || '') });
     return line;
   };
-  els.botChatEarlierList.replaceChildren(note('bot_mode.earlier_messages_loading'));
+  els.botChatEarlierList.replaceChildren(createCompactLoader(document, { label: t('bot_mode.earlier_messages_loading'), t }));
   try {
     const response = await hermesClient.fetch(`/p/${encodeURIComponent(profile)}/api/sessions/${encodeSessionId(session.id)}/messages`, { method: 'GET' });
     const payload = await hermesClient.readJson(response);
@@ -17731,6 +17735,7 @@ async function openBotProfile(row) {
           }
           appendBotModeAvatar(els.botModeLoadingAvatar, name, row?.profileName, avatar);
         }
+    holdLoaderReveal(els.botModeLoadingOverlay);
     els.botModeLoadingOverlay.hidden = false;
   }
   activeGroupGeneration += 1;
@@ -17896,6 +17901,7 @@ async function leaveBotModeForRegularSession() {
       img.style.objectFit = 'contain';
       els.botModeLoadingAvatar.append(img);
     }
+    holdLoaderReveal(els.botModeLoadingOverlay);
     els.botModeLoadingOverlay.hidden = false;
   }
 
@@ -22160,6 +22166,20 @@ function renderSessionHistoryLoading(session = {}) {
   rail.setAttribute('aria-hidden', 'true');
   card.append(activeSessionLoader.node, rail);
   loading.append(card);
+  holdLoaderReveal(loading);
+  els.messages.replaceChildren(loading);
+}
+
+function renderGroupOpeningLoading(row = {}) {
+  stopSessionLoader();
+  const loading = document.createElement('section');
+  loading.className = 'new-session-loading group-opening-loading';
+  loading.setAttribute('role', 'status');
+  loading.setAttribute('aria-live', 'polite');
+  loading.setAttribute('aria-label', t('activity.opening_group'));
+  activeSessionLoader = createSessionLoader(document, { title: t('activity.opening_group'), detail: String(row?.displayName || ''), t });
+  loading.append(activeSessionLoader.node);
+  holdLoaderReveal(loading);
   els.messages.replaceChildren(loading);
 }
 
@@ -22188,6 +22208,7 @@ function renderNewSessionLoading() {
   loading.setAttribute('aria-label', t('activity.starting_session'));
   activeSessionLoader = createSessionLoader(document, { title: t('activity.starting_session'), t });
   loading.append(activeSessionLoader.node);
+  holdLoaderReveal(loading);
   els.messages.replaceChildren(loading);
 }
 
@@ -26173,6 +26194,7 @@ function renderMessagesFromStorage() {
   const retainedLiveRow = viewedStream?.view.node?.closest?.('.message-row');
   viewedStream?.view.captureViewState?.();
   panelMessageThread?.reset();
+  handOffFromLoader(els.messages);
   els.messages.innerHTML = '';
   // Thread-filtered view: when a group thread is expanded, match threadId strictly or by prefix/content
   let visibleMessages = messages;
@@ -33462,7 +33484,9 @@ function renderAgentMenu() {
       fix.addEventListener('click', () => manageConnectionsFromAgentMenu());
       section.append(note, fix);
     }
-    if (!group.agents.length) {
+    if (!group.agents.length && group.state === 'loading' && !(group.total > 0)) {
+      section.append(createCompactLoader(document, { label: agentMenuStateText('loading'), t, className: 'agent-menu-loading' }));
+    } else if (!group.agents.length) {
       const note = document.createElement('p');
       note.className = 'agent-menu-note';
       note.textContent = agentMenuStateText(group.state, { filtered: group.total > 0 });
