@@ -88,3 +88,12 @@ test('the attach button is a plus sign in both looks and keeps its translated na
     assert.ok(messages.runtime_ui_attach_context?.message?.trim(), `${locale} names the attach button`);
   }
 });
+
+test('when page context waits for approval the chip says so instead of naming what it would read', () => {
+  const start = js.indexOf('const chipGate = effectiveContextGate(contextScope);');
+  assert.ok(start > 0, 'the chip reads the consent gate');
+  const block = js.slice(start, js.indexOf('els.contextChipLabel.textContent = chipRow.stats;', start));
+  assert.match(block, /chipGate\.allowed === false/);
+  assert.match(block, /'Verify this connection first' : 'Page context approval required'/);
+  assert.match(block, /restricted: chipBlocked \|\|/);
+});
