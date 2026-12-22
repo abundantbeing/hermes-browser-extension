@@ -138,7 +138,19 @@ export function gatewayData() {
     providers,
     runningPlan,
     runningSessionId: 'hbe-launch',
-    routes: { 'GET /v1/profiles': roster },
+    routes: {
+      'GET /v1/profiles': roster,
+      'GET /api/plugins/hermes-browser-extension/profiles/quill/settings': {
+        object: 'hermes.browser_companion.agent_settings',
+        own: false,
+        description: 'The long-form draft is ready for review.',
+        model: { provider: 'openai-codex', default: 'gpt-5.5' },
+        config: {},
+        skills: [],
+        toolsets: [],
+        mcp_servers: [],
+      },
+    },
   };
 }
 

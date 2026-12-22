@@ -1,4 +1,17 @@
 {
   "version": 1,
-  "entries": []
+  "entries": [
+    {
+      "kind": "wrapped-label",
+      "view": "pet-picker",
+      "target": "#botModePetGrid span.pet-tile-name",
+      "reason": "The Normal face tile lets its own name wrap inside the tile, so a long translation stays whole."
+    },
+    {
+      "kind": "wrapped-label",
+      "look": "classic",
+      "target": "#historySheet span.history-tab-label",
+      "reason": "Classic's Chats and groups tabs wrap a long name onto a second line at narrow widths instead of cutting it."
+    }
+  ]
 }
