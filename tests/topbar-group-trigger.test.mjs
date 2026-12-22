@@ -67,6 +67,7 @@ function harness({ style = 'new' } = {}) {
     loadProfiles: async () => {},
     loadSessions: async () => {},
     renderHistorySheetIfOpen: () => {},
+    getSessionOptions: () => ({ refresh: async () => {} }),
   });
   const names = ['topbarGroup', 'renderAgentMenuGroupTrigger', 'toggleHistoryFromGroupTrigger', 'historySheetModal', 'openHistorySheet', 'closeHistorySheet'];
   vm.runInContext(`let currentPanelStyle = ${JSON.stringify(style)};
