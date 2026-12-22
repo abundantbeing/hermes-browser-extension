@@ -32,7 +32,7 @@ export function buildMentionPattern(handles = []) {
   return new RegExp(`(^|[^A-Za-z0-9_.@-])@(${list.map(escapeRegExp).join('|')})(?![A-Za-z0-9_-])`, 'gi');
 }
 
-export function highlightMentions(root, { document = globalThis.document, members = [], inkFor } = {}) {
+export function highlightMentions(root, { document = globalThis.document, members = [], inkFor, labelFor } = {}) {
   if (!root?.querySelectorAll || !document) return 0;
   const handles = mentionHandles(members);
   const pattern = buildMentionPattern(handles);
@@ -65,7 +65,9 @@ export function highlightMentions(root, { document = globalThis.document, member
       span.setAttribute('data-mention', entry?.owner || 'everyone');
       const ink = entry?.owner ? inkFor?.(entry.owner) : '';
       if (ink) span.style.setProperty('--mention-ink', ink);
-      span.textContent = `@${match[2]}`;
+      const label = entry?.owner ? String(labelFor?.(entry.owner) || '').trim() : '';
+      span.textContent = `@${label || match[2]}`;
+      span.setAttribute('data-handle', match[2]);
       fragment.append(span);
       last = start + match[2].length + 1;
       count += 1;
