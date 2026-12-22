@@ -102,8 +102,9 @@ Nous is the default theme and dark is the default mode. Its dark mode is a deep 
 - **Do:** keep the tools in one row under the text: plus, model, then the context ring, voice and send.
 - **Don't:** paint a darker rectangle behind the tools or the text, in any state.
 - **Don't:** let the stop button cover the voice button, at any width.
+- **Do:** line Jump to latest up with the outer edge of the chat box, to the pixel, in both looks and in right to left.
 - **Do:** keep the extension's own dictation animation, in the colors of the theme.
-- **Guard:** `npm run check:layout-guards` for covered controls. The rest by eye, at rest, while typing and during a reply.
+- **Guard:** `npm run check:layout-guards` for covered controls, `npm run test:e2e:jump-edge` for Jump to latest. The rest by eye, at rest, while typing and during a reply.
 
 ### Plus button
 
