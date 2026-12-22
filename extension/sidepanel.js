@@ -15042,15 +15042,23 @@ function sessionOptionRoutes() {
   ].filter(Boolean);
 }
 
-async function readSessionOptionRows({ archived = false } = {}) {
-  const query = { limit: 200, offset: 0, order: 'recent', ...(archived ? { archived: 'only' } : {}) };
+async function readDashboardSessionPage(query) {
   if (isRemoteWsMode()) {
     const result = await requestSessionViaTab({ action: 'list', query });
-    if (result?.ok) return normalizeHermesSessions(result.payload);
-  } else if (localDashboardUrl()) {
-    const params = new URLSearchParams({ ...query, ...(safeActiveProfile() ? { profile: safeActiveProfile() } : {}) });
-    const payload = await requestSessionViaDashboard(`/api/sessions?${params}`, { method: 'GET' }).catch(() => null);
-    if (payload) return normalizeHermesSessions(payload);
+    return result?.ok ? result.payload : null;
+  }
+  if (!localDashboardUrl()) return null;
+  const params = new URLSearchParams({ ...query, ...(safeActiveProfile() ? { profile: safeActiveProfile() } : {}) });
+  return requestSessionViaDashboard(`/api/sessions?${params}`, { method: 'GET' }).catch(() => null);
+}
+
+async function readSessionOptionRows({ archived = false } = {}) {
+  const query = { limit: DASHBOARD_SESSION_PAGE_LIMIT, order: 'recent', ...(archived ? { archived: 'only' } : {}) };
+  const first = await readDashboardSessionPage({ ...query, offset: 0 });
+  if (first) {
+    const rows = normalizeHermesSessions(first);
+    const second = rows.length < DASHBOARD_SESSION_PAGE_LIMIT ? null : await readDashboardSessionPage({ ...query, offset: DASHBOARD_SESSION_PAGE_LIMIT });
+    return second ? [...rows, ...normalizeHermesSessions(second)] : rows;
   }
   const client = isRemoteWsMode() ? remoteWsConnection?.client : sessionAuthoritySideSocket();
   if (archived || client?.readyState !== 1 || client.readyPayload?.session_authority !== true) return null;
