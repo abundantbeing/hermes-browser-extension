@@ -2264,7 +2264,7 @@
     "description": "Runtime interface message bot_mode.cron_refresh"
   },
   "runtime_bot_mode_cron_title": {
-    "message": "Активные задания cron",
+    "message": "Активные cron-задачи",
     "description": "Runtime interface message bot_mode.cron_title"
   },
   "runtime_bot_mode_custom_image": {
@@ -9924,7 +9924,7 @@
     "description": "Runtime interface message ui.preview"
   },
   "runtime_ui_preview_1aa787fe": {
-    "message": "предварительный просмотр",
+    "message": "предпросмотр",
     "description": "Runtime interface message ui.preview.1aa787fe"
   },
   "runtime_ui_preview_copy_only": {

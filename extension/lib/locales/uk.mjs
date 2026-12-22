@@ -1490,7 +1490,7 @@ export default Object.freeze({
   "ui.file_preview.too_large": "Цей файл завеликий для перегляду в панелі.",
   "ui.file_preview.truncated": "Показано перші {count} символів.",
   "ui.artifact.open_on_computer": "Відкрити на комп’ютері",
-  "ui.preview.1aa787fe": "попередній перегляд",
+  "ui.preview.1aa787fe": "перегляд",
   "ui.preview.copy.only": "Тільки попередній перегляд + копія",
   "ui.preview.mode.load.this.page.from.the.installed.hermes.browser.e.37e5a6d5": "Режим попереднього перегляду: завантажте цю сторінку з установленого Hermes Browser Extension, щоб використовувати підключені налаштування Hermes та голосовий диктування.",
   "ui.previous": "Попередній",

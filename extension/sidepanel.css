@@ -4434,6 +4434,7 @@ html:not([data-panel-style="new"]) .composer.status-stack-collapsed #contextScop
   .context-chip strong,
   .context-chip.is-restricted .context-chip-title { display: none; }
 }
+.context-chip .context-chip-title:not([hidden]) { min-width: min(7em, 45%); }
 .context-chip strong { flex: 0 0 auto; margin-inline-start: auto; padding-inline-start: 4px; color: var(--hermes-muted); font-size: calc(9px * var(--hermes-text-zoom, 1)); font-weight: 400; text-transform: uppercase; letter-spacing: 0.12em; }
 .context-preview {
   max-height: 110px;
@@ -8924,7 +8925,7 @@ details.bot-mode-cron-card summary::-webkit-details-marker { display: none; }
 .bot-mode-cron-title { min-width: 0; flex: 1 1 auto; }
 .bot-mode-cron-title small { overflow-wrap: anywhere; }
 .bot-mode-cron-body { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--hermes-line); }
-.bot-mode-cron-title h4 { margin: 0 0 8px; font: 650 calc(12px * var(--hermes-text-zoom, 1))/1.25 var(--hermes-font-ui); font-synthesis: none; letter-spacing: .04em; text-transform: uppercase; color: var(--hermes-ink); }
+.bot-mode-cron-title h4 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0 0 8px; font: 650 calc(12px * var(--hermes-text-zoom, 1))/1.25 var(--hermes-font-ui); font-synthesis: none; letter-spacing: .04em; text-transform: uppercase; color: var(--hermes-ink); }
 .bot-mode-cron-title small { display: block; margin-top: 3px; font: calc(10px * var(--hermes-text-zoom, 1))/1.4 var(--hermes-font-mono); color: var(--hermes-muted); letter-spacing: 0; text-transform: none; }
 .bot-mode-cron-refresh {
   flex: 0 0 32px;

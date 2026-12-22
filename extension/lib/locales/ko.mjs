@@ -1486,7 +1486,7 @@ export default Object.freeze({
   "ui.file_preview.too_large": "이 파일은 너무 커서 패널에서 미리볼 수 없습니다.",
   "ui.file_preview.truncated": "처음 {count}자를 표시합니다.",
   "ui.artifact.open_on_computer": "컴퓨터에서 열기",
-  "ui.preview.1aa787fe": "시사",
+  "ui.preview.1aa787fe": "미리보기",
   "ui.preview.copy.only": "미리보기 + 복사만 가능",
   "ui.preview.mode.load.this.page.from.the.installed.hermes.browser.e.37e5a6d5": "미리보기 모드: 연결된 Hermes 설정 및 음성 받아쓰기를 사용하려면 설치된 Hermes Browser Extension에서 이 페이지를 로드하세요.",
   "ui.previous": "이전의",
