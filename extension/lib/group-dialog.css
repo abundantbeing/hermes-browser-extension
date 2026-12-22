@@ -109,6 +109,8 @@
 }
 .group-dialog-crest img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .group-dialog-crest .face-stack { transform: scale(0.72); }
+.group-dialog-crest .face-stack > span { border-radius: 0; box-shadow: none; overflow: visible; }
+.group-dialog-crest .face-stack:has(> span:only-child) { width: 28px; flex-basis: 28px; }
 .group-dialog-picture-actions { display: inline-flex; gap: 6px; }
 .group-dialog-picture-actions > [hidden] { display: none; }
 .group-dialog-picture {
