@@ -568,14 +568,14 @@ test('no network, route, or browser-control capability in companion plugin files
     .filter((file) => /\.(py|yaml|md)$/.test(file));
   // The existing route modules and the profile route answer inbound API calls;
   // none may open outbound connections or expose mutating profile endpoints.
-  const server = pluginFiles.filter((file) => /\/(status_route|context_routes|control_routes|profile_routes)\.py$/.test(file));
-  assert.equal(server.length, 4);
+  const server = pluginFiles.filter((file) => /\/(status_route|context_routes|control_routes|profile_routes|agent_routes)\.py$/.test(file));
+  assert.equal(server.length, 5);
   for (const file of server) {
     const serverSource = readFileSync(file, 'utf8');
     assert.match(serverSource, /from aiohttp import web/);
     const sockets = file.endsWith('/control_routes.py') ? '' : '|\\bsocket\\b|\\bwebsocket\\b';
     assert.doesNotMatch(serverSource, new RegExp(`ClientSession|\\brequests\\b|urllib|\\bhttpx\\b|\\bsubprocess\\b|add_(put|patch|delete|route|static|head)\\b${sockets}`));
-    if (file.endsWith('/status_route.py')) assert.doesNotMatch(serverSource, /add_post\b/);
+    if (/\/(status_route|profile_routes|agent_routes)\.py$/.test(file)) assert.doesNotMatch(serverSource, /add_post\b/);
   }
   const combined = pluginFiles.filter((file) => !server.includes(file)).map((file) => readFileSync(file, 'utf8')).join('\n');
   assert.doesNotMatch(combined, /\brequests\b|urllib\.request|\bhttpx\b|\baiohttp\b|\bsocket\b|\bwebsocket\b|\bsubprocess\b/);

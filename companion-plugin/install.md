@@ -10,7 +10,8 @@ through a few tools. The plugin version is the `version` in `plugin.yaml`.
 
 - It registers **seven context tools**, three lifecycle hooks (`pre_llm_call`,
   `pre_tool_call`, `post_tool_call`), one bundled skill (`hermes-browser-extension`),
-  the context and readiness routes, and read-only profile roster and avatar routes.
+  the context and readiness routes, and read-only profile roster, avatar and agent
+  settings routes.
   It also carries Hermes Control: **twenty Hermes Control tools** and two more
   routes (see Hermes Control below).
 - The context tools do **not** control the browser. They are metadata-only
@@ -111,6 +112,18 @@ the extension then keeps its existing degraded fallback. A remote connection
 requires the plugin on the remote host. The roster does not grant access to
 other profile keys, and does not supply group-room or Dashboard WebSocket
 capabilities. Those may still require a Dashboard and separate authorization.
+
+## Edit profile with only an API key
+
+**Edit profile** saves through the gateway's own signed-in session, which the
+extension opens by itself on a local gateway and after a Hermes account sign-in
+elsewhere. A connection with only an API key has no such session. There the
+extension reads
+`GET /api/plugins/hermes-browser-extension/profiles/{name}/settings` and shows the
+agent without letting you change it. The route uses the listener's API key, answers
+only for profiles the listener serves, and returns the description, SOUL.md, the
+model's name and a fixed list of settings. Provider keys and tokens are never part
+of the answer, and the route has no way to write.
 
 ## Upgrading
 
@@ -218,7 +231,8 @@ GET /api/plugins/hermes-browser-extension/status
   On a gateway that serves several profiles at one address, a named profile reaches
   its own plugin routes once Hermes serves them under `/p/<profile>/api/plugins/…`
   (NousResearch/hermes-agent#147703); until then, Hermes Control there works for
-  the default profile. The bot roster and avatar routes are plain-path only.
+  the default profile. The bot roster, avatar and agent settings
+  routes are plain-path only.
 - Dashboard plugin routes (`/api/plugins/<name>/...` on the dashboard port) need
   the Webapp credential and a dashboard manifest, so the plugin does not use them.
 

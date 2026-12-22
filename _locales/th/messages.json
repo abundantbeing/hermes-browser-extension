@@ -603,6 +603,34 @@
     "message": "เชื่อมต่อ Hermes นี้ไม่ได้",
     "description": "Runtime interface message agent_menu.unreachable"
   },
+  "runtime_agent_profile_approvals_manual": {
+    "message": "ถามฉัน",
+    "description": "Runtime interface message agent_profile.approvals_manual"
+  },
+  "runtime_agent_profile_approvals_manual_hint": {
+    "message": "คุณอนุมัติทุกคำสั่งที่มีความเสี่ยง",
+    "description": "Runtime interface message agent_profile.approvals_manual_hint"
+  },
+  "runtime_agent_profile_approvals_off": {
+    "message": "ไม่ต้องถาม",
+    "description": "Runtime interface message agent_profile.approvals_off"
+  },
+  "runtime_agent_profile_approvals_off_hint": {
+    "message": "ทุกคำสั่งทำงานทันที",
+    "description": "Runtime interface message agent_profile.approvals_off_hint"
+  },
+  "runtime_agent_profile_approvals_smart": {
+    "message": "อัจฉริยะ",
+    "description": "Runtime interface message agent_profile.approvals_smart"
+  },
+  "runtime_agent_profile_approvals_smart_hint": {
+    "message": "Hermes อนุญาตคำสั่งที่ปลอดภัยและถามเรื่องที่เหลือ",
+    "description": "Runtime interface message agent_profile.approvals_smart_hint"
+  },
+  "runtime_agent_profile_apps_empty": {
+    "message": "ไม่มีแอปที่เชื่อมต่อ",
+    "description": "Runtime interface message agent_profile.apps_empty"
+  },
   "runtime_agent_profile_delete": {
     "message": "ลบเอเจนต์",
     "description": "Runtime interface message agent_profile.delete"
@@ -635,9 +663,65 @@
     "message": "โปรไฟล์ใหม่",
     "description": "Runtime interface message agent_profile.fresh_profile"
   },
+  "runtime_agent_profile_group_apps": {
+    "message": "แอปที่เชื่อมต่อ",
+    "description": "Runtime interface message agent_profile.group_apps"
+  },
+  "runtime_agent_profile_group_browser": {
+    "message": "เบราว์เซอร์และการเข้าสู่ระบบ",
+    "description": "Runtime interface message agent_profile.group_browser"
+  },
   "runtime_agent_profile_group_execution": {
     "message": "การทำงาน",
     "description": "Runtime interface message agent_profile.group_execution"
+  },
+  "runtime_agent_profile_group_hint_browser": {
+    "message": "วิธีที่เอเจนต์นี้ใช้เว็บไซต์",
+    "description": "Runtime interface message agent_profile.group_hint_browser"
+  },
+  "runtime_agent_profile_group_hint_execution": {
+    "message": "ที่ที่คำสั่งทำงานและขีดจำกัด",
+    "description": "Runtime interface message agent_profile.group_hint_execution"
+  },
+  "runtime_agent_profile_group_hint_long_chats": {
+    "message": "สิ่งที่เกิดขึ้นเมื่อแชตยาว",
+    "description": "Runtime interface message agent_profile.group_hint_long_chats"
+  },
+  "runtime_agent_profile_group_hint_memory": {
+    "message": "สิ่งที่เอเจนต์นี้จดจำ",
+    "description": "Runtime interface message agent_profile.group_hint_memory"
+  },
+  "runtime_agent_profile_group_hint_messaging": {
+    "message": "ที่ที่คนติดต่อเอเจนต์นี้ได้",
+    "description": "Runtime interface message agent_profile.group_hint_messaging"
+  },
+  "runtime_agent_profile_group_hint_providers": {
+    "message": "ผู้ให้บริการที่พร้อมใช้งาน",
+    "description": "Runtime interface message agent_profile.group_hint_providers"
+  },
+  "runtime_agent_profile_group_hint_responses": {
+    "message": "บุคลิก การคิด และรูปภาพ",
+    "description": "Runtime interface message agent_profile.group_hint_responses"
+  },
+  "runtime_agent_profile_group_hint_safety": {
+    "message": "สิ่งที่ต้องให้คุณตกลงก่อน",
+    "description": "Runtime interface message agent_profile.group_hint_safety"
+  },
+  "runtime_agent_profile_group_hint_schedules": {
+    "message": "งานที่ทำงานเอง",
+    "description": "Runtime interface message agent_profile.group_hint_schedules"
+  },
+  "runtime_agent_profile_group_hint_subagents": {
+    "message": "ผู้ช่วยที่เอเจนต์นี้เริ่มได้",
+    "description": "Runtime interface message agent_profile.group_hint_subagents"
+  },
+  "runtime_agent_profile_group_hint_voice": {
+    "message": "การพูดและการฟัง",
+    "description": "Runtime interface message agent_profile.group_hint_voice"
+  },
+  "runtime_agent_profile_group_hint_workspace": {
+    "message": "โฟลเดอร์และไฟล์",
+    "description": "Runtime interface message agent_profile.group_hint_workspace"
   },
   "runtime_agent_profile_group_long_chats": {
     "message": "แชตยาว",
@@ -647,9 +731,33 @@
     "message": "หน่วยความจำ",
     "description": "Runtime interface message agent_profile.group_memory"
   },
+  "runtime_agent_profile_group_messaging": {
+    "message": "แอปแชต",
+    "description": "Runtime interface message agent_profile.group_messaging"
+  },
+  "runtime_agent_profile_group_plugins": {
+    "message": "ปลั๊กอิน",
+    "description": "Runtime interface message agent_profile.group_plugins"
+  },
+  "runtime_agent_profile_group_providers": {
+    "message": "ผู้ให้บริการโมเดล",
+    "description": "Runtime interface message agent_profile.group_providers"
+  },
   "runtime_agent_profile_group_responses": {
     "message": "การตอบกลับ",
     "description": "Runtime interface message agent_profile.group_responses"
+  },
+  "runtime_agent_profile_group_safety": {
+    "message": "ความปลอดภัยและการอนุมัติ",
+    "description": "Runtime interface message agent_profile.group_safety"
+  },
+  "runtime_agent_profile_group_schedules": {
+    "message": "กำหนดเวลา",
+    "description": "Runtime interface message agent_profile.group_schedules"
+  },
+  "runtime_agent_profile_group_subagents": {
+    "message": "เอเจนต์ย่อย",
+    "description": "Runtime interface message agent_profile.group_subagents"
   },
   "runtime_agent_profile_group_voice": {
     "message": "เสียง",
@@ -659,9 +767,33 @@
     "message": "พื้นที่ทำงาน",
     "description": "Runtime interface message agent_profile.group_workspace"
   },
+  "runtime_agent_profile_image_native": {
+    "message": "ส่งรูปภาพ",
+    "description": "Runtime interface message agent_profile.image_native"
+  },
+  "runtime_agent_profile_image_text": {
+    "message": "อธิบายเป็นคำพูด",
+    "description": "Runtime interface message agent_profile.image_text"
+  },
   "runtime_agent_profile_inherited": {
     "message": "สืบทอด",
     "description": "Runtime interface message agent_profile.inherited"
+  },
+  "runtime_agent_profile_invalid_settings": {
+    "message": "ตรวจสอบค่าเหล่านี้ก่อน: {items}",
+    "description": "Runtime interface message agent_profile.invalid_settings"
+  },
+  "runtime_agent_profile_logins": {
+    "message": "การเข้าสู่ระบบเว็บไซต์ที่บันทึกไว้",
+    "description": "Runtime interface message agent_profile.logins"
+  },
+  "runtime_agent_profile_logins_empty": {
+    "message": "ไม่มีการเข้าสู่ระบบที่บันทึกไว้",
+    "description": "Runtime interface message agent_profile.logins_empty"
+  },
+  "runtime_agent_profile_logins_hint": {
+    "message": "แสดงเฉพาะชื่อ เพิ่มหรือลบการเข้าสู่ระบบใน Hermes",
+    "description": "Runtime interface message agent_profile.logins_hint"
   },
   "runtime_agent_profile_manage": {
     "message": "จัดการ",
@@ -678,6 +810,14 @@
   "runtime_agent_profile_manage_failed": {
     "message": "Hermes ไม่ได้ทำการเปลี่ยนแปลงนั้น ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
     "description": "Runtime interface message agent_profile.manage_failed"
+  },
+  "runtime_agent_profile_messaging_empty": {
+    "message": "ไม่มีแอปแชตที่เชื่อมต่อ",
+    "description": "Runtime interface message agent_profile.messaging_empty"
+  },
+  "runtime_agent_profile_messaging_hint": {
+    "message": "แอปแชตตั้งค่าใน Hermes เพราะต้องใช้คีย์ของตัวเอง",
+    "description": "Runtime interface message agent_profile.messaging_hint"
   },
   "runtime_agent_profile_missing_profile": {
     "message": "เอเจนต์นี้ไม่อยู่ในการเชื่อมต่อ Hermes นี้แล้ว เปิดเมนูเอเจนต์อีกครั้งแล้วลองใหม่",
@@ -707,6 +847,38 @@
     "message": "เลือกทั้งผู้ให้บริการและโมเดล หรือปล่อยทั้งสองเป็น “สืบทอด”",
     "description": "Runtime interface message agent_profile.model_incomplete"
   },
+  "runtime_agent_profile_more_settings": {
+    "message": "การตั้งค่าเพิ่มเติม",
+    "description": "Runtime interface message agent_profile.more_settings"
+  },
+  "runtime_agent_profile_new_chats_hint": {
+    "message": "การเปลี่ยนแปลงมีผลตั้งแต่แชตใหม่ครั้งถัดไป",
+    "description": "Runtime interface message agent_profile.new_chats_hint"
+  },
+  "runtime_agent_profile_not_in_this_hermes": {
+    "message": "Hermes รุ่นนี้ไม่มีการตั้งค่าเหล่านี้ อัปเดต Hermes เพื่อใช้งาน",
+    "description": "Runtime interface message agent_profile.not_in_this_hermes"
+  },
+  "runtime_agent_profile_note_api_key": {
+    "message": "การเชื่อมต่อนี้มีเพียงคีย์ API คุณจึงดูเอเจนต์นี้ได้ที่นี่แต่เปลี่ยนไม่ได้ หากต้องการแก้ไข ให้ลงชื่อเข้าใช้ด้วยบัญชี Hermes ในการตั้งค่า > การเชื่อมต่อ",
+    "description": "Runtime interface message agent_profile.note_api_key"
+  },
+  "runtime_agent_profile_note_no_plugin": {
+    "message": "การเชื่อมต่อนี้มีเพียงคีย์ API และ Hermes ต้องใช้ปลั๊กอิน Hermes Browser Extension เพื่อแชร์การตั้งค่าของเอเจนต์ ติดตั้งปลั๊กอินบนคอมพิวเตอร์ที่รัน Hermes หรือลงชื่อเข้าใช้ด้วยบัญชี Hermes ในการตั้งค่า > การเชื่อมต่อ",
+    "description": "Runtime interface message agent_profile.note_no_plugin"
+  },
+  "runtime_agent_profile_note_not_served": {
+    "message": "การเชื่อมต่อนี้ไม่ได้รันเอเจนต์นี้ เชื่อมต่อกับเกตเวย์ที่รันเอเจนต์เพื่อแก้ไขโปรไฟล์",
+    "description": "Runtime interface message agent_profile.note_not_served"
+  },
+  "runtime_agent_profile_note_plugin_old": {
+    "message": "ปลั๊กอิน Hermes Browser Extension บนเกตเวย์นี้เก่าเกินไปที่จะแก้ไขเอเจนต์ อัปเดตปลั๊กอินบนคอมพิวเตอร์ที่รัน Hermes แล้วรีสตาร์ตเกตเวย์",
+    "description": "Runtime interface message agent_profile.note_plugin_old"
+  },
+  "runtime_agent_profile_option_auto": {
+    "message": "อัตโนมัติ",
+    "description": "Runtime interface message agent_profile.option_auto"
+  },
   "runtime_agent_profile_option_default": {
     "message": "ค่าเริ่มต้น",
     "description": "Runtime interface message agent_profile.option_default"
@@ -723,6 +895,18 @@
     "message": "เลือกโมเดล",
     "description": "Runtime interface message agent_profile.pick_model"
   },
+  "runtime_agent_profile_plugins_empty": {
+    "message": "ไม่มีปลั๊กอินที่เพิ่มไว้",
+    "description": "Runtime interface message agent_profile.plugins_empty"
+  },
+  "runtime_agent_profile_providers_empty": {
+    "message": "ยังไม่มีผู้ให้บริการที่พร้อม",
+    "description": "Runtime interface message agent_profile.providers_empty"
+  },
+  "runtime_agent_profile_providers_hint": {
+    "message": "คีย์เพิ่มใน Hermes โดย Hermes Browser Extension จะไม่เห็นหรือเก็บคีย์เลย",
+    "description": "Runtime interface message agent_profile.providers_hint"
+  },
   "runtime_agent_profile_rename": {
     "message": "เปลี่ยนชื่อโปรไฟล์",
     "description": "Runtime interface message agent_profile.rename"
@@ -735,13 +919,109 @@
     "message": "เปลี่ยนชื่อโปรไฟล์แล้ว",
     "description": "Runtime interface message agent_profile.renamed"
   },
+  "runtime_agent_profile_schedule_done": {
+    "message": "เสร็จแล้ว",
+    "description": "Runtime interface message agent_profile.schedule_done"
+  },
+  "runtime_agent_profile_schedule_incomplete": {
+    "message": "กรอกชื่อ เวลา และงาน",
+    "description": "Runtime interface message agent_profile.schedule_incomplete"
+  },
+  "runtime_agent_profile_schedule_new": {
+    "message": "กำหนดเวลาใหม่",
+    "description": "Runtime interface message agent_profile.schedule_new"
+  },
+  "runtime_agent_profile_schedule_next": {
+    "message": "ครั้งถัดไป: {time}",
+    "description": "Runtime interface message agent_profile.schedule_next"
+  },
+  "runtime_agent_profile_schedule_pause": {
+    "message": "หยุดชั่วคราว",
+    "description": "Runtime interface message agent_profile.schedule_pause"
+  },
+  "runtime_agent_profile_schedule_paused": {
+    "message": "หยุดชั่วคราว",
+    "description": "Runtime interface message agent_profile.schedule_paused"
+  },
+  "runtime_agent_profile_schedule_prompt": {
+    "message": "เอเจนต์ควรทำอะไร",
+    "description": "Runtime interface message agent_profile.schedule_prompt"
+  },
+  "runtime_agent_profile_schedule_refused": {
+    "message": "Hermes ไม่รับกำหนดเวลานี้ ตรวจสอบเวลาแล้วลองอีกครั้ง",
+    "description": "Runtime interface message agent_profile.schedule_refused"
+  },
+  "runtime_agent_profile_schedule_remove": {
+    "message": "ลบ {name}",
+    "description": "Runtime interface message agent_profile.schedule_remove"
+  },
+  "runtime_agent_profile_schedule_remove_confirm": {
+    "message": "คลิกลบอีกครั้งเพื่อลบ {name}",
+    "description": "Runtime interface message agent_profile.schedule_remove_confirm"
+  },
+  "runtime_agent_profile_schedule_resume": {
+    "message": "ทำต่อ",
+    "description": "Runtime interface message agent_profile.schedule_resume"
+  },
+  "runtime_agent_profile_schedule_run": {
+    "message": "ทำงานตอนนี้",
+    "description": "Runtime interface message agent_profile.schedule_run"
+  },
+  "runtime_agent_profile_schedule_started": {
+    "message": "{name} กำลังทำงาน",
+    "description": "Runtime interface message agent_profile.schedule_started"
+  },
+  "runtime_agent_profile_schedule_when": {
+    "message": "เมื่อใด",
+    "description": "Runtime interface message agent_profile.schedule_when"
+  },
+  "runtime_agent_profile_schedule_when_example": {
+    "message": "every 2h หรือ 0 9 * * *",
+    "description": "Runtime interface message agent_profile.schedule_when_example"
+  },
+  "runtime_agent_profile_schedules_empty": {
+    "message": "ยังไม่มีกำหนดเวลา",
+    "description": "Runtime interface message agent_profile.schedules_empty"
+  },
+  "runtime_agent_profile_setting_hint_agent_image_input_mode": {
+    "message": "วิธีที่รูปภาพไปถึงโมเดล",
+    "description": "Runtime interface message agent_profile.setting_hint.agent.image_input_mode"
+  },
   "runtime_agent_profile_setting_hint_agent_max_turns": {
     "message": "จำนวนรอบเรียกเครื่องมือสูงสุดก่อนการทำงานหยุด",
     "description": "Runtime interface message agent_profile.setting_hint.agent.max_turns"
   },
+  "runtime_agent_profile_setting_hint_agent_reasoning_effort": {
+    "message": "โมเดลคิดนานแค่ไหนก่อนตอบ",
+    "description": "Runtime interface message agent_profile.setting_hint.agent.reasoning_effort"
+  },
+  "runtime_agent_profile_setting_hint_approvals_mode": {
+    "message": "ใครตัดสินใจเมื่อคำสั่งอาจก่อความเสียหาย",
+    "description": "Runtime interface message agent_profile.setting_hint.approvals.mode"
+  },
+  "runtime_agent_profile_setting_hint_browser_allow_private_urls": {
+    "message": "เบราว์เซอร์เปิดหน้าในเครือข่ายของคุณเองได้",
+    "description": "Runtime interface message agent_profile.setting_hint.browser.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_hint_browser_auto_local_for_private_urls": {
+    "message": "หน้าส่วนตัวจะเปิดบนคอมพิวเตอร์ที่รัน Hermes ไม่ใช่ในเบราว์เซอร์บนคลาวด์",
+    "description": "Runtime interface message agent_profile.setting_hint.browser.auto_local_for_private_urls"
+  },
+  "runtime_agent_profile_setting_hint_browser_use_real_profile": {
+    "message": "ท่องเว็บด้วยการเข้าสู่ระบบและคุกกี้ของคุณเอง",
+    "description": "Runtime interface message agent_profile.setting_hint.browser.use_real_profile"
+  },
+  "runtime_agent_profile_setting_hint_checkpoints_enabled": {
+    "message": "บันทึกไฟล์ก่อนเปลี่ยน เพื่อให้คุณย้อนกลับได้",
+    "description": "Runtime interface message agent_profile.setting_hint.checkpoints.enabled"
+  },
   "runtime_agent_profile_setting_hint_code_execution_mode": {
     "message": "ความเข้มงวดที่โค้ดต้องอยู่ในโปรเจกต์ปัจจุบัน",
     "description": "Runtime interface message agent_profile.setting_hint.code_execution.mode"
+  },
+  "runtime_agent_profile_setting_hint_command_allowlist": {
+    "message": "บรรทัดละหนึ่งคำสั่ง ทำงานโดยไม่ถาม",
+    "description": "Runtime interface message agent_profile.setting_hint.command_allowlist"
   },
   "runtime_agent_profile_setting_hint_compression_enabled": {
     "message": "สรุปบริบทเก่าเมื่อแชตยาวขึ้น",
@@ -771,9 +1051,21 @@
     "message": "เก็บโปรไฟล์สั้น ๆ ของความชอบของคุณ",
     "description": "Runtime interface message agent_profile.setting_hint.memory.user_profile_enabled"
   },
+  "runtime_agent_profile_setting_hint_security_allow_private_urls": {
+    "message": "เครื่องมือเปิดที่อยู่ในเครือข่ายของคุณเองได้",
+    "description": "Runtime interface message agent_profile.setting_hint.security.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_hint_security_redact_secrets": {
+    "message": "คีย์และรหัสผ่านจะถูกปิดบังในผลลัพธ์ของเครื่องมือ",
+    "description": "Runtime interface message agent_profile.setting_hint.security.redact_secrets"
+  },
   "runtime_agent_profile_setting_hint_stt_enabled": {
     "message": "แปลงข้อความเสียงของคุณเป็นข้อความ",
     "description": "Runtime interface message agent_profile.setting_hint.stt.enabled"
+  },
+  "runtime_agent_profile_setting_hint_stt_language": {
+    "message": "รหัสภาษา เช่น th หากเว้นว่างจะตรวจหาเอง",
+    "description": "Runtime interface message agent_profile.setting_hint.stt.language"
   },
   "runtime_agent_profile_setting_hint_stt_provider": {
     "message": "ถอดสิ่งที่คุณพูด",
@@ -787,6 +1079,14 @@
     "message": "โฟลเดอร์เริ่มต้นสำหรับเครื่องมือและเทอร์มินัลของเอเจนต์นี้",
     "description": "Runtime interface message agent_profile.setting_hint.terminal.cwd"
   },
+  "runtime_agent_profile_setting_hint_terminal_persistent_shell": {
+    "message": "โฟลเดอร์และตัวแปรคงอยู่ระหว่างคำสั่ง",
+    "description": "Runtime interface message agent_profile.setting_hint.terminal.persistent_shell"
+  },
+  "runtime_agent_profile_setting_hint_timezone": {
+    "message": "เช่น Europe/Copenhagen หากเว้นว่างจะใช้เวลาของเซิร์ฟเวอร์",
+    "description": "Runtime interface message agent_profile.setting_hint.timezone"
+  },
   "runtime_agent_profile_setting_hint_tts_provider": {
     "message": "เปลี่ยนคำตอบเป็นเสียงพูด",
     "description": "Runtime interface message agent_profile.setting_hint.tts.provider"
@@ -795,25 +1095,113 @@
     "message": "พูดคำตอบของเอเจนต์นี้โดยอัตโนมัติ",
     "description": "Runtime interface message agent_profile.setting_hint.voice.auto_tts"
   },
+  "runtime_agent_profile_setting_hint_voice_instructions": {
+    "message": "เอเจนต์นี้ควรมีเสียงและพูดอย่างไร",
+    "description": "Runtime interface message agent_profile.setting_hint.voice.instructions"
+  },
   "runtime_agent_profile_setting_hint_voice_voice_chat_mode": {
     "message": "วิธีเชื่อมการสนทนาด้วยเสียงกับเอเจนต์นี้",
     "description": "Runtime interface message agent_profile.setting_hint.voice.voice_chat_mode"
+  },
+  "runtime_agent_profile_setting_agent_api_max_retries": {
+    "message": "จำนวนครั้งที่ลองใหม่เมื่อโมเดลล้มเหลว",
+    "description": "Runtime interface message agent_profile.setting.agent.api_max_retries"
+  },
+  "runtime_agent_profile_setting_agent_image_input_mode": {
+    "message": "รูปภาพที่คุณส่ง",
+    "description": "Runtime interface message agent_profile.setting.agent.image_input_mode"
   },
   "runtime_agent_profile_setting_agent_max_turns": {
     "message": "จำนวนขั้นสูงสุดของเอเจนต์",
     "description": "Runtime interface message agent_profile.setting.agent.max_turns"
   },
+  "runtime_agent_profile_setting_agent_reasoning_effort": {
+    "message": "ระดับการคิด",
+    "description": "Runtime interface message agent_profile.setting.agent.reasoning_effort"
+  },
+  "runtime_agent_profile_setting_approvals_mcp_reload_confirm": {
+    "message": "ถามก่อนโหลดเซิร์ฟเวอร์ MCP ใหม่",
+    "description": "Runtime interface message agent_profile.setting.approvals.mcp_reload_confirm"
+  },
+  "runtime_agent_profile_setting_approvals_mode": {
+    "message": "การอนุมัติคำสั่ง",
+    "description": "Runtime interface message agent_profile.setting.approvals.mode"
+  },
+  "runtime_agent_profile_setting_approvals_timeout": {
+    "message": "รอคำตอบของคุณ (วินาที)",
+    "description": "Runtime interface message agent_profile.setting.approvals.timeout"
+  },
+  "runtime_agent_profile_setting_browser_allow_private_urls": {
+    "message": "เปิดหน้าในเครือข่ายส่วนตัว",
+    "description": "Runtime interface message agent_profile.setting.browser.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_browser_auto_local_for_private_urls": {
+    "message": "ใช้เบราว์เซอร์ในเครื่องสำหรับหน้าส่วนตัว",
+    "description": "Runtime interface message agent_profile.setting.browser.auto_local_for_private_urls"
+  },
+  "runtime_agent_profile_setting_browser_use_real_profile": {
+    "message": "ใช้โปรไฟล์เบราว์เซอร์จริงของฉัน",
+    "description": "Runtime interface message agent_profile.setting.browser.use_real_profile"
+  },
+  "runtime_agent_profile_setting_checkpoints_enabled": {
+    "message": "สำเนาไฟล์",
+    "description": "Runtime interface message agent_profile.setting.checkpoints.enabled"
+  },
+  "runtime_agent_profile_setting_checkpoints_max_snapshots": {
+    "message": "จำนวนสำเนาที่เก็บไว้",
+    "description": "Runtime interface message agent_profile.setting.checkpoints.max_snapshots"
+  },
   "runtime_agent_profile_setting_code_execution_mode": {
     "message": "โหมดการรันโค้ด",
     "description": "Runtime interface message agent_profile.setting.code_execution.mode"
+  },
+  "runtime_agent_profile_setting_command_allowlist": {
+    "message": "คำสั่งที่อนุญาตเสมอ",
+    "description": "Runtime interface message agent_profile.setting.command_allowlist"
   },
   "runtime_agent_profile_setting_compression_enabled": {
     "message": "บีบอัดอัตโนมัติ",
     "description": "Runtime interface message agent_profile.setting.compression.enabled"
   },
+  "runtime_agent_profile_setting_compression_protect_last_n": {
+    "message": "จำนวนข้อความล่าสุดที่คงไว้ตามเดิม",
+    "description": "Runtime interface message agent_profile.setting.compression.protect_last_n"
+  },
+  "runtime_agent_profile_setting_compression_target_ratio": {
+    "message": "ส่วนที่เก็บไว้ (0 ถึง 1)",
+    "description": "Runtime interface message agent_profile.setting.compression.target_ratio"
+  },
+  "runtime_agent_profile_setting_compression_threshold": {
+    "message": "บีบอัดเมื่อเต็มถึง (0 ถึง 1)",
+    "description": "Runtime interface message agent_profile.setting.compression.threshold"
+  },
   "runtime_agent_profile_setting_context_engine": {
     "message": "เอนจินบริบท",
     "description": "Runtime interface message agent_profile.setting.context.engine"
+  },
+  "runtime_agent_profile_setting_delegation_child_timeout_seconds": {
+    "message": "จำกัดเวลาเอเจนต์ย่อย (วินาที)",
+    "description": "Runtime interface message agent_profile.setting.delegation.child_timeout_seconds"
+  },
+  "runtime_agent_profile_setting_delegation_max_concurrent_children": {
+    "message": "จำนวนเอเจนต์ย่อยพร้อมกัน",
+    "description": "Runtime interface message agent_profile.setting.delegation.max_concurrent_children"
+  },
+  "runtime_agent_profile_setting_delegation_max_iterations": {
+    "message": "จำนวนขั้นสูงสุดต่อเอเจนต์ย่อย",
+    "description": "Runtime interface message agent_profile.setting.delegation.max_iterations"
+  },
+  "runtime_agent_profile_setting_delegation_model": {
+    "message": "โมเดลของเอเจนต์ย่อย",
+    "description": "Runtime interface message agent_profile.setting.delegation.model"
+  },
+  "runtime_agent_profile_setting_delegation_provider": {
+    "message": "ผู้ให้บริการของเอเจนต์ย่อย",
+    "description": "Runtime interface message agent_profile.setting.delegation.provider"
+  },
+  "runtime_agent_profile_setting_delegation_reasoning_effort": {
+    "message": "ระดับการคิดของเอเจนต์ย่อย",
+    "description": "Runtime interface message agent_profile.setting.delegation.reasoning_effort"
   },
   "runtime_agent_profile_setting_display_personality": {
     "message": "บุคลิก",
@@ -823,6 +1211,14 @@
     "message": "แสดงการให้เหตุผล",
     "description": "Runtime interface message agent_profile.setting.display.show_reasoning"
   },
+  "runtime_agent_profile_setting_file_read_max_chars": {
+    "message": "การอ่านไฟล์สูงสุด (อักขระ)",
+    "description": "Runtime interface message agent_profile.setting.file_read_max_chars"
+  },
+  "runtime_agent_profile_setting_memory_memory_char_limit": {
+    "message": "ขนาดความจำ (อักขระ)",
+    "description": "Runtime interface message agent_profile.setting.memory.memory_char_limit"
+  },
   "runtime_agent_profile_setting_memory_memory_enabled": {
     "message": "หน่วยความจำถาวร",
     "description": "Runtime interface message agent_profile.setting.memory.memory_enabled"
@@ -831,13 +1227,33 @@
     "message": "ผู้ให้บริการหน่วยความจำ",
     "description": "Runtime interface message agent_profile.setting.memory.provider"
   },
+  "runtime_agent_profile_setting_memory_user_char_limit": {
+    "message": "ขนาดโปรไฟล์ผู้ใช้ (อักขระ)",
+    "description": "Runtime interface message agent_profile.setting.memory.user_char_limit"
+  },
   "runtime_agent_profile_setting_memory_user_profile_enabled": {
     "message": "โปรไฟล์ผู้ใช้",
     "description": "Runtime interface message agent_profile.setting.memory.user_profile_enabled"
   },
+  "runtime_agent_profile_setting_security_allow_private_urls": {
+    "message": "อนุญาตที่อยู่เครือข่ายส่วนตัว",
+    "description": "Runtime interface message agent_profile.setting.security.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_security_redact_secrets": {
+    "message": "ซ่อนข้อมูลลับ",
+    "description": "Runtime interface message agent_profile.setting.security.redact_secrets"
+  },
+  "runtime_agent_profile_setting_stt_model": {
+    "message": "โมเดลแปลงเสียงเป็นข้อความ",
+    "description": "Runtime interface message agent_profile.setting.stt_model"
+  },
   "runtime_agent_profile_setting_stt_enabled": {
     "message": "เสียงพูดเป็นข้อความ",
     "description": "Runtime interface message agent_profile.setting.stt.enabled"
+  },
+  "runtime_agent_profile_setting_stt_language": {
+    "message": "ภาษาพูด",
+    "description": "Runtime interface message agent_profile.setting.stt.language"
   },
   "runtime_agent_profile_setting_stt_provider": {
     "message": "ผู้ให้บริการแปลงเสียงเป็นข้อความ",
@@ -851,6 +1267,34 @@
     "message": "ไดเรกทอรีทำงาน",
     "description": "Runtime interface message agent_profile.setting.terminal.cwd"
   },
+  "runtime_agent_profile_setting_terminal_persistent_shell": {
+    "message": "เปิดเชลล์ค้างไว้",
+    "description": "Runtime interface message agent_profile.setting.terminal.persistent_shell"
+  },
+  "runtime_agent_profile_setting_terminal_timeout": {
+    "message": "จำกัดเวลาคำสั่ง (วินาที)",
+    "description": "Runtime interface message agent_profile.setting.terminal.timeout"
+  },
+  "runtime_agent_profile_setting_timezone": {
+    "message": "เขตเวลา",
+    "description": "Runtime interface message agent_profile.setting.timezone"
+  },
+  "runtime_agent_profile_setting_tool_output_max_bytes": {
+    "message": "ขีดจำกัดผลลัพธ์เครื่องมือ (ไบต์)",
+    "description": "Runtime interface message agent_profile.setting.tool_output.max_bytes"
+  },
+  "runtime_agent_profile_setting_tool_output_max_lines": {
+    "message": "ขีดจำกัดผลลัพธ์เครื่องมือ (บรรทัด)",
+    "description": "Runtime interface message agent_profile.setting.tool_output.max_lines"
+  },
+  "runtime_agent_profile_setting_tts_model": {
+    "message": "โมเดลแปลงข้อความเป็นเสียง",
+    "description": "Runtime interface message agent_profile.setting.tts_model"
+  },
+  "runtime_agent_profile_setting_tts_voice": {
+    "message": "เสียง",
+    "description": "Runtime interface message agent_profile.setting.tts_voice"
+  },
   "runtime_agent_profile_setting_tts_provider": {
     "message": "ผู้ให้บริการแปลงข้อความเป็นเสียง",
     "description": "Runtime interface message agent_profile.setting.tts.provider"
@@ -858,6 +1302,22 @@
   "runtime_agent_profile_setting_voice_auto_tts": {
     "message": "อ่านคำตอบออกเสียง",
     "description": "Runtime interface message agent_profile.setting.voice.auto_tts"
+  },
+  "runtime_agent_profile_setting_voice_concise_responses": {
+    "message": "ตอบด้วยเสียงแบบสั้น",
+    "description": "Runtime interface message agent_profile.setting.voice.concise_responses"
+  },
+  "runtime_agent_profile_setting_voice_greeting": {
+    "message": "ทักทายเมื่อเริ่มสาย",
+    "description": "Runtime interface message agent_profile.setting.voice.greeting"
+  },
+  "runtime_agent_profile_setting_voice_instructions": {
+    "message": "คำแนะนำเรื่องเสียง",
+    "description": "Runtime interface message agent_profile.setting.voice.instructions"
+  },
+  "runtime_agent_profile_setting_voice_max_recording_seconds": {
+    "message": "การบันทึกที่ยาวที่สุด (วินาที)",
+    "description": "Runtime interface message agent_profile.setting.voice.max_recording_seconds"
   },
   "runtime_agent_profile_setting_voice_voice_chat_mode": {
     "message": "การสนทนาด้วยเสียง",

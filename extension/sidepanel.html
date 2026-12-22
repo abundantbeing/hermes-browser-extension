@@ -35,6 +35,7 @@
     <link rel="stylesheet" href="lib/new-look-onboarding.css" />
     <link rel="stylesheet" href="lib/new-look-topbar.css" />
     <link rel="stylesheet" href="lib/agent-profile-dialog.css" />
+    <link rel="stylesheet" href="lib/agent-profile-sections.css" />
     <link rel="stylesheet" href="lib/pets.css" />
   </head>
   <body>
@@ -112,6 +113,7 @@
             <button id="agentProfileTabSettings" class="agent-profile-tab" type="button" role="tab" aria-selected="false" aria-controls="agentProfilePaneSettings" data-sheet-tab="settings" data-i18n="ui.settings">Settings</button>
           </nav>
           <div class="agent-profile-body">
+            <p id="agentProfileSourceNote" class="agent-profile-source-note" role="status" data-i18n-runtime hidden></p>
             <div id="agentProfilePaneProfile" class="agent-profile-pane" role="tabpanel" aria-labelledby="agentProfileTabProfile" data-sheet-pane="avatar">
               <div class="agent-profile-avatar-stage">
                 <span id="botModeSheetAvatarPreview" class="bot-mode-avatar bot-mode-avatar-sheet"></span>
@@ -168,7 +170,7 @@
                 <span class="agent-profile-label" data-i18n="bot_mode.field_title">Display title</span>
                 <input id="botModeSheetTitleInput" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="bot_mode.field_title" data-i18n-aria-label="bot_mode.field_title" aria-label="Display title" />
               </label>
-              <label class="agent-profile-field">
+              <label class="agent-profile-field agent-profile-about">
                 <span class="agent-profile-label" data-i18n="bot_mode.field_description">Description</span>
                 <textarea id="botModeSheetDescriptionInput" rows="3" spellcheck="false" data-i18n-placeholder="bot_mode.field_description" data-i18n-aria-label="bot_mode.field_description" aria-label="Description"></textarea>
               </label>
@@ -242,34 +244,34 @@
               </div>
             </div>
             <div id="agentProfilePaneCapabilities" class="agent-profile-pane" role="tabpanel" aria-labelledby="agentProfileTabCapabilities" data-sheet-pane="skills" hidden>
-              <div class="agent-profile-field">
-                <span class="agent-profile-label" data-i18n="bot_mode.toolsets">Toolsets</span>
+              <details class="agent-profile-section" open>
+                <summary class="agent-profile-section-head"><span class="agent-profile-section-copy"><strong data-i18n="bot_mode.toolsets">Toolsets</strong></span><svg class="agent-profile-section-arrow" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-down"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></svg></summary>
                 <div class="bot-mode-check-tools">
                   <input id="botModeSheetToolsSearch" type="search" data-i18n-placeholder="bot_mode.search_tools" placeholder="Search tools" data-i18n-aria-label="bot_mode.search_tools" aria-label="Search tools" autocomplete="off" spellcheck="false">
                   <span id="botModeSheetToolsCount" class="bot-mode-check-count"></span>
                 </div>
                 <div id="botModeSheetToolsList" class="bot-mode-check-grid"></div>
-              </div>
-              <div class="agent-profile-field" id="botModeSheetSkillsField">
-                <span class="agent-profile-label" data-i18n="bot_mode.installed_skills">Installed skills</span>
+              </details>
+              <details class="agent-profile-section" id="botModeSheetSkillsField">
+                <summary class="agent-profile-section-head"><span class="agent-profile-section-copy"><strong data-i18n="bot_mode.installed_skills">Installed skills</strong></span><svg class="agent-profile-section-arrow" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-down"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></svg></summary>
                 <div class="bot-mode-check-tools">
                   <input id="botModeSheetSkillsSearch" type="search" placeholder="Search skills" autocomplete="off" data-i18n-placeholder="bot_mode.search_skills" data-i18n-aria-label="bot_mode.search_skills" aria-label="Search skills" />
                   <span id="botModeSheetSkillsCount" class="bot-mode-check-count" aria-live="polite"></span>
                 </div>
                 <div id="botModeSheetSkillsList" class="bot-mode-check-grid"></div>
-              </div>
-              <div class="agent-profile-field">
-                <span class="agent-profile-label" data-i18n="bot_mode.mcp_servers">MCP servers</span>
+              </details>
+              <details class="agent-profile-section">
+                <summary class="agent-profile-section-head"><span class="agent-profile-section-copy"><strong data-i18n="bot_mode.mcp_servers">MCP servers</strong></span><svg class="agent-profile-section-arrow" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-down"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></svg></summary>
                 <div class="bot-mode-check-tools">
                   <input id="botModeSheetMcpSearch" type="search" data-i18n-placeholder="bot_mode.search_mcp" placeholder="Search MCP servers" data-i18n-aria-label="bot_mode.search_mcp" aria-label="Search MCP servers" autocomplete="off" spellcheck="false">
                   <span id="botModeSheetMcpCount" class="bot-mode-check-count"></span>
                 </div>
                 <div id="botModeSheetMcpList" class="bot-mode-check-grid"></div>
-              </div>
+              </details>
+              <div id="agentProfileExtras" class="agent-profile-settings" data-i18n-runtime></div>
             </div>
             <div id="agentProfilePaneSettings" class="agent-profile-pane" role="tabpanel" aria-labelledby="agentProfileTabSettings" data-sheet-pane="settings" hidden>
-              <p id="agentProfileSettingsStatus" class="hint" role="status" aria-live="polite" data-i18n-runtime></p>
-              <div id="agentProfileSettings" class="agent-profile-settings"></div>
+              <div id="agentProfileSettings" class="agent-profile-settings" data-i18n-runtime></div>
             </div>
           </div>
           <footer class="agent-profile-foot">
