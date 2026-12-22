@@ -27,15 +27,18 @@ test('the new look leaves the field clear, so the rounded composer is the only s
 test('one line of text sits just above the tool row in both looks', () => {
   const field = rule(layout, '.composer #promptInput');
   const [top, , bottom] = px(field, 'padding').split(/\s+/).map((value) => Number.parseFloat(value));
-  const room = Number.parseFloat(px(rule(layout, '.composer-input-wrap'), 'padding-bottom'));
   const minHeight = Number.parseFloat(px(field, 'min-height'));
   const lineHeight = 13 * 1.35;
-  const toolRowTop = 9 + 22;
   assert.ok(minHeight <= 64, `the empty field is ${minHeight}px tall`);
   assert.ok(minHeight >= top + lineHeight + bottom, 'one line still fits above the tools');
-  const gap = room - toolRowTop + bottom;
+  const row = rule(layout, '.composer-input-wrap');
+  assert.match(row, /display: flex; flex-wrap: wrap;/, 'the tools wrap onto their own line under the text');
+  const line = rule(layout, '.composer-input-wrap > #promptInput');
+  assert.match(px(line, 'flex'), /^0 0 calc\(100% \+ \d+px\)$/, 'the text fills the first line on its own');
+  const below = Number.parseFloat(px(line, 'margin').split(/\s+/)[2]);
+  const gap = below + bottom;
   assert.ok(gap >= 4 && gap <= 8, `the gap between the text and the tools is ${gap}px`);
-  assert.ok(room >= toolRowTop, 'the tool row has its own room under the text');
+  assert.equal(Number.parseFloat(px(row, 'padding').split(/\s+/)[2]), 9, 'the tools sit 9px above the bottom edge, as before');
 });
 
 test('the chip row above the field folds away when it shows nothing', () => {
