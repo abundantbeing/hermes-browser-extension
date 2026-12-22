@@ -228,6 +228,7 @@ import { PET_STORE_KEY } from './lib/pet-store.mjs';
 import { createPetPicker } from './lib/pet-picker.mjs';
 import { petMotionPreview } from './lib/pet-sample.mjs';
 import { createPets, petAgentKey } from './lib/pets.mjs';
+import { CLASSIC_FACE_SHAPES, FACE_BODIES, chosenFaceShape, faceMeta, faceOptions, faceSeed } from './lib/agent-face.mjs';
 import { blobatar as blobatarSvg } from './lib/vendor/blobatar-2.0.0.js';
 import { renderMarkdownSafe, renderResponseSafe, sanitizeHtml } from './lib/sanitizer.mjs';
 import { containsAdaptiveBlocks, dispatchAdaptiveAction, readAdaptiveAction } from './lib/adaptive-ui.mjs';
@@ -15145,12 +15146,13 @@ function paintFacePicture(container, picture) {
   container.replaceChildren(img);
 }
 
-function paintNormalFace(container, displayName, profileName = '', seed = '') {
+function paintNormalFace(container, displayName, profileName = '', seed = '', body = '') {
   let face = null;
   try {
     const template = document.createElement('template');
-    template.innerHTML = blobatarSvg(seed || displayName || profileName || 'agent', { size: 40 }).trim();
+    template.innerHTML = blobatarSvg(seed || faceSeed(displayName || profileName) || 'agent', faceOptions(body)).trim();
     face = template.content.firstElementChild;
+    face?.setAttribute('aria-hidden', 'true');
   } catch {
     face = null;
   }
@@ -15174,19 +15176,26 @@ function agentFaceOf(profileName = '', remoteAvatar = null, scope = {}) {
     petSlug: row?.petSlug || '',
     listed: here && Boolean(row) && row.namesOnly !== true,
   });
-  return { face, key };
+  const shape = face.kind === 'pet' ? null : chosenFaceShape(row, face.picture || '');
+  return { face, key, row, shape };
+}
+
+function paintChosenShape(container, shape, { displayName = '', profileName = '', color = '' } = {}) {
+  if (shape.kind === 'classic') container.innerHTML = classicShapeSvg(shape.shape, color || nameAvatarColor(profileName || displayName));
+  else paintNormalFace(container, displayName, profileName, shape.seed || profileName, shape.body);
 }
 
 function appendBotModeAvatar(container, displayName, profileName = '', remoteAvatar = null, scope = {}) {
-  const { face, key } = agentFaceOf(profileName, remoteAvatar, scope);
+  const { face, key, row, shape } = agentFaceOf(profileName, remoteAvatar, scope);
   if (face.kind === 'pet') {
     pets.stage.mount(container, face.pet, { agent: key, follows: () => petFollowsAgent(container) });
   } else {
     container.classList.remove(PET_FACE_CLASS);
     const override = botProfileOverrideFor(profileName);
     const custom = typeof override?.icon === 'string' && override.icon.startsWith('data:image/') ? override.icon : '';
-    if (face.picture || custom) paintFacePicture(container, face.picture || custom);
-    else paintNormalFace(container, displayName, profileName, override?.blobatarSeed);
+    if (shape && !custom) paintChosenShape(container, shape, { displayName, profileName, color: row.color });
+    else if (face.picture || custom) paintFacePicture(container, face.picture || custom);
+    else paintNormalFace(container, row ? botProfileDisplayName(row) : displayName, profileName, override?.blobatarSeed);
   }
   rememberAgentFace(container, key, () => appendBotModeAvatar(container, displayName, profileName, remoteAvatar, scope));
 }
@@ -18975,8 +18984,6 @@ let botSheetSaving = false;
 
 // Deterministic blobatar variants: the canonical name face plus one face per
 // vendored blobatar shape (seed "${name}::${shape}" keeps each face stable).
-const BLOBATAR_SHAPES = ['round', 'organic', 'boxy', 'capsule', 'nub', 'cloud', 'droplet', 'hexagon', 'sun', 'triangle'];
-const CLASSIC_AVATAR_SHAPES = ['circle', 'blob', 'squircle', 'pill', 'triangle', 'hexagon', 'cloud', 'drop'];
 let botSheetFaceMode = 'blob';
 let botSheetClassicShape = 'squircle';
 let botSheetClassicColor = null; // null = Match the name (desktop ColorSwatches behavior)
@@ -19203,11 +19210,17 @@ function botSheetClassicColorValue() {
   return botSheetClassicColor || nameAvatarColor(botSheetBaseName());
 }
 
+function botSheetClassicShapeShown() {
+  const shown = botSheetAvatarChoice || botSheetSavedShape();
+  return shown?.kind === 'classic' ? shown.shape : '';
+}
+
 function setBotSheetClassicColor(color) {
   botSheetClassicColor = color || null;
-  if (botSheetAvatarChoice?.kind === 'classic') {
+  const shape = botSheetClassicShapeShown();
+  if (shape) {
     const next = botSheetClassicColorValue();
-    botSheetAvatarChoice = { ...botSheetAvatarChoice, color: next, icon: classicShapeDataUrl(botSheetAvatarChoice.shape, next) };
+    botSheetAvatarChoice = { kind: 'classic', shape, color: next, icon: classicShapeDataUrl(shape, next) };
   }
   const hint = document.getElementById('botModeSheetFaceHint');
   if (hint && botSheetFaceMode === 'classic') {
@@ -19279,8 +19292,8 @@ function setBotSheetFaceMode(mode = 'blob') {
       botSheetAvatarChoice = { kind: 'classic', shape: botSheetClassicShape, color, icon: classicShapeDataUrl(botSheetClassicShape, color) };
       renderClassicShapeGrid();
       renderClassicShapeColors();
-    } else if (botSheetAvatarChoice?.kind === 'classic') {
-    botSheetAvatarChoice = null;
+  } else if (botSheetClassicShapeShown()) {
+    botSheetAvatarChoice = botSheetSavedShape()?.kind === 'classic' ? { kind: 'blobatar', seed: botSheetFaceName(), body: '' } : null;
     renderBotModeFaceGrid();
   }
   syncBotSheetFaceSwitch();
@@ -19292,12 +19305,12 @@ function setBotSheetFaceMode(mode = 'blob') {
     if (!grid) return;
     const color = botSheetClassicColorValue();
     grid.replaceChildren();
-    for (const shape of CLASSIC_AVATAR_SHAPES) {
+    for (const shape of CLASSIC_FACE_SHAPES) {
       const tile = document.createElement('button');
       tile.type = 'button';
       tile.className = 'bot-mode-face-tile bot-mode-classic-tile';
       tile.title = shape;
-      tile.setAttribute('aria-selected', String(botSheetAvatarChoice?.kind === 'classic' && botSheetAvatarChoice.shape === shape));
+      tile.setAttribute('aria-selected', String(botSheetClassicShapeShown() === shape));
       tile.innerHTML = classicShapeSvg(shape, color);
       tile.addEventListener('click', () => {
         botSheetClassicShape = shape;
@@ -19311,6 +19324,16 @@ function setBotSheetFaceMode(mode = 'blob') {
     }
     renderClassicShapeColors();
   }
+
+function botSheetFaceName() {
+  const row = botSheetMode === 'create' ? null : botSheetRosterRow();
+  if (row) return faceSeed(botProfileDisplayName(row)) || 'agent';
+  return faceSeed(els.botModeSheetTitleInput?.value) || faceSeed(botSheetBaseName()) || 'agent';
+}
+
+function botSheetSavedShape() {
+  return botSheetMode === 'create' || !botSheetProfileName ? null : agentFaceOf(botSheetProfileName).shape;
+}
 
 function botSheetBaseName() {
   if (botSheetMode === 'create') return String(els.botModeSheetNameInput?.value || '').trim() || 'agent';
@@ -19339,7 +19362,8 @@ function paintBotSheetAvatar(host) {
   host.classList.remove(PET_FACE_CLASS);
   if (choice?.kind === 'classic') host.innerHTML = classicShapeSvg(choice.shape, choice.color || botSheetClassicColorValue());
   else if (choice?.kind === 'image') paintFacePicture(host, choice.icon);
-  else paintNormalFace(host, botSheetBaseName(), '', choice?.kind === 'blobatar' ? choice.seed : '');
+  else if (choice?.kind === 'blobatar') paintNormalFace(host, botSheetFaceName(), '', choice.seed, choice.body);
+  else paintNormalFace(host, botSheetFaceName());
 }
 
 function botSheetPet() {
@@ -19378,7 +19402,7 @@ const petPicker = createPetPicker({
   formatCount: (count) => count.toLocaleString(getLocale()),
   scope: () => ({ gateway: petGateway(), profile: botSheetProfileName }),
   chosen: botSheetPet,
-  normalFace: (host) => paintNormalFace(host, botSheetBaseName()),
+  normalFace: (host) => paintNormalFace(host, botSheetFaceName()),
   onPick: stageBotSheetPet,
   onRemove: ({ failed = false } = {}) => stageBotSheetAvatar(failed ? botSheetAvatarChoice?.before || null : { kind: 'clear' }),
 });
@@ -19409,55 +19433,42 @@ async function keepBotSheetPet(profileName, choice, { local = false } = {}) {
   if (picture) botModeRemoteAvatarCache.set(cacheKey, picture);
   else botModeRemoteAvatarCache.delete(cacheKey);
   const row = botSheetRosterRow(profileName);
-  if (row) Object.assign(row, { avatar: null, hasAvatar: Boolean(picture), petSlug: choice.kind === 'pet' ? choice.petSlug : '', imageKind: picture ? 'photo' : 'shape' });
+  if (row) {
+    const { shape = row.shape, color = row.color } = faceMeta(choice, { color: botSheetClassicColor });
+    Object.assign(row, { avatar: null, hasAvatar: Boolean(picture), petSlug: choice.kind === 'pet' ? choice.petSlug : '', imageKind: picture ? 'photo' : 'shape', shape: shape || '', color: color || '' });
+  }
   repaintAgentFaces(petAgentKey(gateway, profileName));
 }
 
-function botSheetCurrentBlobatarSeed() {
+function botSheetCurrentFace() {
+  const name = botSheetFaceName();
   const choice = botSheetAvatarChoice;
-  if (choice?.kind === 'blobatar') return choice.seed;
-  const override = botProfileOverrideFor(botSheetProfileName);
-  if (!choice && !override?.icon && !override?.petSlug && !override?.blobatarSeed) {
-    const row = botSheetRosterRow();
-    if (!remoteAvatarImageOf(row?.avatar) && !row?.hasAvatar && !botSheetPet()) return botSheetBaseName();
+  if (choice) {
+    if (choice.kind === 'blobatar') return { seed: choice.seed, body: choice.body || '' };
+    return choice.kind === 'clear' ? { seed: name, body: '' } : null;
   }
-  if (!choice && override?.blobatarSeed) return override.blobatarSeed;
-  return '';
+  if (botSheetMode === 'create') return { seed: name, body: '' };
+  const { face, shape } = agentFaceOf(botSheetProfileName);
+  if (shape) return shape.kind === 'classic' ? null : { seed: shape.seed || faceSeed(botSheetProfileName), body: shape.body };
+  return face.kind === 'face' ? { seed: name, body: '' } : null;
 }
 
 function renderBotModeFaceGrid() {
   const grid = els.botModeSheetFaceGrid;
   if (!grid) return;
-  const baseName = botSheetBaseName();
-  const seeds = [...new Set([baseName, ...BLOBATAR_SHAPES.map((shape) => `${baseName}::${shape}`)])];
-  const currentSeed = botSheetCurrentBlobatarSeed();
+  const seed = botSheetFaceName();
+  const current = botSheetCurrentFace();
   grid.replaceChildren();
-  for (const seed of seeds) {
+  for (const body of ['', ...FACE_BODIES]) {
     const tile = document.createElement('button');
     tile.type = 'button';
     tile.className = 'bot-mode-face-tile';
     tile.setAttribute('role', 'option');
-    tile.setAttribute('aria-selected', String(seed === currentSeed));
-    tile.title = seed === baseName ? baseName : seed.split('::').pop();
-    let svgMarkup = '';
-    try {
-      svgMarkup = blobatarSvg(seed, { size: 40 });
-    } catch {
-      svgMarkup = '';
-    }
-    if (svgMarkup) {
-      const template = document.createElement('template');
-      template.innerHTML = svgMarkup.trim();
-      const svg = template.content.firstElementChild;
-      if (svg) {
-        svg.setAttribute('aria-hidden', 'true');
-        tile.append(svg);
-      }
-    }
+    tile.setAttribute('aria-selected', String(Boolean(current) && current.seed === seed && current.body === body));
+    tile.title = body || seed;
+    paintNormalFace(tile, seed, '', '', body);
     tile.addEventListener('click', () => {
-      botSheetAvatarChoice = { kind: 'blobatar', seed };
-      renderBotModeFaceGrid();
-      renderBotModeSheetAvatarPreview();
+      stageBotSheetAvatar({ kind: 'blobatar', seed, body });
       syncPetPickerState();
     });
     grid.append(tile);
@@ -19882,8 +19893,8 @@ function openBotProfileSheet({ mode = 'edit', profileName = '', cloneFrom = '' }
   botSheetClassicShape = 'squircle';
   botSheetClassicColor = null;
   const classicEntry = mode === 'edit' ? botProfileOverrideFor(profileName) : null;
-  const shapeHint = String(classicEntry?.classicShape || (mode === 'edit' ? row?.shape : '') || '').trim();
-  if (CLASSIC_AVATAR_SHAPES.includes(shapeHint)) {
+  const shapeHint = String(classicEntry?.classicShape || (mode === 'edit' ? agentFaceOf(profileName).shape?.shape : '') || '').trim();
+  if (CLASSIC_FACE_SHAPES.includes(shapeHint)) {
     botSheetFaceMode = 'classic';
     botSheetClassicShape = shapeHint;
     const colorHint = String(classicEntry?.classicColor || row?.color || '').trim();
@@ -20078,12 +20089,7 @@ async function writeBotProfileToServer({
       'hermes-bots': {
         ...currentBotMeta,
         title: title || null,
-        ...(choice?.kind === 'pet' ? { pet: choice.petSlug || null, imageKind: 'photo' } : {}),
-                ...(choice?.kind === 'image' ? { pet: null, imageKind: 'photo' } : {}),
-                ...(choice?.kind === 'clear' || choice?.kind === 'blobatar' ? { pet: null, imageKind: 'shape' } : {}),
-                ...(choice?.kind === 'classic'
-                  ? { pet: null, imageKind: 'shape', shape: choice.shape || null, color: botSheetClassicColor || null }
-                  : {}),
+        ...faceMeta(choice, { color: botSheetClassicColor }),
       },
     },
     ui_meta_expected_revisions: { 'hermes-bots': expectedRevision },
@@ -34088,6 +34094,7 @@ async function consumePendingAgentPick({ waitMs = 15_000 } = {}) {
 function agentAvatarSignature(profileName, name, avatar) {
   const override = botProfileOverrideFor(profileName);
   const pet = pets.savedFor(petGateway(), profileName);
+  const { shape = '', color = '', imageKind = '' } = botModeRoster.find((entry) => entry.profileName === profileName) || {};
   return JSON.stringify([
     petGateway(),
     name,
@@ -34096,6 +34103,7 @@ function agentAvatarSignature(profileName, name, avatar) {
     override?.blobatarSeed || '',
     pet?.slug || '',
     pet?.icon || '',
+    [shape, color, imageKind],
   ]);
 }
 
@@ -34524,6 +34532,11 @@ function bindEvents() {
   document.getElementById('agentProfileDeleteButton')?.addEventListener('click', () => { void deleteFromBotSheet(); });
   document.getElementById('botModeBlobFacesButton')?.addEventListener('click', () => setBotSheetFaceMode('blob'));
     document.getElementById('botModeClassicShapesButton')?.addEventListener('click', () => setBotSheetFaceMode('classic'));
+  els.botModeSheetTitleInput?.addEventListener('input', () => {
+    if (botSheetMode !== 'create') return;
+    renderBotModeFaceGrid();
+    renderBotModeSheetAvatarPreview();
+  });
     els.botModeSheetNameInput?.addEventListener('input', () => {
       if (els.botModeSheetNameInput) els.botModeSheetNameInput.title = els.botModeSheetNameInput.value;
             if (botSheetMode !== 'create') return;
