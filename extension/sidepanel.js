@@ -1483,6 +1483,7 @@ const els = {
   browserControlRejectButton: $('#browserControlRejectButton'),
   modelMenuButton: $('#modelMenuButton'),
   currentModelName: $('#currentModelName'),
+  currentModelLogo: $('#currentModelLogo'),
   currentModelEffort: $('#currentModelEffort'),
   modelMenu: $('#modelMenu'),
   modelMenuTitle: $('#modelMenuTitle'),
@@ -11370,7 +11371,7 @@ function renderModelOptions(models = availableModels) {
     }
     const runtimeStatus = modelRuntimeStatus(selected);
     els.currentModelName.textContent = friendlyModelName(selected.rawModelId || selected.id || selected.label || '');
-    document.getElementById('currentModelLogo')?.replaceChildren(modelLogoElement(document, selected, { size: 14 }));
+    els.currentModelLogo?.replaceChildren(modelLogoElement(document, selected, { size: 14 }));
     els.currentModelName.title = `${selected.providerLabel || selected.provider || ''} ${selected.rawModelId || selected.id} · ${runtimeStatus.detail}`.trim();
     updateModelButtonMeta();
   }
