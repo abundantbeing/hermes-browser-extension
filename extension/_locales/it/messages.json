@@ -135,6 +135,134 @@
     "message": "Impossibile raggiungere questo gateway per verificare l'accesso.",
     "description": "Runtime interface message account.unavailable.unreachable"
   },
+  "runtime_activity_kind_analyzing": {
+    "message": "Sta analizzando",
+    "description": "Runtime interface message activity.kind.analyzing"
+  },
+  "runtime_activity_kind_asking": {
+    "message": "In attesa di te",
+    "description": "Runtime interface message activity.kind.asking"
+  },
+  "runtime_activity_kind_brainstorming": {
+    "message": "Brainstorming",
+    "description": "Runtime interface message activity.kind.brainstorming"
+  },
+  "runtime_activity_kind_browsing": {
+    "message": "Sta navigando",
+    "description": "Runtime interface message activity.kind.browsing"
+  },
+  "runtime_activity_kind_building": {
+    "message": "Sta compilando",
+    "description": "Runtime interface message activity.kind.building"
+  },
+  "runtime_activity_kind_calling": {
+    "message": "Chiama uno strumento",
+    "description": "Runtime interface message activity.kind.calling"
+  },
+  "runtime_activity_kind_coding": {
+    "message": "Esegue codice",
+    "description": "Runtime interface message activity.kind.coding"
+  },
+  "runtime_activity_kind_compacting": {
+    "message": "Sta compattando",
+    "description": "Runtime interface message activity.kind.compacting"
+  },
+  "runtime_activity_kind_comparing": {
+    "message": "Sta confrontando",
+    "description": "Runtime interface message activity.kind.comparing"
+  },
+  "runtime_activity_kind_delegating": {
+    "message": "Sta delegando",
+    "description": "Runtime interface message activity.kind.delegating"
+  },
+  "runtime_activity_kind_failed": {
+    "message": "Non riuscito",
+    "description": "Runtime interface message activity.kind.failed"
+  },
+  "runtime_activity_kind_generating": {
+    "message": "Sta generando",
+    "description": "Runtime interface message activity.kind.generating"
+  },
+  "runtime_activity_kind_loading": {
+    "message": "Caricamento",
+    "description": "Runtime interface message activity.kind.loading"
+  },
+  "runtime_activity_kind_merging": {
+    "message": "Sta unendo",
+    "description": "Runtime interface message activity.kind.merging"
+  },
+  "runtime_activity_kind_retrying": {
+    "message": "Riprova",
+    "description": "Runtime interface message activity.kind.retrying"
+  },
+  "runtime_activity_kind_searching": {
+    "message": "Sta cercando",
+    "description": "Runtime interface message activity.kind.searching"
+  },
+  "runtime_activity_kind_thinking": {
+    "message": "Sta pensando",
+    "description": "Runtime interface message activity.kind.thinking"
+  },
+  "runtime_activity_kind_writing": {
+    "message": "Sta scrivendo",
+    "description": "Runtime interface message activity.kind.writing"
+  },
+  "runtime_activity_opening_agent": {
+    "message": "Apertura di {name}",
+    "description": "Runtime interface message activity.opening_agent"
+  },
+  "runtime_activity_opening_agent_detail": {
+    "message": "Caricamento di profilo, modello e chat del bot…",
+    "description": "Runtime interface message activity.opening_agent_detail"
+  },
+  "runtime_activity_opening_session": {
+    "message": "Apertura della sessione",
+    "description": "Runtime interface message activity.opening_session"
+  },
+  "runtime_activity_pack_cobalt_matrix": {
+    "message": "Cobalt Matrix",
+    "description": "Runtime interface message activity.pack.cobalt-matrix"
+  },
+  "runtime_activity_pack_cobalt_matrix_hint": {
+    "message": "Macchine in pixel retinate nel colore d'accento del tuo tema.",
+    "description": "Runtime interface message activity.pack.cobalt-matrix_hint"
+  },
+  "runtime_activity_pack_faces": {
+    "message": "Solo faccine",
+    "description": "Runtime interface message activity.pack.faces"
+  },
+  "runtime_activity_pack_faces_hint": {
+    "message": "Solo le faccine kaomoji, senza animazione in pixel.",
+    "description": "Runtime interface message activity.pack.faces_hint"
+  },
+  "runtime_activity_pack_signal_minimal": {
+    "message": "Signal Minimal",
+    "description": "Runtime interface message activity.pack.signal-minimal"
+  },
+  "runtime_activity_pack_signal_minimal_hint": {
+    "message": "Microbarre e impulsi netti, un colore per ogni tipo di lavoro.",
+    "description": "Runtime interface message activity.pack.signal-minimal_hint"
+  },
+  "runtime_activity_restoring_sessions": {
+    "message": "Torna alle tue sessioni",
+    "description": "Runtime interface message activity.restoring_sessions"
+  },
+  "runtime_activity_restoring_sessions_detail": {
+    "message": "Caricamento di sessione e modello…",
+    "description": "Runtime interface message activity.restoring_sessions_detail"
+  },
+  "runtime_activity_setting_detail": {
+    "message": "Animazioni in pixel durante il caricamento di una chat, il ragionamento e ogni chiamata a uno strumento, accanto alle faccine kaomoji.",
+    "description": "Runtime interface message activity.setting_detail"
+  },
+  "runtime_activity_setting_title": {
+    "message": "Caricamento e attività",
+    "description": "Runtime interface message activity.setting_title"
+  },
+  "runtime_activity_starting_session": {
+    "message": "Avvio di una nuova sessione",
+    "description": "Runtime interface message activity.starting_session"
+  },
   "runtime_addconn_add": {
     "message": "Aggiungi connessione",
     "description": "Runtime interface message addconn.add"
@@ -1018,6 +1146,22 @@
   "runtime_backdrop_dither_hint": {
     "message": "Un motivo di pixel sopra l'immagine, nei colori del tuo tema.",
     "description": "Runtime interface message backdrop.dither_hint"
+  },
+  "runtime_backdrop_enabled_off": {
+    "message": "Nessuno sfondo",
+    "description": "Runtime interface message backdrop.enabled_off"
+  },
+  "runtime_backdrop_enabled_off_hint": {
+    "message": "Un pannello semplice nei colori del tuo tema.",
+    "description": "Runtime interface message backdrop.enabled_off_hint"
+  },
+  "runtime_backdrop_enabled_on": {
+    "message": "Sfondi attivi",
+    "description": "Runtime interface message backdrop.enabled_on"
+  },
+  "runtime_backdrop_enabled_on_hint": {
+    "message": "Illustrazione e retino dietro la chat.",
+    "description": "Runtime interface message backdrop.enabled_on_hint"
   },
   "runtime_backdrop_image": {
     "message": "Immagine di sfondo",

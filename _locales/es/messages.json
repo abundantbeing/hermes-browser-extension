@@ -135,6 +135,134 @@
     "message": "No se pudo contactar con este gateway para comprobar el inicio de sesión.",
     "description": "Runtime interface message account.unavailable.unreachable"
   },
+  "runtime_activity_kind_analyzing": {
+    "message": "Analizando",
+    "description": "Runtime interface message activity.kind.analyzing"
+  },
+  "runtime_activity_kind_asking": {
+    "message": "Esperándote",
+    "description": "Runtime interface message activity.kind.asking"
+  },
+  "runtime_activity_kind_brainstorming": {
+    "message": "Generando ideas",
+    "description": "Runtime interface message activity.kind.brainstorming"
+  },
+  "runtime_activity_kind_browsing": {
+    "message": "Navegando",
+    "description": "Runtime interface message activity.kind.browsing"
+  },
+  "runtime_activity_kind_building": {
+    "message": "Compilando",
+    "description": "Runtime interface message activity.kind.building"
+  },
+  "runtime_activity_kind_calling": {
+    "message": "Llamando a una herramienta",
+    "description": "Runtime interface message activity.kind.calling"
+  },
+  "runtime_activity_kind_coding": {
+    "message": "Ejecutando código",
+    "description": "Runtime interface message activity.kind.coding"
+  },
+  "runtime_activity_kind_compacting": {
+    "message": "Compactando",
+    "description": "Runtime interface message activity.kind.compacting"
+  },
+  "runtime_activity_kind_comparing": {
+    "message": "Comparando",
+    "description": "Runtime interface message activity.kind.comparing"
+  },
+  "runtime_activity_kind_delegating": {
+    "message": "Delegando",
+    "description": "Runtime interface message activity.kind.delegating"
+  },
+  "runtime_activity_kind_failed": {
+    "message": "Error",
+    "description": "Runtime interface message activity.kind.failed"
+  },
+  "runtime_activity_kind_generating": {
+    "message": "Generando",
+    "description": "Runtime interface message activity.kind.generating"
+  },
+  "runtime_activity_kind_loading": {
+    "message": "Cargando",
+    "description": "Runtime interface message activity.kind.loading"
+  },
+  "runtime_activity_kind_merging": {
+    "message": "Combinando",
+    "description": "Runtime interface message activity.kind.merging"
+  },
+  "runtime_activity_kind_retrying": {
+    "message": "Reintentando",
+    "description": "Runtime interface message activity.kind.retrying"
+  },
+  "runtime_activity_kind_searching": {
+    "message": "Buscando",
+    "description": "Runtime interface message activity.kind.searching"
+  },
+  "runtime_activity_kind_thinking": {
+    "message": "Pensando",
+    "description": "Runtime interface message activity.kind.thinking"
+  },
+  "runtime_activity_kind_writing": {
+    "message": "Escribiendo",
+    "description": "Runtime interface message activity.kind.writing"
+  },
+  "runtime_activity_opening_agent": {
+    "message": "Abriendo {name}",
+    "description": "Runtime interface message activity.opening_agent"
+  },
+  "runtime_activity_opening_agent_detail": {
+    "message": "Cargando el perfil, el modelo y el chat del bot…",
+    "description": "Runtime interface message activity.opening_agent_detail"
+  },
+  "runtime_activity_opening_session": {
+    "message": "Abriendo sesión",
+    "description": "Runtime interface message activity.opening_session"
+  },
+  "runtime_activity_pack_cobalt_matrix": {
+    "message": "Cobalt Matrix",
+    "description": "Runtime interface message activity.pack.cobalt-matrix"
+  },
+  "runtime_activity_pack_cobalt_matrix_hint": {
+    "message": "Máquinas de píxeles con tramado en el color de acento de tu tema.",
+    "description": "Runtime interface message activity.pack.cobalt-matrix_hint"
+  },
+  "runtime_activity_pack_faces": {
+    "message": "Solo caras",
+    "description": "Runtime interface message activity.pack.faces"
+  },
+  "runtime_activity_pack_faces_hint": {
+    "message": "Solo las caras kaomoji, sin animación de píxeles.",
+    "description": "Runtime interface message activity.pack.faces_hint"
+  },
+  "runtime_activity_pack_signal_minimal": {
+    "message": "Signal Minimal",
+    "description": "Runtime interface message activity.pack.signal-minimal"
+  },
+  "runtime_activity_pack_signal_minimal_hint": {
+    "message": "Microbarras y pulsos nítidos, un color para cada tipo de trabajo.",
+    "description": "Runtime interface message activity.pack.signal-minimal_hint"
+  },
+  "runtime_activity_restoring_sessions": {
+    "message": "De vuelta a tus sesiones",
+    "description": "Runtime interface message activity.restoring_sessions"
+  },
+  "runtime_activity_restoring_sessions_detail": {
+    "message": "Cargando la sesión y el modelo…",
+    "description": "Runtime interface message activity.restoring_sessions_detail"
+  },
+  "runtime_activity_setting_detail": {
+    "message": "Animaciones de píxeles al cargar un chat, al pensar y en cada llamada a herramienta, junto a las caras kaomoji.",
+    "description": "Runtime interface message activity.setting_detail"
+  },
+  "runtime_activity_setting_title": {
+    "message": "Carga y actividad",
+    "description": "Runtime interface message activity.setting_title"
+  },
+  "runtime_activity_starting_session": {
+    "message": "Iniciando una nueva sesión",
+    "description": "Runtime interface message activity.starting_session"
+  },
   "runtime_addconn_add": {
     "message": "Añadir conexión",
     "description": "Runtime interface message addconn.add"
@@ -1018,6 +1146,22 @@
   "runtime_backdrop_dither_hint": {
     "message": "Un patrón de píxeles sobre la imagen, en los colores de tu tema.",
     "description": "Runtime interface message backdrop.dither_hint"
+  },
+  "runtime_backdrop_enabled_off": {
+    "message": "Sin fondo",
+    "description": "Runtime interface message backdrop.enabled_off"
+  },
+  "runtime_backdrop_enabled_off_hint": {
+    "message": "Un panel sencillo con los colores de tu tema.",
+    "description": "Runtime interface message backdrop.enabled_off_hint"
+  },
+  "runtime_backdrop_enabled_on": {
+    "message": "Fondos activados",
+    "description": "Runtime interface message backdrop.enabled_on"
+  },
+  "runtime_backdrop_enabled_on_hint": {
+    "message": "Ilustración y tramado detrás del chat.",
+    "description": "Runtime interface message backdrop.enabled_on_hint"
   },
   "runtime_backdrop_image": {
     "message": "Imagen de fondo",

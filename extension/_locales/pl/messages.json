@@ -135,6 +135,134 @@
     "message": "Nie udało się połączyć z tą bramą, aby sprawdzić logowanie.",
     "description": "Runtime interface message account.unavailable.unreachable"
   },
+  "runtime_activity_kind_analyzing": {
+    "message": "Analizuje",
+    "description": "Runtime interface message activity.kind.analyzing"
+  },
+  "runtime_activity_kind_asking": {
+    "message": "Czeka na Ciebie",
+    "description": "Runtime interface message activity.kind.asking"
+  },
+  "runtime_activity_kind_brainstorming": {
+    "message": "Burza mózgów",
+    "description": "Runtime interface message activity.kind.brainstorming"
+  },
+  "runtime_activity_kind_browsing": {
+    "message": "Przegląda",
+    "description": "Runtime interface message activity.kind.browsing"
+  },
+  "runtime_activity_kind_building": {
+    "message": "Buduje",
+    "description": "Runtime interface message activity.kind.building"
+  },
+  "runtime_activity_kind_calling": {
+    "message": "Wywołuje narzędzie",
+    "description": "Runtime interface message activity.kind.calling"
+  },
+  "runtime_activity_kind_coding": {
+    "message": "Uruchamia kod",
+    "description": "Runtime interface message activity.kind.coding"
+  },
+  "runtime_activity_kind_compacting": {
+    "message": "Kompaktuje",
+    "description": "Runtime interface message activity.kind.compacting"
+  },
+  "runtime_activity_kind_comparing": {
+    "message": "Porównuje",
+    "description": "Runtime interface message activity.kind.comparing"
+  },
+  "runtime_activity_kind_delegating": {
+    "message": "Deleguje",
+    "description": "Runtime interface message activity.kind.delegating"
+  },
+  "runtime_activity_kind_failed": {
+    "message": "Niepowodzenie",
+    "description": "Runtime interface message activity.kind.failed"
+  },
+  "runtime_activity_kind_generating": {
+    "message": "Generuje",
+    "description": "Runtime interface message activity.kind.generating"
+  },
+  "runtime_activity_kind_loading": {
+    "message": "Ładowanie",
+    "description": "Runtime interface message activity.kind.loading"
+  },
+  "runtime_activity_kind_merging": {
+    "message": "Scala",
+    "description": "Runtime interface message activity.kind.merging"
+  },
+  "runtime_activity_kind_retrying": {
+    "message": "Ponawia",
+    "description": "Runtime interface message activity.kind.retrying"
+  },
+  "runtime_activity_kind_searching": {
+    "message": "Szuka",
+    "description": "Runtime interface message activity.kind.searching"
+  },
+  "runtime_activity_kind_thinking": {
+    "message": "Myśli",
+    "description": "Runtime interface message activity.kind.thinking"
+  },
+  "runtime_activity_kind_writing": {
+    "message": "Pisze",
+    "description": "Runtime interface message activity.kind.writing"
+  },
+  "runtime_activity_opening_agent": {
+    "message": "Otwieranie: {name}",
+    "description": "Runtime interface message activity.opening_agent"
+  },
+  "runtime_activity_opening_agent_detail": {
+    "message": "Ładowanie profilu, modelu i czatu z botem…",
+    "description": "Runtime interface message activity.opening_agent_detail"
+  },
+  "runtime_activity_opening_session": {
+    "message": "Otwieranie sesji",
+    "description": "Runtime interface message activity.opening_session"
+  },
+  "runtime_activity_pack_cobalt_matrix": {
+    "message": "Cobalt Matrix",
+    "description": "Runtime interface message activity.pack.cobalt-matrix"
+  },
+  "runtime_activity_pack_cobalt_matrix_hint": {
+    "message": "Rastrowane pikselowe maszyny w kolorze akcentu Twojego motywu.",
+    "description": "Runtime interface message activity.pack.cobalt-matrix_hint"
+  },
+  "runtime_activity_pack_faces": {
+    "message": "Tylko buźki",
+    "description": "Runtime interface message activity.pack.faces"
+  },
+  "runtime_activity_pack_faces_hint": {
+    "message": "Tylko buźki kaomoji, bez animacji pikselowej.",
+    "description": "Runtime interface message activity.pack.faces_hint"
+  },
+  "runtime_activity_pack_signal_minimal": {
+    "message": "Signal Minimal",
+    "description": "Runtime interface message activity.pack.signal-minimal"
+  },
+  "runtime_activity_pack_signal_minimal_hint": {
+    "message": "Wyraźne mikropaski i impulsy, osobny kolor dla każdego rodzaju pracy.",
+    "description": "Runtime interface message activity.pack.signal-minimal_hint"
+  },
+  "runtime_activity_restoring_sessions": {
+    "message": "Powrót do Twoich sesji",
+    "description": "Runtime interface message activity.restoring_sessions"
+  },
+  "runtime_activity_restoring_sessions_detail": {
+    "message": "Ładowanie sesji i modelu…",
+    "description": "Runtime interface message activity.restoring_sessions_detail"
+  },
+  "runtime_activity_setting_detail": {
+    "message": "Pikselowe animacje podczas ładowania czatu, myślenia i każdego wywołania narzędzia, obok buziek kaomoji.",
+    "description": "Runtime interface message activity.setting_detail"
+  },
+  "runtime_activity_setting_title": {
+    "message": "Ładowanie i aktywność",
+    "description": "Runtime interface message activity.setting_title"
+  },
+  "runtime_activity_starting_session": {
+    "message": "Uruchamianie nowej sesji",
+    "description": "Runtime interface message activity.starting_session"
+  },
   "runtime_addconn_add": {
     "message": "Dodaj połączenie",
     "description": "Runtime interface message addconn.add"
@@ -1018,6 +1146,22 @@
   "runtime_backdrop_dither_hint": {
     "message": "Pikselowy wzór na obrazie, w kolorach Twojego motywu.",
     "description": "Runtime interface message backdrop.dither_hint"
+  },
+  "runtime_backdrop_enabled_off": {
+    "message": "Bez tła",
+    "description": "Runtime interface message backdrop.enabled_off"
+  },
+  "runtime_backdrop_enabled_off_hint": {
+    "message": "Gładki panel w kolorach Twojego motywu.",
+    "description": "Runtime interface message backdrop.enabled_off_hint"
+  },
+  "runtime_backdrop_enabled_on": {
+    "message": "Tła włączone",
+    "description": "Runtime interface message backdrop.enabled_on"
+  },
+  "runtime_backdrop_enabled_on_hint": {
+    "message": "Grafika i rastrowanie za czatem.",
+    "description": "Runtime interface message backdrop.enabled_on_hint"
   },
   "runtime_backdrop_image": {
     "message": "Obraz tła",

@@ -135,6 +135,134 @@
     "message": "Не вдалося зв'язатися з цим шлюзом, щоб перевірити вхід.",
     "description": "Runtime interface message account.unavailable.unreachable"
   },
+  "runtime_activity_kind_analyzing": {
+    "message": "Аналізує",
+    "description": "Runtime interface message activity.kind.analyzing"
+  },
+  "runtime_activity_kind_asking": {
+    "message": "Чекає на вас",
+    "description": "Runtime interface message activity.kind.asking"
+  },
+  "runtime_activity_kind_brainstorming": {
+    "message": "Генерує ідеї",
+    "description": "Runtime interface message activity.kind.brainstorming"
+  },
+  "runtime_activity_kind_browsing": {
+    "message": "Переглядає",
+    "description": "Runtime interface message activity.kind.browsing"
+  },
+  "runtime_activity_kind_building": {
+    "message": "Збирає",
+    "description": "Runtime interface message activity.kind.building"
+  },
+  "runtime_activity_kind_calling": {
+    "message": "Викликає інструмент",
+    "description": "Runtime interface message activity.kind.calling"
+  },
+  "runtime_activity_kind_coding": {
+    "message": "Виконує код",
+    "description": "Runtime interface message activity.kind.coding"
+  },
+  "runtime_activity_kind_compacting": {
+    "message": "Стискає",
+    "description": "Runtime interface message activity.kind.compacting"
+  },
+  "runtime_activity_kind_comparing": {
+    "message": "Порівнює",
+    "description": "Runtime interface message activity.kind.comparing"
+  },
+  "runtime_activity_kind_delegating": {
+    "message": "Делегує",
+    "description": "Runtime interface message activity.kind.delegating"
+  },
+  "runtime_activity_kind_failed": {
+    "message": "Помилка",
+    "description": "Runtime interface message activity.kind.failed"
+  },
+  "runtime_activity_kind_generating": {
+    "message": "Створює",
+    "description": "Runtime interface message activity.kind.generating"
+  },
+  "runtime_activity_kind_loading": {
+    "message": "Завантаження",
+    "description": "Runtime interface message activity.kind.loading"
+  },
+  "runtime_activity_kind_merging": {
+    "message": "Об'єднує",
+    "description": "Runtime interface message activity.kind.merging"
+  },
+  "runtime_activity_kind_retrying": {
+    "message": "Повторює",
+    "description": "Runtime interface message activity.kind.retrying"
+  },
+  "runtime_activity_kind_searching": {
+    "message": "Шукає",
+    "description": "Runtime interface message activity.kind.searching"
+  },
+  "runtime_activity_kind_thinking": {
+    "message": "Думає",
+    "description": "Runtime interface message activity.kind.thinking"
+  },
+  "runtime_activity_kind_writing": {
+    "message": "Пише",
+    "description": "Runtime interface message activity.kind.writing"
+  },
+  "runtime_activity_opening_agent": {
+    "message": "Відкриваємо {name}",
+    "description": "Runtime interface message activity.opening_agent"
+  },
+  "runtime_activity_opening_agent_detail": {
+    "message": "Завантаження профілю, моделі й чату з ботом…",
+    "description": "Runtime interface message activity.opening_agent_detail"
+  },
+  "runtime_activity_opening_session": {
+    "message": "Відкриття сеансу",
+    "description": "Runtime interface message activity.opening_session"
+  },
+  "runtime_activity_pack_cobalt_matrix": {
+    "message": "Cobalt Matrix",
+    "description": "Runtime interface message activity.pack.cobalt-matrix"
+  },
+  "runtime_activity_pack_cobalt_matrix_hint": {
+    "message": "Піксельні механізми з дизерингом в акцентному кольорі вашої теми.",
+    "description": "Runtime interface message activity.pack.cobalt-matrix_hint"
+  },
+  "runtime_activity_pack_faces": {
+    "message": "Лише пички",
+    "description": "Runtime interface message activity.pack.faces"
+  },
+  "runtime_activity_pack_faces_hint": {
+    "message": "Лише пички каомодзі, без піксельної анімації.",
+    "description": "Runtime interface message activity.pack.faces_hint"
+  },
+  "runtime_activity_pack_signal_minimal": {
+    "message": "Signal Minimal",
+    "description": "Runtime interface message activity.pack.signal-minimal"
+  },
+  "runtime_activity_pack_signal_minimal_hint": {
+    "message": "Чіткі мікросмужки й імпульси, свій колір для кожного виду роботи.",
+    "description": "Runtime interface message activity.pack.signal-minimal_hint"
+  },
+  "runtime_activity_restoring_sessions": {
+    "message": "Назад до ваших сеансів",
+    "description": "Runtime interface message activity.restoring_sessions"
+  },
+  "runtime_activity_restoring_sessions_detail": {
+    "message": "Завантаження сеансу й моделі…",
+    "description": "Runtime interface message activity.restoring_sessions_detail"
+  },
+  "runtime_activity_setting_detail": {
+    "message": "Піксельні анімації під час завантаження чату, роздумів і кожного виклику інструмента, поруч із пичками каомодзі.",
+    "description": "Runtime interface message activity.setting_detail"
+  },
+  "runtime_activity_setting_title": {
+    "message": "Завантаження та активність",
+    "description": "Runtime interface message activity.setting_title"
+  },
+  "runtime_activity_starting_session": {
+    "message": "Запуск нового сеансу",
+    "description": "Runtime interface message activity.starting_session"
+  },
   "runtime_addconn_add": {
     "message": "Додати підключення",
     "description": "Runtime interface message addconn.add"
@@ -1018,6 +1146,22 @@
   "runtime_backdrop_dither_hint": {
     "message": "Піксельний візерунок поверх зображення у кольорах вашої теми.",
     "description": "Runtime interface message backdrop.dither_hint"
+  },
+  "runtime_backdrop_enabled_off": {
+    "message": "Без фону",
+    "description": "Runtime interface message backdrop.enabled_off"
+  },
+  "runtime_backdrop_enabled_off_hint": {
+    "message": "Проста панель у кольорах вашої теми.",
+    "description": "Runtime interface message backdrop.enabled_off_hint"
+  },
+  "runtime_backdrop_enabled_on": {
+    "message": "Фони ввімкнено",
+    "description": "Runtime interface message backdrop.enabled_on"
+  },
+  "runtime_backdrop_enabled_on_hint": {
+    "message": "Зображення й дизеринг за чатом.",
+    "description": "Runtime interface message backdrop.enabled_on_hint"
   },
   "runtime_backdrop_image": {
     "message": "Фонове зображення",

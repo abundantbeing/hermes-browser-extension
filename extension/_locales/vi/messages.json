@@ -135,6 +135,134 @@
     "message": "Không kết nối được tới cổng này để kiểm tra đăng nhập.",
     "description": "Runtime interface message account.unavailable.unreachable"
   },
+  "runtime_activity_kind_analyzing": {
+    "message": "Đang phân tích",
+    "description": "Runtime interface message activity.kind.analyzing"
+  },
+  "runtime_activity_kind_asking": {
+    "message": "Đang chờ bạn",
+    "description": "Runtime interface message activity.kind.asking"
+  },
+  "runtime_activity_kind_brainstorming": {
+    "message": "Đang lên ý tưởng",
+    "description": "Runtime interface message activity.kind.brainstorming"
+  },
+  "runtime_activity_kind_browsing": {
+    "message": "Đang duyệt web",
+    "description": "Runtime interface message activity.kind.browsing"
+  },
+  "runtime_activity_kind_building": {
+    "message": "Đang dựng",
+    "description": "Runtime interface message activity.kind.building"
+  },
+  "runtime_activity_kind_calling": {
+    "message": "Đang gọi công cụ",
+    "description": "Runtime interface message activity.kind.calling"
+  },
+  "runtime_activity_kind_coding": {
+    "message": "Đang chạy mã",
+    "description": "Runtime interface message activity.kind.coding"
+  },
+  "runtime_activity_kind_compacting": {
+    "message": "Đang thu gọn",
+    "description": "Runtime interface message activity.kind.compacting"
+  },
+  "runtime_activity_kind_comparing": {
+    "message": "Đang so sánh",
+    "description": "Runtime interface message activity.kind.comparing"
+  },
+  "runtime_activity_kind_delegating": {
+    "message": "Đang ủy quyền",
+    "description": "Runtime interface message activity.kind.delegating"
+  },
+  "runtime_activity_kind_failed": {
+    "message": "Thất bại",
+    "description": "Runtime interface message activity.kind.failed"
+  },
+  "runtime_activity_kind_generating": {
+    "message": "Đang tạo",
+    "description": "Runtime interface message activity.kind.generating"
+  },
+  "runtime_activity_kind_loading": {
+    "message": "Đang tải",
+    "description": "Runtime interface message activity.kind.loading"
+  },
+  "runtime_activity_kind_merging": {
+    "message": "Đang hợp nhất",
+    "description": "Runtime interface message activity.kind.merging"
+  },
+  "runtime_activity_kind_retrying": {
+    "message": "Đang thử lại",
+    "description": "Runtime interface message activity.kind.retrying"
+  },
+  "runtime_activity_kind_searching": {
+    "message": "Đang tìm kiếm",
+    "description": "Runtime interface message activity.kind.searching"
+  },
+  "runtime_activity_kind_thinking": {
+    "message": "Đang suy nghĩ",
+    "description": "Runtime interface message activity.kind.thinking"
+  },
+  "runtime_activity_kind_writing": {
+    "message": "Đang viết",
+    "description": "Runtime interface message activity.kind.writing"
+  },
+  "runtime_activity_opening_agent": {
+    "message": "Đang mở {name}",
+    "description": "Runtime interface message activity.opening_agent"
+  },
+  "runtime_activity_opening_agent_detail": {
+    "message": "Đang tải hồ sơ, mô hình và trò chuyện với bot…",
+    "description": "Runtime interface message activity.opening_agent_detail"
+  },
+  "runtime_activity_opening_session": {
+    "message": "Đang mở phiên",
+    "description": "Runtime interface message activity.opening_session"
+  },
+  "runtime_activity_pack_cobalt_matrix": {
+    "message": "Cobalt Matrix",
+    "description": "Runtime interface message activity.pack.cobalt-matrix"
+  },
+  "runtime_activity_pack_cobalt_matrix_hint": {
+    "message": "Những cỗ máy pixel tạo hạt theo màu nhấn của chủ đề.",
+    "description": "Runtime interface message activity.pack.cobalt-matrix_hint"
+  },
+  "runtime_activity_pack_faces": {
+    "message": "Chỉ khuôn mặt",
+    "description": "Runtime interface message activity.pack.faces"
+  },
+  "runtime_activity_pack_faces_hint": {
+    "message": "Chỉ các khuôn mặt kaomoji, không có hoạt ảnh pixel.",
+    "description": "Runtime interface message activity.pack.faces_hint"
+  },
+  "runtime_activity_pack_signal_minimal": {
+    "message": "Signal Minimal",
+    "description": "Runtime interface message activity.pack.signal-minimal"
+  },
+  "runtime_activity_pack_signal_minimal_hint": {
+    "message": "Thanh nhỏ và nhịp xung sắc nét, mỗi loại việc một màu.",
+    "description": "Runtime interface message activity.pack.signal-minimal_hint"
+  },
+  "runtime_activity_restoring_sessions": {
+    "message": "Quay lại các phiên của bạn",
+    "description": "Runtime interface message activity.restoring_sessions"
+  },
+  "runtime_activity_restoring_sessions_detail": {
+    "message": "Đang tải phiên và mô hình…",
+    "description": "Runtime interface message activity.restoring_sessions_detail"
+  },
+  "runtime_activity_setting_detail": {
+    "message": "Hoạt ảnh pixel khi tải cuộc trò chuyện, khi suy nghĩ và mỗi lần gọi công cụ, bên cạnh các khuôn mặt kaomoji.",
+    "description": "Runtime interface message activity.setting_detail"
+  },
+  "runtime_activity_setting_title": {
+    "message": "Tải và hoạt động",
+    "description": "Runtime interface message activity.setting_title"
+  },
+  "runtime_activity_starting_session": {
+    "message": "Đang bắt đầu phiên mới",
+    "description": "Runtime interface message activity.starting_session"
+  },
   "runtime_addconn_add": {
     "message": "Thêm kết nối",
     "description": "Runtime interface message addconn.add"
@@ -1018,6 +1146,22 @@
   "runtime_backdrop_dither_hint": {
     "message": "Họa tiết điểm ảnh phủ trên ảnh, theo màu chủ đề của bạn.",
     "description": "Runtime interface message backdrop.dither_hint"
+  },
+  "runtime_backdrop_enabled_off": {
+    "message": "Không có hình nền",
+    "description": "Runtime interface message backdrop.enabled_off"
+  },
+  "runtime_backdrop_enabled_off_hint": {
+    "message": "Bảng trơn theo màu của chủ đề.",
+    "description": "Runtime interface message backdrop.enabled_off_hint"
+  },
+  "runtime_backdrop_enabled_on": {
+    "message": "Bật hình nền",
+    "description": "Runtime interface message backdrop.enabled_on"
+  },
+  "runtime_backdrop_enabled_on_hint": {
+    "message": "Ảnh và hiệu ứng tạo hạt phía sau cuộc trò chuyện.",
+    "description": "Runtime interface message backdrop.enabled_on_hint"
   },
   "runtime_backdrop_image": {
     "message": "Ảnh nền",
