@@ -1163,6 +1163,10 @@
     "message": "मूल फ़ाइल उपलब्ध नहीं है। पहुँच वापस पाने के लिए इसे फिर संलग्न करें।",
     "description": "Runtime interface message attachments.file_unavailable"
   },
+  "runtime_attachments_more": {
+    "message": "{count} और",
+    "description": "Runtime interface message attachments.more"
+  },
   "runtime_attachments_paste_excerpt_notice": {
     "message": "Only the first {head} and last {tail} characters of this {total}-character paste are sent to Hermes. The {omitted} characters in the middle stay on this device and are never uploaded.",
     "description": "Runtime interface message attachments.paste_excerpt_notice"
@@ -4330,6 +4334,10 @@
   "runtime_page_comments_pick_menu": {
     "message": "पेज तत्व चुनें",
     "description": "Runtime interface message page_comments.pick_menu"
+  },
+  "runtime_page_comments_pill": {
+    "message": "{count} टिप्पणियाँ",
+    "description": "Runtime interface message page_comments.pill"
   },
   "runtime_page_comments_pin_label": {
     "message": "टिप्पणी {n}: {note}",

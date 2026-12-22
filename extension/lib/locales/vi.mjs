@@ -2734,4 +2734,6 @@ export default Object.freeze({
   "backdrop.enabled_on_hint": "Ảnh và hiệu ứng tạo hạt phía sau cuộc trò chuyện.",
   "backdrop.enabled_off": "Không có hình nền",
   "backdrop.enabled_off_hint": "Bảng trơn theo màu của chủ đề.",
+  "page_comments.pill": Object.freeze({"other":"{count} bình luận"}),
+  "attachments.more": "thêm {count}",
 });

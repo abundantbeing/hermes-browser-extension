@@ -2734,4 +2734,6 @@ export default Object.freeze({
   "backdrop.enabled_on_hint": "ภาพและลายดิทเทอร์ด้านหลังแชต",
   "backdrop.enabled_off": "ไม่มีพื้นหลัง",
   "backdrop.enabled_off_hint": "แผงเรียบในสีของธีมคุณ",
+  "page_comments.pill": Object.freeze({"other":"{count} ความคิดเห็น"}),
+  "attachments.more": "อีก {count} รายการ",
 });

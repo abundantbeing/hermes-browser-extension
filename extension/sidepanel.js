@@ -37,6 +37,7 @@ import {
 import { chatOnlyToggleState, renderChatOnlyToggle } from './lib/chat-only-toggle.mjs';
 import { attachPageRowState, attachTabsRowState, contextChipRowState, placeContextControls } from './lib/attach-page-controls.mjs';
 import { createComposerDrawer } from './lib/composer-drawer.mjs';
+import { allGoPlan, focusAfterRemoval, fitTwoRows, galleryStep, imageGallery, planRows, renderAttachmentPill, revealItem, updateOverflowBadges } from './lib/composer-float-row.mjs';
 import {
   INLINE_ASSIST_AUTO_REPLACE_STORAGE_KEY,
   INLINE_ASSIST_HIDDEN_SITES_STORAGE_KEY,
@@ -1206,6 +1207,7 @@ const TASK_STACKS_STORAGE_KEY = 'hermesBrowserTaskStacks';
 const ROOM_EVENTS_STORAGE_KEY = 'hermesBrowserRoomEvents';
 
 let attachDrawer = null;
+let pageCommentDrawer = null;
 let currentPanelStyle = applyPanelStyle(document.documentElement, readPanelStyleHint());
 const agentMenuRemoteRosters = new Map();
 let agentMenuSelection = null;
@@ -1541,6 +1543,12 @@ const els = {
   attachScopeView: $('#attachScopeView'),
   attachScopeBack: $('#attachScopeBack'),
   attachmentList: $('#attachmentList'),
+  composerFloatRow: $('#composerFloatRow'),
+  attachmentFloat: $('#attachmentFloat'),
+  attachmentFloatTrack: $('#attachmentFloatTrack'),
+  attachmentFloatMore: $('#attachmentFloatMore'),
+  attachmentFloatBefore: $('#attachmentFloatBefore'),
+  attachmentFloatNotes: $('#attachmentFloatNotes'),
   pageAnnotationPanel: $('#pageAnnotationPanel'),
   pageAnnotationElementButton: $('#pageAnnotationElementButton'),
   pageAnnotationAreaButton: $('#pageAnnotationAreaButton'),
@@ -10771,44 +10779,28 @@ function clearAttachments() {
   persistCurrentComposerDraft({ immediate: true });
 }
 
-function renderAttachments() {
-  els.attachmentList.innerHTML = '';
-  els.attachmentList.hidden = attachments.length === 0;
-  for (const attachment of attachments) {
-    const pill = document.createElement('div');
-    pill.className = `attachment-pill ${attachment.kind === 'image' ? 'image' : ''}`.trim();
-    pill.title = attachment.detail || attachment.label;
+function attachmentSendPlan(items = attachments) {
+  return allGoPlan(items);
+}
 
-    const icon = attachment.kind === 'image' && attachment.dataUrl
-      ? document.createElement('img')
-      : document.createElement('strong');
-    if (icon.tagName === 'IMG') {
-      icon.className = 'attachment-thumb';
-      icon.src = attachment.dataUrl;
-      icon.alt = '';
-    } else {
-      icon.className = 'attachment-pixel-icon';
-      icon.append(attachmentIcon(attachment.kind));
-    }
-
-    const label = document.createElement(attachment.kind === 'file' ? 'button' : 'span');
-    label.textContent = attachment.localPath ? `${attachment.label} · saved` : attachment.label;
-    if (attachment.kind === 'file') {
-      label.type = 'button'; label.className = 'attachment-open';
-      label.addEventListener('click', () => { void openUserFilePreview(attachment).catch(() => setStatus('warn', t('ui.file'), t('attachments.file_unavailable'))); });
-    }
-
-    const close = document.createElement('button');
-    close.type = 'button';
-    setPixelIconButton(close, { icon: 'close', label: `${t('ui.remove')} ${attachment.label}` });
-    close.addEventListener('click', () => removeAttachment(attachment.id));
-
-    pill.append(icon, label, close);
-    els.attachmentList.appendChild(pill);
+function openAttachment(attachment, items = attachments) {
+  if (attachment?.kind === 'image' && attachment.dataUrl) {
+    const gallery = imageGallery(items);
+    const index = Math.max(0, gallery.findIndex((entry) => entry.id === attachment.id));
+    openImageGallery(gallery, index);
+    return;
   }
-  // Issue #94: a long paste is sent as a head and tail excerpt. Say so in the
-  // composer for as long as the paste is attached, not only in a status line
-  // that disappears, so the user knows what Hermes will receive.
+  void openUserFilePreview(attachment).catch(() => setStatus('warn', t('ui.file'), t('attachments.file_unavailable')));
+}
+
+function removeAttachmentFromPill(attachment, { viaKeyboard = false } = {}) {
+  const index = attachments.findIndex((item) => item.id === attachment.id);
+  removeAttachment(attachment.id);
+  if (viaKeyboard) focusAfterRemoval(els.attachmentFloatTrack, index, els.input);
+}
+
+function attachmentNotes(plan) {
+  const notes = [];
   for (const attachment of attachments) {
     const shortening = pasteArtifactShortening(attachment);
     if (!shortening) continue;
@@ -10821,8 +10813,120 @@ function renderAttachments() {
       total: shortening.total.toLocaleString(),
       omitted: shortening.omitted.toLocaleString(),
     })}`;
-    els.attachmentList.appendChild(note);
+    notes.push(note);
   }
+  if (plan?.summary) {
+    const held = document.createElement('p');
+    held.className = 'attachment-held-notice';
+    held.setAttribute('role', 'status');
+    held.textContent = plan.summary;
+    notes.push(held);
+  }
+  return notes;
+}
+
+function renderClassicAttachmentRow(items, plan) {
+  els.attachmentList.innerHTML = '';
+  els.attachmentList.hidden = items.length === 0;
+  const rows = planRows(plan, items);
+  items.forEach((attachment, index) => {
+    const row = rows[index];
+    const pill = document.createElement('div');
+    pill.className = `attachment-pill ${attachment.kind === 'image' ? 'image' : ''}${row.goes ? '' : ' is-held'}`.trim();
+    pill.title = row.goes || !row.text ? (attachment.detail || attachment.label) : `${attachment.label}\n${row.text}`;
+
+    const icon = attachment.kind === 'image' && attachment.dataUrl
+      ? document.createElement('img')
+      : document.createElement('strong');
+    if (icon.tagName === 'IMG') {
+      icon.className = 'attachment-thumb';
+      icon.src = attachment.dataUrl;
+      icon.alt = '';
+      icon.addEventListener('click', () => openAttachment(attachment, items));
+    } else {
+      icon.className = 'attachment-pixel-icon';
+      icon.append(attachmentIcon(attachment.kind));
+    }
+
+    const label = document.createElement('button');
+    label.type = 'button';
+    label.className = 'attachment-open';
+    label.textContent = attachment.localPath ? `${attachment.label} · saved` : attachment.label;
+    if (!row.goes && row.text) label.setAttribute('aria-label', `${attachment.label}. ${row.text}`);
+    label.addEventListener('click', () => openAttachment(attachment, items));
+
+    const close = document.createElement('button');
+    close.type = 'button';
+    setPixelIconButton(close, { icon: 'close', label: `${t('ui.remove')} ${attachment.label}` });
+    close.addEventListener('click', () => removeAttachment(attachment.id));
+
+    pill.append(icon, label, close);
+    els.attachmentList.appendChild(pill);
+  });
+}
+
+let floatAttachmentIds = new Set();
+let floatOverflowObserver = null;
+
+function refreshAttachmentOverflow() {
+  updateOverflowBadges(els.attachmentFloatTrack, { before: els.attachmentFloatBefore, after: els.attachmentFloatMore }, (count) => t('attachments.more', { count }));
+}
+
+function renderFloatingAttachments(items, plan) {
+  if (!els.attachmentFloat || !els.attachmentFloatTrack) return;
+  els.attachmentFloat.hidden = items.length === 0;
+  const { added } = renderAttachmentPill({
+    track: els.attachmentFloatTrack,
+    items,
+    plan,
+    previousIds: floatAttachmentIds,
+    iconFor: (kind) => attachmentIcon(kind),
+    closeIcon: () => pixelUiIcon(document, 'close'),
+    labels: { remove: (name) => `${t('ui.remove')} ${name}` },
+    onOpen: (item) => openAttachment(item, items),
+    onRemove: removeAttachmentFromPill,
+  });
+  floatAttachmentIds = new Set(items.map((item) => String(item.id)));
+  if (!floatOverflowObserver && typeof globalThis.ResizeObserver === 'function') {
+    floatOverflowObserver = new globalThis.ResizeObserver(refreshAttachmentOverflow);
+    floatOverflowObserver.observe(els.attachmentFloatTrack);
+    els.attachmentFloatTrack.addEventListener('scroll', refreshAttachmentOverflow, { passive: true });
+  }
+  const reveal = () => {
+    refreshAttachmentOverflow();
+    if (!added.length) return;
+    revealItem(els.attachmentFloatTrack, added[added.length - 1]);
+    refreshAttachmentOverflow();
+    revealItem(els.attachmentFloatTrack, added[added.length - 1]);
+  };
+  if (globalThis.requestAnimationFrame) globalThis.requestAnimationFrame(reveal);
+  else reveal();
+}
+
+function updateComposerFloatRow() {
+  if (!els.composerFloatRow) return;
+  const shown = [els.attachmentFloat, els.pageCommentTrayButton, els.attachmentFloatNotes].some((element) => element && !element.hidden);
+  els.composerFloatRow.hidden = !shown;
+}
+
+function renderAttachments() {
+  const plan = attachmentSendPlan(attachments);
+  const floating = currentPanelStyle === 'new' && Boolean(els.attachmentFloat);
+  renderClassicAttachmentRow(floating ? [] : attachments, plan);
+  renderFloatingAttachments(floating ? attachments : [], plan);
+  const notes = attachmentNotes(plan);
+  if (floating && els.attachmentFloatNotes) {
+    els.attachmentFloatNotes.replaceChildren(...notes);
+    els.attachmentFloatNotes.hidden = notes.length === 0;
+  } else {
+    if (els.attachmentFloatNotes) {
+      els.attachmentFloatNotes.replaceChildren();
+      els.attachmentFloatNotes.hidden = true;
+    }
+    for (const note of notes) els.attachmentList.appendChild(note);
+    if (notes.length) els.attachmentList.hidden = false;
+  }
+  updateComposerFloatRow();
   updateComposerBusyState();
 }
 
@@ -23627,10 +23731,29 @@ function generatedImageDownloadName(source = '') {
   return `hermes-generated-image.${extension || 'png'}`;
 }
 
-function openGeneratedImageLightbox(image) {
+function attachmentDownloadName(name = '', source = '') {
+  const clean = [...String(name || '')].map((ch) => (ch.charCodeAt(0) < 32 || '\\/:*?"<>|'.includes(ch) ? '-' : ch)).join('').trim();
+  return clean || generatedImageDownloadName(source);
+}
+
+function openSentImage(image) {
+  const pictures = [...(image?.closest?.('.user-message-images')?.querySelectorAll('img') || [image])].filter(Boolean);
+  const gallery = pictures.map((picture) => ({ src: String(picture.currentSrc || picture.src || ''), name: picture.alt || '' }));
+  openImageGallery(gallery, Math.max(0, pictures.indexOf(image)));
+}
+
+function openImageGallery(gallery = [], index = 0) {
+  const entry = gallery[index];
+  if (!entry?.src) return;
+  openGeneratedImageLightbox({ src: entry.src, alt: entry.name }, { gallery, index });
+}
+
+function openGeneratedImageLightbox(image, { gallery = null, index = 0 } = {}) {
   const source = String(image?.currentSrc || image?.src || '').trim();
   if (!source) return;
   closeGeneratedImageLightbox();
+  const entries = Array.isArray(gallery) && gallery.length ? gallery : null;
+  let current = entries ? Math.min(Math.max(0, index), entries.length - 1) : 0;
   let viewerState = createImageViewerState();
   let panGesture = null;
 
@@ -23676,6 +23799,44 @@ function openGeneratedImageLightbox(image) {
   close.className = 'generated-image-lightbox-close';
   close.textContent = translateUiText('Close');
   close.addEventListener('click', closeGeneratedImageLightbox);
+  const caption = document.createElement('p');
+  caption.className = 'generated-image-lightbox-caption';
+  const captionName = document.createElement('span');
+  captionName.className = 'generated-image-lightbox-name';
+  const captionCount = document.createElement('span');
+  captionCount.className = 'generated-image-lightbox-count';
+  caption.append(captionName, captionCount);
+  const previous = document.createElement('button');
+  previous.type = 'button';
+  previous.className = 'generated-image-lightbox-step';
+  previous.dataset.step = 'previous';
+  setPixelIconButton(previous, { icon: 'arrow-left', label: t('ui.previous') });
+  const next = document.createElement('button');
+  next.type = 'button';
+  next.className = 'generated-image-lightbox-step';
+  next.dataset.step = 'next';
+  setPixelIconButton(next, { icon: 'arrow-right', label: t('ui.next') });
+  const showEntry = () => {
+    if (!entries) return;
+    const entry = entries[current];
+    preview.src = entry.src;
+    preview.alt = entry.name || translateUiText('Generated image');
+    dialog.setAttribute('aria-label', entry.name || translateUiText('Generated image preview'));
+    captionName.textContent = entry.name || '';
+    captionName.title = entry.name || '';
+    captionCount.textContent = entries.length > 1 ? `${current + 1} / ${entries.length}` : '';
+    download.href = entry.src;
+    download.download = attachmentDownloadName(entry.name, entry.src);
+  };
+  const step = (direction) => {
+    if (!entries || entries.length < 2) return;
+    current = galleryStep(current, entries.length, direction);
+    viewerState = createImageViewerState();
+    showEntry();
+    renderViewer();
+  };
+  previous.addEventListener('click', () => step(-1));
+  next.addEventListener('click', () => step(1));
   const renderViewer = () => {
     preview.style.transform = `translate3d(${viewerState.x}px, ${viewerState.y}px, 0) scale(${viewerState.scale})`;
     zoomLabel.textContent = `${Math.round(viewerState.scale * 100)}%`;
@@ -23710,12 +23871,24 @@ function openGeneratedImageLightbox(image) {
   };
   stage.addEventListener('pointerup', endPan);
   stage.addEventListener('pointercancel', endPan);
+  if (entries && entries.length > 1) actions.append(previous, next);
   actions.append(zoomOut, zoomLabel, zoomIn, download, close);
+  if (entries) frame.append(caption);
   frame.append(stage, actions);
   dialog.append(frame);
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) closeGeneratedImageLightbox();
   });
+  dialog.addEventListener('keydown', (event) => {
+    if (!entries || entries.length < 2 || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+    const rtl = window.getComputedStyle(dialog).direction === 'rtl';
+    event.preventDefault();
+    step((event.key === 'ArrowRight') !== rtl ? 1 : -1);
+  });
+  if (entries) {
+    dialog.classList.add('is-gallery');
+    showEntry();
+  }
   document.body.append(dialog);
   renderViewer();
   close.focus();
@@ -25348,7 +25521,7 @@ function addMessage(role, content, {
   if (contextReceipt && contextReceipt?.items?.length) appendContextReceipt(node, contextReceipt);
   if (role === 'user') {
     appendUserImageAttachments(node.querySelector('.message-content'), attachments, {
-      onOpen: (image) => openGeneratedImageLightbox(image),
+      onOpen: (image) => openSentImage(image),
     });
     appendUserFileAttachments(node.querySelector('.message-content'), attachments, {
       translate: t,
@@ -28587,9 +28760,24 @@ function pageCommentTrayPopover() {
   return pageCommentTrayLayer;
 }
 
+function fitPageCommentList() {
+  const fit = () => {
+    if (!els.pageCommentTray || els.pageCommentTray.hidden) return;
+    fitTwoRows(els.pageCommentTrayList?.querySelector('.page-comment-tray-items'));
+    pageCommentDrawer?.place();
+  };
+  if (globalThis.requestAnimationFrame) globalThis.requestAnimationFrame(fit);
+  else fit();
+}
+
 function openPageCommentTray({ focus = false } = {}) {
   if (!els.pageCommentTray || !(pageAnnotationStack.pins || []).length) return;
+  if (els.attachMenu && !els.attachMenu.hidden) {
+    els.attachMenu.hidden = true;
+    els.attachMenuButton?.setAttribute('aria-expanded', 'false');
+  }
   els.pageCommentTray.hidden = false;
+  fitPageCommentList();
   els.pageCommentTray.setAttribute('aria-modal', 'false');
   els.pageCommentTrayButton?.setAttribute('aria-expanded', 'true');
   if (focus) {
@@ -28604,7 +28792,13 @@ function closePageCommentTray({ restoreFocus = false } = {}) {
   els.pageCommentTray.hidden = true;
   els.pageCommentTrayButton?.setAttribute('aria-expanded', 'false');
   pageCommentEditingId = '';
-  if (restoreFocus) els.attachMenuButton?.focus?.({ preventScroll: true });
+  if (!restoreFocus) return;
+  const back = els.pageCommentTrayButton && !els.pageCommentTrayButton.hidden ? els.pageCommentTrayButton : els.attachMenuButton;
+  back?.focus?.({ preventScroll: true });
+}
+
+function pageCommentPillLabel(count) {
+  return t('page_comments.pill', { count });
 }
 
 function renderPageCommentTray() {
@@ -28614,8 +28808,10 @@ function renderPageCommentTray() {
   if (els.pageCommentTrayButton) {
     els.pageCommentTrayButton.hidden = count === 0;
     const trayLabel = els.pageCommentTrayButton.querySelector('.attach-tool-label') || els.pageCommentTrayButton;
-    trayLabel.textContent = t('page_comments.tray_button', { count });
+    trayLabel.textContent = pageCommentPillLabel(count);
+    els.pageCommentTrayButton.title = t('ui.page.comments');
     if (!count) els.pageCommentTrayButton.setAttribute('aria-expanded', 'false');
+    if (typeof updateComposerFloatRow === 'function') updateComposerFloatRow();
   }
   if (els.pageCommentTray && count === 0) closePageCommentTray();
   if (els.pageCommentTray) {
@@ -28656,6 +28852,7 @@ function renderPageCommentTray() {
     els.pageCommentTrayClear.title = t('ui.clear.comments');
     els.pageCommentTrayClear.setAttribute('aria-label', t('ui.clear.comments'));
   }
+  if (count && !els.pageCommentTray?.hidden) fitPageCommentList();
 }
 
 function pageCommentTrayFocusSpot() {
@@ -33776,6 +33973,7 @@ async function setPanelStyle(style, { persist = true } = {}) {
   renderPanelStyleControls();
   backdropController.setLook(currentPanelStyle);
   renderAgentMenuTrigger();
+  renderAttachments();
   if (persist && messages.length) renderMessagesFromStorage();
   globalThis.requestAnimationFrame?.(() => positionComposerPopovers());
   if (persist) {
@@ -34773,6 +34971,7 @@ function bindEvents() {
     }
   });
   bindWheelScrollX(els.modelProviderList);
+  bindWheelScrollX(els.attachmentFloatTrack);
   els.modelMenuList.addEventListener('click', handleNewLookModelMenuClick);
   els.modelMenu.addEventListener('keydown', handleNewLookModelMenuKeydown);
   void loadFavoriteModels(browserApi.storage.local).then((list) => {
@@ -34787,10 +34986,12 @@ function bindEvents() {
   els.modelSearchInput.addEventListener('input', () => renderModelMenu(els.modelSearchInput.value));
   attachDrawer = createComposerDrawer({ drawer: els.attachMenu, host: els.composer });
   attachDrawer.followView('tabs', els.contextScopeMenu);
+  if (els.pageCommentTray) pageCommentDrawer = createComposerDrawer({ drawer: els.pageCommentTray, host: els.composer });
   els.attachMenuButton.addEventListener('click', (event) => {
     event.stopPropagation();
     const nextHidden = !els.attachMenu.hidden;
     closeFloatingPanels();
+    if (!nextHidden) closePageCommentTray();
     if (!nextHidden && currentPanelStyle === 'new') {
       if (els.contextScopeMenu) els.contextScopeMenu.hidden = true;
       if (els.contextPreview) els.contextPreview.hidden = true;

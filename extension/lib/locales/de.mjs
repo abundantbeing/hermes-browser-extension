@@ -2734,4 +2734,6 @@ export default Object.freeze({
   "backdrop.enabled_on_hint": "Bild und Dithering hinter dem Chat.",
   "backdrop.enabled_off": "Kein Hintergrund",
   "backdrop.enabled_off_hint": "Ein schlichtes Panel in den Farben deines Themes.",
+  "page_comments.pill": Object.freeze({"one":"{count} Kommentar","other":"{count} Kommentare"}),
+  "attachments.more": "{count} weitere",
 });

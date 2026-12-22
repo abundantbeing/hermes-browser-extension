@@ -2734,4 +2734,6 @@ export default Object.freeze({
   "backdrop.enabled_on_hint": "Sohbetin arkasında görsel ve titreşim deseni.",
   "backdrop.enabled_off": "Arka plan yok",
   "backdrop.enabled_off_hint": "Temanın renklerinde sade bir panel.",
+  "page_comments.pill": Object.freeze({"one":"{count} yorum","other":"{count} yorum"}),
+  "attachments.more": "{count} tane daha",
 });

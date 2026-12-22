@@ -2734,4 +2734,6 @@ export default Object.freeze({
   "backdrop.enabled_on_hint": "チャットの背後にアートワークとディザ。",
   "backdrop.enabled_off": "背景なし",
   "backdrop.enabled_off_hint": "テーマの色だけのシンプルなパネル。",
+  "page_comments.pill": Object.freeze({"other":"コメント {count} 件"}),
+  "attachments.more": "ほか {count} 件",
 });

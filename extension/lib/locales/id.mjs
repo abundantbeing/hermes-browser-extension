@@ -2734,4 +2734,6 @@ export default Object.freeze({
   "backdrop.enabled_on_hint": "Gambar dan dither di belakang chat.",
   "backdrop.enabled_off": "Tanpa latar",
   "backdrop.enabled_off_hint": "Panel polos dengan warna tema Anda.",
+  "page_comments.pill": Object.freeze({"other":"{count} komentar"}),
+  "attachments.more": "{count} lagi",
 });

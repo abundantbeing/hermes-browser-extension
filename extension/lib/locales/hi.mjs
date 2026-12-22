@@ -2734,4 +2734,6 @@ export default Object.freeze({
   "backdrop.enabled_on_hint": "चैट के पीछे चित्र और डिदर।",
   "backdrop.enabled_off": "कोई पृष्ठभूमि नहीं",
   "backdrop.enabled_off_hint": "आपकी थीम के रंगों में सादा पैनल।",
+  "page_comments.pill": Object.freeze({"one":"{count} टिप्पणी","other":"{count} टिप्पणियाँ"}),
+  "attachments.more": "{count} और",
 });

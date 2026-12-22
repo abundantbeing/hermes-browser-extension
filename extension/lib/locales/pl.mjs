@@ -2740,4 +2740,6 @@ export default Object.freeze({
   "backdrop.enabled_on_hint": "Grafika i rastrowanie za czatem.",
   "backdrop.enabled_off": "Bez tła",
   "backdrop.enabled_off_hint": "Gładki panel w kolorach Twojego motywu.",
+  "page_comments.pill": Object.freeze({"one":"{count} komentarz","few":"{count} komentarze","many":"{count} komentarzy","other":"{count} komentarza"}),
+  "attachments.more": "jeszcze {count}",
 });

@@ -2734,4 +2734,6 @@ export default Object.freeze({
   "backdrop.enabled_on_hint": "Artwork and dither behind the chat.",
   "backdrop.enabled_off": "No background",
   "backdrop.enabled_off_hint": "A plain panel in your theme's colors.",
+  "page_comments.pill": Object.freeze({"one":"{count} comment","other":"{count} comments"}),
+  "attachments.more": "{count} more",
 });

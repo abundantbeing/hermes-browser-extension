@@ -33,8 +33,6 @@
 .attach-tools button:focus-visible { background: rgba(var(--hermes-fg-rgb),0.08); color: var(--hermes-fg); }
 .attach-tools .browser-control-launcher-indicator { position: static; order: 3; margin-inline-start: auto; }
 
-.composer-input-wrap .page-comment-tray { right: 0; bottom: calc(100% + 6px); }
-
 /* Chat only lives in the + menu as a switch. While it is on, the + button
    carries a small mark so the state shows without opening the menu. */
 .attach-menu .attach-chat-only {

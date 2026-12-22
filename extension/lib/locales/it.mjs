@@ -2734,4 +2734,6 @@ export default Object.freeze({
   "backdrop.enabled_on_hint": "Illustrazione e retino dietro la chat.",
   "backdrop.enabled_off": "Nessuno sfondo",
   "backdrop.enabled_off_hint": "Un pannello semplice nei colori del tuo tema.",
+  "page_comments.pill": Object.freeze({"one":"{count} commento","other":"{count} commenti"}),
+  "attachments.more": "altri {count}",
 });

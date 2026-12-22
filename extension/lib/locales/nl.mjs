@@ -2734,4 +2734,6 @@ export default Object.freeze({
   "backdrop.enabled_on_hint": "Afbeelding en dithering achter de chat.",
   "backdrop.enabled_off": "Geen achtergrond",
   "backdrop.enabled_off_hint": "Een effen paneel in de kleuren van je thema.",
+  "page_comments.pill": Object.freeze({"one":"{count} opmerking","other":"{count} opmerkingen"}),
+  "attachments.more": "nog {count}",
 });

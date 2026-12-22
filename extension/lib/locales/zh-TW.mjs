@@ -2734,4 +2734,6 @@ export default Object.freeze({
   "backdrop.enabled_on_hint": "聊天背後的插圖與抖動圖案。",
   "backdrop.enabled_off": "無背景",
   "backdrop.enabled_off_hint": "使用主題顏色的純色面板。",
+  "page_comments.pill": Object.freeze({"other":"{count} 則留言"}),
+  "attachments.more": "還有 {count} 個",
 });

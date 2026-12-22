@@ -1163,6 +1163,10 @@
     "message": "원본 파일을 사용할 수 없습니다. 다시 첨부하세요.",
     "description": "Runtime interface message attachments.file_unavailable"
   },
+  "runtime_attachments_more": {
+    "message": "{count}개 더",
+    "description": "Runtime interface message attachments.more"
+  },
   "runtime_attachments_paste_excerpt_notice": {
     "message": "Only the first {head} and last {tail} characters of this {total}-character paste are sent to Hermes. The {omitted} characters in the middle stay on this device and are never uploaded.",
     "description": "Runtime interface message attachments.paste_excerpt_notice"
@@ -4330,6 +4334,10 @@
   "runtime_page_comments_pick_menu": {
     "message": "페이지 요소 선택",
     "description": "Runtime interface message page_comments.pick_menu"
+  },
+  "runtime_page_comments_pill": {
+    "message": "댓글 {count}개",
+    "description": "Runtime interface message page_comments.pill"
   },
   "runtime_page_comments_pin_label": {
     "message": "댓글 {n}: {note}",

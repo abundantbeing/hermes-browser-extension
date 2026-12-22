@@ -2740,4 +2740,6 @@ export default Object.freeze({
   "backdrop.enabled_on_hint": "Изображение и дизеринг за чатом.",
   "backdrop.enabled_off": "Без фона",
   "backdrop.enabled_off_hint": "Простая панель в цветах вашей темы.",
+  "page_comments.pill": Object.freeze({"one":"{count} комментарий","few":"{count} комментария","many":"{count} комментариев","other":"{count} комментария"}),
+  "attachments.more": "ещё {count}",
 });

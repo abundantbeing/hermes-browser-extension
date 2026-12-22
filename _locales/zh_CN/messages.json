@@ -1163,6 +1163,10 @@
     "message": "原始文件不可用。请重新附加以恢复访问。",
     "description": "Runtime interface message attachments.file_unavailable"
   },
+  "runtime_attachments_more": {
+    "message": "还有 {count} 个",
+    "description": "Runtime interface message attachments.more"
+  },
   "runtime_attachments_paste_excerpt_notice": {
     "message": "Only the first {head} and last {tail} characters of this {total}-character paste are sent to Hermes. The {omitted} characters in the middle stay on this device and are never uploaded.",
     "description": "Runtime interface message attachments.paste_excerpt_notice"
@@ -4330,6 +4334,10 @@
   "runtime_page_comments_pick_menu": {
     "message": "选择页面元素",
     "description": "Runtime interface message page_comments.pick_menu"
+  },
+  "runtime_page_comments_pill": {
+    "message": "{count} 条评论",
+    "description": "Runtime interface message page_comments.pill"
   },
   "runtime_page_comments_pin_label": {
     "message": "评论 {n}：{note}",

@@ -2733,4 +2733,6 @@ export default Object.freeze({
   "backdrop.enabled_on_hint": "聊天背后的插画与抖动图案。",
   "backdrop.enabled_off": "无背景",
   "backdrop.enabled_off_hint": "使用主题颜色的纯色面板。",
+  "page_comments.pill": Object.freeze({"other":"{count} 条评论"}),
+  "attachments.more": "还有 {count} 个",
 });

@@ -2734,4 +2734,6 @@ export default Object.freeze({
   "backdrop.enabled_on_hint": "Illustration et tramage derrière la discussion.",
   "backdrop.enabled_off": "Aucun arrière-plan",
   "backdrop.enabled_off_hint": "Un panneau uni aux couleurs de votre thème.",
+  "page_comments.pill": Object.freeze({"one":"{count} commentaire","other":"{count} commentaires"}),
+  "attachments.more": "{count} de plus",
 });

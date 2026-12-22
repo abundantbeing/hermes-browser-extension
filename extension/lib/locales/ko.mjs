@@ -2734,4 +2734,6 @@ export default Object.freeze({
   "backdrop.enabled_on_hint": "채팅 뒤의 아트워크와 디더링.",
   "backdrop.enabled_off": "배경 없음",
   "backdrop.enabled_off_hint": "테마 색상의 단순한 패널.",
+  "page_comments.pill": Object.freeze({"other":"댓글 {count}개"}),
+  "attachments.more": "{count}개 더",
 });

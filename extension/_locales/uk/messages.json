@@ -1163,6 +1163,10 @@
     "message": "Оригінальний файл недоступний. Прикріпіть його знову.",
     "description": "Runtime interface message attachments.file_unavailable"
   },
+  "runtime_attachments_more": {
+    "message": "ще {count}",
+    "description": "Runtime interface message attachments.more"
+  },
   "runtime_attachments_paste_excerpt_notice": {
     "message": "Only the first {head} and last {tail} characters of this {total}-character paste are sent to Hermes. The {omitted} characters in the middle stay on this device and are never uploaded.",
     "description": "Runtime interface message attachments.paste_excerpt_notice"
@@ -4330,6 +4334,10 @@
   "runtime_page_comments_pick_menu": {
     "message": "Вибрати елемент сторінки",
     "description": "Runtime interface message page_comments.pick_menu"
+  },
+  "runtime_page_comments_pill": {
+    "message": "{count} коментаря",
+    "description": "Runtime interface message page_comments.pill"
   },
   "runtime_page_comments_pin_label": {
     "message": "Коментар {n}: {note}",

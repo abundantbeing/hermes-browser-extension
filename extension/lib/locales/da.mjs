@@ -2734,4 +2734,6 @@ export default Object.freeze({
   "backdrop.enabled_on_hint": "Billede og dither bag chatten.",
   "backdrop.enabled_off": "Ingen baggrund",
   "backdrop.enabled_off_hint": "Et enkelt panel i dit temas farver.",
+  "page_comments.pill": Object.freeze({"one":"{count} kommentar","other":"{count} kommentarer"}),
+  "attachments.more": "{count} mere",
 });

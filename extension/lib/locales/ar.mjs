@@ -2746,4 +2746,6 @@ export default Object.freeze({
   "backdrop.enabled_on_hint": "صورة وتنقيط خلف المحادثة.",
   "backdrop.enabled_off": "بلا خلفية",
   "backdrop.enabled_off_hint": "لوحة بسيطة بألوان سمتك.",
+  "page_comments.pill": Object.freeze({"one":"تعليق واحد","two":"تعليقان","few":"{count} تعليقات","many":"{count} تعليقًا","other":"{count} تعليق"}),
+  "attachments.more": "{count} عناصر أخرى",
 });
