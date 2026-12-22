@@ -1148,12 +1148,60 @@
     "description": "Runtime interface message attach_tools.threads"
   },
   "runtime_attachments_attachment_too_large": {
-    "message": "25 MiBまでのファイルを添付できます。",
+    "message": "{max}までのファイルを添付できます。",
     "description": "Runtime interface message attachments.attachment_too_large"
   },
   "runtime_attachments_file_unavailable": {
     "message": "元のファイルを利用できません。もう一度添付してください。",
     "description": "Runtime interface message attachments.file_unavailable"
+  },
+  "runtime_attachments_limit_count_images": {
+    "message": "Hermesが1通のメッセージで受け取れる画像は{max}枚までです。",
+    "description": "Runtime interface message attachments.limit.count_images"
+  },
+  "runtime_attachments_limit_count_items": {
+    "message": "グループチャットが1通のメッセージで受け取れる画像とファイルは合計{max}個までです。",
+    "description": "Runtime interface message attachments.limit.count_items"
+  },
+  "runtime_attachments_limit_list": {
+    "message": "添付の一覧が1通のメッセージには長すぎます。",
+    "description": "Runtime interface message attachments.limit.list"
+  },
+  "runtime_attachments_limit_refused": {
+    "message": "Hermesが拒否しました: {reason}",
+    "description": "Runtime interface message attachments.limit.refused"
+  },
+  "runtime_attachments_limit_route_file": {
+    "message": "この接続で送れるのは画像だけです。ファイルを送るにはダッシュボード接続を使ってください。",
+    "description": "Runtime interface message attachments.limit.route_file"
+  },
+  "runtime_attachments_limit_route_group": {
+    "message": "このグループチャットで送れるのは画像だけです。",
+    "description": "Runtime interface message attachments.limit.route_group"
+  },
+  "runtime_attachments_limit_route_note": {
+    "message": "グループチャットで送れるのは画像とファイルだけです。",
+    "description": "Runtime interface message attachments.limit.route_note"
+  },
+  "runtime_attachments_limit_size_file": {
+    "message": "このファイルは{size}です。Hermesが受け取れるファイルは{max}までです。",
+    "description": "Runtime interface message attachments.limit.size_file"
+  },
+  "runtime_attachments_limit_size_image": {
+    "message": "この画像は{size}です。Hermesが受け取れる画像は{max}までです。",
+    "description": "Runtime interface message attachments.limit.size_image"
+  },
+  "runtime_attachments_limit_summary": {
+    "message": "{total}個のうち{going}個を送信します。チャット欄に残る数: {held}",
+    "description": "Runtime interface message attachments.limit.summary"
+  },
+  "runtime_attachments_limit_total": {
+    "message": "合計サイズが大きすぎます。Hermesが1通で受け取れるのは{max}までです。",
+    "description": "Runtime interface message attachments.limit.total"
+  },
+  "runtime_attachments_limit_type": {
+    "message": "Hermesが受け取れる画像はPNG、JPEG、GIF、WebPです。",
+    "description": "Runtime interface message attachments.limit.type"
   },
   "runtime_attachments_paste_excerpt_notice": {
     "message": "Only the first {head} and last {tail} characters of this {total}-character paste are sent to Hermes. The {omitted} characters in the middle stay on this device and are never uploaded.",

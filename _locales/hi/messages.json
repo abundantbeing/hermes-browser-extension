@@ -1148,12 +1148,60 @@
     "description": "Runtime interface message attach_tools.threads"
   },
   "runtime_attachments_attachment_too_large": {
-    "message": "25 MiB तक की फ़ाइलें संलग्न की जा सकती हैं।",
+    "message": "{max} तक की फ़ाइलें संलग्न की जा सकती हैं।",
     "description": "Runtime interface message attachments.attachment_too_large"
   },
   "runtime_attachments_file_unavailable": {
     "message": "मूल फ़ाइल उपलब्ध नहीं है। पहुँच वापस पाने के लिए इसे फिर संलग्न करें।",
     "description": "Runtime interface message attachments.file_unavailable"
+  },
+  "runtime_attachments_limit_count_images": {
+    "message": "Hermes एक संदेश में {max} तक इमेज लेता है।",
+    "description": "Runtime interface message attachments.limit.count_images"
+  },
+  "runtime_attachments_limit_count_items": {
+    "message": "ग्रुप चैट एक संदेश में {max} तक इमेज और फ़ाइलें लेते हैं।",
+    "description": "Runtime interface message attachments.limit.count_items"
+  },
+  "runtime_attachments_limit_list": {
+    "message": "अटैचमेंट की सूची एक संदेश के लिए बहुत लंबी है।",
+    "description": "Runtime interface message attachments.limit.list"
+  },
+  "runtime_attachments_limit_refused": {
+    "message": "Hermes ने इसे अस्वीकार किया: {reason}",
+    "description": "Runtime interface message attachments.limit.refused"
+  },
+  "runtime_attachments_limit_route_file": {
+    "message": "यह कनेक्शन इमेज लेता है, फ़ाइलें नहीं। फ़ाइलें भेजने के लिए डैशबोर्ड कनेक्शन का उपयोग करें।",
+    "description": "Runtime interface message attachments.limit.route_file"
+  },
+  "runtime_attachments_limit_route_group": {
+    "message": "यह ग्रुप चैट इमेज लेता है, फ़ाइलें नहीं।",
+    "description": "Runtime interface message attachments.limit.route_group"
+  },
+  "runtime_attachments_limit_route_note": {
+    "message": "ग्रुप चैट केवल इमेज और फ़ाइलें लेते हैं।",
+    "description": "Runtime interface message attachments.limit.route_note"
+  },
+  "runtime_attachments_limit_size_file": {
+    "message": "यह फ़ाइल {size} की है। Hermes {max} तक की फ़ाइलें लेता है।",
+    "description": "Runtime interface message attachments.limit.size_file"
+  },
+  "runtime_attachments_limit_size_image": {
+    "message": "यह इमेज {size} की है। Hermes {max} तक की इमेज लेता है।",
+    "description": "Runtime interface message attachments.limit.size_image"
+  },
+  "runtime_attachments_limit_summary": {
+    "message": "{total} में से {going} भेजे जा रहे हैं। चैट बॉक्स में रहेंगे: {held}।",
+    "description": "Runtime interface message attachments.limit.summary"
+  },
+  "runtime_attachments_limit_total": {
+    "message": "कुल मिलाकर बहुत बड़ा है। Hermes एक संदेश में {max} तक लेता है।",
+    "description": "Runtime interface message attachments.limit.total"
+  },
+  "runtime_attachments_limit_type": {
+    "message": "Hermes PNG, JPEG, GIF और WebP इमेज लेता है।",
+    "description": "Runtime interface message attachments.limit.type"
   },
   "runtime_attachments_paste_excerpt_notice": {
     "message": "Only the first {head} and last {tail} characters of this {total}-character paste are sent to Hermes. The {omitted} characters in the middle stay on this device and are never uploaded.",
