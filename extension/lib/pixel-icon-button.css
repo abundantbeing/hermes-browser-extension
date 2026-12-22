@@ -29,6 +29,7 @@
 .pixel-icon-tip[hidden] { display: none; }
 html[data-panel-style="new"] .pixel-icon-tip { border-radius: 6px; }
 .saved-connection-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.composer-icon.pixel-icon-button { min-width: 22px; min-height: 22px; }
 .saved-connection-actions > .pixel-icon-button { width: 32px; height: 32px; padding: 0; }
 :is(#sessionRecentsFooter, #projectsFooter) .pixel-icon-button,
 .model-menu > footer .pixel-icon-button { width: 30px; height: 30px; padding: 0; }
