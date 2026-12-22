@@ -5,6 +5,11 @@
 :root { --control-on: #3ddc84; --control-off: #ff6b6b; }
 html[data-hermes-mode="light"] { --control-on: #166534; --control-off: #b42318; }
 
+html[data-hermes-theme="nous"][data-hermes-mode="dark"]:not([data-backdrop-source="upload"]) .shell::before {
+  background: color-mix(in srgb, #4fa4fb 62%, #2773fb);
+  opacity: 0.16;
+}
+
 html[data-hermes-theme="nous"][data-hermes-mode="light"] {
   --hermes-user-bg: #0000f2;
   --hermes-user-fg: #0000f2;
