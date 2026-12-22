@@ -563,10 +563,6 @@
     "message": "可附加最大25 MiB的文件。",
     "description": "Runtime interface message attachments.attachment_too_large"
   },
-  "runtime_attachments_download_to_open": {
-    "message": "下载此文件后，可使用兼容的应用打开。",
-    "description": "Runtime interface message attachments.download_to_open"
-  },
   "runtime_attachments_file_unavailable": {
     "message": "原始文件不可用。请重新附加以恢复访问。",
     "description": "Runtime interface message attachments.file_unavailable"
@@ -574,10 +570,6 @@
   "runtime_attachments_paste_excerpt_notice": {
     "message": "Only the first {head} and last {tail} characters of this {total}-character paste are sent to Hermes. The {omitted} characters in the middle stay on this device and are never uploaded.",
     "description": "Runtime interface message attachments.paste_excerpt_notice"
-  },
-  "runtime_attachments_preview_limited": {
-    "message": "预览内容有限。请下载完整文件。",
-    "description": "Runtime interface message attachments.preview_limited"
   },
   "runtime_attachments_upload_unavailable": {
     "message": "未确认完整文件上传。请检查连接或使用仪表盘WebSocket连接，然后重试。",
@@ -4915,6 +4907,10 @@
     "message": "Approve document access",
     "description": "Runtime interface message ui.approve_document_access"
   },
+  "runtime_ui_artifact_open_on_computer": {
+    "message": "在电脑上打开",
+    "description": "Runtime interface message ui.artifact.open_on_computer"
+  },
   "runtime_ui_artifact_open_on_computer_blocked": {
     "message": "\"{name}\" is a program or script, so it cannot be opened from here. Save it instead and check it before running it.",
     "description": "Runtime interface message ui.artifact.open_on_computer.blocked"
@@ -6370,6 +6366,42 @@
   "runtime_ui_file": {
     "message": "文件",
     "description": "Runtime interface message ui.file"
+  },
+  "runtime_ui_file_preview_close": {
+    "message": "关闭预览",
+    "description": "Runtime interface message ui.file_preview.close"
+  },
+  "runtime_ui_file_preview_failed": {
+    "message": "无法显示此文件。",
+    "description": "Runtime interface message ui.file_preview.failed"
+  },
+  "runtime_ui_file_preview_loading": {
+    "message": "正在加载预览…",
+    "description": "Runtime interface message ui.file_preview.loading"
+  },
+  "runtime_ui_file_preview_no_preview": {
+    "message": "这类文件无法在面板中预览。",
+    "description": "Runtime interface message ui.file_preview.no_preview"
+  },
+  "runtime_ui_file_preview_open_tab": {
+    "message": "在新标签页中打开",
+    "description": "Runtime interface message ui.file_preview.open_tab"
+  },
+  "runtime_ui_file_preview_split": {
+    "message": "分屏视图",
+    "description": "Runtime interface message ui.file_preview.split"
+  },
+  "runtime_ui_file_preview_title": {
+    "message": "文件预览",
+    "description": "Runtime interface message ui.file_preview.title"
+  },
+  "runtime_ui_file_preview_too_large": {
+    "message": "此文件太大，无法在面板中预览。",
+    "description": "Runtime interface message ui.file_preview.too_large"
+  },
+  "runtime_ui_file_preview_truncated": {
+    "message": "仅显示前 {count} 个字符。",
+    "description": "Runtime interface message ui.file_preview.truncated"
   },
   "runtime_ui_files": {
     "message": "▧ 文件...",
@@ -9327,6 +9359,66 @@
     "message": "此机器上没有仓库的本地检出?",
     "description": "Runtime interface message update.no_local_checkout"
   },
+  "runtime_video_cannot_play": {
+    "message": "此视频无法在这里播放。请在新标签页中打开观看。",
+    "description": "Runtime interface message video.cannot_play"
+  },
+  "runtime_video_failed": {
+    "message": "视频生成失败",
+    "description": "Runtime interface message video.failed"
+  },
+  "runtime_video_failed_detail": {
+    "message": "Hermes 无法生成此视频。",
+    "description": "Runtime interface message video.failed_detail"
+  },
+  "runtime_video_generated": {
+    "message": "生成的视频",
+    "description": "Runtime interface message video.generated"
+  },
+  "runtime_video_generating": {
+    "message": "Hermes 正在生成视频",
+    "description": "Runtime interface message video.generating"
+  },
+  "runtime_video_local_source": {
+    "message": "在此电脑上",
+    "description": "Runtime interface message video.local_source"
+  },
+  "runtime_video_open_tab": {
+    "message": "在新标签页中打开",
+    "description": "Runtime interface message video.open_tab"
+  },
+  "runtime_video_phase_encoding": {
+    "message": "编码",
+    "description": "Runtime interface message video.phase_encoding"
+  },
+  "runtime_video_phase_frames": {
+    "message": "帧",
+    "description": "Runtime interface message video.phase_frames"
+  },
+  "runtime_video_phase_motion": {
+    "message": "运动",
+    "description": "Runtime interface message video.phase_motion"
+  },
+  "runtime_video_phase_storyboard": {
+    "message": "分镜",
+    "description": "Runtime interface message video.phase_storyboard"
+  },
+  "runtime_video_save": {
+    "message": "保存视频",
+    "description": "Runtime interface message video.save"
+  },
+  "runtime_video_synthesis": {
+    "message": "Hermes 视频合成",
+    "description": "Runtime interface message video.synthesis"
+  },
+  "runtime_video_unknown": {
+    "message": "没有收到视频",
+    "description": "Runtime interface message video.unknown"
+  },
+  "runtime_video_unknown_detail": {
+    "message": "这一轮在 Hermes 发送此视频之前就结束了。",
+    "description": "Runtime interface message video.unknown_detail"
+  },
   "runtime_voice_browser_preview": {
     "message": "语音模式：浏览器语音识别后备方案\n\n{preview}",
     "description": "Runtime interface message voice.browser.preview"
@@ -9383,9 +9475,17 @@
     "message": "开启唤醒词",
     "description": "Runtime interface message wake.turn_on"
   },
+  "runtime_webapp_already_open_title": {
+    "message": "Hermes Web 已经打开",
+    "description": "Runtime interface message webapp.already_open_title"
+  },
   "runtime_webapp_assist_detail": {
     "message": "在新的浏览器标签页中打开 Hermes Web 应用。",
     "description": "Runtime interface message webapp.assist_detail"
+  },
+  "runtime_webapp_chat_not_moved": {
+    "message": "它仍停留在另一个聊天上。请从 Hermes Web 的聊天列表中打开此聊天。",
+    "description": "Runtime interface message webapp.chat_not_moved"
   },
   "runtime_webapp_copy_command": {
     "message": "复制命令",
