@@ -123,6 +123,12 @@ export function historyBotChats(botChats = []) {
     || clean(a.agentName).localeCompare(clean(b.agentName)));
 }
 
+export function botRosterMatches(botChat, query = '') {
+  if (!botChat) return false;
+  const needle = clean(query).toLowerCase();
+  return haystackMatches(needle, botChat.agentName, botChat.profileName, botChat.preview);
+}
+
 export function botChatMatches(botChat, query = '') {
   if (!botChat) return false;
   const needle = clean(query).toLowerCase();
@@ -598,7 +604,7 @@ export function createHistorySheet({
 
   function renderBots() {
     const botChats = historyBotChats(data.botChats);
-    const shown = botChats.filter((botChat) => botChatMatches(botChat, query) || haystackMatches(clean(query).toLowerCase(), botChat.profileName));
+    const shown = botChats.filter((botChat) => botRosterMatches(botChat, query));
     const nodes = [];
     if (typeof newBot === 'function') {
       nodes.push(h(doc, 'button', {
