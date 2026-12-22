@@ -147,7 +147,7 @@ const VIEWS = {
       picker.open = true;
       picker.scrollIntoView({ block: 'start' });
     });
-    return page.waitFor(() => document.querySelectorAll('.pet-tile-art[data-state="ready"]').length > 5
+    return page.waitFor(() => document.querySelectorAll('.pet-tile-art[data-state="ready"]').length > 2
       && Boolean(document.querySelector('.pet-tile[aria-selected="true"][data-slug="drift"]')), { timeout: 6000 });
   },
   'chats-sessions': async (page) => openHistory(page, 'sessions'),

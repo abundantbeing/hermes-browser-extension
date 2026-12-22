@@ -17443,6 +17443,11 @@ async function openBotGroupChat(row) {
     setStatus('warn', 'Group chat transport unavailable', 'The connected Hermes runtime could not open the existing agent sessions for this group chat.', { translateDetail: false });
     els.input.focus();
     return false;
+  } finally {
+    if (isCurrentOpen() && els.messages?.querySelector(':scope > .group-opening-loading')) {
+      stopSessionLoader();
+      renderMessagesFromStorage();
+    }
   }
 }
 
@@ -18896,6 +18901,7 @@ function applyAgentProfileSource(source, reason = '') {
   if (capabilities) capabilities.hidden = source?.kind !== 'socket';
   setAgentProfileFieldsReadOnly(source?.readOnly === true);
   refreshBotModeSheetDirtyState();
+  if (!source && document.getElementById('agentProfileTabSettings')?.getAttribute('aria-selected') !== 'true') switchBotModeSheetTab('settings');
 }
 
 async function loadBotSheetModelOptions(profileName = '') {
@@ -18941,7 +18947,9 @@ function clearBotModeSheetWarning() {
 
 function refreshBotModeSheetDirtyState() {
   if (els.botModeSheetSaveButton) {
-    els.botModeSheetSaveButton.disabled = botSheetSaving || (botSheetMode === 'edit' && ['none', 'companion'].includes(els.botModeSheet?.dataset.source));
+    const source = els.botModeSheet?.dataset.source;
+    const petOnly = source === 'companion' && ['pet', 'clear'].includes(botSheetAvatarChoice?.kind);
+    els.botModeSheetSaveButton.disabled = botSheetSaving || (botSheetMode === 'edit' && (source === 'none' || (source === 'companion' && !petOnly)));
     els.botModeSheetSaveButton.setAttribute('aria-busy', String(botSheetSaving));
   }
 }
