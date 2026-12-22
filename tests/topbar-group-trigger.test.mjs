@@ -8,6 +8,7 @@ import en from '../extension/lib/locales/en.mjs';
 import { formatMessage } from '../extension/lib/i18n.mjs';
 import { createModalLayer } from '../extension/lib/modal-layer.mjs';
 import { applyGroupTrigger, groupTriggerFor, groupTriggerSignature, groupTriggerText } from '../extension/lib/group-trigger.mjs';
+import { loadPanelDom, setLook } from '../scripts/check-layout-guards.mjs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const js = read('extension/sidepanel.js');
@@ -200,4 +201,17 @@ test('closing the agent list goes back to the top-left button when the composer 
   const { api, els } = roomHarness();
   els.activeProfileIndicator.hidden = true;
   assert.equal(api.roomPopoverReturnTarget(), els.agentMenuButton);
+});
+
+test('the group styles of the top left button leave the connection groups in the agent menu as a list, in both looks', () => {
+  const { window } = loadPanelDom('extension/sidepanel.html');
+  const { document } = window;
+  const section = document.createElement('section');
+  section.className = 'agent-menu-group';
+  document.querySelector('#agentMenuList').append(section);
+  for (const look of ['new', 'classic']) {
+    setLook(window, look);
+    assert.equal(window.getComputedStyle(section).display, 'block', `${look} look`);
+  }
+  window.close();
 });
