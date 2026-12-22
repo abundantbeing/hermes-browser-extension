@@ -179,3 +179,28 @@ test('dividers keep the same inset on both sides and headings start where the ro
   assert.match(css, /max-height: var\(--drawer-fit, /);
   assert.match(css, /html\[data-panel-style="classic"\] \.composer-drawer \{\s*--drawer-border: var\(--composer-edge, /);
 });
+
+test('two drawers on one chat box: opening one settles the other at once, and the box stays joined while either is open', async () => {
+  const dom = new JSDOM(`<!doctype html><html data-panel-style="classic"><body>
+    <form id="box"><div id="wrap"><section id="plus" hidden><button type="button">Files</button></section><section id="notes" hidden><button type="button">Close</button></section></div></form></body></html>`);
+  const { window } = dom;
+  window.matchMedia = () => ({ matches: false });
+  const $ = (id) => window.document.getElementById(id);
+  const plus = createComposerDrawer({ drawer: $('plus'), host: $('box'), win: window });
+  const notes = createComposerDrawer({ drawer: $('notes'), host: $('box'), win: window });
+  plus.open();
+  await tick();
+  $('plus').dispatchEvent(new window.Event('animationend'));
+  plus.close();
+  notes.open();
+  await tick();
+  assert.equal($('plus').hasAttribute('data-drawer-state'), false, 'the closing drawer is not left drawn under the one opening');
+  assert.equal($('notes').getAttribute('data-drawer-state'), 'opening');
+  assert.equal($('box').hasAttribute('data-drawer-open'), true);
+  await wait(650);
+  assert.equal($('box').hasAttribute('data-drawer-open'), true, 'a late timer of the first drawer does not let go of the box');
+  notes.close();
+  await tick();
+  $('notes').dispatchEvent(new window.Event('animationend'));
+  assert.equal($('box').hasAttribute('data-drawer-open'), false);
+});
