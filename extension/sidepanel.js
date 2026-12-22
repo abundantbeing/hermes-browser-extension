@@ -376,6 +376,7 @@ import { resolveReplyModel, resolveRoomReplyModel, roomReplyDuration, setReplyHe
 import { branchChatFromReply, canBranchFromReply } from './lib/message-branch.mjs';
 import { emptyTurnReasoning, formatTurnDuration, liveTurnStartedAt, reduceTurnReasoning, replyTextAfterCommentary, storedTurnSummaries, turnReasoningFromRestEvent } from './lib/turn-activity.mjs';
 import { parkUnusedSteer, pendingSteerFromRestEvent, takeParkedSteer } from './lib/rest-pending-steer.mjs';
+import { STEER_PHASE, nextSteerPhase } from './lib/steer-delivery.mjs';
 import { bindDashboardReasoning, ensureSessionShowsReasoning } from './lib/turn-reasoning-socket.mjs';
 import { discoverLiveSessions, readIdleRowSubagents, readLiveAttachSnapshot, rosterAfterFailure, rosterStopTarget, sessionIsLiveFromStatus, shouldAttachLiveSession, sessionToolDisplayMessages, sessionLiveRoster } from './lib/live-session-attach.mjs';
 import { appendUserImageAttachments, extractHistoryMediaAttachments, normalizeUserImageAttachments, preserveUserImageAttachments, rawGeneratedImageCandidatesFromResult, resolveImageSource, resolvedGeneratedImageSources, resolvedGeneratedImageSourcesFromMessages } from './lib/image-render.mjs';
@@ -1974,6 +1975,7 @@ let activeRunId = '';
 let activeRunControl = null;
 let runControlGeneration = 0;
 let pendingSteerText = '';
+let pendingSteerPhase = STEER_PHASE.NONE;
 const returnedSteerDrafts = new Set();
 const parkedUnusedSteers = new Map();
 let completionSettlePending = false;
@@ -7714,6 +7716,7 @@ function renderSteerNotice() {
       body.dataset.steerText = steerText;
       renderMessageContentElement(body, messageDisplayText('user', steerText));
     }
+    markSteerPendingPhase(existing);
     placeSteerPendingRow(existing);
     return;
   }
@@ -7723,12 +7726,29 @@ function renderSteerNotice() {
   node.classList.add('steer-pending-row');
   node.dataset.role = 'pending-steer';
   (node.matches('.message') ? node : node.querySelector('.message'))?.classList.add('user', 'steer-pending-row');
-  node.querySelector('.message-role').textContent = translateUiText('Steer queued · arrives after the next tool call');
   const body = node.querySelector('.message-content');
   body.dataset.steerText = steerText;
   renderMessageContentElement(body, messageDisplayText('user', steerText));
+  markSteerPendingPhase(node);
   placeSteerPendingRow(node);
   scrollMessageStreamToBottom();
+}
+
+function markSteerPendingPhase(node) {
+  const delivered = pendingSteerPhase === STEER_PHASE.DELIVERED;
+  (node.matches('.message') ? node : node.querySelector('.message'))?.classList.toggle('steer-sent', delivered);
+  node.dataset.steerPhase = delivered ? 'delivered' : 'queued';
+  node.querySelector('.message-role').textContent = delivered
+    ? translateUiText('Steered')
+    : translateUiText('Steer queued · arrives after the next tool call');
+}
+
+function noteSteerTurnEvent(event) {
+  if (!pendingSteerText) return;
+  const next = nextSteerPhase(pendingSteerPhase, event);
+  if (next === pendingSteerPhase) return;
+  pendingSteerPhase = next;
+  renderSteerNotice();
 }
 
 // A queued steer belongs directly under the message it steers (the newest user
@@ -8024,6 +8044,7 @@ async function sendSteerText(text) {
   const steerScopeRevisionId = scopeRevision.current();
   const steerIsCurrent = () => steerRequestId === sessionLoadRequestId && scopeRevision.isCurrent(steerScopeRevisionId) && localRunIsViewed();
   pendingSteerText = steerText;
+  pendingSteerPhase = STEER_PHASE.QUEUED;
   if (liveAttach?.sessionId === String(settings.sessionId || '').trim()) {
     const attach = liveAttach;
     const result = await attach.client.request(WS_METHODS.sessionSteer, { session_id: attach.liveId, text: steerText });
@@ -31949,6 +31970,7 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
           }
           streamPacer.push(liveText.slice(pushedLive));
           pushedLive = liveText.length;
+          if (liveText) noteSteerTurnEvent({ kind: 'text' });
           turnOptions.onDelta?.(liveText);
         },
         (tool) => {
@@ -31961,6 +31983,7 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
           const sources = rawGeneratedImageCandidatesFromResult(activity.result);
           if (sources.length) turnImageSources = [...new Set([...turnImageSources, ...sources])];
           streamView.updateTool(activity);
+          noteSteerTurnEvent({ kind: 'tool', status: tool?.status });
           turnOptions.onTool?.(activity);
         },
         {
@@ -31971,6 +31994,7 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
           sessionRoutesEnsured: ensuredSessionRoutes?.sessionId === String(settings.sessionId || '').trim() ? ensuredSessionRoutes.value : undefined,
           onReasoning: (update) => {
             if (!update || !runControlGenerationMatches(turnRunControlGeneration, runControlGeneration)) return;
+            if (update.kind !== 'wait') noteSteerTurnEvent({ kind: 'reasoning' });
             if (update.kind === 'wait') {
               // Hermes explained a wait on the provider: name it instead of the generic notice.
               if (runIsViewed()) {
