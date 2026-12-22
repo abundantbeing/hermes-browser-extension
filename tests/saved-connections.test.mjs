@@ -378,13 +378,14 @@ test('every open panel starts its own fresh chat after a switch, and later panel
   };
   try {
     Object.assign(h.scope, {
+      linkedSessionId: '',
       minimumConnectionReady: () => true, setStatus: () => {}, makeBrowserSessionTitle: () => 'draft',
       beginHermesBrowserDraft: async () => { h.calls.push({ name: 'beginHermesBrowserDraft', args: [] }); },
       ensureSessionForActiveScope: async () => { h.calls.push({ name: 'ensureSessionForActiveScope', args: [] }); },
     });
     h.store.hermesBrowserSettings = selectSavedConnection(resumeLast, 'default');
     // Panels A and B were already open before the switch.
-    for (const id of ['A', 'B']) sessionStores.set(id, new Map([['hermesBrowserInstanceId', id], ['hermesBrowserSavedConnectionSwitch:' + id, '0']]));
+    for (const id of ['A', 'B']) sessionStores.set(id, new Map([['hermesBrowserInstanceId', id], [`hermesBrowserSavedConnectionSwitch:${id}`, '0']]));
     assert.equal(await openPanel('A'), 'fresh');
     assert.equal(await openPanel('B'), 'fresh');
     assert.equal(await openPanel('A'), 'resumed', 'a panel that already started its chat resumes it');
@@ -417,6 +418,7 @@ test('a failed fresh chat after a switch still retries as a fresh chat', async (
       minimumConnectionReady: () => true,
       setStatus: () => {},
       makeBrowserSessionTitle: () => 'draft',
+      linkedSessionId: '',
       beginHermesBrowserDraft: async () => {
         if (failDraft) {
           failDraft = false;
@@ -745,7 +747,7 @@ test('when ciphertext cannot be decrypted, saved keys are treated as absent', as
   const packed = await packSavedConnectionStorage(twoConnections());
   const encrypted = packed[SAVED_CONNECTION_SECRETS_STORAGE_KEY].work;
   assert.ok(isEncryptedSecretRecord(encrypted));
-  const tampered = { ...encrypted, ct: encrypted.ct.slice(0, -4) + 'BBBB' };
+  const tampered = { ...encrypted, ct: `${encrypted.ct.slice(0, -4)}BBBB` };
   assert.equal(await decryptSavedConnectionSecretBag(tampered), null);
   const hydrated = await hydrateSavedConnectionSecrets(
     packed.hermesBrowserSettings,

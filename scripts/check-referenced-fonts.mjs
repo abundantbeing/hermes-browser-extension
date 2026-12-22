@@ -10,16 +10,6 @@ export const FONT_CHECK_CSS_FILES = Object.freeze([
   'extension/hermes-web-opening.css',
 ]);
 
-function walkCssFiles(directory, rows = []) {
-  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-    if (entry.name === 'node_modules' || entry.name === 'dist') continue;
-    const absolute = path.join(directory, entry.name);
-    if (entry.isDirectory()) walkCssFiles(absolute, rows);
-    else if (entry.isFile() && entry.name.endsWith('.css')) rows.push(absolute);
-  }
-  return rows;
-}
-
 export function resolveFontReference(cssFilePath, urlReference) {
   const url = String(urlReference ?? '').trim();
   if (!url || /^data:/i.test(url) || /^https?:/i.test(url)) return null;

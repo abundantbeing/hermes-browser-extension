@@ -135,6 +135,182 @@
     "message": "Не удалось связаться с этим шлюзом, чтобы проверить вход.",
     "description": "Runtime interface message account.unavailable.unreachable"
   },
+  "runtime_activity_kind_analyzing": {
+    "message": "Анализирует",
+    "description": "Runtime interface message activity.kind.analyzing"
+  },
+  "runtime_activity_kind_asking": {
+    "message": "Ждёт вас",
+    "description": "Runtime interface message activity.kind.asking"
+  },
+  "runtime_activity_kind_brainstorming": {
+    "message": "Генерирует идеи",
+    "description": "Runtime interface message activity.kind.brainstorming"
+  },
+  "runtime_activity_kind_browsing": {
+    "message": "Просматривает",
+    "description": "Runtime interface message activity.kind.browsing"
+  },
+  "runtime_activity_kind_building": {
+    "message": "Собирает",
+    "description": "Runtime interface message activity.kind.building"
+  },
+  "runtime_activity_kind_calling": {
+    "message": "Вызывает инструмент",
+    "description": "Runtime interface message activity.kind.calling"
+  },
+  "runtime_activity_kind_coding": {
+    "message": "Выполняет код",
+    "description": "Runtime interface message activity.kind.coding"
+  },
+  "runtime_activity_kind_compacting": {
+    "message": "Сжимает",
+    "description": "Runtime interface message activity.kind.compacting"
+  },
+  "runtime_activity_kind_comparing": {
+    "message": "Сравнивает",
+    "description": "Runtime interface message activity.kind.comparing"
+  },
+  "runtime_activity_kind_delegating": {
+    "message": "Делегирует",
+    "description": "Runtime interface message activity.kind.delegating"
+  },
+  "runtime_activity_kind_failed": {
+    "message": "Ошибка",
+    "description": "Runtime interface message activity.kind.failed"
+  },
+  "runtime_activity_kind_generating": {
+    "message": "Создаёт",
+    "description": "Runtime interface message activity.kind.generating"
+  },
+  "runtime_activity_kind_loading": {
+    "message": "Загрузка",
+    "description": "Runtime interface message activity.kind.loading"
+  },
+  "runtime_activity_kind_merging": {
+    "message": "Объединяет",
+    "description": "Runtime interface message activity.kind.merging"
+  },
+  "runtime_activity_kind_retrying": {
+    "message": "Повторяет",
+    "description": "Runtime interface message activity.kind.retrying"
+  },
+  "runtime_activity_kind_searching": {
+    "message": "Ищет",
+    "description": "Runtime interface message activity.kind.searching"
+  },
+  "runtime_activity_kind_thinking": {
+    "message": "Думает",
+    "description": "Runtime interface message activity.kind.thinking"
+  },
+  "runtime_activity_kind_writing": {
+    "message": "Пишет",
+    "description": "Runtime interface message activity.kind.writing"
+  },
+  "runtime_activity_opening_agent": {
+    "message": "Открываем {name}",
+    "description": "Runtime interface message activity.opening_agent"
+  },
+  "runtime_activity_opening_agent_detail": {
+    "message": "Загрузка профиля, модели и чата с ботом…",
+    "description": "Runtime interface message activity.opening_agent_detail"
+  },
+  "runtime_activity_opening_group": {
+    "message": "Открываем групповой чат",
+    "description": "Runtime interface message activity.opening_group"
+  },
+  "runtime_activity_opening_session": {
+    "message": "Открытие сеанса",
+    "description": "Runtime interface message activity.opening_session"
+  },
+  "runtime_activity_pack_detail": {
+    "message": "Играет на каждом экране загрузки и, если выбраны пакеты активности, пока Hermes думает.",
+    "description": "Runtime interface message activity.pack_detail"
+  },
+  "runtime_activity_pack_title": {
+    "message": "Пакет активности",
+    "description": "Runtime interface message activity.pack_title"
+  },
+  "runtime_activity_pack_cobalt_matrix": {
+    "message": "Cobalt Matrix",
+    "description": "Runtime interface message activity.pack.cobalt-matrix"
+  },
+  "runtime_activity_pack_cobalt_matrix_hint": {
+    "message": "Пиксельные механизмы с дизерингом в акцентном цвете вашей темы.",
+    "description": "Runtime interface message activity.pack.cobalt-matrix_hint"
+  },
+  "runtime_activity_pack_pixel_pulse": {
+    "message": "Pixel Pulse",
+    "description": "Runtime interface message activity.pack.pixel-pulse"
+  },
+  "runtime_activity_pack_pixel_pulse_hint": {
+    "message": "Нарисованные вручную многотоновые пиксельные спрайты, свой цвет для каждого вида работы.",
+    "description": "Runtime interface message activity.pack.pixel-pulse_hint"
+  },
+  "runtime_activity_pack_signal_minimal": {
+    "message": "Signal Minimal",
+    "description": "Runtime interface message activity.pack.signal-minimal"
+  },
+  "runtime_activity_pack_signal_minimal_hint": {
+    "message": "Чёткие микрополоски и импульсы, свой цвет для каждого вида работы.",
+    "description": "Runtime interface message activity.pack.signal-minimal_hint"
+  },
+  "runtime_activity_phrase_connecting": {
+    "message": "Соединяет точки..",
+    "description": "Runtime interface message activity.phrase.connecting"
+  },
+  "runtime_activity_phrase_mulling": {
+    "message": "Взвешивает..",
+    "description": "Runtime interface message activity.phrase.mulling"
+  },
+  "runtime_activity_phrase_pondering": {
+    "message": "Обдумывает..",
+    "description": "Runtime interface message activity.phrase.pondering"
+  },
+  "runtime_activity_phrase_wondering": {
+    "message": "Размышляет..",
+    "description": "Runtime interface message activity.phrase.wondering"
+  },
+  "runtime_activity_restoring_sessions": {
+    "message": "Назад к вашим сеансам",
+    "description": "Runtime interface message activity.restoring_sessions"
+  },
+  "runtime_activity_restoring_sessions_detail": {
+    "message": "Загрузка сеанса и модели…",
+    "description": "Runtime interface message activity.restoring_sessions_detail"
+  },
+  "runtime_activity_setting_detail": {
+    "message": "На экранах загрузки всегда играет ваш пакет активности. Выберите, что показывают облачко размышлений и строки инструментов.",
+    "description": "Runtime interface message activity.setting_detail"
+  },
+  "runtime_activity_setting_title": {
+    "message": "Загрузка и активность",
+    "description": "Runtime interface message activity.setting_title"
+  },
+  "runtime_activity_starting_session": {
+    "message": "Запуск нового сеанса",
+    "description": "Runtime interface message activity.starting_session"
+  },
+  "runtime_activity_style_kaomoji": {
+    "message": "Каомодзи",
+    "description": "Runtime interface message activity.style.kaomoji"
+  },
+  "runtime_activity_style_kaomoji_hint": {
+    "message": "Лица каомодзи, пока Hermes думает. Экраны загрузки остаются с пакетом.",
+    "description": "Runtime interface message activity.style.kaomoji_hint"
+  },
+  "runtime_activity_style_packs": {
+    "message": "Пакеты активности",
+    "description": "Runtime interface message activity.style.packs"
+  },
+  "runtime_activity_style_packs_hint": {
+    "message": "Пиксельная анимация пакета, своя для каждого вида работы.",
+    "description": "Runtime interface message activity.style.packs_hint"
+  },
+  "runtime_activity_thinking_title": {
+    "message": "Облачко размышлений",
+    "description": "Runtime interface message activity.thinking_title"
+  },
   "runtime_addconn_add": {
     "message": "Добавить подключение",
     "description": "Runtime interface message addconn.add"
@@ -327,56 +503,1260 @@
     "message": "Повторить",
     "description": "Runtime interface message addconn.try_again"
   },
+  "runtime_agent_menu_back": {
+    "message": "Назад к агентам",
+    "description": "Runtime interface message agent_menu.back"
+  },
+  "runtime_agent_menu_bot_chat": {
+    "message": "Чат бота",
+    "description": "Runtime interface message agent_menu.bot_chat"
+  },
+  "runtime_agent_menu_bot_chat_hint": {
+    "message": "Собственный чат этого агента",
+    "description": "Runtime interface message agent_menu.bot_chat_hint"
+  },
+  "runtime_agent_menu_close": {
+    "message": "Закрыть",
+    "description": "Runtime interface message agent_menu.close"
+  },
+  "runtime_agent_menu_connected": {
+    "message": "Подключено",
+    "description": "Runtime interface message agent_menu.connected"
+  },
+  "runtime_agent_menu_edit_profile": {
+    "message": "Изменить профиль",
+    "description": "Runtime interface message agent_menu.edit_profile"
+  },
+  "runtime_agent_menu_edit_profile_for": {
+    "message": "Изменить профиль {name}",
+    "description": "Runtime interface message agent_menu.edit_profile_for"
+  },
+  "runtime_agent_menu_group_trigger": {
+    "message": "Групповой чат {name}: открыть чаты и группы",
+    "description": "Runtime interface message agent_menu.group_trigger"
+  },
+  "runtime_agent_menu_hint": {
+    "message": "Выберите агента из любого подключения Hermes",
+    "description": "Runtime interface message agent_menu.hint"
+  },
+  "runtime_agent_menu_loading": {
+    "message": "Загрузка агентов…",
+    "description": "Runtime interface message agent_menu.loading"
+  },
+  "runtime_agent_menu_manage_connections": {
+    "message": "Управление подключениями",
+    "description": "Runtime interface message agent_menu.manage_connections"
+  },
+  "runtime_agent_menu_new_agent": {
+    "message": "Новый агент",
+    "description": "Runtime interface message agent_menu.new_agent"
+  },
+  "runtime_agent_menu_no_matches": {
+    "message": "Нет агентов, подходящих под поиск.",
+    "description": "Runtime interface message agent_menu.no_matches"
+  },
+  "runtime_agent_menu_none": {
+    "message": "Агентов пока нет.",
+    "description": "Runtime interface message agent_menu.none"
+  },
+  "runtime_agent_menu_not_found": {
+    "message": "Агент не найден",
+    "description": "Runtime interface message agent_menu.not_found"
+  },
+  "runtime_agent_menu_not_found_detail": {
+    "message": "{name} нет в этом подключении Hermes.",
+    "description": "Runtime interface message agent_menu.not_found_detail"
+  },
+  "runtime_agent_menu_open_failed": {
+    "message": "Не удалось открыть этого агента",
+    "description": "Runtime interface message agent_menu.open_failed"
+  },
+  "runtime_agent_menu_refresh": {
+    "message": "Обновить агентов",
+    "description": "Runtime interface message agent_menu.refresh"
+  },
+  "runtime_agent_menu_regular": {
+    "message": "Обычный сеанс",
+    "description": "Runtime interface message agent_menu.regular"
+  },
+  "runtime_agent_menu_regular_hint": {
+    "message": "Новый чат с этим агентом",
+    "description": "Runtime interface message agent_menu.regular_hint"
+  },
+  "runtime_agent_menu_search": {
+    "message": "Поиск агентов",
+    "description": "Runtime interface message agent_menu.search"
+  },
+  "runtime_agent_menu_switch": {
+    "message": "Сменить подключение",
+    "description": "Runtime interface message agent_menu.switch"
+  },
+  "runtime_agent_menu_switch_failed": {
+    "message": "Не удалось переключить подключение",
+    "description": "Runtime interface message agent_menu.switch_failed"
+  },
+  "runtime_agent_menu_switch_failed_detail": {
+    "message": "{name} не открыт. Повторите попытку чуть позже.",
+    "description": "Runtime interface message agent_menu.switch_failed_detail"
+  },
+  "runtime_agent_menu_switch_to_see": {
+    "message": "Переключитесь на это подключение, чтобы увидеть его агентов.",
+    "description": "Runtime interface message agent_menu.switch_to_see"
+  },
+  "runtime_agent_menu_title": {
+    "message": "Агенты",
+    "description": "Runtime interface message agent_menu.title"
+  },
+  "runtime_agent_menu_trigger": {
+    "message": "Выбрать агента",
+    "description": "Runtime interface message agent_menu.trigger"
+  },
+  "runtime_agent_menu_unreachable": {
+    "message": "Не удалось связаться с этим Hermes.",
+    "description": "Runtime interface message agent_menu.unreachable"
+  },
+  "runtime_agent_profile_approvals_manual": {
+    "message": "Спрашивать меня",
+    "description": "Runtime interface message agent_profile.approvals_manual"
+  },
+  "runtime_agent_profile_approvals_manual_hint": {
+    "message": "Вы одобряете каждую рискованную команду.",
+    "description": "Runtime interface message agent_profile.approvals_manual_hint"
+  },
+  "runtime_agent_profile_approvals_off": {
+    "message": "Никогда не спрашивать",
+    "description": "Runtime interface message agent_profile.approvals_off"
+  },
+  "runtime_agent_profile_approvals_off_hint": {
+    "message": "Любая команда выполняется сразу.",
+    "description": "Runtime interface message agent_profile.approvals_off_hint"
+  },
+  "runtime_agent_profile_approvals_smart": {
+    "message": "Умно",
+    "description": "Runtime interface message agent_profile.approvals_smart"
+  },
+  "runtime_agent_profile_approvals_smart_hint": {
+    "message": "Hermes разрешает безопасные, об остальных спрашивает.",
+    "description": "Runtime interface message agent_profile.approvals_smart_hint"
+  },
+  "runtime_agent_profile_apps_empty": {
+    "message": "Нет подключённых приложений.",
+    "description": "Runtime interface message agent_profile.apps_empty"
+  },
+  "runtime_agent_profile_context_compressor": {
+    "message": "Сокращать старые сообщения",
+    "description": "Runtime interface message agent_profile.context_compressor"
+  },
+  "runtime_agent_profile_count_on": {
+    "message": "Включено: {on} из {total}",
+    "description": "Runtime interface message agent_profile.count_on"
+  },
+  "runtime_agent_profile_custom_model": {
+    "message": "Другая модель…",
+    "description": "Runtime interface message agent_profile.custom_model"
+  },
+  "runtime_agent_profile_custom_model_hint": {
+    "message": "Введите ID модели",
+    "description": "Runtime interface message agent_profile.custom_model_hint"
+  },
+  "runtime_agent_profile_delete": {
+    "message": "Удалить агента",
+    "description": "Runtime interface message agent_profile.delete"
+  },
+  "runtime_agent_profile_delete_confirm": {
+    "message": "Нажмите ещё раз, чтобы удалить",
+    "description": "Runtime interface message agent_profile.delete_confirm"
+  },
+  "runtime_agent_profile_delete_hint": {
+    "message": "Удаляет из Hermes папку, память и чаты этого агента.",
+    "description": "Runtime interface message agent_profile.delete_hint"
+  },
+  "runtime_agent_profile_deleted": {
+    "message": "Агент удалён",
+    "description": "Runtime interface message agent_profile.deleted"
+  },
+  "runtime_agent_profile_duplicate": {
+    "message": "Дублировать",
+    "description": "Runtime interface message agent_profile.duplicate"
+  },
+  "runtime_agent_profile_duplicate_hint": {
+    "message": "Новый агент, который начинает как копия этого.",
+    "description": "Runtime interface message agent_profile.duplicate_hint"
+  },
+  "runtime_agent_profile_fallback_add": {
+    "message": "Добавить запасную модель",
+    "description": "Runtime interface message agent_profile.fallback_add"
+  },
+  "runtime_agent_profile_fallback_empty": {
+    "message": "Запасных моделей пока нет.",
+    "description": "Runtime interface message agent_profile.fallback_empty"
+  },
+  "runtime_agent_profile_folder": {
+    "message": "Папка профиля",
+    "description": "Runtime interface message agent_profile.folder"
+  },
+  "runtime_agent_profile_fresh_profile": {
+    "message": "Новый профиль",
+    "description": "Runtime interface message agent_profile.fresh_profile"
+  },
+  "runtime_agent_profile_group_apps": {
+    "message": "Подключённые приложения",
+    "description": "Runtime interface message agent_profile.group_apps"
+  },
+  "runtime_agent_profile_group_browser": {
+    "message": "Браузер и логины",
+    "description": "Runtime interface message agent_profile.group_browser"
+  },
+  "runtime_agent_profile_group_execution": {
+    "message": "Выполнение",
+    "description": "Runtime interface message agent_profile.group_execution"
+  },
+  "runtime_agent_profile_group_fallback": {
+    "message": "Запасные модели",
+    "description": "Runtime interface message agent_profile.group_fallback"
+  },
+  "runtime_agent_profile_group_helpers": {
+    "message": "Вспомогательные модели",
+    "description": "Runtime interface message agent_profile.group_helpers"
+  },
+  "runtime_agent_profile_group_hint_browser": {
+    "message": "Как этот агент пользуется сайтами",
+    "description": "Runtime interface message agent_profile.group_hint_browser"
+  },
+  "runtime_agent_profile_group_hint_execution": {
+    "message": "Где выполняются команды и их пределы",
+    "description": "Runtime interface message agent_profile.group_hint_execution"
+  },
+  "runtime_agent_profile_group_hint_fallback": {
+    "message": "Используются в этом порядке, если основная модель не отвечает",
+    "description": "Runtime interface message agent_profile.group_hint_fallback"
+  },
+  "runtime_agent_profile_group_hint_helpers": {
+    "message": "Какая модель выполняет мелкие задачи",
+    "description": "Runtime interface message agent_profile.group_hint_helpers"
+  },
+  "runtime_agent_profile_group_hint_long_chats": {
+    "message": "Что происходит, когда чат становится длинным",
+    "description": "Runtime interface message agent_profile.group_hint_long_chats"
+  },
+  "runtime_agent_profile_group_hint_memory": {
+    "message": "Что помнит этот агент",
+    "description": "Runtime interface message agent_profile.group_hint_memory"
+  },
+  "runtime_agent_profile_group_hint_messaging": {
+    "message": "Где можно написать этому агенту",
+    "description": "Runtime interface message agent_profile.group_hint_messaging"
+  },
+  "runtime_agent_profile_group_hint_mixes": {
+    "message": "Несколько моделей советуют, одна сводит всё вместе",
+    "description": "Runtime interface message agent_profile.group_hint_mixes"
+  },
+  "runtime_agent_profile_group_hint_providers": {
+    "message": "Поставщики, готовые к работе",
+    "description": "Runtime interface message agent_profile.group_hint_providers"
+  },
+  "runtime_agent_profile_group_hint_responses": {
+    "message": "Характер, рассуждения и изображения",
+    "description": "Runtime interface message agent_profile.group_hint_responses"
+  },
+  "runtime_agent_profile_group_hint_safety": {
+    "message": "Что сначала требует вашего согласия",
+    "description": "Runtime interface message agent_profile.group_hint_safety"
+  },
+  "runtime_agent_profile_group_hint_schedules": {
+    "message": "Задачи, которые запускаются сами",
+    "description": "Runtime interface message agent_profile.group_hint_schedules"
+  },
+  "runtime_agent_profile_group_hint_subagents": {
+    "message": "Помощники, которых агент может запускать",
+    "description": "Runtime interface message agent_profile.group_hint_subagents"
+  },
+  "runtime_agent_profile_group_hint_voice": {
+    "message": "Речь и слух",
+    "description": "Runtime interface message agent_profile.group_hint_voice"
+  },
+  "runtime_agent_profile_group_hint_workspace": {
+    "message": "Папка и файлы",
+    "description": "Runtime interface message agent_profile.group_hint_workspace"
+  },
+  "runtime_agent_profile_group_long_chats": {
+    "message": "Длинные чаты",
+    "description": "Runtime interface message agent_profile.group_long_chats"
+  },
+  "runtime_agent_profile_group_memory": {
+    "message": "Память",
+    "description": "Runtime interface message agent_profile.group_memory"
+  },
+  "runtime_agent_profile_group_messaging": {
+    "message": "Чат-приложения",
+    "description": "Runtime interface message agent_profile.group_messaging"
+  },
+  "runtime_agent_profile_group_mixes": {
+    "message": "Наборы моделей",
+    "description": "Runtime interface message agent_profile.group_mixes"
+  },
+  "runtime_agent_profile_group_plugins": {
+    "message": "Плагины",
+    "description": "Runtime interface message agent_profile.group_plugins"
+  },
+  "runtime_agent_profile_group_providers": {
+    "message": "Поставщики моделей",
+    "description": "Runtime interface message agent_profile.group_providers"
+  },
+  "runtime_agent_profile_group_responses": {
+    "message": "Ответы",
+    "description": "Runtime interface message agent_profile.group_responses"
+  },
+  "runtime_agent_profile_group_safety": {
+    "message": "Безопасность и разрешения",
+    "description": "Runtime interface message agent_profile.group_safety"
+  },
+  "runtime_agent_profile_group_schedules": {
+    "message": "Расписания",
+    "description": "Runtime interface message agent_profile.group_schedules"
+  },
+  "runtime_agent_profile_group_subagents": {
+    "message": "Субагенты",
+    "description": "Runtime interface message agent_profile.group_subagents"
+  },
+  "runtime_agent_profile_group_voice": {
+    "message": "Голос",
+    "description": "Runtime interface message agent_profile.group_voice"
+  },
+  "runtime_agent_profile_group_workspace": {
+    "message": "Рабочая область",
+    "description": "Runtime interface message agent_profile.group_workspace"
+  },
+  "runtime_agent_profile_helper_main": {
+    "message": "Основная модель",
+    "description": "Runtime interface message agent_profile.helper_main"
+  },
+  "runtime_agent_profile_helper_approval": {
+    "message": "Проверка рискованных команд",
+    "description": "Runtime interface message agent_profile.helper.approval"
+  },
+  "runtime_agent_profile_helper_compression": {
+    "message": "Сокращение длинных чатов",
+    "description": "Runtime interface message agent_profile.helper.compression"
+  },
+  "runtime_agent_profile_helper_curator": {
+    "message": "Наведение порядка в навыках",
+    "description": "Runtime interface message agent_profile.helper.curator"
+  },
+  "runtime_agent_profile_helper_kanban_decomposer": {
+    "message": "Разбивка больших задач",
+    "description": "Runtime interface message agent_profile.helper.kanban_decomposer"
+  },
+  "runtime_agent_profile_helper_mcp": {
+    "message": "Выбор нужных инструментов MCP",
+    "description": "Runtime interface message agent_profile.helper.mcp"
+  },
+  "runtime_agent_profile_helper_profile_describer": {
+    "message": "Описание агентов",
+    "description": "Runtime interface message agent_profile.helper.profile_describer"
+  },
+  "runtime_agent_profile_helper_review": {
+    "message": "Проверка изменений кода",
+    "description": "Runtime interface message agent_profile.helper.review"
+  },
+  "runtime_agent_profile_helper_title_generation": {
+    "message": "Названия чатов",
+    "description": "Runtime interface message agent_profile.helper.title_generation"
+  },
+  "runtime_agent_profile_helper_triage_specifier": {
+    "message": "Описание новых задач",
+    "description": "Runtime interface message agent_profile.helper.triage_specifier"
+  },
+  "runtime_agent_profile_helper_vision": {
+    "message": "Просмотр изображений",
+    "description": "Runtime interface message agent_profile.helper.vision"
+  },
+  "runtime_agent_profile_helper_voice_chat": {
+    "message": "Ответы в голосовых чатах",
+    "description": "Runtime interface message agent_profile.helper.voice_chat"
+  },
+  "runtime_agent_profile_image_native": {
+    "message": "Отправить изображение",
+    "description": "Runtime interface message agent_profile.image_native"
+  },
+  "runtime_agent_profile_image_text": {
+    "message": "Описать словами",
+    "description": "Runtime interface message agent_profile.image_text"
+  },
+  "runtime_agent_profile_inherited": {
+    "message": "Унаследовано",
+    "description": "Runtime interface message agent_profile.inherited"
+  },
+  "runtime_agent_profile_invalid_settings": {
+    "message": "Сначала проверьте эти значения: {items}.",
+    "description": "Runtime interface message agent_profile.invalid_settings"
+  },
+  "runtime_agent_profile_list_no_match": {
+    "message": "По этому запросу ничего не найдено.",
+    "description": "Runtime interface message agent_profile.list_no_match"
+  },
+  "runtime_agent_profile_list_unavailable": {
+    "message": "Это подключение не показывает этот список.",
+    "description": "Runtime interface message agent_profile.list_unavailable"
+  },
+  "runtime_agent_profile_local_discard": {
+    "message": "Отбросить",
+    "description": "Runtime interface message agent_profile.local_discard"
+  },
+  "runtime_agent_profile_local_stash": {
+    "message": "Сохранить",
+    "description": "Runtime interface message agent_profile.local_stash"
+  },
+  "runtime_agent_profile_logins": {
+    "message": "Сохранённые логины сайтов",
+    "description": "Runtime interface message agent_profile.logins"
+  },
+  "runtime_agent_profile_logins_empty": {
+    "message": "Нет сохранённых логинов.",
+    "description": "Runtime interface message agent_profile.logins_empty"
+  },
+  "runtime_agent_profile_logins_hint": {
+    "message": "Только названия. Добавляйте и удаляйте логины в Hermes.",
+    "description": "Runtime interface message agent_profile.logins_hint"
+  },
+  "runtime_agent_profile_manage": {
+    "message": "Управление",
+    "description": "Runtime interface message agent_profile.manage"
+  },
+  "runtime_agent_profile_manage_active_blocked": {
+    "message": "Сначала переключитесь на другого агента, чтобы переименовать или удалить этого.",
+    "description": "Runtime interface message agent_profile.manage_active_blocked"
+  },
+  "runtime_agent_profile_manage_default_blocked": {
+    "message": "Основной профиль Hermes нельзя переименовать или удалить здесь.",
+    "description": "Runtime interface message agent_profile.manage_default_blocked"
+  },
+  "runtime_agent_profile_manage_failed": {
+    "message": "Hermes не внёс это изменение. Проверьте подключение и повторите попытку.",
+    "description": "Runtime interface message agent_profile.manage_failed"
+  },
+  "runtime_agent_profile_mcp_none": {
+    "message": "Для этого агента не настроены серверы MCP.",
+    "description": "Runtime interface message agent_profile.mcp_none"
+  },
+  "runtime_agent_profile_messaging_empty": {
+    "message": "Чат-приложения не подключены.",
+    "description": "Runtime interface message agent_profile.messaging_empty"
+  },
+  "runtime_agent_profile_messaging_hint": {
+    "message": "Чат-приложения настраиваются в Hermes, потому что им нужны свои ключи.",
+    "description": "Runtime interface message agent_profile.messaging_hint"
+  },
+  "runtime_agent_profile_missing_profile": {
+    "message": "Этого агента больше нет в этом подключении Hermes. Снова откройте меню агентов и повторите попытку.",
+    "description": "Runtime interface message agent_profile.missing_profile"
+  },
+  "runtime_agent_profile_mix_add_model": {
+    "message": "Добавить модель",
+    "description": "Runtime interface message agent_profile.mix_add_model"
+  },
+  "runtime_agent_profile_mix_aggregator": {
+    "message": "Модель, которая сводит всё вместе",
+    "description": "Runtime interface message agent_profile.mix_aggregator"
+  },
+  "runtime_agent_profile_mix_name": {
+    "message": "Имя без пробелов",
+    "description": "Runtime interface message agent_profile.mix_name"
+  },
+  "runtime_agent_profile_mix_new": {
+    "message": "Новый набор",
+    "description": "Runtime interface message agent_profile.mix_new"
+  },
+  "runtime_agent_profile_mix_no_models": {
+    "message": "Моделей пока нет.",
+    "description": "Runtime interface message agent_profile.mix_no_models"
+  },
+  "runtime_agent_profile_mix_references": {
+    "message": "Модели-советчики",
+    "description": "Runtime interface message agent_profile.mix_references"
+  },
+  "runtime_agent_profile_mode_project": {
+    "message": "Проект",
+    "description": "Runtime interface message agent_profile.mode_project"
+  },
+  "runtime_agent_profile_mode_strict": {
+    "message": "Строгий",
+    "description": "Runtime interface message agent_profile.mode_strict"
+  },
+  "runtime_agent_profile_model_confirm": {
+    "message": "Hermes просит подтвердить эту модель.",
+    "description": "Runtime interface message agent_profile.model_confirm"
+  },
+  "runtime_agent_profile_model_confirm_again": {
+    "message": "Сохраните ещё раз, чтобы подтвердить модель.",
+    "description": "Runtime interface message agent_profile.model_confirm_again"
+  },
+  "runtime_agent_profile_model_hint": {
+    "message": "Оставьте оба поля «Унаследовано», чтобы использовать основную модель. Выберите провайдера и модель, чтобы закрепить их за агентом.",
+    "description": "Runtime interface message agent_profile.model_hint"
+  },
+  "runtime_agent_profile_model_incomplete": {
+    "message": "Выберите и провайдера, и модель или оставьте оба «Унаследовано».",
+    "description": "Runtime interface message agent_profile.model_incomplete"
+  },
+  "runtime_agent_profile_more_settings": {
+    "message": "Другие настройки",
+    "description": "Runtime interface message agent_profile.more_settings"
+  },
+  "runtime_agent_profile_move_down": {
+    "message": "Опустить {name}",
+    "description": "Runtime interface message agent_profile.move_down"
+  },
+  "runtime_agent_profile_move_up": {
+    "message": "Поднять {name}",
+    "description": "Runtime interface message agent_profile.move_up"
+  },
+  "runtime_agent_profile_new_chats_hint": {
+    "message": "Изменения действуют со следующего нового чата.",
+    "description": "Runtime interface message agent_profile.new_chats_hint"
+  },
+  "runtime_agent_profile_not_in_this_hermes": {
+    "message": "В этой версии Hermes нет этих настроек. Обновите Hermes, чтобы они появились.",
+    "description": "Runtime interface message agent_profile.not_in_this_hermes"
+  },
+  "runtime_agent_profile_note_api_key": {
+    "message": "У этого подключения есть только ключ API, поэтому агента здесь можно посмотреть, но не изменить. Чтобы редактировать его, войдите в аккаунт Hermes в разделе Настройки > Подключения.",
+    "description": "Runtime interface message agent_profile.note_api_key"
+  },
+  "runtime_agent_profile_note_no_plugin": {
+    "message": "У этого подключения есть только ключ API, и Hermes нужен плагин Hermes Browser Extension, чтобы передать настройки агента. Установите плагин на компьютер с Hermes или войдите в аккаунт Hermes в разделе Настройки > Подключения.",
+    "description": "Runtime interface message agent_profile.note_no_plugin"
+  },
+  "runtime_agent_profile_note_not_served": {
+    "message": "Это подключение не запускает этого агента. Подключитесь к шлюзу, где он работает, чтобы изменить профиль.",
+    "description": "Runtime interface message agent_profile.note_not_served"
+  },
+  "runtime_agent_profile_note_plugin_old": {
+    "message": "Плагин Hermes Browser Extension на этом шлюзе слишком старый для редактирования агентов. Обновите плагин на компьютере с Hermes и перезапустите шлюз.",
+    "description": "Runtime interface message agent_profile.note_plugin_old"
+  },
+  "runtime_agent_profile_option_auto": {
+    "message": "Автоматически",
+    "description": "Runtime interface message agent_profile.option_auto"
+  },
+  "runtime_agent_profile_option_default": {
+    "message": "По умолчанию",
+    "description": "Runtime interface message agent_profile.option_default"
+  },
+  "runtime_agent_profile_option_never": {
+    "message": "Никогда",
+    "description": "Runtime interface message agent_profile.option_never"
+  },
+  "runtime_agent_profile_option_none": {
+    "message": "Нет",
+    "description": "Runtime interface message agent_profile.option_none"
+  },
+  "runtime_agent_profile_option_this_computer": {
+    "message": "На компьютере с Hermes",
+    "description": "Runtime interface message agent_profile.option_this_computer"
+  },
+  "runtime_agent_profile_own_route": {
+    "message": "Здесь указан свой адрес или ключ либо настройка, которая тут не показана, поэтому изменить это можно только в Hermes.",
+    "description": "Runtime interface message agent_profile.own_route"
+  },
+  "runtime_agent_profile_partly_saved": {
+    "message": "Сохранено, кроме: {items}. Повторите для них.",
+    "description": "Runtime interface message agent_profile.partly_saved"
+  },
+  "runtime_agent_profile_pick_model": {
+    "message": "Выберите модель",
+    "description": "Runtime interface message agent_profile.pick_model"
+  },
+  "runtime_agent_profile_pick_provider": {
+    "message": "Выберите провайдера",
+    "description": "Runtime interface message agent_profile.pick_provider"
+  },
+  "runtime_agent_profile_plugins_empty": {
+    "message": "Нет добавленных плагинов.",
+    "description": "Runtime interface message agent_profile.plugins_empty"
+  },
+  "runtime_agent_profile_providers_empty": {
+    "message": "Пока нет готовых поставщиков.",
+    "description": "Runtime interface message agent_profile.providers_empty"
+  },
+  "runtime_agent_profile_providers_hint": {
+    "message": "Ключи добавляются в Hermes. Hermes Browser Extension никогда их не видит и не хранит.",
+    "description": "Runtime interface message agent_profile.providers_hint"
+  },
+  "runtime_agent_profile_rename": {
+    "message": "Переименовать профиль",
+    "description": "Runtime interface message agent_profile.rename"
+  },
+  "runtime_agent_profile_rename_invalid": {
+    "message": "Используйте новое имя из букв, цифр, точек, дефисов или подчёркиваний.",
+    "description": "Runtime interface message agent_profile.rename_invalid"
+  },
+  "runtime_agent_profile_renamed": {
+    "message": "Профиль переименован",
+    "description": "Runtime interface message agent_profile.renamed"
+  },
+  "runtime_agent_profile_schedule_done": {
+    "message": "Завершено",
+    "description": "Runtime interface message agent_profile.schedule_done"
+  },
+  "runtime_agent_profile_schedule_incomplete": {
+    "message": "Укажите название, время и задачу.",
+    "description": "Runtime interface message agent_profile.schedule_incomplete"
+  },
+  "runtime_agent_profile_schedule_new": {
+    "message": "Новое расписание",
+    "description": "Runtime interface message agent_profile.schedule_new"
+  },
+  "runtime_agent_profile_schedule_next": {
+    "message": "Следующий запуск: {time}",
+    "description": "Runtime interface message agent_profile.schedule_next"
+  },
+  "runtime_agent_profile_schedule_pause": {
+    "message": "Приостановить",
+    "description": "Runtime interface message agent_profile.schedule_pause"
+  },
+  "runtime_agent_profile_schedule_paused": {
+    "message": "На паузе",
+    "description": "Runtime interface message agent_profile.schedule_paused"
+  },
+  "runtime_agent_profile_schedule_prompt": {
+    "message": "Что должен сделать агент?",
+    "description": "Runtime interface message agent_profile.schedule_prompt"
+  },
+  "runtime_agent_profile_schedule_refused": {
+    "message": "Hermes не принял это расписание. Проверьте время и попробуйте снова.",
+    "description": "Runtime interface message agent_profile.schedule_refused"
+  },
+  "runtime_agent_profile_schedule_remove": {
+    "message": "Удалить {name}",
+    "description": "Runtime interface message agent_profile.schedule_remove"
+  },
+  "runtime_agent_profile_schedule_remove_confirm": {
+    "message": "Нажмите «Удалить» ещё раз, чтобы убрать {name}.",
+    "description": "Runtime interface message agent_profile.schedule_remove_confirm"
+  },
+  "runtime_agent_profile_schedule_resume": {
+    "message": "Возобновить",
+    "description": "Runtime interface message agent_profile.schedule_resume"
+  },
+  "runtime_agent_profile_schedule_run": {
+    "message": "Запустить сейчас",
+    "description": "Runtime interface message agent_profile.schedule_run"
+  },
+  "runtime_agent_profile_schedule_started": {
+    "message": "{name} сейчас выполняется.",
+    "description": "Runtime interface message agent_profile.schedule_started"
+  },
+  "runtime_agent_profile_schedule_when": {
+    "message": "Когда",
+    "description": "Runtime interface message agent_profile.schedule_when"
+  },
+  "runtime_agent_profile_schedule_when_example": {
+    "message": "every 2h или 0 9 * * *",
+    "description": "Runtime interface message agent_profile.schedule_when_example"
+  },
+  "runtime_agent_profile_schedules_empty": {
+    "message": "Расписаний пока нет.",
+    "description": "Runtime interface message agent_profile.schedules_empty"
+  },
+  "runtime_agent_profile_setting_hint_agent_image_input_mode": {
+    "message": "Как изображения попадают к модели.",
+    "description": "Runtime interface message agent_profile.setting_hint.agent.image_input_mode"
+  },
+  "runtime_agent_profile_setting_hint_agent_max_turns": {
+    "message": "Наибольшее число ходов с инструментами до остановки запуска.",
+    "description": "Runtime interface message agent_profile.setting_hint.agent.max_turns"
+  },
+  "runtime_agent_profile_setting_hint_agent_reasoning_effort": {
+    "message": "Как долго модель думает перед ответом.",
+    "description": "Runtime interface message agent_profile.setting_hint.agent.reasoning_effort"
+  },
+  "runtime_agent_profile_setting_hint_agent_service_tier": {
+    "message": "Ответы быстрее, если провайдер это поддерживает. Может стоить дороже.",
+    "description": "Runtime interface message agent_profile.setting_hint.agent.service_tier"
+  },
+  "runtime_agent_profile_setting_hint_approvals_mode": {
+    "message": "Кто решает, если команда может навредить.",
+    "description": "Runtime interface message agent_profile.setting_hint.approvals.mode"
+  },
+  "runtime_agent_profile_setting_hint_browser_allow_private_urls": {
+    "message": "Браузер может открывать страницы в вашей сети.",
+    "description": "Runtime interface message agent_profile.setting_hint.browser.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_hint_browser_auto_local_for_private_urls": {
+    "message": "Частные страницы открываются на компьютере с Hermes, а не в облачном браузере.",
+    "description": "Runtime interface message agent_profile.setting_hint.browser.auto_local_for_private_urls"
+  },
+  "runtime_agent_profile_setting_hint_browser_use_real_profile": {
+    "message": "Работа с вашими входами и файлами cookie.",
+    "description": "Runtime interface message agent_profile.setting_hint.browser.use_real_profile"
+  },
+  "runtime_agent_profile_setting_hint_checkpoints_enabled": {
+    "message": "Сохраняет файлы перед изменениями, чтобы можно было вернуться.",
+    "description": "Runtime interface message agent_profile.setting_hint.checkpoints.enabled"
+  },
+  "runtime_agent_profile_setting_hint_code_execution_mode": {
+    "message": "Насколько строго код остаётся внутри текущего проекта.",
+    "description": "Runtime interface message agent_profile.setting_hint.code_execution.mode"
+  },
+  "runtime_agent_profile_setting_hint_command_allowlist": {
+    "message": "По одной в строке. Они выполняются без вопроса.",
+    "description": "Runtime interface message agent_profile.setting_hint.command_allowlist"
+  },
+  "runtime_agent_profile_setting_hint_compression_enabled": {
+    "message": "Сжимать старый контекст, когда чат становится длинным.",
+    "description": "Runtime interface message agent_profile.setting_hint.compression.enabled"
+  },
+  "runtime_agent_profile_setting_hint_context_engine": {
+    "message": "Удерживает длинные чаты в контексте модели.",
+    "description": "Runtime interface message agent_profile.setting_hint.context.engine"
+  },
+  "runtime_agent_profile_setting_hint_display_personality": {
+    "message": "Стиль новых чатов по умолчанию. Тон можно менять в любом чате.",
+    "description": "Runtime interface message agent_profile.setting_hint.display.personality"
+  },
+  "runtime_agent_profile_setting_hint_display_show_reasoning": {
+    "message": "Как выглядят рассуждения модели, когда она ими делится.",
+    "description": "Runtime interface message agent_profile.setting_hint.display.show_reasoning"
+  },
+  "runtime_agent_profile_setting_hint_memory_memory_enabled": {
+    "message": "Сохранять долговременные воспоминания для будущих чатов.",
+    "description": "Runtime interface message agent_profile.setting_hint.memory.memory_enabled"
+  },
+  "runtime_agent_profile_setting_hint_memory_provider": {
+    "message": "Где хранятся воспоминания.",
+    "description": "Runtime interface message agent_profile.setting_hint.memory.provider"
+  },
+  "runtime_agent_profile_setting_hint_memory_user_profile_enabled": {
+    "message": "Хранить краткий профиль ваших предпочтений.",
+    "description": "Runtime interface message agent_profile.setting_hint.memory.user_profile_enabled"
+  },
+  "runtime_agent_profile_setting_hint_model_context_length": {
+    "message": "Пусто: Hermes сам подберёт размер для модели.",
+    "description": "Runtime interface message agent_profile.setting_hint.model.context_length"
+  },
+  "runtime_agent_profile_setting_hint_sandbox_image": {
+    "message": "Образ, в котором выполняются команды. Пусто: образ из Hermes.",
+    "description": "Runtime interface message agent_profile.setting_hint.sandbox_image"
+  },
+  "runtime_agent_profile_setting_hint_security_allow_private_urls": {
+    "message": "Инструменты могут открывать адреса в вашей сети.",
+    "description": "Runtime interface message agent_profile.setting_hint.security.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_hint_security_redact_secrets": {
+    "message": "Ключи и пароли скрываются в выводе инструментов.",
+    "description": "Runtime interface message agent_profile.setting_hint.security.redact_secrets"
+  },
+  "runtime_agent_profile_setting_hint_stt_enabled": {
+    "message": "Превращать голосовые сообщения в текст.",
+    "description": "Runtime interface message agent_profile.setting_hint.stt.enabled"
+  },
+  "runtime_agent_profile_setting_hint_stt_language": {
+    "message": "Код языка, например ru. Пусто: определяется сам.",
+    "description": "Runtime interface message agent_profile.setting_hint.stt.language"
+  },
+  "runtime_agent_profile_setting_hint_stt_provider": {
+    "message": "Расшифровывает то, что вы говорите.",
+    "description": "Runtime interface message agent_profile.setting_hint.stt.provider"
+  },
+  "runtime_agent_profile_setting_hint_terminal_backend": {
+    "message": "Где выполняются команды терминала.",
+    "description": "Runtime interface message agent_profile.setting_hint.terminal.backend"
+  },
+  "runtime_agent_profile_setting_hint_terminal_cwd": {
+    "message": "Папка по умолчанию для инструментов и терминала этого агента.",
+    "description": "Runtime interface message agent_profile.setting_hint.terminal.cwd"
+  },
+  "runtime_agent_profile_setting_hint_terminal_env_passthrough": {
+    "message": "По одному имени в строке. Только имена, без значений.",
+    "description": "Runtime interface message agent_profile.setting_hint.terminal.env_passthrough"
+  },
+  "runtime_agent_profile_setting_hint_terminal_persistent_shell": {
+    "message": "Папка и переменные сохраняются между командами.",
+    "description": "Runtime interface message agent_profile.setting_hint.terminal.persistent_shell"
+  },
+  "runtime_agent_profile_setting_hint_timezone": {
+    "message": "Например, Europe/Copenhagen. Пусто: время сервера.",
+    "description": "Runtime interface message agent_profile.setting_hint.timezone"
+  },
+  "runtime_agent_profile_setting_hint_tts_provider": {
+    "message": "Превращает ответы в речь.",
+    "description": "Runtime interface message agent_profile.setting_hint.tts.provider"
+  },
+  "runtime_agent_profile_setting_hint_voice_auto_tts": {
+    "message": "Автоматически читать ответы этого агента вслух.",
+    "description": "Runtime interface message agent_profile.setting_hint.voice.auto_tts"
+  },
+  "runtime_agent_profile_setting_hint_voice_instructions": {
+    "message": "Как этот агент должен звучать и говорить.",
+    "description": "Runtime interface message agent_profile.setting_hint.voice.instructions"
+  },
+  "runtime_agent_profile_setting_hint_voice_voice_chat_mode": {
+    "message": "Как устроен голосовой разговор с этим агентом.",
+    "description": "Runtime interface message agent_profile.setting_hint.voice.voice_chat_mode"
+  },
+  "runtime_agent_profile_setting_agent_api_max_retries": {
+    "message": "Повторы при сбое модели",
+    "description": "Runtime interface message agent_profile.setting.agent.api_max_retries"
+  },
+  "runtime_agent_profile_setting_agent_image_input_mode": {
+    "message": "Ваши изображения",
+    "description": "Runtime interface message agent_profile.setting.agent.image_input_mode"
+  },
+  "runtime_agent_profile_setting_agent_max_turns": {
+    "message": "Максимум шагов агента",
+    "description": "Runtime interface message agent_profile.setting.agent.max_turns"
+  },
+  "runtime_agent_profile_setting_agent_reasoning_effort": {
+    "message": "Глубина рассуждений",
+    "description": "Runtime interface message agent_profile.setting.agent.reasoning_effort"
+  },
+  "runtime_agent_profile_setting_agent_service_tier": {
+    "message": "Быстрый режим",
+    "description": "Runtime interface message agent_profile.setting.agent.service_tier"
+  },
+  "runtime_agent_profile_setting_agent_tool_use_enforcement": {
+    "message": "Побуждать модель использовать инструменты",
+    "description": "Runtime interface message agent_profile.setting.agent.tool_use_enforcement"
+  },
+  "runtime_agent_profile_setting_approvals_mcp_reload_confirm": {
+    "message": "Спрашивать перед перезагрузкой серверов MCP",
+    "description": "Runtime interface message agent_profile.setting.approvals.mcp_reload_confirm"
+  },
+  "runtime_agent_profile_setting_approvals_mode": {
+    "message": "Разрешение команд",
+    "description": "Runtime interface message agent_profile.setting.approvals.mode"
+  },
+  "runtime_agent_profile_setting_approvals_timeout": {
+    "message": "Ждать вашего ответа (секунды)",
+    "description": "Runtime interface message agent_profile.setting.approvals.timeout"
+  },
+  "runtime_agent_profile_setting_auxiliary_compression_timeout": {
+    "message": "Лимит времени на сжатие (секунды)",
+    "description": "Runtime interface message agent_profile.setting.auxiliary.compression.timeout"
+  },
+  "runtime_agent_profile_setting_browser_allow_private_urls": {
+    "message": "Открывать страницы частной сети",
+    "description": "Runtime interface message agent_profile.setting.browser.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_browser_auto_local_for_private_urls": {
+    "message": "Локальный браузер для частных страниц",
+    "description": "Runtime interface message agent_profile.setting.browser.auto_local_for_private_urls"
+  },
+  "runtime_agent_profile_setting_browser_use_real_profile": {
+    "message": "Использовать мой профиль браузера",
+    "description": "Runtime interface message agent_profile.setting.browser.use_real_profile"
+  },
+  "runtime_agent_profile_setting_checkpoints_enabled": {
+    "message": "Снимки файлов",
+    "description": "Runtime interface message agent_profile.setting.checkpoints.enabled"
+  },
+  "runtime_agent_profile_setting_checkpoints_max_snapshots": {
+    "message": "Сколько снимков хранить",
+    "description": "Runtime interface message agent_profile.setting.checkpoints.max_snapshots"
+  },
+  "runtime_agent_profile_setting_code_execution_mode": {
+    "message": "Режим выполнения кода",
+    "description": "Runtime interface message agent_profile.setting.code_execution.mode"
+  },
+  "runtime_agent_profile_setting_command_allowlist": {
+    "message": "Всегда разрешённые команды",
+    "description": "Runtime interface message agent_profile.setting.command_allowlist"
+  },
+  "runtime_agent_profile_setting_compression_codex_gpt55_autoraise": {
+    "message": "Сжимать позже при входе через ChatGPT",
+    "description": "Runtime interface message agent_profile.setting.compression.codex_gpt55_autoraise"
+  },
+  "runtime_agent_profile_setting_compression_enabled": {
+    "message": "Автосжатие",
+    "description": "Runtime interface message agent_profile.setting.compression.enabled"
+  },
+  "runtime_agent_profile_setting_compression_protect_last_n": {
+    "message": "Последние сообщения без изменений",
+    "description": "Runtime interface message agent_profile.setting.compression.protect_last_n"
+  },
+  "runtime_agent_profile_setting_compression_target_ratio": {
+    "message": "Сколько оставлять (от 0 до 1)",
+    "description": "Runtime interface message agent_profile.setting.compression.target_ratio"
+  },
+  "runtime_agent_profile_setting_compression_threshold": {
+    "message": "Сжимать при заполнении (от 0 до 1)",
+    "description": "Runtime interface message agent_profile.setting.compression.threshold"
+  },
+  "runtime_agent_profile_setting_context_engine": {
+    "message": "Движок контекста",
+    "description": "Runtime interface message agent_profile.setting.context.engine"
+  },
+  "runtime_agent_profile_setting_delegation_child_timeout_seconds": {
+    "message": "Предел времени субагента (секунды)",
+    "description": "Runtime interface message agent_profile.setting.delegation.child_timeout_seconds"
+  },
+  "runtime_agent_profile_setting_delegation_max_concurrent_children": {
+    "message": "Субагентов одновременно",
+    "description": "Runtime interface message agent_profile.setting.delegation.max_concurrent_children"
+  },
+  "runtime_agent_profile_setting_delegation_max_iterations": {
+    "message": "Максимум шагов на субагента",
+    "description": "Runtime interface message agent_profile.setting.delegation.max_iterations"
+  },
+  "runtime_agent_profile_setting_delegation_model": {
+    "message": "Модель субагентов",
+    "description": "Runtime interface message agent_profile.setting.delegation.model"
+  },
+  "runtime_agent_profile_setting_delegation_provider": {
+    "message": "Поставщик субагентов",
+    "description": "Runtime interface message agent_profile.setting.delegation.provider"
+  },
+  "runtime_agent_profile_setting_delegation_reasoning_effort": {
+    "message": "Глубина рассуждений субагентов",
+    "description": "Runtime interface message agent_profile.setting.delegation.reasoning_effort"
+  },
+  "runtime_agent_profile_setting_display_personality": {
+    "message": "Личность",
+    "description": "Runtime interface message agent_profile.setting.display.personality"
+  },
+  "runtime_agent_profile_setting_display_show_reasoning": {
+    "message": "Показывать рассуждения",
+    "description": "Runtime interface message agent_profile.setting.display.show_reasoning"
+  },
+  "runtime_agent_profile_setting_fallback_providers": {
+    "message": "Запасные модели",
+    "description": "Runtime interface message agent_profile.setting.fallback_providers"
+  },
+  "runtime_agent_profile_setting_file_read_max_chars": {
+    "message": "Наибольшее чтение файла (символы)",
+    "description": "Runtime interface message agent_profile.setting.file_read_max_chars"
+  },
+  "runtime_agent_profile_setting_helper_effort": {
+    "message": "Глубина рассуждений",
+    "description": "Runtime interface message agent_profile.setting.helper_effort"
+  },
+  "runtime_agent_profile_setting_helper_model": {
+    "message": "Модель",
+    "description": "Runtime interface message agent_profile.setting.helper_model"
+  },
+  "runtime_agent_profile_setting_helper_provider": {
+    "message": "Поставщик",
+    "description": "Runtime interface message agent_profile.setting.helper_provider"
+  },
+  "runtime_agent_profile_setting_live_instructions": {
+    "message": "Указания для живого голоса",
+    "description": "Runtime interface message agent_profile.setting.live_instructions"
+  },
+  "runtime_agent_profile_setting_live_model": {
+    "message": "Модель живого голоса",
+    "description": "Runtime interface message agent_profile.setting.live_model"
+  },
+  "runtime_agent_profile_setting_live_voice": {
+    "message": "Живой голос",
+    "description": "Runtime interface message agent_profile.setting.live_voice"
+  },
+  "runtime_agent_profile_setting_memory_memory_char_limit": {
+    "message": "Размер памяти (символы)",
+    "description": "Runtime interface message agent_profile.setting.memory.memory_char_limit"
+  },
+  "runtime_agent_profile_setting_memory_memory_enabled": {
+    "message": "Постоянная память",
+    "description": "Runtime interface message agent_profile.setting.memory.memory_enabled"
+  },
+  "runtime_agent_profile_setting_memory_provider": {
+    "message": "Провайдер памяти",
+    "description": "Runtime interface message agent_profile.setting.memory.provider"
+  },
+  "runtime_agent_profile_setting_memory_user_char_limit": {
+    "message": "Размер профиля пользователя (символы)",
+    "description": "Runtime interface message agent_profile.setting.memory.user_char_limit"
+  },
+  "runtime_agent_profile_setting_memory_user_profile_enabled": {
+    "message": "Профиль пользователя",
+    "description": "Runtime interface message agent_profile.setting.memory.user_profile_enabled"
+  },
+  "runtime_agent_profile_setting_moa_default_preset": {
+    "message": "Набор по умолчанию",
+    "description": "Runtime interface message agent_profile.setting.moa.default_preset"
+  },
+  "runtime_agent_profile_setting_moa_presets": {
+    "message": "Наборы моделей",
+    "description": "Runtime interface message agent_profile.setting.moa.presets"
+  },
+  "runtime_agent_profile_setting_model_context_length": {
+    "message": "Окно контекста (токены)",
+    "description": "Runtime interface message agent_profile.setting.model.context_length"
+  },
+  "runtime_agent_profile_setting_sandbox_image": {
+    "message": "Образ песочницы",
+    "description": "Runtime interface message agent_profile.setting.sandbox_image"
+  },
+  "runtime_agent_profile_setting_security_allow_private_urls": {
+    "message": "Разрешить адреса частной сети",
+    "description": "Runtime interface message agent_profile.setting.security.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_security_redact_secrets": {
+    "message": "Скрывать секреты",
+    "description": "Runtime interface message agent_profile.setting.security.redact_secrets"
+  },
+  "runtime_agent_profile_setting_stt_language": {
+    "message": "Язык речи",
+    "description": "Runtime interface message agent_profile.setting.stt.language"
+  },
+  "runtime_agent_profile_setting_stt_model": {
+    "message": "Модель распознавания речи",
+    "description": "Runtime interface message agent_profile.setting.stt_model"
+  },
+  "runtime_agent_profile_setting_stt_echo_transcripts": {
+    "message": "Присылать обратно распознанное",
+    "description": "Runtime interface message agent_profile.setting.stt.echo_transcripts"
+  },
+  "runtime_agent_profile_setting_stt_elevenlabs_diarize": {
+    "message": "Различать говорящих",
+    "description": "Runtime interface message agent_profile.setting.stt.elevenlabs.diarize"
+  },
+  "runtime_agent_profile_setting_stt_elevenlabs_tag_audio_events": {
+    "message": "Отмечать звуки, например смех",
+    "description": "Runtime interface message agent_profile.setting.stt.elevenlabs.tag_audio_events"
+  },
+  "runtime_agent_profile_setting_stt_enabled": {
+    "message": "Речь в текст",
+    "description": "Runtime interface message agent_profile.setting.stt.enabled"
+  },
+  "runtime_agent_profile_setting_stt_gemini_mode": {
+    "message": "Как записывается речь",
+    "description": "Runtime interface message agent_profile.setting.stt.gemini.mode"
+  },
+  "runtime_agent_profile_setting_stt_openai_streaming_model": {
+    "message": "Модель живой расшифровки",
+    "description": "Runtime interface message agent_profile.setting.stt.openai.streaming_model"
+  },
+  "runtime_agent_profile_setting_stt_provider": {
+    "message": "Провайдер распознавания речи",
+    "description": "Runtime interface message agent_profile.setting.stt.provider"
+  },
+  "runtime_agent_profile_setting_stt_streaming": {
+    "message": "Показывать слова, пока вы говорите",
+    "description": "Runtime interface message agent_profile.setting.stt.streaming"
+  },
+  "runtime_agent_profile_setting_terminal_backend": {
+    "message": "Среда выполнения",
+    "description": "Runtime interface message agent_profile.setting.terminal.backend"
+  },
+  "runtime_agent_profile_setting_terminal_cwd": {
+    "message": "Рабочая папка",
+    "description": "Runtime interface message agent_profile.setting.terminal.cwd"
+  },
+  "runtime_agent_profile_setting_terminal_env_passthrough": {
+    "message": "Переменные, видимые песочнице",
+    "description": "Runtime interface message agent_profile.setting.terminal.env_passthrough"
+  },
+  "runtime_agent_profile_setting_terminal_persistent_shell": {
+    "message": "Не закрывать оболочку",
+    "description": "Runtime interface message agent_profile.setting.terminal.persistent_shell"
+  },
+  "runtime_agent_profile_setting_terminal_timeout": {
+    "message": "Предел времени команды (секунды)",
+    "description": "Runtime interface message agent_profile.setting.terminal.timeout"
+  },
+  "runtime_agent_profile_setting_timezone": {
+    "message": "Часовой пояс",
+    "description": "Runtime interface message agent_profile.setting.timezone"
+  },
+  "runtime_agent_profile_setting_tool_output_max_bytes": {
+    "message": "Предел вывода инструментов (байты)",
+    "description": "Runtime interface message agent_profile.setting.tool_output.max_bytes"
+  },
+  "runtime_agent_profile_setting_tool_output_max_line_length": {
+    "message": "Самая длинная строка из файла (символы)",
+    "description": "Runtime interface message agent_profile.setting.tool_output.max_line_length"
+  },
+  "runtime_agent_profile_setting_tool_output_max_lines": {
+    "message": "Предел вывода инструментов (строки)",
+    "description": "Runtime interface message agent_profile.setting.tool_output.max_lines"
+  },
+  "runtime_agent_profile_setting_tts_model": {
+    "message": "Модель синтеза речи",
+    "description": "Runtime interface message agent_profile.setting.tts_model"
+  },
+  "runtime_agent_profile_setting_tts_voice": {
+    "message": "Голос",
+    "description": "Runtime interface message agent_profile.setting.tts_voice"
+  },
+  "runtime_agent_profile_setting_tts_neutts_device": {
+    "message": "Где работает голос",
+    "description": "Runtime interface message agent_profile.setting.tts.neutts.device"
+  },
+  "runtime_agent_profile_setting_tts_provider": {
+    "message": "Провайдер синтеза речи",
+    "description": "Runtime interface message agent_profile.setting.tts.provider"
+  },
+  "runtime_agent_profile_setting_tts_xai_auto_speech_tags": {
+    "message": "Сделать голос выразительнее",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.auto_speech_tags"
+  },
+  "runtime_agent_profile_setting_tts_xai_bit_rate": {
+    "message": "Битрейт (бит в секунду)",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.bit_rate"
+  },
+  "runtime_agent_profile_setting_tts_xai_language": {
+    "message": "Язык голоса",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.language"
+  },
+  "runtime_agent_profile_setting_tts_xai_optimize_streaming_latency": {
+    "message": "Начинать говорить раньше (0 до 2)",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.optimize_streaming_latency"
+  },
+  "runtime_agent_profile_setting_tts_xai_sample_rate": {
+    "message": "Частота дискретизации (Гц)",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.sample_rate"
+  },
+  "runtime_agent_profile_setting_tts_xai_speed": {
+    "message": "Скорость речи (до 1,5)",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.speed"
+  },
+  "runtime_agent_profile_setting_updates_non_interactive_local_changes": {
+    "message": "Ваши изменения кода при обновлении Hermes",
+    "description": "Runtime interface message agent_profile.setting.updates.non_interactive_local_changes"
+  },
+  "runtime_agent_profile_setting_voice_auto_tts": {
+    "message": "Озвучивать ответы",
+    "description": "Runtime interface message agent_profile.setting.voice.auto_tts"
+  },
+  "runtime_agent_profile_setting_voice_concise_responses": {
+    "message": "Короткие голосовые ответы",
+    "description": "Runtime interface message agent_profile.setting.voice.concise_responses"
+  },
+  "runtime_agent_profile_setting_voice_gemini_live_google_search": {
+    "message": "Поиск Google во время звонков",
+    "description": "Runtime interface message agent_profile.setting.voice.gemini_live.google_search"
+  },
+  "runtime_agent_profile_setting_voice_gemini_live_turn_detection": {
+    "message": "Когда голос отвечает",
+    "description": "Runtime interface message agent_profile.setting.voice.gemini_live.turn_detection"
+  },
+  "runtime_agent_profile_setting_voice_greeting": {
+    "message": "Здороваться в начале звонка",
+    "description": "Runtime interface message agent_profile.setting.voice.greeting"
+  },
+  "runtime_agent_profile_setting_voice_instructions": {
+    "message": "Указания для голоса",
+    "description": "Runtime interface message agent_profile.setting.voice.instructions"
+  },
+  "runtime_agent_profile_setting_voice_max_recording_seconds": {
+    "message": "Самая длинная запись (секунды)",
+    "description": "Runtime interface message agent_profile.setting.voice.max_recording_seconds"
+  },
+  "runtime_agent_profile_setting_voice_voice_chat_mode": {
+    "message": "Голосовой разговор",
+    "description": "Runtime interface message agent_profile.setting.voice.voice_chat_mode"
+  },
+  "runtime_agent_profile_settings_loading": {
+    "message": "Чтение настроек этого агента из Hermes…",
+    "description": "Runtime interface message agent_profile.settings_loading"
+  },
+  "runtime_agent_profile_settings_unavailable": {
+    "message": "Это подключение Hermes не передало настройки этого агента.",
+    "description": "Runtime interface message agent_profile.settings_unavailable"
+  },
+  "runtime_agent_profile_skills_none": {
+    "message": "У этого агента нет установленных навыков.",
+    "description": "Runtime interface message agent_profile.skills_none"
+  },
+  "runtime_agent_profile_soul_hint": {
+    "message": "Основная личность и инструкции, с которых этот агент начинает каждый чат.",
+    "description": "Runtime interface message agent_profile.soul_hint"
+  },
+  "runtime_agent_profile_speed_auto": {
+    "message": "Начало каждого ответа",
+    "description": "Runtime interface message agent_profile.speed_auto"
+  },
+  "runtime_agent_profile_speed_cold": {
+    "message": "Только первый ответ",
+    "description": "Runtime interface message agent_profile.speed_cold"
+  },
+  "runtime_agent_profile_tab_instructions": {
+    "message": "Инструкции",
+    "description": "Runtime interface message agent_profile.tab_instructions"
+  },
+  "runtime_agent_profile_tab_profile": {
+    "message": "Профиль",
+    "description": "Runtime interface message agent_profile.tab_profile"
+  },
+  "runtime_agent_profile_transcript_smart": {
+    "message": "Очищенный текст",
+    "description": "Runtime interface message agent_profile.transcript_smart"
+  },
+  "runtime_agent_profile_transcript_verbatim": {
+    "message": "Слово в слово",
+    "description": "Runtime interface message agent_profile.transcript_verbatim"
+  },
+  "runtime_agent_profile_turn_balanced": {
+    "message": "После обычной паузы",
+    "description": "Runtime interface message agent_profile.turn_balanced"
+  },
+  "runtime_agent_profile_turn_patient": {
+    "message": "После долгой паузы",
+    "description": "Runtime interface message agent_profile.turn_patient"
+  },
+  "runtime_agent_profile_turn_snappy": {
+    "message": "Сразу",
+    "description": "Runtime interface message agent_profile.turn_snappy"
+  },
+  "runtime_agent_profile_voice_chained": {
+    "message": "Слушает, думает, затем говорит",
+    "description": "Runtime interface message agent_profile.voice_chained"
+  },
+  "runtime_agent_profile_working": {
+    "message": "Выполняется…",
+    "description": "Runtime interface message agent_profile.working"
+  },
   "runtime_agent_theme_applied": {
-    "message": "Theme created, validated, and applied",
+    "message": "Тема создана, проверена и применена",
     "description": "Runtime interface message agent_theme.applied"
   },
   "runtime_agent_theme_ask_hermes": {
-    "message": "Ask Hermes",
+    "message": "Спросите Hermes",
     "description": "Runtime interface message agent_theme.ask_hermes"
   },
   "runtime_agent_theme_connect_first": {
-    "message": "Connect to Hermes before creating a theme",
+    "message": "Подключитесь к Hermes, прежде чем создавать тему",
     "description": "Runtime interface message agent_theme.connect_first"
   },
   "runtime_agent_theme_create_with_hermes": {
-    "message": "Create with Hermes",
+    "message": "Создать с Hermes",
     "description": "Runtime interface message agent_theme.create_with_hermes"
   },
   "runtime_agent_theme_create_your_own": {
-    "message": "Create your own",
+    "message": "Создать свою",
     "description": "Runtime interface message agent_theme.create_your_own"
   },
   "runtime_agent_theme_describe": {
-    "message": "Describe your theme",
+    "message": "Опишите свою тему",
     "description": "Runtime interface message agent_theme.describe"
   },
   "runtime_agent_theme_description": {
-    "message": "Hermes generates and applies a validated theme using the same appearance contract as the built-in themes.",
+    "message": "Hermes создаёт и применяет проверенную тему по тем же правилам оформления, что и встроенные темы.",
     "description": "Runtime interface message agent_theme.description"
   },
   "runtime_agent_theme_designing": {
-    "message": "Hermes is designing and validating your theme…",
+    "message": "Hermes создаёт и проверяет вашу тему…",
     "description": "Runtime interface message agent_theme.designing"
   },
   "runtime_agent_theme_failed": {
-    "message": "Hermes could not create a valid theme",
+    "message": "Hermes не смог создать подходящую тему",
     "description": "Runtime interface message agent_theme.failed"
   },
   "runtime_agent_theme_invalid_description": {
-    "message": "Describe the theme you want Hermes to create",
+    "message": "Опишите тему, которую должен создать Hermes",
     "description": "Runtime interface message agent_theme.invalid_description"
   },
   "runtime_agent_theme_placeholder": {
-    "message": "Matrix terminal, Spider-Man, retro Windows…",
+    "message": "Терминал из «Матрицы», Человек-паук, ретро-Windows…",
     "description": "Runtime interface message agent_theme.placeholder"
   },
   "runtime_agent_theme_safe_semantic_tokens": {
-    "message": "Safe semantic tokens",
+    "message": "Безопасные семантические токены",
     "description": "Runtime interface message agent_theme.safe_semantic_tokens"
   },
   "runtime_agent_scan": {
-    "message": "↻ Сканировать агентов",
+    "message": "Сканировать агентов",
     "description": "Runtime interface message agent.scan"
   },
   "runtime_appearance_change_not_saved": {
@@ -528,7 +1908,7 @@
     "description": "Runtime interface message appearance.text_zoom"
   },
   "runtime_appearance_theme_font_overlay": {
-    "message": "This theme is using its own font. Your saved font comes back when you leave it.",
+    "message": "У этой темы свой шрифт. Ваш сохранённый шрифт вернётся, когда вы её смените.",
     "description": "Runtime interface message appearance.theme_font_overlay"
   },
   "runtime_assist_options_heading": {
@@ -559,89 +1939,313 @@
     "message": "{site} уже в списке",
     "description": "Runtime interface message assist.sites.listed"
   },
-  "runtime_attachments_attachment_too_large": {
-    "message": "Можно прикреплять файлы размером до 25 МиБ.",
-    "description": "Runtime interface message attachments.attachment_too_large"
+  "runtime_attach_menu_comment_hint": {
+    "message": "Закрепите заметки или выберите элементы",
+    "description": "Runtime interface message attach_menu.comment_hint"
   },
-  "runtime_attachments_download_to_open": {
-    "message": "Скачайте этот файл, чтобы открыть его в совместимом приложении.",
-    "description": "Runtime interface message attachments.download_to_open"
+  "runtime_attach_tools_chat_only_hint": {
+    "message": "Hermes не будет читать ваши вкладки и эту страницу",
+    "description": "Runtime interface message attach_tools.chat_only_hint"
+  },
+  "runtime_attach_tools_chat_only_on": {
+    "message": "Режим «Только чат» включён",
+    "description": "Runtime interface message attach_tools.chat_only_on"
+  },
+  "runtime_attach_tools_commands": {
+    "message": "Команды",
+    "description": "Runtime interface message attach_tools.commands"
+  },
+  "runtime_attach_tools_heading": {
+    "message": "Инструменты",
+    "description": "Runtime interface message attach_tools.heading"
+  },
+  "runtime_attach_tools_hermes_control": {
+    "message": "Hermes Control",
+    "description": "Runtime interface message attach_tools.hermes_control"
+  },
+  "runtime_attach_tools_new_thread": {
+    "message": "Новый тред",
+    "description": "Runtime interface message attach_tools.new_thread"
+  },
+  "runtime_attach_tools_threads": {
+    "message": "Треды",
+    "description": "Runtime interface message attach_tools.threads"
+  },
+  "runtime_attachments_attachment_too_large": {
+    "message": "Можно прикреплять файлы размером до {max}.",
+    "description": "Runtime interface message attachments.attachment_too_large"
   },
   "runtime_attachments_file_unavailable": {
     "message": "Исходный файл недоступен. Прикрепите его заново.",
     "description": "Runtime interface message attachments.file_unavailable"
   },
-  "runtime_attachments_paste_excerpt_notice": {
-    "message": "Only the first {head} and last {tail} characters of this {total}-character paste are sent to Hermes. The {omitted} characters in the middle stay on this device and are never uploaded.",
-    "description": "Runtime interface message attachments.paste_excerpt_notice"
+  "runtime_attachments_kept": {
+    "message": "Осталось от прошлого сообщения: {count}. Они уйдут со следующим.",
+    "description": "Runtime interface message attachments.kept"
   },
-  "runtime_attachments_preview_limited": {
-    "message": "Предпросмотр ограничен. Скачайте полный файл.",
-    "description": "Runtime interface message attachments.preview_limited"
+  "runtime_attachments_limit_count_images": {
+    "message": "Hermes принимает до {max} изображений в одном сообщении.",
+    "description": "Runtime interface message attachments.limit.count_images"
+  },
+  "runtime_attachments_limit_count_items": {
+    "message": "Групповые чаты принимают в одном сообщении изображения и файлы, всего до {max}.",
+    "description": "Runtime interface message attachments.limit.count_items"
+  },
+  "runtime_attachments_limit_list": {
+    "message": "Список вложений слишком длинный для одного сообщения.",
+    "description": "Runtime interface message attachments.limit.list"
+  },
+  "runtime_attachments_limit_refused": {
+    "message": "Hermes отклонил это: {reason}",
+    "description": "Runtime interface message attachments.limit.refused"
+  },
+  "runtime_attachments_limit_route_file": {
+    "message": "Это соединение принимает изображения, но не файлы. Чтобы отправлять файлы, используйте подключение к панели.",
+    "description": "Runtime interface message attachments.limit.route_file"
+  },
+  "runtime_attachments_limit_route_group": {
+    "message": "Этот групповой чат принимает изображения, но не файлы.",
+    "description": "Runtime interface message attachments.limit.route_group"
+  },
+  "runtime_attachments_limit_route_note": {
+    "message": "Групповые чаты принимают только изображения и файлы.",
+    "description": "Runtime interface message attachments.limit.route_note"
+  },
+  "runtime_attachments_limit_size_file": {
+    "message": "Размер этого файла: {size}. Hermes принимает файлы до {max}.",
+    "description": "Runtime interface message attachments.limit.size_file"
+  },
+  "runtime_attachments_limit_size_image": {
+    "message": "Размер этого изображения: {size}. Hermes принимает изображения до {max}.",
+    "description": "Runtime interface message attachments.limit.size_image"
+  },
+  "runtime_attachments_limit_summary": {
+    "message": "Отправляется {going} из {total}. В поле чата остаётся: {held}.",
+    "description": "Runtime interface message attachments.limit.summary"
+  },
+  "runtime_attachments_limit_total": {
+    "message": "Вместе слишком много. Hermes принимает до {max} в одном сообщении.",
+    "description": "Runtime interface message attachments.limit.total"
+  },
+  "runtime_attachments_limit_type": {
+    "message": "Hermes принимает изображения PNG, JPEG, GIF и WebP.",
+    "description": "Runtime interface message attachments.limit.type"
+  },
+  "runtime_attachments_more": {
+    "message": "ещё {count}",
+    "description": "Runtime interface message attachments.more"
+  },
+  "runtime_attachments_paste_excerpt_notice": {
+    "message": "В Hermes отправляются только первые {head} и последние {tail} символов этой вставки из {total} символов. Средние {omitted} символов остаются на этом устройстве и никогда не загружаются.",
+    "description": "Runtime interface message attachments.paste_excerpt_notice"
   },
   "runtime_attachments_upload_unavailable": {
     "message": "Загрузка полного файла не подтверждена. Проверьте соединение или используйте WebSocket-подключение панели и повторите попытку.",
     "description": "Runtime interface message attachments.upload_unavailable"
   },
-  "runtime_bot_mode_active_now": {
-    "message": "Active now",
-    "description": "Runtime interface message bot_mode.active_now"
+  "runtime_backdrop_art_item": {
+    "message": "Иллюстрация {n}",
+    "description": "Runtime interface message backdrop.art_item"
   },
-  "runtime_bot_mode_advanced": {
-    "message": "Дополнительно",
-    "description": "Runtime interface message bot_mode.advanced"
+  "runtime_backdrop_detail": {
+    "message": "Иллюстрация за панелью, поверх неё — пиксельный дизеринг в цветах вашей темы.",
+    "description": "Runtime interface message backdrop.detail"
   },
-  "runtime_bot_mode_advanced_sections": {
-    "message": "Дополнительные разделы",
-    "description": "Runtime interface message bot_mode.advanced_sections"
+  "runtime_backdrop_dither": {
+    "message": "Слой дизеринга",
+    "description": "Runtime interface message backdrop.dither"
   },
-  "runtime_bot_mode_agents": {
-    "message": "Агенты",
-    "description": "Runtime interface message bot_mode.agents"
+  "runtime_backdrop_dither_hint": {
+    "message": "Пиксельный узор поверх изображения в цветах вашей темы.",
+    "description": "Runtime interface message backdrop.dither_hint"
   },
-  "runtime_bot_mode_animate_avatars": {
-    "message": "Анимировать аватары",
-    "description": "Runtime interface message bot_mode.animate_avatars"
+  "runtime_backdrop_enabled_off": {
+    "message": "Без фона",
+    "description": "Runtime interface message backdrop.enabled_off"
+  },
+  "runtime_backdrop_enabled_off_hint": {
+    "message": "Простая панель в цветах вашей темы.",
+    "description": "Runtime interface message backdrop.enabled_off_hint"
+  },
+  "runtime_backdrop_enabled_on": {
+    "message": "Фоны включены",
+    "description": "Runtime interface message backdrop.enabled_on"
+  },
+  "runtime_backdrop_enabled_on_hint": {
+    "message": "Изображение и дизеринг за чатом.",
+    "description": "Runtime interface message backdrop.enabled_on_hint"
+  },
+  "runtime_backdrop_image": {
+    "message": "Фоновое изображение",
+    "description": "Runtime interface message backdrop.image"
+  },
+  "runtime_backdrop_image_hint": {
+    "message": "Показывать иллюстрацию за чатом.",
+    "description": "Runtime interface message backdrop.image_hint"
+  },
+  "runtime_backdrop_motion": {
+    "message": "Движение",
+    "description": "Runtime interface message backdrop.motion"
+  },
+  "runtime_backdrop_motion_hint": {
+    "message": "Анимировать дизеринг или оставить один неподвижный кадр. Пауза, пока панель скрыта.",
+    "description": "Runtime interface message backdrop.motion_hint"
+  },
+  "runtime_backdrop_preview": {
+    "message": "Живой предпросмотр",
+    "description": "Runtime interface message backdrop.preview"
+  },
+  "runtime_backdrop_reduced_motion": {
+    "message": "Система просит меньше анимации, поэтому дизеринг неподвижен.",
+    "description": "Runtime interface message backdrop.reduced_motion"
+  },
+  "runtime_backdrop_remove_upload": {
+    "message": "Удалить ваше изображение",
+    "description": "Runtime interface message backdrop.remove_upload"
+  },
+  "runtime_backdrop_shuffle": {
+    "message": "Случайно",
+    "description": "Runtime interface message backdrop.shuffle"
+  },
+  "runtime_backdrop_shuffle_hint": {
+    "message": "Новая картинка при каждом открытии панели.",
+    "description": "Runtime interface message backdrop.shuffle_hint"
+  },
+  "runtime_backdrop_still": {
+    "message": "Неподвижно",
+    "description": "Runtime interface message backdrop.still"
+  },
+  "runtime_backdrop_style": {
+    "message": "Стиль дизеринга",
+    "description": "Runtime interface message backdrop.style"
+  },
+  "runtime_backdrop_style_aurora": {
+    "message": "Сияние",
+    "description": "Runtime interface message backdrop.style_aurora"
+  },
+  "runtime_backdrop_style_aurora_hint": {
+    "message": "Плывущие ленты света.",
+    "description": "Runtime interface message backdrop.style_aurora_hint"
+  },
+  "runtime_backdrop_style_bayer": {
+    "message": "Bayer",
+    "description": "Runtime interface message backdrop.style_bayer"
+  },
+  "runtime_backdrop_style_bayer_hint": {
+    "message": "Упорядоченная сетка, проявляющаяся мягкими волнами.",
+    "description": "Runtime interface message backdrop.style_bayer_hint"
+  },
+  "runtime_backdrop_style_grain": {
+    "message": "Зерно",
+    "description": "Runtime interface message backdrop.style_grain"
+  },
+  "runtime_backdrop_style_grain_hint": {
+    "message": "Мелкое мерцающее плёночное зерно.",
+    "description": "Runtime interface message backdrop.style_grain_hint"
+  },
+  "runtime_backdrop_style_halftone": {
+    "message": "Полутон",
+    "description": "Runtime interface message backdrop.style_halftone"
+  },
+  "runtime_backdrop_style_halftone_hint": {
+    "message": "Растровые точки, которые растут и уменьшаются.",
+    "description": "Runtime interface message backdrop.style_halftone_hint"
+  },
+  "runtime_backdrop_style_rain": {
+    "message": "Дождь",
+    "description": "Runtime interface message backdrop.style_rain"
+  },
+  "runtime_backdrop_style_rain_hint": {
+    "message": "Пиксельные капли, падающие столбцами.",
+    "description": "Runtime interface message backdrop.style_rain_hint"
+  },
+  "runtime_backdrop_style_ripple": {
+    "message": "Круги",
+    "description": "Runtime interface message backdrop.style_ripple"
+  },
+  "runtime_backdrop_style_ripple_hint": {
+    "message": "Кольца, расходящиеся из угла.",
+    "description": "Runtime interface message backdrop.style_ripple_hint"
+  },
+  "runtime_backdrop_style_scanline": {
+    "message": "Строки развёртки",
+    "description": "Runtime interface message backdrop.style_scanline"
+  },
+  "runtime_backdrop_style_scanline_hint": {
+    "message": "Тонкие линии с медленной волной.",
+    "description": "Runtime interface message backdrop.style_scanline_hint"
+  },
+  "runtime_backdrop_style_stars": {
+    "message": "Звёзды",
+    "description": "Runtime interface message backdrop.style_stars"
+  },
+  "runtime_backdrop_style_stars_hint": {
+    "message": "Спокойное поле мерцающих пикселей.",
+    "description": "Runtime interface message backdrop.style_stars_hint"
+  },
+  "runtime_backdrop_title": {
+    "message": "Фон",
+    "description": "Runtime interface message backdrop.title"
+  },
+  "runtime_backdrop_upload": {
+    "message": "Загрузить",
+    "description": "Runtime interface message backdrop.upload"
+  },
+  "runtime_backdrop_upload_failed": {
+    "message": "Не удалось сохранить это изображение.",
+    "description": "Runtime interface message backdrop.upload_failed"
+  },
+  "runtime_backdrop_upload_hint": {
+    "message": "PNG, JPG, WebP или GIF до 8 МБ. Остаётся на этом устройстве.",
+    "description": "Runtime interface message backdrop.upload_hint"
+  },
+  "runtime_backdrop_upload_removed": {
+    "message": "Ваше изображение удалено.",
+    "description": "Runtime interface message backdrop.upload_removed"
+  },
+  "runtime_backdrop_upload_saved": {
+    "message": "Ваше изображение теперь фон.",
+    "description": "Runtime interface message backdrop.upload_saved"
+  },
+  "runtime_backdrop_upload_size_error": {
+    "message": "Это изображение больше 8 МБ.",
+    "description": "Runtime interface message backdrop.upload_size_error"
+  },
+  "runtime_backdrop_upload_type_error": {
+    "message": "Выберите изображение PNG, JPG, WebP или GIF.",
+    "description": "Runtime interface message backdrop.upload_type_error"
+  },
+  "runtime_backdrop_yours": {
+    "message": "Ваше изображение",
+    "description": "Runtime interface message backdrop.yours"
   },
   "runtime_bot_mode_avatar_preview": {
-    "message": "Avatar preview",
+    "message": "Предпросмотр аватара",
     "description": "Runtime interface message bot_mode.avatar_preview"
   },
   "runtime_bot_mode_blobatar_title": {
-    "message": "Official blobatar face",
+    "message": "Официальное лицо блобатара",
     "description": "Runtime interface message bot_mode.blobatar_title"
   },
-  "runtime_bot_mode_caps_gate_hint": {
-    "message": "Сначала назовите бота. Возможности сохраняются вместе с ботом.",
-    "description": "Runtime interface message bot_mode.caps_gate_hint"
-  },
   "runtime_bot_mode_chat_empty": {
-    "message": "Say something to get started.",
+    "message": "Напишите что-нибудь, чтобы начать.",
     "description": "Runtime interface message bot_mode.chat_empty"
   },
+  "runtime_bot_mode_choose_image": {
+    "message": "Выбрать изображение…",
+    "description": "Runtime interface message bot_mode.choose_image"
+  },
   "runtime_bot_mode_clear_avatar": {
-    "message": "Clear avatar",
+    "message": "Убрать аватар",
     "description": "Runtime interface message bot_mode.clear_avatar"
   },
   "runtime_bot_mode_clone_from_profile": {
     "message": "Клонировать из профиля",
     "description": "Runtime interface message bot_mode.clone_from_profile"
   },
-  "runtime_bot_mode_clone_hint": {
-    "message": "Оставьте оба на «унаследовано», чтобы использовать клонированный профиль. Выберите провайдера и модель, чтобы закрепить этого бота.",
-    "description": "Runtime interface message bot_mode.clone_hint"
-  },
-  "runtime_bot_mode_close": {
-    "message": "Закрыть режим бота",
-    "description": "Runtime interface message bot_mode.close"
-  },
   "runtime_bot_mode_color_picker_label": {
     "message": "Цвет фигуры",
     "description": "Runtime interface message bot_mode.color_picker_label"
-  },
-  "runtime_bot_mode_connected_instance": {
-    "message": "Текущий подключённый экземпляр Hermes",
-    "description": "Runtime interface message bot_mode.connected_instance"
   },
   "runtime_bot_mode_create_empty": {
     "message": "Создать пустого (пропустить встроенные навыки)",
@@ -652,7 +2256,7 @@
     "description": "Runtime interface message bot_mode.create_empty_hint"
   },
   "runtime_bot_mode_cron_copy": {
-    "message": "Запланированные задачи в профиле этого агента (review-watch, scouts, digests).",
+    "message": "Запланированные задачи в профиле этого агента (ежедневная сводка, напоминания).",
     "description": "Runtime interface message bot_mode.cron_copy"
   },
   "runtime_bot_mode_cron_refresh": {
@@ -660,11 +2264,11 @@
     "description": "Runtime interface message bot_mode.cron_refresh"
   },
   "runtime_bot_mode_cron_title": {
-    "message": "Активные задания cron",
+    "message": "Активные cron-задачи",
     "description": "Runtime interface message bot_mode.cron_title"
   },
   "runtime_bot_mode_custom_image": {
-    "message": "Custom image",
+    "message": "Своё изображение",
     "description": "Runtime interface message bot_mode.custom_image"
   },
   "runtime_bot_mode_density": {
@@ -678,10 +2282,6 @@
   "runtime_bot_mode_density_compact": {
     "message": "Компактная",
     "description": "Runtime interface message bot_mode.density_compact"
-  },
-  "runtime_bot_mode_dialog_label": {
-    "message": "Режим бота",
-    "description": "Runtime interface message bot_mode.dialog_label"
   },
   "runtime_bot_mode_earlier_messages": {
     "message": "Прежние сообщения с {name} ({count})",
@@ -698,14 +2298,6 @@
   "runtime_bot_mode_earlier_messages_note": {
     "message": "Hermes отложил ваш прежний чат с {name} под названием «{title}» и начал этот, поэтому {name} не видит здесь эти сообщения.",
     "description": "Runtime interface message bot_mode.earlier_messages_note"
-  },
-  "runtime_bot_mode_edit_profile": {
-    "message": "Edit Profile",
-    "description": "Runtime interface message bot_mode.edit_profile"
-  },
-  "runtime_bot_mode_enable_label": {
-    "message": "Включить режим бота",
-    "description": "Runtime interface message bot_mode.enable_label"
   },
   "runtime_bot_mode_face_blobatar": {
     "message": "Блобатар",
@@ -736,27 +2328,27 @@
     "description": "Runtime interface message bot_mode.face_style"
   },
   "runtime_bot_mode_field_description": {
-    "message": "Description",
+    "message": "Описание",
     "description": "Runtime interface message bot_mode.field_description"
   },
   "runtime_bot_mode_field_name": {
-    "message": "Profile name",
+    "message": "Имя профиля",
     "description": "Runtime interface message bot_mode.field_name"
   },
   "runtime_bot_mode_field_title": {
-    "message": "Display title",
+    "message": "Отображаемое имя",
     "description": "Runtime interface message bot_mode.field_title"
   },
   "runtime_bot_mode_group_cancel": {
-    "message": "Создать групповой чат",
+    "message": "Отмена",
     "description": "Runtime interface message bot_mode.group_cancel"
   },
   "runtime_bot_mode_group_create": {
-    "message": "Выберите хотя бы одного агента для этого группового чата.",
+    "message": "Создать групповой чат",
     "description": "Runtime interface message bot_mode.group_create"
   },
   "runtime_bot_mode_group_delivery_unknown": {
-    "message": "Hermes не ответил, поэтому это сообщение, возможно, уже у него. Проверьте комнату, прежде чем отправлять его снова.",
+    "message": "Hermes не ответил, поэтому это сообщение, возможно, уже у него. Проверьте групповой чат, прежде чем отправлять его снова.",
     "description": "Runtime interface message bot_mode.group_delivery_unknown"
   },
   "runtime_bot_mode_group_delivery_unknown_draft": {
@@ -764,11 +2356,11 @@
     "description": "Runtime interface message bot_mode.group_delivery_unknown_draft"
   },
   "runtime_bot_mode_group_field_members": {
-    "message": "Выберите агентов, которые участвуют в этом групповом чате.",
+    "message": "Участники",
     "description": "Runtime interface message bot_mode.group_field_members"
   },
   "runtime_bot_mode_group_field_name": {
-    "message": "Пусковая комната браузера",
+    "message": "Название группового чата",
     "description": "Runtime interface message bot_mode.group_field_name"
   },
   "runtime_bot_mode_group_generate": {
@@ -776,19 +2368,19 @@
     "description": "Runtime interface message bot_mode.group_generate"
   },
   "runtime_bot_mode_group_members_hint": {
-    "message": "Отмена",
+    "message": "Выберите агентов, которые участвуют в этом групповом чате.",
     "description": "Runtime interface message bot_mode.group_members_hint"
   },
   "runtime_bot_mode_group_members_label": {
-    "message": "Участники",
+    "message": "Участники группового чата",
     "description": "Runtime interface message bot_mode.group_members_label"
   },
   "runtime_bot_mode_group_members_required": {
-    "message": "Дайте название этому групповому чату.",
+    "message": "Выберите хотя бы одного агента для этого группового чата.",
     "description": "Runtime interface message bot_mode.group_members_required"
   },
   "runtime_bot_mode_group_name_placeholder": {
-    "message": "Участники группового чата",
+    "message": "Пусковая комната браузера",
     "description": "Runtime interface message bot_mode.group_name_placeholder"
   },
   "runtime_bot_mode_group_roster_label": {
@@ -800,28 +2392,24 @@
     "description": "Runtime interface message bot_mode.group_sheet_label"
   },
   "runtime_bot_mode_group_sheet_meta": {
-    "message": "Название группового чата",
+    "message": "Создаёт групповой чат ботов на этом устройстве",
     "description": "Runtime interface message bot_mode.group_sheet_meta"
   },
   "runtime_bot_mode_group_sheet_title": {
-    "message": "Создаёт групповой чат ботов на этом устройстве",
+    "message": "Новый групповой чат",
     "description": "Runtime interface message bot_mode.group_sheet_title"
   },
   "runtime_bot_mode_group_threads": {
-    "message": "Group Chat Threads",
+    "message": "Ветки группового чата",
     "description": "Runtime interface message bot_mode.group_threads"
   },
   "runtime_bot_mode_group_title_required": {
-    "message": "Обновить профили",
+    "message": "Дайте название этому групповому чату.",
     "description": "Runtime interface message bot_mode.group_title_required"
   },
   "runtime_bot_mode_installed_skills": {
-    "message": "Installed skills",
+    "message": "Установленные навыки",
     "description": "Runtime interface message bot_mode.installed_skills"
-  },
-  "runtime_bot_mode_installed_skills_hint": {
-    "message": "Active skills configured on this agent profile.",
-    "description": "Runtime interface message bot_mode.installed_skills_hint"
   },
   "runtime_bot_mode_leave_confirm": {
     "message": "Вернуться к обычным сессиям",
@@ -840,7 +2428,7 @@
     "description": "Runtime interface message bot_mode.leave_title"
   },
   "runtime_bot_mode_main_thread": {
-    "message": "Main room",
+    "message": "Главная комната",
     "description": "Runtime interface message bot_mode.main_thread"
   },
   "runtime_bot_mode_match_the_name": {
@@ -848,12 +2436,8 @@
     "description": "Runtime interface message bot_mode.match_the_name"
   },
   "runtime_bot_mode_mcp_servers": {
-    "message": "MCP servers",
+    "message": "Серверы MCP",
     "description": "Runtime interface message bot_mode.mcp_servers"
-  },
-  "runtime_bot_mode_mcp_servers_hint": {
-    "message": "Capability-gated MCP integrations for this connected runtime.",
-    "description": "Runtime interface message bot_mode.mcp_servers_hint"
   },
   "runtime_bot_mode_model_switch_confirm": {
     "message": "Всё равно сменить",
@@ -871,40 +2455,24 @@
     "message": "Переключиться на {model}?",
     "description": "Runtime interface message bot_mode.model_switch_title"
   },
-  "runtime_bot_mode_new_agent": {
-    "message": "New Agent",
-    "description": "Runtime interface message bot_mode.new_agent"
-  },
   "runtime_bot_mode_new_group": {
-    "message": "＋ Новая группа",
+    "message": "Новая группа",
     "description": "Runtime interface message bot_mode.new_group"
-  },
-  "runtime_bot_mode_off_hint_sidepanel": {
-    "message": "По умолчанию отключено. Используется текущий подключённый экземпляр Hermes.",
-    "description": "Runtime interface message bot_mode.off_hint_sidepanel"
-  },
-  "runtime_bot_mode_open_chat": {
-    "message": "Открыть Bot Chat",
-    "description": "Runtime interface message bot_mode.open_chat"
   },
   "runtime_bot_mode_open_title": {
     "message": "Открыть режим бота",
     "description": "Runtime interface message bot_mode.open_title"
   },
-  "runtime_bot_mode_pet_apply": {
-    "message": "Применить к выбранному агенту",
-    "description": "Runtime interface message bot_mode.pet_apply"
-  },
-  "runtime_bot_mode_pet_clear": {
-    "message": "Очистить",
-    "description": "Runtime interface message bot_mode.pet_clear"
+  "runtime_bot_mode_pet_count": {
+    "message": "Питомцы: {count}",
+    "description": "Runtime interface message bot_mode.pet_count"
   },
   "runtime_bot_mode_pet_gallery_empty": {
     "message": "В галерее petdex пока нет питомцев.",
     "description": "Runtime interface message bot_mode.pet_gallery_empty"
   },
   "runtime_bot_mode_pet_gallery_failed": {
-    "message": "Hermes не удалось загрузить галерею питомцев. Оставайтесь на связи и откройте её снова.",
+    "message": "Petdex и ваш Hermes сейчас недоступны. Проверьте соединение и попробуйте снова.",
     "description": "Runtime interface message bot_mode.pet_gallery_failed"
   },
   "runtime_bot_mode_pet_grid_label": {
@@ -919,6 +2487,18 @@
     "message": "Загрузка остальных питомцев petdex…",
     "description": "Runtime interface message bot_mode.pet_loading_rest"
   },
+  "runtime_bot_mode_pet_motion": {
+    "message": "Аватары-питомцы",
+    "description": "Runtime interface message bot_mode.pet_motion"
+  },
+  "runtime_bot_mode_pet_motion_moving": {
+    "message": "Движутся",
+    "description": "Runtime interface message bot_mode.pet_motion_moving"
+  },
+  "runtime_bot_mode_pet_motion_still": {
+    "message": "Неподвижны",
+    "description": "Runtime interface message bot_mode.pet_motion_still"
+  },
   "runtime_bot_mode_pet_no_match": {
     "message": "Ни один питомец не совпадает с этим поиском.",
     "description": "Runtime interface message bot_mode.pet_no_match"
@@ -927,9 +2507,29 @@
     "message": "Нет",
     "description": "Runtime interface message bot_mode.pet_none"
   },
+  "runtime_bot_mode_pet_normal_face": {
+    "message": "Обычное лицо",
+    "description": "Runtime interface message bot_mode.pet_normal_face"
+  },
+  "runtime_bot_mode_pet_offline_installed": {
+    "message": "Petdex сейчас недоступен. Эти питомцы установлены в вашем Hermes.",
+    "description": "Runtime interface message bot_mode.pet_offline_installed"
+  },
+  "runtime_bot_mode_pet_offline_saved": {
+    "message": "Petdex сейчас недоступен. Это питомцы с прошлого раза.",
+    "description": "Runtime interface message bot_mode.pet_offline_saved"
+  },
   "runtime_bot_mode_pet_picker_moved": {
-    "message": "Profile pictures (petdex pets, custom images) are edited per agent in Bot Mode via Edit Profile.",
+    "message": "Выберите питомца или картинку для агента через «Изменить профиль» в меню агентов.",
     "description": "Runtime interface message bot_mode.pet_picker_moved"
+  },
+  "runtime_bot_mode_pet_saved_here": {
+    "message": "Этот Hermes нельзя изменить отсюда, поэтому питомец виден только в этом браузере.",
+    "description": "Runtime interface message bot_mode.pet_saved_here"
+  },
+  "runtime_bot_mode_pet_saved_here_title": {
+    "message": "Питомец сохранён в этом браузере",
+    "description": "Runtime interface message bot_mode.pet_saved_here_title"
   },
   "runtime_bot_mode_pet_search": {
     "message": "Поиск питомцев",
@@ -939,8 +2539,28 @@
     "message": "Аватар питомца",
     "description": "Runtime interface message bot_mode.pet_title"
   },
+  "runtime_bot_mode_pet_unavailable": {
+    "message": "Сейчас не удаётся загрузить: {name}. Выберите другого питомца или попробуйте снова.",
+    "description": "Runtime interface message bot_mode.pet_unavailable"
+  },
+  "runtime_bot_mode_picture_generate": {
+    "message": "Создать изображение",
+    "description": "Runtime interface message bot_mode.picture_generate"
+  },
+  "runtime_bot_mode_picture_generating": {
+    "message": "Создаём изображение…",
+    "description": "Runtime interface message bot_mode.picture_generating"
+  },
+  "runtime_bot_mode_picture_remove": {
+    "message": "Удалить изображение",
+    "description": "Runtime interface message bot_mode.picture_remove"
+  },
+  "runtime_bot_mode_picture_upload": {
+    "message": "Загрузить изображение",
+    "description": "Runtime interface message bot_mode.picture_upload"
+  },
   "runtime_bot_mode_profiles_title": {
-    "message": "Profiles",
+    "message": "Профили",
     "description": "Runtime interface message bot_mode.profiles_title"
   },
   "runtime_bot_mode_refresh_agents": {
@@ -948,7 +2568,7 @@
     "description": "Runtime interface message bot_mode.refresh_agents"
   },
   "runtime_bot_mode_return_to_sessions": {
-    "message": "Regular Sessions",
+    "message": "Обычные сессии",
     "description": "Runtime interface message bot_mode.return_to_sessions"
   },
   "runtime_bot_mode_return_to_sessions_title": {
@@ -968,7 +2588,7 @@
     "description": "Runtime interface message bot_mode.roster_names_only_action"
   },
   "runtime_bot_mode_save_profile": {
-    "message": "Save changes",
+    "message": "Сохранить изменения",
     "description": "Runtime interface message bot_mode.save_profile"
   },
   "runtime_bot_mode_search": {
@@ -980,7 +2600,7 @@
     "description": "Runtime interface message bot_mode.search_mcp"
   },
   "runtime_bot_mode_search_skills": {
-    "message": "Search skills",
+    "message": "Поиск навыков",
     "description": "Runtime interface message bot_mode.search_skills"
   },
   "runtime_bot_mode_search_tools": {
@@ -988,11 +2608,11 @@
     "description": "Runtime interface message bot_mode.search_tools"
   },
   "runtime_bot_mode_settings_copy_sidepanel": {
-    "message": "Включает дополнительный список профилей и каноническую навигацию Bot Chat в этом браузере.",
+    "message": "У каждого агента в этом Hermes есть свой Bot Chat рядом с обычными сессиями. Здесь можно выбрать вид списка агентов.",
     "description": "Runtime interface message bot_mode.settings_copy_sidepanel"
   },
   "runtime_bot_mode_settings_title": {
-    "message": "Агенты и режим бота",
+    "message": "Агенты и чаты с ботами",
     "description": "Runtime interface message bot_mode.settings_title"
   },
   "runtime_bot_mode_share_keys": {
@@ -1003,73 +2623,29 @@
     "message": "Подписки, входы OAuth и ключи API остаются общими, а не копируются. Снимите флажок для изолированной копии.",
     "description": "Runtime interface message bot_mode.share_keys_hint"
   },
-  "runtime_bot_mode_sheet_create_failed": {
-    "message": "Hermes could not create the agent: {reason}",
-    "description": "Runtime interface message bot_mode.sheet_create_failed"
-  },
-  "runtime_bot_mode_sheet_create_offline": {
-    "message": "No Hermes desktop dashboard connection. Open Hermes Desktop, then try again.",
-    "description": "Runtime interface message bot_mode.sheet_create_offline"
-  },
-  "runtime_bot_mode_sheet_create_title": {
-    "message": "New Agent",
-    "description": "Runtime interface message bot_mode.sheet_create_title"
-  },
   "runtime_bot_mode_sheet_edit_title": {
-    "message": "Edit profile",
+    "message": "Изменить профиль",
     "description": "Runtime interface message bot_mode.sheet_edit_title"
   },
-  "runtime_bot_mode_sheet_label": {
-    "message": "Edit agent profile",
-    "description": "Runtime interface message bot_mode.sheet_label"
-  },
   "runtime_bot_mode_sheet_meta_create": {
-    "message": "Creates a verified Hermes agent profile",
+    "message": "Создаёт проверенный профиль агента Hermes",
     "description": "Runtime interface message bot_mode.sheet_meta_create"
   },
   "runtime_bot_mode_sheet_meta_profile": {
-    "message": "Profile {name}",
+    "message": "Профиль {name}",
     "description": "Runtime interface message bot_mode.sheet_meta_profile"
   },
-  "runtime_bot_mode_sheet_missing_profile": {
-    "message": "Select an agent in Bot Mode first, then edit its profile.",
-    "description": "Runtime interface message bot_mode.sheet_missing_profile"
-  },
   "runtime_bot_mode_sheet_name_required": {
-    "message": "Give the new agent a profile name.",
+    "message": "Дайте новому агенту имя профиля.",
     "description": "Runtime interface message bot_mode.sheet_name_required"
   },
-  "runtime_bot_mode_sheet_remote_conflict": {
-    "message": "Another client updated this profile · your changes were saved on this device · reopen the sheet to load the latest revision",
-    "description": "Runtime interface message bot_mode.sheet_remote_conflict"
-  },
-  "runtime_bot_mode_sheet_remote_failed": {
-    "message": "Saved on this device · Hermes sync failed: {reason}",
-    "description": "Runtime interface message bot_mode.sheet_remote_failed"
-  },
-  "runtime_bot_mode_sheet_saved_local": {
-    "message": "Saved on this device",
-    "description": "Runtime interface message bot_mode.sheet_saved_local"
-  },
-  "runtime_bot_mode_sheet_saved_remote": {
-    "message": "Saved on this device · synced to Hermes",
-    "description": "Runtime interface message bot_mode.sheet_saved_remote"
-  },
   "runtime_bot_mode_sheet_tabs_label": {
-    "message": "Profile editor sections",
+    "message": "Разделы редактора профиля",
     "description": "Runtime interface message bot_mode.sheet_tabs_label"
   },
   "runtime_bot_mode_soul_auto_placeholder": {
     "message": "Оставьте пустым для автогенерации из имени, заголовка и описания.",
     "description": "Runtime interface message bot_mode.soul_auto_placeholder"
-  },
-  "runtime_bot_mode_soul_hint": {
-    "message": "The core personality and architectural directive for this agent.",
-    "description": "Runtime interface message bot_mode.soul_hint"
-  },
-  "runtime_bot_mode_soul_instruction": {
-    "message": "SOUL.md instruction",
-    "description": "Runtime interface message bot_mode.soul_instruction"
   },
   "runtime_bot_mode_soul_md": {
     "message": "SOUL.md",
@@ -1079,33 +2655,13 @@
     "message": "Необязательно. Заменяет созданную персону. Оставьте пустым, чтобы построить её из имени, заголовка и описания.",
     "description": "Runtime interface message bot_mode.soul_optional_hint"
   },
-  "runtime_bot_mode_soul_placeholder": {
-    "message": "Enter custom SOUL prompt...",
-    "description": "Runtime interface message bot_mode.soul_placeholder"
-  },
   "runtime_bot_mode_switch_profile": {
     "message": "Сменить профиль",
     "description": "Runtime interface message bot_mode.switch_profile"
   },
-  "runtime_bot_mode_syncing": {
-    "message": "SYNCING BOT",
-    "description": "Runtime interface message bot_mode.syncing"
-  },
-  "runtime_bot_mode_syncing_detail": {
-    "message": "Loading profile, model, and Bot Chat session…",
-    "description": "Runtime interface message bot_mode.syncing_detail"
-  },
-  "runtime_bot_mode_tab_avatar": {
-    "message": "Avatar",
-    "description": "Runtime interface message bot_mode.tab_avatar"
-  },
   "runtime_bot_mode_tab_bot": {
     "message": "Бот",
     "description": "Runtime interface message bot_mode.tab_bot"
-  },
-  "runtime_bot_mode_tab_general": {
-    "message": "General",
-    "description": "Runtime interface message bot_mode.tab_general"
   },
   "runtime_bot_mode_tab_groups": {
     "message": "Групповые чаты",
@@ -1119,45 +2675,29 @@
     "message": "Навыки",
     "description": "Runtime interface message bot_mode.tab_skills"
   },
-  "runtime_bot_mode_tab_soul": {
-    "message": "SOUL",
-    "description": "Runtime interface message bot_mode.tab_soul"
-  },
   "runtime_bot_mode_tab_tools": {
     "message": "Инструменты",
     "description": "Runtime interface message bot_mode.tab_tools"
   },
   "runtime_bot_mode_thread_replies": {
-    "message": "{count} replies",
+    "message": "Ответов: {count}",
     "description": "Runtime interface message bot_mode.thread_replies"
   },
   "runtime_bot_mode_thread_reply": {
-    "message": "{count} reply",
+    "message": "{count} ответ",
     "description": "Runtime interface message bot_mode.thread_reply"
   },
   "runtime_bot_mode_threads": {
-    "message": "Threads",
+    "message": "Треды",
     "description": "Runtime interface message bot_mode.threads"
   },
   "runtime_bot_mode_threads_title": {
-    "message": "Open group chat threads",
+    "message": "Открыть ветки группового чата",
     "description": "Runtime interface message bot_mode.threads_title"
   },
-  "runtime_bot_mode_title": {
-    "message": "Режим бота",
-    "description": "Runtime interface message bot_mode.title"
-  },
   "runtime_bot_mode_toolsets": {
-    "message": "Toolsets",
+    "message": "Наборы инструментов",
     "description": "Runtime interface message bot_mode.toolsets"
-  },
-  "runtime_bot_mode_toolsets_hint": {
-    "message": "Enabled tool capabilities for this agent profile.",
-    "description": "Runtime interface message bot_mode.toolsets_hint"
-  },
-  "runtime_bot_mode_view_toggle_label": {
-    "message": "Список",
-    "description": "Runtime interface message bot_mode.view_toggle_label"
   },
   "runtime_browser_control_active_tabs_help": {
     "message": "Альтернатива фоновым вкладкам. После вашего подтверждения указанной вкладки вкладки задач открываются на переднем плане, и Hermes может на них переключаться. Оставьте выключенным, чтобы вкладки фоновых задач оставались в фоне.",
@@ -1280,7 +2820,7 @@
     "description": "Runtime interface message browser_control.approve_once"
   },
   "runtime_browser_control_attach_not_ready": {
-    "message": "This tab could not be attached because its page is not ready. Wait for the page to finish loading, then attach it again.",
+    "message": "Не удалось подключить эту вкладку: страница ещё не готова. Дождитесь загрузки страницы и подключите её снова.",
     "description": "Runtime interface message browser_control.attach_not_ready"
   },
   "runtime_browser_control_authorize": {
@@ -2208,43 +3748,43 @@
     "description": "Runtime interface message chat.rewind_unsent"
   },
   "runtime_clarify_expired": {
-    "message": "This question was already answered or expired.",
+    "message": "На этот вопрос уже ответили, или его срок истёк.",
     "description": "Runtime interface message clarify.expired"
   },
   "runtime_clarify_kicker": {
-    "message": "QUESTION FROM HERMES",
+    "message": "ВОПРОС ОТ HERMES",
     "description": "Runtime interface message clarify.kicker"
   },
   "runtime_clarify_multi_hint": {
-    "message": "Select every option that applies.",
+    "message": "Выберите все подходящие варианты.",
     "description": "Runtime interface message clarify.multi_hint"
   },
   "runtime_clarify_placeholder": {
-    "message": "Type your answer",
+    "message": "Введите ответ",
     "description": "Runtime interface message clarify.placeholder"
   },
   "runtime_clarify_send": {
-    "message": "Send answer",
+    "message": "Отправить ответ",
     "description": "Runtime interface message clarify.send"
   },
   "runtime_clarify_send_failed": {
-    "message": "Could not send your answer: {error}",
+    "message": "Не удалось отправить ответ: {error}",
     "description": "Runtime interface message clarify.send_failed"
   },
   "runtime_clarify_sent": {
-    "message": "Answer sent",
+    "message": "Ответ отправлен",
     "description": "Runtime interface message clarify.sent"
   },
   "runtime_clarify_title": {
-    "message": "Hermes needs an answer",
+    "message": "Hermes нужен ответ",
     "description": "Runtime interface message clarify.title"
   },
   "runtime_clarify_waiting": {
-    "message": "Waiting for your answer",
+    "message": "Ждёт вашего ответа",
     "description": "Runtime interface message clarify.waiting"
   },
   "runtime_clarify_waiting_detail": {
-    "message": "Hermes paused this turn until you answer the question card.",
+    "message": "Hermes приостановил этот ход, пока вы не ответите на карточке вопроса.",
     "description": "Runtime interface message clarify.waiting_detail"
   },
   "runtime_commands_click_or_enter": {
@@ -2523,6 +4063,10 @@
     "message": "Параметры",
     "description": "Runtime interface message connections.options"
   },
+  "runtime_connections_rename_title": {
+    "message": "Переименовать подключение",
+    "description": "Runtime interface message connections.rename_title"
+  },
   "runtime_connections_saved_label": {
     "message": "Сохранённое подключение",
     "description": "Runtime interface message connections.saved_label"
@@ -2539,8 +4083,36 @@
     "message": "Прикрепленная вкладка",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_api_key": {
+    "message": "Это число приблизительное, потому что у этого подключения есть только ключ API.",
+    "description": "Runtime interface message context.card.api_key"
+  },
+  "runtime_context_card_api_key_sign_in": {
+    "message": "Это число приблизительное, потому что у этого подключения есть только ключ API. Войдите в Hermes, чтобы видеть точное число и сжимать контекст.",
+    "description": "Runtime interface message context.card.api_key_sign_in"
+  },
+  "runtime_context_card_compact_key_only": {
+    "message": "У этого подключения есть только ключ API, и Hermes не может сжать через него сессию.",
+    "description": "Runtime interface message context.card.compact_key_only"
+  },
+  "runtime_context_card_compact_needs_sign_in": {
+    "message": "Чтобы сжать, войдите в Hermes. С одним ключом API сессию сжать нельзя.",
+    "description": "Runtime interface message context.card.compact_needs_sign_in"
+  },
+  "runtime_context_card_estimate": {
+    "message": "Оценка",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "Это оценка: через такое подключение Hermes не сообщает точное число. Около {tokens} занимают его собственные инструкции и инструменты.",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "Это оценка: через такое подключение Hermes не сообщает точное число. Его собственные инструкции и инструменты не учтены, поэтому настоящее число больше.",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
-    "message": "У этого соединения нет сокета сессии Hermes, поэтому разбивку по категориям прочитать нельзя.",
+    "message": "У этого подключения есть только ключ API, поэтому Hermes не может показать, чем заполнен контекст.",
     "description": "Runtime interface message context.card.no_socket"
   },
   "runtime_context_card_not_held": {
@@ -2552,11 +4124,11 @@
     "description": "Runtime interface message context.card.not_reported"
   },
   "runtime_context_card_sign_in": {
-    "message": "Войдите с учётной записью Hermes в «Настройки» > «Подключения», чтобы увидеть разбивку этой сессии по категориям.",
+    "message": "Войдите в Hermes, чтобы увидеть, чем заполнен контекст этой сессии.",
     "description": "Runtime interface message context.card.sign_in"
   },
   "runtime_context_follow_active_tab": {
-    "message": "Следовать за активной вкладкой",
+    "message": "Следить за вкладкой",
     "description": "Runtime interface message context.follow_active_tab"
   },
   "runtime_context_in": {
@@ -2840,27 +4412,27 @@
     "description": "Runtime interface message diagnostics.surface"
   },
   "runtime_exec_approval_cancelled": {
-    "message": "Hermes withdrew this request.",
+    "message": "Hermes отозвал этот запрос.",
     "description": "Runtime interface message exec_approval.cancelled"
   },
   "runtime_exec_approval_choice_help": {
-    "message": "Approve once runs this command a single time. Session allows matching commands until this session ends. Always saves a permanent rule for matching commands.",
+    "message": "«Разрешить один раз» выполняет эту команду однократно. «Сессия» разрешает похожие команды до конца этой сессии. «Всегда» сохраняет постоянное правило для похожих команд.",
     "description": "Runtime interface message exec_approval.choice_help"
   },
   "runtime_exec_approval_command_truncated": {
-    "message": "Only the first part of this command is shown. Deny it unless you trust the rest.",
+    "message": "Показана только первая часть этой команды. Отклоните её, если не доверяете остальному.",
     "description": "Runtime interface message exec_approval.command_truncated"
   },
   "runtime_exec_approval_countdown": {
-    "message": "{time} left to answer",
+    "message": "Осталось на ответ: {time}",
     "description": "Runtime interface message exec_approval.countdown"
   },
   "runtime_exec_approval_edit_title": {
-    "message": "Proposed file change",
+    "message": "Предлагаемое изменение файла",
     "description": "Runtime interface message exec_approval.edit_title"
   },
   "runtime_exec_approval_edit_truncated": {
-    "message": "Showing the first part of the change.",
+    "message": "Показана первая часть изменения.",
     "description": "Runtime interface message exec_approval.edit_truncated"
   },
   "runtime_exec_approval_expired": {
@@ -2872,7 +4444,7 @@
     "description": "Runtime interface message exec_approval.hint"
   },
   "runtime_exec_approval_info_only": {
-    "message": "This gateway does not accept answers from the browser. Answer in Hermes, or the request will expire and the command will not run.",
+    "message": "Этот шлюз не принимает ответы из браузера. Ответьте в Hermes, иначе запрос истечёт и команда не выполнится.",
     "description": "Runtime interface message exec_approval.info_only"
   },
   "runtime_exec_approval_kicker": {
@@ -2880,11 +4452,11 @@
     "description": "Runtime interface message exec_approval.kicker"
   },
   "runtime_exec_approval_other_session": {
-    "message": "A request in another session is waiting for your answer. Switch to that session to respond.",
+    "message": "Запрос в другой сессии ждёт вашего ответа. Перейдите в неё, чтобы ответить.",
     "description": "Runtime interface message exec_approval.other_session"
   },
   "runtime_exec_approval_queue_more": {
-    "message": "{count} more waiting",
+    "message": "Ожидают ещё: {count}",
     "description": "Runtime interface message exec_approval.queue_more"
   },
   "runtime_exec_approval_send_failed": {
@@ -2892,11 +4464,11 @@
     "description": "Runtime interface message exec_approval.send_failed"
   },
   "runtime_exec_approval_sent": {
-    "message": "Decision sent",
+    "message": "Решение отправлено",
     "description": "Runtime interface message exec_approval.sent"
   },
   "runtime_exec_approval_sent_detail": {
-    "message": "Hermes received your decision and is continuing.",
+    "message": "Hermes получил ваше решение и продолжает.",
     "description": "Runtime interface message exec_approval.sent_detail"
   },
   "runtime_exec_approval_title": {
@@ -2904,11 +4476,11 @@
     "description": "Runtime interface message exec_approval.title"
   },
   "runtime_exec_approval_waiting": {
-    "message": "Waiting for your approval",
+    "message": "Ждёт вашего разрешения",
     "description": "Runtime interface message exec_approval.waiting"
   },
   "runtime_exec_approval_waiting_detail": {
-    "message": "Hermes paused this turn until you answer the approval card. If it expires unanswered, the command will not run.",
+    "message": "Hermes приостановил этот ход, пока вы не ответите на карточке разрешения. Если её срок истечёт без ответа, команда не выполнится.",
     "description": "Runtime interface message exec_approval.waiting_detail"
   },
   "runtime_firefox_screenshots_allow": {
@@ -2999,6 +4571,26 @@
     "message": "Этот Hermes не предлагает этого для данного хода.",
     "description": "Runtime interface message gateway_queue.unsupported"
   },
+  "runtime_group_dialog_create": {
+    "message": "Создать групповой чат",
+    "description": "Runtime interface message group_dialog.create"
+  },
+  "runtime_group_dialog_create_failed": {
+    "message": "Не удалось создать групповой чат.",
+    "description": "Runtime interface message group_dialog.create_failed"
+  },
+  "runtime_group_dialog_name_placeholder": {
+    "message": "Исследовательская группа",
+    "description": "Runtime interface message group_dialog.name_placeholder"
+  },
+  "runtime_group_dialog_pick_range": {
+    "message": "Выберите от {min} до {max} агентов",
+    "description": "Runtime interface message group_dialog.pick_range"
+  },
+  "runtime_group_dialog_picture_failed": {
+    "message": "Это изображение не подошло. Попробуйте другое.",
+    "description": "Runtime interface message group_dialog.picture_failed"
+  },
   "runtime_haui_ask_hint": {
     "message": "Помещает этот вопрос в поле сообщения",
     "description": "Runtime interface message haui.ask_hint"
@@ -3034,6 +4626,210 @@
   "runtime_haui_view_table": {
     "message": "Таблица",
     "description": "Runtime interface message haui.view_table"
+  },
+  "runtime_history_archive": {
+    "message": "В архив",
+    "description": "Runtime interface message history.archive"
+  },
+  "runtime_history_archived": {
+    "message": "Архив",
+    "description": "Runtime interface message history.archived"
+  },
+  "runtime_history_archived_here": {
+    "message": "Через это подключение Hermes не показывает архив. Здесь сеансы, отправленные в архив из этого браузера.",
+    "description": "Runtime interface message history.archived_here"
+  },
+  "runtime_history_back_to_sessions": {
+    "message": "Назад к сеансам",
+    "description": "Runtime interface message history.back_to_sessions"
+  },
+  "runtime_history_bot_chat_meta": {
+    "message": "Прямой чат с агентом",
+    "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_cancel": {
+    "message": "Отмена",
+    "description": "Runtime interface message history.cancel"
+  },
+  "runtime_history_change_failed": {
+    "message": "Hermes не сохранил изменение. Проверьте подключение и повторите попытку.",
+    "description": "Runtime interface message history.change_failed"
+  },
+  "runtime_history_close": {
+    "message": "Закрыть чаты и группы",
+    "description": "Runtime interface message history.close"
+  },
+  "runtime_history_delete": {
+    "message": "Удалить",
+    "description": "Runtime interface message history.delete"
+  },
+  "runtime_history_delete_body": {
+    "message": "Сеанс «{title}» и все его сообщения будут удалены из Hermes. Это нельзя отменить.",
+    "description": "Runtime interface message history.delete_body"
+  },
+  "runtime_history_delete_busy": {
+    "message": "Удаление…",
+    "description": "Runtime interface message history.delete_busy"
+  },
+  "runtime_history_delete_title": {
+    "message": "Удалить этот сеанс?",
+    "description": "Runtime interface message history.delete_title"
+  },
+  "runtime_history_earlier": {
+    "message": "Ранее",
+    "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_export": {
+    "message": "Экспорт",
+    "description": "Runtime interface message history.export"
+  },
+  "runtime_history_export_failed": {
+    "message": "Не удалось экспортировать сеанс. Проверьте подключение и повторите попытку.",
+    "description": "Runtime interface message history.export_failed"
+  },
+  "runtime_history_eyebrow_groups": {
+    "message": "Групповые чаты",
+    "description": "Runtime interface message history.eyebrow_groups"
+  },
+  "runtime_history_eyebrow_sessions": {
+    "message": "Чаты и группы",
+    "description": "Runtime interface message history.eyebrow_sessions"
+  },
+  "runtime_history_mark_read": {
+    "message": "Отметить прочитанным",
+    "description": "Runtime interface message history.mark_read"
+  },
+  "runtime_history_mark_unread": {
+    "message": "Отметить непрочитанным",
+    "description": "Runtime interface message history.mark_unread"
+  },
+  "runtime_history_message_count": {
+    "message": "{count} сообщения",
+    "description": "Runtime interface message history.message_count"
+  },
+  "runtime_history_new_group": {
+    "message": "Новый групповой чат",
+    "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_archived": {
+    "message": "В архиве ничего нет.",
+    "description": "Runtime interface message history.no_archived"
+  },
+  "runtime_history_no_groups": {
+    "message": "Групповых чатов пока нет.",
+    "description": "Runtime interface message history.no_groups"
+  },
+  "runtime_history_no_match": {
+    "message": "По этому запросу ничего не найдено.",
+    "description": "Runtime interface message history.no_match"
+  },
+  "runtime_history_no_sessions": {
+    "message": "Сеансов пока нет.",
+    "description": "Runtime interface message history.no_sessions"
+  },
+  "runtime_history_now": {
+    "message": "сейчас",
+    "description": "Runtime interface message history.now"
+  },
+  "runtime_history_open": {
+    "message": "Чаты и группы",
+    "description": "Runtime interface message history.open"
+  },
+  "runtime_history_open_failed": {
+    "message": "Не удалось открыть там сеанс.",
+    "description": "Runtime interface message history.open_failed"
+  },
+  "runtime_history_open_tab": {
+    "message": "Открыть в новой вкладке",
+    "description": "Runtime interface message history.open_tab"
+  },
+  "runtime_history_open_window": {
+    "message": "Новое окно",
+    "description": "Runtime interface message history.open_window"
+  },
+  "runtime_history_pin": {
+    "message": "Закрепить",
+    "description": "Runtime interface message history.pin"
+  },
+  "runtime_history_pinned": {
+    "message": "Закреплённые",
+    "description": "Runtime interface message history.pinned"
+  },
+  "runtime_history_room_members": {
+    "message": "{count} агента",
+    "description": "Runtime interface message history.room_members"
+  },
+  "runtime_history_row_options": {
+    "message": "Параметры: {title}",
+    "description": "Runtime interface message history.row_options"
+  },
+  "runtime_history_running": {
+    "message": "Hermes ещё работает в этом сеансе. Остановите его и повторите попытку.",
+    "description": "Runtime interface message history.running"
+  },
+  "runtime_history_search_groups": {
+    "message": "Поиск групп и агентов",
+    "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_sign_in_tab": {
+    "message": "Откройте панель Hermes во вкладке, войдите и повторите попытку.",
+    "description": "Runtime interface message history.sign_in_tab"
+  },
+  "runtime_history_tab_bots": {
+    "message": "Чаты с ботами",
+    "description": "Runtime interface message history.tab_bots"
+  },
+  "runtime_history_tab_groups": {
+    "message": "Групповые чаты",
+    "description": "Runtime interface message history.tab_groups"
+  },
+  "runtime_history_tab_sessions": {
+    "message": "Сеансы",
+    "description": "Runtime interface message history.tab_sessions"
+  },
+  "runtime_history_tag_failed": {
+    "message": "Ошибка синхронизации",
+    "description": "Runtime interface message history.tag_failed"
+  },
+  "runtime_history_tag_hosted": {
+    "message": "Размещён",
+    "description": "Runtime interface message history.tag_hosted"
+  },
+  "runtime_history_tag_local": {
+    "message": "Это устройство",
+    "description": "Runtime interface message history.tag_local"
+  },
+  "runtime_history_tag_pending": {
+    "message": "Ожидает синхронизации",
+    "description": "Runtime interface message history.tag_pending"
+  },
+  "runtime_history_today": {
+    "message": "Сегодня",
+    "description": "Runtime interface message history.today"
+  },
+  "runtime_history_unarchive": {
+    "message": "Вернуть из архива",
+    "description": "Runtime interface message history.unarchive"
+  },
+  "runtime_history_unpin": {
+    "message": "Открепить",
+    "description": "Runtime interface message history.unpin"
+  },
+  "runtime_history_unread": {
+    "message": "Не прочитано",
+    "description": "Runtime interface message history.unread"
+  },
+  "runtime_history_unsupported": {
+    "message": "Этот Hermes не может сделать это через такое подключение.",
+    "description": "Runtime interface message history.unsupported"
+  },
+  "runtime_history_untitled": {
+    "message": "Сеанс без названия",
+    "description": "Runtime interface message history.untitled"
+  },
+  "runtime_history_yesterday": {
+    "message": "Вчера",
+    "description": "Runtime interface message history.yesterday"
   },
   "runtime_image_generated": {
     "message": "Созданное изображение",
@@ -3187,6 +4983,54 @@
     "message": "Неподдерживаемый формат архива",
     "description": "Runtime interface message marketplace.unsupported_archive"
   },
+  "runtime_model_menu_count": {
+    "message": "Моделей: {count}",
+    "description": "Runtime interface message model_menu.count"
+  },
+  "runtime_model_menu_esc": {
+    "message": "Esc",
+    "description": "Runtime interface message model_menu.esc"
+  },
+  "runtime_model_menu_favorite_add": {
+    "message": "Добавить {model} в избранное",
+    "description": "Runtime interface message model_menu.favorite_add"
+  },
+  "runtime_model_menu_favorite_remove": {
+    "message": "Убрать {model} из избранного",
+    "description": "Runtime interface message model_menu.favorite_remove"
+  },
+  "runtime_model_menu_favorites": {
+    "message": "Избранное",
+    "description": "Runtime interface message model_menu.favorites"
+  },
+  "runtime_model_menu_result": {
+    "message": "Результатов: {count}",
+    "description": "Runtime interface message model_menu.result"
+  },
+  "runtime_model_menu_results": {
+    "message": "Результатов: {count}",
+    "description": "Runtime interface message model_menu.results"
+  },
+  "runtime_model_menu_thinks": {
+    "message": "Думает",
+    "description": "Runtime interface message model_menu.thinks"
+  },
+  "runtime_new_look_body": {
+    "message": "Инструменты теперь в меню +, а кнопка слева вверху выбирает агента. Классический вид — в одном клике в настройках.",
+    "description": "Runtime interface message new_look.body"
+  },
+  "runtime_new_look_classic": {
+    "message": "Вернуть классический",
+    "description": "Runtime interface message new_look.classic"
+  },
+  "runtime_new_look_keep": {
+    "message": "Оставить новый вид",
+    "description": "Runtime interface message new_look.keep"
+  },
+  "runtime_new_look_title": {
+    "message": "У Hermes новый вид",
+    "description": "Runtime interface message new_look.title"
+  },
   "runtime_onboarding_aria": {
     "message": "Настроить Hermes",
     "description": "Runtime interface message onboarding.aria"
@@ -3250,6 +5094,22 @@
   "runtime_onboarding_layout_title": {
     "message": "Выберите макет чата",
     "description": "Runtime interface message onboarding.layout.title"
+  },
+  "runtime_onboarding_look_body": {
+    "message": "Новый вид — скруглённый и спокойный, агент наверху. Классический сохраняет исходную квадратную панель. Переключиться можно в любой момент в настройках.",
+    "description": "Runtime interface message onboarding.look.body"
+  },
+  "runtime_onboarding_look_classic_detail": {
+    "message": "Исходная квадратная панель с крылом Hermes.",
+    "description": "Runtime interface message onboarding.look.classic_detail"
+  },
+  "runtime_onboarding_look_new_detail": {
+    "message": "Скруглённые карточки, лицо агента наверху, инструменты в меню +.",
+    "description": "Runtime interface message onboarding.look.new_detail"
+  },
+  "runtime_onboarding_look_title": {
+    "message": "Выберите вид",
+    "description": "Runtime interface message onboarding.look.title"
   },
   "runtime_onboarding_next": {
     "message": "Далее",
@@ -3327,6 +5187,246 @@
     "message": "Добро пожаловать в Hermes Browser",
     "description": "Runtime interface message onboarding.welcome.title"
   },
+  "runtime_page_comments_add_more": {
+    "message": "Прокомментировать другие части страницы",
+    "description": "Runtime interface message page_comments.add_more"
+  },
+  "runtime_page_comments_announce_attached": {
+    "message": "Комментарий {n} прикреплён",
+    "description": "Runtime interface message page_comments.announce_attached"
+  },
+  "runtime_page_comments_announce_removed": {
+    "message": "Комментарий {n} удалён",
+    "description": "Runtime interface message page_comments.announce_removed"
+  },
+  "runtime_page_comments_announce_sent": {
+    "message": "Комментарии отправлены в Hermes",
+    "description": "Runtime interface message page_comments.announce_sent"
+  },
+  "runtime_page_comments_area_target": {
+    "message": "Область {w} × {h}",
+    "description": "Runtime interface message page_comments.area_target"
+  },
+  "runtime_page_comments_attached": {
+    "message": "Прикреплено",
+    "description": "Runtime interface message page_comments.attached"
+  },
+  "runtime_page_comments_card": {
+    "message": "Комментарий {n}",
+    "description": "Runtime interface message page_comments.card"
+  },
+  "runtime_page_comments_card_hint": {
+    "message": "Enter прикрепляет. Shift+Enter добавляет строку. Esc отменяет.",
+    "description": "Runtime interface message page_comments.card_hint"
+  },
+  "runtime_page_comments_cleared": {
+    "message": "Все комментарии на странице удалены.",
+    "description": "Runtime interface message page_comments.cleared"
+  },
+  "runtime_page_comments_count": {
+    "message": "{count} комментария к странице",
+    "description": "Runtime interface message page_comments.count"
+  },
+  "runtime_page_comments_done_title": {
+    "message": "Закрыть режим комментариев (Esc)",
+    "description": "Runtime interface message page_comments.done_title"
+  },
+  "runtime_page_comments_edit_comment": {
+    "message": "Изменить комментарий {n}",
+    "description": "Runtime interface message page_comments.edit_comment"
+  },
+  "runtime_page_comments_element_only": {
+    "message": "Прикреплённый элемент",
+    "description": "Runtime interface message page_comments.element_only"
+  },
+  "runtime_page_comments_empty_note": {
+    "message": "Заметки пока нет. Измените, чтобы добавить.",
+    "description": "Runtime interface message page_comments.empty_note"
+  },
+  "runtime_page_comments_footer": {
+    "message": "{count} на этой странице, {ready} готовы к отправке",
+    "description": "Runtime interface message page_comments.footer"
+  },
+  "runtime_page_comments_hide_list": {
+    "message": "Скрыть комментарии",
+    "description": "Runtime interface message page_comments.hide_list"
+  },
+  "runtime_page_comments_hint_comment": {
+    "message": "Щёлкните или выделите область на странице, чтобы прокомментировать",
+    "description": "Runtime interface message page_comments.hint_comment"
+  },
+  "runtime_page_comments_hint_pick": {
+    "message": "Щёлкайте элементы, чтобы прикрепить их",
+    "description": "Runtime interface message page_comments.hint_pick"
+  },
+  "runtime_page_comments_hud_area": {
+    "message": "Область {w} × {h}: отпустите, чтобы прокомментировать",
+    "description": "Runtime interface message page_comments.hud_area"
+  },
+  "runtime_page_comments_hud_comment": {
+    "message": "Комментарий {n}",
+    "description": "Runtime interface message page_comments.hud_comment"
+  },
+  "runtime_page_comments_hud_pick": {
+    "message": "Выбор {n}",
+    "description": "Runtime interface message page_comments.hud_pick"
+  },
+  "runtime_page_comments_keys_hint": {
+    "message": "Стрелка вверх: родитель. Стрелка вниз: потомок. Enter: выбрать. Esc: готово.",
+    "description": "Runtime interface message page_comments.keys_hint"
+  },
+  "runtime_page_comments_mode_comment": {
+    "message": "Комментарий",
+    "description": "Runtime interface message page_comments.mode_comment"
+  },
+  "runtime_page_comments_mode_comment_title": {
+    "message": "Режим комментариев: щёлкните или выделите область на странице, чтобы оставить пронумерованный комментарий",
+    "description": "Runtime interface message page_comments.mode_comment_title"
+  },
+  "runtime_page_comments_mode_pick_title": {
+    "message": "Режим выбора: щёлкайте элементы, чтобы прикрепить их без заметки",
+    "description": "Runtime interface message page_comments.mode_pick_title"
+  },
+  "runtime_page_comments_note_label": {
+    "message": "Текст комментария",
+    "description": "Runtime interface message page_comments.note_label"
+  },
+  "runtime_page_comments_note_placeholder": {
+    "message": "Добавьте заметку для Hermes или оставьте поле пустым, чтобы прикрепить этот элемент",
+    "description": "Runtime interface message page_comments.note_placeholder"
+  },
+  "runtime_page_comments_pick_menu": {
+    "message": "Выбрать элемент страницы",
+    "description": "Runtime interface message page_comments.pick_menu"
+  },
+  "runtime_page_comments_pill": {
+    "message": "{count} комментария",
+    "description": "Runtime interface message page_comments.pill"
+  },
+  "runtime_page_comments_pin_label": {
+    "message": "Комментарий {n}: {note}",
+    "description": "Runtime interface message page_comments.pin_label"
+  },
+  "runtime_page_comments_protected_field": {
+    "message": "Поля паролей и платёжных данных выбрать нельзя.",
+    "description": "Runtime interface message page_comments.protected_field"
+  },
+  "runtime_page_comments_remove_comment": {
+    "message": "Удалить комментарий {n}",
+    "description": "Runtime interface message page_comments.remove_comment"
+  },
+  "runtime_page_comments_send_all": {
+    "message": "Отправить все ({count})",
+    "description": "Runtime interface message page_comments.send_all"
+  },
+  "runtime_page_comments_send_all_title": {
+    "message": "Отправить все ещё не отправленные комментарии",
+    "description": "Runtime interface message page_comments.send_all_title"
+  },
+  "runtime_page_comments_sent": {
+    "message": "Отправлено",
+    "description": "Runtime interface message page_comments.sent"
+  },
+  "runtime_page_comments_show_list": {
+    "message": "Показать комментарии",
+    "description": "Runtime interface message page_comments.show_list"
+  },
+  "runtime_page_comments_show_on_page": {
+    "message": "Показать комментарий {n} на странице",
+    "description": "Runtime interface message page_comments.show_on_page"
+  },
+  "runtime_page_comments_status_attached_next": {
+    "message": "Добавлено в контекст следующего сообщения.",
+    "description": "Runtime interface message page_comments.status_attached_next"
+  },
+  "runtime_page_comments_status_cancelled": {
+    "message": "Отменено.",
+    "description": "Runtime interface message page_comments.status_cancelled"
+  },
+  "runtime_page_comments_status_cancelled_title": {
+    "message": "Комментарии к странице отменены",
+    "description": "Runtime interface message page_comments.status_cancelled_title"
+  },
+  "runtime_page_comments_status_click_again": {
+    "message": "Снова нажмите «Комментировать страницу», чтобы выбрать другой элемент.",
+    "description": "Runtime interface message page_comments.status_click_again"
+  },
+  "runtime_page_comments_status_click_another": {
+    "message": "Нажмите на другой элемент или отправьте комментарии из поля ввода.",
+    "description": "Runtime interface message page_comments.status_click_another"
+  },
+  "runtime_page_comments_status_click_element": {
+    "message": "Нажмите на элемент, затем напишите комментарий.",
+    "description": "Runtime interface message page_comments.status_click_element"
+  },
+  "runtime_page_comments_status_click_element_esc": {
+    "message": "Нажмите на элемент, затем напишите комментарий. Esc отменяет.",
+    "description": "Runtime interface message page_comments.status_click_element_esc"
+  },
+  "runtime_page_comments_status_closed": {
+    "message": "Комментарии к странице закрыты",
+    "description": "Runtime interface message page_comments.status_closed"
+  },
+  "runtime_page_comments_status_comment_queued": {
+    "message": "Комментарий в очереди",
+    "description": "Runtime interface message page_comments.status_comment_queued"
+  },
+  "runtime_page_comments_status_comments_added": {
+    "message": "Комментарии добавлены",
+    "description": "Runtime interface message page_comments.status_comments_added"
+  },
+  "runtime_page_comments_status_comments_queued": {
+    "message": "Комментарии в очереди",
+    "description": "Runtime interface message page_comments.status_comments_queued"
+  },
+  "runtime_page_comments_status_drag_region": {
+    "message": "Выделите область, затем напишите комментарий.",
+    "description": "Runtime interface message page_comments.status_drag_region"
+  },
+  "runtime_page_comments_status_enable_context": {
+    "message": "Включите контекст браузера, прежде чем комментировать страницу.",
+    "description": "Runtime interface message page_comments.status_enable_context"
+  },
+  "runtime_page_comments_status_failed": {
+    "message": "Не удалось добавить комментарии к странице",
+    "description": "Runtime interface message page_comments.status_failed"
+  },
+  "runtime_page_comments_status_not_available": {
+    "message": "Комментарии к странице недоступны для этого URL.",
+    "description": "Runtime interface message page_comments.status_not_available"
+  },
+  "runtime_page_comments_status_picker_failed": {
+    "message": "Не удалось запустить выбор элемента",
+    "description": "Runtime interface message page_comments.status_picker_failed"
+  },
+  "runtime_page_comments_status_queued_in_composer": {
+    "message": "Комментарии из очереди всё ещё в поле ввода.",
+    "description": "Runtime interface message page_comments.status_queued_in_composer"
+  },
+  "runtime_page_comments_status_review_composer": {
+    "message": "Проверьте поле ввода и отправьте, когда будете готовы.",
+    "description": "Runtime interface message page_comments.status_review_composer"
+  },
+  "runtime_page_comments_status_saved_in_queue": {
+    "message": "Сохранённые комментарии всё ещё в очереди.",
+    "description": "Runtime interface message page_comments.status_saved_in_queue"
+  },
+  "runtime_page_comments_status_selection_cancelled": {
+    "message": "Выделение отменено.",
+    "description": "Runtime interface message page_comments.status_selection_cancelled"
+  },
+  "runtime_page_comments_status_send_after_turn": {
+    "message": "Hermes отправит их, когда закончится текущий ход.",
+    "description": "Runtime interface message page_comments.status_send_after_turn"
+  },
+  "runtime_page_comments_status_start_failed": {
+    "message": "Не удалось запустить комментарии к странице",
+    "description": "Runtime interface message page_comments.status_start_failed"
+  },
+  "runtime_page_comments_tray_button": {
+    "message": "Комментарии · {count}",
+    "description": "Runtime interface message page_comments.tray_button"
+  },
   "runtime_pairing_approve_below": {
     "message": "Подтвердите подключение ниже.",
     "description": "Runtime interface message pairing.approve_below"
@@ -3342,6 +5442,342 @@
   "runtime_pairing_open_tab": {
     "message": "Открыть во вкладке",
     "description": "Runtime interface message pairing.open_tab"
+  },
+  "runtime_panel_style_classic": {
+    "message": "Классический",
+    "description": "Runtime interface message panel_style.classic"
+  },
+  "runtime_panel_style_detail": {
+    "message": "Новый вид или классическая панель.",
+    "description": "Runtime interface message panel_style.detail"
+  },
+  "runtime_panel_style_label": {
+    "message": "Стиль панели",
+    "description": "Runtime interface message panel_style.label"
+  },
+  "runtime_panel_style_new": {
+    "message": "Новый вид",
+    "description": "Runtime interface message panel_style.new"
+  },
+  "runtime_panel_active_agent": {
+    "message": "Активный агент: {name}",
+    "description": "Runtime interface message panel.active_agent"
+  },
+  "runtime_panel_agents_none": {
+    "message": "Нет синхронизированных проверенных агентов.",
+    "description": "Runtime interface message panel.agents_none"
+  },
+  "runtime_panel_agents_verified": {
+    "message": "Проверенные агенты: {count}",
+    "description": "Runtime interface message panel.agents_verified"
+  },
+  "runtime_panel_approval_needed": {
+    "message": "Нужно одобрить контекст страницы",
+    "description": "Runtime interface message panel.approval_needed"
+  },
+  "runtime_panel_ask_agent": {
+    "message": "Спросите {name}...",
+    "description": "Runtime interface message panel.ask_agent"
+  },
+  "runtime_panel_bot_chat_hint": {
+    "message": "Открыть этого агента в Bot Chat с его профилем, навыками и инструментами.",
+    "description": "Runtime interface message panel.bot_chat_hint"
+  },
+  "runtime_panel_browser_chat": {
+    "message": "Чат браузера",
+    "description": "Runtime interface message panel.browser_chat"
+  },
+  "runtime_panel_browser_chat_hint": {
+    "message": "Использовать этот профиль для чата браузера. Следующее сообщение начнёт в нём новую сессию.",
+    "description": "Runtime interface message panel.browser_chat_hint"
+  },
+  "runtime_panel_comment_placeholder": {
+    "message": "Напишите комментарий к этому элементу",
+    "description": "Runtime interface message panel.comment_placeholder"
+  },
+  "runtime_panel_comment_send": {
+    "message": "Отправить сейчас",
+    "description": "Runtime interface message panel.comment_send"
+  },
+  "runtime_panel_connected": {
+    "message": "Подключено к {url}.",
+    "description": "Runtime interface message panel.connected"
+  },
+  "runtime_panel_connected_cloud": {
+    "message": "Подключено к агенту Hermes Cloud с выполненным входом ({url}).",
+    "description": "Runtime interface message panel.connected_cloud"
+  },
+  "runtime_panel_consent_account": {
+    "message": "проверенная учётная запись панели",
+    "description": "Runtime interface message panel.consent_account"
+  },
+  "runtime_panel_consent_chat_only": {
+    "message": "Только чат, пока это подключение не одобрено.",
+    "description": "Runtime interface message panel.consent_chat_only"
+  },
+  "runtime_panel_consent_key": {
+    "message": "проверенный ключ API",
+    "description": "Runtime interface message panel.consent_key"
+  },
+  "runtime_panel_consent_none": {
+    "message": "Подключитесь заново или проверьте подключение, чтобы подтвердить учётную запись, прежде чем делиться контекстом страницы.",
+    "description": "Runtime interface message panel.consent_none"
+  },
+  "runtime_panel_copy_code": {
+    "message": "Копировать код",
+    "description": "Runtime interface message panel.copy_code"
+  },
+  "runtime_panel_cron_active": {
+    "message": "Активна",
+    "description": "Runtime interface message panel.cron_active"
+  },
+  "runtime_panel_cron_count": {
+    "message": "Запланированные задачи в этом профиле: {count}",
+    "description": "Runtime interface message panel.cron_count"
+  },
+  "runtime_panel_cron_error": {
+    "message": "Ошибка",
+    "description": "Runtime interface message panel.cron_error"
+  },
+  "runtime_panel_cron_last": {
+    "message": "Последний запуск: {when}",
+    "description": "Runtime interface message panel.cron_last"
+  },
+  "runtime_panel_cron_never": {
+    "message": "Ещё не запускалась",
+    "description": "Runtime interface message panel.cron_never"
+  },
+  "runtime_panel_cron_next": {
+    "message": "Следующий запуск: {when}",
+    "description": "Runtime interface message panel.cron_next"
+  },
+  "runtime_panel_cron_none": {
+    "message": "В этом профиле нет запланированных задач.",
+    "description": "Runtime interface message panel.cron_none"
+  },
+  "runtime_panel_cron_paused": {
+    "message": "Приостановлена",
+    "description": "Runtime interface message panel.cron_paused"
+  },
+  "runtime_panel_cron_reading": {
+    "message": "Чтение расписания…",
+    "description": "Runtime interface message panel.cron_reading"
+  },
+  "runtime_panel_cron_run": {
+    "message": "Запустить {name} сейчас",
+    "description": "Runtime interface message panel.cron_run"
+  },
+  "runtime_panel_cron_running": {
+    "message": "Выполняется…",
+    "description": "Runtime interface message panel.cron_running"
+  },
+  "runtime_panel_cron_schedule": {
+    "message": "Расписание: {when}",
+    "description": "Runtime interface message panel.cron_schedule"
+  },
+  "runtime_panel_group_name": {
+    "message": "{name} · Групповой чат",
+    "description": "Runtime interface message panel.group_name"
+  },
+  "runtime_panel_live_end": {
+    "message": "Завершить живой голосовой чат",
+    "description": "Runtime interface message panel.live_end"
+  },
+  "runtime_panel_live_needs_key": {
+    "message": "Для GPT-Live нужен ключ API OpenAI на компьютере с Hermes.",
+    "description": "Runtime interface message panel.live_needs_key"
+  },
+  "runtime_panel_live_start": {
+    "message": "Начать живой голосовой чат (GPT-Live)",
+    "description": "Runtime interface message panel.live_start"
+  },
+  "runtime_panel_live_unavailable": {
+    "message": "Живой голосовой чат недоступен: {reason}",
+    "description": "Runtime interface message panel.live_unavailable"
+  },
+  "runtime_panel_local_document": {
+    "message": "Локальный документ · {name}",
+    "description": "Runtime interface message panel.local_document"
+  },
+  "runtime_panel_model_seen": {
+    "message": "встречалась раньше",
+    "description": "Runtime interface message panel.model_seen"
+  },
+  "runtime_panel_open_image": {
+    "message": "Открыть вложенное изображение {name}",
+    "description": "Runtime interface message panel.open_image"
+  },
+  "runtime_panel_port": {
+    "message": "порт {port}",
+    "description": "Runtime interface message panel.port"
+  },
+  "runtime_panel_profile_sign_in": {
+    "message": "Профили здесь пока недоступны. Откройте панель Hermes и войдите, чтобы выбрать профиль.",
+    "description": "Runtime interface message panel.profile_sign_in"
+  },
+  "runtime_panel_receipt_adapter": {
+    "message": "Адаптер сайта",
+    "description": "Runtime interface message panel.receipt_adapter"
+  },
+  "runtime_panel_receipt_chat_only": {
+    "message": "Только чат, контекст браузера не приложен",
+    "description": "Runtime interface message panel.receipt_chat_only"
+  },
+  "runtime_panel_receipt_delivery": {
+    "message": "Передача",
+    "description": "Runtime interface message panel.receipt_delivery"
+  },
+  "runtime_panel_receipt_disabled": {
+    "message": "отключено",
+    "description": "Runtime interface message panel.receipt_disabled"
+  },
+  "runtime_panel_receipt_extractor": {
+    "message": "Извлечение",
+    "description": "Runtime interface message panel.receipt_extractor"
+  },
+  "runtime_panel_receipt_full": {
+    "message": "Полный снимок",
+    "description": "Runtime interface message panel.receipt_full"
+  },
+  "runtime_panel_receipt_hash": {
+    "message": "Хеш контекста",
+    "description": "Runtime interface message panel.receipt_hash"
+  },
+  "runtime_panel_receipt_no": {
+    "message": "нет",
+    "description": "Runtime interface message panel.receipt_no"
+  },
+  "runtime_panel_receipt_open_tabs": {
+    "message": "Открытые вкладки в окне",
+    "description": "Runtime interface message panel.receipt_open_tabs"
+  },
+  "runtime_panel_receipt_picked": {
+    "message": "Выбранный элемент",
+    "description": "Runtime interface message panel.receipt_picked"
+  },
+  "runtime_panel_receipt_redactions": {
+    "message": "Скрытые данные",
+    "description": "Runtime interface message panel.receipt_redactions"
+  },
+  "runtime_panel_receipt_scope": {
+    "message": "Область контекста",
+    "description": "Runtime interface message panel.receipt_scope"
+  },
+  "runtime_panel_receipt_selected": {
+    "message": "Выделенный текст",
+    "description": "Runtime interface message panel.receipt_selected"
+  },
+  "runtime_panel_receipt_sent_tabs": {
+    "message": "Вкладки, отправленные в Hermes",
+    "description": "Runtime interface message panel.receipt_sent_tabs"
+  },
+  "runtime_panel_receipt_transcript": {
+    "message": "Расшифровка YouTube",
+    "description": "Runtime interface message panel.receipt_transcript"
+  },
+  "runtime_panel_receipt_unchanged": {
+    "message": "Ссылка на неизменённый контекст",
+    "description": "Runtime interface message panel.receipt_unchanged"
+  },
+  "runtime_panel_receipt_yes": {
+    "message": "да",
+    "description": "Runtime interface message panel.receipt_yes"
+  },
+  "runtime_panel_run_retry": {
+    "message": "Проверьте состояние ещё раз, прежде чем начинать новый ход.",
+    "description": "Runtime interface message panel.run_retry"
+  },
+  "runtime_panel_run_unconfirmed": {
+    "message": "Hermes не подтвердил, что этот запуск завершён.",
+    "description": "Runtime interface message panel.run_unconfirmed"
+  },
+  "runtime_panel_saved": {
+    "message": "сохранено",
+    "description": "Runtime interface message panel.saved"
+  },
+  "runtime_panel_scan_found": {
+    "message": "Агенты в сети на {host}: {count}",
+    "description": "Runtime interface message panel.scan_found"
+  },
+  "runtime_panel_scan_no_ports": {
+    "message": "Порты агентов не заданы. Добавьте их в поле ниже.",
+    "description": "Runtime interface message panel.scan_no_ports"
+  },
+  "runtime_panel_scan_none": {
+    "message": "На {host} нет агентов Hermes в сети.",
+    "description": "Runtime interface message panel.scan_none"
+  },
+  "runtime_panel_scan_running": {
+    "message": "Сканирование {host}…",
+    "description": "Runtime interface message panel.scan_running"
+  },
+  "runtime_panel_scan_skipped": {
+    "message": "В режиме удалённой панели сканирования нет. Состояние показывает индикатор подключения.",
+    "description": "Runtime interface message panel.scan_skipped"
+  },
+  "runtime_panel_scope_attached": {
+    "message": "Hermes привязан к {page}",
+    "description": "Runtime interface message panel.scope_attached"
+  },
+  "runtime_panel_scope_attached_here": {
+    "message": "Hermes привязан к этой вкладке браузера",
+    "description": "Runtime interface message panel.scope_attached_here"
+  },
+  "runtime_panel_scope_chat_only": {
+    "message": "Только чат: Hermes не читает браузер",
+    "description": "Runtime interface message panel.scope_chat_only"
+  },
+  "runtime_panel_scope_follows": {
+    "message": "Hermes следует за активной вкладкой браузера",
+    "description": "Runtime interface message panel.scope_follows"
+  },
+  "runtime_panel_scope_pinned": {
+    "message": "Hermes закреплён на {page}",
+    "description": "Runtime interface message panel.scope_pinned"
+  },
+  "runtime_panel_thread_all": {
+    "message": "Все сообщения ({count})",
+    "description": "Runtime interface message panel.thread_all"
+  },
+  "runtime_panel_thread_next": {
+    "message": "Следующее сообщение начнёт новую ветку",
+    "description": "Runtime interface message panel.thread_next"
+  },
+  "runtime_panel_thread_start": {
+    "message": "Начать новую ветку",
+    "description": "Runtime interface message panel.thread_start"
+  },
+  "runtime_panel_tool_hermes": {
+    "message": "Инструмент Hermes",
+    "description": "Runtime interface message panel.tool_hermes"
+  },
+  "runtime_panel_tool_using": {
+    "message": "Использует инструмент",
+    "description": "Runtime interface message panel.tool_using"
+  },
+  "runtime_panel_untitled_tab": {
+    "message": "Вкладка без названия",
+    "description": "Runtime interface message panel.untitled_tab"
+  },
+  "runtime_panel_verify_first": {
+    "message": "Сначала проверьте это подключение",
+    "description": "Runtime interface message panel.verify_first"
+  },
+  "runtime_panel_voice_browser": {
+    "message": "распознавание речи браузера",
+    "description": "Runtime interface message panel.voice_browser"
+  },
+  "runtime_panel_voice_start": {
+    "message": "Начать голосовой ввод ({mode})",
+    "description": "Runtime interface message panel.voice_start"
+  },
+  "runtime_panel_voice_stop": {
+    "message": "Остановить голосовой ввод ({mode})",
+    "description": "Runtime interface message panel.voice_stop"
+  },
+  "runtime_panel_voice_unsupported": {
+    "message": "Голосовой ввод не работает в этом браузере или с подключённым Hermes",
+    "description": "Runtime interface message panel.voice_unsupported"
   },
   "runtime_permissions_not_granted": {
     "message": "Разрешение на использование микрофона не было предоставлено.\n\n{error}\n\nНажмите «Открыть настройки микрофона», установите для параметра «Микрофон» значение «Разрешить» для Hermes Browser Extension, вернитесь сюда и повторите попытку.",
@@ -3360,27 +5796,27 @@
     "description": "Runtime interface message picker.picking_element"
   },
   "runtime_profile_switch_cancel": {
-    "message": "Cancel",
+    "message": "Отмена",
     "description": "Runtime interface message profile_switch.cancel"
   },
   "runtime_profile_switch_carry": {
-    "message": "Continue with prior context",
+    "message": "Продолжить с прежним контекстом",
     "description": "Runtime interface message profile_switch.carry"
   },
   "runtime_profile_switch_clean": {
-    "message": "Start clean session",
+    "message": "Начать чистую сессию",
     "description": "Runtime interface message profile_switch.clean"
   },
   "runtime_profile_switch_detail": {
-    "message": "Switching to {profile} requires a new session. Carry context from {previous} or start clean?",
+    "message": "Для перехода на {profile} нужна новая сессия. Перенести контекст из {previous} или начать с чистого листа?",
     "description": "Runtime interface message profile_switch.detail"
   },
   "runtime_profile_switch_kicker": {
-    "message": "PROFILE CHANGE",
+    "message": "СМЕНА ПРОФИЛЯ",
     "description": "Runtime interface message profile_switch.kicker"
   },
   "runtime_profile_switch_title": {
-    "message": "Start a new Hermes session?",
+    "message": "Начать новую сессию Hermes?",
     "description": "Runtime interface message profile_switch.title"
   },
   "runtime_profile_available": {
@@ -3392,7 +5828,7 @@
     "description": "Runtime interface message profile.available_suffix"
   },
   "runtime_profile_companion_not_configured": {
-    "message": "Dashboard companion not configured. Remote API mode does not search this computer for a Hermes Dashboard, so profile switching and Bot Mode need a dashboard companion.",
+    "message": "Компаньон панели не настроен. Удалённый режим API не ищет Hermes Dashboard на этом компьютере, поэтому для смены профиля и Bot Mode нужен компаньон панели.",
     "description": "Runtime interface message profile.companion_not_configured"
   },
   "runtime_profile_default": {
@@ -3410,6 +5846,14 @@
   "runtime_profile_using": {
     "message": "Используется {name}{model}{skills}",
     "description": "Runtime interface message profile.using"
+  },
+  "runtime_project_chip_eyebrow": {
+    "message": "Проект",
+    "description": "Runtime interface message project_chip.eyebrow"
+  },
+  "runtime_project_chip_open": {
+    "message": "Открыть проект {name}",
+    "description": "Runtime interface message project_chip.open"
   },
   "runtime_projects_back": {
     "message": "Назад",
@@ -3626,10 +6070,6 @@
   "runtime_projects_loading_sessions": {
     "message": "Загрузка сеансов этого проекта…",
     "description": "Runtime interface message projects.loading_sessions"
-  },
-  "runtime_projects_move_action": {
-    "message": "Перенести",
-    "description": "Runtime interface message projects.move.action"
   },
   "runtime_projects_move_action_for": {
     "message": "Перенести {title} в проект",
@@ -3967,6 +6407,10 @@
     "message": "Для проектов нужен вход в Hermes Web. Один раз откройте Hermes Web (выполните hermes webapp) и повторите попытку.",
     "description": "Runtime interface message projects.unavailable.webapp_sign_in"
   },
+  "runtime_queue_remove": {
+    "message": "Убрать из очереди",
+    "description": "Runtime interface message queue.remove"
+  },
   "runtime_read_aloud_failed": {
     "message": "Не удалось прочитать этот ответ вслух",
     "description": "Runtime interface message read_aloud.failed"
@@ -4023,6 +6467,38 @@
     "message": "Нет",
     "description": "Runtime interface message read_aloud.route.none"
   },
+  "runtime_reply_branch_failed": {
+    "message": "Не удалось ответвить этот чат.",
+    "description": "Runtime interface message reply.branch_failed"
+  },
+  "runtime_reply_branch_from_here": {
+    "message": "Ответвить чат отсюда",
+    "description": "Runtime interface message reply.branch_from_here"
+  },
+  "runtime_reply_branched": {
+    "message": "Открыта ветка этого чата.",
+    "description": "Runtime interface message reply.branched"
+  },
+  "runtime_reply_branching": {
+    "message": "Ответвление чата…",
+    "description": "Runtime interface message reply.branching"
+  },
+  "runtime_reply_ran": {
+    "message": "Заняло {time}",
+    "description": "Runtime interface message reply.ran"
+  },
+  "runtime_reply_thought": {
+    "message": "Мысль",
+    "description": "Runtime interface message reply.thought"
+  },
+  "runtime_reply_time_so_far": {
+    "message": "Прошло времени",
+    "description": "Runtime interface message reply.time_so_far"
+  },
+  "runtime_reply_time_taken": {
+    "message": "Затрачено времени",
+    "description": "Runtime interface message reply.time_taken"
+  },
   "runtime_responses_layout_bubbles": {
     "message": "Пузыри с обеих сторон",
     "description": "Runtime interface message responses.layout.bubbles"
@@ -4046,6 +6522,30 @@
   "runtime_responses_layout_user_bubble_hint": {
     "message": "Ваши сообщения в пузыре, ответы Hermes — обычным текстом.",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
+  },
+  "runtime_responses_receipt_description": {
+    "message": "Список под каждым отправленным сообщением: страница, вкладки и текст, которые Hermes прочитал вместе с ним.",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Что увидел Hermes",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "Выкл.",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "В сообщениях видно только то, что вы написали.",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "Вкл.",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "Раскрывающийся список под сообщением показывает, что прочитал Hermes.",
+    "description": "Runtime interface message responses.receipt.on_hint"
   },
   "runtime_responses_setup_again": {
     "message": "Пройти первоначальную настройку снова",
@@ -4080,15 +6580,19 @@
     "description": "Runtime interface message responses.style.rich_hint"
   },
   "runtime_responses_style_vivid": {
-    "message": "Vivid UI",
+    "message": "Живой интерфейс",
     "description": "Runtime interface message responses.style.vivid"
   },
   "runtime_responses_style_vivid_hint": {
     "message": "Карточки, таблицы и графики, когда они полезны.",
     "description": "Runtime interface message responses.style.vivid_hint"
   },
+  "runtime_room_header_members": {
+    "message": "Агенты в {name}",
+    "description": "Runtime interface message room_header.members"
+  },
   "runtime_run_release": {
-    "message": "Release",
+    "message": "Освободить",
     "description": "Runtime interface message run.release"
   },
   "runtime_run_release_detail": {
@@ -4116,7 +6620,7 @@
     "description": "Runtime interface message run.stop_unconfirmed_no_run_id"
   },
   "runtime_run_stop_unconfirmed_title": {
-    "message": "Stop not confirmed",
+    "message": "Остановка не подтверждена",
     "description": "Runtime interface message run.stop_unconfirmed_title"
   },
   "runtime_session_copy_id_for": {
@@ -4156,19 +6660,19 @@
     "description": "Runtime interface message session.legacy_source_no_fork"
   },
   "runtime_session_long_shared_notice": {
-    "message": "This session has {count} messages. Long shared sessions can fall out of sync with other Hermes clients, such as the desktop app, the CLI, or Hermes Web, that write to the same session, so replies can arrive late or out of order. Start a new chat when you can.",
+    "message": "В этой сессии сообщений: {count}. Длинные общие сессии могут рассинхронизироваться с другими клиентами Hermes, например с приложением для компьютера, CLI или Hermes Web, которые пишут в ту же сессию, и ответы могут приходить поздно или не по порядку. При возможности начните новый чат.",
     "description": "Runtime interface message session.long_shared_notice"
   },
   "runtime_session_new_extension_session": {
-    "message": "＋ Новый сеанс Hermes Browser Extension",
+    "message": "Новый сеанс Hermes Browser Extension",
     "description": "Runtime interface message session.new_extension_session"
   },
   "runtime_session_origin_refused": {
-    "message": "Hermes refused this browser origin, {origin}, on a session request (HTTP 403 with no JSON error body). Add this line to the Hermes .env file, then restart the gateway: {envLine}. Your draft is still in the composer.",
+    "message": "Hermes отклонил этот источник браузера, {origin}, при запросе сессии (HTTP 403 без текста ошибки JSON). Добавьте эту строку в файл .env Hermes и перезапустите шлюз: {envLine}. Ваш черновик остался в поле ввода.",
     "description": "Runtime interface message session.origin_refused"
   },
   "runtime_session_origin_refused_title": {
-    "message": "Hermes refused this browser origin",
+    "message": "Hermes отклонил этот источник браузера",
     "description": "Runtime interface message session.origin_refused_title"
   },
   "runtime_session_read_only_detail": {
@@ -4212,7 +6716,7 @@
     "description": "Runtime interface message settings.categories.agents.summary"
   },
   "runtime_settings_categories_agents_title": {
-    "message": "Агенты и режим Bot",
+    "message": "Агенты и чаты с ботами",
     "description": "Runtime interface message settings.categories.agents.title"
   },
   "runtime_settings_categories_appearance_summary": {
@@ -4371,6 +6875,66 @@
     "message": "Добавляйте или удаляйте модели в Hermes Desktop или командой модели Hermes, затем обновите здесь.",
     "description": "Runtime interface message settings.models.desktop_hint"
   },
+  "runtime_settings_models_effort_picker_bars": {
+    "message": "Столбцы",
+    "description": "Runtime interface message settings.models.effort_picker.bars"
+  },
+  "runtime_settings_models_effort_picker_bars_hint": {
+    "message": "Растущие столбцы со светящимися верхушками.",
+    "description": "Runtime interface message settings.models.effort_picker.bars_hint"
+  },
+  "runtime_settings_models_effort_picker_buttons": {
+    "message": "Кнопки",
+    "description": "Runtime interface message settings.models.effort_picker.buttons"
+  },
+  "runtime_settings_models_effort_picker_buttons_hint": {
+    "message": "Список уровней для нажатия, без ползунка.",
+    "description": "Runtime interface message settings.models.effort_picker.buttons_hint"
+  },
+  "runtime_settings_models_effort_picker_dither": {
+    "message": "Дизеринг",
+    "description": "Runtime interface message settings.models.effort_picker.dither"
+  },
+  "runtime_settings_models_effort_picker_dither_hint": {
+    "message": "Полоса с дизерингом и бегущим бликом.",
+    "description": "Runtime interface message settings.models.effort_picker.dither_hint"
+  },
+  "runtime_settings_models_effort_picker_line": {
+    "message": "Линия",
+    "description": "Runtime interface message settings.models.effort_picker.line"
+  },
+  "runtime_settings_models_effort_picker_line_hint": {
+    "message": "Простая полоса с делениями.",
+    "description": "Runtime interface message settings.models.effort_picker.line_hint"
+  },
+  "runtime_settings_models_effort_picker_sparks": {
+    "message": "Искры",
+    "description": "Runtime interface message settings.models.effort_picker.sparks"
+  },
+  "runtime_settings_models_effort_picker_sparks_hint": {
+    "message": "Пиксельные клетки с вращающейся головкой и искрами.",
+    "description": "Runtime interface message settings.models.effort_picker.sparks_hint"
+  },
+  "runtime_settings_models_effort_picker_stars": {
+    "message": "Звёзды",
+    "description": "Runtime interface message settings.models.effort_picker.stars"
+  },
+  "runtime_settings_models_effort_picker_stars_hint": {
+    "message": "Звёзды, соединённые линиями, по одной на уровень.",
+    "description": "Runtime interface message settings.models.effort_picker.stars_hint"
+  },
+  "runtime_settings_models_effort_picker_title": {
+    "message": "Выбор усилия",
+    "description": "Runtime interface message settings.models.effort_picker.title"
+  },
+  "runtime_settings_models_effort_picker_wave": {
+    "message": "Волна",
+    "description": "Runtime interface message settings.models.effort_picker.wave"
+  },
+  "runtime_settings_models_effort_picker_wave_hint": {
+    "message": "Две волны, растущие с усилием.",
+    "description": "Runtime interface message settings.models.effort_picker.wave_hint"
+  },
   "runtime_settings_models_effort_high": {
     "message": "Высокий",
     "description": "Runtime interface message settings.models.effort.high"
@@ -4390,6 +6954,10 @@
   "runtime_settings_models_effort_minimal": {
     "message": "Минимальный",
     "description": "Runtime interface message settings.models.effort.minimal"
+  },
+  "runtime_settings_models_effort_persistent": {
+    "message": "Настойчивый",
+    "description": "Runtime interface message settings.models.effort.persistent"
   },
   "runtime_settings_models_effort_ultra": {
     "message": "Ультра",
@@ -4615,6 +7183,10 @@
     "message": "{error}. Расширение будет использовать текущий запущенный профиль Hermes.",
     "description": "Runtime interface message status.profile_switch_unavailable"
   },
+  "runtime_steer_pending_label": {
+    "message": "Корректировка в очереди · поступит после следующего вызова инструмента",
+    "description": "Runtime interface message steer.pending_label"
+  },
   "runtime_tasks_summary": {
     "message": "{complete} выполнено · {active} активно",
     "description": "Runtime interface message tasks.summary"
@@ -4688,15 +7260,19 @@
     "description": "Runtime interface message ui.add.a.site.like.facebook.com"
   },
   "runtime_ui_add_comments_to_message": {
-    "message": "Add comments to message",
+    "message": "Добавить комментарии в сообщение",
     "description": "Runtime interface message ui.add.comments.to.message"
   },
   "runtime_ui_add_instructions_after_the_slash_command_before_sending": {
     "message": "Добавьте инструкции после косой черты перед отправкой.",
     "description": "Runtime interface message ui.add.instructions.after.the.slash.command.before.sending"
   },
+  "runtime_ui_add_site": {
+    "message": "Добавить сайт",
+    "description": "Runtime interface message ui.add.site"
+  },
   "runtime_ui_add_this_site": {
-    "message": "+ Добавить этот сайт",
+    "message": "Добавить этот сайт",
     "description": "Runtime interface message ui.add.this.site"
   },
   "runtime_ui_adjust": {
@@ -4848,15 +7424,19 @@
     "description": "Runtime interface message ui.approve"
   },
   "runtime_ui_approve_document_access": {
-    "message": "Approve document access",
+    "message": "Разрешить доступ к документу",
     "description": "Runtime interface message ui.approve_document_access"
   },
+  "runtime_ui_artifact_open_on_computer": {
+    "message": "Открыть на компьютере",
+    "description": "Runtime interface message ui.artifact.open_on_computer"
+  },
   "runtime_ui_artifact_open_on_computer_blocked": {
-    "message": "\"{name}\" is a program or script, so it cannot be opened from here. Save it instead and check it before running it.",
+    "message": "«{name}» — это программа или скрипт, поэтому открыть его отсюда нельзя. Сохраните и проверьте его перед запуском.",
     "description": "Runtime interface message ui.artifact.open_on_computer.blocked"
   },
   "runtime_ui_artifact_open_on_computer_confirm": {
-    "message": "Open \"{name}\" with the app your computer uses for this file type? Hermes returned this file, so only continue if you trust it.",
+    "message": "Открыть «{name}» в приложении, которое ваш компьютер использует для файлов этого типа? Файл прислал Hermes, продолжайте, только если доверяете ему.",
     "description": "Runtime interface message ui.artifact.open_on_computer.confirm"
   },
   "runtime_ui_artifacts": {
@@ -4880,7 +7460,7 @@
     "description": "Runtime interface message ui.ask.hermes"
   },
   "runtime_ui_ask_hermes_36d55d5a": {
-    "message": "СПРОСИТЕ ГЕРМЕСА",
+    "message": "СПРОСИТЕ HERMES",
     "description": "Runtime interface message ui.ask.hermes.36d55d5a"
   },
   "runtime_ui_ask_hermes_about_the_active_page_context": {
@@ -5136,7 +7716,7 @@
     "description": "Runtime interface message ui.cancel"
   },
   "runtime_ui_cancel_selection": {
-    "message": "Cancel selection",
+    "message": "Отменить выделение",
     "description": "Runtime interface message ui.cancel.selection"
   },
   "runtime_ui_canonical_hermes_history_model_selection_tools_and_generated_me_c7aacd25": {
@@ -5308,7 +7888,7 @@
     "description": "Runtime interface message ui.clear"
   },
   "runtime_ui_clear_comments": {
-    "message": "Clear comments",
+    "message": "Очистить комментарии",
     "description": "Runtime interface message ui.clear.comments"
   },
   "runtime_ui_clear_picked_element": {
@@ -5416,36 +7996,20 @@
     "description": "Runtime interface message ui.commands.760ac2f0"
   },
   "runtime_ui_comment_capture_unavailable": {
-    "message": "Screenshot unavailable",
+    "message": "Снимок экрана недоступен",
     "description": "Runtime interface message ui.comment.capture.unavailable"
   },
-  "runtime_ui_comment_count": {
-    "message": "{count} comments",
-    "description": "Runtime interface message ui.comment.count"
-  },
   "runtime_ui_comment_iframe_unsupported": {
-    "message": "Comments inside cross-origin iframes are not supported",
+    "message": "Комментарии внутри iframe с другого источника не поддерживаются",
     "description": "Runtime interface message ui.comment.iframe.unsupported"
   },
   "runtime_ui_comment_note_placeholder": {
-    "message": "Write a comment about this target",
+    "message": "Напишите комментарий к этой цели",
     "description": "Runtime interface message ui.comment.note.placeholder"
   },
   "runtime_ui_comment_on_page": {
-    "message": "Comment on page",
+    "message": "Комментировать страницу",
     "description": "Runtime interface message ui.comment.on.page"
-  },
-  "runtime_ui_comment_page_changed": {
-    "message": "Page changed - comments need review",
-    "description": "Runtime interface message ui.comment.page.changed"
-  },
-  "runtime_ui_comment_persistence_unavailable": {
-    "message": "Could not save comments locally",
-    "description": "Runtime interface message ui.comment.persistence.unavailable"
-  },
-  "runtime_ui_comment_target_changed": {
-    "message": "Target changed",
-    "description": "Runtime interface message ui.comment.target.changed"
   },
   "runtime_ui_commit": {
     "message": "Совершить",
@@ -5628,127 +8192,127 @@
     "description": "Runtime interface message ui.context.compaction.unavailable"
   },
   "runtime_ui_context_menu_editor_action": {
-    "message": "Action",
+    "message": "Действие",
     "description": "Runtime interface message ui.context.menu.editor.action"
   },
   "runtime_ui_context_menu_editor_action_inline": {
-    "message": "Improve inline",
+    "message": "Улучшить прямо в поле",
     "description": "Runtime interface message ui.context.menu.editor.action.inline"
   },
   "runtime_ui_context_menu_editor_action_open": {
-    "message": "Open Hermes",
+    "message": "Открыть Hermes",
     "description": "Runtime interface message ui.context.menu.editor.action.open"
   },
   "runtime_ui_context_menu_editor_action_prompt": {
-    "message": "Prompt Hermes",
+    "message": "Поручить Hermes",
     "description": "Runtime interface message ui.context.menu.editor.action.prompt"
   },
   "runtime_ui_context_menu_editor_add": {
-    "message": "Add action",
+    "message": "Добавить действие",
     "description": "Runtime interface message ui.context.menu.editor.add"
   },
   "runtime_ui_context_menu_editor_collapse": {
-    "message": "Close action editor",
+    "message": "Закрыть редактор действия",
     "description": "Runtime interface message ui.context.menu.editor.collapse"
   },
   "runtime_ui_context_menu_editor_context_audio": {
-    "message": "Audio",
+    "message": "Аудио",
     "description": "Runtime interface message ui.context.menu.editor.context.audio"
   },
   "runtime_ui_context_menu_editor_context_editable": {
-    "message": "Editable field",
+    "message": "Редактируемое поле",
     "description": "Runtime interface message ui.context.menu.editor.context.editable"
   },
   "runtime_ui_context_menu_editor_context_image": {
-    "message": "Image",
+    "message": "Изображение",
     "description": "Runtime interface message ui.context.menu.editor.context.image"
   },
   "runtime_ui_context_menu_editor_context_link": {
-    "message": "Link",
+    "message": "Ссылка",
     "description": "Runtime interface message ui.context.menu.editor.context.link"
   },
   "runtime_ui_context_menu_editor_context_page": {
-    "message": "Page",
+    "message": "Страница",
     "description": "Runtime interface message ui.context.menu.editor.context.page"
   },
   "runtime_ui_context_menu_editor_context_selection": {
-    "message": "Selection",
+    "message": "Выбор",
     "description": "Runtime interface message ui.context.menu.editor.context.selection"
   },
   "runtime_ui_context_menu_editor_context_video": {
-    "message": "Video",
+    "message": "Видео",
     "description": "Runtime interface message ui.context.menu.editor.context.video"
   },
   "runtime_ui_context_menu_editor_contexts": {
-    "message": "Show on",
+    "message": "Показывать для",
     "description": "Runtime interface message ui.context.menu.editor.contexts"
   },
   "runtime_ui_context_menu_editor_empty": {
-    "message": "No right-click actions are enabled. Add one or restore the defaults.",
+    "message": "Действия правой кнопки не включены. Добавьте действие или восстановите исходные.",
     "description": "Runtime interface message ui.context.menu.editor.empty"
   },
   "runtime_ui_context_menu_editor_enabled": {
-    "message": "Enabled",
+    "message": "Включено",
     "description": "Runtime interface message ui.context.menu.editor.enabled"
   },
   "runtime_ui_context_menu_editor_error_context": {
-    "message": "Choose at least one context.",
+    "message": "Выберите хотя бы один контекст.",
     "description": "Runtime interface message ui.context.menu.editor.error.context"
   },
   "runtime_ui_context_menu_editor_error_prompt": {
-    "message": "Prompt is required.",
+    "message": "Нужно указание.",
     "description": "Runtime interface message ui.context.menu.editor.error.prompt"
   },
   "runtime_ui_context_menu_editor_error_save": {
-    "message": "Right-click actions could not be saved.",
+    "message": "Не удалось сохранить действия правой кнопки.",
     "description": "Runtime interface message ui.context.menu.editor.error.save"
   },
   "runtime_ui_context_menu_editor_error_title": {
-    "message": "Title is required.",
+    "message": "Нужен заголовок.",
     "description": "Runtime interface message ui.context.menu.editor.error.title"
   },
   "runtime_ui_context_menu_editor_expand": {
-    "message": "Edit action",
+    "message": "Изменить действие",
     "description": "Runtime interface message ui.context.menu.editor.expand"
   },
   "runtime_ui_context_menu_editor_move_down": {
-    "message": "Move down",
+    "message": "Ниже",
     "description": "Runtime interface message ui.context.menu.editor.move.down"
   },
   "runtime_ui_context_menu_editor_move_up": {
-    "message": "Move up",
+    "message": "Выше",
     "description": "Runtime interface message ui.context.menu.editor.move.up"
   },
   "runtime_ui_context_menu_editor_new_action": {
-    "message": "New action",
+    "message": "Новое действие",
     "description": "Runtime interface message ui.context.menu.editor.new.action"
   },
   "runtime_ui_context_menu_editor_new_prompt": {
-    "message": "Ask Hermes about this selection.",
+    "message": "Спросите Hermes об этом фрагменте.",
     "description": "Runtime interface message ui.context.menu.editor.new.prompt"
   },
   "runtime_ui_context_menu_editor_opening_behavior": {
-    "message": "Actions that open Hermes use the side panel when available and the extension full view as a confirmed fallback.",
+    "message": "Действия, открывающие Hermes, используют боковую панель, если она доступна, а иначе, после подтверждения, полный вид расширения.",
     "description": "Runtime interface message ui.context.menu.editor.opening.behavior"
   },
   "runtime_ui_context_menu_editor_prompt": {
-    "message": "Prompt",
+    "message": "Указание",
     "description": "Runtime interface message ui.context.menu.editor.prompt"
   },
   "runtime_ui_context_menu_editor_remove": {
-    "message": "Remove action",
+    "message": "Удалить действие",
     "description": "Runtime interface message ui.context.menu.editor.remove"
   },
   "runtime_ui_context_menu_editor_restore": {
-    "message": "Restore defaults",
+    "message": "Восстановить по умолчанию",
     "description": "Runtime interface message ui.context.menu.editor.restore"
   },
   "runtime_ui_context_menu_editor_saved": {
-    "message": "Right-click actions saved.",
+    "message": "Действия правой кнопки сохранены.",
     "description": "Runtime interface message ui.context.menu.editor.saved"
   },
   "runtime_ui_context_menu_editor_title": {
-    "message": "Title",
+    "message": "Заголовок",
     "description": "Runtime interface message ui.context.menu.editor.title"
   },
   "runtime_ui_context_refresh_unavailable": {
@@ -6044,7 +8608,7 @@
     "description": "Runtime interface message ui.dialog"
   },
   "runtime_ui_discard_comment": {
-    "message": "Discard",
+    "message": "Отбросить",
     "description": "Runtime interface message ui.discard.comment"
   },
   "runtime_ui_discovered_hermes_agents": {
@@ -6064,7 +8628,7 @@
     "description": "Runtime interface message ui.dist"
   },
   "runtime_ui_done": {
-    "message": "Done",
+    "message": "Готово",
     "description": "Runtime interface message ui.done"
   },
   "runtime_ui_download": {
@@ -6124,7 +8688,7 @@
     "description": "Runtime interface message ui.edit.message"
   },
   "runtime_ui_edit_models": {
-    "message": "⚙ Редактировать модели...",
+    "message": "Редактировать модели...",
     "description": "Runtime interface message ui.edit.models"
   },
   "runtime_ui_edit_models_in_hermes_desktop": {
@@ -6307,8 +8871,44 @@
     "message": "Файл",
     "description": "Runtime interface message ui.file"
   },
+  "runtime_ui_file_preview_close": {
+    "message": "Закрыть просмотр",
+    "description": "Runtime interface message ui.file_preview.close"
+  },
+  "runtime_ui_file_preview_failed": {
+    "message": "Не удалось показать этот файл.",
+    "description": "Runtime interface message ui.file_preview.failed"
+  },
+  "runtime_ui_file_preview_loading": {
+    "message": "Загрузка просмотра…",
+    "description": "Runtime interface message ui.file_preview.loading"
+  },
+  "runtime_ui_file_preview_no_preview": {
+    "message": "Для этого типа файлов нет просмотра в панели.",
+    "description": "Runtime interface message ui.file_preview.no_preview"
+  },
+  "runtime_ui_file_preview_open_tab": {
+    "message": "Открыть в новой вкладке",
+    "description": "Runtime interface message ui.file_preview.open_tab"
+  },
+  "runtime_ui_file_preview_split": {
+    "message": "Разделённый вид",
+    "description": "Runtime interface message ui.file_preview.split"
+  },
+  "runtime_ui_file_preview_title": {
+    "message": "Просмотр файла",
+    "description": "Runtime interface message ui.file_preview.title"
+  },
+  "runtime_ui_file_preview_too_large": {
+    "message": "Этот файл слишком большой для просмотра в панели.",
+    "description": "Runtime interface message ui.file_preview.too_large"
+  },
+  "runtime_ui_file_preview_truncated": {
+    "message": "Показаны первые {count} символов.",
+    "description": "Runtime interface message ui.file_preview.truncated"
+  },
   "runtime_ui_files": {
-    "message": "▧ Файлы...",
+    "message": "Файлы...",
     "description": "Runtime interface message ui.files"
   },
   "runtime_ui_files_453f0471": {
@@ -6344,7 +8944,7 @@
     "description": "Runtime interface message ui.focused.draft"
   },
   "runtime_ui_folder": {
-    "message": "▰ Папка...",
+    "message": "Папка...",
     "description": "Runtime interface message ui.folder"
   },
   "runtime_ui_folder_30baa249": {
@@ -6795,10 +9395,6 @@
     "message": "Изображение",
     "description": "Runtime interface message ui.image"
   },
-  "runtime_ui_image_attached_from_clipboard": {
-    "message": "Изображение прикреплено из буфера обмена",
-    "description": "Runtime interface message ui.image.attached.from.clipboard"
-  },
   "runtime_ui_image_pasted_into_hermes": {
     "message": "Изображение вставлено в Hermes.",
     "description": "Runtime interface message ui.image.pasted.into.hermes"
@@ -6812,7 +9408,7 @@
     "description": "Runtime interface message ui.image.stayed.inline.only"
   },
   "runtime_ui_images": {
-    "message": "▧ Изображения...",
+    "message": "Изображения...",
     "description": "Runtime interface message ui.images"
   },
   "runtime_ui_images_09e871c9": {
@@ -6884,7 +9480,7 @@
     "description": "Runtime interface message ui.keep"
   },
   "runtime_ui_keep_restricted": {
-    "message": "Keep restricted",
+    "message": "Оставить ограничение",
     "description": "Runtime interface message ui.keep_restricted"
   },
   "runtime_ui_keep_assist_chats": {
@@ -6988,7 +9584,7 @@
     "description": "Runtime interface message ui.local"
   },
   "runtime_ui_local_document_access": {
-    "message": "LOCAL DOCUMENT ACCESS",
+    "message": "ДОСТУП К ЛОКАЛЬНЫМ ДОКУМЕНТАМ",
     "description": "Runtime interface message ui.local_document_access"
   },
   "runtime_ui_local_api_server": {
@@ -7548,7 +10144,7 @@
     "description": "Runtime interface message ui.page_context_skipped"
   },
   "runtime_ui_page_comments": {
-    "message": "Page comments",
+    "message": "Комментарии к странице",
     "description": "Runtime interface message ui.page.comments"
   },
   "runtime_ui_page_context": {
@@ -7582,10 +10178,6 @@
   "runtime_ui_paste_a_gateway_api_key_or_reconnect_when_you_are_ready": {
     "message": "Вставьте ключ шлюза API или повторно подключитесь, когда будете готовы.",
     "description": "Runtime interface message ui.paste.a.gateway.api.key.or.reconnect.when.you.are.ready"
-  },
-  "runtime_ui_paste_image": {
-    "message": "▣ Вставить изображение",
-    "description": "Runtime interface message ui.paste.image"
   },
   "runtime_ui_paste_this_into_the_hermes_api_server_environment_on_the_remote_machine": {
     "message": "Вставьте это в среду сервера Hermes API на удаленном компьютере.",
@@ -7632,7 +10224,7 @@
     "description": "Runtime interface message ui.policy"
   },
   "runtime_ui_popup": {
-    "message": "Неожиданно возникнуть",
+    "message": "Всплывающее окно",
     "description": "Runtime interface message ui.popup"
   },
   "runtime_ui_port": {
@@ -7660,7 +10252,7 @@
     "description": "Runtime interface message ui.preview"
   },
   "runtime_ui_preview_1aa787fe": {
-    "message": "предварительный просмотр",
+    "message": "предпросмотр",
     "description": "Runtime interface message ui.preview.1aa787fe"
   },
   "runtime_ui_preview_copy_only": {
@@ -7716,7 +10308,7 @@
     "description": "Runtime interface message ui.profiles.sync.after.connecting.to.hermes"
   },
   "runtime_ui_prompt": {
-    "message": "Запрос",
+    "message": "Указание",
     "description": "Runtime interface message ui.prompt"
   },
   "runtime_ui_prompt_context": {
@@ -7730,10 +10322,6 @@
   "runtime_ui_prompt_snippet": {
     "message": "▤ Фрагмент запроса…",
     "description": "Runtime interface message ui.prompt.snippet"
-  },
-  "runtime_ui_prompt_snippets": {
-    "message": "▤ Фрагменты подсказок...",
-    "description": "Runtime interface message ui.prompt.snippets"
   },
   "runtime_ui_property": {
     "message": "Свойство",
@@ -7772,7 +10360,7 @@
     "description": "Runtime interface message ui.queue"
   },
   "runtime_ui_queue_comments": {
-    "message": "Queue comments",
+    "message": "Поставить комментарии в очередь",
     "description": "Runtime interface message ui.queue.comments"
   },
   "runtime_ui_queued": {
@@ -8039,8 +10627,32 @@
     "message": "Задача щелчка правой кнопкой мыши не удалась",
     "description": "Runtime interface message ui.right.click.task.failed"
   },
+  "runtime_ui_room_agent_change_model": {
+    "message": "Сменить модель для этого чата",
+    "description": "Runtime interface message ui.room.agent.change.model"
+  },
+  "runtime_ui_room_agent_chat_model": {
+    "message": "Только этот чат",
+    "description": "Runtime interface message ui.room.agent.chat.model"
+  },
+  "runtime_ui_room_agent_mention": {
+    "message": "Упомянуть {name}",
+    "description": "Runtime interface message ui.room.agent.mention"
+  },
+  "runtime_ui_room_agent_model_hosted": {
+    "message": "Hermes запускает агентов группового чата на модели их собственного профиля.",
+    "description": "Runtime interface message ui.room.agent.model.hosted"
+  },
+  "runtime_ui_room_agent_model_offline": {
+    "message": "Откройте этот групповой чат в подключённом Hermes, чтобы сменить его модели.",
+    "description": "Runtime interface message ui.room.agent.model.offline"
+  },
+  "runtime_ui_room_agent_options": {
+    "message": "{name}: сменить модель или упомянуть",
+    "description": "Runtime interface message ui.room.agent.options"
+  },
   "runtime_ui_room_bots_title": {
-    "message": "Боты в этой комнате",
+    "message": "Агенты в этом групповом чате",
     "description": "Runtime interface message ui.room.bots.title"
   },
   "runtime_ui_room_busy": {
@@ -8076,7 +10688,7 @@
     "description": "Runtime interface message ui.room.member.failed.short"
   },
   "runtime_ui_room_member_now_uses": {
-    "message": "{name} теперь использует {model} в этой комнате",
+    "message": "{name} теперь использует {model} в этом групповом чате",
     "description": "Runtime interface message ui.room.member.now.uses"
   },
   "runtime_ui_room_member_passed": {
@@ -8092,8 +10704,20 @@
     "description": "Runtime interface message ui.room.member.retry.aria"
   },
   "runtime_ui_room_model_note": {
-    "message": "Изменения модели применяются только к этой комнате.",
+    "message": "Изменения модели применяются только к этому групповому чату.",
     "description": "Runtime interface message ui.room.model.note"
+  },
+  "runtime_ui_room_placeholder_all": {
+    "message": "Написать всем или @ агенту",
+    "description": "Runtime interface message ui.room.placeholder.all"
+  },
+  "runtime_ui_room_placeholder_reply": {
+    "message": "Ответить в ветке или @ агенту",
+    "description": "Runtime interface message ui.room.placeholder.reply"
+  },
+  "runtime_ui_room_placeholder_start": {
+    "message": "Начать новую ветку…",
+    "description": "Runtime interface message ui.room.placeholder.start"
   },
   "runtime_ui_room_profile_default": {
     "message": "Профиль по умолчанию",
@@ -8152,7 +10776,7 @@
     "description": "Runtime interface message ui.save"
   },
   "runtime_ui_save_comment": {
-    "message": "Save comment",
+    "message": "Сохранить комментарий",
     "description": "Runtime interface message ui.save.comment"
   },
   "runtime_ui_save_settings": {
@@ -8224,11 +10848,11 @@
     "description": "Runtime interface message ui.select"
   },
   "runtime_ui_select_area": {
-    "message": "Area",
+    "message": "Область",
     "description": "Runtime interface message ui.select.area"
   },
   "runtime_ui_select_element": {
-    "message": "Element",
+    "message": "Элемент",
     "description": "Runtime interface message ui.select.element"
   },
   "runtime_ui_select_model": {
@@ -8256,7 +10880,7 @@
     "description": "Runtime interface message ui.send"
   },
   "runtime_ui_send_comments": {
-    "message": "Send comments",
+    "message": "Отправить комментарии",
     "description": "Runtime interface message ui.send.comments"
   },
   "runtime_ui_send_it_when_the_current_hermes_run_finishes": {
@@ -8672,7 +11296,7 @@
     "description": "Runtime interface message ui.tab"
   },
   "runtime_ui_tab_screenshot": {
-    "message": "▣ Tab screenshot",
+    "message": "Снимок вкладки",
     "description": "Runtime interface message ui.tab.screenshot"
   },
   "runtime_ui_tabs": {
@@ -8700,7 +11324,7 @@
     "description": "Runtime interface message ui.task"
   },
   "runtime_ui_tasks": {
-    "message": "☑ ЗАДАЧИ",
+    "message": "ЗАДАЧИ",
     "description": "Runtime interface message ui.tasks"
   },
   "runtime_ui_template": {
@@ -8768,7 +11392,7 @@
     "description": "Runtime interface message ui.the.microphone.is.unavailable.to.the.wake.listener"
   },
   "runtime_ui_the_page_is_the_prompt": {
-    "message": "СТРАНИЦА — ПОДПРОС",
+    "message": "СТРАНИЦА И ЕСТЬ ПРОМПТ",
     "description": "Runtime interface message ui.the.page.is.the.prompt"
   },
   "runtime_ui_theme": {
@@ -8954,10 +11578,6 @@
   "runtime_ui_upload": {
     "message": "Загрузить",
     "description": "Runtime interface message ui.upload"
-  },
-  "runtime_ui_url": {
-    "message": "↗ URL...",
-    "description": "Runtime interface message ui.url"
   },
   "runtime_ui_url_0e2d9b07": {
     "message": "URL",
@@ -9263,6 +11883,66 @@
     "message": "Нет локальной копии репозитория на этой машине?",
     "description": "Runtime interface message update.no_local_checkout"
   },
+  "runtime_video_cannot_play": {
+    "message": "Это видео нельзя воспроизвести здесь. Откройте его в новой вкладке, чтобы посмотреть.",
+    "description": "Runtime interface message video.cannot_play"
+  },
+  "runtime_video_failed": {
+    "message": "Не удалось создать видео",
+    "description": "Runtime interface message video.failed"
+  },
+  "runtime_video_failed_detail": {
+    "message": "Hermes не смог создать это видео.",
+    "description": "Runtime interface message video.failed_detail"
+  },
+  "runtime_video_generated": {
+    "message": "Созданное видео",
+    "description": "Runtime interface message video.generated"
+  },
+  "runtime_video_generating": {
+    "message": "Hermes создаёт видео",
+    "description": "Runtime interface message video.generating"
+  },
+  "runtime_video_local_source": {
+    "message": "На этом компьютере",
+    "description": "Runtime interface message video.local_source"
+  },
+  "runtime_video_open_tab": {
+    "message": "Открыть в новой вкладке",
+    "description": "Runtime interface message video.open_tab"
+  },
+  "runtime_video_phase_encoding": {
+    "message": "КОДИРОВАНИЕ",
+    "description": "Runtime interface message video.phase_encoding"
+  },
+  "runtime_video_phase_frames": {
+    "message": "КАДРЫ",
+    "description": "Runtime interface message video.phase_frames"
+  },
+  "runtime_video_phase_motion": {
+    "message": "ДВИЖЕНИЕ",
+    "description": "Runtime interface message video.phase_motion"
+  },
+  "runtime_video_phase_storyboard": {
+    "message": "РАСКАДРОВКА",
+    "description": "Runtime interface message video.phase_storyboard"
+  },
+  "runtime_video_save": {
+    "message": "Сохранить видео",
+    "description": "Runtime interface message video.save"
+  },
+  "runtime_video_synthesis": {
+    "message": "Синтез видео Hermes",
+    "description": "Runtime interface message video.synthesis"
+  },
+  "runtime_video_unknown": {
+    "message": "Видео не пришло",
+    "description": "Runtime interface message video.unknown"
+  },
+  "runtime_video_unknown_detail": {
+    "message": "Ход завершился до того, как Hermes отправил это видео.",
+    "description": "Runtime interface message video.unknown_detail"
+  },
   "runtime_voice_browser_preview": {
     "message": "Голосовой режим: Browser резервная речь\n\n{preview}",
     "description": "Runtime interface message voice.browser.preview"
@@ -9308,7 +11988,7 @@
     "description": "Runtime interface message voice.transcription_failed"
   },
   "runtime_wake_native_local_only": {
-    "message": "Native wake needs the local Hermes gateway on this computer. Remote connections can use browser wake instead.",
+    "message": "Встроенной активации нужен локальный шлюз Hermes на этом компьютере. Удалённые подключения могут использовать активацию в браузере.",
     "description": "Runtime interface message wake.native_local_only"
   },
   "runtime_wake_turn_off": {
@@ -9316,12 +11996,20 @@
     "description": "Runtime interface message wake.turn_off"
   },
   "runtime_wake_turn_on": {
-    "message": "Turn on wake word",
+    "message": "Включить слово активации",
     "description": "Runtime interface message wake.turn_on"
+  },
+  "runtime_webapp_already_open_title": {
+    "message": "Hermes Web уже открыт",
+    "description": "Runtime interface message webapp.already_open_title"
   },
   "runtime_webapp_assist_detail": {
     "message": "Откройте приложение Hermes Web в новой вкладке.",
     "description": "Runtime interface message webapp.assist_detail"
+  },
+  "runtime_webapp_chat_not_moved": {
+    "message": "Он остался на другом чате. Откройте этот чат из списка чатов в Hermes Web.",
+    "description": "Runtime interface message webapp.chat_not_moved"
   },
   "runtime_webapp_copy_command": {
     "message": "Копировать команду",

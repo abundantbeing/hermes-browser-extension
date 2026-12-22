@@ -120,14 +120,14 @@ test('message rail: row wrapper, reveal states, and bubble-adjacent left placeme
 
 test('message editor and restore popover selectors exist', () => {
   for (const selector of ['.message-editor', '.message-editor-input', '.message-editor-actions', '.message-editor-cancel', '.message-editor-send', '.message-restore-popover', '.message-restore-confirm', '.message-restore-cancel']) {
-    assert.match(css, new RegExp(selector.replace(/\./g, '\\.') + '\\b'), `${selector} is styled`);
+    assert.match(css, new RegExp(`${selector.replace(/\./g, '\\.')}\\b`), `${selector} is styled`);
   }
   assert.match(css, /\.message-row\.is-editing[\s\S]*?\.message-rail|\.message-row\.is-editing\s*>\s*\.message-rail/, 'editing hides the rail');
 });
 
 test('room identity, working line, failure notices, and member popover selectors exist', () => {
   for (const selector of ['.room-message', '.room-avatar', '.room-name', '.group-presence', '.presence-notice', '.presence-avatar', '.group-working-line', '.group-working-avatar', '.group-working-name', '.group-working-status', '.room-event-line', '.room-member-popover', '.room-member-row', '.room-member-change']) {
-    assert.match(css, new RegExp(selector.replace(/\./g, '\\.') + '\\b'), `${selector} is styled`);
+    assert.match(css, new RegExp(`${selector.replace(/\./g, '\\.')}\\b`), `${selector} is styled`);
   }
   assert.match(css, /@keyframes groupWorkingScan/, 'the working line shimmer exists');
   assert.match(css, /prefers-reduced-motion: reduce\)\s*\{\s*\.group-working-avatar,[^}]*animation: none/, 'reduced motion stills the working line');
@@ -142,19 +142,13 @@ test('room identity, working line, failure notices, and member popover selectors
   assert.doesNotMatch(css, /\.group-working-(bar|dots|bubble|avatar-slot)\b/, 'no leftover typing bar rules');
   assert.equal(css.match(/\n\.group-working-text \{/g)?.length, 1, 'one rule styles the working text');
   assert.match(css, /\.room-member-change\s*\{[^}]*background:\s*var\(--hermes-primary-bg/, 'the Change button uses the theme primary pair');
-  // A room bubble must degrade to the plain glass bubble when the identity tint
-  // has not been applied, never to a dropped background declaration.
-  assert.match(css, /var\(--bot-tint,\s*transparent\)/, 'a missing room tint degrades to transparent over the base glass');
-  assert.match(css, /var\(--bot-bar,\s*var\(--hermes-ink,\s*#fff\)\)/, 'a missing room bar color falls back to the theme ink');
-  assert.match(css, /color:\s*var\(--bot-ink,\s*var\(--hermes-ink,\s*#fff\)\)/, 'a missing room ink color falls back to the theme ink');
+  assert.doesNotMatch(css, /\.room-message\s*>\s*\.message\.assistant\s*\{/, 'a room reply has no card of its own');
+  assert.doesNotMatch(css, /--bot-tint/, 'no per-agent tint is painted on room replies');
+  assert.match(css, /\.message-row\.room-message \.message-role \{[^}]*color: var\(--hermes-ink, #fff\);/, 'the agent name in a room uses the theme ink');
 });
 
-test('theme layer: the nous-light room tint workaround also carries a tint fallback', () => {
-  assert.match(
-    themesCss,
-    /var\(--bot-tint,\s*transparent\)/,
-    'the nous-light room shadow must not be dropped when the tint is unset',
-  );
+test('theme layer: no theme paints a per-agent tint on room replies', () => {
+  assert.doesNotMatch(themesCss, /--bot-tint|room-message/, 'no theme override colours room replies');
 });
 
 test('sidepanel markup exposes the new template, setting, presence strip, and popover', () => {

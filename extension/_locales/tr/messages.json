@@ -135,6 +135,182 @@
     "message": "Oturum açmayı denetlemek için bu ağ geçidine ulaşılamadı.",
     "description": "Runtime interface message account.unavailable.unreachable"
   },
+  "runtime_activity_kind_analyzing": {
+    "message": "Analiz ediyor",
+    "description": "Runtime interface message activity.kind.analyzing"
+  },
+  "runtime_activity_kind_asking": {
+    "message": "Seni bekliyor",
+    "description": "Runtime interface message activity.kind.asking"
+  },
+  "runtime_activity_kind_brainstorming": {
+    "message": "Beyin fırtınası yapıyor",
+    "description": "Runtime interface message activity.kind.brainstorming"
+  },
+  "runtime_activity_kind_browsing": {
+    "message": "Geziniyor",
+    "description": "Runtime interface message activity.kind.browsing"
+  },
+  "runtime_activity_kind_building": {
+    "message": "Derliyor",
+    "description": "Runtime interface message activity.kind.building"
+  },
+  "runtime_activity_kind_calling": {
+    "message": "Araç çağırıyor",
+    "description": "Runtime interface message activity.kind.calling"
+  },
+  "runtime_activity_kind_coding": {
+    "message": "Kod çalıştırıyor",
+    "description": "Runtime interface message activity.kind.coding"
+  },
+  "runtime_activity_kind_compacting": {
+    "message": "Sıkıştırıyor",
+    "description": "Runtime interface message activity.kind.compacting"
+  },
+  "runtime_activity_kind_comparing": {
+    "message": "Karşılaştırıyor",
+    "description": "Runtime interface message activity.kind.comparing"
+  },
+  "runtime_activity_kind_delegating": {
+    "message": "Görev devrediyor",
+    "description": "Runtime interface message activity.kind.delegating"
+  },
+  "runtime_activity_kind_failed": {
+    "message": "Başarısız",
+    "description": "Runtime interface message activity.kind.failed"
+  },
+  "runtime_activity_kind_generating": {
+    "message": "Üretiyor",
+    "description": "Runtime interface message activity.kind.generating"
+  },
+  "runtime_activity_kind_loading": {
+    "message": "Yükleniyor",
+    "description": "Runtime interface message activity.kind.loading"
+  },
+  "runtime_activity_kind_merging": {
+    "message": "Birleştiriyor",
+    "description": "Runtime interface message activity.kind.merging"
+  },
+  "runtime_activity_kind_retrying": {
+    "message": "Yeniden deniyor",
+    "description": "Runtime interface message activity.kind.retrying"
+  },
+  "runtime_activity_kind_searching": {
+    "message": "Arıyor",
+    "description": "Runtime interface message activity.kind.searching"
+  },
+  "runtime_activity_kind_thinking": {
+    "message": "Düşünüyor",
+    "description": "Runtime interface message activity.kind.thinking"
+  },
+  "runtime_activity_kind_writing": {
+    "message": "Yazıyor",
+    "description": "Runtime interface message activity.kind.writing"
+  },
+  "runtime_activity_opening_agent": {
+    "message": "{name} açılıyor",
+    "description": "Runtime interface message activity.opening_agent"
+  },
+  "runtime_activity_opening_agent_detail": {
+    "message": "Profil, model ve bot sohbeti yükleniyor…",
+    "description": "Runtime interface message activity.opening_agent_detail"
+  },
+  "runtime_activity_opening_group": {
+    "message": "Grup sohbeti açılıyor",
+    "description": "Runtime interface message activity.opening_group"
+  },
+  "runtime_activity_opening_session": {
+    "message": "Oturum açılıyor",
+    "description": "Runtime interface message activity.opening_session"
+  },
+  "runtime_activity_pack_detail": {
+    "message": "Her yükleme ekranında, Etkinlik paketleri seçiliyse Hermes düşünürken de oynar.",
+    "description": "Runtime interface message activity.pack_detail"
+  },
+  "runtime_activity_pack_title": {
+    "message": "Etkinlik paketi",
+    "description": "Runtime interface message activity.pack_title"
+  },
+  "runtime_activity_pack_cobalt_matrix": {
+    "message": "Cobalt Matrix",
+    "description": "Runtime interface message activity.pack.cobalt-matrix"
+  },
+  "runtime_activity_pack_cobalt_matrix_hint": {
+    "message": "Temanın vurgu renginde titreşimli piksel makineleri.",
+    "description": "Runtime interface message activity.pack.cobalt-matrix_hint"
+  },
+  "runtime_activity_pack_pixel_pulse": {
+    "message": "Pixel Pulse",
+    "description": "Runtime interface message activity.pack.pixel-pulse"
+  },
+  "runtime_activity_pack_pixel_pulse_hint": {
+    "message": "Elle çizilmiş çok tonlu piksel sprite'lar, her iş türü için bir renk.",
+    "description": "Runtime interface message activity.pack.pixel-pulse_hint"
+  },
+  "runtime_activity_pack_signal_minimal": {
+    "message": "Signal Minimal",
+    "description": "Runtime interface message activity.pack.signal-minimal"
+  },
+  "runtime_activity_pack_signal_minimal_hint": {
+    "message": "Net mikro çubuklar ve atımlar, her iş türü için bir renk.",
+    "description": "Runtime interface message activity.pack.signal-minimal_hint"
+  },
+  "runtime_activity_phrase_connecting": {
+    "message": "Noktaları birleştiriyor..",
+    "description": "Runtime interface message activity.phrase.connecting"
+  },
+  "runtime_activity_phrase_mulling": {
+    "message": "Kafasında evirip çeviriyor..",
+    "description": "Runtime interface message activity.phrase.mulling"
+  },
+  "runtime_activity_phrase_pondering": {
+    "message": "Düşünüp taşınıyor..",
+    "description": "Runtime interface message activity.phrase.pondering"
+  },
+  "runtime_activity_phrase_wondering": {
+    "message": "Merak ediyor..",
+    "description": "Runtime interface message activity.phrase.wondering"
+  },
+  "runtime_activity_restoring_sessions": {
+    "message": "Oturumlarına dön",
+    "description": "Runtime interface message activity.restoring_sessions"
+  },
+  "runtime_activity_restoring_sessions_detail": {
+    "message": "Oturum ve model yükleniyor…",
+    "description": "Runtime interface message activity.restoring_sessions_detail"
+  },
+  "runtime_activity_setting_detail": {
+    "message": "Yükleme ekranları her zaman etkinlik paketini oynatır. Düşünme balonunun ve araç satırlarının ne göstereceğini seç.",
+    "description": "Runtime interface message activity.setting_detail"
+  },
+  "runtime_activity_setting_title": {
+    "message": "Yükleme ve etkinlik",
+    "description": "Runtime interface message activity.setting_title"
+  },
+  "runtime_activity_starting_session": {
+    "message": "Yeni oturum başlatılıyor",
+    "description": "Runtime interface message activity.starting_session"
+  },
+  "runtime_activity_style_kaomoji": {
+    "message": "Kaomoji",
+    "description": "Runtime interface message activity.style.kaomoji"
+  },
+  "runtime_activity_style_kaomoji_hint": {
+    "message": "Hermes düşünürken kaomoji yüzler. Yükleme ekranları paketi korur.",
+    "description": "Runtime interface message activity.style.kaomoji_hint"
+  },
+  "runtime_activity_style_packs": {
+    "message": "Etkinlik paketleri",
+    "description": "Runtime interface message activity.style.packs"
+  },
+  "runtime_activity_style_packs_hint": {
+    "message": "Paketin piksel animasyonu, her iş türü için bir tane.",
+    "description": "Runtime interface message activity.style.packs_hint"
+  },
+  "runtime_activity_thinking_title": {
+    "message": "Düşünme balonu",
+    "description": "Runtime interface message activity.thinking_title"
+  },
   "runtime_addconn_add": {
     "message": "Bağlantı ekle",
     "description": "Runtime interface message addconn.add"
@@ -327,56 +503,1260 @@
     "message": "Yeniden dene",
     "description": "Runtime interface message addconn.try_again"
   },
+  "runtime_agent_menu_back": {
+    "message": "Ajanlara dön",
+    "description": "Runtime interface message agent_menu.back"
+  },
+  "runtime_agent_menu_bot_chat": {
+    "message": "Bot sohbeti",
+    "description": "Runtime interface message agent_menu.bot_chat"
+  },
+  "runtime_agent_menu_bot_chat_hint": {
+    "message": "Bu ajanın kendi sohbeti",
+    "description": "Runtime interface message agent_menu.bot_chat_hint"
+  },
+  "runtime_agent_menu_close": {
+    "message": "Kapat",
+    "description": "Runtime interface message agent_menu.close"
+  },
+  "runtime_agent_menu_connected": {
+    "message": "Bağlı",
+    "description": "Runtime interface message agent_menu.connected"
+  },
+  "runtime_agent_menu_edit_profile": {
+    "message": "Profili düzenle",
+    "description": "Runtime interface message agent_menu.edit_profile"
+  },
+  "runtime_agent_menu_edit_profile_for": {
+    "message": "{name} profilini düzenle",
+    "description": "Runtime interface message agent_menu.edit_profile_for"
+  },
+  "runtime_agent_menu_group_trigger": {
+    "message": "{name} grup sohbeti: sohbetleri ve grupları aç",
+    "description": "Runtime interface message agent_menu.group_trigger"
+  },
+  "runtime_agent_menu_hint": {
+    "message": "Hermes bağlantılarının herhangi birinden bir ajan seç",
+    "description": "Runtime interface message agent_menu.hint"
+  },
+  "runtime_agent_menu_loading": {
+    "message": "Ajanlar yükleniyor…",
+    "description": "Runtime interface message agent_menu.loading"
+  },
+  "runtime_agent_menu_manage_connections": {
+    "message": "Bağlantıları yönet",
+    "description": "Runtime interface message agent_menu.manage_connections"
+  },
+  "runtime_agent_menu_new_agent": {
+    "message": "Yeni ajan",
+    "description": "Runtime interface message agent_menu.new_agent"
+  },
+  "runtime_agent_menu_no_matches": {
+    "message": "Aramanızla eşleşen ajan yok.",
+    "description": "Runtime interface message agent_menu.no_matches"
+  },
+  "runtime_agent_menu_none": {
+    "message": "Henüz ajan yok.",
+    "description": "Runtime interface message agent_menu.none"
+  },
+  "runtime_agent_menu_not_found": {
+    "message": "Ajan bulunamadı",
+    "description": "Runtime interface message agent_menu.not_found"
+  },
+  "runtime_agent_menu_not_found_detail": {
+    "message": "{name} bu Hermes bağlantısında yok.",
+    "description": "Runtime interface message agent_menu.not_found_detail"
+  },
+  "runtime_agent_menu_open_failed": {
+    "message": "Bu ajan açılamadı",
+    "description": "Runtime interface message agent_menu.open_failed"
+  },
+  "runtime_agent_menu_refresh": {
+    "message": "Ajanları yenile",
+    "description": "Runtime interface message agent_menu.refresh"
+  },
+  "runtime_agent_menu_regular": {
+    "message": "Normal oturum",
+    "description": "Runtime interface message agent_menu.regular"
+  },
+  "runtime_agent_menu_regular_hint": {
+    "message": "Bu ajanla yeni sohbet",
+    "description": "Runtime interface message agent_menu.regular_hint"
+  },
+  "runtime_agent_menu_search": {
+    "message": "Ajan ara",
+    "description": "Runtime interface message agent_menu.search"
+  },
+  "runtime_agent_menu_switch": {
+    "message": "Bağlantıyı değiştir",
+    "description": "Runtime interface message agent_menu.switch"
+  },
+  "runtime_agent_menu_switch_failed": {
+    "message": "Bağlantı değiştirilemedi",
+    "description": "Runtime interface message agent_menu.switch_failed"
+  },
+  "runtime_agent_menu_switch_failed_detail": {
+    "message": "{name} açılmadı. Birazdan yeniden deneyin.",
+    "description": "Runtime interface message agent_menu.switch_failed_detail"
+  },
+  "runtime_agent_menu_switch_to_see": {
+    "message": "Ajanlarını görmek için bu bağlantıya geç.",
+    "description": "Runtime interface message agent_menu.switch_to_see"
+  },
+  "runtime_agent_menu_title": {
+    "message": "Ajanlar",
+    "description": "Runtime interface message agent_menu.title"
+  },
+  "runtime_agent_menu_trigger": {
+    "message": "Ajan seç",
+    "description": "Runtime interface message agent_menu.trigger"
+  },
+  "runtime_agent_menu_unreachable": {
+    "message": "Bu Hermes'e ulaşılamadı.",
+    "description": "Runtime interface message agent_menu.unreachable"
+  },
+  "runtime_agent_profile_approvals_manual": {
+    "message": "Bana sor",
+    "description": "Runtime interface message agent_profile.approvals_manual"
+  },
+  "runtime_agent_profile_approvals_manual_hint": {
+    "message": "Her riskli komutu siz onaylarsınız.",
+    "description": "Runtime interface message agent_profile.approvals_manual_hint"
+  },
+  "runtime_agent_profile_approvals_off": {
+    "message": "Hiç sorma",
+    "description": "Runtime interface message agent_profile.approvals_off"
+  },
+  "runtime_agent_profile_approvals_off_hint": {
+    "message": "Her komut hemen çalışır.",
+    "description": "Runtime interface message agent_profile.approvals_off_hint"
+  },
+  "runtime_agent_profile_approvals_smart": {
+    "message": "Akıllı",
+    "description": "Runtime interface message agent_profile.approvals_smart"
+  },
+  "runtime_agent_profile_approvals_smart_hint": {
+    "message": "Hermes güvenli olanlara izin verir, kalanını sorar.",
+    "description": "Runtime interface message agent_profile.approvals_smart_hint"
+  },
+  "runtime_agent_profile_apps_empty": {
+    "message": "Bağlı uygulama yok.",
+    "description": "Runtime interface message agent_profile.apps_empty"
+  },
+  "runtime_agent_profile_context_compressor": {
+    "message": "Eski mesajları kısalt",
+    "description": "Runtime interface message agent_profile.context_compressor"
+  },
+  "runtime_agent_profile_count_on": {
+    "message": "{total} öğeden {on} açık",
+    "description": "Runtime interface message agent_profile.count_on"
+  },
+  "runtime_agent_profile_custom_model": {
+    "message": "Başka bir model…",
+    "description": "Runtime interface message agent_profile.custom_model"
+  },
+  "runtime_agent_profile_custom_model_hint": {
+    "message": "Modelin kimliğini yazın",
+    "description": "Runtime interface message agent_profile.custom_model_hint"
+  },
+  "runtime_agent_profile_delete": {
+    "message": "Ajanı sil",
+    "description": "Runtime interface message agent_profile.delete"
+  },
+  "runtime_agent_profile_delete_confirm": {
+    "message": "Silmek için tekrar tıklayın",
+    "description": "Runtime interface message agent_profile.delete_confirm"
+  },
+  "runtime_agent_profile_delete_hint": {
+    "message": "Bu ajanın klasörünü, belleğini ve sohbetlerini Hermes'ten kaldırır.",
+    "description": "Runtime interface message agent_profile.delete_hint"
+  },
+  "runtime_agent_profile_deleted": {
+    "message": "Ajan silindi",
+    "description": "Runtime interface message agent_profile.deleted"
+  },
+  "runtime_agent_profile_duplicate": {
+    "message": "Çoğalt",
+    "description": "Runtime interface message agent_profile.duplicate"
+  },
+  "runtime_agent_profile_duplicate_hint": {
+    "message": "Bunun kopyası olarak başlayan yeni bir ajan.",
+    "description": "Runtime interface message agent_profile.duplicate_hint"
+  },
+  "runtime_agent_profile_fallback_add": {
+    "message": "Yedek model ekle",
+    "description": "Runtime interface message agent_profile.fallback_add"
+  },
+  "runtime_agent_profile_fallback_empty": {
+    "message": "Henüz yedek model yok.",
+    "description": "Runtime interface message agent_profile.fallback_empty"
+  },
+  "runtime_agent_profile_folder": {
+    "message": "Profil klasörü",
+    "description": "Runtime interface message agent_profile.folder"
+  },
+  "runtime_agent_profile_fresh_profile": {
+    "message": "Yeni profil",
+    "description": "Runtime interface message agent_profile.fresh_profile"
+  },
+  "runtime_agent_profile_group_apps": {
+    "message": "Bağlı uygulamalar",
+    "description": "Runtime interface message agent_profile.group_apps"
+  },
+  "runtime_agent_profile_group_browser": {
+    "message": "Tarayıcı ve girişler",
+    "description": "Runtime interface message agent_profile.group_browser"
+  },
+  "runtime_agent_profile_group_execution": {
+    "message": "Yürütme",
+    "description": "Runtime interface message agent_profile.group_execution"
+  },
+  "runtime_agent_profile_group_fallback": {
+    "message": "Yedek modeller",
+    "description": "Runtime interface message agent_profile.group_fallback"
+  },
+  "runtime_agent_profile_group_helpers": {
+    "message": "Yardımcı modeller",
+    "description": "Runtime interface message agent_profile.group_helpers"
+  },
+  "runtime_agent_profile_group_hint_browser": {
+    "message": "Bu ajan web sitelerini nasıl kullanır",
+    "description": "Runtime interface message agent_profile.group_hint_browser"
+  },
+  "runtime_agent_profile_group_hint_execution": {
+    "message": "Komutların çalıştığı yer ve sınırları",
+    "description": "Runtime interface message agent_profile.group_hint_execution"
+  },
+  "runtime_agent_profile_group_hint_fallback": {
+    "message": "Ana model yanıt vermezse bu sırayla kullanılır",
+    "description": "Runtime interface message agent_profile.group_hint_fallback"
+  },
+  "runtime_agent_profile_group_hint_helpers": {
+    "message": "Küçük işleri hangi model yapar",
+    "description": "Runtime interface message agent_profile.group_hint_helpers"
+  },
+  "runtime_agent_profile_group_hint_long_chats": {
+    "message": "Sohbet uzadığında ne olur",
+    "description": "Runtime interface message agent_profile.group_hint_long_chats"
+  },
+  "runtime_agent_profile_group_hint_memory": {
+    "message": "Bu ajanın hatırladıkları",
+    "description": "Runtime interface message agent_profile.group_hint_memory"
+  },
+  "runtime_agent_profile_group_hint_messaging": {
+    "message": "Bu ajana nereden ulaşılır",
+    "description": "Runtime interface message agent_profile.group_hint_messaging"
+  },
+  "runtime_agent_profile_group_hint_mixes": {
+    "message": "Birkaç model önerir, biri bir araya getirir",
+    "description": "Runtime interface message agent_profile.group_hint_mixes"
+  },
+  "runtime_agent_profile_group_hint_providers": {
+    "message": "Kullanıma hazır sağlayıcılar",
+    "description": "Runtime interface message agent_profile.group_hint_providers"
+  },
+  "runtime_agent_profile_group_hint_responses": {
+    "message": "Kişilik, akıl yürütme ve görseller",
+    "description": "Runtime interface message agent_profile.group_hint_responses"
+  },
+  "runtime_agent_profile_group_hint_safety": {
+    "message": "Önce onayınızı gerektirenler",
+    "description": "Runtime interface message agent_profile.group_hint_safety"
+  },
+  "runtime_agent_profile_group_hint_schedules": {
+    "message": "Kendiliğinden çalışan görevler",
+    "description": "Runtime interface message agent_profile.group_hint_schedules"
+  },
+  "runtime_agent_profile_group_hint_subagents": {
+    "message": "Bu ajanın başlatabileceği yardımcılar",
+    "description": "Runtime interface message agent_profile.group_hint_subagents"
+  },
+  "runtime_agent_profile_group_hint_voice": {
+    "message": "Konuşma ve dinleme",
+    "description": "Runtime interface message agent_profile.group_hint_voice"
+  },
+  "runtime_agent_profile_group_hint_workspace": {
+    "message": "Klasör ve dosyalar",
+    "description": "Runtime interface message agent_profile.group_hint_workspace"
+  },
+  "runtime_agent_profile_group_long_chats": {
+    "message": "Uzun sohbetler",
+    "description": "Runtime interface message agent_profile.group_long_chats"
+  },
+  "runtime_agent_profile_group_memory": {
+    "message": "Bellek",
+    "description": "Runtime interface message agent_profile.group_memory"
+  },
+  "runtime_agent_profile_group_messaging": {
+    "message": "Sohbet uygulamaları",
+    "description": "Runtime interface message agent_profile.group_messaging"
+  },
+  "runtime_agent_profile_group_mixes": {
+    "message": "Model karışımları",
+    "description": "Runtime interface message agent_profile.group_mixes"
+  },
+  "runtime_agent_profile_group_plugins": {
+    "message": "Eklentiler",
+    "description": "Runtime interface message agent_profile.group_plugins"
+  },
+  "runtime_agent_profile_group_providers": {
+    "message": "Model sağlayıcıları",
+    "description": "Runtime interface message agent_profile.group_providers"
+  },
+  "runtime_agent_profile_group_responses": {
+    "message": "Yanıtlar",
+    "description": "Runtime interface message agent_profile.group_responses"
+  },
+  "runtime_agent_profile_group_safety": {
+    "message": "Güvenlik ve onaylar",
+    "description": "Runtime interface message agent_profile.group_safety"
+  },
+  "runtime_agent_profile_group_schedules": {
+    "message": "Zamanlamalar",
+    "description": "Runtime interface message agent_profile.group_schedules"
+  },
+  "runtime_agent_profile_group_subagents": {
+    "message": "Alt ajanlar",
+    "description": "Runtime interface message agent_profile.group_subagents"
+  },
+  "runtime_agent_profile_group_voice": {
+    "message": "Ses",
+    "description": "Runtime interface message agent_profile.group_voice"
+  },
+  "runtime_agent_profile_group_workspace": {
+    "message": "Çalışma alanı",
+    "description": "Runtime interface message agent_profile.group_workspace"
+  },
+  "runtime_agent_profile_helper_main": {
+    "message": "Ana model",
+    "description": "Runtime interface message agent_profile.helper_main"
+  },
+  "runtime_agent_profile_helper_approval": {
+    "message": "Riskli komutları denetlemek",
+    "description": "Runtime interface message agent_profile.helper.approval"
+  },
+  "runtime_agent_profile_helper_compression": {
+    "message": "Uzun sohbetleri kısaltmak",
+    "description": "Runtime interface message agent_profile.helper.compression"
+  },
+  "runtime_agent_profile_helper_curator": {
+    "message": "Becerileri düzenlemek",
+    "description": "Runtime interface message agent_profile.helper.curator"
+  },
+  "runtime_agent_profile_helper_kanban_decomposer": {
+    "message": "Büyük görevleri bölmek",
+    "description": "Runtime interface message agent_profile.helper.kanban_decomposer"
+  },
+  "runtime_agent_profile_helper_mcp": {
+    "message": "Doğru MCP araçlarını seçmek",
+    "description": "Runtime interface message agent_profile.helper.mcp"
+  },
+  "runtime_agent_profile_helper_profile_describer": {
+    "message": "Ajanları tanımlamak",
+    "description": "Runtime interface message agent_profile.helper.profile_describer"
+  },
+  "runtime_agent_profile_helper_review": {
+    "message": "Kod değişikliklerini incelemek",
+    "description": "Runtime interface message agent_profile.helper.review"
+  },
+  "runtime_agent_profile_helper_title_generation": {
+    "message": "Sohbetlere ad vermek",
+    "description": "Runtime interface message agent_profile.helper.title_generation"
+  },
+  "runtime_agent_profile_helper_triage_specifier": {
+    "message": "Yeni görevleri yazmak",
+    "description": "Runtime interface message agent_profile.helper.triage_specifier"
+  },
+  "runtime_agent_profile_helper_vision": {
+    "message": "Resimlere bakmak",
+    "description": "Runtime interface message agent_profile.helper.vision"
+  },
+  "runtime_agent_profile_helper_voice_chat": {
+    "message": "Sesli sohbetlerde yanıtlamak",
+    "description": "Runtime interface message agent_profile.helper.voice_chat"
+  },
+  "runtime_agent_profile_image_native": {
+    "message": "Görseli gönder",
+    "description": "Runtime interface message agent_profile.image_native"
+  },
+  "runtime_agent_profile_image_text": {
+    "message": "Sözcüklerle anlat",
+    "description": "Runtime interface message agent_profile.image_text"
+  },
+  "runtime_agent_profile_inherited": {
+    "message": "Devralınan",
+    "description": "Runtime interface message agent_profile.inherited"
+  },
+  "runtime_agent_profile_invalid_settings": {
+    "message": "Önce şu değerleri denetleyin: {items}.",
+    "description": "Runtime interface message agent_profile.invalid_settings"
+  },
+  "runtime_agent_profile_list_no_match": {
+    "message": "Bu aramayla eşleşen bir şey yok.",
+    "description": "Runtime interface message agent_profile.list_no_match"
+  },
+  "runtime_agent_profile_list_unavailable": {
+    "message": "Bu bağlantı bu listeyi göstermiyor.",
+    "description": "Runtime interface message agent_profile.list_unavailable"
+  },
+  "runtime_agent_profile_local_discard": {
+    "message": "At",
+    "description": "Runtime interface message agent_profile.local_discard"
+  },
+  "runtime_agent_profile_local_stash": {
+    "message": "Sakla",
+    "description": "Runtime interface message agent_profile.local_stash"
+  },
+  "runtime_agent_profile_logins": {
+    "message": "Kayıtlı web sitesi girişleri",
+    "description": "Runtime interface message agent_profile.logins"
+  },
+  "runtime_agent_profile_logins_empty": {
+    "message": "Kayıtlı giriş yok.",
+    "description": "Runtime interface message agent_profile.logins_empty"
+  },
+  "runtime_agent_profile_logins_hint": {
+    "message": "Yalnızca adlar. Girişleri Hermes'te ekleyin veya kaldırın.",
+    "description": "Runtime interface message agent_profile.logins_hint"
+  },
+  "runtime_agent_profile_manage": {
+    "message": "Yönet",
+    "description": "Runtime interface message agent_profile.manage"
+  },
+  "runtime_agent_profile_manage_active_blocked": {
+    "message": "Bunu yeniden adlandırmak veya silmek için önce başka bir ajana geçin.",
+    "description": "Runtime interface message agent_profile.manage_active_blocked"
+  },
+  "runtime_agent_profile_manage_default_blocked": {
+    "message": "Ana Hermes profili burada yeniden adlandırılamaz veya silinemez.",
+    "description": "Runtime interface message agent_profile.manage_default_blocked"
+  },
+  "runtime_agent_profile_manage_failed": {
+    "message": "Hermes bu değişikliği yapmadı. Bağlantıyı kontrol edip tekrar deneyin.",
+    "description": "Runtime interface message agent_profile.manage_failed"
+  },
+  "runtime_agent_profile_mcp_none": {
+    "message": "Bu ajan için ayarlanmış MCP sunucusu yok.",
+    "description": "Runtime interface message agent_profile.mcp_none"
+  },
+  "runtime_agent_profile_messaging_empty": {
+    "message": "Bağlı sohbet uygulaması yok.",
+    "description": "Runtime interface message agent_profile.messaging_empty"
+  },
+  "runtime_agent_profile_messaging_hint": {
+    "message": "Sohbet uygulamaları kendi anahtarlarını gerektirdiği için Hermes'te kurulur.",
+    "description": "Runtime interface message agent_profile.messaging_hint"
+  },
+  "runtime_agent_profile_missing_profile": {
+    "message": "Bu ajan artık bu Hermes bağlantısında değil. Ajan menüsünü yeniden açıp tekrar deneyin.",
+    "description": "Runtime interface message agent_profile.missing_profile"
+  },
+  "runtime_agent_profile_mix_add_model": {
+    "message": "Model ekle",
+    "description": "Runtime interface message agent_profile.mix_add_model"
+  },
+  "runtime_agent_profile_mix_aggregator": {
+    "message": "Hepsini bir araya getiren model",
+    "description": "Runtime interface message agent_profile.mix_aggregator"
+  },
+  "runtime_agent_profile_mix_name": {
+    "message": "Ad, boşluksuz",
+    "description": "Runtime interface message agent_profile.mix_name"
+  },
+  "runtime_agent_profile_mix_new": {
+    "message": "Yeni karışım",
+    "description": "Runtime interface message agent_profile.mix_new"
+  },
+  "runtime_agent_profile_mix_no_models": {
+    "message": "Henüz model yok.",
+    "description": "Runtime interface message agent_profile.mix_no_models"
+  },
+  "runtime_agent_profile_mix_references": {
+    "message": "Öneri veren modeller",
+    "description": "Runtime interface message agent_profile.mix_references"
+  },
+  "runtime_agent_profile_mode_project": {
+    "message": "Proje",
+    "description": "Runtime interface message agent_profile.mode_project"
+  },
+  "runtime_agent_profile_mode_strict": {
+    "message": "Katı",
+    "description": "Runtime interface message agent_profile.mode_strict"
+  },
+  "runtime_agent_profile_model_confirm": {
+    "message": "Hermes bu modeli onaylamanızı istiyor.",
+    "description": "Runtime interface message agent_profile.model_confirm"
+  },
+  "runtime_agent_profile_model_confirm_again": {
+    "message": "Modeli onaylamak için tekrar kaydedin.",
+    "description": "Runtime interface message agent_profile.model_confirm_again"
+  },
+  "runtime_agent_profile_model_hint": {
+    "message": "Ana modeli kullanmak için ikisini de Devralınan bırakın. Bu ajana sabitlemek için sağlayıcı ve model seçin.",
+    "description": "Runtime interface message agent_profile.model_hint"
+  },
+  "runtime_agent_profile_model_incomplete": {
+    "message": "Hem sağlayıcı hem model seçin ya da ikisini de Devralınan bırakın.",
+    "description": "Runtime interface message agent_profile.model_incomplete"
+  },
+  "runtime_agent_profile_more_settings": {
+    "message": "Diğer ayarlar",
+    "description": "Runtime interface message agent_profile.more_settings"
+  },
+  "runtime_agent_profile_move_down": {
+    "message": "{name} aşağı taşı",
+    "description": "Runtime interface message agent_profile.move_down"
+  },
+  "runtime_agent_profile_move_up": {
+    "message": "{name} yukarı taşı",
+    "description": "Runtime interface message agent_profile.move_up"
+  },
+  "runtime_agent_profile_new_chats_hint": {
+    "message": "Değişiklikler bir sonraki yeni sohbetten itibaren geçerlidir.",
+    "description": "Runtime interface message agent_profile.new_chats_hint"
+  },
+  "runtime_agent_profile_not_in_this_hermes": {
+    "message": "Bu Hermes sürümünde bu ayarlar yok. Kullanmak için Hermes'i güncelleyin.",
+    "description": "Runtime interface message agent_profile.not_in_this_hermes"
+  },
+  "runtime_agent_profile_note_api_key": {
+    "message": "Bu bağlantıda yalnızca bir API anahtarı var, bu yüzden bu ajana burada bakabilir ama onu değiştiremezsiniz. Düzenlemek için Ayarlar > Bağlantılar'da Hermes hesabınızla oturum açın.",
+    "description": "Runtime interface message agent_profile.note_api_key"
+  },
+  "runtime_agent_profile_note_no_plugin": {
+    "message": "Bu bağlantıda yalnızca bir API anahtarı var ve Hermes'in bir ajanın ayarlarını paylaşması için Hermes Browser Extension eklentisi gerekir. Eklentiyi Hermes'i çalıştıran bilgisayara kurun ya da Ayarlar > Bağlantılar'da Hermes hesabınızla oturum açın.",
+    "description": "Runtime interface message agent_profile.note_no_plugin"
+  },
+  "runtime_agent_profile_note_not_served": {
+    "message": "Bu bağlantı bu ajanı çalıştırmıyor. Profilini düzenlemek için onu çalıştıran ağ geçidine bağlanın.",
+    "description": "Runtime interface message agent_profile.note_not_served"
+  },
+  "runtime_agent_profile_note_plugin_old": {
+    "message": "Bu ağ geçidindeki Hermes Browser Extension eklentisi ajanları düzenlemek için çok eski. Eklentiyi Hermes'i çalıştıran bilgisayarda güncelleyin, sonra ağ geçidini yeniden başlatın.",
+    "description": "Runtime interface message agent_profile.note_plugin_old"
+  },
+  "runtime_agent_profile_option_auto": {
+    "message": "Otomatik",
+    "description": "Runtime interface message agent_profile.option_auto"
+  },
+  "runtime_agent_profile_option_default": {
+    "message": "Varsayılan",
+    "description": "Runtime interface message agent_profile.option_default"
+  },
+  "runtime_agent_profile_option_never": {
+    "message": "Asla",
+    "description": "Runtime interface message agent_profile.option_never"
+  },
+  "runtime_agent_profile_option_none": {
+    "message": "Yok",
+    "description": "Runtime interface message agent_profile.option_none"
+  },
+  "runtime_agent_profile_option_this_computer": {
+    "message": "Hermes bilgisayarında",
+    "description": "Runtime interface message agent_profile.option_this_computer"
+  },
+  "runtime_agent_profile_own_route": {
+    "message": "Bu, kendi adresini veya anahtarını ya da burada gösterilmeyen bir ayarı kullanıyor; yalnızca Hermes içinde değiştirebilirsiniz.",
+    "description": "Runtime interface message agent_profile.own_route"
+  },
+  "runtime_agent_profile_partly_saved": {
+    "message": "Kaydedildi, şunlar hariç: {items}. Onları tekrar deneyin.",
+    "description": "Runtime interface message agent_profile.partly_saved"
+  },
+  "runtime_agent_profile_pick_model": {
+    "message": "Model seçin",
+    "description": "Runtime interface message agent_profile.pick_model"
+  },
+  "runtime_agent_profile_pick_provider": {
+    "message": "Sağlayıcı seçin",
+    "description": "Runtime interface message agent_profile.pick_provider"
+  },
+  "runtime_agent_profile_plugins_empty": {
+    "message": "Eklenmiş eklenti yok.",
+    "description": "Runtime interface message agent_profile.plugins_empty"
+  },
+  "runtime_agent_profile_providers_empty": {
+    "message": "Henüz hazır sağlayıcı yok.",
+    "description": "Runtime interface message agent_profile.providers_empty"
+  },
+  "runtime_agent_profile_providers_hint": {
+    "message": "Anahtarlar Hermes'te eklenir. Hermes Browser Extension bunları hiç görmez veya saklamaz.",
+    "description": "Runtime interface message agent_profile.providers_hint"
+  },
+  "runtime_agent_profile_rename": {
+    "message": "Profili yeniden adlandır",
+    "description": "Runtime interface message agent_profile.rename"
+  },
+  "runtime_agent_profile_rename_invalid": {
+    "message": "Harf, rakam, nokta, kısa çizgi veya alt çizgi içeren yeni bir ad kullanın.",
+    "description": "Runtime interface message agent_profile.rename_invalid"
+  },
+  "runtime_agent_profile_renamed": {
+    "message": "Profil yeniden adlandırıldı",
+    "description": "Runtime interface message agent_profile.renamed"
+  },
+  "runtime_agent_profile_schedule_done": {
+    "message": "Bitti",
+    "description": "Runtime interface message agent_profile.schedule_done"
+  },
+  "runtime_agent_profile_schedule_incomplete": {
+    "message": "Adı, zamanı ve görevi doldurun.",
+    "description": "Runtime interface message agent_profile.schedule_incomplete"
+  },
+  "runtime_agent_profile_schedule_new": {
+    "message": "Yeni zamanlama",
+    "description": "Runtime interface message agent_profile.schedule_new"
+  },
+  "runtime_agent_profile_schedule_next": {
+    "message": "Sıradaki: {time}",
+    "description": "Runtime interface message agent_profile.schedule_next"
+  },
+  "runtime_agent_profile_schedule_pause": {
+    "message": "Duraklat",
+    "description": "Runtime interface message agent_profile.schedule_pause"
+  },
+  "runtime_agent_profile_schedule_paused": {
+    "message": "Duraklatıldı",
+    "description": "Runtime interface message agent_profile.schedule_paused"
+  },
+  "runtime_agent_profile_schedule_prompt": {
+    "message": "Ajan ne yapmalı?",
+    "description": "Runtime interface message agent_profile.schedule_prompt"
+  },
+  "runtime_agent_profile_schedule_refused": {
+    "message": "Hermes bu zamanlamayı kabul etmedi. Zamanı denetleyip yeniden deneyin.",
+    "description": "Runtime interface message agent_profile.schedule_refused"
+  },
+  "runtime_agent_profile_schedule_remove": {
+    "message": "{name} öğesini sil",
+    "description": "Runtime interface message agent_profile.schedule_remove"
+  },
+  "runtime_agent_profile_schedule_remove_confirm": {
+    "message": "{name} öğesini kaldırmak için sil düğmesine yeniden tıklayın.",
+    "description": "Runtime interface message agent_profile.schedule_remove_confirm"
+  },
+  "runtime_agent_profile_schedule_resume": {
+    "message": "Sürdür",
+    "description": "Runtime interface message agent_profile.schedule_resume"
+  },
+  "runtime_agent_profile_schedule_run": {
+    "message": "Şimdi çalıştır",
+    "description": "Runtime interface message agent_profile.schedule_run"
+  },
+  "runtime_agent_profile_schedule_started": {
+    "message": "{name} şu anda çalışıyor.",
+    "description": "Runtime interface message agent_profile.schedule_started"
+  },
+  "runtime_agent_profile_schedule_when": {
+    "message": "Ne zaman",
+    "description": "Runtime interface message agent_profile.schedule_when"
+  },
+  "runtime_agent_profile_schedule_when_example": {
+    "message": "every 2h veya 0 9 * * *",
+    "description": "Runtime interface message agent_profile.schedule_when_example"
+  },
+  "runtime_agent_profile_schedules_empty": {
+    "message": "Henüz zamanlama yok.",
+    "description": "Runtime interface message agent_profile.schedules_empty"
+  },
+  "runtime_agent_profile_setting_hint_agent_image_input_mode": {
+    "message": "Görsellerin modele nasıl ulaştığı.",
+    "description": "Runtime interface message agent_profile.setting_hint.agent.image_input_mode"
+  },
+  "runtime_agent_profile_setting_hint_agent_max_turns": {
+    "message": "Bir çalıştırma durmadan önceki en fazla araç çağırma turu.",
+    "description": "Runtime interface message agent_profile.setting_hint.agent.max_turns"
+  },
+  "runtime_agent_profile_setting_hint_agent_reasoning_effort": {
+    "message": "Modelin yanıt vermeden önce ne kadar düşündüğü.",
+    "description": "Runtime interface message agent_profile.setting_hint.agent.reasoning_effort"
+  },
+  "runtime_agent_profile_setting_hint_agent_service_tier": {
+    "message": "Sağlayıcı sunuyorsa daha hızlı yanıtlar. Daha pahalı olabilir.",
+    "description": "Runtime interface message agent_profile.setting_hint.agent.service_tier"
+  },
+  "runtime_agent_profile_setting_hint_approvals_mode": {
+    "message": "Bir komut zarar verebilecekse kim karar verir.",
+    "description": "Runtime interface message agent_profile.setting_hint.approvals.mode"
+  },
+  "runtime_agent_profile_setting_hint_browser_allow_private_urls": {
+    "message": "Tarayıcı kendi ağınızdaki sayfaları açabilir.",
+    "description": "Runtime interface message agent_profile.setting_hint.browser.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_hint_browser_auto_local_for_private_urls": {
+    "message": "Özel sayfalar bulut tarayıcısında değil, Hermes'i çalıştıran bilgisayarda açılır.",
+    "description": "Runtime interface message agent_profile.setting_hint.browser.auto_local_for_private_urls"
+  },
+  "runtime_agent_profile_setting_hint_browser_use_real_profile": {
+    "message": "Kendi oturumlarınız ve çerezlerinizle gezinir.",
+    "description": "Runtime interface message agent_profile.setting_hint.browser.use_real_profile"
+  },
+  "runtime_agent_profile_setting_hint_checkpoints_enabled": {
+    "message": "Değişiklikten önce dosyaları kaydeder, böylece geri dönebilirsiniz.",
+    "description": "Runtime interface message agent_profile.setting_hint.checkpoints.enabled"
+  },
+  "runtime_agent_profile_setting_hint_code_execution_mode": {
+    "message": "Kodun mevcut projede ne kadar katı kaldığı.",
+    "description": "Runtime interface message agent_profile.setting_hint.code_execution.mode"
+  },
+  "runtime_agent_profile_setting_hint_command_allowlist": {
+    "message": "Her satıra bir tane. Bunlar sormadan çalışır.",
+    "description": "Runtime interface message agent_profile.setting_hint.command_allowlist"
+  },
+  "runtime_agent_profile_setting_hint_compression_enabled": {
+    "message": "Sohbet uzayınca eski bağlamı özetler.",
+    "description": "Runtime interface message agent_profile.setting_hint.compression.enabled"
+  },
+  "runtime_agent_profile_setting_hint_context_engine": {
+    "message": "Uzun sohbetleri modelin bağlamında tutar.",
+    "description": "Runtime interface message agent_profile.setting_hint.context.engine"
+  },
+  "runtime_agent_profile_setting_hint_display_personality": {
+    "message": "Yeni sohbetlerin varsayılan üslubu. Tonu her sohbette yine ayarlayabilirsiniz.",
+    "description": "Runtime interface message agent_profile.setting_hint.display.personality"
+  },
+  "runtime_agent_profile_setting_hint_display_show_reasoning": {
+    "message": "Model düşüncesini paylaştığında nasıl görüneceği.",
+    "description": "Runtime interface message agent_profile.setting_hint.display.show_reasoning"
+  },
+  "runtime_agent_profile_setting_hint_memory_memory_enabled": {
+    "message": "Sonraki sohbetlere yardımcı olacak kalıcı anılar saklar.",
+    "description": "Runtime interface message agent_profile.setting_hint.memory.memory_enabled"
+  },
+  "runtime_agent_profile_setting_hint_memory_provider": {
+    "message": "Anıların saklandığı yer.",
+    "description": "Runtime interface message agent_profile.setting_hint.memory.provider"
+  },
+  "runtime_agent_profile_setting_hint_memory_user_profile_enabled": {
+    "message": "Tercihlerinizin kısa bir profilini tutar.",
+    "description": "Runtime interface message agent_profile.setting_hint.memory.user_profile_enabled"
+  },
+  "runtime_agent_profile_setting_hint_model_context_length": {
+    "message": "Boş bırakırsanız Hermes modele uygun boyutu bulur.",
+    "description": "Runtime interface message agent_profile.setting_hint.model.context_length"
+  },
+  "runtime_agent_profile_setting_hint_sandbox_image": {
+    "message": "Komutların çalıştığı imaj. Boşsa Hermes'inki kullanılır.",
+    "description": "Runtime interface message agent_profile.setting_hint.sandbox_image"
+  },
+  "runtime_agent_profile_setting_hint_security_allow_private_urls": {
+    "message": "Araçlar kendi ağınızdaki adresleri açabilir.",
+    "description": "Runtime interface message agent_profile.setting_hint.security.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_hint_security_redact_secrets": {
+    "message": "Araç çıktısında anahtarlar ve parolalar maskelenir.",
+    "description": "Runtime interface message agent_profile.setting_hint.security.redact_secrets"
+  },
+  "runtime_agent_profile_setting_hint_stt_enabled": {
+    "message": "Sesli mesajlarınızı metne çevirir.",
+    "description": "Runtime interface message agent_profile.setting_hint.stt.enabled"
+  },
+  "runtime_agent_profile_setting_hint_stt_language": {
+    "message": "tr gibi bir dil kodu. Boşsa kendisi algılar.",
+    "description": "Runtime interface message agent_profile.setting_hint.stt.language"
+  },
+  "runtime_agent_profile_setting_hint_stt_provider": {
+    "message": "Söylediklerinizi yazıya döker.",
+    "description": "Runtime interface message agent_profile.setting_hint.stt.provider"
+  },
+  "runtime_agent_profile_setting_hint_terminal_backend": {
+    "message": "Terminal komutlarının çalıştığı yer.",
+    "description": "Runtime interface message agent_profile.setting_hint.terminal.backend"
+  },
+  "runtime_agent_profile_setting_hint_terminal_cwd": {
+    "message": "Bu ajanın araç ve terminal işleri için varsayılan klasör.",
+    "description": "Runtime interface message agent_profile.setting_hint.terminal.cwd"
+  },
+  "runtime_agent_profile_setting_hint_terminal_env_passthrough": {
+    "message": "Her satıra bir ad. Yalnızca adlar, asla değerler değil.",
+    "description": "Runtime interface message agent_profile.setting_hint.terminal.env_passthrough"
+  },
+  "runtime_agent_profile_setting_hint_terminal_persistent_shell": {
+    "message": "Klasör ve değişkenler komutlar arasında korunur.",
+    "description": "Runtime interface message agent_profile.setting_hint.terminal.persistent_shell"
+  },
+  "runtime_agent_profile_setting_hint_timezone": {
+    "message": "Örneğin Europe/Copenhagen. Boşsa sunucunun saati kullanılır.",
+    "description": "Runtime interface message agent_profile.setting_hint.timezone"
+  },
+  "runtime_agent_profile_setting_hint_tts_provider": {
+    "message": "Yanıtları sese çevirir.",
+    "description": "Runtime interface message agent_profile.setting_hint.tts.provider"
+  },
+  "runtime_agent_profile_setting_hint_voice_auto_tts": {
+    "message": "Bu ajanın yanıtlarını otomatik okur.",
+    "description": "Runtime interface message agent_profile.setting_hint.voice.auto_tts"
+  },
+  "runtime_agent_profile_setting_hint_voice_instructions": {
+    "message": "Bu ajanın sesi ve konuşma biçimi.",
+    "description": "Runtime interface message agent_profile.setting_hint.voice.instructions"
+  },
+  "runtime_agent_profile_setting_hint_voice_voice_chat_mode": {
+    "message": "Bu ajanla sesli konuşmanın nasıl kurulduğu.",
+    "description": "Runtime interface message agent_profile.setting_hint.voice.voice_chat_mode"
+  },
+  "runtime_agent_profile_setting_agent_api_max_retries": {
+    "message": "Model başarısız olunca yeniden deneme",
+    "description": "Runtime interface message agent_profile.setting.agent.api_max_retries"
+  },
+  "runtime_agent_profile_setting_agent_image_input_mode": {
+    "message": "Gönderdiğiniz görseller",
+    "description": "Runtime interface message agent_profile.setting.agent.image_input_mode"
+  },
+  "runtime_agent_profile_setting_agent_max_turns": {
+    "message": "En fazla ajan adımı",
+    "description": "Runtime interface message agent_profile.setting.agent.max_turns"
+  },
+  "runtime_agent_profile_setting_agent_reasoning_effort": {
+    "message": "Akıl yürütme düzeyi",
+    "description": "Runtime interface message agent_profile.setting.agent.reasoning_effort"
+  },
+  "runtime_agent_profile_setting_agent_service_tier": {
+    "message": "Hızlı mod",
+    "description": "Runtime interface message agent_profile.setting.agent.service_tier"
+  },
+  "runtime_agent_profile_setting_agent_tool_use_enforcement": {
+    "message": "Modeli araçlarını kullanmaya yönelt",
+    "description": "Runtime interface message agent_profile.setting.agent.tool_use_enforcement"
+  },
+  "runtime_agent_profile_setting_approvals_mcp_reload_confirm": {
+    "message": "MCP sunucularını yeniden yüklemeden önce sor",
+    "description": "Runtime interface message agent_profile.setting.approvals.mcp_reload_confirm"
+  },
+  "runtime_agent_profile_setting_approvals_mode": {
+    "message": "Komut onayları",
+    "description": "Runtime interface message agent_profile.setting.approvals.mode"
+  },
+  "runtime_agent_profile_setting_approvals_timeout": {
+    "message": "Yanıtınızı bekleme süresi (saniye)",
+    "description": "Runtime interface message agent_profile.setting.approvals.timeout"
+  },
+  "runtime_agent_profile_setting_auxiliary_compression_timeout": {
+    "message": "Sıkıştırma süre sınırı (saniye)",
+    "description": "Runtime interface message agent_profile.setting.auxiliary.compression.timeout"
+  },
+  "runtime_agent_profile_setting_browser_allow_private_urls": {
+    "message": "Özel ağ sayfalarını aç",
+    "description": "Runtime interface message agent_profile.setting.browser.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_browser_auto_local_for_private_urls": {
+    "message": "Özel sayfalar için yerel tarayıcı",
+    "description": "Runtime interface message agent_profile.setting.browser.auto_local_for_private_urls"
+  },
+  "runtime_agent_profile_setting_browser_use_real_profile": {
+    "message": "Gerçek tarayıcı profilimi kullan",
+    "description": "Runtime interface message agent_profile.setting.browser.use_real_profile"
+  },
+  "runtime_agent_profile_setting_checkpoints_enabled": {
+    "message": "Dosya anlık görüntüleri",
+    "description": "Runtime interface message agent_profile.setting.checkpoints.enabled"
+  },
+  "runtime_agent_profile_setting_checkpoints_max_snapshots": {
+    "message": "Saklanacak anlık görüntüler",
+    "description": "Runtime interface message agent_profile.setting.checkpoints.max_snapshots"
+  },
+  "runtime_agent_profile_setting_code_execution_mode": {
+    "message": "Kod yürütme modu",
+    "description": "Runtime interface message agent_profile.setting.code_execution.mode"
+  },
+  "runtime_agent_profile_setting_command_allowlist": {
+    "message": "Her zaman izinli komutlar",
+    "description": "Runtime interface message agent_profile.setting.command_allowlist"
+  },
+  "runtime_agent_profile_setting_compression_codex_gpt55_autoraise": {
+    "message": "ChatGPT girişiyle daha geç sıkıştır",
+    "description": "Runtime interface message agent_profile.setting.compression.codex_gpt55_autoraise"
+  },
+  "runtime_agent_profile_setting_compression_enabled": {
+    "message": "Otomatik sıkıştırma",
+    "description": "Runtime interface message agent_profile.setting.compression.enabled"
+  },
+  "runtime_agent_profile_setting_compression_protect_last_n": {
+    "message": "Olduğu gibi kalan son iletiler",
+    "description": "Runtime interface message agent_profile.setting.compression.protect_last_n"
+  },
+  "runtime_agent_profile_setting_compression_target_ratio": {
+    "message": "Kalacak pay (0 ile 1 arası)",
+    "description": "Runtime interface message agent_profile.setting.compression.target_ratio"
+  },
+  "runtime_agent_profile_setting_compression_threshold": {
+    "message": "Sıkıştırmaya başlama oranı (0 ile 1 arası)",
+    "description": "Runtime interface message agent_profile.setting.compression.threshold"
+  },
+  "runtime_agent_profile_setting_context_engine": {
+    "message": "Bağlam motoru",
+    "description": "Runtime interface message agent_profile.setting.context.engine"
+  },
+  "runtime_agent_profile_setting_delegation_child_timeout_seconds": {
+    "message": "Alt ajan süre sınırı (saniye)",
+    "description": "Runtime interface message agent_profile.setting.delegation.child_timeout_seconds"
+  },
+  "runtime_agent_profile_setting_delegation_max_concurrent_children": {
+    "message": "Aynı anda çalışan alt ajanlar",
+    "description": "Runtime interface message agent_profile.setting.delegation.max_concurrent_children"
+  },
+  "runtime_agent_profile_setting_delegation_max_iterations": {
+    "message": "Alt ajan başına en çok adım",
+    "description": "Runtime interface message agent_profile.setting.delegation.max_iterations"
+  },
+  "runtime_agent_profile_setting_delegation_model": {
+    "message": "Alt ajan modeli",
+    "description": "Runtime interface message agent_profile.setting.delegation.model"
+  },
+  "runtime_agent_profile_setting_delegation_provider": {
+    "message": "Alt ajan sağlayıcısı",
+    "description": "Runtime interface message agent_profile.setting.delegation.provider"
+  },
+  "runtime_agent_profile_setting_delegation_reasoning_effort": {
+    "message": "Alt ajan akıl yürütme düzeyi",
+    "description": "Runtime interface message agent_profile.setting.delegation.reasoning_effort"
+  },
+  "runtime_agent_profile_setting_display_personality": {
+    "message": "Kişilik",
+    "description": "Runtime interface message agent_profile.setting.display.personality"
+  },
+  "runtime_agent_profile_setting_display_show_reasoning": {
+    "message": "Akıl yürütmeyi göster",
+    "description": "Runtime interface message agent_profile.setting.display.show_reasoning"
+  },
+  "runtime_agent_profile_setting_fallback_providers": {
+    "message": "Yedek modeller",
+    "description": "Runtime interface message agent_profile.setting.fallback_providers"
+  },
+  "runtime_agent_profile_setting_file_read_max_chars": {
+    "message": "En büyük dosya okuması (karakter)",
+    "description": "Runtime interface message agent_profile.setting.file_read_max_chars"
+  },
+  "runtime_agent_profile_setting_helper_effort": {
+    "message": "Akıl yürütme düzeyi",
+    "description": "Runtime interface message agent_profile.setting.helper_effort"
+  },
+  "runtime_agent_profile_setting_helper_model": {
+    "message": "Modeli",
+    "description": "Runtime interface message agent_profile.setting.helper_model"
+  },
+  "runtime_agent_profile_setting_helper_provider": {
+    "message": "sağlayıcı",
+    "description": "Runtime interface message agent_profile.setting.helper_provider"
+  },
+  "runtime_agent_profile_setting_live_instructions": {
+    "message": "Canlı ses talimatları",
+    "description": "Runtime interface message agent_profile.setting.live_instructions"
+  },
+  "runtime_agent_profile_setting_live_model": {
+    "message": "Canlı ses modeli",
+    "description": "Runtime interface message agent_profile.setting.live_model"
+  },
+  "runtime_agent_profile_setting_live_voice": {
+    "message": "Canlı ses",
+    "description": "Runtime interface message agent_profile.setting.live_voice"
+  },
+  "runtime_agent_profile_setting_memory_memory_char_limit": {
+    "message": "Bellek boyutu (karakter)",
+    "description": "Runtime interface message agent_profile.setting.memory.memory_char_limit"
+  },
+  "runtime_agent_profile_setting_memory_memory_enabled": {
+    "message": "Kalıcı bellek",
+    "description": "Runtime interface message agent_profile.setting.memory.memory_enabled"
+  },
+  "runtime_agent_profile_setting_memory_provider": {
+    "message": "Bellek sağlayıcısı",
+    "description": "Runtime interface message agent_profile.setting.memory.provider"
+  },
+  "runtime_agent_profile_setting_memory_user_char_limit": {
+    "message": "Kullanıcı profili boyutu (karakter)",
+    "description": "Runtime interface message agent_profile.setting.memory.user_char_limit"
+  },
+  "runtime_agent_profile_setting_memory_user_profile_enabled": {
+    "message": "Kullanıcı profili",
+    "description": "Runtime interface message agent_profile.setting.memory.user_profile_enabled"
+  },
+  "runtime_agent_profile_setting_moa_default_preset": {
+    "message": "Varsayılan karışım",
+    "description": "Runtime interface message agent_profile.setting.moa.default_preset"
+  },
+  "runtime_agent_profile_setting_moa_presets": {
+    "message": "Model karışımları",
+    "description": "Runtime interface message agent_profile.setting.moa.presets"
+  },
+  "runtime_agent_profile_setting_model_context_length": {
+    "message": "Bağlam penceresi (token)",
+    "description": "Runtime interface message agent_profile.setting.model.context_length"
+  },
+  "runtime_agent_profile_setting_sandbox_image": {
+    "message": "Korumalı alan imajı",
+    "description": "Runtime interface message agent_profile.setting.sandbox_image"
+  },
+  "runtime_agent_profile_setting_security_allow_private_urls": {
+    "message": "Özel ağ adreslerine izin ver",
+    "description": "Runtime interface message agent_profile.setting.security.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_security_redact_secrets": {
+    "message": "Gizli bilgileri sakla",
+    "description": "Runtime interface message agent_profile.setting.security.redact_secrets"
+  },
+  "runtime_agent_profile_setting_stt_language": {
+    "message": "Konuşulan dil",
+    "description": "Runtime interface message agent_profile.setting.stt.language"
+  },
+  "runtime_agent_profile_setting_stt_model": {
+    "message": "Konuşmadan metne modeli",
+    "description": "Runtime interface message agent_profile.setting.stt_model"
+  },
+  "runtime_agent_profile_setting_stt_echo_transcripts": {
+    "message": "Anlaşılanı geri gönder",
+    "description": "Runtime interface message agent_profile.setting.stt.echo_transcripts"
+  },
+  "runtime_agent_profile_setting_stt_elevenlabs_diarize": {
+    "message": "Konuşanları ayırt et",
+    "description": "Runtime interface message agent_profile.setting.stt.elevenlabs.diarize"
+  },
+  "runtime_agent_profile_setting_stt_elevenlabs_tag_audio_events": {
+    "message": "Gülme gibi sesleri not et",
+    "description": "Runtime interface message agent_profile.setting.stt.elevenlabs.tag_audio_events"
+  },
+  "runtime_agent_profile_setting_stt_enabled": {
+    "message": "Konuşmadan metne",
+    "description": "Runtime interface message agent_profile.setting.stt.enabled"
+  },
+  "runtime_agent_profile_setting_stt_gemini_mode": {
+    "message": "Konuşma nasıl yazılır",
+    "description": "Runtime interface message agent_profile.setting.stt.gemini.mode"
+  },
+  "runtime_agent_profile_setting_stt_openai_streaming_model": {
+    "message": "Canlı yazıya dökme modeli",
+    "description": "Runtime interface message agent_profile.setting.stt.openai.streaming_model"
+  },
+  "runtime_agent_profile_setting_stt_provider": {
+    "message": "Konuşmadan metne sağlayıcısı",
+    "description": "Runtime interface message agent_profile.setting.stt.provider"
+  },
+  "runtime_agent_profile_setting_stt_streaming": {
+    "message": "Siz konuşurken sözcükleri göster",
+    "description": "Runtime interface message agent_profile.setting.stt.streaming"
+  },
+  "runtime_agent_profile_setting_terminal_backend": {
+    "message": "Yürütme ortamı",
+    "description": "Runtime interface message agent_profile.setting.terminal.backend"
+  },
+  "runtime_agent_profile_setting_terminal_cwd": {
+    "message": "Çalışma dizini",
+    "description": "Runtime interface message agent_profile.setting.terminal.cwd"
+  },
+  "runtime_agent_profile_setting_terminal_env_passthrough": {
+    "message": "Korumalı alanın görebileceği değişkenler",
+    "description": "Runtime interface message agent_profile.setting.terminal.env_passthrough"
+  },
+  "runtime_agent_profile_setting_terminal_persistent_shell": {
+    "message": "Kabuğu açık tut",
+    "description": "Runtime interface message agent_profile.setting.terminal.persistent_shell"
+  },
+  "runtime_agent_profile_setting_terminal_timeout": {
+    "message": "Komut süre sınırı (saniye)",
+    "description": "Runtime interface message agent_profile.setting.terminal.timeout"
+  },
+  "runtime_agent_profile_setting_timezone": {
+    "message": "Saat dilimi",
+    "description": "Runtime interface message agent_profile.setting.timezone"
+  },
+  "runtime_agent_profile_setting_tool_output_max_bytes": {
+    "message": "Araç çıktısı sınırı (bayt)",
+    "description": "Runtime interface message agent_profile.setting.tool_output.max_bytes"
+  },
+  "runtime_agent_profile_setting_tool_output_max_line_length": {
+    "message": "Dosyadan okunan en uzun satır (karakter)",
+    "description": "Runtime interface message agent_profile.setting.tool_output.max_line_length"
+  },
+  "runtime_agent_profile_setting_tool_output_max_lines": {
+    "message": "Araç çıktısı sınırı (satır)",
+    "description": "Runtime interface message agent_profile.setting.tool_output.max_lines"
+  },
+  "runtime_agent_profile_setting_tts_model": {
+    "message": "Metinden konuşmaya modeli",
+    "description": "Runtime interface message agent_profile.setting.tts_model"
+  },
+  "runtime_agent_profile_setting_tts_voice": {
+    "message": "Ses",
+    "description": "Runtime interface message agent_profile.setting.tts_voice"
+  },
+  "runtime_agent_profile_setting_tts_neutts_device": {
+    "message": "Sesin çalıştığı yer",
+    "description": "Runtime interface message agent_profile.setting.tts.neutts.device"
+  },
+  "runtime_agent_profile_setting_tts_provider": {
+    "message": "Metinden konuşmaya sağlayıcısı",
+    "description": "Runtime interface message agent_profile.setting.tts.provider"
+  },
+  "runtime_agent_profile_setting_tts_xai_auto_speech_tags": {
+    "message": "Sese ifade kat",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.auto_speech_tags"
+  },
+  "runtime_agent_profile_setting_tts_xai_bit_rate": {
+    "message": "Bit hızı (saniyede bit)",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.bit_rate"
+  },
+  "runtime_agent_profile_setting_tts_xai_language": {
+    "message": "Sesin dili",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.language"
+  },
+  "runtime_agent_profile_setting_tts_xai_optimize_streaming_latency": {
+    "message": "Konuşmaya daha erken başla (0-2)",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.optimize_streaming_latency"
+  },
+  "runtime_agent_profile_setting_tts_xai_sample_rate": {
+    "message": "Örnekleme hızı (Hz)",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.sample_rate"
+  },
+  "runtime_agent_profile_setting_tts_xai_speed": {
+    "message": "Konuşma hızı (en çok 1,5)",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.speed"
+  },
+  "runtime_agent_profile_setting_updates_non_interactive_local_changes": {
+    "message": "Hermes güncellenirken kendi kod değişiklikleriniz",
+    "description": "Runtime interface message agent_profile.setting.updates.non_interactive_local_changes"
+  },
+  "runtime_agent_profile_setting_voice_auto_tts": {
+    "message": "Yanıtları sesli oku",
+    "description": "Runtime interface message agent_profile.setting.voice.auto_tts"
+  },
+  "runtime_agent_profile_setting_voice_concise_responses": {
+    "message": "Kısa sesli yanıtlar",
+    "description": "Runtime interface message agent_profile.setting.voice.concise_responses"
+  },
+  "runtime_agent_profile_setting_voice_gemini_live_google_search": {
+    "message": "Aramalarda Google Arama",
+    "description": "Runtime interface message agent_profile.setting.voice.gemini_live.google_search"
+  },
+  "runtime_agent_profile_setting_voice_gemini_live_turn_detection": {
+    "message": "Ses ne zaman yanıtlar",
+    "description": "Runtime interface message agent_profile.setting.voice.gemini_live.turn_detection"
+  },
+  "runtime_agent_profile_setting_voice_greeting": {
+    "message": "Arama başlayınca selamla",
+    "description": "Runtime interface message agent_profile.setting.voice.greeting"
+  },
+  "runtime_agent_profile_setting_voice_instructions": {
+    "message": "Ses yönergeleri",
+    "description": "Runtime interface message agent_profile.setting.voice.instructions"
+  },
+  "runtime_agent_profile_setting_voice_max_recording_seconds": {
+    "message": "En uzun kayıt (saniye)",
+    "description": "Runtime interface message agent_profile.setting.voice.max_recording_seconds"
+  },
+  "runtime_agent_profile_setting_voice_voice_chat_mode": {
+    "message": "Sesli konuşma",
+    "description": "Runtime interface message agent_profile.setting.voice.voice_chat_mode"
+  },
+  "runtime_agent_profile_settings_loading": {
+    "message": "Bu ajanın ayarları Hermes'ten okunuyor…",
+    "description": "Runtime interface message agent_profile.settings_loading"
+  },
+  "runtime_agent_profile_settings_unavailable": {
+    "message": "Bu Hermes bağlantısı bu ajanın ayarlarını paylaşmadı.",
+    "description": "Runtime interface message agent_profile.settings_unavailable"
+  },
+  "runtime_agent_profile_skills_none": {
+    "message": "Bu ajanda yüklü beceri yok.",
+    "description": "Runtime interface message agent_profile.skills_none"
+  },
+  "runtime_agent_profile_soul_hint": {
+    "message": "Bu ajanın her sohbete başladığı temel kişilik ve talimatlar.",
+    "description": "Runtime interface message agent_profile.soul_hint"
+  },
+  "runtime_agent_profile_speed_auto": {
+    "message": "Her yanıtın başında",
+    "description": "Runtime interface message agent_profile.speed_auto"
+  },
+  "runtime_agent_profile_speed_cold": {
+    "message": "Yalnızca ilk yanıtta",
+    "description": "Runtime interface message agent_profile.speed_cold"
+  },
+  "runtime_agent_profile_tab_instructions": {
+    "message": "Talimatlar",
+    "description": "Runtime interface message agent_profile.tab_instructions"
+  },
+  "runtime_agent_profile_tab_profile": {
+    "message": "Profil",
+    "description": "Runtime interface message agent_profile.tab_profile"
+  },
+  "runtime_agent_profile_transcript_smart": {
+    "message": "Düzenlenmiş",
+    "description": "Runtime interface message agent_profile.transcript_smart"
+  },
+  "runtime_agent_profile_transcript_verbatim": {
+    "message": "Kelimesi kelimesine",
+    "description": "Runtime interface message agent_profile.transcript_verbatim"
+  },
+  "runtime_agent_profile_turn_balanced": {
+    "message": "Normal bir duraksamadan sonra",
+    "description": "Runtime interface message agent_profile.turn_balanced"
+  },
+  "runtime_agent_profile_turn_patient": {
+    "message": "Uzun bir duraksamadan sonra",
+    "description": "Runtime interface message agent_profile.turn_patient"
+  },
+  "runtime_agent_profile_turn_snappy": {
+    "message": "Hemen",
+    "description": "Runtime interface message agent_profile.turn_snappy"
+  },
+  "runtime_agent_profile_voice_chained": {
+    "message": "Dinler, düşünür, sonra konuşur",
+    "description": "Runtime interface message agent_profile.voice_chained"
+  },
+  "runtime_agent_profile_working": {
+    "message": "Çalışıyor…",
+    "description": "Runtime interface message agent_profile.working"
+  },
   "runtime_agent_theme_applied": {
-    "message": "Theme created, validated, and applied",
+    "message": "Tema oluşturuldu, doğrulandı ve uygulandı",
     "description": "Runtime interface message agent_theme.applied"
   },
   "runtime_agent_theme_ask_hermes": {
-    "message": "Ask Hermes",
+    "message": "Hermes'e sor",
     "description": "Runtime interface message agent_theme.ask_hermes"
   },
   "runtime_agent_theme_connect_first": {
-    "message": "Connect to Hermes before creating a theme",
+    "message": "Tema oluşturmadan önce Hermes'e bağlanın",
     "description": "Runtime interface message agent_theme.connect_first"
   },
   "runtime_agent_theme_create_with_hermes": {
-    "message": "Create with Hermes",
+    "message": "Hermes ile oluştur",
     "description": "Runtime interface message agent_theme.create_with_hermes"
   },
   "runtime_agent_theme_create_your_own": {
-    "message": "Create your own",
+    "message": "Kendinizinkini oluşturun",
     "description": "Runtime interface message agent_theme.create_your_own"
   },
   "runtime_agent_theme_describe": {
-    "message": "Describe your theme",
+    "message": "Temanızı anlatın",
     "description": "Runtime interface message agent_theme.describe"
   },
   "runtime_agent_theme_description": {
-    "message": "Hermes generates and applies a validated theme using the same appearance contract as the built-in themes.",
+    "message": "Hermes, yerleşik temalarla aynı görünüm kurallarını kullanarak doğrulanmış bir tema oluşturur ve uygular.",
     "description": "Runtime interface message agent_theme.description"
   },
   "runtime_agent_theme_designing": {
-    "message": "Hermes is designing and validating your theme…",
+    "message": "Hermes temanızı tasarlıyor ve doğruluyor…",
     "description": "Runtime interface message agent_theme.designing"
   },
   "runtime_agent_theme_failed": {
-    "message": "Hermes could not create a valid theme",
+    "message": "Hermes geçerli bir tema oluşturamadı",
     "description": "Runtime interface message agent_theme.failed"
   },
   "runtime_agent_theme_invalid_description": {
-    "message": "Describe the theme you want Hermes to create",
+    "message": "Hermes'in oluşturmasını istediğiniz temayı anlatın",
     "description": "Runtime interface message agent_theme.invalid_description"
   },
   "runtime_agent_theme_placeholder": {
-    "message": "Matrix terminal, Spider-Man, retro Windows…",
+    "message": "Matrix terminali, Örümcek Adam, retro Windows…",
     "description": "Runtime interface message agent_theme.placeholder"
   },
   "runtime_agent_theme_safe_semantic_tokens": {
-    "message": "Safe semantic tokens",
+    "message": "Güvenli anlamsal belirteçler",
     "description": "Runtime interface message agent_theme.safe_semantic_tokens"
   },
   "runtime_agent_scan": {
-    "message": "↻ Aracıları tara",
+    "message": "Aracıları tara",
     "description": "Runtime interface message agent.scan"
   },
   "runtime_appearance_change_not_saved": {
@@ -528,7 +1908,7 @@
     "description": "Runtime interface message appearance.text_zoom"
   },
   "runtime_appearance_theme_font_overlay": {
-    "message": "This theme is using its own font. Your saved font comes back when you leave it.",
+    "message": "Bu tema kendi yazı tipini kullanıyor. Temadan çıkınca kayıtlı yazı tipiniz geri gelir.",
     "description": "Runtime interface message appearance.theme_font_overlay"
   },
   "runtime_assist_options_heading": {
@@ -559,89 +1939,313 @@
     "message": "{site} listede",
     "description": "Runtime interface message assist.sites.listed"
   },
-  "runtime_attachments_attachment_too_large": {
-    "message": "25 MiB’a kadar dosya eklenebilir.",
-    "description": "Runtime interface message attachments.attachment_too_large"
+  "runtime_attach_menu_comment_hint": {
+    "message": "Not sabitle veya öğe seç",
+    "description": "Runtime interface message attach_menu.comment_hint"
   },
-  "runtime_attachments_download_to_open": {
-    "message": "Bu dosyayı uyumlu bir uygulamada açmak için indirin.",
-    "description": "Runtime interface message attachments.download_to_open"
+  "runtime_attach_tools_chat_only_hint": {
+    "message": "Hermes sekmelerinizi ve bu sayfayı okumaz",
+    "description": "Runtime interface message attach_tools.chat_only_hint"
+  },
+  "runtime_attach_tools_chat_only_on": {
+    "message": "Yalnızca sohbet açık",
+    "description": "Runtime interface message attach_tools.chat_only_on"
+  },
+  "runtime_attach_tools_commands": {
+    "message": "Komutlar",
+    "description": "Runtime interface message attach_tools.commands"
+  },
+  "runtime_attach_tools_heading": {
+    "message": "Araçlar",
+    "description": "Runtime interface message attach_tools.heading"
+  },
+  "runtime_attach_tools_hermes_control": {
+    "message": "Hermes Control",
+    "description": "Runtime interface message attach_tools.hermes_control"
+  },
+  "runtime_attach_tools_new_thread": {
+    "message": "Yeni konu",
+    "description": "Runtime interface message attach_tools.new_thread"
+  },
+  "runtime_attach_tools_threads": {
+    "message": "Konular",
+    "description": "Runtime interface message attach_tools.threads"
+  },
+  "runtime_attachments_attachment_too_large": {
+    "message": "En fazla {max} boyutunda dosya eklenebilir.",
+    "description": "Runtime interface message attachments.attachment_too_large"
   },
   "runtime_attachments_file_unavailable": {
     "message": "Orijinal dosya kullanılamıyor. Erişimi geri getirmek için yeniden ekleyin.",
     "description": "Runtime interface message attachments.file_unavailable"
   },
-  "runtime_attachments_paste_excerpt_notice": {
-    "message": "Only the first {head} and last {tail} characters of this {total}-character paste are sent to Hermes. The {omitted} characters in the middle stay on this device and are never uploaded.",
-    "description": "Runtime interface message attachments.paste_excerpt_notice"
+  "runtime_attachments_kept": {
+    "message": "Son mesajınızdan kalan: {count}. Bir sonrakiyle gidecek.",
+    "description": "Runtime interface message attachments.kept"
   },
-  "runtime_attachments_preview_limited": {
-    "message": "Önizleme sınırlı. Dosyanın tamamını indirin.",
-    "description": "Runtime interface message attachments.preview_limited"
+  "runtime_attachments_limit_count_images": {
+    "message": "Hermes bir mesajda en fazla {max} görsel alır.",
+    "description": "Runtime interface message attachments.limit.count_images"
+  },
+  "runtime_attachments_limit_count_items": {
+    "message": "Grup sohbetleri bir mesajda en fazla {max} görsel ve dosya alır.",
+    "description": "Runtime interface message attachments.limit.count_items"
+  },
+  "runtime_attachments_limit_list": {
+    "message": "Ek listesi tek bir mesaj için çok uzun.",
+    "description": "Runtime interface message attachments.limit.list"
+  },
+  "runtime_attachments_limit_refused": {
+    "message": "Hermes bunu reddetti: {reason}",
+    "description": "Runtime interface message attachments.limit.refused"
+  },
+  "runtime_attachments_limit_route_file": {
+    "message": "Bu bağlantı görsel alır, dosya almaz. Dosya göndermek için pano bağlantısı kullanın.",
+    "description": "Runtime interface message attachments.limit.route_file"
+  },
+  "runtime_attachments_limit_route_group": {
+    "message": "Bu grup sohbeti görsel alır, dosya almaz.",
+    "description": "Runtime interface message attachments.limit.route_group"
+  },
+  "runtime_attachments_limit_route_note": {
+    "message": "Grup sohbetleri yalnızca görsel ve dosya alır.",
+    "description": "Runtime interface message attachments.limit.route_note"
+  },
+  "runtime_attachments_limit_size_file": {
+    "message": "Bu dosyanın boyutu {size}. Hermes en fazla {max} boyutunda dosya alır.",
+    "description": "Runtime interface message attachments.limit.size_file"
+  },
+  "runtime_attachments_limit_size_image": {
+    "message": "Bu görselin boyutu {size}. Hermes en fazla {max} boyutunda görsel alır.",
+    "description": "Runtime interface message attachments.limit.size_image"
+  },
+  "runtime_attachments_limit_summary": {
+    "message": "{total} ekten {going} tanesi gönderiliyor. Sohbet kutusunda kalan: {held}.",
+    "description": "Runtime interface message attachments.limit.summary"
+  },
+  "runtime_attachments_limit_total": {
+    "message": "Toplamı çok büyük. Hermes bir mesajda en fazla {max} alır.",
+    "description": "Runtime interface message attachments.limit.total"
+  },
+  "runtime_attachments_limit_type": {
+    "message": "Hermes PNG, JPEG, GIF ve WebP görselleri alır.",
+    "description": "Runtime interface message attachments.limit.type"
+  },
+  "runtime_attachments_more": {
+    "message": "{count} tane daha",
+    "description": "Runtime interface message attachments.more"
+  },
+  "runtime_attachments_paste_excerpt_notice": {
+    "message": "{total} karakterlik bu yapıştırmanın yalnızca ilk {head} ve son {tail} karakteri Hermes'e gönderilir. Ortadaki {omitted} karakter bu cihazda kalır ve hiçbir zaman yüklenmez.",
+    "description": "Runtime interface message attachments.paste_excerpt_notice"
   },
   "runtime_attachments_upload_unavailable": {
     "message": "Dosyanın tamamının yüklenmesi doğrulanmadı. Bağlantıyı kontrol edin veya pano WebSocket bağlantısını kullanıp yeniden deneyin.",
     "description": "Runtime interface message attachments.upload_unavailable"
   },
-  "runtime_bot_mode_active_now": {
-    "message": "Active now",
-    "description": "Runtime interface message bot_mode.active_now"
+  "runtime_backdrop_art_item": {
+    "message": "Görsel {n}",
+    "description": "Runtime interface message backdrop.art_item"
   },
-  "runtime_bot_mode_advanced": {
-    "message": "Gelişmiş",
-    "description": "Runtime interface message bot_mode.advanced"
+  "runtime_backdrop_detail": {
+    "message": "Panelin arkasında, üzerine temanızın renkleriyle piksel dither çizilen bir görsel.",
+    "description": "Runtime interface message backdrop.detail"
   },
-  "runtime_bot_mode_advanced_sections": {
-    "message": "Gelişmiş bölümler",
-    "description": "Runtime interface message bot_mode.advanced_sections"
+  "runtime_backdrop_dither": {
+    "message": "Dither katmanı",
+    "description": "Runtime interface message backdrop.dither"
   },
-  "runtime_bot_mode_agents": {
-    "message": "Aracılar",
-    "description": "Runtime interface message bot_mode.agents"
+  "runtime_backdrop_dither_hint": {
+    "message": "Görselin üzerinde, temanızın renklerinde bir piksel deseni.",
+    "description": "Runtime interface message backdrop.dither_hint"
   },
-  "runtime_bot_mode_animate_avatars": {
-    "message": "Avatarları canlandır",
-    "description": "Runtime interface message bot_mode.animate_avatars"
+  "runtime_backdrop_enabled_off": {
+    "message": "Arka plan yok",
+    "description": "Runtime interface message backdrop.enabled_off"
+  },
+  "runtime_backdrop_enabled_off_hint": {
+    "message": "Temanın renklerinde sade bir panel.",
+    "description": "Runtime interface message backdrop.enabled_off_hint"
+  },
+  "runtime_backdrop_enabled_on": {
+    "message": "Arka planlar açık",
+    "description": "Runtime interface message backdrop.enabled_on"
+  },
+  "runtime_backdrop_enabled_on_hint": {
+    "message": "Sohbetin arkasında görsel ve titreşim deseni.",
+    "description": "Runtime interface message backdrop.enabled_on_hint"
+  },
+  "runtime_backdrop_image": {
+    "message": "Arka plan görseli",
+    "description": "Runtime interface message backdrop.image"
+  },
+  "runtime_backdrop_image_hint": {
+    "message": "Sohbetin arkasında görsel gösterir.",
+    "description": "Runtime interface message backdrop.image_hint"
+  },
+  "runtime_backdrop_motion": {
+    "message": "Hareket",
+    "description": "Runtime interface message backdrop.motion"
+  },
+  "runtime_backdrop_motion_hint": {
+    "message": "Dither'ı hareketlendirin ya da tek bir sabit kare bırakın. Panel gizliyken durur.",
+    "description": "Runtime interface message backdrop.motion_hint"
+  },
+  "runtime_backdrop_preview": {
+    "message": "Canlı önizleme",
+    "description": "Runtime interface message backdrop.preview"
+  },
+  "runtime_backdrop_reduced_motion": {
+    "message": "Sisteminiz daha az hareket istiyor, bu yüzden dither sabit kalır.",
+    "description": "Runtime interface message backdrop.reduced_motion"
+  },
+  "runtime_backdrop_remove_upload": {
+    "message": "Görselinizi kaldırın",
+    "description": "Runtime interface message backdrop.remove_upload"
+  },
+  "runtime_backdrop_shuffle": {
+    "message": "Karışık",
+    "description": "Runtime interface message backdrop.shuffle"
+  },
+  "runtime_backdrop_shuffle_hint": {
+    "message": "Panel her açıldığında yeni bir görsel.",
+    "description": "Runtime interface message backdrop.shuffle_hint"
+  },
+  "runtime_backdrop_still": {
+    "message": "Sabit",
+    "description": "Runtime interface message backdrop.still"
+  },
+  "runtime_backdrop_style": {
+    "message": "Dither stili",
+    "description": "Runtime interface message backdrop.style"
+  },
+  "runtime_backdrop_style_aurora": {
+    "message": "Kutup ışığı",
+    "description": "Runtime interface message backdrop.style_aurora"
+  },
+  "runtime_backdrop_style_aurora_hint": {
+    "message": "Süzülen ışık şeritleri.",
+    "description": "Runtime interface message backdrop.style_aurora_hint"
+  },
+  "runtime_backdrop_style_bayer": {
+    "message": "Bayer",
+    "description": "Runtime interface message backdrop.style_bayer"
+  },
+  "runtime_backdrop_style_bayer_hint": {
+    "message": "Yumuşak dalgalarla beliren düzenli ızgara.",
+    "description": "Runtime interface message backdrop.style_bayer_hint"
+  },
+  "runtime_backdrop_style_grain": {
+    "message": "Gren",
+    "description": "Runtime interface message backdrop.style_grain"
+  },
+  "runtime_backdrop_style_grain_hint": {
+    "message": "Parıldayan ince film greni.",
+    "description": "Runtime interface message backdrop.style_grain_hint"
+  },
+  "runtime_backdrop_style_halftone": {
+    "message": "Yarım ton",
+    "description": "Runtime interface message backdrop.style_halftone"
+  },
+  "runtime_backdrop_style_halftone_hint": {
+    "message": "Büyüyüp küçülen baskı noktaları.",
+    "description": "Runtime interface message backdrop.style_halftone_hint"
+  },
+  "runtime_backdrop_style_rain": {
+    "message": "Yağmur",
+    "description": "Runtime interface message backdrop.style_rain"
+  },
+  "runtime_backdrop_style_rain_hint": {
+    "message": "Sütunlar halinde düşen piksel damlaları.",
+    "description": "Runtime interface message backdrop.style_rain_hint"
+  },
+  "runtime_backdrop_style_ripple": {
+    "message": "Dalga",
+    "description": "Runtime interface message backdrop.style_ripple"
+  },
+  "runtime_backdrop_style_ripple_hint": {
+    "message": "Bir köşeden yayılan halkalar.",
+    "description": "Runtime interface message backdrop.style_ripple_hint"
+  },
+  "runtime_backdrop_style_scanline": {
+    "message": "Tarama çizgisi",
+    "description": "Runtime interface message backdrop.style_scanline"
+  },
+  "runtime_backdrop_style_scanline_hint": {
+    "message": "Yavaşça kayan ince çizgiler.",
+    "description": "Runtime interface message backdrop.style_scanline_hint"
+  },
+  "runtime_backdrop_style_stars": {
+    "message": "Yıldızlar",
+    "description": "Runtime interface message backdrop.style_stars"
+  },
+  "runtime_backdrop_style_stars_hint": {
+    "message": "Sessizce parıldayan piksellerden bir alan.",
+    "description": "Runtime interface message backdrop.style_stars_hint"
+  },
+  "runtime_backdrop_title": {
+    "message": "Arka plan",
+    "description": "Runtime interface message backdrop.title"
+  },
+  "runtime_backdrop_upload": {
+    "message": "Yükle",
+    "description": "Runtime interface message backdrop.upload"
+  },
+  "runtime_backdrop_upload_failed": {
+    "message": "Bu görsel kaydedilemedi.",
+    "description": "Runtime interface message backdrop.upload_failed"
+  },
+  "runtime_backdrop_upload_hint": {
+    "message": "8 MB'a kadar PNG, JPG, WebP veya GIF. Bu cihazda kalır.",
+    "description": "Runtime interface message backdrop.upload_hint"
+  },
+  "runtime_backdrop_upload_removed": {
+    "message": "Görseliniz kaldırıldı.",
+    "description": "Runtime interface message backdrop.upload_removed"
+  },
+  "runtime_backdrop_upload_saved": {
+    "message": "Görseliniz artık arka plan.",
+    "description": "Runtime interface message backdrop.upload_saved"
+  },
+  "runtime_backdrop_upload_size_error": {
+    "message": "Bu görsel 8 MB'tan büyük.",
+    "description": "Runtime interface message backdrop.upload_size_error"
+  },
+  "runtime_backdrop_upload_type_error": {
+    "message": "Bir PNG, JPG, WebP veya GIF görseli seçin.",
+    "description": "Runtime interface message backdrop.upload_type_error"
+  },
+  "runtime_backdrop_yours": {
+    "message": "Görseliniz",
+    "description": "Runtime interface message backdrop.yours"
   },
   "runtime_bot_mode_avatar_preview": {
-    "message": "Avatar preview",
+    "message": "Avatar önizlemesi",
     "description": "Runtime interface message bot_mode.avatar_preview"
   },
   "runtime_bot_mode_blobatar_title": {
-    "message": "Official blobatar face",
+    "message": "Resmî blobatar yüzü",
     "description": "Runtime interface message bot_mode.blobatar_title"
   },
-  "runtime_bot_mode_caps_gate_hint": {
-    "message": "Önce bota bir ad verin. Yetenekler botla birlikte kaydedilir.",
-    "description": "Runtime interface message bot_mode.caps_gate_hint"
-  },
   "runtime_bot_mode_chat_empty": {
-    "message": "Say something to get started.",
+    "message": "Başlamak için bir şey yazın.",
     "description": "Runtime interface message bot_mode.chat_empty"
   },
+  "runtime_bot_mode_choose_image": {
+    "message": "Bir resim seç…",
+    "description": "Runtime interface message bot_mode.choose_image"
+  },
   "runtime_bot_mode_clear_avatar": {
-    "message": "Clear avatar",
+    "message": "Avatarı kaldır",
     "description": "Runtime interface message bot_mode.clear_avatar"
   },
   "runtime_bot_mode_clone_from_profile": {
     "message": "Profilden kopyala",
     "description": "Runtime interface message bot_mode.clone_from_profile"
   },
-  "runtime_bot_mode_clone_hint": {
-    "message": "Kopyalanan profili kullanmak için ikisini de \"devralınan\" olarak bırakın. Bu botu sabitlemek için bir sağlayıcı ve model seçin.",
-    "description": "Runtime interface message bot_mode.clone_hint"
-  },
-  "runtime_bot_mode_close": {
-    "message": "Bot modunu kapat",
-    "description": "Runtime interface message bot_mode.close"
-  },
   "runtime_bot_mode_color_picker_label": {
     "message": "Şekil rengi",
     "description": "Runtime interface message bot_mode.color_picker_label"
-  },
-  "runtime_bot_mode_connected_instance": {
-    "message": "Şu anda bağlı Hermes örneği",
-    "description": "Runtime interface message bot_mode.connected_instance"
   },
   "runtime_bot_mode_create_empty": {
     "message": "Boş oluştur (paketli becerileri atla)",
@@ -652,7 +2256,7 @@
     "description": "Runtime interface message bot_mode.create_empty_hint"
   },
   "runtime_bot_mode_cron_copy": {
-    "message": "Bu ajanın profilindeki zamanlanmış görevler (review-watch, scouts, digests).",
+    "message": "Bu ajanın profilindeki zamanlanmış görevler (günlük özet, hatırlatıcılar).",
     "description": "Runtime interface message bot_mode.cron_copy"
   },
   "runtime_bot_mode_cron_refresh": {
@@ -664,7 +2268,7 @@
     "description": "Runtime interface message bot_mode.cron_title"
   },
   "runtime_bot_mode_custom_image": {
-    "message": "Custom image",
+    "message": "Özel resim",
     "description": "Runtime interface message bot_mode.custom_image"
   },
   "runtime_bot_mode_density": {
@@ -678,10 +2282,6 @@
   "runtime_bot_mode_density_compact": {
     "message": "Sık",
     "description": "Runtime interface message bot_mode.density_compact"
-  },
-  "runtime_bot_mode_dialog_label": {
-    "message": "Bot modu",
-    "description": "Runtime interface message bot_mode.dialog_label"
   },
   "runtime_bot_mode_earlier_messages": {
     "message": "{name} ile önceki mesajlar ({count})",
@@ -698,14 +2298,6 @@
   "runtime_bot_mode_earlier_messages_note": {
     "message": "Hermes, {name} ile önceki sohbetini “{title}” adıyla bir kenara koydu ve bunu başlattı; bu yüzden {name} bu mesajları burada görmez.",
     "description": "Runtime interface message bot_mode.earlier_messages_note"
-  },
-  "runtime_bot_mode_edit_profile": {
-    "message": "Edit Profile",
-    "description": "Runtime interface message bot_mode.edit_profile"
-  },
-  "runtime_bot_mode_enable_label": {
-    "message": "Bot modunu etkinleştir",
-    "description": "Runtime interface message bot_mode.enable_label"
   },
   "runtime_bot_mode_face_blobatar": {
     "message": "Blobatar",
@@ -736,27 +2328,27 @@
     "description": "Runtime interface message bot_mode.face_style"
   },
   "runtime_bot_mode_field_description": {
-    "message": "Description",
+    "message": "Açıklama",
     "description": "Runtime interface message bot_mode.field_description"
   },
   "runtime_bot_mode_field_name": {
-    "message": "Profile name",
+    "message": "Profil adı",
     "description": "Runtime interface message bot_mode.field_name"
   },
   "runtime_bot_mode_field_title": {
-    "message": "Display title",
+    "message": "Görünen ad",
     "description": "Runtime interface message bot_mode.field_title"
   },
   "runtime_bot_mode_group_cancel": {
-    "message": "Grup sohbeti oluştur",
+    "message": "İptal",
     "description": "Runtime interface message bot_mode.group_cancel"
   },
   "runtime_bot_mode_group_create": {
-    "message": "Bu grup sohbeti için en az bir ajan seçin.",
+    "message": "Grup sohbeti oluştur",
     "description": "Runtime interface message bot_mode.group_create"
   },
   "runtime_bot_mode_group_delivery_unknown": {
-    "message": "Hermes yanıt vermedi, bu yüzden bu mesaj ona zaten ulaşmış olabilir. Yeniden göndermeden önce odayı kontrol edin.",
+    "message": "Hermes yanıt vermedi, bu yüzden bu mesaj ona zaten ulaşmış olabilir. Yeniden göndermeden önce grup sohbetini kontrol edin.",
     "description": "Runtime interface message bot_mode.group_delivery_unknown"
   },
   "runtime_bot_mode_group_delivery_unknown_draft": {
@@ -764,11 +2356,11 @@
     "description": "Runtime interface message bot_mode.group_delivery_unknown_draft"
   },
   "runtime_bot_mode_group_field_members": {
-    "message": "Bu grup sohbetine katılacak ajanları seçin.",
+    "message": "Üyeler",
     "description": "Runtime interface message bot_mode.group_field_members"
   },
   "runtime_bot_mode_group_field_name": {
-    "message": "Tarayıcı lansman odası",
+    "message": "Grup sohbeti adı",
     "description": "Runtime interface message bot_mode.group_field_name"
   },
   "runtime_bot_mode_group_generate": {
@@ -776,19 +2368,19 @@
     "description": "Runtime interface message bot_mode.group_generate"
   },
   "runtime_bot_mode_group_members_hint": {
-    "message": "İptal",
+    "message": "Bu grup sohbetine katılacak ajanları seçin.",
     "description": "Runtime interface message bot_mode.group_members_hint"
   },
   "runtime_bot_mode_group_members_label": {
-    "message": "Üyeler",
+    "message": "Grup sohbeti üyeleri",
     "description": "Runtime interface message bot_mode.group_members_label"
   },
   "runtime_bot_mode_group_members_required": {
-    "message": "Bu grup sohbetine bir ad verin.",
+    "message": "Bu grup sohbeti için en az bir ajan seçin.",
     "description": "Runtime interface message bot_mode.group_members_required"
   },
   "runtime_bot_mode_group_name_placeholder": {
-    "message": "Grup sohbeti üyeleri",
+    "message": "Tarayıcı lansman odası",
     "description": "Runtime interface message bot_mode.group_name_placeholder"
   },
   "runtime_bot_mode_group_roster_label": {
@@ -800,28 +2392,24 @@
     "description": "Runtime interface message bot_mode.group_sheet_label"
   },
   "runtime_bot_mode_group_sheet_meta": {
-    "message": "Grup sohbeti adı",
+    "message": "Bu cihazda bir bot grup sohbeti oluşturur",
     "description": "Runtime interface message bot_mode.group_sheet_meta"
   },
   "runtime_bot_mode_group_sheet_title": {
-    "message": "Bu cihazda bir bot grup sohbeti oluşturur",
+    "message": "Yeni Grup Sohbeti",
     "description": "Runtime interface message bot_mode.group_sheet_title"
   },
   "runtime_bot_mode_group_threads": {
-    "message": "Group Chat Threads",
+    "message": "Grup sohbeti dizileri",
     "description": "Runtime interface message bot_mode.group_threads"
   },
   "runtime_bot_mode_group_title_required": {
-    "message": "Profilleri yenile",
+    "message": "Bu grup sohbetine bir ad verin.",
     "description": "Runtime interface message bot_mode.group_title_required"
   },
   "runtime_bot_mode_installed_skills": {
-    "message": "Installed skills",
+    "message": "Yüklü beceriler",
     "description": "Runtime interface message bot_mode.installed_skills"
-  },
-  "runtime_bot_mode_installed_skills_hint": {
-    "message": "Active skills configured on this agent profile.",
-    "description": "Runtime interface message bot_mode.installed_skills_hint"
   },
   "runtime_bot_mode_leave_confirm": {
     "message": "Normal Oturumlara Dön",
@@ -840,7 +2428,7 @@
     "description": "Runtime interface message bot_mode.leave_title"
   },
   "runtime_bot_mode_main_thread": {
-    "message": "Main room",
+    "message": "Ana oda",
     "description": "Runtime interface message bot_mode.main_thread"
   },
   "runtime_bot_mode_match_the_name": {
@@ -848,12 +2436,8 @@
     "description": "Runtime interface message bot_mode.match_the_name"
   },
   "runtime_bot_mode_mcp_servers": {
-    "message": "MCP servers",
+    "message": "MCP sunucuları",
     "description": "Runtime interface message bot_mode.mcp_servers"
-  },
-  "runtime_bot_mode_mcp_servers_hint": {
-    "message": "Capability-gated MCP integrations for this connected runtime.",
-    "description": "Runtime interface message bot_mode.mcp_servers_hint"
   },
   "runtime_bot_mode_model_switch_confirm": {
     "message": "Yine de değiştir",
@@ -871,40 +2455,24 @@
     "message": "{model} modeline geçilsin mi?",
     "description": "Runtime interface message bot_mode.model_switch_title"
   },
-  "runtime_bot_mode_new_agent": {
-    "message": "New Agent",
-    "description": "Runtime interface message bot_mode.new_agent"
-  },
   "runtime_bot_mode_new_group": {
-    "message": "＋ Yeni Grup Sohbeti",
+    "message": "Yeni Grup Sohbeti",
     "description": "Runtime interface message bot_mode.new_group"
-  },
-  "runtime_bot_mode_off_hint_sidepanel": {
-    "message": "Varsayılan olarak kapalı. Şu anda bağlı Hermes örneğini kullanır.",
-    "description": "Runtime interface message bot_mode.off_hint_sidepanel"
-  },
-  "runtime_bot_mode_open_chat": {
-    "message": "Bot Chat'i aç",
-    "description": "Runtime interface message bot_mode.open_chat"
   },
   "runtime_bot_mode_open_title": {
     "message": "Bot modunu aç",
     "description": "Runtime interface message bot_mode.open_title"
   },
-  "runtime_bot_mode_pet_apply": {
-    "message": "Seçili aracıya uygula",
-    "description": "Runtime interface message bot_mode.pet_apply"
-  },
-  "runtime_bot_mode_pet_clear": {
-    "message": "Temizle",
-    "description": "Runtime interface message bot_mode.pet_clear"
+  "runtime_bot_mode_pet_count": {
+    "message": "Evcil hayvanlar: {count}",
+    "description": "Runtime interface message bot_mode.pet_count"
   },
   "runtime_bot_mode_pet_gallery_empty": {
     "message": "petdex galerisinde henüz evcil hayvan yok.",
     "description": "Runtime interface message bot_mode.pet_gallery_empty"
   },
   "runtime_bot_mode_pet_gallery_failed": {
-    "message": "Hermes evcil hayvan galerisini yükleyemedi. Bağlı kalıp yeniden açın.",
+    "message": "Petdex'e ve Hermes kurulumunuza şu anda ulaşılamıyor. Bağlantıyı kontrol edip yeniden deneyin.",
     "description": "Runtime interface message bot_mode.pet_gallery_failed"
   },
   "runtime_bot_mode_pet_grid_label": {
@@ -919,6 +2487,18 @@
     "message": "petdexin geri kalanı yükleniyor…",
     "description": "Runtime interface message bot_mode.pet_loading_rest"
   },
+  "runtime_bot_mode_pet_motion": {
+    "message": "Evcil hayvan avatarları",
+    "description": "Runtime interface message bot_mode.pet_motion"
+  },
+  "runtime_bot_mode_pet_motion_moving": {
+    "message": "Hareketli",
+    "description": "Runtime interface message bot_mode.pet_motion_moving"
+  },
+  "runtime_bot_mode_pet_motion_still": {
+    "message": "Sabit",
+    "description": "Runtime interface message bot_mode.pet_motion_still"
+  },
   "runtime_bot_mode_pet_no_match": {
     "message": "Bu aramayla eşleşen evcil hayvan yok.",
     "description": "Runtime interface message bot_mode.pet_no_match"
@@ -927,9 +2507,29 @@
     "message": "Yok",
     "description": "Runtime interface message bot_mode.pet_none"
   },
+  "runtime_bot_mode_pet_normal_face": {
+    "message": "Normal yüz",
+    "description": "Runtime interface message bot_mode.pet_normal_face"
+  },
+  "runtime_bot_mode_pet_offline_installed": {
+    "message": "Petdex'e şu anda ulaşılamıyor. Bu evcil hayvanlar Hermes kurulumunuzda yüklü.",
+    "description": "Runtime interface message bot_mode.pet_offline_installed"
+  },
+  "runtime_bot_mode_pet_offline_saved": {
+    "message": "Petdex'e şu anda ulaşılamıyor. Bunlar son seferki evcil hayvanlar.",
+    "description": "Runtime interface message bot_mode.pet_offline_saved"
+  },
   "runtime_bot_mode_pet_picker_moved": {
-    "message": "Profile pictures (petdex pets, custom images) are edited per agent in Bot Mode via Edit Profile.",
+    "message": "Bir aracı için evcil hayvanı veya resmi, aracı menüsündeki Profili düzenle ile seçin.",
     "description": "Runtime interface message bot_mode.pet_picker_moved"
+  },
+  "runtime_bot_mode_pet_saved_here": {
+    "message": "Bu Hermes buradan değiştirilemiyor, bu yüzden evcil hayvan yalnızca bu tarayıcıda görünür.",
+    "description": "Runtime interface message bot_mode.pet_saved_here"
+  },
+  "runtime_bot_mode_pet_saved_here_title": {
+    "message": "Evcil hayvan bu tarayıcıda saklandı",
+    "description": "Runtime interface message bot_mode.pet_saved_here_title"
   },
   "runtime_bot_mode_pet_search": {
     "message": "Evcil hayvan ara",
@@ -939,8 +2539,28 @@
     "message": "Evcil hayvan avatarı",
     "description": "Runtime interface message bot_mode.pet_title"
   },
+  "runtime_bot_mode_pet_unavailable": {
+    "message": "{name} şu anda yüklenemiyor. Başka bir evcil hayvan seçin veya yeniden deneyin.",
+    "description": "Runtime interface message bot_mode.pet_unavailable"
+  },
+  "runtime_bot_mode_picture_generate": {
+    "message": "Resim oluştur",
+    "description": "Runtime interface message bot_mode.picture_generate"
+  },
+  "runtime_bot_mode_picture_generating": {
+    "message": "Resim oluşturuluyor…",
+    "description": "Runtime interface message bot_mode.picture_generating"
+  },
+  "runtime_bot_mode_picture_remove": {
+    "message": "Resmi kaldır",
+    "description": "Runtime interface message bot_mode.picture_remove"
+  },
+  "runtime_bot_mode_picture_upload": {
+    "message": "Resim yükle",
+    "description": "Runtime interface message bot_mode.picture_upload"
+  },
   "runtime_bot_mode_profiles_title": {
-    "message": "Profiles",
+    "message": "Profiller",
     "description": "Runtime interface message bot_mode.profiles_title"
   },
   "runtime_bot_mode_refresh_agents": {
@@ -948,7 +2568,7 @@
     "description": "Runtime interface message bot_mode.refresh_agents"
   },
   "runtime_bot_mode_return_to_sessions": {
-    "message": "Regular Sessions",
+    "message": "Normal oturumlar",
     "description": "Runtime interface message bot_mode.return_to_sessions"
   },
   "runtime_bot_mode_return_to_sessions_title": {
@@ -968,7 +2588,7 @@
     "description": "Runtime interface message bot_mode.roster_names_only_action"
   },
   "runtime_bot_mode_save_profile": {
-    "message": "Save changes",
+    "message": "Değişiklikleri kaydet",
     "description": "Runtime interface message bot_mode.save_profile"
   },
   "runtime_bot_mode_search": {
@@ -980,7 +2600,7 @@
     "description": "Runtime interface message bot_mode.search_mcp"
   },
   "runtime_bot_mode_search_skills": {
-    "message": "Search skills",
+    "message": "Becerilerde ara",
     "description": "Runtime interface message bot_mode.search_skills"
   },
   "runtime_bot_mode_search_tools": {
@@ -988,11 +2608,11 @@
     "description": "Runtime interface message bot_mode.search_tools"
   },
   "runtime_bot_mode_settings_copy_sidepanel": {
-    "message": "Bu tarayıcı için isteğe bağlı profil listesini ve kanonik Bot Chat gezinmesini açar.",
+    "message": "Bu Hermes'teki her ajanın normal oturumlarının yanında kendi Bot Chat'i vardır. Ajan listesinin görünümünü buradan seçin.",
     "description": "Runtime interface message bot_mode.settings_copy_sidepanel"
   },
   "runtime_bot_mode_settings_title": {
-    "message": "Aracılar ve bot modu",
+    "message": "Ajanlar ve bot sohbetleri",
     "description": "Runtime interface message bot_mode.settings_title"
   },
   "runtime_bot_mode_share_keys": {
@@ -1003,73 +2623,29 @@
     "message": "Abonelikler, OAuth oturumları ve API anahtarları kopyalanmaz, paylaşılır. Yalıtılmış bir kopya için işareti kaldırın.",
     "description": "Runtime interface message bot_mode.share_keys_hint"
   },
-  "runtime_bot_mode_sheet_create_failed": {
-    "message": "Hermes could not create the agent: {reason}",
-    "description": "Runtime interface message bot_mode.sheet_create_failed"
-  },
-  "runtime_bot_mode_sheet_create_offline": {
-    "message": "No Hermes desktop dashboard connection. Open Hermes Desktop, then try again.",
-    "description": "Runtime interface message bot_mode.sheet_create_offline"
-  },
-  "runtime_bot_mode_sheet_create_title": {
-    "message": "New Agent",
-    "description": "Runtime interface message bot_mode.sheet_create_title"
-  },
   "runtime_bot_mode_sheet_edit_title": {
-    "message": "Edit profile",
+    "message": "Profili düzenle",
     "description": "Runtime interface message bot_mode.sheet_edit_title"
   },
-  "runtime_bot_mode_sheet_label": {
-    "message": "Edit agent profile",
-    "description": "Runtime interface message bot_mode.sheet_label"
-  },
   "runtime_bot_mode_sheet_meta_create": {
-    "message": "Creates a verified Hermes agent profile",
+    "message": "Doğrulanmış bir Hermes ajan profili oluşturur",
     "description": "Runtime interface message bot_mode.sheet_meta_create"
   },
   "runtime_bot_mode_sheet_meta_profile": {
-    "message": "Profile {name}",
+    "message": "Profil {name}",
     "description": "Runtime interface message bot_mode.sheet_meta_profile"
   },
-  "runtime_bot_mode_sheet_missing_profile": {
-    "message": "Select an agent in Bot Mode first, then edit its profile.",
-    "description": "Runtime interface message bot_mode.sheet_missing_profile"
-  },
   "runtime_bot_mode_sheet_name_required": {
-    "message": "Give the new agent a profile name.",
+    "message": "Yeni ajana bir profil adı verin.",
     "description": "Runtime interface message bot_mode.sheet_name_required"
   },
-  "runtime_bot_mode_sheet_remote_conflict": {
-    "message": "Another client updated this profile · your changes were saved on this device · reopen the sheet to load the latest revision",
-    "description": "Runtime interface message bot_mode.sheet_remote_conflict"
-  },
-  "runtime_bot_mode_sheet_remote_failed": {
-    "message": "Saved on this device · Hermes sync failed: {reason}",
-    "description": "Runtime interface message bot_mode.sheet_remote_failed"
-  },
-  "runtime_bot_mode_sheet_saved_local": {
-    "message": "Saved on this device",
-    "description": "Runtime interface message bot_mode.sheet_saved_local"
-  },
-  "runtime_bot_mode_sheet_saved_remote": {
-    "message": "Saved on this device · synced to Hermes",
-    "description": "Runtime interface message bot_mode.sheet_saved_remote"
-  },
   "runtime_bot_mode_sheet_tabs_label": {
-    "message": "Profile editor sections",
+    "message": "Profil düzenleyicisinin bölümleri",
     "description": "Runtime interface message bot_mode.sheet_tabs_label"
   },
   "runtime_bot_mode_soul_auto_placeholder": {
     "message": "Ad, başlık ve açıklamadan otomatik oluşturmak için boş bırakın.",
     "description": "Runtime interface message bot_mode.soul_auto_placeholder"
-  },
-  "runtime_bot_mode_soul_hint": {
-    "message": "The core personality and architectural directive for this agent.",
-    "description": "Runtime interface message bot_mode.soul_hint"
-  },
-  "runtime_bot_mode_soul_instruction": {
-    "message": "SOUL.md instruction",
-    "description": "Runtime interface message bot_mode.soul_instruction"
   },
   "runtime_bot_mode_soul_md": {
     "message": "SOUL.md",
@@ -1079,33 +2655,13 @@
     "message": "İsteğe bağlı. Üretilen kişiliğin yerini alır. Ad, başlık ve açıklamadan oluşturmak için boş bırakın.",
     "description": "Runtime interface message bot_mode.soul_optional_hint"
   },
-  "runtime_bot_mode_soul_placeholder": {
-    "message": "Enter custom SOUL prompt...",
-    "description": "Runtime interface message bot_mode.soul_placeholder"
-  },
   "runtime_bot_mode_switch_profile": {
     "message": "Profil değiştir",
     "description": "Runtime interface message bot_mode.switch_profile"
   },
-  "runtime_bot_mode_syncing": {
-    "message": "SYNCING BOT",
-    "description": "Runtime interface message bot_mode.syncing"
-  },
-  "runtime_bot_mode_syncing_detail": {
-    "message": "Loading profile, model, and Bot Chat session…",
-    "description": "Runtime interface message bot_mode.syncing_detail"
-  },
-  "runtime_bot_mode_tab_avatar": {
-    "message": "Avatar",
-    "description": "Runtime interface message bot_mode.tab_avatar"
-  },
   "runtime_bot_mode_tab_bot": {
     "message": "Bot",
     "description": "Runtime interface message bot_mode.tab_bot"
-  },
-  "runtime_bot_mode_tab_general": {
-    "message": "General",
-    "description": "Runtime interface message bot_mode.tab_general"
   },
   "runtime_bot_mode_tab_groups": {
     "message": "Grup sohbetleri",
@@ -1119,45 +2675,29 @@
     "message": "Yetenekler",
     "description": "Runtime interface message bot_mode.tab_skills"
   },
-  "runtime_bot_mode_tab_soul": {
-    "message": "SOUL",
-    "description": "Runtime interface message bot_mode.tab_soul"
-  },
   "runtime_bot_mode_tab_tools": {
     "message": "Araçlar",
     "description": "Runtime interface message bot_mode.tab_tools"
   },
   "runtime_bot_mode_thread_replies": {
-    "message": "{count} replies",
+    "message": "{count} yanıt",
     "description": "Runtime interface message bot_mode.thread_replies"
   },
   "runtime_bot_mode_thread_reply": {
-    "message": "{count} reply",
+    "message": "{count} yanıt",
     "description": "Runtime interface message bot_mode.thread_reply"
   },
   "runtime_bot_mode_threads": {
-    "message": "Threads",
+    "message": "Konular",
     "description": "Runtime interface message bot_mode.threads"
   },
   "runtime_bot_mode_threads_title": {
-    "message": "Open group chat threads",
+    "message": "Grup sohbeti dizilerini aç",
     "description": "Runtime interface message bot_mode.threads_title"
   },
-  "runtime_bot_mode_title": {
-    "message": "Bot modu",
-    "description": "Runtime interface message bot_mode.title"
-  },
   "runtime_bot_mode_toolsets": {
-    "message": "Toolsets",
+    "message": "Araç setleri",
     "description": "Runtime interface message bot_mode.toolsets"
-  },
-  "runtime_bot_mode_toolsets_hint": {
-    "message": "Enabled tool capabilities for this agent profile.",
-    "description": "Runtime interface message bot_mode.toolsets_hint"
-  },
-  "runtime_bot_mode_view_toggle_label": {
-    "message": "Liste görünümü",
-    "description": "Runtime interface message bot_mode.view_toggle_label"
   },
   "runtime_browser_control_active_tabs_help": {
     "message": "Arka plan sekmelerine bir alternatiftir. Adı belirtilen sekmeyi onayladıktan sonra görev sekmeleri önde açılır ve Hermes bunlara geçebilir. Arka plan görev sekmelerini arkada tutmak için bunu kapalı bırakın.",
@@ -1280,7 +2820,7 @@
     "description": "Runtime interface message browser_control.approve_once"
   },
   "runtime_browser_control_attach_not_ready": {
-    "message": "This tab could not be attached because its page is not ready. Wait for the page to finish loading, then attach it again.",
+    "message": "Bu sekme bağlanamadı çünkü sayfası hazır değil. Sayfanın yüklenmesini bekleyin, sonra yeniden bağlayın.",
     "description": "Runtime interface message browser_control.attach_not_ready"
   },
   "runtime_browser_control_authorize": {
@@ -2208,43 +3748,43 @@
     "description": "Runtime interface message chat.rewind_unsent"
   },
   "runtime_clarify_expired": {
-    "message": "This question was already answered or expired.",
+    "message": "Bu soru zaten yanıtlandı veya süresi doldu.",
     "description": "Runtime interface message clarify.expired"
   },
   "runtime_clarify_kicker": {
-    "message": "QUESTION FROM HERMES",
+    "message": "HERMES'TEN SORU",
     "description": "Runtime interface message clarify.kicker"
   },
   "runtime_clarify_multi_hint": {
-    "message": "Select every option that applies.",
+    "message": "Uygun olan tüm seçenekleri işaretleyin.",
     "description": "Runtime interface message clarify.multi_hint"
   },
   "runtime_clarify_placeholder": {
-    "message": "Type your answer",
+    "message": "Yanıtınızı yazın",
     "description": "Runtime interface message clarify.placeholder"
   },
   "runtime_clarify_send": {
-    "message": "Send answer",
+    "message": "Yanıtı gönder",
     "description": "Runtime interface message clarify.send"
   },
   "runtime_clarify_send_failed": {
-    "message": "Could not send your answer: {error}",
+    "message": "Yanıtınız gönderilemedi: {error}",
     "description": "Runtime interface message clarify.send_failed"
   },
   "runtime_clarify_sent": {
-    "message": "Answer sent",
+    "message": "Yanıt gönderildi",
     "description": "Runtime interface message clarify.sent"
   },
   "runtime_clarify_title": {
-    "message": "Hermes needs an answer",
+    "message": "Hermes'in bir yanıta ihtiyacı var",
     "description": "Runtime interface message clarify.title"
   },
   "runtime_clarify_waiting": {
-    "message": "Waiting for your answer",
+    "message": "Yanıtınız bekleniyor",
     "description": "Runtime interface message clarify.waiting"
   },
   "runtime_clarify_waiting_detail": {
-    "message": "Hermes paused this turn until you answer the question card.",
+    "message": "Hermes, soru kartını yanıtlayana kadar bu turu duraklattı.",
     "description": "Runtime interface message clarify.waiting_detail"
   },
   "runtime_commands_click_or_enter": {
@@ -2523,6 +4063,10 @@
     "message": "Seçenekler",
     "description": "Runtime interface message connections.options"
   },
+  "runtime_connections_rename_title": {
+    "message": "Bağlantıyı yeniden adlandır",
+    "description": "Runtime interface message connections.rename_title"
+  },
   "runtime_connections_saved_label": {
     "message": "Kayıtlı bağlantı",
     "description": "Runtime interface message connections.saved_label"
@@ -2539,8 +4083,36 @@
     "message": "Ekli sekme",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_api_key": {
+    "message": "Bu sayı bir tahmin, çünkü bu bağlantının yalnızca bir API anahtarı var.",
+    "description": "Runtime interface message context.card.api_key"
+  },
+  "runtime_context_card_api_key_sign_in": {
+    "message": "Bu sayı bir tahmin, çünkü bu bağlantının yalnızca bir API anahtarı var. Gerçek sayıyı görmek ve sıkıştırabilmek için Hermes'e giriş yap.",
+    "description": "Runtime interface message context.card.api_key_sign_in"
+  },
+  "runtime_context_card_compact_key_only": {
+    "message": "Bu bağlantının yalnızca bir API anahtarı var ve Hermes bunun üzerinden bir oturumu sıkıştıramaz.",
+    "description": "Runtime interface message context.card.compact_key_only"
+  },
+  "runtime_context_card_compact_needs_sign_in": {
+    "message": "Sıkıştırmak için Hermes'e giriş yapın. Yalnızca bir API anahtarı bir oturumu sıkıştıramaz.",
+    "description": "Runtime interface message context.card.compact_needs_sign_in"
+  },
+  "runtime_context_card_estimate": {
+    "message": "Tahmin",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "Bu bir tahmin: Hermes bu bağlantıda gerçek sayıyı bildirmiyor. Yaklaşık {tokens} kendi yönergeleri ve araçları için.",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "Bu bir tahmin: Hermes bu bağlantıda gerçek sayıyı bildirmiyor. Kendi yönergeleri ve araçları sayılmadı, bu yüzden gerçek sayı daha yüksek.",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
-    "message": "Bu bağlantının Hermes oturum soketi yok, bu yüzden kategori dökümü okunamıyor.",
+    "message": "Bu bağlantının yalnızca bir API anahtarı var, bu yüzden Hermes bağlamı neyin doldurduğunu gösteremiyor.",
     "description": "Runtime interface message context.card.no_socket"
   },
   "runtime_context_card_not_held": {
@@ -2552,7 +4124,7 @@
     "description": "Runtime interface message context.card.not_reported"
   },
   "runtime_context_card_sign_in": {
-    "message": "Bu oturumun kategori dökümünü okumak için Ayarlar > Bağlantılar'dan Hermes hesabınızla oturum açın.",
+    "message": "Bu oturumun bağlamını neyin doldurduğunu görmek için Hermes'e giriş yap.",
     "description": "Runtime interface message context.card.sign_in"
   },
   "runtime_context_follow_active_tab": {
@@ -2840,27 +4412,27 @@
     "description": "Runtime interface message diagnostics.surface"
   },
   "runtime_exec_approval_cancelled": {
-    "message": "Hermes withdrew this request.",
+    "message": "Hermes bu isteği geri çekti.",
     "description": "Runtime interface message exec_approval.cancelled"
   },
   "runtime_exec_approval_choice_help": {
-    "message": "Approve once runs this command a single time. Session allows matching commands until this session ends. Always saves a permanent rule for matching commands.",
+    "message": "Bir kez onayla, bu komutu tek sefer çalıştırır. Oturum, eşleşen komutlara bu oturum bitene kadar izin verir. Her zaman, eşleşen komutlar için kalıcı bir kural kaydeder.",
     "description": "Runtime interface message exec_approval.choice_help"
   },
   "runtime_exec_approval_command_truncated": {
-    "message": "Only the first part of this command is shown. Deny it unless you trust the rest.",
+    "message": "Bu komutun yalnızca ilk bölümü gösteriliyor. Kalanına güvenmiyorsanız reddedin.",
     "description": "Runtime interface message exec_approval.command_truncated"
   },
   "runtime_exec_approval_countdown": {
-    "message": "{time} left to answer",
+    "message": "Yanıtlamak için {time} kaldı",
     "description": "Runtime interface message exec_approval.countdown"
   },
   "runtime_exec_approval_edit_title": {
-    "message": "Proposed file change",
+    "message": "Önerilen dosya değişikliği",
     "description": "Runtime interface message exec_approval.edit_title"
   },
   "runtime_exec_approval_edit_truncated": {
-    "message": "Showing the first part of the change.",
+    "message": "Değişikliğin ilk bölümü gösteriliyor.",
     "description": "Runtime interface message exec_approval.edit_truncated"
   },
   "runtime_exec_approval_expired": {
@@ -2872,7 +4444,7 @@
     "description": "Runtime interface message exec_approval.hint"
   },
   "runtime_exec_approval_info_only": {
-    "message": "This gateway does not accept answers from the browser. Answer in Hermes, or the request will expire and the command will not run.",
+    "message": "Bu ağ geçidi tarayıcıdan yanıt kabul etmiyor. Hermes'te yanıtlayın, yoksa isteğin süresi dolar ve komut çalışmaz.",
     "description": "Runtime interface message exec_approval.info_only"
   },
   "runtime_exec_approval_kicker": {
@@ -2880,11 +4452,11 @@
     "description": "Runtime interface message exec_approval.kicker"
   },
   "runtime_exec_approval_other_session": {
-    "message": "A request in another session is waiting for your answer. Switch to that session to respond.",
+    "message": "Başka bir oturumdaki istek yanıtınızı bekliyor. Yanıtlamak için o oturuma geçin.",
     "description": "Runtime interface message exec_approval.other_session"
   },
   "runtime_exec_approval_queue_more": {
-    "message": "{count} more waiting",
+    "message": "{count} istek daha bekliyor",
     "description": "Runtime interface message exec_approval.queue_more"
   },
   "runtime_exec_approval_send_failed": {
@@ -2892,11 +4464,11 @@
     "description": "Runtime interface message exec_approval.send_failed"
   },
   "runtime_exec_approval_sent": {
-    "message": "Decision sent",
+    "message": "Karar gönderildi",
     "description": "Runtime interface message exec_approval.sent"
   },
   "runtime_exec_approval_sent_detail": {
-    "message": "Hermes received your decision and is continuing.",
+    "message": "Hermes kararınızı aldı ve devam ediyor.",
     "description": "Runtime interface message exec_approval.sent_detail"
   },
   "runtime_exec_approval_title": {
@@ -2904,11 +4476,11 @@
     "description": "Runtime interface message exec_approval.title"
   },
   "runtime_exec_approval_waiting": {
-    "message": "Waiting for your approval",
+    "message": "Onayınız bekleniyor",
     "description": "Runtime interface message exec_approval.waiting"
   },
   "runtime_exec_approval_waiting_detail": {
-    "message": "Hermes paused this turn until you answer the approval card. If it expires unanswered, the command will not run.",
+    "message": "Hermes, onay kartını yanıtlayana kadar bu turu duraklattı. Yanıtsız kalıp süresi dolarsa komut çalışmaz.",
     "description": "Runtime interface message exec_approval.waiting_detail"
   },
   "runtime_firefox_screenshots_allow": {
@@ -2999,6 +4571,26 @@
     "message": "Bu Hermes bunu bu tur için sunmuyor.",
     "description": "Runtime interface message gateway_queue.unsupported"
   },
+  "runtime_group_dialog_create": {
+    "message": "Grup sohbeti oluştur",
+    "description": "Runtime interface message group_dialog.create"
+  },
+  "runtime_group_dialog_create_failed": {
+    "message": "Grup sohbeti oluşturulamadı.",
+    "description": "Runtime interface message group_dialog.create_failed"
+  },
+  "runtime_group_dialog_name_placeholder": {
+    "message": "Araştırma ekibi",
+    "description": "Runtime interface message group_dialog.name_placeholder"
+  },
+  "runtime_group_dialog_pick_range": {
+    "message": "{min} ile {max} arasında ajan seçin",
+    "description": "Runtime interface message group_dialog.pick_range"
+  },
+  "runtime_group_dialog_picture_failed": {
+    "message": "Bu resim işe yaramadı. Başka birini deneyin.",
+    "description": "Runtime interface message group_dialog.picture_failed"
+  },
   "runtime_haui_ask_hint": {
     "message": "Bu soruyu mesaj kutusuna koyar",
     "description": "Runtime interface message haui.ask_hint"
@@ -3034,6 +4626,210 @@
   "runtime_haui_view_table": {
     "message": "Tablo",
     "description": "Runtime interface message haui.view_table"
+  },
+  "runtime_history_archive": {
+    "message": "Arşivle",
+    "description": "Runtime interface message history.archive"
+  },
+  "runtime_history_archived": {
+    "message": "Arşivlenenler",
+    "description": "Runtime interface message history.archived"
+  },
+  "runtime_history_archived_here": {
+    "message": "Hermes bu bağlantıda arşivlenmiş oturumları listeleyemiyor. Bunlar bu tarayıcıdan arşivlenenler.",
+    "description": "Runtime interface message history.archived_here"
+  },
+  "runtime_history_back_to_sessions": {
+    "message": "Oturumlara dön",
+    "description": "Runtime interface message history.back_to_sessions"
+  },
+  "runtime_history_bot_chat_meta": {
+    "message": "Ajanla doğrudan sohbet",
+    "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_cancel": {
+    "message": "İptal",
+    "description": "Runtime interface message history.cancel"
+  },
+  "runtime_history_change_failed": {
+    "message": "Hermes değişikliği kaydetmedi. Bağlantıyı kontrol edip yeniden dene.",
+    "description": "Runtime interface message history.change_failed"
+  },
+  "runtime_history_close": {
+    "message": "Sohbetleri ve grupları kapat",
+    "description": "Runtime interface message history.close"
+  },
+  "runtime_history_delete": {
+    "message": "Sil",
+    "description": "Runtime interface message history.delete"
+  },
+  "runtime_history_delete_body": {
+    "message": "“{title}” ve içindeki tüm mesajlar Hermes'ten silinecek. Bu işlem geri alınamaz.",
+    "description": "Runtime interface message history.delete_body"
+  },
+  "runtime_history_delete_busy": {
+    "message": "Siliniyor…",
+    "description": "Runtime interface message history.delete_busy"
+  },
+  "runtime_history_delete_title": {
+    "message": "Bu oturum silinsin mi?",
+    "description": "Runtime interface message history.delete_title"
+  },
+  "runtime_history_earlier": {
+    "message": "Daha önce",
+    "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_export": {
+    "message": "Dışa aktar",
+    "description": "Runtime interface message history.export"
+  },
+  "runtime_history_export_failed": {
+    "message": "Oturum dışa aktarılamadı. Bağlantıyı kontrol edip yeniden dene.",
+    "description": "Runtime interface message history.export_failed"
+  },
+  "runtime_history_eyebrow_groups": {
+    "message": "Grup sohbetleri",
+    "description": "Runtime interface message history.eyebrow_groups"
+  },
+  "runtime_history_eyebrow_sessions": {
+    "message": "Sohbetler ve gruplar",
+    "description": "Runtime interface message history.eyebrow_sessions"
+  },
+  "runtime_history_mark_read": {
+    "message": "Okundu olarak işaretle",
+    "description": "Runtime interface message history.mark_read"
+  },
+  "runtime_history_mark_unread": {
+    "message": "Okunmadı olarak işaretle",
+    "description": "Runtime interface message history.mark_unread"
+  },
+  "runtime_history_message_count": {
+    "message": "{count} mesaj",
+    "description": "Runtime interface message history.message_count"
+  },
+  "runtime_history_new_group": {
+    "message": "Yeni grup sohbeti",
+    "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_archived": {
+    "message": "Arşivlenmiş oturum yok.",
+    "description": "Runtime interface message history.no_archived"
+  },
+  "runtime_history_no_groups": {
+    "message": "Henüz grup sohbeti yok.",
+    "description": "Runtime interface message history.no_groups"
+  },
+  "runtime_history_no_match": {
+    "message": "Bu aramayla eşleşen bir şey yok.",
+    "description": "Runtime interface message history.no_match"
+  },
+  "runtime_history_no_sessions": {
+    "message": "Henüz oturum yok.",
+    "description": "Runtime interface message history.no_sessions"
+  },
+  "runtime_history_now": {
+    "message": "şimdi",
+    "description": "Runtime interface message history.now"
+  },
+  "runtime_history_open": {
+    "message": "Sohbetler ve gruplar",
+    "description": "Runtime interface message history.open"
+  },
+  "runtime_history_open_failed": {
+    "message": "Oturum orada açılamadı.",
+    "description": "Runtime interface message history.open_failed"
+  },
+  "runtime_history_open_tab": {
+    "message": "Yeni sekmede aç",
+    "description": "Runtime interface message history.open_tab"
+  },
+  "runtime_history_open_window": {
+    "message": "Yeni pencere",
+    "description": "Runtime interface message history.open_window"
+  },
+  "runtime_history_pin": {
+    "message": "Sabitle",
+    "description": "Runtime interface message history.pin"
+  },
+  "runtime_history_pinned": {
+    "message": "Sabitlenenler",
+    "description": "Runtime interface message history.pinned"
+  },
+  "runtime_history_room_members": {
+    "message": "{count} ajan",
+    "description": "Runtime interface message history.room_members"
+  },
+  "runtime_history_row_options": {
+    "message": "{title} seçenekleri",
+    "description": "Runtime interface message history.row_options"
+  },
+  "runtime_history_running": {
+    "message": "Hermes bu oturumda hâlâ çalışıyor. Durdurup yeniden dene.",
+    "description": "Runtime interface message history.running"
+  },
+  "runtime_history_search_groups": {
+    "message": "Grup ve ajan ara",
+    "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_sign_in_tab": {
+    "message": "Hermes panelini bir sekmede açıp oturum aç, sonra yeniden dene.",
+    "description": "Runtime interface message history.sign_in_tab"
+  },
+  "runtime_history_tab_bots": {
+    "message": "Bot sohbetleri",
+    "description": "Runtime interface message history.tab_bots"
+  },
+  "runtime_history_tab_groups": {
+    "message": "Grup sohbetleri",
+    "description": "Runtime interface message history.tab_groups"
+  },
+  "runtime_history_tab_sessions": {
+    "message": "Oturumlar",
+    "description": "Runtime interface message history.tab_sessions"
+  },
+  "runtime_history_tag_failed": {
+    "message": "Eşitleme başarısız",
+    "description": "Runtime interface message history.tag_failed"
+  },
+  "runtime_history_tag_hosted": {
+    "message": "Barındırılıyor",
+    "description": "Runtime interface message history.tag_hosted"
+  },
+  "runtime_history_tag_local": {
+    "message": "Bu cihaz",
+    "description": "Runtime interface message history.tag_local"
+  },
+  "runtime_history_tag_pending": {
+    "message": "Eşitleme bekleniyor",
+    "description": "Runtime interface message history.tag_pending"
+  },
+  "runtime_history_today": {
+    "message": "Bugün",
+    "description": "Runtime interface message history.today"
+  },
+  "runtime_history_unarchive": {
+    "message": "Arşivden çıkar",
+    "description": "Runtime interface message history.unarchive"
+  },
+  "runtime_history_unpin": {
+    "message": "Sabitlemeyi kaldır",
+    "description": "Runtime interface message history.unpin"
+  },
+  "runtime_history_unread": {
+    "message": "Okunmadı",
+    "description": "Runtime interface message history.unread"
+  },
+  "runtime_history_unsupported": {
+    "message": "Bu Hermes bunu bu bağlantıda yapamıyor.",
+    "description": "Runtime interface message history.unsupported"
+  },
+  "runtime_history_untitled": {
+    "message": "Başlıksız oturum",
+    "description": "Runtime interface message history.untitled"
+  },
+  "runtime_history_yesterday": {
+    "message": "Dün",
+    "description": "Runtime interface message history.yesterday"
   },
   "runtime_image_generated": {
     "message": "Oluşturulan resim",
@@ -3187,6 +4983,54 @@
     "message": "Desteklenmeyen arşiv biçimi",
     "description": "Runtime interface message marketplace.unsupported_archive"
   },
+  "runtime_model_menu_count": {
+    "message": "{count} model",
+    "description": "Runtime interface message model_menu.count"
+  },
+  "runtime_model_menu_esc": {
+    "message": "Esc",
+    "description": "Runtime interface message model_menu.esc"
+  },
+  "runtime_model_menu_favorite_add": {
+    "message": "{model} modelini favorilere ekle",
+    "description": "Runtime interface message model_menu.favorite_add"
+  },
+  "runtime_model_menu_favorite_remove": {
+    "message": "{model} modelini favorilerden çıkar",
+    "description": "Runtime interface message model_menu.favorite_remove"
+  },
+  "runtime_model_menu_favorites": {
+    "message": "Favoriler",
+    "description": "Runtime interface message model_menu.favorites"
+  },
+  "runtime_model_menu_result": {
+    "message": "{count} sonuç",
+    "description": "Runtime interface message model_menu.result"
+  },
+  "runtime_model_menu_results": {
+    "message": "{count} sonuç",
+    "description": "Runtime interface message model_menu.results"
+  },
+  "runtime_model_menu_thinks": {
+    "message": "Düşünür",
+    "description": "Runtime interface message model_menu.thinks"
+  },
+  "runtime_new_look_body": {
+    "message": "Araçların artık + menüsünde, sol üstteki düğme ajanını seçiyor. Klasik, Ayarlar'da bir tık uzakta.",
+    "description": "Runtime interface message new_look.body"
+  },
+  "runtime_new_look_classic": {
+    "message": "Klasiğe dön",
+    "description": "Runtime interface message new_look.classic"
+  },
+  "runtime_new_look_keep": {
+    "message": "Yeni görünümü koru",
+    "description": "Runtime interface message new_look.keep"
+  },
+  "runtime_new_look_title": {
+    "message": "Hermes'in yeni bir görünümü var",
+    "description": "Runtime interface message new_look.title"
+  },
   "runtime_onboarding_aria": {
     "message": "Hermes'i kur",
     "description": "Runtime interface message onboarding.aria"
@@ -3250,6 +5094,22 @@
   "runtime_onboarding_layout_title": {
     "message": "Bir sohbet düzeni seç",
     "description": "Runtime interface message onboarding.layout.title"
+  },
+  "runtime_onboarding_look_body": {
+    "message": "Yeni görünüm yuvarlak ve sakin, ajanın en üstte. Klasik, özgün köşeli paneli korur. Ayarlar'dan istediğin zaman değiştirebilirsiniz.",
+    "description": "Runtime interface message onboarding.look.body"
+  },
+  "runtime_onboarding_look_classic_detail": {
+    "message": "Hermes kanatlı özgün köşeli panel.",
+    "description": "Runtime interface message onboarding.look.classic_detail"
+  },
+  "runtime_onboarding_look_new_detail": {
+    "message": "Yuvarlak kartlar, en üstte ajanının yüzü, araçlar + menüsünde.",
+    "description": "Runtime interface message onboarding.look.new_detail"
+  },
+  "runtime_onboarding_look_title": {
+    "message": "Görünümünü seç",
+    "description": "Runtime interface message onboarding.look.title"
   },
   "runtime_onboarding_next": {
     "message": "İleri",
@@ -3327,6 +5187,246 @@
     "message": "Hermes Browser'a hoş geldiniz",
     "description": "Runtime interface message onboarding.welcome.title"
   },
+  "runtime_page_comments_add_more": {
+    "message": "Sayfanın başka yerlerine yorum yap",
+    "description": "Runtime interface message page_comments.add_more"
+  },
+  "runtime_page_comments_announce_attached": {
+    "message": "Yorum {n} eklendi",
+    "description": "Runtime interface message page_comments.announce_attached"
+  },
+  "runtime_page_comments_announce_removed": {
+    "message": "Yorum {n} kaldırıldı",
+    "description": "Runtime interface message page_comments.announce_removed"
+  },
+  "runtime_page_comments_announce_sent": {
+    "message": "Yorumlar Hermes'e gönderildi",
+    "description": "Runtime interface message page_comments.announce_sent"
+  },
+  "runtime_page_comments_area_target": {
+    "message": "Alan {w} × {h}",
+    "description": "Runtime interface message page_comments.area_target"
+  },
+  "runtime_page_comments_attached": {
+    "message": "Eklendi",
+    "description": "Runtime interface message page_comments.attached"
+  },
+  "runtime_page_comments_card": {
+    "message": "Yorum {n}",
+    "description": "Runtime interface message page_comments.card"
+  },
+  "runtime_page_comments_card_hint": {
+    "message": "Enter ekler. Shift+Enter satır ekler. Esc iptal eder.",
+    "description": "Runtime interface message page_comments.card_hint"
+  },
+  "runtime_page_comments_cleared": {
+    "message": "Tüm sayfa yorumları temizlendi.",
+    "description": "Runtime interface message page_comments.cleared"
+  },
+  "runtime_page_comments_count": {
+    "message": "{count} sayfa yorumu",
+    "description": "Runtime interface message page_comments.count"
+  },
+  "runtime_page_comments_done_title": {
+    "message": "Yorum modunu kapat (Esc)",
+    "description": "Runtime interface message page_comments.done_title"
+  },
+  "runtime_page_comments_edit_comment": {
+    "message": "{n}. yorumu düzenle",
+    "description": "Runtime interface message page_comments.edit_comment"
+  },
+  "runtime_page_comments_element_only": {
+    "message": "Eklenen öğe",
+    "description": "Runtime interface message page_comments.element_only"
+  },
+  "runtime_page_comments_empty_note": {
+    "message": "Henüz not yok. Eklemek için düzenleyin.",
+    "description": "Runtime interface message page_comments.empty_note"
+  },
+  "runtime_page_comments_footer": {
+    "message": "Bu sayfada {count}, gönderilmeye hazır {ready}",
+    "description": "Runtime interface message page_comments.footer"
+  },
+  "runtime_page_comments_hide_list": {
+    "message": "Yorumları gizle",
+    "description": "Runtime interface message page_comments.hide_list"
+  },
+  "runtime_page_comments_hint_comment": {
+    "message": "Yorum yapmak için sayfaya tıklayın veya sürükleyin",
+    "description": "Runtime interface message page_comments.hint_comment"
+  },
+  "runtime_page_comments_hint_pick": {
+    "message": "Eklemek için öğelere tıklayın",
+    "description": "Runtime interface message page_comments.hint_pick"
+  },
+  "runtime_page_comments_hud_area": {
+    "message": "Alan {w} × {h}: yorum yapmak için bırakın",
+    "description": "Runtime interface message page_comments.hud_area"
+  },
+  "runtime_page_comments_hud_comment": {
+    "message": "Yorum {n}",
+    "description": "Runtime interface message page_comments.hud_comment"
+  },
+  "runtime_page_comments_hud_pick": {
+    "message": "Seçim {n}",
+    "description": "Runtime interface message page_comments.hud_pick"
+  },
+  "runtime_page_comments_keys_hint": {
+    "message": "Yukarı ok: üst öğe. Aşağı ok: alt öğe. Enter: seç. Esc: bitti.",
+    "description": "Runtime interface message page_comments.keys_hint"
+  },
+  "runtime_page_comments_mode_comment": {
+    "message": "Yorum",
+    "description": "Runtime interface message page_comments.mode_comment"
+  },
+  "runtime_page_comments_mode_comment_title": {
+    "message": "Yorum modu: numaralı bir yorum bırakmak için sayfaya tıklayın veya sürükleyin",
+    "description": "Runtime interface message page_comments.mode_comment_title"
+  },
+  "runtime_page_comments_mode_pick_title": {
+    "message": "Seçme modu: öğeleri not olmadan eklemek için tıklayın",
+    "description": "Runtime interface message page_comments.mode_pick_title"
+  },
+  "runtime_page_comments_note_label": {
+    "message": "Yorum notu",
+    "description": "Runtime interface message page_comments.note_label"
+  },
+  "runtime_page_comments_note_placeholder": {
+    "message": "Hermes için bir not ekleyin veya bu öğeyi eklemek için boş bırakın",
+    "description": "Runtime interface message page_comments.note_placeholder"
+  },
+  "runtime_page_comments_pick_menu": {
+    "message": "Sayfa öğesi seç",
+    "description": "Runtime interface message page_comments.pick_menu"
+  },
+  "runtime_page_comments_pill": {
+    "message": "{count} yorum",
+    "description": "Runtime interface message page_comments.pill"
+  },
+  "runtime_page_comments_pin_label": {
+    "message": "Yorum {n}: {note}",
+    "description": "Runtime interface message page_comments.pin_label"
+  },
+  "runtime_page_comments_protected_field": {
+    "message": "Parola ve ödeme alanları seçilemez.",
+    "description": "Runtime interface message page_comments.protected_field"
+  },
+  "runtime_page_comments_remove_comment": {
+    "message": "{n}. yorumu kaldır",
+    "description": "Runtime interface message page_comments.remove_comment"
+  },
+  "runtime_page_comments_send_all": {
+    "message": "Tümünü gönder ({count})",
+    "description": "Runtime interface message page_comments.send_all"
+  },
+  "runtime_page_comments_send_all_title": {
+    "message": "Henüz gönderilmemiş tüm yorumları gönder",
+    "description": "Runtime interface message page_comments.send_all_title"
+  },
+  "runtime_page_comments_sent": {
+    "message": "Gönderildi",
+    "description": "Runtime interface message page_comments.sent"
+  },
+  "runtime_page_comments_show_list": {
+    "message": "Yorumları göster",
+    "description": "Runtime interface message page_comments.show_list"
+  },
+  "runtime_page_comments_show_on_page": {
+    "message": "{n}. yorumu sayfada göster",
+    "description": "Runtime interface message page_comments.show_on_page"
+  },
+  "runtime_page_comments_status_attached_next": {
+    "message": "Sonraki mesaj için bağlama eklendi.",
+    "description": "Runtime interface message page_comments.status_attached_next"
+  },
+  "runtime_page_comments_status_cancelled": {
+    "message": "İptal edildi.",
+    "description": "Runtime interface message page_comments.status_cancelled"
+  },
+  "runtime_page_comments_status_cancelled_title": {
+    "message": "Sayfa yorumları iptal edildi",
+    "description": "Runtime interface message page_comments.status_cancelled_title"
+  },
+  "runtime_page_comments_status_click_again": {
+    "message": "Başka bir öğe seçmek için Sayfaya yorum yap’a yeniden tıklayın.",
+    "description": "Runtime interface message page_comments.status_click_again"
+  },
+  "runtime_page_comments_status_click_another": {
+    "message": "Başka bir öğeye tıklayın veya yorumları yazma alanından gönderin.",
+    "description": "Runtime interface message page_comments.status_click_another"
+  },
+  "runtime_page_comments_status_click_element": {
+    "message": "Bir öğeye tıklayın, ardından yorum yazın.",
+    "description": "Runtime interface message page_comments.status_click_element"
+  },
+  "runtime_page_comments_status_click_element_esc": {
+    "message": "Bir öğeye tıklayın, ardından yorum yazın. Esc iptal eder.",
+    "description": "Runtime interface message page_comments.status_click_element_esc"
+  },
+  "runtime_page_comments_status_closed": {
+    "message": "Sayfa yorumları kapatıldı",
+    "description": "Runtime interface message page_comments.status_closed"
+  },
+  "runtime_page_comments_status_comment_queued": {
+    "message": "Yorum sıraya alındı",
+    "description": "Runtime interface message page_comments.status_comment_queued"
+  },
+  "runtime_page_comments_status_comments_added": {
+    "message": "Yorumlar eklendi",
+    "description": "Runtime interface message page_comments.status_comments_added"
+  },
+  "runtime_page_comments_status_comments_queued": {
+    "message": "Yorumlar sıraya alındı",
+    "description": "Runtime interface message page_comments.status_comments_queued"
+  },
+  "runtime_page_comments_status_drag_region": {
+    "message": "Bir alan sürükleyin, ardından yorum yazın.",
+    "description": "Runtime interface message page_comments.status_drag_region"
+  },
+  "runtime_page_comments_status_enable_context": {
+    "message": "Sayfaya yorum yapmadan önce tarayıcı bağlamını etkinleştirin.",
+    "description": "Runtime interface message page_comments.status_enable_context"
+  },
+  "runtime_page_comments_status_failed": {
+    "message": "Sayfa yorumları başarısız oldu",
+    "description": "Runtime interface message page_comments.status_failed"
+  },
+  "runtime_page_comments_status_not_available": {
+    "message": "Sayfa yorumları bu URL’de kullanılamıyor.",
+    "description": "Runtime interface message page_comments.status_not_available"
+  },
+  "runtime_page_comments_status_picker_failed": {
+    "message": "Öğe seçici başlatılamadı",
+    "description": "Runtime interface message page_comments.status_picker_failed"
+  },
+  "runtime_page_comments_status_queued_in_composer": {
+    "message": "Sıradaki yorumlar hâlâ yazma alanında.",
+    "description": "Runtime interface message page_comments.status_queued_in_composer"
+  },
+  "runtime_page_comments_status_review_composer": {
+    "message": "Yazma alanını gözden geçirin, hazır olduğunuzda gönderin.",
+    "description": "Runtime interface message page_comments.status_review_composer"
+  },
+  "runtime_page_comments_status_saved_in_queue": {
+    "message": "Kaydedilen yorumlar hâlâ sırada.",
+    "description": "Runtime interface message page_comments.status_saved_in_queue"
+  },
+  "runtime_page_comments_status_selection_cancelled": {
+    "message": "Seçim iptal edildi.",
+    "description": "Runtime interface message page_comments.status_selection_cancelled"
+  },
+  "runtime_page_comments_status_send_after_turn": {
+    "message": "Hermes bunları geçerli tur bittiğinde gönderecek.",
+    "description": "Runtime interface message page_comments.status_send_after_turn"
+  },
+  "runtime_page_comments_status_start_failed": {
+    "message": "Sayfa yorumları başlatılamadı",
+    "description": "Runtime interface message page_comments.status_start_failed"
+  },
+  "runtime_page_comments_tray_button": {
+    "message": "Yorumlar · {count}",
+    "description": "Runtime interface message page_comments.tray_button"
+  },
   "runtime_pairing_approve_below": {
     "message": "Aşağıdaki bağlantıyı onaylayın.",
     "description": "Runtime interface message pairing.approve_below"
@@ -3342,6 +5442,342 @@
   "runtime_pairing_open_tab": {
     "message": "Sekmede aç",
     "description": "Runtime interface message pairing.open_tab"
+  },
+  "runtime_panel_style_classic": {
+    "message": "Klasik",
+    "description": "Runtime interface message panel_style.classic"
+  },
+  "runtime_panel_style_detail": {
+    "message": "Yeni görünüm ya da Klasik panel.",
+    "description": "Runtime interface message panel_style.detail"
+  },
+  "runtime_panel_style_label": {
+    "message": "Panel stili",
+    "description": "Runtime interface message panel_style.label"
+  },
+  "runtime_panel_style_new": {
+    "message": "Yeni görünüm",
+    "description": "Runtime interface message panel_style.new"
+  },
+  "runtime_panel_active_agent": {
+    "message": "Etkin ajan: {name}",
+    "description": "Runtime interface message panel.active_agent"
+  },
+  "runtime_panel_agents_none": {
+    "message": "Eşitlenmiş doğrulanmış ajan yok.",
+    "description": "Runtime interface message panel.agents_none"
+  },
+  "runtime_panel_agents_verified": {
+    "message": "Doğrulanmış ajanlar: {count}",
+    "description": "Runtime interface message panel.agents_verified"
+  },
+  "runtime_panel_approval_needed": {
+    "message": "Sayfa bağlamı için onay gerekli",
+    "description": "Runtime interface message panel.approval_needed"
+  },
+  "runtime_panel_ask_agent": {
+    "message": "{name} için bir şey sorun...",
+    "description": "Runtime interface message panel.ask_agent"
+  },
+  "runtime_panel_bot_chat_hint": {
+    "message": "Bu ajanı kendi profili, becerileri ve araçlarıyla Bot Chat'te açın.",
+    "description": "Runtime interface message panel.bot_chat_hint"
+  },
+  "runtime_panel_browser_chat": {
+    "message": "Tarayıcı sohbeti",
+    "description": "Runtime interface message panel.browser_chat"
+  },
+  "runtime_panel_browser_chat_hint": {
+    "message": "Bu profili tarayıcı sohbeti için kullanın. Sonraki mesaj onunla yeni bir oturum başlatır.",
+    "description": "Runtime interface message panel.browser_chat_hint"
+  },
+  "runtime_panel_comment_placeholder": {
+    "message": "Bu öğe hakkında bir yorum yazın",
+    "description": "Runtime interface message panel.comment_placeholder"
+  },
+  "runtime_panel_comment_send": {
+    "message": "Şimdi gönder",
+    "description": "Runtime interface message panel.comment_send"
+  },
+  "runtime_panel_connected": {
+    "message": "Bağlandı: {url}.",
+    "description": "Runtime interface message panel.connected"
+  },
+  "runtime_panel_connected_cloud": {
+    "message": "Oturum açılmış Hermes Cloud ajanına bağlandı ({url}).",
+    "description": "Runtime interface message panel.connected_cloud"
+  },
+  "runtime_panel_consent_account": {
+    "message": "doğrulanmış pano hesabı",
+    "description": "Runtime interface message panel.consent_account"
+  },
+  "runtime_panel_consent_chat_only": {
+    "message": "Tam olarak bu bağlantı onaylanana kadar yalnızca sohbet.",
+    "description": "Runtime interface message panel.consent_chat_only"
+  },
+  "runtime_panel_consent_key": {
+    "message": "doğrulanmış API anahtarı",
+    "description": "Runtime interface message panel.consent_key"
+  },
+  "runtime_panel_consent_none": {
+    "message": "Sayfa bağlamını paylaşmadan önce hesabı doğrulamak için yeniden bağlanın veya bağlantıyı test edin.",
+    "description": "Runtime interface message panel.consent_none"
+  },
+  "runtime_panel_copy_code": {
+    "message": "Kodu kopyala",
+    "description": "Runtime interface message panel.copy_code"
+  },
+  "runtime_panel_cron_active": {
+    "message": "Etkin",
+    "description": "Runtime interface message panel.cron_active"
+  },
+  "runtime_panel_cron_count": {
+    "message": "Bu profildeki zamanlanmış işler: {count}",
+    "description": "Runtime interface message panel.cron_count"
+  },
+  "runtime_panel_cron_error": {
+    "message": "Hata",
+    "description": "Runtime interface message panel.cron_error"
+  },
+  "runtime_panel_cron_last": {
+    "message": "Son çalışma: {when}",
+    "description": "Runtime interface message panel.cron_last"
+  },
+  "runtime_panel_cron_never": {
+    "message": "Henüz çalışmadı",
+    "description": "Runtime interface message panel.cron_never"
+  },
+  "runtime_panel_cron_next": {
+    "message": "Sonraki çalışma: {when}",
+    "description": "Runtime interface message panel.cron_next"
+  },
+  "runtime_panel_cron_none": {
+    "message": "Bu profilde zamanlanmış iş yok.",
+    "description": "Runtime interface message panel.cron_none"
+  },
+  "runtime_panel_cron_paused": {
+    "message": "Duraklatıldı",
+    "description": "Runtime interface message panel.cron_paused"
+  },
+  "runtime_panel_cron_reading": {
+    "message": "Zamanlama okunuyor…",
+    "description": "Runtime interface message panel.cron_reading"
+  },
+  "runtime_panel_cron_run": {
+    "message": "{name} şimdi çalıştır",
+    "description": "Runtime interface message panel.cron_run"
+  },
+  "runtime_panel_cron_running": {
+    "message": "Çalışıyor…",
+    "description": "Runtime interface message panel.cron_running"
+  },
+  "runtime_panel_cron_schedule": {
+    "message": "Zamanlama: {when}",
+    "description": "Runtime interface message panel.cron_schedule"
+  },
+  "runtime_panel_group_name": {
+    "message": "{name} · Grup sohbeti",
+    "description": "Runtime interface message panel.group_name"
+  },
+  "runtime_panel_live_end": {
+    "message": "Canlı sesli sohbeti bitir",
+    "description": "Runtime interface message panel.live_end"
+  },
+  "runtime_panel_live_needs_key": {
+    "message": "GPT-Live için Hermes bilgisayarında bir OpenAI API anahtarı gerekir.",
+    "description": "Runtime interface message panel.live_needs_key"
+  },
+  "runtime_panel_live_start": {
+    "message": "Canlı sesli sohbeti başlat (GPT-Live)",
+    "description": "Runtime interface message panel.live_start"
+  },
+  "runtime_panel_live_unavailable": {
+    "message": "Canlı sesli sohbet kullanılamıyor: {reason}",
+    "description": "Runtime interface message panel.live_unavailable"
+  },
+  "runtime_panel_local_document": {
+    "message": "Yerel belge · {name}",
+    "description": "Runtime interface message panel.local_document"
+  },
+  "runtime_panel_model_seen": {
+    "message": "daha önce görüldü",
+    "description": "Runtime interface message panel.model_seen"
+  },
+  "runtime_panel_open_image": {
+    "message": "Ekli {name} görselini aç",
+    "description": "Runtime interface message panel.open_image"
+  },
+  "runtime_panel_port": {
+    "message": "bağlantı noktası {port}",
+    "description": "Runtime interface message panel.port"
+  },
+  "runtime_panel_profile_sign_in": {
+    "message": "Profiller burada henüz kullanılamıyor. Birini seçmek için Hermes panosunu açıp oturum açın.",
+    "description": "Runtime interface message panel.profile_sign_in"
+  },
+  "runtime_panel_receipt_adapter": {
+    "message": "Site bağdaştırıcısı",
+    "description": "Runtime interface message panel.receipt_adapter"
+  },
+  "runtime_panel_receipt_chat_only": {
+    "message": "Yalnızca sohbet, tarayıcı bağlamı eklenmedi",
+    "description": "Runtime interface message panel.receipt_chat_only"
+  },
+  "runtime_panel_receipt_delivery": {
+    "message": "Teslim",
+    "description": "Runtime interface message panel.receipt_delivery"
+  },
+  "runtime_panel_receipt_disabled": {
+    "message": "kapalı",
+    "description": "Runtime interface message panel.receipt_disabled"
+  },
+  "runtime_panel_receipt_extractor": {
+    "message": "Çıkarıcı",
+    "description": "Runtime interface message panel.receipt_extractor"
+  },
+  "runtime_panel_receipt_full": {
+    "message": "Tam anlık görüntü",
+    "description": "Runtime interface message panel.receipt_full"
+  },
+  "runtime_panel_receipt_hash": {
+    "message": "Bağlam özeti kodu",
+    "description": "Runtime interface message panel.receipt_hash"
+  },
+  "runtime_panel_receipt_no": {
+    "message": "hayır",
+    "description": "Runtime interface message panel.receipt_no"
+  },
+  "runtime_panel_receipt_open_tabs": {
+    "message": "Penceredeki açık sekmeler",
+    "description": "Runtime interface message panel.receipt_open_tabs"
+  },
+  "runtime_panel_receipt_picked": {
+    "message": "Seçilen öğe",
+    "description": "Runtime interface message panel.receipt_picked"
+  },
+  "runtime_panel_receipt_redactions": {
+    "message": "Gizlenen bilgiler",
+    "description": "Runtime interface message panel.receipt_redactions"
+  },
+  "runtime_panel_receipt_scope": {
+    "message": "Bağlam kapsamı",
+    "description": "Runtime interface message panel.receipt_scope"
+  },
+  "runtime_panel_receipt_selected": {
+    "message": "Seçili metin",
+    "description": "Runtime interface message panel.receipt_selected"
+  },
+  "runtime_panel_receipt_sent_tabs": {
+    "message": "Hermes'e gönderilen sekmeler",
+    "description": "Runtime interface message panel.receipt_sent_tabs"
+  },
+  "runtime_panel_receipt_transcript": {
+    "message": "YouTube dökümü",
+    "description": "Runtime interface message panel.receipt_transcript"
+  },
+  "runtime_panel_receipt_unchanged": {
+    "message": "Değişmemiş bağlama başvuru",
+    "description": "Runtime interface message panel.receipt_unchanged"
+  },
+  "runtime_panel_receipt_yes": {
+    "message": "evet",
+    "description": "Runtime interface message panel.receipt_yes"
+  },
+  "runtime_panel_run_retry": {
+    "message": "Yeni bir tur başlatmadan önce durumu yeniden denetleyin.",
+    "description": "Runtime interface message panel.run_retry"
+  },
+  "runtime_panel_run_unconfirmed": {
+    "message": "Hermes bu çalışmanın bittiğini doğrulamadı.",
+    "description": "Runtime interface message panel.run_unconfirmed"
+  },
+  "runtime_panel_saved": {
+    "message": "kaydedildi",
+    "description": "Runtime interface message panel.saved"
+  },
+  "runtime_panel_scan_found": {
+    "message": "{host} üzerinde çevrimiçi ajanlar: {count}",
+    "description": "Runtime interface message panel.scan_found"
+  },
+  "runtime_panel_scan_no_ports": {
+    "message": "Ajan bağlantı noktası ayarlanmamış. Aşağıdaki alana ekleyin.",
+    "description": "Runtime interface message panel.scan_no_ports"
+  },
+  "runtime_panel_scan_none": {
+    "message": "{host} üzerinde çevrimiçi Hermes ajanı yok.",
+    "description": "Runtime interface message panel.scan_none"
+  },
+  "runtime_panel_scan_running": {
+    "message": "{host} taranıyor…",
+    "description": "Runtime interface message panel.scan_running"
+  },
+  "runtime_panel_scan_skipped": {
+    "message": "Uzak pano modunda tarama yapılmaz. Durumu bağlantı göstergesi gösterir.",
+    "description": "Runtime interface message panel.scan_skipped"
+  },
+  "runtime_panel_scope_attached": {
+    "message": "Hermes şuna bağlı: {page}",
+    "description": "Runtime interface message panel.scope_attached"
+  },
+  "runtime_panel_scope_attached_here": {
+    "message": "Hermes bu tarayıcı sekmesine bağlı",
+    "description": "Runtime interface message panel.scope_attached_here"
+  },
+  "runtime_panel_scope_chat_only": {
+    "message": "Yalnızca sohbet: Hermes tarayıcıyı okumaz",
+    "description": "Runtime interface message panel.scope_chat_only"
+  },
+  "runtime_panel_scope_follows": {
+    "message": "Hermes etkin tarayıcı sekmesini izliyor",
+    "description": "Runtime interface message panel.scope_follows"
+  },
+  "runtime_panel_scope_pinned": {
+    "message": "Hermes şuna sabitlendi: {page}",
+    "description": "Runtime interface message panel.scope_pinned"
+  },
+  "runtime_panel_thread_all": {
+    "message": "Tüm mesajlar ({count})",
+    "description": "Runtime interface message panel.thread_all"
+  },
+  "runtime_panel_thread_next": {
+    "message": "Sonraki mesaj yeni bir konu başlatır",
+    "description": "Runtime interface message panel.thread_next"
+  },
+  "runtime_panel_thread_start": {
+    "message": "Yeni bir konu başlat",
+    "description": "Runtime interface message panel.thread_start"
+  },
+  "runtime_panel_tool_hermes": {
+    "message": "Hermes aracı",
+    "description": "Runtime interface message panel.tool_hermes"
+  },
+  "runtime_panel_tool_using": {
+    "message": "Bir araç kullanıyor",
+    "description": "Runtime interface message panel.tool_using"
+  },
+  "runtime_panel_untitled_tab": {
+    "message": "Adsız sekme",
+    "description": "Runtime interface message panel.untitled_tab"
+  },
+  "runtime_panel_verify_first": {
+    "message": "Önce bu bağlantıyı doğrulayın",
+    "description": "Runtime interface message panel.verify_first"
+  },
+  "runtime_panel_voice_browser": {
+    "message": "tarayıcının konuşma tanıması",
+    "description": "Runtime interface message panel.voice_browser"
+  },
+  "runtime_panel_voice_start": {
+    "message": "Sesli yazdırmayı başlat ({mode})",
+    "description": "Runtime interface message panel.voice_start"
+  },
+  "runtime_panel_voice_stop": {
+    "message": "Sesli yazdırmayı durdur ({mode})",
+    "description": "Runtime interface message panel.voice_stop"
+  },
+  "runtime_panel_voice_unsupported": {
+    "message": "Sesli yazdırma bu tarayıcıda veya bağlı Hermes ile çalışmıyor",
+    "description": "Runtime interface message panel.voice_unsupported"
   },
   "runtime_permissions_not_granted": {
     "message": "Mikrofon izni verilmedi.\n\n{error}\n\nMikrofon ayarlarını aç'a tıklayın, Mikrofonu Hermes Browser Extension için İzin Ver olarak ayarlayın, buraya dönün ve tekrar deneyin.",
@@ -3360,27 +5796,27 @@
     "description": "Runtime interface message picker.picking_element"
   },
   "runtime_profile_switch_cancel": {
-    "message": "Cancel",
+    "message": "İptal",
     "description": "Runtime interface message profile_switch.cancel"
   },
   "runtime_profile_switch_carry": {
-    "message": "Continue with prior context",
+    "message": "Önceki bağlamla devam et",
     "description": "Runtime interface message profile_switch.carry"
   },
   "runtime_profile_switch_clean": {
-    "message": "Start clean session",
+    "message": "Temiz oturum başlat",
     "description": "Runtime interface message profile_switch.clean"
   },
   "runtime_profile_switch_detail": {
-    "message": "Switching to {profile} requires a new session. Carry context from {previous} or start clean?",
+    "message": "{profile} profiline geçmek yeni bir oturum gerektirir. {previous} bağlamı taşınsın mı, yoksa temiz mi başlansın?",
     "description": "Runtime interface message profile_switch.detail"
   },
   "runtime_profile_switch_kicker": {
-    "message": "PROFILE CHANGE",
+    "message": "PROFİL DEĞİŞİMİ",
     "description": "Runtime interface message profile_switch.kicker"
   },
   "runtime_profile_switch_title": {
-    "message": "Start a new Hermes session?",
+    "message": "Yeni bir Hermes oturumu başlatılsın mı?",
     "description": "Runtime interface message profile_switch.title"
   },
   "runtime_profile_available": {
@@ -3392,7 +5828,7 @@
     "description": "Runtime interface message profile.available_suffix"
   },
   "runtime_profile_companion_not_configured": {
-    "message": "Dashboard companion not configured. Remote API mode does not search this computer for a Hermes Dashboard, so profile switching and Bot Mode need a dashboard companion.",
+    "message": "Pano yardımcısı ayarlanmamış. Uzak API modu bu bilgisayarda Hermes Dashboard aramaz, bu yüzden profil değiştirme ve Bot Mode için bir pano yardımcısı gerekir.",
     "description": "Runtime interface message profile.companion_not_configured"
   },
   "runtime_profile_default": {
@@ -3410,6 +5846,14 @@
   "runtime_profile_using": {
     "message": "Kullanılıyor {name}{model}{skills}",
     "description": "Runtime interface message profile.using"
+  },
+  "runtime_project_chip_eyebrow": {
+    "message": "Proje",
+    "description": "Runtime interface message project_chip.eyebrow"
+  },
+  "runtime_project_chip_open": {
+    "message": "{name} projesini aç",
+    "description": "Runtime interface message project_chip.open"
   },
   "runtime_projects_back": {
     "message": "Geri",
@@ -3626,10 +6070,6 @@
   "runtime_projects_loading_sessions": {
     "message": "Bu projenin oturumları yükleniyor…",
     "description": "Runtime interface message projects.loading_sessions"
-  },
-  "runtime_projects_move_action": {
-    "message": "Taşı",
-    "description": "Runtime interface message projects.move.action"
   },
   "runtime_projects_move_action_for": {
     "message": "{title} oturumunu bir projeye taşı",
@@ -3967,6 +6407,10 @@
     "message": "Projeler için Hermes Web oturumu gerekiyor. Hermes Web’i bir kez açın (hermes webapp çalıştırın), sonra tekrar deneyin.",
     "description": "Runtime interface message projects.unavailable.webapp_sign_in"
   },
+  "runtime_queue_remove": {
+    "message": "Sıradan kaldır",
+    "description": "Runtime interface message queue.remove"
+  },
   "runtime_read_aloud_failed": {
     "message": "Bu yanıt sesli okunamadı",
     "description": "Runtime interface message read_aloud.failed"
@@ -4023,6 +6467,38 @@
     "message": "Yok",
     "description": "Runtime interface message read_aloud.route.none"
   },
+  "runtime_reply_branch_failed": {
+    "message": "Bu sohbet dallandırılamadı.",
+    "description": "Runtime interface message reply.branch_failed"
+  },
+  "runtime_reply_branch_from_here": {
+    "message": "Sohbeti buradan dallandır",
+    "description": "Runtime interface message reply.branch_from_here"
+  },
+  "runtime_reply_branched": {
+    "message": "Bu sohbetin bir dalı açıldı.",
+    "description": "Runtime interface message reply.branched"
+  },
+  "runtime_reply_branching": {
+    "message": "Sohbet dallandırılıyor…",
+    "description": "Runtime interface message reply.branching"
+  },
+  "runtime_reply_ran": {
+    "message": "{time} sürdü",
+    "description": "Runtime interface message reply.ran"
+  },
+  "runtime_reply_thought": {
+    "message": "Düşünce",
+    "description": "Runtime interface message reply.thought"
+  },
+  "runtime_reply_time_so_far": {
+    "message": "Şu ana kadar geçen süre",
+    "description": "Runtime interface message reply.time_so_far"
+  },
+  "runtime_reply_time_taken": {
+    "message": "Geçen süre",
+    "description": "Runtime interface message reply.time_taken"
+  },
   "runtime_responses_layout_bubbles": {
     "message": "İki tarafta baloncuklar",
     "description": "Runtime interface message responses.layout.bubbles"
@@ -4046,6 +6522,30 @@
   "runtime_responses_layout_user_bubble_hint": {
     "message": "Mesajların baloncukta, Hermes'in yanıtları akan metin olarak.",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
+  },
+  "runtime_responses_receipt_description": {
+    "message": "Gönderdiğin her mesajın altında, Hermes'in onunla okuduğu sayfa, sekmeler ve metnin listesi.",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Hermes'in gördükleri",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "Kapalı",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "Mesajların yalnızca yazdıklarını gösterir.",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "Açık",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "Mesajının altındaki açılır liste Hermes'in neyi okuduğunu gösterir.",
+    "description": "Runtime interface message responses.receipt.on_hint"
   },
   "runtime_responses_setup_again": {
     "message": "İlk kurulumu yeniden çalıştır",
@@ -4080,15 +6580,19 @@
     "description": "Runtime interface message responses.style.rich_hint"
   },
   "runtime_responses_style_vivid": {
-    "message": "Vivid UI",
+    "message": "Canlı arayüz",
     "description": "Runtime interface message responses.style.vivid"
   },
   "runtime_responses_style_vivid_hint": {
     "message": "Yardımcı olduğunda kartlar, tablolar ve grafikler.",
     "description": "Runtime interface message responses.style.vivid_hint"
   },
+  "runtime_room_header_members": {
+    "message": "{name} içindeki ajanlar",
+    "description": "Runtime interface message room_header.members"
+  },
   "runtime_run_release": {
-    "message": "Release",
+    "message": "Bırak",
     "description": "Runtime interface message run.release"
   },
   "runtime_run_release_detail": {
@@ -4116,7 +6620,7 @@
     "description": "Runtime interface message run.stop_unconfirmed_no_run_id"
   },
   "runtime_run_stop_unconfirmed_title": {
-    "message": "Stop not confirmed",
+    "message": "Durdurma onaylanmadı",
     "description": "Runtime interface message run.stop_unconfirmed_title"
   },
   "runtime_session_copy_id_for": {
@@ -4156,19 +6660,19 @@
     "description": "Runtime interface message session.legacy_source_no_fork"
   },
   "runtime_session_long_shared_notice": {
-    "message": "This session has {count} messages. Long shared sessions can fall out of sync with other Hermes clients, such as the desktop app, the CLI, or Hermes Web, that write to the same session, so replies can arrive late or out of order. Start a new chat when you can.",
+    "message": "Bu oturumda {count} mesaj var. Uzun ortak oturumlar, aynı oturuma yazan masaüstü uygulaması, CLI veya Hermes Web gibi diğer Hermes istemcileriyle uyumunu yitirebilir; yanıtlar geç veya sırasız gelebilir. Uygun olduğunda yeni bir sohbet başlatın.",
     "description": "Runtime interface message session.long_shared_notice"
   },
   "runtime_session_new_extension_session": {
-    "message": "＋ Yeni Hermes Browser Extension Oturumu",
+    "message": "Yeni Hermes Browser Extension Oturumu",
     "description": "Runtime interface message session.new_extension_session"
   },
   "runtime_session_origin_refused": {
-    "message": "Hermes refused this browser origin, {origin}, on a session request (HTTP 403 with no JSON error body). Add this line to the Hermes .env file, then restart the gateway: {envLine}. Your draft is still in the composer.",
+    "message": "Hermes, bir oturum isteğinde bu tarayıcı kaynağını, {origin}, reddetti (JSON hata metni olmayan HTTP 403). Bu satırı Hermes .env dosyasına ekleyin, sonra ağ geçidini yeniden başlatın: {envLine}. Taslağınız hâlâ yazma alanında.",
     "description": "Runtime interface message session.origin_refused"
   },
   "runtime_session_origin_refused_title": {
-    "message": "Hermes refused this browser origin",
+    "message": "Hermes bu tarayıcı kaynağını reddetti",
     "description": "Runtime interface message session.origin_refused_title"
   },
   "runtime_session_read_only_detail": {
@@ -4212,7 +6716,7 @@
     "description": "Runtime interface message settings.categories.agents.summary"
   },
   "runtime_settings_categories_agents_title": {
-    "message": "Ajanlar ve Bot modu",
+    "message": "Ajanlar ve bot sohbetleri",
     "description": "Runtime interface message settings.categories.agents.title"
   },
   "runtime_settings_categories_appearance_summary": {
@@ -4371,6 +6875,66 @@
     "message": "Modelleri Hermes Desktop'ta veya Hermes model komutuyla ekleyin ya da kaldırın, sonra burada yenileyin.",
     "description": "Runtime interface message settings.models.desktop_hint"
   },
+  "runtime_settings_models_effort_picker_bars": {
+    "message": "Çubuklar",
+    "description": "Runtime interface message settings.models.effort_picker.bars"
+  },
+  "runtime_settings_models_effort_picker_bars_hint": {
+    "message": "Parlayan uçlarla yükselen çubuklar.",
+    "description": "Runtime interface message settings.models.effort_picker.bars_hint"
+  },
+  "runtime_settings_models_effort_picker_buttons": {
+    "message": "Düğmeler",
+    "description": "Runtime interface message settings.models.effort_picker.buttons"
+  },
+  "runtime_settings_models_effort_picker_buttons_hint": {
+    "message": "Dokunulacak seviyeler listesi, kaydırıcı yok.",
+    "description": "Runtime interface message settings.models.effort_picker.buttons_hint"
+  },
+  "runtime_settings_models_effort_picker_dither": {
+    "message": "Dither",
+    "description": "Runtime interface message settings.models.effort_picker.dither"
+  },
+  "runtime_settings_models_effort_picker_dither_hint": {
+    "message": "Hareketli bir taramayla dither çubuğu.",
+    "description": "Runtime interface message settings.models.effort_picker.dither_hint"
+  },
+  "runtime_settings_models_effort_picker_line": {
+    "message": "Çizgi",
+    "description": "Runtime interface message settings.models.effort_picker.line"
+  },
+  "runtime_settings_models_effort_picker_line_hint": {
+    "message": "Duraklı sade bir çubuk.",
+    "description": "Runtime interface message settings.models.effort_picker.line_hint"
+  },
+  "runtime_settings_models_effort_picker_sparks": {
+    "message": "Kıvılcımlar",
+    "description": "Runtime interface message settings.models.effort_picker.sparks"
+  },
+  "runtime_settings_models_effort_picker_sparks_hint": {
+    "message": "Dönen bir baş ve kıvılcımlarla piksel hücreleri.",
+    "description": "Runtime interface message settings.models.effort_picker.sparks_hint"
+  },
+  "runtime_settings_models_effort_picker_stars": {
+    "message": "Yıldızlar",
+    "description": "Runtime interface message settings.models.effort_picker.stars"
+  },
+  "runtime_settings_models_effort_picker_stars_hint": {
+    "message": "Çizgilerle bağlı yıldızlar, her seviyede bir tane.",
+    "description": "Runtime interface message settings.models.effort_picker.stars_hint"
+  },
+  "runtime_settings_models_effort_picker_title": {
+    "message": "Efor seçici",
+    "description": "Runtime interface message settings.models.effort_picker.title"
+  },
+  "runtime_settings_models_effort_picker_wave": {
+    "message": "Dalga",
+    "description": "Runtime interface message settings.models.effort_picker.wave"
+  },
+  "runtime_settings_models_effort_picker_wave_hint": {
+    "message": "Eforla büyüyen iki dalga.",
+    "description": "Runtime interface message settings.models.effort_picker.wave_hint"
+  },
   "runtime_settings_models_effort_high": {
     "message": "Yüksek",
     "description": "Runtime interface message settings.models.effort.high"
@@ -4390,6 +6954,10 @@
   "runtime_settings_models_effort_minimal": {
     "message": "Minimum",
     "description": "Runtime interface message settings.models.effort.minimal"
+  },
+  "runtime_settings_models_effort_persistent": {
+    "message": "Kalıcı",
+    "description": "Runtime interface message settings.models.effort.persistent"
   },
   "runtime_settings_models_effort_ultra": {
     "message": "Ultra",
@@ -4615,6 +7183,10 @@
     "message": "{error}. Uzantı şu anda çalışan Hermes profilini kullanacak.",
     "description": "Runtime interface message status.profile_switch_unavailable"
   },
+  "runtime_steer_pending_label": {
+    "message": "Yönlendirme sırada · bir sonraki araç çağrısından sonra ulaşır",
+    "description": "Runtime interface message steer.pending_label"
+  },
   "runtime_tasks_summary": {
     "message": "{complete} tamamlandı · {active} etkin",
     "description": "Runtime interface message tasks.summary"
@@ -4688,15 +7260,19 @@
     "description": "Runtime interface message ui.add.a.site.like.facebook.com"
   },
   "runtime_ui_add_comments_to_message": {
-    "message": "Add comments to message",
+    "message": "Yorumları mesaja ekle",
     "description": "Runtime interface message ui.add.comments.to.message"
   },
   "runtime_ui_add_instructions_after_the_slash_command_before_sending": {
     "message": "Göndermeden önce eğik çizgi komutundan sonra talimatları ekleyin.",
     "description": "Runtime interface message ui.add.instructions.after.the.slash.command.before.sending"
   },
+  "runtime_ui_add_site": {
+    "message": "Site ekle",
+    "description": "Runtime interface message ui.add.site"
+  },
   "runtime_ui_add_this_site": {
-    "message": "+ Bu siteyi ekle",
+    "message": "Bu siteyi ekle",
     "description": "Runtime interface message ui.add.this.site"
   },
   "runtime_ui_adjust": {
@@ -4848,15 +7424,19 @@
     "description": "Runtime interface message ui.approve"
   },
   "runtime_ui_approve_document_access": {
-    "message": "Approve document access",
+    "message": "Belge erişimine izin ver",
     "description": "Runtime interface message ui.approve_document_access"
   },
+  "runtime_ui_artifact_open_on_computer": {
+    "message": "Bilgisayarda aç",
+    "description": "Runtime interface message ui.artifact.open_on_computer"
+  },
   "runtime_ui_artifact_open_on_computer_blocked": {
-    "message": "\"{name}\" is a program or script, so it cannot be opened from here. Save it instead and check it before running it.",
+    "message": "\"{name}\" bir program veya betik, bu yüzden buradan açılamaz. Kaydedin ve çalıştırmadan önce denetleyin.",
     "description": "Runtime interface message ui.artifact.open_on_computer.blocked"
   },
   "runtime_ui_artifact_open_on_computer_confirm": {
-    "message": "Open \"{name}\" with the app your computer uses for this file type? Hermes returned this file, so only continue if you trust it.",
+    "message": "\"{name}\" dosyası, bilgisayarınızın bu dosya türü için kullandığı uygulamayla açılsın mı? Bu dosyayı Hermes gönderdi, yalnızca güveniyorsanız devam edin.",
     "description": "Runtime interface message ui.artifact.open_on_computer.confirm"
   },
   "runtime_ui_artifacts": {
@@ -4880,7 +7460,7 @@
     "description": "Runtime interface message ui.ask.hermes"
   },
   "runtime_ui_ask_hermes_36d55d5a": {
-    "message": "HERMES'E SORUN",
+    "message": "HERMES'E SOR",
     "description": "Runtime interface message ui.ask.hermes.36d55d5a"
   },
   "runtime_ui_ask_hermes_about_the_active_page_context": {
@@ -5136,7 +7716,7 @@
     "description": "Runtime interface message ui.cancel"
   },
   "runtime_ui_cancel_selection": {
-    "message": "Cancel selection",
+    "message": "Seçimi iptal et",
     "description": "Runtime interface message ui.cancel.selection"
   },
   "runtime_ui_canonical_hermes_history_model_selection_tools_and_generated_me_c7aacd25": {
@@ -5308,7 +7888,7 @@
     "description": "Runtime interface message ui.clear"
   },
   "runtime_ui_clear_comments": {
-    "message": "Clear comments",
+    "message": "Yorumları temizle",
     "description": "Runtime interface message ui.clear.comments"
   },
   "runtime_ui_clear_picked_element": {
@@ -5416,36 +7996,20 @@
     "description": "Runtime interface message ui.commands.760ac2f0"
   },
   "runtime_ui_comment_capture_unavailable": {
-    "message": "Screenshot unavailable",
+    "message": "Ekran görüntüsü kullanılamıyor",
     "description": "Runtime interface message ui.comment.capture.unavailable"
   },
-  "runtime_ui_comment_count": {
-    "message": "{count} comments",
-    "description": "Runtime interface message ui.comment.count"
-  },
   "runtime_ui_comment_iframe_unsupported": {
-    "message": "Comments inside cross-origin iframes are not supported",
+    "message": "Farklı kaynaklı iframe’lerin içindeki yorumlar desteklenmiyor",
     "description": "Runtime interface message ui.comment.iframe.unsupported"
   },
   "runtime_ui_comment_note_placeholder": {
-    "message": "Write a comment about this target",
+    "message": "Bu hedef hakkında bir yorum yazın",
     "description": "Runtime interface message ui.comment.note.placeholder"
   },
   "runtime_ui_comment_on_page": {
-    "message": "Comment on page",
+    "message": "Sayfaya yorum yap",
     "description": "Runtime interface message ui.comment.on.page"
-  },
-  "runtime_ui_comment_page_changed": {
-    "message": "Page changed - comments need review",
-    "description": "Runtime interface message ui.comment.page.changed"
-  },
-  "runtime_ui_comment_persistence_unavailable": {
-    "message": "Could not save comments locally",
-    "description": "Runtime interface message ui.comment.persistence.unavailable"
-  },
-  "runtime_ui_comment_target_changed": {
-    "message": "Target changed",
-    "description": "Runtime interface message ui.comment.target.changed"
   },
   "runtime_ui_commit": {
     "message": "Taahhüt",
@@ -5628,127 +8192,127 @@
     "description": "Runtime interface message ui.context.compaction.unavailable"
   },
   "runtime_ui_context_menu_editor_action": {
-    "message": "Action",
+    "message": "Eylem",
     "description": "Runtime interface message ui.context.menu.editor.action"
   },
   "runtime_ui_context_menu_editor_action_inline": {
-    "message": "Improve inline",
+    "message": "Alanda iyileştir",
     "description": "Runtime interface message ui.context.menu.editor.action.inline"
   },
   "runtime_ui_context_menu_editor_action_open": {
-    "message": "Open Hermes",
+    "message": "Hermes'i aç",
     "description": "Runtime interface message ui.context.menu.editor.action.open"
   },
   "runtime_ui_context_menu_editor_action_prompt": {
-    "message": "Prompt Hermes",
+    "message": "Hermes'ten iste",
     "description": "Runtime interface message ui.context.menu.editor.action.prompt"
   },
   "runtime_ui_context_menu_editor_add": {
-    "message": "Add action",
+    "message": "Eylem ekle",
     "description": "Runtime interface message ui.context.menu.editor.add"
   },
   "runtime_ui_context_menu_editor_collapse": {
-    "message": "Close action editor",
+    "message": "Eylem düzenleyicisini kapat",
     "description": "Runtime interface message ui.context.menu.editor.collapse"
   },
   "runtime_ui_context_menu_editor_context_audio": {
-    "message": "Audio",
+    "message": "Ses",
     "description": "Runtime interface message ui.context.menu.editor.context.audio"
   },
   "runtime_ui_context_menu_editor_context_editable": {
-    "message": "Editable field",
+    "message": "Düzenlenebilir alan",
     "description": "Runtime interface message ui.context.menu.editor.context.editable"
   },
   "runtime_ui_context_menu_editor_context_image": {
-    "message": "Image",
+    "message": "Resim",
     "description": "Runtime interface message ui.context.menu.editor.context.image"
   },
   "runtime_ui_context_menu_editor_context_link": {
-    "message": "Link",
+    "message": "Bağlantı",
     "description": "Runtime interface message ui.context.menu.editor.context.link"
   },
   "runtime_ui_context_menu_editor_context_page": {
-    "message": "Page",
+    "message": "Sayfa",
     "description": "Runtime interface message ui.context.menu.editor.context.page"
   },
   "runtime_ui_context_menu_editor_context_selection": {
-    "message": "Selection",
+    "message": "Seçim",
     "description": "Runtime interface message ui.context.menu.editor.context.selection"
   },
   "runtime_ui_context_menu_editor_context_video": {
-    "message": "Video",
+    "message": "video",
     "description": "Runtime interface message ui.context.menu.editor.context.video"
   },
   "runtime_ui_context_menu_editor_contexts": {
-    "message": "Show on",
+    "message": "Şurada göster",
     "description": "Runtime interface message ui.context.menu.editor.contexts"
   },
   "runtime_ui_context_menu_editor_empty": {
-    "message": "No right-click actions are enabled. Add one or restore the defaults.",
+    "message": "Etkin sağ tıklama eylemi yok. Bir tane ekleyin veya varsayılanları geri yükleyin.",
     "description": "Runtime interface message ui.context.menu.editor.empty"
   },
   "runtime_ui_context_menu_editor_enabled": {
-    "message": "Enabled",
+    "message": "Etkin",
     "description": "Runtime interface message ui.context.menu.editor.enabled"
   },
   "runtime_ui_context_menu_editor_error_context": {
-    "message": "Choose at least one context.",
+    "message": "En az bir bağlam seçin.",
     "description": "Runtime interface message ui.context.menu.editor.error.context"
   },
   "runtime_ui_context_menu_editor_error_prompt": {
-    "message": "Prompt is required.",
+    "message": "İstem gerekli.",
     "description": "Runtime interface message ui.context.menu.editor.error.prompt"
   },
   "runtime_ui_context_menu_editor_error_save": {
-    "message": "Right-click actions could not be saved.",
+    "message": "Sağ tıklama eylemleri kaydedilemedi.",
     "description": "Runtime interface message ui.context.menu.editor.error.save"
   },
   "runtime_ui_context_menu_editor_error_title": {
-    "message": "Title is required.",
+    "message": "Başlık gerekli.",
     "description": "Runtime interface message ui.context.menu.editor.error.title"
   },
   "runtime_ui_context_menu_editor_expand": {
-    "message": "Edit action",
+    "message": "Eylemi düzenle",
     "description": "Runtime interface message ui.context.menu.editor.expand"
   },
   "runtime_ui_context_menu_editor_move_down": {
-    "message": "Move down",
+    "message": "Aşağı taşı",
     "description": "Runtime interface message ui.context.menu.editor.move.down"
   },
   "runtime_ui_context_menu_editor_move_up": {
-    "message": "Move up",
+    "message": "Yukarı taşı",
     "description": "Runtime interface message ui.context.menu.editor.move.up"
   },
   "runtime_ui_context_menu_editor_new_action": {
-    "message": "New action",
+    "message": "Yeni eylem",
     "description": "Runtime interface message ui.context.menu.editor.new.action"
   },
   "runtime_ui_context_menu_editor_new_prompt": {
-    "message": "Ask Hermes about this selection.",
+    "message": "Hermes'e bu seçimi sorun.",
     "description": "Runtime interface message ui.context.menu.editor.new.prompt"
   },
   "runtime_ui_context_menu_editor_opening_behavior": {
-    "message": "Actions that open Hermes use the side panel when available and the extension full view as a confirmed fallback.",
+    "message": "Hermes'i açan eylemler, varsa yan paneli, yoksa onaydan sonra uzantının tam görünümünü kullanır.",
     "description": "Runtime interface message ui.context.menu.editor.opening.behavior"
   },
   "runtime_ui_context_menu_editor_prompt": {
-    "message": "Prompt",
+    "message": "İstem",
     "description": "Runtime interface message ui.context.menu.editor.prompt"
   },
   "runtime_ui_context_menu_editor_remove": {
-    "message": "Remove action",
+    "message": "Eylemi kaldır",
     "description": "Runtime interface message ui.context.menu.editor.remove"
   },
   "runtime_ui_context_menu_editor_restore": {
-    "message": "Restore defaults",
+    "message": "Varsayılanları geri yükle",
     "description": "Runtime interface message ui.context.menu.editor.restore"
   },
   "runtime_ui_context_menu_editor_saved": {
-    "message": "Right-click actions saved.",
+    "message": "Sağ tıklama eylemleri kaydedildi.",
     "description": "Runtime interface message ui.context.menu.editor.saved"
   },
   "runtime_ui_context_menu_editor_title": {
-    "message": "Title",
+    "message": "Başlık",
     "description": "Runtime interface message ui.context.menu.editor.title"
   },
   "runtime_ui_context_refresh_unavailable": {
@@ -6044,7 +8608,7 @@
     "description": "Runtime interface message ui.dialog"
   },
   "runtime_ui_discard_comment": {
-    "message": "Discard",
+    "message": "Vazgeç",
     "description": "Runtime interface message ui.discard.comment"
   },
   "runtime_ui_discovered_hermes_agents": {
@@ -6064,7 +8628,7 @@
     "description": "Runtime interface message ui.dist"
   },
   "runtime_ui_done": {
-    "message": "Done",
+    "message": "Bitti",
     "description": "Runtime interface message ui.done"
   },
   "runtime_ui_download": {
@@ -6124,7 +8688,7 @@
     "description": "Runtime interface message ui.edit.message"
   },
   "runtime_ui_edit_models": {
-    "message": "⚙ Modelleri Düzenle...",
+    "message": "Modelleri Düzenle...",
     "description": "Runtime interface message ui.edit.models"
   },
   "runtime_ui_edit_models_in_hermes_desktop": {
@@ -6307,8 +8871,44 @@
     "message": "Dosya",
     "description": "Runtime interface message ui.file"
   },
+  "runtime_ui_file_preview_close": {
+    "message": "Önizlemeyi kapat",
+    "description": "Runtime interface message ui.file_preview.close"
+  },
+  "runtime_ui_file_preview_failed": {
+    "message": "Bu dosya gösterilemedi.",
+    "description": "Runtime interface message ui.file_preview.failed"
+  },
+  "runtime_ui_file_preview_loading": {
+    "message": "Önizleme yükleniyor…",
+    "description": "Runtime interface message ui.file_preview.loading"
+  },
+  "runtime_ui_file_preview_no_preview": {
+    "message": "Bu tür dosyaların panelde önizlemesi yok.",
+    "description": "Runtime interface message ui.file_preview.no_preview"
+  },
+  "runtime_ui_file_preview_open_tab": {
+    "message": "Yeni sekmede aç",
+    "description": "Runtime interface message ui.file_preview.open_tab"
+  },
+  "runtime_ui_file_preview_split": {
+    "message": "Bölünmüş görünüm",
+    "description": "Runtime interface message ui.file_preview.split"
+  },
+  "runtime_ui_file_preview_title": {
+    "message": "Dosya önizlemesi",
+    "description": "Runtime interface message ui.file_preview.title"
+  },
+  "runtime_ui_file_preview_too_large": {
+    "message": "Bu dosya panelde önizlemek için çok büyük.",
+    "description": "Runtime interface message ui.file_preview.too_large"
+  },
+  "runtime_ui_file_preview_truncated": {
+    "message": "İlk {count} karakter gösteriliyor.",
+    "description": "Runtime interface message ui.file_preview.truncated"
+  },
   "runtime_ui_files": {
-    "message": "▧ Dosyalar...",
+    "message": "Dosyalar...",
     "description": "Runtime interface message ui.files"
   },
   "runtime_ui_files_453f0471": {
@@ -6344,7 +8944,7 @@
     "description": "Runtime interface message ui.focused.draft"
   },
   "runtime_ui_folder": {
-    "message": "▰ Klasör...",
+    "message": "Klasör...",
     "description": "Runtime interface message ui.folder"
   },
   "runtime_ui_folder_30baa249": {
@@ -6795,10 +9395,6 @@
     "message": "Resim",
     "description": "Runtime interface message ui.image"
   },
-  "runtime_ui_image_attached_from_clipboard": {
-    "message": "Resim panodan eklendi",
-    "description": "Runtime interface message ui.image.attached.from.clipboard"
-  },
   "runtime_ui_image_pasted_into_hermes": {
     "message": "Hermes'e yapıştırılan resim",
     "description": "Runtime interface message ui.image.pasted.into.hermes"
@@ -6812,7 +9408,7 @@
     "description": "Runtime interface message ui.image.stayed.inline.only"
   },
   "runtime_ui_images": {
-    "message": "▧ Resimler...",
+    "message": "Resimler...",
     "description": "Runtime interface message ui.images"
   },
   "runtime_ui_images_09e871c9": {
@@ -6884,7 +9480,7 @@
     "description": "Runtime interface message ui.keep"
   },
   "runtime_ui_keep_restricted": {
-    "message": "Keep restricted",
+    "message": "Kısıtlı tut",
     "description": "Runtime interface message ui.keep_restricted"
   },
   "runtime_ui_keep_assist_chats": {
@@ -6988,7 +9584,7 @@
     "description": "Runtime interface message ui.local"
   },
   "runtime_ui_local_document_access": {
-    "message": "LOCAL DOCUMENT ACCESS",
+    "message": "YEREL BELGE ERİŞİMİ",
     "description": "Runtime interface message ui.local_document_access"
   },
   "runtime_ui_local_api_server": {
@@ -7548,7 +10144,7 @@
     "description": "Runtime interface message ui.page_context_skipped"
   },
   "runtime_ui_page_comments": {
-    "message": "Page comments",
+    "message": "Sayfa yorumları",
     "description": "Runtime interface message ui.page.comments"
   },
   "runtime_ui_page_context": {
@@ -7582,10 +10178,6 @@
   "runtime_ui_paste_a_gateway_api_key_or_reconnect_when_you_are_ready": {
     "message": "Bir Gateway API anahtarı yapıştırın veya hazır olduğunuzda yeniden bağlanın.",
     "description": "Runtime interface message ui.paste.a.gateway.api.key.or.reconnect.when.you.are.ready"
-  },
-  "runtime_ui_paste_image": {
-    "message": "▣ Resmi yapıştır",
-    "description": "Runtime interface message ui.paste.image"
   },
   "runtime_ui_paste_this_into_the_hermes_api_server_environment_on_the_remote_machine": {
     "message": "Bunu uzak makinedeki Hermes API-sunucu ortamına yapıştırın.",
@@ -7716,7 +10308,7 @@
     "description": "Runtime interface message ui.profiles.sync.after.connecting.to.hermes"
   },
   "runtime_ui_prompt": {
-    "message": "İstemi",
+    "message": "İstem",
     "description": "Runtime interface message ui.prompt"
   },
   "runtime_ui_prompt_context": {
@@ -7730,10 +10322,6 @@
   "runtime_ui_prompt_snippet": {
     "message": "▤ Bilgi istemi pasajı…",
     "description": "Runtime interface message ui.prompt.snippet"
-  },
-  "runtime_ui_prompt_snippets": {
-    "message": "▤ Bilgi istemi parçacıkları...",
-    "description": "Runtime interface message ui.prompt.snippets"
   },
   "runtime_ui_property": {
     "message": "Mülkiyet",
@@ -7772,7 +10360,7 @@
     "description": "Runtime interface message ui.queue"
   },
   "runtime_ui_queue_comments": {
-    "message": "Queue comments",
+    "message": "Yorumları sıraya al",
     "description": "Runtime interface message ui.queue.comments"
   },
   "runtime_ui_queued": {
@@ -8039,8 +10627,32 @@
     "message": "Sağ tıklama görevi başarısız oldu",
     "description": "Runtime interface message ui.right.click.task.failed"
   },
+  "runtime_ui_room_agent_change_model": {
+    "message": "Bu sohbetin modelini değiştir",
+    "description": "Runtime interface message ui.room.agent.change.model"
+  },
+  "runtime_ui_room_agent_chat_model": {
+    "message": "Yalnızca bu sohbet",
+    "description": "Runtime interface message ui.room.agent.chat.model"
+  },
+  "runtime_ui_room_agent_mention": {
+    "message": "{name} etiketle",
+    "description": "Runtime interface message ui.room.agent.mention"
+  },
+  "runtime_ui_room_agent_model_hosted": {
+    "message": "Hermes, grup sohbeti ajanlarını kendi profil modelleriyle çalıştırır.",
+    "description": "Runtime interface message ui.room.agent.model.hosted"
+  },
+  "runtime_ui_room_agent_model_offline": {
+    "message": "Modellerini değiştirmek için bu grup sohbetini bağlı bir Hermes'te açın.",
+    "description": "Runtime interface message ui.room.agent.model.offline"
+  },
+  "runtime_ui_room_agent_options": {
+    "message": "{name}: modeli değiştir veya bahset",
+    "description": "Runtime interface message ui.room.agent.options"
+  },
   "runtime_ui_room_bots_title": {
-    "message": "Bu odadaki botlar",
+    "message": "Bu grup sohbetindeki ajanlar",
     "description": "Runtime interface message ui.room.bots.title"
   },
   "runtime_ui_room_busy": {
@@ -8076,7 +10688,7 @@
     "description": "Runtime interface message ui.room.member.failed.short"
   },
   "runtime_ui_room_member_now_uses": {
-    "message": "{name} artık bu odada {model} kullanıyor",
+    "message": "{name} artık bu grup sohbetinde {model} kullanıyor",
     "description": "Runtime interface message ui.room.member.now.uses"
   },
   "runtime_ui_room_member_passed": {
@@ -8092,8 +10704,20 @@
     "description": "Runtime interface message ui.room.member.retry.aria"
   },
   "runtime_ui_room_model_note": {
-    "message": "Model değişiklikleri yalnızca bu oda için geçerlidir.",
+    "message": "Model değişiklikleri yalnızca bu grup sohbeti için geçerlidir.",
     "description": "Runtime interface message ui.room.model.note"
+  },
+  "runtime_ui_room_placeholder_all": {
+    "message": "Herkese yaz veya @ ile ajan seç",
+    "description": "Runtime interface message ui.room.placeholder.all"
+  },
+  "runtime_ui_room_placeholder_reply": {
+    "message": "Konuda yanıtla veya @ ile ajan seç",
+    "description": "Runtime interface message ui.room.placeholder.reply"
+  },
+  "runtime_ui_room_placeholder_start": {
+    "message": "Yeni konu başlat…",
+    "description": "Runtime interface message ui.room.placeholder.start"
   },
   "runtime_ui_room_profile_default": {
     "message": "Profil varsayılanı",
@@ -8152,7 +10776,7 @@
     "description": "Runtime interface message ui.save"
   },
   "runtime_ui_save_comment": {
-    "message": "Save comment",
+    "message": "Yorumu kaydet",
     "description": "Runtime interface message ui.save.comment"
   },
   "runtime_ui_save_settings": {
@@ -8224,11 +10848,11 @@
     "description": "Runtime interface message ui.select"
   },
   "runtime_ui_select_area": {
-    "message": "Area",
+    "message": "Alan",
     "description": "Runtime interface message ui.select.area"
   },
   "runtime_ui_select_element": {
-    "message": "Element",
+    "message": "Öğe",
     "description": "Runtime interface message ui.select.element"
   },
   "runtime_ui_select_model": {
@@ -8256,7 +10880,7 @@
     "description": "Runtime interface message ui.send"
   },
   "runtime_ui_send_comments": {
-    "message": "Send comments",
+    "message": "Yorumları gönder",
     "description": "Runtime interface message ui.send.comments"
   },
   "runtime_ui_send_it_when_the_current_hermes_run_finishes": {
@@ -8672,7 +11296,7 @@
     "description": "Runtime interface message ui.tab"
   },
   "runtime_ui_tab_screenshot": {
-    "message": "▣ Tab screenshot",
+    "message": "Sekme ekran görüntüsü",
     "description": "Runtime interface message ui.tab.screenshot"
   },
   "runtime_ui_tabs": {
@@ -8700,7 +11324,7 @@
     "description": "Runtime interface message ui.task"
   },
   "runtime_ui_tasks": {
-    "message": "☑ GÖREVLER",
+    "message": "GÖREVLER",
     "description": "Runtime interface message ui.tasks"
   },
   "runtime_ui_template": {
@@ -8768,7 +11392,7 @@
     "description": "Runtime interface message ui.the.microphone.is.unavailable.to.the.wake.listener"
   },
   "runtime_ui_the_page_is_the_prompt": {
-    "message": "SAYFA İSTEDİR",
+    "message": "SAYFA İSTEMİN KENDİSİDİR",
     "description": "Runtime interface message ui.the.page.is.the.prompt"
   },
   "runtime_ui_theme": {
@@ -8954,10 +11578,6 @@
   "runtime_ui_upload": {
     "message": "Yükle",
     "description": "Runtime interface message ui.upload"
-  },
-  "runtime_ui_url": {
-    "message": "↗URL...",
-    "description": "Runtime interface message ui.url"
   },
   "runtime_ui_url_0e2d9b07": {
     "message": "URL",
@@ -9263,6 +11883,66 @@
     "message": "Bu makinede deponun yerel kopyası yok mu?",
     "description": "Runtime interface message update.no_local_checkout"
   },
+  "runtime_video_cannot_play": {
+    "message": "Bu video burada oynatılamıyor. İzlemek için yeni bir sekmede açın.",
+    "description": "Runtime interface message video.cannot_play"
+  },
+  "runtime_video_failed": {
+    "message": "Video oluşturulamadı",
+    "description": "Runtime interface message video.failed"
+  },
+  "runtime_video_failed_detail": {
+    "message": "Hermes bu videoyu oluşturamadı.",
+    "description": "Runtime interface message video.failed_detail"
+  },
+  "runtime_video_generated": {
+    "message": "Oluşturulan video",
+    "description": "Runtime interface message video.generated"
+  },
+  "runtime_video_generating": {
+    "message": "Hermes bir video oluşturuyor",
+    "description": "Runtime interface message video.generating"
+  },
+  "runtime_video_local_source": {
+    "message": "Bu bilgisayarda",
+    "description": "Runtime interface message video.local_source"
+  },
+  "runtime_video_open_tab": {
+    "message": "Yeni sekmede aç",
+    "description": "Runtime interface message video.open_tab"
+  },
+  "runtime_video_phase_encoding": {
+    "message": "KODLAMA",
+    "description": "Runtime interface message video.phase_encoding"
+  },
+  "runtime_video_phase_frames": {
+    "message": "KARELER",
+    "description": "Runtime interface message video.phase_frames"
+  },
+  "runtime_video_phase_motion": {
+    "message": "HAREKET",
+    "description": "Runtime interface message video.phase_motion"
+  },
+  "runtime_video_phase_storyboard": {
+    "message": "SENARYO TASLAĞI",
+    "description": "Runtime interface message video.phase_storyboard"
+  },
+  "runtime_video_save": {
+    "message": "Videoyu kaydet",
+    "description": "Runtime interface message video.save"
+  },
+  "runtime_video_synthesis": {
+    "message": "Hermes video sentezi",
+    "description": "Runtime interface message video.synthesis"
+  },
+  "runtime_video_unknown": {
+    "message": "Video gelmedi",
+    "description": "Runtime interface message video.unknown"
+  },
+  "runtime_video_unknown_detail": {
+    "message": "Tur, Hermes bu videoyu göndermeden bitti.",
+    "description": "Runtime interface message video.unknown_detail"
+  },
   "runtime_voice_browser_preview": {
     "message": "Ses modu: Browser konuşma geri dönüşü\n\n{preview}",
     "description": "Runtime interface message voice.browser.preview"
@@ -9308,7 +11988,7 @@
     "description": "Runtime interface message voice.transcription_failed"
   },
   "runtime_wake_native_local_only": {
-    "message": "Native wake needs the local Hermes gateway on this computer. Remote connections can use browser wake instead.",
+    "message": "Yerel uyandırma, bu bilgisayardaki yerel Hermes ağ geçidini gerektirir. Uzak bağlantılar bunun yerine tarayıcı uyandırmasını kullanabilir.",
     "description": "Runtime interface message wake.native_local_only"
   },
   "runtime_wake_turn_off": {
@@ -9316,12 +11996,20 @@
     "description": "Runtime interface message wake.turn_off"
   },
   "runtime_wake_turn_on": {
-    "message": "Turn on wake word",
+    "message": "Uyandırma sözcüğünü aç",
     "description": "Runtime interface message wake.turn_on"
+  },
+  "runtime_webapp_already_open_title": {
+    "message": "Hermes Web zaten açık",
+    "description": "Runtime interface message webapp.already_open_title"
   },
   "runtime_webapp_assist_detail": {
     "message": "Hermes Web uygulamasını yeni bir sekmede açın.",
     "description": "Runtime interface message webapp.assist_detail"
+  },
+  "runtime_webapp_chat_not_moved": {
+    "message": "Başka bir sohbette kaldı. Bu sohbeti Hermes Web'deki sohbet listesinden açın.",
+    "description": "Runtime interface message webapp.chat_not_moved"
   },
   "runtime_webapp_copy_command": {
     "message": "Komutu kopyala",

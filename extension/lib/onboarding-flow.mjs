@@ -1,5 +1,5 @@
 // First-run setup: a welcome screen (not a step: no count, no Back), then
-// language, theme and colour mode, font, response style, chat layout, then
+// language, look, theme and colour mode, font, response style, chat layout, then
 // Connect to Hermes last. It fills the whole side panel and continues the
 // startup screen's world: the Meander border (drawn as the setup's progress),
 // the logo small at the top, steps switching on like an old screen. A small
@@ -9,13 +9,13 @@
 // DOM only through the host and document passed in; no storage here.
 
 import { escapeHtml } from './common.mjs';
-import { themePreviewForMode } from './appearance-themes.mjs';
+import { themeSwatchHtml } from './theme-swatches.mjs';
 import { fontFamilyPreview } from './appearance-preferences.mjs';
 import { handleRadioCardKeydown, presentationCardsHtml, presentationOptionLabelKey } from './presentation-previews.mjs';
 import { contrastRatio, meanderGeometry } from './startup-screen.mjs';
 import { installDitherHover } from './dither-hover.mjs';
 
-export const ONBOARDING_STEPS = Object.freeze(['language', 'theme', 'font', 'style', 'layout', 'connect']);
+export const ONBOARDING_STEPS = Object.freeze(['language', 'look', 'theme', 'font', 'style', 'layout', 'connect']);
 
 export function onboardingSteps({ includeConnect = true } = {}) {
   return includeConnect ? [...ONBOARDING_STEPS] : ONBOARDING_STEPS.filter((step) => step !== 'connect');
@@ -31,6 +31,16 @@ export const ONBOARDING_ICONS = Object.freeze({
   next: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="arrow-right"><path d="M4 11v2h16v-2zm12 2v2h2v-2zm-2 2v2h2v-2zm-2 2v2h2v-2zm4-6V9h2v2z"/><path d="M14 15V7h2v8zm-2 2V5h2v12z"/></svg>',
   connected: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="check"><path d="M10 18H8v-2h2v2Zm-2-2H6v-2h2v2Zm4-2v2h-2v-2h2Zm-6 0H4v-2h2v2Zm8 0h-2v-2h2v2Zm2-2h-2v-2h2v2Zm2-2h-2V8h2v2Zm2-2h-2V6h2v2Z"/></svg>',
 });
+
+export const ONBOARDING_LOOKS = Object.freeze([
+  { value: 'new', label: 'panel_style.new', detail: 'onboarding.look.new_detail' },
+  { value: 'classic', label: 'panel_style.classic', detail: 'onboarding.look.classic_detail' },
+]);
+
+export function onboardingLookPreviewHtml(look) {
+  const reply = '<span class="look-preview-reply"><i class="look-preview-name"></i><i></i><i></i><i></i></span>';
+  return `<span class="look-preview look-preview-${look === 'classic' ? 'classic' : 'new'}" aria-hidden="true"><span class="look-preview-bar"><i class="look-preview-face"></i><i class="look-preview-title"></i><i class="look-preview-tool"></i><i class="look-preview-tool"></i></span><span class="look-preview-user"></span>${reply}<span class="look-preview-composer"><i></i></span></span>`;
+}
 
 export const ONBOARDING_COLOR_MODES = Object.freeze([
   { value: 'light', label: 'settings.mode.light' },
@@ -89,14 +99,7 @@ export function onboardingPreviewReply(style, t = (key) => key) {
 }
 
 function themeCard(theme, selected, mode) {
-  const p = themePreviewForMode(theme, mode);
-  const style = `--preview-bg:${p.bg};--preview-panel:${p.panel};--preview-text:${p.text};--preview-muted:${p.muted};--preview-accent:${p.accent};`;
-  return `
-    <button class="theme-card${selected ? ' selected' : ''}" type="button" data-onboarding-theme="${escapeHtml(theme.value)}" data-radio-key="${escapeHtml(`theme:${theme.value}`)}" role="radio" aria-checked="${selected}" tabindex="${selected ? 0 : -1}" aria-label="${escapeHtml(theme.name)}" title="${escapeHtml(`${theme.name}: ${theme.description || ''}`)}" style="${escapeHtml(style)}">
-      <span class="theme-preview" aria-hidden="true"><span></span><span></span><span></span></span>
-      <span class="theme-card-copy"><strong>${escapeHtml(theme.name)}</strong></span>
-      <span class="theme-check" aria-hidden="true"></span>
-    </button>`;
+  return themeSwatchHtml(theme, { selected, mode, attribute: 'data-onboarding-theme' });
 }
 
 const SWIPE_DISTANCE = 56;
@@ -114,6 +117,7 @@ export function createOnboardingFlow({
   renderReply = (style, text) => `<p>${escapeHtml(text)}</p>`,
   roleLabels = { user: 'You', assistant: 'Hermes' },
   onSelectLanguage = () => {},
+  onSelectLook = () => {},
   // Called with the step's name just before setup leaves it (Next, Back or
   // finishing), so a suggestion that was never picked can be kept.
   onLeaveStep = () => {},
@@ -264,6 +268,14 @@ export function createOnboardingFlow({
       }).join('');
       return `<div class="onboarding-language-grid" role="radiogroup" data-radio-activation="manual" aria-label="${escapeHtml(languageView(state).title)}">${cards}</div>`;
     }
+    if (step === 'look') {
+      const current = state.panelStyle === 'classic' ? 'classic' : 'new';
+      const cards = ONBOARDING_LOOKS.map((option) => {
+        const selected = option.value === current;
+        return `<button class="onboarding-look-card${selected ? ' selected' : ''}" type="button" role="radio" aria-checked="${selected}" tabindex="${selected ? 0 : -1}" data-onboarding-look="${option.value}" data-radio-key="look:${option.value}">${onboardingLookPreviewHtml(option.value)}<span class="onboarding-look-copy"><strong>${escapeHtml(t(option.label))}</strong><small>${escapeHtml(t(option.detail))}</small></span><span class="presentation-card-check" aria-hidden="true"></span></button>`;
+      }).join('');
+      return `<div class="onboarding-look-grid" role="radiogroup" aria-label="${escapeHtml(t('onboarding.look.title'))}">${cards}</div>`;
+    }
     if (step === 'theme') {
       const mode = state.resolvedMode === 'light' ? 'light' : 'dark';
       const modes = ONBOARDING_COLOR_MODES.map((option) => {
@@ -333,7 +345,7 @@ export function createOnboardingFlow({
 
   function renderPreview(state, { force = false } = {}) {
     if (!parts) return;
-    const key = JSON.stringify([state.theme, state.resolvedMode, state.fontProfile, state.responseStyle, state.messageLayout, state.language?.current || '']);
+    const key = JSON.stringify([state.theme, state.resolvedMode, state.fontProfile, state.responseStyle, state.messageLayout, state.language?.current || '', state.panelStyle || '']);
     if (!force && key === previewKey) return;
     const repaint = previewKey && key !== previewKey;
     previewKey = key;
@@ -705,6 +717,7 @@ export function createOnboardingFlow({
     if (target.hasAttribute('data-onboarding-start')) return startFromWelcome();
     if (target.hasAttribute('data-onboarding-skip-setup')) return void finish('skip');
     if (data.onboardingLanguage) return choose(onSelectLanguage, data.onboardingLanguage);
+    if (data.onboardingLook) return choose(onSelectLook, data.onboardingLook);
     if (data.onboardingTheme) return choose(onSelectTheme, data.onboardingTheme);
     if (data.onboardingMode) return choose(onSelectMode, data.onboardingMode);
     if (data.onboardingFont) return choose(onSelectFont, data.onboardingFont);

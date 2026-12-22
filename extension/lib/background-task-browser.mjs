@@ -626,8 +626,7 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
       }
     }
     const connectionRevision = revision;
-    let candidate;
-    candidate = await connector.connect({
+    const candidate = await connector.connect({
       settings,
       identity: { controllerId, browserProfileId: controllerId, hermesSessionId: BACKGROUND_BROWSER_SESSION,
         product, capabilities: taskCapabilities() },

@@ -43,9 +43,20 @@ test('parseSidePanelParams recovers panel mode and tab id', () => {
   assert.deepEqual(parseSidePanelParams('?panel=tab&tabId=123'), {
     panelMode: PANEL_RESIDENCY_MODES.TAB_ATTACHED,
     tabId: 123,
+    sessionId: '',
   });
   assert.deepEqual(parseSidePanelParams('?panel=global'), {
     panelMode: PANEL_RESIDENCY_MODES.GLOBAL,
     tabId: null,
+    sessionId: '',
   });
+});
+
+test('a panel address can name the session it opens, and carries it back exactly', () => {
+  const id = 'api:2026/12&panel=tab #1';
+  const path = buildSidePanelPath({ mode: PANEL_RESIDENCY_MODES.GLOBAL, sessionId: id });
+  assert.ok(path.startsWith('sidepanel.html?panel=global&session='));
+  assert.deepEqual(parseSidePanelParams(path.split('?')[1]), { panelMode: PANEL_RESIDENCY_MODES.GLOBAL, tabId: null, sessionId: id });
+  assert.equal(buildSidePanelPath({ mode: PANEL_RESIDENCY_MODES.GLOBAL, sessionId: `a${String.fromCharCode(10)}b` }), 'sidepanel.html?panel=global');
+  assert.equal(parseSidePanelParams(`?session=${'x'.repeat(300)}`).sessionId, '');
 });

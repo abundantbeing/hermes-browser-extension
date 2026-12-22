@@ -300,6 +300,7 @@ function panelHarness({ sessionRow, forkAdvertised = true, forkStatus = 201, bot
     openHermesSession: async (session) => { calls.opened.push(session); return true; },
     askHermes: async (text, files, options) => { calls.asked.push([text, files, options]); return true; },
     beginHermesBrowserDraft: async () => { calls.drafts += 1; return true; },
+    beginDraftWithLoader: async () => { calls.drafts += 1; return true; },
     isBotModeEngaged: () => botMode,
     settings: { gatewayUrl: 'http://127.0.0.1:8642' },
     GATEWAY_QUIRK: { FOREIGN_CHAT_REST_TURN: 'foreign-chat-rest-turn' },

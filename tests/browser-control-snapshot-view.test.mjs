@@ -177,7 +177,7 @@ test('text inside child frames follows the page\'s own text under its own headin
 });
 
 test('text inside child frames is redacted, deduplicated against element names, and marks a cut', () => {
-  const secret = 'sk-live-' + 'a'.repeat(30);
+  const secret = `sk-live-${'a'.repeat(30)}`;
   const view = renderControlSnapshot({
     refs: [frameRef(1, 'button', 'Send')],
     text: '',

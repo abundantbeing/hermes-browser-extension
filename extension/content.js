@@ -143,7 +143,7 @@
       : 'display:none;';
     root.innerHTML = `<style>
       :host { all: initial; }
-      .badge { position: fixed; top: 14px; right: 14px; z-index: 2147483646; display: flex; align-items: center; gap: 8px; box-sizing: border-box; max-width: min(250px, calc(100vw - 28px)); padding: 8px 10px; border: 1px solid #0505e8; border-radius: 0; background: #f4f2eb; color: #111; box-shadow: 0 8px 24px rgba(0,0,0,.18); font: 700 10px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; pointer-events: none; }
+      .badge { position: fixed; top: 14px; right: 14px; z-index: 2147483646; display: flex; align-items: center; gap: 8px; box-sizing: border-box; max-width: min(250px, calc(100vw - 28px)); padding: 8px 10px; border: 1px solid #0505e8; border-radius: 0; background: #f4f2eb; color: #111; font: 700 10px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; pointer-events: none; }
       .target { position: fixed; z-index: 2147483645; box-sizing: border-box; border: 2px solid #0505e8; background: rgba(5,5,232,.08); box-shadow: 0 0 0 2px rgba(255,255,255,.75); pointer-events: none; ${targetStyle} }
       i { display: block; width: 7px; height: 7px; border-radius: 999px; background: #36ff7a; box-shadow: 0 0 0 1px #111; }
       span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -484,13 +484,13 @@
         left: 50%;
         transform: translateX(-50%);
         z-index: 2147483646;
-        background: rgba(15, 23, 42, 0.92);
+        border: 1px solid rgba(248, 250, 252, 0.46);
+        background: #0f172a;
         color: #f8fafc;
         padding: 8px 14px;
         border-radius: 8px;
         font: 13px/1.4 system-ui, sans-serif;
         pointer-events: none;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.35);
       }
       html.hermes-element-pick-mode[data-hermes-pick-purpose="comment"]::before {
         content: 'Hermes: click an element to comment (Esc to cancel)';
@@ -573,6 +573,7 @@
           detail: snapshot.selector || '',
           rect: snapshot.boundingBox,
           theme,
+          translate: globalThis.HermesI18nContent?.translateText,
           onQueue: (note) => {
             browserApi.runtime.sendMessage({
               type: HermesPageAnnotation?.PAGE_ANNOTATION_MESSAGES?.CARD_SUBMIT || 'HERMES_PAGE_COMMENT_CARD_SUBMIT',
@@ -649,14 +650,47 @@
     },
   }) || null;
 
+  function annotationCaptureRefusal() {
+    if (pageContextCaptureUrlBlocked()) return pageContextCaptureRefusedResponse('status.page_context_capture_blocked');
+    if (pageContextCaptureBlockedByGate()) return pageContextCaptureRefusedResponse();
+    return null;
+  }
+
   function startAnnotationMode(message = {}) {
     cancelPickMode();
     if (!annotationController) return { ok: false, error: 'Page annotation runtime is unavailable.' };
+    const refused = annotationCaptureRefusal();
+    if (refused) {
+      annotationController.detach?.();
+      return { ...refused, reason: 'page_context_capture_refused' };
+    }
     const started = annotationController.start({
       sessionId: message.sessionId,
       mode: message.mode,
+      strings: message.strings,
+      theme: message.theme,
+      pins: message.pins,
+      nextNumber: message.nextNumber,
     });
     return { ...started, documentKey: HermesPageAnnotation.createDocumentKey(document) };
+  }
+
+  function startAnnotationModeWhenAllowed(message, sendResponse) {
+    const refresh = globalThis.hermesRefreshPageScriptPolicy;
+    if (typeof refresh !== 'function') {
+      sendResponse(startAnnotationMode(message));
+      return;
+    }
+    refresh()
+      .then((allowed) => {
+        if (!allowed) {
+          annotationController?.detach?.();
+          sendResponse({ ...pageContextCaptureRefusedResponse(), reason: 'page_context_capture_refused' });
+          return;
+        }
+        sendResponse(startAnnotationMode(message));
+      })
+      .catch(() => sendResponse({ ...pageContextCaptureRefusedResponse(), reason: 'page_context_capture_refused' }));
   }
 
   function cancelAnnotationMode() {
@@ -666,7 +700,8 @@
   function abortPageOverlays() {
     HermesPageAnnotation?.hidePageCommentCard?.(document);
     cancelPickMode();
-    cancelAnnotationMode();
+    if (annotationController?.detach) annotationController.detach();
+    else cancelAnnotationMode();
     return { ok: true };
   }
 
@@ -774,10 +809,14 @@
     const annotationMessages = HermesPageAnnotation?.PAGE_ANNOTATION_MESSAGES || {};
     if (message?.type === annotationMessages.START) {
       try {
-        sendResponse(startAnnotationMode(message));
+        startAnnotationModeWhenAllowed(message, sendResponse);
       } catch (error) {
         sendResponse({ ok: false, error: error?.message || String(error) });
       }
+      return true;
+    }
+    if (message?.type === annotationMessages.FOCUS) {
+      sendResponse(annotationController?.focusPin?.(message.id, { edit: message.edit === true }) || { ok: false });
       return true;
     }
     if (message?.type === annotationMessages.CANCEL) {
@@ -789,7 +828,12 @@
       return true;
     }
     if (message?.type === annotationMessages.SYNC) {
-      sendResponse(annotationController?.sync?.(message.pins || []) || { ok: false });
+      if (annotationCaptureRefusal()) {
+        annotationController?.detach?.();
+        sendResponse({ ok: false, reason: 'page_context_capture_refused' });
+        return true;
+      }
+      sendResponse(annotationController?.sync?.(message.pins || [], { nextNumber: message.nextNumber }) || { ok: false });
       return true;
     }
     if (message?.type === annotationMessages.CAPTURE_BEGIN) {

@@ -587,6 +587,10 @@ test('tool activity helpers categorize, label, and sanitize tool previews', () =
   assert.equal(toolLabelForName('mcp_chrome_devtools_take_snapshot'), 'Inspecting page');
   assert.equal(toolLabelForName('web_search'), 'Searching web');
   assert.equal(toolLabelForName('image_generate'), 'Generating image');
+  assert.equal(toolLabelForName('video_generate'), 'Generating video');
+  assert.equal(toolLabelForName('mcp_video_generate'), 'Generating video');
+  assert.equal(normalizeToolActivity({ name: 'video_generate', args: { aspect_ratio: '9:16' } }).aspectRatio, '9:16');
+  assert.equal(normalizeToolActivity({ name: 'terminal', args: { aspect_ratio: '9:16' } }).aspectRatio, '');
   assert.equal(toolLabelForName('memory'), 'Saving memory');
 
   const leaked = sanitizeToolPreview('Authorization: Bearer secret-token OPENAI_API_KEY=sk-test-1234567890abcdef');
@@ -1429,8 +1433,10 @@ test('busy composer hides mic and uses compact queue/steer icon spacing', () => 
   const css = readFileSync(new URL('../extension/sidepanel.css', import.meta.url), 'utf8');
   const source = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
   assert.match(css, /\.composer-input-wrap\.busy-draft \.composer-mic \{ display: none; \}/);
-  assert.match(css, /\.composer-input-wrap\.busy-draft \.composer-queue \{ right: 9px; \}/);
-  assert.match(css, /\.composer-input-wrap\.busy-draft\.can-steer \.composer-stop \{ right: 67px; \}/);
+  const layout = readFileSync(new URL('../extension/lib/panel-layout.css', import.meta.url), 'utf8');
+  const order = (name) => Number(new RegExp(`\\.composer-input-wrap > \\.${name} \\{ order: (\\d+); \\}`).exec(layout)?.[1]);
+  assert.ok(order('composer-mic') < order('composer-stop') && order('composer-stop') < order('composer-queue') && order('composer-queue') < order('composer-steer'));
+  assert.doesNotMatch(css, /\.composer-(stop|queue|steer)[^{]*\{[^}]*\b(right|left): \d/);
   assert.match(css, /\.composer-input-wrap\.busy-draft\.can-steer textarea \{ padding-right: 98px; \}/);
   assert.match(source, /classList\.toggle\('can-steer', state\.busyDraft && !state\.controls\.steer\.hidden\)/);
 });
@@ -2131,6 +2137,8 @@ test('normalizeHermesModels preserves reported Codex context instead of forcing 
   assert.equal(unrelated[0].contextTokens, 272_000);
 });
 
+const PLAIN_MODEL = Object.freeze({ id: 'gpt-5.6-luna', provider: 'openai-codex' });
+
 test('buildHermesModelOptions maps Browser thinking, effort, and fast controls to Hermes runtime options', () => {
   assert.equal(DEFAULT_SETTINGS.thinkingEnabled, true);
   assert.equal(DEFAULT_SETTINGS.fastMode, false);
@@ -2138,31 +2146,31 @@ test('buildHermesModelOptions maps Browser thinking, effort, and fast controls t
   assert.equal(MODEL_EFFORTS.find((effort) => effort.value === 'xhigh')?.label, 'Extra High');
   assert.equal(reasoningEffortShortLabel('xhigh'), 'XHigh');
   assert.equal(DEFAULT_SETTINGS.modelOptionsVersion, 2);
-  assert.deepEqual(buildHermesModelOptions(DEFAULT_SETTINGS), {
+  assert.deepEqual(buildHermesModelOptions(DEFAULT_SETTINGS, PLAIN_MODEL), {
     reasoning: { enabled: true, effort: 'xhigh' },
     reasoning_effort: 'xhigh',
     service_tier: null,
     fast: false,
   });
-  assert.deepEqual(buildHermesModelOptions({ ...DEFAULT_SETTINGS, thinkingEnabled: true, reasoningEffort: 'max', fastMode: true }), {
+  assert.deepEqual(buildHermesModelOptions({ ...DEFAULT_SETTINGS, thinkingEnabled: true, reasoningEffort: 'max', fastMode: true }, PLAIN_MODEL), {
     reasoning: { enabled: true, effort: 'max' },
     reasoning_effort: 'max',
     service_tier: 'priority',
     fast: true,
   });
-  assert.deepEqual(buildHermesModelOptions({ ...DEFAULT_SETTINGS, thinkingEnabled: false, reasoningEffort: 'high', fastMode: false }), {
+  assert.deepEqual(buildHermesModelOptions({ ...DEFAULT_SETTINGS, thinkingEnabled: false, reasoningEffort: 'high', fastMode: false }, PLAIN_MODEL), {
     reasoning: { enabled: false },
     reasoning_effort: 'none',
     service_tier: null,
     fast: false,
   });
-  assert.deepEqual(buildHermesModelOptions({ ...DEFAULT_SETTINGS, fastMode: 'false' }), {
+  assert.deepEqual(buildHermesModelOptions({ ...DEFAULT_SETTINGS, fastMode: 'false' }, PLAIN_MODEL), {
     reasoning: { enabled: true, effort: 'xhigh' },
     reasoning_effort: 'xhigh',
     service_tier: null,
     fast: false,
   });
-  assert.deepEqual(buildHermesModelOptions({ ...DEFAULT_SETTINGS, fastMode: 'true' }), {
+  assert.deepEqual(buildHermesModelOptions({ ...DEFAULT_SETTINGS, fastMode: 'true' }, PLAIN_MODEL), {
     reasoning: { enabled: true, effort: 'xhigh' },
     reasoning_effort: 'xhigh',
     service_tier: 'priority',
@@ -2190,7 +2198,7 @@ test('Browser runtime selection preserves every reasoning level and gives Hermes
       thinkingEnabled: true,
       reasoningEffort: selected,
       fastMode: false,
-    });
+    }, PLAIN_MODEL);
     assert.equal(modelOptions.reasoning.effort, wire);
     assert.equal(modelOptions.reasoning_effort, wire);
     const note = common.buildHermesRuntimeSelectionNote({
@@ -2639,9 +2647,9 @@ test('new API and dashboard sessions use future-session runtime option preferenc
   const source = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
   assert.match(source, /function preferredModelOptionsForNewSession\(\)/);
   assert.match(source, /const preferredOptions = preferredModelOptionsForNewSession\(\)/);
-  assert.match(source, /reasoning_effort: preferredOptions\.thinkingEnabled \? preferredOptions\.reasoningEffort : 'none'/);
+  assert.match(source, /reasoning_effort: preferredOptions\.thinkingEnabled \? reasoningEffortForModel\(preferredOptions\.reasoningEffort, preferredModel\) : 'none'/);
   assert.match(source, /fast: preferredOptions\.fastMode/);
-  assert.match(source, /model_options: buildHermesModelOptions\(preferredOptions\)/);
+  assert.match(source, /model_options: buildHermesModelOptions\(preferredOptions, preferredModel\)/);
   assert.match(source, /sessionModelOptionBindings:[\s\S]*?\[id\]: preferredOptions/);
   assert.match(source, /sessionModelOptionBindings:[\s\S]*?\[session\.id\]: preferredOptions/);
 });
@@ -3024,7 +3032,10 @@ test('sidepanel exposes chat-only context mode without adding permanent page chr
   const html = readFileSync(new URL('../extension/sidepanel.html', import.meta.url), 'utf8');
   assert.match(source, /Chat only/);
   assert.match(source, /chat-only/);
-  assert.equal(/id="chatOnly/.test(html), false, 'chat-only should live inside the existing context menu, not as permanent page chrome');
+  const attachMenu = html.slice(html.indexOf('<section id="attachMenu"'), html.indexOf('</section>', html.indexOf('id="chatOnlyToggle"')));
+  const outside = html.replace(attachMenu, '');
+  assert.match(attachMenu, /<button id="chatOnlyToggle"[^>]*role="switch"/, 'chat-only is a switch inside the + menu popup');
+  assert.deepEqual([...outside.matchAll(/id="(chatOnly[^"]*)"[^>]*>/g)].map((match) => [match[1], /\bhidden\b/.test(match[0])]), [['chatOnlyStateNote', true]], 'outside the + menu only a hidden screen-reader note exists, no permanent page chrome');
 });
 
 test('context scope menu starts follow-active on page-only prompt tabs', () => {
@@ -4393,15 +4404,15 @@ test('Hermes compatibility settings panel is native-collapsible and defaults clo
   assert.match(css, /\.compatibility-panel\[open\] \.compatibility-toggle::after/);
 });
 
-test('Nous dark theme uses Desktop-style dark blue surfaces instead of light boxes', () => {
+test('Nous dark theme uses deep cobalt navy surfaces instead of light boxes', () => {
   const css = readFileSync(new URL('../extension/sidepanel.css', import.meta.url), 'utf8');
   const match = css.match(/html\[data-hermes-theme="nous"\]\[data-hermes-mode="dark"\] \{([\s\S]*?)\n\}/);
   assert.ok(match, 'Nous dark theme block should exist');
   const block = match[1];
   assert.doesNotMatch(block, /--hermes-paper:\s*#(?:fff|ffffff|fbfcff)\b/i, 'dark Nous paper cannot be white or off-white');
   assert.doesNotMatch(block, /--hermes-ink:\s*#0505e8\b/i, 'dark Nous text should not use bright legacy blue on light cards');
-  assert.match(block, /--hermes-paper:\s*#0a3572\b/i, 'dark Nous cards should be deep Hermes blue');
-  assert.match(block, /--hermes-input-bg:\s*#062a60\b/i, 'dark Nous text fields should be darker blue than cards');
+  assert.match(block, /--hermes-paper:\s*#0a0f2e\b/i, 'dark Nous cards should be deep cobalt navy');
+  assert.match(block, /--hermes-input-bg:\s*#060a26\b/i, 'dark Nous text fields should be darker blue than cards');
   assert.match(css, /textarea, input, select \{[\s\S]*?background:\s*var\(--hermes-input-bg, var\(--hermes-paper\)\)/, 'form controls should use the input surface token');
 });
 

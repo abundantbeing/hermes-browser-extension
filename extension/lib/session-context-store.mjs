@@ -282,6 +282,17 @@ export function markContextBreakdownStale(store, sessionId, now = Date.now()) {
   return writeEntry(store, sessionId, { breakdownStale: true }, now);
 }
 
+export function forgetContextWindow(store, sessionId, now = Date.now()) {
+  const previous = sessionContextEntry(store, sessionId);
+  if (!previous || (!previous.usage && !previous.breakdown)) return store;
+  const withoutWindow = (reading) => (reading ? { ...reading, limitTokens: null, percent: null } : reading);
+  return writeEntry(store, sessionId, {
+    usage: withoutWindow(previous.usage),
+    breakdown: withoutWindow(previous.breakdown),
+    breakdownStale: Boolean(previous.breakdown) || previous.breakdownStale === true,
+  }, now);
+}
+
 /** Move an entry when a compaction rotates the session onto a new id. */
 export function renameSessionContextEntry(store, fromId, toId) {
   const from = normalizeSessionId(fromId);

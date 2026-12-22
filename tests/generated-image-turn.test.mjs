@@ -10,6 +10,7 @@ import { renderMarkdown } from '../extension/lib/common.mjs';
 import { rawGeneratedImageCandidatesFromResult, resolveImageSource } from '../extension/lib/image-render.mjs';
 import { mediaDisplayName } from '../extension/lib/media-source.mjs';
 import { isFinishedImageStatus, pickImageGenerationCard, planImageReveals } from '../extension/lib/image-reveal-plan.mjs';
+import { isVideoGenerationTool } from '../extension/lib/video-generation.mjs';
 
 const source = await readFile(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
 
@@ -46,6 +47,9 @@ function harness({ revealHold = null, cancelReveal = () => false } = {}) {
     planImageReveals,
     pickImageGenerationCard,
     isFinishedImageStatus,
+    isVideoGenerationTool,
+    setVideoGenerationActivity: () => false,
+    dropRunningVideoPlaceholders: () => {},
     imageVisualSeed: (activity) => `seed-${activity.activityId || 'none'}`,
     scrollMessageStreamToBottom: () => {},
     wrapGeneratedImagesForInspection: () => {},
