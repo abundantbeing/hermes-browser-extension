@@ -347,6 +347,14 @@
     "message": "कनेक्टेड",
     "description": "Runtime interface message agent_menu.connected"
   },
+  "runtime_agent_menu_edit_profile": {
+    "message": "प्रोफ़ाइल संपादित करें",
+    "description": "Runtime interface message agent_menu.edit_profile"
+  },
+  "runtime_agent_menu_edit_profile_for": {
+    "message": "{name} की प्रोफ़ाइल संपादित करें",
+    "description": "Runtime interface message agent_menu.edit_profile_for"
+  },
   "runtime_agent_menu_hint": {
     "message": "अपने किसी भी Hermes कनेक्शन से एजेंट चुनें",
     "description": "Runtime interface message agent_menu.hint"
@@ -354,6 +362,14 @@
   "runtime_agent_menu_loading": {
     "message": "एजेंट लोड हो रहे हैं…",
     "description": "Runtime interface message agent_menu.loading"
+  },
+  "runtime_agent_menu_manage_connections": {
+    "message": "कनेक्शन प्रबंधित करें",
+    "description": "Runtime interface message agent_menu.manage_connections"
+  },
+  "runtime_agent_menu_new_agent": {
+    "message": "नया एजेंट",
+    "description": "Runtime interface message agent_menu.new_agent"
   },
   "runtime_agent_menu_no_matches": {
     "message": "आपकी खोज से कोई एजेंट मेल नहीं खाता।",
@@ -374,6 +390,10 @@
   "runtime_agent_menu_open_failed": {
     "message": "वह एजेंट नहीं खोला जा सका",
     "description": "Runtime interface message agent_menu.open_failed"
+  },
+  "runtime_agent_menu_refresh": {
+    "message": "एजेंट रीफ़्रेश करें",
+    "description": "Runtime interface message agent_menu.refresh"
   },
   "runtime_agent_menu_regular": {
     "message": "सामान्य सत्र",
@@ -414,6 +434,290 @@
   "runtime_agent_menu_unreachable": {
     "message": "यह Hermes उपलब्ध नहीं है।",
     "description": "Runtime interface message agent_menu.unreachable"
+  },
+  "runtime_agent_profile_delete": {
+    "message": "एजेंट हटाएँ",
+    "description": "Runtime interface message agent_profile.delete"
+  },
+  "runtime_agent_profile_delete_confirm": {
+    "message": "हटाने के लिए फिर से क्लिक करें",
+    "description": "Runtime interface message agent_profile.delete_confirm"
+  },
+  "runtime_agent_profile_delete_hint": {
+    "message": "Hermes से इस एजेंट का फ़ोल्डर, मेमोरी और चैट हटाता है।",
+    "description": "Runtime interface message agent_profile.delete_hint"
+  },
+  "runtime_agent_profile_deleted": {
+    "message": "एजेंट हटाया गया",
+    "description": "Runtime interface message agent_profile.deleted"
+  },
+  "runtime_agent_profile_duplicate": {
+    "message": "डुप्लिकेट करें",
+    "description": "Runtime interface message agent_profile.duplicate"
+  },
+  "runtime_agent_profile_duplicate_hint": {
+    "message": "एक नया एजेंट जो इसकी प्रति के रूप में शुरू होता है।",
+    "description": "Runtime interface message agent_profile.duplicate_hint"
+  },
+  "runtime_agent_profile_folder": {
+    "message": "प्रोफ़ाइल फ़ोल्डर",
+    "description": "Runtime interface message agent_profile.folder"
+  },
+  "runtime_agent_profile_fresh_profile": {
+    "message": "नई प्रोफ़ाइल",
+    "description": "Runtime interface message agent_profile.fresh_profile"
+  },
+  "runtime_agent_profile_group_execution": {
+    "message": "निष्पादन",
+    "description": "Runtime interface message agent_profile.group_execution"
+  },
+  "runtime_agent_profile_group_long_chats": {
+    "message": "लंबी चैट",
+    "description": "Runtime interface message agent_profile.group_long_chats"
+  },
+  "runtime_agent_profile_group_memory": {
+    "message": "मेमोरी",
+    "description": "Runtime interface message agent_profile.group_memory"
+  },
+  "runtime_agent_profile_group_responses": {
+    "message": "जवाब",
+    "description": "Runtime interface message agent_profile.group_responses"
+  },
+  "runtime_agent_profile_group_voice": {
+    "message": "आवाज़",
+    "description": "Runtime interface message agent_profile.group_voice"
+  },
+  "runtime_agent_profile_group_workspace": {
+    "message": "कार्यक्षेत्र",
+    "description": "Runtime interface message agent_profile.group_workspace"
+  },
+  "runtime_agent_profile_inherited": {
+    "message": "इनहेरिटेड",
+    "description": "Runtime interface message agent_profile.inherited"
+  },
+  "runtime_agent_profile_manage": {
+    "message": "प्रबंधित करें",
+    "description": "Runtime interface message agent_profile.manage"
+  },
+  "runtime_agent_profile_manage_active_blocked": {
+    "message": "इसका नाम बदलने या इसे हटाने के लिए पहले किसी दूसरे एजेंट पर जाएँ।",
+    "description": "Runtime interface message agent_profile.manage_active_blocked"
+  },
+  "runtime_agent_profile_manage_default_blocked": {
+    "message": "मुख्य Hermes प्रोफ़ाइल का नाम यहाँ बदला या हटाया नहीं जा सकता।",
+    "description": "Runtime interface message agent_profile.manage_default_blocked"
+  },
+  "runtime_agent_profile_manage_failed": {
+    "message": "Hermes ने वह बदलाव नहीं किया। कनेक्शन जाँचें और फिर से कोशिश करें।",
+    "description": "Runtime interface message agent_profile.manage_failed"
+  },
+  "runtime_agent_profile_missing_profile": {
+    "message": "यह एजेंट अब इस Hermes कनेक्शन पर नहीं है। एजेंट मेनू फिर खोलें और दोबारा कोशिश करें।",
+    "description": "Runtime interface message agent_profile.missing_profile"
+  },
+  "runtime_agent_profile_mode_project": {
+    "message": "प्रोजेक्ट",
+    "description": "Runtime interface message agent_profile.mode_project"
+  },
+  "runtime_agent_profile_mode_strict": {
+    "message": "सख़्त",
+    "description": "Runtime interface message agent_profile.mode_strict"
+  },
+  "runtime_agent_profile_model_confirm": {
+    "message": "Hermes इस मॉडल की पुष्टि करने को कहता है।",
+    "description": "Runtime interface message agent_profile.model_confirm"
+  },
+  "runtime_agent_profile_model_confirm_again": {
+    "message": "मॉडल की पुष्टि के लिए फिर से सहेजें।",
+    "description": "Runtime interface message agent_profile.model_confirm_again"
+  },
+  "runtime_agent_profile_model_hint": {
+    "message": "मुख्य मॉडल इस्तेमाल करने के लिए दोनों को इनहेरिटेड पर छोड़ें। इस एजेंट के लिए तय करने हेतु प्रदाता और मॉडल चुनें।",
+    "description": "Runtime interface message agent_profile.model_hint"
+  },
+  "runtime_agent_profile_model_incomplete": {
+    "message": "प्रदाता और मॉडल दोनों चुनें, या दोनों को इनहेरिटेड पर छोड़ें।",
+    "description": "Runtime interface message agent_profile.model_incomplete"
+  },
+  "runtime_agent_profile_option_default": {
+    "message": "डिफ़ॉल्ट",
+    "description": "Runtime interface message agent_profile.option_default"
+  },
+  "runtime_agent_profile_option_none": {
+    "message": "कोई नहीं",
+    "description": "Runtime interface message agent_profile.option_none"
+  },
+  "runtime_agent_profile_partly_saved": {
+    "message": "सहेजा गया, सिवाय: {items}। उन्हें फिर से आज़माएँ।",
+    "description": "Runtime interface message agent_profile.partly_saved"
+  },
+  "runtime_agent_profile_pick_model": {
+    "message": "मॉडल चुनें",
+    "description": "Runtime interface message agent_profile.pick_model"
+  },
+  "runtime_agent_profile_rename": {
+    "message": "प्रोफ़ाइल का नाम बदलें",
+    "description": "Runtime interface message agent_profile.rename"
+  },
+  "runtime_agent_profile_rename_invalid": {
+    "message": "अक्षरों, अंकों, बिंदुओं, डैश या अंडरस्कोर वाला नया नाम इस्तेमाल करें।",
+    "description": "Runtime interface message agent_profile.rename_invalid"
+  },
+  "runtime_agent_profile_renamed": {
+    "message": "प्रोफ़ाइल का नाम बदला गया",
+    "description": "Runtime interface message agent_profile.renamed"
+  },
+  "runtime_agent_profile_setting_hint_agent_max_turns": {
+    "message": "रन रुकने से पहले टूल कॉल के अधिकतम दौर।",
+    "description": "Runtime interface message agent_profile.setting_hint.agent.max_turns"
+  },
+  "runtime_agent_profile_setting_hint_code_execution_mode": {
+    "message": "कोड मौजूदा प्रोजेक्ट के भीतर कितनी सख़्ती से रहे।",
+    "description": "Runtime interface message agent_profile.setting_hint.code_execution.mode"
+  },
+  "runtime_agent_profile_setting_hint_compression_enabled": {
+    "message": "चैट लंबी होने पर पुराना कॉन्टेक्स्ट सारांशित करें।",
+    "description": "Runtime interface message agent_profile.setting_hint.compression.enabled"
+  },
+  "runtime_agent_profile_setting_hint_context_engine": {
+    "message": "जो लंबी चैट को मॉडल के कॉन्टेक्स्ट में रखता है।",
+    "description": "Runtime interface message agent_profile.setting_hint.context.engine"
+  },
+  "runtime_agent_profile_setting_hint_display_personality": {
+    "message": "नई चैट की डिफ़ॉल्ट शैली। आप किसी भी चैट में लहजा बदल सकते हैं।",
+    "description": "Runtime interface message agent_profile.setting_hint.display.personality"
+  },
+  "runtime_agent_profile_setting_hint_display_show_reasoning": {
+    "message": "मॉडल अपनी सोच साझा करे तो वह कैसे दिखे।",
+    "description": "Runtime interface message agent_profile.setting_hint.display.show_reasoning"
+  },
+  "runtime_agent_profile_setting_hint_memory_memory_enabled": {
+    "message": "ऐसी यादें सहेजें जो आगे की चैट में मदद करें।",
+    "description": "Runtime interface message agent_profile.setting_hint.memory.memory_enabled"
+  },
+  "runtime_agent_profile_setting_hint_memory_provider": {
+    "message": "यादें कहाँ सहेजी जाती हैं।",
+    "description": "Runtime interface message agent_profile.setting_hint.memory.provider"
+  },
+  "runtime_agent_profile_setting_hint_memory_user_profile_enabled": {
+    "message": "आपकी पसंद की एक छोटी प्रोफ़ाइल रखें।",
+    "description": "Runtime interface message agent_profile.setting_hint.memory.user_profile_enabled"
+  },
+  "runtime_agent_profile_setting_hint_stt_enabled": {
+    "message": "आपके वॉइस संदेशों को टेक्स्ट में बदलें।",
+    "description": "Runtime interface message agent_profile.setting_hint.stt.enabled"
+  },
+  "runtime_agent_profile_setting_hint_stt_provider": {
+    "message": "आप जो कहते हैं उसे लिखता है।",
+    "description": "Runtime interface message agent_profile.setting_hint.stt.provider"
+  },
+  "runtime_agent_profile_setting_hint_terminal_backend": {
+    "message": "टर्मिनल कमांड कहाँ चलते हैं।",
+    "description": "Runtime interface message agent_profile.setting_hint.terminal.backend"
+  },
+  "runtime_agent_profile_setting_hint_terminal_cwd": {
+    "message": "इस एजेंट के टूल और टर्मिनल काम का डिफ़ॉल्ट फ़ोल्डर।",
+    "description": "Runtime interface message agent_profile.setting_hint.terminal.cwd"
+  },
+  "runtime_agent_profile_setting_hint_tts_provider": {
+    "message": "जवाबों को आवाज़ में बदलता है।",
+    "description": "Runtime interface message agent_profile.setting_hint.tts.provider"
+  },
+  "runtime_agent_profile_setting_hint_voice_auto_tts": {
+    "message": "इस एजेंट के जवाब अपने-आप बोलें।",
+    "description": "Runtime interface message agent_profile.setting_hint.voice.auto_tts"
+  },
+  "runtime_agent_profile_setting_hint_voice_voice_chat_mode": {
+    "message": "इस एजेंट से बोलकर बातचीत कैसे जुड़ी है।",
+    "description": "Runtime interface message agent_profile.setting_hint.voice.voice_chat_mode"
+  },
+  "runtime_agent_profile_setting_agent_max_turns": {
+    "message": "अधिकतम एजेंट चरण",
+    "description": "Runtime interface message agent_profile.setting.agent.max_turns"
+  },
+  "runtime_agent_profile_setting_code_execution_mode": {
+    "message": "कोड निष्पादन मोड",
+    "description": "Runtime interface message agent_profile.setting.code_execution.mode"
+  },
+  "runtime_agent_profile_setting_compression_enabled": {
+    "message": "ऑटो-कंप्रेशन",
+    "description": "Runtime interface message agent_profile.setting.compression.enabled"
+  },
+  "runtime_agent_profile_setting_context_engine": {
+    "message": "कॉन्टेक्स्ट इंजन",
+    "description": "Runtime interface message agent_profile.setting.context.engine"
+  },
+  "runtime_agent_profile_setting_display_personality": {
+    "message": "व्यक्तित्व",
+    "description": "Runtime interface message agent_profile.setting.display.personality"
+  },
+  "runtime_agent_profile_setting_display_show_reasoning": {
+    "message": "तर्क दिखाएँ",
+    "description": "Runtime interface message agent_profile.setting.display.show_reasoning"
+  },
+  "runtime_agent_profile_setting_memory_memory_enabled": {
+    "message": "स्थायी मेमोरी",
+    "description": "Runtime interface message agent_profile.setting.memory.memory_enabled"
+  },
+  "runtime_agent_profile_setting_memory_provider": {
+    "message": "मेमोरी प्रदाता",
+    "description": "Runtime interface message agent_profile.setting.memory.provider"
+  },
+  "runtime_agent_profile_setting_memory_user_profile_enabled": {
+    "message": "उपयोगकर्ता प्रोफ़ाइल",
+    "description": "Runtime interface message agent_profile.setting.memory.user_profile_enabled"
+  },
+  "runtime_agent_profile_setting_stt_enabled": {
+    "message": "बोली से टेक्स्ट",
+    "description": "Runtime interface message agent_profile.setting.stt.enabled"
+  },
+  "runtime_agent_profile_setting_stt_provider": {
+    "message": "बोली से टेक्स्ट प्रदाता",
+    "description": "Runtime interface message agent_profile.setting.stt.provider"
+  },
+  "runtime_agent_profile_setting_terminal_backend": {
+    "message": "निष्पादन बैकएंड",
+    "description": "Runtime interface message agent_profile.setting.terminal.backend"
+  },
+  "runtime_agent_profile_setting_terminal_cwd": {
+    "message": "कार्य फ़ोल्डर",
+    "description": "Runtime interface message agent_profile.setting.terminal.cwd"
+  },
+  "runtime_agent_profile_setting_tts_provider": {
+    "message": "टेक्स्ट से बोली प्रदाता",
+    "description": "Runtime interface message agent_profile.setting.tts.provider"
+  },
+  "runtime_agent_profile_setting_voice_auto_tts": {
+    "message": "जवाब ज़ोर से पढ़ें",
+    "description": "Runtime interface message agent_profile.setting.voice.auto_tts"
+  },
+  "runtime_agent_profile_setting_voice_voice_chat_mode": {
+    "message": "आवाज़ बातचीत",
+    "description": "Runtime interface message agent_profile.setting.voice.voice_chat_mode"
+  },
+  "runtime_agent_profile_settings_loading": {
+    "message": "Hermes से इस एजेंट की सेटिंग पढ़ी जा रही हैं…",
+    "description": "Runtime interface message agent_profile.settings_loading"
+  },
+  "runtime_agent_profile_settings_unavailable": {
+    "message": "इस Hermes कनेक्शन ने इस एजेंट की सेटिंग साझा नहीं कीं।",
+    "description": "Runtime interface message agent_profile.settings_unavailable"
+  },
+  "runtime_agent_profile_soul_hint": {
+    "message": "मूल व्यक्तित्व और निर्देश जिनसे यह एजेंट हर चैट शुरू करता है।",
+    "description": "Runtime interface message agent_profile.soul_hint"
+  },
+  "runtime_agent_profile_tab_instructions": {
+    "message": "निर्देश",
+    "description": "Runtime interface message agent_profile.tab_instructions"
+  },
+  "runtime_agent_profile_tab_profile": {
+    "message": "प्रोफ़ाइल",
+    "description": "Runtime interface message agent_profile.tab_profile"
+  },
+  "runtime_agent_profile_working": {
+    "message": "काम हो रहा है…",
+    "description": "Runtime interface message agent_profile.working"
   },
   "runtime_agent_theme_applied": {
     "message": "Theme created, validated, and applied",
@@ -863,18 +1167,6 @@
     "message": "Active now",
     "description": "Runtime interface message bot_mode.active_now"
   },
-  "runtime_bot_mode_advanced": {
-    "message": "उन्नत",
-    "description": "Runtime interface message bot_mode.advanced"
-  },
-  "runtime_bot_mode_advanced_sections": {
-    "message": "उन्नत अनुभाग",
-    "description": "Runtime interface message bot_mode.advanced_sections"
-  },
-  "runtime_bot_mode_agents": {
-    "message": "एजेंट",
-    "description": "Runtime interface message bot_mode.agents"
-  },
   "runtime_bot_mode_animate_avatars": {
     "message": "अवतार एनिमेट करें",
     "description": "Runtime interface message bot_mode.animate_avatars"
@@ -886,10 +1178,6 @@
   "runtime_bot_mode_blobatar_title": {
     "message": "Official blobatar face",
     "description": "Runtime interface message bot_mode.blobatar_title"
-  },
-  "runtime_bot_mode_caps_gate_hint": {
-    "message": "पहले बॉट को नाम दें। क्षमताएँ बॉट के साथ सहेजी जाती हैं।",
-    "description": "Runtime interface message bot_mode.caps_gate_hint"
   },
   "runtime_bot_mode_chat_empty": {
     "message": "Say something to get started.",
@@ -903,21 +1191,9 @@
     "message": "प्रोफ़ाइल से क्लोन करें",
     "description": "Runtime interface message bot_mode.clone_from_profile"
   },
-  "runtime_bot_mode_clone_hint": {
-    "message": "क्लोन की गई प्रोफ़ाइल उपयोग करने के लिए दोनों को «विरासत में मिला» पर रखें। इस बॉट को पिन करने के लिए प्रदाता और मॉडल चुनें।",
-    "description": "Runtime interface message bot_mode.clone_hint"
-  },
-  "runtime_bot_mode_close": {
-    "message": "बॉट मोड बंद करें",
-    "description": "Runtime interface message bot_mode.close"
-  },
   "runtime_bot_mode_color_picker_label": {
     "message": "आकृति का रंग",
     "description": "Runtime interface message bot_mode.color_picker_label"
-  },
-  "runtime_bot_mode_connected_instance": {
-    "message": "वर्तमान में कनेक्टेड Hermes इंस्टेंस",
-    "description": "Runtime interface message bot_mode.connected_instance"
   },
   "runtime_bot_mode_create_empty": {
     "message": "खाली बनाएँ (बंडल किए गए कौशल छोड़ें)",
@@ -955,10 +1231,6 @@
     "message": "कॉम्पैक्ट",
     "description": "Runtime interface message bot_mode.density_compact"
   },
-  "runtime_bot_mode_dialog_label": {
-    "message": "बॉट मोड",
-    "description": "Runtime interface message bot_mode.dialog_label"
-  },
   "runtime_bot_mode_earlier_messages": {
     "message": "{name} के साथ पिछले संदेश ({count})",
     "description": "Runtime interface message bot_mode.earlier_messages"
@@ -974,10 +1246,6 @@
   "runtime_bot_mode_earlier_messages_note": {
     "message": "Hermes ने {name} के साथ आपकी पिछली चैट को “{title}” नाम से अलग रख दिया और यह चैट शुरू की, इसलिए {name} यहाँ ये संदेश नहीं देखता।",
     "description": "Runtime interface message bot_mode.earlier_messages_note"
-  },
-  "runtime_bot_mode_edit_profile": {
-    "message": "Edit Profile",
-    "description": "Runtime interface message bot_mode.edit_profile"
   },
   "runtime_bot_mode_enable_label": {
     "message": "बॉट मोड सक्षम करें",
@@ -1095,10 +1363,6 @@
     "message": "Installed skills",
     "description": "Runtime interface message bot_mode.installed_skills"
   },
-  "runtime_bot_mode_installed_skills_hint": {
-    "message": "Active skills configured on this agent profile.",
-    "description": "Runtime interface message bot_mode.installed_skills_hint"
-  },
   "runtime_bot_mode_leave_confirm": {
     "message": "सामान्य सत्रों पर वापस जाएँ",
     "description": "Runtime interface message bot_mode.leave_confirm"
@@ -1158,10 +1422,6 @@
   "runtime_bot_mode_off_hint_sidepanel": {
     "message": "डिफ़ॉल्ट रूप से बंद। वर्तमान में कनेक्टेड Hermes इंस्टेंस का उपयोग करता है।",
     "description": "Runtime interface message bot_mode.off_hint_sidepanel"
-  },
-  "runtime_bot_mode_open_chat": {
-    "message": "Bot Chat खोलें",
-    "description": "Runtime interface message bot_mode.open_chat"
   },
   "runtime_bot_mode_open_title": {
     "message": "बॉट मोड खोलें",
@@ -1303,17 +1563,9 @@
     "message": "No Hermes desktop dashboard connection. Open Hermes Desktop, then try again.",
     "description": "Runtime interface message bot_mode.sheet_create_offline"
   },
-  "runtime_bot_mode_sheet_create_title": {
-    "message": "New Agent",
-    "description": "Runtime interface message bot_mode.sheet_create_title"
-  },
   "runtime_bot_mode_sheet_edit_title": {
     "message": "Edit profile",
     "description": "Runtime interface message bot_mode.sheet_edit_title"
-  },
-  "runtime_bot_mode_sheet_label": {
-    "message": "Edit agent profile",
-    "description": "Runtime interface message bot_mode.sheet_label"
   },
   "runtime_bot_mode_sheet_meta_create": {
     "message": "Creates a verified Hermes agent profile",
@@ -1322,10 +1574,6 @@
   "runtime_bot_mode_sheet_meta_profile": {
     "message": "Profile {name}",
     "description": "Runtime interface message bot_mode.sheet_meta_profile"
-  },
-  "runtime_bot_mode_sheet_missing_profile": {
-    "message": "Select an agent in Bot Mode first, then edit its profile.",
-    "description": "Runtime interface message bot_mode.sheet_missing_profile"
   },
   "runtime_bot_mode_sheet_name_required": {
     "message": "Give the new agent a profile name.",
@@ -1395,10 +1643,6 @@
     "message": "बॉट",
     "description": "Runtime interface message bot_mode.tab_bot"
   },
-  "runtime_bot_mode_tab_general": {
-    "message": "General",
-    "description": "Runtime interface message bot_mode.tab_general"
-  },
   "runtime_bot_mode_tab_groups": {
     "message": "समूह चैट",
     "description": "Runtime interface message bot_mode.tab_groups"
@@ -1435,10 +1679,6 @@
     "message": "Open group chat threads",
     "description": "Runtime interface message bot_mode.threads_title"
   },
-  "runtime_bot_mode_title": {
-    "message": "बॉट मोड",
-    "description": "Runtime interface message bot_mode.title"
-  },
   "runtime_bot_mode_toolsets": {
     "message": "Toolsets",
     "description": "Runtime interface message bot_mode.toolsets"
@@ -1446,10 +1686,6 @@
   "runtime_bot_mode_toolsets_hint": {
     "message": "Enabled tool capabilities for this agent profile.",
     "description": "Runtime interface message bot_mode.toolsets_hint"
-  },
-  "runtime_bot_mode_view_toggle_label": {
-    "message": "सूची दृश्य",
-    "description": "Runtime interface message bot_mode.view_toggle_label"
   },
   "runtime_browser_control_active_tabs_help": {
     "message": "पृष्ठभूमि टैब का विकल्प। आपके द्वारा नामित टैब स्वीकृत करने के बाद, कार्य टैब आगे खुलते हैं और Hermes उन पर स्विच कर सकता है। पृष्ठभूमि कार्य टैब को पीछे रखने के लिए इसे बंद रखें।",

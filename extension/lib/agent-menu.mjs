@@ -1,5 +1,5 @@
 export const AGENT_PICK_STORAGE_KEY = 'hermesBrowserAgentPick';
-export const AGENT_OPEN_MODES = Object.freeze(['bot', 'regular']);
+export const AGENT_OPEN_MODES = Object.freeze(['bot', 'regular', 'edit']);
 const ROSTER_CACHE_MS = 60_000;
 export const ROSTER_ERROR_BACKOFF_MS = 15_000;
 export const ROSTER_LOADING_STALE_MS = 30_000;

@@ -13,6 +13,17 @@ import {
 } from './lib/panel-style.mjs';
 import { holdFocusInside } from './lib/dialog-focus.mjs';
 import { createWingFlap } from './lib/wing-dust.mjs';
+import {
+  AGENT_SETTING_FIELDS,
+  AGENT_SETTING_GROUPS,
+  agentSettingChanges,
+  agentSettingChoices,
+  applyProfileModel,
+  loadAgentSettings,
+  profileModelChange,
+  runProfileManage,
+  saveAgentSettings,
+} from './lib/agent-profile-editor.mjs';
 import { createModalLayer, createPopoverLayer, makeOutsideInert } from './lib/modal-layer.mjs';
 import {
   AGENT_PICK_STORAGE_KEY,
@@ -1318,24 +1329,13 @@ const els = {
   voiceActivityBars: $('#voiceActivityBars'),
   contextPageRefreshButton: $('#contextPageRefreshButton'),
   settingsButton: $('#settingsButton'),
-  botModeButton: $('#botModeButton'),
-  botModePanel: $('#botModePanel'),
-  botModeCloseButton: $('#botModeCloseButton'),
-  botModeSearch: $('#botModeSearch'),
   botModeLoadingOverlay: $('#botModeLoadingOverlay'),
   botModeLoadingAvatar: $('#botModeLoadingAvatar'),
   botModeLoadingAgentTitle: $('#botModeLoadingAgentTitle'),
   botModeLoadingAgentSubtitle: $('#botModeLoadingAgentSubtitle'),
-  botModeRoster: $('#botModeRoster'),
-  botModeGroupList: $('#botModeGroupList'),
   historyButton: $('#historyButton'),
   historySheet: $('#historySheet'),
   chatContextHeader: $('#chatContextHeader'),
-  botModeViewAgents: $('#botModeViewAgents'),
-  botModeViewGroups: $('#botModeViewGroups'),
-  botModeStatus: $('#botModeStatus'),
-  botModeRefreshButton: $('#botModeRefreshButton'),
-  botModeOpenButton: $('#botModeOpenButton'),
   activeProfileIndicator: $('#activeProfileIndicator'),
   groupThreadStrip: $('#groupThreadStrip'),
   groupThreadSelect: $('#groupThreadSelect'),
@@ -1373,10 +1373,6 @@ const els = {
   groupSettingsGenerateButton: $('#groupSettingsGenerateButton'),
   groupSettingsRemoveImageButton: $('#groupSettingsRemoveImageButton'),
   groupSettingsFileInput: $('#groupSettingsFileInput'),
-  botModeVerify: $('#botModeVerify'),
-  botModeEditButton: $('#botModeEditButton'),
-  botModeNewAgentButton: $('#botModeNewAgentButton'),
-  botModeNewGroupButton: $('#botModeNewGroupButton'),
   botChatIntro: $('#botChatIntro'),
   botChatIntroAvatar: $('#botChatIntroAvatar'),
   botChatIntroTitle: $('#botChatIntroTitle'),
@@ -1405,6 +1401,8 @@ const els = {
   botModeSheetTitleInput: $('#botModeSheetTitleInput'),
   botModeSheetDescriptionInput: $('#botModeSheetDescriptionInput'),
   botModeSheetSaveButton: $('#botModeSheetSaveButton'),
+  botModeSheetCancelButton: $('#botModeSheetCancelButton'),
+  botModeSheetHeadFace: $('#botModeSheetHeadFace'),
   botModeSheetWarning: $('#botModeSheetWarning'),
   botModeEnabledInput: $('#botModeEnabledInput'),
   botModeDisplayDensity: $('#botModeDisplayDensity'),
@@ -1504,8 +1502,10 @@ const els = {
   agentMenuButton: $('#agentMenuButton'),
   agentMenuAvatar: $('#agentMenuAvatar'),
   agentPresenceDot: $('#agentPresenceDot'),
-  agentMenuNewBotButton: $('#agentMenuNewBotButton'),
-  agentMenuEditButton: $('#agentMenuEditButton'),
+  agentMenuNewAgentButton: $('#agentMenuNewAgentButton'),
+  agentMenuConnectionsButton: $('#agentMenuConnectionsButton'),
+  agentMenuRefreshButton: $('#agentMenuRefreshButton'),
+  agentMenuFoot: $('#agentMenuFoot'),
   agentMenu: $('#agentMenu'),
   agentMenuSearch: $('#agentMenuSearch'),
   agentMenuList: $('#agentMenuList'),
@@ -1865,7 +1865,6 @@ let rosterRetryCount = 0;
 // Synced rows (dashboard / gateway) remain in memory for the current Bot Mode
 // lifecycle. Browser never persists or fabricates group-room state.
 let botModeGroupChats = [];
-let botModeView = 'agents';
 // Honest-state line for the deck: when the verified roster is empty this says
 // exactly why the last roster load came back empty (per the Bot Mode product
 // constraint that disabled/failed sources state their reason).
@@ -14018,7 +14017,7 @@ function ensurePetSheets() {
       found += 1;
       await writePetAvatar(profileName, entry).catch(() => undefined);
     }
-    if (found) renderBotModeRoster(els.botModeSearch?.value || '');
+    if (found) renderRosterSurfaces();
   })().catch(() => undefined);
   return petSheetLookup;
 }
@@ -14270,239 +14269,14 @@ function renderRoomMemberAvatar(container, { name = '', title = '' } = {}) {
   }
 }
 
-function renderBotModeRoster(query = '') {
-  if (!els.botModeRoster || !els.botModeButton) return;
-  const enabled = settings.botModeEnabled === true;
-  els.botModeButton.hidden = !enabled;
-  // Roster density setting (Settings → Agents & Bot Mode): compact rows drop
-  // the preview line and shrink the row box; comfortable is the default.
-  els.botModeRoster.classList.toggle('bot-mode-roster--compact', settings.botModeDisplayDensity === 'compact');
+function renderRosterSurfaces() {
   if (els.botModeSettingsStatus) {
-    els.botModeSettingsStatus.textContent = enabled
+    els.botModeSettingsStatus.textContent = settings.botModeEnabled === true
       ? 'Bot Mode is on. Agent availability is shown under Active profile.'
       : 'Bot Mode is off.';
   }
-  if (!enabled) {
-    els.botModePanel.hidden = true;
-    els.botModeButton.setAttribute('aria-expanded', 'false');
-    els.botModeRoster.replaceChildren();
-    return;
-  }
-  const needle = String(query || '').trim().toLowerCase();
-  // Agents only: group chats (e.g. the launch room) render in the dedicated
-  // Group Chats view and never appear in the agent roster.
-  const rows = botModeRoster.filter((row) => row.type !== 'group'
-    && `${botProfileDisplayName(row)} ${row.profileName} ${row.title} ${row.description}`.toLowerCase().includes(needle));
-  els.botModeRoster.replaceChildren();
-  for (const row of rows) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'bot-mode-row';
-    button.dataset.profile = row.profileName;
-    button.setAttribute('role', 'option');
-    button.setAttribute('aria-selected', String(row.profileName === (settings.botModeSelectedProfile || settings.activeProfile)));
-
-    const avatar = document.createElement('span');
-    avatar.className = `bot-mode-avatar${row.activity.activeNow ? ' working' : ''}`;
-    appendBotModeAvatar(avatar, botProfileDisplayName(row), row.profileName, row.avatar);
-    button.append(avatar);
-    if (row.hasAvatar && !remoteAvatarImageOf(row.avatar)) {
-      void hydrateBotModeRemoteAvatar(row, avatar);
-    }
-
-    const copy = document.createElement('span');
-    copy.className = 'bot-mode-row-copy';
-    // Desktop-parity row header: Bot name + relative last-activity stamp.
-    const nameRow = document.createElement('span');
-    nameRow.className = 'bot-mode-row-name-row';
-    const name = document.createElement('strong');
-    name.textContent = botProfileDisplayName(row);
-    if (row.activity.activeNow) {
-      const unread = document.createElement('i');
-      unread.className = 'unread';
-      name.append(unread);
-    }
-    nameRow.append(name);
-    const stamp = document.createElement('span');
-    stamp.className = 'bot-mode-row-stamp';
-    stamp.textContent = row.activity.lastActiveText || '';
-    if (stamp.textContent) nameRow.append(stamp);
-    const meta = document.createElement('span');
-        meta.className = 'bot-mode-row-meta';
-        meta.hidden = true;
-    const preview = document.createElement('span');
-    preview.className = 'bot-mode-row-preview';
-    // Last thing the Bot said (or was asked) — desktop roster preview parity.
-    preview.textContent = row.preview || row.canonical.preview || 'Ready for operations.';
-    copy.append(nameRow, meta, preview);
-
-    // Online/offline presence: filled green dot = active in the last 90s,
-    // hollow dot = idle. Replaces the READY/WORKING text pill (desktop parity).
-    const state = document.createElement('span');
-    state.className = `bot-mode-row-state${row.activity.activeNow ? ' active' : ''}`;
-    const presence = document.createElement('i');
-    presence.className = 'presence-dot';
-    presence.setAttribute('aria-hidden', 'true');
-    presence.title = row.activity.activeNow ? 'Online' : 'Offline';
-    state.append(presence);
-    button.append(copy, state);
-    button.addEventListener('click', () => { void openBotProfile(row); });
-    els.botModeRoster.append(button);
-  }
-  if (!rows.length) {
-    const empty = document.createElement('p');
-    empty.className = 'bot-mode-empty';
-    empty.textContent = botModeRoster.length ? 'No agents match this search.' : 'No verified Hermes profiles are available.';
-    els.botModeRoster.append(empty);
-  }
-  // A names-only roster lists real bots but says what it cannot show, with a way
-  // to fix it; an empty roster keeps explaining why it is empty.
-  const namesOnlyRoster = rosterHasNamesOnlyRows(botModeRoster);
-  if (botModeRosterNote && (!botModeRoster.length || namesOnlyRoster)) {
-    const note = document.createElement('p');
-    note.className = 'bot-mode-empty bot-mode-empty-note';
-    note.textContent = botModeRosterNote;
-    els.botModeRoster.append(note);
-    if (namesOnlyRoster) {
-      const action = document.createElement('button');
-      action.type = 'button';
-      action.className = 'secondary tiny bot-mode-roster-note-action';
-      action.textContent = t('bot_mode.roster_names_only_action');
-      action.addEventListener('click', () => { openSettingsDialog({ pane: 'connections' }); });
-      els.botModeRoster.append(action);
-    }
-  }
-  if (els.botModeStatus) els.botModeStatus.textContent = `${botModeRoster.length} agent${botModeRoster.length === 1 ? '' : 's'} · current connected Hermes instance`;
-  syncBotModeFooterState();
+  if (els.agentMenu && !els.agentMenu.hidden) renderAgentMenu();
   renderHistorySheetIfOpen();
-}
-
-// Bot Mode → Group Chats: dedicated roster for synced group projections.
-// Separate from the agent roster by design; Browser has no group authority.
-function renderBotModeGroupChats(query = '') {
-  const host = els.botModeGroupList;
-  if (!host) return;
-  host.classList.toggle('bot-mode-roster--compact', settings.botModeDisplayDensity === 'compact');
-  const needle = String(query || '').trim().toLowerCase();
-  const rows = botModeGroupChats.filter((row) => `${row.displayName} ${row.id} ${row.title} ${row.members.join(' ')}`.toLowerCase().includes(needle));
-  host.replaceChildren();
-  for (const row of rows) {
-    const syntheticFallback = row.sourceId === 'canonical';
-    const button = document.createElement('div');
-    button.className = `bot-mode-row group-row${syntheticFallback ? ' is-sync-pending' : ''}`;
-    button.dataset.group = row.id;
-    button.setAttribute('role', 'option');
-    button.setAttribute('aria-selected', 'false');
-    button.setAttribute('aria-disabled', String(syntheticFallback));
-    button.title = syntheticFallback
-      ? 'Waiting for the connected Hermes instance to sync this group room.'
-      : `${row.displayName} · ${row.members.length} member${row.members.length === 1 ? '' : 's'}`;
-
-    if (row.image) {
-      const avatarWrap = document.createElement('span');
-      avatarWrap.className = 'bot-mode-avatar';
-      const img = document.createElement('img');
-      img.src = row.image;
-      img.alt = '';
-      img.className = 'bot-mode-avatar-pet';
-      avatarWrap.append(img);
-      button.append(avatarWrap);
-    } else {
-      const faceStack = document.createElement('span');
-      faceStack.className = 'face-stack';
-      const members = row.members.length ? row.members : ['default'];
-            members.slice(0, 3).forEach((memberName, idx) => {
-              const span = document.createElement('span');
-              span.style.setProperty('--i', idx);
-              const rosterRow = botModeRoster.find((entry) => entry.profileName === memberName);
-              appendBotModeAvatar(span, memberName, memberName, rosterRow?.avatar || null);
-              if (rosterRow?.hasAvatar && !remoteAvatarImageOf(rosterRow.avatar)) {
-                void hydrateBotModeRemoteAvatar(rosterRow, span);
-              }
-              faceStack.append(span);
-            });
-            button.append(faceStack);
-    }
-
-    const copy = document.createElement('span');
-    copy.className = 'bot-mode-row-copy';
-    const name = document.createElement('strong');
-    name.textContent = row.displayName;
-    const meta = document.createElement('span');
-    meta.className = 'bot-mode-row-meta';
-    meta.textContent = row.title || `${row.members.length} member${row.members.length === 1 ? '' : 's'} · synced projection`;
-    const preview = document.createElement('span');
-    preview.className = 'bot-mode-row-preview';
-    const unsynced = row.syncState === 'local-only' || row.syncState === 'sync-failed';
-    preview.textContent = row.canonical?.preview || (unsynced ? 'Only on this device until it syncs.' : 'Synced group projection.');
-    copy.append(name, meta, preview);
-
-    const actions = document.createElement('span');
-    actions.className = 'group-row-actions';
-
-    const topRow = document.createElement('span');
-    topRow.className = 'group-row-top';
-    const roomStamp = document.createElement('span');
-    roomStamp.className = 'group-row-stamp';
-    roomStamp.textContent = relativeTimeFromTs(row.activity?.lastActive || row.canonical?.lastActive);
-    if (roomStamp.textContent) topRow.append(roomStamp);
-
-    const bottomRow = document.createElement('span');
-    bottomRow.className = 'group-row-bottom';
-    const pill = document.createElement('span');
-    pill.className = 'room-pill';
-    pill.textContent = syntheticFallback
-      ? 'Awaiting sync'
-      : row.syncState === 'local-only'
-        ? 'Not synced'
-        : row.syncState === 'sync-failed' ? 'Sync failed' : 'Synced room';
-    if (unsynced) pill.title = row.syncError || 'This room has not been saved to the connected Hermes instance yet.';
-
-    const settingsBtn = document.createElement('button');
-    settingsBtn.type = 'button';
-    settingsBtn.disabled = syntheticFallback;
-    settingsBtn.className = 'group-settings-btn';
-    settingsBtn.title = `Group settings for ${row.displayName}`;
-    settingsBtn.setAttribute('aria-label', `Group settings for ${row.displayName}`);
-    settingsBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="settings-cog"><path d="M4 20h3v-2h4v4h2v-4h4v2h-2v4H9v-4H7v2H2v-5h2v3Zm18 2h-5v-2h3v-3h2v5ZM6 11H2v2h4v4H4v-2H0V9h4V7h2v4Zm14-2h4v6h-4v2h-2v-4h4v-2h-4V7h2v2Zm-6 7h-4v-2h4v2Zm-4-2H8v-4h2v4Zm6 0h-2v-4h2v4Zm-2-4h-4V8h4v2ZM7 4H4v3H2V2h5v2Zm8 0h2V2h5v5h-2V4h-3v2h-4V2h-2v4H7V4h2V0h6v4Z"/></svg>';
-    settingsBtn.addEventListener('click', (ev) => {
-      ev.stopPropagation();
-      openGroupSettingsModal(row);
-    });
-
-    bottomRow.append(pill, settingsBtn);
-    actions.append(topRow, bottomRow);
-
-    button.append(copy, actions);
-    if (!syntheticFallback) button.addEventListener('click', () => { void openBotGroupChat(row); });
-    host.append(button);
-  }
-  if (!rows.length) {
-    const empty = document.createElement('p');
-    empty.className = 'bot-mode-empty';
-    empty.textContent = botModeGroupChats.length ? 'No group chats match this search.' : 'No group chats synced yet.';
-    host.append(empty);
-  }
-  renderHistorySheetIfOpen();
-}
-
-// View switch for the deck: 'agents' shows the verified agent roster, 'groups'
-// shows the released read-only Group Chats projection.
-function setBotModeView(view = 'agents') {
-  botModeView = view === 'groups' ? 'groups' : 'agents';
-  const groupsActive = botModeView === 'groups';
-  els.botModeViewAgents?.setAttribute('aria-pressed', String(!groupsActive));
-  els.botModeViewGroups?.setAttribute('aria-pressed', String(groupsActive));
-  if (els.botModeRoster) els.botModeRoster.hidden = groupsActive;
-  if (els.botModeGroupList) els.botModeGroupList.hidden = !groupsActive;
-  if (els.botModeSearch) {
-    els.botModeSearch.placeholder = groupsActive
-      ? translateUiText('Search group chats')
-      : translateUiText('Search agents');
-  }
-  if (groupsActive) renderBotModeGroupChats(els.botModeSearch?.value);
-  else renderBotModeRoster(els.botModeSearch?.value);
-  syncBotModeFooterState();
 }
 
 let historySheet = null;
@@ -15583,8 +15357,6 @@ function reattachBackgroundGroupTurn(row) {
   sending = true;
   updateComposerBusyState();
   document.body.classList.add('bot-mode-engaged');
-  if (els.botModePanel) els.botModePanel.hidden = true;
-  els.botModeButton?.setAttribute?.('aria-expanded', 'false');
   renderGroupThreadStrip();
   renderMessagesFromStorage();
   updateSessionLabel();
@@ -15647,7 +15419,7 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
     // A room Hermes runs itself is its own record; only a client-driven room syncs its projection.
     if (!groupRuntime.hosted && (groupProjection.syncState === 'local-only' || groupProjection.syncState === 'sync-failed')) {
       await syncLocalGroupRoom(groupProjection);
-      renderBotModeGroupChats(els.botModeSearch?.value);
+      renderRosterSurfaces();
     }
     const isStartingNewThread = Boolean(activeGroupPendingNewThread);
     let targetThreadId = '';
@@ -15725,7 +15497,7 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
       const live = activeGroupProjection || groupProjection;
       if (live.syncState !== 'local-only') live.syncState = 'sync-failed';
       live.syncError = syncFailures.at(-1)?.error || '';
-      renderBotModeGroupChats(els.botModeSearch?.value);
+      renderRosterSurfaces();
     }
     if (result.failures.length) {
       setStatus('warn', 'Group message partially delivered', `${result.failures.length} member${result.failures.length === 1 ? '' : 's'} did not complete a reply.${contextNote ? ` ${contextNote}` : ''}`, { translateDetail: false });
@@ -16006,7 +15778,7 @@ async function saveGroupSettings() {
     if (els.composerLabel) els.composerLabel.textContent = `GROUP CHAT · ${newName.toUpperCase()}`;
   }
 
-  renderBotModeGroupChats(els.botModeSearch?.value);
+  renderRosterSurfaces();
   closeGroupSettingsModal();
 
   try {
@@ -16120,9 +15892,8 @@ async function createNewGroupChat() {
   if (els.newGroupCreateButton) els.newGroupCreateButton.disabled = true;
   await syncLocalGroupRoom(row);
   botModeGroupChats = mergeGroupChatLists([row], botModeGroupChats);
-  renderBotModeGroupChats(els.botModeSearch?.value);
+  renderRosterSurfaces();
   closeNewGroupModal();
-  els.botModePanel.hidden = true;
   await openBotGroupChat(row);
   if (row.syncState !== 'synced') {
     setStatus('warn', 'Group room not synced', `Bots can still reply, but this room is only on this device until it syncs. ${row.syncError || ''}`.trim(), { translateDetail: false });
@@ -16322,8 +16093,6 @@ async function openBotGroupChat(row) {
   // Opening a room from inside a bot chat must fully hand off: the bot's own
   // send path is disconnected so the room composer owns the transcript.
   document.body.classList.add('bot-mode-engaged');
-  els.botModePanel.hidden = true;
-  els.botModeButton.setAttribute('aria-expanded', 'false');
   renderGroupThreadStrip();
   renderMessagesFromStorage();
   updateSessionLabel();
@@ -16561,7 +16330,7 @@ async function loadProfilesFromGatewayRoutes({ quiet = false, generation = 0, ga
         adoptSyncedGroupChats(split.groupChats, { allowCanonicalFallback: false });
         await writeLastKnownRoster({ agents: split.agents, groupChats: botModeGroupChats, sourceId: gatewayUrl });
         renderProfiles();
-        renderBotModeRoster(els.botModeSearch?.value);
+        renderRosterSurfaces();
         renderActiveProfileIndicator();
         const count = split.agents.length;
         if (!quiet) setStatus('ok', 'Hermes profiles synced', `${count} profile${count === 1 ? '' : 's'} available`);
@@ -16605,7 +16374,7 @@ async function loadProfilesFromGatewayRoutes({ quiet = false, generation = 0, ga
     botModeRosterNote = t(namesOnly.noteKey);
     rosterRetryCount = 0;
     renderProfiles();
-    renderBotModeRoster(els.botModeSearch?.value);
+    renderRosterSurfaces();
     renderActiveProfileIndicator();
     if (!quiet) setStatus('warn', 'Hermes profiles listed by name', botModeRosterNote, { translateDetail: false });
     return { status: namesOnly.state, detail: namesOnly.detail };
@@ -16770,11 +16539,6 @@ async function loadProfiles({ quiet = false, allowDashboardTrust = !quiet } = {}
       messages = [];
       document.body.classList.remove('bot-mode-engaged');
       if (els.botChatIntro) els.botChatIntro.hidden = true;
-      if (settings.botModeEnabled === true) {
-        setBotModeView('agents');
-        if (els.botModePanel) els.botModePanel.hidden = false;
-        els.botModeButton?.setAttribute('aria-expanded', 'true');
-      }
       renderGroupThreadStrip();
       renderMessagesFromStorage();
       updateSessionLabel();
@@ -16790,7 +16554,7 @@ async function loadProfiles({ quiet = false, allowDashboardTrust = !quiet } = {}
       if (served) return served;
     }
     renderProfiles();
-    renderBotModeRoster(els.botModeSearch?.value);
+    renderRosterSurfaces();
     renderActiveProfileIndicator();
     if (!quiet || clearedActiveGroup) setStatus('warn', 'Profile roster unavailable', botModeRosterNote, { translateDetail: false });
     return { status: 'degraded', detail: botModeRosterNote };
@@ -16832,8 +16596,7 @@ async function loadProfiles({ quiet = false, allowDashboardTrust = !quiet } = {}
       return { status: 'skipped', detail: 'Profile sync was superseded.' };
     }
     renderProfiles();
-    renderBotModeRoster(els.botModeSearch?.value);
-    renderBotModeGroupChats(els.botModeSearch?.value);
+    renderRosterSurfaces();
     renderActiveProfileIndicator();
     void loadSessions({ quiet: true });
     const count = botModeRoster.length;
@@ -16857,8 +16620,7 @@ async function loadProfiles({ quiet = false, allowDashboardTrust = !quiet } = {}
     // versions persisted status-only rows without authority or connection scope.
     botModeRosterNote = 'Desktop profile sync unavailable. Existing bot details are preserved. Open the connected Dashboard and refresh profiles to reconnect.';
     renderProfiles();
-    renderBotModeRoster(els.botModeSearch?.value);
-    renderBotModeGroupChats(els.botModeSearch?.value);
+    renderRosterSurfaces();
     renderActiveProfileIndicator();
     if (!quiet) setStatus('warn', 'Desktop profile sync unavailable', botModeRosterNote, { translateDetail: false });
     scheduleRosterRetry({ force: true });
@@ -17054,7 +16816,7 @@ function adoptSyncedGroupChats(syncedRows = [], { authoritative = false, allowCa
   if (!botModeGroupChats.length && allowCanonicalFallback) {
     botModeGroupChats = [...CANONICAL_FALLBACK_GROUP_CHATS];
   }
-  renderBotModeGroupChats(els.botModeSearch?.value);
+  renderRosterSurfaces();
 }
 
 async function applySelectedProfile(profileName = '', { quiet = false, viaBotMode = false } = {}) {
@@ -17096,8 +16858,7 @@ async function applySelectedProfile(profileName = '', { quiet = false, viaBotMod
   await setPackedBrowserSettings(settings);
   renderProfiles();
   renderActiveProfileIndicator();
-  renderBotModeRoster(els.botModeSearch?.value);
-  syncBotModeFooterState();
+  renderRosterSurfaces();
   if (!profileName) return true;
   if (!quiet && !viaBotMode && previousProfile && !sameProfile) {
     setStatus(
@@ -17449,8 +17210,6 @@ async function openBotProfile(row) {
     return false;
   } finally {
     if (els.botModeLoadingOverlay) els.botModeLoadingOverlay.hidden = true;
-    if (els.botModePanel) els.botModePanel.hidden = true;
-    els.botModeButton?.setAttribute?.('aria-expanded', 'false');
     document.body.classList.add('bot-mode-engaged');
     botHistoryVisibleCount = BOT_HISTORY_PAGE_SIZE;
     renderGroupThreadStrip();
@@ -17544,8 +17303,6 @@ async function leaveBotModeForRegularSession() {
     messages = [];
     els.messages.replaceChildren();
     document.body.classList.remove('bot-mode-engaged');
-    if (els.botModePanel) els.botModePanel.hidden = true;
-    els.botModeButton?.setAttribute('aria-expanded', 'false');
     if (els.botChatIntro) els.botChatIntro.hidden = true;
     renderGroupThreadStrip();
 
@@ -17789,56 +17546,6 @@ function renderActiveProfileIndicator() {
 }
 
 // Footer "Open Bot Mode" opens the selected (or first verified) agent's canonical chat.
-async function openBotModeSelection() {
-  if (!els.botModeOpenButton || els.botModeOpenButton.disabled) return false;
-  const selectedProfile = settings.botModeSelectedProfile || settings.activeProfile || '';
-  const row = botModeRoster.find((entry) => entry.profileName === selectedProfile)
-    || botModeRoster.find((entry) => entry.canonical.status === 'ready')
-    || botModeRoster[0];
-  if (!row) {
-    setStatus('warn', 'No verified agents', 'Refresh the roster or connect to a Hermes instance that exposes Bot Mode.');
-    return false;
-  }
-  return openBotProfile(row);
-}
-
-function syncBotModeFooterState() {
-  if (!els.botModeOpenButton) return;
-  const groupsActive = botModeView === 'groups';
-  const selectedProfile = settings.botModeSelectedProfile || settings.activeProfile || '';
-  const hasVerified = botModeRoster.some((entry) => entry.canonical.status === 'ready');
-  const hasSelection = botModeRoster.some((entry) => entry.profileName === selectedProfile);
-  // In the Group Chats view, agent actions do not apply: rooms own their own
-  // bounded runtime and composer. "Open Bot Chat" is meaningless there — hide
-  // it and let "+ Start A New Group Chat" be the footer's primary action.
-  els.botModeOpenButton.disabled = groupsActive || !(hasVerified || hasSelection);
-  els.botModeOpenButton.hidden = groupsActive;
-  if (els.botModeEditButton) {
-    // Edit Profile targets the selected (or active) agent; it needs a roster row.
-    els.botModeEditButton.disabled = groupsActive || !botModeRoster.some((entry) => entry.profileName === selectedProfile);
-    els.botModeEditButton.hidden = groupsActive;
-  }
-  if (els.botModeNewAgentButton) els.botModeNewAgentButton.hidden = groupsActive;
-  if (els.botModeNewGroupButton) {
-    els.botModeNewGroupButton.hidden = !groupsActive;
-    els.botModeNewGroupButton.disabled = false;
-    // Primary emphasis in the Groups view (matches .bot-mode-action.primary,
-    // full-width like the Open Bot Chat button in the Bots view).
-    els.botModeNewGroupButton.classList.toggle('primary', groupsActive);
-  }
-  if (els.botModeVerify) {
-    if (groupsActive) {
-      els.botModeVerify.textContent = `${botModeGroupChats.length} group chat${botModeGroupChats.length === 1 ? '' : 's'} · synced from the connected Hermes instance`;
-    } else {
-      const readyCount = botModeRoster.filter((entry) => entry.canonical.status === 'ready').length;
-      els.botModeVerify.textContent = readyCount
-        ? `${readyCount} canonical Bot Chat${readyCount === 1 ? '' : 's'} verified · current connected Hermes instance`
-        : 'Current connected Hermes instance';
-    }
-  }
-  void syncPetPickerState();
-}
-
 // ── Bot Mode profile sheet (mockup: full-height Edit profile / New Agent sheet) ──
 // One sheet, two modes: 'edit' mutates the selected agent through the
 // authenticated profile contract; 'create' uses profiles.create. Server state
@@ -17864,62 +17571,88 @@ let botSheetClassicColor = null; // null = Match the name (desktop ColorSwatches
 // Same 12 swatches as the desktop picker (PROFILE_SWATCHES: hsl(index*30 68% 58%)).
 const CLASSIC_AVATAR_SWATCHES = Array.from({ length: 12 }, (_, index) => `hsl(${index * 30} 68% 58%)`);
 
-function fillBotCreateModelSelects() {
+let botSheetModelProviders = [];
+let botSheetModelOriginal = { provider: '', model: '' };
+let botSheetModelConfirm = false;
+const botSheetDirty = new Set();
+let botSheetSettings = { state: 'idle', config: {}, values: {}, draft: {} };
+let botSheetModal = null;
+let botSheetReturnFocus = null;
+let botSheetDeleteArmedUntil = 0;
+let botSheetProfilePath = '';
+
+function profileModelProvidersFromOptions(payload = {}) {
+  return (Array.isArray(payload?.providers) ? payload.providers : [])
+    .map((entry) => ({
+      slug: String(entry?.slug || '').trim(),
+      name: String(entry?.name || entry?.slug || '').trim(),
+      models: (Array.isArray(entry?.models) ? entry.models : []).map((model) => String(model || '').trim()).filter(Boolean),
+    }))
+    .filter((entry) => entry.slug && entry.models.length);
+}
+
+function profileModelProvidersFromCatalog() {
+  const byProvider = new Map();
+  for (const model of availableModels || []) {
+    const slug = String(model.provider || model.owner || '').trim();
+    if (!slug) continue;
+    const id = String(model.rawModelId || model.model || model.id || '').trim();
+    if (!id) continue;
+    if (!byProvider.has(slug)) byProvider.set(slug, { slug, name: slug, models: [] });
+    byProvider.get(slug).models.push(id);
+  }
+  return [...byProvider.values()];
+}
+
+function fillBotCreateModelSelects({ provider = '', model = '' } = {}) {
   const providerSelect = document.getElementById('botModeSheetProvider');
   const modelSelect = document.getElementById('botModeSheetModel');
   if (!providerSelect || !modelSelect) return;
-  const providers = [...new Set((availableModels || []).map((model) => String(model.provider || model.owner || '').trim()).filter(Boolean))];
-  providerSelect.replaceChildren();
-  const inherited = document.createElement('option');
-  inherited.value = '';
-  inherited.textContent = 'Inherited';
-  providerSelect.append(inherited);
-  for (const provider of providers) {
-    const option = document.createElement('option');
-    option.value = provider;
-    option.textContent = provider;
-    providerSelect.append(option);
-  }
-  const paintModels = () => {
-    const provider = providerSelect.value;
-    modelSelect.replaceChildren();
-    const blank = document.createElement('option');
-    blank.value = '';
-    blank.textContent = provider ? 'Select a model' : 'Inherited';
-    modelSelect.append(blank);
-    for (const model of availableModels || []) {
-      const modelProvider = String(model.provider || model.owner || '').trim();
-      if (provider && modelProvider !== provider) continue;
-      const option = document.createElement('option');
-      option.value = model.rawModelId || model.model || model.id;
-      option.textContent = model.name || model.id;
-      modelSelect.append(option);
-    }
+  const providers = botSheetModelProviders.length ? botSheetModelProviders : profileModelProvidersFromCatalog();
+  const option = (value, label) => {
+    const node = document.createElement('option');
+    node.value = value;
+    node.textContent = label;
+    return node;
+  };
+  providerSelect.replaceChildren(option('', t('agent_profile.inherited')));
+  for (const entry of providers) providerSelect.append(option(entry.slug, entry.name || entry.slug));
+  if (provider && !providers.some((entry) => entry.slug === provider)) providerSelect.append(option(provider, provider));
+  providerSelect.value = provider;
+  const paintModels = (selected = '') => {
+    const current = providerSelect.value;
+    modelSelect.replaceChildren(option('', current ? t('agent_profile.pick_model') : t('agent_profile.inherited')));
+    const entry = providers.find((item) => item.slug === current);
+    for (const id of entry?.models || []) modelSelect.append(option(id, id));
+    if (selected && ![...modelSelect.options].some((node) => node.value === selected)) modelSelect.append(option(selected, selected));
+    modelSelect.value = selected;
     mountBrandedSelect(modelSelect);
   };
-  providerSelect.onchange = paintModels;
-  paintModels();
+  providerSelect.onchange = () => {
+    paintModels('');
+    markBotSheetDirty('model');
+  };
+  modelSelect.onchange = () => markBotSheetDirty('model');
+  paintModels(model);
   mountBrandedSelect(providerSelect);
 }
 
-function switchBotAdvancedPane(tab = 'general') {
-  const named = botSheetMode === 'edit' || Boolean(String(document.getElementById('botModeSheetNameInput')?.value || '').trim());
-  for (const button of document.querySelectorAll('[data-advanced-tab]')) {
-    const on = button.dataset.advancedTab === tab;
-    button.classList.toggle('on', on);
-    button.setAttribute('aria-pressed', String(on));
+async function loadBotSheetModelOptions(profileName = '') {
+  try {
+    const connection = await ensureActiveDashboardWsConnection();
+    const payload = await connection.client.request(WS_METHODS.modelOptions, profileName ? { profile: profileName } : {});
+    botSheetModelProviders = profileModelProvidersFromOptions(payload);
+  } catch {
+    botSheetModelProviders = [];
   }
-  for (const pane of document.querySelectorAll('[data-advanced-pane]')) {
-    pane.hidden = pane.dataset.advancedPane !== tab;
-  }
-  const gate = document.getElementById('botModeCapsGate');
-  const lists = document.getElementById('botModeCapsLists');
-  if (gate) gate.hidden = named || tab !== 'capabilities';
-  if (lists) lists.hidden = tab === 'capabilities' && !named;
-  if (tab === 'capabilities' && named) {
-    renderBotModeSheetTools();
-    renderBotModeSheetMcp();
-  }
+  if (els.botModeSheet?.hidden || botSheetProfileName !== profileName) return;
+  if (botSheetDirty.has('model')) return;
+  fillBotCreateModelSelects(botSheetMode === 'edit' ? botSheetModelOriginal : {});
+}
+
+function markBotSheetDirty(section) {
+  botSheetDirty.add(section);
+  if (section === 'model') botSheetModelConfirm = false;
 }
 
 function botSheetRosterRow(profileName = botSheetProfileName) {
@@ -18120,6 +17853,12 @@ function botSheetBaseName() {
 }
 
 function renderBotModeSheetAvatarPreview() {
+  paintBotSheetAvatarPreview();
+  const head = els.botModeSheetHeadFace;
+  if (head && els.botModeSheetAvatarPreview) head.replaceChildren(...[...els.botModeSheetAvatarPreview.childNodes].map((node) => node.cloneNode(true)));
+}
+
+function paintBotSheetAvatarPreview() {
   const host = els.botModeSheetAvatarPreview;
   if (!host) return;
   const choice = botSheetAvatarChoice;
@@ -18261,6 +18000,7 @@ function renderBotModeSheetSkills() {
     cb.addEventListener('change', () => {
       if (cb.checked) botSheetSkillsDisabled.delete(name);
       else botSheetSkillsDisabled.add(name);
+      markBotSheetDirty('skills');
       refreshBotModeSheetDirtyState();
     });
     const txt = document.createElement('span');
@@ -18313,6 +18053,7 @@ function renderBotModeSheetTools() {
     cb.addEventListener('change', () => {
       if (cb.checked) botSheetEnabledToolsets.add(name);
       else botSheetEnabledToolsets.delete(name);
+      markBotSheetDirty('toolsets');
       refreshBotModeSheetDirtyState();
     });
     const text = document.createElement('span');
@@ -18365,6 +18106,7 @@ function renderBotModeSheetMcp() {
     cb.addEventListener('change', () => {
       if (cb.checked) botSheetEnabledMcpServers.add(name);
       else botSheetEnabledMcpServers.delete(name);
+      markBotSheetDirty('mcp');
       refreshBotModeSheetDirtyState();
     });
     const text = document.createElement('span');
@@ -18377,56 +18119,188 @@ function renderBotModeSheetMcp() {
 
 function switchBotModeSheetTab(tab = 'avatar') {
   for (const button of els.botModeSheetTabs?.querySelectorAll('[data-sheet-tab]') || []) {
-    button.classList.toggle('on', button.dataset.sheetTab === tab);
+    const on = button.dataset.sheetTab === tab;
+    button.classList.toggle('on', on);
+    button.setAttribute('aria-selected', String(on));
+    button.tabIndex = on ? 0 : -1;
+    if (on) button.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   }
   for (const pane of els.botModeSheet?.querySelectorAll('[data-sheet-pane]') || []) {
     pane.hidden = pane.dataset.sheetPane !== tab;
   }
   if (tab === 'avatar') {
-      renderBotModeFaceGrid();
-    // Render immediately on open/tab-switch so the preview mirrors the agent's
-    // equipped avatar before any new face is clicked.
+    renderBotModeFaceGrid();
     renderBotModeSheetAvatarPreview();
   } else if (tab === 'skills') {
-      renderBotModeSheetSkills();
-      renderBotModeSheetTools();
-      renderBotModeSheetMcp();
-    } else if (tab === 'tools') {
+    renderBotModeSheetSkills();
     renderBotModeSheetTools();
-  } else if (tab === 'mcp') {
     renderBotModeSheetMcp();
-  } else if (tab === 'soul') {
-    // SOUL content is backend-owned. Do not seed a profile with a Browser
-    // identity or a hard-coded default when the runtime has not returned it.
-    const soulInput = document.getElementById('botModeSheetSoulInput');
-    if (soulInput) soulInput.placeholder = translateUiText('SOUL is loaded from the connected Hermes profile.');
+  } else if (tab === 'settings') {
+    void loadBotSheetSettings();
   }
 }
 
+function moveBotSheetTab(event) {
+  const tabs = [...(els.botModeSheetTabs?.querySelectorAll('[data-sheet-tab]') || [])].filter((button) => !button.hidden);
+  const index = tabs.indexOf(document.activeElement);
+  if (index < 0) return;
+  const rtl = document.documentElement.dir === 'rtl';
+  const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, Home: -index, End: tabs.length - 1 - index }[event.key];
+  if (step === undefined) return;
+  event.preventDefault();
+  const next = tabs[(index + step + tabs.length) % tabs.length];
+  next.focus();
+  switchBotModeSheetTab(next.dataset.sheetTab);
+}
+
+function agentSettingOptionLabel(key, value) {
+  if (value === '') return key === 'display.personality' ? t('agent_profile.option_none') : t('agent_profile.option_default');
+  if (key === 'code_execution.mode') return value === 'strict' ? t('agent_profile.mode_strict') : value === 'project' ? t('agent_profile.mode_project') : value;
+  return value;
+}
+
+function agentSettingControl(key) {
+  const field = AGENT_SETTING_FIELDS[key];
+  const value = Object.hasOwn(botSheetSettings.draft, key) ? botSheetSettings.draft[key] : botSheetSettings.values[key];
+  const id = `agentSetting_${key.replace(/[^a-z0-9]/gi, '_')}`;
+  const update = (next) => {
+    botSheetSettings.draft[key] = next;
+    markBotSheetDirty('settings');
+  };
+  if (field.kind === 'toggle') {
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.id = id;
+    input.className = 'agent-profile-switch';
+    input.setAttribute('role', 'switch');
+    input.checked = value === true;
+    input.addEventListener('change', () => update(input.checked));
+    return input;
+  }
+  if (field.kind === 'select') {
+    const select = document.createElement('select');
+    select.id = id;
+    for (const choice of agentSettingChoices(key, botSheetSettings.config, value)) {
+      const option = document.createElement('option');
+      option.value = choice;
+      option.textContent = agentSettingOptionLabel(key, choice);
+      select.append(option);
+    }
+    select.value = value ?? '';
+    select.addEventListener('change', () => update(select.value));
+    return select;
+  }
+  const input = document.createElement('input');
+  input.id = id;
+  input.type = field.kind === 'number' ? 'number' : 'text';
+  if (field.kind === 'number') {
+    input.min = '1';
+    input.step = '1';
+    input.placeholder = t('agent_profile.option_default');
+  }
+  input.autocomplete = 'off';
+  input.spellcheck = false;
+  input.value = value === null || value === undefined ? '' : String(value);
+  input.addEventListener('input', () => update(input.value));
+  return input;
+}
+
+function renderBotSheetSettings() {
+  const host = document.getElementById('agentProfileSettings');
+  const status = document.getElementById('agentProfileSettingsStatus');
+  if (!host) return;
+  host.replaceChildren();
+  const state = botSheetSettings.state;
+  if (status) {
+    status.hidden = state === 'ready';
+    status.textContent = state === 'loading'
+      ? t('agent_profile.settings_loading')
+      : state === 'error' ? t('agent_profile.settings_unavailable') : '';
+  }
+  if (state !== 'ready') return;
+  for (const group of AGENT_SETTING_GROUPS) {
+    const section = document.createElement('section');
+    section.className = 'agent-profile-group';
+    const title = document.createElement('h3');
+    title.className = 'agent-profile-group-title';
+    title.textContent = t(`agent_profile.group_${group.id}`);
+    section.append(title);
+    for (const key of group.keys) {
+      const row = document.createElement('div');
+      row.className = 'agent-profile-row';
+      row.dataset.settingKey = key;
+      const control = agentSettingControl(key);
+      const copy = document.createElement('label');
+      copy.className = 'agent-profile-row-copy';
+      copy.htmlFor = control.id;
+      const name = document.createElement('strong');
+      name.textContent = t(`agent_profile.setting.${key}`);
+      const hint = document.createElement('small');
+      hint.textContent = t(`agent_profile.setting_hint.${key}`);
+      copy.append(name, hint);
+      row.append(copy, control);
+      section.append(row);
+      if (control.tagName === 'SELECT') mountBrandedSelect(control);
+    }
+    host.append(section);
+  }
+}
+
+async function loadBotSheetSettings() {
+  const profileName = botSheetProfileName;
+  if (botSheetMode !== 'edit' || !profileName) return;
+  if (botSheetSettings.state === 'ready' || botSheetSettings.state === 'loading') {
+    renderBotSheetSettings();
+    return;
+  }
+  botSheetSettings = { state: 'loading', config: {}, values: {}, draft: {} };
+  renderBotSheetSettings();
+  try {
+    const connection = await ensureActiveDashboardWsConnection();
+    const request = (method, params) => connection.client.request(method, params);
+    const loaded = await loadAgentSettings(request, profileName);
+    if (botSheetProfileName !== profileName || botSheetMode !== 'edit') return;
+    botSheetSettings = { state: 'ready', config: loaded.config, values: loaded.values, draft: {} };
+  } catch {
+    if (botSheetProfileName !== profileName) return;
+    botSheetSettings = { state: 'error', config: {}, values: {}, draft: {} };
+  }
+  renderBotSheetSettings();
+}
+
+function applyBotSheetCapabilities(described) {
+  botSheetProfileDescribe = described && typeof described === 'object' ? described : null;
+  botSheetSkillsDisabled.clear();
+  botSheetEnabledToolsets.clear();
+  botSheetEnabledMcpServers.clear();
+  for (const skill of Array.isArray(botSheetProfileDescribe?.skills) ? botSheetProfileDescribe.skills : []) {
+    if (skill?.enabled === false && skill.name) botSheetSkillsDisabled.add(String(skill.name));
+  }
+  for (const toolset of Array.isArray(botSheetProfileDescribe?.toolsets) ? botSheetProfileDescribe.toolsets : []) {
+    if (toolset?.enabled === true && toolset.name) botSheetEnabledToolsets.add(String(toolset.name));
+  }
+  for (const server of Array.isArray(botSheetProfileDescribe?.mcp_servers) ? botSheetProfileDescribe.mcp_servers : []) {
+    if (server?.enabled === true && server.name) botSheetEnabledMcpServers.add(String(server.name));
+  }
+  renderBotModeSheetSkills();
+  renderBotModeSheetTools();
+  renderBotModeSheetMcp();
+}
+
 async function loadBotProfileDescribe(profileName) {
-  if (!profileName || settings.botModeEnabled !== true) return false;
+  if (!profileName) return false;
   try {
     const connection = await ensureActiveDashboardWsConnection();
     const described = await connection.client.request(WS_METHODS.profilesDescribe, { name: profileName });
     if (botSheetProfileName !== profileName || botSheetMode !== 'edit') return false;
-    botSheetProfileDescribe = described && typeof described === 'object' ? described : null;
-    botSheetSkillsDisabled.clear();
-    botSheetEnabledToolsets.clear();
-    botSheetEnabledMcpServers.clear();
-    for (const skill of Array.isArray(botSheetProfileDescribe?.skills) ? botSheetProfileDescribe.skills : []) {
-      if (skill?.enabled === false && skill.name) botSheetSkillsDisabled.add(String(skill.name));
-    }
-    for (const toolset of Array.isArray(botSheetProfileDescribe?.toolsets) ? botSheetProfileDescribe.toolsets : []) {
-      if (toolset?.enabled === true && toolset.name) botSheetEnabledToolsets.add(String(toolset.name));
-    }
-    for (const server of Array.isArray(botSheetProfileDescribe?.mcp_servers) ? botSheetProfileDescribe.mcp_servers : []) {
-      if (server?.enabled === true && server.name) botSheetEnabledMcpServers.add(String(server.name));
-    }
+    applyBotSheetCapabilities(described);
     const soulInput = document.getElementById('botModeSheetSoulInput');
-    if (soulInput) soulInput.value = String(botSheetProfileDescribe?.soul || '');
-    renderBotModeSheetSkills();
-    renderBotModeSheetTools();
-    renderBotModeSheetMcp();
+    if (soulInput && !botSheetDirty.has('soul')) soulInput.value = String(botSheetProfileDescribe?.soul || '');
+    botSheetModelOriginal = {
+      provider: String(described?.model?.provider || '').trim(),
+      model: String(described?.model?.default || '').trim(),
+    };
+    if (!botSheetDirty.has('model')) fillBotCreateModelSelects(botSheetModelOriginal);
     refreshBotModeSheetDirtyState();
     return true;
   } catch {
@@ -18435,101 +18309,248 @@ async function loadBotProfileDescribe(profileName) {
   }
 }
 
-function openBotProfileSheet({ mode = 'edit', profileName = '' } = {}) {
+async function stageBotSheetCloneCapabilities() {
+  if (botSheetMode !== 'create') return;
+  const picked = String(document.getElementById('botModeSheetCloneFrom')?.value || '').trim();
+  const noSkills = document.getElementById('botModeSheetNoSkills');
+  if (noSkills) {
+    noSkills.disabled = Boolean(picked);
+    if (picked) noSkills.checked = false;
+  }
+  const source = picked || 'default';
+  try {
+    const connection = await ensureActiveDashboardWsConnection();
+    const described = await connection.client.request(WS_METHODS.profilesDescribe, { name: source });
+    if (botSheetMode !== 'create' || els.botModeSheet?.hidden) return;
+    botSheetDirty.delete('skills');
+    botSheetDirty.delete('toolsets');
+    botSheetDirty.delete('mcp');
+    applyBotSheetCapabilities(described);
+  } catch {
+    applyBotSheetCapabilities({ skills: [], toolsets: [], mcp_servers: [] });
+  }
+}
+
+async function loadBotSheetProfilePath(profileName) {
+  try {
+    const connection = await ensureActiveDashboardWsConnection();
+    const listed = await connection.client.request(WS_METHODS.profilesList, { include_sessions: false });
+    const row = (Array.isArray(listed?.profiles) ? listed.profiles : []).find((entry) => String(entry?.name || '').trim() === profileName);
+    if (botSheetProfileName !== profileName) return;
+    botSheetProfilePath = String(row?.path || '');
+  } catch {
+    botSheetProfilePath = '';
+  }
+  renderBotSheetManage();
+}
+
+function botSheetManageBlocked() {
+  const name = botSheetProfileName;
+  if (!name || name.toLowerCase() === 'default') return t('agent_profile.manage_default_blocked');
+  if (name === String(settings.activeProfile || 'default')) return t('agent_profile.manage_active_blocked');
+  return '';
+}
+
+function renderBotSheetManage() {
+  const manage = document.getElementById('agentProfileManage');
+  if (!manage) return;
+  manage.hidden = botSheetMode !== 'edit';
+  const folder = document.getElementById('agentProfileFolder');
+  if (folder) folder.textContent = botSheetProfilePath || '…';
+  const copy = document.getElementById('agentProfileCopyPath');
+  if (copy) copy.disabled = !botSheetProfilePath;
+  const blocked = botSheetManageBlocked();
+  const rename = document.getElementById('agentProfileRenameButton');
+  const renameInput = document.getElementById('agentProfileRenameInput');
+  const remove = document.getElementById('agentProfileDeleteButton');
+  for (const control of [rename, renameInput, remove]) if (control) control.disabled = Boolean(blocked);
+  const note = document.getElementById('agentProfileDeleteNote');
+  if (note) note.textContent = blocked || t('agent_profile.delete_hint');
+  if (remove) remove.textContent = Date.now() < botSheetDeleteArmedUntil ? t('agent_profile.delete_confirm') : t('agent_profile.delete');
+}
+
+function showBotSheetManageNote(message = '') {
+  const note = document.getElementById('agentProfileManageNote');
+  if (!note) return;
+  note.textContent = message;
+  note.hidden = !message;
+}
+
+async function runBotSheetManage(action, nextName = '') {
+  const profileName = botSheetProfileName;
+  if (!profileName || botSheetSaving) return false;
+  if (botSheetManageBlocked()) return false;
+  showBotSheetManageNote(t('agent_profile.working'));
+  let result;
+  try {
+    const connection = await ensureActiveDashboardWsConnection();
+    result = await runProfileManage((method, params) => connection.client.request(method, params), action, profileName, nextName);
+  } catch {
+    result = { ok: false, reason: 'unreachable' };
+  }
+  if (!result.ok) {
+    showBotSheetManageNote(result.reason === 'invalid' ? t('agent_profile.rename_invalid') : t('agent_profile.manage_failed'));
+    return false;
+  }
+  showBotSheetManageNote('');
+  closeBotModeSheet();
+  setStatus('ok', action === 'delete' ? t('agent_profile.deleted') : t('agent_profile.renamed'), action === 'delete' ? profileName : `${profileName} → ${nextName}`, { translateTitle: false, translateDetail: false });
+  try {
+    await loadProfiles({ quiet: true });
+  } catch {
+    /* the roster catches up on its next read */
+  }
+  return true;
+}
+
+function deleteFromBotSheet() {
+  if (Date.now() < botSheetDeleteArmedUntil) {
+    botSheetDeleteArmedUntil = 0;
+    renderBotSheetManage();
+    return runBotSheetManage('delete');
+  }
+  botSheetDeleteArmedUntil = Date.now() + 6000;
+  renderBotSheetManage();
+  setTimeout(() => {
+    if (Date.now() >= botSheetDeleteArmedUntil) renderBotSheetManage();
+  }, 6100);
+  return Promise.resolve(false);
+}
+
+function renameFromBotSheet() {
+  const nextName = String(document.getElementById('agentProfileRenameInput')?.value || '').trim();
+  if (!nextName || nextName === botSheetProfileName) {
+    showBotSheetManageNote(t('agent_profile.rename_invalid'));
+    return Promise.resolve(false);
+  }
+  return runBotSheetManage('rename', nextName);
+}
+
+function duplicateFromBotSheet() {
+  const source = botSheetProfileName;
+  closeBotModeSheet({ restoreFocus: false });
+  return openBotProfileSheet({ mode: 'create', cloneFrom: source });
+}
+
+function getBotSheetModal() {
+  botSheetModal ||= createModalLayer({
+    dialog: els.botModeSheet,
+    onEscape: () => closeBotModeSheet(),
+  });
+  return botSheetModal;
+}
+
+function openBotProfileSheet({ mode = 'edit', profileName = '', cloneFrom = '' } = {}) {
   if (!els.botModeSheet) return false;
   const row = botSheetRosterRow(profileName);
   if (mode === 'edit' && !row) {
     setStatus('warn', 'No agent selected', 'Refresh the roster, then pick an agent to edit.');
     return false;
   }
+  botSheetReturnFocus = els.botModeSheet.hidden ? document.activeElement : botSheetReturnFocus;
   botSheetMode = mode;
-  botSheetProfileName = profileName;
+  botSheetProfileName = mode === 'edit' ? profileName : '';
   botSheetAvatarChoice = null;
   botSheetProfileDescribe = null;
   botSheetSkillsDisabled.clear();
   botSheetEnabledToolsets.clear();
   botSheetEnabledMcpServers.clear();
+  botSheetDirty.clear();
+  botSheetModelOriginal = { provider: '', model: '' };
+  botSheetModelConfirm = false;
+  botSheetSettings = { state: 'idle', config: {}, values: {}, draft: {} };
+  botSheetDeleteArmedUntil = 0;
+  botSheetProfilePath = '';
   petSelection = null;
   botSheetSaving = false;
+  els.botModeSheet.dataset.mode = mode;
   if (els.botModeSheetTitle) {
-    els.botModeSheetTitle.textContent = mode === 'create' ? translateUiText('New Bot') : translateUiText('Edit profile');
+    els.botModeSheetTitle.textContent = mode === 'create' ? t('agent_menu.new_agent') : t('agent_menu.edit_profile');
   }
   if (els.botModeSheetMeta) {
     if (mode === 'create') {
-      els.botModeSheetMeta.textContent = translateUiText('Creates a verified Hermes agent profile');
+      els.botModeSheetMeta.textContent = t('bot_mode.sheet_meta_create');
     } else {
-      const revision = Number(row?.metadataRevision || 0);
-      els.botModeSheetMeta.textContent = t('bot_mode.sheet_meta_profile', {
-        name: revision > 0 ? `${profileName} · revision ${revision}` : profileName,
-      });
+      els.botModeSheetMeta.textContent = t('bot_mode.sheet_meta_profile', { name: profileName });
     }
   }
   if (els.botModeSheetNameField) els.botModeSheetNameField.hidden = mode === 'edit';
-  const advanced = document.getElementById('botModeCreateAdvanced');
-    if (advanced) advanced.hidden = false;
-    const modelFields = document.getElementById('botModeModelFields');
-    const createFlags = document.getElementById('botModeCreateFlags');
-    if (modelFields) modelFields.hidden = mode !== 'create';
-    if (createFlags) createFlags.hidden = mode !== 'create';
-    switchBotAdvancedPane('general');
-  if (mode === 'create') fillBotCreateModelSelects();
+  if (els.botModeSheetSaveButton) {
+    const saveKey = mode === 'create' ? 'ui.create' : 'bot_mode.save_profile';
+    els.botModeSheetSaveButton.dataset.i18n = saveKey;
+    els.botModeSheetSaveButton.textContent = t(saveKey);
+  }
+  for (const [id, show] of [
+    ['agentProfileTabSettings', mode === 'edit'],
+    ['botModeSheetSkillsField', mode === 'edit'],
+    ['botModeCloneField', mode === 'create'],
+    ['botModeCreateFlags', mode === 'create'],
+  ]) {
+    const node = document.getElementById(id);
+    if (node) node.hidden = !show;
+  }
+  const soulInput = document.getElementById('botModeSheetSoulInput');
+  if (soulInput) {
+    soulInput.value = '';
+    soulInput.placeholder = mode === 'create' ? t('bot_mode.soul_auto_placeholder') : '';
+  }
+  const soulHint = document.getElementById('botModeSheetSoulHint');
+  if (soulHint) soulHint.textContent = mode === 'create' ? t('bot_mode.soul_optional_hint') : t('agent_profile.soul_hint');
+  const renameInput = document.getElementById('agentProfileRenameInput');
+  if (renameInput) renameInput.value = mode === 'edit' ? profileName : '';
+  showBotSheetManageNote('');
+  renderBotSheetManage();
+  botSheetModelProviders = [];
+  fillBotCreateModelSelects({});
   botSheetFaceMode = 'blob';
   const classicGrid = document.getElementById('botModeClassicShapeGrid');
   if (classicGrid) classicGrid.hidden = true;
   if (els.botModeSheetFaceGrid) els.botModeSheetFaceGrid.hidden = false;
-  const cloneField = document.getElementById('botModeCloneField');
   const cloneSelect = document.getElementById('botModeSheetCloneFrom');
-  if (cloneField) cloneField.hidden = mode !== 'create';
   if (cloneSelect && mode === 'create') {
     cloneSelect.replaceChildren();
     const fresh = document.createElement('option');
     fresh.value = '';
-    fresh.textContent = 'Fresh profile';
+    fresh.textContent = t('agent_profile.fresh_profile');
     cloneSelect.append(fresh);
-    for (const row of botModeRoster || []) {
-      const name = String(row?.profileName || '').trim();
+    for (const entry of botModeRoster || []) {
+      const name = String(entry?.profileName || '').trim();
       if (!name) continue;
       const option = document.createElement('option');
       option.value = name;
-      option.textContent = botProfileDisplayName(row);
+      option.textContent = botProfileDisplayName(entry);
       cloneSelect.append(option);
     }
-    cloneSelect.value = '';
-        mountBrandedSelect(cloneSelect);
-      }
-  if (els.botModeSheetNameInput) els.botModeSheetNameInput.value = mode === 'create' ? '' : profileName;
-  if (els.botModeSheetTitleInput) {
-    els.botModeSheetTitleInput.value = mode === 'edit'
-      ? String(row?.displayName || '')
-      : '';
+    cloneSelect.value = botModeRoster.some((entry) => entry.profileName === cloneFrom) ? cloneFrom : '';
+    cloneSelect.onchange = () => { void stageBotSheetCloneCapabilities(); };
+    mountBrandedSelect(cloneSelect);
   }
-  if (els.botModeSheetDescriptionInput) {
-    els.botModeSheetDescriptionInput.value = mode === 'edit' ? String(row?.description || '') : '';
-  }
+  if (els.botModeSheetNameInput) els.botModeSheetNameInput.value = '';
+  if (els.botModeSheetTitleInput) els.botModeSheetTitleInput.value = mode === 'edit' ? String(row?.displayName || '') : '';
+  if (els.botModeSheetDescriptionInput) els.botModeSheetDescriptionInput.value = mode === 'edit' ? String(row?.description || '') : '';
   if (els.botModeSheetImageInput) els.botModeSheetImageInput.value = '';
   if (els.botModeSheetUploadText) els.botModeSheetUploadText.textContent = translateUiText('Choose an image…');
   els.botModeSheetUploadText?.closest('.bot-mode-upload-card')?.classList.remove('has-file');
   if (els.botModeSheetSkillsSearch) els.botModeSheetSkillsSearch.value = '';
   clearBotModeSheetWarning();
   refreshBotModeSheetDirtyState();
+  renderBotSheetSettings();
   els.botModeSheet.hidden = false;
-    switchBotModeSheetTab('avatar');
-        botSheetFaceMode = 'blob';
-        botSheetClassicShape = 'squircle';
-        botSheetClassicColor = null;
-        // Classic shape selections survive round trips: the local override first,
-        // then the profile ui_meta the desktop picker writes (shape/color).
-        const classicEntry = mode === 'edit' ? botProfileOverrideFor(profileName) : null;
-        const classicRow = mode === 'edit' ? botSheetRosterRow(profileName) : null;
-        const shapeHint = String(classicEntry?.classicShape || classicRow?.shape || '').trim();
-        if (CLASSIC_AVATAR_SHAPES.includes(shapeHint)) {
-          botSheetFaceMode = 'classic';
-          botSheetClassicShape = shapeHint;
-          const colorHint = String(classicEntry?.classicColor || classicRow?.color || '').trim();
-          botSheetClassicColor = colorHint || null;
-        }
-        syncBotSheetFaceSwitch();
-    els.botModeSheet.querySelector('.bot-mode-sheet-body')?.scrollTo(0, 0);
+  getBotSheetModal().open();
+  botSheetFaceMode = 'blob';
+  botSheetClassicShape = 'squircle';
+  botSheetClassicColor = null;
+  const classicEntry = mode === 'edit' ? botProfileOverrideFor(profileName) : null;
+  const shapeHint = String(classicEntry?.classicShape || (mode === 'edit' ? row?.shape : '') || '').trim();
+  if (CLASSIC_AVATAR_SHAPES.includes(shapeHint)) {
+    botSheetFaceMode = 'classic';
+    botSheetClassicShape = shapeHint;
+    const colorHint = String(classicEntry?.classicColor || row?.color || '').trim();
+    botSheetClassicColor = colorHint || null;
+  }
+  syncBotSheetFaceSwitch();
+  switchBotModeSheetTab('avatar');
+  els.botModeSheet.querySelector('.agent-profile-body')?.scrollTo(0, 0);
   syncPetPickerState();
   if (mode === 'edit') {
     void refreshPetAvatarCache().then(() => {
@@ -18538,21 +18559,30 @@ function openBotProfileSheet({ mode = 'edit', profileName = '' } = {}) {
       }
     });
     void loadBotProfileDescribe(profileName);
+    void loadBotSheetProfilePath(profileName);
+  } else {
+    void stageBotSheetCloneCapabilities();
   }
+  void loadBotSheetModelOptions(mode === 'edit' ? profileName : '');
   if (mode === 'create') els.botModeSheetNameInput?.focus();
+  else els.botModeSheet.querySelector('.agent-profile-tab[aria-selected="true"]')?.focus();
   return true;
 }
 
-function closeBotModeSheet() {
+function closeBotModeSheet({ restoreFocus = true } = {}) {
   if (!els.botModeSheet) return;
+  const wasOpen = !els.botModeSheet.hidden;
   els.botModeSheet.hidden = true;
+  botSheetModal?.close();
   botSheetAvatarChoice = null;
   petSelection = null;
   botSheetSaving = false;
-  if (!els.botModePanel?.hidden) {
-    renderBotModeRoster(els.botModeSearch?.value);
-    renderBotModeGroupChats(els.botModeSearch?.value);
-  }
+  const target = botSheetReturnFocus;
+  botSheetReturnFocus = null;
+  if (!wasOpen || !restoreFocus) return;
+  const fallback = els.agentMenuButton;
+  const next = target && target.isConnected && !target.closest?.('[hidden]') ? target : fallback;
+  next?.focus?.({ preventScroll: true });
 }
 
 // Dashboard REST helper. The desktop dashboard gates /api/* behind its session
@@ -18680,8 +18710,8 @@ async function writeBotProfileToServer({
       description,
       clone_from: String(document.getElementById('botModeSheetCloneFrom')?.value || '').trim(),
             clone_all: false,
-            no_skills: document.getElementById('botModeSheetNoSkills')?.checked === true,
-                        mirror_credentials: document.getElementById('botModeSheetShareKeys')?.checked === true,
+            no_skills: !document.getElementById('botModeSheetCloneFrom')?.value && document.getElementById('botModeSheetNoSkills')?.checked === true,
+                        share_auth: document.getElementById('botModeSheetShareKeys')?.checked === true,
             ...(document.getElementById('botModeSheetProvider')?.value && document.getElementById('botModeSheetModel')?.value
               ? {
                 provider: document.getElementById('botModeSheetProvider').value,
@@ -18790,31 +18820,72 @@ async function writeBotProfileToServer({
   return verified;
 }
 
+function botSheetModelDraft() {
+  return {
+    provider: String(document.getElementById('botModeSheetProvider')?.value || '').trim(),
+    model: String(document.getElementById('botModeSheetModel')?.value || '').trim(),
+  };
+}
+
+function botSheetCapabilityEdits() {
+  return {
+    disabledSkills: botSheetDirty.has('skills') && botSheetProfileDescribe ? [...botSheetSkillsDisabled] : undefined,
+    enabledToolsets: botSheetDirty.has('toolsets') && botSheetProfileDescribe ? [...botSheetEnabledToolsets] : undefined,
+    enabledMcpServers: botSheetDirty.has('mcp') && botSheetProfileDescribe ? [...botSheetEnabledMcpServers] : undefined,
+  };
+}
+
+async function saveBotSheetModelAndSettings(profileName) {
+  const connection = await ensureActiveDashboardWsConnection();
+  const request = (method, params) => connection.client.request(method, params);
+  const problems = [];
+  if (botSheetDirty.has('model')) {
+    const change = profileModelChange(botSheetModelOriginal, botSheetModelDraft());
+    const result = await applyProfileModel(request, profileName, change, { confirmed: botSheetModelConfirm });
+    if (result.reason === 'confirm') return { confirm: result.message || t('agent_profile.model_confirm') };
+    if (!result.ok) problems.push(t('ui.model.68c2cc7f'));
+    else botSheetDirty.delete('model');
+  }
+  if (botSheetDirty.has('settings') && botSheetSettings.state === 'ready') {
+    const changes = agentSettingChanges(botSheetSettings.values, { ...botSheetSettings.values, ...botSheetSettings.draft });
+    const saved = await saveAgentSettings(request, profileName, changes);
+    if (!saved.ok) problems.push(...saved.failed.map((key) => t(`agent_profile.setting.${key}`)));
+  }
+  return { problems };
+}
+
 async function saveBotProfileSheet() {
   if (botSheetSaving || !els.botModeSheet || els.botModeSheet.hidden) return;
   const title = String(els.botModeSheetTitleInput?.value || '').trim().slice(0, 120);
   const description = String(els.botModeSheetDescriptionInput?.value || '').trim().slice(0, 500);
+  const soulText = String(document.getElementById('botModeSheetSoulInput')?.value || '');
+  if (profileModelChange(botSheetModelOriginal, botSheetModelDraft()).kind === 'incomplete') {
+    switchBotModeSheetTab('model');
+    showBotModeSheetWarning(t('agent_profile.model_incomplete'));
+    return;
+  }
 
   if (botSheetMode === 'create') {
     const profileName = String(els.botModeSheetNameInput?.value || '').trim();
     if (!profileName) {
+      switchBotModeSheetTab('avatar');
       showBotModeSheetWarning(translateUiText('Give the new agent a profile name.'));
+      els.botModeSheetNameInput?.focus();
       return;
     }
     botSheetSaving = true;
     refreshBotModeSheetDirtyState();
     try {
       await writeBotProfileToServer({
-              profileName,
-              title,
-              description,
-              entry: botSheetEntryForSave(profileName, title, description),
-              choice: botSheetAvatarChoice,
-              create: true,
-                            soul: String(document.getElementById('botModeSheetSoulInput')?.value || '').trim()
-                              ? String(document.getElementById('botModeSheetSoulInput')?.value || '')
-                              : undefined,
-            });
+        profileName,
+        title,
+        description,
+        entry: botSheetEntryForSave(profileName, title, description),
+        choice: botSheetAvatarChoice,
+        create: true,
+        soul: soulText.trim() ? soulText : undefined,
+        ...botSheetCapabilityEdits(),
+      });
       closeBotModeSheet();
       setStatus('ok', 'Agent created', `${profileName} was created; refreshing the roster.`);
       await loadProfiles();
@@ -18828,13 +18899,14 @@ async function saveBotProfileSheet() {
 
   const profileName = botSheetProfileName;
   if (!profileName || !botSheetRosterRow(profileName)) {
-    showBotModeSheetWarning(translateUiText('Select an agent in Bot Mode first, then edit its profile.'));
+    showBotModeSheetWarning(t('agent_profile.missing_profile'));
     return;
   }
   const entry = botSheetEntryForSave(profileName, title, description);
   const choice = botSheetAvatarChoice;
   botSheetSaving = true;
   refreshBotModeSheetDirtyState();
+  let followUp = { problems: [] };
   try {
     await writeBotProfileToServer({
       profileName,
@@ -18842,22 +18914,22 @@ async function saveBotProfileSheet() {
       description,
       entry,
       choice,
-      disabledSkills: botSheetProfileDescribe ? [...botSheetSkillsDisabled] : undefined,
-      enabledToolsets: botSheetProfileDescribe ? [...botSheetEnabledToolsets] : undefined,
-      enabledMcpServers: botSheetProfileDescribe ? [...botSheetEnabledMcpServers] : undefined,
-      soul: botSheetProfileDescribe ? String(document.getElementById('botModeSheetSoulInput')?.value || '') : undefined,
+      ...botSheetCapabilityEdits(),
+      soul: botSheetDirty.has('soul') && botSheetProfileDescribe ? soulText : undefined,
     });
+    for (const section of ['skills', 'toolsets', 'mcp', 'soul']) botSheetDirty.delete(section);
     await writeBotProfileOverride(profileName, null);
-        if (choice?.kind === 'pet' && choice.spritesheetUrl) {
-          const petEntry = { slug: choice.petSlug, displayName: choice.petDisplayName, icon: entry.icon, spritesheetUrl: choice.spritesheetUrl };
-          petAvatarsByProfile.set(profileName, petEntry);
-          void writePetAvatar(profileName, petEntry);
-        } else {
-          petAvatarsByProfile.delete(profileName);
-          void writePetAvatar(profileName, null);
-        }
+    if (choice?.kind === 'pet' && choice.spritesheetUrl) {
+      const petEntry = { slug: choice.petSlug, displayName: choice.petDisplayName, icon: entry.icon, spritesheetUrl: choice.spritesheetUrl };
+      petAvatarsByProfile.set(profileName, petEntry);
+      void writePetAvatar(profileName, petEntry);
+    } else {
+      petAvatarsByProfile.delete(profileName);
+      void writePetAvatar(profileName, null);
+    }
     botModeRemoteAvatarCache.delete(botModeAvatarCacheKey(profileName));
     botModeRemoteAvatarFetchedAt.delete(botModeAvatarCacheKey(profileName));
+    followUp = await saveBotSheetModelAndSettings(profileName);
   } catch {
     showBotModeSheetWarning(translateUiText('Hermes could not save this profile. Reload the profile and try again.'));
     botSheetSaving = false;
@@ -18865,6 +18937,17 @@ async function saveBotProfileSheet() {
     return;
   }
   botSheetSaving = false;
+  refreshBotModeSheetDirtyState();
+  if (followUp.confirm) {
+    botSheetModelConfirm = true;
+    switchBotModeSheetTab('model');
+    showBotModeSheetWarning(`${followUp.confirm} ${t('agent_profile.model_confirm_again')}`);
+    return;
+  }
+  if (followUp.problems?.length) {
+    showBotModeSheetWarning(t('agent_profile.partly_saved', { items: followUp.problems.join(', ') }));
+    return;
+  }
   closeBotModeSheet();
   setStatus('ok', 'Profile saved', `${profileName} saved to Hermes; refreshing the roster.`);
   try {
@@ -18872,8 +18955,6 @@ async function saveBotProfileSheet() {
   } catch {
     setStatus('warn', 'Profile saved', 'Hermes accepted the change, but the roster refresh is still pending.');
   }
-  // The Bot Chat under the sheet painted its hero when it opened; repaint it so
-  // the new face shows without reopening the chat.
   renderBotChatIntro();
 }
 
@@ -19124,7 +19205,6 @@ async function loadFullPetGallery() {
 let petGalleryFailed = false;
 
 async function ensurePetGallery() {
-  if (settings.botModeEnabled !== true) return;
   if (petGalleryLoading) return;
   if (petGalleryLoaded && petGalleryCache.length) {
     renderPetGrid();
@@ -19947,7 +20027,7 @@ function applySessionTitleLocally(sessionId, title) {
         ? { ...room, displayName: clean, title: clean }
         : room
     ));
-    renderBotModeGroupChats(els.botModeSearch?.value);
+    renderRosterSurfaces();
   } else {
     availableSessions = availableSessions.map((session) => (
       String(session.id) === id ? { ...session, title: clean } : session
@@ -21050,7 +21130,7 @@ async function renameHermesSessionTitle(sessionId, title, { quiet = false } = {}
         ? { ...room, displayName: nextTitle, title: nextTitle }
         : room
     ));
-    renderBotModeGroupChats(els.botModeSearch?.value);
+    renderRosterSurfaces();
     updateSessionLabel();
     renderSessionMenu();
     try {
@@ -25424,7 +25504,7 @@ function syncSettingsForm() {
   if (els.botModeEnabledInput) els.botModeEnabledInput.checked = settings.botModeEnabled === true;
   if (els.botModeDisplayDensity) els.botModeDisplayDensity.value = settings.botModeDisplayDensity === 'compact' ? 'compact' : 'comfortable';
   if (els.botModeAnimateAvatars) els.botModeAnimateAvatars.value = settings.botModeAnimateAvatars === true ? 'on' : 'off';
-  renderBotModeRoster(els.botModeSearch?.value);
+  renderRosterSurfaces();
   renderModelOptions(availableModels);
   if (els.connectionModeInput) els.connectionModeInput.value = normalizeConnectionMode(settings.connectionMode);
   if (els.gatewayModeInput) els.gatewayModeInput.value = settings.gatewayMode || DEFAULT_SETTINGS.gatewayMode;
@@ -25653,7 +25733,7 @@ async function saveSettingsFromForm({ lockHeld = false } = {}) {
     botModeRosterGeneration += 1;
     botModeRoster = [];
     botModeRosterSource = '';
-    renderBotModeRoster();
+    renderRosterSurfaces();
   }
   if (!settings.trustedDashboardOrigin) {
     trustedDashboardTabId = null;
@@ -31929,22 +32009,18 @@ function renderAgentMenu() {
     }
     section.append(head);
     for (const agent of group.agents) {
-      const row = document.createElement('button');
-      row.type = 'button';
-      row.className = 'agent-menu-row';
-      row.dataset.profile = agent.profileName;
-      if (group.active && agent.profileName === activeProfile) row.classList.add('is-current');
-      const face = document.createElement('span');
-      face.className = 'agent-menu-face';
-      face.setAttribute('aria-hidden', 'true');
-      agentMenuFace(face, agent);
-      if (group.active && agent.row?.hasAvatar && !remoteAvatarImageOf(agent.row?.avatar)) void hydrateBotModeRemoteAvatar(agent.row, face);
-      const label = document.createElement('span');
-      label.className = 'agent-menu-row-name';
-      label.textContent = agent.displayName;
-      row.append(face, label);
-      row.addEventListener('click', () => showAgentMenuChoice({ connectionId: group.id, gateway: group.label, active: group.active, agent }));
-      section.append(row);
+      section.append(buildAgentMenuRow(group, agent, activeProfile));
+    }
+    if (group.active && botModeRosterNote && rosterHasNamesOnlyRows(botModeRoster)) {
+      const note = document.createElement('p');
+      note.className = 'agent-menu-note';
+      note.textContent = botModeRosterNote;
+      const fix = document.createElement('button');
+      fix.type = 'button';
+      fix.className = 'agent-menu-switch';
+      fix.textContent = t('bot_mode.roster_names_only_action');
+      fix.addEventListener('click', () => manageConnectionsFromAgentMenu());
+      section.append(note, fix);
     }
     if (!group.agents.length) {
       const note = document.createElement('p');
@@ -31975,6 +32051,43 @@ function renderAgentMenu() {
   els.agentMenuList.replaceChildren(...fragments);
 }
 
+const AGENT_MENU_MORE_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="more"><path d="M2 10h4v2h-4zM10 10h4v2h-4zM18 10h4v2h-4zM2 12h4v2h-4zM10 12h4v2h-4zM18 12h4v2h-4z"/></svg>';
+
+function buildAgentMenuRow(group, agent, activeProfile = '') {
+  const wrap = document.createElement('div');
+  wrap.className = 'agent-menu-row-wrap';
+  const row = document.createElement('button');
+  row.type = 'button';
+  row.className = 'agent-menu-row';
+  row.dataset.profile = agent.profileName;
+  if (group.active && agent.profileName === activeProfile) row.classList.add('is-current');
+  const face = document.createElement('span');
+  face.className = 'agent-menu-face';
+  face.setAttribute('aria-hidden', 'true');
+  agentMenuFace(face, agent);
+  if (group.active && agent.row?.hasAvatar && !remoteAvatarImageOf(agent.row?.avatar)) void hydrateBotModeRemoteAvatar(agent.row, face);
+  const label = document.createElement('span');
+  label.className = 'agent-menu-row-name';
+  label.textContent = agent.displayName;
+  row.append(face, label);
+  const selection = { connectionId: group.id, gateway: group.label, active: group.active, agent };
+  row.addEventListener('click', () => showAgentMenuChoice(selection));
+  const more = document.createElement('button');
+  more.type = 'button';
+  more.className = 'agent-menu-row-more pixel-icon-button';
+  more.dataset.agentMore = agent.profileName;
+  const moreLabel = t('agent_menu.edit_profile_for', { name: agent.displayName });
+  more.setAttribute('aria-label', moreLabel);
+  more.dataset.tip = t('agent_menu.edit_profile');
+  more.innerHTML = AGENT_MENU_MORE_ICON;
+  more.addEventListener('click', (event) => {
+    event.stopPropagation();
+    void editProfileFromAgentMenu(selection);
+  });
+  wrap.append(row, more);
+  return wrap;
+}
+
 function scheduleAgentMenuRender(delayMs = 120) {
   clearTimeout(agentMenuSearchTimer);
   agentMenuSearchTimer = setTimeout(() => {
@@ -31990,8 +32103,7 @@ function showAgentMenuChoice(selection) {
   els.agentMenuChoiceGateway.textContent = selection.gateway;
   els.agentMenuList.hidden = true;
   if (els.agentMenuSearch) els.agentMenuSearch.hidden = true;
-  if (els.agentMenuNewBotButton) els.agentMenuNewBotButton.hidden = true;
-  if (els.agentMenuEditButton) els.agentMenuEditButton.hidden = !selection.active;
+  if (els.agentMenuFoot) els.agentMenuFoot.hidden = true;
   els.agentMenuChoice.hidden = false;
   els.agentMenu.querySelector('[data-agent-open="bot"]')?.focus();
 }
@@ -32010,7 +32122,7 @@ function hideAgentMenuChoice({ restoreFocus = false } = {}) {
   els.agentMenuChoice.hidden = true;
   els.agentMenuList.hidden = false;
   if (els.agentMenuSearch) els.agentMenuSearch.hidden = false;
-  if (els.agentMenuNewBotButton) els.agentMenuNewBotButton.hidden = false;
+  if (els.agentMenuFoot) els.agentMenuFoot.hidden = false;
   if (restoreFocus) (agentMenuRowFor(selection) || els.agentMenuSearch)?.focus();
 }
 
@@ -32035,6 +32147,7 @@ function openAgentMenu() {
   renderAgentMenu();
   els.agentMenu.hidden = false;
   els.agentMenuButton?.setAttribute('aria-expanded', 'true');
+  if (!botModeRoster.length) void loadProfiles({ quiet: true, allowDashboardTrust: true }).then(() => { if (!els.agentMenu?.hidden) renderAgentMenu(); });
   void loadAgentMenuRemoteRosters();
   els.agentMenuSearch?.focus();
 }
@@ -32051,15 +32164,42 @@ function closeAgentMenu({ restoreFocus = false } = {}) {
   if (wasOpen && (restoreFocus || focusLost)) els.agentMenuButton?.focus();
 }
 
-function newBotFromAgentMenu() {
+function newAgentFromAgentMenu() {
   closeAgentMenu();
   return openBotProfileSheet({ mode: 'create' });
 }
 
-function editProfileFromAgentMenu() {
-  const profileName = agentMenuSelection?.active ? agentMenuSelection.agent.profileName : '';
+function manageConnectionsFromAgentMenu() {
   closeAgentMenu();
-  return profileName ? openBotProfileSheet({ mode: 'edit', profileName }) : false;
+  openSettingsDialog({ pane: 'connections' });
+}
+
+async function refreshAgentMenu() {
+  els.agentMenuRefreshButton?.classList.add('is-refreshing');
+  for (const id of [...agentMenuRemoteRosters.keys()]) {
+    if (agentMenuRemoteRosters.get(id)?.state !== 'loading') agentMenuRemoteRosters.delete(id);
+  }
+  try {
+    await Promise.allSettled([loadProfiles({ quiet: true, allowDashboardTrust: true }), loadAgentMenuRemoteRosters()]);
+  } finally {
+    els.agentMenuRefreshButton?.classList.remove('is-refreshing');
+    if (!els.agentMenu?.hidden) renderAgentMenu();
+  }
+}
+
+async function editProfileFromAgentMenu(selection = agentMenuSelection) {
+  const profileName = selection?.agent?.profileName || '';
+  if (!profileName) return false;
+  closeAgentMenu();
+  if (selection.active) return openBotProfileSheet({ mode: 'edit', profileName });
+  const record = agentPickRecord({ connectionId: selection.connectionId, profileName, mode: 'edit' });
+  try { globalThis.sessionStorage?.setItem(AGENT_PICK_STORAGE_KEY, JSON.stringify(record)); } catch { /* the switch still happens */ }
+  const switched = await updateSavedConnection('select', { id: selection.connectionId });
+  if (!switched) {
+    try { globalThis.sessionStorage?.removeItem(AGENT_PICK_STORAGE_KEY); } catch { /* nothing waits */ }
+    setStatus('warn', t('agent_menu.switch_failed'), t('agent_menu.switch_failed_detail', { name: selection.agent.displayName }), { translateTitle: false, translateDetail: false });
+  }
+  return false;
 }
 
 function handleAgentMenuKeydown(event) {
@@ -32133,6 +32273,7 @@ async function consumePendingAgentPick({ waitMs = 15_000 } = {}) {
     return;
   }
   if (pick.mode === 'bot') await openBotProfile(row);
+  else if (pick.mode === 'edit') openBotProfileSheet({ mode: 'edit', profileName: pick.profileName });
   else await openAgentRegularSession(pick.profileName);
 }
 
@@ -32238,8 +32379,9 @@ function bindAgentMenuAndPanelStyle() {
   els.agentMenuButton?.addEventListener('pointerleave', () => els.agentMenuButton.classList.remove('has-flapped'));
   els.agentMenuCloseButton?.addEventListener('click', () => closeAgentMenu({ restoreFocus: true }));
   els.agentMenuBackButton?.addEventListener('click', () => hideAgentMenuChoice({ restoreFocus: true }));
-  els.agentMenuNewBotButton?.addEventListener('click', () => newBotFromAgentMenu());
-  els.agentMenuEditButton?.addEventListener('click', () => editProfileFromAgentMenu());
+  els.agentMenuNewAgentButton?.addEventListener('click', () => newAgentFromAgentMenu());
+  els.agentMenuConnectionsButton?.addEventListener('click', () => manageConnectionsFromAgentMenu());
+  els.agentMenuRefreshButton?.addEventListener('click', () => { void refreshAgentMenu(); });
   els.agentMenuSearch?.addEventListener('input', () => scheduleAgentMenuRender());
   els.agentMenu?.addEventListener('click', (event) => {
     const open = event.target.closest('[data-agent-open]');
@@ -32286,11 +32428,7 @@ function closeFloatingPanels() {
   // Closing the session menu cancels an in-panel rename edit (the draft is not
   // persisted anywhere else).
   sessionRenameEditor = null;
-  if (els.botModePanel) {
-    els.botModePanel.hidden = true;
-    if (els.botModeLoadingOverlay) els.botModeLoadingOverlay.hidden = true;
-  }
-  els.botModeButton?.setAttribute('aria-expanded', 'false');
+  if (els.botModeLoadingOverlay) els.botModeLoadingOverlay.hidden = true;
   closeBotModeSheet();
   closeBotModeLeaveDialog();
   els.attachMenu.hidden = true;
@@ -32412,50 +32550,10 @@ function bindEvents() {
     const node = document.getElementById(id);
     if (node) modelSummaryObserver.observe(node, { childList: true, characterData: true, subtree: true });
   }
-  els.botModeButton?.addEventListener('click', async (event) => {
-    event.stopPropagation();
-    const opening = els.botModePanel.hidden;
-    closeFloatingPanels();
-    els.botModePanel.hidden = !opening;
-    els.botModeButton.setAttribute('aria-expanded', String(opening));
-    if (opening) {
-      if (!botModeRoster.length) void loadProfiles({ quiet: true, allowDashboardTrust: true });
-      setBotModeView(botModeView);
-      els.botModeSearch?.focus();
-    }
-  });
   els.historyButton?.addEventListener('click', (event) => {
     event.stopPropagation();
     if (els.historySheet && !els.historySheet.hidden) closeHistorySheet();
     else openHistorySheet();
-  });
-  els.botModeViewAgents?.addEventListener('click', () => setBotModeView('agents'));
-  els.botModeViewGroups?.addEventListener('click', () => setBotModeView('groups'));
-  els.botModeCloseButton?.addEventListener('click', () => {
-    els.botModePanel.hidden = true;
-    els.botModeButton.setAttribute('aria-expanded', 'false');
-    els.botModeButton.focus();
-  });
-  els.botModeSearch?.addEventListener('input', () => {
-    if (botModeView === 'groups') renderBotModeGroupChats(els.botModeSearch.value);
-    else renderBotModeRoster(els.botModeSearch.value);
-  });
-  els.botModeRefreshButton?.addEventListener('click', () => {
-    els.botModeRefreshButton.classList.add('is-refreshing');
-    setTimeout(() => els.botModeRefreshButton?.classList.remove('is-refreshing'), 600);
-    void loadProfiles().then(() => {
-      if (botModeView === 'groups') renderBotModeGroupChats(els.botModeSearch?.value);
-    });
-  });
-  els.botModeOpenButton?.addEventListener('click', () => { void openBotModeSelection(); });
-  els.botModeEditButton?.addEventListener('click', () => {
-    openBotProfileSheet({ mode: 'edit', profileName: settings.botModeSelectedProfile || settings.activeProfile || '' });
-  });
-  els.botModeNewAgentButton?.addEventListener('click', () => {
-    openBotProfileSheet({ mode: 'create' });
-  });
-  els.botModeNewGroupButton?.addEventListener('click', () => {
-    openNewGroupModal();
   });
   els.botModeThreadsButton?.addEventListener('click', (event) => {
     event.stopPropagation();
@@ -32593,16 +32691,19 @@ function bindEvents() {
     renderBotModeFaceGrid();
     syncPetPickerState();
   });
-  document.getElementById('botModeAdvancedSwitch')?.addEventListener('click', (event) => {
-    const tab = event.target?.closest?.('[data-advanced-tab]')?.dataset.advancedTab;
-    if (tab) switchBotAdvancedPane(tab);
+  els.botModeSheetTabs?.addEventListener('keydown', moveBotSheetTab);
+  els.botModeSheetCancelButton?.addEventListener('click', () => closeBotModeSheet());
+  document.getElementById('botModeSheetSoulInput')?.addEventListener('input', () => markBotSheetDirty('soul'));
+  document.getElementById('agentProfileCopyPath')?.addEventListener('click', () => {
+    if (botSheetProfilePath) void copyTextToClipboard(botSheetProfilePath, { label: t('agent_profile.folder') });
   });
+  document.getElementById('agentProfileDuplicate')?.addEventListener('click', () => { duplicateFromBotSheet(); });
+  document.getElementById('agentProfileRenameButton')?.addEventListener('click', () => { void renameFromBotSheet(); });
+  document.getElementById('agentProfileDeleteButton')?.addEventListener('click', () => { void deleteFromBotSheet(); });
   document.getElementById('botModeBlobFacesButton')?.addEventListener('click', () => setBotSheetFaceMode('blob'));
     document.getElementById('botModeClassicShapesButton')?.addEventListener('click', () => setBotSheetFaceMode('classic'));
     els.botModeSheetNameInput?.addEventListener('input', () => {
       if (els.botModeSheetNameInput) els.botModeSheetNameInput.title = els.botModeSheetNameInput.value;
-            const capsOpen = document.querySelector('[data-advanced-tab="capabilities"]')?.classList.contains('on');
-            if (capsOpen) switchBotAdvancedPane('capabilities');
             if (botSheetMode !== 'create') return;
       if (botSheetAvatarChoice?.kind === 'classic') {
               const classicColor = botSheetClassicColorValue();
@@ -32670,7 +32771,7 @@ function bindEvents() {
     const enabled = els.botModeEnabledInput.checked === true;
     settings = { ...settings, botModeEnabled: enabled };
     void trackInstantSave('agents', setPackedBrowserSettings(settings)).catch(() => undefined).then(() => {
-      renderBotModeRoster(els.botModeSearch?.value);
+      renderRosterSurfaces();
       if (enabled && !botModeRoster.length) void loadProfiles({ quiet: true });
     });
   });
@@ -32678,14 +32779,14 @@ function bindEvents() {
       const density = els.botModeDisplayDensity?.value === 'compact' ? 'compact' : 'comfortable';
       settings = { ...settings, botModeDisplayDensity: density };
       void trackInstantSave('agents', setPackedBrowserSettings(settings)).catch(() => undefined).then(() => {
-        renderBotModeRoster(els.botModeSearch?.value);
+        renderRosterSurfaces();
       });
     });
     els.botModeAnimateAvatars?.addEventListener('change', () => {
       settings = { ...settings, botModeAnimateAvatars: els.botModeAnimateAvatars.value === 'on' };
           void trackInstantSave('agents', setPackedBrowserSettings(settings)).catch(() => undefined).then(async () => {
             if (settings.botModeAnimateAvatars) await ensurePetGallery().catch(() => undefined);
-            renderBotModeRoster(els.botModeSearch?.value);
+            renderRosterSurfaces();
             renderActiveProfileIndicator();
           });
     });
@@ -32719,7 +32820,7 @@ function bindEvents() {
     void signOutHermesAccount();
   });
   els.manualSettingsButton.addEventListener('click', openSettingsDialog);
-  [els.modelMenu, els.sessionMenu, els.botModePanel, els.contextPopover, els.attachMenu, els.skillMenu].filter(Boolean).forEach((panel) => {
+  [els.modelMenu, els.sessionMenu, els.contextPopover, els.attachMenu, els.skillMenu].filter(Boolean).forEach((panel) => {
     panel.addEventListener('click', (event) => event.stopPropagation());
     panel.addEventListener('pointerdown', (event) => event.stopPropagation());
   });
@@ -34161,7 +34262,7 @@ async function runStartupReadiness() {
   try {
     await runPanelConnectionReadiness({ restoreSettings: true });
     hbeBootEmit('panel:readiness-complete');
-    renderBotModeRoster();
+    renderRosterSurfaces();
     renderProfileRosterPreview();
     await hydrateDelegationWatches();
     await refreshWakeState();

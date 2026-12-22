@@ -347,6 +347,14 @@
     "message": "Підключено",
     "description": "Runtime interface message agent_menu.connected"
   },
+  "runtime_agent_menu_edit_profile": {
+    "message": "Редагувати профіль",
+    "description": "Runtime interface message agent_menu.edit_profile"
+  },
+  "runtime_agent_menu_edit_profile_for": {
+    "message": "Редагувати профіль {name}",
+    "description": "Runtime interface message agent_menu.edit_profile_for"
+  },
   "runtime_agent_menu_hint": {
     "message": "Виберіть агента з будь-якого підключення Hermes",
     "description": "Runtime interface message agent_menu.hint"
@@ -354,6 +362,14 @@
   "runtime_agent_menu_loading": {
     "message": "Завантаження агентів…",
     "description": "Runtime interface message agent_menu.loading"
+  },
+  "runtime_agent_menu_manage_connections": {
+    "message": "Керувати підключеннями",
+    "description": "Runtime interface message agent_menu.manage_connections"
+  },
+  "runtime_agent_menu_new_agent": {
+    "message": "Новий агент",
+    "description": "Runtime interface message agent_menu.new_agent"
   },
   "runtime_agent_menu_no_matches": {
     "message": "Немає агентів, що відповідають пошуку.",
@@ -374,6 +390,10 @@
   "runtime_agent_menu_open_failed": {
     "message": "Не вдалося відкрити цього агента",
     "description": "Runtime interface message agent_menu.open_failed"
+  },
+  "runtime_agent_menu_refresh": {
+    "message": "Оновити агентів",
+    "description": "Runtime interface message agent_menu.refresh"
   },
   "runtime_agent_menu_regular": {
     "message": "Звичайний сеанс",
@@ -414,6 +434,290 @@
   "runtime_agent_menu_unreachable": {
     "message": "Не вдалося зв’язатися з цим Hermes.",
     "description": "Runtime interface message agent_menu.unreachable"
+  },
+  "runtime_agent_profile_delete": {
+    "message": "Видалити агента",
+    "description": "Runtime interface message agent_profile.delete"
+  },
+  "runtime_agent_profile_delete_confirm": {
+    "message": "Натисніть ще раз, щоб видалити",
+    "description": "Runtime interface message agent_profile.delete_confirm"
+  },
+  "runtime_agent_profile_delete_hint": {
+    "message": "Видаляє з Hermes теку, пам’ять і чати цього агента.",
+    "description": "Runtime interface message agent_profile.delete_hint"
+  },
+  "runtime_agent_profile_deleted": {
+    "message": "Агента видалено",
+    "description": "Runtime interface message agent_profile.deleted"
+  },
+  "runtime_agent_profile_duplicate": {
+    "message": "Дублювати",
+    "description": "Runtime interface message agent_profile.duplicate"
+  },
+  "runtime_agent_profile_duplicate_hint": {
+    "message": "Новий агент, що починає як копія цього.",
+    "description": "Runtime interface message agent_profile.duplicate_hint"
+  },
+  "runtime_agent_profile_folder": {
+    "message": "Тека профілю",
+    "description": "Runtime interface message agent_profile.folder"
+  },
+  "runtime_agent_profile_fresh_profile": {
+    "message": "Новий профіль",
+    "description": "Runtime interface message agent_profile.fresh_profile"
+  },
+  "runtime_agent_profile_group_execution": {
+    "message": "Виконання",
+    "description": "Runtime interface message agent_profile.group_execution"
+  },
+  "runtime_agent_profile_group_long_chats": {
+    "message": "Довгі чати",
+    "description": "Runtime interface message agent_profile.group_long_chats"
+  },
+  "runtime_agent_profile_group_memory": {
+    "message": "Пам’ять",
+    "description": "Runtime interface message agent_profile.group_memory"
+  },
+  "runtime_agent_profile_group_responses": {
+    "message": "Відповіді",
+    "description": "Runtime interface message agent_profile.group_responses"
+  },
+  "runtime_agent_profile_group_voice": {
+    "message": "Голос",
+    "description": "Runtime interface message agent_profile.group_voice"
+  },
+  "runtime_agent_profile_group_workspace": {
+    "message": "Робочий простір",
+    "description": "Runtime interface message agent_profile.group_workspace"
+  },
+  "runtime_agent_profile_inherited": {
+    "message": "Успадковано",
+    "description": "Runtime interface message agent_profile.inherited"
+  },
+  "runtime_agent_profile_manage": {
+    "message": "Керування",
+    "description": "Runtime interface message agent_profile.manage"
+  },
+  "runtime_agent_profile_manage_active_blocked": {
+    "message": "Спершу перейдіть на іншого агента, щоб перейменувати чи видалити цього.",
+    "description": "Runtime interface message agent_profile.manage_active_blocked"
+  },
+  "runtime_agent_profile_manage_default_blocked": {
+    "message": "Основний профіль Hermes не можна тут перейменувати чи видалити.",
+    "description": "Runtime interface message agent_profile.manage_default_blocked"
+  },
+  "runtime_agent_profile_manage_failed": {
+    "message": "Hermes не вніс цю зміну. Перевірте підключення й спробуйте ще раз.",
+    "description": "Runtime interface message agent_profile.manage_failed"
+  },
+  "runtime_agent_profile_missing_profile": {
+    "message": "Цього агента вже немає в цьому підключенні Hermes. Знову відкрийте меню агентів і спробуйте ще раз.",
+    "description": "Runtime interface message agent_profile.missing_profile"
+  },
+  "runtime_agent_profile_mode_project": {
+    "message": "Проєкт",
+    "description": "Runtime interface message agent_profile.mode_project"
+  },
+  "runtime_agent_profile_mode_strict": {
+    "message": "Суворий",
+    "description": "Runtime interface message agent_profile.mode_strict"
+  },
+  "runtime_agent_profile_model_confirm": {
+    "message": "Hermes просить підтвердити цю модель.",
+    "description": "Runtime interface message agent_profile.model_confirm"
+  },
+  "runtime_agent_profile_model_confirm_again": {
+    "message": "Збережіть ще раз, щоб підтвердити модель.",
+    "description": "Runtime interface message agent_profile.model_confirm_again"
+  },
+  "runtime_agent_profile_model_hint": {
+    "message": "Залиште обидва на «Успадковано», щоб використовувати основну модель. Виберіть провайдера й модель, щоб закріпити їх за агентом.",
+    "description": "Runtime interface message agent_profile.model_hint"
+  },
+  "runtime_agent_profile_model_incomplete": {
+    "message": "Виберіть і провайдера, і модель або залиште обидва «Успадковано».",
+    "description": "Runtime interface message agent_profile.model_incomplete"
+  },
+  "runtime_agent_profile_option_default": {
+    "message": "Типово",
+    "description": "Runtime interface message agent_profile.option_default"
+  },
+  "runtime_agent_profile_option_none": {
+    "message": "Немає",
+    "description": "Runtime interface message agent_profile.option_none"
+  },
+  "runtime_agent_profile_partly_saved": {
+    "message": "Збережено, крім: {items}. Спробуйте їх ще раз.",
+    "description": "Runtime interface message agent_profile.partly_saved"
+  },
+  "runtime_agent_profile_pick_model": {
+    "message": "Виберіть модель",
+    "description": "Runtime interface message agent_profile.pick_model"
+  },
+  "runtime_agent_profile_rename": {
+    "message": "Перейменувати профіль",
+    "description": "Runtime interface message agent_profile.rename"
+  },
+  "runtime_agent_profile_rename_invalid": {
+    "message": "Використайте нове ім’я з літер, цифр, крапок, дефісів чи підкреслень.",
+    "description": "Runtime interface message agent_profile.rename_invalid"
+  },
+  "runtime_agent_profile_renamed": {
+    "message": "Профіль перейменовано",
+    "description": "Runtime interface message agent_profile.renamed"
+  },
+  "runtime_agent_profile_setting_hint_agent_max_turns": {
+    "message": "Найбільша кількість ходів з інструментами до зупинки запуску.",
+    "description": "Runtime interface message agent_profile.setting_hint.agent.max_turns"
+  },
+  "runtime_agent_profile_setting_hint_code_execution_mode": {
+    "message": "Наскільки суворо код лишається в поточному проєкті.",
+    "description": "Runtime interface message agent_profile.setting_hint.code_execution.mode"
+  },
+  "runtime_agent_profile_setting_hint_compression_enabled": {
+    "message": "Підсумовувати старий контекст, коли чат стає довгим.",
+    "description": "Runtime interface message agent_profile.setting_hint.compression.enabled"
+  },
+  "runtime_agent_profile_setting_hint_context_engine": {
+    "message": "Утримує довгі чати в контексті моделі.",
+    "description": "Runtime interface message agent_profile.setting_hint.context.engine"
+  },
+  "runtime_agent_profile_setting_hint_display_personality": {
+    "message": "Стиль нових чатів за замовчуванням. Тон можна змінювати в будь-якому чаті.",
+    "description": "Runtime interface message agent_profile.setting_hint.display.personality"
+  },
+  "runtime_agent_profile_setting_hint_display_show_reasoning": {
+    "message": "Як виглядають міркування моделі, коли вона ними ділиться.",
+    "description": "Runtime interface message agent_profile.setting_hint.display.show_reasoning"
+  },
+  "runtime_agent_profile_setting_hint_memory_memory_enabled": {
+    "message": "Зберігати довготривалі спогади для майбутніх чатів.",
+    "description": "Runtime interface message agent_profile.setting_hint.memory.memory_enabled"
+  },
+  "runtime_agent_profile_setting_hint_memory_provider": {
+    "message": "Де зберігаються спогади.",
+    "description": "Runtime interface message agent_profile.setting_hint.memory.provider"
+  },
+  "runtime_agent_profile_setting_hint_memory_user_profile_enabled": {
+    "message": "Зберігати стислий профіль ваших уподобань.",
+    "description": "Runtime interface message agent_profile.setting_hint.memory.user_profile_enabled"
+  },
+  "runtime_agent_profile_setting_hint_stt_enabled": {
+    "message": "Перетворювати голосові повідомлення на текст.",
+    "description": "Runtime interface message agent_profile.setting_hint.stt.enabled"
+  },
+  "runtime_agent_profile_setting_hint_stt_provider": {
+    "message": "Розшифровує те, що ви кажете.",
+    "description": "Runtime interface message agent_profile.setting_hint.stt.provider"
+  },
+  "runtime_agent_profile_setting_hint_terminal_backend": {
+    "message": "Де виконуються команди термінала.",
+    "description": "Runtime interface message agent_profile.setting_hint.terminal.backend"
+  },
+  "runtime_agent_profile_setting_hint_terminal_cwd": {
+    "message": "Тека за замовчуванням для інструментів і термінала цього агента.",
+    "description": "Runtime interface message agent_profile.setting_hint.terminal.cwd"
+  },
+  "runtime_agent_profile_setting_hint_tts_provider": {
+    "message": "Перетворює відповіді на мовлення.",
+    "description": "Runtime interface message agent_profile.setting_hint.tts.provider"
+  },
+  "runtime_agent_profile_setting_hint_voice_auto_tts": {
+    "message": "Автоматично читати відповіді цього агента вголос.",
+    "description": "Runtime interface message agent_profile.setting_hint.voice.auto_tts"
+  },
+  "runtime_agent_profile_setting_hint_voice_voice_chat_mode": {
+    "message": "Як влаштована голосова розмова з цим агентом.",
+    "description": "Runtime interface message agent_profile.setting_hint.voice.voice_chat_mode"
+  },
+  "runtime_agent_profile_setting_agent_max_turns": {
+    "message": "Максимум кроків агента",
+    "description": "Runtime interface message agent_profile.setting.agent.max_turns"
+  },
+  "runtime_agent_profile_setting_code_execution_mode": {
+    "message": "Режим виконання коду",
+    "description": "Runtime interface message agent_profile.setting.code_execution.mode"
+  },
+  "runtime_agent_profile_setting_compression_enabled": {
+    "message": "Автостиснення",
+    "description": "Runtime interface message agent_profile.setting.compression.enabled"
+  },
+  "runtime_agent_profile_setting_context_engine": {
+    "message": "Рушій контексту",
+    "description": "Runtime interface message agent_profile.setting.context.engine"
+  },
+  "runtime_agent_profile_setting_display_personality": {
+    "message": "Особистість",
+    "description": "Runtime interface message agent_profile.setting.display.personality"
+  },
+  "runtime_agent_profile_setting_display_show_reasoning": {
+    "message": "Показувати міркування",
+    "description": "Runtime interface message agent_profile.setting.display.show_reasoning"
+  },
+  "runtime_agent_profile_setting_memory_memory_enabled": {
+    "message": "Постійна пам’ять",
+    "description": "Runtime interface message agent_profile.setting.memory.memory_enabled"
+  },
+  "runtime_agent_profile_setting_memory_provider": {
+    "message": "Провайдер пам’яті",
+    "description": "Runtime interface message agent_profile.setting.memory.provider"
+  },
+  "runtime_agent_profile_setting_memory_user_profile_enabled": {
+    "message": "Профіль користувача",
+    "description": "Runtime interface message agent_profile.setting.memory.user_profile_enabled"
+  },
+  "runtime_agent_profile_setting_stt_enabled": {
+    "message": "Мовлення в текст",
+    "description": "Runtime interface message agent_profile.setting.stt.enabled"
+  },
+  "runtime_agent_profile_setting_stt_provider": {
+    "message": "Провайдер розпізнавання мовлення",
+    "description": "Runtime interface message agent_profile.setting.stt.provider"
+  },
+  "runtime_agent_profile_setting_terminal_backend": {
+    "message": "Середовище виконання",
+    "description": "Runtime interface message agent_profile.setting.terminal.backend"
+  },
+  "runtime_agent_profile_setting_terminal_cwd": {
+    "message": "Робоча тека",
+    "description": "Runtime interface message agent_profile.setting.terminal.cwd"
+  },
+  "runtime_agent_profile_setting_tts_provider": {
+    "message": "Провайдер синтезу мовлення",
+    "description": "Runtime interface message agent_profile.setting.tts.provider"
+  },
+  "runtime_agent_profile_setting_voice_auto_tts": {
+    "message": "Озвучувати відповіді",
+    "description": "Runtime interface message agent_profile.setting.voice.auto_tts"
+  },
+  "runtime_agent_profile_setting_voice_voice_chat_mode": {
+    "message": "Голосова розмова",
+    "description": "Runtime interface message agent_profile.setting.voice.voice_chat_mode"
+  },
+  "runtime_agent_profile_settings_loading": {
+    "message": "Читаємо налаштування цього агента з Hermes…",
+    "description": "Runtime interface message agent_profile.settings_loading"
+  },
+  "runtime_agent_profile_settings_unavailable": {
+    "message": "Це підключення Hermes не передало налаштування цього агента.",
+    "description": "Runtime interface message agent_profile.settings_unavailable"
+  },
+  "runtime_agent_profile_soul_hint": {
+    "message": "Основна особистість та інструкції, з яких цей агент починає кожен чат.",
+    "description": "Runtime interface message agent_profile.soul_hint"
+  },
+  "runtime_agent_profile_tab_instructions": {
+    "message": "Інструкції",
+    "description": "Runtime interface message agent_profile.tab_instructions"
+  },
+  "runtime_agent_profile_tab_profile": {
+    "message": "Профіль",
+    "description": "Runtime interface message agent_profile.tab_profile"
+  },
+  "runtime_agent_profile_working": {
+    "message": "Виконується…",
+    "description": "Runtime interface message agent_profile.working"
   },
   "runtime_agent_theme_applied": {
     "message": "Theme created, validated, and applied",
@@ -863,18 +1167,6 @@
     "message": "Active now",
     "description": "Runtime interface message bot_mode.active_now"
   },
-  "runtime_bot_mode_advanced": {
-    "message": "Додатково",
-    "description": "Runtime interface message bot_mode.advanced"
-  },
-  "runtime_bot_mode_advanced_sections": {
-    "message": "Додаткові розділи",
-    "description": "Runtime interface message bot_mode.advanced_sections"
-  },
-  "runtime_bot_mode_agents": {
-    "message": "Агенти",
-    "description": "Runtime interface message bot_mode.agents"
-  },
   "runtime_bot_mode_animate_avatars": {
     "message": "Анімувати аватари",
     "description": "Runtime interface message bot_mode.animate_avatars"
@@ -886,10 +1178,6 @@
   "runtime_bot_mode_blobatar_title": {
     "message": "Official blobatar face",
     "description": "Runtime interface message bot_mode.blobatar_title"
-  },
-  "runtime_bot_mode_caps_gate_hint": {
-    "message": "Спочатку назвіть бота. Можливості зберігаються разом із ботом.",
-    "description": "Runtime interface message bot_mode.caps_gate_hint"
   },
   "runtime_bot_mode_chat_empty": {
     "message": "Say something to get started.",
@@ -903,21 +1191,9 @@
     "message": "Клонувати з профілю",
     "description": "Runtime interface message bot_mode.clone_from_profile"
   },
-  "runtime_bot_mode_clone_hint": {
-    "message": "Залиште обидва на «успадковано», щоб використати клонований профіль. Виберіть провайдера й модель, щоб закріпити цього бота.",
-    "description": "Runtime interface message bot_mode.clone_hint"
-  },
-  "runtime_bot_mode_close": {
-    "message": "Закрити режим бота",
-    "description": "Runtime interface message bot_mode.close"
-  },
   "runtime_bot_mode_color_picker_label": {
     "message": "Колір фігури",
     "description": "Runtime interface message bot_mode.color_picker_label"
-  },
-  "runtime_bot_mode_connected_instance": {
-    "message": "Поточний підключений екземпляр Hermes",
-    "description": "Runtime interface message bot_mode.connected_instance"
   },
   "runtime_bot_mode_create_empty": {
     "message": "Створити порожнього (пропустити вбудовані навички)",
@@ -955,10 +1231,6 @@
     "message": "Компактна",
     "description": "Runtime interface message bot_mode.density_compact"
   },
-  "runtime_bot_mode_dialog_label": {
-    "message": "Режим бота",
-    "description": "Runtime interface message bot_mode.dialog_label"
-  },
   "runtime_bot_mode_earlier_messages": {
     "message": "Попередні повідомлення з {name} ({count})",
     "description": "Runtime interface message bot_mode.earlier_messages"
@@ -974,10 +1246,6 @@
   "runtime_bot_mode_earlier_messages_note": {
     "message": "Hermes відклав ваш попередній чат із {name} під назвою «{title}» і почав цей, тож {name} не бачить тут цих повідомлень.",
     "description": "Runtime interface message bot_mode.earlier_messages_note"
-  },
-  "runtime_bot_mode_edit_profile": {
-    "message": "Edit Profile",
-    "description": "Runtime interface message bot_mode.edit_profile"
   },
   "runtime_bot_mode_enable_label": {
     "message": "Увімкнути режим бота",
@@ -1095,10 +1363,6 @@
     "message": "Installed skills",
     "description": "Runtime interface message bot_mode.installed_skills"
   },
-  "runtime_bot_mode_installed_skills_hint": {
-    "message": "Active skills configured on this agent profile.",
-    "description": "Runtime interface message bot_mode.installed_skills_hint"
-  },
   "runtime_bot_mode_leave_confirm": {
     "message": "Повернутися до звичайних сесій",
     "description": "Runtime interface message bot_mode.leave_confirm"
@@ -1158,10 +1422,6 @@
   "runtime_bot_mode_off_hint_sidepanel": {
     "message": "Типово вимкнено. Використовується поточний підключений екземпляр Hermes.",
     "description": "Runtime interface message bot_mode.off_hint_sidepanel"
-  },
-  "runtime_bot_mode_open_chat": {
-    "message": "Відкрити Bot Chat",
-    "description": "Runtime interface message bot_mode.open_chat"
   },
   "runtime_bot_mode_open_title": {
     "message": "Відкрити режим бота",
@@ -1303,17 +1563,9 @@
     "message": "No Hermes desktop dashboard connection. Open Hermes Desktop, then try again.",
     "description": "Runtime interface message bot_mode.sheet_create_offline"
   },
-  "runtime_bot_mode_sheet_create_title": {
-    "message": "New Agent",
-    "description": "Runtime interface message bot_mode.sheet_create_title"
-  },
   "runtime_bot_mode_sheet_edit_title": {
     "message": "Edit profile",
     "description": "Runtime interface message bot_mode.sheet_edit_title"
-  },
-  "runtime_bot_mode_sheet_label": {
-    "message": "Edit agent profile",
-    "description": "Runtime interface message bot_mode.sheet_label"
   },
   "runtime_bot_mode_sheet_meta_create": {
     "message": "Creates a verified Hermes agent profile",
@@ -1322,10 +1574,6 @@
   "runtime_bot_mode_sheet_meta_profile": {
     "message": "Profile {name}",
     "description": "Runtime interface message bot_mode.sheet_meta_profile"
-  },
-  "runtime_bot_mode_sheet_missing_profile": {
-    "message": "Select an agent in Bot Mode first, then edit its profile.",
-    "description": "Runtime interface message bot_mode.sheet_missing_profile"
   },
   "runtime_bot_mode_sheet_name_required": {
     "message": "Give the new agent a profile name.",
@@ -1395,10 +1643,6 @@
     "message": "Бот",
     "description": "Runtime interface message bot_mode.tab_bot"
   },
-  "runtime_bot_mode_tab_general": {
-    "message": "General",
-    "description": "Runtime interface message bot_mode.tab_general"
-  },
   "runtime_bot_mode_tab_groups": {
     "message": "Групові чати",
     "description": "Runtime interface message bot_mode.tab_groups"
@@ -1435,10 +1679,6 @@
     "message": "Open group chat threads",
     "description": "Runtime interface message bot_mode.threads_title"
   },
-  "runtime_bot_mode_title": {
-    "message": "Режим бота",
-    "description": "Runtime interface message bot_mode.title"
-  },
   "runtime_bot_mode_toolsets": {
     "message": "Toolsets",
     "description": "Runtime interface message bot_mode.toolsets"
@@ -1446,10 +1686,6 @@
   "runtime_bot_mode_toolsets_hint": {
     "message": "Enabled tool capabilities for this agent profile.",
     "description": "Runtime interface message bot_mode.toolsets_hint"
-  },
-  "runtime_bot_mode_view_toggle_label": {
-    "message": "Список",
-    "description": "Runtime interface message bot_mode.view_toggle_label"
   },
   "runtime_browser_control_active_tabs_help": {
     "message": "Альтернатива фоновим вкладкам. Після підтвердження названої вкладки Hermes відкриває її на передньому плані і може перемикатись на неї. Вимкніть, щоб фонові вкладки лишались у фоні.",

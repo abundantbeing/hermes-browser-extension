@@ -347,6 +347,14 @@
     "message": "已连接",
     "description": "Runtime interface message agent_menu.connected"
   },
+  "runtime_agent_menu_edit_profile": {
+    "message": "编辑资料",
+    "description": "Runtime interface message agent_menu.edit_profile"
+  },
+  "runtime_agent_menu_edit_profile_for": {
+    "message": "编辑 {name} 的资料",
+    "description": "Runtime interface message agent_menu.edit_profile_for"
+  },
   "runtime_agent_menu_hint": {
     "message": "从任一 Hermes 连接中选择智能体",
     "description": "Runtime interface message agent_menu.hint"
@@ -354,6 +362,14 @@
   "runtime_agent_menu_loading": {
     "message": "正在加载智能体…",
     "description": "Runtime interface message agent_menu.loading"
+  },
+  "runtime_agent_menu_manage_connections": {
+    "message": "管理连接",
+    "description": "Runtime interface message agent_menu.manage_connections"
+  },
+  "runtime_agent_menu_new_agent": {
+    "message": "新建智能体",
+    "description": "Runtime interface message agent_menu.new_agent"
   },
   "runtime_agent_menu_no_matches": {
     "message": "没有与搜索匹配的智能体。",
@@ -374,6 +390,10 @@
   "runtime_agent_menu_open_failed": {
     "message": "无法打开该智能体",
     "description": "Runtime interface message agent_menu.open_failed"
+  },
+  "runtime_agent_menu_refresh": {
+    "message": "刷新智能体",
+    "description": "Runtime interface message agent_menu.refresh"
   },
   "runtime_agent_menu_regular": {
     "message": "常规会话",
@@ -414,6 +434,290 @@
   "runtime_agent_menu_unreachable": {
     "message": "无法连接此 Hermes。",
     "description": "Runtime interface message agent_menu.unreachable"
+  },
+  "runtime_agent_profile_delete": {
+    "message": "删除智能体",
+    "description": "Runtime interface message agent_profile.delete"
+  },
+  "runtime_agent_profile_delete_confirm": {
+    "message": "再次点击以删除",
+    "description": "Runtime interface message agent_profile.delete_confirm"
+  },
+  "runtime_agent_profile_delete_hint": {
+    "message": "从 Hermes 中删除此智能体的文件夹、记忆和对话。",
+    "description": "Runtime interface message agent_profile.delete_hint"
+  },
+  "runtime_agent_profile_deleted": {
+    "message": "已删除智能体",
+    "description": "Runtime interface message agent_profile.deleted"
+  },
+  "runtime_agent_profile_duplicate": {
+    "message": "复制",
+    "description": "Runtime interface message agent_profile.duplicate"
+  },
+  "runtime_agent_profile_duplicate_hint": {
+    "message": "以此智能体为副本创建的新智能体。",
+    "description": "Runtime interface message agent_profile.duplicate_hint"
+  },
+  "runtime_agent_profile_folder": {
+    "message": "资料文件夹",
+    "description": "Runtime interface message agent_profile.folder"
+  },
+  "runtime_agent_profile_fresh_profile": {
+    "message": "全新资料",
+    "description": "Runtime interface message agent_profile.fresh_profile"
+  },
+  "runtime_agent_profile_group_execution": {
+    "message": "执行",
+    "description": "Runtime interface message agent_profile.group_execution"
+  },
+  "runtime_agent_profile_group_long_chats": {
+    "message": "长对话",
+    "description": "Runtime interface message agent_profile.group_long_chats"
+  },
+  "runtime_agent_profile_group_memory": {
+    "message": "记忆",
+    "description": "Runtime interface message agent_profile.group_memory"
+  },
+  "runtime_agent_profile_group_responses": {
+    "message": "回复",
+    "description": "Runtime interface message agent_profile.group_responses"
+  },
+  "runtime_agent_profile_group_voice": {
+    "message": "语音",
+    "description": "Runtime interface message agent_profile.group_voice"
+  },
+  "runtime_agent_profile_group_workspace": {
+    "message": "工作区",
+    "description": "Runtime interface message agent_profile.group_workspace"
+  },
+  "runtime_agent_profile_inherited": {
+    "message": "继承",
+    "description": "Runtime interface message agent_profile.inherited"
+  },
+  "runtime_agent_profile_manage": {
+    "message": "管理",
+    "description": "Runtime interface message agent_profile.manage"
+  },
+  "runtime_agent_profile_manage_active_blocked": {
+    "message": "请先切换到其他智能体，再重命名或删除此智能体。",
+    "description": "Runtime interface message agent_profile.manage_active_blocked"
+  },
+  "runtime_agent_profile_manage_default_blocked": {
+    "message": "无法在此重命名或删除 Hermes 主资料。",
+    "description": "Runtime interface message agent_profile.manage_default_blocked"
+  },
+  "runtime_agent_profile_manage_failed": {
+    "message": "Hermes 未完成该更改。请检查连接后重试。",
+    "description": "Runtime interface message agent_profile.manage_failed"
+  },
+  "runtime_agent_profile_missing_profile": {
+    "message": "此智能体已不在该 Hermes 连接上。请重新打开智能体菜单后重试。",
+    "description": "Runtime interface message agent_profile.missing_profile"
+  },
+  "runtime_agent_profile_mode_project": {
+    "message": "项目",
+    "description": "Runtime interface message agent_profile.mode_project"
+  },
+  "runtime_agent_profile_mode_strict": {
+    "message": "严格",
+    "description": "Runtime interface message agent_profile.mode_strict"
+  },
+  "runtime_agent_profile_model_confirm": {
+    "message": "Hermes 要求你确认此模型。",
+    "description": "Runtime interface message agent_profile.model_confirm"
+  },
+  "runtime_agent_profile_model_confirm_again": {
+    "message": "再次保存以确认模型。",
+    "description": "Runtime interface message agent_profile.model_confirm_again"
+  },
+  "runtime_agent_profile_model_hint": {
+    "message": "两项都保持“继承”即使用主模型。选择提供方和模型可固定到此智能体。",
+    "description": "Runtime interface message agent_profile.model_hint"
+  },
+  "runtime_agent_profile_model_incomplete": {
+    "message": "请同时选择提供方和模型，或两项都保持“继承”。",
+    "description": "Runtime interface message agent_profile.model_incomplete"
+  },
+  "runtime_agent_profile_option_default": {
+    "message": "默认",
+    "description": "Runtime interface message agent_profile.option_default"
+  },
+  "runtime_agent_profile_option_none": {
+    "message": "无",
+    "description": "Runtime interface message agent_profile.option_none"
+  },
+  "runtime_agent_profile_partly_saved": {
+    "message": "已保存，但以下各项除外：{items}。请重试这些项。",
+    "description": "Runtime interface message agent_profile.partly_saved"
+  },
+  "runtime_agent_profile_pick_model": {
+    "message": "选择模型",
+    "description": "Runtime interface message agent_profile.pick_model"
+  },
+  "runtime_agent_profile_rename": {
+    "message": "重命名资料",
+    "description": "Runtime interface message agent_profile.rename"
+  },
+  "runtime_agent_profile_rename_invalid": {
+    "message": "请使用由字母、数字、点、连字符或下划线组成的新名称。",
+    "description": "Runtime interface message agent_profile.rename_invalid"
+  },
+  "runtime_agent_profile_renamed": {
+    "message": "已重命名资料",
+    "description": "Runtime interface message agent_profile.renamed"
+  },
+  "runtime_agent_profile_setting_hint_agent_max_turns": {
+    "message": "运行停止前调用工具的最大轮数。",
+    "description": "Runtime interface message agent_profile.setting_hint.agent.max_turns"
+  },
+  "runtime_agent_profile_setting_hint_code_execution_mode": {
+    "message": "代码限制在当前项目内的严格程度。",
+    "description": "Runtime interface message agent_profile.setting_hint.code_execution.mode"
+  },
+  "runtime_agent_profile_setting_hint_compression_enabled": {
+    "message": "对话变长时总结较早的上下文。",
+    "description": "Runtime interface message agent_profile.setting_hint.compression.enabled"
+  },
+  "runtime_agent_profile_setting_hint_context_engine": {
+    "message": "让长对话保持在模型上下文内。",
+    "description": "Runtime interface message agent_profile.setting_hint.context.engine"
+  },
+  "runtime_agent_profile_setting_hint_display_personality": {
+    "message": "新对话的默认风格。你仍可在任何对话中调整语气。",
+    "description": "Runtime interface message agent_profile.setting_hint.display.personality"
+  },
+  "runtime_agent_profile_setting_hint_display_show_reasoning": {
+    "message": "模型分享思考时的显示方式。",
+    "description": "Runtime interface message agent_profile.setting_hint.display.show_reasoning"
+  },
+  "runtime_agent_profile_setting_hint_memory_memory_enabled": {
+    "message": "保存对以后对话有帮助的长期记忆。",
+    "description": "Runtime interface message agent_profile.setting_hint.memory.memory_enabled"
+  },
+  "runtime_agent_profile_setting_hint_memory_provider": {
+    "message": "记忆的存储位置。",
+    "description": "Runtime interface message agent_profile.setting_hint.memory.provider"
+  },
+  "runtime_agent_profile_setting_hint_memory_user_profile_enabled": {
+    "message": "保留一份简洁的偏好画像。",
+    "description": "Runtime interface message agent_profile.setting_hint.memory.user_profile_enabled"
+  },
+  "runtime_agent_profile_setting_hint_stt_enabled": {
+    "message": "把你的语音消息转成文字。",
+    "description": "Runtime interface message agent_profile.setting_hint.stt.enabled"
+  },
+  "runtime_agent_profile_setting_hint_stt_provider": {
+    "message": "转写你说的话。",
+    "description": "Runtime interface message agent_profile.setting_hint.stt.provider"
+  },
+  "runtime_agent_profile_setting_hint_terminal_backend": {
+    "message": "终端命令运行的位置。",
+    "description": "Runtime interface message agent_profile.setting_hint.terminal.backend"
+  },
+  "runtime_agent_profile_setting_hint_terminal_cwd": {
+    "message": "此智能体工具和终端工作的默认文件夹。",
+    "description": "Runtime interface message agent_profile.setting_hint.terminal.cwd"
+  },
+  "runtime_agent_profile_setting_hint_tts_provider": {
+    "message": "把回复转成语音。",
+    "description": "Runtime interface message agent_profile.setting_hint.tts.provider"
+  },
+  "runtime_agent_profile_setting_hint_voice_auto_tts": {
+    "message": "自动朗读此智能体的回复。",
+    "description": "Runtime interface message agent_profile.setting_hint.voice.auto_tts"
+  },
+  "runtime_agent_profile_setting_hint_voice_voice_chat_mode": {
+    "message": "与此智能体进行语音对话的方式。",
+    "description": "Runtime interface message agent_profile.setting_hint.voice.voice_chat_mode"
+  },
+  "runtime_agent_profile_setting_agent_max_turns": {
+    "message": "最大智能体步骤",
+    "description": "Runtime interface message agent_profile.setting.agent.max_turns"
+  },
+  "runtime_agent_profile_setting_code_execution_mode": {
+    "message": "代码执行模式",
+    "description": "Runtime interface message agent_profile.setting.code_execution.mode"
+  },
+  "runtime_agent_profile_setting_compression_enabled": {
+    "message": "自动压缩",
+    "description": "Runtime interface message agent_profile.setting.compression.enabled"
+  },
+  "runtime_agent_profile_setting_context_engine": {
+    "message": "上下文引擎",
+    "description": "Runtime interface message agent_profile.setting.context.engine"
+  },
+  "runtime_agent_profile_setting_display_personality": {
+    "message": "个性",
+    "description": "Runtime interface message agent_profile.setting.display.personality"
+  },
+  "runtime_agent_profile_setting_display_show_reasoning": {
+    "message": "显示推理",
+    "description": "Runtime interface message agent_profile.setting.display.show_reasoning"
+  },
+  "runtime_agent_profile_setting_memory_memory_enabled": {
+    "message": "持久记忆",
+    "description": "Runtime interface message agent_profile.setting.memory.memory_enabled"
+  },
+  "runtime_agent_profile_setting_memory_provider": {
+    "message": "记忆提供方",
+    "description": "Runtime interface message agent_profile.setting.memory.provider"
+  },
+  "runtime_agent_profile_setting_memory_user_profile_enabled": {
+    "message": "用户画像",
+    "description": "Runtime interface message agent_profile.setting.memory.user_profile_enabled"
+  },
+  "runtime_agent_profile_setting_stt_enabled": {
+    "message": "语音转文字",
+    "description": "Runtime interface message agent_profile.setting.stt.enabled"
+  },
+  "runtime_agent_profile_setting_stt_provider": {
+    "message": "语音转文字提供方",
+    "description": "Runtime interface message agent_profile.setting.stt.provider"
+  },
+  "runtime_agent_profile_setting_terminal_backend": {
+    "message": "执行后端",
+    "description": "Runtime interface message agent_profile.setting.terminal.backend"
+  },
+  "runtime_agent_profile_setting_terminal_cwd": {
+    "message": "工作目录",
+    "description": "Runtime interface message agent_profile.setting.terminal.cwd"
+  },
+  "runtime_agent_profile_setting_tts_provider": {
+    "message": "文字转语音提供方",
+    "description": "Runtime interface message agent_profile.setting.tts.provider"
+  },
+  "runtime_agent_profile_setting_voice_auto_tts": {
+    "message": "朗读回复",
+    "description": "Runtime interface message agent_profile.setting.voice.auto_tts"
+  },
+  "runtime_agent_profile_setting_voice_voice_chat_mode": {
+    "message": "语音对话",
+    "description": "Runtime interface message agent_profile.setting.voice.voice_chat_mode"
+  },
+  "runtime_agent_profile_settings_loading": {
+    "message": "正在从 Hermes 读取此智能体的设置…",
+    "description": "Runtime interface message agent_profile.settings_loading"
+  },
+  "runtime_agent_profile_settings_unavailable": {
+    "message": "此 Hermes 连接未提供该智能体的设置。",
+    "description": "Runtime interface message agent_profile.settings_unavailable"
+  },
+  "runtime_agent_profile_soul_hint": {
+    "message": "此智能体每次对话开始时使用的核心个性和指令。",
+    "description": "Runtime interface message agent_profile.soul_hint"
+  },
+  "runtime_agent_profile_tab_instructions": {
+    "message": "指令",
+    "description": "Runtime interface message agent_profile.tab_instructions"
+  },
+  "runtime_agent_profile_tab_profile": {
+    "message": "资料",
+    "description": "Runtime interface message agent_profile.tab_profile"
+  },
+  "runtime_agent_profile_working": {
+    "message": "处理中…",
+    "description": "Runtime interface message agent_profile.working"
   },
   "runtime_agent_theme_applied": {
     "message": "Theme created, validated, and applied",
@@ -863,18 +1167,6 @@
     "message": "Active now",
     "description": "Runtime interface message bot_mode.active_now"
   },
-  "runtime_bot_mode_advanced": {
-    "message": "高级",
-    "description": "Runtime interface message bot_mode.advanced"
-  },
-  "runtime_bot_mode_advanced_sections": {
-    "message": "高级分区",
-    "description": "Runtime interface message bot_mode.advanced_sections"
-  },
-  "runtime_bot_mode_agents": {
-    "message": "代理",
-    "description": "Runtime interface message bot_mode.agents"
-  },
   "runtime_bot_mode_animate_avatars": {
     "message": "动画头像",
     "description": "Runtime interface message bot_mode.animate_avatars"
@@ -886,10 +1178,6 @@
   "runtime_bot_mode_blobatar_title": {
     "message": "Official blobatar face",
     "description": "Runtime interface message bot_mode.blobatar_title"
-  },
-  "runtime_bot_mode_caps_gate_hint": {
-    "message": "请先给机器人命名。能力会随机器人一起保存。",
-    "description": "Runtime interface message bot_mode.caps_gate_hint"
   },
   "runtime_bot_mode_chat_empty": {
     "message": "Say something to get started.",
@@ -903,21 +1191,9 @@
     "message": "从配置文件克隆",
     "description": "Runtime interface message bot_mode.clone_from_profile"
   },
-  "runtime_bot_mode_clone_hint": {
-    "message": "两项都保持“继承”即可使用克隆的配置文件。选择提供商和模型可固定此机器人。",
-    "description": "Runtime interface message bot_mode.clone_hint"
-  },
-  "runtime_bot_mode_close": {
-    "message": "关闭 Bot 模式",
-    "description": "Runtime interface message bot_mode.close"
-  },
   "runtime_bot_mode_color_picker_label": {
     "message": "形状颜色",
     "description": "Runtime interface message bot_mode.color_picker_label"
-  },
-  "runtime_bot_mode_connected_instance": {
-    "message": "当前连接的 Hermes 实例",
-    "description": "Runtime interface message bot_mode.connected_instance"
   },
   "runtime_bot_mode_create_empty": {
     "message": "创建空白（跳过内置技能）",
@@ -955,10 +1231,6 @@
     "message": "紧凑",
     "description": "Runtime interface message bot_mode.density_compact"
   },
-  "runtime_bot_mode_dialog_label": {
-    "message": "Bot 模式",
-    "description": "Runtime interface message bot_mode.dialog_label"
-  },
   "runtime_bot_mode_earlier_messages": {
     "message": "与 {name} 的早前消息（{count}）",
     "description": "Runtime interface message bot_mode.earlier_messages"
@@ -974,10 +1246,6 @@
   "runtime_bot_mode_earlier_messages_note": {
     "message": "Hermes 已将你与 {name} 的早前聊天另存为“{title}”并开始了这个聊天，所以 {name} 在这里看不到这些消息。",
     "description": "Runtime interface message bot_mode.earlier_messages_note"
-  },
-  "runtime_bot_mode_edit_profile": {
-    "message": "Edit Profile",
-    "description": "Runtime interface message bot_mode.edit_profile"
   },
   "runtime_bot_mode_enable_label": {
     "message": "启用 Bot 模式",
@@ -1095,10 +1363,6 @@
     "message": "Installed skills",
     "description": "Runtime interface message bot_mode.installed_skills"
   },
-  "runtime_bot_mode_installed_skills_hint": {
-    "message": "Active skills configured on this agent profile.",
-    "description": "Runtime interface message bot_mode.installed_skills_hint"
-  },
   "runtime_bot_mode_leave_confirm": {
     "message": "返回常规会话",
     "description": "Runtime interface message bot_mode.leave_confirm"
@@ -1158,10 +1422,6 @@
   "runtime_bot_mode_off_hint_sidepanel": {
     "message": "默认关闭。使用当前连接的 Hermes 实例。",
     "description": "Runtime interface message bot_mode.off_hint_sidepanel"
-  },
-  "runtime_bot_mode_open_chat": {
-    "message": "打开 Bot Chat",
-    "description": "Runtime interface message bot_mode.open_chat"
   },
   "runtime_bot_mode_open_title": {
     "message": "打开 Bot 模式",
@@ -1303,17 +1563,9 @@
     "message": "No Hermes desktop dashboard connection. Open Hermes Desktop, then try again.",
     "description": "Runtime interface message bot_mode.sheet_create_offline"
   },
-  "runtime_bot_mode_sheet_create_title": {
-    "message": "New Agent",
-    "description": "Runtime interface message bot_mode.sheet_create_title"
-  },
   "runtime_bot_mode_sheet_edit_title": {
     "message": "Edit profile",
     "description": "Runtime interface message bot_mode.sheet_edit_title"
-  },
-  "runtime_bot_mode_sheet_label": {
-    "message": "Edit agent profile",
-    "description": "Runtime interface message bot_mode.sheet_label"
   },
   "runtime_bot_mode_sheet_meta_create": {
     "message": "Creates a verified Hermes agent profile",
@@ -1322,10 +1574,6 @@
   "runtime_bot_mode_sheet_meta_profile": {
     "message": "Profile {name}",
     "description": "Runtime interface message bot_mode.sheet_meta_profile"
-  },
-  "runtime_bot_mode_sheet_missing_profile": {
-    "message": "Select an agent in Bot Mode first, then edit its profile.",
-    "description": "Runtime interface message bot_mode.sheet_missing_profile"
   },
   "runtime_bot_mode_sheet_name_required": {
     "message": "Give the new agent a profile name.",
@@ -1395,10 +1643,6 @@
     "message": "机器人",
     "description": "Runtime interface message bot_mode.tab_bot"
   },
-  "runtime_bot_mode_tab_general": {
-    "message": "General",
-    "description": "Runtime interface message bot_mode.tab_general"
-  },
   "runtime_bot_mode_tab_groups": {
     "message": "群聊",
     "description": "Runtime interface message bot_mode.tab_groups"
@@ -1435,10 +1679,6 @@
     "message": "Open group chat threads",
     "description": "Runtime interface message bot_mode.threads_title"
   },
-  "runtime_bot_mode_title": {
-    "message": "Bot 模式",
-    "description": "Runtime interface message bot_mode.title"
-  },
   "runtime_bot_mode_toolsets": {
     "message": "Toolsets",
     "description": "Runtime interface message bot_mode.toolsets"
@@ -1446,10 +1686,6 @@
   "runtime_bot_mode_toolsets_hint": {
     "message": "Enabled tool capabilities for this agent profile.",
     "description": "Runtime interface message bot_mode.toolsets_hint"
-  },
-  "runtime_bot_mode_view_toggle_label": {
-    "message": "列表视图",
-    "description": "Runtime interface message bot_mode.view_toggle_label"
   },
   "runtime_browser_control_active_tabs_help": {
     "message": "后台标签页的替代方案。你批准指定标签页后，任务标签页会在前台打开，Hermes 可以切换到它们。若要让后台任务标签页留在后台，请关闭此选项。",
