@@ -23,6 +23,37 @@ export function reasoningPreview(text = '', { live = false } = {}) {
   return plain.length > PREVIEW_MAX ? `${plain.slice(0, PREVIEW_MAX - 1).trimEnd()}…` : plain;
 }
 
+const shownReasoning = new WeakMap();
+
+export function reasoningNodes(document, text = '') {
+  const nodes = [];
+  String(text || '').split('\n').forEach((rawLine, index) => {
+    if (index) nodes.push(document.createTextNode('\n'));
+    const heading = /^#{1,6}\s+(.*)$/.exec(rawLine);
+    const line = heading ? heading[1] : rawLine;
+    const parts = [];
+    const pattern = /\*\*([^*\n]+)\*\*|`([^`\n]+)`/g;
+    let last = 0;
+    let match;
+    while ((match = pattern.exec(line))) {
+      if (match.index > last) parts.push(document.createTextNode(line.slice(last, match.index)));
+      const element = document.createElement(match[1] !== undefined ? 'strong' : 'code');
+      element.textContent = match[1] ?? match[2];
+      parts.push(element);
+      last = pattern.lastIndex;
+    }
+    if (last < line.length) parts.push(document.createTextNode(line.slice(last)));
+    if (!heading) {
+      nodes.push(...parts);
+      return;
+    }
+    const strong = document.createElement('strong');
+    strong.append(...parts);
+    nodes.push(strong);
+  });
+  return nodes;
+}
+
 export function messageReasoningBox(node) {
   return node?.querySelector?.(':scope > .message-reasoning') || null;
 }
@@ -64,7 +95,10 @@ export function renderReasoningBox(node, text = '', { document = node?.ownerDocu
   setText('.message-reasoning-preview', reasoningPreview(body, { live }));
   const content = box.querySelector('.message-reasoning-body');
   const following = content.scrollHeight - content.scrollTop - content.clientHeight < 24;
-  if (content.textContent !== body) content.textContent = body;
+  if (shownReasoning.get(content) !== body) {
+    shownReasoning.set(content, body);
+    content.replaceChildren(...reasoningNodes(document, body));
+  }
   if (live && following) content.scrollTop = content.scrollHeight;
   return box;
 }
