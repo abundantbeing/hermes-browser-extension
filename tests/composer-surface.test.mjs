@@ -251,16 +251,72 @@ test('every composer field selector in the stylesheets can be checked', () => {
   assert.deepEqual(unreadable, []);
 });
 
+const TOOL_ROW = ['attachMenuButton', 'modelMenuButton', 'contextBarButton', 'liveVoiceButton', 'wakeButton', 'voiceButton', 'stopButton', 'queueButton', 'steerButton', 'inlineSendButton'];
+
 test('the text ends above the tool row, so no draft ever scrolls under the controls', () => {
   for (const look of LOOKS) {
     for (const state of STATES) {
       const { field, prompt } = panel({ look, ...state });
-      const room = px(field, 'padding-bottom');
-      assert.ok(px(prompt, 'padding-bottom') <= 8, `${describe(look, state)} prompt bottom padding is ${px(prompt, 'padding-bottom')}px`);
-      for (const control of field.querySelectorAll(':scope > button')) {
-        if (winner(control, ['position'])?.value !== 'absolute') continue;
-        const top = px(control, 'bottom') + px(control, 'height');
-        assert.ok(top > 0 && top <= room, `${describe(look, state)} #${control.id} reaches ${top}px into ${room}px of room`);
+      const label = describe(look, state);
+      assert.ok(px(prompt, 'padding-bottom') <= 8, `${label} prompt bottom padding is ${px(prompt, 'padding-bottom')}px`);
+      assert.equal(winner(field, ['display'])?.value, 'flex', `${label} field display`);
+      assert.equal(winner(field, ['flex-wrap'])?.value, 'wrap', `${label} field wraps`);
+      const basis = winner(prompt, ['flex'])?.value || '';
+      assert.match(basis, /^0 0 calc\(100% \+ (\d+)px\)$/, `${label} the prompt fills its own line`);
+      const inset = px(field, 'padding-left') + px(field, 'padding-right');
+      assert.equal(Number(/\+ (\d+)px/.exec(basis)[1]), inset, `${label} the prompt spans the field's side padding`);
+      assert.equal(-(px(prompt, 'margin-left') + px(prompt, 'margin-right')), inset, `${label} the prompt reaches both edges`);
+      assert.ok(px(prompt, 'margin-bottom') >= 0, `${label} the prompt does not run into the tool row`);
+    }
+  }
+});
+
+test('the tool row is in the flow, so no two composer buttons can ever sit on each other', () => {
+  for (const look of LOOKS) {
+    for (const dir of ['ltr', 'rtl']) {
+      for (const state of STATES) {
+        const { document } = panel({ look, ...state });
+        document.documentElement.setAttribute('dir', dir);
+        const label = `${describe(look, state)} ${dir}`;
+        const orders = TOOL_ROW.map((id) => {
+          const control = document.getElementById(id);
+          const position = winner(control, ['position'])?.value || 'static';
+          assert.ok(!['absolute', 'fixed'].includes(position), `${label} #${id} is ${position} from ${winner(control, ['position'])?.selector}`);
+          for (const side of ['left', 'right', 'top', 'bottom']) {
+            const offset = winner(control, [side]);
+            assert.ok(!offset || position === 'static' || /^(auto|0(px)?)$/.test(offset.value), `${label} #${id} is pushed ${side} by ${offset?.selector}`);
+          }
+          const flex = winner(control, ['flex'])?.value;
+          if (id === 'modelMenuButton') {
+            assert.equal(flex, '1 1 0', `${label} the model chip takes what room is left instead of pushing a button onto another line`);
+            assert.equal(winner(control, ['max-width'])?.value, 'max-content', `${label} the model chip grows no wider than its name`);
+            assert.equal(px(control, 'min-width'), 0, `${label} a long model name can shrink to an ellipsis`);
+            assert.equal(winner(control, ['margin-inline-end'])?.value, 'auto', `${label} the model chip pushes the rest to the far end`);
+          } else {
+            assert.equal(flex, 'none', `${label} #${id} keeps its size`);
+          }
+          return Number(winner(control, ['order'])?.value);
+        });
+        orders.forEach((order, index) => assert.ok(Number.isInteger(order), `${label} #${TOOL_ROW[index]} has an order`));
+        for (let index = 1; index < orders.length; index += 1) {
+          assert.ok(orders[index] > orders[index - 1], `${label} #${TOOL_ROW[index]} comes after #${TOOL_ROW[index - 1]}`);
+        }
+        document.documentElement.removeAttribute('dir');
+      }
+    }
+  }
+});
+
+test('the stop button is the same size as the mic and the other composer buttons, in both looks', () => {
+  for (const look of LOOKS) {
+    for (const state of STATES) {
+      const { document } = panel({ look, ...state });
+      const label = describe(look, state);
+      const size = (id) => ['width', 'height', 'min-width', 'min-height'].map((prop) => px(document.getElementById(id), prop));
+      const mic = size('voiceButton');
+      assert.deepEqual(mic, [22, 22, 22, 22], `${label} mic size`);
+      for (const id of ['stopButton', 'queueButton', 'steerButton', 'inlineSendButton', 'wakeButton', 'liveVoiceButton']) {
+        assert.deepEqual(size(id), mic, `${label} #${id} matches the mic`);
       }
     }
   }

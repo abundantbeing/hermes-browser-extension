@@ -1433,8 +1433,10 @@ test('busy composer hides mic and uses compact queue/steer icon spacing', () => 
   const css = readFileSync(new URL('../extension/sidepanel.css', import.meta.url), 'utf8');
   const source = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
   assert.match(css, /\.composer-input-wrap\.busy-draft \.composer-mic \{ display: none; \}/);
-  assert.match(css, /\.composer-input-wrap\.busy-draft \.composer-queue \{ right: 9px; \}/);
-  assert.match(css, /\.composer-input-wrap\.busy-draft\.can-steer \.composer-stop \{ right: 67px; \}/);
+  const layout = readFileSync(new URL('../extension/lib/panel-layout.css', import.meta.url), 'utf8');
+  const order = (name) => Number(new RegExp(`\\.composer-input-wrap > \\.${name} \\{ order: (\\d+); \\}`).exec(layout)?.[1]);
+  assert.ok(order('composer-mic') < order('composer-stop') && order('composer-stop') < order('composer-queue') && order('composer-queue') < order('composer-steer'));
+  assert.doesNotMatch(css, /\.composer-(stop|queue|steer)[^{]*\{[^}]*\b(right|left): \d/);
   assert.match(css, /\.composer-input-wrap\.busy-draft\.can-steer textarea \{ padding-right: 98px; \}/);
   assert.match(source, /classList\.toggle\('can-steer', state\.busyDraft && !state\.controls\.steer\.hidden\)/);
 });
