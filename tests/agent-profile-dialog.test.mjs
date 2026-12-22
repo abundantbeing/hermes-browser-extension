@@ -354,6 +354,45 @@ test('a fresh agent can skip the bundled skills and keep its own keys', async ()
   assert.ok(!('mirror_credentials' in params));
 });
 
+test('the skills, tools and servers lists say how many are on and why a list is empty', () => {
+  const dom = new JSDOM(html.replace(/<script[\s\S]*?<\/script>/g, ''));
+  const { document } = dom.window;
+  const dirty = [];
+  const context = vm.createContext({
+    document,
+    t: (key, vars) => (vars ? `${vars.on} of ${vars.total}` : key),
+    markBotSheetDirty: (part) => dirty.push(part),
+    refreshBotModeSheetDirtyState: () => {},
+  });
+  vm.runInContext(`let botSheetProfileDescribe = null;
+const botSheetSkillsDisabled = new Set(['cook']);
+const botSheetEnabledToolsets = new Set(['web']);
+const botSheetEnabledMcpServers = new Set();
+${['fillAgentProfileList', 'renderBotModeSheetSkills', 'renderBotModeSheetTools', 'renderBotModeSheetMcp'].map(functionSource).join('\n')}
+this.show = (value) => { botSheetProfileDescribe = value; renderBotModeSheetSkills(); renderBotModeSheetTools(); renderBotModeSheetMcp(); };
+this.off = () => [...botSheetSkillsDisabled];`, context);
+  const text = (id) => document.getElementById(id).textContent.trim();
+
+  context.show(null);
+  assert.equal(text('botModeSheetSkillsList'), 'agent_profile.settings_loading');
+  context.show({ skills: [{ name: 'cook' }, { name: 'draw' }], toolsets: [{ name: 'web', label: 'Web' }, { name: 'files' }], mcp_servers: [] });
+  assert.equal(text('botModeSheetSkillsCount'), '1 of 2');
+  assert.equal(text('botModeSheetToolsCount'), '1 of 2');
+  assert.equal(text('botModeSheetMcpCount'), '');
+  assert.equal(text('botModeSheetMcpList'), 'agent_profile.mcp_none');
+  const cook = document.querySelector('#botModeSheetSkillsList input');
+  cook.checked = true;
+  cook.dispatchEvent(new dom.window.Event('change'));
+  assert.equal(text('botModeSheetSkillsCount'), '2 of 2');
+  assert.deepEqual([...context.off()], []);
+  assert.deepEqual(dirty, ['skills']);
+  document.getElementById('botModeSheetToolsSearch').value = 'nothing';
+  context.show({ toolsets: [{ name: 'web' }] });
+  assert.equal(text('botModeSheetToolsList'), 'agent_profile.list_no_match');
+  assert.equal(text('botModeSheetToolsCount'), '1 of 1');
+  assert.equal(text('botModeSheetSkillsList'), 'agent_profile.list_unavailable');
+});
+
 test('the pop-up says Create for a new agent and Save changes for an existing one', () => {
   const open = functionSource('openBotProfileSheet');
   assert.match(open, /const saveKey = mode === 'create' \? 'ui\.create' : 'bot_mode\.save_profile';\s*els\.botModeSheetSaveButton\.dataset\.i18n = saveKey;\s*els\.botModeSheetSaveButton\.textContent = t\(saveKey\);/);

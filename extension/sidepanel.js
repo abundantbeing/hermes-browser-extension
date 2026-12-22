@@ -19175,164 +19175,96 @@ function renderBotModeFaceGrid() {
   }
 }
 
-function renderBotModeSheetSkills() {
-  const container = document.getElementById('botModeSheetSkillsList');
+function fillAgentProfileList({ part, items, nameOf, textOf = nameOf, titleOf, searchText, isOn, onChange, emptyKey }) {
+  const container = document.getElementById(`botModeSheet${part}List`);
   if (!container) return;
-  const search = document.getElementById('botModeSheetSkillsSearch');
-  const count = document.getElementById('botModeSheetSkillsCount');
-  const skills = Array.isArray(botSheetProfileDescribe?.skills) ? botSheetProfileDescribe.skills : [];
-  const needle = String(search?.value || '').trim().toLowerCase();
-  const matches = skills.filter((skill) => !needle
-    || `${skill.name || ''} ${skill.description || ''}`.toLowerCase().includes(needle));
-  if (count) count.textContent = skills.length ? (needle ? `${matches.length}/${skills.length}` : String(skills.length)) : '';
-  container.replaceChildren();
-  if (!botSheetProfileDescribe) {
+  const count = document.getElementById(`botModeSheet${part}Count`);
+  const needle = String(document.getElementById(`botModeSheet${part}Search`)?.value || '').trim().toLowerCase();
+  const entries = (Array.isArray(items) ? items : []).filter((item) => nameOf(item));
+  const matches = entries.filter((item) => !needle || searchText(item).toLowerCase().includes(needle));
+  const showCount = () => {
+    if (count) count.textContent = entries.length ? t('agent_profile.count_on', { on: entries.filter((item) => isOn(nameOf(item))).length, total: entries.length }) : '';
+  };
+  const note = (key) => {
     const empty = document.createElement('p');
     empty.className = 'hint';
-    empty.textContent = 'Loading profile capabilities from Hermes…';
-    container.append(empty);
-    return;
-  }
-  if (!skills.length) {
-    const empty = document.createElement('p');
-    empty.className = 'hint';
-    empty.textContent = 'No installed skills were returned for this profile.';
-    container.append(empty);
-    return;
-  }
-  if (!matches.length) {
-    const empty = document.createElement('p');
-    empty.className = 'hint';
-    empty.textContent = 'No skills match this search.';
-    container.append(empty);
-    return;
-  }
-  for (const skill of matches) {
-    const name = String(skill?.name || '').trim();
-    if (!name) continue;
+    empty.textContent = t(key);
+    container.replaceChildren(empty);
+  };
+  showCount();
+  if (!botSheetProfileDescribe) return note('agent_profile.settings_loading');
+  if (!entries.length) return note(Array.isArray(items) ? emptyKey : 'agent_profile.list_unavailable');
+  if (!matches.length) return note('agent_profile.list_no_match');
+  container.replaceChildren(...matches.map((item) => {
+    const name = nameOf(item);
     const label = document.createElement('label');
     label.className = 'bot-mode-check-item';
-    const cb = document.createElement('input');
-    cb.type = 'checkbox';
-    cb.checked = !botSheetSkillsDisabled.has(name);
-    cb.addEventListener('change', () => {
-      if (cb.checked) botSheetSkillsDisabled.delete(name);
-      else botSheetSkillsDisabled.add(name);
-      markBotSheetDirty('skills');
+    label.title = titleOf(item).slice(0, 240);
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = isOn(name);
+    box.addEventListener('change', () => {
+      onChange(name, box.checked);
+      showCount();
       refreshBotModeSheetDirtyState();
     });
-    const txt = document.createElement('span');
-    txt.textContent = name;
-    if (skill.description) label.title = String(skill.description).slice(0, 240);
-    label.append(cb, txt);
-    container.append(label);
-  }
+    const text = document.createElement('span');
+    text.textContent = textOf(item);
+    label.append(box, text);
+    return label;
+  }));
+}
+
+function renderBotModeSheetSkills() {
+  fillAgentProfileList({
+    part: 'Skills',
+    items: botSheetProfileDescribe?.skills,
+    nameOf: (skill) => String(skill?.name || '').trim(),
+    titleOf: (skill) => String(skill.description || ''),
+    searchText: (skill) => `${skill.name} ${skill.description || ''}`,
+    isOn: (name) => !botSheetSkillsDisabled.has(name),
+    onChange: (name, on) => {
+      if (on) botSheetSkillsDisabled.delete(name);
+      else botSheetSkillsDisabled.add(name);
+      markBotSheetDirty('skills');
+    },
+    emptyKey: 'agent_profile.skills_none',
+  });
 }
 
 function renderBotModeSheetTools() {
-  const container = document.getElementById('botModeSheetToolsList');
-  if (!container) return;
-  const search = document.getElementById('botModeSheetToolsSearch');
-  const count = document.getElementById('botModeSheetToolsCount');
-  const toolsets = Array.isArray(botSheetProfileDescribe?.toolsets) ? botSheetProfileDescribe.toolsets : [];
-  const needle = String(search?.value || '').trim().toLowerCase();
-  const matches = toolsets.filter((toolset) => !needle || `${toolset?.name || ''} ${toolset?.label || ''} ${toolset?.description || ''}`.toLowerCase().includes(needle));
-  if (count) count.textContent = toolsets.length ? (needle ? `${matches.length}/${toolsets.length}` : String(toolsets.length)) : '';
-  container.replaceChildren();
-  if (!botSheetProfileDescribe) {
-    const empty = document.createElement('p');
-    empty.className = 'hint';
-    empty.textContent = 'Loading profile capabilities from Hermes…';
-    container.append(empty);
-    return;
-  }
-  if (!toolsets.length) {
-      const empty = document.createElement('p');
-      empty.className = 'hint';
-      empty.textContent = 'Toolset configuration is not advertised by this Hermes connection.';
-      container.append(empty);
-      return;
-    }
-    if (!matches.length) {
-      const empty = document.createElement('p');
-      empty.className = 'hint';
-      empty.textContent = 'No tools match this search.';
-      container.append(empty);
-      return;
-    }
-    for (const toolset of matches) {
-    const name = String(toolset?.name || '').trim();
-    if (!name) continue;
-    const label = document.createElement('label');
-    label.className = 'bot-mode-check-item';
-    const cb = document.createElement('input');
-    cb.type = 'checkbox';
-    cb.checked = botSheetEnabledToolsets.has(name);
-    cb.addEventListener('change', () => {
-      if (cb.checked) botSheetEnabledToolsets.add(name);
+  fillAgentProfileList({
+    part: 'Tools',
+    items: botSheetProfileDescribe?.toolsets,
+    nameOf: (toolset) => String(toolset?.name || '').trim(),
+    textOf: (toolset) => String(toolset.label || toolset.name),
+    titleOf: (toolset) => String(toolset.description || ''),
+    searchText: (toolset) => `${toolset.name} ${toolset.label || ''} ${toolset.description || ''}`,
+    isOn: (name) => botSheetEnabledToolsets.has(name),
+    onChange: (name, on) => {
+      if (on) botSheetEnabledToolsets.add(name);
       else botSheetEnabledToolsets.delete(name);
       markBotSheetDirty('toolsets');
-      refreshBotModeSheetDirtyState();
-    });
-    const text = document.createElement('span');
-    text.textContent = String(toolset.label || name);
-    label.title = String(toolset.description || `${toolset.tool_count || 0} tools`).slice(0, 240);
-    label.append(cb, text);
-    container.append(label);
-  }
+    },
+    emptyKey: 'agent_profile.list_unavailable',
+  });
 }
 
 function renderBotModeSheetMcp() {
-  const container = document.getElementById('botModeSheetMcpList');
-  if (!container) return;
-  const search = document.getElementById('botModeSheetMcpSearch');
-  const count = document.getElementById('botModeSheetMcpCount');
-  const servers = Array.isArray(botSheetProfileDescribe?.mcp_servers) ? botSheetProfileDescribe.mcp_servers : [];
-  const needle = String(search?.value || '').trim().toLowerCase();
-  const matches = servers.filter((server) => !needle || `${server?.name || ''} ${server?.transport || ''}`.toLowerCase().includes(needle));
-  if (count) count.textContent = servers.length ? (needle ? `${matches.length}/${servers.length}` : String(servers.length)) : '';
-  container.replaceChildren();
-  if (!botSheetProfileDescribe) {
-    const empty = document.createElement('p');
-    empty.className = 'hint';
-    empty.textContent = 'Loading profile capabilities from Hermes…';
-    container.append(empty);
-    return;
-  }
-  if (!servers.length) {
-      const empty = document.createElement('p');
-      empty.className = 'hint';
-      empty.textContent = 'MCP configuration is not advertised by this Hermes connection.';
-      container.append(empty);
-      return;
-    }
-    if (!matches.length) {
-      const empty = document.createElement('p');
-      empty.className = 'hint';
-      empty.textContent = 'No MCP servers match this search.';
-      container.append(empty);
-      return;
-    }
-    for (const server of matches) {
-    const name = String(server?.name || '').trim();
-    if (!name) continue;
-    const label = document.createElement('label');
-    label.className = 'bot-mode-check-item';
-    const cb = document.createElement('input');
-    cb.type = 'checkbox';
-    cb.checked = botSheetEnabledMcpServers.has(name);
-    cb.addEventListener('change', () => {
-      if (cb.checked) botSheetEnabledMcpServers.add(name);
+  fillAgentProfileList({
+    part: 'Mcp',
+    items: botSheetProfileDescribe?.mcp_servers,
+    nameOf: (server) => String(server?.name || '').trim(),
+    titleOf: (server) => String(server.transport || ''),
+    searchText: (server) => `${server.name} ${server.transport || ''}`,
+    isOn: (name) => botSheetEnabledMcpServers.has(name),
+    onChange: (name, on) => {
+      if (on) botSheetEnabledMcpServers.add(name);
       else botSheetEnabledMcpServers.delete(name);
       markBotSheetDirty('mcp');
-      refreshBotModeSheetDirtyState();
-    });
-    const text = document.createElement('span');
-    text.textContent = name;
-    label.title = String(server.transport || 'MCP server').slice(0, 120);
-    label.append(cb, text);
-    container.append(label);
-  }
+    },
+    emptyKey: 'agent_profile.mcp_none',
+  });
 }
 
 function switchBotModeSheetTab(tab = 'avatar') {
