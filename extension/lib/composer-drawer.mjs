@@ -5,6 +5,7 @@ const PANEL_ATTR = 'data-drawer-panel';
 const ACTIVE_ATTR = 'data-drawer-active';
 const DEFAULT_TOP_GAP = 64;
 const MOTION_FALLBACK_MS = 600;
+const hostHolders = new WeakMap();
 const SCROLLS_ATTR = 'data-drawer-scrolls';
 const ROW_SELECTOR = 'button, p, li, label, input, select, textarea, [role="switch"], [role="option"], [data-drawer-row]';
 
@@ -46,6 +47,7 @@ export function createComposerDrawer({ drawer, host, hostFor = null, win = globa
   let lastHeight = 0;
   let measuring = false;
   let destroyed = false;
+  const self = { settleClosing };
 
   drawer.classList.add('composer-drawer');
 
@@ -101,14 +103,28 @@ export function createComposerDrawer({ drawer, host, hostFor = null, win = globa
 
   function setHostOpen(target, open) {
     if (!target) return;
-    if (open) target.setAttribute(OPEN_ATTR, '');
+    const holders = hostHolders.get(target) || new Set();
+    if (open) holders.add(self);
+    else holders.delete(self);
+    hostHolders.set(target, holders);
+    if (holders.size) target.setAttribute(OPEN_ATTR, '');
     else target.removeAttribute(OPEN_ATTR);
+  }
+
+  function settleOthers(target) {
+    for (const other of hostHolders.get(target) || []) {
+      if (other !== self) other.settleClosing();
+    }
   }
 
   function clearHeight() {
     clearTimeout(heightTimer);
     drawer.style.removeProperty('height');
     drawer.classList.remove('is-resizing');
+  }
+
+  function settleClosing() {
+    if (drawer.getAttribute(STATE_ATTR) === 'closing') finishClose();
   }
 
   function finishClose() {
@@ -132,6 +148,7 @@ export function createComposerDrawer({ drawer, host, hostFor = null, win = globa
     const next = resolveHost();
     if (currentHost && currentHost !== next) setHostOpen(currentHost, false);
     currentHost = next;
+    settleOthers(currentHost);
     setHostOpen(currentHost, true);
     place();
     clearHeight();
