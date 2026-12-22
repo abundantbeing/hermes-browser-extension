@@ -1148,12 +1148,60 @@
     "description": "Runtime interface message attach_tools.threads"
   },
   "runtime_attachments_attachment_too_large": {
-    "message": "Можна прикріплювати файли розміром до 25 МіБ.",
+    "message": "Можна прикріплювати файли розміром до {max}.",
     "description": "Runtime interface message attachments.attachment_too_large"
   },
   "runtime_attachments_file_unavailable": {
     "message": "Оригінальний файл недоступний. Прикріпіть його знову.",
     "description": "Runtime interface message attachments.file_unavailable"
+  },
+  "runtime_attachments_limit_count_images": {
+    "message": "Hermes приймає до {max} зображень в одному повідомленні.",
+    "description": "Runtime interface message attachments.limit.count_images"
+  },
+  "runtime_attachments_limit_count_items": {
+    "message": "Групові чати приймають в одному повідомленні зображення та файли, разом до {max}.",
+    "description": "Runtime interface message attachments.limit.count_items"
+  },
+  "runtime_attachments_limit_list": {
+    "message": "Список вкладень задовгий для одного повідомлення.",
+    "description": "Runtime interface message attachments.limit.list"
+  },
+  "runtime_attachments_limit_refused": {
+    "message": "Hermes відхилив це: {reason}",
+    "description": "Runtime interface message attachments.limit.refused"
+  },
+  "runtime_attachments_limit_route_file": {
+    "message": "Це з’єднання приймає зображення, але не файли. Щоб надсилати файли, використовуйте з’єднання з панеллю.",
+    "description": "Runtime interface message attachments.limit.route_file"
+  },
+  "runtime_attachments_limit_route_group": {
+    "message": "Цей груповий чат приймає зображення, але не файли.",
+    "description": "Runtime interface message attachments.limit.route_group"
+  },
+  "runtime_attachments_limit_route_note": {
+    "message": "Групові чати приймають лише зображення та файли.",
+    "description": "Runtime interface message attachments.limit.route_note"
+  },
+  "runtime_attachments_limit_size_file": {
+    "message": "Розмір цього файлу: {size}. Hermes приймає файли до {max}.",
+    "description": "Runtime interface message attachments.limit.size_file"
+  },
+  "runtime_attachments_limit_size_image": {
+    "message": "Розмір цього зображення: {size}. Hermes приймає зображення до {max}.",
+    "description": "Runtime interface message attachments.limit.size_image"
+  },
+  "runtime_attachments_limit_summary": {
+    "message": "Надсилається {going} з {total}. У полі чату залишається: {held}.",
+    "description": "Runtime interface message attachments.limit.summary"
+  },
+  "runtime_attachments_limit_total": {
+    "message": "Разом забагато. Hermes приймає до {max} в одному повідомленні.",
+    "description": "Runtime interface message attachments.limit.total"
+  },
+  "runtime_attachments_limit_type": {
+    "message": "Hermes приймає зображення PNG, JPEG, GIF та WebP.",
+    "description": "Runtime interface message attachments.limit.type"
   },
   "runtime_attachments_paste_excerpt_notice": {
     "message": "Only the first {head} and last {tail} characters of this {total}-character paste are sent to Hermes. The {omitted} characters in the middle stay on this device and are never uploaded.",

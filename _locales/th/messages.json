@@ -1148,12 +1148,60 @@
     "description": "Runtime interface message attach_tools.threads"
   },
   "runtime_attachments_attachment_too_large": {
-    "message": "แนบไฟล์ขนาดไม่เกิน 25 MiB ได้",
+    "message": "แนบไฟล์ขนาดไม่เกิน {max} ได้",
     "description": "Runtime interface message attachments.attachment_too_large"
   },
   "runtime_attachments_file_unavailable": {
     "message": "ไม่มีไฟล์ต้นฉบับ โปรดแนบไฟล์อีกครั้งเพื่อเรียกคืนการเข้าถึง",
     "description": "Runtime interface message attachments.file_unavailable"
+  },
+  "runtime_attachments_limit_count_images": {
+    "message": "Hermes รับรูปภาพได้สูงสุด {max} รูปต่อหนึ่งข้อความ",
+    "description": "Runtime interface message attachments.limit.count_images"
+  },
+  "runtime_attachments_limit_count_items": {
+    "message": "แชทกลุ่มรับรูปภาพและไฟล์รวมกันได้สูงสุด {max} รายการต่อหนึ่งข้อความ",
+    "description": "Runtime interface message attachments.limit.count_items"
+  },
+  "runtime_attachments_limit_list": {
+    "message": "รายการไฟล์แนบยาวเกินไปสำหรับหนึ่งข้อความ",
+    "description": "Runtime interface message attachments.limit.list"
+  },
+  "runtime_attachments_limit_refused": {
+    "message": "Hermes ปฏิเสธรายการนี้: {reason}",
+    "description": "Runtime interface message attachments.limit.refused"
+  },
+  "runtime_attachments_limit_route_file": {
+    "message": "การเชื่อมต่อนี้รับรูปภาพ แต่ไม่รับไฟล์ ใช้การเชื่อมต่อแดชบอร์ดเพื่อส่งไฟล์",
+    "description": "Runtime interface message attachments.limit.route_file"
+  },
+  "runtime_attachments_limit_route_group": {
+    "message": "แชทกลุ่มนี้รับรูปภาพ แต่ไม่รับไฟล์",
+    "description": "Runtime interface message attachments.limit.route_group"
+  },
+  "runtime_attachments_limit_route_note": {
+    "message": "แชทกลุ่มรับเฉพาะรูปภาพและไฟล์",
+    "description": "Runtime interface message attachments.limit.route_note"
+  },
+  "runtime_attachments_limit_size_file": {
+    "message": "ไฟล์นี้มีขนาด {size} Hermes รับไฟล์ได้สูงสุด {max}",
+    "description": "Runtime interface message attachments.limit.size_file"
+  },
+  "runtime_attachments_limit_size_image": {
+    "message": "รูปภาพนี้มีขนาด {size} Hermes รับรูปภาพได้สูงสุด {max}",
+    "description": "Runtime interface message attachments.limit.size_image"
+  },
+  "runtime_attachments_limit_summary": {
+    "message": "กำลังส่ง {going} จาก {total} รายการ เหลือในกล่องแชท: {held}",
+    "description": "Runtime interface message attachments.limit.summary"
+  },
+  "runtime_attachments_limit_total": {
+    "message": "ขนาดรวมใหญ่เกินไป Hermes รับได้สูงสุด {max} ต่อหนึ่งข้อความ",
+    "description": "Runtime interface message attachments.limit.total"
+  },
+  "runtime_attachments_limit_type": {
+    "message": "Hermes รับรูปภาพ PNG, JPEG, GIF และ WebP",
+    "description": "Runtime interface message attachments.limit.type"
   },
   "runtime_attachments_paste_excerpt_notice": {
     "message": "Only the first {head} and last {tail} characters of this {total}-character paste are sent to Hermes. The {omitted} characters in the middle stay on this device and are never uploaded.",

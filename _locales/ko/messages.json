@@ -1148,12 +1148,60 @@
     "description": "Runtime interface message attach_tools.threads"
   },
   "runtime_attachments_attachment_too_large": {
-    "message": "최대 25 MiB의 파일을 첨부할 수 있습니다.",
+    "message": "최대 {max}의 파일을 첨부할 수 있습니다.",
     "description": "Runtime interface message attachments.attachment_too_large"
   },
   "runtime_attachments_file_unavailable": {
     "message": "원본 파일을 사용할 수 없습니다. 다시 첨부하세요.",
     "description": "Runtime interface message attachments.file_unavailable"
+  },
+  "runtime_attachments_limit_count_images": {
+    "message": "Hermes는 메시지 하나에 이미지를 최대 {max}개까지 받습니다.",
+    "description": "Runtime interface message attachments.limit.count_images"
+  },
+  "runtime_attachments_limit_count_items": {
+    "message": "그룹 채팅은 메시지 하나에 이미지와 파일을 최대 {max}개까지 받습니다.",
+    "description": "Runtime interface message attachments.limit.count_items"
+  },
+  "runtime_attachments_limit_list": {
+    "message": "첨부 목록이 메시지 하나에 담기에는 너무 깁니다.",
+    "description": "Runtime interface message attachments.limit.list"
+  },
+  "runtime_attachments_limit_refused": {
+    "message": "Hermes가 거부했습니다: {reason}",
+    "description": "Runtime interface message attachments.limit.refused"
+  },
+  "runtime_attachments_limit_route_file": {
+    "message": "이 연결은 이미지만 받고 파일은 받지 않습니다. 파일을 보내려면 대시보드 연결을 사용하세요.",
+    "description": "Runtime interface message attachments.limit.route_file"
+  },
+  "runtime_attachments_limit_route_group": {
+    "message": "이 그룹 채팅은 이미지만 받고 파일은 받지 않습니다.",
+    "description": "Runtime interface message attachments.limit.route_group"
+  },
+  "runtime_attachments_limit_route_note": {
+    "message": "그룹 채팅은 이미지와 파일만 받습니다.",
+    "description": "Runtime interface message attachments.limit.route_note"
+  },
+  "runtime_attachments_limit_size_file": {
+    "message": "이 파일은 {size}입니다. Hermes는 최대 {max}의 파일을 받습니다.",
+    "description": "Runtime interface message attachments.limit.size_file"
+  },
+  "runtime_attachments_limit_size_image": {
+    "message": "이 이미지는 {size}입니다. Hermes는 최대 {max}의 이미지를 받습니다.",
+    "description": "Runtime interface message attachments.limit.size_image"
+  },
+  "runtime_attachments_limit_summary": {
+    "message": "{total}개 중 {going}개를 보냅니다. 채팅 상자에 남는 개수: {held}.",
+    "description": "Runtime interface message attachments.limit.summary"
+  },
+  "runtime_attachments_limit_total": {
+    "message": "합친 크기가 너무 큽니다. Hermes는 메시지 하나에 최대 {max}까지 받습니다.",
+    "description": "Runtime interface message attachments.limit.total"
+  },
+  "runtime_attachments_limit_type": {
+    "message": "Hermes는 PNG, JPEG, GIF, WebP 이미지를 받습니다.",
+    "description": "Runtime interface message attachments.limit.type"
   },
   "runtime_attachments_paste_excerpt_notice": {
     "message": "Only the first {head} and last {tail} characters of this {total}-character paste are sent to Hermes. The {omitted} characters in the middle stay on this device and are never uploaded.",

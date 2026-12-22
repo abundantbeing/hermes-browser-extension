@@ -22,6 +22,7 @@
 
 ### Changed
 
+- **Attach as many images and files as Hermes takes.** The panel's own caps of 12 attachments and 6 images are gone; the only limits left are the ones Hermes Agent sets. An agent chat over the dashboard takes 10 images in one message (25 MB each, 128 MB together) and any number of files (256 MB each). A chat that uses only the API key takes 10 images within one 10 MB request, and no files. A group chat Hermes hosts now takes images and files: 8 in one message, 15 MB each, 25 MB together. Anything past a limit is named in the chat box with the reason before you send, stays there for your next message, and the rest goes. An image or file Hermes refuses comes back with Hermes's own words. An older Hermes whose dashboard has no image count takes them all. A picture with an unusual file ending is no longer refused, large pictures survive a panel reload, and typing stays quick with many of them attached. In all 21 languages.
 - **Bot Mode is always on.** Every agent on your Hermes has its own Bot Chat beside its regular sessions, so the roster button is always in the header and Settings > Agents & Bot Mode no longer has an Enable Bot Mode switch. Roster density, animated avatars and cron jobs stay there.
 
 - **The Hermes Control state in Settings reads as a status, not a switch.** The state (OFF, READY, UNAVAILABLE) sat in a bordered pill in the card header that looked like a toggle but did nothing when pressed. It is now a flat readout with a STATUS caption, and **Enable control** stays the one bordered action. In all 21 languages.

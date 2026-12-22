@@ -247,7 +247,7 @@ test('pin events from another tab or for a now excluded site are dropped', async
 });
 
 test('the composer sends pending comments only and marks them sent afterwards', () => {
-  assert.match(js, /const commentPins = pendingPageAnnotations\(pageAnnotationStack, pageCommentSendIds\);/);
+  assert.match(js, /const commentPins = commentPinsThatFit\(pendingPageAnnotations\(pageAnnotationStack, pageCommentSendIds\)\);/);
   assert.match(js, /pageAnnotationStack = markPageAnnotationsSent\(pageAnnotationStack, commentPack\.ids\);/);
   assert.match(js, /if \(!userText && !attachments\.length && !pendingPageAnnotations\(pageAnnotationStack\)\.length\) return;/);
 });
