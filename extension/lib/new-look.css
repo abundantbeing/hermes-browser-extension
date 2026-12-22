@@ -143,7 +143,7 @@ html[data-panel-style="new"] :is(.attach-menu, .model-menu, .quick-more-menu, .c
   box-shadow: none;
   overflow: hidden;
 }
-html[data-panel-style="new"] :is(.operation-toast, .connect-panel-card, .update-dialog-card, .browser-control-dialog, .browser-control-tooltip, .profile-switch-card, .group-settings-card, .bot-mode-loading-card, .message-copy-menu, .message-restore-popover, .agent-prompt-card, .session-ownership-notice, .generated-image, .generated-image-lightbox-frame, .video-gen-card-ready, .video-gen-card-failed) { border-radius: var(--look-radius); }
+html[data-panel-style="new"] :is(.operation-toast, .connect-panel-card, .update-dialog-card, .browser-control-dialog, .browser-control-tooltip, .profile-switch-card, .group-settings-card, .bot-mode-loading-card, .message-copy-menu, .message-restore-popover, .agent-prompt-card, .session-ownership-notice, .side-question-card, .generated-image, .generated-image-lightbox-frame, .video-gen-card-ready, .video-gen-card-failed) { border-radius: var(--look-radius); }
 html[data-panel-style="new"] .jump-to-latest { border-radius: 999px; }
 html[data-panel-style="new"] :is(.connect-panel-card, .update-dialog-card, .browser-control-dialog, .profile-switch-card) :is(button, select, textarea, code, .conn-mode-card),
 html[data-panel-style="new"] :is(.connect-panel-card, .update-dialog-card, .browser-control-dialog, .profile-switch-card) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) { border-radius: var(--look-radius-sm); }

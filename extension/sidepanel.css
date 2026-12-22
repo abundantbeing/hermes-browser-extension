@@ -9594,7 +9594,7 @@ body.bot-mode-compact .message.assistant .message-role .room-avatar { width: 16p
   padding: 22px 20px;
   box-sizing: border-box;
 }
-html:not([data-panel-style="new"]) .group-settings-card :is(button, input, .group-picture-section) { border-radius: 0; }
+html:not([data-panel-style="new"]) .group-settings-card :is(button, input, .group-picture-section, .group-picture-preview) { border-radius: 0; }
 html:not([data-panel-style="new"]) .new-group-bot-row,
 html:not([data-panel-style="new"]) .group-picture-section,
 html:not([data-panel-style="new"]) .new-group-secondary,
