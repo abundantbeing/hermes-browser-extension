@@ -1,0 +1,57 @@
+html[data-panel-style="new"] .thinking-indicator {
+  --thinking-accent: var(--hermes-accent, var(--hermes-fg));
+  gap: 9px;
+  padding: 5px 11px 5px 8px;
+  border: 1px solid color-mix(in srgb, var(--thinking-accent) 45%, rgba(var(--hermes-fg-rgb), 0.3));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--thinking-accent) 9%, transparent);
+  color: rgba(var(--hermes-fg-rgb), 0.82);
+  font: 500 calc(12px * var(--hermes-text-zoom, 1))/1.25 var(--hermes-font-mono);
+  letter-spacing: 0.01em;
+  animation: thinkingBubbleIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+html[data-panel-style="new"] .thinking-indicator:has(> .activity-icon:not([data-pack="cobalt-matrix"])) { --thinking-accent: #8075ff; }
+html[data-panel-style="new"] .thinking-indicator > .thinking-words { display: none; }
+html[data-panel-style="new"] .thinking-indicator > .activity-icon { margin: 0; }
+html[data-panel-style="new"] .thinking-indicator > .thinking-glyph {
+  min-width: 0;
+  color: var(--thinking-accent);
+  font-size: calc(12px * var(--hermes-text-zoom, 1));
+  letter-spacing: 0.02em;
+  text-shadow: none;
+}
+html[data-panel-style="new"] .thinking-indicator > .thinking-phrase {
+  display: inline;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: linear-gradient(105deg,
+    rgba(var(--hermes-fg-rgb), 0.66) 0%,
+    rgba(var(--hermes-fg-rgb), 0.66) 38%,
+    var(--hermes-fg) 50%,
+    rgba(var(--hermes-fg-rgb), 0.66) 62%,
+    rgba(var(--hermes-fg-rgb), 0.66) 100%);
+  background-size: 240% 100%;
+  background-position: 120% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: thinkingPhraseShimmer 2.1s linear infinite;
+}
+html[data-activity-paused] .thinking-indicator > .thinking-phrase { animation-play-state: paused; }
+@keyframes thinkingPhraseShimmer {
+  from { background-position: 125% 0; }
+  to { background-position: -125% 0; }
+}
+@keyframes thinkingBubbleIn {
+  from { opacity: 0; transform: scale(0.94) translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-panel-style="new"] .thinking-indicator { animation: none; }
+  html[data-panel-style="new"] .thinking-indicator > .thinking-phrase {
+    animation: none;
+    -webkit-text-fill-color: rgba(var(--hermes-fg-rgb), 0.82);
+  }
+}
