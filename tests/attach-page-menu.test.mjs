@@ -97,7 +97,7 @@ test('a folded Classic row cannot hide the new look menu contents', () => {
   for (const line of panelCss.split('\n').filter((row) => row.includes('.status-stack-collapsed #context'))) {
     assert.match(line, /^html:not\(\[data-panel-style="new"\]\) /, line);
   }
-  assert.match(js, /placeContextControls\(\{\n    style: currentPanelStyle,/);
+  assert.match(js, /placeContextControls\(\{\n {4}style: currentPanelStyle,/);
   assert.match(functionSource('setPanelStyle'), /applyContextControlPlacement\(\);/);
 });
 
