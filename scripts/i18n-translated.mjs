@@ -62,7 +62,7 @@ export function findUntranslated({ english, catalog, locale, sameAsEnglish }) {
       problems.push({ key, text, problem: 'missing' });
       continue;
     }
-    if (!isWords(value) || allowed(value)) continue;
+    if (!isWords(comparableText(value)) || allowed(value)) continue;
     if (comparableText(value) === comparableText(text)) problems.push({ key, text, problem: 'still English' });
     else if (NATIVE_SCRIPTS[locale] && !NATIVE_SCRIPTS[locale].test(value)) problems.push({ key, text: value, problem: 'not in this language' });
   }
