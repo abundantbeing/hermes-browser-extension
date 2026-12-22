@@ -8304,11 +8304,13 @@ async function settleActiveRunTerminal() {
   activeAbortController?.abort();
   activeAbortController = null;
   activeRunId = '';
+  const steeredTurn = Boolean(pendingSteerText) && localRunIsViewed();
   pendingSteerText = '';
   sending = false;
   updateComposerBusyState();
   renderContextWindow();
   recheckBuildIdentityAfterUpdateTurn();
+  if (steeredTurn) await refreshActiveSessionHistoryQuietly(runControlGeneration, { turnRan: true }).catch(() => false);
   const shouldFlushQueue = shouldAutoFlushQueuedTurn(queuedTurn, settledRunControl);
   if (!shouldFlushQueue) return true;
   await flushQueuedTurnForSession(settledRunControl.sessionId, settledRunControl.scopeRevisionId);
@@ -23239,10 +23241,10 @@ async function loadSessionMessages(sessionId = settings.sessionId, {
 // landed on the server; this picks it up without replaying the prompt. Never
 // commits when a new turn started (generation), the composer is busy, or a group
 // chat owns the transcript.
-async function refreshActiveSessionHistoryQuietly(expectedGeneration = runControlGeneration) {
+async function refreshActiveSessionHistoryQuietly(expectedGeneration = runControlGeneration, { turnRan = false } = {}) {
   const sessionId = String(settings.sessionId || '').trim();
   if (!sessionId || sending || activeGroupProjection) return false;
-  if (isUnsavedBrowserDraftSession({ sessionId, sessions: availableSessions })) return false;
+  if (!turnRan && isUnsavedBrowserDraftSession({ sessionId, sessions: availableSessions })) return false;
   try {
     const result = usesDashboardWsChatTransport()
       ? await fetchDashboardHistoryWithResume(sessionId)
