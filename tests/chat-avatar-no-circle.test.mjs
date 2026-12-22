@@ -35,3 +35,13 @@ test('the group chat header shows its agents without circles in the new look', (
   assert.match(face, /background:\s*transparent/);
   assert.match(botModeCss, /html\[data-panel-style="new"\] \.face-stack > span \{ border-radius: 0; box-shadow: none; overflow: visible; \}/);
 });
+
+test('the Bot chats and Group chats lists show agent avatars without circles', () => {
+  const botFace = block(botModeCss, 'html[data-panel-style] .history-bot-face {');
+  const roomFace = block(botModeCss, 'html[data-panel-style] .history-room-face {');
+  for (const [label, body] of [['bot chat face', botFace], ['group chat face', roomFace]]) {
+    assert.match(body, /border-radius:\s*0/, label);
+    assert.match(body, /background:\s*transparent/, label);
+    assert.match(body, /overflow:\s*visible/, label);
+  }
+});
