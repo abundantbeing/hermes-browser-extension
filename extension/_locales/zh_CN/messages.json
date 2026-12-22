@@ -5295,10 +5295,6 @@
     "message": "为 Hermes 添加备注，或留空以附加此元素",
     "description": "Runtime interface message page_comments.note_placeholder"
   },
-  "runtime_page_comments_pick_menu": {
-    "message": "选择页面元素",
-    "description": "Runtime interface message page_comments.pick_menu"
-  },
   "runtime_page_comments_pill": {
     "message": "{count} 条评论",
     "description": "Runtime interface message page_comments.pill"
@@ -5335,41 +5331,17 @@
     "message": "在页面上显示评论 {n}",
     "description": "Runtime interface message page_comments.show_on_page"
   },
-  "runtime_page_comments_status_attached_next": {
-    "message": "已附加到下一条消息的上下文。",
-    "description": "Runtime interface message page_comments.status_attached_next"
-  },
-  "runtime_page_comments_status_cancelled": {
-    "message": "已取消。",
-    "description": "Runtime interface message page_comments.status_cancelled"
-  },
-  "runtime_page_comments_status_cancelled_title": {
-    "message": "已取消页面评论",
-    "description": "Runtime interface message page_comments.status_cancelled_title"
-  },
   "runtime_page_comments_status_click_again": {
     "message": "再次点击“评论页面”以选择其他元素。",
     "description": "Runtime interface message page_comments.status_click_again"
-  },
-  "runtime_page_comments_status_click_another": {
-    "message": "点击另一个元素，或从输入框发送评论。",
-    "description": "Runtime interface message page_comments.status_click_another"
   },
   "runtime_page_comments_status_click_element": {
     "message": "点击一个元素，然后写下评论。",
     "description": "Runtime interface message page_comments.status_click_element"
   },
-  "runtime_page_comments_status_click_element_esc": {
-    "message": "点击一个元素，然后写下评论。按 Esc 取消。",
-    "description": "Runtime interface message page_comments.status_click_element_esc"
-  },
   "runtime_page_comments_status_closed": {
     "message": "已关闭页面评论",
     "description": "Runtime interface message page_comments.status_closed"
-  },
-  "runtime_page_comments_status_comment_queued": {
-    "message": "评论已加入队列",
-    "description": "Runtime interface message page_comments.status_comment_queued"
   },
   "runtime_page_comments_status_comments_added": {
     "message": "已添加评论",
@@ -5786,14 +5758,6 @@
   "runtime_permissions_state": {
     "message": "麦克风权限状态：{state}。如果您的浏览器将其显示为已阻止，请打开麦克风设置并将 Hermes Browser Extension 的麦克风设置为允许。",
     "description": "Runtime interface message permissions.state"
-  },
-  "runtime_picker_pick_different": {
-    "message": "◈ 选择其他元素",
-    "description": "Runtime interface message picker.pick_different"
-  },
-  "runtime_picker_picking_element": {
-    "message": "◈ 正在选取元素...",
-    "description": "Runtime interface message picker.picking_element"
   },
   "runtime_profile_switch_cancel": {
     "message": "取消",
@@ -6622,6 +6586,106 @@
   "runtime_run_stop_unconfirmed_title": {
     "message": "停止未确认",
     "description": "Runtime interface message run.stop_unconfirmed_title"
+  },
+  "runtime_screenshot_attached": {
+    "message": "已附加截图",
+    "description": "Runtime interface message screenshot.attached"
+  },
+  "runtime_screenshot_cancelled": {
+    "message": "已取消截图",
+    "description": "Runtime interface message screenshot.cancelled"
+  },
+  "runtime_screenshot_dims": {
+    "message": "{w} × {h}",
+    "description": "Runtime interface message screenshot.dims"
+  },
+  "runtime_screenshot_failed": {
+    "message": "未截图",
+    "description": "Runtime interface message screenshot.failed"
+  },
+  "runtime_screenshot_failed_detail": {
+    "message": "无法截图。请重试。",
+    "description": "Runtime interface message screenshot.failed_detail"
+  },
+  "runtime_screenshot_firefox_permission": {
+    "message": "Firefox 需要截图权限。请允许后再截图。",
+    "description": "Runtime interface message screenshot.firefox_permission"
+  },
+  "runtime_screenshot_full": {
+    "message": "截取整个页面",
+    "description": "Runtime interface message screenshot.full"
+  },
+  "runtime_screenshot_full_hint": {
+    "message": "截取页面全部内容",
+    "description": "Runtime interface message screenshot.full_hint"
+  },
+  "runtime_screenshot_menu": {
+    "message": "截图",
+    "description": "Runtime interface message screenshot.menu"
+  },
+  "runtime_screenshot_needs_web_page": {
+    "message": "截取区域和截取整个页面适用于网页。此处请使用截取可见标签页。",
+    "description": "Runtime interface message screenshot.needs_web_page"
+  },
+  "runtime_screenshot_not_visible": {
+    "message": "请先打开 Hermes 读取的标签页，然后再截图。",
+    "description": "Runtime interface message screenshot.not_visible"
+  },
+  "runtime_screenshot_overlay_hint": {
+    "message": "拖动以截取区域 · 按 Esc 或右键取消",
+    "description": "Runtime interface message screenshot.overlay_hint"
+  },
+  "runtime_screenshot_overlay_too_small": {
+    "message": "请拖出更大的框 · 按 Esc 或右键取消",
+    "description": "Runtime interface message screenshot.overlay_too_small"
+  },
+  "runtime_screenshot_parts": {
+    "message": "整个页面已分成 {count} 部分附加。",
+    "description": "Runtime interface message screenshot.parts"
+  },
+  "runtime_screenshot_region": {
+    "message": "截取区域",
+    "description": "Runtime interface message screenshot.region"
+  },
+  "runtime_screenshot_region_hint": {
+    "message": "拖动以截取任意区域",
+    "description": "Runtime interface message screenshot.region_hint"
+  },
+  "runtime_screenshot_restricted": {
+    "message": "此处无法截图。浏览器页面、扩展商店和其他受保护页面无法截取。",
+    "description": "Runtime interface message screenshot.restricted"
+  },
+  "runtime_screenshot_status_full": {
+    "message": "正在截取整个页面。请保持此标签页打开。",
+    "description": "Runtime interface message screenshot.status_full"
+  },
+  "runtime_screenshot_status_region": {
+    "message": "在页面上拖动以截取区域。按 Esc 或右键取消。",
+    "description": "Runtime interface message screenshot.status_region"
+  },
+  "runtime_screenshot_tab_changed": {
+    "message": "截图时标签页发生了变化。请重试。",
+    "description": "Runtime interface message screenshot.tab_changed"
+  },
+  "runtime_screenshot_too_large": {
+    "message": "截图即使缩小后仍太大，无法附加。",
+    "description": "Runtime interface message screenshot.too_large"
+  },
+  "runtime_screenshot_too_small": {
+    "message": "区域太小。请拖出更大的框。",
+    "description": "Runtime interface message screenshot.too_small"
+  },
+  "runtime_screenshot_truncated": {
+    "message": "页面很长，因此截图只截到中途。",
+    "description": "Runtime interface message screenshot.truncated"
+  },
+  "runtime_screenshot_visible": {
+    "message": "截取可见标签页",
+    "description": "Runtime interface message screenshot.visible"
+  },
+  "runtime_screenshot_visible_hint": {
+    "message": "截取屏幕上显示的内容",
+    "description": "Runtime interface message screenshot.visible_hint"
   },
   "runtime_session_copy_id_for": {
     "message": "复制会话 {title} 的 ID",
@@ -7891,10 +7955,6 @@
     "message": "清除评论",
     "description": "Runtime interface message ui.clear.comments"
   },
-  "runtime_ui_clear_picked_element": {
-    "message": "✕ 清除已拾取元素",
-    "description": "Runtime interface message ui.clear.picked.element"
-  },
   "runtime_ui_clear_stored_token": {
     "message": "清除已存储的令牌",
     "description": "Runtime interface message ui.clear.stored.token"
@@ -7906,10 +7966,6 @@
   "runtime_ui_click_allow_microphone_to_request_access_chromium_requires_this_275e9aeb": {
     "message": "单击允许麦克风请求访问权限。您的浏览器可能需要来自可见扩展页面的此请求。",
     "description": "Runtime interface message ui.click.allow.microphone.to.request.access.chromium.requires.this.275e9aeb"
-  },
-  "runtime_ui_click_any_element_on_the_page_press_esc_to_cancel": {
-    "message": "点击页面上的任意元素。按 Esc 取消。",
-    "description": "Runtime interface message ui.click.any.element.on.the.page.press.esc.to.cancel"
   },
   "runtime_ui_click_connect_to_hermes_or_use_manual_setup_with_a_local_remote_5b53a482": {
     "message": "点击连接到 Hermes，或使用手动设置并填写本地/远程网关 URL 和令牌。",
@@ -8731,21 +8787,9 @@
     "message": "元素",
     "description": "Runtime interface message ui.element"
   },
-  "runtime_ui_element_pick_cancelled": {
-    "message": "元素拾取已取消",
-    "description": "Runtime interface message ui.element.pick.cancelled"
-  },
-  "runtime_ui_element_pick_failed": {
-    "message": "元素拾取失败",
-    "description": "Runtime interface message ui.element.pick.failed"
-  },
   "runtime_ui_element_pick_is_not_available_on_this_url": {
     "message": "此 URL 上无法拾取元素。",
     "description": "Runtime interface message ui.element.pick.is.not.available.on.this.url"
-  },
-  "runtime_ui_element_picked": {
-    "message": "已拾取元素",
-    "description": "Runtime interface message ui.element.picked"
   },
   "runtime_ui_elements": {
     "message": "元素",
@@ -10207,10 +10251,6 @@
     "message": "拾取元素",
     "description": "Runtime interface message ui.pick.an.element"
   },
-  "runtime_ui_pick_page_element": {
-    "message": "◈ 拾取页面元素",
-    "description": "Runtime interface message ui.pick.page.element"
-  },
   "runtime_ui_picked_element_cleared": {
     "message": "已清除拾取的元素",
     "description": "Runtime interface message ui.picked.element.cleared"
@@ -11294,10 +11334,6 @@
   "runtime_ui_tab": {
     "message": "标签页",
     "description": "Runtime interface message ui.tab"
-  },
-  "runtime_ui_tab_screenshot": {
-    "message": "标签页截图",
-    "description": "Runtime interface message ui.tab.screenshot"
   },
   "runtime_ui_tabs": {
     "message": "标签页",

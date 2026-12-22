@@ -5295,10 +5295,6 @@
     "message": "Hermes에게 남길 메모를 입력하거나 비워 두고 이 요소를 첨부하세요",
     "description": "Runtime interface message page_comments.note_placeholder"
   },
-  "runtime_page_comments_pick_menu": {
-    "message": "페이지 요소 선택",
-    "description": "Runtime interface message page_comments.pick_menu"
-  },
   "runtime_page_comments_pill": {
     "message": "댓글 {count}개",
     "description": "Runtime interface message page_comments.pill"
@@ -5335,41 +5331,17 @@
     "message": "페이지에서 댓글 {n} 보기",
     "description": "Runtime interface message page_comments.show_on_page"
   },
-  "runtime_page_comments_status_attached_next": {
-    "message": "다음 메시지의 컨텍스트에 첨부했습니다.",
-    "description": "Runtime interface message page_comments.status_attached_next"
-  },
-  "runtime_page_comments_status_cancelled": {
-    "message": "취소했습니다.",
-    "description": "Runtime interface message page_comments.status_cancelled"
-  },
-  "runtime_page_comments_status_cancelled_title": {
-    "message": "페이지 댓글이 취소됨",
-    "description": "Runtime interface message page_comments.status_cancelled_title"
-  },
   "runtime_page_comments_status_click_again": {
     "message": "다른 요소를 선택하려면 페이지에 댓글 달기를 다시 클릭하세요.",
     "description": "Runtime interface message page_comments.status_click_again"
-  },
-  "runtime_page_comments_status_click_another": {
-    "message": "다른 요소를 클릭하거나 입력창에서 댓글을 보내세요.",
-    "description": "Runtime interface message page_comments.status_click_another"
   },
   "runtime_page_comments_status_click_element": {
     "message": "요소를 클릭한 다음 댓글을 작성하세요.",
     "description": "Runtime interface message page_comments.status_click_element"
   },
-  "runtime_page_comments_status_click_element_esc": {
-    "message": "요소를 클릭한 다음 댓글을 작성하세요. Esc를 누르면 취소됩니다.",
-    "description": "Runtime interface message page_comments.status_click_element_esc"
-  },
   "runtime_page_comments_status_closed": {
     "message": "페이지 댓글 닫힘",
     "description": "Runtime interface message page_comments.status_closed"
-  },
-  "runtime_page_comments_status_comment_queued": {
-    "message": "댓글이 대기열에 추가됨",
-    "description": "Runtime interface message page_comments.status_comment_queued"
   },
   "runtime_page_comments_status_comments_added": {
     "message": "댓글 추가됨",
@@ -5786,14 +5758,6 @@
   "runtime_permissions_state": {
     "message": "마이크 권한 상태: {state}. 브라우저에서 이를 차단된 것으로 표시하면 마이크 설정을 열고 마이크를 Hermes Browser Extension에 대해 허용으로 설정하세요.",
     "description": "Runtime interface message permissions.state"
-  },
-  "runtime_picker_pick_different": {
-    "message": "◈ 다른 요소 선택",
-    "description": "Runtime interface message picker.pick_different"
-  },
-  "runtime_picker_picking_element": {
-    "message": "◈ 요소 선택 중...",
-    "description": "Runtime interface message picker.picking_element"
   },
   "runtime_profile_switch_cancel": {
     "message": "취소",
@@ -6622,6 +6586,106 @@
   "runtime_run_stop_unconfirmed_title": {
     "message": "중지가 확인되지 않음",
     "description": "Runtime interface message run.stop_unconfirmed_title"
+  },
+  "runtime_screenshot_attached": {
+    "message": "스크린샷을 첨부했습니다",
+    "description": "Runtime interface message screenshot.attached"
+  },
+  "runtime_screenshot_cancelled": {
+    "message": "스크린샷을 취소했습니다",
+    "description": "Runtime interface message screenshot.cancelled"
+  },
+  "runtime_screenshot_dims": {
+    "message": "{w} × {h}",
+    "description": "Runtime interface message screenshot.dims"
+  },
+  "runtime_screenshot_failed": {
+    "message": "스크린샷을 찍지 못했습니다",
+    "description": "Runtime interface message screenshot.failed"
+  },
+  "runtime_screenshot_failed_detail": {
+    "message": "스크린샷을 찍을 수 없습니다. 다시 시도하세요.",
+    "description": "Runtime interface message screenshot.failed_detail"
+  },
+  "runtime_screenshot_firefox_permission": {
+    "message": "Firefox에 스크린샷 권한이 필요합니다. 허용한 다음 다시 캡처하세요.",
+    "description": "Runtime interface message screenshot.firefox_permission"
+  },
+  "runtime_screenshot_full": {
+    "message": "전체 페이지 캡처",
+    "description": "Runtime interface message screenshot.full"
+  },
+  "runtime_screenshot_full_hint": {
+    "message": "페이지 전체를 캡처",
+    "description": "Runtime interface message screenshot.full_hint"
+  },
+  "runtime_screenshot_menu": {
+    "message": "스크린샷",
+    "description": "Runtime interface message screenshot.menu"
+  },
+  "runtime_screenshot_needs_web_page": {
+    "message": "영역 캡처와 전체 페이지 캡처는 웹 페이지에서 작동합니다. 여기서는 보이는 탭 캡처를 사용하세요.",
+    "description": "Runtime interface message screenshot.needs_web_page"
+  },
+  "runtime_screenshot_not_visible": {
+    "message": "먼저 Hermes가 읽는 탭을 연 다음 다시 캡처하세요.",
+    "description": "Runtime interface message screenshot.not_visible"
+  },
+  "runtime_screenshot_overlay_hint": {
+    "message": "드래그해서 영역 캡처 · Esc 또는 오른쪽 클릭으로 취소",
+    "description": "Runtime interface message screenshot.overlay_hint"
+  },
+  "runtime_screenshot_overlay_too_small": {
+    "message": "더 큰 상자를 드래그하세요 · Esc 또는 오른쪽 클릭으로 취소",
+    "description": "Runtime interface message screenshot.overlay_too_small"
+  },
+  "runtime_screenshot_parts": {
+    "message": "전체 페이지를 {count}개로 나눠 첨부했습니다.",
+    "description": "Runtime interface message screenshot.parts"
+  },
+  "runtime_screenshot_region": {
+    "message": "영역 캡처",
+    "description": "Runtime interface message screenshot.region"
+  },
+  "runtime_screenshot_region_hint": {
+    "message": "드래그해서 원하는 영역을 캡처",
+    "description": "Runtime interface message screenshot.region_hint"
+  },
+  "runtime_screenshot_restricted": {
+    "message": "여기서는 스크린샷을 찍을 수 없습니다. 브라우저 페이지, 확장 프로그램 스토어 및 기타 보호된 페이지는 캡처할 수 없습니다.",
+    "description": "Runtime interface message screenshot.restricted"
+  },
+  "runtime_screenshot_status_full": {
+    "message": "전체 페이지를 캡처하는 중입니다. 이 탭을 열어 두세요.",
+    "description": "Runtime interface message screenshot.status_full"
+  },
+  "runtime_screenshot_status_region": {
+    "message": "페이지에서 드래그해 영역을 캡처하세요. Esc 또는 오른쪽 클릭으로 취소됩니다.",
+    "description": "Runtime interface message screenshot.status_region"
+  },
+  "runtime_screenshot_tab_changed": {
+    "message": "캡처하는 동안 탭이 바뀌었습니다. 다시 시도하세요.",
+    "description": "Runtime interface message screenshot.tab_changed"
+  },
+  "runtime_screenshot_too_large": {
+    "message": "축소해도 스크린샷이 너무 커서 첨부할 수 없습니다.",
+    "description": "Runtime interface message screenshot.too_large"
+  },
+  "runtime_screenshot_too_small": {
+    "message": "영역이 너무 작습니다. 더 큰 상자를 드래그하세요.",
+    "description": "Runtime interface message screenshot.too_small"
+  },
+  "runtime_screenshot_truncated": {
+    "message": "페이지가 너무 길어서 스크린샷이 중간에서 끝납니다.",
+    "description": "Runtime interface message screenshot.truncated"
+  },
+  "runtime_screenshot_visible": {
+    "message": "보이는 탭 캡처",
+    "description": "Runtime interface message screenshot.visible"
+  },
+  "runtime_screenshot_visible_hint": {
+    "message": "화면에 보이는 내용을 캡처",
+    "description": "Runtime interface message screenshot.visible_hint"
   },
   "runtime_session_copy_id_for": {
     "message": "{title}의 세션 ID 복사",
@@ -7891,10 +7955,6 @@
     "message": "댓글 지우기",
     "description": "Runtime interface message ui.clear.comments"
   },
-  "runtime_ui_clear_picked_element": {
-    "message": "✕ 선택한 요소 지우기",
-    "description": "Runtime interface message ui.clear.picked.element"
-  },
   "runtime_ui_clear_stored_token": {
     "message": "저장된 토큰 지우기",
     "description": "Runtime interface message ui.clear.stored.token"
@@ -7906,10 +7966,6 @@
   "runtime_ui_click_allow_microphone_to_request_access_chromium_requires_this_275e9aeb": {
     "message": "마이크 허용을 클릭하여 액세스를 요청하세요. 귀하의 브라우저는 표시되는 확장 페이지에서 이 요청을 요구할 수 있습니다.",
     "description": "Runtime interface message ui.click.allow.microphone.to.request.access.chromium.requires.this.275e9aeb"
-  },
-  "runtime_ui_click_any_element_on_the_page_press_esc_to_cancel": {
-    "message": "페이지에서 아무 요소나 클릭하세요. Esc를 누르면 취소됩니다.",
-    "description": "Runtime interface message ui.click.any.element.on.the.page.press.esc.to.cancel"
   },
   "runtime_ui_click_connect_to_hermes_or_use_manual_setup_with_a_local_remote_5b53a482": {
     "message": "'Hermes에 연결'을 클릭하거나, 로컬/원격 게이트웨이 URL과 토큰으로 수동 설정을 사용하세요.",
@@ -8731,21 +8787,9 @@
     "message": "요소",
     "description": "Runtime interface message ui.element"
   },
-  "runtime_ui_element_pick_cancelled": {
-    "message": "요소 선택이 취소되었습니다",
-    "description": "Runtime interface message ui.element.pick.cancelled"
-  },
-  "runtime_ui_element_pick_failed": {
-    "message": "요소 선택에 실패했습니다",
-    "description": "Runtime interface message ui.element.pick.failed"
-  },
   "runtime_ui_element_pick_is_not_available_on_this_url": {
     "message": "이 URL에서는 요소 선택을 사용할 수 없습니다.",
     "description": "Runtime interface message ui.element.pick.is.not.available.on.this.url"
-  },
-  "runtime_ui_element_picked": {
-    "message": "요소를 선택했습니다",
-    "description": "Runtime interface message ui.element.picked"
   },
   "runtime_ui_elements": {
     "message": "요소",
@@ -10207,10 +10251,6 @@
     "message": "요소 선택",
     "description": "Runtime interface message ui.pick.an.element"
   },
-  "runtime_ui_pick_page_element": {
-    "message": "◈ 페이지 요소 선택",
-    "description": "Runtime interface message ui.pick.page.element"
-  },
   "runtime_ui_picked_element_cleared": {
     "message": "선택한 요소가 지워졌습니다.",
     "description": "Runtime interface message ui.picked.element.cleared"
@@ -11294,10 +11334,6 @@
   "runtime_ui_tab": {
     "message": "꼬리표",
     "description": "Runtime interface message ui.tab"
-  },
-  "runtime_ui_tab_screenshot": {
-    "message": "탭 스크린샷",
-    "description": "Runtime interface message ui.tab.screenshot"
   },
   "runtime_ui_tabs": {
     "message": "탭",

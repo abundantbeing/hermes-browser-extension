@@ -10,10 +10,6 @@ const js = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), '
 const otherLocales = SUPPORTED_LOCALES.map((locale) => locale.id).filter((id) => id !== 'en');
 
 const PAGE_COMMENT_FUNCTIONS = [
-  'startElementPick',
-  'applyPickedElementResult',
-  'commitPageCommentFromCard',
-  'cancelPageCommentCard',
   'startPageCommentOverlay',
   'sendPageComments',
   'startPageAnnotation',
@@ -59,7 +55,6 @@ test('every page comment status line is in the catalog and reads in the chosen l
     'Restricted page',
     'Chat only',
     'No tab',
-    'Cancelled.',
     'Selection cancelled.',
     'Could not start page comments',
   ]) assert.ok(copy.includes(expected), `${expected} is found among the page comment statuses`);

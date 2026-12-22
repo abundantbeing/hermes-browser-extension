@@ -5295,10 +5295,6 @@
     "message": "Füge eine Notiz für Hermes hinzu oder lass sie leer, um dieses Element anzuhängen",
     "description": "Runtime interface message page_comments.note_placeholder"
   },
-  "runtime_page_comments_pick_menu": {
-    "message": "Seitenelement auswählen",
-    "description": "Runtime interface message page_comments.pick_menu"
-  },
   "runtime_page_comments_pill": {
     "message": "{count} Kommentare",
     "description": "Runtime interface message page_comments.pill"
@@ -5335,41 +5331,17 @@
     "message": "Kommentar {n} auf der Seite zeigen",
     "description": "Runtime interface message page_comments.show_on_page"
   },
-  "runtime_page_comments_status_attached_next": {
-    "message": "Als Kontext an die nächste Nachricht angehängt.",
-    "description": "Runtime interface message page_comments.status_attached_next"
-  },
-  "runtime_page_comments_status_cancelled": {
-    "message": "Abgebrochen.",
-    "description": "Runtime interface message page_comments.status_cancelled"
-  },
-  "runtime_page_comments_status_cancelled_title": {
-    "message": "Seitenkommentare abgebrochen",
-    "description": "Runtime interface message page_comments.status_cancelled_title"
-  },
   "runtime_page_comments_status_click_again": {
     "message": "Klicken Sie erneut auf „Seite kommentieren“, um ein anderes Element auszuwählen.",
     "description": "Runtime interface message page_comments.status_click_again"
-  },
-  "runtime_page_comments_status_click_another": {
-    "message": "Klicken Sie auf ein weiteres Element oder senden Sie die Kommentare aus dem Eingabefeld.",
-    "description": "Runtime interface message page_comments.status_click_another"
   },
   "runtime_page_comments_status_click_element": {
     "message": "Klicken Sie auf ein Element und schreiben Sie dann einen Kommentar.",
     "description": "Runtime interface message page_comments.status_click_element"
   },
-  "runtime_page_comments_status_click_element_esc": {
-    "message": "Klicken Sie auf ein Element und schreiben Sie dann einen Kommentar. Esc bricht ab.",
-    "description": "Runtime interface message page_comments.status_click_element_esc"
-  },
   "runtime_page_comments_status_closed": {
     "message": "Seitenkommentare geschlossen",
     "description": "Runtime interface message page_comments.status_closed"
-  },
-  "runtime_page_comments_status_comment_queued": {
-    "message": "Kommentar in der Warteschlange",
-    "description": "Runtime interface message page_comments.status_comment_queued"
   },
   "runtime_page_comments_status_comments_added": {
     "message": "Kommentare hinzugefügt",
@@ -5786,14 +5758,6 @@
   "runtime_permissions_state": {
     "message": "Status der Mikrofonberechtigung: {state}. Wenn Ihr Browser dies als blockiert anzeigt, öffnen Sie die Mikrofoneinstellungen und stellen Sie „Mikrofon“ auf „Zulassen“ für Hermes Browser Extension ein.",
     "description": "Runtime interface message permissions.state"
-  },
-  "runtime_picker_pick_different": {
-    "message": "◈ Anderes Element auswählen",
-    "description": "Runtime interface message picker.pick_different"
-  },
-  "runtime_picker_picking_element": {
-    "message": "◈ Element wird ausgewählt...",
-    "description": "Runtime interface message picker.picking_element"
   },
   "runtime_profile_switch_cancel": {
     "message": "Abbrechen",
@@ -6622,6 +6586,106 @@
   "runtime_run_stop_unconfirmed_title": {
     "message": "Stopp nicht bestätigt",
     "description": "Runtime interface message run.stop_unconfirmed_title"
+  },
+  "runtime_screenshot_attached": {
+    "message": "Screenshot angehängt",
+    "description": "Runtime interface message screenshot.attached"
+  },
+  "runtime_screenshot_cancelled": {
+    "message": "Screenshot abgebrochen",
+    "description": "Runtime interface message screenshot.cancelled"
+  },
+  "runtime_screenshot_dims": {
+    "message": "{w} × {h}",
+    "description": "Runtime interface message screenshot.dims"
+  },
+  "runtime_screenshot_failed": {
+    "message": "Kein Screenshot erstellt",
+    "description": "Runtime interface message screenshot.failed"
+  },
+  "runtime_screenshot_failed_detail": {
+    "message": "Der Screenshot konnte nicht erstellt werden. Versuch es noch einmal.",
+    "description": "Runtime interface message screenshot.failed_detail"
+  },
+  "runtime_screenshot_firefox_permission": {
+    "message": "Firefox braucht die Screenshot-Berechtigung. Erlaube sie und nimm dann erneut auf.",
+    "description": "Runtime interface message screenshot.firefox_permission"
+  },
+  "runtime_screenshot_full": {
+    "message": "Ganze Seite aufnehmen",
+    "description": "Runtime interface message screenshot.full"
+  },
+  "runtime_screenshot_full_hint": {
+    "message": "Die gesamte Seite aufnehmen",
+    "description": "Runtime interface message screenshot.full_hint"
+  },
+  "runtime_screenshot_menu": {
+    "message": "Screenshot",
+    "description": "Runtime interface message screenshot.menu"
+  },
+  "runtime_screenshot_needs_web_page": {
+    "message": "Bereich aufnehmen und Ganze Seite aufnehmen funktionieren auf Webseiten. Nutze hier Sichtbaren Tab aufnehmen.",
+    "description": "Runtime interface message screenshot.needs_web_page"
+  },
+  "runtime_screenshot_not_visible": {
+    "message": "Öffne zuerst den Tab, den Hermes liest, und nimm dann erneut auf.",
+    "description": "Runtime interface message screenshot.not_visible"
+  },
+  "runtime_screenshot_overlay_hint": {
+    "message": "Ziehen, um einen Bereich aufzunehmen · Esc oder Rechtsklick bricht ab",
+    "description": "Runtime interface message screenshot.overlay_hint"
+  },
+  "runtime_screenshot_overlay_too_small": {
+    "message": "Größeren Rahmen ziehen · Esc oder Rechtsklick bricht ab",
+    "description": "Runtime interface message screenshot.overlay_too_small"
+  },
+  "runtime_screenshot_parts": {
+    "message": "Die ganze Seite ist in {count} Teilen angehängt.",
+    "description": "Runtime interface message screenshot.parts"
+  },
+  "runtime_screenshot_region": {
+    "message": "Bereich aufnehmen",
+    "description": "Runtime interface message screenshot.region"
+  },
+  "runtime_screenshot_region_hint": {
+    "message": "Ziehen, um einen beliebigen Bereich aufzunehmen",
+    "description": "Runtime interface message screenshot.region_hint"
+  },
+  "runtime_screenshot_restricted": {
+    "message": "Hier sind keine Screenshots möglich. Browserseiten, Erweiterungs-Stores und andere geschützte Seiten können nicht aufgenommen werden.",
+    "description": "Runtime interface message screenshot.restricted"
+  },
+  "runtime_screenshot_status_full": {
+    "message": "Die ganze Seite wird aufgenommen. Lass diesen Tab geöffnet.",
+    "description": "Runtime interface message screenshot.status_full"
+  },
+  "runtime_screenshot_status_region": {
+    "message": "Auf der Seite ziehen, um einen Bereich aufzunehmen. Esc oder Rechtsklick bricht ab.",
+    "description": "Runtime interface message screenshot.status_region"
+  },
+  "runtime_screenshot_tab_changed": {
+    "message": "Der Tab hat sich während der Aufnahme geändert. Versuch es noch einmal.",
+    "description": "Runtime interface message screenshot.tab_changed"
+  },
+  "runtime_screenshot_too_large": {
+    "message": "Der Screenshot ist auch verkleinert zu groß zum Anhängen.",
+    "description": "Runtime interface message screenshot.too_large"
+  },
+  "runtime_screenshot_too_small": {
+    "message": "Der Bereich ist zu klein. Zieh einen größeren Rahmen.",
+    "description": "Runtime interface message screenshot.too_small"
+  },
+  "runtime_screenshot_truncated": {
+    "message": "Die Seite ist sehr lang, daher endet der Screenshot auf halbem Weg.",
+    "description": "Runtime interface message screenshot.truncated"
+  },
+  "runtime_screenshot_visible": {
+    "message": "Sichtbaren Tab aufnehmen",
+    "description": "Runtime interface message screenshot.visible"
+  },
+  "runtime_screenshot_visible_hint": {
+    "message": "Aufnehmen, was auf dem Bildschirm ist",
+    "description": "Runtime interface message screenshot.visible_hint"
   },
   "runtime_session_copy_id_for": {
     "message": "Sitzungs-ID für {title} kopieren",
@@ -7891,10 +7955,6 @@
     "message": "Kommentare löschen",
     "description": "Runtime interface message ui.clear.comments"
   },
-  "runtime_ui_clear_picked_element": {
-    "message": "✕ Ausgewähltes Element löschen",
-    "description": "Runtime interface message ui.clear.picked.element"
-  },
   "runtime_ui_clear_stored_token": {
     "message": "Gespeichertes Token löschen",
     "description": "Runtime interface message ui.clear.stored.token"
@@ -7906,10 +7966,6 @@
   "runtime_ui_click_allow_microphone_to_request_access_chromium_requires_this_275e9aeb": {
     "message": "Klicken Sie auf Mikrofon zulassen, um den Zugriff anzufordern. Ihr Browser benötigt diese Anfrage möglicherweise von einer sichtbaren Erweiterungsseite.",
     "description": "Runtime interface message ui.click.allow.microphone.to.request.access.chromium.requires.this.275e9aeb"
-  },
-  "runtime_ui_click_any_element_on_the_page_press_esc_to_cancel": {
-    "message": "Klicken Sie auf ein beliebiges Element auf der Seite. Drücken Sie Esc, um den Vorgang abzubrechen.",
-    "description": "Runtime interface message ui.click.any.element.on.the.page.press.esc.to.cancel"
   },
   "runtime_ui_click_connect_to_hermes_or_use_manual_setup_with_a_local_remote_5b53a482": {
     "message": "Klicken Sie auf „Mit Hermes verbinden“ oder verwenden Sie die manuelle Einrichtung mit einem lokalen/Remote-Gateway URL und einem Token.",
@@ -8731,21 +8787,9 @@
     "message": "Element",
     "description": "Runtime interface message ui.element"
   },
-  "runtime_ui_element_pick_cancelled": {
-    "message": "Elementauswahl abgebrochen",
-    "description": "Runtime interface message ui.element.pick.cancelled"
-  },
-  "runtime_ui_element_pick_failed": {
-    "message": "Die Elementauswahl ist fehlgeschlagen",
-    "description": "Runtime interface message ui.element.pick.failed"
-  },
   "runtime_ui_element_pick_is_not_available_on_this_url": {
     "message": "Die Elementauswahl ist bei diesem URL nicht verfügbar.",
     "description": "Runtime interface message ui.element.pick.is.not.available.on.this.url"
-  },
-  "runtime_ui_element_picked": {
-    "message": "Element ausgewählt",
-    "description": "Runtime interface message ui.element.picked"
   },
   "runtime_ui_elements": {
     "message": "Elemente",
@@ -10207,10 +10251,6 @@
     "message": "Wählen Sie ein Element aus",
     "description": "Runtime interface message ui.pick.an.element"
   },
-  "runtime_ui_pick_page_element": {
-    "message": "◈ Seitenelement auswählen",
-    "description": "Runtime interface message ui.pick.page.element"
-  },
   "runtime_ui_picked_element_cleared": {
     "message": "Ausgewähltes Element gelöscht",
     "description": "Runtime interface message ui.picked.element.cleared"
@@ -11294,10 +11334,6 @@
   "runtime_ui_tab": {
     "message": "Tab",
     "description": "Runtime interface message ui.tab"
-  },
-  "runtime_ui_tab_screenshot": {
-    "message": "Tab-Screenshot",
-    "description": "Runtime interface message ui.tab.screenshot"
   },
   "runtime_ui_tabs": {
     "message": "Tabs",

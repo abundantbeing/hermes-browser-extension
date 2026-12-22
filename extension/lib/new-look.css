@@ -276,6 +276,8 @@ html[data-panel-style="new"] :is(.message-reasoning-preview, .tool-call-group-st
   font-size: inherit;
 }
 html[data-panel-style="new"] .tool-call-group-time { color: rgba(var(--hermes-fg-rgb),0.5); }
+html[data-panel-style="new"] .tool-call-group > summary { flex-wrap: wrap; row-gap: 2px; }
+html[data-panel-style="new"] .tool-call-group > summary > .tool-call-group-state { flex: 1 1 0; }
 html[data-panel-style="new"] .message-reasoning-body {
   margin: 0;
   padding: 8px 12px 10px;
