@@ -288,3 +288,31 @@ test('the one-line hints under Snap choices and Comment on page wrap instead of 
   assert.match(body, /white-space: normal/);
   assert.match(body, /overflow: visible/);
 });
+
+test('the Screenshot sub-view switches the drawer view at once, so the height eases in one step and Esc puts focus back on its row', async () => {
+  const { JSDOM } = await import('jsdom');
+  const vm = await import('node:vm');
+  const { createComposerDrawer } = await import('../extension/lib/composer-drawer.mjs');
+  const panel = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
+  const code = panel.slice(panel.indexOf('function openAttachScreenshotView('), panel.indexOf('function closeAttachMenuForSnap('));
+  const dom = new JSDOM(`<!doctype html><html data-panel-style="new"><body><form id="box"><section id="attachMenu">
+    <div id="attachScreenshotView" data-drawer-panel="screenshot" hidden><button data-snap="region" type="button">Snap region</button></div>
+    <button id="attachScreenshotRow" type="button" aria-expanded="false">Screenshot</button>
+  </section></form></body></html>`);
+  const { window } = dom;
+  window.matchMedia = () => ({ matches: true });
+  const $ = (id) => window.document.getElementById(id);
+  const attachDrawer = createComposerDrawer({ drawer: $('attachMenu'), host: $('box'), win: window });
+  attachDrawer.followView('screenshot', $('attachScreenshotView'));
+  const context = vm.createContext({ attachDrawer, els: { attachScreenshotView: $('attachScreenshotView'), attachScreenshotRow: $('attachScreenshotRow') }, requestAnimationFrame: (fn) => setTimeout(fn, 0) });
+  vm.runInContext(`${code}; globalThis.api = { openAttachScreenshotView, closeAttachScreenshotView };`, context);
+  context.api.openAttachScreenshotView();
+  assert.equal(attachDrawer.currentView(), 'screenshot', 'the view is set in the same step as the sub-view shows');
+  assert.equal($('attachScreenshotRow').getAttribute('aria-expanded'), 'true');
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  context.api.closeAttachScreenshotView();
+  assert.equal(attachDrawer.currentView(), null, 'the root rows are back before focus moves');
+  assert.equal($('attachScreenshotView').hidden, true);
+  assert.equal(window.document.activeElement, $('attachScreenshotRow'));
+  assert.equal($('attachScreenshotRow').getAttribute('aria-expanded'), 'false');
+});
