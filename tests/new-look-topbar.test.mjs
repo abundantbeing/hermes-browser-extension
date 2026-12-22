@@ -20,11 +20,10 @@ function functionSource(name) {
 }
 
 let panelDom = null;
-function panel({ look = 'new', theme = 'nous', mode = 'dark', botMode = true } = {}) {
+function panel({ look = 'new', theme = 'nous', mode = 'dark' } = {}) {
   panelDom ||= new JSDOM(html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<link rel="stylesheet"[^>]*>/g, '').replace('</head>', `<style>${css}</style></head>`));
   const { document } = panelDom.window;
   Object.assign(document.documentElement.dataset, { panelStyle: look, hermesTheme: theme, hermesMode: mode });
-  document.getElementById('botModeButton').hidden = !botMode;
   const style = (selector) => panelDom.window.getComputedStyle(document.querySelector(selector));
   const shown = (selector) => style(selector).display !== 'none';
   return { document, style, shown };
@@ -43,7 +42,7 @@ test('the new look top bar is the agent face alone on the left and four plain ic
   const visible = [...bar.children].filter((node) => node.matches('button') && !node.hidden && style(`#${node.id}`).display !== 'none').map((node) => node.id);
   assert.deepEqual(visible, ['agentMenuButton', ...RIGHT.map(([id]) => id)]);
   assert.equal(shown('#sessionMenuButton'), false, 'no session name dropdown');
-  assert.equal(shown('#botModeButton'), false, 'no Bot Mode button, even with Bot Mode on');
+  assert.equal(document.getElementById('botModeButton'), null, 'no Bot Mode button');
   assert.equal(style('#agentMenuButton').getPropertyValue('margin-inline-end'), 'auto', 'the face pushes the icons to the far side');
   for (const [id] of RIGHT) {
     const button = style(`#${id}`);
@@ -69,7 +68,7 @@ test('each top bar icon is a pixel glyph with a translated name and tooltip in e
   }
   for (const file of readdirSync(new URL('../extension/lib/locales/', import.meta.url))) {
     const catalog = (await import(`../extension/lib/locales/${file}`)).default;
-    for (const key of [...keys, 'history.tab_bots', 'history.row_options', 'bot_mode.new_agent', 'bot_mode.edit_profile']) {
+    for (const key of [...keys, 'history.tab_bots', 'history.row_options', 'agent_menu.new_agent', 'agent_menu.manage_connections', 'agent_menu.edit_profile', 'agent_menu.edit_profile_for', 'agent_menu.refresh']) {
       assert.equal(typeof catalog[key], 'string', `${file} has ${key}`);
       assert.ok(catalog[key].trim(), `${file} ${key} is not empty`);
     }
@@ -97,14 +96,15 @@ test('the bar sits on the page background with only a hairline under it, on ever
   assert.equal(classic.backgroundColor, 'rgb(138, 26, 45)', 'Classic keeps its own band');
 });
 
-test('Classic keeps its wing, session name and Bot Mode button, and none of the new look additions', () => {
-  const { shown } = panel({ look: 'classic' });
+test('Classic keeps its wing and session name, drops the Bot Mode button, and takes none of the new look additions', () => {
+  const { document, shown } = panel({ look: 'classic' });
   assert.equal(shown('.brand-mini-mark'), true);
   assert.equal(shown('#sessionMenuButton'), true);
-  assert.equal(shown('#botModeButton'), true);
-  for (const selector of ['#agentPresenceDot', '#historyButton', '#agentMenuNewBotButton', '#agentMenuEditButton', '.agent-menu-avatar']) {
+  assert.equal(document.getElementById('botModeButton'), null);
+  for (const selector of ['#agentPresenceDot', '#historyButton', '.agent-menu-avatar']) {
     assert.equal(shown(selector), false, `${selector} stays out of Classic`);
   }
+  assert.equal(shown('#agentMenuFoot'), true, 'Classic keeps New agent and Manage connections in the wing menu');
 });
 
 test('the face carries a small square online dot: green only when Hermes answers', () => {
@@ -145,7 +145,8 @@ function agentMenuHarness() {
   const dom = new JSDOM(`<!doctype html><body><button id="agentMenuButton" aria-expanded="false"></button>${menu}</body>`);
   const { document } = dom.window;
   const $ = (selector) => document.querySelector(selector);
-  const sheets = [];
+  const calls = { sheets: [], settings: [], switches: [], statuses: [] };
+  const storage = new Map();
   const els = {
     agentMenuButton: $('#agentMenuButton'),
     agentMenu: $('#agentMenu'),
@@ -155,69 +156,130 @@ function agentMenuHarness() {
     agentMenuChoiceFace: $('#agentMenuChoiceFace'),
     agentMenuChoiceName: $('#agentMenuChoiceName'),
     agentMenuChoiceGateway: $('#agentMenuChoiceGateway'),
-    agentMenuNewBotButton: $('#agentMenuNewBotButton'),
-    agentMenuEditButton: $('#agentMenuEditButton'),
+    agentMenuFoot: $('#agentMenuFoot'),
+    agentMenuNewAgentButton: $('#agentMenuNewAgentButton'),
+    agentMenuConnectionsButton: $('#agentMenuConnectionsButton'),
   };
   const context = vm.createContext({
     document,
     els,
     appendBotModeAvatar: () => {},
-    openBotProfileSheet: (options) => { sheets.push(options); return true; },
+    remoteAvatarImageOf: () => '',
+    hydrateBotModeRemoteAvatar: () => {},
+    openBotProfileSheet: (options) => { calls.sheets.push(options); return true; },
+    openSettingsDialog: (options) => { calls.settings.push(options); },
+    agentPickRecord: ({ connectionId, profileName, mode }) => ({ connectionId, profileName, mode, at: 1 }),
+    AGENT_PICK_STORAGE_KEY: 'hermesBrowserAgentPick',
+    updateSavedConnection: async (action, payload) => { calls.switches.push([action, payload]); return true; },
+    setStatus: (...args) => calls.statuses.push(args),
+    t: (key, vars) => (vars ? `${key}:${vars.name}` : key),
+    sessionStorage: { setItem: (key, value) => storage.set(key, value), removeItem: (key) => storage.delete(key) },
     clearTimeout,
     String,
+    JSON,
   });
-  const names = ['agentMenuFace', 'showAgentMenuChoice', 'agentMenuRowFor', 'hideAgentMenuChoice', 'closeAgentMenu', 'newBotFromAgentMenu', 'editProfileFromAgentMenu'];
-  vm.runInContext(`let agentMenuSelection = null;\nlet agentMenuSearchTimer = 0;\n${names.map(functionSource).join('\n')}\nthis.api = { ${names.join(', ')} };`, context);
-  return { document, els, api: context.api, sheets };
+  const names = ['agentMenuFace', 'showAgentMenuChoice', 'agentMenuRowFor', 'hideAgentMenuChoice', 'closeAgentMenu', 'newAgentFromAgentMenu', 'manageConnectionsFromAgentMenu', 'editProfileFromAgentMenu', 'buildAgentMenuRow'];
+  const icon = js.match(/const AGENT_MENU_MORE_ICON = .*;/)[0];
+  vm.runInContext(`let agentMenuSelection = null;\nlet agentMenuSearchTimer = 0;\n${icon}\n${names.map(functionSource).join('\n')}\nthis.api = { ${names.join(', ')} };`, context);
+  return { document, els, api: context.api, calls, storage };
 }
 
 const scout = { profileName: 'scout', displayName: 'Scout', row: {} };
+const home = { id: 'default', label: 'Home', active: true };
+const studio = { id: 'studio', label: 'Studio VPS', active: false };
 
-test('the agent menu offers New Bot under the agents, and Edit Profile next to Bot chat and Regular session', () => {
-  const { els, api, sheets, document } = agentMenuHarness();
-  assert.equal(els.agentMenuNewBotButton.hidden, false);
-  assert.match(els.agentMenuNewBotButton.innerHTML, /data-icon="plus"[\s\S]*data-i18n="bot_mode\.new_agent"/);
-  assert.match(els.agentMenuEditButton.innerHTML, /data-icon="pencil"[\s\S]*data-i18n="bot_mode\.edit_profile"/);
+test('the agent menu ends with New agent and Manage connections, in both looks', () => {
+  const { els, api, calls, document } = agentMenuHarness();
+  assert.equal(els.agentMenuFoot.hidden, false);
+  assert.match(els.agentMenuNewAgentButton.innerHTML, /data-icon="plus"[\s\S]*data-i18n="agent_menu\.new_agent"/);
+  assert.match(els.agentMenuConnectionsButton.innerHTML, /data-icon="plug"[\s\S]*data-i18n="agent_menu\.manage_connections"/);
+  assert.equal(document.getElementById('agentMenuNewBotButton'), null, 'the old New Bot entry is gone');
+  assert.equal(document.getElementById('agentMenuEditButton'), null, 'the old Edit Profile entry is gone');
   api.showAgentMenuChoice({ connectionId: 'default', gateway: 'Home', active: true, agent: scout });
-  assert.equal(els.agentMenuNewBotButton.hidden, true, 'New Bot steps aside while one agent is picked');
-  assert.equal(els.agentMenuEditButton.hidden, false);
-  assert.ok(els.agentMenuChoice.contains(els.agentMenuEditButton));
+  assert.equal(els.agentMenuFoot.hidden, true, 'the foot steps aside while one agent is picked');
+  api.hideAgentMenuChoice();
+  assert.equal(els.agentMenuFoot.hidden, false);
   els.agentMenu.hidden = false;
-  assert.equal(api.editProfileFromAgentMenu(), true);
-  assert.equal(JSON.stringify(sheets), JSON.stringify([{ mode: 'edit', profileName: 'scout' }]));
-  assert.equal(els.agentMenu.hidden, true);
-  assert.equal(els.agentMenuNewBotButton.hidden, false);
-  els.agentMenu.hidden = false;
-  api.newBotFromAgentMenu();
-  assert.equal(JSON.stringify(sheets.at(-1)), JSON.stringify({ mode: 'create' }));
+  api.newAgentFromAgentMenu();
+  assert.equal(JSON.stringify(calls.sheets), JSON.stringify([{ mode: 'create' }]));
   assert.equal(els.agentMenu.hidden, true);
   assert.equal(document.activeElement, els.agentMenuButton);
+  els.agentMenu.hidden = false;
+  api.manageConnectionsFromAgentMenu();
+  assert.equal(JSON.stringify(calls.settings), JSON.stringify([{ pane: 'connections' }]));
+  assert.equal(els.agentMenu.hidden, true);
+  for (const look of ['new', 'classic']) {
+    assert.equal(panel({ look }).shown('#agentMenuFoot'), true, `${look} shows the foot`);
+  }
 });
 
-test('an agent on another connection cannot be edited from here, since its profile lives on that Hermes', () => {
-  const { els, api, sheets } = agentMenuHarness();
-  api.showAgentMenuChoice({ connectionId: 'studio', gateway: 'Studio VPS', active: false, agent: scout });
-  assert.equal(els.agentMenuEditButton.hidden, true);
-  assert.equal(api.editProfileFromAgentMenu(), false);
-  assert.equal(sheets.length, 0);
+test('every agent row carries a labelled 3-dots button that opens Edit profile for that agent', async () => {
+  const { api, calls } = agentMenuHarness();
+  const wrap = api.buildAgentMenuRow(home, scout, 'scout');
+  assert.equal(wrap.className, 'agent-menu-row-wrap');
+  const [row, more] = wrap.children;
+  assert.equal(row.className, 'agent-menu-row is-current');
+  assert.equal(row.querySelector('.agent-menu-row-name').textContent, 'Scout');
+  assert.ok(more.classList.contains('agent-menu-row-more'));
+  assert.equal(more.tagName, 'BUTTON', 'a real button, so Tab reaches it');
+  assert.equal(more.getAttribute('aria-label'), 'agent_menu.edit_profile_for:Scout');
+  assert.equal(more.dataset.tip, 'agent_menu.edit_profile');
+  assert.match(more.innerHTML, /data-icon="more"/);
+  assert.ok(!row.contains(more), 'the dots are not nested inside the row button');
+  more.click();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(JSON.stringify(calls.sheets), JSON.stringify([{ mode: 'edit', profileName: 'scout' }]));
 });
 
-test('the agent menu wires its New Bot and Edit Profile buttons', () => {
+test('the 3 dots on an agent from another connection switch to it, then open Edit profile there', async () => {
+  const { api, calls, storage } = agentMenuHarness();
+  const [, more] = api.buildAgentMenuRow(studio, scout).children;
+  more.click();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(calls.sheets.length, 0, 'nothing opens against the wrong Hermes');
+  assert.equal(JSON.stringify(calls.switches), JSON.stringify([['select', { id: 'studio' }]]));
+  assert.equal(JSON.parse(storage.get('hermesBrowserAgentPick')).mode, 'edit');
+  const consume = functionSource('consumePendingAgentPick');
+  assert.match(consume, /else if \(pick\.mode === 'edit'\) openBotProfileSheet\(\{ mode: 'edit', profileName: pick\.profileName \}\);/);
+});
+
+test('the 3 dots show on hover, on keyboard focus and always on touch screens', () => {
+  const layout = read('extension/lib/panel-layout.css');
+  assert.match(layout, /\.agent-menu-row-more \{[^}]*opacity: 0;/);
+  assert.match(layout, /\.agent-menu-row-wrap:is\(:hover, :focus-within\) \.agent-menu-row-more \{ opacity: 1; \}/);
+  assert.match(layout, /@media \(pointer: coarse\) \{\s*\.agent-menu-row-more \{ opacity: 1; \}/);
+  assert.match(layout, /\.agent-menu-row-more:focus-visible \{ box-shadow: inset 0 0 0 2px var\(--hermes-accent\); \}/);
+  assert.match(layout, /\.agent-menu-row:focus-visible \{ background: [^}]*; color: var\(--hermes-fg\); \}/, 'a hovered row keeps readable ink on light themes');
+});
+
+test('agent names sit centred beside their faces: the face art fills its box instead of overflowing it', () => {
+  const layout = read('extension/lib/panel-layout.css');
+  assert.match(layout, /\.agent-menu-face > \* \{ display: block; width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; \}/);
+  const { document, style } = panel();
+  const list = document.getElementById('agentMenuList');
+  list.innerHTML = '<div class="agent-menu-row-wrap"><button class="agent-menu-row" type="button"><span class="agent-menu-face"><svg width="40" height="40"></svg></span><span class="agent-menu-row-name">Scout</span></button></div>';
+  assert.equal(style('.agent-menu-row-wrap').alignItems, 'center');
+  assert.equal(style('.agent-menu-row').alignItems, 'center');
+  assert.equal(style('.agent-menu-face > svg').width, '100%');
+  assert.equal(style('.agent-menu-face > svg').height, '100%');
+});
+
+test('the agent menu wires New agent, Manage connections and refresh', () => {
   const bind = functionSource('bindAgentMenuAndPanelStyle');
-  assert.match(bind, /els\.agentMenuNewBotButton\?\.addEventListener\('click', \(\) => newBotFromAgentMenu\(\)\);/);
-  assert.match(bind, /els\.agentMenuEditButton\?\.addEventListener\('click', \(\) => editProfileFromAgentMenu\(\)\);/);
+  assert.match(bind, /els\.agentMenuNewAgentButton\?\.addEventListener\('click', \(\) => newAgentFromAgentMenu\(\)\);/);
+  assert.match(bind, /els\.agentMenuConnectionsButton\?\.addEventListener\('click', \(\) => manageConnectionsFromAgentMenu\(\)\);/);
+  assert.match(bind, /els\.agentMenuRefreshButton\?\.addEventListener\('click', \(\) => \{ void refreshAgentMenu\(\); \}\);/);
 });
 
-test('with no Bot Mode button in the new look, everything it offered is still a click or two away', () => {
-  const { shown, document } = panel({ look: 'new', botMode: true });
-  assert.equal(shown('#botModeButton'), false);
+test('with no Bot Mode button, everything it offered is still a click or two away', () => {
+  const { shown, document } = panel({ look: 'new' });
+  assert.equal(document.getElementById('botModeButton'), null);
+  assert.equal(document.getElementById('botModePanel'), null);
   assert.equal(shown('#agentMenuButton'), true, 'the face opens the agent roster across every connection');
-  assert.equal(shown('#agentMenuNewBotButton'), true, 'New Bot sits under the roster');
-  assert.ok(document.getElementById('agentMenuChoice').contains(document.getElementById('agentMenuEditButton')), 'Edit Profile sits with Bot chat and Regular session');
+  assert.ok(document.getElementById('agentMenuFoot').contains(document.getElementById('agentMenuNewAgentButton')), 'New agent sits under the roster');
   assert.ok(document.querySelector('#agentMenuChoice [data-agent-open="bot"]'), 'Open bot chat is the Bot chat choice');
   assert.equal(shown('#historyButton'), true, 'Chats and groups holds Bot chats and Group chats, with New group chat');
   const wiring = functionSource('getHistorySheet');
   assert.match(wiring, /newGroup: \(\) => \{\s*closeHistorySheet\(\);\s*openNewGroupModal\(\);/);
-  assert.match(wiring, /newBot: \(\) => \{\s*closeHistorySheet\(\);\s*openBotProfileSheet\(\{ mode: 'create' \}\);/);
   assert.match(wiring, /openBotChat: \(botChat\) => \{ void openBotChatFromHistory\(botChat\); \}/);
 });

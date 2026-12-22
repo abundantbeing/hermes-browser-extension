@@ -32,10 +32,7 @@ const ICON_ONLY = Object.freeze({
   refreshSessionsButton: 'reload',
   newProjectButton: 'folder-plus',
   refreshProjectsButton: 'reload',
-  botModeRefreshButton: 'reload',
-  botModeCloseButton: 'close',
-  botModeEditButton: 'pencil',
-  botModeNewAgentButton: 'plus',
+  agentMenuRefreshButton: 'refresh',
   botModeSheetCloseButton: 'close',
   newGroupCloseButton: 'close',
   newGroupIconUpload: 'upload',
@@ -130,7 +127,7 @@ test('menu rows keep their words and lead with a vendored pixel icon', () => {
     assert.equal(row.querySelector('svg[data-icon]')?.getAttribute('data-icon'), icon);
     assert.ok(row.querySelector('span[data-i18n]').textContent.trim(), `${attach} keeps its words`);
   }
-  const labelled = { refreshAgentsButton: 'reload', scanAgentRosterButton: 'reload', botModeNewGroupButton: 'plus', inlineAssistAddSite: 'plus' };
+  const labelled = { refreshAgentsButton: 'reload', scanAgentRosterButton: 'reload', agentMenuNewAgentButton: 'plus', agentMenuConnectionsButton: 'plug', inlineAssistAddSite: 'plus' };
   for (const [id, icon] of Object.entries(labelled)) {
     const button = document.getElementById(id);
     assert.equal(button.querySelector('svg[data-icon]')?.getAttribute('data-icon'), icon, `${id} leads with ${icon}`);

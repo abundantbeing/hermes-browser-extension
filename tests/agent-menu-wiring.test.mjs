@@ -25,8 +25,10 @@ test('the wing at the top left is the agent menu button, with a hint outside the
   assert.match(layout, /\.shell:has\(\.agent-menu-button:is\(:hover, :focus-visible\)\) \.agent-menu-hint/);
 });
 
-test('the Bot Mode button stays in the top bar', () => {
-  assert.match(header, /id="botModeButton"/);
+test('the Bot Mode button and its screen are gone from the panel', () => {
+  assert.doesNotMatch(header, /id="botModeButton"/);
+  assert.doesNotMatch(html, /id="botModePanel"/);
+  assert.doesNotMatch(js, /els\.botModeButton|els\.botModePanel/);
 });
 
 test('the agent menu asks for Bot chat or a regular session before opening an agent', () => {
