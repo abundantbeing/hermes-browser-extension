@@ -23093,6 +23093,7 @@ function renderMessageContentElement(element, content = '') {
     highlightMentions(element, {
       document, members: groupRuntimeMembers(),
       inkFor: (owner) => roomIdentityForMember(owner)?.ink || '',
+      labelFor: (owner) => groupRuntimeMembers().find((member) => member.name === owner)?.title || '',
     });
   }
   markVideoCardCopies(element?.closest?.('.message'));

@@ -10353,15 +10353,20 @@ body.bot-mode-compact .room-member-row { min-height: 32px; }
   --_mention: var(--mention-ink, var(--hermes-accent, currentColor));
   color: var(--_mention);
   font-weight: 600;
-  padding: 0 .28em;
-  margin: 0 -.06em;
+  padding: 0 .3em;
+  margin: 0 .02em;
+  border: 1px solid color-mix(in srgb, var(--_mention) 38%, transparent);
   border-radius: 5px;
   background: color-mix(in srgb, var(--_mention) 16%, transparent);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
 html[data-hermes-mode="light"] .room-mention { background: color-mix(in srgb, var(--_mention) 12%, transparent); }
-.message.user .room-mention { color: inherit; background: color-mix(in srgb, currentColor 18%, transparent); }
+.message.user .room-mention {
+  background: color-mix(in srgb, var(--_mention) 20%, rgba(0, 0, 0, 0.34));
+  border-color: color-mix(in srgb, var(--_mention) 55%, transparent);
+}
+.message.user .room-mention[data-mention="everyone"] { color: inherit; background: color-mix(in srgb, currentColor 18%, transparent); border-color: color-mix(in srgb, currentColor 30%, transparent); }
 @media (forced-colors: active) { .room-mention { color: LinkText; background: transparent; } }
 
 /* Settings categories: home grid + one-pane-at-a-time detail. Reuses the
