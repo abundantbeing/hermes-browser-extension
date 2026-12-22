@@ -107,6 +107,7 @@ html[data-panel-style="new"] .attachment-pill,
 html[data-panel-style="new"] .composer-context-ring { border-radius: 999px; }
 html[data-panel-style="new"] .composer-icon,
 html[data-panel-style="new"] .composer-plus { border-radius: 50%; }
+html[data-panel-style="new"] .voice-wingbeat { transform: translateY(8px); }
 
 /* The rim: dark at rest, a dithered pixel edge when you type, a travelling
    highlight while Hermes works. Still under reduced motion. */
