@@ -1127,6 +1127,10 @@
     "message": "Lệnh",
     "description": "Runtime interface message attach_tools.commands"
   },
+  "runtime_attach_tools_comment_hint": {
+    "message": "Ghim ghi chú hoặc chọn phần tử",
+    "description": "Runtime interface message attach_tools.comment_hint"
+  },
   "runtime_attach_tools_heading": {
     "message": "Công cụ",
     "description": "Runtime interface message attach_tools.heading"
@@ -4315,10 +4319,6 @@
     "message": "Thêm ghi chú cho Hermes, hoặc để trống để đính kèm phần tử này",
     "description": "Runtime interface message page_comments.note_placeholder"
   },
-  "runtime_page_comments_pick_menu": {
-    "message": "Chọn phần tử trang",
-    "description": "Runtime interface message page_comments.pick_menu"
-  },
   "runtime_page_comments_pin_label": {
     "message": "Bình luận {n}: {note}",
     "description": "Runtime interface message page_comments.pin_label"
@@ -4351,41 +4351,17 @@
     "message": "Hiện bình luận {n} trên trang",
     "description": "Runtime interface message page_comments.show_on_page"
   },
-  "runtime_page_comments_status_attached_next": {
-    "message": "Đã đính kèm vào ngữ cảnh cho tin nhắn tiếp theo.",
-    "description": "Runtime interface message page_comments.status_attached_next"
-  },
-  "runtime_page_comments_status_cancelled": {
-    "message": "Đã hủy.",
-    "description": "Runtime interface message page_comments.status_cancelled"
-  },
-  "runtime_page_comments_status_cancelled_title": {
-    "message": "Đã hủy bình luận trang",
-    "description": "Runtime interface message page_comments.status_cancelled_title"
-  },
   "runtime_page_comments_status_click_again": {
     "message": "Nhấp lại vào Bình luận trên trang để chọn phần tử khác.",
     "description": "Runtime interface message page_comments.status_click_again"
-  },
-  "runtime_page_comments_status_click_another": {
-    "message": "Nhấp vào phần tử khác, hoặc gửi bình luận từ ô soạn thảo.",
-    "description": "Runtime interface message page_comments.status_click_another"
   },
   "runtime_page_comments_status_click_element": {
     "message": "Nhấp vào một phần tử, rồi viết bình luận.",
     "description": "Runtime interface message page_comments.status_click_element"
   },
-  "runtime_page_comments_status_click_element_esc": {
-    "message": "Nhấp vào một phần tử, rồi viết bình luận. Esc để hủy.",
-    "description": "Runtime interface message page_comments.status_click_element_esc"
-  },
   "runtime_page_comments_status_closed": {
     "message": "Đã đóng bình luận trang",
     "description": "Runtime interface message page_comments.status_closed"
-  },
-  "runtime_page_comments_status_comment_queued": {
-    "message": "Đã xếp hàng bình luận",
-    "description": "Runtime interface message page_comments.status_comment_queued"
   },
   "runtime_page_comments_status_comments_added": {
     "message": "Đã thêm bình luận",
@@ -4482,14 +4458,6 @@
   "runtime_permissions_state": {
     "message": "Trạng thái cho phép micrô: {state}. Nếu trình duyệt của bạn hiển thị điều này là bị chặn, hãy mở cài đặt micrô và đặt Micrô thành Cho phép Hermes Browser Extension.",
     "description": "Runtime interface message permissions.state"
-  },
-  "runtime_picker_pick_different": {
-    "message": "◈ Chọn phần tử khác",
-    "description": "Runtime interface message picker.pick_different"
-  },
-  "runtime_picker_picking_element": {
-    "message": "◈ Đang chọn phần tử...",
-    "description": "Runtime interface message picker.picking_element"
   },
   "runtime_profile_switch_cancel": {
     "message": "Cancel",
@@ -5290,6 +5258,110 @@
   "runtime_run_stop_unconfirmed_title": {
     "message": "Stop not confirmed",
     "description": "Runtime interface message run.stop_unconfirmed_title"
+  },
+  "runtime_screenshot_attached": {
+    "message": "Đã đính kèm ảnh chụp",
+    "description": "Runtime interface message screenshot.attached"
+  },
+  "runtime_screenshot_cancelled": {
+    "message": "Đã hủy ảnh chụp",
+    "description": "Runtime interface message screenshot.cancelled"
+  },
+  "runtime_screenshot_dims": {
+    "message": "{w} × {h}",
+    "description": "Runtime interface message screenshot.dims"
+  },
+  "runtime_screenshot_failed": {
+    "message": "Chưa chụp được ảnh",
+    "description": "Runtime interface message screenshot.failed"
+  },
+  "runtime_screenshot_failed_detail": {
+    "message": "Không thể chụp ảnh. Hãy thử lại.",
+    "description": "Runtime interface message screenshot.failed_detail"
+  },
+  "runtime_screenshot_firefox_permission": {
+    "message": "Firefox cần quyền chụp màn hình. Hãy cho phép rồi chụp lại.",
+    "description": "Runtime interface message screenshot.firefox_permission"
+  },
+  "runtime_screenshot_full": {
+    "message": "Chụp toàn trang",
+    "description": "Runtime interface message screenshot.full"
+  },
+  "runtime_screenshot_full_hint": {
+    "message": "Chụp toàn bộ trang",
+    "description": "Runtime interface message screenshot.full_hint"
+  },
+  "runtime_screenshot_limit": {
+    "message": "Một tin nhắn mang tối đa {count} ảnh chụp. Hãy gỡ một ảnh trước.",
+    "description": "Runtime interface message screenshot.limit"
+  },
+  "runtime_screenshot_menu": {
+    "message": "Ảnh chụp màn hình",
+    "description": "Runtime interface message screenshot.menu"
+  },
+  "runtime_screenshot_needs_web_page": {
+    "message": "Chụp vùng và Chụp toàn trang hoạt động trên trang web. Ở đây hãy dùng Chụp tab đang hiển thị.",
+    "description": "Runtime interface message screenshot.needs_web_page"
+  },
+  "runtime_screenshot_not_visible": {
+    "message": "Hãy mở tab mà Hermes đọc trước, rồi chụp lại.",
+    "description": "Runtime interface message screenshot.not_visible"
+  },
+  "runtime_screenshot_overlay_hint": {
+    "message": "Kéo để chụp một vùng · Esc hoặc nhấp chuột phải để hủy",
+    "description": "Runtime interface message screenshot.overlay_hint"
+  },
+  "runtime_screenshot_overlay_too_small": {
+    "message": "Kéo một khung lớn hơn · Esc hoặc nhấp chuột phải để hủy",
+    "description": "Runtime interface message screenshot.overlay_too_small"
+  },
+  "runtime_screenshot_parts": {
+    "message": "Toàn trang được đính kèm thành {count} phần.",
+    "description": "Runtime interface message screenshot.parts"
+  },
+  "runtime_screenshot_region": {
+    "message": "Chụp vùng",
+    "description": "Runtime interface message screenshot.region"
+  },
+  "runtime_screenshot_region_hint": {
+    "message": "Kéo để chụp vùng bất kỳ",
+    "description": "Runtime interface message screenshot.region_hint"
+  },
+  "runtime_screenshot_restricted": {
+    "message": "Không thể chụp ảnh ở đây. Không thể chụp trang trình duyệt, cửa hàng tiện ích và các trang được bảo vệ khác.",
+    "description": "Runtime interface message screenshot.restricted"
+  },
+  "runtime_screenshot_status_full": {
+    "message": "Đang chụp toàn trang. Hãy giữ tab này mở.",
+    "description": "Runtime interface message screenshot.status_full"
+  },
+  "runtime_screenshot_status_region": {
+    "message": "Kéo trên trang để chụp một vùng. Esc hoặc nhấp chuột phải để hủy.",
+    "description": "Runtime interface message screenshot.status_region"
+  },
+  "runtime_screenshot_tab_changed": {
+    "message": "Tab đã thay đổi khi đang chụp. Hãy thử lại.",
+    "description": "Runtime interface message screenshot.tab_changed"
+  },
+  "runtime_screenshot_too_large": {
+    "message": "Ảnh chụp quá lớn để đính kèm, kể cả khi đã thu nhỏ.",
+    "description": "Runtime interface message screenshot.too_large"
+  },
+  "runtime_screenshot_too_small": {
+    "message": "Vùng quá nhỏ. Hãy kéo một khung lớn hơn.",
+    "description": "Runtime interface message screenshot.too_small"
+  },
+  "runtime_screenshot_truncated": {
+    "message": "Trang rất dài nên ảnh chụp dừng giữa chừng.",
+    "description": "Runtime interface message screenshot.truncated"
+  },
+  "runtime_screenshot_visible": {
+    "message": "Chụp tab đang hiển thị",
+    "description": "Runtime interface message screenshot.visible"
+  },
+  "runtime_screenshot_visible_hint": {
+    "message": "Chụp những gì trên màn hình",
+    "description": "Runtime interface message screenshot.visible_hint"
   },
   "runtime_session_copy_id_for": {
     "message": "Sao chép ID phiên cho {title}",
@@ -6555,10 +6627,6 @@
     "message": "Xóa bình luận",
     "description": "Runtime interface message ui.clear.comments"
   },
-  "runtime_ui_clear_picked_element": {
-    "message": "✕ Xóa phần tử đã chọn",
-    "description": "Runtime interface message ui.clear.picked.element"
-  },
   "runtime_ui_clear_stored_token": {
     "message": "Xóa mã thông báo được lưu trữ",
     "description": "Runtime interface message ui.clear.stored.token"
@@ -6570,10 +6638,6 @@
   "runtime_ui_click_allow_microphone_to_request_access_chromium_requires_this_275e9aeb": {
     "message": "Nhấp vào Cho phép micrô để yêu cầu quyền truy cập. Trình duyệt của bạn có thể yêu cầu yêu cầu này từ một trang tiện ích mở rộng hiển thị.",
     "description": "Runtime interface message ui.click.allow.microphone.to.request.access.chromium.requires.this.275e9aeb"
-  },
-  "runtime_ui_click_any_element_on_the_page_press_esc_to_cancel": {
-    "message": "Nhấp vào bất kỳ thành phần nào trên trang. Nhấn Esc để hủy.",
-    "description": "Runtime interface message ui.click.any.element.on.the.page.press.esc.to.cancel"
   },
   "runtime_ui_click_connect_to_hermes_or_use_manual_setup_with_a_local_remote_5b53a482": {
     "message": "Nhấp vào Kết nối với Hermes hoặc sử dụng Thiết lập thủ công với Gateway URL cục bộ/từ xa và mã thông báo.",
@@ -7411,21 +7475,9 @@
     "message": "Yếu tố",
     "description": "Runtime interface message ui.element"
   },
-  "runtime_ui_element_pick_cancelled": {
-    "message": "Việc chọn phần tử đã bị hủy",
-    "description": "Runtime interface message ui.element.pick.cancelled"
-  },
-  "runtime_ui_element_pick_failed": {
-    "message": "Chọn phần tử không thành công",
-    "description": "Runtime interface message ui.element.pick.failed"
-  },
   "runtime_ui_element_pick_is_not_available_on_this_url": {
     "message": "Tính năng chọn phần tử không có sẵn trên URL này.",
     "description": "Runtime interface message ui.element.pick.is.not.available.on.this.url"
-  },
-  "runtime_ui_element_picked": {
-    "message": "Phần tử được chọn",
-    "description": "Runtime interface message ui.element.picked"
   },
   "runtime_ui_elements": {
     "message": "Yếu tố",
@@ -8895,10 +8947,6 @@
     "message": "Chọn một phần tử",
     "description": "Runtime interface message ui.pick.an.element"
   },
-  "runtime_ui_pick_page_element": {
-    "message": "◈ Chọn phần tử trang",
-    "description": "Runtime interface message ui.pick.page.element"
-  },
   "runtime_ui_picked_element_cleared": {
     "message": "Đã xóa phần tử được chọn",
     "description": "Runtime interface message ui.picked.element.cleared"
@@ -9986,10 +10034,6 @@
   "runtime_ui_tab": {
     "message": "Thẻ",
     "description": "Runtime interface message ui.tab"
-  },
-  "runtime_ui_tab_screenshot": {
-    "message": "Tab screenshot",
-    "description": "Runtime interface message ui.tab.screenshot"
   },
   "runtime_ui_tabs": {
     "message": "Tab",
