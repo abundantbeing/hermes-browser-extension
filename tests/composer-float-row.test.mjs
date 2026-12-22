@@ -346,7 +346,7 @@ async function viewerHarness() {
     imageViewerReducer: viewer.imageViewerReducer,
     galleryStep,
   });
-  const names = ['closeGeneratedImageLightbox', 'generatedImageDownloadName', 'attachmentDownloadName', 'openSentImage', 'openImageGallery', 'openGeneratedImageLightbox'];
+  const names = ['closeGeneratedImageLightbox', 'trapLightboxFocus', 'generatedImageDownloadName', 'attachmentDownloadName', 'openSentImage', 'openImageGallery', 'openGeneratedImageLightbox'];
   vm.runInContext([...names.map(functionSource), `this.api = { ${names.join(', ')} };`].join('\n'), context);
   return { window, document, api: context.api };
 }
@@ -376,6 +376,36 @@ test('an attached picture opens large in the panel with its own name, and previo
   assert.equal(dialog.querySelector('.generated-image-lightbox-count').textContent, '3 / 3');
   api.closeGeneratedImageLightbox();
   assert.equal(document.querySelector('.generated-image-lightbox'), null);
+});
+
+test('the picture viewer closes on Escape, keeps Tab inside and gives focus back to what opened it', async () => {
+  const { window, document, api } = await viewerHarness();
+  const opener = document.createElement('button');
+  opener.textContent = 'open';
+  document.body.append(opener);
+  opener.focus();
+  api.openImageGallery([{ src: 'data:image/png;base64,AAA', name: 'a.png' }, { src: 'data:image/png;base64,BBB', name: 'b.png' }], 0);
+  const dialog = document.querySelector('.generated-image-lightbox');
+  const focusable = [...dialog.querySelectorAll('button, a[href]')].filter((node) => !node.disabled);
+  const first = focusable[0];
+  const last = focusable.at(-1);
+  last.focus();
+  const tab = new window.KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+  last.dispatchEvent(tab);
+  assert.equal(tab.defaultPrevented, true);
+  assert.equal(document.activeElement, first, 'Tab from the last control wraps to the first');
+  const back = new window.KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true });
+  first.dispatchEvent(back);
+  assert.equal(document.activeElement, last, 'Shift+Tab from the first control wraps to the last');
+  const seen = [];
+  document.addEventListener('keydown', (event) => seen.push(event.key));
+  last.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  assert.equal(document.querySelector('.generated-image-lightbox'), null, 'Escape closes the viewer');
+  assert.deepEqual(seen, [], 'Escape stops at the viewer, so nothing under it closes too');
+  assert.equal(document.activeElement, opener, 'focus goes back to what opened it');
+  api.openImageGallery([{ src: 'data:image/png;base64,AAA', name: 'a.png' }], 0);
+  document.querySelector('.generated-image-lightbox-close').click();
+  assert.equal(document.activeElement, opener, 'the Close button gives focus back too');
 });
 
 test('a single picture opens without previous and next, and pictures in a sent message open the same viewer', async () => {
