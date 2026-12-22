@@ -16,12 +16,11 @@ test('every chat create and options write sends an effort the selected model acc
 
 test('the model menu offers Persistent only for the main chat on a model that offers it', () => {
   assert.match(sidepanel, /const effortOptions = roomTarget \|\| assistTarget \? MODEL_EFFORTS : reasoningEffortOptions\(currentSelectedModel\(\)\);/);
-  assert.match(sidepanel, /const effortRows = effortOptions\.map\(/);
+  assert.match(sidepanel, /const effortRows = modelEffortRowsHtml\(effortOptions, /);
   assert.match(sidepanel, /options: effortOptions,/);
 });
 
 test('Settings keeps a Persistent card hidden until the selected model offers it', () => {
   assert.match(html, /data-runtime-effort="persistent" hidden>/);
-  assert.match(sidepanel, /const offersPersistent = modelOffersPersistentReasoning\(runtimeModel\);/);
-  assert.match(sidepanel, /if \(card\.dataset\.runtimeEffort === 'persistent'\) card\.hidden = !offersPersistent;/);
+  assert.match(sidepanel, /syncEffortCards\(runtimeCards\.efforts, reasoningEffortOptions\(runtimeModel\), effort\);/);
 });
