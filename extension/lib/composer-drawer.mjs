@@ -6,7 +6,7 @@ const ACTIVE_ATTR = 'data-drawer-active';
 const DEFAULT_TOP_GAP = 64;
 const MOTION_FALLBACK_MS = 600;
 const SCROLLS_ATTR = 'data-drawer-scrolls';
-const ROW_SELECTOR = 'button, hr, p, li, label, input, select, textarea, [role="switch"], [role="option"], [data-drawer-row]';
+const ROW_SELECTOR = 'button, p, li, label, input, select, textarea, [role="switch"], [role="option"], [data-drawer-row]';
 
 export function drawerOffsets(hostRect, parentRect, parentBox) {
   const left = hostRect.left - (parentRect.left + parentBox.clientLeft);
