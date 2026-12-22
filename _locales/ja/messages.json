@@ -3243,6 +3243,18 @@
     "message": "付属タブ",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "推定値",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "これは推定値です。この接続では Hermes が実際の数値を報告しません。約 {tokens} は Hermes 自身の指示とツールの分です。",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "これは推定値です。この接続では Hermes が実際の数値を報告しません。Hermes 自身の指示とツールは含まれていないため、実際の数値はこれより大きくなります。",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "この接続には Hermes のセッションソケットがないため、カテゴリ別の内訳を読み取れません。",
     "description": "Runtime interface message context.card.no_socket"

@@ -3243,6 +3243,18 @@
     "message": "Attached tab",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "Estimate",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "This is an estimate: Hermes does not report the real number over this connection. About {tokens} of it is for its own instructions and tools.",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "This is an estimate: Hermes does not report the real number over this connection. Its own instructions and tools are not counted, so the real number is higher.",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "This connection has no Hermes session socket, so the category breakdown cannot be read.",
     "description": "Runtime interface message context.card.no_socket"

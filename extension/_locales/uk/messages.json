@@ -3243,6 +3243,18 @@
     "message": "Долучена вкладка",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "Оцінка",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "Це оцінка: через таке з'єднання Hermes не повідомляє точне число. Близько {tokens} займають його власні інструкції та інструменти.",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "Це оцінка: через таке з'єднання Hermes не повідомляє точне число. Його власні інструкції та інструменти не враховано, тож справжнє число більше.",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "Це з'єднання не має сокета сесії Hermes, тому розбивку за категоріями прочитати не можна.",
     "description": "Runtime interface message context.card.no_socket"

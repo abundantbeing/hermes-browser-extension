@@ -3243,6 +3243,18 @@
     "message": "Tab terlampir",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "Perkiraan",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "Ini perkiraan: Hermes tidak melaporkan angka sebenarnya lewat koneksi ini. Sekitar {tokens} untuk instruksi dan alatnya sendiri.",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "Ini perkiraan: Hermes tidak melaporkan angka sebenarnya lewat koneksi ini. Instruksi dan alatnya sendiri tidak dihitung, jadi angka sebenarnya lebih tinggi.",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "Koneksi ini tidak memiliki soket sesi Hermes, jadi rincian kategori tidak bisa dibaca.",
     "description": "Runtime interface message context.card.no_socket"

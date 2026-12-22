@@ -3243,6 +3243,18 @@
     "message": "علامة التبويب المرفقة",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "تقدير",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "هذا تقدير: لا يبلّغ Hermes عن الرقم الحقيقي عبر هذا الاتصال. نحو {tokens} منه لتعليماته وأدواته الخاصة.",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "هذا تقدير: لا يبلّغ Hermes عن الرقم الحقيقي عبر هذا الاتصال. تعليماته وأدواته الخاصة غير محسوبة، لذا فالرقم الحقيقي أعلى.",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "ليس لهذا الاتصال مقبس جلسة Hermes، لذا لا يمكن قراءة تفصيل الفئات.",
     "description": "Runtime interface message context.card.no_socket"

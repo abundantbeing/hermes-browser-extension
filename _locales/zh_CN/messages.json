@@ -3243,6 +3243,18 @@
     "message": "已附加标签页",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "估算值",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "这是估算值：Hermes 不会通过此连接报告实际数字。其中约 {tokens} 用于它自身的指令和工具。",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "这是估算值：Hermes 不会通过此连接报告实际数字。它自身的指令和工具未计入，因此实际数字更高。",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "此连接没有 Hermes 会话套接字，因此无法读取分类明细。",
     "description": "Runtime interface message context.card.no_socket"

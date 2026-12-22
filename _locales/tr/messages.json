@@ -3243,6 +3243,18 @@
     "message": "Ekli sekme",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "Tahmin",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "Bu bir tahmin: Hermes bu bağlantıda gerçek sayıyı bildirmiyor. Yaklaşık {tokens} kendi yönergeleri ve araçları için.",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "Bu bir tahmin: Hermes bu bağlantıda gerçek sayıyı bildirmiyor. Kendi yönergeleri ve araçları sayılmadı, bu yüzden gerçek sayı daha yüksek.",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "Bu bağlantının Hermes oturum soketi yok, bu yüzden kategori dökümü okunamıyor.",
     "description": "Runtime interface message context.card.no_socket"

@@ -3243,6 +3243,18 @@
     "message": "Onglet joint",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "Estimation",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "Ceci est une estimation : Hermes ne communique pas le vrai nombre avec cette connexion. Environ {tokens} servent à ses propres instructions et outils.",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "Ceci est une estimation : Hermes ne communique pas le vrai nombre avec cette connexion. Ses propres instructions et outils ne sont pas comptés, le vrai nombre est donc plus élevé.",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "Cette connexion n'a pas de connexion de session Hermes, la répartition par catégorie ne peut donc pas être lue.",
     "description": "Runtime interface message context.card.no_socket"

@@ -3243,6 +3243,18 @@
     "message": "संलग्न टैब",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "अनुमान",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "यह अनुमान है: Hermes इस कनेक्शन पर असली संख्या नहीं बताता। इसमें लगभग {tokens} उसके अपने निर्देशों और टूल के लिए है।",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "यह अनुमान है: Hermes इस कनेक्शन पर असली संख्या नहीं बताता। उसके अपने निर्देश और टूल इसमें नहीं गिने गए, इसलिए असली संख्या ज़्यादा है।",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "इस कनेक्शन में कोई Hermes सेशन सॉकेट नहीं है, इसलिए श्रेणी-वार विवरण नहीं पढ़ा जा सकता।",
     "description": "Runtime interface message context.card.no_socket"

@@ -3243,6 +3243,18 @@
     "message": "Dołączona zakładka",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "Szacunek",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "To szacunek: Hermes nie podaje prawdziwej liczby przez to połączenie. Około {tokens} to jego własne instrukcje i narzędzia.",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "To szacunek: Hermes nie podaje prawdziwej liczby przez to połączenie. Jego własne instrukcje i narzędzia nie są wliczone, więc prawdziwa liczba jest wyższa.",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "To połączenie nie ma gniazda sesji Hermes, więc podziału na kategorie nie można odczytać.",
     "description": "Runtime interface message context.card.no_socket"

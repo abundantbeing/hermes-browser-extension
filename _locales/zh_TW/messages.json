@@ -3243,6 +3243,18 @@
     "message": "已附加的分頁",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "估計值",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "這是估計值：Hermes 不會透過此連線回報實際數字。其中約 {tokens} 用於它自身的指示和工具。",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "這是估計值：Hermes 不會透過此連線回報實際數字。它自身的指示和工具未計入，因此實際數字更高。",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "此連線沒有 Hermes 工作階段通訊端，因此無法讀取分類明細。",
     "description": "Runtime interface message context.card.no_socket"

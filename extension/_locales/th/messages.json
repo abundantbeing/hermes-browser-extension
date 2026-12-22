@@ -3243,6 +3243,18 @@
     "message": "แท็บที่แนบมา",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "ค่าประมาณ",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "นี่คือค่าประมาณ Hermes ไม่รายงานตัวเลขจริงผ่านการเชื่อมต่อนี้ ประมาณ {tokens} เป็นคำสั่งและเครื่องมือของ Hermes เอง",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "นี่คือค่าประมาณ Hermes ไม่รายงานตัวเลขจริงผ่านการเชื่อมต่อนี้ คำสั่งและเครื่องมือของ Hermes เองไม่ได้นับรวม ตัวเลขจริงจึงสูงกว่านี้",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "การเชื่อมต่อนี้ไม่มีซ็อกเก็ตเซสชัน Hermes จึงอ่านรายละเอียดตามหมวดหมู่ไม่ได้",
     "description": "Runtime interface message context.card.no_socket"

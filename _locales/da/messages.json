@@ -3243,6 +3243,18 @@
     "message": "Vedhæftet fane",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "Skøn",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "Dette er et skøn: Hermes oplyser ikke det rigtige tal over denne forbindelse. Omkring {tokens} er til dens egne instruktioner og værktøjer.",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "Dette er et skøn: Hermes oplyser ikke det rigtige tal over denne forbindelse. Dens egne instruktioner og værktøjer er ikke talt med, så det rigtige tal er højere.",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "Denne forbindelse har ingen Hermes-sessionssocket, så kategorifordelingen kan ikke læses.",
     "description": "Runtime interface message context.card.no_socket"

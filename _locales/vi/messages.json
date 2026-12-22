@@ -3243,6 +3243,18 @@
     "message": "Tab đính kèm",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "Ước tính",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "Đây là ước tính: Hermes không báo con số thật qua kết nối này. Khoảng {tokens} dành cho chỉ dẫn và công cụ của chính nó.",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "Đây là ước tính: Hermes không báo con số thật qua kết nối này. Chỉ dẫn và công cụ của chính nó chưa được tính, nên con số thật cao hơn.",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "Kết nối này không có socket phiên Hermes, nên không thể đọc phân tích theo danh mục.",
     "description": "Runtime interface message context.card.no_socket"

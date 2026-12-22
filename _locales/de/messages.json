@@ -3243,6 +3243,18 @@
     "message": "Angehängte Registerkarte",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "Schätzung",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "Das ist eine Schätzung: Hermes meldet den echten Wert über diese Verbindung nicht. Etwa {tokens} davon sind für eigene Anweisungen und Tools.",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "Das ist eine Schätzung: Hermes meldet den echten Wert über diese Verbindung nicht. Eigene Anweisungen und Tools sind nicht mitgezählt, der echte Wert ist also höher.",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "Diese Verbindung hat keinen Hermes-Sitzungs-Socket, daher lässt sich die Kategorieaufschlüsselung nicht lesen.",
     "description": "Runtime interface message context.card.no_socket"

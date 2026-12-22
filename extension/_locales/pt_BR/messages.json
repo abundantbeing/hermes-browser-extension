@@ -3243,6 +3243,18 @@
     "message": "Aba anexada",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "Estimativa",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "Isto é uma estimativa: o Hermes não informa o número real nesta conexão. Cerca de {tokens} são para as próprias instruções e ferramentas dele.",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "Isto é uma estimativa: o Hermes não informa o número real nesta conexão. As próprias instruções e ferramentas dele não são contadas, então o número real é maior.",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "Esta conexão não tem um socket de sessão do Hermes, então a divisão por categorias não pode ser lida.",
     "description": "Runtime interface message context.card.no_socket"

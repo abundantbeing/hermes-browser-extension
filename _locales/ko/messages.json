@@ -3243,6 +3243,18 @@
     "message": "첨부 탭",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "추정치",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "추정치입니다. 이 연결에서는 Hermes가 실제 수치를 알려 주지 않습니다. 약 {tokens}은 Hermes 자체 지침과 도구에 쓰입니다.",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "추정치입니다. 이 연결에서는 Hermes가 실제 수치를 알려 주지 않습니다. Hermes 자체 지침과 도구는 포함되지 않아 실제 수치는 더 높습니다.",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "이 연결에는 Hermes 세션 소켓이 없어 카테고리별 내역을 읽을 수 없습니다.",
     "description": "Runtime interface message context.card.no_socket"

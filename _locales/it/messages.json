@@ -3243,6 +3243,18 @@
     "message": "Scheda allegata",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "Stima",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "Questa è una stima: Hermes non comunica il numero reale con questa connessione. Circa {tokens} servono alle sue istruzioni e ai suoi strumenti.",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "Questa è una stima: Hermes non comunica il numero reale con questa connessione. Le sue istruzioni e i suoi strumenti non sono contati, quindi il numero reale è più alto.",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "Questa connessione non ha un socket di sessione Hermes, quindi la suddivisione per categorie non può essere letta.",
     "description": "Runtime interface message context.card.no_socket"
