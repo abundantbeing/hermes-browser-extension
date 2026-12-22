@@ -114,7 +114,7 @@ test('the group reply model prefers what ran, then the chat pick, then the profi
 test('a group reply header shows avatar button, name, model, then time', () => {
   const body = functionSource('applyRoomReplyMeta');
   const identity = functionSource('applyRoomMessageIdentity');
-  assert.match(identity, /header\.append\(avatar, name\);\n  applyRoomReplyMeta\(header, record, member\);/);
+  assert.match(identity, /header\.append\(avatar, name\);\n {2}applyRoomReplyMeta\(header, record, member\);/);
   assert.match(body, /resolveRoomReplyModel\(record, \{ boundModel: binding\?\.model, profileModel: rosterRow\?\.model \}\)/);
   const { document } = new JSDOM('<!doctype html><div class="message-role"></div>').window;
   const head = document.querySelector('.message-role');

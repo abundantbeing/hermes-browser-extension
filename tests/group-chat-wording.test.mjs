@@ -58,7 +58,7 @@ test('the group chat composer hint is a short translated line that never wraps',
 test('Change buttons in the agent list are round in the new look and stay square in Classic', () => {
   assert.match(baseCss, /\.room-member-change \{[^}]*border-radius: 0;/);
   assert.match(roomCss, /html\[data-panel-style="new"\] \.room-member-change \{[^}]*border-radius: 999px;/);
-  assert.match(roomCss, /\.room-member-change:disabled,\n\.room-member-change:disabled:hover \{\n  opacity: 0\.8;/);
+  assert.match(roomCss, /\.room-member-change:disabled,\n\.room-member-change:disabled:hover \{\n {2}opacity: 0\.8;/);
 });
 
 test('the Edit profile avatar shows the avatar alone, with no ring, in both looks', () => {
