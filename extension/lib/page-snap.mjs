@@ -308,7 +308,7 @@ async function snapFull(deps, tab, options) {
     chars -= encoded.dataUrl.length;
     shots.push({ dataUrl: encoded.dataUrl, type: encoded.type });
   }
-  return { shots, truncated, scaledDown: plan.scaledDown, cssHeight: covered };
+  return { shots, truncated: truncated || covered < height, scaledDown: plan.scaledDown, cssHeight: covered };
 }
 
 export async function runPageSnap({ area = SNAP_AREAS.VISIBLE, tab, deps, options = {} } = {}) {
