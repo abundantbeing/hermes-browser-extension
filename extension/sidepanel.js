@@ -18846,7 +18846,9 @@ function clearBotModeSheetWarning() {
 
 function refreshBotModeSheetDirtyState() {
   if (els.botModeSheetSaveButton) {
-    els.botModeSheetSaveButton.disabled = botSheetSaving || (botSheetMode === 'edit' && ['none', 'companion'].includes(els.botModeSheet?.dataset.source));
+    const source = els.botModeSheet?.dataset.source;
+    const petOnly = source === 'companion' && ['pet', 'clear'].includes(botSheetAvatarChoice?.kind);
+    els.botModeSheetSaveButton.disabled = botSheetSaving || (botSheetMode === 'edit' && (source === 'none' || (source === 'companion' && !petOnly)));
     els.botModeSheetSaveButton.setAttribute('aria-busy', String(botSheetSaving));
   }
 }

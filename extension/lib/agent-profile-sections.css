@@ -13,7 +13,7 @@
 
 .agent-profile-dialog[data-source="none"] .agent-profile-tabs,
 .agent-profile-dialog[data-source="none"] .agent-profile-pane:not([data-sheet-pane="settings"]) { display: none; }
-.agent-profile-dialog[data-source="companion"] [data-sheet-pane="avatar"] > :not(.agent-profile-avatar-stage, .agent-profile-about),
+.agent-profile-dialog[data-source="companion"] [data-sheet-pane="avatar"] > :not(.agent-profile-avatar-stage, .agent-profile-about, .bot-mode-pet-picker),
 .agent-profile-dialog[data-source="companion"] .agent-profile-avatar-copy { display: none; }
 
 .agent-profile-tab:is(:hover, :focus-visible) { background: rgba(var(--hermes-fg-rgb), 0.06); }
