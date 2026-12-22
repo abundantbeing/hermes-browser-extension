@@ -1,10 +1,9 @@
 import { modelLogoElement } from './model-logos.mjs';
+import { pixelUiIcon } from './pixel-icon-button.mjs';
 
 export const FAVORITE_MODELS_STORAGE_KEY = 'hermesBrowserFavoriteModels';
 const FAVORITES_LIMIT = 64;
 const CHECK = 'M10 18H8v-2h2v2Zm-2-2H6v-2h2v2Zm4-2v2h-2v-2h2Zm-6 0H4v-2h2v2Zm8 0h-2v-2h2v2Zm2-2h-2v-2h2v2Zm2-2h-2V8h2v2Zm2-2h-2V6h2v2Z';
-const STAR_OUTLINE = 'M10 0h4v2h-4zM8 2h2v4H8zm6 0h2v4h-2zM0 6h8v2H0zm16 0h8v2h-8zM0 8h2v2H0zm22 0h2v2h-2zM2 10h2v2H2zm18 0h2v2h-2zM4 12h2v4H4zm14 0h2v4h-2zM2 16h2v6H2zm18 0h2v6h-2zM10 16h4v2h-4zm-2 2h2v2H8zm6 0h2v2h-2zM4 20h4v2H4zm12 0h4v2h-4z';
-const STAR_FILLED = 'M10 0h4v2h-4zM8 2h8v4H8zM0 6h24v4H0zm2 4h20v2H2zm2 2h16v4H4zm-2 4h20v2H2zm0 2h8v2H2zm12 0h8v2h-8zm-12 2h6v2H2zm14 0h6v2h-6z';
 
 export function normalizeFavoriteModels(value) {
   const seen = new Set();
@@ -94,9 +93,7 @@ export function modelMenuSections({ models = [], favorites = [], query = '', dis
 }
 
 function starIcon(doc, on) {
-  const template = doc.createElement('template');
-  template.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="${on ? 'star-filled' : 'star'}"><path d="${on ? STAR_FILLED : STAR_OUTLINE}"/></svg>`;
-  return template.content.firstChild;
+  return pixelUiIcon(doc, on ? 'star-filled' : 'star');
 }
 
 export function renderModelMenuSections({
