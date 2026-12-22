@@ -1955,10 +1955,6 @@
     "message": "Kommandoer",
     "description": "Runtime interface message attach_tools.commands"
   },
-  "runtime_attach_tools_comment_hint": {
-    "message": "Fastgør noter eller vælg elementer",
-    "description": "Runtime interface message attach_tools.comment_hint"
-  },
   "runtime_attach_tools_heading": {
     "message": "Værktøjer",
     "description": "Runtime interface message attach_tools.heading"

@@ -1955,10 +1955,6 @@
     "message": "Lệnh",
     "description": "Runtime interface message attach_tools.commands"
   },
-  "runtime_attach_tools_comment_hint": {
-    "message": "Ghim ghi chú hoặc chọn phần tử",
-    "description": "Runtime interface message attach_tools.comment_hint"
-  },
   "runtime_attach_tools_heading": {
     "message": "Công cụ",
     "description": "Runtime interface message attach_tools.heading"

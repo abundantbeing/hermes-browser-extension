@@ -333,7 +333,6 @@ export default Object.freeze({
   "screenshot.firefox_permission": "Firefox heeft de schermafbeeldingsmachtiging nodig. Sta die toe en leg dan opnieuw vast.",
   "screenshot.parts": "De hele pagina is in {count} delen toegevoegd.",
   "screenshot.truncated": "De pagina is erg lang, dus de schermafbeelding stopt halverwege.",
-  "attach_tools.comment_hint": "Pin notities of kies elementen",
   "ui.discard.comment": "Verwerpen",
   "ui.done": "Klaar",
   "ui.page.comments": "Pagina-opmerkingen",

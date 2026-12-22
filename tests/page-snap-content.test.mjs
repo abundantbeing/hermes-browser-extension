@@ -20,6 +20,12 @@ function pointer(window, target, type, x, y, button = 0) {
 
 const host = (document) => document.querySelector('[data-hermes-page-snap]');
 
+function boxes(document, map) {
+  for (const [id, [top, height]] of Object.entries(map)) {
+    document.getElementById(id).getBoundingClientRect = () => ({ top, bottom: top + height, height, left: 0, right: 100, width: 100 });
+  }
+}
+
 test('a dragged region resolves with its box, and the overlay is off the page before it resolves', async () => {
   const { window, document } = page();
   const snap = createPageSnapController({ document, window });
@@ -82,9 +88,24 @@ test('the panel can cancel an open region from outside', async () => {
   assert.deepEqual(snap.cancelRegion(), { ok: true, active: false });
 });
 
+test('a cancel that reaches the page before its region opens still cancels that region', async () => {
+  const { window, document } = page();
+  const snap = createPageSnapController({ document, window });
+  assert.deepEqual(snap.cancelRegion('snap-2'), { ok: true, active: false });
+  assert.deepEqual(await snap.selectRegion({ token: 'snap-2' }), { ok: false, cancelled: true });
+  assert.equal(host(document), null, 'no overlay is left on the page');
+  const next = snap.selectRegion({ token: 'snap-3' });
+  assert.ok(host(document), 'the next snap opens as usual');
+  assert.deepEqual(snap.cancelRegion('snap-1'), { ok: true, active: false }, 'a cancel left over from an older snap does not close it');
+  assert.ok(host(document));
+  assert.deepEqual(snap.cancelRegion('snap-3'), { ok: true, active: true });
+  assert.deepEqual(await next, { ok: false, cancelled: true });
+});
+
 test('full page scrolling hides fixed and sticky bars after the first screen and puts everything back', async () => {
   const { window, document, setScroll } = page('<header id="bar" style="position:fixed;top:0">Bar</header><nav id="side" style="position:sticky;visibility:visible">Side</nav><main id="body" style="height:3000px">Notes</main>');
   setScroll(420);
+  boxes(document, { bar: [0, 48], side: [0, 120] });
   const snap = createPageSnapController({ document, window });
   const first = await snap.scrollTo({ y: 0 });
   assert.deepEqual(first, { ok: true, scrollY: 0 });
@@ -101,6 +122,20 @@ test('full page scrolling hides fixed and sticky bars after the first screen and
   assert.equal(document.getElementById('side').style.visibility, 'visible');
   assert.equal(document.documentElement.style.getPropertyValue('scroll-behavior'), '');
   assert.deepEqual(snap.restore(), { ok: true, restored: false });
+});
+
+test('a tall sticky column or a fixed sidebar stays in every screen; only bars on screen are hidden', async () => {
+  const { window, document } = page('<header id="bar" style="position:fixed;top:0">Bar</header><aside id="column" style="position:sticky;top:0">Column</aside><nav id="rail" style="position:fixed;left:0">Rail</nav><div id="later" style="position:sticky">Later</div><footer id="foot" style="position:fixed;bottom:0">Foot</footer><main style="height:3000px">Notes</main>');
+  boxes(document, { bar: [0, 56], column: [0, 600], rail: [0, 600], later: [1800, 40], foot: [560, 40] });
+  const snap = createPageSnapController({ document, window });
+  await snap.scrollTo({ y: 0 });
+  await snap.scrollTo({ y: 600, hideFixed: true });
+  assert.equal(document.getElementById('bar').style.visibility, 'hidden');
+  assert.equal(document.getElementById('foot').style.visibility, 'hidden');
+  assert.equal(document.getElementById('column').style.visibility, '', 'a sticky column holds content');
+  assert.equal(document.getElementById('rail').style.visibility, '', 'a full-height fixed sidebar holds content');
+  assert.equal(document.getElementById('later').style.visibility, '', 'a sticky header further down is left alone');
+  snap.restore();
 });
 
 test('measure reports the page height and the viewport without the scrollbar', () => {

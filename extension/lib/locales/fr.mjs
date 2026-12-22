@@ -333,7 +333,6 @@ export default Object.freeze({
   "screenshot.firefox_permission": "Firefox a besoin de l'autorisation de capture. Autorisez-la, puis capturez à nouveau.",
   "screenshot.parts": "La page entière est jointe en {count} parties.",
   "screenshot.truncated": "La page est très longue, la capture s'arrête donc en cours de route.",
-  "attach_tools.comment_hint": "Épinglez des notes ou choisissez des éléments",
   "ui.discard.comment": "Ignorer",
   "ui.done": "Terminé",
   "ui.page.comments": "Commentaires de page",

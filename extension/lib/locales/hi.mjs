@@ -333,7 +333,6 @@ export default Object.freeze({
   "screenshot.firefox_permission": "Firefox को स्क्रीनशॉट अनुमति चाहिए। अनुमति दें, फिर दोबारा कैप्चर करें।",
   "screenshot.parts": "पूरा पेज {count} हिस्सों में जोड़ा गया है।",
   "screenshot.truncated": "पेज बहुत लंबा है, इसलिए स्क्रीनशॉट बीच में रुक जाता है।",
-  "attach_tools.comment_hint": "नोट पिन करें या एलिमेंट चुनें",
   "ui.discard.comment": "छोड़ें",
   "ui.done": "हो गया",
   "ui.page.comments": "पेज टिप्पणियाँ",

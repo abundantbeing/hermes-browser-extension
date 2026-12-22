@@ -333,7 +333,6 @@ export default Object.freeze({
   "screenshot.firefox_permission": "Firefox ekran görüntüsü iznine ihtiyaç duyuyor. İzin verin, sonra tekrar yakalayın.",
   "screenshot.parts": "Tüm sayfa {count} parça hâlinde eklendi.",
   "screenshot.truncated": "Sayfa çok uzun, bu yüzden ekran görüntüsü yarıda kalıyor.",
-  "attach_tools.comment_hint": "Not iğneleyin veya öğe seçin",
   "ui.discard.comment": "Vazgeç",
   "ui.done": "Bitti",
   "ui.page.comments": "Sayfa yorumları",

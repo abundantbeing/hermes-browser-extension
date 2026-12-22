@@ -337,7 +337,6 @@ export default Object.freeze({
   "screenshot.firefox_permission": "Firefox potrzebuje uprawnienia do zrzutów. Zezwól na nie i zrób zrzut ponownie.",
   "screenshot.parts": "Cała strona została dołączona w {count} częściach.",
   "screenshot.truncated": "Strona jest bardzo długa, więc zrzut kończy się w połowie.",
-  "attach_tools.comment_hint": "Przypinaj notatki lub wybieraj elementy",
   "ui.discard.comment": "Odrzuć",
   "ui.done": "Gotowe",
   "ui.page.comments": "Komentarze na stronie",

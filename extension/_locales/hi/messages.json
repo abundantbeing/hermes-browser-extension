@@ -1955,10 +1955,6 @@
     "message": "कमांड",
     "description": "Runtime interface message attach_tools.commands"
   },
-  "runtime_attach_tools_comment_hint": {
-    "message": "नोट पिन करें या एलिमेंट चुनें",
-    "description": "Runtime interface message attach_tools.comment_hint"
-  },
   "runtime_attach_tools_heading": {
     "message": "टूल",
     "description": "Runtime interface message attach_tools.heading"

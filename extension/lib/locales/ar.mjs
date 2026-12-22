@@ -341,7 +341,6 @@ export default Object.freeze({
   "screenshot.firefox_permission": "يحتاج Firefox إلى إذن لقطات الشاشة. اسمح به ثم التقط مجددًا.",
   "screenshot.parts": "أُرفقت الصفحة كاملة في {count} أجزاء.",
   "screenshot.truncated": "الصفحة طويلة جدًا، لذلك تتوقف لقطة الشاشة في منتصفها.",
-  "attach_tools.comment_hint": "ثبّت ملاحظات أو اختر عناصر",
   "ui.discard.comment": "تجاهل",
   "ui.done": "تم",
   "ui.page.comments": "تعليقات الصفحة",

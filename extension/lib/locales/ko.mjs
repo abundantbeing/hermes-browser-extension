@@ -333,7 +333,6 @@ export default Object.freeze({
   "screenshot.firefox_permission": "Firefox에 스크린샷 권한이 필요합니다. 허용한 다음 다시 캡처하세요.",
   "screenshot.parts": "전체 페이지를 {count}개로 나눠 첨부했습니다.",
   "screenshot.truncated": "페이지가 너무 길어서 스크린샷이 중간에서 끝납니다.",
-  "attach_tools.comment_hint": "메모를 고정하거나 요소 선택",
   "ui.discard.comment": "버리기",
   "ui.done": "완료",
   "ui.page.comments": "페이지 댓글",

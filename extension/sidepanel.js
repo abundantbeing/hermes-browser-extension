@@ -5985,7 +5985,10 @@ function handleSnapOptionClick(event) {
   if (!option) return;
   const area = option.dataset.snap;
   closeAttachMenuForSnap();
-  if (isFirefoxProduct(browserProduct) && firefoxScreenshotState === SCREENSHOT_PERMISSION_STATES.MISSING) {
+  const firefoxNeedsGrant = isFirefoxProduct(browserProduct)
+    && firefoxScreenshotState !== SCREENSHOT_PERMISSION_STATES.GRANTED
+    && typeof browserApi?.permissions?.request === 'function';
+  if (firefoxNeedsGrant) {
     requestScreenshotPermission(browserApi)
       .catch(() => false)
       .then(async (granted) => {
@@ -6016,8 +6019,13 @@ function createSnapSurface(width, height) {
   context.imageSmoothingEnabled = true;
   context.imageSmoothingQuality = 'high';
   return {
+    source: canvas,
     draw: (image, ...box) => context.drawImage(image, ...box),
     encode: (type, quality) => canvas.toDataURL(type, quality),
+    release: () => {
+      canvas.width = 0;
+      canvas.height = 0;
+    },
   };
 }
 
@@ -6053,7 +6061,27 @@ function warnSnap(reason, values = {}) {
   setStatus('warn', t('screenshot.failed'), t(snapReasonMessageKey(reason), values), { translateTitle: false, translateDetail: false });
 }
 
+let pageSnapRunning = false;
+let pageSnapCount = 0;
+
+function setPageSnapRunning(running) {
+  pageSnapRunning = running;
+  els.attachScreenshotView?.querySelectorAll('[data-snap]').forEach((option) => {
+    option.disabled = running;
+  });
+}
+
 async function snapToComposer(area = SNAP_AREAS.VISIBLE) {
+  if (pageSnapRunning) return false;
+  setPageSnapRunning(true);
+  try {
+    return await snapToComposerNow(area);
+  } finally {
+    setPageSnapRunning(false);
+  }
+}
+
+async function snapToComposerNow(area) {
   const gate = effectiveContextGate(contextScope);
   const chatOnly = gate.scope.mode === CONTEXT_SCOPE_MODES.CHAT_ONLY;
   const tab = await snapTargetTab(gate);
@@ -6085,10 +6113,21 @@ async function snapToComposer(area = SNAP_AREAS.VISIBLE) {
     setStatus('ok', t('screenshot.full'), t('screenshot.status_full'), { translateTitle: false, translateDetail: false });
   }
   let result;
+  pageSnapCount += 1;
+  const token = `snap-${Date.now()}-${pageSnapCount}`;
   const cancelFromPanel = () => {
-    void sendContentMessageWithInstallFallback(tab.id, { type: PAGE_SNAP_MESSAGES.CANCEL }, { tabUrl: tab.url }).catch(() => {});
+    void sendContentMessageWithInstallFallback(tab.id, { type: PAGE_SNAP_MESSAGES.CANCEL, token }, { tabUrl: tab.url }).catch(() => {});
   };
-  if (area === SNAP_AREAS.REGION) document.addEventListener('pointerdown', cancelFromPanel, true);
+  const cancelOnEscape = (event) => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    cancelFromPanel();
+  };
+  if (area === SNAP_AREAS.REGION) {
+    document.addEventListener('pointerdown', cancelFromPanel, true);
+    document.addEventListener('keydown', cancelOnEscape, true);
+  }
   try {
     result = await runPageSnap({
       area,
@@ -6097,6 +6136,7 @@ async function snapToComposer(area = SNAP_AREAS.VISIBLE) {
       options: {
         strings: pageSnapOverlayStrings(),
         theme: pageCommentThemeFromPanel(),
+        token,
       },
     });
   } catch (error) {
@@ -6113,6 +6153,7 @@ async function snapToComposer(area = SNAP_AREAS.VISIBLE) {
     return false;
   } finally {
     document.removeEventListener('pointerdown', cancelFromPanel, true);
+    document.removeEventListener('keydown', cancelOnEscape, true);
   }
   const date = new Date();
   const parts = result.shots.length;

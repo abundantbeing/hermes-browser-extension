@@ -1955,10 +1955,6 @@
     "message": "Comandos",
     "description": "Runtime interface message attach_tools.commands"
   },
-  "runtime_attach_tools_comment_hint": {
-    "message": "Fixe notas ou escolha elementos",
-    "description": "Runtime interface message attach_tools.comment_hint"
-  },
   "runtime_attach_tools_heading": {
     "message": "Ferramentas",
     "description": "Runtime interface message attach_tools.heading"

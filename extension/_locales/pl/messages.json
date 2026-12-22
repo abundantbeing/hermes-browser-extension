@@ -1955,10 +1955,6 @@
     "message": "Polecenia",
     "description": "Runtime interface message attach_tools.commands"
   },
-  "runtime_attach_tools_comment_hint": {
-    "message": "Przypinaj notatki lub wybieraj elementy",
-    "description": "Runtime interface message attach_tools.comment_hint"
-  },
   "runtime_attach_tools_heading": {
     "message": "Narzędzia",
     "description": "Runtime interface message attach_tools.heading"

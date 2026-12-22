@@ -819,7 +819,6 @@ export default Object.freeze({
   "screenshot.firefox_permission": "Firefox needs the screenshot permission. Allow it, then snap again.",
   "screenshot.parts": "The full page is attached in {count} parts.",
   "screenshot.truncated": "The page is very long, so the screenshot stops partway down.",
-  "attach_tools.comment_hint": "Pin notes or pick elements",
   "ui.discard.comment": "Discard",
   "ui.done": "Done",
   "ui.keep_restricted": "Keep restricted",

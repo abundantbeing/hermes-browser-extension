@@ -333,7 +333,6 @@ export default Object.freeze({
   "screenshot.firefox_permission": "Firefox skal have tilladelse til skærmbilleder. Tillad det, og tag så igen.",
   "screenshot.parts": "Hele siden er vedhæftet i {count} dele.",
   "screenshot.truncated": "Siden er meget lang, så skærmbilledet stopper halvvejs.",
-  "attach_tools.comment_hint": "Fastgør noter eller vælg elementer",
   "ui.discard.comment": "Kassér",
   "ui.done": "Færdig",
   "ui.page.comments": "Sidekommentarer",

@@ -1955,10 +1955,6 @@
     "message": "Perintah",
     "description": "Runtime interface message attach_tools.commands"
   },
-  "runtime_attach_tools_comment_hint": {
-    "message": "Sematkan catatan atau pilih elemen",
-    "description": "Runtime interface message attach_tools.comment_hint"
-  },
   "runtime_attach_tools_heading": {
     "message": "Alat",
     "description": "Runtime interface message attach_tools.heading"

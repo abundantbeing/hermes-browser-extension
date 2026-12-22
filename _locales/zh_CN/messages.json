@@ -1955,10 +1955,6 @@
     "message": "命令",
     "description": "Runtime interface message attach_tools.commands"
   },
-  "runtime_attach_tools_comment_hint": {
-    "message": "固定备注或选取元素",
-    "description": "Runtime interface message attach_tools.comment_hint"
-  },
   "runtime_attach_tools_heading": {
     "message": "工具",
     "description": "Runtime interface message attach_tools.heading"

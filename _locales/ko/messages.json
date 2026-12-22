@@ -1955,10 +1955,6 @@
     "message": "명령",
     "description": "Runtime interface message attach_tools.commands"
   },
-  "runtime_attach_tools_comment_hint": {
-    "message": "메모를 고정하거나 요소 선택",
-    "description": "Runtime interface message attach_tools.comment_hint"
-  },
   "runtime_attach_tools_heading": {
     "message": "도구",
     "description": "Runtime interface message attach_tools.heading"
