@@ -2581,6 +2581,8 @@ export default Object.freeze({
   "new_look.keep": "Behold det nye udseende",
   "new_look.classic": "Skift tilbage til Klassisk",
   "attach_tools.chat_only_hint": "Hermes læser ikke dine faner eller denne side",
+  "attach_menu.page_tools": "Side og værktøjer",
+  "attach_menu.comment_hint": "Fastgør noter eller vælg elementer",
   "attach_tools.chat_only_on": "Kun chat er slået til",
   "agent_menu.no_matches": "Ingen agenter matcher din søgning.",
   "agent_menu.not_found": "Agenten blev ikke fundet",

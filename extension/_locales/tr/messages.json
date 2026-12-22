@@ -1579,6 +1579,14 @@
     "message": "{site} listede",
     "description": "Runtime interface message assist.sites.listed"
   },
+  "runtime_attach_menu_comment_hint": {
+    "message": "Not sabitle veya öğe seç",
+    "description": "Runtime interface message attach_menu.comment_hint"
+  },
+  "runtime_attach_menu_page_tools": {
+    "message": "Sayfa ve araçlar",
+    "description": "Runtime interface message attach_menu.page_tools"
+  },
   "runtime_attach_tools_chat_only_hint": {
     "message": "Hermes sekmelerinizi ve bu sayfayı okumaz",
     "description": "Runtime interface message attach_tools.chat_only_hint"

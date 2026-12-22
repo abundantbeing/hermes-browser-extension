@@ -2581,6 +2581,8 @@ export default Object.freeze({
   "new_look.keep": "Pertahankan tampilan baru",
   "new_look.classic": "Kembali ke Klasik",
   "attach_tools.chat_only_hint": "Hermes tidak akan membaca tab Anda atau halaman ini",
+  "attach_menu.page_tools": "Halaman & alat",
+  "attach_menu.comment_hint": "Sematkan catatan atau pilih elemen",
   "attach_tools.chat_only_on": "Hanya mengobrol aktif",
   "agent_menu.no_matches": "Tidak ada agen yang cocok dengan pencarian Anda.",
   "agent_menu.not_found": "Agen tidak ditemukan",

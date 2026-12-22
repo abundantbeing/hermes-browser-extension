@@ -2581,6 +2581,8 @@ export default Object.freeze({
   "new_look.keep": "Giữ giao diện mới",
   "new_look.classic": "Quay lại Cổ điển",
   "attach_tools.chat_only_hint": "Hermes sẽ không đọc các tab hoặc trang này của bạn",
+  "attach_menu.page_tools": "Trang & công cụ",
+  "attach_menu.comment_hint": "Ghim ghi chú hoặc chọn phần tử",
   "attach_tools.chat_only_on": "Chỉ trò chuyện đang bật",
   "agent_menu.no_matches": "Không có tác nhân nào khớp với tìm kiếm.",
   "agent_menu.not_found": "Không tìm thấy tác nhân",

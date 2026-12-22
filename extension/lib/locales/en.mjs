@@ -2581,6 +2581,8 @@ export default Object.freeze({
   "new_look.keep": "Keep the new look",
   "new_look.classic": "Switch back to Classic",
   "attach_tools.chat_only_hint": "Hermes won't read your tabs or this page",
+  "attach_menu.page_tools": "Page & tools",
+  "attach_menu.comment_hint": "Pin notes or pick elements",
   "attach_tools.chat_only_on": "Chat only is on",
   "agent_menu.no_matches": "No agents match your search.",
   "agent_menu.not_found": "Agent not found",

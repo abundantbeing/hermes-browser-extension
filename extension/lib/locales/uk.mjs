@@ -2585,6 +2585,8 @@ export default Object.freeze({
   "new_look.keep": "Залишити новий вигляд",
   "new_look.classic": "Повернути класичний",
   "attach_tools.chat_only_hint": "Hermes не читатиме ваші вкладки й цю сторінку",
+  "attach_menu.page_tools": "Сторінка й інструменти",
+  "attach_menu.comment_hint": "Закріпіть нотатки або виберіть елементи",
   "attach_tools.chat_only_on": "Режим «Лише чат» увімкнено",
   "agent_menu.no_matches": "Немає агентів, що відповідають пошуку.",
   "agent_menu.not_found": "Агента не знайдено",

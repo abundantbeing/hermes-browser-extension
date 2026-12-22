@@ -1579,6 +1579,14 @@
     "message": "{site} est dans la liste",
     "description": "Runtime interface message assist.sites.listed"
   },
+  "runtime_attach_menu_comment_hint": {
+    "message": "Épinglez des notes ou choisissez des éléments",
+    "description": "Runtime interface message attach_menu.comment_hint"
+  },
+  "runtime_attach_menu_page_tools": {
+    "message": "Page et outils",
+    "description": "Runtime interface message attach_menu.page_tools"
+  },
   "runtime_attach_tools_chat_only_hint": {
     "message": "Hermes ne lira ni vos onglets ni cette page",
     "description": "Runtime interface message attach_tools.chat_only_hint"

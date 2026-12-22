@@ -2581,6 +2581,8 @@ export default Object.freeze({
   "new_look.keep": "Yeni görünümü koru",
   "new_look.classic": "Klasiğe dön",
   "attach_tools.chat_only_hint": "Hermes sekmelerinizi ve bu sayfayı okumaz",
+  "attach_menu.page_tools": "Sayfa ve araçlar",
+  "attach_menu.comment_hint": "Not sabitle veya öğe seç",
   "attach_tools.chat_only_on": "Yalnızca sohbet açık",
   "agent_menu.no_matches": "Aramanızla eşleşen ajan yok.",
   "agent_menu.not_found": "Ajan bulunamadı",

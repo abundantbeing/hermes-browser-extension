@@ -36,6 +36,7 @@
     <link rel="stylesheet" href="lib/new-look-topbar.css" />
     <link rel="stylesheet" href="lib/agent-profile-dialog.css" />
     <link rel="stylesheet" href="lib/agent-profile-sections.css" />
+    <link rel="stylesheet" href="lib/composer-drawer.css" />
     <link rel="stylesheet" href="lib/pets.css" />
   </head>
   <body>
@@ -538,13 +539,14 @@
             </button>
             <section id="attachMenu" class="attach-menu" role="dialog" aria-label="Attach context" hidden data-i18n-aria-label="ui.attach.context">
               <div id="attachPageSection" class="attach-page-section" role="group" aria-labelledby="attachPageHeading">
-              <p id="attachPageHeading" class="attach-menu-heading" data-i18n="ui.page">Page</p>
+              <p id="attachPageHeading" class="attach-menu-heading" data-i18n="attach_menu.page_tools">Page &amp; tools</p>
               <button id="attachPageRow" class="attach-page-row" type="button" aria-expanded="false" aria-controls="contextPreview"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="globe"><path d="M6 2h12v2H6zm0 18h12v2H6zM4 4h2v2H4zm5 0h2v2H9zm0 14h2v2H9zm4 0h2v2h-2zM7 6h2v12H7zm8 0h2v12h-2zm-2-2h2v2h-2zm7 0h-2v2h2zM2 6h2v12H2zm20 0h-2v12h2zM4 18h2v2H4zm16 0h-2v2h2z"/><path d="M3 11h18v2H3z"/></svg><span class="attach-row-copy"><span class="attach-tool-label" data-i18n="ui.page.context">Page context</span><small id="attachPageDetail" class="attach-row-detail"></small></span><span class="attach-row-meta" data-i18n="ui.preview">Preview</span></button>
               <div id="attachPreviewSlot" class="attach-preview-slot"></div>
               <button id="attachTabsRow" class="attach-tabs-row" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="contextScopeMenu"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="tab"><path d="M2 6h2v12H2zm2 12h16v2H4zM20 6h2v12h-2zM4 4h16v2H4zm8 2h8v4h-8z"/></svg><span class="attach-row-copy"><span id="attachTabsLabel" class="attach-tool-label">Follow active tab</span><small id="attachTabsDetail" class="attach-row-detail"></small></span><span id="attachTabsCount" class="attach-row-pill" hidden></span><svg class="attach-row-chevron" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-down"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></svg></button>
+              <button type="button" data-attach="comment-page" id="commentPageAttachButton" class="attach-comment-row"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="comment-text"><path d="M4 2h16v2H4zm0 14h14v2H4zm2-6h6v2H6zm0-4h12v2H6zM2 4h2v12H2zm18 0h2v18h-2zm-2 14h2v2h-2z"/></svg><span class="attach-row-copy"><span class="attach-tool-label" data-i18n="ui.comment.on.page">Comment on page</span><small class="attach-row-detail" data-i18n="attach_menu.comment_hint">Pin notes or pick elements</small></span></button>
               <hr />
               </div>
-              <div id="attachScopeView" class="attach-scope-view" role="group" aria-labelledby="attachScopeTitle">
+              <div id="attachScopeView" class="attach-scope-view" data-drawer-panel="tabs" role="group" aria-labelledby="attachScopeTitle">
                 <div class="attach-view-head"><button id="attachScopeBack" class="attach-view-back pixel-icon-button" type="button" aria-label="Back" data-tip="Back" data-i18n-aria-label="projects.back" data-i18n-tip="projects.back"><svg class="attach-row-chevron" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-down"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></svg></button><span id="attachScopeTitle" data-i18n="ui.tabs">Tabs</span></div>
               </div>
               <p class="attach-menu-heading" data-i18n="ui.attach">Attach</p>
@@ -555,7 +557,6 @@
               <button type="button" data-attach="url"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="link"><path d="M4 6h7v2H4zm0 10h7v2H4zM2 8h2v8H2zm18-2h-7v2h7zm0 10h-7v2h7zm2-8h-2v8h2zM7 11h10v2H7z"/></svg><span data-i18n="ui.url">URL...</span></button>
               <button type="button" data-attach="tab-screenshot"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="camera"><path d="M4 5h4v2H4zm4-2h8v2H8zm8 2h4v2h-4zM2 7h2v12H2zm2 12h16v2H4zM20 7h2v12h-2zM10 8h4v2h-4zm0 6h4v2h-4zm-2-4h2v4H8zm6 0h2v4h-2z"/></svg><span data-i18n="ui.tab.screenshot">Tab screenshot</span></button>
               <button type="button" data-attach="pick-element"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="pointer"><path d="M17 9h2v3h-2zm-4-2h2v4h-2zM9 3h2v8H9zM5 3h2v10H5zm14 6h2v2h-2zm-4-2h2v2h-2zm-4 0h2v2h-2zM7 1h2v2H7zM3 11h2v2H3zm-2 2h2v2H1zm0 2h2v2H1zm2 2h2v2H3zm2 2h2v2H5zm2 2h12v2H7zm12-2h2v2h-2zm2-8h2v8h-2zM5 13h2v2H5zm2 2h2v2H7z"/></svg><span data-i18n="page_comments.pick_menu">Pick page element</span></button>
-              <button type="button" data-attach="comment-page" id="commentPageAttachButton"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="comment-text"><path d="M4 2h16v2H4zm0 14h14v2H4zm2-6h6v2H6zm0-4h12v2H6zM2 4h2v12H2zm18 0h2v18h-2zm-2 14h2v2h-2z"/></svg><span data-i18n="ui.comment.on.page">Comment on page</span></button>
               <button type="button" data-attach="clear-pick" id="clearPickAttachButton" hidden data-i18n="ui.clear.picked.element">✕ Clear picked element</button>
               <hr />
               <button type="button" data-snippet="Summarize the attached context and call out the important takeaways." ><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="notes"><path d="M6 8h2v12H6zM2 4h2v12H2zm18 4h2v8h-2zM8 6h12v2H8zM4 2h12v2H4zm14 14h2v2h-2zm-2 2h2v2h-2zm-8 2h8v2H8zm6-6h6v2h-6z"/><path d="M14 14h2v6h-2zm2-10h2v2h-2zM4 16h2v2H4z"/></svg><span data-i18n="ui.prompt.snippets">Prompt snippets...</span></button>

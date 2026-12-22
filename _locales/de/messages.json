@@ -1579,6 +1579,14 @@
     "message": "{site} ist in der Liste",
     "description": "Runtime interface message assist.sites.listed"
   },
+  "runtime_attach_menu_comment_hint": {
+    "message": "Notizen anheften oder Elemente auswählen",
+    "description": "Runtime interface message attach_menu.comment_hint"
+  },
+  "runtime_attach_menu_page_tools": {
+    "message": "Seite & Tools",
+    "description": "Runtime interface message attach_menu.page_tools"
+  },
   "runtime_attach_tools_chat_only_hint": {
     "message": "Hermes liest weder deine Tabs noch diese Seite",
     "description": "Runtime interface message attach_tools.chat_only_hint"

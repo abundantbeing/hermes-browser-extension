@@ -1579,6 +1579,14 @@
     "message": "{site} อยู่ในรายการแล้ว",
     "description": "Runtime interface message assist.sites.listed"
   },
+  "runtime_attach_menu_comment_hint": {
+    "message": "ปักหมุดโน้ตหรือเลือกองค์ประกอบ",
+    "description": "Runtime interface message attach_menu.comment_hint"
+  },
+  "runtime_attach_menu_page_tools": {
+    "message": "หน้าเว็บและเครื่องมือ",
+    "description": "Runtime interface message attach_menu.page_tools"
+  },
   "runtime_attach_tools_chat_only_hint": {
     "message": "Hermes จะไม่อ่านแท็บหรือหน้านี้ของคุณ",
     "description": "Runtime interface message attach_tools.chat_only_hint"

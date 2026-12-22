@@ -1579,6 +1579,14 @@
     "message": "{site} は一覧にあります",
     "description": "Runtime interface message assist.sites.listed"
   },
+  "runtime_attach_menu_comment_hint": {
+    "message": "メモをピン留め、または要素を選択",
+    "description": "Runtime interface message attach_menu.comment_hint"
+  },
+  "runtime_attach_menu_page_tools": {
+    "message": "ページとツール",
+    "description": "Runtime interface message attach_menu.page_tools"
+  },
   "runtime_attach_tools_chat_only_hint": {
     "message": "Hermes はタブやこのページを読み取りません",
     "description": "Runtime interface message attach_tools.chat_only_hint"

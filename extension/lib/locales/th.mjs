@@ -2581,6 +2581,8 @@ export default Object.freeze({
   "new_look.keep": "ใช้หน้าตาใหม่ต่อ",
   "new_look.classic": "กลับไปแบบคลาสสิก",
   "attach_tools.chat_only_hint": "Hermes จะไม่อ่านแท็บหรือหน้านี้ของคุณ",
+  "attach_menu.page_tools": "หน้าเว็บและเครื่องมือ",
+  "attach_menu.comment_hint": "ปักหมุดโน้ตหรือเลือกองค์ประกอบ",
   "attach_tools.chat_only_on": "เปิดโหมดแชทเท่านั้นอยู่",
   "agent_menu.no_matches": "ไม่มีเอเจนต์ที่ตรงกับการค้นหา",
   "agent_menu.not_found": "ไม่พบเอเจนต์",

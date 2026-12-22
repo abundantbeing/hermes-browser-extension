@@ -1579,6 +1579,14 @@
     "message": "{site} уже в списке",
     "description": "Runtime interface message assist.sites.listed"
   },
+  "runtime_attach_menu_comment_hint": {
+    "message": "Закрепите заметки или выберите элементы",
+    "description": "Runtime interface message attach_menu.comment_hint"
+  },
+  "runtime_attach_menu_page_tools": {
+    "message": "Страница и инструменты",
+    "description": "Runtime interface message attach_menu.page_tools"
+  },
   "runtime_attach_tools_chat_only_hint": {
     "message": "Hermes не будет читать ваши вкладки и эту страницу",
     "description": "Runtime interface message attach_tools.chat_only_hint"
