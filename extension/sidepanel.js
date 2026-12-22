@@ -694,9 +694,7 @@ import {
 } from './lib/commands.mjs';
 import {
   ELEMENT_PICK_MESSAGES,
-  normalizePickedElement,
   pickedElementForTab,
-  storedPickedElementRecord,
 } from './lib/element-picker.mjs';
 import {
   PAGE_ANNOTATION_MESSAGES,
@@ -713,7 +711,6 @@ import {
   normalizePageCommentPinEvent,
   pageAnnotationSyncPins,
   pendingPageAnnotations,
-  compactPageAnnotationIdentity,
   emptyPageAnnotationStack,
   formatPageCommentTargetLabel,
   mergePageAnnotationComposerState,
@@ -1764,7 +1761,6 @@ let pageAnnotationStack = emptyPageAnnotationStack();
 let pageAnnotationDraft = null;
 let pageAnnotationMode = PAGE_ANNOTATION_MODES.ELEMENT;
 let pageAnnotationStale = false;
-let pageCommentPickActive = false;
 let pageCommentEventQueue = Promise.resolve();
 let pageCommentCaptureQueue = Promise.resolve();
 let pageCommentSendIds = null;
@@ -28251,18 +28247,6 @@ function normalizeElementPickState(value = null) {
 function applyElementPickState(value = null) {
   elementPickState = normalizeElementPickState(value);
   elementPickInProgress = Boolean(elementPickState);
-  setPickButtonState();
-}
-
-async function persistElementPickState({ tabId, url } = {}) {
-  const next = normalizeElementPickState({ tabId, url, startedAt: String(Date.now()) });
-  if (!next) return;
-  applyElementPickState(next);
-  try {
-    await browserApi.storage?.session?.set?.({ [PICK_STATE_STORAGE_NAME]: next });
-  } catch (_error) {
-    // Session storage is best-effort UI sync; the active panel still tracks state locally.
-  }
 }
 
 async function loadElementPickState() {
@@ -28340,12 +28324,6 @@ function mergeStoredPickIntoPageContext(tab, pageContext) {
   return pageContext;
 }
 
-function activeStoredPick() {
-  const tab = currentContext?.activeTab;
-  if (!tab?.id) return null;
-  return pickedElementForTab(pickedElementsByTabId.get(tab.id), tab, currentContext?.pageContext || {});
-}
-
 function clearPickedElementForTab(tabId, { silent = false } = {}) {
   if (!tabId) return;
   pickedElementsByTabId.delete(tabId);
@@ -28353,206 +28331,8 @@ function clearPickedElementForTab(tabId, { silent = false } = {}) {
     delete currentContext.pageContext.pickedElement;
   }
   clearElementPickState({ tabId });
-  setPickButtonState();
   renderContextWindow();
   if (!silent) setStatus('ok', 'Picked element cleared', '');
-}
-
-function setPickButtonState() {
-  const hasPick = Boolean(activeStoredPick());
-  const pickingActive = elementPickActiveForTab();
-  const attachPick = document.querySelector('[data-attach="pick-element"]');
-  if (attachPick) {
-    const label = attachPick.querySelector('span') || attachPick;
-    label.textContent = (pickingActive
-      ? translateUiText('◈ Picking element...')
-      : hasPick
-        ? translateUiText('◈ Pick a different element')
-        : translateUiText('◈ Pick page element')).replace(/^◈\s*/u, '');
-    attachPick.setAttribute('aria-pressed', String(pickingActive || Boolean(hasPick)));
-  }
-  const attachClear = document.getElementById('clearPickAttachButton');
-  if (attachClear) {
-    attachClear.hidden = !hasPick;
-    attachClear.disabled = !hasPick;
-  }
-}
-
-async function startElementPick({ purpose = 'context' } = {}) {
-  if (contextScope.mode === CONTEXT_SCOPE_MODES.CHAT_ONLY) {
-    setStatus('warn', 'Chat only', purpose === 'comment'
-      ? 'Enable browser context before commenting on the page.'
-      : 'Enable browser context before picking an element.');
-    return;
-  }
-  const [active, tabs] = await Promise.all([activeTab(), tabsForCurrentScope()]);
-  const tab = resolveContextTargetTab({ activeTab: active, tabs, scope: contextScope });
-  if (!tab?.id) {
-    setStatus('warn', 'No tab', 'Open a normal page tab first.');
-    return;
-  }
-  if (isRestrictedUrl(tab.url)) {
-    setStatus('warn', 'Restricted page', purpose === 'comment'
-      ? 'Page comments are not available on this URL.'
-      : 'Element pick is not available on this URL.');
-    return;
-  }
-  try {
-    if (elementPickActiveForTab(tab)) {
-      await browserApi.tabs.sendMessage(
-        tab.id,
-        { type: ELEMENT_PICK_MESSAGES.CANCEL },
-        contentMessageDeliveryOptions(0),
-      );
-      await clearElementPickState({ tabId: tab.id });
-      pageCommentPickActive = false;
-      setStatus('ok', purpose === 'comment' ? 'Page comments cancelled' : 'Element pick cancelled', '');
-      return;
-    }
-    const injection = pageContextInjectionDecision(tab.url, settings);
-    if (!injection.inject) {
-      const detail = t(pageContextSkipMessageKey(injection.reason), { url: tab.url });
-      const titleKey = purpose === 'comment'
-        ? 'status.page_comments_unavailable'
-        : 'status.element_pick_unavailable';
-      setStatus('warn', t(titleKey), detail, { translateDetail: false });
-      return;
-    }
-    pageCommentPickActive = purpose === 'comment';
-    const commentPick = pageCommentPickActive;
-    const response = await sendContentMessageWithInstallFallback(tab.id, {
-      type: ELEMENT_PICK_MESSAGES.START,
-      purpose: commentPick ? 'comment' : 'context',
-      theme: pageCommentThemeFromPanel(),
-    });
-    if (response?.ok === false) throw new Error(response.error || 'Could not start element picker');
-    await persistElementPickState({ tabId: tab.id, url: tab.url });
-    setStatus(
-      'ok',
-      commentPick ? 'Comment on page' : 'Pick an element',
-      commentPick ? 'Click an element, then write a comment. Esc cancels.' : 'Click any element on the page. Press Esc to cancel.',
-    );
-  } catch (error) {
-    const wasComment = pageCommentPickActive;
-    pageCommentPickActive = false;
-    await clearElementPickState({ tabId: tab.id });
-    const detail = error?.message || String(error);
-    setStatus('warn', wasComment ? 'Page comments failed' : 'Element pick failed', detail, { translateDetail: false });
-    showOperationToast({
-      kind: 'warn',
-      title: wasComment ? 'Page comments failed' : 'Element pick failed',
-      detail,
-      duration: 12_000,
-    });
-  }
-}
-
-function applyPickedElementResult(message = {}, sender = {}) {
-  if (pageCommentPickActive) {
-    void preparePageCommentFromPick(message, sender);
-    return;
-  }
-  const tabId = sender.tab?.id || currentContext?.activeTab?.id;
-  const pickedElement = message.pickedElement;
-  if (!pickedElement?.ok) return;
-  const pickedUrl = String(message.url || pickedElement.url || sender.tab?.url || currentContext?.activeTab?.url || '');
-  const stored = storedPickedElementRecord({ tabId, url: pickedUrl, pickedElement });
-  if (stored) pickedElementsByTabId.set(stored.tabId, stored);
-  clearElementPickState({ tabId });
-  const currentUrl = String(currentContext?.activeTab?.url || currentContext?.pageContext?.url || '');
-  if (stored && currentContext.pageContext && currentContext.activeTab?.id === stored.tabId && stored.url === currentUrl) {
-    currentContext.pageContext.pickedElement = stored.pickedElement;
-  }
-  setPickButtonState();
-  renderContextWindow();
-  const label = `${pickedElement.tag || 'element'} · ${pickedElement.selector || ''}`.trim();
-  setStatus('ok', 'Element picked', label || 'Attached to context for the next message.');
-}
-
-async function preparePageCommentFromPick(message = {}, sender = {}) {
-  const picked = normalizePickedElement(message.pickedElement);
-  if (!picked) {
-    pageCommentPickActive = false;
-    return;
-  }
-  const tabId = sender.tab?.id || annotationTargetTab()?.id;
-  const tab = annotationTargetTab() || currentContext?.activeTab || sender.tab || null;
-  await clearElementPickState({ tabId });
-  pageAnnotationSession = {
-    sessionId: pageAnnotationSession?.sessionId || `page-annotation-${Date.now()}`,
-    tabId,
-    safeUrl: String(message.url || tab?.url || ''),
-    documentKey: pageAnnotationSession?.documentKey || '',
-  };
-  if (!pageAnnotationStack.sessionId) pageAnnotationStack = emptyPageAnnotationStack(pageAnnotationSession);
-  const rect = picked.boundingBox;
-  let imageDataUrl = '';
-  if (tab?.id && rect) {
-    const capture = await captureAnnotationCrop({
-      captureVisibleTab: async (target) => browserApi.tabs.captureVisibleTab(target.windowId || tab.windowId, { format: 'png' }),
-      tab: { ...tab, active: true, id: tab.id, windowId: tab.windowId },
-      rect,
-      viewport: { width: 1, height: 1, devicePixelRatio: 1 },
-      cropImage: cropAnnotationImage,
-    }).catch((error) => ({ ok: false, error: error?.message || String(error) }));
-    if (capture?.ok) imageDataUrl = capture.dataUrl;
-    else if (capture && capture.ok === false) {
-      setStatus('warn', t('ui.comment.capture.unavailable'), capture?.reason || capture?.error || '', { translateDetail: false });
-    }
-  }
-  pageAnnotationDraft = {
-    kind: 'element',
-    rect,
-    viewport: { width: 1, height: 1, devicePixelRatio: 1 },
-    identity: compactPageAnnotationIdentity({
-      selector: picked.selector,
-      tag: picked.tag,
-      text: picked.text,
-      html: picked.outerHtml,
-    }),
-    target: { selector: picked.selector, tag: picked.tag, html: picked.outerHtml, text: picked.text },
-    imageDataUrl,
-    imageRef: `${pageAnnotationSession.sessionId}/annotation-${pageAnnotationStack.nextNumber}`,
-    note: '',
-  };
-}
-
-async function commitPageCommentFromCard(message = {}) {
-  const action = message.action === 'send' ? 'send' : 'queue';
-  if (!pageAnnotationDraft && message.pickedElement) {
-    await preparePageCommentFromPick(message, {});
-  }
-  if (!pageAnnotationDraft) return;
-  savePageAnnotationDraft(message.note);
-  renderPageCommentTray();
-  if (action === 'queue') {
-    await startElementPick({ purpose: 'comment' });
-    setStatus('ok', 'Comment queued', 'Click another element, or send comments from the composer.');
-    return;
-  }
-  pageCommentPickActive = false;
-  const userText = String(els.input?.value || '').trim();
-  if (sending) {
-    queuedTurn = queuePageAnnotationTurn(buildPageAnnotationComposerBundle({
-      ...pageAnnotationStack,
-      safeUrl: pageAnnotationSession?.safeUrl || pageAnnotationStack.safeUrl,
-      pins: pageAnnotationStack.pins || [],
-    }, { resolveImage: (pin) => pin.imageDataUrl }));
-    renderQueueNotice();
-    return;
-  }
-  await askHermes(userText, [...attachments]);
-}
-
-function cancelPageCommentCard() {
-  pageAnnotationDraft = null;
-  pageCommentPickActive = false;
-  renderPageAnnotationPanel();
-  setStatus('ok', 'Page comments closed', (pageAnnotationStack.pins || []).length ? 'Queued comments are still in the composer.' : 'Cancelled.');
-}
-
-function clearPickedElementForActiveTab() {
-  clearPickedElementForTab(currentContext?.activeTab?.id);
 }
 
 function annotationCommentsEnabled() {
@@ -34530,24 +34310,11 @@ function bindEvents() {
     if (tab?.id) {
       browserApi.tabs.sendMessage(tab.id, { type: PAGE_ANNOTATION_MESSAGES.ABORT }).catch(() => {});
     }
-    pageCommentPickActive = false;
     void clearElementPickState({ tabId: tab?.id });
   });
   browserApi.runtime.onMessage.addListener((message, sender) => {
     if (message?.type === 'HERMES_BACKGROUND_APPROVAL_CHANGED' && sender?.id === browserApi.runtime.id) {
       void refreshBrowserControlStatus().then(scheduleBrowserControlPoll);
-      return;
-    }
-    if (message?.type === ELEMENT_PICK_MESSAGES.RESULT) {
-      applyPickedElementResult(message, sender);
-      return;
-    }
-    if (message?.type === PAGE_ANNOTATION_MESSAGES.CARD_SUBMIT) {
-      void commitPageCommentFromCard(message);
-      return;
-    }
-    if (message?.type === PAGE_ANNOTATION_MESSAGES.CARD_CANCEL) {
-      cancelPageCommentCard();
       return;
     }
     if (message?.type === PAGE_ANNOTATION_MESSAGES.RESULT) {
@@ -34569,10 +34336,6 @@ function bindEvents() {
     if (message?.type === PAGE_ANNOTATION_MESSAGES.ERROR) {
       if (message.reason === 'iframe_not_supported') setStatus('warn', t('ui.comment.iframe.unsupported'), '');
       return;
-    }
-    if (message?.type === ELEMENT_PICK_MESSAGES.CANCELLED) {
-      clearElementPickState({ tabId: sender?.tab?.id || currentContext?.activeTab?.id });
-      setStatus('ok', 'Element pick cancelled', '');
     }
   });
   browserApi.storage?.onChanged?.addListener?.((changes, areaName) => {
@@ -34906,20 +34669,10 @@ function bindEvents() {
     if (!attachButton) return;
     const kind = attachButton.dataset.attach;
     try {
-      if (kind === 'pick-element') {
-        els.attachMenu.hidden = true;
-        els.attachMenuButton.setAttribute('aria-expanded', 'false');
-        await startPageCommentOverlay(PAGE_COMMENT_MODES.PICK);
-        return;
-      }
       if (kind === 'comment-page') {
         els.attachMenu.hidden = true;
         els.attachMenuButton.setAttribute('aria-expanded', 'false');
         await startPageCommentOverlay(PAGE_COMMENT_MODES.COMMENT);
-        return;
-      }
-      if (kind === 'clear-pick') {
-        clearPickedElementForActiveTab();
         return;
       }
       if (kind === 'files') els.fileInput.click();
