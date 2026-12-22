@@ -6467,7 +6467,7 @@ const PAGE_ANNOTATION_CONTENT_API = Object.freeze({
   hermesGlobal.HermesPageAnnotation = PAGE_ANNOTATION_CONTENT_API;
 })(globalThis);
 
-/* extension/lib/page-snap-content.mjs · SHA-256 42db3660554677e2 */
+/* extension/lib/page-snap-content.mjs · SHA-256 9178bfe22581fa84 */
 (function hermesPageSnapRuntime(hermesGlobal) {
   'use strict';
 
@@ -6773,15 +6773,22 @@ function createPageSnapController({ document: doc = globalThis.document, window:
     };
   }
 
+  function isEdgeBar(node, viewportHeight) {
+    const box = node.getBoundingClientRect?.();
+    if (!box) return false;
+    return box.height <= viewportHeight / 2 && box.bottom > 0 && box.top < viewportHeight;
+  }
+
   function fixedElements() {
     const found = [];
     const all = doc.body ? doc.body.getElementsByTagName('*') : [];
     const limit = Math.min(all.length, SNAP_FIXED_SCAN_LIMIT);
+    const viewportHeight = win.innerHeight || doc.documentElement.clientHeight || 0;
     for (let index = 0; index < limit; index += 1) {
       const node = all[index];
       if (node.hasAttribute?.(SNAP_HOST_ATTR)) continue;
       const position = win.getComputedStyle(node).position;
-      if (position === 'fixed' || position === 'sticky') found.push(node);
+      if ((position === 'fixed' || position === 'sticky') && isEdgeBar(node, viewportHeight)) found.push(node);
     }
     return found;
   }

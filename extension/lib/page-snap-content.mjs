@@ -300,15 +300,22 @@ export function createPageSnapController({ document: doc = globalThis.document, 
     };
   }
 
+  function isEdgeBar(node, viewportHeight) {
+    const box = node.getBoundingClientRect?.();
+    if (!box) return false;
+    return box.height <= viewportHeight / 2 && box.bottom > 0 && box.top < viewportHeight;
+  }
+
   function fixedElements() {
     const found = [];
     const all = doc.body ? doc.body.getElementsByTagName('*') : [];
     const limit = Math.min(all.length, SNAP_FIXED_SCAN_LIMIT);
+    const viewportHeight = win.innerHeight || doc.documentElement.clientHeight || 0;
     for (let index = 0; index < limit; index += 1) {
       const node = all[index];
       if (node.hasAttribute?.(SNAP_HOST_ATTR)) continue;
       const position = win.getComputedStyle(node).position;
-      if (position === 'fixed' || position === 'sticky') found.push(node);
+      if ((position === 'fixed' || position === 'sticky') && isEdgeBar(node, viewportHeight)) found.push(node);
     }
     return found;
   }
