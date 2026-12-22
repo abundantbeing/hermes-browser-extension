@@ -255,3 +255,24 @@ test('the page script for snapping ships in the content runtime', () => {
   const content = read('extension/content.js');
   assert.match(content, /snapMessages\.REGION && message\?\.type === snapMessages\.REGION/);
 });
+
+test('the page overlays are told which look the panel uses', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const source = read('extension/sidepanel.js');
+  const start = source.indexOf('function pageCommentThemeFromPanel(');
+  let depth = 0;
+  let end = -1;
+  for (let i = source.indexOf('{', start); i < source.length; i += 1) {
+    if (source[i] === '{') depth += 1;
+    if (source[i] === '}') { depth -= 1; if (depth === 0) { end = i + 1; break; } }
+  }
+  const body = source.slice(start, end);
+  const themeFor = (style) => runInNewContext(`${body}; pageCommentThemeFromPanel()`, {
+    currentPanelStyle: style,
+    String,
+    globalThis: { getComputedStyle: () => ({ getPropertyValue: () => '', fontFamily: 'sans-serif' }) },
+    document: { documentElement: {}, body: {} },
+  });
+  assert.equal(themeFor('new').look, 'new');
+  assert.equal(themeFor('classic').look, 'classic');
+});

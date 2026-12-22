@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-import { createPageSnapController, snapSelectionRect } from '../extension/lib/page-snap-content.mjs';
+import { createPageSnapController, snapSelectionRect, snapStyles } from '../extension/lib/page-snap-content.mjs';
 
 function page(body = '<main style="height:3000px">Notes</main>') {
   const dom = new JSDOM(`<!doctype html><html><body>${body}</body></html>`, { pretendToBeVisual: true });
@@ -114,4 +114,17 @@ test('measure reports the page height and the viewport without the scrollbar', (
   assert.equal(metrics.viewportHeight, 600);
   assert.equal(metrics.viewportWidth, 1000);
   assert.equal(metrics.clientWidth, 985);
+});
+
+test('the region picker label is rounded in the new look, square in Classic, and never casts a shadow', () => {
+  const rule = (css, name) => css.split('\n').find((line) => line.trim().startsWith(`${name} {`)) || '';
+  const fresh = snapStyles({ look: 'new' });
+  const classic = snapStyles({ look: 'classic' });
+  assert.match(rule(fresh, '.pill'), /border-radius: 999px/);
+  assert.match(rule(classic, '.pill'), /border-radius: 0;/);
+  assert.match(rule(snapStyles({}), '.pill'), /border-radius: 0;/);
+  for (const css of [fresh, classic]) {
+    assert.doesNotMatch(rule(css, '.pill'), /box-shadow/);
+    assert.doesNotMatch(css, /box-shadow:\s*0\s+\d+px\s+\d+px/, 'no offset drop shadows');
+  }
 });
