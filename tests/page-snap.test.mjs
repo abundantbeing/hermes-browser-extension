@@ -338,3 +338,12 @@ test('every Screenshot and + menu text in English is used by the panel or the pa
   const unused = keys.filter((key) => !sources.includes(`'${key}'`) && !sources.includes(`"${key}"`));
   assert.deepEqual(unused, []);
 });
+
+test('a page that stops scrolling before its end is reported as cut short', async () => {
+  const h = harness();
+  const send = h.deps.sendToTab;
+  h.deps.sendToTab = async (message) => (message.type === PAGE_SNAP_MESSAGES.SCROLL ? { ok: true, scrollY: 0 } : send(message));
+  const result = await runPageSnap({ area: SNAP_AREAS.FULL, tab: h.tab, deps: h.deps, options: {} });
+  assert.equal(result.cssHeight, 1000);
+  assert.equal(result.truncated, true);
+});
