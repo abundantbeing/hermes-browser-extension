@@ -13338,10 +13338,19 @@ function renderSkillSuggestions() {
     button.dataset.command = mention.token;
     const name = document.createElement('span');
     name.className = 'skill-option-name';
-    name.textContent = mention.token;
+    name.textContent = mention.member ? `@${mention.detail}` : mention.token;
     const detail = document.createElement('span');
     detail.className = 'skill-option-command';
-    detail.textContent = mention.detail;
+    detail.textContent = mention.member ? mention.token : mention.detail;
+    if (mention.member) {
+      const avatar = document.createElement('span');
+      avatar.className = 'mention-option-avatar';
+      avatar.setAttribute('aria-hidden', 'true');
+      renderRoomMemberAvatar(avatar, { name: mention.member, title: mention.detail });
+      const ink = roomIdentityForMember(mention.member)?.ink;
+      if (ink) button.style.setProperty('--mention-ink', ink);
+      button.append(avatar);
+    }
     button.append(name, detail);
     button.addEventListener('click', () => {
       replaceGroupMentionToken(mention.token);
@@ -13402,7 +13411,8 @@ function groupMentionSuggestionsForInput(value = '') {
   const members = groupRuntimeMembers();
   const options = members.map((member) => ({
     token: `@${member.name}`,
-    detail: member.title || 'bot',
+    member: member.name,
+    detail: member.title || member.name,
     needle: [member.name, member.title].filter(Boolean),
   }));
   options.push({ token: '@everyone', detail: 'all bots', needle: ['everyone', 'all'] });
