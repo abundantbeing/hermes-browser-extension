@@ -80,7 +80,10 @@ test('reasoning is a Thought row with a one-line preview that opens while live a
   done.open = true;
   renderReasoningBox(node, `${text}\n\nMore.`, { document, live: false });
   assert.equal(done.open, true, 'a row the reader opened stays open');
-  assert.equal(done.querySelector('.message-reasoning-body').textContent, `${text}\n\nMore.`);
+  const reasoningBody = done.querySelector('.message-reasoning-body');
+  assert.equal(reasoningBody.textContent, 'First I read the changelog.\n\nThen I compare manifest.json with the package.\n\nMore.');
+  assert.equal(reasoningBody.querySelector('strong')?.textContent, 'changelog');
+  assert.equal(reasoningBody.querySelector('code')?.textContent, 'manifest.json');
   assert.equal(renderReasoningBox(node, '', { document }), null);
   assert.equal(node.querySelector('.message-reasoning'), null);
 });
@@ -353,4 +356,17 @@ test('new strings are translated in every locale', async () => {
       if (locale !== 'en') assert.notEqual(messages[key], english[key], `${locale} ${key} is translated`);
     }
   }
+});
+
+test('reasoning shows bold, code and headings as formatting, never as raw marks or markup', async () => {
+  const { JSDOM } = await import('jsdom');
+  const { reasoningNodes } = await import('../extension/lib/reply-activity.mjs');
+  const { document } = new JSDOM('<div id="box"></div>').window;
+  const box = document.getElementById('box');
+  box.append(...reasoningNodes(document, '## Planning the release\nCheck **Thursday** and `notes.md`.\n<img src=x onerror=alert(1)> stays text'));
+  assert.equal(box.textContent, 'Planning the release\nCheck Thursday and notes.md.\n<img src=x onerror=alert(1)> stays text');
+  assert.deepEqual([...box.querySelectorAll('strong')].map((node) => node.textContent), ['Planning the release', 'Thursday']);
+  assert.equal(box.querySelector('code').textContent, 'notes.md');
+  assert.equal(box.querySelector('img'), null);
+  assert.doesNotMatch(box.textContent, /\*\*|`/);
 });
