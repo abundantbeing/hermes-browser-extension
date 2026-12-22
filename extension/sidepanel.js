@@ -23898,7 +23898,30 @@ function wrapGeneratedImagesForInspection(root) {
 }
 
 function closeGeneratedImageLightbox() {
-  document.querySelector('.generated-image-lightbox')?.remove();
+  const dialog = document.querySelector('.generated-image-lightbox');
+  if (!dialog) return;
+  const opener = dialog.hermesOpener;
+  dialog.remove();
+  if (opener?.isConnected && typeof opener.focus === 'function') opener.focus({ preventScroll: true });
+}
+
+function trapLightboxFocus(dialog, event) {
+  const focusable = [...dialog.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])')]
+    .filter((node) => !node.disabled && !node.hidden);
+  if (!focusable.length) {
+    event.preventDefault();
+    return;
+  }
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  const active = document.activeElement;
+  if (event.shiftKey && (active === first || !dialog.contains(active))) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (active === last || !dialog.contains(active))) {
+    event.preventDefault();
+    first.focus();
+  }
 }
 
 function generatedImageDownloadName(source = '') {
@@ -23927,7 +23950,9 @@ function openImageGallery(gallery = [], index = 0) {
 function openGeneratedImageLightbox(image, { gallery = null, index = 0 } = {}) {
   const source = String(image?.currentSrc || image?.src || '').trim();
   if (!source) return;
-  closeGeneratedImageLightbox();
+  const existing = document.querySelector('.generated-image-lightbox');
+  const opener = existing?.hermesOpener || document.activeElement;
+  existing?.remove();
   const entries = Array.isArray(gallery) && gallery.length ? gallery : null;
   let current = entries ? Math.min(Math.max(0, index), entries.length - 1) : 0;
   let viewerState = createImageViewerState();
@@ -23938,6 +23963,7 @@ function openGeneratedImageLightbox(image, { gallery = null, index = 0 } = {}) {
   dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-modal', 'true');
   dialog.setAttribute('aria-label', image.alt || translateUiText('Generated image preview'));
+  dialog.hermesOpener = opener && opener !== document.body ? opener : null;
 
   const frame = document.createElement('div');
   frame.className = 'generated-image-lightbox-frame';
@@ -24056,6 +24082,16 @@ function openGeneratedImageLightbox(image, { gallery = null, index = 0 } = {}) {
     if (event.target === dialog) closeGeneratedImageLightbox();
   });
   dialog.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      closeGeneratedImageLightbox();
+      return;
+    }
+    if (event.key === 'Tab') {
+      trapLightboxFocus(dialog, event);
+      return;
+    }
     if (!entries || entries.length < 2 || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
     const rtl = window.getComputedStyle(dialog).direction === 'rtl';
     event.preventDefault();
