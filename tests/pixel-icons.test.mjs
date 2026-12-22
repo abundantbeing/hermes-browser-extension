@@ -7,6 +7,7 @@ import { ONBOARDING_ICONS } from '../extension/lib/onboarding-flow.mjs';
 import { HISTORY_SHEET_ICONS } from '../extension/lib/history-sheet.mjs';
 import { CHAT_CONTEXT_ICONS } from '../extension/lib/chat-context-header.mjs';
 import { PIXEL_UI_ICONS } from '../extension/lib/pixel-icon-button.mjs';
+import { DRAWN_FILE_ACTION_GLYPHS, FILE_ACTION_GLYPHS, fileActionIconMarkup } from '../extension/lib/file-action-icons.mjs';
 
 // UI icons come from pixelarticons 2.4.2, the set hermes-agent.nousresearch.com
 // uses. The vendored SVGs are the source of truth for every inlined copy.
@@ -36,6 +37,7 @@ const moduleIcons = [
   ...Object.entries(HISTORY_SHEET_ICONS).map(([name, svg]) => [`HISTORY_SHEET_ICONS.${name}`, svg]),
   ...Object.entries(CHAT_CONTEXT_ICONS).map(([name, svg]) => [`CHAT_CONTEXT_ICONS.${name}`, svg]),
   ...Object.entries(PIXEL_UI_ICONS).map(([name, svg]) => [`PIXEL_UI_ICONS.${name}`, svg]),
+  ...Object.keys(FILE_ACTION_GLYPHS).map((action) => [`FILE_ACTION_GLYPHS.${action}`, fileActionIconMarkup(action)]),
 ];
 const allIcons = [...pageIcons, ...scriptIcons, ...onboardingIcons, ...moduleIcons];
 
@@ -61,7 +63,7 @@ test('every UI icon is an unmodified 16px fill-based pixelarticons glyph named b
 });
 
 test('icons drawn for this panel sit on the same 24 by 24 grid in whole 2px cells, with names of their own', () => {
-  const drawn = svgFilesIn(`${PIXEL_DIR}/drawn`);
+  const drawn = svgFilesIn(`${PIXEL_DIR}/drawn`).filter(([, name]) => !DRAWN_FILE_ACTION_GLYPHS.includes(name));
   assert.ok(drawn.length >= 2);
   const shipped = new Set(svgFilesIn(PIXEL_DIR).map(([, name]) => name));
   for (const [inner, name] of drawn) {
