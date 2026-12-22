@@ -39,15 +39,13 @@
   overflow: hidden;
 }
 .agent-profile-head-face > * { display: block; width: 100%; height: 100%; object-fit: contain; }
-.agent-profile-head-copy { display: grid; flex: 1 1 auto; gap: 1px; }
+.agent-profile-head-copy { display: grid; flex: 1 1 auto; min-width: 0; gap: 1px; }
 .agent-profile-head h2 {
   margin: 0;
-  overflow: hidden;
   font: 500 calc(20px * var(--hermes-text-zoom, 1))/var(--hermes-display-line-height, 1.2) var(--hermes-font-display);
   letter-spacing: var(--hermes-display-tracking);
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
   text-transform: uppercase;
-  white-space: nowrap;
 }
 .agent-profile-head p {
   margin: 0;
@@ -132,15 +130,17 @@
 .agent-profile-dialog :is(input, textarea, select):focus-visible { border-color: var(--hermes-accent); outline: none; }
 .agent-profile-dialog textarea { resize: vertical; }
 #botModeSheetSoulInput { min-height: 260px; font-family: var(--hermes-font-mono, var(--hermes-font-ui)); font-size: calc(12px * var(--hermes-text-zoom, 1)); }
-.agent-profile-avatar-stage { display: flex; align-items: center; gap: 14px; }
+.agent-profile-avatar-stage { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 .agent-profile-avatar-stage .bot-mode-avatar-sheet { flex: 0 0 auto; width: 88px; height: 88px; }
 :is(html, html[data-panel-style="new"]) .agent-profile-avatar-stage .bot-mode-avatar-sheet,
 :is(html, html[data-panel-style="new"]) .agent-profile-avatar-stage .bot-mode-avatar-sheet:hover { border: 0; border-radius: 0; background: transparent; box-shadow: none; transform: none; }
-.agent-profile-avatar-copy { display: grid; flex: 1 1 auto; gap: 6px; justify-items: start; }
+.agent-profile-avatar-copy { display: grid; flex: 1 1 210px; min-width: 0; gap: 6px; justify-items: start; }
+.agent-profile-avatar-copy .bot-mode-face-switch { grid-template-columns: repeat(2, minmax(max-content, 1fr)); width: min(100%, 320px); }
+.agent-profile-avatar-copy .bot-mode-face-switch button { padding-inline: 12px; white-space: nowrap; }
 .agent-profile-avatar-copy .hint { margin: 0; }
 .agent-profile-dialog .bot-mode-face-grid { justify-content: flex-start; }
-.agent-profile-inline { display: flex; align-items: center; gap: 8px; }
-.agent-profile-inline .bot-mode-upload-card { flex: 1 1 auto; width: auto; }
+.agent-profile-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.agent-profile-inline .bot-mode-upload-card { flex: 1 1 160px; width: auto; min-width: 0; }
 .agent-profile-inline > button:not(.bot-mode-upload-card) { flex: 0 0 auto; }
 .agent-profile-dialog .bot-mode-pet-picker { margin: 0; padding: 8px 10px; border: 1px solid rgba(var(--hermes-fg-rgb), 0.2); }
 .agent-profile-dialog .bot-mode-pet-grid { max-height: 220px; overflow: auto; }
