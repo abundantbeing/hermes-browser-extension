@@ -2360,6 +2360,8 @@ export default Object.freeze({
   "context.card.estimate_without": "Dette er et skøn: Hermes oplyser ikke det rigtige tal over denne forbindelse. Dens egne instruktioner og værktøjer er ikke talt med, så det rigtige tal er højere.",
   "context.card.api_key_sign_in": "Tallet er et skøn, fordi denne forbindelse kun har en API-nøgle. Log ind på Hermes for at få det rigtige tal og kunne komprimere.",
   "context.card.api_key": "Tallet er et skøn, fordi denne forbindelse kun har en API-nøgle.",
+  "context.card.compact_needs_sign_in": "Log ind på Hermes for at komprimere. En API-nøgle alene kan ikke komprimere en session.",
+  "context.card.compact_key_only": "Denne forbindelse har kun en API-nøgle, og Hermes kan ikke komprimere en session over den.",
   "capability.feature.health": "Tilstand",
   "capability.feature.auth": "Godkendelse",
   "capability.feature.models": "Modeller",

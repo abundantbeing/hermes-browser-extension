@@ -4091,6 +4091,14 @@
     "message": "Angka ini perkiraan, karena koneksi ini hanya punya kunci API. Masuk ke Hermes untuk melihat angka sebenarnya dan bisa memadatkan.",
     "description": "Runtime interface message context.card.api_key_sign_in"
   },
+  "runtime_context_card_compact_key_only": {
+    "message": "Koneksi ini hanya punya kunci API, dan Hermes tidak bisa memadatkan sesi lewat koneksi ini.",
+    "description": "Runtime interface message context.card.compact_key_only"
+  },
+  "runtime_context_card_compact_needs_sign_in": {
+    "message": "Untuk memadatkan, masuk ke Hermes. Kunci API saja tidak bisa memadatkan sesi.",
+    "description": "Runtime interface message context.card.compact_needs_sign_in"
+  },
   "runtime_context_card_estimate": {
     "message": "Perkiraan",
     "description": "Runtime interface message context.card.estimate"

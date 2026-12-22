@@ -4091,6 +4091,14 @@
     "message": "此數字為估計值，因為此連線只有 API 金鑰。登入 Hermes 即可看到實際數字並進行壓縮。",
     "description": "Runtime interface message context.card.api_key_sign_in"
   },
+  "runtime_context_card_compact_key_only": {
+    "message": "此連線只有 API 金鑰，Hermes 無法透過它壓縮工作階段。",
+    "description": "Runtime interface message context.card.compact_key_only"
+  },
+  "runtime_context_card_compact_needs_sign_in": {
+    "message": "若要壓縮，請登入 Hermes。僅憑 API 金鑰無法壓縮工作階段。",
+    "description": "Runtime interface message context.card.compact_needs_sign_in"
+  },
   "runtime_context_card_estimate": {
     "message": "估計值",
     "description": "Runtime interface message context.card.estimate"

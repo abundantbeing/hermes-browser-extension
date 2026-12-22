@@ -4091,6 +4091,14 @@
     "message": "هذا الرقم تقديري، لأن هذا الاتصال لا يملك سوى مفتاح API. سجّل الدخول إلى Hermes لتحصل على الرقم الحقيقي وتتمكن من الضغط.",
     "description": "Runtime interface message context.card.api_key_sign_in"
   },
+  "runtime_context_card_compact_key_only": {
+    "message": "هذا الاتصال لا يملك سوى مفتاح API، ولا يستطيع Hermes ضغط جلسة عبره.",
+    "description": "Runtime interface message context.card.compact_key_only"
+  },
+  "runtime_context_card_compact_needs_sign_in": {
+    "message": "للضغط، سجّل الدخول إلى Hermes. مفتاح API وحده لا يمكنه ضغط جلسة.",
+    "description": "Runtime interface message context.card.compact_needs_sign_in"
+  },
   "runtime_context_card_estimate": {
     "message": "تقدير",
     "description": "Runtime interface message context.card.estimate"

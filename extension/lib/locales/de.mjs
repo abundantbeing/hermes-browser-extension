@@ -2360,6 +2360,8 @@ export default Object.freeze({
   "context.card.estimate_without": "Das ist eine Schätzung: Hermes meldet den echten Wert über diese Verbindung nicht. Eigene Anweisungen und Tools sind nicht mitgezählt, der echte Wert ist also höher.",
   "context.card.api_key_sign_in": "Diese Zahl ist geschätzt, weil diese Verbindung nur einen API-Schlüssel hat. Melde dich bei Hermes an, um die echte Zahl zu sehen und verdichten zu können.",
   "context.card.api_key": "Diese Zahl ist geschätzt, weil diese Verbindung nur einen API-Schlüssel hat.",
+  "context.card.compact_needs_sign_in": "Melde dich bei Hermes an, um zu komprimieren. Ein API-Schlüssel allein kann keine Sitzung komprimieren.",
+  "context.card.compact_key_only": "Diese Verbindung hat nur einen API-Schlüssel, und Hermes kann darüber keine Sitzung komprimieren.",
   "capability.feature.health": "Zustand",
   "capability.feature.auth": "Authentifizierung",
   "capability.feature.models": "Modelle",

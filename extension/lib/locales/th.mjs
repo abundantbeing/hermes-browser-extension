@@ -2360,6 +2360,8 @@ export default Object.freeze({
   "context.card.estimate_without": "นี่คือค่าประมาณ Hermes ไม่รายงานตัวเลขจริงผ่านการเชื่อมต่อนี้ คำสั่งและเครื่องมือของ Hermes เองไม่ได้นับรวม ตัวเลขจริงจึงสูงกว่านี้",
   "context.card.api_key_sign_in": "ตัวเลขนี้เป็นค่าประมาณ เพราะการเชื่อมต่อนี้มีแค่คีย์ API ลงชื่อเข้าใช้ Hermes เพื่อดูตัวเลขจริงและบีบอัดได้",
   "context.card.api_key": "ตัวเลขนี้เป็นค่าประมาณ เพราะการเชื่อมต่อนี้มีแค่คีย์ API",
+  "context.card.compact_needs_sign_in": "หากต้องการบีบอัด ให้ลงชื่อเข้าใช้ Hermes คีย์ API อย่างเดียวบีบอัดเซสชันไม่ได้",
+  "context.card.compact_key_only": "การเชื่อมต่อนี้มีแค่คีย์ API และ Hermes บีบอัดเซสชันผ่านการเชื่อมต่อนี้ไม่ได้",
   "capability.feature.health": "สถานะ",
   "capability.feature.auth": "การยืนยันตัวตน",
   "capability.feature.models": "โมเดล",

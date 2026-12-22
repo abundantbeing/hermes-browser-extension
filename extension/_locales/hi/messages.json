@@ -4091,6 +4091,14 @@
     "message": "यह संख्या एक अनुमान है, क्योंकि इस कनेक्शन में केवल API कुंजी है। असली संख्या देखने और संपीड़ित करने के लिए Hermes में साइन इन करें।",
     "description": "Runtime interface message context.card.api_key_sign_in"
   },
+  "runtime_context_card_compact_key_only": {
+    "message": "इस कनेक्शन में केवल API कुंजी है, और Hermes इसके ज़रिए सत्र संक्षिप्त नहीं कर सकता।",
+    "description": "Runtime interface message context.card.compact_key_only"
+  },
+  "runtime_context_card_compact_needs_sign_in": {
+    "message": "संक्षिप्त करने के लिए Hermes में साइन इन करें। केवल API कुंजी से सत्र संक्षिप्त नहीं हो सकता।",
+    "description": "Runtime interface message context.card.compact_needs_sign_in"
+  },
   "runtime_context_card_estimate": {
     "message": "अनुमान",
     "description": "Runtime interface message context.card.estimate"

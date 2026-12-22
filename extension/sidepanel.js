@@ -556,6 +556,7 @@ import { companionContextSummary, companionUploadPlan, readCompanionActions, rea
 import { stageImageViaSessionSocket } from './lib/session-socket-image.mjs';
 import { DASHBOARD_ROUTE_CAPABILITIES, dashboardRouteRecordFields, probeDashboardRoutes, readDashboardModelInfo, uploadImageViaDashboard } from './lib/dashboard-routes.mjs';
 import {
+  applyCompactControl,
   capabilitySummaryText,
   compactControlState,
   compactResultMessage,
@@ -1590,6 +1591,7 @@ const els = {
   contextControlRow: $('#contextControlRow'),
   contextControlStatus: $('#contextControlStatus'),
   contextCompactButton: $('#contextCompactButton'),
+  contextCompactReason: $('#contextCompactReason'),
   connectionModeInput: $('#connectionModeInput'),
   gatewayModeInput: $('#gatewayModeInput'),
   remoteTransportRow: $('#remoteTransportRow'),
@@ -12642,7 +12644,7 @@ function renderContextWindow(userText = els.input?.value || '') {
     loading: contextChannelOpening || Boolean(sessionContextRefreshes.get(durableSessionId)?.inFlight),
     translate: translateUiText,
   });
-  contextKeyOnlyNote = contextView.insights.find((insight) => insight.id === 'api-key')?.text || '';
+  contextKeyOnlyNote = contextView.insights.find((insight) => insight.id === 'api-key')?.reason || '';
   const meterPercent = contextView.percent ?? 0;
   const meterLimit = contextView.limitTokens || 0;
   els.contextCompactLabel.textContent = meter.compactLabel;
@@ -29768,10 +29770,7 @@ function renderCompactControl() {
     els.contextControlStatus.textContent = view.status;
     els.contextControlStatus.hidden = !view.status;
   }
-  els.contextCompactButton.hidden = false;
-  els.contextCompactButton.disabled = view.disabled;
-  els.contextCompactButton.textContent = view.label;
-  els.contextCompactButton.title = view.title;
+  applyCompactControl(els.contextCompactButton, view, { reason: els.contextCompactReason, statusId: 'contextControlStatus' });
 }
 
 async function compactCurrentSessionContext({ automaticRecovery = false } = {}) {
@@ -35369,6 +35368,7 @@ function bindEvents() {
     refreshSessionContextTelemetry({ force: true });
   });
   els.contextCompactButton?.addEventListener('click', () => {
+    if (els.contextCompactButton.getAttribute('aria-disabled') === 'true') return;
     compactCurrentSessionContext().catch((error) => setStatus('warn', 'Context compaction failed', error?.message || String(error), { translateDetail: false }));
   });
   els.testConnectionButton.addEventListener('click', testConnection);

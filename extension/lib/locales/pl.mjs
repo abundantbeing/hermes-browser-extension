@@ -2364,6 +2364,8 @@ export default Object.freeze({
   "context.card.estimate_without": "To szacunek: Hermes nie podaje prawdziwej liczby przez to połączenie. Jego własne instrukcje i narzędzia nie są wliczone, więc prawdziwa liczba jest wyższa.",
   "context.card.api_key_sign_in": "Ta liczba jest szacunkiem, bo to połączenie ma tylko klucz API. Zaloguj się do Hermes, aby zobaczyć prawdziwą liczbę i móc kompaktować.",
   "context.card.api_key": "Ta liczba jest szacunkiem, bo to połączenie ma tylko klucz API.",
+  "context.card.compact_needs_sign_in": "Aby skompaktować, zaloguj się do Hermes. Sam klucz API nie może skompaktować sesji.",
+  "context.card.compact_key_only": "To połączenie ma tylko klucz API, a Hermes nie może przez nie skompaktować sesji.",
   "capability.feature.health": "Stan",
   "capability.feature.auth": "Uwierzytelnianie",
   "capability.feature.models": "Modele",

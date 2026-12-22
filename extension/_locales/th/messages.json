@@ -4091,6 +4091,14 @@
     "message": "ตัวเลขนี้เป็นค่าประมาณ เพราะการเชื่อมต่อนี้มีแค่คีย์ API ลงชื่อเข้าใช้ Hermes เพื่อดูตัวเลขจริงและบีบอัดได้",
     "description": "Runtime interface message context.card.api_key_sign_in"
   },
+  "runtime_context_card_compact_key_only": {
+    "message": "การเชื่อมต่อนี้มีแค่คีย์ API และ Hermes บีบอัดเซสชันผ่านการเชื่อมต่อนี้ไม่ได้",
+    "description": "Runtime interface message context.card.compact_key_only"
+  },
+  "runtime_context_card_compact_needs_sign_in": {
+    "message": "หากต้องการบีบอัด ให้ลงชื่อเข้าใช้ Hermes คีย์ API อย่างเดียวบีบอัดเซสชันไม่ได้",
+    "description": "Runtime interface message context.card.compact_needs_sign_in"
+  },
   "runtime_context_card_estimate": {
     "message": "ค่าประมาณ",
     "description": "Runtime interface message context.card.estimate"

@@ -4091,6 +4091,14 @@
     "message": "Questo numero è una stima, perché questa connessione ha solo una chiave API. Accedi a Hermes per vedere il numero reale e poter compattare.",
     "description": "Runtime interface message context.card.api_key_sign_in"
   },
+  "runtime_context_card_compact_key_only": {
+    "message": "Questa connessione ha solo una chiave API, e Hermes non può compattare una sessione attraverso di essa.",
+    "description": "Runtime interface message context.card.compact_key_only"
+  },
+  "runtime_context_card_compact_needs_sign_in": {
+    "message": "Per compattare, accedi a Hermes. Una chiave API da sola non può compattare una sessione.",
+    "description": "Runtime interface message context.card.compact_needs_sign_in"
+  },
   "runtime_context_card_estimate": {
     "message": "Stima",
     "description": "Runtime interface message context.card.estimate"

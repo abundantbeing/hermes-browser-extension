@@ -4091,6 +4091,14 @@
     "message": "Tallet er et skøn, fordi denne forbindelse kun har en API-nøgle. Log ind på Hermes for at få det rigtige tal og kunne komprimere.",
     "description": "Runtime interface message context.card.api_key_sign_in"
   },
+  "runtime_context_card_compact_key_only": {
+    "message": "Denne forbindelse har kun en API-nøgle, og Hermes kan ikke komprimere en session over den.",
+    "description": "Runtime interface message context.card.compact_key_only"
+  },
+  "runtime_context_card_compact_needs_sign_in": {
+    "message": "Log ind på Hermes for at komprimere. En API-nøgle alene kan ikke komprimere en session.",
+    "description": "Runtime interface message context.card.compact_needs_sign_in"
+  },
   "runtime_context_card_estimate": {
     "message": "Skøn",
     "description": "Runtime interface message context.card.estimate"

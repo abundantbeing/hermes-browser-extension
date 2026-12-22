@@ -2360,6 +2360,8 @@ export default Object.freeze({
   "context.card.estimate_without": "這是估計值：Hermes 不會透過此連線回報實際數字。它自身的指示和工具未計入，因此實際數字更高。",
   "context.card.api_key_sign_in": "此數字為估計值，因為此連線只有 API 金鑰。登入 Hermes 即可看到實際數字並進行壓縮。",
   "context.card.api_key": "此數字為估計值，因為此連線只有 API 金鑰。",
+  "context.card.compact_needs_sign_in": "若要壓縮，請登入 Hermes。僅憑 API 金鑰無法壓縮工作階段。",
+  "context.card.compact_key_only": "此連線只有 API 金鑰，Hermes 無法透過它壓縮工作階段。",
   "capability.feature.health": "健康狀態",
   "capability.feature.auth": "驗證",
   "capability.feature.models": "模型",

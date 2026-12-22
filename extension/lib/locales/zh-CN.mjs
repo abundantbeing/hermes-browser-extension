@@ -2359,6 +2359,8 @@ export default Object.freeze({
   "context.card.estimate_without": "这是估算值：Hermes 不会通过此连接报告实际数字。它自身的指令和工具未计入，因此实际数字更高。",
   "context.card.api_key_sign_in": "此数字为估算值，因为此连接只有 API 密钥。登录 Hermes 即可看到实际数字并进行压缩。",
   "context.card.api_key": "此数字为估算值，因为此连接只有 API 密钥。",
+  "context.card.compact_needs_sign_in": "要压缩，请登录 Hermes。仅凭 API 密钥无法压缩会话。",
+  "context.card.compact_key_only": "此连接只有 API 密钥，Hermes 无法通过它压缩会话。",
   "capability.feature.health": "健康状况",
   "capability.feature.auth": "身份验证",
   "capability.feature.models": "模型",

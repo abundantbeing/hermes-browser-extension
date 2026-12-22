@@ -2360,6 +2360,8 @@ export default Object.freeze({
   "context.card.estimate_without": "これは推定値です。この接続では Hermes が実際の数値を報告しません。Hermes 自身の指示とツールは含まれていないため、実際の数値はこれより大きくなります。",
   "context.card.api_key_sign_in": "この接続には API キーしかないため、この数値は推定です。Hermes にサインインすると実際の数値が表示され、圧縮もできます。",
   "context.card.api_key": "この接続には API キーしかないため、この数値は推定です。",
+  "context.card.compact_needs_sign_in": "圧縮するには Hermes にサインインしてください。API キーだけではセッションを圧縮できません。",
+  "context.card.compact_key_only": "この接続には API キーしかないため、Hermes はこの接続でセッションを圧縮できません。",
   "capability.feature.health": "ヘルス",
   "capability.feature.auth": "認証",
   "capability.feature.models": "モデル",

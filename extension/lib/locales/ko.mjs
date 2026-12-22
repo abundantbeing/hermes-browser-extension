@@ -2360,6 +2360,8 @@ export default Object.freeze({
   "context.card.estimate_without": "추정치입니다. 이 연결에서는 Hermes가 실제 수치를 알려 주지 않습니다. Hermes 자체 지침과 도구는 포함되지 않아 실제 수치는 더 높습니다.",
   "context.card.api_key_sign_in": "이 연결에는 API 키만 있어서 이 수치는 추정치입니다. Hermes에 로그인하면 실제 수치를 보고 압축할 수 있습니다.",
   "context.card.api_key": "이 연결에는 API 키만 있어서 이 수치는 추정치입니다.",
+  "context.card.compact_needs_sign_in": "압축하려면 Hermes에 로그인하세요. API 키만으로는 세션을 압축할 수 없습니다.",
+  "context.card.compact_key_only": "이 연결에는 API 키만 있어서 Hermes가 이 연결로 세션을 압축할 수 없습니다.",
   "capability.feature.health": "상태",
   "capability.feature.auth": "인증",
   "capability.feature.models": "모델",

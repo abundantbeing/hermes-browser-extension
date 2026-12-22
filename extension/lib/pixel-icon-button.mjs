@@ -155,12 +155,12 @@ export function installPixelIconTips(doc = globalThis.document) {
   const hide = () => {
     view.clearTimeout(timer);
     timer = 0;
-    if (current) current.removeAttribute('aria-describedby');
+    if (current && !current.dataset.reasonTip) current.removeAttribute('aria-describedby');
     current = null;
     tip.hidden = true;
   };
   const show = (button, delay) => {
-    const text = button.dataset.tip;
+    const text = button.dataset.tip || button.dataset.reasonTip;
     if (!text) return;
     view.clearTimeout(timer);
     current = button;
@@ -171,12 +171,12 @@ export function installPixelIconTips(doc = globalThis.document) {
       tip.textContent = text;
       tip.hidden = false;
       placeTip(tip, button, view);
-      button.setAttribute('aria-describedby', tip.id);
+      if (!button.dataset.reasonTip) button.setAttribute('aria-describedby', tip.id);
     };
     if (delay) timer = view.setTimeout(reveal, delay);
     else reveal();
   };
-  const buttonFrom = (target) => target?.closest?.('.pixel-icon-button[data-tip]') || null;
+  const buttonFrom = (target) => target?.closest?.('.pixel-icon-button[data-tip], [data-reason-tip]') || null;
 
   doc.addEventListener('pointerover', (event) => {
     const button = buttonFrom(event.target);

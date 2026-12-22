@@ -2360,6 +2360,8 @@ export default Object.freeze({
   "context.card.estimate_without": "Bu bir tahmin: Hermes bu bağlantıda gerçek sayıyı bildirmiyor. Kendi yönergeleri ve araçları sayılmadı, bu yüzden gerçek sayı daha yüksek.",
   "context.card.api_key_sign_in": "Bu sayı bir tahmin, çünkü bu bağlantının yalnızca bir API anahtarı var. Gerçek sayıyı görmek ve sıkıştırabilmek için Hermes'e giriş yap.",
   "context.card.api_key": "Bu sayı bir tahmin, çünkü bu bağlantının yalnızca bir API anahtarı var.",
+  "context.card.compact_needs_sign_in": "Sıkıştırmak için Hermes'e giriş yapın. Yalnızca bir API anahtarı bir oturumu sıkıştıramaz.",
+  "context.card.compact_key_only": "Bu bağlantının yalnızca bir API anahtarı var ve Hermes bunun üzerinden bir oturumu sıkıştıramaz.",
   "capability.feature.health": "Sağlık",
   "capability.feature.auth": "Kimlik doğrulama",
   "capability.feature.models": "Modeller",

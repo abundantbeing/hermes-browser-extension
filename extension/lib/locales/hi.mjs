@@ -2360,6 +2360,8 @@ export default Object.freeze({
   "context.card.estimate_without": "यह अनुमान है: Hermes इस कनेक्शन पर असली संख्या नहीं बताता। उसके अपने निर्देश और टूल इसमें नहीं गिने गए, इसलिए असली संख्या ज़्यादा है।",
   "context.card.api_key_sign_in": "यह संख्या एक अनुमान है, क्योंकि इस कनेक्शन में केवल API कुंजी है। असली संख्या देखने और संपीड़ित करने के लिए Hermes में साइन इन करें।",
   "context.card.api_key": "यह संख्या एक अनुमान है, क्योंकि इस कनेक्शन में केवल API कुंजी है।",
+  "context.card.compact_needs_sign_in": "संक्षिप्त करने के लिए Hermes में साइन इन करें। केवल API कुंजी से सत्र संक्षिप्त नहीं हो सकता।",
+  "context.card.compact_key_only": "इस कनेक्शन में केवल API कुंजी है, और Hermes इसके ज़रिए सत्र संक्षिप्त नहीं कर सकता।",
   "capability.feature.health": "स्वास्थ्य",
   "capability.feature.auth": "प्रमाणीकरण",
   "capability.feature.models": "मॉडल",

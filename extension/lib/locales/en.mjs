@@ -2360,6 +2360,8 @@ export default Object.freeze({
   "context.card.estimate_without": "This is an estimate: Hermes does not report the real number over this connection. Its own instructions and tools are not counted, so the real number is higher.",
   "context.card.api_key_sign_in": "This number is an estimate, because this connection only has an API key. Sign in to Hermes to get the real number and to compact.",
   "context.card.api_key": "This number is an estimate, because this connection only has an API key.",
+  "context.card.compact_needs_sign_in": "To compact, sign in to Hermes. An API key alone can't compact a session.",
+  "context.card.compact_key_only": "This connection only has an API key, and Hermes can't compact a session over it.",
   "capability.feature.health": "Health",
   "capability.feature.auth": "Auth",
   "capability.feature.models": "Models",

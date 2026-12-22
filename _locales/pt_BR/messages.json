@@ -4091,6 +4091,14 @@
     "message": "Este número é uma estimativa, porque esta conexão só tem uma chave de API. Entre no Hermes para ver o número real e poder compactar.",
     "description": "Runtime interface message context.card.api_key_sign_in"
   },
+  "runtime_context_card_compact_key_only": {
+    "message": "Esta conexão só tem uma chave de API, e o Hermes não consegue compactar uma sessão por ela.",
+    "description": "Runtime interface message context.card.compact_key_only"
+  },
+  "runtime_context_card_compact_needs_sign_in": {
+    "message": "Para compactar, entre no Hermes. Só uma chave de API não consegue compactar uma sessão.",
+    "description": "Runtime interface message context.card.compact_needs_sign_in"
+  },
   "runtime_context_card_estimate": {
     "message": "Estimativa",
     "description": "Runtime interface message context.card.estimate"

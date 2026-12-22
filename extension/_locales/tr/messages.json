@@ -4091,6 +4091,14 @@
     "message": "Bu sayı bir tahmin, çünkü bu bağlantının yalnızca bir API anahtarı var. Gerçek sayıyı görmek ve sıkıştırabilmek için Hermes'e giriş yap.",
     "description": "Runtime interface message context.card.api_key_sign_in"
   },
+  "runtime_context_card_compact_key_only": {
+    "message": "Bu bağlantının yalnızca bir API anahtarı var ve Hermes bunun üzerinden bir oturumu sıkıştıramaz.",
+    "description": "Runtime interface message context.card.compact_key_only"
+  },
+  "runtime_context_card_compact_needs_sign_in": {
+    "message": "Sıkıştırmak için Hermes'e giriş yapın. Yalnızca bir API anahtarı bir oturumu sıkıştıramaz.",
+    "description": "Runtime interface message context.card.compact_needs_sign_in"
+  },
   "runtime_context_card_estimate": {
     "message": "Tahmin",
     "description": "Runtime interface message context.card.estimate"

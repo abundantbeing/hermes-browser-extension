@@ -4091,6 +4091,14 @@
     "message": "Diese Zahl ist geschätzt, weil diese Verbindung nur einen API-Schlüssel hat. Melde dich bei Hermes an, um die echte Zahl zu sehen und verdichten zu können.",
     "description": "Runtime interface message context.card.api_key_sign_in"
   },
+  "runtime_context_card_compact_key_only": {
+    "message": "Diese Verbindung hat nur einen API-Schlüssel, und Hermes kann darüber keine Sitzung komprimieren.",
+    "description": "Runtime interface message context.card.compact_key_only"
+  },
+  "runtime_context_card_compact_needs_sign_in": {
+    "message": "Melde dich bei Hermes an, um zu komprimieren. Ein API-Schlüssel allein kann keine Sitzung komprimieren.",
+    "description": "Runtime interface message context.card.compact_needs_sign_in"
+  },
   "runtime_context_card_estimate": {
     "message": "Schätzung",
     "description": "Runtime interface message context.card.estimate"

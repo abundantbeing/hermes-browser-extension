@@ -2360,6 +2360,8 @@ export default Object.freeze({
   "context.card.estimate_without": "Dit is een schatting: Hermes meldt het echte getal niet via deze verbinding. De eigen instructies en tools zijn niet meegeteld, dus het echte getal is hoger.",
   "context.card.api_key_sign_in": "Dit getal is een schatting, omdat deze verbinding alleen een API-sleutel heeft. Meld je aan bij Hermes om het echte getal te zien en te kunnen comprimeren.",
   "context.card.api_key": "Dit getal is een schatting, omdat deze verbinding alleen een API-sleutel heeft.",
+  "context.card.compact_needs_sign_in": "Meld je aan bij Hermes om te comprimeren. Met alleen een API-sleutel kan een sessie niet worden gecomprimeerd.",
+  "context.card.compact_key_only": "Deze verbinding heeft alleen een API-sleutel, en Hermes kan daarover geen sessie comprimeren.",
   "capability.feature.health": "Status",
   "capability.feature.auth": "Authenticatie",
   "capability.feature.models": "Modellen",

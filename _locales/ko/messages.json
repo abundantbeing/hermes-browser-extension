@@ -4091,6 +4091,14 @@
     "message": "이 연결에는 API 키만 있어서 이 수치는 추정치입니다. Hermes에 로그인하면 실제 수치를 보고 압축할 수 있습니다.",
     "description": "Runtime interface message context.card.api_key_sign_in"
   },
+  "runtime_context_card_compact_key_only": {
+    "message": "이 연결에는 API 키만 있어서 Hermes가 이 연결로 세션을 압축할 수 없습니다.",
+    "description": "Runtime interface message context.card.compact_key_only"
+  },
+  "runtime_context_card_compact_needs_sign_in": {
+    "message": "압축하려면 Hermes에 로그인하세요. API 키만으로는 세션을 압축할 수 없습니다.",
+    "description": "Runtime interface message context.card.compact_needs_sign_in"
+  },
   "runtime_context_card_estimate": {
     "message": "추정치",
     "description": "Runtime interface message context.card.estimate"

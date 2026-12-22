@@ -2364,6 +2364,8 @@ export default Object.freeze({
   "context.card.estimate_without": "Це оцінка: через таке з'єднання Hermes не повідомляє точне число. Його власні інструкції та інструменти не враховано, тож справжнє число більше.",
   "context.card.api_key_sign_in": "Це число приблизне, бо це з'єднання має лише ключ API. Увійдіть у Hermes, щоб бачити точне число й стискати контекст.",
   "context.card.api_key": "Це число приблизне, бо це з'єднання має лише ключ API.",
+  "context.card.compact_needs_sign_in": "Щоб стиснути, увійдіть у Hermes. Лише з ключем API сесію стиснути не можна.",
+  "context.card.compact_key_only": "Це з'єднання має лише ключ API, і Hermes не може стиснути через нього сесію.",
   "capability.feature.health": "Стан",
   "capability.feature.auth": "Автентифікація",
   "capability.feature.models": "Моделі",

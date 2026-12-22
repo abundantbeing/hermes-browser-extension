@@ -4091,6 +4091,14 @@
     "message": "Ta liczba jest szacunkiem, bo to połączenie ma tylko klucz API. Zaloguj się do Hermes, aby zobaczyć prawdziwą liczbę i móc kompaktować.",
     "description": "Runtime interface message context.card.api_key_sign_in"
   },
+  "runtime_context_card_compact_key_only": {
+    "message": "To połączenie ma tylko klucz API, a Hermes nie może przez nie skompaktować sesji.",
+    "description": "Runtime interface message context.card.compact_key_only"
+  },
+  "runtime_context_card_compact_needs_sign_in": {
+    "message": "Aby skompaktować, zaloguj się do Hermes. Sam klucz API nie może skompaktować sesji.",
+    "description": "Runtime interface message context.card.compact_needs_sign_in"
+  },
   "runtime_context_card_estimate": {
     "message": "Szacunek",
     "description": "Runtime interface message context.card.estimate"

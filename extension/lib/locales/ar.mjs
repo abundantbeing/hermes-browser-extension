@@ -2368,6 +2368,8 @@ export default Object.freeze({
   "context.card.estimate_without": "هذا تقدير: لا يبلّغ Hermes عن الرقم الحقيقي عبر هذا الاتصال. تعليماته وأدواته الخاصة غير محسوبة، لذا فالرقم الحقيقي أعلى.",
   "context.card.api_key_sign_in": "هذا الرقم تقديري، لأن هذا الاتصال لا يملك سوى مفتاح API. سجّل الدخول إلى Hermes لتحصل على الرقم الحقيقي وتتمكن من الضغط.",
   "context.card.api_key": "هذا الرقم تقديري، لأن هذا الاتصال لا يملك سوى مفتاح API.",
+  "context.card.compact_needs_sign_in": "للضغط، سجّل الدخول إلى Hermes. مفتاح API وحده لا يمكنه ضغط جلسة.",
+  "context.card.compact_key_only": "هذا الاتصال لا يملك سوى مفتاح API، ولا يستطيع Hermes ضغط جلسة عبره.",
   "capability.feature.health": "الحالة",
   "capability.feature.auth": "المصادقة",
   "capability.feature.models": "النماذج",

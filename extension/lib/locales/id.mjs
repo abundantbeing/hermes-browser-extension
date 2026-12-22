@@ -2360,6 +2360,8 @@ export default Object.freeze({
   "context.card.estimate_without": "Ini perkiraan: Hermes tidak melaporkan angka sebenarnya lewat koneksi ini. Instruksi dan alatnya sendiri tidak dihitung, jadi angka sebenarnya lebih tinggi.",
   "context.card.api_key_sign_in": "Angka ini perkiraan, karena koneksi ini hanya punya kunci API. Masuk ke Hermes untuk melihat angka sebenarnya dan bisa memadatkan.",
   "context.card.api_key": "Angka ini perkiraan, karena koneksi ini hanya punya kunci API.",
+  "context.card.compact_needs_sign_in": "Untuk memadatkan, masuk ke Hermes. Kunci API saja tidak bisa memadatkan sesi.",
+  "context.card.compact_key_only": "Koneksi ini hanya punya kunci API, dan Hermes tidak bisa memadatkan sesi lewat koneksi ini.",
   "capability.feature.health": "Kesehatan",
   "capability.feature.auth": "Autentikasi",
   "capability.feature.models": "Model",

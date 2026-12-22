@@ -2360,6 +2360,8 @@ export default Object.freeze({
   "context.card.estimate_without": "Isto é uma estimativa: o Hermes não informa o número real nesta conexão. As próprias instruções e ferramentas dele não são contadas, então o número real é maior.",
   "context.card.api_key_sign_in": "Este número é uma estimativa, porque esta conexão só tem uma chave de API. Entre no Hermes para ver o número real e poder compactar.",
   "context.card.api_key": "Este número é uma estimativa, porque esta conexão só tem uma chave de API.",
+  "context.card.compact_needs_sign_in": "Para compactar, entre no Hermes. Só uma chave de API não consegue compactar uma sessão.",
+  "context.card.compact_key_only": "Esta conexão só tem uma chave de API, e o Hermes não consegue compactar uma sessão por ela.",
   "capability.feature.health": "Saúde",
   "capability.feature.auth": "Autenticação",
   "capability.feature.models": "Modelos",

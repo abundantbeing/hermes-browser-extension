@@ -268,6 +268,9 @@ export function buildContextUsageView({
     note('api-key', 'info', channel === 'sign-in'
       ? 'This number is an estimate, because this connection only has an API key. Sign in to Hermes to get the real number and to compact.'
       : 'This number is an estimate, because this connection only has an API key.');
+    insights[insights.length - 1].reason = say(channel === 'sign-in'
+      ? "To compact, sign in to Hermes. An API key alone can't compact a session."
+      : "This connection only has an API key, and Hermes can't compact a session over it.");
   } else if (guessed) {
     note('estimate', 'info', fixedTokens
       ? 'This is an estimate: Hermes does not report the real number over this connection. About {tokens} of it is for its own instructions and tools.'

@@ -2360,6 +2360,8 @@ export default Object.freeze({
   "context.card.estimate_without": "Đây là ước tính: Hermes không báo con số thật qua kết nối này. Chỉ dẫn và công cụ của chính nó chưa được tính, nên con số thật cao hơn.",
   "context.card.api_key_sign_in": "Con số này là ước tính, vì kết nối này chỉ có khóa API. Đăng nhập Hermes để xem con số thật và có thể nén.",
   "context.card.api_key": "Con số này là ước tính, vì kết nối này chỉ có khóa API.",
+  "context.card.compact_needs_sign_in": "Để nén, hãy đăng nhập Hermes. Chỉ có khóa API thì không nén được phiên.",
+  "context.card.compact_key_only": "Kết nối này chỉ có khóa API, và Hermes không thể nén phiên qua kết nối này.",
   "capability.feature.health": "Tình trạng",
   "capability.feature.auth": "Xác thực",
   "capability.feature.models": "Mô hình",

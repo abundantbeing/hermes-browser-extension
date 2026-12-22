@@ -147,6 +147,29 @@ export function compactControlState({
   return { label, disabled: false, status: t('compact.status.ready'), title: t('compact.status.ready'), allowed: true };
 }
 
+export function applyCompactControl(button, view, { reason = null, statusId = '' } = {}) {
+  const blocked = Boolean(view.disabled);
+  button.hidden = false;
+  button.disabled = false;
+  button.textContent = view.label;
+  if (blocked) {
+    button.setAttribute('aria-disabled', 'true');
+    button.dataset.reasonTip = view.title;
+    button.removeAttribute('title');
+    if (reason) {
+      reason.textContent = view.title;
+      button.setAttribute('aria-describedby', reason.id);
+    }
+    return;
+  }
+  button.removeAttribute('aria-disabled');
+  delete button.dataset.reasonTip;
+  button.title = view.title;
+  if (reason) reason.textContent = '';
+  if (statusId) button.setAttribute('aria-describedby', statusId);
+  else button.removeAttribute('aria-describedby');
+}
+
 /**
  * What a finished compaction says. `level` is `ok` only for a compaction that was
  * read back; a no-op is `info`; everything else is a warning and says whether

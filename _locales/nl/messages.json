@@ -4091,6 +4091,14 @@
     "message": "Dit getal is een schatting, omdat deze verbinding alleen een API-sleutel heeft. Meld je aan bij Hermes om het echte getal te zien en te kunnen comprimeren.",
     "description": "Runtime interface message context.card.api_key_sign_in"
   },
+  "runtime_context_card_compact_key_only": {
+    "message": "Deze verbinding heeft alleen een API-sleutel, en Hermes kan daarover geen sessie comprimeren.",
+    "description": "Runtime interface message context.card.compact_key_only"
+  },
+  "runtime_context_card_compact_needs_sign_in": {
+    "message": "Meld je aan bij Hermes om te comprimeren. Met alleen een API-sleutel kan een sessie niet worden gecomprimeerd.",
+    "description": "Runtime interface message context.card.compact_needs_sign_in"
+  },
   "runtime_context_card_estimate": {
     "message": "Schatting",
     "description": "Runtime interface message context.card.estimate"

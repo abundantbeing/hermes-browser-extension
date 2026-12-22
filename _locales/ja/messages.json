@@ -4091,6 +4091,14 @@
     "message": "この接続には API キーしかないため、この数値は推定です。Hermes にサインインすると実際の数値が表示され、圧縮もできます。",
     "description": "Runtime interface message context.card.api_key_sign_in"
   },
+  "runtime_context_card_compact_key_only": {
+    "message": "この接続には API キーしかないため、Hermes はこの接続でセッションを圧縮できません。",
+    "description": "Runtime interface message context.card.compact_key_only"
+  },
+  "runtime_context_card_compact_needs_sign_in": {
+    "message": "圧縮するには Hermes にサインインしてください。API キーだけではセッションを圧縮できません。",
+    "description": "Runtime interface message context.card.compact_needs_sign_in"
+  },
   "runtime_context_card_estimate": {
     "message": "推定値",
     "description": "Runtime interface message context.card.estimate"

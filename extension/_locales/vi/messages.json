@@ -4091,6 +4091,14 @@
     "message": "Con số này là ước tính, vì kết nối này chỉ có khóa API. Đăng nhập Hermes để xem con số thật và có thể nén.",
     "description": "Runtime interface message context.card.api_key_sign_in"
   },
+  "runtime_context_card_compact_key_only": {
+    "message": "Kết nối này chỉ có khóa API, và Hermes không thể nén phiên qua kết nối này.",
+    "description": "Runtime interface message context.card.compact_key_only"
+  },
+  "runtime_context_card_compact_needs_sign_in": {
+    "message": "Để nén, hãy đăng nhập Hermes. Chỉ có khóa API thì không nén được phiên.",
+    "description": "Runtime interface message context.card.compact_needs_sign_in"
+  },
   "runtime_context_card_estimate": {
     "message": "Ước tính",
     "description": "Runtime interface message context.card.estimate"

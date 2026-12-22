@@ -4091,6 +4091,14 @@
     "message": "Это число приблизительное, потому что у этого подключения есть только ключ API. Войдите в Hermes, чтобы видеть точное число и сжимать контекст.",
     "description": "Runtime interface message context.card.api_key_sign_in"
   },
+  "runtime_context_card_compact_key_only": {
+    "message": "У этого подключения есть только ключ API, и Hermes не может сжать через него сессию.",
+    "description": "Runtime interface message context.card.compact_key_only"
+  },
+  "runtime_context_card_compact_needs_sign_in": {
+    "message": "Чтобы сжать, войдите в Hermes. С одним ключом API сессию сжать нельзя.",
+    "description": "Runtime interface message context.card.compact_needs_sign_in"
+  },
   "runtime_context_card_estimate": {
     "message": "Оценка",
     "description": "Runtime interface message context.card.estimate"
