@@ -104,11 +104,11 @@ export function nextScrollTarget(covered = 0, { height = 0, viewportHeight = 0 }
   return Math.max(0, Math.min(covered, height - vh));
 }
 
-export function stitchSlice(covered = 0, actualScrollY = 0, { height = 0, viewportHeight = 0, headerOffset = 0 } = {}) {
+export function stitchSlice(covered = 0, actualScrollY = 0, { height = 0, viewportHeight = 0 } = {}) {
   const vh = Math.max(1, Number(viewportHeight) || 0);
   const top = Math.max(0, Number(actualScrollY) || 0);
-  const skip = covered > 0 ? Math.max(0, Number(headerOffset) || 0) : 0;
-  const start = Math.max(covered, top + skip);
+  if (top > covered) return null;
+  const start = covered;
   const end = Math.min(height, top + vh);
   if (end <= start) return null;
   return { srcY: start - top, destY: start, height: end - start };
@@ -290,9 +290,15 @@ async function snapFull(deps, tab, options) {
       for (let step = 0; step < maxSteps; step += 1) {
         const target = nextScrollTarget(covered, { height, viewportHeight });
         if (target === null) break;
-        const scrolled = await Promise.resolve(deps.sendToTab({ type: PAGE_SNAP_MESSAGES.SCROLL, y: target, hideFixed: covered > 0 })).catch(() => null);
+        const scrollTo = () => Promise.resolve(deps.sendToTab({ type: PAGE_SNAP_MESSAGES.SCROLL, y: target, hideFixed: covered > 0 })).catch(() => null);
+        let scrolled = await scrollTo();
         if (!scrolled?.ok) throw new PageSnapError('no-page-script');
-        const image = await captureFrame(deps, tab, state);
+        let image = await captureFrame(deps, tab, state);
+        if ((Number(scrolled.scrollY) || 0) > target) {
+          scrolled = await scrollTo();
+          if (!scrolled?.ok) throw new PageSnapError('no-page-script');
+          image = await captureFrame(deps, tab, state);
+        }
         const slice = stitchSlice(covered, Number(scrolled.scrollY) || 0, { height, viewportHeight });
         if (!slice) break;
         if (!stripScale) {
