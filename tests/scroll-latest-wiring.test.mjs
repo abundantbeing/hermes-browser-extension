@@ -29,7 +29,7 @@ test('the pill is a real, initially hidden button with an i18n label inside the 
 test('the button is square in Classic, round in the new look, and keeps the accent border and theme tokens', () => {
   const rule = css.slice(css.indexOf('.jump-to-latest {'), css.indexOf('.jump-to-latest[hidden]'));
   assert.match(rule, /border-radius: 0/);
-  assert.match(newLook, /\.jump-to-latest \{ border-radius: 999px; \}/);
+  assert.match(newLook, /\.jump-to-latest \{[^}]*border-radius: 999px;[^}]*\}/);
   assert.match(rule, /var\(--hermes-accent\)/);
   assert.match(rule, /inset-block-end: calc\(100% \+/);
   assert.doesNotMatch(rule, /#[0-9a-fA-F]{3,8}\b/);
