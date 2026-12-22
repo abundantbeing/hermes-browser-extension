@@ -354,7 +354,7 @@ export function preserveUserImageAttachments(refreshedMessages = [], localMessag
   return preserved;
 }
 
-export function appendUserImageAttachments(container, attachments = [], { onOpen } = {}) {
+export function appendUserImageAttachments(container, attachments = [], { onOpen, openLabel = (name) => `Open attached image ${name}` } = {}) {
   const previews = normalizeUserImageAttachments(attachments);
   const doc = container?.ownerDocument || globalThis.document;
   if (!container || !doc?.createElement || !previews.length) return null;
@@ -364,7 +364,7 @@ export function appendUserImageAttachments(container, attachments = [], { onOpen
     const button = doc.createElement('button');
     button.type = 'button';
     button.className = 'user-message-image-open';
-    button.setAttribute('aria-label', `Open attached image ${preview.name}`);
+    button.setAttribute('aria-label', openLabel(preview.name));
     const image = doc.createElement('img');
     image.src = preview.source;
     image.alt = preview.name;
