@@ -334,7 +334,6 @@ export default Object.freeze({
   "screenshot.needs_web_page": "التقاط منطقة والتقاط الصفحة كاملة يعملان على صفحات الويب. استخدم هنا التقاط علامة التبويب الظاهرة.",
   "screenshot.tab_changed": "تغيّرت علامة التبويب أثناء الالتقاط. حاول مرة أخرى.",
   "screenshot.not_visible": "افتح أولًا علامة التبويب التي يقرأها Hermes ثم التقط مجددًا.",
-  "screenshot.limit": "تحمل الرسالة {count} لقطات شاشة على الأكثر. أزل واحدة أولًا.",
   "screenshot.too_small": "المنطقة صغيرة جدًا. اسحب مربعًا أكبر.",
   "screenshot.too_large": "لقطة الشاشة كبيرة جدًا للإرفاق حتى بعد تصغيرها.",
   "screenshot.firefox_permission": "يحتاج Firefox إلى إذن لقطات الشاشة. اسمح به ثم التقط مجددًا.",

@@ -6287,10 +6287,6 @@
     "message": "Leg de hele pagina vast",
     "description": "Runtime interface message screenshot.full_hint"
   },
-  "runtime_screenshot_limit": {
-    "message": "Een bericht bevat hooguit {count} schermafbeeldingen. Verwijder er eerst een.",
-    "description": "Runtime interface message screenshot.limit"
-  },
   "runtime_screenshot_menu": {
     "message": "Schermafbeelding",
     "description": "Runtime interface message screenshot.menu"

@@ -326,7 +326,6 @@ export default Object.freeze({
   "screenshot.needs_web_page": "Tangkap area dan Tangkap seluruh halaman berfungsi di halaman web. Di sini gunakan Tangkap tab yang terlihat.",
   "screenshot.tab_changed": "Tab berubah saat tangkapan layar diambil. Coba lagi.",
   "screenshot.not_visible": "Buka dulu tab yang dibaca Hermes, lalu tangkap lagi.",
-  "screenshot.limit": "Satu pesan membawa paling banyak {count} tangkapan layar. Hapus satu dulu.",
   "screenshot.too_small": "Areanya terlalu kecil. Seret kotak yang lebih besar.",
   "screenshot.too_large": "Tangkapan layar terlalu besar untuk dilampirkan, bahkan setelah diperkecil.",
   "screenshot.firefox_permission": "Firefox memerlukan izin tangkapan layar. Izinkan, lalu tangkap lagi.",

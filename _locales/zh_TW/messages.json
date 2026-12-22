@@ -6287,10 +6287,6 @@
     "message": "擷取頁面全部內容",
     "description": "Runtime interface message screenshot.full_hint"
   },
-  "runtime_screenshot_limit": {
-    "message": "一則訊息最多附帶 {count} 張截圖。請先移除一張。",
-    "description": "Runtime interface message screenshot.limit"
-  },
   "runtime_screenshot_menu": {
     "message": "螢幕截圖",
     "description": "Runtime interface message screenshot.menu"

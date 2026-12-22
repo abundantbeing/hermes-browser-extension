@@ -326,7 +326,6 @@ export default Object.freeze({
   "screenshot.needs_web_page": "擷取區域和擷取整個頁面適用於網頁。這裡請使用擷取可見分頁。",
   "screenshot.tab_changed": "擷取時分頁有所變更。請再試一次。",
   "screenshot.not_visible": "請先開啟 Hermes 讀取的分頁，然後再擷取。",
-  "screenshot.limit": "一則訊息最多附帶 {count} 張截圖。請先移除一張。",
   "screenshot.too_small": "區域太小。請拖出更大的框。",
   "screenshot.too_large": "截圖即使縮小後仍太大，無法附加。",
   "screenshot.firefox_permission": "Firefox 需要截圖權限。請允許後再擷取。",

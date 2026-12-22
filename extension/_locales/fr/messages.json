@@ -6287,10 +6287,6 @@
     "message": "Capture toute la page",
     "description": "Runtime interface message screenshot.full_hint"
   },
-  "runtime_screenshot_limit": {
-    "message": "Un message contient au plus {count} captures. Retirez-en une d'abord.",
-    "description": "Runtime interface message screenshot.limit"
-  },
   "runtime_screenshot_menu": {
     "message": "Capture d'écran",
     "description": "Runtime interface message screenshot.menu"

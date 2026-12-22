@@ -401,12 +401,10 @@ import { classifyMediaKind, resolveMediaFetchPlan } from './lib/media-persistenc
 import { artifactActionPlan, artifactFailureNotice, artifactPreviewMode } from './lib/artifact-actions.mjs';
 import { revealArtifactOnComputer } from './lib/artifact-folder.mjs';
 import { collectBotPageContext, queryPanelActiveTab } from './lib/bot-browser-capture.mjs';
-import { MAX_TURN_SCREENSHOTS } from './lib/screenshot-limits.mjs';
 import {
   PAGE_SNAP_MESSAGES,
   PageSnapError,
   SNAP_AREAS,
-  freeScreenshotSlots,
   runPageSnap,
   snapAttachment,
   snapReasonMessageKey,
@@ -6054,11 +6052,6 @@ function warnSnap(reason, values = {}) {
 async function snapToComposer(area = SNAP_AREAS.VISIBLE) {
   const gate = effectiveContextGate(contextScope);
   const chatOnly = gate.scope.mode === CONTEXT_SCOPE_MODES.CHAT_ONLY;
-  const free = freeScreenshotSlots(attachments);
-  if (!free.slots) {
-    warnSnap('limit', { count: MAX_TURN_SCREENSHOTS });
-    return false;
-  }
   const tab = await snapTargetTab(gate);
   if (!tab?.id) {
     setStatus('warn', 'No tab', 'Open a normal page tab first.');
@@ -6100,8 +6093,6 @@ async function snapToComposer(area = SNAP_AREAS.VISIBLE) {
       options: {
         strings: pageSnapOverlayStrings(),
         theme: pageCommentThemeFromPanel(),
-        slots: free.slots,
-        maxTotalChars: free.chars,
       },
     });
   } catch (error) {

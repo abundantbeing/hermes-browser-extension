@@ -326,7 +326,6 @@ export default Object.freeze({
   "screenshot.needs_web_page": "Bereich aufnehmen und Ganze Seite aufnehmen funktionieren auf Webseiten. Nutze hier Sichtbaren Tab aufnehmen.",
   "screenshot.tab_changed": "Der Tab hat sich während der Aufnahme geändert. Versuch es noch einmal.",
   "screenshot.not_visible": "Öffne zuerst den Tab, den Hermes liest, und nimm dann erneut auf.",
-  "screenshot.limit": "Eine Nachricht enthält höchstens {count} Screenshots. Entferne zuerst einen.",
   "screenshot.too_small": "Der Bereich ist zu klein. Zieh einen größeren Rahmen.",
   "screenshot.too_large": "Der Screenshot ist auch verkleinert zu groß zum Anhängen.",
   "screenshot.firefox_permission": "Firefox braucht die Screenshot-Berechtigung. Erlaube sie und nimm dann erneut auf.",

@@ -326,7 +326,6 @@ export default Object.freeze({
   "screenshot.needs_web_page": "Tag område og Tag hele siden virker på websider. Brug Tag synlig fane her.",
   "screenshot.tab_changed": "Fanen skiftede, mens skærmbilledet blev taget. Prøv igen.",
   "screenshot.not_visible": "Åbn først den fane, Hermes læser, og tag så igen.",
-  "screenshot.limit": "En besked kan have højst {count} skærmbilleder. Fjern et først.",
   "screenshot.too_small": "Området er for lille. Træk en større ramme.",
   "screenshot.too_large": "Skærmbilledet er for stort til at vedhæfte, selv nedskaleret.",
   "screenshot.firefox_permission": "Firefox skal have tilladelse til skærmbilleder. Tillad det, og tag så igen.",

@@ -937,7 +937,6 @@ export default Object.freeze({
   "screenshot.needs_web_page": "截取区域和截取整个页面适用于网页。此处请使用截取可见标签页。",
   "screenshot.tab_changed": "截图时标签页发生了变化。请重试。",
   "screenshot.not_visible": "请先打开 Hermes 读取的标签页，然后再截图。",
-  "screenshot.limit": "一条消息最多携带 {count} 张截图。请先移除一张。",
   "screenshot.too_small": "区域太小。请拖出更大的框。",
   "screenshot.too_large": "截图即使缩小后仍太大，无法附加。",
   "screenshot.firefox_permission": "Firefox 需要截图权限。请允许后再截图。",

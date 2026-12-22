@@ -1,5 +1,5 @@
 import { isRestrictedUrl } from './browser-context-protocol.mjs';
-import { MAX_INLINE_SCREENSHOT_CHARS, MAX_TURN_SCREENSHOTS, MAX_TURN_SCREENSHOT_CHARS } from './screenshot-limits.mjs';
+import { MAX_INLINE_SCREENSHOT_CHARS } from './screenshot-limits.mjs';
 
 export const SNAP_AREAS = Object.freeze({
   REGION: 'region',
@@ -20,6 +20,8 @@ export const SNAP_MIN_REGION_EDGE = 8;
 export const SNAP_MAX_OUTPUT_WIDTH = 1600;
 export const SNAP_PART_MAX_HEIGHT = 4096;
 export const SNAP_CAPTURE_INTERVAL_MS = 550;
+export const SNAP_FULL_MAX_PARTS = 4;
+export const SNAP_FULL_MAX_CHARS = 4_500_000;
 
 const STORE_HOSTS = Object.freeze([
   'chromewebstore.google.com',
@@ -62,22 +64,11 @@ export function snapReasonMessageKey(reason = '') {
   if (reason === 'restricted' || reason === 'store' || reason === 'restricted-url') return 'screenshot.restricted';
   if (reason === 'pdf' || reason === 'no-page-script') return 'screenshot.needs_web_page';
   if (reason === 'tab-changed') return 'screenshot.tab_changed';
-  if (reason === 'limit') return 'screenshot.limit';
   if (reason === 'firefox-permission') return 'screenshot.firefox_permission';
   if (reason === 'too-small') return 'screenshot.too_small';
   if (reason === 'too-large') return 'screenshot.too_large';
   if (reason === 'not-visible') return 'screenshot.not_visible';
   return 'screenshot.failed_detail';
-}
-
-export function freeScreenshotSlots(attachments = []) {
-  const list = Array.isArray(attachments) ? attachments : [];
-  const shots = list.filter((item) => item?.browserTabScreenshot === true || item?.pageSnap === true);
-  const used = shots.reduce((sum, item) => sum + String(item?.dataUrl || '').length, 0);
-  return {
-    slots: Math.max(0, MAX_TURN_SCREENSHOTS - shots.length),
-    chars: Math.max(0, MAX_TURN_SCREENSHOT_CHARS - used),
-  };
 }
 
 export function cropRectForCapture(rect = {}, { viewportWidth = 0, viewportHeight = 0, imageWidth = 0, imageHeight = 0 } = {}) {
@@ -123,16 +114,16 @@ export function stitchSlice(covered = 0, actualScrollY = 0, { height = 0, viewpo
   return { srcY: start - top, destY: start, height: end - start };
 }
 
-export function fullPageOutputPlan({ cssWidth = 0, cssHeight = 0, pixelRatio = 1, slots = MAX_TURN_SCREENSHOTS, maxWidth = SNAP_MAX_OUTPUT_WIDTH, partMaxHeight = SNAP_PART_MAX_HEIGHT } = {}) {
+export function fullPageOutputPlan({ cssWidth = 0, cssHeight = 0, pixelRatio = 1, maxParts = SNAP_FULL_MAX_PARTS, maxWidth = SNAP_MAX_OUTPUT_WIDTH, partMaxHeight = SNAP_PART_MAX_HEIGHT } = {}) {
   const width = Math.max(1, Number(cssWidth) || 1);
   const height = Math.max(1, Number(cssHeight) || 1);
-  const freeSlots = Math.max(1, Math.min(MAX_TURN_SCREENSHOTS, Number(slots) || 1));
+  const partLimit = Math.max(1, Math.min(SNAP_FULL_MAX_PARTS, Number(maxParts) || 1));
   let scale = Math.min(Math.max(0.1, Number(pixelRatio) || 1), maxWidth / width);
   let parts = Math.ceil((height * scale) / partMaxHeight);
   let scaledDown = scale < (Number(pixelRatio) || 1);
-  if (parts > freeSlots) {
-    scale = (freeSlots * partMaxHeight) / height;
-    parts = freeSlots;
+  if (parts > partLimit) {
+    scale = (partLimit * partMaxHeight) / height;
+    parts = partLimit;
     scaledDown = true;
   }
   const partCss = Math.ceil(height / parts);
@@ -292,9 +283,9 @@ async function snapFull(deps, tab, options) {
   }
   if (!frames.length) throw new PageSnapError('capture-failed');
   const imageScale = frames[0].image.width / viewportWidth;
-  const plan = fullPageOutputPlan({ cssWidth: clientWidth, cssHeight: covered, pixelRatio: imageScale, slots: options.slots });
+  const plan = fullPageOutputPlan({ cssWidth: clientWidth, cssHeight: covered, pixelRatio: imageScale });
   const shots = [];
-  let chars = Number(options.maxTotalChars) || MAX_TURN_SCREENSHOT_CHARS;
+  let chars = SNAP_FULL_MAX_CHARS;
   for (let index = 0; index < plan.parts.length; index += 1) {
     const part = plan.parts[index];
     const remaining = plan.parts.length - index;

@@ -326,7 +326,6 @@ export default Object.freeze({
   "screenshot.needs_web_page": "Capturar região e Capturar página inteira funcionam em páginas da web. Aqui use Capturar aba visível.",
   "screenshot.tab_changed": "A aba mudou durante a captura. Tente de novo.",
   "screenshot.not_visible": "Abra primeiro a aba que o Hermes lê e capture de novo.",
-  "screenshot.limit": "Uma mensagem leva no máximo {count} capturas. Remova uma primeiro.",
   "screenshot.too_small": "A área é pequena demais. Arraste uma caixa maior.",
   "screenshot.too_large": "A captura é grande demais para anexar, mesmo reduzida.",
   "screenshot.firefox_permission": "O Firefox precisa da permissão de captura. Permita e capture de novo.",

@@ -326,7 +326,6 @@ export default Object.freeze({
   "screenshot.needs_web_page": "Capturar región y Capturar página completa funcionan en páginas web. Aquí usa Capturar pestaña visible.",
   "screenshot.tab_changed": "La pestaña cambió durante la captura. Inténtalo de nuevo.",
   "screenshot.not_visible": "Abre primero la pestaña que lee Hermes y vuelve a capturar.",
-  "screenshot.limit": "Un mensaje lleva como máximo {count} capturas. Quita una primero.",
   "screenshot.too_small": "El área es demasiado pequeña. Arrastra un recuadro más grande.",
   "screenshot.too_large": "La captura es demasiado grande para adjuntarla, incluso reducida.",
   "screenshot.firefox_permission": "Firefox necesita el permiso de capturas. Permítelo y vuelve a capturar.",

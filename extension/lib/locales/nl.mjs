@@ -326,7 +326,6 @@ export default Object.freeze({
   "screenshot.needs_web_page": "Gebied vastleggen en Hele pagina vastleggen werken op webpagina's. Gebruik hier Zichtbaar tabblad vastleggen.",
   "screenshot.tab_changed": "Het tabblad veranderde tijdens het vastleggen. Probeer het opnieuw.",
   "screenshot.not_visible": "Open eerst het tabblad dat Hermes leest en leg dan opnieuw vast.",
-  "screenshot.limit": "Een bericht bevat hooguit {count} schermafbeeldingen. Verwijder er eerst een.",
   "screenshot.too_small": "Het gebied is te klein. Sleep een groter kader.",
   "screenshot.too_large": "De schermafbeelding is zelfs verkleind te groot om toe te voegen.",
   "screenshot.firefox_permission": "Firefox heeft de schermafbeeldingsmachtiging nodig. Sta die toe en leg dan opnieuw vast.",

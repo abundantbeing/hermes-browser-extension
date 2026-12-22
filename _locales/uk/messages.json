@@ -6287,10 +6287,6 @@
     "message": "Знімає сторінку повністю",
     "description": "Runtime interface message screenshot.full_hint"
   },
-  "runtime_screenshot_limit": {
-    "message": "У повідомленні щонайбільше {count} знімків. Спершу видаліть один.",
-    "description": "Runtime interface message screenshot.limit"
-  },
   "runtime_screenshot_menu": {
     "message": "Знімок екрана",
     "description": "Runtime interface message screenshot.menu"

@@ -326,7 +326,6 @@ export default Object.freeze({
   "screenshot.needs_web_page": "Cattura area e Cattura pagina intera funzionano sulle pagine web. Qui usa Cattura scheda visibile.",
   "screenshot.tab_changed": "La scheda è cambiata durante la cattura. Riprova.",
   "screenshot.not_visible": "Apri prima la scheda che Hermes legge, poi cattura di nuovo.",
-  "screenshot.limit": "Un messaggio contiene al massimo {count} screenshot. Rimuovine prima uno.",
   "screenshot.too_small": "L'area è troppo piccola. Trascina un riquadro più grande.",
   "screenshot.too_large": "Lo screenshot è troppo grande da allegare, anche ridotto.",
   "screenshot.firefox_permission": "Firefox ha bisogno del permesso per gli screenshot. Consentilo, poi cattura di nuovo.",

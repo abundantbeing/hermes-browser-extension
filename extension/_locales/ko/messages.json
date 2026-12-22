@@ -6287,10 +6287,6 @@
     "message": "페이지 전체를 캡처",
     "description": "Runtime interface message screenshot.full_hint"
   },
-  "runtime_screenshot_limit": {
-    "message": "메시지 하나에는 스크린샷을 최대 {count}개까지 첨부합니다. 먼저 하나를 지우세요.",
-    "description": "Runtime interface message screenshot.limit"
-  },
   "runtime_screenshot_menu": {
     "message": "스크린샷",
     "description": "Runtime interface message screenshot.menu"

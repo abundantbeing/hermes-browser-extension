@@ -326,7 +326,6 @@ export default Object.freeze({
   "screenshot.needs_web_page": "Bölge yakala ve Tüm sayfayı yakala web sayfalarında çalışır. Burada Görünen sekmeyi yakala'yı kullanın.",
   "screenshot.tab_changed": "Ekran görüntüsü alınırken sekme değişti. Tekrar deneyin.",
   "screenshot.not_visible": "Önce Hermes'in okuduğu sekmeyi açın, sonra tekrar yakalayın.",
-  "screenshot.limit": "Bir mesaj en fazla {count} ekran görüntüsü taşır. Önce birini kaldırın.",
   "screenshot.too_small": "Alan çok küçük. Daha büyük bir kutu sürükleyin.",
   "screenshot.too_large": "Ekran görüntüsü küçültülse bile eklemek için çok büyük.",
   "screenshot.firefox_permission": "Firefox ekran görüntüsü iznine ihtiyaç duyuyor. İzin verin, sonra tekrar yakalayın.",

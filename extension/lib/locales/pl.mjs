@@ -330,7 +330,6 @@ export default Object.freeze({
   "screenshot.needs_web_page": "Zrzut obszaru i Zrzut całej strony działają na stronach internetowych. Tutaj użyj Zrzut widocznej karty.",
   "screenshot.tab_changed": "Karta zmieniła się podczas zrzutu. Spróbuj ponownie.",
   "screenshot.not_visible": "Najpierw otwórz kartę, którą czyta Hermes, a potem zrób zrzut ponownie.",
-  "screenshot.limit": "Wiadomość może zawierać najwyżej {count} zrzuty. Najpierw usuń jeden.",
   "screenshot.too_small": "Obszar jest za mały. Przeciągnij większą ramkę.",
   "screenshot.too_large": "Zrzut jest za duży, by go dołączyć, nawet po zmniejszeniu.",
   "screenshot.firefox_permission": "Firefox potrzebuje uprawnienia do zrzutów. Zezwól na nie i zrób zrzut ponownie.",

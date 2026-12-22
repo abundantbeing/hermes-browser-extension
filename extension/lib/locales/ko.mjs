@@ -326,7 +326,6 @@ export default Object.freeze({
   "screenshot.needs_web_page": "영역 캡처와 전체 페이지 캡처는 웹 페이지에서 작동합니다. 여기서는 보이는 탭 캡처를 사용하세요.",
   "screenshot.tab_changed": "캡처하는 동안 탭이 바뀌었습니다. 다시 시도하세요.",
   "screenshot.not_visible": "먼저 Hermes가 읽는 탭을 연 다음 다시 캡처하세요.",
-  "screenshot.limit": "메시지 하나에는 스크린샷을 최대 {count}개까지 첨부합니다. 먼저 하나를 지우세요.",
   "screenshot.too_small": "영역이 너무 작습니다. 더 큰 상자를 드래그하세요.",
   "screenshot.too_large": "축소해도 스크린샷이 너무 커서 첨부할 수 없습니다.",
   "screenshot.firefox_permission": "Firefox에 스크린샷 권한이 필요합니다. 허용한 다음 다시 캡처하세요.",

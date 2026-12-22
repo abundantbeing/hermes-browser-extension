@@ -6287,10 +6287,6 @@
     "message": "ページ全体をキャプチャ",
     "description": "Runtime interface message screenshot.full_hint"
   },
-  "runtime_screenshot_limit": {
-    "message": "1 件のメッセージに付けられるスクリーンショットは最大 {count} 枚です。先に 1 枚削除してください。",
-    "description": "Runtime interface message screenshot.limit"
-  },
   "runtime_screenshot_menu": {
     "message": "スクリーンショット",
     "description": "Runtime interface message screenshot.menu"

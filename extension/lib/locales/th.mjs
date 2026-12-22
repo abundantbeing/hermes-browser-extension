@@ -326,7 +326,6 @@ export default Object.freeze({
   "screenshot.needs_web_page": "จับภาพบริเวณและจับภาพทั้งหน้าใช้ได้กับหน้าเว็บ ที่นี่ให้ใช้จับภาพแท็บที่มองเห็น",
   "screenshot.tab_changed": "แท็บเปลี่ยนระหว่างถ่ายภาพหน้าจอ ลองอีกครั้ง",
   "screenshot.not_visible": "เปิดแท็บที่ Hermes อ่านก่อน แล้วจับภาพอีกครั้ง",
-  "screenshot.limit": "หนึ่งข้อความแนบภาพหน้าจอได้สูงสุด {count} ภาพ ลบออกหนึ่งภาพก่อน",
   "screenshot.too_small": "บริเวณเล็กเกินไป ลากกรอบให้ใหญ่ขึ้น",
   "screenshot.too_large": "ภาพหน้าจอใหญ่เกินกว่าจะแนบได้ แม้ย่อขนาดแล้ว",
   "screenshot.firefox_permission": "Firefox ต้องการสิทธิ์ถ่ายภาพหน้าจอ อนุญาตแล้วจับภาพอีกครั้ง",

@@ -6287,10 +6287,6 @@
     "message": "截取页面全部内容",
     "description": "Runtime interface message screenshot.full_hint"
   },
-  "runtime_screenshot_limit": {
-    "message": "一条消息最多携带 {count} 张截图。请先移除一张。",
-    "description": "Runtime interface message screenshot.limit"
-  },
   "runtime_screenshot_menu": {
     "message": "截图",
     "description": "Runtime interface message screenshot.menu"

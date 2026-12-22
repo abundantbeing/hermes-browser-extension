@@ -812,7 +812,6 @@ export default Object.freeze({
   "screenshot.needs_web_page": "Snap region and Snap full page work on web pages. Use Snap visible tab here.",
   "screenshot.tab_changed": "The tab changed while the screenshot was taken. Try again.",
   "screenshot.not_visible": "Open the tab Hermes reads first, then snap again.",
-  "screenshot.limit": "A message carries at most {count} screenshots. Remove one first.",
   "screenshot.too_small": "The area is too small. Drag a larger box.",
   "screenshot.too_large": "The screenshot is too large to attach, even scaled down.",
   "screenshot.firefox_permission": "Firefox needs the screenshot permission. Allow it, then snap again.",

@@ -6287,10 +6287,6 @@
     "message": "จับภาพหน้าทั้งหมด",
     "description": "Runtime interface message screenshot.full_hint"
   },
-  "runtime_screenshot_limit": {
-    "message": "หนึ่งข้อความแนบภาพหน้าจอได้สูงสุด {count} ภาพ ลบออกหนึ่งภาพก่อน",
-    "description": "Runtime interface message screenshot.limit"
-  },
   "runtime_screenshot_menu": {
     "message": "ภาพหน้าจอ",
     "description": "Runtime interface message screenshot.menu"

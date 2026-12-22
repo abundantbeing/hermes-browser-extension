@@ -6287,10 +6287,6 @@
     "message": "Tangkap seluruh halaman ini",
     "description": "Runtime interface message screenshot.full_hint"
   },
-  "runtime_screenshot_limit": {
-    "message": "Satu pesan membawa paling banyak {count} tangkapan layar. Hapus satu dulu.",
-    "description": "Runtime interface message screenshot.limit"
-  },
   "runtime_screenshot_menu": {
     "message": "Tangkapan layar",
     "description": "Runtime interface message screenshot.menu"

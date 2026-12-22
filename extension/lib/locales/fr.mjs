@@ -326,7 +326,6 @@ export default Object.freeze({
   "screenshot.needs_web_page": "Capturer une zone et Capturer la page entière fonctionnent sur les pages web. Ici, utilisez Capturer l'onglet visible.",
   "screenshot.tab_changed": "L'onglet a changé pendant la capture. Réessayez.",
   "screenshot.not_visible": "Ouvrez d'abord l'onglet que lit Hermes, puis capturez à nouveau.",
-  "screenshot.limit": "Un message contient au plus {count} captures. Retirez-en une d'abord.",
   "screenshot.too_small": "La zone est trop petite. Tracez un cadre plus grand.",
   "screenshot.too_large": "La capture est trop lourde pour être jointe, même réduite.",
   "screenshot.firefox_permission": "Firefox a besoin de l'autorisation de capture. Autorisez-la, puis capturez à nouveau.",

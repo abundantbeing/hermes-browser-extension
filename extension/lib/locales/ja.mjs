@@ -326,7 +326,6 @@ export default Object.freeze({
   "screenshot.needs_web_page": "範囲をスナップとページ全体をスナップはウェブページで使えます。ここでは表示中のタブをスナップを使ってください。",
   "screenshot.tab_changed": "撮影中にタブが変わりました。もう一度お試しください。",
   "screenshot.not_visible": "まず Hermes が読むタブを開いてから、もう一度スナップしてください。",
-  "screenshot.limit": "1 件のメッセージに付けられるスクリーンショットは最大 {count} 枚です。先に 1 枚削除してください。",
   "screenshot.too_small": "範囲が小さすぎます。もっと大きな枠をドラッグしてください。",
   "screenshot.too_large": "縮小してもスクリーンショットが大きすぎて添付できません。",
   "screenshot.firefox_permission": "Firefox にはスクリーンショットの権限が必要です。許可してからもう一度スナップしてください。",

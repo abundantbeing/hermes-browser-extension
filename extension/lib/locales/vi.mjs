@@ -326,7 +326,6 @@ export default Object.freeze({
   "screenshot.needs_web_page": "Chụp vùng và Chụp toàn trang hoạt động trên trang web. Ở đây hãy dùng Chụp tab đang hiển thị.",
   "screenshot.tab_changed": "Tab đã thay đổi khi đang chụp. Hãy thử lại.",
   "screenshot.not_visible": "Hãy mở tab mà Hermes đọc trước, rồi chụp lại.",
-  "screenshot.limit": "Một tin nhắn mang tối đa {count} ảnh chụp. Hãy gỡ một ảnh trước.",
   "screenshot.too_small": "Vùng quá nhỏ. Hãy kéo một khung lớn hơn.",
   "screenshot.too_large": "Ảnh chụp quá lớn để đính kèm, kể cả khi đã thu nhỏ.",
   "screenshot.firefox_permission": "Firefox cần quyền chụp màn hình. Hãy cho phép rồi chụp lại.",

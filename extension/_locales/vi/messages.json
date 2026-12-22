@@ -6287,10 +6287,6 @@
     "message": "Chụp toàn bộ trang",
     "description": "Runtime interface message screenshot.full_hint"
   },
-  "runtime_screenshot_limit": {
-    "message": "Một tin nhắn mang tối đa {count} ảnh chụp. Hãy gỡ một ảnh trước.",
-    "description": "Runtime interface message screenshot.limit"
-  },
   "runtime_screenshot_menu": {
     "message": "Ảnh chụp màn hình",
     "description": "Runtime interface message screenshot.menu"
