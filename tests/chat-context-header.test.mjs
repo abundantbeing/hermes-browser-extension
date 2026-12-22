@@ -17,25 +17,13 @@ function container() {
   return dom.window.document.getElementById('header');
 }
 
-test('a group chat shows the room name, up to four member faces and the agent count', () => {
+test('a group chat adds no header under the bar; its agents sit on the top-left button instead', () => {
   const node = container();
-  const calls = [];
-  const context = chatContextFor({ room: { id: 'room-a', displayName: 'Launch crew', members: ['atlas', 'scout', 'quill', 'muse', 'ledger'] } });
-  const button = renderChatContextHeader(node, context, {
-    t,
-    memberName: (name) => name[0].toUpperCase() + name.slice(1),
-    renderFace: (face, name) => { face.dataset.face = name; },
-    onRoom: () => calls.push('room'),
-  });
-  assert.equal(node.hidden, false);
-  assert.equal(node.dataset.kind, 'room');
-  assert.equal(button.querySelector('.chat-context-name').textContent, 'Launch crew');
-  assert.equal(button.querySelector('.chat-context-meta').textContent, '5 agents');
-  assert.deepEqual([...button.querySelectorAll('.chat-context-face')].map((face) => face.dataset.face), ['atlas', 'scout', 'quill', 'muse']);
-  assert.equal(button.querySelector('.chat-context-more').textContent, '+1');
-  assert.equal(button.getAttribute('aria-label'), 'Agents in Launch crew');
-  button.click();
-  assert.deepEqual(calls, ['room']);
+  const context = chatContextFor({ room: { id: 'room-a', displayName: 'Launch crew', members: ['atlas', 'scout'] } });
+  assert.equal(context, null);
+  renderChatContextHeader(node, context, { t });
+  assert.equal(node.hidden, true);
+  assert.equal(node.childElementCount, 0);
 });
 
 test('a project chat shows the project, and only while that session is open', () => {
@@ -55,9 +43,9 @@ test('a project chat shows the project, and only while that session is open', ()
   assert.equal(node.childElementCount, 0);
 });
 
-test('a room wins over a remembered project', () => {
-  const context = chatContextFor({ room: { id: 'r', displayName: 'Room', members: ['atlas', 'scout'] }, projectChat: { sessionId: 's-1', name: 'Website' }, sessionId: 's-1' });
-  assert.equal(context.kind, 'room');
+test('a remembered project stays hidden while a group chat is open', () => {
+  const context = chatContextFor({ room: { id: 'r', displayName: 'Room', members: ['atlas', 'scout'] }, projectChat: { sessionId: 's-1', name: 'Website' }, sessionId: '' });
+  assert.equal(context, null);
 });
 
 test('the side panel remembers the project when a chat opens from Projects or starts in a project folder', () => {
