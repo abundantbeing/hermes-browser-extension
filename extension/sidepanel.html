@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="lib/panel-layout.css" />
     <link rel="stylesheet" href="lib/new-look.css" />
     <link rel="stylesheet" href="lib/new-look-bot-mode.css" />
+    <link rel="stylesheet" href="lib/group-dialog.css" />
     <link rel="stylesheet" href="lib/backdrop.css" />
     <link rel="stylesheet" href="lib/new-look-startup.css" />
     <link rel="stylesheet" href="lib/new-look-onboarding.css" />
@@ -278,43 +279,7 @@
         </footer>
       </section>
 
-      <section id="newGroupModal" class="new-group-modal" role="dialog" aria-modal="true" aria-label="New group chat" data-i18n-aria-label="bot_mode.group_sheet_label" hidden>
-        <header class="new-group-head">
-          <div class="new-group-title-row">
-            <h2 data-i18n="bot_mode.group_sheet_label">New group chat</h2>
-            <button id="newGroupCloseButton" class="group-settings-close pixel-icon-button" type="button" aria-label="Close" data-i18n-aria-label="ui.close" data-tip="Close" data-i18n-tip="ui.close">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="close"><path d="M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z"/></svg>
-            </button>
-          </div>
-          <p data-i18n="bot_mode.group_sheet_meta">Creates a bot group chat on this device</p>
-        </header>
-        <div class="new-group-body">
-          <input id="newGroupSearch" type="search" placeholder="Search agents" data-i18n-placeholder="bot_mode.search" autocomplete="off" />
-          <div id="newGroupBotList" class="new-group-bot-list" role="listbox"></div>
-          <div class="group-picture-section" data-i18n-runtime>
-            <div class="group-picture-preview-wrap">
-              <span id="newGroupIcon" class="group-picture-preview" aria-hidden="true"></span>
-            </div>
-            <div class="group-picture-controls">
-              <span class="group-picture-label">Room picture</span>
-              <div class="group-picture-btn-row">
-                <button id="newGroupIconUpload" class="new-group-secondary pixel-icon-button" type="button" aria-label="Upload picture" data-tip="Upload picture" data-i18n-aria-label="bot_mode.picture_upload" data-i18n-tip="bot_mode.picture_upload"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="upload"><path d="M19 21H5v-2h14v2ZM5 19H3v-4h2v4Zm16 0h-2v-4h2v4ZM13 5h2v2h2v2h-4v8h-2V9H7V7h2V5h2V3h2v2Z"/></svg></button>
-                <button id="newGroupIconGenerate" class="new-group-secondary pixel-icon-button" type="button" aria-label="Generate picture" data-tip="Generate picture" data-i18n-aria-label="bot_mode.picture_generate" data-i18n-tip="bot_mode.picture_generate"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="magic-edit"><path d="M16 2h4v2h-4zm2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2H8zm-2 2h2v2H6zm-2 2h2v2H4zm-2-2h2v4H2zm2-2h2v2H4zm2-2h2v2H6zm2-2h2v2H8zm2-2h2v2h-2zm2-2h2v2h-2zm2-2h2v2h-2zm0 2h2v2h-2zm2-2h2v2h-2zm0 8h2v2h-2zm0 8h2v2h-2zm-4-4h2v2h-2zm8 0h2v2h-2zm-6-2h2v2h-2zm4 0h2v2h-2zm0 4h2v2h-2zm-4 0h2v2h-2zM4 2h2v2H4zM2 4h2v2H2zm2 2h2v2H4zm2-2h2v2H6zm14 6h2v2h-2zM8 20h2v2H8z"/></svg></button>
-                <button id="newGroupIconRemove" class="new-group-secondary pixel-icon-button" type="button" hidden aria-label="Remove picture" data-tip="Remove picture" data-i18n-aria-label="bot_mode.picture_remove" data-i18n-tip="bot_mode.picture_remove"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="trash"><path d="M18 22H6V20H18V22ZM9 6H15V4H17V6H22V8H20V20H18V8H6V20H4V8H2V6H7V4H9V6ZM15 4H9V2H15V4Z"/></svg></button>
-              </div>
-              <input id="newGroupFileInput" type="file" accept="image/*" class="sr-only" aria-label="Upload room picture" />
-            </div>
-          </div>
-          <label class="new-group-field" data-i18n-runtime>
-            <span class="new-group-field-label">Group name</span>
-            <input id="newGroupNameInput" type="text" maxlength="64" placeholder="Browser launch room" data-i18n-placeholder="bot_mode.group_name_placeholder" autocomplete="off" spellcheck="false" />
-          </label>
-        </div>
-        <footer class="new-group-foot">
-          <button id="newGroupCancelButton" type="button" class="new-group-secondary" data-i18n="ui.cancel">Cancel</button>
-          <button id="newGroupCreateButton" type="button" class="new-group-primary" disabled>Create Group</button>
-        </footer>
-      </section>
+      <section id="newGroupModal" class="group-dialog" hidden></section>
 
       <section id="groupSettingsModal" class="group-settings-modal" role="dialog" aria-modal="true" aria-label="Group settings" data-i18n-runtime hidden>
         <div class="group-settings-card">
