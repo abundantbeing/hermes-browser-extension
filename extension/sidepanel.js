@@ -14967,6 +14967,10 @@ function roomMemberRow(roomId, member) {
   change.className = 'room-member-change';
   change.textContent = translateUiText('Change');
   change.setAttribute('aria-label', `${change.textContent} · ${name.textContent}`);
+  if (activeGroupRuntime?.hosted === true) {
+    change.disabled = true;
+    change.setAttribute('aria-describedby', 'roomMemberHostedNote');
+  }
   change.addEventListener('click', (event) => {
     event.stopPropagation();
     openRoomMemberModelMenu(roomId, member);
@@ -15081,6 +15085,14 @@ function renderRoomPopover() {
   roomPopoverMemberReads = generation;
   const rows = members.map((member) => roomMemberRow(roomId, member));
   for (const entry of rows) list.append(entry.row);
+  document.getElementById('roomMemberHostedNote')?.remove();
+  if (activeGroupRuntime?.hosted === true) {
+    const note = document.createElement('p');
+    note.id = 'roomMemberHostedNote';
+    note.className = 'room-member-popover-note';
+    note.textContent = t('ui.room.agent.model.hosted');
+    list.after(note);
+  }
   // Independent per-member status reads: never block the popover from opening.
   const reads = Promise.all(rows.map(async (entry, index) => {
     const member = members[index];
