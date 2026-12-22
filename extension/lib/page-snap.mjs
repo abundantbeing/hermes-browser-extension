@@ -345,10 +345,17 @@ async function snapFull(deps, tab, options) {
       if (!encoded) throw new PageSnapError('too-large');
       chars -= encoded.dataUrl.length;
       shots.push({ dataUrl: encoded.dataUrl, type: encoded.type });
+      const partEnd = part.cssTop + part.cssHeight;
+      for (const strip of strips) {
+        if (!strip.released && strip.slice.destY + strip.slice.height <= partEnd) {
+          releaseSurface(strip.surface);
+          strip.released = true;
+        }
+      }
     }
     return { shots, truncated: truncated || covered < height, scaledDown: plan.scaledDown || stripScale < imageScale, cssHeight: covered };
   } finally {
-    strips.forEach((strip) => releaseSurface(strip.surface));
+    strips.forEach((strip) => { if (!strip.released) releaseSurface(strip.surface); });
   }
 }
 
