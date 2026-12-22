@@ -1,3 +1,5 @@
+import { arrowStep } from './arrow-step.mjs';
+
 export function mountSelectCards({ select, container, cardClass = 'select-card', preview = () => null, label = (option) => option.textContent } = {}) {
   if (!select || !container) return null;
   const doc = select.ownerDocument;
@@ -54,13 +56,13 @@ export function mountSelectCards({ select, container, cardClass = 'select-card',
     if (button && container.contains(button)) choose(button.dataset.selectCard);
   });
   container.addEventListener('keydown', (event) => {
-    const keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-    if (!(event.key in keys)) return;
+    const step = arrowStep(event.key, doc);
+    if (!step) return;
     const buttons = [...container.querySelectorAll('[data-select-card]')];
     const index = buttons.indexOf(doc.activeElement);
     if (index < 0) return;
     event.preventDefault();
-    const next = buttons[(index + keys[event.key] + buttons.length) % buttons.length];
+    const next = buttons[(index + step + buttons.length) % buttons.length];
     next.focus();
     choose(next.dataset.selectCard);
   });

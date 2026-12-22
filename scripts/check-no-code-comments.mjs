@@ -22,6 +22,7 @@ export const COMMENT_FREE_FILES = Object.freeze([
   'extension/lib/agent-profile-sections.css',
   'extension/lib/agent-profile-sections.mjs',
   'extension/lib/agent-profile-source.mjs',
+  'extension/lib/arrow-step.mjs',
   'extension/lib/attach-page-controls.mjs',
   'extension/lib/attachment-limits.mjs',
   'extension/lib/attachment-thumbnail.mjs',

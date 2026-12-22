@@ -13,6 +13,7 @@ import {
 import { applyActivityDisplayToRoot, createActivityIcon, refreshActivityIcons } from './activity-icon.mjs';
 import { CLASSIC_THINKING_FACES } from './thinking-faces.mjs';
 import { THINKING_PHRASE_KEYS } from './thinking-phrases.mjs';
+import { arrowStep } from './arrow-step.mjs';
 
 const FACE_STEP_MS = 1200;
 
@@ -57,12 +58,12 @@ function radioKeys(container, selector, choose, read) {
     if (button) void choose(read(button));
   });
   container.addEventListener('keydown', (event) => {
-    if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(event.key)) return;
+    const step = arrowStep(event.key, container.ownerDocument);
+    if (!step) return;
     const buttons = [...container.querySelectorAll(selector)];
     const index = buttons.indexOf(container.ownerDocument.activeElement);
     if (index < 0) return;
     event.preventDefault();
-    const step = ['ArrowRight', 'ArrowDown'].includes(event.key) ? 1 : -1;
     const next = buttons[(index + step + buttons.length) % buttons.length];
     next.focus();
     void choose(read(next));
