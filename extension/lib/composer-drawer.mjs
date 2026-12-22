@@ -5,6 +5,8 @@ const PANEL_ATTR = 'data-drawer-panel';
 const ACTIVE_ATTR = 'data-drawer-active';
 const DEFAULT_TOP_GAP = 64;
 const MOTION_FALLBACK_MS = 600;
+const SCROLLS_ATTR = 'data-drawer-scrolls';
+const ROW_SELECTOR = 'button, hr, p, li, label, input, select, textarea, [role="switch"], [role="option"], [data-drawer-row]';
 
 export function drawerOffsets(hostRect, parentRect, parentBox) {
   const left = hostRect.left - (parentRect.left + parentBox.clientLeft);
@@ -15,6 +17,14 @@ export function drawerOffsets(hostRect, parentRect, parentBox) {
 
 export function drawerSpace(hostTop, viewTop = 0, topGap = DEFAULT_TOP_GAP) {
   return Math.max(96, Math.floor(hostTop - viewTop - topGap));
+}
+
+export function fittedHeight(rowBottoms, limit) {
+  let best = 0;
+  for (const bottom of rowBottoms) {
+    if (bottom <= limit + 0.5 && bottom > best) best = bottom;
+  }
+  return best;
 }
 
 function prefersReducedMotion(win) {
@@ -58,6 +68,35 @@ export function createComposerDrawer({ drawer, host, hostFor = null, win = globa
     drawer.style.setProperty('--drawer-bottom', `${offsets.bottom}px`);
     const space = drawerSpace(currentHost.getBoundingClientRect().top, 0, topGap);
     drawer.style.setProperty('--drawer-space', `${space}px`);
+    fitRows();
+  }
+
+  function rowBottoms() {
+    const box = drawer.getBoundingClientRect();
+    const top = box.top + drawer.clientTop - drawer.scrollTop;
+    const bottoms = [];
+    for (const row of drawer.querySelectorAll(ROW_SELECTOR)) {
+      if (row.parentElement?.closest(ROW_SELECTOR) && drawer.contains(row.parentElement.closest(ROW_SELECTOR))) continue;
+      const rect = row.getBoundingClientRect();
+      if (!rect.width || !rect.height) continue;
+      bottoms.push(rect.bottom - top);
+    }
+    return bottoms;
+  }
+
+  function fitRows() {
+    if (!isOpen()) return;
+    const height = drawer.style.height;
+    drawer.style.removeProperty('height');
+    drawer.style.removeProperty('--drawer-fit');
+    drawer.removeAttribute(SCROLLS_ATTR);
+    if (drawer.scrollHeight > drawer.clientHeight + 1) {
+      drawer.setAttribute(SCROLLS_ATTR, '');
+      const pad = parseFloat(view?.getComputedStyle?.(drawer).paddingBottom) || 0;
+      const fit = fittedHeight(rowBottoms(), drawer.clientHeight - pad);
+      if (fit > 0) drawer.style.setProperty('--drawer-fit', `${Math.floor(fit + pad + drawer.clientTop)}px`);
+    }
+    if (height) drawer.style.height = height;
   }
 
   function setHostOpen(target, open) {
@@ -79,6 +118,8 @@ export function createComposerDrawer({ drawer, host, hostFor = null, win = globa
     drawer.inert = false;
     if (isOpen()) return;
     clearHeight();
+    drawer.style.removeProperty('--drawer-fit');
+    drawer.removeAttribute(SCROLLS_ATTR);
     setHostOpen(currentHost, false);
     currentHost = null;
     lastHeight = 0;
@@ -167,8 +208,11 @@ export function createComposerDrawer({ drawer, host, hostFor = null, win = globa
         return;
       }
     }
-    const inner = records.some((record) => record.target !== drawer || record.type === 'childList' || record.attributeName === VIEW_ATTR);
-    if (inner && isOpen() && drawer.getAttribute(STATE_ATTR)) animateHeight();
+    const inner = records.some((record) => (record.target !== drawer || record.type === 'childList' || record.attributeName === VIEW_ATTR) && !(record.target === drawer && record.attributeName === 'class'));
+    if (inner && isOpen() && drawer.getAttribute(STATE_ATTR)) {
+      fitRows();
+      animateHeight();
+    }
   }) : null;
   observer?.observe(drawer, { attributes: true, attributeFilter: ['hidden', VIEW_ATTR, ACTIVE_ATTR, 'class'], childList: true, subtree: true });
 

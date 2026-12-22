@@ -8,7 +8,7 @@ html[data-panel-style] .composer-drawer {
   width: auto;
   min-width: 0;
   max-width: none;
-  max-height: min(var(--drawer-max, min(60vh, 480px)), var(--drawer-space, 480px));
+  max-height: var(--drawer-fit, min(var(--drawer-max, min(72vh, 520px)), var(--drawer-space, 520px)));
   margin: 0;
   padding: 6px 0 4px;
   overflow-x: hidden;
@@ -29,6 +29,9 @@ html[data-panel-style] .composer-drawer[hidden][data-drawer-state="closing"] {
   pointer-events: none;
   animation: composer-drawer-in 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
 }
+html[data-panel-style] .composer-drawer[data-drawer-scrolls] { scrollbar-gutter: stable both-edges; }
+html[data-panel-style] .composer-drawer hr { margin: 5px 0; }
+html[data-panel-style] .composer-drawer .attach-menu-icon { margin-inline-end: 8px; }
 html[data-panel-style] .composer-drawer.is-resizing {
   overflow-y: hidden;
   transition: height 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -73,6 +76,8 @@ html[data-panel-style="new"] .composer-drawer {
   --drawer-bg: var(--hermes-menu-bg);
   padding: 8px 0 6px;
 }
+html[data-panel-style="new"] .composer-drawer hr { margin: 5px 10px; }
+html[data-panel-style="new"] .composer-drawer .attach-menu-heading { padding-inline: 14px; }
 html[data-panel-style="new"] .composer[data-drawer-open] { background: var(--hermes-menu-bg); }
 html[data-panel-style="new"] body .composer[data-drawer-open]::before { opacity: 0; animation: none; }
 
