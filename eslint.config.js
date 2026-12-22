@@ -175,6 +175,10 @@ export default [
           selector: 'CallExpression[callee.name="chooseOpenSessionTransport"] > ObjectExpression:not(:has(> Property[key.name="ownedByAnotherApp"]))',
           message: 'Pass ownedByAnotherApp: a chat Hermes Desktop, the TUI or the CLI started can only be continued over the Hermes Web socket.',
         },
+        {
+          selector: 'CallExpression[callee.name=/^(showStoredTurnReasoning|fillAwaitingVideoCardsFromDashboard)$/] Property[key.name="replyText"][value.name="finalAnswer"]',
+          message: 'Stored rows hold the reply with its recovered image markdown: pass replyText from finalAnswerForStorage, or a turn with recovered images never matches its stored row.',
+        },
       ],
     },
   },
