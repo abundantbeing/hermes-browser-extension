@@ -494,3 +494,13 @@ test('the overlay follows the panel look: rounded for the new look, square for C
   assert.match(css, /\.layer\[data-look="new"\] \.pin\{border-radius:50%/);
   assert.doesNotMatch(overlayRule(ctx, '.bar'), /border-radius/, 'Classic keeps square corners');
 });
+
+test('a taller or wider hover label is placed by its measured size so it never covers the element', () => {
+  const view = { width: 1200, height: 800 };
+  const rect = { left: 500, top: 360, width: 1000, height: 90 };
+  const place = hudPlacement(rect, view, { width: 420, height: 64 });
+  assert.equal(place.top, 290);
+  assert.ok(place.top + 64 <= rect.top, 'the label ends above the element');
+  assert.equal(hudPlacement({ left: 1000, top: 360, height: 20 }, view, { width: 420, height: 40 }).left, 772);
+  assert.equal(hudPlacement({ left: 50, top: 90, height: 40 }, view, { width: 300, height: 64 }).top, 136);
+});
