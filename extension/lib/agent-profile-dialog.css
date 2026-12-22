@@ -225,7 +225,8 @@
   padding: 10px 14px 12px;
   border-top: 1px solid rgba(var(--hermes-fg-rgb), 0.18);
 }
-.agent-profile-foot-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.agent-profile-foot-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.agent-profile-foot-actions > button { flex: 0 0 auto; max-width: 100%; }
 .agent-profile-warning {
   margin: 0;
   color: var(--hermes-warning, #e0b34a);
