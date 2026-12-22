@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
-import { createComposerDrawer, drawerOffsets, drawerSpace } from '../extension/lib/composer-drawer.mjs';
+import { createComposerDrawer, drawerOffsets, drawerSpace, fittedHeight } from '../extension/lib/composer-drawer.mjs';
 
 const css = readFileSync(new URL('../extension/lib/composer-drawer.css', import.meta.url), 'utf8');
 const html = readFileSync(new URL('../extension/sidepanel.html', import.meta.url), 'utf8');
@@ -134,4 +134,48 @@ test('the + menu is the drawer of the chat box in both looks', () => {
   assert.match(js, /if \(!nextHidden && event\.detail === 0\) requestAnimationFrame\(\(\) => visibleAttachMenuItems\(\)\[0\]\?\.focus/);
   assert.match(js, /els\.attachMenuButton\.addEventListener\('keydown', \(event\) => \{\n {4}if \(els\.attachMenu\.hidden \|\| \(event\.key !== 'ArrowDown' && event\.key !== 'ArrowUp'\)\) return;/);
   assert.match(css, /html\[data-panel-style="new"\] body \.composer\[data-drawer-open\]::before \{ opacity: 0; animation: none; \}/);
+});
+
+test('a drawer that must scroll stops at the end of a whole row, never halfway through one', () => {
+  assert.equal(fittedHeight([30, 58, 86, 114, 150], 100), 86);
+  assert.equal(fittedHeight([30, 58, 86], 400), 86);
+  assert.equal(fittedHeight([120], 100), 0);
+});
+
+test('the open drawer measures its rows and caps its height on the last whole one', async () => {
+  const dom = new JSDOM(`<!doctype html><html data-panel-style="new"><body><form id="box"><section id="drawer" hidden>
+    <p id="head">Attach</p><button id="a" type="button"><span>Files</span></button><button id="b" type="button">Folder</button><hr id="rule" /><button id="c" type="button">Commands</button>
+  </section></form></body></html>`);
+  const { window } = dom;
+  window.matchMedia = () => ({ matches: true });
+  const $ = (id) => window.document.getElementById(id);
+  const rows = { head: [8, 30], a: [30, 58], b: [58, 86], rule: [90, 91], c: [96, 124] };
+  const drawerEl = $('drawer');
+  for (const [id, [top, bottom]] of Object.entries(rows)) $(id).getBoundingClientRect = () => ({ top: 500 + top, bottom: 500 + bottom, left: 0, right: 300, width: 300, height: bottom - top });
+  drawerEl.querySelector('span').getBoundingClientRect = () => ({ top: 540, bottom: 600, left: 0, right: 100, width: 100, height: 60 });
+  drawerEl.getBoundingClientRect = () => ({ top: 500, bottom: 600, left: 0, right: 300, width: 300, height: 100 });
+  Object.defineProperty(drawerEl, 'clientHeight', { configurable: true, get: () => 100 });
+  Object.defineProperty(drawerEl, 'scrollHeight', { configurable: true, get: () => 130 });
+  Object.defineProperty(drawerEl, 'clientTop', { configurable: true, get: () => 1 });
+  const drawer = createComposerDrawer({ drawer: drawerEl, host: $('box'), win: window });
+  drawer.open();
+  await tick();
+  assert.equal(drawerEl.hasAttribute('data-drawer-scrolls'), true);
+  assert.equal(drawerEl.style.getPropertyValue('--drawer-fit'), '86px', 'cut after Folder, not through Commands, and a span inside a row is not a row');
+  Object.defineProperty(drawerEl, 'scrollHeight', { configurable: true, get: () => 100 });
+  drawer.place();
+  assert.equal(drawerEl.hasAttribute('data-drawer-scrolls'), false);
+  assert.equal(drawerEl.style.getPropertyValue('--drawer-fit'), '', 'a menu that fits keeps its natural height');
+  drawer.close();
+  await tick();
+  assert.equal(drawerEl.style.getPropertyValue('--drawer-fit'), '');
+});
+
+test('dividers keep the same inset on both sides and headings start where the row icons start', () => {
+  assert.match(css, /html\[data-panel-style\] \.composer-drawer hr \{ margin: 5px 0; \}/);
+  assert.match(css, /html\[data-panel-style="new"\] \.composer-drawer hr \{ margin: 5px 10px; \}/);
+  assert.match(css, /html\[data-panel-style="new"\] \.composer-drawer \.attach-menu-heading \{ padding-inline: 14px; \}/);
+  assert.match(css, /\.composer-drawer\[data-drawer-scrolls\] \{ scrollbar-gutter: stable both-edges; \}/);
+  assert.match(css, /max-height: var\(--drawer-fit, /);
+  assert.match(css, /html\[data-panel-style="classic"\] \.composer-drawer \{\s*--drawer-border: var\(--composer-edge, /);
 });
