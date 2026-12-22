@@ -10925,6 +10925,11 @@ function attachmentSendPlan(items = attachments) {
   return { rows, going, held, summary: held ? t('attachments.limit.summary', { going, total: rows.length, held }) : '' };
 }
 
+function attachmentLineShows() {
+  return [els.attachmentFloatNotes, els.attachmentList]
+    .some((root) => root && !root.hidden && Boolean(root.querySelector?.('.attachment-held-notice, .attachment-kept-notice')));
+}
+
 function splitTurnAttachments(items = []) {
   const comments = items.filter((item) => item?.source === 'page-annotations');
   const plan = currentAttachmentPlan([...comments, ...items.filter((item) => item?.source !== 'page-annotations')]);
@@ -16675,7 +16680,7 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
   if (!value) {
     if (!turnAttachments.length) return false;
     if (!split.going.length) {
-      setStatus('warn', t('ui.attachment'), split.firstReason, { translateTitle: false, translateDetail: false });
+      if (!attachmentLineShows()) setStatus('warn', t('ui.attachment'), split.firstReason, { translateTitle: false, translateDetail: false });
       return false;
     }
     if (!activeGroupRuntime.hosted) {
@@ -16744,7 +16749,7 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
     heldAttachmentIds = new Set(split.held.map((item) => item.id));
     settleGroupComposerUi(value, split.going);
     draftSettled = true;
-    if (split.held.length) {
+    if (split.held.length && !attachmentLineShows()) {
       showOperationToast({ kind: 'warn', title: t('ui.attachment'), detail: t('attachments.limit.summary', { going: split.going.length, total: turnAttachments.length, held: split.held.length }), duration: 9_000 });
     }
     const result = await groupRuntime.send({
@@ -32146,12 +32151,12 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
   if (split.held.length && !split.going.length && !String(userText || '').trim()) {
     activeRunControl = markRunTerminal(activeRunControl, 'failed');
     updateComposerBusyState();
-    setStatus('warn', t('ui.attachment'), split.firstReason, { translateTitle: false, translateDetail: false });
+    if (!attachmentLineShows()) setStatus('warn', t('ui.attachment'), split.firstReason, { translateTitle: false, translateDetail: false });
     return false;
   }
   turnAttachments = split.going;
   let returnAfterSend = turnOptions.preserveComposer ? split.held : [];
-  if (split.held.length) {
+  if (split.held.length && !attachmentLineShows()) {
     showOperationToast({ kind: 'warn', title: t('ui.attachment'), detail: t('attachments.limit.summary', { going: split.going.length, total: split.going.length + split.held.length, held: split.held.length }), duration: 9_000 });
   }
     activeAbortController = new AbortController();
