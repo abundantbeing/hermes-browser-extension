@@ -587,6 +587,10 @@ test('tool activity helpers categorize, label, and sanitize tool previews', () =
   assert.equal(toolLabelForName('mcp_chrome_devtools_take_snapshot'), 'Inspecting page');
   assert.equal(toolLabelForName('web_search'), 'Searching web');
   assert.equal(toolLabelForName('image_generate'), 'Generating image');
+  assert.equal(toolLabelForName('video_generate'), 'Generating video');
+  assert.equal(toolLabelForName('mcp_video_generate'), 'Generating video');
+  assert.equal(normalizeToolActivity({ name: 'video_generate', args: { aspect_ratio: '9:16' } }).aspectRatio, '9:16');
+  assert.equal(normalizeToolActivity({ name: 'terminal', args: { aspect_ratio: '9:16' } }).aspectRatio, '');
   assert.equal(toolLabelForName('memory'), 'Saving memory');
 
   const leaked = sanitizeToolPreview('Authorization: Bearer secret-token OPENAI_API_KEY=sk-test-1234567890abcdef');
@@ -2131,6 +2135,8 @@ test('normalizeHermesModels preserves reported Codex context instead of forcing 
   assert.equal(unrelated[0].contextTokens, 272_000);
 });
 
+const PLAIN_MODEL = Object.freeze({ id: 'gpt-5.6-luna', provider: 'openai-codex' });
+
 test('buildHermesModelOptions maps Browser thinking, effort, and fast controls to Hermes runtime options', () => {
   assert.equal(DEFAULT_SETTINGS.thinkingEnabled, true);
   assert.equal(DEFAULT_SETTINGS.fastMode, false);
@@ -2138,31 +2144,31 @@ test('buildHermesModelOptions maps Browser thinking, effort, and fast controls t
   assert.equal(MODEL_EFFORTS.find((effort) => effort.value === 'xhigh')?.label, 'Extra High');
   assert.equal(reasoningEffortShortLabel('xhigh'), 'XHigh');
   assert.equal(DEFAULT_SETTINGS.modelOptionsVersion, 2);
-  assert.deepEqual(buildHermesModelOptions(DEFAULT_SETTINGS), {
+  assert.deepEqual(buildHermesModelOptions(DEFAULT_SETTINGS, PLAIN_MODEL), {
     reasoning: { enabled: true, effort: 'xhigh' },
     reasoning_effort: 'xhigh',
     service_tier: null,
     fast: false,
   });
-  assert.deepEqual(buildHermesModelOptions({ ...DEFAULT_SETTINGS, thinkingEnabled: true, reasoningEffort: 'max', fastMode: true }), {
+  assert.deepEqual(buildHermesModelOptions({ ...DEFAULT_SETTINGS, thinkingEnabled: true, reasoningEffort: 'max', fastMode: true }, PLAIN_MODEL), {
     reasoning: { enabled: true, effort: 'max' },
     reasoning_effort: 'max',
     service_tier: 'priority',
     fast: true,
   });
-  assert.deepEqual(buildHermesModelOptions({ ...DEFAULT_SETTINGS, thinkingEnabled: false, reasoningEffort: 'high', fastMode: false }), {
+  assert.deepEqual(buildHermesModelOptions({ ...DEFAULT_SETTINGS, thinkingEnabled: false, reasoningEffort: 'high', fastMode: false }, PLAIN_MODEL), {
     reasoning: { enabled: false },
     reasoning_effort: 'none',
     service_tier: null,
     fast: false,
   });
-  assert.deepEqual(buildHermesModelOptions({ ...DEFAULT_SETTINGS, fastMode: 'false' }), {
+  assert.deepEqual(buildHermesModelOptions({ ...DEFAULT_SETTINGS, fastMode: 'false' }, PLAIN_MODEL), {
     reasoning: { enabled: true, effort: 'xhigh' },
     reasoning_effort: 'xhigh',
     service_tier: null,
     fast: false,
   });
-  assert.deepEqual(buildHermesModelOptions({ ...DEFAULT_SETTINGS, fastMode: 'true' }), {
+  assert.deepEqual(buildHermesModelOptions({ ...DEFAULT_SETTINGS, fastMode: 'true' }, PLAIN_MODEL), {
     reasoning: { enabled: true, effort: 'xhigh' },
     reasoning_effort: 'xhigh',
     service_tier: 'priority',
@@ -2190,7 +2196,7 @@ test('Browser runtime selection preserves every reasoning level and gives Hermes
       thinkingEnabled: true,
       reasoningEffort: selected,
       fastMode: false,
-    });
+    }, PLAIN_MODEL);
     assert.equal(modelOptions.reasoning.effort, wire);
     assert.equal(modelOptions.reasoning_effort, wire);
     const note = common.buildHermesRuntimeSelectionNote({
@@ -2639,9 +2645,9 @@ test('new API and dashboard sessions use future-session runtime option preferenc
   const source = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
   assert.match(source, /function preferredModelOptionsForNewSession\(\)/);
   assert.match(source, /const preferredOptions = preferredModelOptionsForNewSession\(\)/);
-  assert.match(source, /reasoning_effort: preferredOptions\.thinkingEnabled \? preferredOptions\.reasoningEffort : 'none'/);
+  assert.match(source, /reasoning_effort: preferredOptions\.thinkingEnabled \? reasoningEffortForModel\(preferredOptions\.reasoningEffort, preferredModel\) : 'none'/);
   assert.match(source, /fast: preferredOptions\.fastMode/);
-  assert.match(source, /model_options: buildHermesModelOptions\(preferredOptions\)/);
+  assert.match(source, /model_options: buildHermesModelOptions\(preferredOptions, preferredModel\)/);
   assert.match(source, /sessionModelOptionBindings:[\s\S]*?\[id\]: preferredOptions/);
   assert.match(source, /sessionModelOptionBindings:[\s\S]*?\[session\.id\]: preferredOptions/);
 });

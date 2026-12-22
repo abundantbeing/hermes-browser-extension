@@ -563,10 +563,6 @@
     "message": "Можна прикріплювати файли розміром до 25 МіБ.",
     "description": "Runtime interface message attachments.attachment_too_large"
   },
-  "runtime_attachments_download_to_open": {
-    "message": "Завантажте цей файл, щоб відкрити його в сумісному застосунку.",
-    "description": "Runtime interface message attachments.download_to_open"
-  },
   "runtime_attachments_file_unavailable": {
     "message": "Оригінальний файл недоступний. Прикріпіть його знову.",
     "description": "Runtime interface message attachments.file_unavailable"
@@ -574,10 +570,6 @@
   "runtime_attachments_paste_excerpt_notice": {
     "message": "Only the first {head} and last {tail} characters of this {total}-character paste are sent to Hermes. The {omitted} characters in the middle stay on this device and are never uploaded.",
     "description": "Runtime interface message attachments.paste_excerpt_notice"
-  },
-  "runtime_attachments_preview_limited": {
-    "message": "Попередній перегляд обмежений. Завантажте весь файл.",
-    "description": "Runtime interface message attachments.preview_limited"
   },
   "runtime_attachments_upload_unavailable": {
     "message": "Завантаження повного файлу не підтверджено. Перевірте з’єднання або скористайтеся WebSocket-з’єднанням панелі та повторіть спробу.",
@@ -4391,6 +4383,10 @@
     "message": "Мінімальний",
     "description": "Runtime interface message settings.models.effort.minimal"
   },
+  "runtime_settings_models_effort_persistent": {
+    "message": "Наполегливий",
+    "description": "Runtime interface message settings.models.effort.persistent"
+  },
   "runtime_settings_models_effort_ultra": {
     "message": "Ультра",
     "description": "Runtime interface message settings.models.effort.ultra"
@@ -4850,6 +4846,10 @@
   "runtime_ui_approve_document_access": {
     "message": "Approve document access",
     "description": "Runtime interface message ui.approve_document_access"
+  },
+  "runtime_ui_artifact_open_on_computer": {
+    "message": "Відкрити на комп’ютері",
+    "description": "Runtime interface message ui.artifact.open_on_computer"
   },
   "runtime_ui_artifact_open_on_computer_blocked": {
     "message": "\"{name}\" is a program or script, so it cannot be opened from here. Save it instead and check it before running it.",
@@ -6306,6 +6306,42 @@
   "runtime_ui_file": {
     "message": "Файл",
     "description": "Runtime interface message ui.file"
+  },
+  "runtime_ui_file_preview_close": {
+    "message": "Закрити перегляд",
+    "description": "Runtime interface message ui.file_preview.close"
+  },
+  "runtime_ui_file_preview_failed": {
+    "message": "Не вдалося показати цей файл.",
+    "description": "Runtime interface message ui.file_preview.failed"
+  },
+  "runtime_ui_file_preview_loading": {
+    "message": "Завантаження перегляду…",
+    "description": "Runtime interface message ui.file_preview.loading"
+  },
+  "runtime_ui_file_preview_no_preview": {
+    "message": "Для цього типу файлів немає перегляду в панелі.",
+    "description": "Runtime interface message ui.file_preview.no_preview"
+  },
+  "runtime_ui_file_preview_open_tab": {
+    "message": "Відкрити в новій вкладці",
+    "description": "Runtime interface message ui.file_preview.open_tab"
+  },
+  "runtime_ui_file_preview_split": {
+    "message": "Розділений вигляд",
+    "description": "Runtime interface message ui.file_preview.split"
+  },
+  "runtime_ui_file_preview_title": {
+    "message": "Перегляд файлу",
+    "description": "Runtime interface message ui.file_preview.title"
+  },
+  "runtime_ui_file_preview_too_large": {
+    "message": "Цей файл завеликий для перегляду в панелі.",
+    "description": "Runtime interface message ui.file_preview.too_large"
+  },
+  "runtime_ui_file_preview_truncated": {
+    "message": "Показано перші {count} символів.",
+    "description": "Runtime interface message ui.file_preview.truncated"
   },
   "runtime_ui_files": {
     "message": "▧ Файли...",
@@ -9263,6 +9299,66 @@
     "message": "Немає локальної копії репозиторію на цій машині?",
     "description": "Runtime interface message update.no_local_checkout"
   },
+  "runtime_video_cannot_play": {
+    "message": "Це відео не можна відтворити тут. Відкрийте його в новій вкладці, щоб переглянути.",
+    "description": "Runtime interface message video.cannot_play"
+  },
+  "runtime_video_failed": {
+    "message": "Не вдалося створити відео",
+    "description": "Runtime interface message video.failed"
+  },
+  "runtime_video_failed_detail": {
+    "message": "Hermes не зміг створити це відео.",
+    "description": "Runtime interface message video.failed_detail"
+  },
+  "runtime_video_generated": {
+    "message": "Створене відео",
+    "description": "Runtime interface message video.generated"
+  },
+  "runtime_video_generating": {
+    "message": "Hermes створює відео",
+    "description": "Runtime interface message video.generating"
+  },
+  "runtime_video_local_source": {
+    "message": "На цьому комп’ютері",
+    "description": "Runtime interface message video.local_source"
+  },
+  "runtime_video_open_tab": {
+    "message": "Відкрити в новій вкладці",
+    "description": "Runtime interface message video.open_tab"
+  },
+  "runtime_video_phase_encoding": {
+    "message": "КОДУВАННЯ",
+    "description": "Runtime interface message video.phase_encoding"
+  },
+  "runtime_video_phase_frames": {
+    "message": "КАДРИ",
+    "description": "Runtime interface message video.phase_frames"
+  },
+  "runtime_video_phase_motion": {
+    "message": "РУХ",
+    "description": "Runtime interface message video.phase_motion"
+  },
+  "runtime_video_phase_storyboard": {
+    "message": "РОЗКАДРУВАННЯ",
+    "description": "Runtime interface message video.phase_storyboard"
+  },
+  "runtime_video_save": {
+    "message": "Зберегти відео",
+    "description": "Runtime interface message video.save"
+  },
+  "runtime_video_synthesis": {
+    "message": "Синтез відео Hermes",
+    "description": "Runtime interface message video.synthesis"
+  },
+  "runtime_video_unknown": {
+    "message": "Відео не надійшло",
+    "description": "Runtime interface message video.unknown"
+  },
+  "runtime_video_unknown_detail": {
+    "message": "Хід завершився до того, як Hermes надіслав це відео.",
+    "description": "Runtime interface message video.unknown_detail"
+  },
   "runtime_voice_browser_preview": {
     "message": "Голосовий режим: Browser резервне мовлення\n\n{preview}",
     "description": "Runtime interface message voice.browser.preview"
@@ -9319,9 +9415,17 @@
     "message": "Turn on wake word",
     "description": "Runtime interface message wake.turn_on"
   },
+  "runtime_webapp_already_open_title": {
+    "message": "Hermes Web уже відкрито",
+    "description": "Runtime interface message webapp.already_open_title"
+  },
   "runtime_webapp_assist_detail": {
     "message": "Відкрийте застосунок Hermes Web у новій вкладці.",
     "description": "Runtime interface message webapp.assist_detail"
+  },
+  "runtime_webapp_chat_not_moved": {
+    "message": "Він залишився на іншому чаті. Відкрийте цей чат зі списку чатів у Hermes Web.",
+    "description": "Runtime interface message webapp.chat_not_moved"
   },
   "runtime_webapp_copy_command": {
     "message": "Копіювати команду",
