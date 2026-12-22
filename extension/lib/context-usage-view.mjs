@@ -198,8 +198,7 @@ function contextLevel(percent, overLimit, autoCompactPercent) {
  * @param {object} options
  * @param {object|null} options.entry       lib/session-context-store.mjs entry for the viewed session
  * @param {{usedTokens?: number, limitTokens?: number, source?: string, estimated?: boolean}} options.local
- *   the panel's own reading: its estimate, or a REST turn's runtime / saved-session count. `fixedTokens` is the
- *   part of an estimate that stands for Hermes' own instructions and tools
+ *   the panel's own reading: its estimate, or a REST turn's runtime / saved-session count
  * @param {{percent?: number, tokens?: number}|null} options.autoCompact  reported auto-compact point
  * @param {boolean} options.breakdownSupported  the connection can answer session.context_breakdown
  * @param {'open'|'sign-in'|'none'} [options.channel]  whether a session socket exists to ask: open, none but a Hermes

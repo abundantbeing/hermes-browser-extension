@@ -193,6 +193,44 @@ test('a new session that fails to start puts the chat back instead of leaving th
   assert.deepEqual(calls, ['render']);
 });
 
+test('a draft that ends after a newer one started leaves the newer loader running', async () => {
+  const win = window();
+  const doc = win.document;
+  let releaseFirst;
+  const firstGate = new Promise((resolve) => { releaseFirst = resolve; });
+  let releaseSecond;
+  const secondGate = new Promise((resolve) => { releaseSecond = resolve; });
+  let call = 0;
+  const { context, calls } = loadingContext(doc, {
+    beginHermesBrowserDraft: async () => {
+      call += 1;
+      if (call === 1) {
+        await firstGate;
+        return { id: 'first' };
+      }
+      await secondGate;
+      return { id: 'second' };
+    },
+  });
+  const first = context.beginDraftWithLoader();
+  const second = context.beginDraftWithLoader();
+  const newer = doc.querySelector('#messages > .new-session-loading');
+  const stops = [];
+  const newerLoader = vm.runInContext('activeSessionLoader', context);
+  const stop = newerLoader.stop.bind(newerLoader);
+  newerLoader.stop = () => { stops.push('newer'); stop(); };
+  releaseFirst();
+  assert.deepEqual(await first, { id: 'first' });
+  assert.deepEqual(stops, [], 'the older call does not stop the newer loader');
+  assert.equal(vm.runInContext('activeSessionLoader', context), newerLoader);
+  assert.equal(doc.querySelector('#messages > .new-session-loading'), newer, 'the newer loading screen stays');
+  assert.deepEqual(calls, []);
+  releaseSecond();
+  await second;
+  assert.deepEqual(stops, ['newer'], 'the newer call stops its own loader');
+  assert.deepEqual(calls, ['render']);
+});
+
 test('every new session entry point goes through the loader', () => {
   const direct = [...source.matchAll(/await beginHermesBrowserDraft\(\);/g)];
   assert.equal(direct.length, 0, 'user-started new sessions use beginDraftWithLoader');
@@ -305,4 +343,38 @@ test('every wait shows the pack loader: group chat, agent list, model menu, earl
   assert.ok(shown.querySelector('.activity-icon'));
   context.activeSessionLoader?.stop();
   shown.remove();
+});
+
+test('the agent loader keeps moving when the avatar is slow to arrive', async () => {
+  const win = window();
+  const doc = win.document;
+  doc.body.insertAdjacentHTML('beforeend', '<div id="botModeLoadingOverlay" hidden><span id="avatar"></span><b id="title"></b><i id="subtitle"></i><div id="botModeLoadingActivity"></div></div>');
+  let releaseAvatar;
+  const avatarGate = new Promise((resolve) => { releaseAvatar = resolve; });
+  const context = vm.createContext({
+    document: doc,
+    t: label,
+    els: {
+      botModeLoadingOverlay: doc.getElementById('botModeLoadingOverlay'),
+      botModeLoadingAvatar: doc.getElementById('avatar'),
+      botModeLoadingAgentTitle: doc.getElementById('title'),
+      botModeLoadingAgentSubtitle: doc.getElementById('subtitle'),
+    },
+    botProfileDisplayName: (row) => row.displayName,
+    remoteAvatarImageOf: () => '',
+    fetchBotModeRemoteAvatar: () => avatarGate,
+    appendBotModeAvatar: () => {},
+    holdLoaderReveal,
+    createSessionLoader: (target, options) => createSessionLoader(target, { ...options, stepMs: 5 }),
+  });
+  vm.runInContext(`let botChatLoader = null;\n${functionSource('mountBotChatLoader')}\n${functionSource('showBotProfileLoading')}\nthis.show = showBotProfileLoading;\nthis.loader = () => botChatLoader;`, context);
+  const shown = context.show({ displayName: 'Atlas', profileName: 'atlas', hasAvatar: true });
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  releaseAvatar('');
+  await shown;
+  assert.equal(doc.getElementById('botModeLoadingOverlay').hidden, false);
+  const before = context.loader().step;
+  await new Promise((resolve) => setTimeout(resolve, 40));
+  assert.ok(context.loader().step > before, 'the loader advances once the overlay shows');
+  context.loader().stop();
 });

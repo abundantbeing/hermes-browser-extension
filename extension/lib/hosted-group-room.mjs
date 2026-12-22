@@ -13,8 +13,6 @@
 // - Hosted room ids are fresh: a member's hidden session is titled "Group: <room_id>", and the
 //   panel's old rooms already hold that title for their own ids.
 // - The roster is frozen at creation; a panel room whose members changed gets a new hosted room.
-// - groups.send takes {text, thread_id} plus the manifest of files stored with groups.attachment.upload.
-//   Everything in it is shown in the room log and given to every member, so no page context rides along.
 // - A message's discussion is over at its room.activity marker, a later room.stop_requested, or a
 //   newer user message in the same thread; an idle driver alone races between two members.
 
@@ -132,8 +130,6 @@ function normalizeRoster(members = []) {
   return roster;
 }
 
-// The handle a member answers to: its title folded to plain letters when that is a valid, unused
-// handle ("Zoë" -> "Zoe"), else its profile name. @all and @everyone are reserved.
 function memberHandles(roster) {
   const taken = new Set(['all', 'everyone']);
   return roster.map((member) => {
@@ -172,8 +168,6 @@ function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-// The user's text with every @title / @profile mention spelled as that member's room handle, so
-// the gateway routes "@Zoë" to Zoë. Other text is left exactly as typed.
 export function hostedMentionText(text = '', members = [], seatedHandles = null) {
   let value = String(text ?? '');
   if (!value.includes('@')) return value;
@@ -189,8 +183,6 @@ export function hostedMentionText(text = '', members = [], seatedHandles = null)
   for (const { word, handle } of spellings) {
     value = value.replace(new RegExp(`(^|[^A-Za-z0-9_])@${escapeRegExp(word)}(?![\\p{L}\\p{N}_])`, 'giu'), `$1@${handle}`);
   }
-  // Hermes reads ".", ":" and "-" as part of a handle, so "@Scout: go" or "thanks @Scout." named
-  // nobody and went to every bot. An invisible word joiner ends the handle before the punctuation.
   const handles = new Set(seated.map((member) => member.handle.toLowerCase()));
   for (const { handle } of seated) {
     value = value.replace(new RegExp(`(^|[^A-Za-z0-9_])(@${escapeRegExp(handle)})([.:-]+)(?=\\s|$)`, 'gi'), (match, lead, mention, punctuation) => (

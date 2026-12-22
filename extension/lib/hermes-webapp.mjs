@@ -504,6 +504,27 @@ const GATEWAY_ANSWERED = new Set([
   WEBAPP_TICKET_REASONS.PROFILE,
 ]);
 
+function cloudSiteOf(hostname) {
+  if (hostname.startsWith('[') || /^\d+(\.\d+){3}$/.test(hostname)) return '';
+  const labels = hostname.split('.');
+  return labels.length > 2 ? labels.slice(1).join('.') : hostname;
+}
+
+export function discoveredWebappOnCloudSite(found, gatewayUrl) {
+  let discovered;
+  let gateway;
+  try {
+    discovered = new URL(String(found || '').trim());
+    gateway = new URL(String(gatewayUrl || '').trim());
+  } catch {
+    return false;
+  }
+  if (discovered.protocol !== 'https:' || gateway.protocol !== 'https:') return false;
+  if (discovered.hostname === gateway.hostname) return true;
+  const site = cloudSiteOf(gateway.hostname);
+  return Boolean(site) && (discovered.hostname === site || discovered.hostname.endsWith(`.${site}`));
+}
+
 async function locatedWebappTarget(settings, locateWebapp) {
   const target = resolveWebappTarget(settings);
   if (target.ok || target.reason !== 'needs-address' || typeof locateWebapp !== 'function') return target;
@@ -513,7 +534,7 @@ async function locatedWebappTarget(settings, locateWebapp) {
   } catch {
     found = '';
   }
-  if (!found) return target;
+  if (!found || !discoveredWebappOnCloudSite(found, settings?.gatewayUrl)) return target;
   const located = resolveWebappTarget({ ...settings, hermesWebAddress: found });
   return located.ok ? { ...located, source: 'gateway-status' } : target;
 }

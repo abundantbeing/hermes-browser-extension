@@ -184,7 +184,7 @@ function agentMenuHarness() {
     String,
     JSON,
   });
-  const names = ['agentMenuGateway', 'agentMenuFace', 'showAgentMenuChoice', 'agentMenuRowFor', 'hideAgentMenuChoice', 'closeAgentMenu', 'newAgentFromAgentMenu', 'manageConnectionsFromAgentMenu', 'editProfileFromAgentMenu', 'buildAgentMenuRow'];
+  const names = ['agentMenuGateway', 'agentMenuFace', 'showAgentMenuChoice', 'agentMenuRowFor', 'hideAgentMenuChoice', 'closeAgentMenu', 'newAgentFromAgentMenu', 'manageConnectionsFromAgentMenu', 'writeAgentPick', 'editProfileFromAgentMenu', 'buildAgentMenuRow'];
   const icon = js.match(/const AGENT_MENU_MORE_ICON = .*;/)[0];
   vm.runInContext(`let agentMenuSelection = null;\nlet agentMenuSearchTimer = 0;\n${icon}\n${names.map(functionSource).join('\n')}\nthis.api = { ${names.join(', ')} };`, context);
   return { document, els, api: context.api, calls, storage };
@@ -288,4 +288,11 @@ test('with no Bot Mode button, everything it offered is still a click or two awa
   const wiring = functionSource('getHistorySheet');
   assert.match(wiring, /newGroup: \(\) => openNewGroupModal\(\{ fromHistorySheet: true \}\),/);
   assert.match(wiring, /openBotChat: \(botChat\) => \{ void openBotChatFromHistory\(botChat\); \}/);
+});
+
+test('the new top bar pads by reading direction, so right-to-left keeps the wider inset at the start', () => {
+  const css = read('extension/lib/new-look-topbar.css');
+  assert.doesNotMatch(css, /padding: \d+px \d+px \d+px \d+px;/);
+  assert.match(css, /padding-inline: 12px 8px;/);
+  assert.match(css, /padding-inline: 4px 8px;/);
 });

@@ -29,8 +29,9 @@ export function modelOffersPersistentReasoning(model = {}) {
 export function reasoningEffortOptions(model = {}) {
   const persistent = modelOffersPersistentReasoning(model);
   const declared = declaredReasoningEfforts(model?.reasoningEfforts);
-  const offered = REASONING_EFFORT_CHOICES.filter((option) => declared.includes(option.value)
-    && (persistent || option.value !== PERSISTENT_REASONING_EFFORT.value));
+  const offered = REASONING_EFFORT_CHOICES.filter((option) => (option.value === PERSISTENT_REASONING_EFFORT.value
+    ? persistent && declared.length > 0
+    : declared.includes(option.value)));
   if (offered.length) return offered;
   return persistent ? REASONING_EFFORT_CHOICES : MODEL_REASONING_EFFORTS;
 }

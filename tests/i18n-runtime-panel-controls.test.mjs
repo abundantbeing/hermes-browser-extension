@@ -49,6 +49,8 @@ async function renderOptionsMenu(locale, target, model = { id: 'gpt-5.5' }) {
     modelSelectionTarget: target,
     settings: { sessionId: 'session-1', thinkingEnabled: true, fastMode: false, reasoningEffort: 'medium' },
     inlineAssistRuntimeOptions: () => ({ thinkingEnabled: true, fastMode: false, reasoningEffort: 'medium' }),
+    assistModelFromCatalog: () => null,
+    availableModels: [],
     currentRoomMemberRuntimeOptions: () => ({ state: 'ok', thinkingEnabled: true, fastMode: false, reasoningEffort: 'medium' }),
     MODEL_EFFORTS,
     reasoningEffortForModel,

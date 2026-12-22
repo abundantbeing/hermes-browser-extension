@@ -168,9 +168,6 @@ export function normalizeBotProfileList(payload = {}, {
       rosterKey: `${source}::${profileName}`,
       sourceId: source,
       profileName,
-      // Desktop Bot Mode display precedence: ui_meta title (the Bot's chosen
-      // name, e.g. "Atlas" for profile "default") first, then the profile's
-      // display_name, then the canonical persona name if "default".
       displayName: clean(botMetaTitle || profile.display_name || profile.displayName || (profileName === 'default' ? 'Hermes' : profileName.charAt(0).toUpperCase() + profileName.slice(1))),
       title: meta.title || '',
       description: clean(profile.description).slice(0, 500),
@@ -341,8 +338,6 @@ function projectionRunFields(message = {}) {
   };
 }
 
-// Group reply labels read like desktop: "Atlas", "Zoë", "Scout" — never a
-// raw lowercase profile slug.
 function capitalizeMemberName(name) {
   const value = clean(name);
   if (!value) return 'Hermes';
