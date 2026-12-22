@@ -3850,7 +3850,8 @@ html[data-hermes-font-profile] .browser-control-dialog .browser-control-action {
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(0,0,0,0.76);
+  background: color-mix(in srgb, var(--hermes-app-bg) 74%, transparent);
+  backdrop-filter: blur(10px);
 }
 .generated-image-lightbox-frame {
   display: grid;
@@ -3863,6 +3864,7 @@ html[data-hermes-font-profile] .browser-control-dialog .browser-control-action {
   background: var(--hermes-paper);
 }
 .generated-image-lightbox-stage {
+  justify-self: center;
   width: fit-content;
   max-width: calc(100vw - 52px);
   max-height: calc(100dvh - 96px);
