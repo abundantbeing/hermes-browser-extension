@@ -197,7 +197,7 @@ test('the side panel wires the sheet to its own session, Bot Chat, room and room
   const source = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
   const wiring = source.slice(source.indexOf('function getHistorySheet()'), source.indexOf('function renderHistorySheetIfOpen()'));
   assert.match(wiring, /openRoom: \(room\) => \{\s*closeHistorySheet\(\);\s*void openBotGroupChat\(room\);/);
-  assert.match(wiring, /newGroup: \(\) => \{\s*closeHistorySheet\(\);\s*openNewGroupModal\(\);/);
+  assert.match(wiring, /newGroup: \(\) => openNewGroupModal\(\{ fromHistorySheet: true \}\),/);
   assert.match(source, /async function openBotChatFromHistory\(botChat\) \{[\s\S]*?return openBotProfile\(row\);/);
   assert.match(source, /async function openSessionFromHistory\(session\) \{[\s\S]*?leaveBotModeForRegularSession\(\)[\s\S]*?return openHermesSession\(/);
   const html = readFileSync(new URL('../extension/sidepanel.html', import.meta.url), 'utf8');

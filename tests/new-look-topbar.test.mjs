@@ -217,7 +217,7 @@ test('with no Bot Mode button in the new look, everything it offered is still a 
   assert.ok(document.querySelector('#agentMenuChoice [data-agent-open="bot"]'), 'Open bot chat is the Bot chat choice');
   assert.equal(shown('#historyButton'), true, 'Chats and groups holds Bot chats and Group chats, with New group chat');
   const wiring = functionSource('getHistorySheet');
-  assert.match(wiring, /newGroup: \(\) => \{\s*closeHistorySheet\(\);\s*openNewGroupModal\(\);/);
+  assert.match(wiring, /newGroup: \(\) => openNewGroupModal\(\{ fromHistorySheet: true \}\),/);
   assert.match(wiring, /newBot: \(\) => \{\s*closeHistorySheet\(\);\s*openBotProfileSheet\(\{ mode: 'create' \}\);/);
   assert.match(wiring, /openBotChat: \(botChat\) => \{ void openBotChatFromHistory\(botChat\); \}/);
 });
