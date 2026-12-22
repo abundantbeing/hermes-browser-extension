@@ -7611,7 +7611,20 @@ function renderForeignChatNotice(source) {
   els.foreignChatNoticeDetail.textContent = t('session.read_only_detail', { source: label });
 }
 
+function syncComposerModelButton() {
+  const button = els.modelMenuButton;
+  if (!button) return;
+  const hide = Boolean(activeGroupProjection) && activeGroupRuntime?.hosted === true;
+  if (button.hidden === hide) return;
+  button.hidden = hide;
+  if (hide && els.modelMenu && !els.modelMenu.hidden && modelSelectionTarget === 'chat') {
+    els.modelMenu.hidden = true;
+    button.setAttribute('aria-expanded', 'false');
+  }
+}
+
 function updateComposerBusyState() {
+  syncComposerModelButton();
   const foreignSource = readOnlyForeignChat();
   renderForeignChatNotice(foreignSource);
   const turnRunning = viewedSessionIsRunning();
@@ -17435,6 +17448,7 @@ async function openBotGroupChat(row) {
       })
       : createBotGroupRuntime({ client: connection.client, ...runtimeHooks });
     activeGroupRuntime = groupRuntime;
+    syncComposerModelButton();
     const prepared = await groupRuntime.prepare({
       roomId: row.roomId || row.id,
       groupName: row.displayName,
@@ -34152,6 +34166,7 @@ const AGENT_MENU_TRIGGER_I18N = Object.freeze([
 ]);
 
 function renderAgentMenuGroupTrigger() {
+  syncComposerModelButton();
   const button = els.agentMenuButton;
   if (!button) return;
   const group = topbarGroup();
