@@ -7659,36 +7659,41 @@ function renderQueueNotice() {
   els.queueNotice.hidden = false;
   els.queueNotice.textContent = '';
 
+  const label = document.createElement('span');
+  label.className = 'queue-notice-label';
+  label.textContent = t('ui.queued');
+
   const main = document.createElement('span');
   main.className = 'queue-notice-main';
-  main.textContent = `Queued next message${count ? ` · ${count} attachment${count === 1 ? '' : 's'}` : ''}. It will send after the current turn stops or finishes.`;
+  main.textContent = steerText;
+  if (steerText) main.title = steerText;
 
   const actions = document.createElement('div');
   actions.className = 'queue-notice-actions';
+  const action = (name, icon, text) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.queuedAction = name;
+    setPixelIconButton(button, { icon, label: text });
+    return button;
+  };
 
-  const steer = document.createElement('button');
-  steer.type = 'button';
-  steer.dataset.queuedAction = 'steer';
-  steer.textContent = actionState.steer.label;
-  steer.title = actionState.steer.title;
-  steer.disabled = actionState.steer.disabled;
-
-  const remove = document.createElement('button');
-  remove.type = 'button';
-  remove.dataset.queuedAction = 'delete';
-  remove.textContent = actionState.delete.label;
-  remove.title = actionState.delete.title;
-
-  if (!actionState.steer.hidden) actions.append(steer);
-  if (queuedTurn.autoSend === false) {
-    const restore = document.createElement('button');
-    restore.type = 'button';
-    restore.dataset.queuedAction = 'restore';
-    restore.textContent = translateUiText('Restore draft');
-    actions.append(restore);
+  if (!actionState.steer.hidden) {
+    const steer = action('steer', 'compass', t('ui.steer.the.current.run'));
+    steer.disabled = actionState.steer.disabled;
+    actions.append(steer);
   }
-  actions.append(remove);
-  els.queueNotice.append(main, actions);
+  if (queuedTurn.autoSend === false) actions.append(action('restore', 'undo', t('composer.restore_held_draft')));
+  actions.append(action('delete', 'close', t('queue.remove')));
+
+  els.queueNotice.append(label, main);
+  if (count) {
+    const files = document.createElement('span');
+    files.className = 'queue-notice-files';
+    files.append(pixelUiIcon(document, 'file'), document.createTextNode(String(count)));
+    els.queueNotice.append(files);
+  }
+  els.queueNotice.append(actions);
 }
 
 // Steer feedback belongs in the transcript, not the composer dock: a dashed

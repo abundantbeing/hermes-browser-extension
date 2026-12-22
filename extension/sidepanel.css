@@ -4885,6 +4885,60 @@ html:not([data-panel-style="new"]) .composer.status-stack-collapsed #contextScop
   border-color: rgba(255, 80, 80, 0.5);
 }
 .queue-notice[hidden] { display: none; }
+.queue-notice.queued-turn-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 7px;
+  padding: 3px 3px 3px 10px;
+  border: 1px dashed rgba(var(--hermes-accent-rgb),0.62);
+  background: rgba(var(--hermes-accent-rgb),0.08);
+  font: 400 calc(12px * var(--hermes-text-zoom, 1))/1.3 var(--hermes-font-ui);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.queued-turn-row .queue-notice-label {
+  flex: none;
+  font: 700 calc(9px * var(--hermes-text-zoom, 1))/1 var(--hermes-font-mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  opacity: .72;
+}
+.queued-turn-row .queue-notice-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.queued-turn-row .queue-notice-files {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  opacity: .8;
+}
+.queued-turn-row .queue-notice-files svg { width: 12px; height: 12px; }
+.queued-turn-row .queue-notice-actions { flex: none; flex-wrap: nowrap; gap: 2px; }
+.queued-turn-row .queue-notice-actions button,
+.queued-turn-row .queue-notice-actions button[data-queued-action="delete"] {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--hermes-ink);
+}
+.queued-turn-row .queue-notice-actions button svg { width: 14px; height: 14px; }
+.queued-turn-row .queue-notice-actions button:hover:not(:disabled),
+.queued-turn-row .queue-notice-actions button:focus-visible { background: rgba(var(--hermes-accent-rgb),0.2); }
+.queued-turn-row .queue-notice-actions button[data-queued-action="delete"]:hover { color: var(--danger); }
+.queued-turn-row .queue-notice-actions button:disabled { opacity: .4; cursor: default; }
+html[data-panel-style="new"] .queue-notice.queued-turn-row { border-radius: var(--look-radius); }
 .bot-chat-earlier {
   margin: 0 0 10px;
   border: 1px solid rgba(var(--hermes-accent-rgb),0.48);

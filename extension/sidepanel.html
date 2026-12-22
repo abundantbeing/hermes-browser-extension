@@ -494,6 +494,8 @@
             <span id="voiceActivityTimer" class="voice-activity-timer">0:00</span>
             <span id="voiceActivityBars" class="voice-activity-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
           </div>
+          <section id="queueNotice" class="queue-notice queued-turn-row" aria-live="polite" hidden></section>
+          <section id="gatewayQueueNotice" class="queue-notice gateway-queue-notice" aria-live="polite" hidden></section>
           <div class="composer-input-wrap" id="composerDropZone">
             <textarea id="promptInput" rows="3" placeholder="Ask Hermes about this page..." data-i18n-placeholder="ui.ask.hermes.about.this.page" disabled></textarea>
             <div class="composer-resize" aria-hidden="true"><span></span></div>
@@ -618,8 +620,6 @@
           <input id="fileInput" type="file" multiple hidden />
           <input id="imageInput" type="file" accept="image/*" multiple hidden />
           <input id="folderInput" type="file" webkitdirectory directory multiple hidden />
-          <section id="queueNotice" class="queue-notice" aria-live="polite" hidden></section>
-          <section id="gatewayQueueNotice" class="queue-notice gateway-queue-notice" aria-live="polite" hidden></section>
           <section id="runControlRecovery" class="run-control-recovery" aria-live="polite" hidden>
             <p id="runControlRecoveryDetail"></p>
             <div>
