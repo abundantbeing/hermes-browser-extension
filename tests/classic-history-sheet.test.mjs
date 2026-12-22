@@ -46,3 +46,8 @@ test('switching looks leaves an open sheet open, since both looks have it', () =
   assert.doesNotMatch(body, /closeHistorySheet\(\)/);
   assert.match(html, /<link rel="stylesheet" href="lib\/classic-history-sheet\.css" \/>/);
 });
+
+test('in Classic the Chats and groups button shows it is open while the sheet is up', () => {
+  assert.match(read('extension/lib/classic-history-sheet.css'), /html\[data-panel-style="classic"\] \.topbar \.history-button\[aria-expanded="true"\] \{\s*border-color: var\(--hermes-primary-fg, var\(--hermes-paper\)\);\s*background: var\(--hermes-primary-bg, var\(--hermes-ink\)\);\s*color: var\(--hermes-primary-fg, var\(--hermes-paper\)\);/);
+  assert.match(js, /els\.historyButton\?\.setAttribute\('aria-expanded', 'true'\);/);
+});
