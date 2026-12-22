@@ -155,6 +155,23 @@ test('a model pin goes through profiles.configure and waits for the expensive-mo
   assert.deepEqual(calls.at(-1), ['cli.exec', { argv: ['--profile', 'scout', 'config', 'unset', 'model'] }]);
 });
 
+test('a model save that loses the gateway reports it instead of throwing', async () => {
+  const request = async () => { throw new Error('socket closed'); };
+  const change = profileModelChange({}, { provider: 'openrouter', model: 'example/model-large' });
+  assert.deepEqual(await applyProfileModel(request, 'scout', change), { ok: false, reason: 'unreachable', message: 'socket closed' });
+});
+
+test('a profile name that could read as a command option is never sent to delete or rename', async () => {
+  for (const name of ['-rf', '--yes', 'two words', ' -x', '.hidden', 'a/b']) {
+    assert.equal(profileManageArgv('delete', name), null, `delete ${name}`);
+    assert.equal(profileManageArgv('rename', name, 'atlas'), null, `rename ${name}`);
+  }
+  const calls = [];
+  assert.deepEqual(await runProfileManage(async (...args) => { calls.push(args); return { code: 0 }; }, 'delete', '--all'), { ok: false, reason: 'invalid' });
+  assert.deepEqual(calls, []);
+  assert.deepEqual(profileManageArgv('delete', 'scout.v2'), ['profile', 'delete', 'scout.v2', '--yes']);
+});
+
 test('manage actions build the profile CLI commands and refuse the default profile for destructive ones', async () => {
   assert.equal(profileManageArgv('default', 'scout'), null);
   assert.deepEqual(profileManageArgv('delete', 'scout'), ['profile', 'delete', 'scout', '--yes']);

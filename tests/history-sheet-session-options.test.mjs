@@ -189,3 +189,37 @@ test('the new pieces throw no shadow in either look and round only the new look'
   assert.match(css, /html\[data-panel-style="new"\] \.history-unread::before \{ border-radius: 50%; \}/);
   assert.match(css, /\.history-row-menu \{[^}]*max-height: calc\(100% - 16px\);[^}]*overflow-y: auto;/);
 });
+
+test('after a pin re-renders the list, focus is back on that row', () => {
+  const { sheet, data, pick, more, document } = mount();
+  pick('s-plan', 'pin');
+  data.sessions = data.sessions.map((session) => (session.id === 's-plan' ? { ...session, pinned: true } : session));
+  sheet.render(data);
+  assert.equal(document.activeElement, more('s-plan'));
+});
+
+test('after an archive re-renders the list, focus moves to the next row', () => {
+  const { sheet, data, pick, more, document } = mount();
+  pick('s-plan', 'archive');
+  data.archived = [...data.archived, { ...data.sessions.find((session) => session.id === 's-plan'), archived: true }];
+  data.sessions = data.sessions.filter((session) => session.id !== 's-plan');
+  sheet.render(data);
+  assert.equal(document.activeElement, more('s-trip'));
+});
+
+test('a re-render while focus is on a row keeps it there', () => {
+  const { sheet, data, more, document } = mount();
+  more('s-trip').focus();
+  sheet.render(data);
+  assert.equal(document.activeElement, more('s-trip'));
+});
+
+test('Tab out of a row menu closes it and hands focus back to its row first', () => {
+  const { container, key, more, document } = mount();
+  more('s-plan').click();
+  const item = container.querySelector('[data-history-action="pin"]');
+  item.focus();
+  key(item, 'Tab');
+  assert.equal(container.querySelector('.history-row-menu'), null);
+  assert.equal(document.activeElement, more('s-plan'));
+});

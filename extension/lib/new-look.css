@@ -12,7 +12,6 @@ html[data-panel-style="new"] .topbar .settings-button,
 html[data-panel-style="new"] .topbar .startup-test-connection { border-radius: var(--look-radius-sm); }
 html[data-panel-style="new"] .topbar .session-menu-button { border-radius: 999px; padding-inline: 14px; }
 
-/* Settings carries the Hermes wing. */
 html[data-panel-style="new"] .settings-wing {
   display: inline-block;
   width: 44px;
@@ -25,7 +24,6 @@ html[data-panel-style="new"] .settings-wing {
 }
 html[data-panel-style="new"] .settings-dialog header > div:first-child { display: flex; align-items: center; }
 
-/* Conversation: your messages are accent bubbles on the right, replies are flat. */
 html[data-panel-style="new"] .message { border-radius: var(--look-radius-lg); }
 html[data-panel-style="new"] .message.user {
   align-self: flex-end;
@@ -60,7 +58,6 @@ html[data-panel-style="new"] .video-gen-placeholder { border-radius: var(--look-
 html[data-panel-style="new"] .artifact-card-action,
 html[data-panel-style="new"] .artifact-card-kind { border-radius: var(--look-radius-sm); }
 
-/* Composer: a rounded glass box, the last thing in the panel. */
 html[data-panel-style="new"] .bottom-dock {
   border-top-color: transparent;
   background: linear-gradient(to bottom, rgba(var(--hermes-panel-rgb),0), rgba(var(--hermes-panel-rgb),0.92) 22px);
@@ -102,8 +99,6 @@ html[data-panel-style="new"] .composer-icon,
 html[data-panel-style="new"] .composer-plus { border-radius: 50%; }
 html[data-panel-style="new"] .voice-wingbeat { transform: translateY(8px); }
 
-/* The rim: dark at rest, a dithered pixel edge when you type, a travelling
-   highlight while Hermes works. Still under reduced motion. */
 html[data-panel-style="new"] .composer::before {
   content: "";
   position: absolute;
@@ -137,7 +132,6 @@ html[data-panel-style="new"] body.turn-running .composer::before {
   html[data-panel-style="new"] body.turn-running .composer::before { animation: none; }
 }
 
-/* Menus and popovers: rounded, flat, no drop shadow. */
 html[data-panel-style="new"] :is(.attach-menu, .model-menu, .quick-more-menu, .context-popover, .session-menu, .skill-menu, .agent-menu, .profile-switch-menu, .page-comment-tray, .context-scope-menu) {
   border-radius: var(--look-radius);
   box-shadow: none;

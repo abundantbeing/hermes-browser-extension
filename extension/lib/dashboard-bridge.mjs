@@ -749,7 +749,7 @@ export async function readWebappMoveViaTab({ tabsApi, scriptingApi, baseUrl, tab
 export function cloudWebappLocator({ settings = {}, tabsApi, scriptingApi, tabId = null } = {}) {
   if (String(settings?.connectionMode || '').trim().toLowerCase() !== 'cloud') return null;
   const baseUrl = String(settings?.gatewayUrl || '').trim();
-  if (!originOf(baseUrl) || !baseUrl.startsWith('https:')) return null;
+  if (!originOf(baseUrl) || new URL(baseUrl).protocol !== 'https:') return null;
   const remembered = Number.isFinite(Number(tabId)) && Number(tabId) > 0 ? Number(tabId) : null;
   return async () => {
     const found = await readWebappMoveViaTab({ tabsApi, scriptingApi, baseUrl, tabId: remembered });

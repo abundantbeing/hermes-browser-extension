@@ -227,4 +227,3 @@ export function mountEffortPickerPreviews(root, {
   mounted.set(root, controller);
   return controller;
 }
-
