@@ -4425,7 +4425,7 @@ html:not([data-panel-style="new"]) .composer.status-stack-collapsed #contextScop
   font-size: calc(11px * var(--hermes-text-zoom, 1));
 }
 .context-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.context-chip .context-chip-icon { flex: 0 0 auto; overflow: visible; margin-inline-end: 0; }
+.context-chip .context-chip-icon { flex: 0 0 auto; overflow: visible; text-overflow: clip; margin-inline-end: 0; }
 .context-chip .context-chip-title { flex: 0 1 auto; }
 .context-chip .context-chip-stats { flex: 0 0 auto; color: var(--hermes-muted); }
 .context-chip .context-chip-title[hidden] + .context-chip-stats { flex-shrink: 1; color: inherit; }
