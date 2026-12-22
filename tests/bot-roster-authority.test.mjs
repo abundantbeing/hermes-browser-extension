@@ -320,7 +320,7 @@ test('Remote API-only group cleanup cannot let an aborted in-flight send restore
     contextScope: { mode: 'chat-only' },
     settings: { gatewayUrl: 'http://127.0.0.1:8642' },
     browserApi: {},
-    effectiveContextGate: (scope) => ({ allowed: false, scope: { mode: 'chat-only' } }),
+    effectiveContextGate: () => ({ allowed: false, scope: { mode: 'chat-only' } }),
     prepareBotBrowserTurn: async () => ({ browserContext: { enabled: false }, screenshotAttachments: [] }),
     collectBotPageContext: async () => ({ activeTab: null, tabs: [], pageContext: null }),
   };
@@ -650,7 +650,7 @@ test('an in-place roster sync mid-turn does not discard a completed group turn',
     contextScope: { mode: 'chat-only' },
     settings: { gatewayUrl: 'http://127.0.0.1:8642' },
     browserApi: {},
-    effectiveContextGate: (scope) => ({ allowed: false, scope: { mode: 'chat-only' } }),
+    effectiveContextGate: () => ({ allowed: false, scope: { mode: 'chat-only' } }),
     prepareBotBrowserTurn: async () => ({ browserContext: { enabled: false }, screenshotAttachments: [] }),
     collectBotPageContext: async () => ({ activeTab: null, tabs: [], pageContext: null }),
   };

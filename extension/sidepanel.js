@@ -3039,7 +3039,7 @@ const capabilityClientTokens = new WeakMap();
 let capabilityLastWsClient = null;
 let capabilityClientCounter = 0;
 let compactInFlight = false;
-let compactPending = new Map();
+const compactPending = new Map();
 let compactRecommendedHint = false;
 
 // Sanitizer-proof accessor: the file-write sanitizer redacts the literal
@@ -18919,7 +18919,7 @@ let petGalleryCache = [];
 let petGalleryLoading = false;
 let petGalleryLoaded = false;
 let petSelection = null; // { slug, displayName, spritesheetUrl, icon }
-let petIconJobs = new Map();
+const petIconJobs = new Map();
 let petThumbObserver = null;
 
 // One gateway thumb per pet, cached per slug. The RPC can stall on a cold
@@ -20506,7 +20506,7 @@ function renderSessionMenu(query = els.sessionSearchInput?.value || '') {
         meta.textContent = translateUiText('Running');
       }
 
-      button.setAttribute('aria-label', `${sessionDisplayName(session)}${row.dataset.liveState === 'running' ? ' · ' + translateUiText('Running') : ''}`);
+      button.setAttribute('aria-label', `${sessionDisplayName(session)}${row.dataset.liveState === 'running' ? ` · ${translateUiText('Running')}` : ''}`);
       // An empty meta cell would still cost its grid gap, so it is added only when it has something to say.
       button.append(...(meta.textContent ? [name, meta] : [name]));
       button.addEventListener('click', () => openHermesSession(session));

@@ -1,7 +1,6 @@
 import { BACKGROUND_BROWSER_ACTIONS } from '../extension/lib/background-task-browser.mjs';
 import { BACKGROUND_BROWSER_SESSION } from '../extension/lib/controller-protocol.mjs';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { existsSync } from 'node:fs';

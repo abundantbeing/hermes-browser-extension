@@ -50,12 +50,6 @@ function paddingSidesFromValue(block) {
   return null;
 }
 
-function paddingSides(body) {
-  const block = lastDeclaration(body, 'padding');
-  if (!block) return null;
-  return paddingSidesFromValue(block);
-}
-
 function ruleDeclarations(body) {
   return String(body)
     .split(';')

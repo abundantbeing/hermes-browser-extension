@@ -49,7 +49,7 @@ test('pending screenshots upload to the live session before the prompt submits',
     },
   };
 
-  const items = await harness.attach(client, 'live-1', [attachment]);
+  await harness.attach(client, 'live-1', [attachment]);
 
   assert.equal(harness.requests.length, 1);
   assert.equal(harness.requests[0].method, 'image.attach_bytes');

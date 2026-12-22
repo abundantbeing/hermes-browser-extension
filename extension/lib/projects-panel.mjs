@@ -187,7 +187,7 @@ function loadingBlock({ doc, t, text }) {
     h(doc, 'span', { text: text || t('projects.loading') }));
 }
 
-function backButton({ doc, t, controller, label, disabled = false }) {
+function backButton({ doc, controller, label, disabled = false }) {
   return h(doc, 'button', {
     type: 'button',
     class: 'projects-back',

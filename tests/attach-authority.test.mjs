@@ -11,8 +11,8 @@ import {
 import {
   WS_EVENTS, WS_METHODS, interruptGatewaySession, isUnknownMethodError, normalizeGatewayHistoryMessages, readGatewaySessionStatus, readSessionExecutionGeneration,
 } from '../extension/lib/gateway-ws.mjs';
-import { emptyTurnReasoning, formatTurnDuration, liveTurnStartedAt, reduceTurnReasoning, replyTextAfterCommentary, turnReasoningFromRestEvent } from '../extension/lib/turn-activity.mjs';
-import { bindDashboardReasoning, ensureSessionShowsReasoning } from '../extension/lib/turn-reasoning-socket.mjs';
+import { liveTurnStartedAt } from '../extension/lib/turn-activity.mjs';
+import { bindDashboardReasoning } from '../extension/lib/turn-reasoning-socket.mjs';
 
 const source = await readFile(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
 const between = (a, b) => source.slice(source.indexOf(a), source.indexOf(b));
