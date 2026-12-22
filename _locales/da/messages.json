@@ -1955,6 +1955,10 @@
     "message": "Kommandoer",
     "description": "Runtime interface message attach_tools.commands"
   },
+  "runtime_attach_tools_comment_hint": {
+    "message": "Fastgør noter eller vælg elementer",
+    "description": "Runtime interface message attach_tools.comment_hint"
+  },
   "runtime_attach_tools_heading": {
     "message": "Værktøjer",
     "description": "Runtime interface message attach_tools.heading"
@@ -5303,10 +5307,6 @@
     "message": "Tilføj en note til Hermes, eller lad den være tom for at vedhæfte dette element",
     "description": "Runtime interface message page_comments.note_placeholder"
   },
-  "runtime_page_comments_pick_menu": {
-    "message": "Vælg sideelement",
-    "description": "Runtime interface message page_comments.pick_menu"
-  },
   "runtime_page_comments_pill": {
     "message": "{count} kommentarer",
     "description": "Runtime interface message page_comments.pill"
@@ -5343,41 +5343,17 @@
     "message": "Vis kommentar {n} på siden",
     "description": "Runtime interface message page_comments.show_on_page"
   },
-  "runtime_page_comments_status_attached_next": {
-    "message": "Vedhæftet som kontekst til næste besked.",
-    "description": "Runtime interface message page_comments.status_attached_next"
-  },
-  "runtime_page_comments_status_cancelled": {
-    "message": "Annulleret.",
-    "description": "Runtime interface message page_comments.status_cancelled"
-  },
-  "runtime_page_comments_status_cancelled_title": {
-    "message": "Sidekommentarer annulleret",
-    "description": "Runtime interface message page_comments.status_cancelled_title"
-  },
   "runtime_page_comments_status_click_again": {
     "message": "Klik på Kommentér siden igen for at vælge et andet element.",
     "description": "Runtime interface message page_comments.status_click_again"
-  },
-  "runtime_page_comments_status_click_another": {
-    "message": "Klik på et andet element, eller send kommentarerne fra skrivefeltet.",
-    "description": "Runtime interface message page_comments.status_click_another"
   },
   "runtime_page_comments_status_click_element": {
     "message": "Klik på et element, og skriv så en kommentar.",
     "description": "Runtime interface message page_comments.status_click_element"
   },
-  "runtime_page_comments_status_click_element_esc": {
-    "message": "Klik på et element, og skriv så en kommentar. Esc annullerer.",
-    "description": "Runtime interface message page_comments.status_click_element_esc"
-  },
   "runtime_page_comments_status_closed": {
     "message": "Sidekommentarer lukket",
     "description": "Runtime interface message page_comments.status_closed"
-  },
-  "runtime_page_comments_status_comment_queued": {
-    "message": "Kommentar sat i kø",
-    "description": "Runtime interface message page_comments.status_comment_queued"
   },
   "runtime_page_comments_status_comments_added": {
     "message": "Kommentarer tilføjet",
@@ -5794,14 +5770,6 @@
   "runtime_permissions_state": {
     "message": "Mikrofontilladelsestilstand: {state}. Hvis din browser viser dette som blokeret, skal du åbne mikrofonindstillinger og indstille Mikrofon til Tillad Hermes Browser Extension.",
     "description": "Runtime interface message permissions.state"
-  },
-  "runtime_picker_pick_different": {
-    "message": "◈ Vælg et andet element",
-    "description": "Runtime interface message picker.pick_different"
-  },
-  "runtime_picker_picking_element": {
-    "message": "◈ Vælger element...",
-    "description": "Runtime interface message picker.picking_element"
   },
   "runtime_profile_switch_cancel": {
     "message": "Annuller",
@@ -6630,6 +6598,106 @@
   "runtime_run_stop_unconfirmed_title": {
     "message": "Stop ikke bekræftet",
     "description": "Runtime interface message run.stop_unconfirmed_title"
+  },
+  "runtime_screenshot_attached": {
+    "message": "Skærmbillede vedhæftet",
+    "description": "Runtime interface message screenshot.attached"
+  },
+  "runtime_screenshot_cancelled": {
+    "message": "Skærmbillede annulleret",
+    "description": "Runtime interface message screenshot.cancelled"
+  },
+  "runtime_screenshot_dims": {
+    "message": "{w} × {h}",
+    "description": "Runtime interface message screenshot.dims"
+  },
+  "runtime_screenshot_failed": {
+    "message": "Intet skærmbillede taget",
+    "description": "Runtime interface message screenshot.failed"
+  },
+  "runtime_screenshot_failed_detail": {
+    "message": "Skærmbilledet kunne ikke tages. Prøv igen.",
+    "description": "Runtime interface message screenshot.failed_detail"
+  },
+  "runtime_screenshot_firefox_permission": {
+    "message": "Firefox skal have tilladelse til skærmbilleder. Tillad det, og tag så igen.",
+    "description": "Runtime interface message screenshot.firefox_permission"
+  },
+  "runtime_screenshot_full": {
+    "message": "Tag hele siden",
+    "description": "Runtime interface message screenshot.full"
+  },
+  "runtime_screenshot_full_hint": {
+    "message": "Tag hele siden med",
+    "description": "Runtime interface message screenshot.full_hint"
+  },
+  "runtime_screenshot_menu": {
+    "message": "Skærmbillede",
+    "description": "Runtime interface message screenshot.menu"
+  },
+  "runtime_screenshot_needs_web_page": {
+    "message": "Tag område og Tag hele siden virker på websider. Brug Tag synlig fane her.",
+    "description": "Runtime interface message screenshot.needs_web_page"
+  },
+  "runtime_screenshot_not_visible": {
+    "message": "Åbn først den fane, Hermes læser, og tag så igen.",
+    "description": "Runtime interface message screenshot.not_visible"
+  },
+  "runtime_screenshot_overlay_hint": {
+    "message": "Træk for at tage et område · Esc eller højreklik for at annullere",
+    "description": "Runtime interface message screenshot.overlay_hint"
+  },
+  "runtime_screenshot_overlay_too_small": {
+    "message": "Træk en større ramme · Esc eller højreklik for at annullere",
+    "description": "Runtime interface message screenshot.overlay_too_small"
+  },
+  "runtime_screenshot_parts": {
+    "message": "Hele siden er vedhæftet i {count} dele.",
+    "description": "Runtime interface message screenshot.parts"
+  },
+  "runtime_screenshot_region": {
+    "message": "Tag område",
+    "description": "Runtime interface message screenshot.region"
+  },
+  "runtime_screenshot_region_hint": {
+    "message": "Træk for at tage et vilkårligt område",
+    "description": "Runtime interface message screenshot.region_hint"
+  },
+  "runtime_screenshot_restricted": {
+    "message": "Skærmbilleder er ikke mulige her. Browsersider, udvidelsesbutikker og andre beskyttede sider kan ikke tages.",
+    "description": "Runtime interface message screenshot.restricted"
+  },
+  "runtime_screenshot_status_full": {
+    "message": "Tager hele siden. Hold denne fane åben.",
+    "description": "Runtime interface message screenshot.status_full"
+  },
+  "runtime_screenshot_status_region": {
+    "message": "Træk på siden for at tage et område. Esc eller højreklik annullerer.",
+    "description": "Runtime interface message screenshot.status_region"
+  },
+  "runtime_screenshot_tab_changed": {
+    "message": "Fanen skiftede, mens skærmbilledet blev taget. Prøv igen.",
+    "description": "Runtime interface message screenshot.tab_changed"
+  },
+  "runtime_screenshot_too_large": {
+    "message": "Skærmbilledet er for stort til at vedhæfte, selv nedskaleret.",
+    "description": "Runtime interface message screenshot.too_large"
+  },
+  "runtime_screenshot_too_small": {
+    "message": "Området er for lille. Træk en større ramme.",
+    "description": "Runtime interface message screenshot.too_small"
+  },
+  "runtime_screenshot_truncated": {
+    "message": "Siden er meget lang, så skærmbilledet stopper halvvejs.",
+    "description": "Runtime interface message screenshot.truncated"
+  },
+  "runtime_screenshot_visible": {
+    "message": "Tag synlig fane",
+    "description": "Runtime interface message screenshot.visible"
+  },
+  "runtime_screenshot_visible_hint": {
+    "message": "Tag det, der er på skærmen",
+    "description": "Runtime interface message screenshot.visible_hint"
   },
   "runtime_session_copy_id_for": {
     "message": "Kopiér sessions-id for {title}",
@@ -7899,10 +7967,6 @@
     "message": "Ryd kommentarer",
     "description": "Runtime interface message ui.clear.comments"
   },
-  "runtime_ui_clear_picked_element": {
-    "message": "✕ Klart udvalgt element",
-    "description": "Runtime interface message ui.clear.picked.element"
-  },
   "runtime_ui_clear_stored_token": {
     "message": "Ryd gemt token",
     "description": "Runtime interface message ui.clear.stored.token"
@@ -7914,10 +7978,6 @@
   "runtime_ui_click_allow_microphone_to_request_access_chromium_requires_this_275e9aeb": {
     "message": "Klik på Tillad mikrofon for at anmode om adgang. Din browser kræver muligvis denne anmodning fra en synlig udvidelsesside.",
     "description": "Runtime interface message ui.click.allow.microphone.to.request.access.chromium.requires.this.275e9aeb"
-  },
-  "runtime_ui_click_any_element_on_the_page_press_esc_to_cancel": {
-    "message": "Klik på ethvert element på siden. Tryk på Esc for at annullere.",
-    "description": "Runtime interface message ui.click.any.element.on.the.page.press.esc.to.cancel"
   },
   "runtime_ui_click_connect_to_hermes_or_use_manual_setup_with_a_local_remote_5b53a482": {
     "message": "Klik på Opret forbindelse til Hermes, eller brug Manuel opsætning med en lokal/fjerngateway URL og token.",
@@ -8739,21 +8799,9 @@
     "message": "Element",
     "description": "Runtime interface message ui.element"
   },
-  "runtime_ui_element_pick_cancelled": {
-    "message": "Valg af element annulleret",
-    "description": "Runtime interface message ui.element.pick.cancelled"
-  },
-  "runtime_ui_element_pick_failed": {
-    "message": "Valg af element mislykkedes",
-    "description": "Runtime interface message ui.element.pick.failed"
-  },
   "runtime_ui_element_pick_is_not_available_on_this_url": {
     "message": "Elementvalg er ikke tilgængeligt på denne URL.",
     "description": "Runtime interface message ui.element.pick.is.not.available.on.this.url"
-  },
-  "runtime_ui_element_picked": {
-    "message": "Element valgt",
-    "description": "Runtime interface message ui.element.picked"
   },
   "runtime_ui_elements": {
     "message": "Elementer",
@@ -10215,10 +10263,6 @@
     "message": "Vælg et element",
     "description": "Runtime interface message ui.pick.an.element"
   },
-  "runtime_ui_pick_page_element": {
-    "message": "◈ Vælg sideelement",
-    "description": "Runtime interface message ui.pick.page.element"
-  },
   "runtime_ui_picked_element_cleared": {
     "message": "Det valgte element blev ryddet",
     "description": "Runtime interface message ui.picked.element.cleared"
@@ -11302,10 +11346,6 @@
   "runtime_ui_tab": {
     "message": "Tab",
     "description": "Runtime interface message ui.tab"
-  },
-  "runtime_ui_tab_screenshot": {
-    "message": "Skærmbillede af fanen",
-    "description": "Runtime interface message ui.tab.screenshot"
   },
   "runtime_ui_tabs": {
     "message": "Faner",

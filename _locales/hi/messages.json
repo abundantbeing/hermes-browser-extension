@@ -1955,6 +1955,10 @@
     "message": "कमांड",
     "description": "Runtime interface message attach_tools.commands"
   },
+  "runtime_attach_tools_comment_hint": {
+    "message": "नोट पिन करें या एलिमेंट चुनें",
+    "description": "Runtime interface message attach_tools.comment_hint"
+  },
   "runtime_attach_tools_heading": {
     "message": "टूल",
     "description": "Runtime interface message attach_tools.heading"
@@ -5303,10 +5307,6 @@
     "message": "Hermes के लिए नोट जोड़ें, या इस तत्व को जोड़ने के लिए खाली छोड़ें",
     "description": "Runtime interface message page_comments.note_placeholder"
   },
-  "runtime_page_comments_pick_menu": {
-    "message": "पेज तत्व चुनें",
-    "description": "Runtime interface message page_comments.pick_menu"
-  },
   "runtime_page_comments_pill": {
     "message": "{count} टिप्पणियाँ",
     "description": "Runtime interface message page_comments.pill"
@@ -5343,41 +5343,17 @@
     "message": "पेज पर टिप्पणी {n} दिखाएँ",
     "description": "Runtime interface message page_comments.show_on_page"
   },
-  "runtime_page_comments_status_attached_next": {
-    "message": "अगले संदेश के संदर्भ में जोड़ा गया।",
-    "description": "Runtime interface message page_comments.status_attached_next"
-  },
-  "runtime_page_comments_status_cancelled": {
-    "message": "रद्द किया गया।",
-    "description": "Runtime interface message page_comments.status_cancelled"
-  },
-  "runtime_page_comments_status_cancelled_title": {
-    "message": "पेज टिप्पणियाँ रद्द की गईं",
-    "description": "Runtime interface message page_comments.status_cancelled_title"
-  },
   "runtime_page_comments_status_click_again": {
     "message": "कोई दूसरा तत्व चुनने के लिए फिर से पेज पर टिप्पणी करें पर क्लिक करें।",
     "description": "Runtime interface message page_comments.status_click_again"
-  },
-  "runtime_page_comments_status_click_another": {
-    "message": "किसी दूसरे तत्व पर क्लिक करें, या कंपोज़र से टिप्पणियाँ भेजें।",
-    "description": "Runtime interface message page_comments.status_click_another"
   },
   "runtime_page_comments_status_click_element": {
     "message": "किसी तत्व पर क्लिक करें, फिर टिप्पणी लिखें।",
     "description": "Runtime interface message page_comments.status_click_element"
   },
-  "runtime_page_comments_status_click_element_esc": {
-    "message": "किसी तत्व पर क्लिक करें, फिर टिप्पणी लिखें। Esc से रद्द होता है।",
-    "description": "Runtime interface message page_comments.status_click_element_esc"
-  },
   "runtime_page_comments_status_closed": {
     "message": "पेज टिप्पणियाँ बंद की गईं",
     "description": "Runtime interface message page_comments.status_closed"
-  },
-  "runtime_page_comments_status_comment_queued": {
-    "message": "टिप्पणी कतार में है",
-    "description": "Runtime interface message page_comments.status_comment_queued"
   },
   "runtime_page_comments_status_comments_added": {
     "message": "टिप्पणियाँ जोड़ी गईं",
@@ -5794,14 +5770,6 @@
   "runtime_permissions_state": {
     "message": "माइक्रोफ़ोन अनुमति स्थिति: {state}. यदि आपका ब्राउज़र इसे अवरुद्ध दिखाता है, तो माइक्रोफ़ोन सेटिंग खोलें और माइक्रोफ़ोन को Hermes Browser Extension के लिए अनुमति दें पर सेट करें।",
     "description": "Runtime interface message permissions.state"
-  },
-  "runtime_picker_pick_different": {
-    "message": "◈ कोई भिन्न तत्व चुनें",
-    "description": "Runtime interface message picker.pick_different"
-  },
-  "runtime_picker_picking_element": {
-    "message": "◈ तत्व चुना जा रहा है...",
-    "description": "Runtime interface message picker.picking_element"
   },
   "runtime_profile_switch_cancel": {
     "message": "रद्द करें",
@@ -6630,6 +6598,106 @@
   "runtime_run_stop_unconfirmed_title": {
     "message": "रुकने की पुष्टि नहीं हुई",
     "description": "Runtime interface message run.stop_unconfirmed_title"
+  },
+  "runtime_screenshot_attached": {
+    "message": "स्क्रीनशॉट जोड़ा गया",
+    "description": "Runtime interface message screenshot.attached"
+  },
+  "runtime_screenshot_cancelled": {
+    "message": "स्क्रीनशॉट रद्द किया गया",
+    "description": "Runtime interface message screenshot.cancelled"
+  },
+  "runtime_screenshot_dims": {
+    "message": "{w} × {h}",
+    "description": "Runtime interface message screenshot.dims"
+  },
+  "runtime_screenshot_failed": {
+    "message": "स्क्रीनशॉट नहीं लिया गया",
+    "description": "Runtime interface message screenshot.failed"
+  },
+  "runtime_screenshot_failed_detail": {
+    "message": "स्क्रीनशॉट नहीं लिया जा सका। फिर से कोशिश करें।",
+    "description": "Runtime interface message screenshot.failed_detail"
+  },
+  "runtime_screenshot_firefox_permission": {
+    "message": "Firefox को स्क्रीनशॉट अनुमति चाहिए। अनुमति दें, फिर दोबारा कैप्चर करें।",
+    "description": "Runtime interface message screenshot.firefox_permission"
+  },
+  "runtime_screenshot_full": {
+    "message": "पूरा पेज कैप्चर करें",
+    "description": "Runtime interface message screenshot.full"
+  },
+  "runtime_screenshot_full_hint": {
+    "message": "पूरे पेज को कैप्चर करें",
+    "description": "Runtime interface message screenshot.full_hint"
+  },
+  "runtime_screenshot_menu": {
+    "message": "स्क्रीनशॉट",
+    "description": "Runtime interface message screenshot.menu"
+  },
+  "runtime_screenshot_needs_web_page": {
+    "message": "क्षेत्र कैप्चर करें और पूरा पेज कैप्चर करें वेब पेजों पर काम करते हैं। यहाँ दिखाई देने वाला टैब कैप्चर करें इस्तेमाल करें।",
+    "description": "Runtime interface message screenshot.needs_web_page"
+  },
+  "runtime_screenshot_not_visible": {
+    "message": "पहले वह टैब खोलें जिसे Hermes पढ़ता है, फिर दोबारा कैप्चर करें।",
+    "description": "Runtime interface message screenshot.not_visible"
+  },
+  "runtime_screenshot_overlay_hint": {
+    "message": "क्षेत्र कैप्चर करने के लिए खींचें · रद्द करने के लिए Esc या राइट-क्लिक",
+    "description": "Runtime interface message screenshot.overlay_hint"
+  },
+  "runtime_screenshot_overlay_too_small": {
+    "message": "बड़ा बॉक्स खींचें · रद्द करने के लिए Esc या राइट-क्लिक",
+    "description": "Runtime interface message screenshot.overlay_too_small"
+  },
+  "runtime_screenshot_parts": {
+    "message": "पूरा पेज {count} हिस्सों में जोड़ा गया है।",
+    "description": "Runtime interface message screenshot.parts"
+  },
+  "runtime_screenshot_region": {
+    "message": "क्षेत्र कैप्चर करें",
+    "description": "Runtime interface message screenshot.region"
+  },
+  "runtime_screenshot_region_hint": {
+    "message": "कोई भी क्षेत्र कैप्चर करने के लिए खींचें",
+    "description": "Runtime interface message screenshot.region_hint"
+  },
+  "runtime_screenshot_restricted": {
+    "message": "यहाँ स्क्रीनशॉट उपलब्ध नहीं हैं। ब्राउज़र पेज, एक्सटेंशन स्टोर और अन्य सुरक्षित पेज कैप्चर नहीं किए जा सकते।",
+    "description": "Runtime interface message screenshot.restricted"
+  },
+  "runtime_screenshot_status_full": {
+    "message": "पूरा पेज कैप्चर हो रहा है। यह टैब खुला रखें।",
+    "description": "Runtime interface message screenshot.status_full"
+  },
+  "runtime_screenshot_status_region": {
+    "message": "क्षेत्र कैप्चर करने के लिए पेज पर खींचें। Esc या राइट-क्लिक रद्द करता है।",
+    "description": "Runtime interface message screenshot.status_region"
+  },
+  "runtime_screenshot_tab_changed": {
+    "message": "स्क्रीनशॉट लेते समय टैब बदल गया। फिर से कोशिश करें।",
+    "description": "Runtime interface message screenshot.tab_changed"
+  },
+  "runtime_screenshot_too_large": {
+    "message": "स्क्रीनशॉट छोटा करने पर भी जोड़ने के लिए बहुत बड़ा है।",
+    "description": "Runtime interface message screenshot.too_large"
+  },
+  "runtime_screenshot_too_small": {
+    "message": "क्षेत्र बहुत छोटा है। बड़ा बॉक्स खींचें।",
+    "description": "Runtime interface message screenshot.too_small"
+  },
+  "runtime_screenshot_truncated": {
+    "message": "पेज बहुत लंबा है, इसलिए स्क्रीनशॉट बीच में रुक जाता है।",
+    "description": "Runtime interface message screenshot.truncated"
+  },
+  "runtime_screenshot_visible": {
+    "message": "दिखाई देने वाला टैब कैप्चर करें",
+    "description": "Runtime interface message screenshot.visible"
+  },
+  "runtime_screenshot_visible_hint": {
+    "message": "स्क्रीन पर जो है उसे कैप्चर करें",
+    "description": "Runtime interface message screenshot.visible_hint"
   },
   "runtime_session_copy_id_for": {
     "message": "{title} के लिए सत्र आईडी कॉपी करें",
@@ -7899,10 +7967,6 @@
     "message": "टिप्पणियाँ साफ़ करें",
     "description": "Runtime interface message ui.clear.comments"
   },
-  "runtime_ui_clear_picked_element": {
-    "message": "✕ चुने गए तत्व को साफ़ करें",
-    "description": "Runtime interface message ui.clear.picked.element"
-  },
   "runtime_ui_clear_stored_token": {
     "message": "संग्रहित टोकन साफ़ करें",
     "description": "Runtime interface message ui.clear.stored.token"
@@ -7914,10 +7978,6 @@
   "runtime_ui_click_allow_microphone_to_request_access_chromium_requires_this_275e9aeb": {
     "message": "एक्सेस का अनुरोध करने के लिए माइक्रोफ़ोन को अनुमति दें पर क्लिक करें। आपके ब्राउज़र को दृश्यमान एक्सटेंशन पृष्ठ से इस अनुरोध की आवश्यकता हो सकती है।",
     "description": "Runtime interface message ui.click.allow.microphone.to.request.access.chromium.requires.this.275e9aeb"
-  },
-  "runtime_ui_click_any_element_on_the_page_press_esc_to_cancel": {
-    "message": "पृष्ठ पर किसी भी तत्व पर क्लिक करें. रद्द करने के लिए Esc दबाएँ।",
-    "description": "Runtime interface message ui.click.any.element.on.the.page.press.esc.to.cancel"
   },
   "runtime_ui_click_connect_to_hermes_or_use_manual_setup_with_a_local_remote_5b53a482": {
     "message": "Hermes से कनेक्ट करें पर क्लिक करें, या स्थानीय/दूरस्थ गेटवे URL और टोकन के साथ मैन्युअल सेटअप का उपयोग करें।",
@@ -8739,21 +8799,9 @@
     "message": "तत्व",
     "description": "Runtime interface message ui.element"
   },
-  "runtime_ui_element_pick_cancelled": {
-    "message": "तत्व चयन रद्द कर दिया गया",
-    "description": "Runtime interface message ui.element.pick.cancelled"
-  },
-  "runtime_ui_element_pick_failed": {
-    "message": "तत्व चयन विफल रहा",
-    "description": "Runtime interface message ui.element.pick.failed"
-  },
   "runtime_ui_element_pick_is_not_available_on_this_url": {
     "message": "इस URL पर एलिमेंट पिक उपलब्ध नहीं है।",
     "description": "Runtime interface message ui.element.pick.is.not.available.on.this.url"
-  },
-  "runtime_ui_element_picked": {
-    "message": "तत्व चुना गया",
-    "description": "Runtime interface message ui.element.picked"
   },
   "runtime_ui_elements": {
     "message": "तत्वों",
@@ -10215,10 +10263,6 @@
     "message": "एक तत्व चुनें",
     "description": "Runtime interface message ui.pick.an.element"
   },
-  "runtime_ui_pick_page_element": {
-    "message": "◈ पृष्ठ तत्व चुनें",
-    "description": "Runtime interface message ui.pick.page.element"
-  },
   "runtime_ui_picked_element_cleared": {
     "message": "चुना गया तत्व साफ़ किया गया",
     "description": "Runtime interface message ui.picked.element.cleared"
@@ -11302,10 +11346,6 @@
   "runtime_ui_tab": {
     "message": "टैब",
     "description": "Runtime interface message ui.tab"
-  },
-  "runtime_ui_tab_screenshot": {
-    "message": "टैब का स्क्रीनशॉट",
-    "description": "Runtime interface message ui.tab.screenshot"
   },
   "runtime_ui_tabs": {
     "message": "टैब",

@@ -1955,6 +1955,10 @@
     "message": "コマンド",
     "description": "Runtime interface message attach_tools.commands"
   },
+  "runtime_attach_tools_comment_hint": {
+    "message": "メモをピン留めまたは要素を選択",
+    "description": "Runtime interface message attach_tools.comment_hint"
+  },
   "runtime_attach_tools_heading": {
     "message": "ツール",
     "description": "Runtime interface message attach_tools.heading"
@@ -5303,10 +5307,6 @@
     "message": "Hermes へのメモを入力するか、空欄のままこの要素を添付します",
     "description": "Runtime interface message page_comments.note_placeholder"
   },
-  "runtime_page_comments_pick_menu": {
-    "message": "ページ要素を選択",
-    "description": "Runtime interface message page_comments.pick_menu"
-  },
   "runtime_page_comments_pill": {
     "message": "コメント {count} 件",
     "description": "Runtime interface message page_comments.pill"
@@ -5343,41 +5343,17 @@
     "message": "コメント {n} をページで表示",
     "description": "Runtime interface message page_comments.show_on_page"
   },
-  "runtime_page_comments_status_attached_next": {
-    "message": "次のメッセージのコンテキストに添付しました。",
-    "description": "Runtime interface message page_comments.status_attached_next"
-  },
-  "runtime_page_comments_status_cancelled": {
-    "message": "キャンセルしました。",
-    "description": "Runtime interface message page_comments.status_cancelled"
-  },
-  "runtime_page_comments_status_cancelled_title": {
-    "message": "ページコメントをキャンセルしました",
-    "description": "Runtime interface message page_comments.status_cancelled_title"
-  },
   "runtime_page_comments_status_click_again": {
     "message": "別の要素を選ぶには、もう一度「ページにコメント」をクリックしてください。",
     "description": "Runtime interface message page_comments.status_click_again"
-  },
-  "runtime_page_comments_status_click_another": {
-    "message": "別の要素をクリックするか、入力欄からコメントを送信してください。",
-    "description": "Runtime interface message page_comments.status_click_another"
   },
   "runtime_page_comments_status_click_element": {
     "message": "要素をクリックしてからコメントを書いてください。",
     "description": "Runtime interface message page_comments.status_click_element"
   },
-  "runtime_page_comments_status_click_element_esc": {
-    "message": "要素をクリックしてからコメントを書いてください。Esc でキャンセルします。",
-    "description": "Runtime interface message page_comments.status_click_element_esc"
-  },
   "runtime_page_comments_status_closed": {
     "message": "ページコメントを閉じました",
     "description": "Runtime interface message page_comments.status_closed"
-  },
-  "runtime_page_comments_status_comment_queued": {
-    "message": "コメントをキューに入れました",
-    "description": "Runtime interface message page_comments.status_comment_queued"
   },
   "runtime_page_comments_status_comments_added": {
     "message": "コメントを追加しました",
@@ -5794,14 +5770,6 @@
   "runtime_permissions_state": {
     "message": "マイク許可状態: {state}。ブラウザでこれがブロックされていると表示される場合は、マイクの設定を開き、マイクを Hermes Browser Extension に対して許可するように設定します。",
     "description": "Runtime interface message permissions.state"
-  },
-  "runtime_picker_pick_different": {
-    "message": "◈ 別の要素を選択",
-    "description": "Runtime interface message picker.pick_different"
-  },
-  "runtime_picker_picking_element": {
-    "message": "◈ 要素を選択中...",
-    "description": "Runtime interface message picker.picking_element"
   },
   "runtime_profile_switch_cancel": {
     "message": "キャンセル",
@@ -6630,6 +6598,106 @@
   "runtime_run_stop_unconfirmed_title": {
     "message": "停止は未確認です",
     "description": "Runtime interface message run.stop_unconfirmed_title"
+  },
+  "runtime_screenshot_attached": {
+    "message": "スクリーンショットを添付しました",
+    "description": "Runtime interface message screenshot.attached"
+  },
+  "runtime_screenshot_cancelled": {
+    "message": "スクリーンショットをキャンセルしました",
+    "description": "Runtime interface message screenshot.cancelled"
+  },
+  "runtime_screenshot_dims": {
+    "message": "{w} × {h}",
+    "description": "Runtime interface message screenshot.dims"
+  },
+  "runtime_screenshot_failed": {
+    "message": "スクリーンショットは撮れませんでした",
+    "description": "Runtime interface message screenshot.failed"
+  },
+  "runtime_screenshot_failed_detail": {
+    "message": "スクリーンショットを撮れませんでした。もう一度お試しください。",
+    "description": "Runtime interface message screenshot.failed_detail"
+  },
+  "runtime_screenshot_firefox_permission": {
+    "message": "Firefox にはスクリーンショットの権限が必要です。許可してからもう一度スナップしてください。",
+    "description": "Runtime interface message screenshot.firefox_permission"
+  },
+  "runtime_screenshot_full": {
+    "message": "ページ全体をスナップ",
+    "description": "Runtime interface message screenshot.full"
+  },
+  "runtime_screenshot_full_hint": {
+    "message": "ページ全体をキャプチャ",
+    "description": "Runtime interface message screenshot.full_hint"
+  },
+  "runtime_screenshot_menu": {
+    "message": "スクリーンショット",
+    "description": "Runtime interface message screenshot.menu"
+  },
+  "runtime_screenshot_needs_web_page": {
+    "message": "範囲をスナップとページ全体をスナップはウェブページで使えます。ここでは表示中のタブをスナップを使ってください。",
+    "description": "Runtime interface message screenshot.needs_web_page"
+  },
+  "runtime_screenshot_not_visible": {
+    "message": "まず Hermes が読むタブを開いてから、もう一度スナップしてください。",
+    "description": "Runtime interface message screenshot.not_visible"
+  },
+  "runtime_screenshot_overlay_hint": {
+    "message": "ドラッグして範囲をスナップ · Esc または右クリックでキャンセル",
+    "description": "Runtime interface message screenshot.overlay_hint"
+  },
+  "runtime_screenshot_overlay_too_small": {
+    "message": "もっと大きな枠をドラッグ · Esc または右クリックでキャンセル",
+    "description": "Runtime interface message screenshot.overlay_too_small"
+  },
+  "runtime_screenshot_parts": {
+    "message": "ページ全体を {count} 枚に分けて添付しました。",
+    "description": "Runtime interface message screenshot.parts"
+  },
+  "runtime_screenshot_region": {
+    "message": "範囲をスナップ",
+    "description": "Runtime interface message screenshot.region"
+  },
+  "runtime_screenshot_region_hint": {
+    "message": "ドラッグして任意の範囲をキャプチャ",
+    "description": "Runtime interface message screenshot.region_hint"
+  },
+  "runtime_screenshot_restricted": {
+    "message": "ここではスクリーンショットを撮れません。ブラウザのページ、拡張機能ストア、その他の保護されたページはキャプチャできません。",
+    "description": "Runtime interface message screenshot.restricted"
+  },
+  "runtime_screenshot_status_full": {
+    "message": "ページ全体をキャプチャしています。このタブは開いたままにしてください。",
+    "description": "Runtime interface message screenshot.status_full"
+  },
+  "runtime_screenshot_status_region": {
+    "message": "ページ上でドラッグして範囲をスナップします。Esc または右クリックでキャンセル。",
+    "description": "Runtime interface message screenshot.status_region"
+  },
+  "runtime_screenshot_tab_changed": {
+    "message": "撮影中にタブが変わりました。もう一度お試しください。",
+    "description": "Runtime interface message screenshot.tab_changed"
+  },
+  "runtime_screenshot_too_large": {
+    "message": "縮小してもスクリーンショットが大きすぎて添付できません。",
+    "description": "Runtime interface message screenshot.too_large"
+  },
+  "runtime_screenshot_too_small": {
+    "message": "範囲が小さすぎます。もっと大きな枠をドラッグしてください。",
+    "description": "Runtime interface message screenshot.too_small"
+  },
+  "runtime_screenshot_truncated": {
+    "message": "ページがとても長いため、スクリーンショットは途中で終わります。",
+    "description": "Runtime interface message screenshot.truncated"
+  },
+  "runtime_screenshot_visible": {
+    "message": "表示中のタブをスナップ",
+    "description": "Runtime interface message screenshot.visible"
+  },
+  "runtime_screenshot_visible_hint": {
+    "message": "画面に見えている部分をキャプチャ",
+    "description": "Runtime interface message screenshot.visible_hint"
   },
   "runtime_session_copy_id_for": {
     "message": "{title} のセッション ID をコピー",
@@ -7899,10 +7967,6 @@
     "message": "コメントを消去",
     "description": "Runtime interface message ui.clear.comments"
   },
-  "runtime_ui_clear_picked_element": {
-    "message": "✕ ピックした要素をクリア",
-    "description": "Runtime interface message ui.clear.picked.element"
-  },
   "runtime_ui_clear_stored_token": {
     "message": "保存済みトークンを消去",
     "description": "Runtime interface message ui.clear.stored.token"
@@ -7914,10 +7978,6 @@
   "runtime_ui_click_allow_microphone_to_request_access_chromium_requires_this_275e9aeb": {
     "message": "「マイクによるアクセスの要求を許可」をクリックします。ブラウザーでは、表示されている拡張機能ページからこのリクエストを要求する場合があります。",
     "description": "Runtime interface message ui.click.allow.microphone.to.request.access.chromium.requires.this.275e9aeb"
-  },
-  "runtime_ui_click_any_element_on_the_page_press_esc_to_cancel": {
-    "message": "ページ上の任意の要素をクリックしてください。Esc キーでキャンセルします。",
-    "description": "Runtime interface message ui.click.any.element.on.the.page.press.esc.to.cancel"
   },
   "runtime_ui_click_connect_to_hermes_or_use_manual_setup_with_a_local_remote_5b53a482": {
     "message": "「Hermes に接続」をクリックするか、ローカル/リモートのゲートウェイ URL とトークンで手動セットアップを使用してください。",
@@ -8739,21 +8799,9 @@
     "message": "要素",
     "description": "Runtime interface message ui.element"
   },
-  "runtime_ui_element_pick_cancelled": {
-    "message": "要素のピックをキャンセルしました",
-    "description": "Runtime interface message ui.element.pick.cancelled"
-  },
-  "runtime_ui_element_pick_failed": {
-    "message": "要素のピックに失敗しました",
-    "description": "Runtime interface message ui.element.pick.failed"
-  },
   "runtime_ui_element_pick_is_not_available_on_this_url": {
     "message": "この URL では要素のピックを利用できません。",
     "description": "Runtime interface message ui.element.pick.is.not.available.on.this.url"
-  },
-  "runtime_ui_element_picked": {
-    "message": "要素をピックしました",
-    "description": "Runtime interface message ui.element.picked"
   },
   "runtime_ui_elements": {
     "message": "要素",
@@ -10215,10 +10263,6 @@
     "message": "要素を選択してください",
     "description": "Runtime interface message ui.pick.an.element"
   },
-  "runtime_ui_pick_page_element": {
-    "message": "◈ ページ要素を選択してください",
-    "description": "Runtime interface message ui.pick.page.element"
-  },
   "runtime_ui_picked_element_cleared": {
     "message": "選択した要素がクリアされました",
     "description": "Runtime interface message ui.picked.element.cleared"
@@ -11302,10 +11346,6 @@
   "runtime_ui_tab": {
     "message": "タブ",
     "description": "Runtime interface message ui.tab"
-  },
-  "runtime_ui_tab_screenshot": {
-    "message": "タブのスクリーンショット",
-    "description": "Runtime interface message ui.tab.screenshot"
   },
   "runtime_ui_tabs": {
     "message": "タブ",

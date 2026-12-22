@@ -400,7 +400,16 @@ import { isFinishedImageStatus, pickImageGenerationCard, planImageReveals } from
 import { classifyMediaKind, resolveMediaFetchPlan } from './lib/media-persistence.mjs';
 import { artifactActionPlan, artifactFailureNotice, artifactPreviewMode } from './lib/artifact-actions.mjs';
 import { revealArtifactOnComputer } from './lib/artifact-folder.mjs';
-import { captureBotTabScreenshot, collectBotPageContext, queryPanelActiveTab } from './lib/bot-browser-capture.mjs';
+import { collectBotPageContext, queryPanelActiveTab } from './lib/bot-browser-capture.mjs';
+import {
+  PAGE_SNAP_MESSAGES,
+  PageSnapError,
+  SNAP_AREAS,
+  runPageSnap,
+  snapAttachment,
+  snapReasonMessageKey,
+  snapUnavailableReason,
+} from './lib/page-snap.mjs';
 import { settleGroupComposer } from './lib/group-composer-settle.mjs';
 import { describeGroupContextOutcome, groupBrowserContextAllowed, prepareBotBrowserTurn } from './lib/bot-browser-turn.mjs';
 import { hydrateArtifactCards, setArtifactCardBusy, setArtifactCardNote } from './lib/artifact-card.mjs';
@@ -698,9 +707,7 @@ import {
 } from './lib/commands.mjs';
 import {
   ELEMENT_PICK_MESSAGES,
-  normalizePickedElement,
   pickedElementForTab,
-  storedPickedElementRecord,
 } from './lib/element-picker.mjs';
 import {
   PAGE_ANNOTATION_MESSAGES,
@@ -717,7 +724,6 @@ import {
   normalizePageCommentPinEvent,
   pageAnnotationSyncPins,
   pendingPageAnnotations,
-  compactPageAnnotationIdentity,
   emptyPageAnnotationStack,
   formatPageCommentTargetLabel,
   mergePageAnnotationComposerState,
@@ -1552,6 +1558,9 @@ const els = {
   attachTabsCount: $('#attachTabsCount'),
   attachScopeView: $('#attachScopeView'),
   attachScopeBack: $('#attachScopeBack'),
+  attachScreenshotRow: $('#attachScreenshotRow'),
+  attachScreenshotView: $('#attachScreenshotView'),
+  attachScreenshotBack: $('#attachScreenshotBack'),
   attachmentList: $('#attachmentList'),
   composerFloatRow: $('#composerFloatRow'),
   attachmentFloat: $('#attachmentFloat'),
@@ -1777,7 +1786,6 @@ let pageAnnotationStack = emptyPageAnnotationStack();
 let pageAnnotationDraft = null;
 let pageAnnotationMode = PAGE_ANNOTATION_MODES.ELEMENT;
 let pageAnnotationStale = false;
-let pageCommentPickActive = false;
 let pageCommentEventQueue = Promise.resolve();
 let pageCommentCaptureQueue = Promise.resolve();
 let pageCommentSendIds = null;
@@ -5946,6 +5954,186 @@ function closeAttachScopeView({ focusRow = true } = {}) {
   if (els.contextScopeMenu) els.contextScopeMenu.hidden = true;
   renderContextScopeControls();
   if (focusRow) els.attachTabsRow?.focus({ preventScroll: true });
+}
+
+function openAttachScreenshotView() {
+  if (!els.attachScreenshotView) return;
+  attachDrawer?.showView('screenshot');
+  els.attachScreenshotView.hidden = false;
+  els.attachScreenshotRow?.setAttribute('aria-expanded', 'true');
+  requestAnimationFrame(() => els.attachScreenshotView.querySelector('[data-snap]')?.focus({ preventScroll: true }));
+}
+
+function closeAttachScreenshotView({ focusRow = true } = {}) {
+  if (!els.attachScreenshotView) return;
+  const wasOpen = !els.attachScreenshotView.hidden;
+  if (wasOpen && attachDrawer?.currentView() === 'screenshot') attachDrawer.showView(null);
+  els.attachScreenshotView.hidden = true;
+  els.attachScreenshotRow?.setAttribute('aria-expanded', 'false');
+  if (wasOpen && focusRow) els.attachScreenshotRow?.focus({ preventScroll: true });
+}
+
+function closeAttachMenuForSnap() {
+  closeAttachScreenshotView({ focusRow: false });
+  els.attachMenu.hidden = true;
+  els.attachMenuButton.setAttribute('aria-expanded', 'false');
+}
+
+function handleSnapOptionClick(event) {
+  const option = event.target.closest('[data-snap]');
+  if (!option) return;
+  const area = option.dataset.snap;
+  closeAttachMenuForSnap();
+  if (isFirefoxProduct(browserProduct) && firefoxScreenshotState === SCREENSHOT_PERMISSION_STATES.MISSING) {
+    requestScreenshotPermission(browserApi)
+      .catch(() => false)
+      .then(async (granted) => {
+        await refreshFirefoxScreenshotState();
+        if (granted) await snapToComposer(area);
+        else setStatus('warn', t('screenshot.failed'), t('screenshot.firefox_permission'), { translateTitle: false, translateDetail: false });
+      });
+    return;
+  }
+  void snapToComposer(area);
+}
+
+async function loadSnapImage(dataUrl) {
+  const image = new globalThis.Image();
+  await new Promise((resolve, reject) => {
+    image.onload = resolve;
+    image.onerror = () => reject(new PageSnapError('capture-failed'));
+    image.src = dataUrl;
+  });
+  return image;
+}
+
+function createSnapSurface(width, height) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d');
+  context.imageSmoothingEnabled = true;
+  context.imageSmoothingQuality = 'high';
+  return {
+    draw: (image, ...box) => context.drawImage(image, ...box),
+    encode: (type, quality) => canvas.toDataURL(type, quality),
+  };
+}
+
+function pageSnapDeps(tab) {
+  return {
+    getTab: (id) => browserApi.tabs.get(id),
+    activeTabIn: async (windowId) => (await browserApi.tabs.query({ active: true, windowId }))[0] || null,
+    captureVisible: (windowId) => browserApi.tabs.captureVisibleTab(windowId, { format: 'png' }),
+    sendToTab: (message) => sendContentMessageWithInstallFallback(tab.id, message, { tabUrl: tab.url }),
+    loadImage: loadSnapImage,
+    createSurface: createSnapSurface,
+    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    now: () => Date.now(),
+  };
+}
+
+function pageSnapOverlayStrings() {
+  return {
+    hint: t('screenshot.overlay_hint'),
+    tooSmall: t('screenshot.overlay_too_small'),
+    dims: t('screenshot.dims'),
+  };
+}
+
+async function snapTargetTab(gate) {
+  if (gate.scope.mode === CONTEXT_SCOPE_MODES.PINNED_TAB) {
+    return browserApi.tabs.get(Number(gate.scope.pinnedTabId)).catch(() => null);
+  }
+  return queryPanelActiveTab(browserApi);
+}
+
+function warnSnap(reason, values = {}) {
+  setStatus('warn', t('screenshot.failed'), t(snapReasonMessageKey(reason), values), { translateTitle: false, translateDetail: false });
+}
+
+async function snapToComposer(area = SNAP_AREAS.VISIBLE) {
+  const gate = effectiveContextGate(contextScope);
+  const chatOnly = gate.scope.mode === CONTEXT_SCOPE_MODES.CHAT_ONLY;
+  const tab = await snapTargetTab(gate);
+  if (!tab?.id) {
+    setStatus('warn', 'No tab', 'Open a normal page tab first.');
+    return false;
+  }
+  const hostDecision = pageContextInjectionDecision(tab.url, settings);
+  const reason = snapUnavailableReason(tab.url, {
+    area,
+    allowLocalDocuments: pageContextAllowLocalDocumentsForUrl(tab.url, settings),
+    hostDecision,
+  });
+  if (reason === 'excluded-origin' || reason === 'private-network') {
+    setStatus('warn', t('screenshot.failed'), t(pageContextSkipMessageKey(reason), { url: tab.url }), { translateTitle: false, translateDetail: false });
+    return false;
+  }
+  if (reason) {
+    warnSnap(reason);
+    return false;
+  }
+  if (!chatOnly && gate.allowed === false) {
+    setStatus('warn', t('screenshot.failed'), translateUiText(gate.reason === 'principal-unavailable' ? 'Verify this connection first' : 'Page context approval required'), { translateTitle: false, translateDetail: false });
+    return false;
+  }
+  if (area === SNAP_AREAS.REGION) {
+    setStatus('ok', t('screenshot.region'), t('screenshot.status_region'), { translateTitle: false, translateDetail: false });
+  } else if (area === SNAP_AREAS.FULL) {
+    setStatus('ok', t('screenshot.full'), t('screenshot.status_full'), { translateTitle: false, translateDetail: false });
+  }
+  let result;
+  const cancelFromPanel = () => {
+    void sendContentMessageWithInstallFallback(tab.id, { type: PAGE_SNAP_MESSAGES.CANCEL }, { tabUrl: tab.url }).catch(() => {});
+  };
+  if (area === SNAP_AREAS.REGION) document.addEventListener('pointerdown', cancelFromPanel, true);
+  try {
+    result = await runPageSnap({
+      area,
+      tab,
+      deps: pageSnapDeps(tab),
+      options: {
+        strings: pageSnapOverlayStrings(),
+        theme: pageCommentThemeFromPanel(),
+      },
+    });
+  } catch (error) {
+    const why = error?.reason || '';
+    if (why === 'cancelled') {
+      setStatus('ok', t('screenshot.cancelled'), '', { translateTitle: false, translateDetail: false });
+      return false;
+    }
+    if (why === 'not-visible' || why === 'tab-changed' || why === 'no-page-script' || why === 'too-small' || why === 'too-large') {
+      warnSnap(why);
+      return false;
+    }
+    setStatus('warn', t('screenshot.failed'), error?.message || String(error), { translateTitle: false, translateDetail: false });
+    return false;
+  } finally {
+    document.removeEventListener('pointerdown', cancelFromPanel, true);
+  }
+  const date = new Date();
+  const parts = result.shots.length;
+  result.shots.forEach((shot, part) => {
+    addAttachment(snapAttachment({
+      dataUrl: shot.dataUrl,
+      type: shot.type,
+      tab,
+      area,
+      browserContext: !chatOnly,
+      date,
+      part,
+      parts,
+      title: tab.title || '',
+    }));
+  });
+  const notes = [];
+  if (parts > 1) notes.push(t('screenshot.parts', { count: parts }));
+  if (result.truncated) notes.push(t('screenshot.truncated'));
+  setStatus('ok', t('screenshot.attached'), notes.join(' '), { translateTitle: false, translateDetail: false });
+  els.input?.focus?.({ preventScroll: true });
+  return true;
 }
 
 function visibleAttachMenuItems() {
@@ -28504,18 +28692,6 @@ function normalizeElementPickState(value = null) {
 function applyElementPickState(value = null) {
   elementPickState = normalizeElementPickState(value);
   elementPickInProgress = Boolean(elementPickState);
-  setPickButtonState();
-}
-
-async function persistElementPickState({ tabId, url } = {}) {
-  const next = normalizeElementPickState({ tabId, url, startedAt: String(Date.now()) });
-  if (!next) return;
-  applyElementPickState(next);
-  try {
-    await browserApi.storage?.session?.set?.({ [PICK_STATE_STORAGE_NAME]: next });
-  } catch (_error) {
-    // Session storage is best-effort UI sync; the active panel still tracks state locally.
-  }
 }
 
 async function loadElementPickState() {
@@ -28593,12 +28769,6 @@ function mergeStoredPickIntoPageContext(tab, pageContext) {
   return pageContext;
 }
 
-function activeStoredPick() {
-  const tab = currentContext?.activeTab;
-  if (!tab?.id) return null;
-  return pickedElementForTab(pickedElementsByTabId.get(tab.id), tab, currentContext?.pageContext || {});
-}
-
 function clearPickedElementForTab(tabId, { silent = false } = {}) {
   if (!tabId) return;
   pickedElementsByTabId.delete(tabId);
@@ -28606,206 +28776,8 @@ function clearPickedElementForTab(tabId, { silent = false } = {}) {
     delete currentContext.pageContext.pickedElement;
   }
   clearElementPickState({ tabId });
-  setPickButtonState();
   renderContextWindow();
   if (!silent) setStatus('ok', 'Picked element cleared', '');
-}
-
-function setPickButtonState() {
-  const hasPick = Boolean(activeStoredPick());
-  const pickingActive = elementPickActiveForTab();
-  const attachPick = document.querySelector('[data-attach="pick-element"]');
-  if (attachPick) {
-    const label = attachPick.querySelector('span') || attachPick;
-    label.textContent = (pickingActive
-      ? translateUiText('◈ Picking element...')
-      : hasPick
-        ? translateUiText('◈ Pick a different element')
-        : translateUiText('◈ Pick page element')).replace(/^◈\s*/u, '');
-    attachPick.setAttribute('aria-pressed', String(pickingActive || Boolean(hasPick)));
-  }
-  const attachClear = document.getElementById('clearPickAttachButton');
-  if (attachClear) {
-    attachClear.hidden = !hasPick;
-    attachClear.disabled = !hasPick;
-  }
-}
-
-async function startElementPick({ purpose = 'context' } = {}) {
-  if (contextScope.mode === CONTEXT_SCOPE_MODES.CHAT_ONLY) {
-    setStatus('warn', 'Chat only', purpose === 'comment'
-      ? 'Enable browser context before commenting on the page.'
-      : 'Enable browser context before picking an element.');
-    return;
-  }
-  const [active, tabs] = await Promise.all([activeTab(), tabsForCurrentScope()]);
-  const tab = resolveContextTargetTab({ activeTab: active, tabs, scope: contextScope });
-  if (!tab?.id) {
-    setStatus('warn', 'No tab', 'Open a normal page tab first.');
-    return;
-  }
-  if (isRestrictedUrl(tab.url)) {
-    setStatus('warn', 'Restricted page', purpose === 'comment'
-      ? 'Page comments are not available on this URL.'
-      : 'Element pick is not available on this URL.');
-    return;
-  }
-  try {
-    if (elementPickActiveForTab(tab)) {
-      await browserApi.tabs.sendMessage(
-        tab.id,
-        { type: ELEMENT_PICK_MESSAGES.CANCEL },
-        contentMessageDeliveryOptions(0),
-      );
-      await clearElementPickState({ tabId: tab.id });
-      pageCommentPickActive = false;
-      setStatus('ok', purpose === 'comment' ? 'Page comments cancelled' : 'Element pick cancelled', '');
-      return;
-    }
-    const injection = pageContextInjectionDecision(tab.url, settings);
-    if (!injection.inject) {
-      const detail = t(pageContextSkipMessageKey(injection.reason), { url: tab.url });
-      const titleKey = purpose === 'comment'
-        ? 'status.page_comments_unavailable'
-        : 'status.element_pick_unavailable';
-      setStatus('warn', t(titleKey), detail, { translateDetail: false });
-      return;
-    }
-    pageCommentPickActive = purpose === 'comment';
-    const commentPick = pageCommentPickActive;
-    const response = await sendContentMessageWithInstallFallback(tab.id, {
-      type: ELEMENT_PICK_MESSAGES.START,
-      purpose: commentPick ? 'comment' : 'context',
-      theme: pageCommentThemeFromPanel(),
-    });
-    if (response?.ok === false) throw new Error(response.error || 'Could not start element picker');
-    await persistElementPickState({ tabId: tab.id, url: tab.url });
-    setStatus(
-      'ok',
-      commentPick ? 'Comment on page' : 'Pick an element',
-      commentPick ? 'Click an element, then write a comment. Esc cancels.' : 'Click any element on the page. Press Esc to cancel.',
-    );
-  } catch (error) {
-    const wasComment = pageCommentPickActive;
-    pageCommentPickActive = false;
-    await clearElementPickState({ tabId: tab.id });
-    const detail = error?.message || String(error);
-    setStatus('warn', wasComment ? 'Page comments failed' : 'Element pick failed', detail, { translateDetail: false });
-    showOperationToast({
-      kind: 'warn',
-      title: wasComment ? 'Page comments failed' : 'Element pick failed',
-      detail,
-      duration: 12_000,
-    });
-  }
-}
-
-function applyPickedElementResult(message = {}, sender = {}) {
-  if (pageCommentPickActive) {
-    void preparePageCommentFromPick(message, sender);
-    return;
-  }
-  const tabId = sender.tab?.id || currentContext?.activeTab?.id;
-  const pickedElement = message.pickedElement;
-  if (!pickedElement?.ok) return;
-  const pickedUrl = String(message.url || pickedElement.url || sender.tab?.url || currentContext?.activeTab?.url || '');
-  const stored = storedPickedElementRecord({ tabId, url: pickedUrl, pickedElement });
-  if (stored) pickedElementsByTabId.set(stored.tabId, stored);
-  clearElementPickState({ tabId });
-  const currentUrl = String(currentContext?.activeTab?.url || currentContext?.pageContext?.url || '');
-  if (stored && currentContext.pageContext && currentContext.activeTab?.id === stored.tabId && stored.url === currentUrl) {
-    currentContext.pageContext.pickedElement = stored.pickedElement;
-  }
-  setPickButtonState();
-  renderContextWindow();
-  const label = `${pickedElement.tag || 'element'} · ${pickedElement.selector || ''}`.trim();
-  setStatus('ok', 'Element picked', label || 'Attached to context for the next message.');
-}
-
-async function preparePageCommentFromPick(message = {}, sender = {}) {
-  const picked = normalizePickedElement(message.pickedElement);
-  if (!picked) {
-    pageCommentPickActive = false;
-    return;
-  }
-  const tabId = sender.tab?.id || annotationTargetTab()?.id;
-  const tab = annotationTargetTab() || currentContext?.activeTab || sender.tab || null;
-  await clearElementPickState({ tabId });
-  pageAnnotationSession = {
-    sessionId: pageAnnotationSession?.sessionId || `page-annotation-${Date.now()}`,
-    tabId,
-    safeUrl: String(message.url || tab?.url || ''),
-    documentKey: pageAnnotationSession?.documentKey || '',
-  };
-  if (!pageAnnotationStack.sessionId) pageAnnotationStack = emptyPageAnnotationStack(pageAnnotationSession);
-  const rect = picked.boundingBox;
-  let imageDataUrl = '';
-  if (tab?.id && rect) {
-    const capture = await captureAnnotationCrop({
-      captureVisibleTab: async (target) => browserApi.tabs.captureVisibleTab(target.windowId || tab.windowId, { format: 'png' }),
-      tab: { ...tab, active: true, id: tab.id, windowId: tab.windowId },
-      rect,
-      viewport: { width: 1, height: 1, devicePixelRatio: 1 },
-      cropImage: cropAnnotationImage,
-    }).catch((error) => ({ ok: false, error: error?.message || String(error) }));
-    if (capture?.ok) imageDataUrl = capture.dataUrl;
-    else if (capture && capture.ok === false) {
-      setStatus('warn', t('ui.comment.capture.unavailable'), capture?.reason || capture?.error || '', { translateDetail: false });
-    }
-  }
-  pageAnnotationDraft = {
-    kind: 'element',
-    rect,
-    viewport: { width: 1, height: 1, devicePixelRatio: 1 },
-    identity: compactPageAnnotationIdentity({
-      selector: picked.selector,
-      tag: picked.tag,
-      text: picked.text,
-      html: picked.outerHtml,
-    }),
-    target: { selector: picked.selector, tag: picked.tag, html: picked.outerHtml, text: picked.text },
-    imageDataUrl,
-    imageRef: `${pageAnnotationSession.sessionId}/annotation-${pageAnnotationStack.nextNumber}`,
-    note: '',
-  };
-}
-
-async function commitPageCommentFromCard(message = {}) {
-  const action = message.action === 'send' ? 'send' : 'queue';
-  if (!pageAnnotationDraft && message.pickedElement) {
-    await preparePageCommentFromPick(message, {});
-  }
-  if (!pageAnnotationDraft) return;
-  savePageAnnotationDraft(message.note);
-  renderPageCommentTray();
-  if (action === 'queue') {
-    await startElementPick({ purpose: 'comment' });
-    setStatus('ok', 'Comment queued', 'Click another element, or send comments from the composer.');
-    return;
-  }
-  pageCommentPickActive = false;
-  const userText = String(els.input?.value || '').trim();
-  if (sending) {
-    queuedTurn = queuePageAnnotationTurn(buildPageAnnotationComposerBundle({
-      ...pageAnnotationStack,
-      safeUrl: pageAnnotationSession?.safeUrl || pageAnnotationStack.safeUrl,
-      pins: pageAnnotationStack.pins || [],
-    }, { resolveImage: (pin) => pin.imageDataUrl }));
-    renderQueueNotice();
-    return;
-  }
-  await askHermes(userText, [...attachments]);
-}
-
-function cancelPageCommentCard() {
-  pageAnnotationDraft = null;
-  pageCommentPickActive = false;
-  renderPageAnnotationPanel();
-  setStatus('ok', 'Page comments closed', (pageAnnotationStack.pins || []).length ? 'Queued comments are still in the composer.' : 'Cancelled.');
-}
-
-function clearPickedElementForActiveTab() {
-  clearPickedElementForTab(currentContext?.activeTab?.id);
 }
 
 function annotationCommentsEnabled() {
@@ -28829,6 +28801,7 @@ function pageCommentThemeFromPanel() {
     accent: read('--hermes-accent', read('--hermes-ink', '#e5e5e5')),
     accentFg: read('--hermes-menu-bg', read('--hermes-paper', '#111111')),
     font: String(body?.fontFamily || 'ui-sans-serif, system-ui, sans-serif'),
+    look: currentPanelStyle === 'classic' ? 'classic' : 'new',
   };
 }
 
@@ -34898,24 +34871,11 @@ function bindEvents() {
     if (tab?.id) {
       browserApi.tabs.sendMessage(tab.id, { type: PAGE_ANNOTATION_MESSAGES.ABORT }).catch(() => {});
     }
-    pageCommentPickActive = false;
     void clearElementPickState({ tabId: tab?.id });
   });
   browserApi.runtime.onMessage.addListener((message, sender) => {
     if (message?.type === 'HERMES_BACKGROUND_APPROVAL_CHANGED' && sender?.id === browserApi.runtime.id) {
       void refreshBrowserControlStatus().then(scheduleBrowserControlPoll);
-      return;
-    }
-    if (message?.type === ELEMENT_PICK_MESSAGES.RESULT) {
-      applyPickedElementResult(message, sender);
-      return;
-    }
-    if (message?.type === PAGE_ANNOTATION_MESSAGES.CARD_SUBMIT) {
-      void commitPageCommentFromCard(message);
-      return;
-    }
-    if (message?.type === PAGE_ANNOTATION_MESSAGES.CARD_CANCEL) {
-      cancelPageCommentCard();
       return;
     }
     if (message?.type === PAGE_ANNOTATION_MESSAGES.RESULT) {
@@ -34937,10 +34897,6 @@ function bindEvents() {
     if (message?.type === PAGE_ANNOTATION_MESSAGES.ERROR) {
       if (message.reason === 'iframe_not_supported') setStatus('warn', t('ui.comment.iframe.unsupported'), '');
       return;
-    }
-    if (message?.type === ELEMENT_PICK_MESSAGES.CANCELLED) {
-      clearElementPickState({ tabId: sender?.tab?.id || currentContext?.activeTab?.id });
-      setStatus('ok', 'Element pick cancelled', '');
     }
   });
   browserApi.storage?.onChanged?.addListener?.((changes, areaName) => {
@@ -35223,6 +35179,7 @@ function bindEvents() {
   els.modelSearchInput.addEventListener('input', () => renderModelMenu(els.modelSearchInput.value));
   attachDrawer = createComposerDrawer({ drawer: els.attachMenu, host: els.composer });
   attachDrawer.followView('tabs', els.contextScopeMenu);
+  attachDrawer.followView('screenshot', els.attachScreenshotView);
   if (els.pageCommentTray) pageCommentDrawer = createComposerDrawer({ drawer: els.pageCommentTray, host: els.composer });
   let attachMenuKeyboardOpen = false;
   els.attachMenuButton.addEventListener('keydown', (event) => {
@@ -35235,6 +35192,7 @@ function bindEvents() {
     attachMenuKeyboardOpen = false;
     const nextHidden = !els.attachMenu.hidden;
     closeFloatingPanels();
+    if (!nextHidden) closeAttachScreenshotView({ focusRow: false });
     if (!nextHidden) closePageCommentTray();
     if (!nextHidden && currentPanelStyle === 'new') {
       if (els.contextScopeMenu) els.contextScopeMenu.hidden = true;
@@ -35263,6 +35221,15 @@ function bindEvents() {
     else openAttachScopeView();
   });
   els.attachScopeBack?.addEventListener('click', () => closeAttachScopeView());
+  els.attachScreenshotRow?.addEventListener('click', () => openAttachScreenshotView());
+  els.attachScreenshotBack?.addEventListener('click', () => closeAttachScreenshotView());
+  els.attachScreenshotView?.addEventListener('click', handleSnapOptionClick);
+  els.attachMenu.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !els.attachScreenshotView || els.attachScreenshotView.hidden) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    closeAttachScreenshotView();
+  }, true);
   els.contextScopeMenu?.addEventListener('click', () => {
     if (currentPanelStyle !== 'new') return;
     setTimeout(() => {
@@ -35276,32 +35243,15 @@ function bindEvents() {
     if (!attachButton) return;
     const kind = attachButton.dataset.attach;
     try {
-      if (kind === 'pick-element') {
-        els.attachMenu.hidden = true;
-        els.attachMenuButton.setAttribute('aria-expanded', 'false');
-        await startPageCommentOverlay(PAGE_COMMENT_MODES.PICK);
-        return;
-      }
       if (kind === 'comment-page') {
         els.attachMenu.hidden = true;
         els.attachMenuButton.setAttribute('aria-expanded', 'false');
         await startPageCommentOverlay(PAGE_COMMENT_MODES.COMMENT);
         return;
       }
-      if (kind === 'clear-pick') {
-        clearPickedElementForActiveTab();
-        return;
-      }
       if (kind === 'files') els.fileInput.click();
       if (kind === 'folder') els.folderInput.click();
       if (kind === 'images') els.imageInput.click();
-      if (kind === 'tab-screenshot') {
-        const gate = effectiveContextGate(contextScope);
-        const target = gate.scope.mode === 'pinned-tab'
-          ? await browserApi.tabs.get(Number(gate.scope.pinnedTabId))
-          : await queryPanelActiveTab(browserApi);
-        addAttachment(await captureBotTabScreenshot({ browserApi, tab: target, scopeMode: gate.scope.mode, allowed: gate.allowed }));
-      }
     } catch (error) {
       addMessage('system', `Attach failed: ${error?.message || String(error)}`);
     }

@@ -1955,6 +1955,10 @@
     "message": "Opdrachten",
     "description": "Runtime interface message attach_tools.commands"
   },
+  "runtime_attach_tools_comment_hint": {
+    "message": "Pin notities of kies elementen",
+    "description": "Runtime interface message attach_tools.comment_hint"
+  },
   "runtime_attach_tools_heading": {
     "message": "Gereedschap",
     "description": "Runtime interface message attach_tools.heading"
@@ -5303,10 +5307,6 @@
     "message": "Voeg een notitie voor Hermes toe of laat leeg om dit element toe te voegen",
     "description": "Runtime interface message page_comments.note_placeholder"
   },
-  "runtime_page_comments_pick_menu": {
-    "message": "Pagina-element kiezen",
-    "description": "Runtime interface message page_comments.pick_menu"
-  },
   "runtime_page_comments_pill": {
     "message": "{count} opmerkingen",
     "description": "Runtime interface message page_comments.pill"
@@ -5343,41 +5343,17 @@
     "message": "Opmerking {n} op de pagina tonen",
     "description": "Runtime interface message page_comments.show_on_page"
   },
-  "runtime_page_comments_status_attached_next": {
-    "message": "Als context toegevoegd aan het volgende bericht.",
-    "description": "Runtime interface message page_comments.status_attached_next"
-  },
-  "runtime_page_comments_status_cancelled": {
-    "message": "Geannuleerd.",
-    "description": "Runtime interface message page_comments.status_cancelled"
-  },
-  "runtime_page_comments_status_cancelled_title": {
-    "message": "Pagina-opmerkingen geannuleerd",
-    "description": "Runtime interface message page_comments.status_cancelled_title"
-  },
   "runtime_page_comments_status_click_again": {
     "message": "Klik opnieuw op Reageren op pagina om een ander element te kiezen.",
     "description": "Runtime interface message page_comments.status_click_again"
-  },
-  "runtime_page_comments_status_click_another": {
-    "message": "Klik op een ander element, of verstuur de opmerkingen vanuit het invoerveld.",
-    "description": "Runtime interface message page_comments.status_click_another"
   },
   "runtime_page_comments_status_click_element": {
     "message": "Klik op een element en schrijf dan een opmerking.",
     "description": "Runtime interface message page_comments.status_click_element"
   },
-  "runtime_page_comments_status_click_element_esc": {
-    "message": "Klik op een element en schrijf dan een opmerking. Esc annuleert.",
-    "description": "Runtime interface message page_comments.status_click_element_esc"
-  },
   "runtime_page_comments_status_closed": {
     "message": "Pagina-opmerkingen gesloten",
     "description": "Runtime interface message page_comments.status_closed"
-  },
-  "runtime_page_comments_status_comment_queued": {
-    "message": "Opmerking in de wachtrij",
-    "description": "Runtime interface message page_comments.status_comment_queued"
   },
   "runtime_page_comments_status_comments_added": {
     "message": "Opmerkingen toegevoegd",
@@ -5794,14 +5770,6 @@
   "runtime_permissions_state": {
     "message": "Toestemmingsstatus microfoon: {state}. Als uw browser dit als geblokkeerd weergeeft, opent u de microfooninstellingen en stelt u Microfoon in op Toestaan ​​voor Hermes Browser Extension.",
     "description": "Runtime interface message permissions.state"
-  },
-  "runtime_picker_pick_different": {
-    "message": "◈ Kies een ander element",
-    "description": "Runtime interface message picker.pick_different"
-  },
-  "runtime_picker_picking_element": {
-    "message": "◈ Element kiezen...",
-    "description": "Runtime interface message picker.picking_element"
   },
   "runtime_profile_switch_cancel": {
     "message": "Annuleren",
@@ -6630,6 +6598,106 @@
   "runtime_run_stop_unconfirmed_title": {
     "message": "Stoppen niet bevestigd",
     "description": "Runtime interface message run.stop_unconfirmed_title"
+  },
+  "runtime_screenshot_attached": {
+    "message": "Schermafbeelding toegevoegd",
+    "description": "Runtime interface message screenshot.attached"
+  },
+  "runtime_screenshot_cancelled": {
+    "message": "Schermafbeelding geannuleerd",
+    "description": "Runtime interface message screenshot.cancelled"
+  },
+  "runtime_screenshot_dims": {
+    "message": "{w} × {h}",
+    "description": "Runtime interface message screenshot.dims"
+  },
+  "runtime_screenshot_failed": {
+    "message": "Geen schermafbeelding gemaakt",
+    "description": "Runtime interface message screenshot.failed"
+  },
+  "runtime_screenshot_failed_detail": {
+    "message": "De schermafbeelding kon niet worden gemaakt. Probeer het opnieuw.",
+    "description": "Runtime interface message screenshot.failed_detail"
+  },
+  "runtime_screenshot_firefox_permission": {
+    "message": "Firefox heeft de schermafbeeldingsmachtiging nodig. Sta die toe en leg dan opnieuw vast.",
+    "description": "Runtime interface message screenshot.firefox_permission"
+  },
+  "runtime_screenshot_full": {
+    "message": "Hele pagina vastleggen",
+    "description": "Runtime interface message screenshot.full"
+  },
+  "runtime_screenshot_full_hint": {
+    "message": "Leg de hele pagina vast",
+    "description": "Runtime interface message screenshot.full_hint"
+  },
+  "runtime_screenshot_menu": {
+    "message": "Schermafbeelding",
+    "description": "Runtime interface message screenshot.menu"
+  },
+  "runtime_screenshot_needs_web_page": {
+    "message": "Gebied vastleggen en Hele pagina vastleggen werken op webpagina's. Gebruik hier Zichtbaar tabblad vastleggen.",
+    "description": "Runtime interface message screenshot.needs_web_page"
+  },
+  "runtime_screenshot_not_visible": {
+    "message": "Open eerst het tabblad dat Hermes leest en leg dan opnieuw vast.",
+    "description": "Runtime interface message screenshot.not_visible"
+  },
+  "runtime_screenshot_overlay_hint": {
+    "message": "Sleep om een gebied vast te leggen · Esc of rechtsklik om te annuleren",
+    "description": "Runtime interface message screenshot.overlay_hint"
+  },
+  "runtime_screenshot_overlay_too_small": {
+    "message": "Sleep een groter kader · Esc of rechtsklik om te annuleren",
+    "description": "Runtime interface message screenshot.overlay_too_small"
+  },
+  "runtime_screenshot_parts": {
+    "message": "De hele pagina is in {count} delen toegevoegd.",
+    "description": "Runtime interface message screenshot.parts"
+  },
+  "runtime_screenshot_region": {
+    "message": "Gebied vastleggen",
+    "description": "Runtime interface message screenshot.region"
+  },
+  "runtime_screenshot_region_hint": {
+    "message": "Sleep om een willekeurig gebied vast te leggen",
+    "description": "Runtime interface message screenshot.region_hint"
+  },
+  "runtime_screenshot_restricted": {
+    "message": "Schermafbeeldingen zijn hier niet mogelijk. Browserpagina's, extensiewinkels en andere beveiligde pagina's kunnen niet worden vastgelegd.",
+    "description": "Runtime interface message screenshot.restricted"
+  },
+  "runtime_screenshot_status_full": {
+    "message": "De hele pagina wordt vastgelegd. Houd dit tabblad open.",
+    "description": "Runtime interface message screenshot.status_full"
+  },
+  "runtime_screenshot_status_region": {
+    "message": "Sleep op de pagina om een gebied vast te leggen. Esc of rechtsklik annuleert.",
+    "description": "Runtime interface message screenshot.status_region"
+  },
+  "runtime_screenshot_tab_changed": {
+    "message": "Het tabblad veranderde tijdens het vastleggen. Probeer het opnieuw.",
+    "description": "Runtime interface message screenshot.tab_changed"
+  },
+  "runtime_screenshot_too_large": {
+    "message": "De schermafbeelding is zelfs verkleind te groot om toe te voegen.",
+    "description": "Runtime interface message screenshot.too_large"
+  },
+  "runtime_screenshot_too_small": {
+    "message": "Het gebied is te klein. Sleep een groter kader.",
+    "description": "Runtime interface message screenshot.too_small"
+  },
+  "runtime_screenshot_truncated": {
+    "message": "De pagina is erg lang, dus de schermafbeelding stopt halverwege.",
+    "description": "Runtime interface message screenshot.truncated"
+  },
+  "runtime_screenshot_visible": {
+    "message": "Zichtbaar tabblad vastleggen",
+    "description": "Runtime interface message screenshot.visible"
+  },
+  "runtime_screenshot_visible_hint": {
+    "message": "Leg vast wat op het scherm staat",
+    "description": "Runtime interface message screenshot.visible_hint"
   },
   "runtime_session_copy_id_for": {
     "message": "Sessie-ID kopiëren voor {title}",
@@ -7899,10 +7967,6 @@
     "message": "Opmerkingen wissen",
     "description": "Runtime interface message ui.clear.comments"
   },
-  "runtime_ui_clear_picked_element": {
-    "message": "✕ Duidelijk gekozen element",
-    "description": "Runtime interface message ui.clear.picked.element"
-  },
   "runtime_ui_clear_stored_token": {
     "message": "Wis opgeslagen token",
     "description": "Runtime interface message ui.clear.stored.token"
@@ -7914,10 +7978,6 @@
   "runtime_ui_click_allow_microphone_to_request_access_chromium_requires_this_275e9aeb": {
     "message": "Klik op Microfoon toestaan ​​om toegang te vragen. Uw browser vereist mogelijk dit verzoek van een zichtbare extensiepagina.",
     "description": "Runtime interface message ui.click.allow.microphone.to.request.access.chromium.requires.this.275e9aeb"
-  },
-  "runtime_ui_click_any_element_on_the_page_press_esc_to_cancel": {
-    "message": "Klik op een element op de pagina. Druk op Esc om te annuleren.",
-    "description": "Runtime interface message ui.click.any.element.on.the.page.press.esc.to.cancel"
   },
   "runtime_ui_click_connect_to_hermes_or_use_manual_setup_with_a_local_remote_5b53a482": {
     "message": "Klik op Verbinden met Hermes, of gebruik Handmatige configuratie met een lokale of externe Gateway-URL en token.",
@@ -8739,21 +8799,9 @@
     "message": "Element",
     "description": "Runtime interface message ui.element"
   },
-  "runtime_ui_element_pick_cancelled": {
-    "message": "Elementkeuze geannuleerd",
-    "description": "Runtime interface message ui.element.pick.cancelled"
-  },
-  "runtime_ui_element_pick_failed": {
-    "message": "Elementkeuze mislukt",
-    "description": "Runtime interface message ui.element.pick.failed"
-  },
   "runtime_ui_element_pick_is_not_available_on_this_url": {
     "message": "Elementkeuze is niet beschikbaar op deze URL.",
     "description": "Runtime interface message ui.element.pick.is.not.available.on.this.url"
-  },
-  "runtime_ui_element_picked": {
-    "message": "Element gekozen",
-    "description": "Runtime interface message ui.element.picked"
   },
   "runtime_ui_elements": {
     "message": "Elementen",
@@ -10215,10 +10263,6 @@
     "message": "Kies een element",
     "description": "Runtime interface message ui.pick.an.element"
   },
-  "runtime_ui_pick_page_element": {
-    "message": "◈ Kies pagina-element",
-    "description": "Runtime interface message ui.pick.page.element"
-  },
   "runtime_ui_picked_element_cleared": {
     "message": "Gekozen element gewist",
     "description": "Runtime interface message ui.picked.element.cleared"
@@ -11302,10 +11346,6 @@
   "runtime_ui_tab": {
     "message": "Tab",
     "description": "Runtime interface message ui.tab"
-  },
-  "runtime_ui_tab_screenshot": {
-    "message": "Schermafbeelding van tabblad",
-    "description": "Runtime interface message ui.tab.screenshot"
   },
   "runtime_ui_tabs": {
     "message": "Tabbladen",

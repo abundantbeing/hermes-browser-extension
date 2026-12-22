@@ -1,4 +1,4 @@
-/* Generated from extension/lib/content-extraction-core.mjs, extension/lib/appearance-themes.mjs, extension/lib/site-adapters.mjs, extension/lib/inline-draft-policy.mjs, extension/lib/appearance-preferences.mjs, extension/lib/inline-assist-look.mjs, extension/lib/overlay-scrollbar.mjs, extension/lib/page-annotation-content.mjs, extension/lib/youtube-transcript-page.mjs. Do not edit directly. */
+/* Generated from extension/lib/content-extraction-core.mjs, extension/lib/appearance-themes.mjs, extension/lib/site-adapters.mjs, extension/lib/inline-draft-policy.mjs, extension/lib/appearance-preferences.mjs, extension/lib/inline-assist-look.mjs, extension/lib/overlay-scrollbar.mjs, extension/lib/page-annotation-content.mjs, extension/lib/page-snap-content.mjs, extension/lib/youtube-transcript-page.mjs. Do not edit directly. */
 (function hermesContentExtractorPolicyGate() {
   const policyReady = typeof globalThis.hermesPageScriptPolicyPromise === 'function'
     ? globalThis.hermesPageScriptPolicyPromise()
@@ -4601,7 +4601,7 @@ const OVERLAY_SCROLLBAR_API = Object.freeze({
   hermesGlobal.HermesOverlayScrollbar = OVERLAY_SCROLLBAR_API;
 })(globalThis);
 
-/* extension/lib/page-annotation-content.mjs · SHA-256 5e9aaf34ef3bee30 */
+/* extension/lib/page-annotation-content.mjs · SHA-256 8f9de174eb51113c */
 (function hermesPageAnnotationRuntime(hermesGlobal) {
   'use strict';
 
@@ -4886,6 +4886,7 @@ const OVERLAY_SNAPSHOT_CSS_KEYS = Object.freeze([
 const CARD_WIDTH = 320;
 const CARD_HEIGHT = 208;
 const PIN_MARGIN = 28;
+const PIN_SIZE = 24;
 const SENSITIVE_SELECTOR = 'input[type="password"],input[autocomplete*="password"],input[autocomplete*="one-time-code"],input[autocomplete^="cc-"]';
 const LANDMARK_TAGS = new Set(['header', 'nav', 'main', 'section', 'article', 'aside', 'footer', 'form', 'dialog']);
 
@@ -4927,6 +4928,24 @@ function pinAnchorPoint(rect, anchor = {}) {
   };
 }
 
+function pinCornerPoint(rect, viewport = {}, size = PIN_SIZE) {
+  const left = Number(rect?.left ?? rect?.x) || 0;
+  const top = Number(rect?.top ?? rect?.y) || 0;
+  const right = left + Math.max(0, Number(rect?.width) || 0);
+  const bottom = top + Math.max(0, Number(rect?.height) || 0);
+  const half = size / 2;
+  const gap = half + 1;
+  const width = Number(viewport.width) || 0;
+  const height = Number(viewport.height) || 0;
+  const fitsRight = !width || right + gap + half <= width;
+  const fitsAbove = top - gap - half >= 0;
+  const fitsBelow = !height || bottom + gap + half <= height;
+  const x = fitsRight ? right + gap : left - gap;
+  let y = top - gap;
+  if (!fitsAbove) y = fitsBelow ? bottom + gap : top + half;
+  return { x: Math.round(x), y: Math.round(y) };
+}
+
 function pinPointVisible(point, viewport = {}, margin = PIN_MARGIN) {
   const width = Number(viewport.width) || 0;
   const height = Number(viewport.height) || 0;
@@ -4956,13 +4975,15 @@ function highlightBoxForRect(rect) {
   return { left: normalized.x, top: normalized.y, width: normalized.width, height: normalized.height };
 }
 
-function hudPlacement(rect, viewport = {}) {
+function hudPlacement(rect, viewport = {}, size = {}) {
   const viewWidth = Number(viewport.width) || 0;
   const viewHeight = Number(viewport.height) || 0;
-  const left = Math.max(8, Math.min(viewWidth - 428, Number(rect?.left) || 0));
-  const top = (Number(rect?.top) || 0) > 88
-    ? (Number(rect.top) || 0) - 46
-    : Math.min(viewHeight - 52, (Number(rect?.top) || 0) + (Number(rect?.height) || 0) + 6);
+  const width = Number(size.width) || 368;
+  const height = Number(size.height) || 40;
+  const left = Math.max(8, Math.min(viewWidth - width - 8, Number(rect?.left) || 0));
+  const top = (Number(rect?.top) || 0) > height + 48
+    ? (Number(rect.top) || 0) - height - 6
+    : Math.min(viewHeight - height - 12, (Number(rect?.top) || 0) + (Number(rect?.height) || 0) + 6);
   return { left: Math.round(Math.max(8, left)), top: Math.round(Math.max(8, top)) };
 }
 
@@ -5080,8 +5101,9 @@ function overlayStyles() {
     '.dither{background-color:color-mix(in srgb,var(--accent) 10%,transparent);background-image:conic-gradient(color-mix(in srgb,var(--accent) 34%,transparent) 25%,transparent 0 50%,color-mix(in srgb,var(--accent) 34%,transparent) 0 75%,transparent 0);background-size:4px 4px;}',
     '.box,.drag{position:fixed;left:0;top:0;box-sizing:border-box;border:2px solid var(--accent);box-shadow:0 0 0 2px var(--bg);pointer-events:none;display:none;}',
     '.drag{border-style:dashed}',
-    '.hud{position:fixed;display:none;max-width:min(420px,calc(100vw - 16px));box-sizing:border-box;padding:4px 8px;border:2px solid var(--edge);background:var(--bg);color:var(--fg);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:11px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}',
-    '.hud small{display:block;color:var(--muted);font-size:10px}',
+    '.hud{position:fixed;display:none;max-width:min(420px,calc(100vw - 16px));box-sizing:border-box;padding:4px 8px;border:2px solid var(--edge);background:var(--bg);color:var(--fg);pointer-events:none;font:11px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}',
+    '.hud span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '.hud small{display:block;margin-top:1px;color:var(--muted);font-size:10px;white-space:normal;overflow-wrap:anywhere}',
     '.bar{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px;max-width:calc(100vw - 24px);border:2px solid var(--edge);background:var(--bg);pointer-events:auto;animation:pop 120ms steps(3,end);}',
     '.bar[hidden]{display:none}',
     '.seg{display:inline-flex;gap:2px;padding:2px;border:2px solid var(--line)}',
@@ -5131,12 +5153,24 @@ function overlayStyles() {
     '.excerpt{margin-top:6px;padding-top:6px;border-top:2px solid color-mix(in srgb,var(--line) 40%,transparent);color:var(--muted);font:11px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
     '.card-ft{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px 8px}',
     '.card-ft div{display:flex;align-items:center;gap:4px}',
-    '.card-ft .hint{font-size:10px;white-space:normal;max-width:150px}',
+    '.card-ft .hint{flex:1 1 180px;min-width:0;max-width:none;font-size:10px;white-space:normal}',
     '.sr{position:fixed;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
     'svg{display:block;flex:none;shape-rendering:crispEdges}',
     '@keyframes pop{from{opacity:0;transform:scale(0.6)}to{opacity:1;transform:scale(1)}}',
     '@keyframes pulse{0%{box-shadow:0 0 0 0 var(--accent)}50%,100%{box-shadow:0 0 0 6px transparent}}',
     '.bar,.drawer{animation:none}',
+    '.layer[data-look="new"]{-webkit-font-smoothing:auto}',
+    '.layer[data-look="new"] :is(.bar,.drawer,.card){border-width:1px;border-radius:12px}',
+    '.layer[data-look="new"] .drawer{overflow:auto;scrollbar-width:thin}',
+    '.layer[data-look="new"] :is(.hud,.tip){border-width:1px;border-radius:8px;padding:6px 10px}',
+    '.layer[data-look="new"] .seg{border-width:1px;border-radius:10px}',
+    '.layer[data-look="new"] button{border-width:1px;border-radius:8px;font:600 12px/1 var(--font);letter-spacing:0;text-transform:none}',
+    '.layer[data-look="new"] .card-hd,.layer[data-look="new"] .row,.layer[data-look="new"] .excerpt{border-width:1px}',
+    '.layer[data-look="new"] textarea{border-width:1px;border-radius:8px}',
+    '.layer[data-look="new"] .pin{border-radius:50%;font:700 11px/1 var(--font)}',
+    '.layer[data-look="new"] .num{border-radius:6px}',
+    '.layer[data-look="new"] .chip{border-width:1px;border-radius:999px}',
+    '.layer[data-look="new"] :is(.box,.drag){border-radius:6px}',
     '@media (prefers-reduced-motion: reduce){.pin,.card,.bar{animation:none}}',
   ].join('\n');
 }
@@ -5165,6 +5199,10 @@ function themeVariables(theme = {}) {
     '--danger': safe(merged.danger, '#ff6b6b'),
     '--font': safeFont(merged.font, base.font),
   };
+}
+
+function overlayLook(theme = {}) {
+  return theme && typeof theme === 'object' && theme.look === 'new' ? 'new' : 'classic';
 }
 
 function isOverlayEvent(event, host) {
@@ -5284,6 +5322,7 @@ function createPageAnnotationController({ document, sendMessage, isTrustedEvent 
   function applyTheme() {
     if (!layer) return;
     for (const [name, value] of Object.entries(themeVariables(theme))) layer.style.setProperty(name, value);
+    layer.dataset.look = overlayLook(theme);
   }
 
   function ensureOverlay() {
@@ -5480,8 +5519,8 @@ function createPageAnnotationController({ document, sendMessage, isTrustedEvent 
       make('span', '', `${prefix}: ${clip(buildCssSelector(hovered), 48)} (${box.width}×${box.height})`),
       make('small', '', str('keysHint')),
     );
-    const place = hudPlacement(box, viewport());
     ui.hud.style.display = 'block';
+    const place = hudPlacement(box, viewport(), { width: ui.hud.offsetWidth, height: ui.hud.offsetHeight });
     ui.hud.style.left = `${place.left}px`;
     ui.hud.style.top = `${place.top}px`;
   }
@@ -5508,7 +5547,9 @@ function createPageAnnotationController({ document, sendMessage, isTrustedEvent 
 
   function positionPin(pin) {
     let point;
-    if (pin.targetEl?.isConnected) {
+    if (pin.targetEl?.isConnected && !pin.element?.area) {
+      point = pinCornerPoint(pin.targetEl.getBoundingClientRect?.() || {}, viewport());
+    } else if (pin.targetEl?.isConnected) {
       point = pinAnchorPoint(pin.targetEl.getBoundingClientRect?.() || {}, pin);
     } else {
       point = { x: pin.fx, y: pin.fy };
@@ -5641,7 +5682,8 @@ function createPageAnnotationController({ document, sendMessage, isTrustedEvent 
       ghost = make('span', 'pin');
       ghost.textContent = String(number);
       ghost.setAttribute('aria-hidden', 'true');
-      ghost.style.transform = `translate(${at.x}px, ${at.y}px)`;
+      const spot = target && !area ? pinCornerPoint(target.getBoundingClientRect?.() || {}, viewport()) : at;
+      ghost.style.transform = `translate(${spot.x}px, ${spot.y}px)`;
       ui.pins.append(ghost);
     }
     const cancel = () => {
@@ -6423,6 +6465,401 @@ const PAGE_ANNOTATION_CONTENT_API = Object.freeze({
 });
 
   hermesGlobal.HermesPageAnnotation = PAGE_ANNOTATION_CONTENT_API;
+})(globalThis);
+
+/* extension/lib/page-snap-content.mjs · SHA-256 9f3778d948bab8a0 */
+(function hermesPageSnapRuntime(hermesGlobal) {
+  'use strict';
+
+const PAGE_SNAP_CONTENT_MESSAGES = Object.freeze({
+  REGION: 'HERMES_SNAP_REGION',
+  MEASURE: 'HERMES_SNAP_MEASURE',
+  SCROLL: 'HERMES_SNAP_SCROLL',
+  RESTORE: 'HERMES_SNAP_RESTORE',
+  CANCEL: 'HERMES_SNAP_CANCEL',
+});
+
+const SNAP_HOST_ATTR = 'data-hermes-page-snap';
+const SNAP_MIN_EDGE = 8;
+const SNAP_FIXED_SCAN_LIMIT = 20000;
+
+function snapColor(value, fallback) {
+  const text = String(value || '').trim();
+  return /^(#[0-9a-f]{3,8}|rgba?\([0-9.,\s%]+\)|hsla?\([0-9.,\s%deg]+\))$/i.test(text) ? text : fallback;
+}
+
+function snapFont(value) {
+  const text = String(value || '').trim();
+  return /^[\w\s"',.-]{1,200}$/.test(text) ? text : 'ui-sans-serif, system-ui, sans-serif';
+}
+
+function snapText(value, fallback) {
+  const text = String(value ?? '').replace(/\s+/g, ' ').trim();
+  return text ? text.slice(0, 160) : fallback;
+}
+
+function snapFormat(template, values) {
+  return String(template || '').replace(/\{(\w+)\}/g, (match, key) => (Object.hasOwn(values, key) ? String(values[key]) : match));
+}
+
+function snapSelectionRect(start, end, bounds) {
+  const clampX = (value) => Math.max(0, Math.min(bounds.width, value));
+  const clampY = (value) => Math.max(0, Math.min(bounds.height, value));
+  const x1 = clampX(start.x);
+  const y1 = clampY(start.y);
+  const x2 = clampX(end.x);
+  const y2 = clampY(end.y);
+  return {
+    x: Math.min(x1, x2),
+    y: Math.min(y1, y2),
+    width: Math.abs(x2 - x1),
+    height: Math.abs(y2 - y1),
+  };
+}
+
+function snapNextFrames(win, count = 2) {
+  return new Promise((resolve) => {
+    const raf = typeof win.requestAnimationFrame === 'function' ? win.requestAnimationFrame.bind(win) : (fn) => win.setTimeout(fn, 16);
+    let left = count;
+    const tick = () => {
+      left -= 1;
+      if (left <= 0) win.setTimeout(resolve, 30);
+      else raf(tick);
+    };
+    raf(tick);
+  });
+}
+
+function snapStyles(theme = {}) {
+  const rounded = theme?.look === 'new';
+  const accent = snapColor(theme.accent, '#4d7dff');
+  const bg = snapColor(theme.bg, '#0b1226');
+  const fg = snapColor(theme.fg, '#eef3ff');
+  const font = snapFont(theme.font);
+  return `
+    :host { all: initial; }
+    .layer { position: fixed; inset: 0; cursor: crosshair; user-select: none; -webkit-user-select: none; touch-action: none; font-family: ${font}; }
+    .scrim { position: absolute; background: rgba(6, 11, 24, 0.52); pointer-events: none; }
+    .layer.dragging .scrim { background: rgba(6, 11, 24, 0.6); }
+    .guide { position: absolute; background: ${accent}; opacity: 0.32; pointer-events: none; }
+    .guide.h { left: 0; right: 0; height: 1px; }
+    .guide.v { top: 0; bottom: 0; width: 1px; }
+    .sel { position: absolute; box-sizing: border-box; border-radius: ${rounded ? '4px' : '0'}; border: 1.5px solid ${accent}; box-shadow: 0 0 0 3px color-mix(in srgb, ${accent} 34%, transparent); pointer-events: none; }
+    .tick { position: absolute; width: 10px; height: 10px; border: 0 solid #fff; }
+    .tick.tl { left: -2px; top: -2px; border-left-width: 2.5px; border-top-width: 2.5px; }
+    .tick.tr { right: -2px; top: -2px; border-right-width: 2.5px; border-top-width: 2.5px; }
+    .tick.bl { left: -2px; bottom: -2px; border-left-width: 2.5px; border-bottom-width: 2.5px; }
+    .tick.br { right: -2px; bottom: -2px; border-right-width: 2.5px; border-bottom-width: 2.5px; }
+    .pill { position: absolute; padding: 6px 12px; border-radius: ${rounded ? '999px' : '0'}; border: ${rounded ? '1px' : '2px'} solid color-mix(in srgb, ${accent} 76%, transparent); background: color-mix(in srgb, ${bg} 92%, transparent); color: ${fg}; font: 500 12px/1.3 ${font}; white-space: nowrap; pointer-events: none; }
+    .pill.hint { top: 14px; left: 50%; transform: translateX(-50%); max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis; }
+    .pill.dims { padding: 4px 8px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    [hidden] { display: none !important; }
+  `;
+}
+
+function createPageSnapController({ document: doc = globalThis.document, window: win = globalThis.window } = {}) {
+  let region = null;
+  let scrollState = null;
+
+  function makeEl(tag, className, parent) {
+    const node = doc.createElement(tag);
+    if (className) node.className = className;
+    parent?.appendChild(node);
+    return node;
+  }
+
+  function finishRegion(result) {
+    if (!region) return;
+    const current = region;
+    region = null;
+    current.cleanup();
+    current.host.remove();
+    snapNextFrames(win).then(() => current.resolve(result));
+  }
+
+  function cancelRegion() {
+    if (!region) return { ok: true, active: false };
+    finishRegion({ ok: false, cancelled: true });
+    return { ok: true, active: true };
+  }
+
+  function selectRegion({ strings = {}, theme = {} } = {}) {
+    cancelRegion();
+    const text = {
+      hint: snapText(strings.hint, 'Drag to snap region \u00b7 Esc or right-click to cancel'),
+      tooSmall: snapText(strings.tooSmall, 'Drag a larger box to snap \u00b7 Esc or right-click to cancel'),
+      dims: snapText(strings.dims, '{w} \u00d7 {h}'),
+    };
+    return new Promise((resolve) => {
+      const host = doc.createElement('div');
+      host.setAttribute(SNAP_HOST_ATTR, '');
+      host.style.cssText = 'position:fixed!important;inset:0!important;z-index:2147483647!important;display:block!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;';
+      const root = host.attachShadow ? host.attachShadow({ mode: 'closed' }) : host;
+      const style = makeEl('style', '', root);
+      style.textContent = snapStyles(theme);
+      const layer = makeEl('div', 'layer', root);
+      layer.setAttribute('role', 'application');
+      layer.setAttribute('aria-label', text.hint);
+      const scrims = ['top', 'bottom', 'left', 'right'].map(() => makeEl('div', 'scrim', layer));
+      const guideH = makeEl('div', 'guide h', layer);
+      const guideV = makeEl('div', 'guide v', layer);
+      const sel = makeEl('div', 'sel', layer);
+      for (const corner of ['tl', 'tr', 'bl', 'br']) makeEl('span', `tick ${corner}`, sel);
+      const hint = makeEl('div', 'pill hint', layer);
+      hint.setAttribute('role', 'status');
+      hint.textContent = text.hint;
+      const dims = makeEl('div', 'pill dims', layer);
+      guideH.hidden = true;
+      guideV.hidden = true;
+      sel.hidden = true;
+      dims.hidden = true;
+
+      const bounds = () => ({
+        width: Math.max(1, win.innerWidth || doc.documentElement.clientWidth || 1),
+        height: Math.max(1, win.innerHeight || doc.documentElement.clientHeight || 1),
+      });
+      let start = null;
+      let rect = null;
+
+      const paintScrim = (box) => {
+        const b = bounds();
+        const parts = box
+          ? [
+            { left: 0, top: 0, width: b.width, height: box.y },
+            { left: 0, top: box.y + box.height, width: b.width, height: Math.max(0, b.height - box.y - box.height) },
+            { left: 0, top: box.y, width: box.x, height: box.height },
+            { left: box.x + box.width, top: box.y, width: Math.max(0, b.width - box.x - box.width), height: box.height },
+          ]
+          : [{ left: 0, top: 0, width: b.width, height: b.height }, null, null, null];
+        scrims.forEach((scrim, index) => {
+          const part = parts[index];
+          scrim.hidden = !part;
+          if (!part) return;
+          scrim.style.left = `${part.left}px`;
+          scrim.style.top = `${part.top}px`;
+          scrim.style.width = `${part.width}px`;
+          scrim.style.height = `${part.height}px`;
+        });
+      };
+
+      const paint = (point) => {
+        const dragging = Boolean(start && rect);
+        layer.classList.toggle('dragging', dragging);
+        paintScrim(dragging ? rect : null);
+        guideH.hidden = dragging || !point;
+        guideV.hidden = dragging || !point;
+        if (point && !dragging) {
+          guideH.style.top = `${point.y}px`;
+          guideV.style.left = `${point.x}px`;
+        }
+        hint.hidden = dragging;
+        sel.hidden = !dragging;
+        dims.hidden = !dragging;
+        if (!dragging) return;
+        sel.style.left = `${rect.x}px`;
+        sel.style.top = `${rect.y}px`;
+        sel.style.width = `${rect.width}px`;
+        sel.style.height = `${rect.height}px`;
+        dims.textContent = snapFormat(text.dims, { w: Math.round(rect.width), h: Math.round(rect.height) });
+        const b = bounds();
+        const pillHeight = 26;
+        const pillWidth = Math.max(60, dims.textContent.length * 8 + 16);
+        const left = Math.max(8, Math.min(rect.x, b.width - pillWidth - 8));
+        const top = rect.y >= pillHeight + 10 ? rect.y - pillHeight - 8
+          : (rect.y + rect.height + pillHeight + 10 <= b.height ? rect.y + rect.height + 8 : Math.max(8, rect.y + 8));
+        dims.style.left = `${left}px`;
+        dims.style.top = `${top}px`;
+      };
+
+      const point = (event) => ({ x: Number(event.clientX) || 0, y: Number(event.clientY) || 0 });
+      const stop = (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+      };
+      const onDown = (event) => {
+        stop(event);
+        if (event.button === 2) {
+          finishRegion({ ok: false, cancelled: true });
+          return;
+        }
+        if (event.button !== 0) return;
+        host.setPointerCapture?.(event.pointerId);
+        start = point(event);
+        rect = snapSelectionRect(start, start, bounds());
+        paint(start);
+      };
+      const onMove = (event) => {
+        stop(event);
+        const at = point(event);
+        if (start) rect = snapSelectionRect(start, at, bounds());
+        paint(at);
+      };
+      const onUp = (event) => {
+        stop(event);
+        if (!start) return;
+        const box = snapSelectionRect(start, point(event), bounds());
+        start = null;
+        rect = null;
+        if (box.width < SNAP_MIN_EDGE || box.height < SNAP_MIN_EDGE) {
+          hint.textContent = text.tooSmall;
+          paint(point(event));
+          return;
+        }
+        const b = bounds();
+        finishRegion({ ok: true, rect: box, viewport: { width: b.width, height: b.height } });
+      };
+      const onContext = (event) => {
+        stop(event);
+        finishRegion({ ok: false, cancelled: true });
+      };
+      const onKey = (event) => {
+        if (event.key !== 'Escape') return;
+        stop(event);
+        finishRegion({ ok: false, cancelled: true });
+      };
+      const onBlur = () => finishRegion({ ok: false, cancelled: true });
+      const onVisibility = () => {
+        if (doc.visibilityState === 'hidden') finishRegion({ ok: false, cancelled: true });
+      };
+      host.addEventListener('pointerdown', onDown);
+      host.addEventListener('pointermove', onMove);
+      host.addEventListener('pointerup', onUp);
+      host.addEventListener('contextmenu', onContext);
+      win.addEventListener('keydown', onKey, true);
+      win.addEventListener('blur', onBlur);
+      doc.addEventListener('visibilitychange', onVisibility);
+      region = {
+        host,
+        resolve,
+        cleanup: () => {
+          win.removeEventListener('keydown', onKey, true);
+          win.removeEventListener('blur', onBlur);
+          doc.removeEventListener('visibilitychange', onVisibility);
+        },
+      };
+      paint(null);
+      (doc.body || doc.documentElement).appendChild(host);
+      win.focus?.();
+    });
+  }
+
+  function scrollingElement() {
+    return doc.scrollingElement || doc.documentElement;
+  }
+
+  function measure() {
+    const el = scrollingElement();
+    const body = doc.body;
+    const scrollHeight = Math.max(el?.scrollHeight || 0, body?.scrollHeight || 0, doc.documentElement?.scrollHeight || 0);
+    return {
+      ok: true,
+      scrollHeight,
+      viewportHeight: win.innerHeight || doc.documentElement.clientHeight || 0,
+      viewportWidth: win.innerWidth || doc.documentElement.clientWidth || 0,
+      clientWidth: doc.documentElement.clientWidth || win.innerWidth || 0,
+      scrollY: win.scrollY || el?.scrollTop || 0,
+      scrollX: win.scrollX || el?.scrollLeft || 0,
+    };
+  }
+
+  function fixedElements() {
+    const found = [];
+    const all = doc.body ? doc.body.getElementsByTagName('*') : [];
+    const limit = Math.min(all.length, SNAP_FIXED_SCAN_LIMIT);
+    for (let index = 0; index < limit; index += 1) {
+      const node = all[index];
+      if (node.hasAttribute?.(SNAP_HOST_ATTR)) continue;
+      const position = win.getComputedStyle(node).position;
+      if (position === 'fixed' || position === 'sticky') found.push(node);
+    }
+    return found;
+  }
+
+  function beginScroll() {
+    if (scrollState) return scrollState;
+    const metrics = measure();
+    const root = doc.documentElement;
+    scrollState = {
+      x: metrics.scrollX,
+      y: metrics.scrollY,
+      behavior: root.style.getPropertyValue('scroll-behavior'),
+      behaviorPriority: root.style.getPropertyPriority('scroll-behavior'),
+      hidden: null,
+    };
+    root.style.setProperty('scroll-behavior', 'auto', 'important');
+    return scrollState;
+  }
+
+  function hideFixed() {
+    const state = beginScroll();
+    if (state.hidden) return;
+    state.hidden = fixedElements().map((node) => {
+      const previous = [node.style.getPropertyValue('visibility'), node.style.getPropertyPriority('visibility')];
+      node.style.setProperty('visibility', 'hidden', 'important');
+      return { node, previous };
+    });
+  }
+
+  function waitForImages(timeout = 600) {
+    const height = win.innerHeight || 0;
+    const pending = Array.from(doc.images || []).filter((img) => {
+      if (img.complete) return false;
+      const box = img.getBoundingClientRect?.();
+      return box && box.bottom >= 0 && box.top <= height;
+    });
+    if (!pending.length) return Promise.resolve();
+    return Promise.race([
+      Promise.all(pending.map((img) => new Promise((done) => {
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', done, { once: true });
+      }))),
+      new Promise((done) => win.setTimeout(done, timeout)),
+    ]);
+  }
+
+  async function scrollTo({ y = 0, hideFixed: hide = false } = {}) {
+    beginScroll();
+    if (hide) hideFixed();
+    win.scrollTo(scrollState.x, Math.max(0, Number(y) || 0));
+    await waitForImages();
+    await snapNextFrames(win);
+    return { ok: true, scrollY: win.scrollY || scrollingElement()?.scrollTop || 0 };
+  }
+
+  function restore() {
+    if (!scrollState) return { ok: true, restored: false };
+    const state = scrollState;
+    scrollState = null;
+    for (const { node, previous } of state.hidden || []) {
+      if (previous[0]) node.style.setProperty('visibility', previous[0], previous[1]);
+      else node.style.removeProperty('visibility');
+    }
+    win.scrollTo(state.x, state.y);
+    const root = doc.documentElement;
+    if (state.behavior) root.style.setProperty('scroll-behavior', state.behavior, state.behaviorPriority);
+    else root.style.removeProperty('scroll-behavior');
+    return { ok: true, restored: true };
+  }
+
+  return {
+    selectRegion,
+    cancelRegion,
+    measure,
+    scrollTo,
+    restore,
+    get regionActive() {
+      return Boolean(region);
+    },
+  };
+}
+
+const PAGE_SNAP_CONTENT_API = Object.freeze({
+  PAGE_SNAP_CONTENT_MESSAGES,
+  createPageSnapController,
+  snapSelectionRect,
+});
+
+  hermesGlobal.HermesPageSnap = PAGE_SNAP_CONTENT_API;
 })(globalThis);
 
 /* extension/lib/youtube-transcript-page.mjs · SHA-256 be7f7a4632050b84 */

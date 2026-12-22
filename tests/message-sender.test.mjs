@@ -58,7 +58,8 @@ test('background router refuses tab senders for every extension-page-only messag
 test('content scripts only send message types that the router still accepts from tabs', () => {
   const contentSources = ['content.js', 'content-inline-helper.js'].map((file) => readFileSync(new URL(`../extension/${file}`, import.meta.url), 'utf8')).join('\n');
   const setSource = background.match(/const EXTENSION_PAGE_ONLY_MESSAGE_TYPES = new Set\(\[([\s\S]*?)\]\);/)?.[1] || '';
-  for (const sent of ['HERMES_CONTROLLER_DOCUMENT_READY', 'HERMES_PAGE_COMMENT_CARD_SUBMIT', 'HERMES_PAGE_COMMENT_CARD_CANCEL']) assert.match(contentSources, new RegExp(sent));
+  for (const sent of ['HERMES_CONTROLLER_DOCUMENT_READY']) assert.match(contentSources, new RegExp(sent));
+  assert.doesNotMatch(contentSources, /HERMES_PAGE_COMMENT_CARD_SUBMIT|HERMES_START_ELEMENT_PICK/);
   assert.doesNotMatch(contentSources, /HERMES_WAKE_|HERMES_LOOPBACK_FETCH|HERMES_GET_YOUTUBE_TRANSCRIPT'/);
   assert.doesNotMatch(setSource, /HERMES_CONTROLLER_DOCUMENT_READY/);
 });

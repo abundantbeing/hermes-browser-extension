@@ -1955,6 +1955,10 @@
     "message": "الأوامر",
     "description": "Runtime interface message attach_tools.commands"
   },
+  "runtime_attach_tools_comment_hint": {
+    "message": "ثبّت ملاحظات أو اختر عناصر",
+    "description": "Runtime interface message attach_tools.comment_hint"
+  },
   "runtime_attach_tools_heading": {
     "message": "الأدوات",
     "description": "Runtime interface message attach_tools.heading"
@@ -5303,10 +5307,6 @@
     "message": "أضف ملاحظة إلى Hermes، أو اتركها فارغة لإرفاق هذا العنصر",
     "description": "Runtime interface message page_comments.note_placeholder"
   },
-  "runtime_page_comments_pick_menu": {
-    "message": "اختيار عنصر من الصفحة",
-    "description": "Runtime interface message page_comments.pick_menu"
-  },
   "runtime_page_comments_pill": {
     "message": "{count} تعليق",
     "description": "Runtime interface message page_comments.pill"
@@ -5343,41 +5343,17 @@
     "message": "إظهار التعليق {n} في الصفحة",
     "description": "Runtime interface message page_comments.show_on_page"
   },
-  "runtime_page_comments_status_attached_next": {
-    "message": "أُرفق بالسياق للرسالة التالية.",
-    "description": "Runtime interface message page_comments.status_attached_next"
-  },
-  "runtime_page_comments_status_cancelled": {
-    "message": "أُلغي.",
-    "description": "Runtime interface message page_comments.status_cancelled"
-  },
-  "runtime_page_comments_status_cancelled_title": {
-    "message": "أُلغيت تعليقات الصفحة",
-    "description": "Runtime interface message page_comments.status_cancelled_title"
-  },
   "runtime_page_comments_status_click_again": {
     "message": "انقر على «التعليق على الصفحة» مرة أخرى لاختيار عنصر آخر.",
     "description": "Runtime interface message page_comments.status_click_again"
-  },
-  "runtime_page_comments_status_click_another": {
-    "message": "انقر على عنصر آخر، أو أرسل التعليقات من مربع الكتابة.",
-    "description": "Runtime interface message page_comments.status_click_another"
   },
   "runtime_page_comments_status_click_element": {
     "message": "انقر على عنصر، ثم اكتب تعليقًا.",
     "description": "Runtime interface message page_comments.status_click_element"
   },
-  "runtime_page_comments_status_click_element_esc": {
-    "message": "انقر على عنصر، ثم اكتب تعليقًا. يلغي Esc العملية.",
-    "description": "Runtime interface message page_comments.status_click_element_esc"
-  },
   "runtime_page_comments_status_closed": {
     "message": "أُغلقت تعليقات الصفحة",
     "description": "Runtime interface message page_comments.status_closed"
-  },
-  "runtime_page_comments_status_comment_queued": {
-    "message": "أُضيف التعليق إلى قائمة الانتظار",
-    "description": "Runtime interface message page_comments.status_comment_queued"
   },
   "runtime_page_comments_status_comments_added": {
     "message": "أُضيفت التعليقات",
@@ -5794,14 +5770,6 @@
   "runtime_permissions_state": {
     "message": "حالة إذن الميكروفون: {state}. إذا أظهر متصفحك أن هذا محظور، فافتح إعدادات الميكروفون واضبط الميكروفون على السماح بـ Hermes Browser Extension.",
     "description": "Runtime interface message permissions.state"
-  },
-  "runtime_picker_pick_different": {
-    "message": "◈ اختيار عنصر مختلف",
-    "description": "Runtime interface message picker.pick_different"
-  },
-  "runtime_picker_picking_element": {
-    "message": "◈ جارٍ اختيار العنصر...",
-    "description": "Runtime interface message picker.picking_element"
   },
   "runtime_profile_switch_cancel": {
     "message": "إلغاء",
@@ -6630,6 +6598,106 @@
   "runtime_run_stop_unconfirmed_title": {
     "message": "لم يتأكد الإيقاف",
     "description": "Runtime interface message run.stop_unconfirmed_title"
+  },
+  "runtime_screenshot_attached": {
+    "message": "تم إرفاق لقطة الشاشة",
+    "description": "Runtime interface message screenshot.attached"
+  },
+  "runtime_screenshot_cancelled": {
+    "message": "أُلغيت لقطة الشاشة",
+    "description": "Runtime interface message screenshot.cancelled"
+  },
+  "runtime_screenshot_dims": {
+    "message": "{w} × {h}",
+    "description": "Runtime interface message screenshot.dims"
+  },
+  "runtime_screenshot_failed": {
+    "message": "لم تُلتقط لقطة شاشة",
+    "description": "Runtime interface message screenshot.failed"
+  },
+  "runtime_screenshot_failed_detail": {
+    "message": "تعذّر التقاط لقطة الشاشة. حاول مرة أخرى.",
+    "description": "Runtime interface message screenshot.failed_detail"
+  },
+  "runtime_screenshot_firefox_permission": {
+    "message": "يحتاج Firefox إلى إذن لقطات الشاشة. اسمح به ثم التقط مجددًا.",
+    "description": "Runtime interface message screenshot.firefox_permission"
+  },
+  "runtime_screenshot_full": {
+    "message": "التقاط الصفحة كاملة",
+    "description": "Runtime interface message screenshot.full"
+  },
+  "runtime_screenshot_full_hint": {
+    "message": "يلتقط الصفحة بأكملها",
+    "description": "Runtime interface message screenshot.full_hint"
+  },
+  "runtime_screenshot_menu": {
+    "message": "لقطة شاشة",
+    "description": "Runtime interface message screenshot.menu"
+  },
+  "runtime_screenshot_needs_web_page": {
+    "message": "التقاط منطقة والتقاط الصفحة كاملة يعملان على صفحات الويب. استخدم هنا التقاط علامة التبويب الظاهرة.",
+    "description": "Runtime interface message screenshot.needs_web_page"
+  },
+  "runtime_screenshot_not_visible": {
+    "message": "افتح أولًا علامة التبويب التي يقرأها Hermes ثم التقط مجددًا.",
+    "description": "Runtime interface message screenshot.not_visible"
+  },
+  "runtime_screenshot_overlay_hint": {
+    "message": "اسحب لالتقاط منطقة · Esc أو النقر بزر الفأرة الأيمن للإلغاء",
+    "description": "Runtime interface message screenshot.overlay_hint"
+  },
+  "runtime_screenshot_overlay_too_small": {
+    "message": "اسحب مربعًا أكبر · Esc أو النقر بزر الفأرة الأيمن للإلغاء",
+    "description": "Runtime interface message screenshot.overlay_too_small"
+  },
+  "runtime_screenshot_parts": {
+    "message": "أُرفقت الصفحة كاملة في {count} أجزاء.",
+    "description": "Runtime interface message screenshot.parts"
+  },
+  "runtime_screenshot_region": {
+    "message": "التقاط منطقة",
+    "description": "Runtime interface message screenshot.region"
+  },
+  "runtime_screenshot_region_hint": {
+    "message": "اسحب لالتقاط أي منطقة",
+    "description": "Runtime interface message screenshot.region_hint"
+  },
+  "runtime_screenshot_restricted": {
+    "message": "لقطات الشاشة غير متاحة هنا. لا يمكن التقاط صفحات المتصفح ومتاجر الإضافات والصفحات المحمية الأخرى.",
+    "description": "Runtime interface message screenshot.restricted"
+  },
+  "runtime_screenshot_status_full": {
+    "message": "جارٍ التقاط الصفحة كاملة. أبقِ علامة التبويب هذه مفتوحة.",
+    "description": "Runtime interface message screenshot.status_full"
+  },
+  "runtime_screenshot_status_region": {
+    "message": "اسحب على الصفحة لالتقاط منطقة. Esc أو النقر بالزر الأيمن يلغي.",
+    "description": "Runtime interface message screenshot.status_region"
+  },
+  "runtime_screenshot_tab_changed": {
+    "message": "تغيّرت علامة التبويب أثناء الالتقاط. حاول مرة أخرى.",
+    "description": "Runtime interface message screenshot.tab_changed"
+  },
+  "runtime_screenshot_too_large": {
+    "message": "لقطة الشاشة كبيرة جدًا للإرفاق حتى بعد تصغيرها.",
+    "description": "Runtime interface message screenshot.too_large"
+  },
+  "runtime_screenshot_too_small": {
+    "message": "المنطقة صغيرة جدًا. اسحب مربعًا أكبر.",
+    "description": "Runtime interface message screenshot.too_small"
+  },
+  "runtime_screenshot_truncated": {
+    "message": "الصفحة طويلة جدًا، لذلك تتوقف لقطة الشاشة في منتصفها.",
+    "description": "Runtime interface message screenshot.truncated"
+  },
+  "runtime_screenshot_visible": {
+    "message": "التقاط علامة التبويب الظاهرة",
+    "description": "Runtime interface message screenshot.visible"
+  },
+  "runtime_screenshot_visible_hint": {
+    "message": "يلتقط ما يظهر على الشاشة",
+    "description": "Runtime interface message screenshot.visible_hint"
   },
   "runtime_session_copy_id_for": {
     "message": "نسخ معرّف الجلسة لـ {title}",
@@ -7899,10 +7967,6 @@
     "message": "مسح التعليقات",
     "description": "Runtime interface message ui.clear.comments"
   },
-  "runtime_ui_clear_picked_element": {
-    "message": "✕ مسح العنصر المختار",
-    "description": "Runtime interface message ui.clear.picked.element"
-  },
   "runtime_ui_clear_stored_token": {
     "message": "مسح الرمز المميز المخزن",
     "description": "Runtime interface message ui.clear.stored.token"
@@ -7914,10 +7978,6 @@
   "runtime_ui_click_allow_microphone_to_request_access_chromium_requires_this_275e9aeb": {
     "message": "انقر فوق السماح للميكروفون لطلب الوصول. قد يتطلب متصفحك هذا الطلب من صفحة ملحقة مرئية.",
     "description": "Runtime interface message ui.click.allow.microphone.to.request.access.chromium.requires.this.275e9aeb"
-  },
-  "runtime_ui_click_any_element_on_the_page_press_esc_to_cancel": {
-    "message": "انقر فوق أي عنصر في الصفحة. اضغط على Esc للإلغاء.",
-    "description": "Runtime interface message ui.click.any.element.on.the.page.press.esc.to.cancel"
   },
   "runtime_ui_click_connect_to_hermes_or_use_manual_setup_with_a_local_remote_5b53a482": {
     "message": "انقر فوق \"الاتصال بـ Hermes\"، أو استخدم الإعداد اليدوي باستخدام بوابة محلية/بعيدة URL ورمز مميز.",
@@ -8739,21 +8799,9 @@
     "message": "عنصر",
     "description": "Runtime interface message ui.element"
   },
-  "runtime_ui_element_pick_cancelled": {
-    "message": "تم إلغاء اختيار العنصر",
-    "description": "Runtime interface message ui.element.pick.cancelled"
-  },
-  "runtime_ui_element_pick_failed": {
-    "message": "فشل اختيار العنصر",
-    "description": "Runtime interface message ui.element.pick.failed"
-  },
   "runtime_ui_element_pick_is_not_available_on_this_url": {
     "message": "اختيار العنصر غير متاح في URL.",
     "description": "Runtime interface message ui.element.pick.is.not.available.on.this.url"
-  },
-  "runtime_ui_element_picked": {
-    "message": "تم اختيار العنصر",
-    "description": "Runtime interface message ui.element.picked"
   },
   "runtime_ui_elements": {
     "message": "عناصر",
@@ -10215,10 +10263,6 @@
     "message": "اختر عنصرًا",
     "description": "Runtime interface message ui.pick.an.element"
   },
-  "runtime_ui_pick_page_element": {
-    "message": "◈ اختيار عنصر الصفحة",
-    "description": "Runtime interface message ui.pick.page.element"
-  },
   "runtime_ui_picked_element_cleared": {
     "message": "تم مسح العنصر المختار",
     "description": "Runtime interface message ui.picked.element.cleared"
@@ -11302,10 +11346,6 @@
   "runtime_ui_tab": {
     "message": "علامة تبويب",
     "description": "Runtime interface message ui.tab"
-  },
-  "runtime_ui_tab_screenshot": {
-    "message": "لقطة علامة التبويب",
-    "description": "Runtime interface message ui.tab.screenshot"
   },
   "runtime_ui_tabs": {
     "message": "علامات التبويب",

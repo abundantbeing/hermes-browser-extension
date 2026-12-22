@@ -210,6 +210,11 @@ const VIEWS = {
     await wait(500);
     return true;
   },
+  'plus-screenshot': async (page) => {
+    if (!(await VIEWS['plus-menu'](page))) return false;
+    if (!(await clickIfVisible(page, '#attachScreenshotRow'))) return 'skip';
+    return page.waitFor(() => Boolean(document.querySelector('#attachScreenshotView:not([hidden]) [data-snap="full"]')));
+  },
   settings: async (page) => {
     if (!(await clickIfVisible(page, '#settingsButton'))) return false;
     await wait(500);
