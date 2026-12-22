@@ -93,6 +93,11 @@ html[data-panel-style] .history-tab-count {
   font: 500 calc(10px * var(--hermes-text-zoom, 1))/1 var(--hermes-font-mono);
   color: rgba(var(--hermes-fg-rgb), 0.58);
 }
+@media (max-width: 380px) {
+  html[data-panel-style] .history-tabs { gap: 2px; }
+  html[data-panel-style] .history-tab { gap: 4px; padding: 0 4px; }
+  html[data-panel-style] .history-tab > svg { display: none; }
+}
 
 html[data-panel-style] .history-search {
   display: flex;
