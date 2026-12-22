@@ -48,6 +48,7 @@ function harness({ style = 'new' } = {}) {
   };
   els.historySheet.innerHTML = '<input id="historySearchProbe" />';
   const context = vm.createContext({
+    syncComposerModelButton: () => {},
     document,
     els,
     createModalLayer,
@@ -164,6 +165,7 @@ function roomHarness() {
   const { document } = dom.window;
   const calls = [];
   const context = vm.createContext({
+    syncComposerModelButton: () => {},
     document,
     els: { agentMenuButton: document.getElementById('agentMenuButton'), activeProfileIndicator: document.getElementById('activeProfileIndicator') },
     closeHistorySheet: () => calls.push('close-sheet'),

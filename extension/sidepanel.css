@@ -3850,7 +3850,8 @@ html[data-hermes-font-profile] .browser-control-dialog .browser-control-action {
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(0,0,0,0.76);
+  background: color-mix(in srgb, var(--hermes-app-bg) 74%, transparent);
+  backdrop-filter: blur(10px);
 }
 .generated-image-lightbox-frame {
   display: grid;
@@ -3863,6 +3864,7 @@ html[data-hermes-font-profile] .browser-control-dialog .browser-control-action {
   background: var(--hermes-paper);
 }
 .generated-image-lightbox-stage {
+  justify-self: center;
   width: fit-content;
   max-width: calc(100vw - 52px);
   max-height: calc(100dvh - 96px);
@@ -3901,6 +3903,13 @@ html[data-hermes-font-profile] .browser-control-dialog .browser-control-action {
   letter-spacing: 0.08em;
   text-decoration: none;
   text-transform: uppercase;
+}
+html[data-panel-style="classic"] .generated-image-lightbox-actions :is(a, button):not(.generated-image-lightbox-zoom, .generated-image-lightbox-step) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 9px 6px;
+  line-height: 1;
 }
 .generated-image-lightbox-actions a:hover,
 .generated-image-lightbox-actions a:focus-visible,
@@ -4273,36 +4282,26 @@ html[data-hermes-theme^="custom:"] .message.user .message-content pre code.hljs 
   background: rgba(var(--hermes-panel-rgb),0.97);
   backdrop-filter: blur(8px);
 }
-/* Jump to latest: rides the top edge of the dock, so it floats over the foot of
-   the message list and never over the composer. Centred with auto margins rather
-   than a transform, which the global button:active nudge would otherwise fight. */
 .jump-to-latest {
   position: absolute;
-  inset-inline: 0;
-  inset-block-end: calc(100% + 10px);
+  inset-inline-end: 8px;
+  inset-block-end: calc(100% + 8px);
   z-index: 6;
-  margin-inline: auto;
-  inline-size: max-content;
-  max-inline-size: calc(100% - 24px);
+  inline-size: 32px;
+  block-size: 32px;
   min-block-size: 32px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 7px 12px 5px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
   border: 1px solid color-mix(in srgb, var(--hermes-accent) 55%, var(--hermes-ink));
   border-radius: 0;
   background: var(--hermes-paper);
   color: var(--hermes-ink);
-  font-family: var(--hermes-font-mono);
-  font-size: calc(10px * var(--hermes-text-zoom, 1));
-  letter-spacing: 0.1em;
-  white-space: nowrap;
   animation: jumpToLatestIn 160ms ease-out both;
 }
 .jump-to-latest[hidden] { display: none; }
 .jump-to-latest svg { flex: none; inline-size: 16px; block-size: 16px; fill: currentColor; }
-.jump-to-latest-label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+.jump-to-latest-label { display: none; }
 .jump-to-latest:active { transform: translateY(1px); }
 @keyframes jumpToLatestIn {
   from { opacity: 0; transform: translateY(6px); }
@@ -4423,6 +4422,7 @@ html:not([data-panel-style="new"]) .composer.status-stack-collapsed #contextScop
   .context-chip strong,
   .context-chip.is-restricted .context-chip-title { display: none; }
 }
+.context-chip .context-chip-title:not([hidden]) { min-width: min(7em, 45%); }
 .context-chip strong { flex: 0 0 auto; margin-inline-start: auto; padding-inline-start: 4px; color: var(--hermes-muted); font-size: calc(9px * var(--hermes-text-zoom, 1)); font-weight: 400; text-transform: uppercase; letter-spacing: 0.12em; }
 .context-preview {
   max-height: 110px;
@@ -6824,7 +6824,7 @@ html[data-hermes-mode="light"] .model-menu .model-effort-option:focus-visible st
 }
 .context-control-actions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: stretch;
   gap: 8px;
   min-width: 0;
@@ -6843,6 +6843,9 @@ html[data-hermes-mode="light"] .model-menu .model-effort-option:focus-visible st
   /* Stays on one line in a normal panel; wraps instead of overflowing a narrow one. */
   white-space: normal;
 }
+.context-compact-button[aria-disabled="true"],
+.context-compact-button[aria-disabled="true"]:is(:hover, :focus-visible, :active) { background: var(--hermes-paper); color: var(--hermes-ink); border-color: currentColor; opacity: 0.55; cursor: not-allowed; transform: none; }
+.context-compact-button[aria-disabled="true"]:focus-visible { outline: 2px solid var(--hermes-accent); outline-offset: 1px; }
 
 /* Context window card: the popover and Settings > Sessions & Context render the
    same model (lib/context-usage-view.mjs). Categories are told apart by pixel
@@ -6991,7 +6994,7 @@ html[data-hermes-mode="light"] .model-menu .model-effort-option:focus-visible st
 .context-refresh-button:hover { border-color: var(--context-usage-line, rgba(var(--hermes-fg-rgb), 0.44)); color: rgba(var(--hermes-fg-rgb), 0.95); }
 .context-refresh-button:disabled { opacity: 0.45; cursor: progress; }
 .context-refresh-button[hidden] { display: none; }
-.context-page-refresh-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.context-page-refresh-button { display: inline-grid; place-items: center; width: 30px; min-width: 30px; height: 30px; min-height: 30px; padding: 0; align-self: center; }
 .context-page-refresh-button[aria-busy="true"] { cursor: progress; opacity: 0.7; }
 @keyframes context-refresh-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: no-preference) {
@@ -7015,6 +7018,7 @@ html[data-hermes-mode="light"] .model-menu .model-effort-option:focus-visible st
   color: var(--hermes-ink);
   overflow-y: auto;
   overflow-x: hidden;
+  text-wrap-style: pretty;
   --overlay-z: 95;
 }
 .settings-dialog header {
@@ -7785,6 +7789,7 @@ html[data-hermes-theme="nous"][data-hermes-mode="light"] .update-dialog-mark {
   letter-spacing: 0.04em;
 }
 .settings-section-head p,
+.settings-help-text,
 .appearance-row span,
 .theme-setting > span {
   display: block;
@@ -7792,6 +7797,12 @@ html[data-hermes-theme="nous"][data-hermes-mode="light"] .update-dialog-mark {
   color: var(--hermes-muted);
   font-size: calc(11px * var(--hermes-text-zoom, 1));
   line-height: 1.35;
+}
+.settings-help-text {
+  font-family: var(--hermes-font-ui);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
 }
 .appearance-row {
   display: grid;
@@ -8905,7 +8916,7 @@ details.bot-mode-cron-card summary::-webkit-details-marker { display: none; }
 .bot-mode-cron-title { min-width: 0; flex: 1 1 auto; }
 .bot-mode-cron-title small { overflow-wrap: anywhere; }
 .bot-mode-cron-body { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--hermes-line); }
-.bot-mode-cron-title h4 { margin: 0 0 8px; font: 650 calc(12px * var(--hermes-text-zoom, 1))/1.25 var(--hermes-font-ui); font-synthesis: none; letter-spacing: .04em; text-transform: uppercase; color: var(--hermes-ink); }
+.bot-mode-cron-title h4 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0 0 8px; font: 650 calc(12px * var(--hermes-text-zoom, 1))/1.25 var(--hermes-font-ui); font-synthesis: none; letter-spacing: .04em; text-transform: uppercase; color: var(--hermes-ink); }
 .bot-mode-cron-title small { display: block; margin-top: 3px; font: calc(10px * var(--hermes-text-zoom, 1))/1.4 var(--hermes-font-mono); color: var(--hermes-muted); letter-spacing: 0; text-transform: none; }
 .bot-mode-cron-refresh {
   flex: 0 0 32px;
@@ -9383,7 +9394,7 @@ details.bot-mode-cron-card summary::-webkit-details-marker { display: none; }
   cursor: pointer;
 }
 .side-question-actions button:hover, .side-question-actions button:focus-visible { background: var(--hermes-primary-bg, var(--hermes-ink)); color: var(--hermes-primary-fg, var(--hermes-paper)); border-color: var(--hermes-primary-fg, var(--hermes-paper)); }
-/* Real agent identity on the assistant header (ROXAS / NAMINÉ / RIKU):
+/* Real agent identity on the assistant header (ATLAS / SCOUT / QUILL):
    compact tracked mono caps, subtle tint, no layout shift vs. the old label. */
 .message.assistant .message-role { font: 700 calc(9px * var(--hermes-text-zoom, 1))/1 var(--hermes-font-mono); letter-spacing: .14em; text-transform: uppercase; margin-bottom: 6px; color: color-mix(in srgb, var(--hermes-ink, #ffffff) 82%, transparent); }
 .message.assistant .message-role::before { content: ''; display: inline-block; width: 5px; height: 5px; margin-right: 6px; border-radius: 50%; background: var(--hermes-accent, var(--hermes-ink, #0505e8)); vertical-align: 1px; }
@@ -12354,7 +12365,6 @@ html[dir="rtl"] .image-gen-chrome strong,
 html[dir="rtl"] .image-gen-phase-track span,
 html[dir="rtl"] .image-gen-status,
 html[dir="rtl"] .intro,
-html[dir="rtl"] .jump-to-latest,
 html[dir="rtl"] .marketplace-theme-head > span,
 html[dir="rtl"] .marketplace-theme-head div > strong,
 html[dir="rtl"] .message-content h1,
@@ -12910,4 +12920,10 @@ html[dir="rtl"] .file-preview-details .file-action-icon[data-tip]::after { left:
 @media (forced-colors: active) {
   .file-preview { border: 1px solid CanvasText; }
   .file-action-icon[data-tip]::after { border-color: CanvasText; background: Canvas; color: CanvasText; }
+}
+
+:where(html:not([data-panel-style="new"])) ::-webkit-scrollbar { width: 8px; height: 8px; }
+:where(html:not([data-panel-style="new"])) ::-webkit-scrollbar-thumb {
+  background: rgba(var(--hermes-fg-rgb),0.45);
+  border: 1px solid var(--hermes-line-strong);
 }

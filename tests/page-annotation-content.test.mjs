@@ -180,6 +180,21 @@ test('page comment card queues, sends, and cancels without leaving a host', () =
   assert.equal(document.querySelector('[data-hermes-page-comment-card]'), null);
 });
 
+test('page comment card shows its texts in the chosen language', () => {
+  const { document } = parseHTML('<!doctype html><html><body></body></html>');
+  const seen = [];
+  const host = PAGE_ANNOTATION_CONTENT_API.mountPageCommentCard(document, {
+    label: 'button#save',
+    translate: (text) => { seen.push(text); return `[${text}]`; },
+  });
+  assert.equal(host.querySelector('[data-comment-send]').textContent, '[Send now]');
+  assert.equal(host.querySelector('[data-comment-label]').textContent, 'button#save');
+  const bridge = readFileSync(new URL('../extension/lib/i18n-content.js', import.meta.url), 'utf8');
+  const english = JSON.parse(bridge.match(/const catalogs = Object\.freeze\((\{.*\})\);/)[1]).en;
+  assert.equal(seen.length, 5);
+  for (const text of seen) assert.ok(Object.hasOwn(english, text), `${text} reaches the page`);
+});
+
 test('page comment card follows the active appearance theme', () => {
   const theme = PAGE_ANNOTATION_CONTENT_API.resolvePageCommentCardTheme({
     appearanceTheme: 'mono',

@@ -250,7 +250,19 @@ html[data-panel-style] .history-bot-row {
 }
 html[data-panel-style] .history-bot-row:is(:hover, :focus-visible) { background: rgba(var(--hermes-fg-rgb), 0.08); outline: none; }
 html[data-panel-style] .history-bot-row[aria-current="true"] { background: rgba(var(--hermes-accent-rgb, var(--hermes-fg-rgb)), 0.18); }
+html[data-panel-style] .history-bot-row-title { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+html[data-panel-style] .history-bot-row-model {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: rgba(var(--hermes-fg-rgb), 0.6);
+  font: 400 calc(12px * var(--hermes-text-zoom, 1))/1.3 var(--hermes-font-ui);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 html[data-panel-style] .history-bot-row-name {
+  flex: 0 1 auto;
+  min-width: 0;
   overflow: hidden;
   font: 600 calc(13px * var(--hermes-text-zoom, 1))/1.3 var(--hermes-font-ui);
   white-space: nowrap;

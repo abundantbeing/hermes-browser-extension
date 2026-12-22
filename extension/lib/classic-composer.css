@@ -7,10 +7,21 @@ html[data-panel-style="classic"] .composer {
   outline-offset: 0;
   transition: border-color 120ms ease, outline-color 120ms ease;
 }
+html[data-panel-style="classic"] .composer {
+  --composer-focus-edge: var(--hermes-accent);
+}
+html[data-panel-style="classic"][data-hermes-effective-mode="light"] .composer {
+  --composer-focus-edge: color-mix(in srgb, var(--hermes-accent) 20%, color-mix(in srgb, var(--hermes-ink) 85%, #000));
+}
+@supports (color: oklch(from red l c h)) {
+  html[data-panel-style="classic"][data-hermes-effective-mode="light"] .composer {
+    --composer-focus-edge: oklch(from var(--hermes-accent) min(l, 0.43) min(calc(c * 1.15), 0.2) h);
+  }
+}
 html[data-panel-style="classic"] .composer:is(:has(#promptInput:focus), :has(.composer-input-wrap.dragging)) {
-  --composer-edge: var(--hermes-accent);
-  --composer-edge-top: var(--hermes-accent);
-  outline: 2px solid var(--hermes-accent);
+  --composer-edge: var(--composer-focus-edge);
+  --composer-edge-top: var(--composer-focus-edge);
+  outline: 2px solid var(--composer-focus-edge);
 }
 html[data-panel-style="classic"] .composer[data-drawer-open] { outline: 0 solid transparent; }
 html[data-panel-style="classic"] .composer > .composer-input-wrap,
@@ -38,8 +49,15 @@ html[data-panel-style="classic"] .composer > .status-stack-toggle:is(:hover, :fo
   color: var(--composer-edge-top, var(--composer-edge));
   opacity: 1;
 }
-html[data-panel-style="classic"] .composer > .status-stack-toggle::before { transition: width 140ms ease-out; }
+html[data-panel-style="classic"] .composer > .status-stack-toggle { top: -8px; height: 15px; border-radius: 0; }
+html[data-panel-style="classic"] .composer > .status-stack-toggle::before {
+  height: 3px;
+  border-radius: 0;
+  transition: width 140ms ease-out, height 120ms ease-out;
+}
 html[data-panel-style="classic"] .composer > .status-stack-toggle:is(:hover, :focus-visible)::before { width: 40px; }
+html[data-panel-style="classic"] .composer:is(:has(#promptInput:focus), :has(.composer-input-wrap.dragging)):not([data-drawer-open]) > .status-stack-toggle { top: -9px; }
+html[data-panel-style="classic"] .composer:is(:has(#promptInput:focus), :has(.composer-input-wrap.dragging)):not([data-drawer-open]) > .status-stack-toggle::before { height: 7px; }
 html[data-panel-style="classic"] .composer > .status-stack-toggle:focus-visible { outline: 2px solid var(--hermes-accent); outline-offset: 1px; }
 
 @media (prefers-reduced-motion: reduce) {

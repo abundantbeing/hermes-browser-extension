@@ -72,9 +72,9 @@ function normalizeDisplayMessage(message) {
   if (!content) return null;
   const timestamp = Number(row.ts ?? row.timestamp ?? Date.now());
   const rawLabel = clean(row.roleLabel || (role === 'user' ? 'You' : 'Hermes'));
-  // "default" is never a display identity. Map it to the canonical primary
-  // bot name (Roxas) so group sender labels never leak the raw profile name.
-  const roleLabel = /^default$/i.test(rawLabel) ? 'Roxas' : rawLabel;
+  // "default" is never a display identity. Map it to the primary agent name
+  // (Hermes) so group sender labels never leak the raw profile name.
+  const roleLabel = /^default$/i.test(rawLabel) ? 'Hermes' : rawLabel;
   const roomEvent = isRoomEventRow(row);
   const speaker = clean(row.speaker).slice(0, 128);
   return {
@@ -126,8 +126,7 @@ export function groupMembersForTurn(text = '', members = []) {
   const matched = roster.filter((member) => {
     const name = clean(member?.name).toLowerCase();
     const title = clean(member?.title).toLowerCase();
-    const isDefaultRoxas = false;
-    return targets.has(name) || (title && targets.has(title)) || isDefaultRoxas;
+    return targets.has(name) || (title && targets.has(title));
   });
   return matched.length ? matched : roster;
 }
@@ -143,7 +142,7 @@ export function groupProjectionEntryFromDisplayMessage(message = {}) {
   const rawLabel = clean(row.roleLabel || (role === 'user' ? 'You' : 'Hermes'));
   // Projection entries are the cross-client record: a "default" label here
   // would sync back into the desktop roster. Normalize to the canonical name.
-  const label = /^default$/i.test(rawLabel) ? 'Roxas' : rawLabel;
+  const label = /^default$/i.test(rawLabel) ? 'Hermes' : rawLabel;
   // Prefer the additive `speaker` (the real profile name) over the display
   // label so the synced projection stores the actual author. `roleLabel` on
   // display records stays untouched (it is model-facing, B0.5).

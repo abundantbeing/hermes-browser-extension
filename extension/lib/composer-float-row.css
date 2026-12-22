@@ -291,6 +291,9 @@ html[data-panel-style="new"] #pageCommentTray.composer-drawer { border-radius: v
 html[dir="rtl"] .generated-image-lightbox-step svg { transform: scaleX(-1); }
 html[data-panel-style="new"] .generated-image-lightbox-frame { border-radius: var(--look-radius); }
 html[data-panel-style="new"] .generated-image-lightbox-actions :is(a, button) { border-radius: 999px; }
+html[data-panel-style="new"] .generated-image-lightbox-actions :is(a, button) { font-family: var(--hermes-font-ui); font-size: calc(12px * var(--hermes-text-zoom, 1)); letter-spacing: 0; text-transform: none; }
+.generated-image-lightbox-actions .generated-image-lightbox-zoom { display: inline-grid; place-items: center; min-width: 32px; padding: 4px 6px; }
+.generated-image-lightbox-actions .generated-image-lightbox-zoom svg { width: 16px; height: 16px; shape-rendering: crispEdges; }
 
 @media (prefers-reduced-motion: reduce) {
   html body .attachment-float-remove { transition: none; }

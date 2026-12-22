@@ -409,8 +409,8 @@ test('in Classic the handle line has the colour of the border it sits on, at res
         const top = winner(composer, ['--composer-edge-top'])?.value;
         const edge = winner(composer, ['--composer-edge'])?.value;
         if (state.focus || state.wrap === 'dragging') {
-          assert.equal(edge, 'var(--hermes-accent)', `${label} border takes the focus colour`);
-          assert.equal(top, 'var(--hermes-accent)', `${label} the handle takes it too`);
+          assert.equal(edge, 'var(--composer-focus-edge)', `${label} border takes the focus colour`);
+          assert.equal(top, 'var(--composer-focus-edge)', `${label} the handle takes it too`);
         } else {
           assert.equal(edge, 'var(--hermes-line-strong)', label);
           assert.equal(top, theme === 'anti-nous' ? 'var(--hermes-trim)' : undefined, `${label} the theme's own top edge`);

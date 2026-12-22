@@ -97,6 +97,7 @@ html[dir="rtl"] .attach-chat-only[aria-checked="true"] .attach-switch i { transf
 .composer-input-wrap > .composer-model-chip { flex: 1 1 0; max-width: max-content; margin-inline-end: auto; }
 .composer-input-wrap > .composer-plus { order: 1; }
 .composer-input-wrap > .composer-model-chip { order: 2; }
+.composer-input-wrap:has(> .composer-model-chip[hidden]) > .composer-plus { margin-inline-end: auto; }
 .composer-input-wrap > .composer-context-ring { order: 3; }
 .composer-input-wrap > .composer-live { order: 4; }
 .composer-input-wrap > .composer-wake { order: 5; }

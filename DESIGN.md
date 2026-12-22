@@ -75,6 +75,14 @@ Nous is the default theme and dark is the default mode. Its dark mode is a deep 
 - **Don't:** show a tooltip on a button that already shows its name.
 - **Guard:** `npm run check:layout-guards` and `tests/pixel-icon-buttons.test.mjs`.
 
+### Focus ring
+
+- **Do:** show the theme's ring when someone reaches a control with the keyboard: `2px solid var(--hermes-accent)`. It follows the control's corners, so it is square in Classic. `extension/lib/focus-ring.css` gives every button, link, field, summary and tabbable element this ring unless its own rule draws a different focus look.
+- **Do:** draw it inside a row that sits in a drawer or a menu that scrolls, so the edge never clips it.
+- **Do:** move focus into the plus drawer only when it was opened from the keyboard. A mouse click leaves focus on the plus, with no ring.
+- **Don't:** let the browser's own ring show (`outline: auto`), or remove a ring without another visible change.
+- **Guard:** `tests/focus-ring.test.mjs` and `npm run test:e2e:focus-rings` (every control in the chat, the plus drawer, the model menu, Chats and groups, the agent menu and every Settings page, both looks, light and dark).
+
 ### Agent pictures have no circle
 
 - **Do:** show the agent's picture as it is, in the top bar, replies, group chats, lists and menus.
@@ -102,8 +110,9 @@ Nous is the default theme and dark is the default mode. Its dark mode is a deep 
 - **Do:** keep the tools in one row under the text: plus, model, then the context ring, voice and send.
 - **Don't:** paint a darker rectangle behind the tools or the text, in any state.
 - **Don't:** let the stop button cover the voice button, at any width.
+- **Do:** line Jump to latest up with the outer edge of the chat box, to the pixel, in both looks and in right to left.
 - **Do:** keep the extension's own dictation animation, in the colors of the theme.
-- **Guard:** `npm run check:layout-guards` for covered controls. The rest by eye, at rest, while typing and during a reply.
+- **Guard:** `npm run check:layout-guards` for covered controls, `npm run test:e2e:jump-edge` for Jump to latest. The rest by eye, at rest, while typing and during a reply.
 
 ### Plus button
 
@@ -125,7 +134,8 @@ The menu stays short, so Tools can be reached without scrolling at the usual pan
 
 - **Don't:** add an entry for something that already works another way. A picture is pasted with the keyboard, so there is no Paste image. Comment on page also picks an element, so there is no separate picker.
 - **Don't:** show the Chat only switch anywhere else in the panel.
-- **Guard:** by eye.
+- **Do:** give every row icon one color, the normal text color, in both looks. Blue (the accent) is only for a row that is switched on. This holds for rows added later too, because the rule styles every `.attach-menu-icon` in the menu.
+- **Guard:** `tests/plus-drawer-icon-colors.test.mjs`, and by eye.
 
 ### Drawers grow out of the chat box
 
@@ -227,15 +237,17 @@ Any setting that changes how something looks is a row of visual cards, so people
 - **Do:** check every view at 320, 420 and 700 pixels wide, in English, German and Russian.
 - **Do:** let a label wrap or shrink before it is cut. When a title is too long, end it with an ellipsis and give the full text in the tooltip.
 - **Don't:** cut a word in the middle, let a button cover text, or let two controls touch.
+- **Do:** let Settings text wrap evenly (`text-wrap-style: pretty`), so a hint never ends with one word alone on its last line.
 - **Don't:** keep an empty strip for a scrollbar. The thumb floats over the content, see `extension/lib/overlay-scrollbar.mjs`.
-- **Guard:** `npm run check:layout-guards`, `npm run test:e2e:layout`, and the lint rule against `scrollbar-gutter`.
+- **Guard:** `npm run check:layout-guards`, `npm run test:e2e:layout`, the lint rule against `scrollbar-gutter`, and `tests/settings-text-wrap.test.mjs`.
 
 ### Languages and right to left
 
 - **Do:** put every word people see in all 21 languages.
 - **Do:** use logical properties, such as `margin-inline-start` and `inset-inline-end`, so Arabic mirrors by itself.
 - **Don't:** space letters apart or force capitals in Arabic.
-- **Guard:** `npm run check:i18n` and `tests/rtl-typography.test.mjs`.
+- **Do:** give general examples in hints, such as "daily digest, reminders". Never the names of someone's own agents, jobs or chats.
+- **Guard:** `npm run check:i18n`, `tests/rtl-typography.test.mjs` and `tests/private-example-names.test.mjs`.
 
 ### What we draw on a web page
 
@@ -387,10 +399,11 @@ Classic stays what it was. People who choose it want the look they know, so a ch
 ### Chat box
 
 - **Do:** draw exactly one border around the chat box.
-- **Do:** let the handle sit on the top line of that border, in the middle. It has the color of the border in every theme, light and dark, also while someone is typing.
+- **Do:** let the handle sit on the top line of that border, in the middle. It has the color of the border in every theme, light and dark, also while someone is typing. It is only a line, with square ends: no box, tab, frame or grip around it. At rest it is a 3px line, a little thicker than the 1px border. While someone types it grows to 7px, taller than the 3px focused border, so it still stands out above and below it.
 - **Do:** let the page row, the plus drawer and the comments drawer all grow up out of that one border.
 - **Don't:** put an outer frame around the chat box, or a second line above it.
-- **Guard:** by eye, in every theme, at rest and while typing.
+- **Do:** make the border and handle read stronger while someone types than at rest. In light mode they take a deeper shade of the theme's own accent: deeper green in Everforest, deeper gold in Classic, deeper pink in Aphrodite. Never a gray, never near black, never the hue of another color.
+- **Guard:** `tests/classic-handle-shape.test.mjs`, `npm run test:e2e:focus-contrast` (every theme, light and dark, rest against typing, at least 3:1, and the typing color within 20 degrees of the accent's hue without fading to gray), and by eye in every theme, at rest and while typing.
 
 ### Page row
 

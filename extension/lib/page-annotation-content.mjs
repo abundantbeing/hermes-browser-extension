@@ -1736,6 +1736,7 @@ export function mountPageCommentCard(document, {
   detail = '',
   rect = null,
   theme = null,
+  translate = (text) => text,
   onQueue,
   onSend,
   onCancel,
@@ -1763,7 +1764,7 @@ export function mountPageCommentCard(document, {
   const handle = document.createElement('div');
   handle.setAttribute('data-comment-drag', 'true');
   handle.style.cssText = `cursor:grab;margin:0 0 8px;user-select:none;font:700 10px/1.2 ${colors.font};letter-spacing:0.14em;text-transform:uppercase;color:${colors.muted}`;
-  handle.textContent = 'Comment';
+  handle.textContent = translate('Comment');
   const labelEl = document.createElement('p');
   labelEl.setAttribute('data-comment-label', 'true');
   labelEl.textContent = String(label || 'Element');
@@ -1772,24 +1773,24 @@ export function mountPageCommentCard(document, {
   const note = document.createElement('textarea');
   note.setAttribute('data-comment-note', 'true');
   note.rows = 4;
-  note.placeholder = 'Write a comment about this element';
+  note.placeholder = translate('Write a comment about this element');
   note.style.cssText = `width:100%;box-sizing:border-box;min-height:84px;margin:0 0 10px;padding:8px;border:1px solid ${colors.border};background:${colors.field};color:${colors.fg};font:inherit;resize:vertical;`;
   const actions = document.createElement('div');
   actions.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;';
   const queue = document.createElement('button');
   queue.type = 'button';
   queue.setAttribute('data-comment-queue', 'true');
-  queue.textContent = 'Queue';
+  queue.textContent = translate('Queue');
   queue.style.cssText = `min-height:32px;padding:0 10px;border:1px solid ${colors.border};background:transparent;color:${colors.fg};font:700 11px/1 ${colors.font};text-transform:uppercase;letter-spacing:0.08em;`;
   const send = document.createElement('button');
   send.type = 'button';
   send.setAttribute('data-comment-send', 'true');
-  send.textContent = 'Send now';
+  send.textContent = translate('Send now');
   send.style.cssText = `min-height:32px;padding:0 10px;border:1px solid ${colors.border};background:${colors.primary};color:${colors.primaryFg};font:700 11px/1 ${colors.font};text-transform:uppercase;letter-spacing:0.08em;`;
   const cancel = document.createElement('button');
   cancel.type = 'button';
   cancel.setAttribute('data-comment-cancel', 'true');
-  cancel.textContent = 'Cancel';
+  cancel.textContent = translate('Cancel');
   cancel.style.cssText = `min-height:32px;padding:0 10px;border:0;background:transparent;color:${colors.muted};font:700 11px/1 ${colors.font};text-transform:uppercase;letter-spacing:0.08em;`;
   const finish = (action) => {
     const value = note.value || '';

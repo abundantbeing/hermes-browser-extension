@@ -22,6 +22,16 @@ const TYPES = {
 
 export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+export const CLEAN_FONT_FLAG = '--font-render-hinting=none';
+
+export function assertCleanCaptureArgs(args) {
+  const hinting = args.filter((arg) => String(arg).startsWith('--font-render-hinting='));
+  if (hinting.length !== 1 || hinting[0] !== CLEAN_FONT_FLAG) {
+    throw new Error(`capture browsers must start with ${CLEAN_FONT_FLAG}: with font hinting on, a page scaled by Emulation.setDeviceMetricsOverride gets uneven letter spacing ("Herm es", "sess ions")`);
+  }
+  return args;
+}
+
 export async function serveDirectory(dir, { rewrite = null } = {}) {
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
@@ -264,8 +274,9 @@ class CdpConnection {
 }
 
 export class LayoutPage {
-  constructor(cdp, sessionId, targetId) {
+  constructor(cdp, sessionId, targetId, { cleanFonts = false } = {}) {
     this.cdp = cdp;
+    this.cleanFonts = cleanFonts;
     this.sessionId = sessionId;
     this.targetId = targetId;
     this.errors = [];
@@ -283,6 +294,9 @@ export class LayoutPage {
   }
 
   send(method, params) {
+    if (method === 'Emulation.setDeviceMetricsOverride' && Number(params?.deviceScaleFactor || 1) !== 1 && !this.cleanFonts) {
+      return Promise.reject(new Error(`refusing to scale a page whose browser has font hinting on; launch it with ${CLEAN_FONT_FLAG}`));
+    }
     return this.cdp.send(method, params, this.sessionId);
   }
 
@@ -295,8 +309,8 @@ export class LayoutPage {
     return result.result?.value;
   }
 
-  async setViewport(width, height) {
-    await this.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+  async setViewport(width, height, deviceScaleFactor = 1) {
+    await this.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor, mobile: false });
   }
 
   async goto(url) {
@@ -361,8 +375,9 @@ export async function launchLayoutBrowser() {
     '/tmp/chromium',
   ]);
   const profile = mkdtempSync(path.join(os.tmpdir(), 'hbe-layout-guard-'));
-  const child = launchChrome(executable, [
+  const args = assertCleanCaptureArgs([
     '--headless=new',
+    CLEAN_FONT_FLAG,
     '--no-sandbox',
     '--disable-gpu',
     '--disable-dev-shm-usage',
@@ -375,7 +390,8 @@ export async function launchLayoutBrowser() {
     '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost',
     `--user-data-dir=${profile}`,
     'about:blank',
-  ], { stdio: ['ignore', 'ignore', 'pipe'] });
+  ]);
+  const child = launchChrome(executable, args, { stdio: ['ignore', 'ignore', 'pipe'] });
   const wsUrl = await new Promise((resolve, reject) => {
     let buffer = '';
     const timer = setTimeout(() => reject(new Error('Chrome did not report a DevTools address')), 20_000);
@@ -399,7 +415,7 @@ export async function launchLayoutBrowser() {
     async newPage({ width = 420, height = 860, scheme = 'dark', initScript = '' } = {}) {
       const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
       const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
-      const page = new LayoutPage(cdp, sessionId, targetId);
+      const page = new LayoutPage(cdp, sessionId, targetId, { cleanFonts: args.includes(CLEAN_FONT_FLAG) });
       await page.send('Page.enable');
       await page.send('Runtime.enable');
       await page.setViewport(width, height);

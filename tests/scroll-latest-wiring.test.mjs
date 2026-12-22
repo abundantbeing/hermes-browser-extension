@@ -26,14 +26,12 @@ test('the pill is a real, initially hidden button with an i18n label inside the 
   assert.match(dock, /id="jumpToLatestLabel"[^>]*data-i18n="chat\.jump_to_latest"/);
 });
 
-test('the pill is square in Classic, round in the new look, and keeps the accent border and theme tokens', () => {
+test('the button is square in Classic, round in the new look, and keeps the accent border and theme tokens', () => {
   const rule = css.slice(css.indexOf('.jump-to-latest {'), css.indexOf('.jump-to-latest[hidden]'));
   assert.match(rule, /border-radius: 0/);
   assert.match(newLook, /\.jump-to-latest \{ border-radius: 999px; \}/);
   assert.match(rule, /var\(--hermes-accent\)/);
-  assert.match(rule, /var\(--hermes-font-mono\)/);
   assert.match(rule, /inset-block-end: calc\(100% \+/);
-  assert.match(rule, /max-inline-size: calc\(100% - 24px\)/);
   assert.doesNotMatch(rule, /#[0-9a-fA-F]{3,8}\b/);
   assert.match(css, /prefers-reduced-motion: reduce\) \{ \.jump-to-latest \{ animation: none/);
 });

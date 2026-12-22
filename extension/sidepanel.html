@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="lib/fonts.css" />
     <link rel="stylesheet" href="lib/branded-select.css" />
     <link rel="stylesheet" href="sidepanel.css" />
+    <link rel="stylesheet" href="lib/focus-ring.css" />
     <link rel="stylesheet" href="sidepanel-themes.css" />
     <link rel="stylesheet" href="context-menu-editor.css" />
     <link rel="stylesheet" href="lib/user-file-attachments.css" />
@@ -384,7 +385,7 @@
 
         <div id="botChatIntro" class="bot-chat-intro" hidden>
           <div class="bot-chat-intro-avatar" id="botChatIntroAvatar"></div>
-          <h1 class="bot-chat-intro-title" id="botChatIntroTitle">ROXAS</h1>
+          <h1 class="bot-chat-intro-title" id="botChatIntroTitle">HERMES</h1>
           <p class="bot-chat-intro-subtitle" id="botChatIntroSubtitle" data-i18n="bot_mode.chat_empty">Say something to get started.</p>
           <div class="bot-chat-intro-actions">
             <button id="botModeReturnButton" class="secondary bot-mode-return-button" type="button" data-i18n="bot_mode.return_to_sessions" data-i18n-title="bot_mode.return_to_sessions_title" data-i18n-aria-label="bot_mode.return_to_sessions_title">Regular Sessions</button>
@@ -688,8 +689,9 @@
           <div id="contextControlRow" class="context-control-row">
             <span id="contextControlStatus" role="status">Native context controls unavailable.</span>
             <div class="context-control-actions">
-              <button id="contextPageRefreshButton" class="secondary context-compact-button context-page-refresh-button pixel-icon-button" type="button" aria-label="Refresh page context" data-tip="Refresh page context" data-i18n-aria-label="context.refresh_page" data-i18n-tip="context.refresh_page"><svg class="refresh-glyph" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="refresh"><path d="M13 20H9V18H13V20ZM19 16H21V18H19V20H17V18H15V16H17V8H19V16ZM9 18H7V16H9V18ZM7 6H9V8H7V16H5V8H3V6H5V4H7V6ZM15 16H13V14H15V16ZM23 16H21V14H23V16ZM3 10H1V8H3V10ZM11 10H9V8H11V10ZM17 8H15V6H17V8ZM15 6H11V4H15V6Z"/></svg></button>
-              <button id="contextCompactButton" class="secondary context-compact-button" type="button" aria-describedby="contextControlStatus" disabled>Compact context</button>
+              <button id="contextPageRefreshButton" class="secondary context-page-refresh-button pixel-icon-button" type="button" aria-label="Refresh page context" data-tip="Refresh page context" data-i18n-aria-label="context.refresh_page" data-i18n-tip="context.refresh_page"><svg class="refresh-glyph" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="refresh"><path d="M13 20H9V18H13V20ZM19 16H21V18H19V20H17V18H15V16H17V8H19V16ZM9 18H7V16H9V18ZM7 6H9V8H7V16H5V8H3V6H5V4H7V6ZM15 16H13V14H15V16ZM23 16H21V14H23V16ZM3 10H1V8H3V10ZM11 10H9V8H11V10ZM17 8H15V6H17V8ZM15 6H11V4H15V6Z"/></svg></button>
+              <button id="contextCompactButton" class="secondary context-compact-button" type="button" aria-describedby="contextControlStatus" disabled data-i18n-runtime>Compact context</button>
+              <span id="contextCompactReason" hidden></span>
             </div>
           </div>
         </section>
@@ -810,7 +812,7 @@
             </button>
             <button type="button" class="settings-category-card" data-settings-category="agents" aria-describedby="settingsCategorySummary-agents">
               <span class="settings-category-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="robot"><path d="M5 7h14v2H5zm0 12h14v2H5zM3 9h2v10H3zm16 0h2v10h-2zM1 13h2v2H1zm20 0h2v2h-2zM11 5h2v2h-2zM7 3h4v2H7zm1 9h2v4H8zm6 0h2v4h-2z"/></svg></span>
-              <span class="settings-category-copy"><strong data-i18n="settings.categories.agents.title">Agents &amp; Bot Mode</strong><small id="settingsCategorySummary-agents" data-i18n="settings.categories.agents.summary">Agent roster, Bot Chats and scheduled jobs.</small></span>
+              <span class="settings-category-copy"><strong data-i18n="settings.categories.agents.title">Agents &amp; Bot chats</strong><small id="settingsCategorySummary-agents" data-i18n="settings.categories.agents.summary">Agent roster, Bot Chats and scheduled jobs.</small></span>
               <span class="settings-category-edited" hidden data-i18n="settings.categories.edited">Edited</span>
             </button>
             <button type="button" class="settings-category-card" data-settings-category="models" aria-describedby="settingsCategorySummary-models">
@@ -1281,19 +1283,19 @@
 <section id="settingsPane-agents" class="settings-pane" data-settings-pane="agents" data-settings-live aria-labelledby="settingsPaneTitle-agents" hidden>
           <div class="settings-pane-bar">
             <button type="button" class="settings-pane-back" data-settings-back aria-label="Back to categories" title="Back to categories" data-i18n-aria-label="settings.categories.back_to" data-i18n-title="settings.categories.back_to"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="arrow-left"><path d="M20 11v2H4v-2zM8 13v2H6v-2zm2 2v2H8v-2zm2 2v2h-2v-2zm-4-6V9H6v2z"/><path d="M10 15V7H8v8zm2 2V5h-2v12z"/></svg></button>
-            <div class="settings-pane-heading"><span class="settings-pane-crumb" aria-hidden="true" data-i18n="ui.settings">Settings</span><h3 id="settingsPaneTitle-agents" class="settings-pane-title" tabindex="-1" data-i18n="settings.categories.agents.title">Agents &amp; Bot Mode</h3></div>
+            <div class="settings-pane-heading"><span class="settings-pane-crumb" aria-hidden="true" data-i18n="ui.settings">Settings</span><h3 id="settingsPaneTitle-agents" class="settings-pane-title" tabindex="-1" data-i18n="settings.categories.agents.title">Agents &amp; Bot chats</h3></div>
             <span class="settings-pane-flags"><span class="settings-pane-edited" hidden data-i18n="settings.categories.edited_hint">Unsaved edits</span><span class="settings-pane-saved" role="status" aria-live="polite" hidden></span></span>
           </div>
         <section class="settings-section bot-mode-settings" aria-labelledby="botModeSettingsTitle">
-          <div class="settings-section-head"><div><h3 id="botModeSettingsTitle" data-i18n="bot_mode.settings_title">Agents &amp; Bot Mode</h3><p data-i18n="bot_mode.settings_copy_sidepanel">Each agent on this Hermes has its own Bot Chat beside its regular sessions. Choose how the agent roster looks here.</p></div></div>
+          <div class="settings-section-head"><div><h3 id="botModeSettingsTitle" data-i18n="bot_mode.settings_title">Agents &amp; Bot chats</h3><p data-i18n="bot_mode.settings_copy_sidepanel">Each agent on this Hermes has its own Bot Chat beside its regular sessions. Choose how the agent roster looks here.</p></div></div>
           <label class="bot-mode-density-row" for="botModeDisplayDensity"><span data-i18n="bot_mode.density">Roster density</span><select id="botModeDisplayDensity" aria-label="Roster density" data-i18n-aria-label="bot_mode.density"><option value="comfortable" data-i18n="bot_mode.density_comfortable">Comfortable</option><option value="compact" data-i18n="bot_mode.density_compact">Compact</option></select><span id="botModeDensityCards" class="density-cards"></span></label>
           <label class="bot-mode-density-row" for="petMotion"><span data-i18n="bot_mode.pet_motion">Pet avatars</span><select id="petMotion" aria-label="Pet avatars" data-i18n-aria-label="bot_mode.pet_motion"><option value="moving" data-i18n="bot_mode.pet_motion_moving">Moving</option><option value="still" data-i18n="bot_mode.pet_motion_still">Still</option></select><span id="petMotionCards" class="density-cards"></span></label>
-          <p class="hint" data-i18n="bot_mode.pet_picker_moved">Pick a pet or a picture for an agent with Edit profile in the agent menu.</p>
+          <p class="settings-help-text" data-i18n="bot_mode.pet_picker_moved">Pick a pet or a picture for an agent with Edit profile in the agent menu.</p>
           <details class="bot-mode-cron-card" id="botModeCronCard">
             <summary class="bot-mode-cron-head">
               <div class="bot-mode-cron-title">
-                <h4 data-i18n="bot_mode.cron_title">Active Cron Jobs</h4>
-                <small data-i18n="bot_mode.cron_copy">Scheduled tasks running on this agent's profile (review-watch, scouts, digests).</small>
+                <h4 data-i18n="bot_mode.cron_title" data-i18n-title="bot_mode.cron_title" title="Active Cron Jobs">Active Cron Jobs</h4>
+                <small data-i18n="bot_mode.cron_copy">Scheduled tasks running on this agent's profile (daily digest, reminders).</small>
               </div>
               <button id="botModeCronRefreshButton" class="icon-button bot-mode-cron-refresh" type="button" title="Refresh cron jobs" data-i18n-title="profile.refresh_title" aria-label="Refresh cron jobs" data-i18n-aria-label="profile.refresh_title">
                 <span class="session-refresh-icon" aria-hidden="true">

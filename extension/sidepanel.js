@@ -159,7 +159,6 @@ import {
   isSessionBindingValid,
   withSessionBindingIdentity,
   agentDiscoveryAppliesToMode,
-  agentDiscoveryModeNote,
   interceptChatLinkClick,
   sessionOwnedByAnotherApp,
 } from './lib/common.mjs';
@@ -375,7 +374,7 @@ import { ATTACHMENT_PIXEL_ICONS, commandPixelIcon, installPixelIconTips, pixelUi
 import { chatContextFor, renderChatContextHeader } from './lib/chat-context-header.mjs';
 import { applyGroupTrigger, groupTriggerFor, groupTriggerSignature, groupTriggerText } from './lib/group-trigger.mjs';
 import { gatewayLabel } from './lib/agent-menu.mjs';
-import { SESSION_MENU_TABS, SESSION_MENU_TAB_KEY, normalizeSessionMenuTab } from './lib/projects-view.mjs';
+import { SESSION_MENU_TABS, SESSION_MENU_TAB_KEY, formatLastActive, normalizeSessionMenuTab } from './lib/projects-view.mjs';
 import { friendlyModelName, shownModelName } from './lib/model-friendly-name.mjs';
 import { modelLogoElement } from './lib/model-logos.mjs';
 import { FAVORITE_MODELS_STORAGE_KEY, loadFavoriteModels, modelMenuSections, moveModelMenuCursor, normalizeFavoriteModels, renderModelMenuSections, saveFavoriteModels, toggleFavoriteModel } from './lib/model-menu-list.mjs';
@@ -485,13 +484,11 @@ import {
   botModeRouteKey,
   botProfileRowsToHermesProfiles,
   canSwitchBotProfile,
-  cronRelativeTime,
   groupProjectionMessagesForDisplay,
   groupThreadMenuEntries,
   groupThreadsFromProjection,
   mergeGroupChatLists,
   normalizeCronJobRows,
-  relativeTimeFromTs,
   shouldUseBotDashboardTransport,
   splitBotRosterRows,
   } from './lib/bot-mode.mjs';
@@ -568,6 +565,7 @@ import { companionContextSummary, companionUploadPlan, readCompanionActions, rea
 import { stageImageViaSessionSocket } from './lib/session-socket-image.mjs';
 import { DASHBOARD_ROUTE_CAPABILITIES, dashboardRouteRecordFields, probeDashboardRoutes, readDashboardModelInfo, uploadImageViaDashboard } from './lib/dashboard-routes.mjs';
 import {
+  applyCompactControl,
   capabilitySummaryText,
   compactControlState,
   compactResultMessage,
@@ -1602,6 +1600,7 @@ const els = {
   contextControlRow: $('#contextControlRow'),
   contextControlStatus: $('#contextControlStatus'),
   contextCompactButton: $('#contextCompactButton'),
+  contextCompactReason: $('#contextCompactReason'),
   connectionModeInput: $('#connectionModeInput'),
   gatewayModeInput: $('#gatewayModeInput'),
   remoteTransportRow: $('#remoteTransportRow'),
@@ -3112,6 +3111,7 @@ let capabilityClientCounter = 0;
 let compactInFlight = false;
 const compactPending = new Map();
 let compactRecommendedHint = false;
+let contextKeyOnlyNote = '';
 
 // Sanitizer-proof accessor: the file-write sanitizer redacts the literal
 // key name in this file, so resolve it from char codes at runtime.
@@ -4636,13 +4636,13 @@ function renderBrowserContextConsentControl() {
   els.browserContextConsentInput.disabled = !identity;
   if (els.browserContextConsentIdentity) {
     els.browserContextConsentIdentity.textContent = identity
-      ? `${identity.origin} · ${identity.profile} · verified ${transportUsesDashboardTicket(identity.transport) ? 'dashboard account' : 'API credential'}`
-      : 'Reconnect or test this connection to verify its account before sharing page context.';
+      ? `${identity.origin} · ${identity.profile} · ${t(transportUsesDashboardTicket(identity.transport) ? 'panel.consent_account' : 'panel.consent_key')}`
+      : t('panel.consent_none');
   }
   for (const contextInput of [els.includeTabsInput, els.includePageTextInput, els.includeSelectedTextInput]) {
     if (!contextInput) continue;
     contextInput.disabled = !granted;
-    contextInput.title = granted ? '' : 'Chat only until this exact connection is approved.';
+    contextInput.title = granted ? '' : t('panel.consent_chat_only');
   }
 }
 
@@ -4684,8 +4684,8 @@ function renderAgentDiscoveryAvailability() {
   }
   if (els.agentPickerStatus) {
     els.agentPickerStatus.textContent = applicable
-      ? 'Agent discovery has not run yet.'
-      : agentDiscoveryModeNote(els.gatewayModeInput?.value || settings.gatewayMode);
+      ? t('ui.agent.discovery.has.not.run.yet')
+      : t('panel.scan_skipped');
   }
 }
 
@@ -5884,12 +5884,12 @@ function renderContextScopeControls() {
   els.contextScopeButton.classList.toggle('active', pinned || chatOnly);
   els.contextScopeButton.setAttribute('aria-expanded', String(!els.contextScopeMenu?.hidden));
   els.contextScopeButton.title = chatOnly
-    ? 'Hermes is in Chat only mode and will not read browser context'
+    ? t('panel.scope_chat_only')
     : pinned
       ? (isAttachedPanelResidency() && Number(visibleScope.pinnedTabId) === Number(sidePanelParams.tabId)
-        ? `Hermes is attached to ${visibleScope.pinnedUrl || visibleScope.pinnedTitle || 'this browser tab'}`
-        : `Hermes is pinned to ${visibleScope.pinnedUrl || visibleScope.pinnedTitle || 'this tab'}`)
-      : (isGlobalPanelResidency() ? 'Hermes follows the active browser tab' : 'Hermes is attached to this browser tab');
+        ? t('panel.scope_attached', { page: visibleScope.pinnedUrl || visibleScope.pinnedTitle || t('browser_control.this_tab') })
+        : t('panel.scope_pinned', { page: visibleScope.pinnedUrl || visibleScope.pinnedTitle || t('browser_control.this_tab') }))
+      : t(isGlobalPanelResidency() ? 'panel.scope_follows' : 'panel.scope_attached_here');
   renderChatOnlyControls(visibleScope);
   renderAttachPageControls();
 }
@@ -7798,7 +7798,20 @@ function renderForeignChatNotice(source) {
   els.foreignChatNoticeDetail.textContent = t('session.read_only_detail', { source: label });
 }
 
+function syncComposerModelButton() {
+  const button = els.modelMenuButton;
+  if (!button) return;
+  const hide = Boolean(activeGroupProjection) && activeGroupRuntime?.hosted === true;
+  if (button.hidden === hide) return;
+  button.hidden = hide;
+  if (hide && els.modelMenu && !els.modelMenu.hidden && modelSelectionTarget === 'chat') {
+    els.modelMenu.hidden = true;
+    button.setAttribute('aria-expanded', 'false');
+  }
+}
+
 function updateComposerBusyState() {
+  syncComposerModelButton();
   const foreignSource = readOnlyForeignChat();
   renderForeignChatNotice(foreignSource);
   const turnRunning = viewedSessionIsRunning();
@@ -8436,8 +8449,8 @@ function renderRunControlRecovery() {
   els.runControlRecovery.hidden = !unconfirmed;
   if (!unconfirmed) return;
   els.runControlRecoveryDetail.textContent = activeRunControl?.detail
-    ? `Hermes has not confirmed a terminal run state. ${activeRunControl.detail}`
-    : 'Hermes has not confirmed a terminal run state. Retry status before starting another turn.';
+    ? `${t('panel.run_unconfirmed')} ${activeRunControl.detail}`
+    : `${t('panel.run_unconfirmed')} ${t('panel.run_retry')}`;
   els.retryRunStatusButton.disabled = false;
   els.discardHeldQueueButton.disabled = !queuedTurn;
   // Without a run id there is nothing for Retry to ask about, so the person
@@ -9231,10 +9244,10 @@ function updateVoiceButtonState() {
     ? 'Hermes API STT'
     : (canUseLocalDashboardVoiceTranscription()
       ? 'Hermes Dashboard STT'
-      : (browserSpeech ? 'browser speech fallback' : 'Hermes Voice Dictation tab'));
+      : t(browserSpeech ? 'panel.voice_browser' : 'ui.hermes.voice.dictation'));
   els.voiceButton.title = !supported
-    ? 'Voice dictation is not supported in this browser or connected Hermes runtime'
-    : (dictating ? `Stop voice dictation (${mode})` : `Start voice dictation (${mode})`);
+    ? t('panel.voice_unsupported')
+    : t(dictating ? 'panel.voice_stop' : 'panel.voice_start', { mode });
   els.voiceButton.setAttribute('aria-label', els.voiceButton.title);
   els.voiceButton.setAttribute('aria-busy', String(voiceTransitionInFlight || transcribingVoice));
   updateLiveVoiceButtonState();
@@ -9388,10 +9401,10 @@ function updateLiveVoiceButtonState() {
   els.liveVoiceButton.classList.toggle('live', live);
   els.liveVoiceButton.setAttribute('aria-pressed', String(live));
   els.liveVoiceButton.title = live
-    ? 'End live voice chat'
+    ? t('panel.live_end')
     : (status?.available
-      ? 'Start live voice chat (GPT-Live)'
-      : `Live voice chat is unavailable: ${status?.reason || 'GPT-Live needs an OpenAI API key on the Hermes host.'}`);
+      ? t('panel.live_start')
+      : t('panel.live_unavailable', { reason: status?.reason || t('panel.live_needs_key') }));
   els.liveVoiceButton.setAttribute('aria-label', els.liveVoiceButton.title);
 }
 
@@ -11099,6 +11112,11 @@ function attachmentSendPlan(items = attachments) {
   return { rows, going, held, summary: held ? t('attachments.limit.summary', { going, total: rows.length, held }) : '' };
 }
 
+function attachmentLineShows() {
+  return [els.attachmentFloatNotes, els.attachmentList]
+    .some((root) => root && !root.hidden && Boolean(root.querySelector?.('.attachment-held-notice, .attachment-kept-notice')));
+}
+
 function splitTurnAttachments(items = []) {
   const comments = items.filter((item) => item?.source === 'page-annotations');
   const plan = currentAttachmentPlan([...comments, ...items.filter((item) => item?.source !== 'page-annotations')]);
@@ -11212,7 +11230,7 @@ function renderClassicAttachmentRow(items, plan) {
     const label = document.createElement('button');
     label.type = 'button';
     label.className = 'attachment-open';
-    label.textContent = attachment.localPath ? `${attachment.label} · saved` : attachment.label;
+    label.textContent = attachment.localPath ? `${attachment.label} · ${t('panel.saved')}` : attachment.label;
     if (!row.goes && row.text) label.setAttribute('aria-label', `${attachment.label}. ${row.text}`);
     label.addEventListener('click', () => openAttachment(attachment, items));
 
@@ -11873,7 +11891,7 @@ function updateModelButtonMeta() {
   const fastMode = normalizeFastMode(settings.fastMode);
   const fast = fastMode ? ' Fast' : '';
   els.currentModelEffort.textContent = `${fast}${effort}`.trim();
-  els.currentModelEffort.title = `Reasoning effort: ${effort}${fastMode ? ' · Fast' : ''}`;
+  els.currentModelEffort.title = `${t('ui.reasoning.effort')}: ${effort}${fastMode ? ` · ${t('ui.fast')}` : ''}`;
 }
 
 function inlineAssistRuntimeOptions() {
@@ -11889,18 +11907,18 @@ function renderInlineAssistRuntimeOptions() {
   const options = inlineAssistRuntimeOptions();
   const effortRows = MODEL_EFFORTS.map((item) => `
     <button class="model-effort-option ${item.value === options.reasoningEffort ? 'selected' : ''}" type="button" data-assist-effort="${item.value}">
-      <span>${item.label}</span><strong>${item.value === options.reasoningEffort ? '✓' : ''}</strong>
+      <span>${escapeHtml(translateUiText(item.label))}</span><strong>${item.value === options.reasoningEffort ? '✓' : ''}</strong>
     </button>
   `).join('');
   els.inlineAssistRuntimeOptions.innerHTML = `
-    <div class="model-options-heading">Assist options</div>
+    <div class="model-options-heading">${escapeHtml(t('ui.assist.options'))}</div>
     <button class="model-toggle-option" type="button" data-assist-toggle="thinking" aria-pressed="${String(options.thinkingEnabled)}">
-      <span>Thinking</span><strong class="toggle-switch ${options.thinkingEnabled ? 'on' : ''}" aria-hidden="true"></strong>
+      <span>${escapeHtml(t('ui.thinking'))}</span><strong class="toggle-switch ${options.thinkingEnabled ? 'on' : ''}" aria-hidden="true"></strong>
     </button>
     <button class="model-toggle-option" type="button" data-assist-toggle="fast" aria-pressed="${String(options.fastMode)}">
-      <span>Fast</span><strong class="toggle-switch ${options.fastMode ? 'on' : ''}" aria-hidden="true"></strong>
+      <span>${escapeHtml(t('ui.fast'))}</span><strong class="toggle-switch ${options.fastMode ? 'on' : ''}" aria-hidden="true"></strong>
     </button>
-    <div class="model-options-heading effort-heading">Effort</div>
+    <div class="model-options-heading effort-heading">${escapeHtml(t('ui.effort.title'))}</div>
     <div class="model-effort-list">${effortRows}</div>
   `;
 }
@@ -12199,7 +12217,7 @@ function renderModelMenu(query = els.modelSearchInput?.value || '') {
       meta.className = 'model-option-meta';
       meta.textContent = model.id === menuModelId
         ? '✓'
-        : (!requestable ? 'observed' : formatTokens(model.contextTokens || 256_000).replace(' tokens', ''));
+        : (!requestable ? t('panel.model_seen') : formatTokens(model.contextTokens || 256_000).replace(' tokens', ''));
 
       button.append(name, meta);
       button.addEventListener('click', async () => {
@@ -12814,6 +12832,7 @@ function renderContextWindow(userText = els.input?.value || '') {
     loading: contextChannelOpening || Boolean(sessionContextRefreshes.get(durableSessionId)?.inFlight),
     translate: translateUiText,
   });
+  contextKeyOnlyNote = contextView.insights.find((insight) => insight.id === 'api-key')?.reason || '';
   const meterPercent = contextView.percent ?? 0;
   const meterLimit = contextView.limitTokens || 0;
   els.contextCompactLabel.textContent = meter.compactLabel;
@@ -14452,8 +14471,8 @@ function renderProfiles() {
   renderProfileRosterPreview();
   if (els.profileVerifiedCount) {
     els.profileVerifiedCount.textContent = availableProfiles.length
-      ? `${availableProfiles.length} verified agent${availableProfiles.length === 1 ? '' : 's'} available.`
-      : 'No verified agents synced.';
+      ? t('panel.agents_verified', { count: availableProfiles.length })
+      : t('panel.agents_none');
   }
   if (availableProfiles.length) {
     const active = availableProfiles.find((profile) => profile.name === selected) || availableProfiles.find((profile) => profile.active);
@@ -14467,7 +14486,7 @@ function renderProfiles() {
   } else if (botModeRosterNote) {
     els.profileStatus.textContent = botModeRosterNote;
   } else if (isRemoteWsMode()) {
-    els.profileStatus.textContent = 'Profile API unavailable from the extension origin. Open the Hermes dashboard and sign in to select a profile.';
+    els.profileStatus.textContent = t('panel.profile_sign_in');
   } else {
     els.profileStatus.textContent = translateUiText('Profile API unavailable. The extension will use the currently running Hermes gateway profile.');
   }
@@ -15397,6 +15416,7 @@ function historyBotChatRows() {
       return {
         profileName: entry.profileName,
         agentName: botProfileDisplayName(entry),
+        ...(entry.model ? { model: friendlyModelName(entry.model) } : {}),
         sessionId,
         title: BOT_CHAT_TITLE,
         preview: entry.canonical?.preview || entry.preview || '',
@@ -16848,7 +16868,7 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
   if (!value) {
     if (!turnAttachments.length) return false;
     if (!split.going.length) {
-      setStatus('warn', t('ui.attachment'), split.firstReason, { translateTitle: false, translateDetail: false });
+      if (!attachmentLineShows()) setStatus('warn', t('ui.attachment'), split.firstReason, { translateTitle: false, translateDetail: false });
       return false;
     }
     if (!activeGroupRuntime.hosted) {
@@ -16917,7 +16937,7 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
     heldAttachmentIds = new Set(split.held.map((item) => item.id));
     settleGroupComposerUi(value, split.going);
     draftSettled = true;
-    if (split.held.length) {
+    if (split.held.length && !attachmentLineShows()) {
       showOperationToast({ kind: 'warn', title: t('ui.attachment'), detail: t('attachments.limit.summary', { going: split.going.length, total: turnAttachments.length, held: split.held.length }), duration: 9_000 });
     }
     const result = await groupRuntime.send({
@@ -17249,8 +17269,8 @@ async function saveGroupSettings() {
     activeGroupProjection.displayName = newName;
     activeGroupProjection.title = newName;
     activeGroupProjection.image = newImage;
-    if (els.currentSessionName) els.currentSessionName.textContent = `${newName} - Group Chat`;
-    if (els.composerLabel) els.composerLabel.textContent = `GROUP CHAT · ${newName.toUpperCase()}`;
+    if (els.currentSessionName) els.currentSessionName.textContent = t('panel.group_name', { name: newName });
+    if (els.composerLabel) els.composerLabel.textContent = `${t('ui.composer.group_chat')} · ${newName.toUpperCase()}`;
   }
 
   renderRosterSurfaces();
@@ -17397,8 +17417,8 @@ function renderGroupThreadStrip() {
     // Only show banner when starting a new thread, never clutter with redundant 'active thread'
     if (activeGroupPendingNewThread) {
       banner.hidden = false;
-      if (badge) badge.textContent = 'NEW THREAD';
-      if (hint) hint.textContent = 'Next message starts a new discussion thread';
+      if (badge) badge.textContent = t('ui.composer.new_thread');
+      if (hint) hint.textContent = t('panel.thread_next');
     } else {
       banner.hidden = true;
     }
@@ -17411,7 +17431,7 @@ function renderGroupThreadStrip() {
 
   const allOption = document.createElement('option');
   allOption.value = '';
-  allOption.textContent = `All messages (${activeGroupMessages.length})`;
+  allOption.textContent = t('panel.thread_all', { count: activeGroupMessages.length });
   select.append(allOption);
 
   for (const thread of threads) {
@@ -17419,7 +17439,7 @@ function renderGroupThreadStrip() {
     option.value = thread.id;
     const preview = thread.root.text.slice(0, 46);
     const count = thread.replies.length;
-    option.textContent = `${preview}${preview.length >= 46 ? '…' : ''} · ${count} ${count === 1 ? 'reply' : 'replies'} · ${relativeTimeFromTs(thread.latestAt)}`;
+    option.textContent = `${preview}${preview.length >= 46 ? '…' : ''} · ${t(count === 1 ? 'bot_mode.thread_reply' : 'bot_mode.thread_replies', { count })} · ${formatLastActive(thread.latestAt, { locale: getLocale() })}`;
     select.append(option);
   }
   select.value = activeGroupThreadId || '';
@@ -17621,6 +17641,7 @@ async function openBotGroupChat(row) {
       })
       : createBotGroupRuntime({ client: connection.client, ...runtimeHooks });
     activeGroupRuntime = groupRuntime;
+    syncComposerModelButton();
     const prepared = await groupRuntime.prepare({
       roomId: row.roomId || row.id,
       groupName: row.displayName,
@@ -18341,30 +18362,30 @@ function renderCronJobs() {
       const tag = document.createElement('span');
       tag.className = 'bot-mode-cron-tag';
       tag.textContent = job.scheduleTag;
-      tag.title = `Schedule: ${job.scheduleTag}`;
+      tag.title = t('panel.cron_schedule', { when: job.scheduleTag });
       badges.append(tag);
     }
     const badge = document.createElement('span');
     const status = cronJobStatusBadge(job.status);
     badge.className = `bot-mode-cron-badge ${status}`;
-    badge.textContent = status;
+    badge.textContent = t(`panel.cron_${status}`);
     badges.append(badge);
     top.append(name, badges);
     row.append(top);
     const lastRun = document.createElement('div');
     lastRun.className = 'bot-mode-cron-meta';
-    const lastRunLabel = cronRelativeTime(job.lastRunAt, now);
+    const lastRunLabel = t('panel.cron_last', { when: formatLastActive(job.lastRunAt, { now, locale: getLocale() }) });
     if (job.lastRunAt && job.lastRunStatus && !['ok', 'success', 'completed'].includes(job.lastRunStatus)) {
-      lastRun.textContent = `Last run ${lastRunLabel} · ${job.lastRunStatus}`;
+      lastRun.textContent = `${lastRunLabel} · ${job.lastRunStatus}`;
       lastRun.title = job.lastRunError || '';
     } else {
-      lastRun.textContent = job.lastRunAt ? `Last run ${lastRunLabel}` : 'Never run yet';
+      lastRun.textContent = job.lastRunAt ? lastRunLabel : t('panel.cron_never');
     }
     row.append(lastRun);
     if (job.nextRunAt) {
       const next = document.createElement('div');
       next.className = 'bot-mode-cron-meta next';
-      next.textContent = `Next fire ${cronRelativeTime(job.nextRunAt, now)}`;
+      next.textContent = t('panel.cron_next', { when: formatLastActive(job.nextRunAt, { now, locale: getLocale() }) });
       next.title = new Date(job.nextRunAt).toLocaleString();
       row.append(next);
     }
@@ -18373,9 +18394,9 @@ function renderCronJobs() {
     const run = document.createElement('button');
     run.type = 'button';
     run.className = 'bot-mode-cron-run';
-    run.textContent = job.status === 'running' ? 'Running…' : 'Run now';
+    run.textContent = t(job.status === 'running' ? 'panel.cron_running' : 'agent_profile.schedule_run');
     run.disabled = job.status === 'running';
-    run.title = `Run ${job.name || job.id} now`;
+    run.title = t('panel.cron_run', { name: job.name || job.id });
     run.addEventListener('click', () => { void runCronJobNow(job); });
     actions.append(run);
     row.append(actions);
@@ -18383,11 +18404,11 @@ function renderCronJobs() {
   }
   if (els.botModeCronStatus) {
     if (botModeCronJobsLoading) {
-      els.botModeCronStatus.textContent = 'Reading the cron schedule…';
+      els.botModeCronStatus.textContent = t('panel.cron_reading');
     } else if (botModeCronJobs.length) {
-      els.botModeCronStatus.textContent = `${botModeCronJobs.length} scheduled job${botModeCronJobs.length === 1 ? '' : 's'} on this profile.`;
+      els.botModeCronStatus.textContent = t('panel.cron_count', { count: botModeCronJobs.length });
     } else {
-      els.botModeCronStatus.textContent = 'No scheduled cron jobs on this profile.';
+      els.botModeCronStatus.textContent = t('panel.cron_none');
     }
     els.botModeCronStatus.classList.toggle('empty', !botModeCronJobsLoading && !botModeCronJobs.length);
   }
@@ -18562,7 +18583,7 @@ async function openBotProfile(row) {
 
   // Pin the profile's own default model. /api/model/options?profile=<name>
   // returns what `hermes <profile>` runs (verified against the live gateway:
-  // default→gemini-3.7-flash-high, namine→z-ai/glm-5.3-flash, riku→deepseek-v4).
+  // default→gemini-3.7-flash-high, scout→z-ai/glm-5.3-flash, quill→deepseek-v4).
   // Falls back to the roster row's model when the dashboard route is offline.
   await syncProfileModelSelection(row.profileName, { row });
 
@@ -18638,7 +18659,7 @@ async function openBotProfile(row) {
     renderBotChatIntro(row);
     void refreshBotChatEarlier(row);
     if (els.composerInput) {
-      els.composerInput.placeholder = `Ask ${botProfileDisplayName(row)} anything...`;
+      els.composerInput.placeholder = t('panel.ask_agent', { name: botProfileDisplayName(row) });
     }
   }
 }
@@ -18808,7 +18829,7 @@ function renderActiveProfileIndicator() {
       const moreBadge = document.createElement('span');
       moreBadge.className = 'group-more-badge';
       moreBadge.textContent = `+${overflowCount}`;
-      moreBadge.title = `${overflowCount} more members`;
+      moreBadge.title = t('history.room_members', { count: overflowCount });
       els.activeProfileIndicator.append(moreBadge);
     }
 
@@ -18849,7 +18870,7 @@ function renderActiveProfileIndicator() {
   if (row?.hasAvatar && !remoteAvatarImageOf(row?.avatar)) {
     void hydrateBotModeRemoteAvatar(row, els.activeProfileIndicator);
   }
-  els.activeProfileIndicator.title = `Active profile: ${name}`;
+  els.activeProfileIndicator.title = t('panel.active_agent', { name });
   // Restore the 1:1 affordance after a room set aria-haspopup="dialog".
   els.activeProfileIndicator.setAttribute('aria-haspopup', 'menu');
   els.activeProfileIndicator.hidden = false;
@@ -18867,15 +18888,13 @@ function renderActiveProfileIndicator() {
     menu.replaceChildren();
     const modes = document.createElement('div');
     modes.className = 'profile-switch-modes';
-    for (const [value, label] of [['browser', 'Browser chat'], ['bot', 'Bot chat']]) {
+    for (const [value, label] of [['browser', t('panel.browser_chat')], ['bot', t('agent_menu.bot_chat')]]) {
       const mode = document.createElement('button');
       mode.type = 'button';
       mode.className = 'profile-switch-mode';
       mode.classList.toggle('on', profileSwitchMode === value);
             mode.textContent = label;
-            mode.title = value === 'browser'
-        ? 'Switch the Hermes profile for this browser chat. The next message starts a fresh session on that profile.'
-        : 'Open this agent in Bot Chat and load that profile, its skills, and its tools.';
+            mode.title = t(value === 'browser' ? 'panel.browser_chat_hint' : 'panel.bot_chat_hint');
       mode.addEventListener('click', (event) => {
         event.stopPropagation();
         profileSwitchMode = value;
@@ -20371,16 +20390,16 @@ function renderAgentList(agents = discoveredAgents) {
     }
     const name = document.createElement('strong');
     name.className = 'agent-card-name';
-    name.textContent = agent.name || `port ${agent.port}`;
+    name.textContent = agent.name || t('panel.port', { port: agent.port });
     const meta = document.createElement('span');
     meta.className = 'agent-card-meta';
     if (agent.ok) {
-      const bits = [`port ${agent.port}`];
+      const bits = [t('panel.port', { port: agent.port })];
       if (agent.version) bits.push(agent.version);
       if (agent.model && agent.model !== 'hermes-agent') bits.push(agent.model);
       meta.textContent = bits.join(' · ');
     } else {
-      meta.textContent = agent.error ? `port ${agent.port} · ${agent.error}` : `port ${agent.port} · ${translateUiText('offline')}`;
+      meta.textContent = `${t('panel.port', { port: agent.port })} · ${agent.error || translateUiText('offline')}`;
     }
     const status = document.createElement('span');
     status.className = `agent-card-status ${agent.ok ? 'agent-card-status-ok' : 'agent-card-status-off'}`;
@@ -20405,15 +20424,13 @@ async function loadAgents({ quiet = false } = {}) {
   // would falsely report "no agents online", implying Dashboard Attach is down.
   // Skip it and let the connection indicator own the status.
   if (isRemoteWsMode()) {
-    els.agentList.innerHTML = '<p class="hint">Sidecar agent scan is skipped in Remote dashboard mode. Dashboard Attach connects over the dashboard WebSocket (port 443); use the connection indicator for live status.</p>';
-    if (els.agentPickerStatus) {
-      els.agentPickerStatus.textContent = 'Skipped: remote dashboard mode uses the dashboard WebSocket, not a local sidecar.';
-    }
+    els.agentList.replaceChildren();
+    if (els.agentPickerStatus) els.agentPickerStatus.textContent = t('panel.scan_skipped');
     return;
   }
   const ports = getAgentPorts();
   if (!ports.length) {
-    els.agentList.innerHTML = '<p class="hint">No agent ports configured. Set ports in the field below.</p>';
+    els.agentList.innerHTML = `<p class="hint">${escapeHtml(t('panel.scan_no_ports'))}</p>`;
     return;
   }
   let host;
@@ -20427,19 +20444,16 @@ async function loadAgents({ quiet = false } = {}) {
     setStatus('warn', 'Agent host invalid', error?.message || String(error), { translateDetail: false });
     return;
   }
-  if (els.agentPickerStatus) els.agentPickerStatus.textContent = `Scanning ${scheme}://${host} across ${ports.length} port${ports.length === 1 ? '' : 's'}...`;
+  if (els.agentPickerStatus) els.agentPickerStatus.textContent = t('panel.scan_running', { host: `${scheme}://${host}` });
   const key = settings.apiKey || '';
   discoveredAgents = await discoverLocalAgents({ ports, host, scheme, apiKey: key });
   const healthy = activeAgents(discoveredAgents);
   renderAgentList(discoveredAgents);
   if (els.agentPickerStatus) {
-    if (healthy.length === 0) {
-      els.agentPickerStatus.textContent = `Scanned ${scheme}://${host} across ${ports.length} ports — no Hermes agents online.`;
-    } else if (healthy.length === 1) {
-      els.agentPickerStatus.textContent = `1 agent online at ${scheme}://${host}:${healthy[0].port}.`;
-    } else {
-      els.agentPickerStatus.textContent = `${healthy.length} agents online on ${scheme}://${host} across ${ports.length} ports scanned.`;
-    }
+    const address = `${scheme}://${host}`;
+    els.agentPickerStatus.textContent = healthy.length
+      ? t('panel.scan_found', { count: healthy.length, host: address })
+      : t('panel.scan_none', { host: address });
   }
   if (!quiet) setStatus('ok', 'Agents scanned', `${healthy.length} of ${ports.length} ${scheme}://${host} ports responding as Hermes`);
 }
@@ -20860,9 +20874,9 @@ function updateSessionLabel() {
   renderGatewayQueue();
   renderChatContextHeaderNow();
   if (activeGroupProjection) {
-    const label = `${activeGroupProjection.displayName} · Group Chat`;
+    const label = t('panel.group_name', { name: activeGroupProjection.displayName });
     els.currentSessionName.textContent = label;
-    els.currentSessionName.title = `${label} · synced group room`;
+    els.currentSessionName.title = label;
     // Desktop-parity composer hint: the room composer is thread-based with
     // @mention routing, not a page-context prompt.
     if (els.input) {
@@ -20885,7 +20899,7 @@ function updateSessionLabel() {
     const botName = activeRow ? botProfileDisplayName(activeRow) : '';
     delete els.input.dataset.roomPlaceholder;
     els.input.placeholder = botName
-      ? `Ask ${botName}...`
+      ? t('panel.ask_agent', { name: botName })
       : translateUiText('Ask Hermes about this page...');
   }
   updateComposerActionLabels();
@@ -21481,7 +21495,7 @@ function renderSessionMenu(query = els.sessionSearchInput?.value || '') {
       const newThreadBtn = document.createElement('button');
       newThreadBtn.type = 'button';
       newThreadBtn.className = 'session-option new-thread-option';
-      newThreadBtn.innerHTML = '<span class="session-option-name" style="color:var(--hermes-accent, #0505e8); font-weight:700;">＋ Start a new thread</span>';
+      newThreadBtn.innerHTML = `<span class="session-option-name" style="color:var(--hermes-accent, #0505e8); font-weight:700;">＋ ${escapeHtml(t('panel.thread_start'))}</span>`;
       newThreadBtn.addEventListener('click', () => {
         startNewGroupThread();
         closeFloatingPanels();
@@ -23131,7 +23145,7 @@ async function hydrateSessionMediaInElement(element) {
       figure.dataset.slot = 'aui_generated-image';
       const image = doc.createElement('img');
       image.src = dataUrl;
-      image.alt = filePath.split(/[\\/]/).pop() || 'Image';
+      image.alt = filePath.split(/[\\/]/).pop() || t('ui.context.menu.editor.context.image');
       image.loading = 'lazy';
       image.dataset.slot = 'aui_generated-image';
       figure.append(image);
@@ -23170,7 +23184,7 @@ async function hydrateSessionMediaInElement(element) {
       figure.dataset.slot = 'aui_generated-image';
       const image = doc.createElement('img');
       image.src = dataUrl;
-      image.alt = filePath.split(/[\\/]/).pop() || 'Image';
+      image.alt = filePath.split(/[\\/]/).pop() || t('ui.context.menu.editor.context.image');
       image.loading = 'lazy';
       image.dataset.slot = 'aui_generated-image';
       figure.append(image);
@@ -23789,7 +23803,7 @@ function renderLocalDocumentApproval(tab = currentContext?.activeTab) {
   } catch {
     fileName = 'local document';
   }
-  els.localDocumentApprovalTitle.textContent = `Local document · ${fileName}`;
+  els.localDocumentApprovalTitle.textContent = t('panel.local_document', { name: fileName });
   els.localDocumentApprovalDetail.textContent = t('browser_control.local_document_detail');
   els.localDocumentApprovalNotice.hidden = false;
 }
@@ -24131,16 +24145,16 @@ function openGeneratedImageLightbox(image, { gallery = null, index = 0 } = {}) {
   actions.className = 'generated-image-lightbox-actions';
   const zoomOut = document.createElement('button');
   zoomOut.type = 'button';
-  zoomOut.textContent = '−';
-  zoomOut.setAttribute('aria-label', translateUiText('Zoom out'));
+  zoomOut.className = 'generated-image-lightbox-zoom';
+  setPixelIconButton(zoomOut, { icon: 'minus-bold', label: translateUiText('Zoom out') });
   const zoomLabel = document.createElement('button');
   zoomLabel.type = 'button';
   zoomLabel.textContent = '100%';
   zoomLabel.setAttribute('aria-label', translateUiText('Reset zoom'));
   const zoomIn = document.createElement('button');
   zoomIn.type = 'button';
-  zoomIn.textContent = '+';
-  zoomIn.setAttribute('aria-label', translateUiText('Zoom in'));
+  zoomIn.className = 'generated-image-lightbox-zoom';
+  setPixelIconButton(zoomIn, { icon: 'plus-bold', label: translateUiText('Zoom in') });
   const download = document.createElement('a');
   download.className = 'generated-image-lightbox-download';
   download.href = source;
@@ -25045,7 +25059,7 @@ function renderToolActivity(activity = {}) {
   root.className = `tool-activity tool-kind-${category}`;
   root.setAttribute('role', 'status');
   root.setAttribute('aria-live', 'polite');
-  root.setAttribute('aria-label', `${activity.label || 'Using tool'}${activity.rawName ? `: ${activity.rawName}` : ''}`);
+  root.setAttribute('aria-label', `${activity.label || t('panel.tool_using')}${activity.rawName ? `: ${activity.rawName}` : ''}`);
 
   const head = document.createElement('div');
   head.className = 'tool-activity-head';
@@ -25056,11 +25070,11 @@ function renderToolActivity(activity = {}) {
 
   const label = document.createElement('span');
   label.className = 'tool-activity-label';
-  label.textContent = activity.label || 'Using tool';
+  label.textContent = activity.label || t('panel.tool_using');
 
   const name = document.createElement('span');
   name.className = 'tool-activity-name';
-  name.textContent = activity.rawName || 'Hermes tool';
+  name.textContent = activity.rawName || t('panel.tool_hermes');
 
   head.append(glyph, label, name);
   root.appendChild(head);
@@ -25289,7 +25303,7 @@ function bindJumpToLatest() {
 }
 
 // Assistant bubble header: inside an engaged Bot Mode chat the label is the
-// real agent identity (ROXAS / NAMINÉ / RIKU); everywhere else it stays Hermes.
+// real agent identity (ATLAS / SCOUT / QUILL); everywhere else it stays Hermes.
 function assistantMessageRoleLabel() {
   if (!document.body.classList.contains('bot-mode-engaged')) return 'Hermes';
   const selectedProfile = settings.botModeSelectedProfile || settings.activeProfile || '';
@@ -25886,6 +25900,7 @@ function addMessage(role, content, {
   if (role === 'user') {
     appendUserImageAttachments(node.querySelector('.message-content'), attachments, {
       onOpen: (image) => openSentImage(image),
+      openLabel: (name) => t('panel.open_image', { name }),
     });
     appendUserFileAttachments(node.querySelector('.message-content'), attachments, {
       translate: t,
@@ -25933,13 +25948,13 @@ function appendContextReceipt(messageNode, receipt = { title: 'What Hermes saw',
   const details = document.createElement('details');
   details.className = 'context-receipt';
   const summary = document.createElement('summary');
-  summary.textContent = receipt.title || 'What Hermes saw';
+  summary.textContent = translateUiText(receipt.title || 'What Hermes saw');
   const list = document.createElement('dl');
   for (const item of receipt.items) {
     const term = document.createElement('dt');
-    term.textContent = item.label;
+    term.textContent = translateUiText(item.label);
     const value = document.createElement('dd');
-    value.textContent = item.value;
+    value.textContent = translateUiText(item.value);
     list.append(term, value);
   }
   details.append(summary, list);
@@ -29721,13 +29736,14 @@ function renderCompactControl() {
     recommended: compactRecommendedHint,
     verdict,
     record: capabilityRuntime.record('sessionCompress', { sessionId: settings.sessionId }),
+    explained: contextKeyOnlyNote,
   }, { t, locale: getLocale() });
   if (els.contextControlRow) els.contextControlRow.hidden = false;
-  if (els.contextControlStatus) els.contextControlStatus.textContent = view.status;
-  els.contextCompactButton.hidden = false;
-  els.contextCompactButton.disabled = view.disabled;
-  els.contextCompactButton.textContent = view.label;
-  els.contextCompactButton.title = view.title;
+  if (els.contextControlStatus) {
+    els.contextControlStatus.textContent = view.status;
+    els.contextControlStatus.hidden = !view.status;
+  }
+  applyCompactControl(els.contextCompactButton, view, { reason: els.contextCompactReason, statusId: 'contextControlStatus' });
 }
 
 async function compactCurrentSessionContext({ automaticRecovery = false } = {}) {
@@ -31722,8 +31738,8 @@ async function connectTicketTransport({ cloud = false } = {}) {
     markGatewayReachable(target);
     setStatus('ok', cloud ? 'Hermes Cloud connected' : 'Remote Hermes dashboard connected', `${target} · Session ${readiness.sessionId}`);
     els.connectStatus.textContent = cloud
-      ? `Connected to the active signed-in Hermes Cloud agent (${target}).`
-      : `Connected to ${target}.`;
+      ? t('panel.connected_cloud', { url: target })
+      : t('panel.connected', { url: target });
     updateConnectionPrompt();
     renderEmptyState();
   } catch (error) {
@@ -32099,12 +32115,12 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
   if (split.held.length && !split.going.length && !String(userText || '').trim()) {
     activeRunControl = markRunTerminal(activeRunControl, 'failed');
     updateComposerBusyState();
-    setStatus('warn', t('ui.attachment'), split.firstReason, { translateTitle: false, translateDetail: false });
+    if (!attachmentLineShows()) setStatus('warn', t('ui.attachment'), split.firstReason, { translateTitle: false, translateDetail: false });
     return false;
   }
   turnAttachments = split.going;
   let returnAfterSend = turnOptions.preserveComposer ? split.held : [];
-  if (split.held.length) {
+  if (split.held.length && !attachmentLineShows()) {
     showOperationToast({ kind: 'warn', title: t('ui.attachment'), detail: t('attachments.limit.summary', { going: split.going.length, total: split.going.length + split.held.length, held: split.held.length }), duration: 9_000 });
   }
     activeAbortController = new AbortController();
@@ -34119,6 +34135,7 @@ const AGENT_MENU_TRIGGER_I18N = Object.freeze([
 ]);
 
 function renderAgentMenuGroupTrigger() {
+  syncComposerModelButton();
   const button = els.agentMenuButton;
   if (!button) return;
   const group = topbarGroup();
@@ -35164,8 +35181,15 @@ function bindEvents() {
   attachDrawer.followView('tabs', els.contextScopeMenu);
   attachDrawer.followView('screenshot', els.attachScreenshotView);
   if (els.pageCommentTray) pageCommentDrawer = createComposerDrawer({ drawer: els.pageCommentTray, host: els.composer });
+  let attachMenuKeyboardOpen = false;
+  els.attachMenuButton.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') attachMenuKeyboardOpen = true;
+  });
+  els.attachMenuButton.addEventListener('pointerdown', () => { attachMenuKeyboardOpen = false; });
   els.attachMenuButton.addEventListener('click', (event) => {
     event.stopPropagation();
+    const fromKeyboard = attachMenuKeyboardOpen && event.detail === 0;
+    attachMenuKeyboardOpen = false;
     const nextHidden = !els.attachMenu.hidden;
     closeFloatingPanels();
     if (!nextHidden) closeAttachScreenshotView({ focusRow: false });
@@ -35177,7 +35201,7 @@ function bindEvents() {
     }
     els.attachMenu.hidden = nextHidden;
     els.attachMenuButton.setAttribute('aria-expanded', String(!nextHidden));
-    if (!nextHidden && event.detail === 0) requestAnimationFrame(() => visibleAttachMenuItems()[0]?.focus({ preventScroll: true }));
+    if (!nextHidden && fromKeyboard) requestAnimationFrame(() => visibleAttachMenuItems()[0]?.focus({ preventScroll: true, focusVisible: true }));
   });
   els.attachMenuButton.addEventListener('keydown', (event) => {
     if (els.attachMenu.hidden || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return;
@@ -35301,6 +35325,7 @@ function bindEvents() {
     refreshSessionContextTelemetry({ force: true });
   });
   els.contextCompactButton?.addEventListener('click', () => {
+    if (els.contextCompactButton.getAttribute('aria-disabled') === 'true') return;
     compactCurrentSessionContext().catch((error) => setStatus('warn', 'Context compaction failed', error?.message || String(error), { translateDetail: false }));
   });
   els.testConnectionButton.addEventListener('click', testConnection);
@@ -36293,7 +36318,7 @@ function renderContextUsageCard(root, view) {
     parts.push(legend);
   }
   const shownInsights = compact
-    ? view.insights.filter((insight) => insight.tone !== 'info' || insight.id === 'no-breakdown' || insight.id === 'estimate').slice(0, compactInsightLimit)
+    ? view.insights.filter((insight) => insight.tone !== 'info' || insight.id === 'no-breakdown' || insight.id === 'estimate' || insight.id === 'api-key').slice(0, compactInsightLimit)
     : view.insights;
   if (shownInsights.length) {
     const insights = contextUsageNode('ul', 'context-usage-insights');
@@ -36305,7 +36330,7 @@ function renderContextUsageCard(root, view) {
     parts.push(insights);
   }
   const source = [view.sourceLabel, view.updatedLabel].filter(Boolean).join(' · ');
-  if (source && (!compact || !view.reported)) parts.push(contextUsageNode('p', 'context-usage-source', source));
+  if (source && view.showSource !== false && (!compact || !view.reported)) parts.push(contextUsageNode('p', 'context-usage-source', source));
   root.replaceChildren(...parts);
 }
 

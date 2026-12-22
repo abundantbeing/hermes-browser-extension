@@ -36,7 +36,7 @@ test('without any reading the estimate is only the visible text', () => {
 });
 
 test('the card says plainly that it shows an estimate, and what the estimate holds', () => {
-  const view = (local) => buildContextUsageView({ entry: null, local: { limitTokens: 200_000, ...local } });
+  const view = (local) => buildContextUsageView({ entry: null, channel: 'open', local: { limitTokens: 200_000, ...local } });
   const learned = view({ usedTokens: 11_400, fixedTokens: 11_253 });
   assert.equal(learned.sourceLabel, 'Estimate');
   assert.equal(learned.insights[0].text, 'This is an estimate: Hermes does not report the real number over this connection. About 11.3k of it is for its own instructions and tools.');

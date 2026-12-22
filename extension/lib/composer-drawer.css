@@ -88,3 +88,6 @@ html[data-panel-style="new"] body .composer[data-drawer-open]::before { opacity:
     transition: none;
   }
 }
+html[data-panel-style] .attach-menu .attach-menu-icon { color: inherit; }
+html[data-panel-style] .attach-menu :is([aria-pressed="true"], [aria-checked="true"], .is-active) > .attach-menu-icon { color: var(--hermes-accent); }
+html[data-panel-style] .attach-menu .is-restricted > .attach-menu-icon { color: rgba(var(--hermes-fg-rgb), 0.6); }
