@@ -197,31 +197,34 @@ html[data-hermes-theme^="custom:"] {
 
 
 html[data-hermes-theme="nous"][data-hermes-mode="dark"] {
-  --hermes-blue: #082f67;
-  --hermes-blue-deep: #061f49;
-  --hermes-paper: #0a3572;
-  --hermes-fg: #f4f8ff;
-  --hermes-ink: #edf4ff;
-  --hermes-accent: #8bb7ff;
-  --hermes-bg-rgb: 8, 47, 103;
-  --hermes-panel-rgb: 7, 41, 91;
-  --hermes-paper-rgb: 10, 53, 114;
-  --hermes-fg-rgb: 244, 248, 255;
-  --hermes-ink-rgb: 237, 244, 255;
-  --hermes-accent-rgb: 139, 183, 255;
-  --hermes-menu-bg: #092b5e;
+  --hermes-blue: #0e42fb;
+  --hermes-blue-deep: #010210;
+  --hermes-paper: #0a0f2e;
+  --hermes-fg: #eef1ff;
+  --hermes-ink: #e2e8ff;
+  --hermes-accent: #4fa4fb;
+  --hermes-bg-rgb: 2, 4, 24;
+  --hermes-panel-rgb: 6, 10, 38;
+  --hermes-paper-rgb: 10, 15, 46;
+  --hermes-fg-rgb: 238, 241, 255;
+  --hermes-ink-rgb: 226, 232, 255;
+  --hermes-accent-rgb: 79, 164, 251;
+  --hermes-shadow-rgb: 0, 0, 12;
+  --hermes-menu-bg: #080c2a;
+  --hermes-app-bg: #020418;
+  --hermes-app-bg-deep: #010210;
   --hermes-panel-bg: rgba(var(--hermes-panel-rgb), 0.96);
-  --hermes-panel-border: rgba(var(--hermes-accent-rgb), 0.28);
-  --hermes-control-bg: rgba(6, 31, 73, 0.72);
+  --hermes-panel-border: rgba(var(--hermes-accent-rgb), 0.26);
+  --hermes-control-bg: rgba(6, 10, 38, 0.72);
   --hermes-control-fg: var(--hermes-fg);
-  --hermes-control-border: rgba(var(--hermes-accent-rgb), 0.34);
-  --hermes-input-bg: #062a60;
-  --hermes-primary-bg: #0d4a9f;
-  --hermes-primary-fg: #f4f8ff;
-  --hermes-primary-border: rgba(var(--hermes-accent-rgb), 0.56);
-  --hermes-user-bg: #0d4a9f;
-  --hermes-user-fg: #f8fbff;
-  --hermes-user-border: rgba(var(--hermes-accent-rgb), 0.42);
+  --hermes-control-border: rgba(var(--hermes-accent-rgb), 0.40);
+  --hermes-input-bg: #060a26;
+  --hermes-primary-bg: #0e42fb;
+  --hermes-primary-fg: #ffffff;
+  --hermes-primary-border: #2773fb;
+  --hermes-user-bg: #0e42fb;
+  --hermes-user-fg: #f8faff;
+  --hermes-user-border: rgba(39, 115, 251, 0.6);
   --hermes-system-bg: rgba(var(--hermes-accent-rgb), 0.10);
   --hermes-system-fg: var(--hermes-fg);
   --hermes-pill-bg: rgba(var(--hermes-accent-rgb), 0.10);
@@ -231,6 +234,8 @@ html[data-hermes-theme="nous"][data-hermes-mode="dark"] {
   --hermes-pill-ok-fg: var(--hermes-fg);
   --hermes-pill-ok-border: var(--hermes-accent);
   --hermes-meter-fill: rgba(var(--hermes-accent-rgb), 0.62);
+  --hermes-dither-ink-rgb: 9, 36, 150;
+  --hermes-dither-accent-rgb: 79, 164, 251;
 }
 
 html[data-hermes-theme="nous"][data-hermes-mode="light"] {
