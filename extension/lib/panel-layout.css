@@ -544,9 +544,6 @@ html[data-panel-style="new"] .attach-menu {
 .attach-row-chevron { flex: 0 0 14px; width: 14px; height: 14px; color: rgba(var(--hermes-fg-rgb),0.5); transform: rotate(-90deg); }
 html[dir="rtl"] .attach-row-chevron { transform: rotate(90deg); }
 .attach-preview-slot .context-preview { margin: 2px 10px 6px; border-radius: 8px; }
-.attach-scope-view { display: none; }
-.attach-menu:has(#contextScopeMenu:not([hidden])) > :not(.attach-scope-view) { display: none; }
-.attach-menu:has(#contextScopeMenu:not([hidden])) > .attach-scope-view { display: block; }
 .attach-view-head {
   display: flex;
   align-items: center;

@@ -34,6 +34,7 @@
     <link rel="stylesheet" href="lib/new-look-onboarding.css" />
     <link rel="stylesheet" href="lib/new-look-topbar.css" />
     <link rel="stylesheet" href="lib/agent-profile-dialog.css" />
+    <link rel="stylesheet" href="lib/composer-drawer.css" />
   </head>
   <body>
     <span id="testConnectionAnnouncement" class="sr-only" role="status" aria-live="polite"></span>
@@ -539,7 +540,7 @@
               <button id="attachTabsRow" class="attach-tabs-row" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="contextScopeMenu"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="tab"><path d="M2 6h2v12H2zm2 12h16v2H4zM20 6h2v12h-2zM4 4h16v2H4zm8 2h8v4h-8z"/></svg><span class="attach-row-copy"><span id="attachTabsLabel" class="attach-tool-label">Follow active tab</span><small id="attachTabsDetail" class="attach-row-detail"></small></span><span id="attachTabsCount" class="attach-row-pill" hidden></span><svg class="attach-row-chevron" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-down"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></svg></button>
               <hr />
               </div>
-              <div id="attachScopeView" class="attach-scope-view" role="group" aria-labelledby="attachScopeTitle">
+              <div id="attachScopeView" class="attach-scope-view" data-drawer-panel="tabs" role="group" aria-labelledby="attachScopeTitle">
                 <div class="attach-view-head"><button id="attachScopeBack" class="attach-view-back pixel-icon-button" type="button" aria-label="Back" data-tip="Back" data-i18n-aria-label="projects.back" data-i18n-tip="projects.back"><svg class="attach-row-chevron" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-down"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></svg></button><span id="attachScopeTitle" data-i18n="ui.tabs">Tabs</span></div>
               </div>
               <p class="attach-menu-heading" data-i18n="ui.attach">Attach</p>

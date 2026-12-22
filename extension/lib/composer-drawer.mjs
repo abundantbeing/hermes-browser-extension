@@ -1,0 +1,235 @@
+const OPEN_ATTR = 'data-drawer-open';
+const STATE_ATTR = 'data-drawer-state';
+const VIEW_ATTR = 'data-drawer-view';
+const PANEL_ATTR = 'data-drawer-panel';
+const ACTIVE_ATTR = 'data-drawer-active';
+const DEFAULT_TOP_GAP = 64;
+
+export function drawerOffsets(hostRect, parentRect, parentBox) {
+  const left = hostRect.left - (parentRect.left + parentBox.clientLeft);
+  const right = parentRect.left + parentBox.clientLeft + parentBox.clientWidth - hostRect.right;
+  const bottom = parentRect.top + parentBox.clientTop + parentBox.clientHeight - hostRect.top;
+  return { left: Math.round(left), right: Math.round(right), bottom: Math.round(bottom) };
+}
+
+export function drawerSpace(hostTop, viewTop = 0, topGap = DEFAULT_TOP_GAP) {
+  return Math.max(96, Math.floor(hostTop - viewTop - topGap));
+}
+
+function prefersReducedMotion(win) {
+  try {
+    return Boolean(win?.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  } catch {
+    return false;
+  }
+}
+
+export function createComposerDrawer({ drawer, host, hostFor = null, win = globalThis.window, topGap = DEFAULT_TOP_GAP } = {}) {
+  if (!drawer) throw new Error('createComposerDrawer needs a drawer element');
+  const doc = drawer.ownerDocument;
+  const view = win || doc?.defaultView;
+  let currentHost = null;
+  let wasOpen = false;
+  let closeTimer = 0;
+  let heightTimer = 0;
+  let lastHeight = 0;
+  let measuring = false;
+  let destroyed = false;
+
+  drawer.classList.add('composer-drawer');
+
+  function resolveHost() {
+    const picked = typeof hostFor === 'function' ? hostFor() : null;
+    return picked || host || drawer.offsetParent || drawer.parentElement;
+  }
+
+  function isOpen() {
+    return !drawer.hidden;
+  }
+
+  function place() {
+    if (!currentHost) return;
+    const parent = drawer.offsetParent || drawer.parentElement;
+    if (!parent) return;
+    const offsets = drawerOffsets(currentHost.getBoundingClientRect(), parent.getBoundingClientRect(), parent);
+    drawer.style.setProperty('--drawer-left', `${offsets.left}px`);
+    drawer.style.setProperty('--drawer-right', `${offsets.right}px`);
+    drawer.style.setProperty('--drawer-bottom', `${offsets.bottom}px`);
+    const space = drawerSpace(currentHost.getBoundingClientRect().top, 0, topGap);
+    drawer.style.setProperty('--drawer-space', `${space}px`);
+  }
+
+  function setHostOpen(target, open) {
+    if (!target) return;
+    if (open) target.setAttribute(OPEN_ATTR, '');
+    else target.removeAttribute(OPEN_ATTR);
+  }
+
+  function clearHeight() {
+    clearTimeout(heightTimer);
+    drawer.style.removeProperty('height');
+    drawer.classList.remove('is-resizing');
+  }
+
+  function finishClose() {
+    clearTimeout(closeTimer);
+    closeTimer = 0;
+    drawer.removeAttribute(STATE_ATTR);
+    drawer.inert = false;
+    if (isOpen()) return;
+    clearHeight();
+    setHostOpen(currentHost, false);
+    currentHost = null;
+    lastHeight = 0;
+  }
+
+  function opened() {
+    clearTimeout(closeTimer);
+    closeTimer = 0;
+    drawer.inert = false;
+    const next = resolveHost();
+    if (currentHost && currentHost !== next) setHostOpen(currentHost, false);
+    currentHost = next;
+    setHostOpen(currentHost, true);
+    place();
+    clearHeight();
+    lastHeight = drawer.offsetHeight;
+    if (prefersReducedMotion(view)) {
+      drawer.setAttribute(STATE_ATTR, 'open');
+      return;
+    }
+    drawer.setAttribute(STATE_ATTR, 'opening');
+    closeTimer = setTimeout(() => {
+      if (isOpen()) drawer.setAttribute(STATE_ATTR, 'open');
+      closeTimer = 0;
+    }, 260);
+  }
+
+  function closed() {
+    showView(null);
+    if (prefersReducedMotion(view) || !currentHost) {
+      finishClose();
+      return;
+    }
+    drawer.inert = true;
+    drawer.setAttribute(STATE_ATTR, 'closing');
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(finishClose, 200);
+  }
+
+  function animateHeight() {
+    if (!isOpen() || measuring || prefersReducedMotion(view)) {
+      lastHeight = isOpen() ? drawer.offsetHeight : 0;
+      return;
+    }
+    measuring = true;
+    const from = lastHeight || drawer.offsetHeight;
+    drawer.style.removeProperty('height');
+    const to = drawer.offsetHeight;
+    lastHeight = to;
+    if (!from || Math.abs(from - to) < 2) {
+      measuring = false;
+      return;
+    }
+    drawer.classList.add('is-resizing');
+    drawer.style.height = `${from}px`;
+    void drawer.offsetHeight;
+    drawer.style.height = `${to}px`;
+    measuring = false;
+    clearTimeout(heightTimer);
+    heightTimer = setTimeout(clearHeight, 220);
+  }
+
+  const observer = view?.MutationObserver ? new view.MutationObserver((records) => {
+    if (destroyed) return;
+    const selfToggle = records.some((record) => record.target === drawer && record.attributeName === 'hidden');
+    if (selfToggle) {
+      const open = isOpen();
+      if (open !== wasOpen) {
+        wasOpen = open;
+        if (open) opened();
+        else closed();
+        return;
+      }
+    }
+    const inner = records.some((record) => record.target !== drawer || record.type === 'childList' || record.attributeName === VIEW_ATTR);
+    if (inner && isOpen() && drawer.getAttribute(STATE_ATTR)) animateHeight();
+  }) : null;
+  observer?.observe(drawer, { attributes: true, attributeFilter: ['hidden', VIEW_ATTR, ACTIVE_ATTR, 'class'], childList: true, subtree: true });
+
+  const onResize = () => { if (isOpen()) place(); };
+  view?.addEventListener?.('resize', onResize);
+  const resizeObserver = view?.ResizeObserver ? new view.ResizeObserver(onResize) : null;
+
+  function showView(name = null) {
+    const wanted = name ? String(name) : '';
+    for (const panel of drawer.querySelectorAll(`[${PANEL_ATTR}]`)) {
+      if (panel.getAttribute(PANEL_ATTR) === wanted) panel.setAttribute(ACTIVE_ATTR, '');
+      else panel.removeAttribute(ACTIVE_ATTR);
+    }
+    if (wanted) drawer.setAttribute(VIEW_ATTR, wanted);
+    else drawer.removeAttribute(VIEW_ATTR);
+  }
+
+  function currentView() {
+    return drawer.getAttribute(VIEW_ATTR) || null;
+  }
+
+  function followView(name, element, { visible = (el) => !el.hidden } = {}) {
+    if (!element || !view?.MutationObserver) return () => {};
+    const sync = () => {
+      const show = drawer.contains(element) && visible(element);
+      if (show && currentView() !== name) showView(name);
+      if (!show && currentView() === name) showView(null);
+    };
+    const watcher = new view.MutationObserver(sync);
+    watcher.observe(element, { attributes: true, attributeFilter: ['hidden'] });
+    sync();
+    return () => watcher.disconnect();
+  }
+
+  function open() {
+    drawer.hidden = false;
+  }
+
+  function close() {
+    drawer.hidden = true;
+  }
+
+  function toggle(force) {
+    const next = typeof force === 'boolean' ? force : !isOpen();
+    drawer.hidden = !next;
+    return next;
+  }
+
+  function observeHost(target) {
+    if (target && resizeObserver) resizeObserver.observe(target);
+  }
+
+  observeHost(host);
+  if (isOpen()) {
+    wasOpen = true;
+    opened();
+  }
+
+  return {
+    element: drawer,
+    open,
+    close,
+    toggle,
+    isOpen,
+    place,
+    showView,
+    currentView,
+    followView,
+    observeHost,
+    host: () => currentHost,
+    destroy() {
+      destroyed = true;
+      observer?.disconnect();
+      resizeObserver?.disconnect();
+      view?.removeEventListener?.('resize', onResize);
+      finishClose();
+    },
+  };
+}

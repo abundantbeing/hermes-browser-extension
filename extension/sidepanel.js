@@ -36,6 +36,7 @@ import {
 } from './lib/agent-menu.mjs';
 import { chatOnlyToggleState, renderChatOnlyToggle } from './lib/chat-only-toggle.mjs';
 import { attachPageRowState, attachTabsRowState, contextChipRowState, placeContextControls } from './lib/attach-page-controls.mjs';
+import { createComposerDrawer } from './lib/composer-drawer.mjs';
 import {
   INLINE_ASSIST_AUTO_REPLACE_STORAGE_KEY,
   INLINE_ASSIST_HIDDEN_SITES_STORAGE_KEY,
@@ -1204,6 +1205,7 @@ const TASK_STACKS_STORAGE_KEY = 'hermesBrowserTaskStacks';
 // model change/reset notices) so they survive a room close/reopen.
 const ROOM_EVENTS_STORAGE_KEY = 'hermesBrowserRoomEvents';
 
+let attachDrawer = null;
 let currentPanelStyle = applyPanelStyle(document.documentElement, readPanelStyleHint());
 const agentMenuRemoteRosters = new Map();
 let agentMenuSelection = null;
@@ -34783,6 +34785,8 @@ function bindEvents() {
     if (!els.modelMenu.hidden && currentPanelStyle === 'new') renderModelMenu();
   });
   els.modelSearchInput.addEventListener('input', () => renderModelMenu(els.modelSearchInput.value));
+  attachDrawer = createComposerDrawer({ drawer: els.attachMenu, host: els.composer });
+  attachDrawer.followView('tabs', els.contextScopeMenu);
   els.attachMenuButton.addEventListener('click', (event) => {
     event.stopPropagation();
     const nextHidden = !els.attachMenu.hidden;
