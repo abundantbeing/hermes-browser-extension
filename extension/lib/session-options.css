@@ -86,14 +86,15 @@ html[data-panel-style] .history-notice[hidden] { display: none; }
 html[data-panel-style] .history-notice[data-kind="warn"] { color: color-mix(in srgb, var(--hermes-danger, var(--danger)) 60%, var(--hermes-fg)); }
 
 html[data-panel-style] .history-confirm {
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: 5;
   display: grid;
   place-items: center;
   padding: 16px;
   overflow-y: auto;
-  background: color-mix(in srgb, var(--hermes-app-bg) 82%, transparent);
+  background: color-mix(in srgb, var(--hermes-app-bg) 74%, transparent);
+  backdrop-filter: blur(10px);
 }
 html[data-panel-style] .history-confirm-card {
   display: grid;
