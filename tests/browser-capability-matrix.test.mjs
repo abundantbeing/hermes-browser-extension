@@ -142,6 +142,8 @@ const ANCHORS = Object.freeze({
   'side-panel.per-tab': [['extension/sidepanel.js', /function panelUsesWindowSidebar/]],
   'side-panel.wake-word': [['extension/lib/wake-background.mjs', /tryNativeWake/]],
   'side-panel.dictation': [['extension/sidepanel.js', /function speechRecognitionConstructor/]],
+  'side-panel.file-preview': [['extension/sidepanel.js', /async function openUrlInSplitView/], ['extension/manifest.json', /frame-src [^;]*blob:/]],
+  'side-panel.video-card': [['extension/lib/video-generation.mjs', /export async function fetchRemoteVideoObjectUrl/], ['extension/manifest.json', /media-src 'self' blob:/]],
   'assist.panel-route': [['extension/background.js', /handOffInlineDraftToSidePanel/], ['extension/background.js', /openAssistSidePanelFromGesture/]],
   'assist.field-drafts': [['extension/content-inline-helper.js', /HermesInlineDraft/]],
   'assist.write-back': [['extension/content-extractor.js', /function writeEditableText/]],
