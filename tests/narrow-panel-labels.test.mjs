@@ -27,3 +27,9 @@ test('Follow active tab fits the Classic page row in German and Russian', async 
     assert.ok(label.length <= 20, `${locale}: ${label}`);
   }
 });
+
+test('a session row moves the message count to its own line instead of breaking it', () => {
+  const css = read('extension/lib/new-look-bot-mode.css');
+  assert.match(css, /html\[data-panel-style\] \.history-row-count \{ white-space: nowrap; \}/);
+  assert.match(css, /html\[data-panel-style\] \.history-row-meta \{[^}]*flex-wrap: wrap;/);
+});

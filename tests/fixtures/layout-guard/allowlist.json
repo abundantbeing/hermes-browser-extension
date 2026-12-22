@@ -12,6 +12,12 @@
       "look": "classic",
       "target": "#historySheet span.history-tab-label",
       "reason": "Classic's Chats and groups tabs wrap a long name onto a second line at narrow widths instead of cutting it."
+    },
+    {
+      "kind": "wrapped-label",
+      "view": "settings",
+      "target": "#panelStyleGrid strong",
+      "reason": "A visual card's name may take two lines under its picture in a narrow panel."
     }
   ]
 }
