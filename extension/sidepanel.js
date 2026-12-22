@@ -5958,6 +5958,7 @@ function closeAttachScopeView({ focusRow = true } = {}) {
 
 function openAttachScreenshotView() {
   if (!els.attachScreenshotView) return;
+  attachDrawer?.showView('screenshot');
   els.attachScreenshotView.hidden = false;
   els.attachScreenshotRow?.setAttribute('aria-expanded', 'true');
   requestAnimationFrame(() => els.attachScreenshotView.querySelector('[data-snap]')?.focus({ preventScroll: true }));
@@ -5966,6 +5967,7 @@ function openAttachScreenshotView() {
 function closeAttachScreenshotView({ focusRow = true } = {}) {
   if (!els.attachScreenshotView) return;
   const wasOpen = !els.attachScreenshotView.hidden;
+  if (wasOpen && attachDrawer?.currentView() === 'screenshot') attachDrawer.showView(null);
   els.attachScreenshotView.hidden = true;
   els.attachScreenshotRow?.setAttribute('aria-expanded', 'false');
   if (wasOpen && focusRow) els.attachScreenshotRow?.focus({ preventScroll: true });
