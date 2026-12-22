@@ -92,7 +92,9 @@ export function createPetGallery({ cache, request, fetchFn, now = () => Date.now
 
   async function load({ gateway = '', profile = '', force = false, onUpdate = () => undefined } = {}) {
     const mine = (run += 1);
-    const scope = profile ? { profile } : {};
+    const ask = (params) => request(gateway, 'pet.gallery', { ...params, ...(profile ? { profile } : {}) })
+      .catch((error) => (profile ? request(gateway, 'pet.gallery', params) : Promise.reject(error)))
+      .then(petsFromGateway);
     const saved = await cache.list(LIST_KEY);
     let catalog = Array.isArray(saved?.value) ? saved.value : [];
     let installed = [];
@@ -102,11 +104,11 @@ export function createPetGallery({ cache, request, fetchFn, now = () => Date.now
       return result;
     };
     if (catalog.length) report('loading');
-    const local = await request(gateway, 'pet.gallery', { localOnly: true, ...scope }).then(petsFromGateway).catch(() => null);
+    const local = await ask({ localOnly: true }).catch(() => null);
     installed = (local || []).filter((pet) => pet.installed);
     if (catalog.length && !force && now() - saved.at < LIST_FRESH_MS) return report('ready');
     if (installed.length || catalog.length) report('loading');
-    const full = local ? await request(gateway, 'pet.gallery', scope).then(petsFromGateway).catch(() => []) : [];
+    const full = local ? await ask({}).catch(() => []) : [];
     let fresh = full.filter((pet) => pet.sheetUrl);
     if (full.length) installed = full.filter((pet) => pet.installed);
     if (!fresh.length) fresh = await readPetdexManifest({ fetchFn });

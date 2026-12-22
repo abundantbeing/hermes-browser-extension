@@ -6,6 +6,7 @@ const UNATTACHED_MS = 10_000;
 const STRIP_LIMIT = 96;
 const MIN_WAIT_MS = 16;
 export const PET_REACTION_MS = 1_600;
+export const PET_FACE_CLASS = 'has-pet';
 
 export async function decodePetSheet(blob, { doc = globalThis.document, createBitmap = globalThis.createImageBitmap?.bind(globalThis) } = {}) {
   const bitmap = await createBitmap(blob);
@@ -25,6 +26,37 @@ export async function decodePetSheet(blob, { doc = globalThis.document, createBi
       bitmap.close?.();
     },
   };
+}
+
+export function paintPetPicture(canvas, picture, width, height) {
+  const doc = canvas.ownerDocument;
+  const ratio = doc.defaultView?.devicePixelRatio || 1;
+  const boxW = Math.round(width * ratio);
+  const boxH = Math.round(height * ratio);
+  const pixels = pictureCut(doc, picture);
+  if (!pixels) return false;
+  canvas.width = boxW;
+  canvas.height = boxH;
+  putFitted(canvas.getContext('2d'), pixels, boxW, boxH);
+  return true;
+}
+
+function pictureCut(doc, picture) {
+  if (!picture?.complete || !picture.naturalWidth) return null;
+  const canvas = doc.createElement('canvas');
+  canvas.width = picture.naturalWidth;
+  canvas.height = picture.naturalHeight;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  context.drawImage(picture, 0, 0);
+  const bounds = opaqueBounds(context.getImageData(0, 0, canvas.width, canvas.height));
+  return bounds.empty ? null : context.getImageData(bounds.x, bounds.y, bounds.w, bounds.h);
+}
+
+function putFitted(context, pixels, boxW, boxH) {
+  const fit = containSize(pixels.width, pixels.height, boxW, boxH);
+  const image = context.createImageData(fit.w, fit.h);
+  image.data.set(resampleArea(pixels, fit.w, fit.h).data);
+  context.putImageData(image, fit.x, fit.y);
 }
 
 export function readPetSheet(decoded, { version = 0 } = {}) {
@@ -164,28 +196,10 @@ export function createPetStage({
     return sprite.context;
   }
 
-  function readStill(sprite) {
-    const { still } = sprite;
-    if (!still?.complete || !still.naturalWidth) return null;
-    const canvas = doc.createElement('canvas');
-    canvas.width = still.naturalWidth;
-    canvas.height = still.naturalHeight;
-    const context = canvas.getContext('2d', { willReadFrequently: true });
-    context.drawImage(still, 0, 0);
-    const bounds = opaqueBounds(context.getImageData(0, 0, canvas.width, canvas.height));
-    return bounds.empty ? null : context.getImageData(bounds.x, bounds.y, bounds.w, bounds.h);
-  }
-
   function paintStill(sprite) {
     if (sprite.strip || !sprite.width) return;
-    sprite.stillPixels ||= readStill(sprite);
-    const pixels = sprite.stillPixels;
-    if (!pixels) return;
-    const fit = containSize(pixels.width, pixels.height, sprite.width, sprite.height);
-    const context = clearSprite(sprite);
-    const image = context.createImageData(fit.w, fit.h);
-    image.data.set(resampleArea(pixels, fit.w, fit.h).data);
-    context.putImageData(image, fit.x, fit.y);
+    sprite.stillPixels ||= pictureCut(doc, sprite.still);
+    if (sprite.stillPixels) putFitted(clearSprite(sprite), sprite.stillPixels, sprite.width, sprite.height);
   }
 
   function paint(sprite, at) {
@@ -300,12 +314,13 @@ export function createPetStage({
     canvas.dataset.pet = pet.slug || '';
     const sprite = { canvas, pet, agent, follows, pose, poseSince: now(), mountedAt: now(), visible: true, width: 0, height: 0, sheet: null, strip: null, frame: -1, stale: true, still: null, stillPixels: null, context: null, attached: false };
     sprites.set(canvas, sprite);
-    if (typeof pet.icon === 'string' && pet.icon.startsWith('data:image/')) {
+    if (typeof pet.icon === 'string' && /^(data:image\/|blob:)/.test(pet.icon)) {
       sprite.still = new win.Image();
       sprite.still.addEventListener('load', () => paintStill(sprite), { once: true });
       sprite.still.src = pet.icon;
     }
     container.replaceChildren(canvas);
+    container.classList.add(PET_FACE_CLASS);
     watch(canvas, sprite);
     attach(sprite);
     return canvas;

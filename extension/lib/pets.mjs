@@ -157,6 +157,7 @@ export function createPets({
     adopt: store.adopt,
     keep: (gateway, profile, pet, { local = false, over = '' } = {}) => store.save(petAgentKey(gateway, profile), { ...pet, local, over: local ? pictureHash(over) : '', confirmed: !local }),
     forget: (gateway, profile) => store.remove(petAgentKey(gateway, profile)),
+    rename: (gateway, profile, next) => store.move(petAgentKey(gateway, profile), petAgentKey(gateway, next)),
     refresh() {
       mascots.clear();
       searches.clear();

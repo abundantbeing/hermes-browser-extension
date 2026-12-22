@@ -118,5 +118,11 @@ export function createPetStore({ storage, locks = globalThis.navigator?.locks, n
     save: (key, entry) => change(key, () => ({ ...entry, savedAt: now() })),
     patch: (key, fields) => change(key, (current) => (current ? { ...current, ...fields } : null)),
     remove: (key) => change(key, () => null),
+    async move(from, to) {
+      const entry = agents.get(from);
+      if (!entry || !to || from === to) return;
+      await change(to, () => entry);
+      await change(from, () => null);
+    },
   };
 }
