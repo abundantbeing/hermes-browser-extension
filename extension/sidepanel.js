@@ -35,7 +35,7 @@ import {
   shouldFetchRemoteRoster,
 } from './lib/agent-menu.mjs';
 import { chatOnlyToggleState, renderChatOnlyToggle } from './lib/chat-only-toggle.mjs';
-import { attachPageRowState, attachTabsRowState, contextChipRowState, placeContextControls } from './lib/attach-page-controls.mjs';
+import { attachPageRowState, attachTabsRowState, contextChipRowState, pageContextUnreadable, placeContextControls } from './lib/attach-page-controls.mjs';
 import {
   INLINE_ASSIST_AUTO_REPLACE_STORAGE_KEY,
   INLINE_ASSIST_HIDDEN_SITES_STORAGE_KEY,
@@ -5867,7 +5867,7 @@ function renderAttachPageControls() {
     gateAllowed: gate.allowed !== false,
     pageTitle: currentContext?.activeTab?.title || '',
     chipLabel: els.contextChipLabel?.textContent || '',
-    restricted: Boolean(pc && (pc.restricted || pc.ok === false || pc.meta?.siteAdapter?.suppressed)),
+    restricted: pageContextUnreadable(pc),
     chatOnlyText: t('attach_tools.chat_only_on'),
     blockedText: translateUiText(gate.reason === 'principal-unavailable' ? 'Verify this connection first' : 'Page context approval required'),
   });
@@ -12419,7 +12419,7 @@ function renderContextWindow(userText = els.input?.value || '') {
       chipLabel: chipBlocked
         ? translateUiText(chipGate.reason === 'principal-unavailable' ? 'Verify this connection first' : 'Page context approval required')
         : withoutChipGlyph(translateUiText(chip.label)),
-      restricted: chipBlocked || Boolean(pc && (pc.restricted || pc.skipped === true || pc.ok === false || pc.meta?.siteAdapter?.suppressed)),
+      restricted: chipBlocked || pageContextUnreadable(pc),
     });
     els.contextChipLabel.textContent = chipRow.stats;
     els.contextChip?.classList.toggle('is-restricted', chipRow.restricted);
