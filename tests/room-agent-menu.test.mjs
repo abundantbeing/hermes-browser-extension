@@ -119,3 +119,11 @@ test('room avatars are bare buttons, and mentions keep their agent colour in the
   assert.match(userMention, /var\(--_mention\)/, 'a mention in the user bubble keeps its agent colour');
   assert.doesNotMatch(userMention, /color: inherit/);
 });
+
+test('the room\'s agent list also turns Change off with the same reason when Hermes hosts the room', () => {
+  const source = read('extension/sidepanel.js');
+  const row = source.slice(source.indexOf('function roomMemberRow'), source.indexOf('function renderRoomPopover'));
+  assert.match(row, /if \(activeGroupRuntime\?\.hosted === true\) \{\s*change\.disabled = true;\s*change\.setAttribute\('aria-describedby', 'roomMemberHostedNote'\);/);
+  const render = source.slice(source.indexOf('function renderRoomPopover'), source.indexOf('function openRoomPopover'));
+  assert.match(render, /note\.textContent = t\('ui\.room\.agent\.model\.hosted'\);\s*list\.after\(note\);/);
+});
