@@ -3904,6 +3904,13 @@ html[data-hermes-font-profile] .browser-control-dialog .browser-control-action {
   text-decoration: none;
   text-transform: uppercase;
 }
+html[data-panel-style="classic"] .generated-image-lightbox-actions :is(a, button):not(.generated-image-lightbox-zoom, .generated-image-lightbox-step) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 9px 6px;
+  line-height: 1;
+}
 .generated-image-lightbox-actions a:hover,
 .generated-image-lightbox-actions a:focus-visible,
 .generated-image-lightbox-actions button:hover,
