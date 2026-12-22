@@ -3,24 +3,40 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const css = readFileSync(new URL('../extension/lib/classic-composer.css', import.meta.url), 'utf8');
-const block = (selector) => {
-  const at = css.indexOf(`${selector} {`);
+const base = readFileSync(new URL('../extension/sidepanel.css', import.meta.url), 'utf8');
+const block = (source, selector) => {
+  const at = source.indexOf(`${selector} {`);
   assert.notEqual(at, -1, `missing ${selector}`);
-  return css.slice(at, css.indexOf('}', at));
+  return source.slice(at, source.indexOf('}', at));
 };
-const px = (rule, prop) => Number(rule.match(new RegExp(`(?:^|[;\\s{])${prop}:\\s*(\\d+)px`))?.[1] || 0);
+const px = (rule, prop) => Number(rule.match(new RegExp(`(?:^|[;\\s{])${prop}:\\s*(-?\\d+)px`))?.[1] ?? Number.NaN);
+const TOGGLE = 'html[data-panel-style="classic"] .composer > .status-stack-toggle';
+const TYPING = 'html[data-panel-style="classic"] .composer:is(:has(#promptInput:focus), :has(.composer-input-wrap.dragging)):not([data-drawer-open]) > .status-stack-toggle';
 
-test('the Classic handle stands out from a thick focused border by its shape', () => {
-  const tab = block('html[data-panel-style="classic"] .composer > .status-stack-toggle::before');
-  assert.ok(px(tab, 'height') >= 8, 'clearly taller than the 1px border plus the 2px focus ring');
-  assert.match(tab, /border:\s*1px solid currentColor/);
-  assert.match(tab, /border-radius:\s*0/);
-  assert.match(tab, /var\(--hermes-paper\)/, 'a filled tab cuts through the line, so it never melts into it');
-  assert.match(tab, /linear-gradient\(currentColor, currentColor\) center \/ \d+px 2px no-repeat/, 'a grip bar sits inside with a gap around it');
+test('the Classic handle is only a line, never a box or a tab', () => {
+  const line = block(css, `${TOGGLE}::before`);
+  assert.doesNotMatch(line, /border\s*:/, 'no frame around the handle');
+  assert.doesNotMatch(line, /hermes-paper|linear-gradient/, 'no filled tab and no grip bar inside it');
+  assert.match(line, /border-radius:\s*999px/);
+  assert.equal(px(line, 'height'), 3, 'a 3px line on the 1px border at rest');
+  const shared = block(base, '.status-stack-toggle::before');
+  assert.match(shared, /background:\s*currentColor/);
+});
+
+test('while typing the line grows taller than the thick focused border and stays centred on it', () => {
+  const focused = block(css, 'html[data-panel-style="classic"] .composer:is(:has(#promptInput:focus), :has(.composer-input-wrap.dragging))');
+  const outline = Number(focused.match(/outline:\s*(\d+)px solid/)?.[1]);
+  const band = 1 + outline;
+  const grown = px(block(css, `${TYPING}::before`), 'height');
+  assert.ok(grown >= band + 4, `the ${grown}px line must stand out at least 2px above and below the ${band}px focused border`);
+  const box = block(css, TOGGLE);
+  const typingBox = block(css, TYPING);
+  assert.equal(px(box, 'top') + px(box, 'height') / 2, -0.5, 'at rest the line is centred on the 1px border');
+  assert.equal(px(typingBox, 'top') + px(box, 'height') / 2, -(band / 2), 'while typing the line is centred on the border and its focus ring');
 });
 
 test('the handle keeps the border colour of the theme at rest and while typing', () => {
-  const colour = block('html[data-panel-style="classic"] .composer > .status-stack-toggle,\nhtml[data-panel-style="classic"] .composer > .status-stack-toggle:is(:hover, :focus-visible, :active)');
+  const colour = block(css, `${TOGGLE},\n${TOGGLE}:is(:hover, :focus-visible, :active)`);
   assert.match(colour, /color:\s*var\(--composer-edge-top, var\(--composer-edge\)\)/);
   assert.match(css, /:has\(#promptInput:focus\)[^{]*\{[^}]*--composer-edge-top:\s*var\(--hermes-accent\)/);
 });
