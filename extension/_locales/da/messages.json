@@ -643,6 +643,14 @@
     "message": "Ingen forbundne apps.",
     "description": "Runtime interface message agent_profile.apps_empty"
   },
+  "runtime_agent_profile_context_compressor": {
+    "message": "Forkort ældre beskeder",
+    "description": "Runtime interface message agent_profile.context_compressor"
+  },
+  "runtime_agent_profile_count_on": {
+    "message": "{on} af {total} slået til",
+    "description": "Runtime interface message agent_profile.count_on"
+  },
   "runtime_agent_profile_custom_model": {
     "message": "En anden model…",
     "description": "Runtime interface message agent_profile.custom_model"
@@ -883,6 +891,14 @@
     "message": "Tjek først disse værdier: {items}.",
     "description": "Runtime interface message agent_profile.invalid_settings"
   },
+  "runtime_agent_profile_list_no_match": {
+    "message": "Intet matcher denne søgning.",
+    "description": "Runtime interface message agent_profile.list_no_match"
+  },
+  "runtime_agent_profile_list_unavailable": {
+    "message": "Denne forbindelse viser ikke listen.",
+    "description": "Runtime interface message agent_profile.list_unavailable"
+  },
   "runtime_agent_profile_local_discard": {
     "message": "Smid dem væk",
     "description": "Runtime interface message agent_profile.local_discard"
@@ -918,6 +934,10 @@
   "runtime_agent_profile_manage_failed": {
     "message": "Hermes foretog ikke ændringen. Tjek forbindelsen, og prøv igen.",
     "description": "Runtime interface message agent_profile.manage_failed"
+  },
+  "runtime_agent_profile_mcp_none": {
+    "message": "Der er ikke sat MCP-servere op for denne agent.",
+    "description": "Runtime interface message agent_profile.mcp_none"
   },
   "runtime_agent_profile_messaging_empty": {
     "message": "Ingen chatapps er forbundet.",
@@ -1030,6 +1050,10 @@
   "runtime_agent_profile_option_none": {
     "message": "Ingen",
     "description": "Runtime interface message agent_profile.option_none"
+  },
+  "runtime_agent_profile_option_this_computer": {
+    "message": "På Hermes-computeren",
+    "description": "Runtime interface message agent_profile.option_this_computer"
   },
   "runtime_agent_profile_own_route": {
     "message": "Den her bruger sin egen adresse eller nøgle, eller en indstilling der ikke vises her, så du kan kun ændre den i Hermes.",
@@ -1631,6 +1655,10 @@
     "message": "Denne Hermes-forbindelse delte ikke agentens indstillinger.",
     "description": "Runtime interface message agent_profile.settings_unavailable"
   },
+  "runtime_agent_profile_skills_none": {
+    "message": "Denne agent har ingen færdigheder installeret.",
+    "description": "Runtime interface message agent_profile.skills_none"
+  },
   "runtime_agent_profile_soul_hint": {
     "message": "Den grundlæggende personlighed og de instruktioner, agenten starter hver chat med.",
     "description": "Runtime interface message agent_profile.soul_hint"
@@ -1670,6 +1698,10 @@
   "runtime_agent_profile_turn_snappy": {
     "message": "Med det samme",
     "description": "Runtime interface message agent_profile.turn_snappy"
+  },
+  "runtime_agent_profile_voice_chained": {
+    "message": "Lytter, tænker og taler så",
+    "description": "Runtime interface message agent_profile.voice_chained"
   },
   "runtime_agent_profile_working": {
     "message": "Arbejder…",

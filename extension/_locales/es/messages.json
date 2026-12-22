@@ -643,6 +643,14 @@
     "message": "No hay apps conectadas.",
     "description": "Runtime interface message agent_profile.apps_empty"
   },
+  "runtime_agent_profile_context_compressor": {
+    "message": "Acortar los mensajes antiguos",
+    "description": "Runtime interface message agent_profile.context_compressor"
+  },
+  "runtime_agent_profile_count_on": {
+    "message": "{on} de {total} activos",
+    "description": "Runtime interface message agent_profile.count_on"
+  },
   "runtime_agent_profile_custom_model": {
     "message": "Otro modelo…",
     "description": "Runtime interface message agent_profile.custom_model"
@@ -883,6 +891,14 @@
     "message": "Revisa antes estos valores: {items}.",
     "description": "Runtime interface message agent_profile.invalid_settings"
   },
+  "runtime_agent_profile_list_no_match": {
+    "message": "Nada coincide con esta búsqueda.",
+    "description": "Runtime interface message agent_profile.list_no_match"
+  },
+  "runtime_agent_profile_list_unavailable": {
+    "message": "Esta conexión no muestra esta lista.",
+    "description": "Runtime interface message agent_profile.list_unavailable"
+  },
   "runtime_agent_profile_local_discard": {
     "message": "Descartarlos",
     "description": "Runtime interface message agent_profile.local_discard"
@@ -918,6 +934,10 @@
   "runtime_agent_profile_manage_failed": {
     "message": "Hermes no hizo ese cambio. Revisa la conexión e inténtalo de nuevo.",
     "description": "Runtime interface message agent_profile.manage_failed"
+  },
+  "runtime_agent_profile_mcp_none": {
+    "message": "Este agente no tiene servidores MCP configurados.",
+    "description": "Runtime interface message agent_profile.mcp_none"
   },
   "runtime_agent_profile_messaging_empty": {
     "message": "No hay apps de chat conectadas.",
@@ -1030,6 +1050,10 @@
   "runtime_agent_profile_option_none": {
     "message": "Ninguna",
     "description": "Runtime interface message agent_profile.option_none"
+  },
+  "runtime_agent_profile_option_this_computer": {
+    "message": "En el equipo de Hermes",
+    "description": "Runtime interface message agent_profile.option_this_computer"
   },
   "runtime_agent_profile_own_route": {
     "message": "Esto usa su propia dirección o clave, o un ajuste que no se muestra aquí, así que solo puedes cambiarlo en Hermes.",
@@ -1631,6 +1655,10 @@
     "message": "Esta conexión de Hermes no compartió los ajustes de este agente.",
     "description": "Runtime interface message agent_profile.settings_unavailable"
   },
+  "runtime_agent_profile_skills_none": {
+    "message": "Este agente no tiene habilidades instaladas.",
+    "description": "Runtime interface message agent_profile.skills_none"
+  },
   "runtime_agent_profile_soul_hint": {
     "message": "La personalidad y las instrucciones básicas con las que este agente empieza cada chat.",
     "description": "Runtime interface message agent_profile.soul_hint"
@@ -1670,6 +1698,10 @@
   "runtime_agent_profile_turn_snappy": {
     "message": "Enseguida",
     "description": "Runtime interface message agent_profile.turn_snappy"
+  },
+  "runtime_agent_profile_voice_chained": {
+    "message": "Escuchar, pensar y luego hablar",
+    "description": "Runtime interface message agent_profile.voice_chained"
   },
   "runtime_agent_profile_working": {
     "message": "Trabajando…",

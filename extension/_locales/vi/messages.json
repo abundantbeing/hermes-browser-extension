@@ -643,6 +643,14 @@
     "message": "Không có ứng dụng nào được kết nối.",
     "description": "Runtime interface message agent_profile.apps_empty"
   },
+  "runtime_agent_profile_context_compressor": {
+    "message": "Rút gọn tin nhắn cũ",
+    "description": "Runtime interface message agent_profile.context_compressor"
+  },
+  "runtime_agent_profile_count_on": {
+    "message": "Đang bật {on}/{total}",
+    "description": "Runtime interface message agent_profile.count_on"
+  },
   "runtime_agent_profile_custom_model": {
     "message": "Mô hình khác…",
     "description": "Runtime interface message agent_profile.custom_model"
@@ -883,6 +891,14 @@
     "message": "Kiểm tra các giá trị này trước: {items}.",
     "description": "Runtime interface message agent_profile.invalid_settings"
   },
+  "runtime_agent_profile_list_no_match": {
+    "message": "Không có gì khớp với tìm kiếm này.",
+    "description": "Runtime interface message agent_profile.list_no_match"
+  },
+  "runtime_agent_profile_list_unavailable": {
+    "message": "Kết nối này không hiển thị danh sách này.",
+    "description": "Runtime interface message agent_profile.list_unavailable"
+  },
   "runtime_agent_profile_local_discard": {
     "message": "Bỏ đi",
     "description": "Runtime interface message agent_profile.local_discard"
@@ -918,6 +934,10 @@
   "runtime_agent_profile_manage_failed": {
     "message": "Hermes chưa thực hiện thay đổi đó. Kiểm tra kết nối rồi thử lại.",
     "description": "Runtime interface message agent_profile.manage_failed"
+  },
+  "runtime_agent_profile_mcp_none": {
+    "message": "Chưa thiết lập máy chủ MCP nào cho tác tử này.",
+    "description": "Runtime interface message agent_profile.mcp_none"
   },
   "runtime_agent_profile_messaging_empty": {
     "message": "Chưa kết nối ứng dụng trò chuyện nào.",
@@ -1030,6 +1050,10 @@
   "runtime_agent_profile_option_none": {
     "message": "Không có",
     "description": "Runtime interface message agent_profile.option_none"
+  },
+  "runtime_agent_profile_option_this_computer": {
+    "message": "Trên máy tính chạy Hermes",
+    "description": "Runtime interface message agent_profile.option_this_computer"
   },
   "runtime_agent_profile_own_route": {
     "message": "Mục này dùng địa chỉ hoặc khóa riêng, hoặc một cài đặt không hiện ở đây, nên bạn chỉ có thể đổi trong Hermes.",
@@ -1631,6 +1655,10 @@
     "message": "Kết nối Hermes này không chia sẻ cài đặt của tác tử này.",
     "description": "Runtime interface message agent_profile.settings_unavailable"
   },
+  "runtime_agent_profile_skills_none": {
+    "message": "Tác tử này chưa cài kỹ năng nào.",
+    "description": "Runtime interface message agent_profile.skills_none"
+  },
   "runtime_agent_profile_soul_hint": {
     "message": "Tính cách và hướng dẫn cốt lõi mà tác tử này dùng khi bắt đầu mỗi cuộc trò chuyện.",
     "description": "Runtime interface message agent_profile.soul_hint"
@@ -1670,6 +1698,10 @@
   "runtime_agent_profile_turn_snappy": {
     "message": "Ngay lập tức",
     "description": "Runtime interface message agent_profile.turn_snappy"
+  },
+  "runtime_agent_profile_voice_chained": {
+    "message": "Nghe, suy nghĩ rồi nói",
+    "description": "Runtime interface message agent_profile.voice_chained"
   },
   "runtime_agent_profile_working": {
     "message": "Đang xử lý…",

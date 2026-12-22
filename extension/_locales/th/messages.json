@@ -643,6 +643,14 @@
     "message": "ไม่มีแอปที่เชื่อมต่อ",
     "description": "Runtime interface message agent_profile.apps_empty"
   },
+  "runtime_agent_profile_context_compressor": {
+    "message": "ย่อข้อความเก่า",
+    "description": "Runtime interface message agent_profile.context_compressor"
+  },
+  "runtime_agent_profile_count_on": {
+    "message": "เปิดอยู่ {on} จาก {total}",
+    "description": "Runtime interface message agent_profile.count_on"
+  },
   "runtime_agent_profile_custom_model": {
     "message": "โมเดลอื่น…",
     "description": "Runtime interface message agent_profile.custom_model"
@@ -883,6 +891,14 @@
     "message": "ตรวจสอบค่าเหล่านี้ก่อน: {items}",
     "description": "Runtime interface message agent_profile.invalid_settings"
   },
+  "runtime_agent_profile_list_no_match": {
+    "message": "ไม่มีสิ่งใดตรงกับการค้นหานี้",
+    "description": "Runtime interface message agent_profile.list_no_match"
+  },
+  "runtime_agent_profile_list_unavailable": {
+    "message": "การเชื่อมต่อนี้ไม่แสดงรายการนี้",
+    "description": "Runtime interface message agent_profile.list_unavailable"
+  },
   "runtime_agent_profile_local_discard": {
     "message": "ทิ้งไป",
     "description": "Runtime interface message agent_profile.local_discard"
@@ -918,6 +934,10 @@
   "runtime_agent_profile_manage_failed": {
     "message": "Hermes ไม่ได้ทำการเปลี่ยนแปลงนั้น ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
     "description": "Runtime interface message agent_profile.manage_failed"
+  },
+  "runtime_agent_profile_mcp_none": {
+    "message": "ยังไม่ได้ตั้งค่าเซิร์ฟเวอร์ MCP สำหรับเอเจนต์นี้",
+    "description": "Runtime interface message agent_profile.mcp_none"
   },
   "runtime_agent_profile_messaging_empty": {
     "message": "ไม่มีแอปแชตที่เชื่อมต่อ",
@@ -1030,6 +1050,10 @@
   "runtime_agent_profile_option_none": {
     "message": "ไม่มี",
     "description": "Runtime interface message agent_profile.option_none"
+  },
+  "runtime_agent_profile_option_this_computer": {
+    "message": "บนคอมพิวเตอร์ของ Hermes",
+    "description": "Runtime interface message agent_profile.option_this_computer"
   },
   "runtime_agent_profile_own_route": {
     "message": "รายการนี้ใช้ที่อยู่หรือคีย์ของตัวเอง หรือการตั้งค่าที่ไม่แสดงที่นี่ จึงเปลี่ยนได้ใน Hermes เท่านั้น",
@@ -1631,6 +1655,10 @@
     "message": "การเชื่อมต่อ Hermes นี้ไม่ได้ส่งการตั้งค่าของเอเจนต์นี้มา",
     "description": "Runtime interface message agent_profile.settings_unavailable"
   },
+  "runtime_agent_profile_skills_none": {
+    "message": "เอเจนต์นี้ยังไม่ได้ติดตั้งทักษะ",
+    "description": "Runtime interface message agent_profile.skills_none"
+  },
   "runtime_agent_profile_soul_hint": {
     "message": "บุคลิกและคำสั่งหลักที่เอเจนต์นี้ใช้เริ่มทุกแชต",
     "description": "Runtime interface message agent_profile.soul_hint"
@@ -1670,6 +1698,10 @@
   "runtime_agent_profile_turn_snappy": {
     "message": "ทันที",
     "description": "Runtime interface message agent_profile.turn_snappy"
+  },
+  "runtime_agent_profile_voice_chained": {
+    "message": "ฟัง คิด แล้วจึงพูด",
+    "description": "Runtime interface message agent_profile.voice_chained"
   },
   "runtime_agent_profile_working": {
     "message": "กำลังดำเนินการ…",

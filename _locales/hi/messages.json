@@ -643,6 +643,14 @@
     "message": "कोई जुड़ा हुआ ऐप नहीं।",
     "description": "Runtime interface message agent_profile.apps_empty"
   },
+  "runtime_agent_profile_context_compressor": {
+    "message": "पुराने संदेश छोटे करें",
+    "description": "Runtime interface message agent_profile.context_compressor"
+  },
+  "runtime_agent_profile_count_on": {
+    "message": "{total} में से {on} चालू",
+    "description": "Runtime interface message agent_profile.count_on"
+  },
   "runtime_agent_profile_custom_model": {
     "message": "कोई और मॉडल…",
     "description": "Runtime interface message agent_profile.custom_model"
@@ -883,6 +891,14 @@
     "message": "पहले ये मान जाँचें: {items}।",
     "description": "Runtime interface message agent_profile.invalid_settings"
   },
+  "runtime_agent_profile_list_no_match": {
+    "message": "इस खोज से कुछ मेल नहीं खाता।",
+    "description": "Runtime interface message agent_profile.list_no_match"
+  },
+  "runtime_agent_profile_list_unavailable": {
+    "message": "यह कनेक्शन यह सूची नहीं दिखाता।",
+    "description": "Runtime interface message agent_profile.list_unavailable"
+  },
   "runtime_agent_profile_local_discard": {
     "message": "हटा दें",
     "description": "Runtime interface message agent_profile.local_discard"
@@ -918,6 +934,10 @@
   "runtime_agent_profile_manage_failed": {
     "message": "Hermes ने वह बदलाव नहीं किया। कनेक्शन जाँचें और फिर से कोशिश करें।",
     "description": "Runtime interface message agent_profile.manage_failed"
+  },
+  "runtime_agent_profile_mcp_none": {
+    "message": "इस एजेंट के लिए कोई MCP सर्वर सेट नहीं है।",
+    "description": "Runtime interface message agent_profile.mcp_none"
   },
   "runtime_agent_profile_messaging_empty": {
     "message": "कोई चैट ऐप जुड़ा नहीं है।",
@@ -1030,6 +1050,10 @@
   "runtime_agent_profile_option_none": {
     "message": "कोई नहीं",
     "description": "Runtime interface message agent_profile.option_none"
+  },
+  "runtime_agent_profile_option_this_computer": {
+    "message": "Hermes वाले कंप्यूटर पर",
+    "description": "Runtime interface message agent_profile.option_this_computer"
   },
   "runtime_agent_profile_own_route": {
     "message": "इसमें अपना पता या कुंजी है, या ऐसी सेटिंग है जो यहाँ नहीं दिखती, इसलिए इसे सिर्फ़ Hermes में बदला जा सकता है।",
@@ -1631,6 +1655,10 @@
     "message": "इस Hermes कनेक्शन ने इस एजेंट की सेटिंग साझा नहीं कीं।",
     "description": "Runtime interface message agent_profile.settings_unavailable"
   },
+  "runtime_agent_profile_skills_none": {
+    "message": "इस एजेंट के लिए कोई स्किल इंस्टॉल नहीं है।",
+    "description": "Runtime interface message agent_profile.skills_none"
+  },
   "runtime_agent_profile_soul_hint": {
     "message": "मूल व्यक्तित्व और निर्देश जिनसे यह एजेंट हर चैट शुरू करता है।",
     "description": "Runtime interface message agent_profile.soul_hint"
@@ -1670,6 +1698,10 @@
   "runtime_agent_profile_turn_snappy": {
     "message": "तुरंत",
     "description": "Runtime interface message agent_profile.turn_snappy"
+  },
+  "runtime_agent_profile_voice_chained": {
+    "message": "सुने, सोचे, फिर बोले",
+    "description": "Runtime interface message agent_profile.voice_chained"
   },
   "runtime_agent_profile_working": {
     "message": "काम हो रहा है…",

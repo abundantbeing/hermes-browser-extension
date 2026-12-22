@@ -643,6 +643,14 @@
     "message": "연결된 앱이 없습니다.",
     "description": "Runtime interface message agent_profile.apps_empty"
   },
+  "runtime_agent_profile_context_compressor": {
+    "message": "오래된 메시지 줄이기",
+    "description": "Runtime interface message agent_profile.context_compressor"
+  },
+  "runtime_agent_profile_count_on": {
+    "message": "{total}개 중 {on}개 켜짐",
+    "description": "Runtime interface message agent_profile.count_on"
+  },
   "runtime_agent_profile_custom_model": {
     "message": "다른 모델…",
     "description": "Runtime interface message agent_profile.custom_model"
@@ -883,6 +891,14 @@
     "message": "먼저 이 값을 확인하세요: {items}.",
     "description": "Runtime interface message agent_profile.invalid_settings"
   },
+  "runtime_agent_profile_list_no_match": {
+    "message": "이 검색과 일치하는 항목이 없습니다.",
+    "description": "Runtime interface message agent_profile.list_no_match"
+  },
+  "runtime_agent_profile_list_unavailable": {
+    "message": "이 연결에서는 이 목록을 표시하지 않습니다.",
+    "description": "Runtime interface message agent_profile.list_unavailable"
+  },
   "runtime_agent_profile_local_discard": {
     "message": "버리기",
     "description": "Runtime interface message agent_profile.local_discard"
@@ -918,6 +934,10 @@
   "runtime_agent_profile_manage_failed": {
     "message": "Hermes가 변경하지 못했습니다. 연결을 확인하고 다시 시도하세요.",
     "description": "Runtime interface message agent_profile.manage_failed"
+  },
+  "runtime_agent_profile_mcp_none": {
+    "message": "이 에이전트에 설정된 MCP 서버가 없습니다.",
+    "description": "Runtime interface message agent_profile.mcp_none"
   },
   "runtime_agent_profile_messaging_empty": {
     "message": "연결된 채팅 앱이 없습니다.",
@@ -1030,6 +1050,10 @@
   "runtime_agent_profile_option_none": {
     "message": "없음",
     "description": "Runtime interface message agent_profile.option_none"
+  },
+  "runtime_agent_profile_option_this_computer": {
+    "message": "Hermes 컴퓨터에서",
+    "description": "Runtime interface message agent_profile.option_this_computer"
   },
   "runtime_agent_profile_own_route": {
     "message": "자체 주소나 키 또는 여기에 표시되지 않는 설정을 사용하므로 Hermes에서만 바꿀 수 있습니다.",
@@ -1631,6 +1655,10 @@
     "message": "이 Hermes 연결은 이 에이전트의 설정을 제공하지 않았습니다.",
     "description": "Runtime interface message agent_profile.settings_unavailable"
   },
+  "runtime_agent_profile_skills_none": {
+    "message": "이 에이전트에 설치된 스킬이 없습니다.",
+    "description": "Runtime interface message agent_profile.skills_none"
+  },
   "runtime_agent_profile_soul_hint": {
     "message": "이 에이전트가 모든 채팅을 시작할 때 쓰는 기본 성격과 지침입니다.",
     "description": "Runtime interface message agent_profile.soul_hint"
@@ -1670,6 +1698,10 @@
   "runtime_agent_profile_turn_snappy": {
     "message": "바로",
     "description": "Runtime interface message agent_profile.turn_snappy"
+  },
+  "runtime_agent_profile_voice_chained": {
+    "message": "듣고, 생각한 뒤, 말하기",
+    "description": "Runtime interface message agent_profile.voice_chained"
   },
   "runtime_agent_profile_working": {
     "message": "처리 중…",
