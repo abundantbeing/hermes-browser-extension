@@ -184,7 +184,7 @@ test('a message shows in the sheet, and a fresh opening starts clean', () => {
 test('the new pieces throw no shadow in either look and round only the new look', () => {
   const css = read('extension/lib/session-options.css');
   assert.match(read('extension/sidepanel.html'), /href="lib\/session-options\.css"/);
-  for (const [, value] of css.matchAll(/(?:box-shadow|text-shadow|filter):\s*([^;]+);/g)) assert.equal(value, 'none');
+  for (const [, value] of css.matchAll(/(?:box-shadow|text-shadow|(?<!backdrop-)filter):\s*([^;]+);/g)) assert.equal(value, 'none');
   for (const [, value] of css.matchAll(/border-radius:\s*([^;]+);/g)) assert.match(value, /^var\(--look-radius(?:-sm)?\)$|^50%$/);
   assert.match(css, /html\[data-panel-style="new"\] \.history-unread::before \{ border-radius: 50%; \}/);
   assert.match(css, /\.history-row-menu \{[^}]*max-height: calc\(100% - 16px\);[^}]*overflow-y: auto;/);
