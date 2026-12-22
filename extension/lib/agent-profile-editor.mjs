@@ -498,21 +498,28 @@ export async function applyProfileModel(request, profileName, change = {}, { con
   }
   const payload = { name, model: change.model, provider: change.provider };
   if (confirmed) payload.confirm_expensive_model = true;
-  const result = await request('profiles.configure', payload);
+  let result;
+  try {
+    result = await request('profiles.configure', payload);
+  } catch (error) {
+    return { ok: false, reason: 'unreachable', message: String(error?.message || '') };
+  }
   if (result?.confirm_required && !confirmed) {
     return { ok: false, reason: 'confirm', message: String(result.confirm_message || '') };
   }
   return result?.applied?.model === true ? { ok: true } : { ok: false, reason: 'rejected' };
 }
 
+const PROFILE_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+
 export function profileManageArgv(action, profileName, nextName = '') {
   const name = String(profileName || '').trim();
-  if (!name) return null;
+  if (!PROFILE_NAME_RE.test(name)) return null;
   if (name.toLowerCase() === 'default') return null;
   if (action === 'delete') return ['profile', 'delete', name, '--yes'];
   if (action === 'rename') {
     const target = String(nextName || '').trim();
-    if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(target) || target === name) return null;
+    if (!PROFILE_NAME_RE.test(target) || target === name) return null;
     return ['profile', 'rename', name, target];
   }
   return null;
