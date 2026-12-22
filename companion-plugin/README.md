@@ -144,7 +144,8 @@ does not take control of those old tabs. Cancelling Chrome’s debugging banner 
   seconds, bound to that turn, and consumed on read. What it writes to disk is
   metadata only (opaque ids, hashes, tool names, timestamps) under its own profile
   data directory, plus screenshots the agent takes: private files, the eight
-  newest kept for an hour at most.
+  newest kept for an hour at most. A model that takes images in tool results
+  (Hermes 1.0.8 and later) also sees the screenshot inline.
 - **What it reads outside its own data.** Its own `plugin.yaml`, for the
   version it reports. For the bot roster and avatar routes, each served
   profile's `profile.yaml` (only the bot's title, shape, colour and picture are

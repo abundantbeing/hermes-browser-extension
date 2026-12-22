@@ -344,9 +344,12 @@ GET  /api/plugins/hermes-browser-extension/control/ws   (WebSocket; the ticket r
   (submit-like clicks, Enter, drags, switching or closing tabs) are the
   extension's, and a refusal comes back as the answer. The plugin adds only a
   block on cloud-metadata addresses and on URLs that embed an API key or token.
-- **Screenshots go to a file**, not into the model's context: a private file under
-  the plugin's data directory (the temp directory without one), the eight newest kept
-  for an hour at most.
+- **Screenshots go to a file**: a private file under the plugin's data directory
+  (the temp directory without one), the eight newest kept for an hour at most. On
+  Hermes 1.0.8 and later, when the profile's model takes images in tool results,
+  `tab_screenshot` also hands the picture to the model inline through Hermes'
+  `ctx.media`, the way Hermes' own browser screenshots do; any other model, or an
+  older Hermes, gets the file path only.
 - Raw CDP, page evaluation and artifact upload or download are not part of this.
 - **Why `tab_*`.** Hermes' Camofox plugin owns `browser_navigate`, `browser_click`
   and the other `browser_*` names, and Hermes refuses a second plugin's tool under
