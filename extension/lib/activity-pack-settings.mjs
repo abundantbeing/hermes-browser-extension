@@ -2,12 +2,17 @@ import {
   ACTIVITY_PACKS,
   ACTIVITY_PACK_STORAGE_KEY,
   ACTIVITY_SHOWCASE,
+  ACTIVITY_STYLES,
+  ACTIVITY_STYLE_STORAGE_KEY,
   normalizeActivityPack,
-  readActivityPack,
-  saveActivityPack,
+  normalizeActivityStyle,
+  readActivityDisplay,
+  resolveActivityDisplay,
+  saveActivityDisplay,
 } from './activity-packs.mjs';
-import { applyActivityPackToRoot, createActivityIcon, refreshActivityIcons } from './activity-icon.mjs';
+import { applyActivityDisplayToRoot, createActivityIcon, refreshActivityIcons } from './activity-icon.mjs';
 import { CLASSIC_THINKING_FACES } from './thinking-faces.mjs';
+import { THINKING_PHRASE_KEYS } from './thinking-phrases.mjs';
 
 const FACE_STEP_MS = 1200;
 
@@ -19,85 +24,142 @@ export function activityPackHintKey(pack) {
   return `activity.pack.${normalizeActivityPack(pack)}_hint`;
 }
 
-export function createActivityPackPicker({ doc = globalThis.document, container, storage, t = (key) => key, onChange = () => {} } = {}) {
+export function activityStyleLabelKey(style) {
+  return `activity.style.${normalizeActivityStyle(style)}`;
+}
+
+export function activityStyleHintKey(style) {
+  return `activity.style.${normalizeActivityStyle(style)}_hint`;
+}
+
+function showcaseIcons(doc, pack) {
+  return ACTIVITY_SHOWCASE.map((kind) => createActivityIcon(doc, { kind, pack, size: 22, fixedPack: true })).filter(Boolean);
+}
+
+function choiceCard(doc, { attribute, id }) {
+  const button = doc.createElement('button');
+  button.type = 'button';
+  button.className = 'activity-pack-choice';
+  button.setAttribute('role', 'radio');
+  button.dataset[attribute] = id;
+  const preview = doc.createElement('span');
+  preview.className = 'activity-pack-preview';
+  preview.setAttribute('aria-hidden', 'true');
+  const name = doc.createElement('strong');
+  const hint = doc.createElement('small');
+  button.append(preview, name, hint);
+  return button;
+}
+
+function radioKeys(container, selector, choose, read) {
+  container.addEventListener('click', (event) => {
+    const button = event.target.closest?.(selector);
+    if (button) void choose(read(button));
+  });
+  container.addEventListener('keydown', (event) => {
+    if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(event.key)) return;
+    const buttons = [...container.querySelectorAll(selector)];
+    const index = buttons.indexOf(container.ownerDocument.activeElement);
+    if (index < 0) return;
+    event.preventDefault();
+    const step = ['ArrowRight', 'ArrowDown'].includes(event.key) ? 1 : -1;
+    const next = buttons[(index + step + buttons.length) % buttons.length];
+    next.focus();
+    void choose(read(next));
+  });
+}
+
+export function createActivityPackPicker({
+  doc = globalThis.document, container, styleContainer = null, packSection = null, storage,
+  t = (key) => key, onChange = () => {},
+} = {}) {
   const root = doc.documentElement;
   const view = doc.defaultView || globalThis;
-  let pack = normalizeActivityPack(root?.dataset?.activityPack);
+  let display = resolveActivityDisplay({ style: root?.dataset?.activityStyle, pack: root?.dataset?.activityPack });
   let built = false;
   let faceStep = 0;
   let faceTimer = 0;
 
-  function cardFor(id) {
-    const button = doc.createElement('button');
-    button.type = 'button';
-    button.className = 'activity-pack-choice';
-    button.setAttribute('role', 'radio');
-    button.dataset.activityPackChoice = id;
-    const preview = doc.createElement('span');
-    preview.className = 'activity-pack-preview';
-    preview.setAttribute('aria-hidden', 'true');
-    if (id === 'faces') {
+  function packCard(id) {
+    const button = choiceCard(doc, { attribute: 'activityPackChoice', id });
+    button.querySelector('.activity-pack-preview').append(...showcaseIcons(doc, id));
+    return button;
+  }
+
+  function styleCard(id) {
+    const button = choiceCard(doc, { attribute: 'activityStyleChoice', id });
+    const preview = button.querySelector('.activity-pack-preview');
+    const bubble = doc.createElement('span');
+    bubble.className = 'activity-style-bubble';
+    bubble.dataset.stylePreview = id;
+    if (id === 'kaomoji') {
       const face = doc.createElement('span');
       face.className = 'activity-pack-face';
       face.textContent = CLASSIC_THINKING_FACES[0];
-      preview.append(face);
+      bubble.append(face);
     } else {
-      for (const kind of ACTIVITY_SHOWCASE) {
-        preview.append(createActivityIcon(doc, { kind, pack: id, size: 22, fixedPack: true }));
-      }
+      bubble.append(...showcaseIcons(doc, display.pack).slice(0, 1));
     }
-    const name = doc.createElement('strong');
-    const hint = doc.createElement('small');
-    button.append(preview, name, hint);
+    const phrase = doc.createElement('span');
+    phrase.className = 'activity-style-phrase';
+    bubble.append(phrase);
+    preview.append(bubble);
     return button;
   }
 
   function renderText() {
-    if (!container) return;
-    for (const button of container.querySelectorAll('[data-activity-pack-choice]')) {
+    for (const button of container?.querySelectorAll('[data-activity-pack-choice]') || []) {
       const id = button.dataset.activityPackChoice;
       button.querySelector('strong').textContent = t(activityPackLabelKey(id));
       button.querySelector('small').textContent = t(activityPackHintKey(id));
     }
+    for (const button of styleContainer?.querySelectorAll('[data-activity-style-choice]') || []) {
+      const id = button.dataset.activityStyleChoice;
+      button.querySelector('strong').textContent = t(activityStyleLabelKey(id));
+      button.querySelector('small').textContent = t(activityStyleHintKey(id));
+      button.querySelector('.activity-style-phrase').textContent = t(THINKING_PHRASE_KEYS[0]);
+    }
   }
 
-  function renderState() {
-    if (!container) return;
-    for (const button of container.querySelectorAll('[data-activity-pack-choice]')) {
-      const on = button.dataset.activityPackChoice === pack;
+  function markRadios(scope, attribute, selected) {
+    for (const button of scope?.querySelectorAll(`[data-${attribute}]`) || []) {
+      const on = button.getAttribute(`data-${attribute}`) === selected;
       button.setAttribute('aria-checked', String(on));
       button.classList.toggle('selected', on);
       button.tabIndex = on ? 0 : -1;
     }
   }
 
+  function renderState() {
+    markRadios(container, 'activity-pack-choice', display.pack);
+    markRadios(styleContainer, 'activity-style-choice', display.style);
+    const packsPreview = styleContainer?.querySelector('[data-style-preview="packs"]');
+    const lead = packsPreview?.querySelector(':scope > .activity-icon');
+    if (lead && lead.dataset.pack !== display.pack) lead.replaceWith(...showcaseIcons(doc, display.pack).slice(0, 1));
+    const section = packSection || container;
+    if (section) section.hidden = display.style !== 'packs';
+  }
+
   function tickFaces() {
-    if (doc.hidden || !container?.isConnected || container.closest('[hidden]')) return;
+    const host = styleContainer || container;
+    if (doc.hidden || !host?.isConnected || host.closest('[hidden]')) return;
     faceStep += 1;
-    for (const face of container.querySelectorAll('.activity-pack-face')) {
+    for (const face of host.querySelectorAll('.activity-pack-face')) {
       face.textContent = CLASSIC_THINKING_FACES[faceStep % CLASSIC_THINKING_FACES.length];
     }
   }
 
   function build() {
-    if (built || !container) return;
+    if (built) return;
     built = true;
-    container.replaceChildren(...ACTIVITY_PACKS.map(cardFor));
-    container.addEventListener('click', (event) => {
-      const button = event.target.closest?.('[data-activity-pack-choice]');
-      if (button) void choose(button.dataset.activityPackChoice);
-    });
-    container.addEventListener('keydown', (event) => {
-      if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(event.key)) return;
-      const buttons = [...container.querySelectorAll('[data-activity-pack-choice]')];
-      const index = buttons.indexOf(doc.activeElement);
-      if (index < 0) return;
-      event.preventDefault();
-      const step = ['ArrowRight', 'ArrowDown'].includes(event.key) ? 1 : -1;
-      const next = buttons[(index + step + buttons.length) % buttons.length];
-      next.focus();
-      void choose(next.dataset.activityPackChoice);
-    });
+    if (styleContainer) {
+      styleContainer.replaceChildren(...ACTIVITY_STYLES.map(styleCard));
+      radioKeys(styleContainer, '[data-activity-style-choice]', (id) => update({ style: id }), (button) => button.dataset.activityStyleChoice);
+    }
+    if (container) {
+      container.replaceChildren(...ACTIVITY_PACKS.map(packCard));
+      radioKeys(container, '[data-activity-pack-choice]', (id) => update({ pack: id }), (button) => button.dataset.activityPackChoice);
+    }
     renderText();
     if (!view.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) {
       faceTimer = view.setInterval(tickFaces, FACE_STEP_MS);
@@ -105,41 +167,49 @@ export function createActivityPackPicker({ doc = globalThis.document, container,
   }
 
   function apply(next) {
-    pack = applyActivityPackToRoot(root, next);
-    refreshActivityIcons(doc, pack);
+    display = applyActivityDisplayToRoot(root, next);
+    refreshActivityIcons(doc, display.pack);
     renderState();
-    return pack;
+    return display;
   }
 
-  async function choose(next) {
-    const resolved = normalizeActivityPack(next);
-    const changed = resolved !== pack;
-    apply(resolved);
-    if (changed) onChange(resolved);
+  async function update(partial = {}) {
+    const next = resolveActivityDisplay({ ...display, ...partial });
+    const changed = next.style !== display.style || next.pack !== display.pack;
+    apply(next);
+    if (changed) onChange(display);
     try {
-      await saveActivityPack(storage, resolved);
+      await saveActivityDisplay(storage, display);
     } catch {
-      return pack;
+      return display;
     }
-    return pack;
+    return display;
   }
 
   return {
     async init() {
       build();
-      return apply(await readActivityPack(storage));
+      return apply(await readActivityDisplay(storage));
     },
     storageChanged(changes, area) {
-      if (area !== 'local' || !changes?.[ACTIVITY_PACK_STORAGE_KEY]) return false;
-      apply(changes[ACTIVITY_PACK_STORAGE_KEY].newValue);
+      if (area !== 'local') return false;
+      const style = changes?.[ACTIVITY_STYLE_STORAGE_KEY];
+      const pack = changes?.[ACTIVITY_PACK_STORAGE_KEY];
+      if (!style && !pack) return false;
+      apply({
+        style: style ? style.newValue : display.style,
+        pack: pack ? pack.newValue : display.pack,
+      });
       return true;
     },
-    choose,
+    choose: (pack) => update({ pack }),
+    chooseStyle: (style) => update({ style }),
     renderText,
     stop() {
       if (faceTimer) view.clearInterval(faceTimer);
       faceTimer = 0;
     },
-    get pack() { return pack; },
+    get pack() { return display.pack; },
+    get style() { return display.style; },
   };
 }

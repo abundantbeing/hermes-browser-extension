@@ -22,6 +22,7 @@ function panel({ transport = 'rest', sessionId = 'atlas-chat' } = {}) {
     settings: { sessionId },
     captureDelegationRuntimePayload: () => {},
     applyPendingModelRuntimeAck: () => {},
+    noteLiveReplyModel: () => {},
     applySessionRuntimeSnapshot: (input) => snapshots.push(input),
     usesDashboardWsChatTransport: () => transport === 'dashboard-ws',
     durableContextSessionId: (id) => String(id || '').trim(),

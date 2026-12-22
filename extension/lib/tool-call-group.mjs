@@ -1,8 +1,8 @@
 import { sanitizeToolPreview } from './common.mjs';
 import { isReasoningPseudoTool } from './turn-activity.mjs';
 import { pixelGlyph } from './message-glyphs.mjs';
-import { activeActivityPack, createActivityIcon, setActivityIcon } from './activity-icon.mjs';
-import { activityKindLabelKey, packHasSprites, toolCallActivityKind } from './activity-packs.mjs';
+import { activeActivityPack, activityIconsOn, createActivityIcon, setActivityIcon } from './activity-icon.mjs';
+import { activityKindLabelKey, toolCallActivityKind } from './activity-packs.mjs';
 
 function glyphSpan(document, name, className) {
   const span = document.createElement('span');
@@ -33,7 +33,7 @@ export function syncToolCallActivity(slot, { kind = 'calling', running = false, 
   if (!slot) return null;
   const document = slot.ownerDocument;
   const pack = activeActivityPack(document);
-  if (!packHasSprites(pack)) {
+  if (!activityIconsOn(document)) {
     slot.replaceChildren();
     slot.hidden = true;
     return null;

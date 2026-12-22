@@ -9,15 +9,18 @@ import {
   ACTIVITY_PACKS,
   ACTIVITY_PACK_STORAGE_KEY,
   ACTIVITY_SHOWCASE,
+  ACTIVITY_STYLES,
+  ACTIVITY_STYLE_STORAGE_KEY,
   DEFAULT_ACTIVITY_PACK,
   SESSION_LOADER_CYCLE,
   classifyStatusActivity,
   classifyToolActivity,
   normalizeActivityPack,
-  readActivityPack,
+  readActivityDisplay,
   toolCallActivityKind,
 } from '../extension/lib/activity-packs.mjs';
 import {
+  applyActivityDisplayToRoot,
   applyActivityPackToRoot,
   createActivityIcon,
   createSessionLoader,
@@ -42,14 +45,14 @@ function memoryArea(initial = {}) {
   const data = { ...initial };
   return {
     data,
-    async get(key) { return key in data ? { [key]: data[key] } : {}; },
+    async get(keys) { return Object.fromEntries([].concat(keys).filter((key) => key in data).map((key) => [key, data[key]])); },
     async set(values) { Object.assign(data, values); },
   };
 }
 
-test('only packs drawn for this project ship, each with every activity as eight 9x9 frames', () => {
-  assert.deepEqual(Object.keys(ACTIVITY_PACK_SPRITES), ['cobalt-matrix', 'signal-minimal']);
-  assert.deepEqual(ACTIVITY_PACKS, ['cobalt-matrix', 'signal-minimal', 'faces']);
+test('exactly three packs ship, each with every activity as eight 9x9 frames', () => {
+  assert.deepEqual(Object.keys(ACTIVITY_PACK_SPRITES), ['cobalt-matrix', 'signal-minimal', 'pixel-pulse']);
+  assert.deepEqual(ACTIVITY_PACKS, ['cobalt-matrix', 'signal-minimal', 'pixel-pulse']);
   assert.equal(DEFAULT_ACTIVITY_PACK, 'cobalt-matrix');
   for (const [pack, sprites] of Object.entries(ACTIVITY_PACK_SPRITES)) {
     assert.deepEqual(Object.keys(sprites).sort(), [...ACTIVITY_KINDS].sort(), pack);
@@ -107,7 +110,10 @@ test('an activity icon draws eight frames of pixels in the chosen pack and swaps
   assert.equal(setActivityIcon(icon, { kind: 'coding' }), true);
   assert.equal(icon.querySelector('svg'), firstSvg, 'the svg is kept, only its frames change');
   assert.equal(icon.dataset.activity, 'coding');
-  assert.equal(createActivityIcon(doc, { kind: 'thinking', pack: 'faces' }), null, 'faces only draws no pixels');
+  applyActivityDisplayToRoot(doc.documentElement, { style: 'kaomoji', pack: 'signal-minimal' });
+  assert.equal(createActivityIcon(doc, { kind: 'thinking' }), null, 'kaomoji draws no pixels');
+  assert.ok(createActivityIcon(doc, { kind: 'thinking', fixedPack: true }), 'a Settings preview still draws its pack');
+  applyActivityDisplayToRoot(doc.documentElement, { style: 'packs', pack: 'signal-minimal' });
   const hidden = createActivityIcon(doc, { kind: 'thinking' });
   assert.equal(hidden.getAttribute('aria-hidden'), 'true');
 });
@@ -144,7 +150,7 @@ test('icons pause while the panel is hidden', () => {
   assert.match(css, /\.session-loader-activity \{\s*color: color-mix\(in srgb, var\(--hermes-accent, var\(--hermes-ink\)\) 58%, var\(--hermes-ink\) 42%\);/);
 });
 
-test('the session loader steps through loading, thinking, searching, writing and coding with a kaomoji face', () => {
+test('the session loader steps through loading, thinking, searching, writing and coding with the pack icon alone', () => {
   const window = dom();
   const doc = window.document;
   const loader = createSessionLoader(doc, { pack: 'cobalt-matrix', title: 'Opening session', detail: 'Launch plan', t: (key) => `#${key}`, stepMs: 60_000 });
@@ -153,18 +159,27 @@ test('the session loader steps through loading, thinking, searching, writing and
   assert.equal(icon.style.getPropertyValue('--activity-size'), '56px');
   assert.equal(loader.node.querySelector('.session-loader-title').textContent, 'Opening session');
   assert.equal(loader.node.querySelector('.session-loader-detail').textContent, 'Launch plan');
+  assert.equal(loader.node.querySelector('.session-loader-face'), null, 'the pack icon never shares the stage with a face');
   const seen = [];
-  const faces = [];
   for (let index = 0; index < SESSION_LOADER_CYCLE.length; index += 1) {
     seen.push(icon.dataset.activity);
-    faces.push(loader.node.querySelector('.session-loader-face').textContent);
     assert.equal(loader.node.querySelector('.session-loader-activity').textContent, `#activity.kind.${icon.dataset.activity}`);
     loader.advance();
   }
   assert.deepEqual(seen, [...SESSION_LOADER_CYCLE]);
+  loader.stop();
+  applyActivityDisplayToRoot(doc.documentElement, { style: 'kaomoji' });
+  const faceLoader = createSessionLoader(doc, { stepMs: 60_000, t: (key) => `#${key}` });
+  doc.body.append(faceLoader.node);
+  assert.equal(faceLoader.node.querySelector('.activity-icon'), null);
+  const faces = [];
+  for (let index = 0; index < SESSION_LOADER_CYCLE.length; index += 1) {
+    faces.push(faceLoader.node.querySelector('.session-loader-face').textContent);
+    faceLoader.advance();
+  }
   assert.equal(new Set(faces).size, SESSION_LOADER_CYCLE.length);
   for (const face of faces) assert.ok(CLASSIC_THINKING_FACES.includes(face));
-  loader.stop();
+  faceLoader.stop();
 });
 
 test('the session loader stops its timer once it leaves the page, and never starts one for reduced motion', async () => {
@@ -184,57 +199,97 @@ test('the session loader stops its timer once it leaves the page, and never star
   still.document.body.append(quiet.node);
   await new Promise((resolve) => setTimeout(resolve, 50));
   assert.equal(quiet.step, 0);
-  const faces = createSessionLoader(doc, { pack: 'faces', stepMs: 60_000 });
+  applyActivityDisplayToRoot(doc.documentElement, { style: 'kaomoji' });
+  const faces = createSessionLoader(doc, { stepMs: 60_000 });
   assert.equal(faces.node.querySelector('.activity-icon'), null);
   assert.equal(faces.node.querySelector('.session-loader-stage').dataset.faces, 'true');
   faces.stop();
 });
 
-test('Settings offers each pack as a card that animates its showcase activities, and saves the choice', async () => {
+test('Settings offers Activity packs or Kaomoji as cards, then a card for each pack, and saves the choice', async (t) => {
   const window = dom();
   const doc = window.document;
+  const styleContainer = doc.createElement('div');
+  const section = doc.createElement('div');
   const container = doc.createElement('div');
-  doc.body.append(container);
+  section.append(container);
+  doc.body.append(styleContainer, section);
   const live = createActivityIcon(doc, { kind: 'thinking', pack: 'cobalt-matrix' });
   doc.body.append(live);
-  const storage = memoryArea({ [ACTIVITY_PACK_STORAGE_KEY]: 'signal-minimal' });
+  const storage = memoryArea({ [ACTIVITY_PACK_STORAGE_KEY]: 'signal-minimal', [ACTIVITY_STYLE_STORAGE_KEY]: 'packs' });
   const changes = [];
-  const picker = createActivityPackPicker({ doc, container, storage, t: (key) => `#${key}`, onChange: (pack) => changes.push(pack) });
-  assert.equal(await picker.init(), 'signal-minimal');
+  const picker = createActivityPackPicker({ doc, container, styleContainer, packSection: section, storage, t: (key) => `#${key}`, onChange: (display) => changes.push({ ...display }) });
+  t.after(() => picker.stop());
+  assert.deepEqual(await picker.init(), { style: 'packs', pack: 'signal-minimal' });
   assert.equal(doc.documentElement.dataset.activityPack, 'signal-minimal');
+  assert.equal(doc.documentElement.dataset.activityStyle, 'packs');
   assert.equal(live.dataset.pack, 'signal-minimal');
+  const styles = [...styleContainer.querySelectorAll('[data-activity-style-choice]')];
+  assert.deepEqual(styles.map((card) => card.dataset.activityStyleChoice), ['packs', 'kaomoji']);
+  assert.equal(styles[0].querySelector('strong').textContent, '#activity.style.packs');
+  assert.equal(styles[0].querySelector('.activity-style-phrase').textContent, '#activity.phrase.wondering');
+  assert.equal(styles[0].querySelector('.activity-icon').dataset.pack, 'signal-minimal', 'the packs card previews the chosen pack');
+  assert.equal(styles[0].querySelector('.activity-pack-face'), null);
+  assert.ok(styles[1].querySelector('.activity-pack-face').textContent);
+  assert.equal(styles[1].querySelector('.activity-icon'), null, 'the kaomoji card never shows a pack icon');
   const cards = [...container.querySelectorAll('[data-activity-pack-choice]')];
   assert.deepEqual(cards.map((card) => card.dataset.activityPackChoice), ACTIVITY_PACKS);
-  for (const card of cards.slice(0, 2)) {
+  for (const card of cards) {
     const icons = [...card.querySelectorAll('.activity-icon')];
     assert.deepEqual(icons.map((icon) => icon.dataset.activity), ACTIVITY_SHOWCASE);
     assert.ok(icons.every((icon) => icon.dataset.pack === card.dataset.activityPackChoice && icon.dataset.fixedPack === 'true' && !icon.dataset.still));
   }
-  assert.ok(cards[2].querySelector('.activity-pack-face').textContent);
   assert.equal(cards[0].querySelector('strong').textContent, '#activity.pack.cobalt-matrix');
   assert.equal(cards[1].getAttribute('aria-checked'), 'true');
-  cards[2].click();
+  assert.equal(section.hidden, false);
+  cards[0].click();
   await new Promise((resolve) => setTimeout(resolve, 0));
-  assert.equal(storage.data[ACTIVITY_PACK_STORAGE_KEY], 'faces');
-  assert.equal(doc.documentElement.dataset.activityPack, 'faces');
-  assert.equal(cards[2].getAttribute('aria-checked'), 'true');
-  assert.deepEqual(changes, ['faces']);
-  assert.equal(picker.storageChanged({ [ACTIVITY_PACK_STORAGE_KEY]: { newValue: 'cobalt-matrix' } }, 'local'), true);
-  assert.equal(doc.documentElement.dataset.activityPack, 'cobalt-matrix');
-  assert.equal(await readActivityPack(memoryArea({ [ACTIVITY_PACK_STORAGE_KEY]: 'pixel-anything' })), DEFAULT_ACTIVITY_PACK);
-  picker.stop();
+  assert.equal(storage.data[ACTIVITY_PACK_STORAGE_KEY], 'cobalt-matrix');
+  assert.equal(styles[0].querySelector('.activity-icon').dataset.pack, 'cobalt-matrix');
+  styles[1].click();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(storage.data[ACTIVITY_STYLE_STORAGE_KEY], 'kaomoji');
+  assert.equal(storage.data[ACTIVITY_PACK_STORAGE_KEY], 'cobalt-matrix', 'the pack is kept for when packs come back');
+  assert.equal(doc.documentElement.dataset.activityStyle, 'kaomoji');
+  assert.equal(styles[1].getAttribute('aria-checked'), 'true');
+  assert.equal(section.hidden, true, 'the pack cards hide while kaomoji is on');
+  assert.deepEqual(changes, [{ style: 'packs', pack: 'cobalt-matrix' }, { style: 'kaomoji', pack: 'cobalt-matrix' }]);
+  assert.equal(picker.storageChanged({ [ACTIVITY_STYLE_STORAGE_KEY]: { newValue: 'packs' } }, 'local'), true);
+  assert.equal(doc.documentElement.dataset.activityStyle, 'packs');
+  assert.equal(section.hidden, false);
+  assert.equal(picker.storageChanged({ other: { newValue: 1 } }, 'local'), false);
+});
+
+test('a saved pick survives the move to the new setting, and the old faces only pick becomes Kaomoji', async () => {
+  const faces = memoryArea({ [ACTIVITY_PACK_STORAGE_KEY]: 'faces' });
+  assert.deepEqual(await readActivityDisplay(faces), { style: 'kaomoji', pack: DEFAULT_ACTIVITY_PACK });
+  assert.deepEqual(faces.data, { [ACTIVITY_PACK_STORAGE_KEY]: DEFAULT_ACTIVITY_PACK, [ACTIVITY_STYLE_STORAGE_KEY]: 'kaomoji' });
+  const signal = memoryArea({ [ACTIVITY_PACK_STORAGE_KEY]: 'signal-minimal' });
+  assert.deepEqual(await readActivityDisplay(signal), { style: 'packs', pack: 'signal-minimal' });
+  assert.deepEqual(signal.data, { [ACTIVITY_PACK_STORAGE_KEY]: 'signal-minimal', [ACTIVITY_STYLE_STORAGE_KEY]: 'packs' });
+  const fresh = memoryArea();
+  assert.deepEqual(await readActivityDisplay(fresh), { style: 'packs', pack: DEFAULT_ACTIVITY_PACK });
+  assert.deepEqual(fresh.data, {}, 'nothing is written for someone who never picked');
+  const odd = memoryArea({ [ACTIVITY_STYLE_STORAGE_KEY]: 'both', [ACTIVITY_PACK_STORAGE_KEY]: 'pixel-anything' });
+  assert.deepEqual(await readActivityDisplay(odd), { style: 'packs', pack: DEFAULT_ACTIVITY_PACK });
+  const kept = memoryArea({ [ACTIVITY_STYLE_STORAGE_KEY]: 'kaomoji', [ACTIVITY_PACK_STORAGE_KEY]: 'signal-minimal' });
+  assert.deepEqual(await readActivityDisplay(kept), { style: 'kaomoji', pack: 'signal-minimal' });
+  const broken = { async get() { throw new Error('locked'); } };
+  assert.deepEqual(await readActivityDisplay(broken), { style: 'packs', pack: DEFAULT_ACTIVITY_PACK });
 });
 
 test('every activity string is translated in all 21 locales', async () => {
   const keys = Object.keys(english).filter((key) => key.startsWith('activity.'));
   for (const kind of ACTIVITY_KINDS) assert.ok(keys.includes(`activity.kind.${kind}`), kind);
   for (const pack of ACTIVITY_PACKS) assert.ok(keys.includes(`activity.pack.${pack}`) && keys.includes(`activity.pack.${pack}_hint`), pack);
+  for (const style of ACTIVITY_STYLES) assert.ok(keys.includes(`activity.style.${style}`) && keys.includes(`activity.style.${style}_hint`), style);
+  assert.ok(!keys.includes('activity.pack.faces'), 'faces is a style now, not a pack');
   assert.equal(SUPPORTED_LOCALES.length, 21);
   for (const locale of SUPPORTED_LOCALES) {
     const messages = await loadLocaleMessages(locale.id);
     for (const key of keys) assert.ok(String(messages[key] || '').trim(), `${locale.id} ${key}`);
     if (locale.id !== 'en') {
-      for (const key of ['activity.setting_title', 'activity.kind.searching', 'activity.opening_session', 'activity.pack.faces']) {
+      for (const key of ['activity.setting_title', 'activity.kind.searching', 'activity.opening_session', 'activity.style.packs', 'activity.style.kaomoji_hint', 'activity.phrase.wondering']) {
         assert.notEqual(messages[key], english[key], `${locale.id} translates ${key}`);
       }
     }
@@ -242,9 +297,19 @@ test('every activity string is translated in all 21 locales', async () => {
   }
 });
 
-test('only the two original packs and the faces choice are named in the shipped files', () => {
+test('no other pack ships: no feather pack in any activity file', () => {
   for (const path of ['extension/lib/activity-sprites.mjs', 'extension/lib/activity-packs.mjs', 'extension/lib/activity-icon.mjs', 'extension/lib/activity-pack-settings.mjs', 'extension/lib/activity-icon.css']) {
-    const source = read(path);
-    assert.doesNotMatch(source, /feather|pixel-pulse/i, path);
+    assert.doesNotMatch(read(path), /feather/i, path);
   }
+});
+
+test('Pixel Pulse draws each kind of work in its own four tones', () => {
+  const css = read('extension/lib/activity-icon.css');
+  for (const kind of ACTIVITY_KINDS.filter((kind) => kind !== 'loading')) {
+    assert.match(css, new RegExp(`\\.activity-icon\\[data-pack="pixel-pulse"\\]\\[data-activity="${kind}"\\] \\{[^}]*--activity-c1: #[0-9a-f]{6};[^}]*--activity-c4: #[0-9a-f]{6};`), kind);
+  }
+  const window = dom();
+  const icon = createActivityIcon(window.document, { kind: 'browsing', pack: 'pixel-pulse' });
+  assert.equal(icon.dataset.pack, 'pixel-pulse');
+  assert.equal(icon.querySelectorAll('svg > g.activity-frame').length, 8);
 });

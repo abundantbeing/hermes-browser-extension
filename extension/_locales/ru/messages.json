@@ -219,6 +219,10 @@
     "message": "Открытие сеанса",
     "description": "Runtime interface message activity.opening_session"
   },
+  "runtime_activity_pack_title": {
+    "message": "Пакет активности",
+    "description": "Runtime interface message activity.pack_title"
+  },
   "runtime_activity_pack_cobalt_matrix": {
     "message": "Cobalt Matrix",
     "description": "Runtime interface message activity.pack.cobalt-matrix"
@@ -227,13 +231,13 @@
     "message": "Пиксельные механизмы с дизерингом в акцентном цвете вашей темы.",
     "description": "Runtime interface message activity.pack.cobalt-matrix_hint"
   },
-  "runtime_activity_pack_faces": {
-    "message": "Только рожицы",
-    "description": "Runtime interface message activity.pack.faces"
+  "runtime_activity_pack_pixel_pulse": {
+    "message": "Pixel Pulse",
+    "description": "Runtime interface message activity.pack.pixel-pulse"
   },
-  "runtime_activity_pack_faces_hint": {
-    "message": "Только рожицы каомодзи, без пиксельной анимации.",
-    "description": "Runtime interface message activity.pack.faces_hint"
+  "runtime_activity_pack_pixel_pulse_hint": {
+    "message": "Нарисованные вручную многотоновые пиксельные спрайты, свой цвет для каждого вида работы.",
+    "description": "Runtime interface message activity.pack.pixel-pulse_hint"
   },
   "runtime_activity_pack_signal_minimal": {
     "message": "Signal Minimal",
@@ -242,6 +246,22 @@
   "runtime_activity_pack_signal_minimal_hint": {
     "message": "Чёткие микрополоски и импульсы, свой цвет для каждого вида работы.",
     "description": "Runtime interface message activity.pack.signal-minimal_hint"
+  },
+  "runtime_activity_phrase_connecting": {
+    "message": "Соединяет точки..",
+    "description": "Runtime interface message activity.phrase.connecting"
+  },
+  "runtime_activity_phrase_mulling": {
+    "message": "Взвешивает..",
+    "description": "Runtime interface message activity.phrase.mulling"
+  },
+  "runtime_activity_phrase_pondering": {
+    "message": "Обдумывает..",
+    "description": "Runtime interface message activity.phrase.pondering"
+  },
+  "runtime_activity_phrase_wondering": {
+    "message": "Размышляет..",
+    "description": "Runtime interface message activity.phrase.wondering"
   },
   "runtime_activity_restoring_sessions": {
     "message": "Назад к вашим сеансам",
@@ -252,7 +272,7 @@
     "description": "Runtime interface message activity.restoring_sessions_detail"
   },
   "runtime_activity_setting_detail": {
-    "message": "Пиксельные анимации при загрузке чата, во время размышлений и при каждом вызове инструмента, рядом с рожицами каомодзи.",
+    "message": "Что показывать, пока Hermes загружает чат, думает и запускает каждый инструмент: пиксельные пакеты активности или лица каомодзи.",
     "description": "Runtime interface message activity.setting_detail"
   },
   "runtime_activity_setting_title": {
@@ -262,6 +282,22 @@
   "runtime_activity_starting_session": {
     "message": "Запуск нового сеанса",
     "description": "Runtime interface message activity.starting_session"
+  },
+  "runtime_activity_style_kaomoji": {
+    "message": "Каомодзи",
+    "description": "Runtime interface message activity.style.kaomoji"
+  },
+  "runtime_activity_style_kaomoji_hint": {
+    "message": "Анимированные лица каомодзи, без пиксельной анимации.",
+    "description": "Runtime interface message activity.style.kaomoji_hint"
+  },
+  "runtime_activity_style_packs": {
+    "message": "Пакеты активности",
+    "description": "Runtime interface message activity.style.packs"
+  },
+  "runtime_activity_style_packs_hint": {
+    "message": "Пиксельные анимации, своя для каждого вида работы.",
+    "description": "Runtime interface message activity.style.packs_hint"
   },
   "runtime_addconn_add": {
     "message": "Добавить подключение",
@@ -5106,6 +5142,10 @@
   "runtime_reply_branching": {
     "message": "Ответвление чата…",
     "description": "Runtime interface message reply.branching"
+  },
+  "runtime_reply_ran": {
+    "message": "Заняло {time}",
+    "description": "Runtime interface message reply.ran"
   },
   "runtime_reply_thought": {
     "message": "Мысль",

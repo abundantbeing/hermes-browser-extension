@@ -219,6 +219,10 @@
     "message": "Sitzung wird geöffnet",
     "description": "Runtime interface message activity.opening_session"
   },
+  "runtime_activity_pack_title": {
+    "message": "Aktivitätspaket",
+    "description": "Runtime interface message activity.pack_title"
+  },
   "runtime_activity_pack_cobalt_matrix": {
     "message": "Cobalt Matrix",
     "description": "Runtime interface message activity.pack.cobalt-matrix"
@@ -227,13 +231,13 @@
     "message": "Gerasterte Pixel-Maschinen in der Akzentfarbe deines Themes.",
     "description": "Runtime interface message activity.pack.cobalt-matrix_hint"
   },
-  "runtime_activity_pack_faces": {
-    "message": "Nur Gesichter",
-    "description": "Runtime interface message activity.pack.faces"
+  "runtime_activity_pack_pixel_pulse": {
+    "message": "Pixel Pulse",
+    "description": "Runtime interface message activity.pack.pixel-pulse"
   },
-  "runtime_activity_pack_faces_hint": {
-    "message": "Nur die Kaomoji-Gesichter, ohne Pixel-Animation.",
-    "description": "Runtime interface message activity.pack.faces_hint"
+  "runtime_activity_pack_pixel_pulse_hint": {
+    "message": "Handgezeichnete Pixel-Sprites in mehreren Tönen, eine Farbe je Art von Arbeit.",
+    "description": "Runtime interface message activity.pack.pixel-pulse_hint"
   },
   "runtime_activity_pack_signal_minimal": {
     "message": "Signal Minimal",
@@ -242,6 +246,22 @@
   "runtime_activity_pack_signal_minimal_hint": {
     "message": "Klare Mini-Balken und Impulse, eine Farbe je Art von Arbeit.",
     "description": "Runtime interface message activity.pack.signal-minimal_hint"
+  },
+  "runtime_activity_phrase_connecting": {
+    "message": "Verbindet die Punkte..",
+    "description": "Runtime interface message activity.phrase.connecting"
+  },
+  "runtime_activity_phrase_mulling": {
+    "message": "Denkt es durch..",
+    "description": "Runtime interface message activity.phrase.mulling"
+  },
+  "runtime_activity_phrase_pondering": {
+    "message": "Sinniert..",
+    "description": "Runtime interface message activity.phrase.pondering"
+  },
+  "runtime_activity_phrase_wondering": {
+    "message": "Grübelt..",
+    "description": "Runtime interface message activity.phrase.wondering"
   },
   "runtime_activity_restoring_sessions": {
     "message": "Zurück zu deinen Sitzungen",
@@ -252,7 +272,7 @@
     "description": "Runtime interface message activity.restoring_sessions_detail"
   },
   "runtime_activity_setting_detail": {
-    "message": "Pixel-Animationen beim Laden eines Chats, beim Nachdenken und bei jedem Tool-Aufruf, neben den Kaomoji-Gesichtern.",
+    "message": "Was angezeigt wird, während Hermes einen Chat lädt, nachdenkt und jedes Tool ausführt: Pixel-Aktivitätspakete oder Kaomoji-Gesichter.",
     "description": "Runtime interface message activity.setting_detail"
   },
   "runtime_activity_setting_title": {
@@ -262,6 +282,22 @@
   "runtime_activity_starting_session": {
     "message": "Neue Sitzung wird gestartet",
     "description": "Runtime interface message activity.starting_session"
+  },
+  "runtime_activity_style_kaomoji": {
+    "message": "Kaomoji",
+    "description": "Runtime interface message activity.style.kaomoji"
+  },
+  "runtime_activity_style_kaomoji_hint": {
+    "message": "Animierte Kaomoji-Gesichter, ohne Pixel-Animation.",
+    "description": "Runtime interface message activity.style.kaomoji_hint"
+  },
+  "runtime_activity_style_packs": {
+    "message": "Aktivitätspakete",
+    "description": "Runtime interface message activity.style.packs"
+  },
+  "runtime_activity_style_packs_hint": {
+    "message": "Pixel-Animationen, eine für jede Art von Arbeit.",
+    "description": "Runtime interface message activity.style.packs_hint"
   },
   "runtime_addconn_add": {
     "message": "Verbindung hinzufügen",
@@ -5106,6 +5142,10 @@
   "runtime_reply_branching": {
     "message": "Chat wird abgezweigt…",
     "description": "Runtime interface message reply.branching"
+  },
+  "runtime_reply_ran": {
+    "message": "Lief {time}",
+    "description": "Runtime interface message reply.ran"
   },
   "runtime_reply_thought": {
     "message": "Gedanke",
