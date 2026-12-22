@@ -15,6 +15,7 @@ export const CHECKS = Object.freeze([
   'ellipsis-ancestor-min-width',
   'icon-only-button-label',
   'new-look-square-control',
+  'new-look-scrollbar',
 ]);
 
 const CONTROL_SELECTOR = 'button, select, textarea, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"])';
@@ -390,6 +391,117 @@ export function auditNewLookSquareControls(window) {
   return findings;
 }
 
+const NEW_LOOK_SCROLLBAR_ROOT = /^\s*(?::where\()?:root\[data-panel-style="new"\]/;
+const SCROLLBAR_PSEUDO = /::-webkit-scrollbar(-[a-z]+)?/;
+const SCROLLBAR_RULE_PROPS = Object.freeze({
+  '': ['width', 'height', 'background', 'background-color'],
+  '-track': ['margin', 'border', 'border-width', 'border-style', 'border-color', 'background', 'background-color', 'background-image'],
+  '-thumb': ['min-height', 'min-width', 'border', 'border-width', 'border-style', 'border-color', 'border-radius', 'background', 'background-color', 'box-shadow'],
+  '-button': ['display', 'width', 'height', 'background', 'background-color'],
+  '-corner': ['display', 'background', 'background-color'],
+});
+
+function walkStyleRules(sheetOrRule, parents = []) {
+  const out = [];
+  let rules = [];
+  try { rules = [...(sheetOrRule.cssRules || [])]; } catch { rules = []; }
+  for (const rule of rules) {
+    if (rule.selectorText && rule.style) out.push({ rule, parents });
+    else if (rule.cssRules) out.push(...walkStyleRules(rule, [...parents, rule.conditionText || rule.media?.mediaText || '']));
+  }
+  return out;
+}
+
+export function selectorSpecificity(selector) {
+  let text = String(selector).replace(/:where\((?:[^()]|\([^()]*\))*\)/g, '');
+  let a = 0;
+  let b = 0;
+  let c = 0;
+  text = text.replace(/:(?:is|not|has)\(((?:[^()]|\([^()]*\))*)\)/g, (_, inner) => {
+    const best = splitSelectors(inner).map(selectorSpecificity).sort((x, y) => (y[0] - x[0]) || (y[1] - x[1]) || (y[2] - x[2]))[0] || [0, 0, 0];
+    a += best[0];
+    b += best[1];
+    c += best[2];
+    return ' ';
+  });
+  text = text.replace(/\[[^\]]*\]/g, () => { b += 1; return ' '; });
+  text = text.replace(/::[a-z-]+(\([^)]*\))?/gi, () => { c += 1; return ' '; });
+  text = text.replace(/#[\w-]+/g, () => { a += 1; return ' '; });
+  text = text.replace(/\.[\w-]+/g, () => { b += 1; return ' '; });
+  text = text.replace(/:[a-z-]+(\([^)]*\))?/gi, () => { b += 1; return ' '; });
+  for (const word of text.split(/[\s>+~*]+/)) if (/^[a-z][\w-]*$/i.test(word)) c += 1;
+  return [a, b, c];
+}
+
+function atLeast(left, right) {
+  for (let index = 0; index < 3; index += 1) {
+    if (left[index] !== right[index]) return left[index] > right[index];
+  }
+  return true;
+}
+
+function declared(style) {
+  const props = [];
+  for (let index = 0; index < style.length; index += 1) props.push(style[index]);
+  return props;
+}
+
+function hidesScrollbar(style) {
+  const props = declared(style);
+  return props.length > 0 && props.every((prop) => (prop === 'display' && style.getPropertyValue(prop).trim() === 'none')
+    || (/^(width|height)$/.test(prop) && zeroLength(style.getPropertyValue(prop))));
+}
+
+export function auditNewLookScrollbars(window) {
+  const findings = [];
+  const entries = [...window.document.styleSheets].flatMap((sheet) => walkStyleRules(sheet));
+  const central = [0, 2, 1];
+  const resetInWebkit = new Set();
+  for (const { rule, parents } of entries) {
+    if (!parents.some((condition) => /^selector\(::-webkit-scrollbar\)$/.test(String(condition).trim()))) continue;
+    const width = rule.style.getPropertyValue('scrollbar-width').trim();
+    const color = rule.style.getPropertyValue('scrollbar-color').trim();
+    if ((!width || width === 'auto') && (!color || color === 'auto')) for (const part of splitSelectors(rule.selectorText)) resetInWebkit.add(part.trim());
+  }
+  for (const { rule, parents } of entries) {
+    const firefoxOnly = parents.some((condition) => /^not\s+selector\(::-webkit-scrollbar\)$/.test(String(condition).trim()));
+    for (const raw of splitSelectors(rule.selectorText)) {
+      const part = raw.trim();
+      if (NEW_LOOK_SCROLLBAR_ROOT.test(part) || /data-panel-style="classic"/.test(part)) continue;
+      const pseudo = part.match(SCROLLBAR_PSEUDO);
+      if (pseudo && !firefoxOnly) {
+        if (hidesScrollbar(rule.style)) continue;
+        const covered = SCROLLBAR_RULE_PROPS[pseudo[1] || ''] || [];
+        const loose = declared(rule.style).filter((prop) => !covered.some((name) => prop === name || (prop.startsWith(`${name}-`) && name !== 'border-radius')));
+        const beats = atLeast(selectorSpecificity(part), central);
+        if (!beats && !loose.length) continue;
+        findings.push({
+          check: 'new-look-scrollbar',
+          look: 'new',
+          target: part,
+          detail: beats
+            ? 'this scrollbar rule outranks the one new-look scrollbar rule (lib/new-look-scrollbar.css); scope it to [data-panel-style="classic"]'
+            : `sets ${loose.join(', ')}, which the new-look scrollbar rule does not, so it leaks into the new look; scope it to [data-panel-style="classic"]`,
+        });
+        continue;
+      }
+      if (pseudo) continue;
+      const width = rule.style.getPropertyValue('scrollbar-width').trim();
+      const color = rule.style.getPropertyValue('scrollbar-color').trim();
+      const widthBreaks = width && !/^(auto|none)$/.test(width) && !firefoxOnly && !resetInWebkit.has(part);
+      const colorBreaks = color && color !== 'auto' && (atLeast(selectorSpecificity(part), [0, 2, 0]) || (!firefoxOnly && !resetInWebkit.has(part)));
+      if (!widthBreaks && !colorBreaks) continue;
+      findings.push({
+        check: 'new-look-scrollbar',
+        look: 'new',
+        target: part,
+        detail: `sets ${[widthBreaks ? `scrollbar-width: ${width}` : '', colorBreaks ? `scrollbar-color: ${color}` : ''].filter(Boolean).join(' and ')}, which takes this scroller out of the new-look scrollbar rule; reset it to auto under @supports selector(::-webkit-scrollbar) or scope it to [data-panel-style="classic"]`,
+      });
+    }
+  }
+  return findings;
+}
+
 function panelScriptSource(htmlFile, rootDir) {
   const abs = path.join(rootDir, htmlFile.replace(/\.html$/, '.js'));
   return fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : '';
@@ -407,6 +519,7 @@ export function auditPanelPage(htmlFile, { rootDir = root } = {}) {
     if (look === 'new') findings.push(...auditNewLookSquareControls(window));
   }
   findings.push(...auditIconOnlyButtons(window, panelScriptSource(htmlFile, rootDir)));
+  findings.push(...auditNewLookScrollbars(window));
   window.close();
   return dedupe(findings).map((finding) => ({ file: htmlFile, ...finding }));
 }

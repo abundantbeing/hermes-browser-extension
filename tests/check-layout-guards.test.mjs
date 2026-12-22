@@ -10,6 +10,7 @@ import {
   auditPanelPage,
   countGridTracks,
   runtimeLabelling,
+  selectorSpecificity,
   validateAllowlist,
 } from '../scripts/check-layout-guards.mjs';
 
@@ -173,4 +174,44 @@ test('the real side panel has no unlabelled icon button, stuck ellipsis, coverin
   const findings = auditPanelPage('extension/sidepanel.html');
   const blocking = findings.filter((finding) => finding.check !== 'grid-overflow');
   assert.deepEqual(blocking.map((finding) => `${finding.check} ${finding.target}`), []);
+});
+
+const CENTRAL_SCROLLBAR = ':root[data-panel-style="new"] ::-webkit-scrollbar { width: 10px; } :root[data-panel-style="new"] ::-webkit-scrollbar-thumb { background: blue padding-box; border: 3px solid transparent; }';
+
+test('new-look-scrollbar: a scroller that styles its own scrollbar against the one new-look rule is reported', () => {
+  const findings = audit({
+    css: `${CENTRAL_SCROLLBAR}
+      #settings .list::-webkit-scrollbar { width: 4px; }
+      .menu::-webkit-scrollbar-thumb { outline: 1px solid red; }
+      .strip { scrollbar-width: thin; scrollbar-color: red transparent; }`,
+    body: '<div id="settings"><div class="list"></div></div><div class="menu"></div><div class="strip"></div>',
+  });
+  assert.deepEqual(kinds(findings, 'new-look-scrollbar').sort(), ['#settings .list::-webkit-scrollbar', '.menu::-webkit-scrollbar-thumb', '.strip'].sort());
+});
+
+test('new-look-scrollbar: hidden scrollbars, Classic-only rules, weaker old rules and Chrome resets pass', () => {
+  const findings = audit({
+    css: `${CENTRAL_SCROLLBAR}
+      .messages::-webkit-scrollbar { width: 8px; height: 8px; }
+      .messages::-webkit-scrollbar-thumb { background: grey; border: 1px solid black; }
+      .tabs { scrollbar-width: none; } .tabs::-webkit-scrollbar { display: none; }
+      html[data-panel-style="classic"] .messages::-webkit-scrollbar-thumb { outline: 1px solid red; }
+      .tabs-list { scrollbar-width: thin; }
+      @supports selector(::-webkit-scrollbar) { .tabs-list { scrollbar-width: auto; scrollbar-color: auto; } }
+      @supports not selector(::-webkit-scrollbar) { :where(:root[data-panel-style="new"]) * { scrollbar-width: thin; } }`,
+    body: '<div class="messages"></div><div class="tabs"></div><div class="tabs-list"></div>',
+  });
+  assert.deepEqual(kinds(findings, 'new-look-scrollbar'), []);
+});
+
+test('new-look-scrollbar: the side panel itself has every scroller under the one rule', () => {
+  const findings = auditPanelPage('extension/sidepanel.html');
+  assert.deepEqual(kinds(findings, 'new-look-scrollbar'), []);
+});
+
+test('selector specificity used by the scrollbar check', () => {
+  assert.deepEqual(selectorSpecificity(':root[data-panel-style="new"] ::-webkit-scrollbar'), [0, 2, 1]);
+  assert.deepEqual(selectorSpecificity('.message-content pre::-webkit-scrollbar'), [0, 1, 2]);
+  assert.deepEqual(selectorSpecificity(':where(:root[data-panel-style="new"]) *'), [0, 0, 0]);
+  assert.deepEqual(selectorSpecificity('#a .b:is(.c, #d)'), [2, 1, 0]);
 });
