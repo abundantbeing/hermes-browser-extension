@@ -169,3 +169,10 @@ test('closing Edit profile empties the picker', async () => {
   assert.equal(view.$('botModePetSearch').value, '');
   assert.equal(view.$('botModePetPicker').open, false);
 });
+
+test('pet tiles keep their full height when the list scrolls', () => {
+  const css = readFileSync(new URL('../extension/lib/pets.css', import.meta.url), 'utf8');
+  const grid = css.match(/\.pet-grid \{[^}]*\}/)[0];
+  assert.match(grid, /max-height: \d+px;/);
+  assert.match(grid, /grid-auto-rows: max-content;/);
+});
