@@ -4565,7 +4565,7 @@ html:not([data-panel-style="new"]) .composer.status-stack-collapsed #contextScop
   width: 100%;
   border: 1px solid rgba(var(--hermes-fg-rgb),0.18);
   border-radius: 7px;
-  background: rgba(0,0,0,0.14);
+  background: rgba(var(--hermes-fg-rgb),0.04);
   color: rgba(var(--hermes-fg-rgb),0.96);
   font-size: calc(11px * var(--hermes-text-zoom, 1));
   padding: 6px 8px;
@@ -6351,7 +6351,7 @@ button.active-profile-indicator {
   padding: 7px 8px;
   box-sizing: border-box;
   border-bottom: 1px solid rgba(var(--hermes-fg-rgb),0.18);
-  background: rgba(0,0,0,0.12);
+  background: rgba(var(--hermes-fg-rgb),0.04);
 }
 .model-provider-option {
   display: grid;
@@ -6428,7 +6428,7 @@ html[data-hermes-mode="light"] .model-menu .model-effort-option:focus-visible st
   width: 100%;
   border: 0;
   border-top: 1px solid rgba(var(--hermes-fg-rgb),0.08);
-  background: rgba(0,0,0,0.08);
+  background: rgba(var(--hermes-fg-rgb),0.03);
   text-align: left;
   text-transform: uppercase;
   letter-spacing: 0.12em;
@@ -6601,7 +6601,7 @@ html[data-hermes-mode="light"] .model-menu .model-effort-option:focus-visible st
   padding: 0 8px;
   border: 1px solid rgba(var(--hermes-accent-rgb),0.72);
   border-radius: 6px;
-  background: rgba(0,0,0,0.18);
+  background: rgba(var(--hermes-fg-rgb),0.05);
   color: rgba(var(--hermes-fg-rgb),0.96);
   font: calc(12px * var(--hermes-text-zoom, 1)) var(--hermes-font-mono);
   letter-spacing: 0;
@@ -6610,7 +6610,7 @@ html[data-hermes-mode="light"] .model-menu .model-effort-option:focus-visible st
 .session-rename-editor .session-rename-input:focus-visible {
   outline: none;
   border-color: var(--hermes-accent);
-  background: rgba(0,0,0,0.28);
+  background: rgba(var(--hermes-fg-rgb),0.08);
 }
 .session-rename-actions {
   display: inline-flex;
@@ -6643,7 +6643,7 @@ html[data-hermes-mode="light"] .model-menu .model-effort-option:focus-visible st
   overflow-y: auto;
   border-top: 1px solid rgba(var(--hermes-fg-rgb),0.18);
   padding: 7px 10px 8px;
-  background: rgba(0,0,0,0.10);
+  background: transparent;
 }
 .model-options-heading {
   color: rgba(var(--hermes-fg-rgb),0.56);
