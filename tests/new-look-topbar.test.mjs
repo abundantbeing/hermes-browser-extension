@@ -167,6 +167,11 @@ function agentMenuHarness() {
     appendBotModeAvatar: () => {},
     remoteAvatarImageOf: () => '',
     hydrateBotModeRemoteAvatar: () => {},
+    hydrateElsewhereFace: async () => {},
+    petGateway: () => 'http://127.0.0.1:8642',
+    normalizeGatewayUrl: (value) => value,
+    agentMenuActiveConnectionId: () => 'default',
+    agentMenuConnections: () => [],
     openBotProfileSheet: (options) => { calls.sheets.push(options); return true; },
     openSettingsDialog: (options) => { calls.settings.push(options); },
     agentPickRecord: ({ connectionId, profileName, mode }) => ({ connectionId, profileName, mode, at: 1 }),
@@ -179,7 +184,7 @@ function agentMenuHarness() {
     String,
     JSON,
   });
-  const names = ['agentMenuFace', 'showAgentMenuChoice', 'agentMenuRowFor', 'hideAgentMenuChoice', 'closeAgentMenu', 'newAgentFromAgentMenu', 'manageConnectionsFromAgentMenu', 'editProfileFromAgentMenu', 'buildAgentMenuRow'];
+  const names = ['agentMenuGateway', 'agentMenuFace', 'showAgentMenuChoice', 'agentMenuRowFor', 'hideAgentMenuChoice', 'closeAgentMenu', 'newAgentFromAgentMenu', 'manageConnectionsFromAgentMenu', 'editProfileFromAgentMenu', 'buildAgentMenuRow'];
   const icon = js.match(/const AGENT_MENU_MORE_ICON = .*;/)[0];
   vm.runInContext(`let agentMenuSelection = null;\nlet agentMenuSearchTimer = 0;\n${icon}\n${names.map(functionSource).join('\n')}\nthis.api = { ${names.join(', ')} };`, context);
   return { document, els, api: context.api, calls, storage };

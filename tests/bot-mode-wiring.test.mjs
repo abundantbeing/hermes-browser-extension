@@ -22,11 +22,9 @@ test('Bot Mode is always on, with no setting to turn it off, and has no visible 
   }
 });
 
-test('Profiles, cron jobs and PetDex load without a Bot Mode switch', () => {
+test('Profiles and cron jobs load without a Bot Mode switch', () => {
   assert.match(sidepanelSource, /async function loadProfiles\(\{ quiet = false, allowDashboardTrust = !quiet \} = \{\}\) \{\s*\/\/ Profiles load regardless of Bot Mode/);
   assert.match(sidepanelSource, /async function loadCronJobs\(\{ quiet = false \} = \{\}\) \{\s*if \(botModeCronJobsLoading\) return/);
-  assert.match(sidepanelSource, /async function ensurePetGallery\(\) \{\s*if \(petGalleryLoading\) return/);
-
 });
 
 test('Remote API-only connections do not probe or retry for a Dashboard roster', () => {
@@ -51,9 +49,10 @@ test('Remote API-only connections do not probe or retry for a Dashboard roster',
   assert.ok(sidepanelSource.includes('els.profileStatus.textContent = botModeRosterNote;'));
 });
 
-test('profile avatars hydrate from overrides and pet cache before Bot Mode is opened', () => {
+test('profile avatars and pets load by themselves when the panel opens', () => {
   assert.match(sidepanelSource, /void loadBotProfileOverrides\(\)/);
-  assert.match(sidepanelSource, /async function refreshPetAvatarCache\(\) \{\s*try \{/);
+  assert.match(sidepanelSource, /void pets\.load\(\)/);
+  assert.match(sidepanelSource, /await loadSettings\(\{ restoreMessages: false \}\);\s*void loadPets\(\);/);
   assert.match(sidepanelSource, /const override = botProfileOverrideFor\(profileName\)/);
   assert.match(sidepanelSource, /scheduleRosterRetry/);
 });
@@ -65,7 +64,7 @@ test('side panel has no Bot Mode switch, button or roster screen', () => {
   }
   assert.doesNotMatch(sidepanelCss, /\.bot-mode-panel/);
   assert.doesNotMatch(sidepanelCss, /\.bot-mode-row\b/);
-  assert.match(sidepanelSource, /normalizeBotProfileList/);
+  assert.match(sidepanelSource, /splitBotRosterRows\(payload/);
   assert.match(sidepanelSource, /WS_METHODS\.profilesList/);
   assert.doesNotMatch(sidepanelSource, /apiFetch\(['"]\/v1\/profiles/);
   assert.doesNotMatch(sidepanelSource, /apiFetch\(['"]\/v1\/profiles\/active/);
@@ -233,14 +232,12 @@ test('the petdex picker moved out of Settings into the profile sheet', () => {
   assert.ok(settingsSection.includes('botModeSettingsTitle'), 'bot mode settings section is present');
   assert.doesNotMatch(settingsSection, /botModePetGrid/);
   assert.doesNotMatch(settingsSection, /botModePetSearch/);
-  assert.doesNotMatch(settingsSection, /botModePetApply/);
   const sheetSection = sidepanelHtml.match(/<section id="botModeSheet"[\s\S]*?<\/section>/)?.[0] || '';
   assert.ok(sheetSection.includes('botModeSheetTitle'), 'profile sheet is present');
-  for (const id of ['botModePetGrid', 'botModePetSearch', 'botModePetApply', 'botModePetClear', 'botModePetHint']) {
+  for (const id of ['botModePetGrid', 'botModePetSearch', 'botModePetHint', 'botModePetRetry']) {
     assert.ok(sheetSection.includes(`id="${id}"`), `${id} lives in the profile sheet`);
   }
-  // lib/pet-avatar.mjs stays the backing store for the petdex gallery.
-  assert.match(sidepanelSource, /from '\.\/lib\/pet-avatar\.mjs'/);
+  assert.match(sidepanelSource, /from '\.\/lib\/pet-picker\.mjs'/);
 });
 
 test('the roster carries no active-now chip strip', () => {
@@ -432,17 +429,6 @@ test('opening a bot resumes the confirmed canonical Bot Chat and never forks on 
   assert.doesNotMatch(openBody, /creating local fallback/);
 });
 
-test('the petdex never hangs a tile or requires a profile name before staging', () => {
-  const iconBody = sidepanelSource.match(/async function petIconFor\([\s\S]*?\r?\n\}/)?.[0] || '';
-  assert.match(iconBody, /PET_THUMB_TIMEOUT_MS/);
-  assert.match(iconBody, /setTimeout/);
-  assert.match(iconBody, /petIconJobs\.delete\(key\)/);
-  const applyBody = sidepanelSource.match(/async function applyPetSelection\([\s\S]*?\r?\n\}/)?.[0] || '';
-  assert.doesNotMatch(applyBody, /if \(!profile/);
-  assert.match(applyBody, /petSelection\.slug/);
-  assert.match(applyBody, /syncPetPickerState\(\)/);
-});
-
 test('leaving a Bot Mode group chat clears the composer cluster sizing', () => {
   const indicatorBody = sidepanelSource.match(/function renderActiveProfileIndicator\([\s\S]*?\r?\n\}/)?.[0] || '';
   assert.match(indicatorBody, /classList\.remove\('group-roster'\)/);
@@ -455,13 +441,6 @@ test('the signature display face lifts section headlines back to optical size', 
   assert.match(appearanceSource, /--hermes-display-scale/);
   assert.match(appearanceSource, /1\.3/);
   assert.match(sidepanelCss, /var\(--hermes-display-scale, 1\)/);
-});
-
-test('pet thumbs paint the first screenful eagerly and top up on open', () => {
-  assert.match(sidepanelSource, /eager: index < 12/);
-  assert.match(sidepanelSource, /function primePetThumbs/);
-  assert.match(sidepanelSource, /primePetThumbs\(\)/);
-  assert.match(sidepanelSource, /root: null, rootMargin/);
 });
 
 test('the profile switch menu pins its mode header above the scrolling list', () => {

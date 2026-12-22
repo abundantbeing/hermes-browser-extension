@@ -124,7 +124,7 @@
       : 'display:none;';
     root.innerHTML = `<style>
       :host { all: initial; }
-      .badge { position: fixed; top: 14px; right: 14px; z-index: 2147483646; display: flex; align-items: center; gap: 8px; box-sizing: border-box; max-width: min(250px, calc(100vw - 28px)); padding: 8px 10px; border: 1px solid #0505e8; border-radius: 0; background: #f4f2eb; color: #111; box-shadow: 0 8px 24px rgba(0,0,0,.18); font: 700 10px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; pointer-events: none; }
+      .badge { position: fixed; top: 14px; right: 14px; z-index: 2147483646; display: flex; align-items: center; gap: 8px; box-sizing: border-box; max-width: min(250px, calc(100vw - 28px)); padding: 8px 10px; border: 1px solid #0505e8; border-radius: 0; background: #f4f2eb; color: #111; font: 700 10px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; pointer-events: none; }
       .target { position: fixed; z-index: 2147483645; box-sizing: border-box; border: 2px solid #0505e8; background: rgba(5,5,232,.08); box-shadow: 0 0 0 2px rgba(255,255,255,.75); pointer-events: none; ${targetStyle} }
       i { display: block; width: 7px; height: 7px; border-radius: 999px; background: #36ff7a; box-shadow: 0 0 0 1px #111; }
       span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

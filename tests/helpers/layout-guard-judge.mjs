@@ -24,7 +24,7 @@ export function collectLayoutSnapshot() {
   const CONTROL = 'button, a[href], input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="tab"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], [role="switch"]';
   const LAYER = 'dialog, [role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"], [popover]';
   const NO_TEXT_SCAN = 'pre, code, kbd, samp, textarea, script, style, noscript, svg, [contenteditable="true"], template';
-  const SCROLL_OK = 'pre, code, table, .md-table-wrap, [role="tablist"], .code-block, .markdown-table';
+  const SCROLL_OK = 'pre, code, table, .md-table-wrap, [role="tablist"], .code-block, .markdown-table, .attachment-float-track';
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const describe = (el) => {

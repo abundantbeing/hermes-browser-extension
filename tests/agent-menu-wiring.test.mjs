@@ -70,7 +70,6 @@ test('the tools that sat under the composer now live in the + menu with a label 
   for (const [id, key] of [
     ['botModeThreadsButton', 'attach_tools.threads'],
     ['botModeNewThreadButton', 'attach_tools.new_thread'],
-    ['pageCommentTrayButton', null],
     ['commandMenuButton', 'attach_tools.commands'],
     ['browserControlMenuButton', 'attach_tools.hermes_control'],
   ]) {
@@ -80,6 +79,7 @@ test('the tools that sat under the composer now live in the + menu with a label 
     assert.match(button, new RegExp(`class="attach-tool-label" ${marker}`), `${id} has a visible label`);
   }
   assert.match(js, /if \(!event\.target\.closest\('\.attach-tools button'\)\) return;\s*els\.attachMenu\.hidden = true;/);
+  assert.doesNotMatch(attachMenu, /id="pageCommentTrayButton"/, 'page comments open from their own pill above the chat box');
 });
 
 test('nothing sits under the composer: the old row with Ask Hermes and the agent switch is hidden', () => {
@@ -88,10 +88,15 @@ test('nothing sits under the composer: the old row with Ask Hermes and the agent
   assert.deepEqual([...row.matchAll(/id="([^"]+)"/g)].map((match) => match[1]), ['activeProfileIndicator', 'sendButton']);
 });
 
-test('the page comment tray now hangs above the composer box', () => {
-  const wrap = html.slice(html.indexOf('<div class="composer-input-wrap"'), html.indexOf('<div id="attachmentList"'));
-  assert.match(wrap, /<section id="pageCommentTray" class="page-comment-tray" hidden>/);
-  assert.match(layout, /\.composer-input-wrap \.page-comment-tray \{ right: 0; bottom: calc\(100% \+ 6px\); \}/);
+test('the page comment tray slides out of the chat box as a drawer, opened from a pill above it', () => {
+  const form = html.slice(html.indexOf('<form id="composer"'), html.indexOf('</form>', html.indexOf('<form id="composer"')));
+  assert.doesNotMatch(form, /id="pageCommentTray"/);
+  const after = html.slice(html.indexOf('</form>', html.indexOf('<form id="composer"')));
+  assert.match(after, /^<\/form>\s*<section id="pageCommentTray" class="page-comment-tray" hidden>/);
+  const row = html.slice(html.indexOf('<div id="composerFloatRow"'), html.indexOf('<form id="composer"'));
+  assert.match(row, /<button id="pageCommentTrayButton" class="page-comment-pill"/);
+  assert.match(js, /createComposerDrawer\(\{ drawer: els\.pageCommentTray, host: els\.composer \}\)/);
+  assert.doesNotMatch(layout, /\.composer-input-wrap \.page-comment-tray/);
 });
 
 test('the wing flaps once per click, and holds still for reduced motion', () => {

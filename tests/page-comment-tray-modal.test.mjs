@@ -42,6 +42,7 @@ async function harness() {
     PAGE_COMMENT_ICON_PATHS,
     PAGE_COMMENT_MODES: { COMMENT: 'comment' },
     createPopoverLayer,
+    fitTwoRows: () => 0,
     els: { input: document.getElementById('promptInput'), ...Object.fromEntries(ids.map((id) => [id, document.getElementById(id)])) },
     setStatus: () => {},
     startPageCommentOverlay: async () => {},
@@ -51,7 +52,7 @@ async function harness() {
   });
   const names = [
     'pageCommentIcon', 'pageCommentIconButton', 'pageCommentReadyPins', 'pageCommentTrayPopover', 'openPageCommentTray',
-    'closePageCommentTray', 'renderPageCommentTray', 'pageCommentTrayFocusSpot', 'pageCommentTrayFocusTarget', 'renderPageCommentTrayInNewLanguage', 'renderPageCommentTrayRow', 'commitPageCommentStack',
+    'closePageCommentTray', 'pageCommentPillLabel', 'fitPageCommentList', 'renderPageCommentTray', 'pageCommentTrayFocusSpot', 'pageCommentTrayFocusTarget', 'renderPageCommentTrayInNewLanguage', 'renderPageCommentTrayRow', 'commitPageCommentStack',
   ];
   const lib = Object.keys(annotation).map((name) => `const ${name} = annotation.${name};`).join('\n');
   vm.runInContext([
@@ -59,6 +60,7 @@ async function harness() {
     `let pageAnnotationStack = ${JSON.stringify({ sessionId: 'session-a', pins: PINS })};`,
     "let pageCommentEditingId = '';",
     'let pageCommentTrayLayer = null;',
+    'let pageCommentDrawer = null;',
     ...names.map(functionSource),
     `this.api = { ${names.join(', ')}, layer: () => pageCommentTrayLayer, editing: (id) => { pageCommentEditingId = id; } };`,
   ].join('\n'), context);
@@ -94,13 +96,33 @@ test('the tray opened from its button is a non-modal popover: the panel stays re
   assert.equal(api.layer().isOpen, false);
 });
 
-test('Escape with focus inside the tray closes it and sends focus back to the + button', async () => {
+test('Escape with focus inside the tray closes it and sends focus back to the comments pill', async () => {
   const { window, document, els, api } = await harness();
   api.openPageCommentTray({ focus: true });
   els.pageCommentTraySend.focus();
   keydown(window, els.pageCommentTraySend, { key: 'Escape' });
   assert.equal(els.pageCommentTray.hidden, true);
-  assert.equal(document.activeElement, els.attachMenuButton);
+  assert.equal(document.activeElement, els.pageCommentTrayButton);
+});
+
+test('opening the comments drawer shuts the + drawer, so only one drawer is open', async () => {
+  const { els, api } = await harness();
+  els.attachMenu.hidden = false;
+  els.attachMenuButton.setAttribute('aria-expanded', 'true');
+  api.openPageCommentTray({ focus: true });
+  assert.equal(els.attachMenu.hidden, true);
+  assert.equal(els.attachMenuButton.getAttribute('aria-expanded'), 'false');
+  assert.equal(els.pageCommentTray.hidden, false);
+});
+
+test('the pill above the chat box counts the comments in words', async () => {
+  const { els, api, i18n } = await harness();
+  const label = () => els.pageCommentTrayButton.querySelector('.attach-tool-label').textContent;
+  assert.equal(label(), '2 comments');
+  assert.equal(els.pageCommentTrayButton.hidden, false);
+  assert.equal(api.pageCommentPillLabel(1), '1 comment');
+  await i18n.setLocale('ru');
+  assert.equal(api.pageCommentPillLabel(5), '5 комментариев');
 });
 
 test('a press outside the tray closes it; a press on its own button is left to the button', async () => {
@@ -145,13 +167,13 @@ test('switching language keeps the tray button and Send label on their live coun
   api.openPageCommentTray({ focus: true });
   const trayLabel = () => els.pageCommentTrayButton.querySelector('.attach-tool-label').textContent;
   const sendLabel = () => els.pageCommentTraySend.querySelector('.page-comment-send-label').textContent;
-  assert.equal(trayLabel(), 'Comments · 2');
+  assert.equal(trayLabel(), '2 comments');
   assert.equal(sendLabel(), 'Send all (2)');
   await i18n.setLocale('de');
-  assert.equal(trayLabel(), i18n.t('page_comments.tray_button', { count: 2 }));
+  assert.equal(trayLabel(), i18n.t('page_comments.pill', { count: 2 }));
   assert.equal(sendLabel(), i18n.t('page_comments.send_all', { count: 2 }));
   assert.equal(document.getElementById('pageCommentTrayTitle').textContent, i18n.t('ui.page.comments'));
-  assert.notEqual(trayLabel(), 'Comments · 2');
+  assert.notEqual(trayLabel(), '2 comments');
   assert.equal(els.pageCommentTrayButton.querySelector('[data-i18n]'), null, 'no catalog marker overwrites the live count');
   assert.equal(els.pageCommentTraySend.querySelector('[data-i18n]'), null);
 });

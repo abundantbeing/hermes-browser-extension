@@ -190,7 +190,6 @@ html[data-hermes-mode="light"] .message.user {
   background: var(--_user-tint) !important;
   color: var(--hermes-ink);
   border: 1px solid color-mix(in srgb, var(--hermes-user-bg) 60%, transparent);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 2px 8px rgba(var(--hermes-ink-rgb), 0.10);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -222,9 +221,9 @@ html[data-hermes-mode="light"] .message.user .context-receipt dd {
 html[data-hermes-mode="light"] .message.system {
   background: linear-gradient(var(--hermes-system-bg), var(--hermes-system-bg)), #ffffff;
   color: var(--hermes-system-fg);
-  border: 1px solid rgba(var(--hermes-ink-rgb), 0.28);
-  box-shadow: 0 1px 6px rgba(var(--hermes-ink-rgb), 0.08);
+  border: 1px solid rgba(var(--hermes-ink-rgb), 0.44);
 }
+html[data-hermes-mode="light"]:not([data-panel-style="new"]) .message.assistant { border-color: rgba(var(--hermes-fg-rgb), 0.44); }
 html[data-hermes-mode="light"] .message.system .message-role,
 html[data-hermes-mode="light"] .message.system .message-content {
   color: var(--hermes-system-fg);
@@ -684,6 +683,7 @@ html[data-hermes-theme="anti-nous"][data-hermes-mode="dark"] .brand-mini-mark {
   background-color: #ffffff;
 }
 html[data-hermes-theme="anti-nous"] .composer {
+  --composer-edge-top: var(--hermes-trim);
   border-top-color: var(--hermes-trim);
 }
 html[data-hermes-theme="anti-nous"][data-hermes-mode="dark"] .message.user {

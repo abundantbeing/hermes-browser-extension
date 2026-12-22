@@ -25,13 +25,13 @@ test('generic staging precedes WS submission and failure preserves the draft wit
     assert.match(source, /stageUserFiles\(/);
     assert.match(source, /rememberUserFileAttachments\(/);
     assert.match(source, /error\?\.attachmentFailure/);
-    assert.match(source, /attachments = \[\.\.\.turnAttachments\]/);
+    assert.match(source, /attachments = withHeldAttachments\(turnAttachments\)/);
     assert.match(source, /attachments\.upload_unavailable/);
   }
 });
 
 test('draft and history reconciliation retain generic blob refs without removing image support', () => {
-  assert.match(draft, /blobId: String\(attachment\.blobId/);
+  assert.match(draft, /const blobId = String\(attachment\.blobId/);
   assert.match(image, /normalizeUserFileAttachments\(message\.attachments\)/);
   assert.match(image, /normalizeUserImageAttachments\(message\.attachments\)/);
 });

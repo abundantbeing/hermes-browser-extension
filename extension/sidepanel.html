@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="lib/group-dialog.css" />
     <link rel="stylesheet" href="lib/room-agents.css" />
     <link rel="stylesheet" href="lib/classic-history-sheet.css" />
+    <link rel="stylesheet" href="lib/session-options.css" />
     <link rel="stylesheet" href="lib/backdrop.css" />
     <link rel="stylesheet" href="lib/activity-icon.css" />
     <link rel="stylesheet" href="lib/reply-header.css" />
@@ -34,7 +35,14 @@
     <link rel="stylesheet" href="lib/new-look-onboarding.css" />
     <link rel="stylesheet" href="lib/new-look-topbar.css" />
     <link rel="stylesheet" href="lib/agent-profile-dialog.css" />
+    <link rel="stylesheet" href="lib/agent-profile-sections.css" />
+    <link rel="stylesheet" href="lib/composer-drawer.css" />
+    <link rel="stylesheet" href="lib/classic-composer.css" />
+    <link rel="stylesheet" href="lib/composer-controls.css" />
+    <link rel="stylesheet" href="lib/composer-float-row.css" />
+    <link rel="stylesheet" href="lib/new-look-scrollbar.css" />
     <link rel="stylesheet" href="lib/page-snap.css" />
+    <link rel="stylesheet" href="lib/pets.css" />
   </head>
   <body>
     <span id="testConnectionAnnouncement" class="sr-only" role="status" aria-live="polite"></span>
@@ -111,6 +119,7 @@
             <button id="agentProfileTabSettings" class="agent-profile-tab" type="button" role="tab" aria-selected="false" aria-controls="agentProfilePaneSettings" data-sheet-tab="settings" data-i18n="ui.settings">Settings</button>
           </nav>
           <div class="agent-profile-body">
+            <p id="agentProfileSourceNote" class="agent-profile-source-note" role="status" data-i18n-runtime hidden></p>
             <div id="agentProfilePaneProfile" class="agent-profile-pane" role="tabpanel" aria-labelledby="agentProfileTabProfile" data-sheet-pane="avatar">
               <div class="agent-profile-avatar-stage">
                 <span id="botModeSheetAvatarPreview" class="bot-mode-avatar bot-mode-avatar-sheet"></span>
@@ -152,10 +161,11 @@
                 </summary>
                 <div class="bot-mode-pet-body">
                   <input id="botModePetSearch" type="search" placeholder="Search pets" autocomplete="off" data-i18n-placeholder="bot_mode.pet_search" data-i18n-aria-label="bot_mode.pet_search" aria-label="Search pets" />
-                  <p class="hint" id="botModePetHint" data-i18n-runtime></p>
-                  <div id="botModePetGrid" class="bot-mode-pet-grid" role="listbox" data-i18n-aria-label="bot_mode.pet_grid_label" aria-label="Petdex pets"></div>
-                  <button id="botModePetApply" class="secondary" type="button" data-i18n="ui.apply" hidden>Apply</button>
-                  <button id="botModePetClear" class="agent-profile-secondary" type="button" data-i18n="bot_mode.pet_clear" hidden>Clear pet</button>
+                  <div class="pet-status">
+                    <p class="hint" id="botModePetHint" role="status" data-i18n-runtime></p>
+                    <button id="botModePetRetry" class="agent-profile-secondary" type="button" data-i18n="addconn.try_again" hidden>Try again</button>
+                  </div>
+                  <div id="botModePetGrid" class="pet-grid" role="listbox" data-i18n-aria-label="bot_mode.pet_grid_label" aria-label="Petdex pets"></div>
                 </div>
               </details>
               <label class="agent-profile-field" id="botModeSheetNameField" hidden>
@@ -166,7 +176,7 @@
                 <span class="agent-profile-label" data-i18n="bot_mode.field_title">Display title</span>
                 <input id="botModeSheetTitleInput" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="bot_mode.field_title" data-i18n-aria-label="bot_mode.field_title" aria-label="Display title" />
               </label>
-              <label class="agent-profile-field">
+              <label class="agent-profile-field agent-profile-about">
                 <span class="agent-profile-label" data-i18n="bot_mode.field_description">Description</span>
                 <textarea id="botModeSheetDescriptionInput" rows="3" spellcheck="false" data-i18n-placeholder="bot_mode.field_description" data-i18n-aria-label="bot_mode.field_description" aria-label="Description"></textarea>
               </label>
@@ -226,6 +236,7 @@
                 </label>
                 <p class="hint" id="botModeModelHint" data-i18n="agent_profile.model_hint">Leave both on Inherited to use the main model. Pick a provider and model to pin this agent.</p>
               </div>
+              <div id="agentProfileModels" class="agent-profile-settings" hidden></div>
               <div id="botModeCreateFlags" class="agent-profile-group" hidden>
                 <label class="bot-mode-check-item">
                   <input id="botModeSheetShareKeys" type="checkbox" checked />
@@ -240,34 +251,34 @@
               </div>
             </div>
             <div id="agentProfilePaneCapabilities" class="agent-profile-pane" role="tabpanel" aria-labelledby="agentProfileTabCapabilities" data-sheet-pane="skills" hidden>
-              <div class="agent-profile-field">
-                <span class="agent-profile-label" data-i18n="bot_mode.toolsets">Toolsets</span>
+              <details class="agent-profile-section" open>
+                <summary class="agent-profile-section-head"><span class="agent-profile-section-copy"><strong data-i18n="bot_mode.toolsets">Toolsets</strong></span><svg class="agent-profile-section-arrow" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-down"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></svg></summary>
                 <div class="bot-mode-check-tools">
                   <input id="botModeSheetToolsSearch" type="search" data-i18n-placeholder="bot_mode.search_tools" placeholder="Search tools" data-i18n-aria-label="bot_mode.search_tools" aria-label="Search tools" autocomplete="off" spellcheck="false">
                   <span id="botModeSheetToolsCount" class="bot-mode-check-count"></span>
                 </div>
                 <div id="botModeSheetToolsList" class="bot-mode-check-grid"></div>
-              </div>
-              <div class="agent-profile-field" id="botModeSheetSkillsField">
-                <span class="agent-profile-label" data-i18n="bot_mode.installed_skills">Installed skills</span>
+              </details>
+              <details class="agent-profile-section" id="botModeSheetSkillsField">
+                <summary class="agent-profile-section-head"><span class="agent-profile-section-copy"><strong data-i18n="bot_mode.installed_skills">Installed skills</strong></span><svg class="agent-profile-section-arrow" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-down"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></svg></summary>
                 <div class="bot-mode-check-tools">
                   <input id="botModeSheetSkillsSearch" type="search" placeholder="Search skills" autocomplete="off" data-i18n-placeholder="bot_mode.search_skills" data-i18n-aria-label="bot_mode.search_skills" aria-label="Search skills" />
                   <span id="botModeSheetSkillsCount" class="bot-mode-check-count" aria-live="polite"></span>
                 </div>
                 <div id="botModeSheetSkillsList" class="bot-mode-check-grid"></div>
-              </div>
-              <div class="agent-profile-field">
-                <span class="agent-profile-label" data-i18n="bot_mode.mcp_servers">MCP servers</span>
+              </details>
+              <details class="agent-profile-section">
+                <summary class="agent-profile-section-head"><span class="agent-profile-section-copy"><strong data-i18n="bot_mode.mcp_servers">MCP servers</strong></span><svg class="agent-profile-section-arrow" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-down"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></svg></summary>
                 <div class="bot-mode-check-tools">
                   <input id="botModeSheetMcpSearch" type="search" data-i18n-placeholder="bot_mode.search_mcp" placeholder="Search MCP servers" data-i18n-aria-label="bot_mode.search_mcp" aria-label="Search MCP servers" autocomplete="off" spellcheck="false">
                   <span id="botModeSheetMcpCount" class="bot-mode-check-count"></span>
                 </div>
                 <div id="botModeSheetMcpList" class="bot-mode-check-grid"></div>
-              </div>
+              </details>
+              <div id="agentProfileExtras" class="agent-profile-settings" data-i18n-runtime></div>
             </div>
             <div id="agentProfilePaneSettings" class="agent-profile-pane" role="tabpanel" aria-labelledby="agentProfileTabSettings" data-sheet-pane="settings" hidden>
-              <p id="agentProfileSettingsStatus" class="hint" role="status" aria-live="polite" data-i18n-runtime></p>
-              <div id="agentProfileSettings" class="agent-profile-settings"></div>
+              <div id="agentProfileSettings" class="agent-profile-settings" data-i18n-runtime></div>
             </div>
           </div>
           <footer class="agent-profile-foot">
@@ -434,6 +445,17 @@
         <div id="firstPromptChips" class="first-prompt-chips" role="group" aria-label="Try a first prompt" data-i18n-aria-label="onboarding.first_prompt" hidden>
           <button id="firstPromptChip" class="first-prompt-chip" type="button" data-i18n="onboarding.preview.user">Summarise this page</button>
         </div>
+        <div id="composerFloatRow" class="composer-float-row" hidden>
+          <div class="composer-float-pills">
+            <div id="attachmentFloat" class="attachment-float" role="group" aria-label="Attachments" data-i18n-aria-label="ui.attachments" hidden>
+              <span id="attachmentFloatBefore" class="attachment-float-more is-before" hidden></span>
+              <div id="attachmentFloatTrack" class="attachment-float-track"></div>
+              <span id="attachmentFloatMore" class="attachment-float-more" hidden></span>
+            </div>
+            <button id="pageCommentTrayButton" class="page-comment-pill" type="button" hidden aria-haspopup="dialog" aria-expanded="false" aria-controls="pageCommentTray"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="comment-text"><path d="M4 2h16v2H4zm0 14h14v2H4zm2-6h6v2H6zm0-4h12v2H6zM2 4h2v12H2zm18 0h2v18h-2zm-2 14h2v2h-2z"/></svg><span class="attach-tool-label" data-i18n-runtime>Comments</span></button>
+          </div>
+          <div id="attachmentFloatNotes" class="attachment-float-notes" hidden></div>
+        </div>
         <form id="composer" class="composer startup-blocked" aria-busy="true">
           <button id="statusStackToggle" class="status-stack-toggle" type="button" aria-expanded="true" aria-controls="composerStatusStack" title="Show or hide status" aria-label="Show or hide status" data-i18n-title="ui.show.or.hide.status" data-i18n-aria-label="ui.show.or.hide.status"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-down"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></svg></button>
           <div class="composer-header" id="composerStatusStack">
@@ -502,7 +524,7 @@
             <div class="composer-resize" aria-hidden="true"><span></span></div>
             <div id="dropOverlay" class="drop-overlay" hidden data-i18n="ui.drop.files.to.attach">Drop files to attach</div>
             <button id="attachMenuButton" class="attach-menu-button composer-plus" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Attach context" title="Attach context" data-i18n-title="ui.attach.context" data-i18n-aria-label="ui.attach.context">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="plus"><path d="M13 11h7v2h-7v7h-2v-7H4v-2h7V4h2v7Z"/></svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="plus-bold"><path d="M10 4h4v2h-4zM10 6h4v2h-4zM10 8h4v2h-4zM4 10h16v2h-16zM4 12h16v2h-16zM10 14h4v2h-4zM10 16h4v2h-4zM10 18h4v2h-4z"/></svg>
             </button>
             <button id="modelMenuButton" class="model-menu-button composer-model-chip" type="button" aria-haspopup="dialog" aria-expanded="false">
               <span class="model-button-copy"><span id="currentModelName">Select model</span><i id="currentModelLogo" class="composer-model-logo" aria-hidden="true"></i><strong id="currentModelEffort" class="sr-only">Med</strong></span>
@@ -540,7 +562,7 @@
               <button id="attachTabsRow" class="attach-tabs-row" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="contextScopeMenu"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="tab"><path d="M2 6h2v12H2zm2 12h16v2H4zM20 6h2v12h-2zM4 4h16v2H4zm8 2h8v4h-8z"/></svg><span class="attach-row-copy"><span id="attachTabsLabel" class="attach-tool-label">Follow active tab</span><small id="attachTabsDetail" class="attach-row-detail"></small></span><span id="attachTabsCount" class="attach-row-pill" hidden></span><svg class="attach-row-chevron" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-down"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></svg></button>
               <hr />
               </div>
-              <div id="attachScopeView" class="attach-scope-view" role="group" aria-labelledby="attachScopeTitle">
+              <div id="attachScopeView" class="attach-scope-view" data-drawer-panel="tabs" role="group" aria-labelledby="attachScopeTitle">
                 <div class="attach-view-head"><button id="attachScopeBack" class="attach-view-back pixel-icon-button" type="button" aria-label="Back" data-tip="Back" data-i18n-aria-label="projects.back" data-i18n-tip="projects.back"><svg class="attach-row-chevron" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-down"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></svg></button><span id="attachScopeTitle" data-i18n="ui.tabs">Tabs</span></div>
               </div>
               <div id="attachScreenshotView" class="attach-screenshot-view" data-drawer-panel="screenshot" role="group" aria-labelledby="attachScreenshotTitle" hidden>
@@ -553,12 +575,8 @@
               <button type="button" data-attach="files"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="file"><path d="M6 4H4v16h2zm10-2H6v2h10zm4 4h-2v14h2zm-2 14H6v2h12zM16 4h2v2h-2zm-4 0h2v6h-2z"/><path d="M12 8h6v2h-6z"/></svg><span data-i18n="ui.files">Files...</span></button>
               <button type="button" data-attach="folder"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="folder"><path d="M2 4h8v2h-8zM2 6h2v2h-2zM8 6h14v2h-14zM2 8h2v2h-2zM20 8h2v2h-2zM2 10h2v2h-2zM20 10h2v2h-2zM2 12h2v2h-2zM20 12h2v2h-2zM2 14h2v2h-2zM20 14h2v2h-2zM2 16h2v2h-2zM20 16h2v2h-2zM2 18h2v2h-2zM20 18h2v2h-2zM2 20h20v2h-20z"/></svg><span data-i18n="ui.folder">Folder...</span></button>
               <button type="button" data-attach="images"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="image"><path d="M4 2h16v2H4zm0 18h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zm-4 8h2v2h-2zm-2 2h2v2h-2zm4 0h2v2h-2zm-8 0h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2z"/><path d="M20 16h2v2h-2zM8 16h2v2H8zm-2 2h2v2H6zM8 6h2v2H8zM6 8h2v2H6zm2 2h2v2H8zm2-2h2v2h-2z"/></svg><span data-i18n="ui.images">Images...</span></button>
-              <button type="button" data-attach="paste-image"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="clipboard"><path d="M4 6h2v14H4zm2 14h12v2H6zM18 6h2v14h-2zM6 4h2v2H6zm10 0h2v2h-2zm-6-2h4v2h-4zm0 4h4v2h-4zM8 2h2v6H8zm6 0h2v6h-2z"/></svg><span data-i18n="ui.paste.image">Paste image</span></button>
-              <button type="button" data-attach="url"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="link"><path d="M4 6h7v2H4zm0 10h7v2H4zM2 8h2v8H2zm18-2h-7v2h7zm0 10h-7v2h7zm2-8h-2v8h2zM7 11h10v2H7z"/></svg><span data-i18n="ui.url">URL...</span></button>
-              <button id="attachScreenshotRow" class="attach-screenshot-row" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="attachScreenshotView"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="camera"><path d="M4 5h4v2H4zm4-2h8v2H8zm8 2h4v2h-4zM2 7h2v12H2zm2 12h16v2H4zM20 7h2v12h-2zM10 8h4v2h-4zm0 6h4v2h-4zm-2-4h2v4H8zm6 0h2v4h-2z"/></svg><span class="attach-row-copy"><span data-i18n="screenshot.menu">Screenshot</span></span><svg class="attach-row-chevron" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-down"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></svg></button>
-              <button type="button" class="attach-comment-row" data-attach="comment-page" id="commentPageAttachButton"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="comment-text"><path d="M4 2h16v2H4zm0 14h14v2H4zm2-6h6v2H6zm0-4h12v2H6zM2 4h2v12H2zm18 0h2v18h-2zm-2 14h2v2h-2z"/></svg><span class="attach-row-copy"><span data-i18n="ui.comment.on.page">Comment on page</span><small class="attach-row-detail" data-i18n="attach_tools.comment_hint">Pin notes or pick elements</small></span></button>
-              <hr />
-              <button type="button" data-snippet="Summarize the attached context and call out the important takeaways." ><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="notes"><path d="M6 8h2v12H6zM2 4h2v12H2zm18 4h2v8h-2zM8 6h12v2H8zM4 2h12v2H4zm14 14h2v2h-2zm-2 2h2v2h-2zm-8 2h8v2H8zm6-6h6v2h-6z"/><path d="M14 14h2v6h-2zm2-10h2v2h-2zM4 16h2v2H4z"/></svg><span data-i18n="ui.prompt.snippets">Prompt snippets...</span></button>
+              <button id="attachScreenshotRow" class="attach-screenshot-row" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="attachScreenshotView"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="camera"><path d="M4 5h4v2H4zm4-2h8v2H8zm8 2h4v2h-4zM2 7h2v12H2zm2 12h16v2H4zM20 7h2v12h-2zM10 8h4v2h-4zm0 6h4v2h-4zm-2-4h2v4H8zm6 0h2v4h-2z"/></svg><span class="attach-row-copy"><span class="attach-tool-label" data-i18n="screenshot.menu">Screenshot</span></span><svg class="attach-row-chevron" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-down"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></svg></button>
+              <button type="button" data-attach="comment-page" id="commentPageAttachButton" class="attach-comment-row"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="comment-text"><path d="M4 2h16v2H4zm0 14h14v2H4zm2-6h6v2H6zm0-4h12v2H6zM2 4h2v12H2zm18 0h2v18h-2zm-2 14h2v2h-2z"/></svg><span class="attach-row-copy"><span class="attach-tool-label" data-i18n="ui.comment.on.page">Comment on page</span><small class="attach-row-detail" data-i18n="attach_menu.comment_hint">Pin notes or pick elements</small></span></button>
               <hr class="attach-tools-rule" />
               <div class="attach-tools" role="group" aria-labelledby="attachToolsHeading">
               <p id="attachToolsHeading" class="attach-menu-heading" data-i18n="attach_tools.heading">Tools</p>
@@ -568,9 +586,6 @@
               <button id="botModeNewThreadButton" class="secondary bot-mode-new-thread-button" type="button" hidden data-i18n-runtime title="Start a new thread in this group" aria-label="Start a new thread in this group">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="message-reply"><path d="M4 18h2v2H4v2H2V4h2v14Zm6 0H6v-2h4v2Zm6-6h4v2h-4v4h-2v-2h-2v-2h-2v-2h2v-2h2V8h2v4Zm6 4h-2v-2h2v2Zm0-6h-2V4h2v6Zm-2-6H4V2h16v2Z"/></svg>
               <span class="attach-tool-label" data-i18n="attach_tools.new_thread">New thread</span></button>
-              <button id="pageCommentTrayButton" class="secondary page-comment-tray-button" type="button" hidden aria-haspopup="dialog" aria-expanded="false" aria-controls="pageCommentTray">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="comment-text"><path d="M4 2h16v2H4zm0 14h14v2H4zm2-6h6v2H6zm0-4h12v2H6zM2 4h2v12H2zm18 0h2v18h-2zm-2 14h2v2h-2z"/></svg>
-              <span class="attach-tool-label" data-i18n-runtime>Comments</span></button>
               <span class="composer-commands">
                 <button id="commandMenuButton" class="composer-commands-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="quickMoreMenu" aria-label="Open quick commands" title="Open quick commands" data-i18n-title="ui.open.quick.commands" data-i18n-aria-label="ui.open.quick.commands"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="terminal"><path d="M4 2h16v2H4zm0 18h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zM6 16h2v2H6zm2-2h2v2H8zm-2-2h2v2H6z"/></svg><span class="attach-tool-label" data-i18n="attach_tools.commands">Commands</span></button>
               </span>
@@ -587,13 +602,6 @@
               </button>
             </section>
             <span id="chatOnlyStateNote" class="sr-only" hidden data-i18n="attach_tools.chat_only_on">Chat only is on</span>
-            <section id="pageCommentTray" class="page-comment-tray" hidden>
-              <div id="pageCommentTrayList"></div>
-              <div class="page-comment-tray-foot">
-                <button id="pageCommentTrayClear" class="page-comment-icon-button is-danger" type="button" aria-label="Clear comments" title="Clear comments" data-i18n-title="ui.clear.comments" data-i18n-aria-label="ui.clear.comments"></button>
-                <button id="pageCommentTraySend" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="send"><path d="M4 19h4v2H2v-8h2v6Zm8 0H8v-2h4v2Zm4-2h-4v-2h4v2Zm4-2h-4v-2h4v2Zm-10-2H4v-2h6v2Zm12 0h-2v-2h2v2ZM8 5H4v6H2V3h6v2Zm12 6h-4V9h4v2Zm-4-2h-4V7h4v2Zm-4-2H8V5h4v2Z"/></svg><span class="page-comment-send-label" data-i18n-runtime>Send comments</span></button>
-              </div>
-            </section>
           </div>
           <div id="attachmentList" class="attachment-list" hidden></div>
           <section id="pageAnnotationPanel" class="page-annotation-panel" hidden>
@@ -638,6 +646,13 @@
             <button id="sendButton" type="submit" data-i18n="ui.ask.hermes">Ask Hermes</button>
           </div>
         </form>
+        <section id="pageCommentTray" class="page-comment-tray" hidden>
+          <div id="pageCommentTrayList"></div>
+          <div class="page-comment-tray-foot">
+            <button id="pageCommentTrayClear" class="page-comment-icon-button is-danger" type="button" aria-label="Clear comments" title="Clear comments" data-i18n-title="ui.clear.comments" data-i18n-aria-label="ui.clear.comments"></button>
+            <button id="pageCommentTraySend" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="send"><path d="M4 19h4v2H2v-8h2v6Zm8 0H8v-2h4v2Zm4-2h-4v-2h4v2Zm4-2h-4v-2h4v2Zm-10-2H4v-2h6v2Zm12 0h-2v-2h2v2ZM8 5H4v6H2V3h6v2Zm12 6h-4V9h4v2Zm-4-2h-4V7h4v2Zm-4-2H8V5h4v2Z"/></svg><span class="page-comment-send-label" data-i18n-runtime>Send comments</span></button>
+          </div>
+        </section>
 
 
 
@@ -860,11 +875,15 @@
           <div id="activityPackSetting" class="appearance-control-stack activity-pack-setting">
             <div>
               <strong data-i18n="activity.setting_title">Loading and activity</strong>
-              <span data-i18n="activity.setting_detail">What shows while Hermes loads a chat, thinks and runs each tool: pixel activity packs or kaomoji faces.</span>
+              <span data-i18n="activity.setting_detail">Loading screens always play your activity pack. Pick what the thinking bubble and tool rows show.</span>
             </div>
-            <div id="activityStyleGrid" class="activity-pack-grid activity-style-grid" role="radiogroup" aria-label="Loading and activity" data-i18n-aria-label="activity.setting_title"></div>
+            <div class="activity-pack-choices activity-style-choices">
+              <strong class="activity-pack-choices-title" data-i18n="activity.thinking_title">Thinking bubble</strong>
+              <div id="activityStyleGrid" class="activity-pack-grid activity-style-grid" role="radiogroup" aria-label="Thinking bubble" data-i18n-aria-label="activity.thinking_title"></div>
+            </div>
             <div id="activityPackChoices" class="activity-pack-choices">
               <strong class="activity-pack-choices-title" data-i18n="activity.pack_title">Activity pack</strong>
+              <span class="activity-pack-choices-detail" data-i18n="activity.pack_detail">Plays on every loading screen, and while Hermes thinks when Activity packs is picked.</span>
               <div id="activityPackGrid" class="activity-pack-grid" role="radiogroup" aria-label="Activity pack" data-i18n-aria-label="activity.pack_title"></div>
             </div>
           </div>
@@ -1058,6 +1077,12 @@
             <strong data-i18n="responses.layout.label">Chat layout</strong>
             <span data-i18n="responses.layout.description">Where messages sit in the chat.</span>
             <div id="messageLayoutChoices" class="presentation-choices" role="radiogroup" aria-label="Chat layout" data-i18n-aria-label="responses.layout.label"></div>
+          </div>
+
+          <div class="presentation-setting context-receipt-setting">
+            <strong data-i18n="responses.receipt.label">What Hermes saw</strong>
+            <span data-i18n="responses.receipt.description">A list under each message you send, naming the page, tabs and text Hermes read with it.</span>
+            <div id="contextReceiptChoices" class="presentation-choices" role="radiogroup" aria-label="What Hermes saw" data-i18n-aria-label="responses.receipt.label"></div>
           </div>
 
           <button id="rerunOnboardingButton" class="settings-setup-row" type="button">
@@ -1262,8 +1287,8 @@
         <section class="settings-section bot-mode-settings" aria-labelledby="botModeSettingsTitle">
           <div class="settings-section-head"><div><h3 id="botModeSettingsTitle" data-i18n="bot_mode.settings_title">Agents &amp; Bot Mode</h3><p data-i18n="bot_mode.settings_copy_sidepanel">Each agent on this Hermes has its own Bot Chat beside its regular sessions. Choose how the agent roster looks here.</p></div></div>
           <label class="bot-mode-density-row" for="botModeDisplayDensity"><span data-i18n="bot_mode.density">Roster density</span><select id="botModeDisplayDensity" aria-label="Roster density" data-i18n-aria-label="bot_mode.density"><option value="comfortable" data-i18n="bot_mode.density_comfortable">Comfortable</option><option value="compact" data-i18n="bot_mode.density_compact">Compact</option></select><span id="botModeDensityCards" class="density-cards"></span></label>
-          <label class="bot-mode-density-row" for="botModeAnimateAvatars"><span data-i18n="bot_mode.animate_avatars">Animate avatars</span><select id="botModeAnimateAvatars"><option value="off">Off</option><option value="on">On</option></select></label>
-          <p class="hint" data-i18n="bot_mode.pet_picker_moved">Profile pictures (petdex pets, custom images) are edited per agent in Bot Mode via Edit Profile.</p>
+          <label class="bot-mode-density-row" for="petMotion"><span data-i18n="bot_mode.pet_motion">Pet avatars</span><select id="petMotion" aria-label="Pet avatars" data-i18n-aria-label="bot_mode.pet_motion"><option value="moving" data-i18n="bot_mode.pet_motion_moving">Moving</option><option value="still" data-i18n="bot_mode.pet_motion_still">Still</option></select><span id="petMotionCards" class="density-cards"></span></label>
+          <p class="hint" data-i18n="bot_mode.pet_picker_moved">Pick a pet or a picture for an agent with Edit profile in the agent menu.</p>
           <details class="bot-mode-cron-card" id="botModeCronCard">
             <summary class="bot-mode-cron-head">
               <div class="bot-mode-cron-title">
@@ -1883,7 +1908,7 @@
         <span class="nous-strip nous-strip-pane" role="img" aria-label="Nous Research" data-i18n-invariant></span>
         </section>
 
-        <button id="settingsBackToTop" class="settings-back-to-top" type="button" hidden aria-label="Back to top" data-i18n-aria-label="settings.back_to_top"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="arrow-up"><path d="M11 20h2V4h-2zm2-12h2V6h-2zm2 2h2V8h-2zm2 2h2v-2h-2zm-6-4H9V6h2z"/><path d="M15 10H7V8h8zm2 2H5v-2h12z"/></svg><span data-i18n="settings.back_to_top">Back to top</span></button>
+        <button id="settingsBackToTop" class="settings-back-to-top" type="button" hidden aria-label="Back to top" data-i18n-aria-label="settings.back_to_top" data-tip="Back to top" data-i18n-tip="settings.back_to_top"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="arrow-up"><path d="M11 20h2V4h-2zm2-12h2V6h-2zm2 2h2V8h-2zm2 2h2v-2h-2zm-6-4H9V6h2z"/><path d="M15 10H7V8h8zm2 2H5v-2h12z"/></svg><span class="sr-only" data-i18n="settings.back_to_top">Back to top</span></button>
       </form>
     </section>
 

@@ -9,11 +9,10 @@
   color: inherit;
   line-height: 0;
   cursor: pointer;
-  transition: transform 120ms ease-out, filter 120ms ease-out;
+  transition: transform 120ms ease-out;
 }
-.message-role .room-avatar-button:hover { transform: scale(1.08); filter: drop-shadow(0 0 6px rgba(var(--hermes-accent-rgb, var(--hermes-fg-rgb)), 0.45)); }
+.message-role .room-avatar-button:is(:hover, [aria-expanded="true"]) { transform: scale(1.08); }
 .message-role .room-avatar-button:focus-visible { outline: 1px dashed var(--hermes-accent); outline-offset: 2px; }
-.message-role .room-avatar-button[aria-expanded="true"] { filter: drop-shadow(0 0 6px rgba(var(--hermes-accent-rgb, var(--hermes-fg-rgb)), 0.55)); }
 
 .room-agent-menu {
   position: fixed;
@@ -26,7 +25,6 @@
   border-radius: 0;
   background: var(--hermes-menu-bg, var(--hermes-paper));
   color: var(--hermes-ink);
-  box-shadow: 0 12px 30px rgba(var(--hermes-shadow-rgb, 0, 0, 0), 0.3);
 }
 .room-agent-head {
   display: flex;
@@ -67,7 +65,7 @@
 .room-agent-note { margin: -2px 0 4px; padding: 0 8px 0 31px; font: 400 calc(10.5px * var(--hermes-text-zoom, 1))/1.35 var(--hermes-font-ui); color: color-mix(in srgb, var(--hermes-ink) 66%, transparent); }
 
 html[data-panel-style="new"] .room-agent-menu {
-  border-color: rgba(var(--hermes-fg-rgb), 0.2);
+  border-color: rgba(var(--hermes-fg-rgb), 0.44);
   border-radius: var(--look-radius, 14px);
 }
 html[data-panel-style="new"] .room-agent-item { border-radius: var(--look-radius-sm, 8px); }

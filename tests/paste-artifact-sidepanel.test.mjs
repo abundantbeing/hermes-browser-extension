@@ -16,10 +16,10 @@ test('composer paste listener routes non-image pastes through handlePasteText', 
   assert.match(listener, /handlePasteText\(event\)/);
 });
 
-test('handlePasteText guards group rooms, the attachment cap, and prevents the default paste', () => {
+test('handlePasteText guards group rooms and prevents the default paste', () => {
   const fn = sidepanel.match(/function handlePasteText\(event\)[\s\S]*?\n\}/)?.[0] || '';
   assert.match(fn, /activeGroupProjection/);
-  assert.match(fn, /PASTE_ARTIFACT_MAX_ATTACHMENTS/);
+  assert.doesNotMatch(fn, /attachments\.length/);
   assert.match(fn, /classifyPastedText\(text\)\.large/);
   assert.match(fn, /event\.preventDefault\(\)/);
   assert.match(fn, /addPasteArtifact\(text\)/);
@@ -72,7 +72,9 @@ test('the paste status says only an excerpt is sent and the full text stays loca
 });
 
 test('the composer shows a visible notice for every paste that is sent as a shortened excerpt', () => {
-  const fn = sidepanel.match(/function renderAttachments\(\) \{[\s\S]*?\n\}\n/)?.[0] || '';
+  const render = sidepanel.match(/function renderAttachments\(\) \{[\s\S]*?\n\}\n/)?.[0] || '';
+  assert.match(render, /attachmentNotes\(plan\)/);
+  const fn = sidepanel.match(/function attachmentNotes\(plan\) \{[\s\S]*?\n\}\n/)?.[0] || '';
   assert.match(fn, /pasteArtifactShortening\(attachment\)/);
   assert.match(fn, /attachments\.paste_excerpt_notice/);
   assert.match(fn, /setAttribute\('role', 'note'\)/);

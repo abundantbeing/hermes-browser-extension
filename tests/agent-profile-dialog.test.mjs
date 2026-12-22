@@ -5,14 +5,9 @@ import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
 
 import { WS_METHODS } from '../extension/lib/gateway-ws.mjs';
-import {
-  AGENT_SETTING_SECTIONS,
-  agentSettingChanges,
-  applyProfileModel,
-  loadAgentSettings,
-  profileModelChange,
-  saveAgentSettings,
-} from '../extension/lib/agent-profile-editor.mjs';
+import { agentSettingTab, applyProfileModel, profileModelChange } from '../extension/lib/agent-profile-editor.mjs';
+import { agentSettingName, agentSourceNote, createAgentProfileSections } from '../extension/lib/agent-profile-sections.mjs';
+import { createSocketAgentSource } from '../extension/lib/agent-profile-source.mjs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const html = read('extension/sidepanel.html');
@@ -84,7 +79,6 @@ const STATE = [
   "let botSheetModelOriginal = { provider: '', model: '' };",
   'let botSheetModelConfirm = false;',
   'const botSheetDirty = new Set();',
-  "let botSheetSettings = { state: 'idle', config: {}, values: {}, draft: {} };",
   'let botSheetProfileDescribe = null;',
   'let botSheetAvatarChoice = null;',
   'const botSheetSkillsDisabled = new Set();',
@@ -95,15 +89,16 @@ const STATE = [
 
 const FUNCTIONS = [
   'writeBotProfileToServer', 'saveBotProfileSheet', 'saveBotSheetModelAndSettings', 'botSheetModelDraft',
-  'botSheetCapabilityEdits', 'loadBotProfileDescribe', 'loadBotSheetSettings',
+  'botSheetCapabilityEdits', 'loadBotProfileDescribe', 'markBotSheetDirty', 'applyAgentProfileSource',
+  'setAgentProfileFieldsReadOnly',
 ];
 
-function harness(server) {
+function harness(server, openSource = async () => createSocketAgentSource(server.request)) {
   const dom = new JSDOM(html.replace(/<script[\s\S]*?<\/script>/g, ''));
   const { document } = dom.window;
   const sheet = document.getElementById('botModeSheet');
   sheet.hidden = false;
-  const log = { warnings: [], statuses: [], closed: 0, tabs: [] };
+  const log = { warnings: [], statuses: [], closed: 0, tabs: [], pets: [] };
   const select = (id, value) => {
     const node = document.getElementById(id);
     node.replaceChildren();
@@ -113,8 +108,32 @@ function harness(server) {
     node.append(option);
     node.value = value;
   };
+  const t = (key, vars) => (vars ? `${key} ${JSON.stringify(vars)}` : key);
+  const agentProfileSections = createAgentProfileSections({
+    doc: document,
+    t,
+    openSource,
+    onChange: (section) => context.api.markBotSheetDirty(section),
+    onSource: (source, reason) => context.api.applyAgentProfileSource(source, reason),
+  });
+  agentProfileSections.reset('ledger');
+  const settle = async () => { for (let turn = 0; turn < 12; turn += 1) await new Promise((resolve) => setTimeout(resolve, 0)); };
+  const settingInput = async (section, key) => {
+    const host = document.getElementById('agentProfileSettings');
+    await agentProfileSections.renderSettings(host);
+    const node = host.querySelector(`[data-section="${section}"]`);
+    node.open = true;
+    node.dispatchEvent(new dom.window.Event('toggle'));
+    await settle();
+    return node.querySelector(`[data-setting-key="${key}"] :is(input, select, textarea)`);
+  };
+  const fire = (node, type) => node.dispatchEvent(new dom.window.Event(type, { bubbles: true }));
   const context = vm.createContext({
     document,
+    agentProfileSections,
+    agentSettingName,
+    agentSettingTab,
+    agentSourceNote,
     structuredClone,
     els: {
       botModeSheet: sheet,
@@ -123,20 +142,16 @@ function harness(server) {
       botModeSheetNameInput: document.getElementById('botModeSheetNameInput'),
     },
     WS_METHODS,
-    agentSettingChanges,
     applyProfileModel,
-    loadAgentSettings,
     profileModelChange,
-    saveAgentSettings,
     ensureActiveDashboardWsConnection: async () => ({ client: { request: server.request } }),
     botSheetRosterRow: (name) => (name === 'ledger' ? { profileName: 'ledger', displayName: 'Ledger' } : null),
     botSheetEntryForSave: (profileName, title) => ({ profileName, title }),
     writeBotProfileOverride: async () => {},
-    writePetAvatar: async () => {},
-    petAvatarsByProfile: new Map(),
-    botModeRemoteAvatarCache: new Map(),
-    botModeRemoteAvatarFetchedAt: new Map(),
-    botModeAvatarCacheKey: (name) => name,
+    botSheetPetReady: async () => true,
+    keepBotSheetPet: async (...args) => { log.pets.push(args); },
+    keepPetInThisBrowser: async () => false,
+    botSheetTextUnchanged: () => false,
     closeBotModeSheet: () => { log.closed += 1; sheet.hidden = true; },
     setStatus: (tone, title) => log.statuses.push([tone, title]),
     loadProfiles: async () => {},
@@ -145,55 +160,51 @@ function harness(server) {
     clearBotModeSheetWarning: () => {},
     switchBotModeSheetTab: (tab) => log.tabs.push(tab),
     refreshBotModeSheetDirtyState: () => {},
-    renderBotSheetSettings: () => {},
     fillBotCreateModelSelects: ({ provider = '', model = '' }) => { select('botModeSheetProvider', provider); select('botModeSheetModel', model); },
     applyBotSheetCapabilities: (described) => { context.setDescribe(described); },
     translateUiText: (text) => text,
-    t: (key, vars) => (vars ? `${key} ${JSON.stringify(vars)}` : key),
+    t,
   });
   vm.runInContext(`${STATE}\n${FUNCTIONS.map(functionSource).join('\n')}
 this.setDescribe = (value) => { botSheetProfileDescribe = value; };
-this.state = () => ({ botSheetDirty, botSheetSettings, botSheetModelOriginal, botSheetModelConfirm, botSheetMode });
+this.state = () => ({ botSheetDirty, botSheetModelOriginal, botSheetModelConfirm, botSheetMode });
 this.setMode = (mode, name) => { botSheetMode = mode; botSheetProfileName = name; };
 this.api = { ${FUNCTIONS.join(', ')} };`, context);
-  return { document, context, api: context.api, log, select };
+  return { document, context, api: context.api, log, select, settingInput, fire };
 }
 
 test('Edit profile loads the profile, its model and its settings through the v1.0.8 routes', async () => {
   const server = gateway();
-  const { api, context, document } = harness(server);
+  const { api, context, document, settingInput } = harness(server);
   assert.equal(await api.loadBotProfileDescribe('ledger'), true);
-  await api.loadBotSheetSettings();
-  assert.deepEqual(server.calls.map(([method]) => method), [
-    'profiles.describe',
-    ...AGENT_SETTING_SECTIONS.map(() => 'cli.exec'),
-  ]);
+  assert.deepEqual(server.calls.map(([method]) => method), ['profiles.describe']);
+  assert.equal((await settingInput('responses', 'display.personality')).value, 'concise');
+  assert.equal((await settingInput('workspace', 'terminal.cwd')).value, '/home/example/ledger');
+  assert.equal((await settingInput('execution', 'agent.max_turns')).value, '60');
   assert.deepEqual(server.calls[1][1], { argv: ['--profile', 'ledger', 'config', 'get', 'display', '--json'] });
   assert.equal(document.getElementById('botModeSheetSoulInput').value, 'You are Ledger.');
   assert.equal(document.getElementById('botModeSheetProvider').value, 'openrouter');
   assert.equal(document.getElementById('botModeSheetModel').value, 'openai/gpt-5.5');
-  const { botSheetSettings, botSheetModelOriginal } = context.state();
+  const { botSheetModelOriginal } = context.state();
   assert.equal(JSON.stringify(botSheetModelOriginal), JSON.stringify({ provider: 'openrouter', model: 'openai/gpt-5.5' }));
-  assert.equal(botSheetSettings.state, 'ready');
-  assert.equal(botSheetSettings.values['display.personality'], 'concise');
-  assert.equal(botSheetSettings.values['terminal.cwd'], '/home/example/ledger');
-  assert.equal(botSheetSettings.values['agent.max_turns'], 60);
 });
 
 test('Save writes the profile once, then only the model and the settings that changed', async () => {
   const server = gateway();
-  const { api, context, document, log, select } = harness(server);
+  const { api, context, document, log, select, settingInput, fire } = harness(server);
   await api.loadBotProfileDescribe('ledger');
-  await api.loadBotSheetSettings();
+  const reasoning = await settingInput('responses', 'display.show_reasoning');
+  const turns = await settingInput('execution', 'agent.max_turns');
   server.calls.length = 0;
   document.getElementById('botModeSheetTitleInput').value = 'Ledger';
   document.getElementById('botModeSheetDescriptionInput').value = 'Keeps the books tidy';
   document.getElementById('botModeSheetSoulInput').value = 'You are Ledger. Be brief.';
   select('botModeSheetProvider', 'anthropic');
   select('botModeSheetModel', 'claude-sonnet-5');
-  const { botSheetDirty, botSheetSettings } = context.state();
-  botSheetDirty.add('soul').add('model').add('settings');
-  Object.assign(botSheetSettings.draft, { 'display.show_reasoning': false, 'agent.max_turns': null, 'display.personality': 'concise' });
+  context.state().botSheetDirty.add('soul').add('model');
+  reasoning.click();
+  turns.value = '';
+  fire(turns, 'input');
   await api.saveBotProfileSheet();
   assert.deepEqual(log.warnings, []);
   assert.equal(log.closed, 1);
@@ -237,26 +248,60 @@ test('an expensive model asks once, and the second Save confirms it', async () =
 
 test('a setting Hermes refuses is named and the pop-up stays open', async () => {
   const server = gateway({ failSetting: 'terminal.cwd' });
-  const { api, context, document, log } = harness(server);
+  const { api, document, log, settingInput, fire } = harness(server);
   await api.loadBotProfileDescribe('ledger');
-  await api.loadBotSheetSettings();
+  const folder = await settingInput('workspace', 'terminal.cwd');
   document.getElementById('botModeSheetTitleInput').value = 'Ledger';
   document.getElementById('botModeSheetDescriptionInput').value = 'Keeps the books';
-  context.state().botSheetDirty.add('settings');
-  context.state().botSheetSettings.draft['terminal.cwd'] = '/home/example/elsewhere';
+  folder.value = '/home/example/elsewhere';
+  fire(folder, 'input');
   await api.saveBotProfileSheet();
   assert.equal(log.closed, 0);
   assert.match(log.warnings.at(-1), /agent_profile\.partly_saved .*agent_profile\.setting\.terminal\.cwd/);
 });
 
-test('a connection without the dashboard socket shows why the sections are unavailable', async () => {
+test('a number Hermes cannot use stops Save and names the setting', async () => {
   const server = gateway();
-  const { api, context, log } = harness(server);
-  context.ensureActiveDashboardWsConnection = async () => { throw new Error('no dashboard'); };
+  const { api, document, log, settingInput, fire } = harness(server);
+  await api.loadBotProfileDescribe('ledger');
+  const turns = await settingInput('execution', 'agent.max_turns');
+  document.getElementById('botModeSheetTitleInput').value = 'Ledger';
+  turns.value = '0';
+  fire(turns, 'input');
+  server.calls.length = 0;
+  await api.saveBotProfileSheet();
+  assert.deepEqual(server.calls, []);
+  assert.match(log.warnings.at(-1), /agent_profile\.invalid_settings .*agent_profile\.setting\.agent\.max_turns/);
+  assert.equal(log.tabs.at(-1), 'settings');
+});
+
+test('a connection that cannot share the agent says what to connect or update', async () => {
+  const { api, document } = harness(gateway(), async () => { throw Object.assign(new Error('no-plugin'), { reason: 'no-plugin' }); });
   assert.equal(await api.loadBotProfileDescribe('ledger'), false);
-  assert.match(log.warnings.at(-1), /unavailable on this Hermes connection/);
-  await api.loadBotSheetSettings();
-  assert.equal(context.state().botSheetSettings.state, 'error');
+  const note = document.getElementById('agentProfileSourceNote');
+  assert.equal(note.hidden, false);
+  assert.equal(note.textContent, 'agent_profile.note_no_plugin');
+  assert.equal(document.getElementById('botModeSheet').dataset.source, 'none');
+});
+
+test('an API key connection fills the pop-up and keeps every field look-only', async () => {
+  const server = gateway();
+  const { api, document } = harness(server, async () => ({
+    kind: 'companion',
+    readOnly: true,
+    can: {},
+    snapshot: { description: 'Reads the books', soul: 'You are Ledger.', model: { provider: 'openrouter', default: 'openai/gpt-5.5' }, config: {} },
+  }));
+  assert.equal(await api.loadBotProfileDescribe('ledger'), true);
+  assert.deepEqual(server.calls, []);
+  assert.equal(document.getElementById('agentProfileSourceNote').textContent, 'agent_profile.note_api_key');
+  assert.equal(document.getElementById('botModeSheetDescriptionInput').value, 'Reads the books');
+  assert.equal(document.getElementById('botModeSheetSoulInput').value, 'You are Ledger.');
+  assert.equal(document.getElementById('botModeSheetModel').value, 'openai/gpt-5.5');
+  for (const id of ['botModeSheetDescriptionInput', 'botModeSheetSoulInput', 'botModeSheetProvider', 'botModeSheetModel']) {
+    assert.equal(document.getElementById(id).disabled, true, id);
+  }
+  assert.equal(document.getElementById('agentProfileTabCapabilities').hidden, true);
 });
 
 test('New agent creates through profiles.create with the clone, skills, keys and model choices', async () => {
@@ -307,6 +352,45 @@ test('a fresh agent can skip the bundled skills and keep its own keys', async ()
   assert.equal(params.no_skills, true);
   assert.equal(params.share_auth, false);
   assert.ok(!('mirror_credentials' in params));
+});
+
+test('the skills, tools and servers lists say how many are on and why a list is empty', () => {
+  const dom = new JSDOM(html.replace(/<script[\s\S]*?<\/script>/g, ''));
+  const { document } = dom.window;
+  const dirty = [];
+  const context = vm.createContext({
+    document,
+    t: (key, vars) => (vars ? `${vars.on} of ${vars.total}` : key),
+    markBotSheetDirty: (part) => dirty.push(part),
+    refreshBotModeSheetDirtyState: () => {},
+  });
+  vm.runInContext(`let botSheetProfileDescribe = null;
+const botSheetSkillsDisabled = new Set(['cook']);
+const botSheetEnabledToolsets = new Set(['web']);
+const botSheetEnabledMcpServers = new Set();
+${['fillAgentProfileList', 'renderBotModeSheetSkills', 'renderBotModeSheetTools', 'renderBotModeSheetMcp'].map(functionSource).join('\n')}
+this.show = (value) => { botSheetProfileDescribe = value; renderBotModeSheetSkills(); renderBotModeSheetTools(); renderBotModeSheetMcp(); };
+this.off = () => [...botSheetSkillsDisabled];`, context);
+  const text = (id) => document.getElementById(id).textContent.trim();
+
+  context.show(null);
+  assert.equal(text('botModeSheetSkillsList'), 'agent_profile.settings_loading');
+  context.show({ skills: [{ name: 'cook' }, { name: 'draw' }], toolsets: [{ name: 'web', label: 'Web' }, { name: 'files' }], mcp_servers: [] });
+  assert.equal(text('botModeSheetSkillsCount'), '1 of 2');
+  assert.equal(text('botModeSheetToolsCount'), '1 of 2');
+  assert.equal(text('botModeSheetMcpCount'), '');
+  assert.equal(text('botModeSheetMcpList'), 'agent_profile.mcp_none');
+  const cook = document.querySelector('#botModeSheetSkillsList input');
+  cook.checked = true;
+  cook.dispatchEvent(new dom.window.Event('change'));
+  assert.equal(text('botModeSheetSkillsCount'), '2 of 2');
+  assert.deepEqual([...context.off()], []);
+  assert.deepEqual(dirty, ['skills']);
+  document.getElementById('botModeSheetToolsSearch').value = 'nothing';
+  context.show({ toolsets: [{ name: 'web' }] });
+  assert.equal(text('botModeSheetToolsList'), 'agent_profile.list_no_match');
+  assert.equal(text('botModeSheetToolsCount'), '1 of 1');
+  assert.equal(text('botModeSheetSkillsList'), 'agent_profile.list_unavailable');
 });
 
 test('the pop-up says Create for a new agent and Save changes for an existing one', () => {

@@ -2,14 +2,17 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
+  AGENT_SETTING_GROUPS,
   AGENT_SETTING_KEYS,
   AGENT_SETTING_SECTIONS,
+  agentNumberValid,
   agentSettingArgv,
   agentSettingChanges,
   agentSettingChoices,
   agentSettingValues,
   applyProfileModel,
   loadAgentSettings,
+  normalizeSettingValue,
   profileManageArgv,
   profileModelChange,
   runProfileManage,
@@ -26,15 +29,33 @@ function recorder(answers = {}) {
   return { calls, request };
 }
 
-test('the settings rows follow the desktop agent page groups', () => {
-  assert.deepEqual(AGENT_SETTING_KEYS, [
-    'display.personality', 'display.show_reasoning',
-    'memory.memory_enabled', 'memory.user_profile_enabled', 'memory.provider',
-    'context.engine', 'compression.enabled',
-    'voice.voice_chat_mode', 'stt.enabled', 'stt.provider', 'voice.auto_tts', 'tts.provider',
-    'terminal.cwd', 'code_execution.mode',
-    'terminal.backend', 'agent.max_turns',
+test('the settings cover every group of the desktop agent page', () => {
+  assert.deepEqual(AGENT_SETTING_GROUPS.map((group) => group.id), [
+    'fallback', 'helpers', 'mixes', 'responses', 'memory', 'long_chats', 'voice', 'safety', 'browser', 'workspace', 'execution', 'subagents',
   ]);
+  for (const key of [
+    'approvals.mode', 'command_allowlist', 'checkpoints.enabled', 'browser.use_real_profile', 'delegation.model',
+    'terminal.timeout', 'agent.reasoning_effort', 'voice.instructions', 'tts.openai.voice', 'compression.threshold',
+    'fallback_providers', 'auxiliary.vision.model', 'moa.presets', 'terminal.docker_image', 'terminal.modal_image',
+    'model.context_length', 'agent.service_tier', 'voice.gemini_live.turn_detection', 'tts.xai.speed', 'terminal.env_passthrough',
+  ]) assert.ok(AGENT_SETTING_KEYS.includes(key), key);
+  assert.equal(new Set(AGENT_SETTING_KEYS).size, AGENT_SETTING_KEYS.length);
+});
+
+test('a list, a share and an approval mode keep their shape', () => {
+  assert.deepEqual(normalizeSettingValue('command_allowlist', ' git status \n\nls'), ['git status', 'ls']);
+  assert.equal(normalizeSettingValue('compression.threshold', '0.5'), 0.5);
+  assert.equal(normalizeSettingValue('compression.threshold', '1.5'), null);
+  assert.equal(normalizeSettingValue('approvals.mode', false), 'off');
+  assert.equal(agentNumberValid('agent.max_turns', '0'), false);
+  assert.equal(agentNumberValid('agent.max_turns', ''), true);
+  assert.equal(agentSettingArgv('scout', { key: 'command_allowlist', value: ['git status'] }).at(-1), '["git status"]');
+});
+
+test('clearing a limit that was never saved counts as saved', async () => {
+  const { request } = recorder({ 'cli.exec': { blocked: false, code: 1, output: 'Config key not set: agent.max_turns' } });
+  assert.deepEqual((await saveAgentSettings(request, 'scout', [{ key: 'agent.max_turns', value: null }])).failed, []);
+  assert.deepEqual((await saveAgentSettings(request, 'scout', [{ key: 'agent.max_turns', value: 5 }])).failed, ['agent.max_turns']);
 });
 
 test('a raw profile config reads with the Hermes defaults for keys it never saved', () => {
@@ -82,7 +103,7 @@ test('settings load through cli.exec config get per section and save through con
   });
   const loaded = await loadAgentSettings(request, 'scout');
   assert.deepEqual(calls.map(([, params]) => params.argv[4]), AGENT_SETTING_SECTIONS);
-  assert.deepEqual(calls[0], ['cli.exec', { argv: ['--profile', 'scout', 'config', 'get', 'display', '--json'] }]);
+  assert.deepEqual(calls.find(([, params]) => params.argv[4] === 'display'), ['cli.exec', { argv: ['--profile', 'scout', 'config', 'get', 'display', '--json'] }]);
   assert.equal(loaded.values['display.personality'], 'concise');
   assert.equal(loaded.values['voice.auto_tts'], true);
   assert.equal(loaded.values['agent.max_turns'], 33);

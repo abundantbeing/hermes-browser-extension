@@ -53,13 +53,9 @@ npm run verify
 
 New occurrences fail the build. Each existing one is listed in `scripts/escape-hatch-baseline.json` with a stable key (not a line number). The baseline only shrinks: `node scripts/check-escape-hatches.mjs --update-baseline` drops stale rows after you remove a hatch, but never adds new ones — add those by hand in review. Prefer fixing the code or a targeted `eslint.config.js` rule with an explicit reason instead of an inline disable.
 
-### Display headline typography
+### Design rules
 
-Rules that set `font-family: var(--hermes-font-display)` (Rules Gothic / HermesDisplay) must keep readable tracking and line height: use `--hermes-display-tracking` (0.04em) and `--hermes-display-line-height` (1.25), avoid clipping descenders with tight `overflow: hidden`, and run `npm run check:display-typography` (included in `npm run verify`) before pushing.
-
-### Settings that change how things look use visual preview cards
-
-Any Settings control that changes how the panel looks (theme, colour mode, panel style, response style, chat layout, backgrounds, dither, motion, text size, loading animations, roster density and anything new like them) is a row of visual preview cards, not a plain text list, dropdown or on/off word. Each card shows a small picture of the result, animated when the setting is about motion, so people see what they pick before they pick it. Reuse the existing card styles (`.backdrop-style-choice`, `.activity-pack-choice`, `.presentation-card`, `.density-card`) or `mountSelectCards` in `extension/lib/select-cards.mjs` when a `<select>` already holds the value. Cards work in both panel looks and in every theme, light and dark, keep a still frame for reduced motion, and pause while the panel is hidden.
+How the panel looks, in the New look and in Classic, is written down in [DESIGN.md](DESIGN.md): shapes, borders, no shadows, headlines, Settings as visual cards, and the check that guards each rule. Read it before you change anything people can see.
 
 ---
 

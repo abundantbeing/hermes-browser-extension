@@ -75,8 +75,9 @@ test('on a narrow chip the size and Preview give way, but a restricted page stil
 test('the attach button is a plus sign in both looks and keeps its translated name and tooltip', () => {
   const button = panel().getElementById('attachMenuButton');
   const svg = button.querySelector('svg');
-  assert.equal(svg.getAttribute('data-icon'), 'plus');
-  assert.equal(pathOf(button.innerHTML), pathOf(PIXEL_UI_ICONS.plus));
+  assert.equal(svg.getAttribute('data-icon'), 'plus-bold');
+  assert.equal(pathOf(button.innerHTML), pathOf(read('extension/assets/icons/pixel/drawn/plus-bold.svg')));
+  assert.notEqual(pathOf(button.innerHTML), pathOf(PIXEL_UI_ICONS.plus));
   assert.equal(button.querySelector('[data-icon="attachment"]'), null);
   assert.equal(button.dataset.i18nAriaLabel, 'ui.attach.context');
   assert.equal(button.dataset.i18nTitle, 'ui.attach.context');

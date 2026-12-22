@@ -4,12 +4,13 @@ import { parseHTML } from 'linkedom';
 
 import english from '../extension/lib/locales/en.mjs';
 import { loadLocaleMessages, SUPPORTED_LOCALES } from '../extension/lib/i18n-registry.mjs';
+import { comparableText, findUntranslated, readSameAsEnglishList } from './i18n-translated.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const errors = [];
 const markerPattern = /data-i18n(?:-placeholder|-title|-aria-label|-alt)?="([^"]+)"/g;
 const placeholderPattern = /\{([A-Za-z][A-Za-z0-9_]*)\}/g;
-const protectedTokens = ['Hermes', 'Nous', 'Chrome', 'Chromium', 'Firefox', 'GitHub', 'WebSocket', 'SSE', 'CORS', 'JSON', 'API', 'URL', 'WebUI', 'TUI'];
+const protectedTokens = ['Hermes', 'Nous', 'Chrome', 'Chromium', 'Firefox', 'GitHub', 'WebSocket', 'SSE', 'CORS', 'JSON', 'API', 'URL', 'WebUI', 'TUI', 'HERMES'];
 
 function placeholderNames(entry) {
   const values = typeof entry === 'string' ? [entry] : Object.values(entry || {});
@@ -121,6 +122,8 @@ const PAGE_CONTEXT_TRANSLATION_KEYS = [
 ];
 
 const englishKeys = Object.keys(english).sort();
+const sameAsEnglish = readSameAsEnglishList();
+const usedNames = new Set();
 for (const locale of SUPPORTED_LOCALES) {
   if (locale.id === 'en') continue;
   let catalog;
@@ -135,6 +138,14 @@ for (const locale of SUPPORTED_LOCALES) {
   const stale = localeKeys.filter((key) => !Object.hasOwn(english, key));
   if (missing.length) errors.push(`${locale.id} missing keys: ${missing.join(', ')}`);
   if (stale.length) errors.push(`${locale.id} stale keys: ${stale.join(', ')}`);
+  const { problems, used } = findUntranslated({ english, catalog, locale: locale.id, sameAsEnglish });
+  for (const { key, text, problem } of problems) errors.push(`${locale.id} ${key} is ${problem}: ${JSON.stringify(text)}`);
+  for (const text of used) usedNames.add(text);
+  const cancelTexts = new Set(englishKeys.filter((key) => english[key] === english['ui.cancel']).map((key) => catalog[key]));
+  if (cancelTexts.size > 1) errors.push(`${locale.id} has more than one word for Cancel: ${[...cancelTexts].join(', ')}`);
+  for (const word of sameAsEnglish.words[locale.id] || []) {
+    if (!used.has(comparableText(word))) errors.push(`i18n-same-as-english.json lists ${JSON.stringify(word)} for ${locale.id}, but no text needs it`);
+  }
     for (const key of PAGE_CONTEXT_TRANSLATION_KEYS) {
       if (!Object.hasOwn(catalog, key)) continue;
       const source = typeof english[key] === 'string' ? english[key] : '';
@@ -167,6 +178,10 @@ for (const locale of SUPPORTED_LOCALES) {
       }
     }
   }
+}
+
+for (const name of sameAsEnglish.names) {
+  if (!usedNames.has(comparableText(name))) errors.push(`i18n-same-as-english.json lists the name ${JSON.stringify(name)}, but no text needs it`);
 }
 
 for (const relativePath of [

@@ -26,7 +26,8 @@ function constSource(name) {
   return js.slice(start, js.indexOf('\n});\n', start) + 4);
 }
 
-const t = (key, params = {}) => String(english[key] ?? key).replace(/\{(\w+)\}/g, (match, name) => (name in params ? String(params[name]) : match));
+const pick = (entry, params) => (entry && typeof entry === 'object' ? (params.count === 1 && entry.one) || entry.other : entry);
+const t = (key, params = {}) => String(pick(english[key], params) ?? key).replace(/\{(\w+)\}/g, (match, name) => (name in params ? String(params[name]) : match));
 
 function panelHarness({ inject = true, chatOnly = false, response = { ok: true, documentKey: 'doc-a' } } = {}) {
   const { document } = parseHTML(`<!doctype html><html><body>
@@ -85,12 +86,13 @@ function panelHarness({ inject = true, chatOnly = false, response = { ok: true, 
     askHermes: async (...args) => { asked.push(args); return true; },
     renderQueueNotice: () => {},
     createPopoverLayer,
+    fitTwoRows: () => 0,
   };
   context.globalThis = context;
   vm.createContext(context);
   const names = [
     'pageCommentOverlayStrings', 'pageCommentIcon', 'pageCommentIconButton', 'pageCommentReadyPins', 'pageCommentTrayPopover', 'openPageCommentTray',
-    'closePageCommentTray', 'renderPageCommentTray', 'renderPageCommentTrayRow', 'commitPageCommentStack', 'focusPageCommentOnPage',
+    'closePageCommentTray', 'pageCommentPillLabel', 'fitPageCommentList', 'renderPageCommentTray', 'renderPageCommentTrayRow', 'commitPageCommentStack', 'focusPageCommentOnPage',
     'clearAllPageComments', 'pageCommentConsentRefusal', 'startPageCommentOverlay', 'enqueuePageCommentPinEvent',
     'capturePageCommentImage', 'handlePageCommentPinEvent', 'sendPageComments', 'syncPageAnnotationPins',
   ];
@@ -105,6 +107,7 @@ function panelHarness({ inject = true, chatOnly = false, response = { ok: true, 
     'let pageCommentSendIds = null;',
     "let pageCommentEditingId = '';",
     'let pageCommentTrayLayer = null;',
+    'let pageCommentDrawer = null;',
     constSource('PAGE_COMMENT_OVERLAY_STRING_KEYS'),
     ...names.map(functionSource),
     "for (const id of ['attachMenuButton', 'attachMenu', 'pageCommentTrayButton', 'pageCommentTray', 'pageCommentTrayList', 'pageCommentTraySend', 'pageCommentTrayClear']) els[id] = document.getElementById(id);",
@@ -139,7 +142,7 @@ test('the + menu has one Comment on page entry that opens the page bar in commen
   assert.doesNotMatch(html, /data-attach="pick-element"/);
   assert.match(js, /if \(kind === 'comment-page'\) \{[\s\S]*?await startPageCommentOverlay\(PAGE_COMMENT_MODES\.COMMENT\);/);
   assert.match(js, /message\?\.type === PAGE_ANNOTATION_MESSAGES\.PIN_EVENT\) \{\s*void enqueuePageCommentPinEvent\(message, sender\);/);
-  assert.match(html, /data-attach="comment-page"[^>]*><svg class="attach-menu-icon"[^>]*data-icon="comment-text"[\s\S]*?data-i18n="attach_tools\.comment_hint"/);
+  assert.match(html, /data-attach="comment-page"[^>]*><svg class="attach-menu-icon"[^>]*data-icon="comment-text"[\s\S]*?data-i18n="attach_menu\.comment_hint"/);
 });
 
 test('starting sends localized strings, the theme and saved pins to the page', async () => {
@@ -189,7 +192,7 @@ test('pins from the page fill the tray and the tray lists every comment', async 
   assert.equal(rows[0].querySelector('.page-comment-number').textContent, '1');
   assert.equal(rows[0].querySelector('.page-comment-tray-note').textContent, 'Make it bigger');
   assert.equal(rows[1].querySelector('.page-comment-tray-note').textContent, english['page_comments.element_only']);
-  assert.equal(harness.document.querySelector('#pageCommentTrayButton .attach-tool-label').textContent, 'Comments · 2');
+  assert.equal(harness.document.querySelector('#pageCommentTrayButton .attach-tool-label').textContent, '2 comments');
   for (const button of harness.document.querySelectorAll('.page-comment-icon-button')) {
     assert.ok(button.getAttribute('aria-label'));
     assert.equal(button.title, button.getAttribute('aria-label'));
@@ -248,7 +251,7 @@ test('pin events from another tab or for a now excluded site are dropped', async
 });
 
 test('the composer sends pending comments only and marks them sent afterwards', () => {
-  assert.match(js, /const commentPins = pendingPageAnnotations\(pageAnnotationStack, pageCommentSendIds\);/);
+  assert.match(js, /const commentPins = commentPinsThatFit\(pendingPageAnnotations\(pageAnnotationStack, pageCommentSendIds\)\);/);
   assert.match(js, /pageAnnotationStack = markPageAnnotationsSent\(pageAnnotationStack, commentPack\.ids\);/);
   assert.match(js, /if \(!userText && !attachments\.length && !pendingPageAnnotations\(pageAnnotationStack\)\.length\) return;/);
 });

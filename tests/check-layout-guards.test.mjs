@@ -9,7 +9,9 @@ import {
   applyAllowlist,
   auditPanelPage,
   countGridTracks,
+  readAllowlist,
   runtimeLabelling,
+  selectorSpecificity,
   validateAllowlist,
 } from '../scripts/check-layout-guards.mjs';
 
@@ -154,6 +156,19 @@ test('square boxed controls are flagged in the new look only', () => {
   assert.equal(findings.find((finding) => finding.target === '#boxed').look, 'new');
 });
 
+test('classic-round-corner flags a boxed control or menu that keeps rounded corners in Classic, and leaves the new look alone', () => {
+  const css = [
+    '.soft { border: 1px solid #fff; border-radius: 6px; }',
+    '.corner { border: 1px solid #fff; border-top-left-radius: 4px; }',
+    '.sharp { border: 1px solid #fff; border-radius: 8px; }',
+    'html:not([data-panel-style="new"]) .sharp { border-radius: 0; }',
+    '.plain { border: 0; background: transparent; border-radius: 8px; }',
+  ].join('\n');
+  const findings = audit({ css, body: '<button id="soft" class="soft">A</button><button id="corner" class="corner">B</button><button id="sharp" class="sharp">C</button><button id="plain" class="plain">D</button><div id="menu" class="soft" role="menu"></div>' });
+  assert.deepEqual(kinds(findings, 'classic-round-corner'), ['#soft', '#corner', '#menu']);
+  assert.equal(findings.find((finding) => finding.check === 'classic-round-corner').look, 'classic');
+});
+
 test('the allowlist needs a reason, a known check, and goes stale when the problem is gone', () => {
   assert.deepEqual(validateAllowlist([{ check: 'grid-overflow', target: '#chip', reason: 'two rows on purpose here' }]), []);
   assert.equal(validateAllowlist([{ check: 'nope', target: '#chip', reason: 'two rows on purpose here' }]).length, 1);
@@ -169,8 +184,48 @@ test('the allowlist needs a reason, a known check, and goes stale when the probl
   assert.ok(CHECKS.includes('grid-overflow'));
 });
 
-test('the real side panel has no unlabelled icon button, stuck ellipsis, covering control or square new-look control', () => {
+test('the real side panel has no unlabelled icon button, stuck ellipsis, covering control, square new-look control or round Classic box', () => {
   const findings = auditPanelPage('extension/sidepanel.html');
-  const blocking = findings.filter((finding) => finding.check !== 'grid-overflow');
+  const blocking = applyAllowlist(findings, readAllowlist()).left.filter((finding) => finding.check !== 'grid-overflow');
   assert.deepEqual(blocking.map((finding) => `${finding.check} ${finding.target}`), []);
+});
+
+const CENTRAL_SCROLLBAR = ':root[data-panel-style="new"] ::-webkit-scrollbar { width: 10px; } :root[data-panel-style="new"] ::-webkit-scrollbar-thumb { background: blue padding-box; border: 3px solid transparent; }';
+
+test('new-look-scrollbar: a scroller that styles its own scrollbar against the one new-look rule is reported', () => {
+  const findings = audit({
+    css: `${CENTRAL_SCROLLBAR}
+      #settings .list::-webkit-scrollbar { width: 4px; }
+      .menu::-webkit-scrollbar-thumb { outline: 1px solid red; }
+      .strip { scrollbar-width: thin; scrollbar-color: red transparent; }`,
+    body: '<div id="settings"><div class="list"></div></div><div class="menu"></div><div class="strip"></div>',
+  });
+  assert.deepEqual(kinds(findings, 'new-look-scrollbar').sort(), ['#settings .list::-webkit-scrollbar', '.menu::-webkit-scrollbar-thumb', '.strip'].sort());
+});
+
+test('new-look-scrollbar: hidden scrollbars, Classic-only rules, weaker old rules and Chrome resets pass', () => {
+  const findings = audit({
+    css: `${CENTRAL_SCROLLBAR}
+      .messages::-webkit-scrollbar { width: 8px; height: 8px; }
+      .messages::-webkit-scrollbar-thumb { background: grey; border: 1px solid black; }
+      .tabs { scrollbar-width: none; } .tabs::-webkit-scrollbar { display: none; }
+      html[data-panel-style="classic"] .messages::-webkit-scrollbar-thumb { outline: 1px solid red; }
+      .tabs-list { scrollbar-width: thin; }
+      @supports selector(::-webkit-scrollbar) { .tabs-list { scrollbar-width: auto; scrollbar-color: auto; } }
+      @supports not selector(::-webkit-scrollbar) { :where(:root[data-panel-style="new"]) * { scrollbar-width: thin; } }`,
+    body: '<div class="messages"></div><div class="tabs"></div><div class="tabs-list"></div>',
+  });
+  assert.deepEqual(kinds(findings, 'new-look-scrollbar'), []);
+});
+
+test('new-look-scrollbar: the side panel itself has every scroller under the one rule', () => {
+  const findings = auditPanelPage('extension/sidepanel.html');
+  assert.deepEqual(kinds(findings, 'new-look-scrollbar'), []);
+});
+
+test('selector specificity used by the scrollbar check', () => {
+  assert.deepEqual(selectorSpecificity(':root[data-panel-style="new"] ::-webkit-scrollbar'), [0, 2, 1]);
+  assert.deepEqual(selectorSpecificity('.message-content pre::-webkit-scrollbar'), [0, 1, 2]);
+  assert.deepEqual(selectorSpecificity(':where(:root[data-panel-style="new"]) *'), [0, 0, 0]);
+  assert.deepEqual(selectorSpecificity('#a .b:is(.c, #d)'), [2, 1, 0]);
 });

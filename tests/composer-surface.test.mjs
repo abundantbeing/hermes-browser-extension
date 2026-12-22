@@ -365,17 +365,57 @@ test('in the new look the field draws nothing of its own: the rounded composer i
   }
 });
 
-test('in Classic the field is one input-coloured box and only its edge lights up on focus', () => {
+test('in Classic the field is one input-coloured box with one border, and only that border lights up on focus', () => {
   for (const theme of themes) {
     for (const mode of ['dark', 'light']) {
       for (const state of STATES) {
-        const { field } = panel({ look: 'classic', theme, mode, ...state });
+        const { document, field } = panel({ look: 'classic', theme, mode, ...state });
+        const composer = document.getElementById('composer');
         const label = `${theme} ${mode} ${JSON.stringify(state)}`;
         const fill = winner(field, ['background', 'background-color']);
         assert.equal(fill?.value, 'var(--hermes-input-bg, var(--hermes-paper))', `${label} field background from ${fill?.selector}`);
         const shadow = winner(field, ['box-shadow']);
-        assert.equal(Boolean(shadow && !clear(shadow.value)), Boolean(state.focus || state.wrap === 'dragging'), `${label} ring from ${shadow?.selector}`);
+        assert.ok(!shadow || clear(shadow.value), `${label} field ring from ${shadow?.selector}`);
+        const ring = winner(composer, ['outline']);
+        assert.equal(Boolean(ring && !/^0\b/.test(ring.value) && !/transparent/.test(ring.value)), Boolean(state.focus || state.wrap === 'dragging'), `${label} focus ring from ${ring?.selector}`);
         }
+    }
+  }
+});
+
+test('in Classic only one border frames the chat box: the field draws no side or bottom frame of its own', () => {
+  for (const state of STATES) {
+    const { document, field } = panel({ look: 'classic', ...state });
+    const composer = document.getElementById('composer');
+    const label = describe('classic', state);
+    for (const side of ['left', 'right']) assert.equal(px(field, `border-${side}-width`), 0, `${label} field ${side} edge`);
+    for (const side of ['left', 'right']) assert.equal(px(composer, `padding-${side}`), 9, `${label} composer ${side} padding the field reaches past`);
+    assert.equal(winner(field, ['margin'])?.value, '-1px -9px', `${label} the field runs to the border and tucks its own edges under it`);
+    assert.notEqual(winner(composer, ['border'])?.value, undefined, `${label} the composer keeps its border`);
+  }
+});
+
+test('in Classic the handle line has the colour of the border it sits on, at rest, while typing and in every theme', () => {
+  for (const theme of themes) {
+    for (const mode of ['dark', 'light']) {
+      for (const state of [{}, { focus: true }, { wrap: 'dragging' }, { composer: 'status-stack-collapsed' }]) {
+        const { document } = panel({ look: 'classic', theme, mode, ...state });
+        const composer = document.getElementById('composer');
+        const handle = document.getElementById('statusStackToggle');
+        const label = `${theme} ${mode} ${JSON.stringify(state)}`;
+        const line = winner(handle, ['color'])?.value;
+        assert.equal(line, winner(composer, ['border-top-color'])?.value, `${label} handle colour against the top border`);
+        assert.equal(winner(handle, ['opacity'])?.value, '1', `${label} the handle is not faded`);
+        const top = winner(composer, ['--composer-edge-top'])?.value;
+        const edge = winner(composer, ['--composer-edge'])?.value;
+        if (state.focus || state.wrap === 'dragging') {
+          assert.equal(edge, 'var(--hermes-accent)', `${label} border takes the focus colour`);
+          assert.equal(top, 'var(--hermes-accent)', `${label} the handle takes it too`);
+        } else {
+          assert.equal(edge, 'var(--hermes-line-strong)', label);
+          assert.equal(top, theme === 'anti-nous' ? 'var(--hermes-trim)' : undefined, `${label} the theme's own top edge`);
+        }
+      }
     }
   }
 });

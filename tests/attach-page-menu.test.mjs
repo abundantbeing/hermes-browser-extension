@@ -102,9 +102,32 @@ test('a folded Classic row cannot hide the new look menu contents', () => {
 });
 
 test('the tab view replaces the menu while it is open and only in the new look', () => {
-  assert.match(layout, /html\[data-panel-style="classic"\] :is\(\.attach-page-section, \.attach-scope-view\) \{ display: none; \}/);
-  assert.match(layout, /\.attach-menu:has\(#contextScopeMenu:not\(\[hidden\]\)\) > :not\(\.attach-scope-view\) \{ display: none; \}/);
-  assert.match(layout, /\.attach-menu:has\(#contextScopeMenu:not\(\[hidden\]\)\) > \.attach-scope-view \{ display: block; \}/);
+  assert.match(layout, /html\[data-panel-style="classic"\] :is\(\.attach-page-row, \.attach-preview-slot, \.attach-tabs-row, \.attach-scope-view\) \{ display: none; \}/);
+  assert.match(html, /id="attachScopeView" class="attach-scope-view" data-drawer-panel="tabs"/);
+});
+
+test('the + menu holds Page, then Files, Folder, Images and Comment on page, then Tools, in both looks', () => {
+  const { document } = composerDom();
+  const section = document.getElementById('attachPageSection');
+  assert.equal(section.querySelector('.attach-menu-heading').dataset.i18n, 'ui.page');
+  assert.deepEqual([...section.querySelectorAll('button')].map((button) => button.id), ['attachPageRow', 'attachTabsRow']);
+  const menu = document.getElementById('attachMenu');
+  const shown = [...menu.querySelectorAll('[data-attach]')].filter((button) => button.dataset.attach !== 'clear-pick').map((button) => button.dataset.attach);
+  assert.deepEqual(shown, ['files', 'folder', 'images', 'comment-page']);
+  for (const gone of ['paste-image', 'url', 'pick-element', 'tab-screenshot']) assert.equal(menu.querySelector(`[data-attach="${gone}"]`), null, gone);
+  assert.equal(menu.querySelector('[data-snippet]'), null);
+  const comment = document.getElementById('commentPageAttachButton');
+  assert.equal(comment.querySelector('.attach-tool-label').dataset.i18n, 'ui.comment.on.page');
+  assert.equal(comment.querySelector('.attach-row-detail').dataset.i18n, 'attach_menu.comment_hint');
+  const order = [...menu.querySelectorAll('#attachPageSection, [data-attach="images"], #commentPageAttachButton, .attach-tools, #chatOnlyToggle')].map((el) => el.id || el.dataset.attach || el.className);
+  assert.deepEqual(order, ['attachPageSection', 'images', 'commentPageAttachButton', 'attach-tools', 'chatOnlyToggle']);
+  assert.match(layout, /html\[data-panel-style="classic"\] \.attach-page-section \{ display: none; \}/);
+  assert.doesNotMatch(js, /pasteClipboardImage|function attachUrl|data-snippet/);
+  for (const dir of readdirSync(new URL('../extension/_locales/', import.meta.url))) {
+    const messages = JSON.parse(readFileSync(new URL(`../extension/_locales/${dir}/messages.json`, import.meta.url), 'utf8'));
+    assert.ok(messages.runtime_attach_menu_comment_hint?.message, `${dir} comment hint`);
+    for (const key of ['runtime_attach_menu_page_tools', 'runtime_ui_paste_image', 'runtime_ui_url', 'runtime_ui_prompt_snippets']) assert.equal(messages[key], undefined, `${dir} ${key}`);
+  }
 });
 
 test('the page row shows the page title, a restricted state or Chat only', () => {
@@ -131,7 +154,7 @@ function keyboardHarness(style = 'new') {
     attachTabsRow: $('attachTabsRow'),
   };
   document.body.append(els.attachMenuButton);
-  els.attachMenu.append(els.contextScopeMenu);
+  if (style === 'new') els.attachMenu.append(els.contextScopeMenu);
   els.attachMenu.hidden = false;
   for (const node of document.querySelectorAll('button, input')) node.getClientRects = () => [1];
   const context = vm.createContext({ els, document, currentPanelStyle: style, renderContextScopeControls: () => {} });
@@ -173,12 +196,16 @@ test('the arrow keys move through the menu rows in the new look', () => {
   assert.ok(els.attachMenu.contains(document.activeElement), 'moving up from the first row wraps inside the menu');
 });
 
-test('Classic keeps its own Escape and arrow behaviour', () => {
-  const { els, press } = keyboardHarness('classic');
+test('the Classic drawer takes Escape and the arrow keys too, and leaves its own tab menu alone', () => {
+  const { document, els, press } = keyboardHarness('classic');
   els.contextScopeMenu.hidden = false;
+  press('ArrowDown');
+  assert.ok(els.attachMenu.contains(document.activeElement), 'the arrow keys move inside the drawer');
   const result = press('Escape');
-  assert.equal(result.stopped, false);
-  assert.equal(els.contextScopeMenu.hidden, false);
+  assert.equal(result.stopped, true);
+  assert.equal(els.contextScopeMenu.hidden, false, 'the tab menu above the chat box is not the drawer\'s');
+  assert.equal(els.attachMenu.hidden, true);
+  assert.equal(document.activeElement, els.attachMenuButton);
 });
 
 test('opening the + menu starts on the main view with the preview shut', () => {

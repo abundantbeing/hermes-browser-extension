@@ -22,7 +22,7 @@ const TYPES = {
 
 export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export async function serveDirectory(dir) {
+export async function serveDirectory(dir, { rewrite = null } = {}) {
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     const file = path.join(dir, decodeURIComponent(url.pathname));
@@ -32,7 +32,8 @@ export async function serveDirectory(dir) {
       return;
     }
     try {
-      const data = await readFile(file);
+      const raw = await readFile(file);
+      const data = rewrite ? rewrite(url.pathname, raw) : raw;
       res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
       res.end(data);
     } catch {
@@ -116,6 +117,11 @@ export async function startMockGateway(data) {
       if (one[2]) { json(res, 200, { object: 'list', data: data.messages[id] || [], has_more: false }); return; }
       const row = data.sessions.find((session) => session.id === id) || { id, source: 'hermes_browser_extension', title: 'Chat' };
       json(res, 200, { object: 'hermes.session', session: row, ...row });
+      return;
+    }
+    if (one && !one[2] && (req.method === 'PATCH' || req.method === 'DELETE')) {
+      req.resume();
+      json(res, 200, { object: 'hermes.session', id: decodeURIComponent(one[1]), deleted: req.method === 'DELETE' });
       return;
     }
     req.resume();
@@ -211,6 +217,16 @@ export function chromeStubSource(messages, initial) {
       permissions: fill({ contains: async () => true, getAll: async () => ({ permissions: [], origins: [] }) }, 'permissions'),
     };
     try { localStorage.setItem('hermesBrowserPanelStyle', start.look); } catch { return; }
+    if (start.web) {
+      const load = window.fetch.bind(window);
+      window.fetch = async (input, options) => {
+        const url = typeof input === 'string' ? input : input?.url || String(input);
+        if (!/^https:\/\/([a-z]+\.)?petdex\.dev\//.test(url)) return load(input, options);
+        const file = start.web[url];
+        if (!file) return new Response('', { status: 404 });
+        return new Response(Uint8Array.from(atob(file.body), (char) => char.charCodeAt(0)), { status: 200, headers: { 'content-type': file.type } });
+      };
+    }
     window.chrome = fill(api, 'chrome');
     window.browser = undefined;
   };

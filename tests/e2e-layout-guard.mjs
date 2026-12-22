@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { chromeStubSource, launchLayoutBrowser, serveDirectory, startMockGateway, wait } from './helpers/layout-guard-harness.mjs';
 import { collectLayoutSnapshot, judgeLayout, normalizeUiText } from './helpers/layout-guard-judge.mjs';
 import { CHAT_TITLE, LONG_GROUP_NAME, LONG_TEXTS, RUNNING_TITLE, gatewayData, pageText, panelStorage, tabs } from './fixtures/layout-guard/mock-data.mjs';
+import { LONG_PET_NAME, petdexWeb, savedPets } from './fixtures/layout-guard/pets.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DIST = process.env.LAYOUT_GUARD_DIST ? path.resolve(process.env.LAYOUT_GUARD_DIST) : path.join(ROOT, 'dist');
@@ -97,6 +98,19 @@ async function openChat(page) {
   return true;
 }
 
+async function sessionOption(page, sessionId, action = '') {
+  const opened = await page.evaluate((id) => {
+    const more = [...document.querySelectorAll('.history-row-more')].find((button) => button.dataset.sessionId === id);
+    more?.click();
+    return Boolean(more);
+  }, sessionId);
+  if (!opened || !(await page.waitFor(() => Boolean(document.querySelector('.history-row-menu'))))) return false;
+  if (!action) return true;
+  await page.evaluate((id) => document.querySelector(`[data-history-action="${id}"]`)?.click(), action);
+  await wait(250);
+  return true;
+}
+
 function dialogShown() {
   return [...document.querySelectorAll('dialog[open], [role="dialog"]:not([hidden])')].some((el) => {
     const rect = el.getBoundingClientRect();
@@ -124,7 +138,39 @@ const VIEWS = {
     await page.evaluate(() => document.querySelector('[data-agent-more="quill"]')?.click());
     return page.waitFor(dialogShown);
   },
+  'pet-picker': async (page) => {
+    const opened = await VIEWS['edit-profile'](page);
+    if (opened !== true) return opened;
+    if (!(await page.waitFor(() => Boolean(document.querySelector('#botModePetPicker > summary')?.offsetParent)))) return false;
+    await page.evaluate(() => {
+      const picker = document.querySelector('#botModePetPicker');
+      picker.open = true;
+      picker.scrollIntoView({ block: 'start' });
+    });
+    return page.waitFor(() => document.querySelectorAll('.pet-tile-art[data-state="ready"]').length > 2
+      && Boolean(document.querySelector('.pet-tile[aria-selected="true"][data-slug="drift"]')), { timeout: 6000 });
+  },
   'chats-sessions': async (page) => openHistory(page, 'sessions'),
+  'session-menu': async (page) => {
+    if (!(await openHistory(page, 'sessions'))) return false;
+    return sessionOption(page, 'desk-quotes');
+  },
+  'session-marks': async (page) => {
+    if (!(await openHistory(page, 'sessions'))) return false;
+    if (!(await sessionOption(page, 'cli-tests', 'pin')) || !(await sessionOption(page, 'desk-quotes', 'unread'))) return false;
+    if (!(await sessionOption(page, 'tg-reading', 'archive'))) return false;
+    return page.waitFor(() => Boolean(document.querySelector('.history-pinned') && document.querySelector('.history-unread') && document.querySelector('.history-archived-open')));
+  },
+  'session-archive': async (page) => {
+    if (!(await VIEWS['session-marks'](page))) return false;
+    await page.evaluate(() => document.querySelector('.history-archived-open')?.click());
+    return page.waitFor(() => Boolean(document.querySelector('.history-archived-back')));
+  },
+  'session-delete': async (page) => {
+    if (!(await openHistory(page, 'sessions'))) return false;
+    if (!(await sessionOption(page, 'desk-quotes', 'delete'))) return false;
+    return page.waitFor(() => Boolean(document.querySelector('[role="alertdialog"]')));
+  },
   'chats-bots': async (page) => openHistory(page, 'bots'),
   'chats-groups': async (page) => openHistory(page, 'groups'),
   'new-group': async (page) => {
@@ -175,6 +221,15 @@ const VIEWS = {
     await page.evaluate(() => document.querySelector('[data-settings-category="appearance"]')?.click());
     return page.waitFor(() => Boolean(document.querySelector('#themeGrid, [data-settings-pane="appearance"]')?.offsetParent));
   },
+  'settings-pets': async (page) => {
+    if (!(await clickIfVisible(page, '#settingsButton'))) return false;
+    await wait(500);
+    await page.evaluate(() => {
+      document.querySelector('[data-settings-category="agents"]')?.click();
+      document.querySelector('#petMotionCards')?.scrollIntoView({ block: 'center' });
+    });
+    return page.waitFor(() => Boolean(document.querySelector('#petMotionCards .pet-motion-preview')?.offsetParent));
+  },
   running: async (page) => {
     if (!(await openSession(page, RUNNING_TITLE))) return false;
     await page.evaluate(() => {
@@ -203,6 +258,83 @@ const VIEWS = {
     return true;
   },
 };
+
+async function dropAttachments(page, { images = 0, files = [], longName = '' } = {}) {
+  await page.evaluate(async (count, names, long) => {
+    const make = (index) => new Promise((resolve) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 160;
+      canvas.height = 100;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = ['#1d3fbf', '#0f5132', '#5b2a86', '#8a3b12'][index % 4];
+      ctx.fillRect(0, 0, 160, 100);
+      canvas.toBlob((blob) => resolve(new File([blob], index === 0 && long ? long : `shot-${index + 1}.png`, { type: 'image/png' })), 'image/png');
+    });
+    const transfer = new window.DataTransfer();
+    for (let index = 0; index < count; index += 1) transfer.items.add(await make(index));
+    for (const name of names) transfer.items.add(new File([`example ${name}\n`], name, { type: 'text/plain' }));
+    document.getElementById('composerDropZone').dispatchEvent(new window.DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }));
+  }, images, files, longName);
+  return page.waitFor((want) => document.querySelectorAll('.attachment-float-item, #attachmentList .attachment-pill').length >= want, { timeout: 6000 }, images + files.length);
+}
+
+const FOUR_FILES = ['notes.txt', 'budget.csv', 'launch-plan.md', 'store-listing-draft.txt'];
+const LONG_FILE_NAME = 'Quarterly pricing review notes for the analytics platform migration, final draft v7 (shared).txt';
+
+async function seedPageComments(page, count = 5) {
+  await page.evaluate(() => {
+    globalThis.__layoutGuardSend = async (tabId, message) => (message?.type === 'HERMES_START_PAGE_ANNOTATION'
+      ? (globalThis.__layoutGuardStart = { ...message, tabId }, { ok: true, documentKey: 'doc-layout' })
+      : { ok: true });
+    document.querySelector('[data-attach="comment-page"]')?.click();
+  });
+  if (!(await page.waitFor(() => Boolean(globalThis.__layoutGuardStart), { timeout: 6000 }))) return false;
+  await page.evaluate((total) => {
+    const start = globalThis.__layoutGuardStart;
+    const notes = ['Say what a seat is, and that Team is billed monthly.', 'Make this the same blue as the header button.', 'Shorten this headline to one line on laptops.', '', 'Move the refund question to the top of the FAQ.'];
+    for (let index = 0; index < total; index += 1) {
+      const note = notes[index % notes.length];
+      globalThis.chrome.runtime.onMessage.fire({
+        type: 'HERMES_PAGE_ANNOTATION_PIN_EVENT', version: 1, sessionId: start.sessionId, documentKey: 'doc-layout', pageUrl: 'https://docs.example.com/release/checklist', pageTitle: 'Release checklist', event: 'attach',
+        pin: { id: `pin-${index + 1}`, number: index + 1, kind: note ? 'comment' : 'element', note, target: { tag: 'div', selector: `section > div:nth-of-type(${index + 1})`, text: `Target ${index + 1}`, css: {} }, rect: { x: 40, y: 60 * index, width: 200, height: 40 }, viewport: { width: 1280, height: 800, devicePixelRatio: 1 } },
+      }, { tab: { id: start.tabId ?? 1 } }, () => {});
+    }
+  }, count);
+  return page.waitFor((want) => document.querySelectorAll('#pageCommentTray .page-comment-tray-row').length >= want, { timeout: 6000 }, count);
+}
+
+Object.assign(VIEWS, {
+  'attach-one': async (page) => (await openChat(page)) && dropAttachments(page, { images: 1 }),
+  'attach-many': async (page) => (await openChat(page)) && dropAttachments(page, { images: 12, files: FOUR_FILES }),
+  'attach-long-name': async (page) => (await openChat(page)) && dropAttachments(page, { images: 1, files: [LONG_FILE_NAME], longName: `${LONG_FILE_NAME}.png` }),
+  'attach-narrow': async (page) => {
+    await page.setViewport(320, HEIGHT);
+    if (!(await openChat(page))) return false;
+    if (!(await seedPageComments(page, 2))) return false;
+    await page.evaluate(() => { if (!document.getElementById('pageCommentTray').hidden) document.querySelector('#pageCommentTray [data-action="close"]').click(); });
+    return dropAttachments(page, { images: 12, files: [...FOUR_FILES.slice(0, 3), LONG_FILE_NAME] });
+  },
+  'comments-drawer': async (page) => {
+    if (!(await openChat(page))) return false;
+    if (!(await seedPageComments(page, 5))) return false;
+    await page.evaluate(() => {
+      if (document.getElementById('pageCommentTray').hidden) document.getElementById('pageCommentTrayButton').click();
+    });
+    return page.waitFor(() => !document.getElementById('pageCommentTray').hidden);
+  },
+  'comments-and-attachments': async (page) => {
+    if (!(await openChat(page))) return false;
+    if (!(await seedPageComments(page, 2))) return false;
+    await page.evaluate(() => { if (!document.getElementById('pageCommentTray').hidden) document.querySelector('#pageCommentTray [data-action="close"]').click(); });
+    return dropAttachments(page, { images: 12, files: FOUR_FILES });
+  },
+});
+
+const LAYOUT_SEND_HOOK = "async function sendContentMessageWithInstallFallback(tabId, message, { frameId = 0, tabUrl = '' } = {}) {";
+function rewritePanel(pathname, data) {
+  if (pathname !== '/sidepanel.js') return data;
+  return Buffer.from(String(data).replace(LAYOUT_SEND_HOOK, `${LAYOUT_SEND_HOOK}\n  if (globalThis.__layoutGuardSend) return globalThis.__layoutGuardSend(tabId, message);`));
+}
 
 const VIEW_NAMES = list('LAYOUT_GUARD_VIEWS', Object.keys(VIEWS).join(','));
 
@@ -249,7 +381,8 @@ function messagesFor(locale) {
 async function runCase(browser, ctx, job) {
   const { look, locale, width, view } = job;
   const initScript = chromeStubSource(ctx.messages.get(locale), {
-    local: panelStorage(ctx.gateway.baseUrl, { look, locale }),
+    local: { ...panelStorage(ctx.gateway.baseUrl, { look, locale }), ...savedPets(ctx.gateway.baseUrl) },
+    web: ctx.web,
     tabs,
     pageText,
     uiLanguage: locale,
@@ -265,7 +398,7 @@ async function runCase(browser, ctx, job) {
     if (!opened) return [{ ...job, kind: 'view-did-not-open', target: view, detail: `could not open the ${view} view` }];
     await settle(page, 500);
     const snapshot = await page.evaluate(collectLayoutSnapshot);
-    const findings = judgeLayout(snapshot, { longTexts: LONG_TEXTS, uiStrings: ctx.uiStrings.get(locale) }).map((finding) => ({ ...job, ...finding }));
+    const findings = judgeLayout(snapshot, { longTexts: [...LONG_TEXTS, LONG_PET_NAME], uiStrings: ctx.uiStrings.get(locale) }).map((finding) => ({ ...job, ...finding }));
     if (SHOTS && (SHOTS_ALL || findings.some((finding) => !allowed(finding, ctx.allowlist)))) {
       mkdirSync(SHOTS, { recursive: true });
       await page.screenshot(path.join(SHOTS, `${view}-${look}-${locale}-${width}.png`));
@@ -278,10 +411,10 @@ async function runCase(browser, ctx, job) {
 
 async function main() {
   if (!existsSync(path.join(DIST, 'sidepanel.html'))) throw new Error('dist/ is missing: run npm run build first');
-  const server = await serveDirectory(DIST);
+  const server = await serveDirectory(DIST, { rewrite: rewritePanel });
   const gateway = await startMockGateway(gatewayData());
   const browser = await launchLayoutBrowser();
-  const ctx = { server, gateway, allowlist: readAllowlist(), messages: new Map(LOCALES.map((locale) => [locale, messagesFor(locale)])), uiStrings: new Map() };
+  const ctx = { server, gateway, web: petdexWeb(), allowlist: readAllowlist(), messages: new Map(LOCALES.map((locale) => [locale, messagesFor(locale)])), uiStrings: new Map() };
   for (const locale of LOCALES) ctx.uiStrings.set(locale, await uiStringsFor(locale));
   const jobs = [];
   for (const look of LOOKS) for (const locale of LOCALES) for (const view of VIEW_NAMES) for (const width of WIDTHS) jobs.push({ look, locale, width, view });

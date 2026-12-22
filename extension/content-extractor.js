@@ -4601,7 +4601,7 @@ const OVERLAY_SCROLLBAR_API = Object.freeze({
   hermesGlobal.HermesOverlayScrollbar = OVERLAY_SCROLLBAR_API;
 })(globalThis);
 
-/* extension/lib/page-annotation-content.mjs · SHA-256 92c6b3d30b762c4b */
+/* extension/lib/page-annotation-content.mjs · SHA-256 f85610e7bfe81f8c */
 (function hermesPageAnnotationRuntime(hermesGlobal) {
   'use strict';
 
@@ -5101,10 +5101,10 @@ function overlayStyles() {
     '.dither{background-color:color-mix(in srgb,var(--accent) 10%,transparent);background-image:conic-gradient(color-mix(in srgb,var(--accent) 34%,transparent) 25%,transparent 0 50%,color-mix(in srgb,var(--accent) 34%,transparent) 0 75%,transparent 0);background-size:4px 4px;}',
     '.box,.drag{position:fixed;left:0;top:0;box-sizing:border-box;border:2px solid var(--accent);box-shadow:0 0 0 2px var(--bg);pointer-events:none;display:none;}',
     '.drag{border-style:dashed}',
-    '.hud{position:fixed;display:none;max-width:min(420px,calc(100vw - 16px));padding:4px 8px;border:2px solid var(--line);background:var(--bg);color:var(--fg);pointer-events:none;font:11px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}',
+    '.hud{position:fixed;display:none;max-width:min(420px,calc(100vw - 16px));box-sizing:border-box;padding:4px 8px;border:2px solid var(--edge);background:var(--bg);color:var(--fg);pointer-events:none;font:11px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}',
     '.hud span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
     '.hud small{display:block;margin-top:1px;color:var(--muted);font-size:10px;white-space:normal;overflow-wrap:anywhere}',
-    '.bar{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px;max-width:calc(100vw - 24px);border:2px solid var(--line);background:var(--bg);pointer-events:auto;animation:pop 120ms steps(3,end);}',
+    '.bar{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px;max-width:calc(100vw - 24px);border:2px solid var(--edge);background:var(--bg);pointer-events:auto;animation:pop 120ms steps(3,end);}',
     '.bar[hidden]{display:none}',
     '.seg{display:inline-flex;gap:2px;padding:2px;border:2px solid var(--line)}',
     'button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:26px;padding:0 8px;border:2px solid transparent;color:var(--fg);font:700 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:0.04em;text-transform:uppercase;cursor:pointer;white-space:nowrap;}',
@@ -5118,7 +5118,7 @@ function overlayStyles() {
     'button[hidden]{display:none}',
     '.hint{color:var(--muted);font-size:11px;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
     '.hint[hidden]{display:none}',
-    '.drawer{position:fixed;top:60px;left:50%;transform:translateX(-50%);width:min(388px,calc(100vw - 24px));max-height:320px;overflow:auto;border:2px solid var(--line);background:var(--bg);pointer-events:auto;}',
+    '.drawer{position:fixed;top:60px;left:50%;transform:translateX(-50%);width:min(388px,calc(100vw - 24px));max-height:320px;overflow:auto;border:2px solid var(--edge);background:var(--bg);pointer-events:auto;}',
     '.drawer[hidden]{display:none}',
     '.row{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-bottom:2px solid color-mix(in srgb,var(--line) 40%,transparent)}',
     '.num{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 3px;box-sizing:border-box;background:var(--accent);color:var(--accent-fg);font:700 10px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}',
@@ -5139,9 +5139,9 @@ function overlayStyles() {
     '.pin.passive{opacity:0.88}',
     '.pin.pulse{animation:pulse 420ms steps(6,end)}',
     '.pin[hidden]{display:none}',
-    '.tip{position:fixed;display:none;max-width:260px;padding:5px 8px;border:2px solid var(--line);background:var(--bg);color:var(--fg);pointer-events:none;word-break:break-word;font-size:11px}',
+    '.tip{position:fixed;display:none;max-width:260px;padding:5px 8px;border:2px solid var(--edge);background:var(--bg);color:var(--fg);pointer-events:none;word-break:break-word;font-size:11px}',
     '.tip b{margin-right:5px;color:var(--accent);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}',
-    '.card{position:fixed;width:320px;max-width:calc(100vw - 20px);box-sizing:border-box;border:2px solid var(--line);background:var(--bg);color:var(--fg);pointer-events:auto;animation:pop 120ms steps(3,end);}',
+    '.card{position:fixed;width:320px;max-width:calc(100vw - 20px);box-sizing:border-box;border:2px solid var(--edge);background:var(--bg);color:var(--fg);pointer-events:auto;animation:pop 120ms steps(3,end);}',
     '.card-hd{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 8px;border-bottom:2px solid color-mix(in srgb,var(--line) 40%,transparent)}',
     '.card-sel{flex:1;min-width:0;color:var(--muted);font:500 11px/1.25 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
     '.card-bd{padding:8px}',
@@ -5157,7 +5157,7 @@ function overlayStyles() {
     '.sr{position:fixed;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
     'svg{display:block;flex:none;shape-rendering:crispEdges}',
     '@keyframes pop{from{opacity:0;transform:scale(0.6)}to{opacity:1;transform:scale(1)}}',
-    '@keyframes pulse{0%{box-shadow:0 0 0 0 var(--accent)}50%{box-shadow:0 0 0 6px transparent}100%{box-shadow:0 0 0 0 transparent}}',
+    '@keyframes pulse{0%{box-shadow:0 0 0 0 var(--accent)}50%,100%{box-shadow:0 0 0 6px transparent}}',
     '.bar,.drawer{animation:none}',
     '.layer[data-look="new"]{-webkit-font-smoothing:auto}',
     '.layer[data-look="new"] :is(.bar,.drawer,.card){border-width:1px;border-radius:12px}',
@@ -5192,9 +5192,9 @@ function themeVariables(theme = {}) {
     '--fg': safe(merged.fg, base.fg),
     '--muted': safe(merged.muted, base.muted),
     '--line': safe(merged.border, base.border),
+    '--edge': safe(merged.borderStrong || merged.border, base.border),
     '--accent': safe(merged.accent || merged.primary, base.primary),
     '--accent-fg': safe(merged.accentFg || merged.primaryFg, base.primaryFg),
-    '--shadow': safe(merged.shadow, 'rgba(0,0,0,0.35)'),
     '--ok': safe(merged.ok, '#3ccf7a'),
     '--danger': safe(merged.danger, '#ff6b6b'),
     '--font': safeFont(merged.font, base.font),
@@ -6364,9 +6364,9 @@ function mountPageCommentCard(document, {
     'padding:10px 12px 12px',
     `background:${colors.bg}`,
     `color:${colors.fg}`,
-    `border:1px solid ${colors.border}`,
+    `border:1px solid ${colors.borderStrong || colors.border}`,
     `font:13px/1.4 ${colors.font}`,
-      ].join(';');
+  ].join(';');
   const handle = document.createElement('div');
   handle.setAttribute('data-comment-drag', 'true');
   handle.style.cssText = `cursor:grab;margin:0 0 8px;user-select:none;font:700 10px/1.2 ${colors.font};letter-spacing:0.14em;text-transform:uppercase;color:${colors.muted}`;
