@@ -121,8 +121,10 @@ function gridItems(window, el) {
   return items;
 }
 
+const STATE_CLASS = /^(is-|has-)|^(selected|active|current|checked|disabled|open|pressed|on|off|focused|hover)$/;
+
 function signature(el) {
-  return `${el.tagName}.${[...el.classList].sort().join('.')}`;
+  return `${el.tagName}.${[...el.classList].filter((name) => !STATE_CLASS.test(name)).sort().join('.')}`;
 }
 
 function ruleList(sheetOrRule) {

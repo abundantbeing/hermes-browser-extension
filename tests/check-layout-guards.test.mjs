@@ -78,6 +78,7 @@ test('card grids, stacks, placed children and multi-row templates are not flagge
     ].join('\n'),
     body: [
       '<div class="cards"><button>1</button><button>2</button><button>3</button><button>4</button></div>',
+      '<div class="cards"><button class="pack selected">1</button><button class="pack">2</button><button class="pack">3</button><button class="pack">4</button></div>',
       '<div class="stack"><span>a</span><strong>b</strong></div>',
       '<div class="placed"><span>a</span><strong>b</strong><p>c</p></div>',
       '<div class="rows"><span>a</span><strong>b</strong><em>c</em></div>',
