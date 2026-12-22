@@ -350,7 +350,7 @@ GET  /api/plugins/hermes-browser-extension/control/ws   (WebSocket; the ticket r
   session and profile; another session's, none (`no_browser`), or more than one
   answer a plain error. The agent is told to say so, never to look for another browser.
 - **Through tool search on Hermes 0.23.6 and later.** From 0.23.6 (all of 1.0.x
-  included) Hermes keeps every plugin tool out of the model's direct tool list and offer it through `tool_search`,
+  included) Hermes keeps every plugin tool out of the model's direct tool list and offers it through `tool_search`,
   `tool_describe` and `tool_call`, with one line per tool in the search listing.
   Nothing needs setting up: the model finds the `tab_*` tools there, and a call by
   their own name is routed the same way.
