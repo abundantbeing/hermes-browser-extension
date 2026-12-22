@@ -523,7 +523,7 @@
         return true;
       }
       annotationController?.cancel?.();
-      pageSnapController.selectRegion({ strings: message.strings, theme: message.theme })
+      pageSnapController.selectRegion({ strings: message.strings, theme: message.theme, token: message.token })
         .then(sendResponse)
         .catch((error) => sendResponse({ ok: false, reason: error?.message || String(error) }));
       return true;
@@ -547,7 +547,7 @@
       return true;
     }
     if (snapMessages.CANCEL && message?.type === snapMessages.CANCEL) {
-      sendResponse(pageSnapController ? pageSnapController.cancelRegion() : { ok: false });
+      sendResponse(pageSnapController ? pageSnapController.cancelRegion(message.token) : { ok: false });
       return true;
     }
     const annotationMessages = HermesPageAnnotation?.PAGE_ANNOTATION_MESSAGES || {};

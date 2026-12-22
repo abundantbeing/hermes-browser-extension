@@ -6467,7 +6467,7 @@ const PAGE_ANNOTATION_CONTENT_API = Object.freeze({
   hermesGlobal.HermesPageAnnotation = PAGE_ANNOTATION_CONTENT_API;
 })(globalThis);
 
-/* extension/lib/page-snap-content.mjs · SHA-256 9f3778d948bab8a0 */
+/* extension/lib/page-snap-content.mjs · SHA-256 42db3660554677e2 */
 (function hermesPageSnapRuntime(hermesGlobal) {
   'use strict';
 
@@ -6560,6 +6560,7 @@ function snapStyles(theme = {}) {
 function createPageSnapController({ document: doc = globalThis.document, window: win = globalThis.window } = {}) {
   let region = null;
   let scrollState = null;
+  let cancelledToken = '';
 
   function makeEl(tag, className, parent) {
     const node = doc.createElement(tag);
@@ -6577,14 +6578,23 @@ function createPageSnapController({ document: doc = globalThis.document, window:
     snapNextFrames(win).then(() => current.resolve(result));
   }
 
-  function cancelRegion() {
-    if (!region) return { ok: true, active: false };
+  function cancelRegion(token = '') {
+    const id = String(token || '');
+    if (!region || (id && region.token && region.token !== id)) {
+      if (id) cancelledToken = id;
+      return { ok: true, active: false };
+    }
     finishRegion({ ok: false, cancelled: true });
     return { ok: true, active: true };
   }
 
-  function selectRegion({ strings = {}, theme = {} } = {}) {
+  function selectRegion({ strings = {}, theme = {}, token = '' } = {}) {
     cancelRegion();
+    const id = String(token || '');
+    if (id && id === cancelledToken) {
+      cancelledToken = '';
+      return Promise.resolve({ ok: false, cancelled: true });
+    }
     const text = {
       hint: snapText(strings.hint, 'Drag to snap region \u00b7 Esc or right-click to cancel'),
       tooSmall: snapText(strings.tooSmall, 'Drag a larger box to snap \u00b7 Esc or right-click to cancel'),
@@ -6730,6 +6740,7 @@ function createPageSnapController({ document: doc = globalThis.document, window:
       doc.addEventListener('visibilitychange', onVisibility);
       region = {
         host,
+        token: id,
         resolve,
         cleanup: () => {
           win.removeEventListener('keydown', onKey, true);

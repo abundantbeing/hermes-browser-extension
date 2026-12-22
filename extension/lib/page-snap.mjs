@@ -238,6 +238,7 @@ async function snapRegion(deps, tab, options) {
     type: PAGE_SNAP_MESSAGES.REGION,
     strings: options.strings || {},
     theme: options.theme || {},
+    token: options.token || '',
   })).catch(() => null);
   if (!response) throw new PageSnapError('no-page-script');
   if (response.cancelled) throw new PageSnapError('cancelled');

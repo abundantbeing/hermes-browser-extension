@@ -6061,6 +6061,7 @@ function warnSnap(reason, values = {}) {
 }
 
 let pageSnapRunning = false;
+let pageSnapCount = 0;
 
 function setPageSnapRunning(running) {
   pageSnapRunning = running;
@@ -6111,10 +6112,21 @@ async function snapToComposerNow(area) {
     setStatus('ok', t('screenshot.full'), t('screenshot.status_full'), { translateTitle: false, translateDetail: false });
   }
   let result;
+  pageSnapCount += 1;
+  const token = `snap-${Date.now()}-${pageSnapCount}`;
   const cancelFromPanel = () => {
-    void sendContentMessageWithInstallFallback(tab.id, { type: PAGE_SNAP_MESSAGES.CANCEL }, { tabUrl: tab.url }).catch(() => {});
+    void sendContentMessageWithInstallFallback(tab.id, { type: PAGE_SNAP_MESSAGES.CANCEL, token }, { tabUrl: tab.url }).catch(() => {});
   };
-  if (area === SNAP_AREAS.REGION) document.addEventListener('pointerdown', cancelFromPanel, true);
+  const cancelOnEscape = (event) => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    cancelFromPanel();
+  };
+  if (area === SNAP_AREAS.REGION) {
+    document.addEventListener('pointerdown', cancelFromPanel, true);
+    document.addEventListener('keydown', cancelOnEscape, true);
+  }
   try {
     result = await runPageSnap({
       area,
@@ -6123,6 +6135,7 @@ async function snapToComposerNow(area) {
       options: {
         strings: pageSnapOverlayStrings(),
         theme: pageCommentThemeFromPanel(),
+        token,
       },
     });
   } catch (error) {
@@ -6139,6 +6152,7 @@ async function snapToComposerNow(area) {
     return false;
   } finally {
     document.removeEventListener('pointerdown', cancelFromPanel, true);
+    document.removeEventListener('keydown', cancelOnEscape, true);
   }
   const date = new Date();
   const parts = result.shots.length;
