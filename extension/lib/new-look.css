@@ -45,6 +45,7 @@ html[data-panel-style="new"] .message.assistant {
   box-shadow: none;
   color: var(--hermes-fg);
 }
+html[data-panel-style="new"] .message-row.room-message > .message.assistant { padding: 9px 14px 10px 16px; }
 html[data-panel-style="new"] .message.assistant .message-content { font-size: calc(13px * var(--hermes-text-zoom, 1)); }
 html[data-panel-style="new"] .message.assistant .message-role { opacity: 0.8; }
 html[data-panel-style="new"] .message.system { border-radius: var(--look-radius); }
