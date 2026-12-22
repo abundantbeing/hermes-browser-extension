@@ -121,6 +121,7 @@ export function createBackgroundArtRotation({
   // Async: is this a first run? Decided from storage before the first picture
   // is chosen, so a first-run user never sees an image outside setup's seven.
   firstRun = async () => false,
+  preferred = async () => '',
 }) {
   let current = '';
 
@@ -132,6 +133,16 @@ export function createBackgroundArtRotation({
   }
 
   async function chooseAndApply() {
+    let fixed = '';
+    try {
+      fixed = String(await preferred() || '');
+    } catch {
+      fixed = '';
+    }
+    if (BACKGROUND_ART.includes(fixed)) {
+      apply(fixed);
+      return current;
+    }
     let recent = [];
     try {
       const saved = await storage?.get(BACKGROUND_ART_STORAGE_KEY);
@@ -170,6 +181,16 @@ export function createBackgroundArtRotation({
       await ready;
       if (ONBOARDING_BACKGROUND_ART.includes(current)) return current;
       apply(pickOnboardingBackgroundArt(random, [current]));
+      return current;
+    },
+    async show(entry) {
+      await ready;
+      if (BACKGROUND_ART.includes(entry)) apply(entry);
+      return current;
+    },
+    async reshuffle() {
+      await ready;
+      apply(pickBackgroundArt(random, [current]));
       return current;
     },
     get current() { return current; },

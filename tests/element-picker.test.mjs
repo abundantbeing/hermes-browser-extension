@@ -65,16 +65,11 @@ test('element picker keeps selector builder internal', () => {
   assert.doesNotMatch(source, /export function buildCssSelector/);
 });
 
-test('content picker traverses open shadow roots before capturing a target', () => {
-  const source = readFileSync(new URL('../extension/content.js', import.meta.url), 'utf8');
-  assert.match(source, /shadowRoot\.elementFromPoint\(event\.clientX, event\.clientY\)/);
-  assert.match(source, /while \(target\?\.shadowRoot\)/);
-});
-
-test('content picker leaves picked element redaction to prompt formatting', () => {
-  const source = readFileSync(new URL('../extension/content.js', import.meta.url), 'utf8');
-  const clickHandler = source.slice(source.indexOf('function onPickClick'), source.indexOf('function onPickKeydown'));
-  assert.doesNotMatch(clickHandler, /redact\(snapshot\.(?:text|outerHtml)\)/);
+test('the page bar picks the innermost element through open shadow roots', () => {
+  const source = readFileSync(new URL('../extension/lib/page-annotation-content.mjs', import.meta.url), 'utf8');
+  assert.match(source, /event\.composedPath\(\)/);
+  const content = readFileSync(new URL('../extension/content.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(content, /function onPickClick/);
 });
 
 test('picked element storage is URL-scoped to prevent stale DOM reuse', () => {

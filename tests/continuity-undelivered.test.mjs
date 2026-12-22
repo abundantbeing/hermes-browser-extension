@@ -9,7 +9,6 @@ import { dashboardWatchdogTimeoutAction, matchesDashboardSessionEvent } from '..
 import { messageDisplayText } from '../extension/lib/common.mjs';
 import { hermesGatewayTurnError } from '../extension/lib/turn-recovery.mjs';
 import { turnNotDeliveredError } from '../extension/lib/gateway-refusal.mjs';
-import { emptyTurnReasoning, formatTurnDuration, liveTurnStartedAt, reduceTurnReasoning, replyTextAfterCommentary, turnReasoningFromRestEvent } from '../extension/lib/turn-activity.mjs';
 import { bindDashboardReasoning, ensureSessionShowsReasoning } from '../extension/lib/turn-reasoning-socket.mjs';
 
 const source = await readFile(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
@@ -54,7 +53,7 @@ function attemptHarness({ history, status, authority = false, submitPrompt = fal
     safeActiveProfile: () => '',
     ingestSubagentGatewayEvent: () => {}, rememberLiveSessionAlias: () => {}, bindContextTelemetryClient: () => {},
     refreshSessionContextTelemetry: () => {}, hydrateSubagentSnapshot: async () => {},
-    attachDashboardTurnImages: async () => {}, noteDashboardImageAttach: () => {},
+    attachDashboardTurnImages: async () => {}, stagedTurnImages: () => [], keepInComposer: () => {}, takeRefusedAttachments: (items) => ({ accepted: items, refused: [] }), noteDashboardImageAttach: () => {},
     gatewayQuirks: { load: async () => {}, isUnsupported: () => false },
     browserTurnDisplayParam: () => (displayText ? { display_text: displayText } : {}), truncateSubmitParams: () => ({}),
     rememberUserFileAttachments: async () => {}, attachmentSourceKey: () => 'k', setStatus: () => {}, t: (key) => key,

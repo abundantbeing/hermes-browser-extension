@@ -170,7 +170,6 @@ export function normalizeUserImageAttachments(attachments = []) {
       name: String(attachment.name || 'Attached image').trim().slice(0, 180) || 'Attached image',
       source,
     });
-    if (previews.length >= 8) break;
   }
   return previews;
 }
@@ -297,7 +296,7 @@ export function extractHistoryMediaAttachments(message = {}) {
       visitHistoryMedia(envelope.human_input?.attachments, found, seen);
     }
   }
-  return found.slice(0, 8);
+  return found;
 }
 
 function userMessageMatchText(content = '') {
@@ -355,7 +354,7 @@ export function preserveUserImageAttachments(refreshedMessages = [], localMessag
   return preserved;
 }
 
-export function appendUserImageAttachments(container, attachments = [], { onOpen } = {}) {
+export function appendUserImageAttachments(container, attachments = [], { onOpen, openLabel = (name) => `Open attached image ${name}` } = {}) {
   const previews = normalizeUserImageAttachments(attachments);
   const doc = container?.ownerDocument || globalThis.document;
   if (!container || !doc?.createElement || !previews.length) return null;
@@ -365,7 +364,7 @@ export function appendUserImageAttachments(container, attachments = [], { onOpen
     const button = doc.createElement('button');
     button.type = 'button';
     button.className = 'user-message-image-open';
-    button.setAttribute('aria-label', `Open attached image ${preview.name}`);
+    button.setAttribute('aria-label', openLabel(preview.name));
     const image = doc.createElement('img');
     image.src = preview.source;
     image.alt = preview.name;

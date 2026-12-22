@@ -11,8 +11,8 @@
  *   - cross-run coordination happens exclusively through globalThis sentinels
  *     (__HERMES_BROWSER_CONTENT_LISTENER__, __HERMES_BROWSER_CONTENT_LOADED__),
  *   - the previous run's message listener is removed before a fresh one binds,
- *     stale element-pick capture handlers are detached via __HERMES_ELEMENT_PICK_HANDLERS__,
- *     and element-pick styles are added only when absent.
+ *     and stale element-pick capture handlers from an older build are detached via
+ *     __HERMES_ELEMENT_PICK_HANDLERS__.
  * Do not hoist any declaration out of the IIFE.
  */
 (() => {
@@ -32,6 +32,7 @@
   const HermesContentExtractor = globalThis.HermesContentExtractor;
   const HermesSiteAdapters = globalThis.HermesSiteAdapters;
   const HermesPageAnnotation = globalThis.HermesPageAnnotation;
+  const HermesPageSnap = globalThis.HermesPageSnap;
 
   const TEXT_LIMITS = {
     minimal: 4_000,
@@ -39,15 +40,8 @@
     full: 30_000,
   };
 
-  const PICK_STYLE_ID = 'hermes-element-pick-style';
-  const OUTER_HTML_LIMIT = 4_000;
-  const PICK_TEXT_LIMIT = 2_000;
   const ELEMENT_PICK_MESSAGES = Object.freeze({
-    START: 'HERMES_START_ELEMENT_PICK',
     CANCEL: 'HERMES_CANCEL_ELEMENT_PICK',
-    RESULT: 'HERMES_ELEMENT_PICK_RESULT',
-    PICKING: 'HERMES_ELEMENT_PICKING',
-    CANCELLED: 'HERMES_ELEMENT_PICK_CANCELLED',
   });
   const BROWSER_CONTROL_INDICATOR_MESSAGE = 'HERMES_BROWSER_CONTROL_INDICATOR';
   const BROWSER_CONTROL_INDICATOR_MIN_VISIBLE_MS = 180;
@@ -72,10 +66,6 @@
     browser_type: 'Typing',
   });
   let youtubeTranscriptCache = null;
-  let pickModeActive = false;
-  let pickPurpose = 'context';
-  let pickTheme = null;
-  let highlightedElement = null;
 
   function detachGlobalPickHandlers() {
     const handlers = globalThis.__HERMES_ELEMENT_PICK_HANDLERS__;
@@ -93,15 +83,6 @@
   let browserControlIndicatorSuspended = false;
   let browserControlIndicatorShownAt = 0;
   let browserControlIndicatorHideTimer = null;
-
-  function clamp(value, limit) {
-    return HermesContentExtractor?.clampExtractedText?.(value, limit)?.text
-      || String(value || '').slice(0, limit);
-  }
-
-  function clampPickerText(value = '', max = PICK_TEXT_LIMIT) {
-    return clamp(value, max);
-  }
 
   function removeBrowserControlIndicator() {
     if (browserControlIndicatorHideTimer) clearTimeout(browserControlIndicatorHideTimer);
@@ -143,7 +124,7 @@
       : 'display:none;';
     root.innerHTML = `<style>
       :host { all: initial; }
-      .badge { position: fixed; top: 14px; right: 14px; z-index: 2147483646; display: flex; align-items: center; gap: 8px; box-sizing: border-box; max-width: min(250px, calc(100vw - 28px)); padding: 8px 10px; border: 1px solid #0505e8; border-radius: 0; background: #f4f2eb; color: #111; box-shadow: 0 8px 24px rgba(0,0,0,.18); font: 700 10px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; pointer-events: none; }
+      .badge { position: fixed; top: 14px; right: 14px; z-index: 2147483646; display: flex; align-items: center; gap: 8px; box-sizing: border-box; max-width: min(250px, calc(100vw - 28px)); padding: 8px 10px; border: 1px solid #0505e8; border-radius: 0; background: #f4f2eb; color: #111; font: 700 10px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; pointer-events: none; }
       .target { position: fixed; z-index: 2147483645; box-sizing: border-box; border: 2px solid #0505e8; background: rgba(5,5,232,.08); box-shadow: 0 0 0 2px rgba(255,255,255,.75); pointer-events: none; ${targetStyle} }
       i { display: block; width: 7px; height: 7px; border-radius: 999px; background: #36ff7a; box-shadow: 0 0 0 1px #111; }
       span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -154,86 +135,6 @@
     browserControlIndicatorHost = host;
     browserControlIndicatorShownAt = Date.now();
     return true;
-  }
-
-  function escapeCssIdent(value = '') {
-    const raw = String(value || '');
-    if (!raw) return '';
-    if (typeof globalThis.CSS !== 'undefined' && typeof globalThis.CSS.escape === 'function') {
-      return globalThis.CSS.escape(raw);
-    }
-    return raw.replace(/[^a-zA-Z0-9_-]/g, (char) => `\\${char}`);
-  }
-
-  function buildCssSelector(element) {
-    if (!element || element.nodeType !== 1) return '';
-    const parts = [];
-    let node = element;
-    while (node && node.nodeType === 1 && node !== document.documentElement) {
-      const tag = node.tagName.toLowerCase();
-      let part = tag;
-      if (node.id) {
-        part = `${tag}#${escapeCssIdent(node.id)}`;
-        parts.unshift(part);
-        break;
-      }
-      const testId = node.getAttribute?.('data-testid') || node.getAttribute?.('data-test-id');
-      if (testId) {
-        part = `${tag}[data-testid="${String(testId).replace(/"/g, '\\"')}"]`;
-        parts.unshift(part);
-        break;
-      }
-      const parent = node.parentElement;
-      if (parent) {
-        const siblings = Array.from(parent.children).filter((child) => child.tagName === node.tagName);
-        if (siblings.length > 1) {
-          const index = siblings.indexOf(node) + 1;
-          part = `${tag}:nth-of-type(${index})`;
-        }
-      }
-      parts.unshift(part);
-      node = parent;
-    }
-    return parts.join(' > ');
-  }
-
-  function captureElementSnapshot(element) {
-    if (!element || element.nodeType !== 1) {
-      return { ok: false, reason: 'not_an_element' };
-    }
-    const tag = element.tagName.toLowerCase();
-    const rect = element.getBoundingClientRect?.();
-    const attrs = {};
-    for (const name of ['id', 'class', 'name', 'type', 'href', 'src', 'role', 'aria-label', 'aria-labelledby', 'data-testid', 'data-test-id']) {
-      const value = element.getAttribute?.(name);
-      if (value) attrs[name] = value.slice(0, 500);
-    }
-    const className = typeof element.className === 'string' ? element.className.trim().slice(0, 300) : '';
-    const text = clampPickerText((element.innerText || element.textContent || '').replace(/\s+/g, ' ').trim());
-    let outerHtml = '';
-    try {
-      outerHtml = clampPickerText(element.outerHTML || '', OUTER_HTML_LIMIT);
-    } catch {
-      outerHtml = '';
-    }
-    return {
-      ok: true,
-      tag,
-      selector: buildCssSelector(element),
-      text,
-      outerHtml,
-      className,
-      attributes: attrs,
-      boundingBox: rect
-        ? {
-          x: Math.round(rect.x),
-          y: Math.round(rect.y),
-          width: Math.round(rect.width),
-          height: Math.round(rect.height),
-        }
-        : null,
-      capturedAt: new Date().toISOString(),
-    };
   }
 
   function pageContextCaptureRefusedResponse(reasonKey = 'status.page_context_capture_off') {
@@ -464,181 +365,9 @@
     return { ok: false, reason: failures.join('; '), source: 'page-dom' };
   }
 
-  function ensurePickStyles() {
-    if (document.getElementById(PICK_STYLE_ID)) return;
-    const style = document.createElement('style');
-    style.id = PICK_STYLE_ID;
-    style.textContent = `
-      .hermes-element-pick-highlight {
-        outline: 2px solid #e11d48 !important;
-        outline-offset: 2px !important;
-        cursor: crosshair !important;
-      }
-      html.hermes-element-pick-mode, html.hermes-element-pick-mode * {
-        cursor: crosshair !important;
-      }
-      html.hermes-element-pick-mode::before {
-        content: 'Hermes: click an element (Esc to cancel)';
-        position: fixed;
-        top: 12px;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 2147483646;
-        background: rgba(15, 23, 42, 0.92);
-        color: #f8fafc;
-        padding: 8px 14px;
-        border-radius: 8px;
-        font: 13px/1.4 system-ui, sans-serif;
-        pointer-events: none;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.35);
-      }
-      html.hermes-element-pick-mode[data-hermes-pick-purpose="comment"]::before {
-        content: 'Hermes: click an element to comment (Esc to cancel)';
-      }
-    `;
-    (document.head || document.documentElement).appendChild(style);
-  }
-
-  function clearHighlight() {
-    if (highlightedElement) {
-      highlightedElement.classList.remove('hermes-element-pick-highlight');
-      highlightedElement = null;
-    }
-  }
-
-  function setHighlight(element) {
-    if (!element || element === highlightedElement) return;
-    clearHighlight();
-    highlightedElement = element;
-    highlightedElement.classList.add('hermes-element-pick-highlight');
-  }
-
-  function teardownPickMode({ cancelled = false, pickedElement = null } = {}) {
-    if (!pickModeActive && !globalThis.__HERMES_ELEMENT_PICK_HANDLERS__) return;
-    pickModeActive = false;
-    pickPurpose = 'context';
-    clearHighlight();
-    detachGlobalPickHandlers();
-    if (cancelled) {
-      browserApi.runtime.sendMessage({
-        type: ELEMENT_PICK_MESSAGES.CANCELLED,
-        url: location.href,
-      }).catch(() => {});
-    } else if (pickedElement) {
-      browserApi.runtime.sendMessage({
-        type: ELEMENT_PICK_MESSAGES.RESULT,
-        url: location.href,
-        pickedElement,
-      }).catch(() => {});
-    }
-  }
-
-  function elementUnderPointer(event) {
-    let target = document.elementFromPoint(event.clientX, event.clientY);
-    while (target?.shadowRoot) {
-      const inner = target.shadowRoot.elementFromPoint(event.clientX, event.clientY);
-      if (!inner || inner === target) break;
-      target = inner;
-    }
-    if (!target || target === document.documentElement || target === document.body) return null;
-    if (target.id === PICK_STYLE_ID) return null;
-    return target;
-  }
-
-  function onPickMouseMove(event) {
-    if (!pickModeActive) return;
-    const element = elementUnderPointer(event);
-    if (element) setHighlight(element);
-  }
-
-  function onPickClick(event) {
-    if (!pickModeActive) return;
-    event.preventDefault();
-    event.stopPropagation();
-    const element = elementUnderPointer(event) || highlightedElement;
-    if (!element) return;
-    const snapshot = captureElementSnapshot(element);
-    if (!snapshot.ok) return;
-    const commentMode = pickPurpose === 'comment';
-    teardownPickMode({ pickedElement: snapshot });
-    if (commentMode) {
-      const visible = String(snapshot.text || '').replace(/\s+/g, ' ').trim();
-      const last = String(snapshot.selector || '').split('>').pop()?.trim() || '';
-      const label = visible
-        ? (visible.length > 42 ? `${visible.slice(0, 41)}…` : visible)
-        : (last || snapshot.tag || 'Element');
-      const openCard = (theme) => {
-        HermesPageAnnotation?.mountPageCommentCard?.(document, {
-          label,
-          detail: snapshot.selector || '',
-          rect: snapshot.boundingBox,
-          theme,
-          onQueue: (note) => {
-            browserApi.runtime.sendMessage({
-              type: HermesPageAnnotation?.PAGE_ANNOTATION_MESSAGES?.CARD_SUBMIT || 'HERMES_PAGE_COMMENT_CARD_SUBMIT',
-              action: 'queue',
-              note,
-              pickedElement: snapshot,
-              url: location.href,
-            }).catch(() => {});
-          },
-          onSend: (note) => {
-            browserApi.runtime.sendMessage({
-              type: HermesPageAnnotation?.PAGE_ANNOTATION_MESSAGES?.CARD_SUBMIT || 'HERMES_PAGE_COMMENT_CARD_SUBMIT',
-              action: 'send',
-              note,
-              pickedElement: snapshot,
-              url: location.href,
-            }).catch(() => {});
-          },
-          onCancel: () => {
-            browserApi.runtime.sendMessage({
-              type: HermesPageAnnotation?.PAGE_ANNOTATION_MESSAGES?.CARD_CANCEL || 'HERMES_PAGE_COMMENT_CARD_CANCEL',
-              url: location.href,
-            }).catch(() => {});
-          },
-        });
-      };
-      if (pickTheme) openCard(pickTheme);
-      else {
-        browserApi.storage?.local?.get?.('hermesBrowserSettings')
-          .then((stored) => openCard(HermesPageAnnotation?.resolvePageCommentCardTheme?.(stored?.hermesBrowserSettings || {})))
-          .catch(() => openCard(null));
-      }
-    }
-  }
-
-  function onPickKeydown(event) {
-    if (!pickModeActive) return;
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      event.stopPropagation();
-      teardownPickMode({ cancelled: true });
-    }
-  }
-
-  function startPickMode(message = {}) {
-    if (pickModeActive) return { ok: true, alreadyActive: true };
-    annotationController?.cancel?.();
-    HermesPageAnnotation?.hidePageCommentCard?.(document);
-    detachGlobalPickHandlers();
-    pickModeActive = true;
-    pickPurpose = message.purpose === 'comment' ? 'comment' : 'context';
-    pickTheme = message.theme && typeof message.theme === 'object' ? message.theme : null;
-    ensurePickStyles();
-    document.documentElement.classList.add('hermes-element-pick-mode');
-    document.documentElement.setAttribute('data-hermes-pick-purpose', pickPurpose);
-    document.addEventListener('mousemove', onPickMouseMove, true);
-    document.addEventListener('click', onPickClick, true);
-    document.addEventListener('keydown', onPickKeydown, true);
-    globalThis.__HERMES_ELEMENT_PICK_HANDLERS__ = { onPickMouseMove, onPickClick, onPickKeydown };
-    browserApi.runtime.sendMessage({ type: ELEMENT_PICK_MESSAGES.PICKING, url: location.href }).catch(() => {});
-    return { ok: true };
-  }
-
   function cancelPickMode() {
     HermesPageAnnotation?.hidePageCommentCard?.(document);
-    teardownPickMode({ cancelled: true });
+    detachGlobalPickHandlers();
     return { ok: true };
   }
 
@@ -649,14 +378,49 @@
     },
   }) || null;
 
+  const pageSnapController = HermesPageSnap?.createPageSnapController?.({ document, window }) || null;
+
+  function annotationCaptureRefusal() {
+    if (pageContextCaptureUrlBlocked()) return pageContextCaptureRefusedResponse('status.page_context_capture_blocked');
+    if (pageContextCaptureBlockedByGate()) return pageContextCaptureRefusedResponse();
+    return null;
+  }
+
   function startAnnotationMode(message = {}) {
     cancelPickMode();
     if (!annotationController) return { ok: false, error: 'Page annotation runtime is unavailable.' };
+    const refused = annotationCaptureRefusal();
+    if (refused) {
+      annotationController.detach?.();
+      return { ...refused, reason: 'page_context_capture_refused' };
+    }
     const started = annotationController.start({
       sessionId: message.sessionId,
       mode: message.mode,
+      strings: message.strings,
+      theme: message.theme,
+      pins: message.pins,
+      nextNumber: message.nextNumber,
     });
     return { ...started, documentKey: HermesPageAnnotation.createDocumentKey(document) };
+  }
+
+  function startAnnotationModeWhenAllowed(message, sendResponse) {
+    const refresh = globalThis.hermesRefreshPageScriptPolicy;
+    if (typeof refresh !== 'function') {
+      sendResponse(startAnnotationMode(message));
+      return;
+    }
+    refresh()
+      .then((allowed) => {
+        if (!allowed) {
+          annotationController?.detach?.();
+          sendResponse({ ...pageContextCaptureRefusedResponse(), reason: 'page_context_capture_refused' });
+          return;
+        }
+        sendResponse(startAnnotationMode(message));
+      })
+      .catch(() => sendResponse({ ...pageContextCaptureRefusedResponse(), reason: 'page_context_capture_refused' }));
   }
 
   function cancelAnnotationMode() {
@@ -666,21 +430,10 @@
   function abortPageOverlays() {
     HermesPageAnnotation?.hidePageCommentCard?.(document);
     cancelPickMode();
-    cancelAnnotationMode();
+    if (annotationController?.detach) annotationController.detach();
+    else cancelAnnotationMode();
     return { ok: true };
   }
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return;
-    if (!pickModeActive && !document.querySelector('[data-hermes-page-comment-card]')) return;
-    event.preventDefault();
-    event.stopPropagation();
-    abortPageOverlays();
-    browserApi.runtime.sendMessage({
-      type: HermesPageAnnotation?.PAGE_ANNOTATION_MESSAGES?.CARD_CANCEL || 'HERMES_PAGE_COMMENT_CARD_CANCEL',
-      url: location.href,
-    }).catch(() => {});
-  }, true);
 
   // Every content-script document announces a new authoritative frame
   // generation to the MV3 worker. The message carries no page URL or content;
@@ -754,14 +507,6 @@
         .catch((error) => sendResponse({ ok: false, reason: error?.message || String(error), source: 'page-dom' }));
       return true;
     }
-    if (message?.type === ELEMENT_PICK_MESSAGES.START) {
-      try {
-        sendResponse(startPickMode(message));
-      } catch (error) {
-        sendResponse({ ok: false, error: error?.message || String(error) });
-      }
-      return true;
-    }
     if (message?.type === ELEMENT_PICK_MESSAGES.CANCEL
       || message?.type === (HermesPageAnnotation?.PAGE_ANNOTATION_MESSAGES?.ABORT || 'HERMES_ABORT_PAGE_OVERLAYS')) {
       try {
@@ -771,13 +516,51 @@
       }
       return true;
     }
+    const snapMessages = HermesPageSnap?.PAGE_SNAP_CONTENT_MESSAGES || {};
+    if (snapMessages.REGION && message?.type === snapMessages.REGION) {
+      if (!pageSnapController) {
+        sendResponse({ ok: false, reason: 'no-page-script' });
+        return true;
+      }
+      annotationController?.cancel?.();
+      pageSnapController.selectRegion({ strings: message.strings, theme: message.theme, token: message.token })
+        .then(sendResponse)
+        .catch((error) => sendResponse({ ok: false, reason: error?.message || String(error) }));
+      return true;
+    }
+    if (snapMessages.MEASURE && message?.type === snapMessages.MEASURE) {
+      sendResponse(pageSnapController ? pageSnapController.measure() : { ok: false, reason: 'no-page-script' });
+      return true;
+    }
+    if (snapMessages.SCROLL && message?.type === snapMessages.SCROLL) {
+      if (!pageSnapController) {
+        sendResponse({ ok: false, reason: 'no-page-script' });
+        return true;
+      }
+      pageSnapController.scrollTo({ y: message.y, hideFixed: message.hideFixed === true })
+        .then(sendResponse)
+        .catch((error) => sendResponse({ ok: false, reason: error?.message || String(error) }));
+      return true;
+    }
+    if (snapMessages.RESTORE && message?.type === snapMessages.RESTORE) {
+      sendResponse(pageSnapController ? pageSnapController.restore() : { ok: false });
+      return true;
+    }
+    if (snapMessages.CANCEL && message?.type === snapMessages.CANCEL) {
+      sendResponse(pageSnapController ? pageSnapController.cancelRegion(message.token) : { ok: false });
+      return true;
+    }
     const annotationMessages = HermesPageAnnotation?.PAGE_ANNOTATION_MESSAGES || {};
     if (message?.type === annotationMessages.START) {
       try {
-        sendResponse(startAnnotationMode(message));
+        startAnnotationModeWhenAllowed(message, sendResponse);
       } catch (error) {
         sendResponse({ ok: false, error: error?.message || String(error) });
       }
+      return true;
+    }
+    if (message?.type === annotationMessages.FOCUS) {
+      sendResponse(annotationController?.focusPin?.(message.id, { edit: message.edit === true }) || { ok: false });
       return true;
     }
     if (message?.type === annotationMessages.CANCEL) {
@@ -789,7 +572,12 @@
       return true;
     }
     if (message?.type === annotationMessages.SYNC) {
-      sendResponse(annotationController?.sync?.(message.pins || []) || { ok: false });
+      if (annotationCaptureRefusal()) {
+        annotationController?.detach?.();
+        sendResponse({ ok: false, reason: 'page_context_capture_refused' });
+        return true;
+      }
+      sendResponse(annotationController?.sync?.(message.pins || [], { nextNumber: message.nextNumber }) || { ok: false });
       return true;
     }
     if (message?.type === annotationMessages.CAPTURE_BEGIN) {

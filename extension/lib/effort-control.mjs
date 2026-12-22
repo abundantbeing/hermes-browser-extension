@@ -1,15 +1,35 @@
-import { MODEL_REASONING_EFFORTS } from './model-runtime-options.mjs';
+import { MODEL_REASONING_EFFORTS, clampReasoningEffort } from './model-runtime-options.mjs';
+import { EFFORT_CANVAS_STYLES, createEffortCanvas, isEffortCanvasStyle } from './effort-canvas.mjs';
 
 export const EFFORT_PRESENTATION_STORAGE_KEY = 'hermesBrowserEffortPresentation';
-const preferenceStores = new WeakMap();
+export const EFFORT_STYLE_STORAGE_KEY = 'hermesBrowserEffortStyle';
+export const EFFORT_SLIDER_STYLES = Object.freeze(['line', ...EFFORT_CANVAS_STYLES]);
+export const EFFORT_PICKER_CHOICES = Object.freeze([...EFFORT_SLIDER_STYLES, 'buttons']);
+const preferenceStores = new Map();
 
 export function normalizeEffortPresentation(value) {
   return value === 'buttons' ? 'buttons' : 'slider';
 }
 
-function preferenceStore(storage) {
-  if (storage && preferenceStores.has(storage)) return preferenceStores.get(storage);
-  let presentation = 'slider';
+export function normalizeEffortStyle(value) {
+  return EFFORT_SLIDER_STYLES.includes(value) ? value : 'line';
+}
+
+export function effortPickerChoice({ presentation, style } = {}) {
+  return normalizeEffortPresentation(presentation) === 'buttons' ? 'buttons' : normalizeEffortStyle(style);
+}
+
+export function effortPickerPreferences(choice) {
+  return choice === 'buttons'
+    ? { [EFFORT_PRESENTATION_STORAGE_KEY]: 'buttons' }
+    : { [EFFORT_PRESENTATION_STORAGE_KEY]: 'slider', [EFFORT_STYLE_STORAGE_KEY]: normalizeEffortStyle(choice) };
+}
+
+function preferenceStore(storage, key = EFFORT_PRESENTATION_STORAGE_KEY, normalize = normalizeEffortPresentation) {
+  const stores = storage ? preferenceStores.get(key) || new WeakMap() : null;
+  if (storage) preferenceStores.set(key, stores);
+  if (storage && stores.has(storage)) return stores.get(storage);
+  let presentation = normalize(undefined);
   let version = 0;
   const subscribers = new Map();
   const notify = () => {
@@ -25,14 +45,14 @@ function preferenceStore(storage) {
       subscribers.set(root, apply);
     },
     async select(value) {
-      const next = normalizeEffortPresentation(value);
+      const next = normalize(value);
       if (next === presentation) return;
       const previous = presentation;
       const selectionVersion = ++version;
       presentation = next;
       notify();
       try {
-        await storage?.local?.set({ [EFFORT_PRESENTATION_STORAGE_KEY]: next });
+        await storage?.local?.set({ [key]: next });
       } catch (error) {
         if (version === selectionVersion) {
           presentation = previous;
@@ -43,16 +63,16 @@ function preferenceStore(storage) {
     },
   };
   if (storage) {
-    preferenceStores.set(storage, store);
+    stores.set(storage, store);
     const readVersion = version;
-    Promise.resolve(storage.local.get(EFFORT_PRESENTATION_STORAGE_KEY)).then((saved) => {
+    Promise.resolve(storage.local.get(key)).then((saved) => {
       if (version !== readVersion) return;
-      presentation = normalizeEffortPresentation(saved?.[EFFORT_PRESENTATION_STORAGE_KEY]);
+      presentation = normalize(saved?.[key]);
       notify();
-    }).catch(() => { /* Keep the usable Slider default when storage cannot be read. */ });
+    }).catch(() => {});
     storage.onChanged?.addListener((changes, area) => {
-      if (area !== 'local' || !Object.hasOwn(changes, EFFORT_PRESENTATION_STORAGE_KEY)) return;
-      const next = normalizeEffortPresentation(changes[EFFORT_PRESENTATION_STORAGE_KEY]?.newValue);
+      if (area !== 'local' || !Object.hasOwn(changes, key)) return;
+      const next = normalize(changes[key]?.newValue);
       if (next === presentation) return;
       version += 1;
       presentation = next;
@@ -65,6 +85,7 @@ function preferenceStore(storage) {
 export function createEffortControl({
   documentRef = globalThis.document,
   value = 'medium',
+  options = MODEL_REASONING_EFFORTS,
   buttons,
   storage,
   translate = (text) => text,
@@ -75,6 +96,8 @@ export function createEffortControl({
   surface = 'panel',
 } = {}) {
   const doc = documentRef;
+  const levels = Array.isArray(options) && options.length ? options : MODEL_REASONING_EFFORTS;
+  const span = Math.max(1, levels.length - 1);
   const make = (tag, className, text) => {
     const element = doc.createElement(tag);
     if (className) element.className = className;
@@ -109,15 +132,15 @@ export function createEffortControl({
   const lane = make('div', 'effort-control-lane');
   lane.setAttribute('aria-hidden', 'true');
   lane.append(make('span', 'effort-control-fill'));
-  for (const [index] of MODEL_REASONING_EFFORTS.entries()) {
+  for (const [index] of levels.entries()) {
     const stop = make('i', 'effort-control-stop');
-    stop.style.setProperty('--effort-stop', `${index / (MODEL_REASONING_EFFORTS.length - 1) * 100}%`);
+    stop.style.setProperty('--effort-stop', `${index / span * 100}%`);
     lane.append(stop);
   }
   const range = make('input', 'effort-control-range');
   range.type = 'range';
   range.min = '0';
-  range.max = String(MODEL_REASONING_EFFORTS.length - 1);
+  range.max = String(levels.length - 1);
   range.step = '1';
   range.disabled = disabled;
   range.setAttribute('aria-label', translate('Reasoning effort'));
@@ -142,23 +165,26 @@ export function createEffortControl({
   status.hidden = true;
   root.append(header, slider, legacyButtons, status);
 
-  const initial = MODEL_REASONING_EFFORTS.findIndex((option) => option.value === value);
-  let committedIndex = initial >= 0 ? initial : 2;
+  const initial = levels.findIndex((option) => option.value === clampReasoningEffort(value, levels));
+  let committedIndex = initial >= 0 ? initial : Math.min(2, levels.length - 1);
   let cancelled = false;
   let pointerActive = false;
+  const drawn = createEffortCanvas({ documentRef: doc, count: levels.length, index: committedIndex });
+  track.insertBefore(drawn.element, range);
   const preview = (index) => {
-    const bounded = Math.max(0, Math.min(MODEL_REASONING_EFFORTS.length - 1, Math.round(Number(index) || 0)));
-    const option = MODEL_REASONING_EFFORTS[bounded];
+    const bounded = Math.max(0, Math.min(levels.length - 1, Math.round(Number(index) || 0)));
+    const option = levels[bounded];
     range.value = String(bounded);
     const label = effortLabel(option);
     selected.textContent = label;
     range.setAttribute('aria-valuetext', label);
-    root.style.setProperty('--effort-progress', String(bounded / (MODEL_REASONING_EFFORTS.length - 1)));
+    root.style.setProperty('--effort-progress', String(bounded / span));
     root.dataset.effortValue = option.value;
-    root.dataset.effortCharge = option.value === 'ultra' || option.value === 'max' ? option.value : 'standard';
+    root.dataset.effortCharge = option.value === 'persistent' ? 'ultra' : (option.value === 'ultra' || option.value === 'max' ? option.value : 'standard');
     for (const [position, stop] of lane.querySelectorAll('.effort-control-stop').entries()) {
       stop.dataset.reached = String(position <= bounded);
     }
+    if (isEffortCanvasStyle(root.dataset.effortStyle) && !slider.hidden) drawn.setIndex(bounded);
   };
   const revert = () => {
     cancelled = true;
@@ -188,11 +214,27 @@ export function createEffortControl({
     if (nextIndex === committedIndex) return;
     committedIndex = nextIndex;
     preview(nextIndex);
-    onCommit(MODEL_REASONING_EFFORTS[nextIndex].value);
+    if (isEffortCanvasStyle(root.dataset.effortStyle) && !slider.hidden) drawn.setIndex(nextIndex, { commit: true });
+    onCommit(levels[nextIndex].value);
   });
   preview(committedIndex);
 
   const store = preferenceStore(storage);
+  const styleStore = preferenceStore(storage, EFFORT_STYLE_STORAGE_KEY, normalizeEffortStyle);
+  const refreshDrawn = () => {
+    const shown = isEffortCanvasStyle(root.dataset.effortStyle) && !slider.hidden;
+    drawn.element.hidden = !shown;
+    if (shown) {
+      drawn.setKind(root.dataset.effortStyle);
+      drawn.setIndex(Number(range.value));
+    } else {
+      drawn.stop();
+    }
+  };
+  const applyStyle = (style) => {
+    root.dataset.effortStyle = style;
+    refreshDrawn();
+  };
   const applyPresentation = (presentation) => {
     const focusWasHidden = presentation === 'buttons' ? slider.contains(doc.activeElement) : legacyButtons.contains(doc.activeElement);
     root.dataset.effortPresentation = presentation;
@@ -204,6 +246,7 @@ export function createEffortControl({
       button.tabIndex = checked ? 0 : -1;
     }
     if (presentation === 'buttons') revert();
+    refreshDrawn();
     if (focusWasHidden) viewButtons.find((button) => button.dataset.effortView === presentation)?.focus();
   };
   const selectPresentation = async (presentation) => {
@@ -225,7 +268,23 @@ export function createEffortControl({
       viewButtons[next].focus();
     });
   }
+  root.dataset.effortStyle = styleStore.value;
   applyPresentation(store.value);
   store.attach(root, applyPresentation);
+  styleStore.attach(root, applyStyle);
   return root;
+}
+
+export function syncEffortCards(cards, options, value) {
+  const offered = new Set((Array.isArray(options) ? options : []).map((option) => option.value));
+  let lastVisible = null;
+  for (const card of cards) {
+    const level = card.dataset.runtimeEffort;
+    card.hidden = !offered.has(level);
+    card.setAttribute('aria-checked', String(level === value));
+    card.classList.remove('models-effort-last');
+    if (!card.hidden) lastVisible = card;
+  }
+  lastVisible?.classList.add('models-effort-last');
+  return lastVisible;
 }

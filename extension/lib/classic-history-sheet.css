@@ -1,0 +1,78 @@
+html[data-panel-style="classic"] .topbar .history-button[aria-expanded="true"] {
+  border-color: var(--hermes-primary-fg, var(--hermes-paper));
+  background: var(--hermes-primary-bg, var(--hermes-ink));
+  color: var(--hermes-primary-fg, var(--hermes-paper));
+}
+html[data-panel-style="classic"] .history-sheet { border-top-color: var(--hermes-panel-border); }
+html[data-panel-style="classic"] .history-head { align-items: flex-start; padding: 18px 18px 12px; }
+html[data-panel-style="classic"] .history-title { display: flex; flex-direction: column; gap: 4px; }
+html[data-panel-style="classic"] .history-eyebrow {
+  font: 500 calc(34px * var(--hermes-text-zoom, 1))/var(--hermes-display-line-height, 1.2) var(--hermes-font-display);
+  letter-spacing: var(--hermes-display-tracking);
+  text-transform: uppercase;
+  color: var(--hermes-fg);
+}
+html[data-panel-style="classic"] .history-who {
+  font: 500 calc(12px * var(--hermes-text-zoom, 1))/1.4 var(--hermes-font-ui);
+  color: rgba(var(--hermes-fg-rgb), 0.66);
+}
+html[data-panel-style="classic"] .history-close {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(var(--hermes-fg-rgb), 0.25);
+  border-radius: 0;
+  background: rgba(var(--hermes-fg-rgb), 0.04);
+}
+html[data-panel-style="classic"] .history-close:is(:hover, :focus-visible) {
+  border-color: var(--hermes-primary-fg, var(--hermes-paper));
+  background: var(--hermes-primary-bg, var(--hermes-ink));
+  color: var(--hermes-primary-fg, var(--hermes-paper));
+}
+html[data-panel-style="classic"] .history-tabs {
+  gap: 0;
+  margin: 0 18px 10px;
+  padding: 0;
+  border-color: var(--hermes-line-strong, rgba(var(--hermes-fg-rgb), 0.34));
+  background: transparent;
+}
+html[data-panel-style="classic"] .history-tab {
+  height: 38px;
+  border-inline-start: 1px solid var(--hermes-line-strong, rgba(var(--hermes-fg-rgb), 0.34));
+  padding: 0 6px;
+  font: 600 calc(11px * var(--hermes-text-zoom, 1))/1 var(--hermes-font-ui);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+html[data-panel-style="classic"] .history-tab > svg { display: none; }
+@media (max-width: 460px) {
+  html[data-panel-style="classic"] .history-tab { height: auto; min-height: 38px; padding: 4px; letter-spacing: 0; }
+}
+@media (max-width: 380px) {
+  html[data-panel-style="classic"] .history-tab { padding-inline: 3px; }
+}
+html[data-panel-style="classic"] .history-tab:first-child { border-inline-start: 0; }
+html[data-panel-style="classic"] .history-tab[aria-selected="true"],
+html[data-panel-style="classic"] .history-sheet .history-tab[aria-selected="true"]:is(:hover, :focus-visible) {
+  background: var(--hermes-primary-bg, var(--hermes-paper));
+  color: var(--hermes-primary-fg, var(--hermes-ink));
+}
+html[data-panel-style="classic"] .history-tab[aria-selected="true"] .history-tab-count { color: inherit; }
+html[data-panel-style="classic"] .history-search {
+  height: 40px;
+  margin: 0 18px 10px;
+  border-color: var(--hermes-line-strong, rgba(var(--hermes-fg-rgb), 0.34));
+  background: rgba(var(--hermes-fg-rgb), 0.05);
+}
+html[data-panel-style="classic"] .history-search-input { font: 400 calc(12px * var(--hermes-text-zoom, 1))/1.2 var(--hermes-font-mono); }
+html[data-panel-style="classic"] .history-list { padding: 0 18px 18px; }
+html[data-panel-style="classic"] .history-day { padding-inline: 2px; }
+html[data-panel-style="classic"] :is(.history-row-wrap, .history-room, .history-bot-row) { border-bottom: 1px solid rgba(var(--hermes-fg-rgb), 0.12); }
+html[data-panel-style="classic"] :is(.history-row, .history-room, .history-bot-row) { padding-inline: 4px; }
+html[data-panel-style="classic"] :is(.history-bot-chat, .history-new-group) { width: 100%; margin: 6px 0 8px; }
+html[data-panel-style="classic"] :is(.history-source-tag, .history-room-tag, .history-agent-tag) { border-radius: 0; }
+html[data-panel-style="classic"] .history-row-menu { border-color: var(--hermes-line-strong, rgba(var(--hermes-fg-rgb), 0.34)); }
+
+html[data-panel-style="classic"]:is(:lang(ar), :lang(zh), :lang(ja), :lang(ko), :lang(hi), :lang(th)) :is(.history-eyebrow, .history-tab) {
+  letter-spacing: 0;
+  text-transform: none;
+}

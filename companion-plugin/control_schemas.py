@@ -105,7 +105,7 @@ def _schema(action: str, description: str, properties: dict[str, Any] | None = N
         properties["tab_id"] = copy.deepcopy(_TAB_ID)
     return {
         "name": TOOL_NAMES[action],
-        "description": _WHERE + description,
+        "description": f"{description} {_WHERE.strip()}",
         "parameters": {
             "type": "object",
             "properties": properties,
@@ -227,8 +227,9 @@ CONTROL_SCHEMAS: dict[str, dict[str, Any]] = {
         _schema("browser_back", "Go back to the previous page in the tab's history."),
         _schema(
             "browser_screenshot",
-            "Take a screenshot of the page, or of one element when ref is given. The image is saved to a file and the "
-            "result gives its path (share it with MEDIA:<path>); open it with a vision tool when you need to see it. "
+            "Take a screenshot of the page, or of one element when ref is given. When your model takes images in tool "
+            "results, the image comes back inline. Otherwise it is saved to a file and the result gives its path "
+            "(share it with MEDIA:<path>); open it with a vision tool when you need to see it. "
             "The person is not asked before a screenshot of a page Hermes can act in. In a background tab it can fail "
             f"with tab_hidden: ask the person to bring the tab forward (Show tab in the Hermes panel), then retry. {_REFS}",
             {"ref": {**_REF, "description": "Optional element reference to capture instead of the whole page (e.g., '@e5')"}},

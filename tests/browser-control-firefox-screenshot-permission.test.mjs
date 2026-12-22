@@ -60,7 +60,7 @@ test('without the all-sites permission a screenshot is refused up front with a t
   assert.equal(unavailable(error), true, String(error?.message));
   assert.match(error.message, /Screenshots need extra browser permission in Firefox/);
   assert.match(error.message, /page text/i);
-  assert.match(error.message, /Tab screenshot button yourself/);
+  assert.match(error.message, /Screenshot in the \+ menu/);
   assert.deepEqual(fake.calls, [['contains', ALL_URLS]], 'it asked the permission and did nothing else: no frame probe, no capture');
 });
 
@@ -159,5 +159,5 @@ test('the executor keeps the typed code, so the model sees screenshot_unavailabl
   );
   assert.equal(outcome.ok, false);
   assert.equal(outcome.error.code, 'screenshot_unavailable');
-  assert.match(outcome.error.message, /Tab screenshot button/);
+  assert.match(outcome.error.message, /Screenshot in the \+ menu/);
 });

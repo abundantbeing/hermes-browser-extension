@@ -24,6 +24,10 @@ These apply to review of `abundantbeing/hermes-browser-extension`.
 - Missing CI is not a defect. Do not ask for paid GitHub Actions.
 - Generated bundles, lockfiles and locale catalogs are reviewed as changed keys, not translated meaning.
 
+## Design
+
+- Visible changes follow `DESIGN.md`: rules for both looks, then the New look, then Classic. A change that breaks one of its rules is a finding.
+
 ## Review output
 
 - Report a defect only when the changed code demonstrably causes it. Quote the evidence.

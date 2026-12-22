@@ -179,7 +179,7 @@ function panel({
     splitBotRosterRows: (payload) => ({ agents: payload.profiles, groupChats: [] }),
     botProfileRowsToHermesProfiles: (rows) => rows,
     adoptSyncedGroupChats: () => {},
-    renderProfiles() {}, renderBotModeRoster() {}, renderBotModeGroupChats() {}, renderActiveProfileIndicator() {},
+    renderProfiles() {}, renderRosterSurfaces() {}, renderActiveProfileIndicator() {},
     loadSessions: async () => {}, loadSkills: async () => {},
     setStatus: (...args) => statuses.push(args),
     scheduleRosterRetry() {},

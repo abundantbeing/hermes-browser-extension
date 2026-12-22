@@ -260,17 +260,6 @@ async function apiFetch(path, options = {}) {
   });
 }
 
-async function apiFetchWithTimeout(path, options = {}, timeoutMs = 120000) {
-  if (typeof AbortController === 'undefined') return apiFetch(path, options);
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), Math.max(1, Number(timeoutMs) || 120000));
-  try {
-    return await apiFetch(path, { ...options, signal: controller.signal });
-  } finally {
-    clearTimeout(timeoutId);
-  }
-}
-
 async function readJsonResponse(response) {
   const text = await response.text();
   try {

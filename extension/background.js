@@ -28,12 +28,14 @@ import { CONTEXT_CONSENT_STORAGE_KEY } from './lib/context-consent.mjs';
 import { gateInlineDraftRequestContext } from './lib/inline-draft-consent.mjs';
 import { createHermesClient } from './lib/hermes-client.mjs';
 import { isLocalGatewayConnection, openHermesWebapp } from './lib/hermes-webapp.mjs';
+import { cloudWebappLocator } from './lib/dashboard-bridge.mjs';
 import { resolveWebappTarget } from './lib/hermes-webapp.mjs';
 import { createWebappCredentialStore, keepSignedInEnabled } from './lib/webapp-credential.mjs';
 import { createWebappGatewayTickets } from './lib/webapp-gateway-tickets.mjs';
 import { HERMES_WEB_LAUNCH_LOOK_MESSAGE, HERMES_WEB_OPENING_MESSAGES, createHermesWebOpening } from './lib/hermes-web-opening.mjs';
 import { INLINE_ASSIST_FONT_REQUEST, createInlineAssistFontServer } from './lib/inline-assist-font-server.mjs';
-import { createInlineAssistModelServer } from './lib/inline-assist-models.mjs';
+import { cachedAssistCatalog, createInlineAssistModelServer } from './lib/inline-assist-models.mjs';
+import { MODEL_CATALOG_CACHE_STORAGE_KEY } from './lib/model-discovery.mjs';
 import { assistSessionTitle, handOffInlineDraftToSidePanel, openSidePanelInClick } from './lib/inline-assist-handoff.mjs';
 import { restSessionCreateSource } from './lib/session-materialization.mjs';
 import { normalizeGatewayCapabilities } from './lib/capabilities.mjs';
@@ -416,6 +418,15 @@ async function loadAssistGatewayCapabilities(client) {
   }
 }
 
+async function readCachedAssistCatalog(settings) {
+  try {
+    const stored = await browserApi.storage.local.get(MODEL_CATALOG_CACHE_STORAGE_KEY);
+    return cachedAssistCatalog(stored?.[MODEL_CATALOG_CACHE_STORAGE_KEY], settings);
+  } catch {
+    return [];
+  }
+}
+
 async function runInlineDraftInServiceWorker(request, sender, tabId) {
   try {
     const tab = await browserApi.tabs.get(tabId).catch(() => null);
@@ -434,6 +445,7 @@ async function runInlineDraftInServiceWorker(request, sender, tabId) {
     const { policy: assistPolicy, request: routeRequest } = buildAssistModelRouteRequest(
       settings,
       gatewayCapabilities,
+      await readCachedAssistCatalog(settings),
     );
     const requestedSelection = assistPolicy.selection || assistPolicy.requestedSelection || null;
     let attemptSelection = assistPolicy.selection;
@@ -610,11 +622,10 @@ async function queueOpenSessionRequest(message, sender) {
   if (!/^[A-Za-z0-9_.:-]{8,200}$/.test(sessionId)) return { ok: false, reason: 'Invalid session binding.' };
   const surface = message?.surface === 'web' ? 'web' : 'sidepanel';
   if (surface === 'web') {
-    // Hermes Web is the Webapp the user's own gateway serves. It cannot be opened on one
-    // session, so this opens (or focuses) it and the session is found in its own list.
     const stored = await browserApi.storage.local.get('hermesBrowserSettings');
+    const webSettings = stored?.hermesBrowserSettings || {};
     const result = await openHermesWebapp({
-      settings: stored?.hermesBrowserSettings || {},
+      settings: webSettings,
       tabsApi: browserApi.tabs,
       windowsApi: browserApi.windows,
       permissionsApi: browserApi.permissions,
@@ -623,9 +634,16 @@ async function queueOpenSessionRequest(message, sender) {
       credentials: webappCredentials,
       tickets: webappGatewayTickets,
       opener: hermesWebOpener,
+      sessionId,
+      locateWebapp: cloudWebappLocator({
+        settings: webSettings,
+        tabsApi: browserApi.tabs,
+        scriptingApi: browserApi.scripting,
+        tabId: webSettings.trustedDashboardTabId,
+      }),
     });
     if (result.status === 'opened' || result.status === 'focused') {
-      return { ok: true, sessionId, surface, webapp: result.status, hint: result.hint || '' };
+      return { ok: true, sessionId, surface, webapp: result.status, hint: result.hint || '', ...(result.chat ? { chat: result.chat } : {}) };
     }
     return { ok: false, webapp: result.status, address: result.address || '', reason: 'Hermes Web is not available.' };
   }

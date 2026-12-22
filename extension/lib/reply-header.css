@@ -1,0 +1,92 @@
+.message-role .reply-head-model,
+.message-role .reply-head-time { display: none; }
+
+html[data-panel-style="new"] .message.assistant .message-role { gap: 8px; }
+html[data-panel-style="new"] .message.assistant .message-role .reply-agent-name { flex: 0 1 auto; font-weight: 650; }
+html[data-panel-style="new"] .message.assistant .message-role .reply-head-model:not([hidden]) {
+  display: inline;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: rgba(var(--hermes-fg-rgb), 0.5);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-panel-style="new"] .message.assistant .message-role .reply-head-time:not([hidden]) {
+  display: inline;
+  flex: 0 0 auto;
+  color: rgba(var(--hermes-fg-rgb), 0.5);
+  font: 600 calc(11.5px * var(--hermes-text-zoom, 1))/1.2 var(--hermes-font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+html[data-panel-style="new"] .message.assistant .message-role .reply-head-time[data-state="live"] {
+  color: color-mix(in srgb, var(--hermes-accent, var(--hermes-fg)) 78%, var(--hermes-fg) 22%);
+}
+html[data-panel-style="new"] .message-row:has(> .message.assistant > .message-role > .reply-head-time:not([hidden])) > .message-rail :is(.message-timer, .message-duration) { display: none; }
+
+html[data-panel-style="new"] .thinking-indicator {
+  --thinking-accent: var(--hermes-accent, var(--hermes-fg));
+  gap: 9px;
+  padding: 5px 11px 5px 8px;
+  border: 1px solid color-mix(in srgb, var(--thinking-accent) 45%, rgba(var(--hermes-fg-rgb), 0.3));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--thinking-accent) 9%, transparent);
+  color: rgba(var(--hermes-fg-rgb), 0.82);
+  font: 500 calc(12px * var(--hermes-text-zoom, 1))/1.25 var(--hermes-font-mono);
+  letter-spacing: 0.01em;
+  animation: thinkingBubbleIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+html[data-panel-style="new"] .thinking-indicator:has(> .activity-icon:not([data-pack="cobalt-matrix"])) { --thinking-accent: #8075ff; }
+html[data-panel-style="new"] .thinking-indicator > .thinking-words { display: none; }
+html[data-panel-style="new"] .thinking-indicator > .activity-icon { margin: 0; }
+html[data-panel-style="new"] .thinking-indicator > .thinking-glyph {
+  min-width: 0;
+  color: var(--thinking-accent);
+  font-size: calc(12px * var(--hermes-text-zoom, 1));
+  letter-spacing: 0.02em;
+  text-shadow: none;
+}
+html[data-panel-style="new"] .thinking-indicator > .thinking-phrase {
+  display: inline;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: linear-gradient(105deg,
+    rgba(var(--hermes-fg-rgb), 0.66) 0%,
+    rgba(var(--hermes-fg-rgb), 0.66) 38%,
+    var(--hermes-fg) 50%,
+    rgba(var(--hermes-fg-rgb), 0.66) 62%,
+    rgba(var(--hermes-fg-rgb), 0.66) 100%);
+  background-size: 240% 100%;
+  background-position: 120% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: thinkingPhraseShimmer 2.1s linear infinite;
+}
+html[data-activity-paused] .thinking-indicator > .thinking-phrase { animation-play-state: paused; }
+@keyframes thinkingPhraseShimmer {
+  from { background-position: 125% 0; }
+  to { background-position: -125% 0; }
+}
+@keyframes thinkingBubbleIn {
+  from { opacity: 0; transform: scale(0.94) translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-panel-style="new"] .thinking-indicator { animation: none; }
+  html[data-panel-style="new"] .thinking-indicator > .thinking-phrase {
+    animation: none;
+    -webkit-text-fill-color: rgba(var(--hermes-fg-rgb), 0.82);
+  }
+}
+
+.messages:has(> .new-session-loading) { flex: 1 0 auto; }
+.messages > .new-session-loading {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  min-height: 100%;
+}

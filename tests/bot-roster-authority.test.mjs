@@ -69,9 +69,10 @@ function harness({ fail = false, profiles = [{ name: 'default' }], previous = []
     },
     writeLastKnownRoster: async (value) => { writes.push(value); },
     readLastKnownRoster: async () => ({ agents: [], groupChats: [] }),
-    renderProfiles() {}, renderBotModeRoster() {}, renderBotModeGroupChats() {},
+    renderProfiles() {}, renderRosterSurfaces() {},
     renderGroupThreadStrip() { uiRenders.groupThreads += 1; },
     renderMessagesFromStorage() { uiRenders.messages += 1; },
+    renderGroupOpeningLoading() {},
     updateSessionLabel() { uiRenders.sessionLabel += 1; },
     renderActiveProfileIndicator() { uiRenders.profileIndicator += 1; },
     resetActiveGroupTypingIndicator() { context.activeGroupTypingMembers.clear(); },
@@ -95,6 +96,7 @@ function harness({ fail = false, profiles = [{ name: 'default' }], previous = []
     hermesGatewayKey: () => '', fetch: async () => { throw new Error('not expected'); },
     setTimeout: (callback, delay) => { const timer = setTimeout(callback, delay); timer.unref(); return timer; },
     clearTimeout, console,
+    syncComposerModelButton: () => {},
   };
   vm.createContext(context);
   installGroupLifecycleHarness(context, source);
@@ -183,7 +185,7 @@ test('Remote API-only mode clears a previously active Dashboard group runtime wi
   const { context, uiRenders } = harness({
     gatewayMode: 'remote-api',
     activeGroupState,
-    settingsOverrides: { activeProfile: 'old-agent', botModeSelectedProfile: 'old-agent', botModeEnabled: true },
+    settingsOverrides: { activeProfile: 'old-agent', botModeSelectedProfile: 'old-agent' },
   });
   const result = await context.run();
 
@@ -205,9 +207,7 @@ test('Remote API-only mode clears a previously active Dashboard group runtime wi
   assert.ok(uiRenders.groupThreads > 0);
   assert.ok(uiRenders.messages > 0);
   assert.ok(uiRenders.sessionLabel > 0);
-  assert.equal(uiRenders.botModeView, 'agents');
-  assert.equal(context.els.botModePanel.hidden, false);
-  assert.equal(context.els.botModeButton['aria-expanded'], 'true');
+  assert.equal(uiRenders.botModeView, '', 'no Bot Mode screen opens in its place');
   assert.equal(context.els.botChatIntro.hidden, true);
   assert.equal(context.document.body.classList.removed, 'bot-mode-engaged');
 });
@@ -218,7 +218,7 @@ test('late callbacks from a retired Dashboard group runtime cannot repopulate cl
   const openGroupSource = source.slice(openStart, openEnd);
   const { context, uiRenders, setGatewayMode } = harness({
     gatewayMode: 'local-api',
-    settingsOverrides: { botModeEnabled: true },
+    settingsOverrides: {},
   });
   let callbacks;
   let activityCalls = 0;
@@ -314,6 +314,7 @@ test('Remote API-only group cleanup cannot let an aborted in-flight send restore
     updateComposerBusyState() {},
     renderGroupThreadStrip() {},
     renderMessagesFromStorage() {},
+    renderGroupOpeningLoading() {},
     updateSessionLabel() {},
     renderActiveProfileIndicator() {},
     resetActiveGroupTypingIndicator() {},
@@ -322,7 +323,7 @@ test('Remote API-only group cleanup cannot let an aborted in-flight send restore
     contextScope: { mode: 'chat-only' },
     settings: { gatewayUrl: 'http://127.0.0.1:8642' },
     browserApi: {},
-    effectiveContextGate: (scope) => ({ allowed: false, scope: { mode: 'chat-only' } }),
+    effectiveContextGate: () => ({ allowed: false, scope: { mode: 'chat-only' } }),
     prepareBotBrowserTurn: async () => ({ browserContext: { enabled: false }, screenshotAttachments: [] }),
     collectBotPageContext: async () => ({ activeTab: null, tabs: [], pageContext: null }),
   };
@@ -364,7 +365,7 @@ test('an empty authoritative roster hides the stale active-profile indicator but
   const context = {
     els: { activeProfileIndicator: indicator, composerActions: null },
     activeGroupProjection: null,
-    settings: { activeProfile: 'old-agent', botModeSelectedProfile: 'old-agent', botModeEnabled: true },
+    settings: { activeProfile: 'old-agent', botModeSelectedProfile: 'old-agent' },
     botModeRoster: [],
     botModeRosterNote: '',
     document: { body: { classList: { contains: () => true } } },
@@ -374,6 +375,8 @@ test('an empty authoritative roster hides the stale active-profile indicator but
     hydrateBotModeRemoteAvatar() {},
     groupRuntimeMembers: () => [],
     closeProfileSwitchMenu: () => { closedMenus.count += 1; },
+    renderAgentMenuTrigger: () => {},
+    refreshReplyAgentHeaders: () => {},
   };
   vm.createContext(context);
   vm.runInContext(`${indicatorSource}\nthis.run = renderActiveProfileIndicator;`, context);
@@ -410,6 +413,7 @@ test('Remote API-only mode refuses to open retained group rooms through Dashboar
     resetActiveGroupTypingIndicator() {},
     renderGroupThreadStrip() {},
     renderMessagesFromStorage() {},
+    renderGroupOpeningLoading() {},
     updateSessionLabel() {},
     document: { body: { classList: { add() {} } } },
     els: { botModePanel: {}, botModeButton: { setAttribute() {} }, input: { focus() {} } },
@@ -534,6 +538,7 @@ test('an in-place roster sync keeps the open room runtime callbacks live', async
   const captured = [];
   const persisted = [];
   const context = {
+    syncComposerModelButton: () => {},
     isRemoteMode: () => false,
     isRemoteWsMode: () => false,
     sending: false,
@@ -570,6 +575,7 @@ test('an in-place roster sync keeps the open room runtime callbacks live', async
     resetActiveGroupTypingIndicator() {},
     renderGroupThreadStrip() {},
     renderMessagesFromStorage() { renders.messages += 1; },
+    renderGroupOpeningLoading() {},
     updateSessionLabel() {},
     renderActiveProfileIndicator() {},
     setStatus() {},
@@ -643,6 +649,7 @@ test('an in-place roster sync mid-turn does not discard a completed group turn',
     updateComposerBusyState() {},
     renderGroupThreadStrip() {},
     renderMessagesFromStorage() {},
+    renderGroupOpeningLoading() {},
     updateSessionLabel() {},
     renderActiveProfileIndicator() {},
     resetActiveGroupTypingIndicator() {},
@@ -650,7 +657,7 @@ test('an in-place roster sync mid-turn does not discard a completed group turn',
     contextScope: { mode: 'chat-only' },
     settings: { gatewayUrl: 'http://127.0.0.1:8642' },
     browserApi: {},
-    effectiveContextGate: (scope) => ({ allowed: false, scope: { mode: 'chat-only' } }),
+    effectiveContextGate: () => ({ allowed: false, scope: { mode: 'chat-only' } }),
     prepareBotBrowserTurn: async () => ({ browserContext: { enabled: false }, screenshotAttachments: [] }),
     collectBotPageContext: async () => ({ activeTab: null, tabs: [], pageContext: null }),
   };
