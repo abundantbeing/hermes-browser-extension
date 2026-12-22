@@ -23,7 +23,7 @@ function finiteTabId(value) {
 
 function linkedSessionId(value) {
   const id = String(value ?? '').trim();
-  return id.length <= 256 && !/[\u0000-\u001f\u007f]/.test(id) ? id : '';
+  return id.length <= 256 && !/\p{Cc}/u.test(id) ? id : '';
 }
 
 export function buildSidePanelPath({ mode = DEFAULT_PANEL_RESIDENCY_MODE, tabId = null, defaultPath = 'sidepanel.html', sessionId = '' } = {}) {
