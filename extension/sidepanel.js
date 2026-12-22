@@ -399,6 +399,7 @@ import { createBackdropController } from './lib/backdrop-panel.mjs';
 import { createActivityPackPicker } from './lib/activity-pack-settings.mjs';
 import { mountSelectCards } from './lib/select-cards.mjs';
 import { activeActivityPack, createActivityIcon, createSessionLoader, watchActivityVisibility } from './lib/activity-icon.mjs';
+import { thinkingPhraseKey } from './lib/thinking-phrases.mjs';
 import { createStartupScreen } from './lib/startup-screen.mjs';
 import { applyStartupComposerLock, startupComposerLocked } from './lib/startup-composer-lock.mjs';
 import {
@@ -11940,6 +11941,8 @@ watchActivityVisibility(document);
 const activityPackPicker = createActivityPackPicker({
   doc: document,
   container: document.getElementById('activityPackGrid'),
+  styleContainer: document.getElementById('activityStyleGrid'),
+  packSection: document.getElementById('activityPackChoices'),
   storage: browserApi?.storage?.local,
   t,
   onChange: () => refreshThinkingActivityIcons(),
@@ -22920,15 +22923,16 @@ let classicThinkingTimer = 0;
 function scheduleClassicThinkingFaces() {
   if (classicThinkingTimer || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   classicThinkingTimer = window.setInterval(() => {
-    const faces = document.querySelectorAll('.thinking-glyph');
-    if (!faces.length) {
+    const indicators = document.querySelectorAll('.thinking-indicator');
+    if (!indicators.length) {
       window.clearInterval(classicThinkingTimer);
       classicThinkingTimer = 0;
       thinkingFaceStep = 0;
       return;
     }
     thinkingFaceStep += 1;
-    faces.forEach(face => { face.textContent = classicThinkingFace(thinkingFaceStep); });
+    document.querySelectorAll('.thinking-glyph').forEach(face => { face.textContent = classicThinkingFace(thinkingFaceStep); });
+    document.querySelectorAll('.thinking-phrase').forEach(phrase => { phrase.textContent = t(thinkingPhraseKey(thinkingFaceStep)); });
   }, 3000);
 }
 
@@ -22947,8 +22951,8 @@ function renderThinkingIndicator(element) {
     .join('');
   element.innerHTML = `
     <span class="thinking-indicator" role="status" aria-live="polite" data-i18n-aria-label="ui.hermes.is.thinking.brainstorming.contemplating.reasoning.proces.3e8d81c0" aria-label="${escapeHtml(t('ui.hermes.is.thinking.brainstorming.contemplating.reasoning.proces.3e8d81c0'))}">
-      <span class="thinking-glyph" aria-hidden="true">${escapeHtml(classicThinkingFace(thinkingFaceStep))}</span>
       <span class="thinking-words" aria-hidden="true">${phrases}</span>
+      <span class="thinking-phrase" aria-hidden="true">${escapeHtml(t(thinkingPhraseKey(thinkingFaceStep)))}</span>
     </span>
   `;
   placeThinkingActivityIcon(element.querySelector('.thinking-indicator'));
@@ -22957,11 +22961,20 @@ function renderThinkingIndicator(element) {
 function placeThinkingActivityIcon(indicator, kind = 'thinking') {
   if (!indicator) return;
   const current = indicator.querySelector(':scope > .activity-icon');
+  const face = indicator.querySelector(':scope > .thinking-glyph');
   const icon = createActivityIcon(document, { kind, pack: activeActivityPack(document), size: 18 });
   if (!icon) {
     current?.remove();
+    if (!face) {
+      const glyph = document.createElement('span');
+      glyph.className = 'thinking-glyph';
+      glyph.setAttribute('aria-hidden', 'true');
+      glyph.textContent = classicThinkingFace(thinkingFaceStep);
+      indicator.prepend(glyph);
+    }
     return;
   }
+  face?.remove();
   if (current && current.dataset.pack === icon.dataset.pack && current.dataset.activity === icon.dataset.activity) return;
   if (current) current.replaceWith(icon);
   else indicator.prepend(icon);
