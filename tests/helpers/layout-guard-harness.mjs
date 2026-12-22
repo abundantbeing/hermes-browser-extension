@@ -22,7 +22,7 @@ const TYPES = {
 
 export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export async function serveDirectory(dir) {
+export async function serveDirectory(dir, { rewrite = null } = {}) {
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     const file = path.join(dir, decodeURIComponent(url.pathname));
@@ -32,7 +32,8 @@ export async function serveDirectory(dir) {
       return;
     }
     try {
-      const data = await readFile(file);
+      const raw = await readFile(file);
+      const data = rewrite ? rewrite(url.pathname, raw) : raw;
       res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
       res.end(data);
     } catch {
