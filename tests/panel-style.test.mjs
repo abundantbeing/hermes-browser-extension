@@ -27,7 +27,7 @@ function memoryArea(initial = {}) {
 
 test('the panel style is the new look unless Classic was chosen', () => {
   assert.equal(normalizePanelStyle('classic'), 'classic');
-  for (const value of ['new', undefined, null, '', 'CLASSIC', 'iris', 7]) assert.equal(normalizePanelStyle(value), 'new');
+  for (const value of ['new', undefined, null, '', 'CLASSIC', 'retro', 7]) assert.equal(normalizePanelStyle(value), 'new');
 });
 
 test('the style hint survives a reload and a broken storage falls back to the new look', () => {
