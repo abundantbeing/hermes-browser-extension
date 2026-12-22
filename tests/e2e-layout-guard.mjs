@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
@@ -218,6 +218,11 @@ async function uiStringsFor(locale) {
     const text = normalizeUiText(value);
     if (text) strings.add(text);
   };
+  const sources = [path.join(DIST, 'sidepanel.js'), ...readdirSync(path.join(DIST, 'lib')).filter((name) => name.endsWith('.mjs')).map((name) => path.join(DIST, 'lib', name))];
+  for (const file of sources) {
+    for (const match of readFileSync(file, 'utf8').matchAll(/translateUiText\(\s*(['"`])((?:(?!\1).)+)\1/g)) add(match[2]);
+  }
+  for (const match of readFileSync(path.join(DIST, 'sidepanel.html'), 'utf8').matchAll(/>([^<>{}]+)</g)) add(match[1]);
   for (const id of new Set(['en', locale])) {
     for (const entry of Object.values(messagesFor(id))) add(entry?.message);
     const runtime = path.join(DIST, 'lib', 'locales', `${id}.mjs`);
@@ -299,7 +304,8 @@ async function main() {
   if (REPORT) writeFileSync(REPORT, `${JSON.stringify({ jobs: jobs.length, findings: results }, null, 2)}\n`);
   const grouped = new Map();
   for (const finding of failing) {
-    const key = `${finding.kind}|${finding.target}|${finding.view}`;
+    const quoted = finding.detail.match(/"[^"]*"/)?.[0] || '';
+    const key = `${finding.kind}|${finding.target}|${finding.view}|${quoted}`;
     if (!grouped.has(key)) grouped.set(key, { ...finding, where: [] });
     grouped.get(key).where.push(`${finding.look}/${finding.locale}/${finding.width}`);
   }

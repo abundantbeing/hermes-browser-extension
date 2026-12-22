@@ -250,7 +250,8 @@ export function collectLayoutSnapshot() {
     const items = flowItems(el);
     if (items.length <= columns) continue;
     const placed = items.some(({ cs: itemStyle }) => [itemStyle.gridColumnStart, itemStyle.gridColumnEnd, itemStyle.gridRowStart, itemStyle.gridRowEnd].some((value) => value && value !== 'auto'));
-    const kinds = new Set(items.map(({ child }) => `${child.tagName}.${[...child.classList].sort().join('.')}`));
+    const STATE = /^(is-|has-)|^(selected|active|current|checked|disabled|open|pressed|on|off|focused|hover)$/;
+    const kinds = new Set(items.map(({ child }) => `${child.tagName}.${[...child.classList].filter((name) => !STATE.test(name)).sort().join('.')}`));
     grids.push({ target: describe(el), columns, items: items.length, placed, mixed: kinds.size > 1, children: items.slice(0, 6).map(({ child }) => describe(child)) });
   }
 
@@ -371,7 +372,7 @@ export function judgeLayout(snapshot, { longTexts = [], uiStrings = null, tolera
 
   const seen = new Set();
   return findings.filter((finding) => {
-    const key = `${finding.kind}|${finding.target}`;
+    const key = `${finding.kind}|${finding.target}|${finding.detail}`;
     if (seen.has(key)) return false;
     seen.add(key);
     return true;

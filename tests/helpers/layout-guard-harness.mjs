@@ -255,6 +255,10 @@ export class LayoutPage {
     this.errors = [];
     this.onEvent = (payload) => {
       if (payload.sessionId !== this.sessionId) return;
+      if (payload.method === 'Fetch.requestPaused') {
+        this.send('Fetch.failRequest', { requestId: payload.params.requestId, errorReason: 'BlockedByClient' }).catch(() => {});
+        return;
+      }
       if (payload.method === 'Runtime.exceptionThrown') {
         this.errors.push(String(payload.params?.exceptionDetails?.exception?.description || payload.params?.exceptionDetails?.text || '').slice(0, 300));
       }
@@ -389,6 +393,7 @@ export async function launchLayoutBrowser() {
           { name: 'prefers-reduced-motion', value: 'reduce' },
         ],
       });
+      await page.send('Fetch.enable', { patterns: [{ urlPattern: 'https://*' }] });
       if (initScript) await page.send('Page.addScriptToEvaluateOnNewDocument', { source: initScript });
       return page;
     },
