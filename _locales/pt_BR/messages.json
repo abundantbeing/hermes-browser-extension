@@ -2256,7 +2256,7 @@
     "description": "Runtime interface message bot_mode.create_empty_hint"
   },
   "runtime_bot_mode_cron_copy": {
-    "message": "Tarefas agendadas no perfil deste agente (review-watch, scouts, digests).",
+    "message": "Tarefas agendadas no perfil deste agente (resumo diário, lembretes).",
     "description": "Runtime interface message bot_mode.cron_copy"
   },
   "runtime_bot_mode_cron_refresh": {

@@ -176,7 +176,7 @@ export default Object.freeze({
   "bot_mode.pet_search": "ペットを検索",
   "bot_mode.pet_picker_moved": "エージェントのペットや画像は、エージェントメニューの「プロフィールを編集」で選べます。",
   "bot_mode.cron_title": "アクティブなCronジョブ",
-  "bot_mode.cron_copy": "このエージェントのプロファイルで実行される予定タスク(review-watch、scouts、digests)。",
+  "bot_mode.cron_copy": "このエージェントのプロファイルで実行される予定タスク(毎日のまとめ、リマインダー)。",
   "bot_mode.cron_refresh": "Hermes から cron スケジュールを再読み込み",
   "bot_mode.sheet_tabs_label": "プロフィール編集のセクション",
   "bot_mode.tab_skills": "スキル",

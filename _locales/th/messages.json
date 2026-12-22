@@ -2256,7 +2256,7 @@
     "description": "Runtime interface message bot_mode.create_empty_hint"
   },
   "runtime_bot_mode_cron_copy": {
-    "message": "งานตามกำหนดเวลาบนโปรไฟล์ของเอเจนต์นี้ (review-watch, scouts, digests)",
+    "message": "งานตามกำหนดเวลาบนโปรไฟล์ของเอเจนต์นี้ (สรุปประจำวัน, การแจ้งเตือน)",
     "description": "Runtime interface message bot_mode.cron_copy"
   },
   "runtime_bot_mode_cron_refresh": {

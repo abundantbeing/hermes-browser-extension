@@ -176,7 +176,7 @@ export default Object.freeze({
   "bot_mode.pet_search": "पालतू खोजें",
   "bot_mode.pet_picker_moved": "एजेंट मेनू में प्रोफ़ाइल संपादित करें से किसी एजेंट के लिए पालतू या तस्वीर चुनें।",
   "bot_mode.cron_title": "सक्रिय क्रॉन जॉब",
-  "bot_mode.cron_copy": "इस एजेंट की प्रोफ़ाइल पर निर्धारित कार्य (review-watch, scouts, digests)।",
+  "bot_mode.cron_copy": "इस एजेंट की प्रोफ़ाइल पर निर्धारित कार्य (दैनिक सारांश, रिमाइंडर)।",
   "bot_mode.cron_refresh": "Hermes से क्रॉन शेड्यूल फिर से पढ़ें",
   "bot_mode.sheet_tabs_label": "प्रोफ़ाइल एडिटर के हिस्से",
   "bot_mode.tab_skills": "कौशल",

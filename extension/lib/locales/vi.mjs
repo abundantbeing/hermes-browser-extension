@@ -176,7 +176,7 @@ export default Object.freeze({
   "bot_mode.pet_search": "Tìm kiếm thú cưng",
   "bot_mode.pet_picker_moved": "Chọn thú cưng hoặc ảnh cho tác nhân bằng Sửa hồ sơ trong menu tác nhân.",
   "bot_mode.cron_title": "Công việc Cron đang chạy",
-  "bot_mode.cron_copy": "Tác vụ đã lên lịch trên hồ sơ của tác nhân này (review-watch, scouts, digests).",
+  "bot_mode.cron_copy": "Tác vụ đã lên lịch trên hồ sơ của tác nhân này (bản tóm tắt hằng ngày, lời nhắc).",
   "bot_mode.cron_refresh": "Đọc lại lịch cron từ Hermes",
   "bot_mode.sheet_tabs_label": "Các mục của trình chỉnh sửa hồ sơ",
   "bot_mode.tab_skills": "Kỹ năng",

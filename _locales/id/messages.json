@@ -2256,7 +2256,7 @@
     "description": "Runtime interface message bot_mode.create_empty_hint"
   },
   "runtime_bot_mode_cron_copy": {
-    "message": "Tugas terjadwal pada profil agen ini (review-watch, scouts, digests).",
+    "message": "Tugas terjadwal pada profil agen ini (ringkasan harian, pengingat).",
     "description": "Runtime interface message bot_mode.cron_copy"
   },
   "runtime_bot_mode_cron_refresh": {

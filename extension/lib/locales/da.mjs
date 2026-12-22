@@ -176,7 +176,7 @@ export default Object.freeze({
   "bot_mode.pet_search": "Søg kæledyr",
   "bot_mode.pet_picker_moved": "Vælg et kæledyr eller et billede til en agent med Rediger profil i agentmenuen.",
   "bot_mode.cron_title": "Aktive cron-job",
-  "bot_mode.cron_copy": "Planlagte opgaver på denne agents profil (review-watch, scouts, digests).",
+  "bot_mode.cron_copy": "Planlagte opgaver på denne agents profil (dagligt overblik, påmindelser).",
   "bot_mode.cron_refresh": "Læs cron-planen fra Hermes igen",
   "bot_mode.sheet_tabs_label": "Afsnit i profileditoren",
   "bot_mode.tab_skills": "Færdigheder",

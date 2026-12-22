@@ -176,7 +176,7 @@ export default Object.freeze({
   "bot_mode.pet_search": "Пошук улюбленців",
   "bot_mode.pet_picker_moved": "Виберіть улюбленця або зображення для агента через «Редагувати профіль» у меню агентів.",
   "bot_mode.cron_title": "Активні завдання cron",
-  "bot_mode.cron_copy": "Заплановані завдання у профілі цього агента (review-watch, scouts, digests).",
+  "bot_mode.cron_copy": "Заплановані завдання у профілі цього агента (щоденний підсумок, нагадування).",
   "bot_mode.cron_refresh": "Повторно зчитати розклад cron з Hermes",
   "bot_mode.sheet_tabs_label": "Розділи редактора профілю",
   "bot_mode.tab_skills": "Навички",

@@ -2256,7 +2256,7 @@
     "description": "Runtime interface message bot_mode.create_empty_hint"
   },
   "runtime_bot_mode_cron_copy": {
-    "message": "इस एजेंट की प्रोफ़ाइल पर निर्धारित कार्य (review-watch, scouts, digests)।",
+    "message": "इस एजेंट की प्रोफ़ाइल पर निर्धारित कार्य (दैनिक सारांश, रिमाइंडर)।",
     "description": "Runtime interface message bot_mode.cron_copy"
   },
   "runtime_bot_mode_cron_refresh": {

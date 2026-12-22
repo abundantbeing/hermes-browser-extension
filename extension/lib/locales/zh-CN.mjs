@@ -176,7 +176,7 @@ export default Object.freeze({
   "bot_mode.pet_search": "搜索宠物",
   "bot_mode.pet_picker_moved": "在代理菜单的“编辑资料”中为代理选择宠物或图片。",
   "bot_mode.cron_title": "活动 Cron 任务",
-  "bot_mode.cron_copy": "在此代理配置上运行的计划任务(review-watch、scouts、digests)。",
+  "bot_mode.cron_copy": "在此代理配置上运行的计划任务(每日摘要、提醒)。",
   "bot_mode.cron_refresh": "从 Hermes 重新读取 Cron 计划",
   "bot_mode.sheet_tabs_label": "配置编辑器的各部分",
   "bot_mode.tab_skills": "技能",

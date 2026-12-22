@@ -176,7 +176,7 @@ export default Object.freeze({
   "bot_mode.pet_search": "펫 검색",
   "bot_mode.pet_picker_moved": "에이전트 메뉴의 프로필 편집에서 에이전트의 펫이나 사진을 고르세요.",
   "bot_mode.cron_title": "활성 크론 작업",
-  "bot_mode.cron_copy": "이 에이전트 프로필에서 실행 중인 예약 작업(review-watch, scouts, digests).",
+  "bot_mode.cron_copy": "이 에이전트 프로필에서 실행 중인 예약 작업(일일 요약, 알림).",
   "bot_mode.cron_refresh": "Hermes에서 크론 일정 다시 읽기",
   "bot_mode.sheet_tabs_label": "프로필 편집기 섹션",
   "bot_mode.tab_skills": "스킬",

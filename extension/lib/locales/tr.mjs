@@ -176,7 +176,7 @@ export default Object.freeze({
   "bot_mode.pet_search": "Evcil hayvan ara",
   "bot_mode.pet_picker_moved": "Bir aracı için evcil hayvanı veya resmi, aracı menüsündeki Profili düzenle ile seçin.",
   "bot_mode.cron_title": "Etkin Cron İşleri",
-  "bot_mode.cron_copy": "Bu ajanın profilindeki zamanlanmış görevler (review-watch, scouts, digests).",
+  "bot_mode.cron_copy": "Bu ajanın profilindeki zamanlanmış görevler (günlük özet, hatırlatıcılar).",
   "bot_mode.cron_refresh": "Cron zamanlamasını Hermes’ten yeniden oku",
   "bot_mode.sheet_tabs_label": "Profil düzenleyicisinin bölümleri",
   "bot_mode.tab_skills": "Yetenekler",

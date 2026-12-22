@@ -2256,7 +2256,7 @@
     "description": "Runtime interface message bot_mode.create_empty_hint"
   },
   "runtime_bot_mode_cron_copy": {
-    "message": "المهام المجدولة على ملف هذا الوكيل (مراجعة المشاهدة، الكشّافات، الملخصات).",
+    "message": "المهام المجدولة على ملف هذا الوكيل (ملخص يومي، تذكيرات).",
     "description": "Runtime interface message bot_mode.cron_copy"
   },
   "runtime_bot_mode_cron_refresh": {

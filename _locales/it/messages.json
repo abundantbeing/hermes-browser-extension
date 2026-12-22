@@ -2256,7 +2256,7 @@
     "description": "Runtime interface message bot_mode.create_empty_hint"
   },
   "runtime_bot_mode_cron_copy": {
-    "message": "Attività pianificate sul profilo di questo agente (review-watch, scouts, digests).",
+    "message": "Attività pianificate sul profilo di questo agente (riepilogo giornaliero, promemoria).",
     "description": "Runtime interface message bot_mode.cron_copy"
   },
   "runtime_bot_mode_cron_refresh": {

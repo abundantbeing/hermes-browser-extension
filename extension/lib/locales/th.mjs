@@ -176,7 +176,7 @@ export default Object.freeze({
   "bot_mode.pet_search": "ค้นหาสัตว์เลี้ยง",
   "bot_mode.pet_picker_moved": "เลือกสัตว์เลี้ยงหรือรูปภาพให้เอเจนต์ได้ที่ แก้ไขโปรไฟล์ ในเมนูเอเจนต์",
   "bot_mode.cron_title": "งาน Cron ที่ทำงานอยู่",
-  "bot_mode.cron_copy": "งานตามกำหนดเวลาบนโปรไฟล์ของเอเจนต์นี้ (review-watch, scouts, digests)",
+  "bot_mode.cron_copy": "งานตามกำหนดเวลาบนโปรไฟล์ของเอเจนต์นี้ (สรุปประจำวัน, การแจ้งเตือน)",
   "bot_mode.cron_refresh": "อ่านตาราง cron จาก Hermes อีกครั้ง",
   "bot_mode.sheet_tabs_label": "ส่วนต่าง ๆ ของตัวแก้ไขโปรไฟล์",
   "bot_mode.tab_skills": "ทักษะ",

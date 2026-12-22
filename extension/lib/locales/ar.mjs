@@ -176,7 +176,7 @@ export default Object.freeze({
   "bot_mode.pet_search": "البحث عن الحيوانات الأليفة",
   "bot_mode.pet_picker_moved": "اختر حيوانًا أو صورة لأي وكيل من «تعديل الملف الشخصي» في قائمة الوكلاء.",
   "bot_mode.cron_title": "مهام كرون النشطة",
-  "bot_mode.cron_copy": "المهام المجدولة على ملف هذا الوكيل (مراجعة المشاهدة، الكشّافات، الملخصات).",
+  "bot_mode.cron_copy": "المهام المجدولة على ملف هذا الوكيل (ملخص يومي، تذكيرات).",
   "bot_mode.cron_refresh": "إعادة قراءة جدول الكرون من Hermes",
   "bot_mode.sheet_tabs_label": "أقسام محرر الملف الشخصي",
   "bot_mode.tab_skills": "المهارات",

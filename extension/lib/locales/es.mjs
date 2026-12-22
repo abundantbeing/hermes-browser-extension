@@ -176,7 +176,7 @@ export default Object.freeze({
   "bot_mode.pet_search": "Buscar mascotas",
   "bot_mode.pet_picker_moved": "Elige una mascota o una imagen para un agente con Editar perfil en el menú de agentes.",
   "bot_mode.cron_title": "Trabajos cron activos",
-  "bot_mode.cron_copy": "Tareas programadas en el perfil de este agente (review-watch, scouts, digests).",
+  "bot_mode.cron_copy": "Tareas programadas en el perfil de este agente (resumen diario, recordatorios).",
   "bot_mode.cron_refresh": "Volver a leer la programación cron desde Hermes",
   "bot_mode.sheet_tabs_label": "Secciones del editor de perfil",
   "bot_mode.tab_skills": "Habilidades",

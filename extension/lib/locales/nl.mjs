@@ -176,7 +176,7 @@ export default Object.freeze({
   "bot_mode.pet_search": "Huisdieren zoeken",
   "bot_mode.pet_picker_moved": "Kies een huisdier of een afbeelding voor een agent met Profiel bewerken in het agentmenu.",
   "bot_mode.cron_title": "Actieve cron-taken",
-  "bot_mode.cron_copy": "Geplande taken op het profiel van deze agent (review-watch, scouts, digests).",
+  "bot_mode.cron_copy": "Geplande taken op het profiel van deze agent (dagelijkse samenvatting, herinneringen).",
   "bot_mode.cron_refresh": "Cron-planning opnieuw lezen van Hermes",
   "bot_mode.sheet_tabs_label": "Onderdelen van de profieleditor",
   "bot_mode.tab_skills": "Vaardigheden",

@@ -176,7 +176,7 @@ export default Object.freeze({
   "bot_mode.pet_search": "Cari hewan peliharaan",
   "bot_mode.pet_picker_moved": "Pilih hewan atau gambar untuk agen lewat Edit profil di menu agen.",
   "bot_mode.cron_title": "Pekerjaan Cron Aktif",
-  "bot_mode.cron_copy": "Tugas terjadwal pada profil agen ini (review-watch, scouts, digests).",
+  "bot_mode.cron_copy": "Tugas terjadwal pada profil agen ini (ringkasan harian, pengingat).",
   "bot_mode.cron_refresh": "Baca ulang jadwal cron dari Hermes",
   "bot_mode.sheet_tabs_label": "Bagian editor profil",
   "bot_mode.tab_skills": "Keahlian",
