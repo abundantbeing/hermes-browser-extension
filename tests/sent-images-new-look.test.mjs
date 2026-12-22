@@ -13,3 +13,9 @@ test('sent pictures in the new look are rounded with a quiet border', () => {
   assert.ok(border, 'the border is a tint of the bubble text, not solid');
   assert.ok(Number(border[1]) <= 30, 'the frame stays quiet');
 });
+
+test('sent picture names keep their own case in the new look', () => {
+  const line = css.split('\n').find((row) => row.startsWith('html[data-panel-style="new"] .user-message-image-name {'));
+  assert.ok(line);
+  assert.match(line, /text-transform:\s*none/);
+});
