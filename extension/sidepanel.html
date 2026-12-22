@@ -846,6 +846,10 @@
               <strong data-i18n="backdrop.title">Background</strong>
               <span data-i18n="backdrop.detail">Artwork behind the panel, with a pixel dither drawn over it in your theme's colours.</span>
             </div>
+            <div id="backdropMasterGrid" class="backdrop-master-grid" role="radiogroup" aria-label="Background" data-i18n-aria-label="backdrop.title">
+              <button type="button" class="backdrop-master-choice" role="radio" aria-checked="true" data-backdrop-enabled="on"><span class="backdrop-master-swatch backdrop-master-swatch-on" aria-hidden="true"><i></i><i></i><i></i></span><strong data-i18n="backdrop.enabled_on">Backgrounds on</strong><small data-i18n="backdrop.enabled_on_hint">Artwork and dither behind the chat.</small></button>
+              <button type="button" class="backdrop-master-choice" role="radio" aria-checked="false" data-backdrop-enabled="off"><span class="backdrop-master-swatch backdrop-master-swatch-off" aria-hidden="true"><i></i><i></i><i></i></span><strong data-i18n="backdrop.enabled_off">No background</strong><small data-i18n="backdrop.enabled_off_hint">A plain panel in your theme's colors.</small></button>
+            </div>
             <figure class="backdrop-preview" aria-hidden="true">
               <span id="backdropPreviewArt" class="backdrop-preview-art"></span>
               <canvas id="backdropPreviewDither" class="backdrop-preview-dither"></canvas>

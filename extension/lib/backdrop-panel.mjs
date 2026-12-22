@@ -1,6 +1,9 @@
 import { BACKGROUND_ART, backgroundArtCssValue } from './background-art.mjs';
 import {
   BACKDROP_STORAGE_KEY,
+  backdropShowsDither,
+  backdropShowsImage,
+  writeBackdropOffHint,
   DITHER_STYLES,
   normalizeBackdropChoices,
   readBackdropChoices,
@@ -34,8 +37,9 @@ export function backdropUploadErrorKey(reason) {
 
 export function applyBackdropToRoot(root, settings, { uploadUrl = '' } = {}) {
   if (!root?.dataset) return;
-  root.dataset.backdropImage = settings.image ? 'on' : 'off';
-  root.dataset.backdropDither = settings.dither ? settings.style : 'off';
+  root.dataset.backdrop = settings.enabled === false ? 'off' : 'on';
+  root.dataset.backdropImage = backdropShowsImage(settings) ? 'on' : 'off';
+  root.dataset.backdropDither = backdropShowsDither(settings) ? settings.style : 'off';
   if (settings.source === 'upload' && uploadUrl) {
     root.dataset.backdropSource = 'upload';
     root.style.setProperty('--backdrop-upload', `url("${uploadUrl}")`);
@@ -55,11 +59,14 @@ export function createBackdropController({
   createUrl = (blob) => globalThis.URL?.createObjectURL?.(blob) || '',
   revokeUrl = (url) => globalThis.URL?.revokeObjectURL?.(url),
   createLayer = createDitherLayer,
+  hintStorage = globalThis.localStorage,
 } = {}) {
   const root = doc.documentElement;
   const byId = (id) => doc.getElementById(id);
   const els = {
     shellCanvas: byId('backdropDither'),
+    setting: byId('backdropSetting'),
+    masterGrid: byId('backdropMasterGrid'),
     previewArt: byId('backdropPreviewArt'),
     previewCanvas: byId('backdropPreviewDither'),
     imageToggle: byId('backdropImageToggle'),
@@ -110,8 +117,9 @@ export function createBackdropController({
   function apply() {
     resolve();
     applyBackdropToRoot(root, settings, { uploadUrl });
+    writeBackdropOffHint(settings.enabled === false, hintStorage);
     if (settings.source === 'builtin') void rotation?.show?.(settings.art);
-    const layerState = { style: settings.style, motion: settings.motion, enabled: Boolean(settings.dither) };
+    const layerState = { style: settings.style, motion: settings.motion, enabled: backdropShowsDither(settings) };
     if (els.shellCanvas) {
       shellLayer ||= createLayer({ canvas: els.shellCanvas, root, pixel: SHELL_DITHER_PIXEL, ...layerState });
       shellLayer.update(layerState);
@@ -194,6 +202,12 @@ export function createBackdropController({
 
   function renderState() {
     const reducedMotion = Boolean(reduced?.matches);
+    for (const button of els.masterGrid?.querySelectorAll('[data-backdrop-enabled]') || []) {
+      const on = (button.dataset.backdropEnabled === 'on') === (settings.enabled !== false);
+      setChecked(button, on);
+      button.tabIndex = on ? 0 : -1;
+    }
+    if (els.setting) els.setting.dataset.backdropOff = String(settings.enabled === false);
     setChecked(els.imageToggle, settings.image);
     setChecked(els.ditherToggle, settings.dither);
     for (const button of els.artGrid?.querySelectorAll('[data-backdrop-choice]') || []) {
@@ -278,6 +292,20 @@ export function createBackdropController({
   }
 
   function bind() {
+    els.masterGrid?.addEventListener('click', (event) => {
+      const button = event.target.closest?.('[data-backdrop-enabled]');
+      if (button) void choose({ enabled: button.dataset.backdropEnabled === 'on' });
+    });
+    els.masterGrid?.addEventListener('keydown', (event) => {
+      if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(event.key)) return;
+      const buttons = [...els.masterGrid.querySelectorAll('[data-backdrop-enabled]')];
+      const index = buttons.indexOf(doc.activeElement);
+      if (index < 0) return;
+      event.preventDefault();
+      const next = buttons[(index + 1) % buttons.length];
+      next.focus();
+      void choose({ enabled: next.dataset.backdropEnabled === 'on' });
+    });
     els.imageToggle?.addEventListener('click', () => void choose({ image: !settings.image }));
     els.ditherToggle?.addEventListener('click', () => void choose({ dither: !settings.dither }));
     els.artGrid?.addEventListener('click', (event) => {

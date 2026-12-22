@@ -1,6 +1,7 @@
 import { BACKGROUND_ART } from './background-art.mjs';
 
 export const BACKDROP_STORAGE_KEY = 'hermesBrowserBackdrop';
+export const BACKDROP_OFF_HINT_KEY = 'hermesBrowserBackdropOff';
 export const BACKDROP_SOURCES = Object.freeze(['shuffle', 'builtin', 'upload']);
 export const DITHER_STYLES = Object.freeze(['bayer', 'halftone', 'scanline', 'grain', 'aurora', 'rain', 'ripple', 'stars']);
 export const BACKDROP_UPLOAD_TYPES = Object.freeze(['image/png', 'image/jpeg', 'image/webp', 'image/gif']);
@@ -8,11 +9,11 @@ export const BACKDROP_UPLOAD_ACCEPT = BACKDROP_UPLOAD_TYPES.join(',');
 export const BACKDROP_UPLOAD_MAX_BYTES = 8 * 1024 * 1024;
 
 export const BACKDROP_DEFAULTS = Object.freeze({
-  new: Object.freeze({ image: true, source: 'shuffle', art: '', dither: true, style: 'bayer', motion: true }),
-  classic: Object.freeze({ image: true, source: 'shuffle', art: '', dither: false, style: 'bayer', motion: true }),
+  new: Object.freeze({ enabled: true, image: true, source: 'shuffle', art: '', dither: true, style: 'bayer', motion: true }),
+  classic: Object.freeze({ enabled: true, image: true, source: 'shuffle', art: '', dither: false, style: 'bayer', motion: true }),
 });
 
-const BOOLEAN_KEYS = ['image', 'dither', 'motion'];
+const BOOLEAN_KEYS = ['enabled', 'image', 'dither', 'motion'];
 
 export function normalizeBackdropChoices(saved) {
   const out = {};
@@ -34,8 +35,34 @@ export function resolveBackdrop(saved, look = 'new', { hasUpload = false } = {})
   return settings;
 }
 
+export function backdropShowsImage(settings) {
+  return Boolean(settings?.enabled !== false && settings?.image);
+}
+
+export function backdropShowsDither(settings) {
+  return Boolean(settings?.enabled !== false && settings?.dither);
+}
+
 export function ditherIsMoving(settings, { reducedMotion = false } = {}) {
-  return Boolean(settings?.dither && settings?.motion && !reducedMotion);
+  return Boolean(backdropShowsDither(settings) && settings?.motion && !reducedMotion);
+}
+
+export function readBackdropOffHint(storage = globalThis.localStorage) {
+  try {
+    return storage?.getItem?.(BACKDROP_OFF_HINT_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function writeBackdropOffHint(off, storage = globalThis.localStorage) {
+  try {
+    if (off) storage?.setItem?.(BACKDROP_OFF_HINT_KEY, 'true');
+    else storage?.removeItem?.(BACKDROP_OFF_HINT_KEY);
+  } catch {
+    return false;
+  }
+  return true;
 }
 
 export function validateBackdropUpload(file, { maxBytes = BACKDROP_UPLOAD_MAX_BYTES } = {}) {
