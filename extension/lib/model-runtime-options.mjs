@@ -14,16 +14,38 @@ export const REASONING_EFFORT_CHOICES = Object.freeze([...MODEL_REASONING_EFFORT
 
 const VALID_REASONING_EFFORTS = new Set(REASONING_EFFORT_CHOICES.map((option) => option.value));
 
+const EFFORT_LADDER = Object.freeze(REASONING_EFFORT_CHOICES.map((option) => option.value));
+
+export function declaredReasoningEfforts(value) {
+  if (!Array.isArray(value)) return [];
+  const declared = new Set(value.map((level) => String(level ?? '').trim().toLowerCase()));
+  return EFFORT_LADDER.filter((level) => declared.has(level));
+}
+
 export function modelOffersPersistentReasoning(model = {}) {
   return model?.persistentReasoning === true;
 }
 
 export function reasoningEffortOptions(model = {}) {
-  return modelOffersPersistentReasoning(model) ? REASONING_EFFORT_CHOICES : MODEL_REASONING_EFFORTS;
+  const persistent = modelOffersPersistentReasoning(model);
+  const declared = declaredReasoningEfforts(model?.reasoningEfforts);
+  const offered = REASONING_EFFORT_CHOICES.filter((option) => declared.includes(option.value)
+    && (persistent || option.value !== PERSISTENT_REASONING_EFFORT.value));
+  if (offered.length) return offered;
+  return persistent ? REASONING_EFFORT_CHOICES : MODEL_REASONING_EFFORTS;
+}
+
+export function clampReasoningEffort(effort, options = MODEL_REASONING_EFFORTS) {
+  const values = (Array.isArray(options) ? options : []).map((option) => option.value);
+  if (!values.length || values.includes(effort)) return effort;
+  const rank = EFFORT_LADDER.indexOf(effort);
+  if (rank < 0) return effort;
+  const weaker = values.filter((value) => EFFORT_LADDER.indexOf(value) < rank);
+  return weaker.length ? weaker.at(-1) : values[0];
 }
 
 export function reasoningEffortForModel(effort, model = {}) {
-  return effort === PERSISTENT_REASONING_EFFORT.value && !modelOffersPersistentReasoning(model) ? 'ultra' : effort;
+  return clampReasoningEffort(effort, reasoningEffortOptions(model));
 }
 
 export function modelOptionsForModel(options, model) {
