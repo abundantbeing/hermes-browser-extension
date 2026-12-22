@@ -63,3 +63,7 @@ test('the page behind Edit profile fades in the theme color, so the chat box lin
   assert.match(rule, /backdrop-filter: blur\(10px\);/);
   assert.doesNotMatch(rule, /rgba\(0, 0, 0/);
 });
+
+test('the New look keeps the theme-colored backdrop behind Edit profile', () => {
+  assert.doesNotMatch(read('extension/lib/agent-profile-dialog.css'), /\.agent-profile-dialog \{ background: rgba\(0, 0, 0/);
+});
