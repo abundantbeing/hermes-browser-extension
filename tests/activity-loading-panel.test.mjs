@@ -344,3 +344,37 @@ test('every wait shows the pack loader: group chat, agent list, model menu, earl
   context.activeSessionLoader?.stop();
   shown.remove();
 });
+
+test('the agent loader keeps moving when the avatar is slow to arrive', async () => {
+  const win = window();
+  const doc = win.document;
+  doc.body.insertAdjacentHTML('beforeend', '<div id="botModeLoadingOverlay" hidden><span id="avatar"></span><b id="title"></b><i id="subtitle"></i><div id="botModeLoadingActivity"></div></div>');
+  let releaseAvatar;
+  const avatarGate = new Promise((resolve) => { releaseAvatar = resolve; });
+  const context = vm.createContext({
+    document: doc,
+    t: label,
+    els: {
+      botModeLoadingOverlay: doc.getElementById('botModeLoadingOverlay'),
+      botModeLoadingAvatar: doc.getElementById('avatar'),
+      botModeLoadingAgentTitle: doc.getElementById('title'),
+      botModeLoadingAgentSubtitle: doc.getElementById('subtitle'),
+    },
+    botProfileDisplayName: (row) => row.displayName,
+    remoteAvatarImageOf: () => '',
+    fetchBotModeRemoteAvatar: () => avatarGate,
+    appendBotModeAvatar: () => {},
+    holdLoaderReveal,
+    createSessionLoader: (target, options) => createSessionLoader(target, { ...options, stepMs: 5 }),
+  });
+  vm.runInContext(`let botChatLoader = null;\n${functionSource('mountBotChatLoader')}\n${functionSource('showBotProfileLoading')}\nthis.show = showBotProfileLoading;\nthis.loader = () => botChatLoader;`, context);
+  const shown = context.show({ displayName: 'Atlas', profileName: 'atlas', hasAvatar: true });
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  releaseAvatar('');
+  await shown;
+  assert.equal(doc.getElementById('botModeLoadingOverlay').hidden, false);
+  const before = context.loader().step;
+  await new Promise((resolve) => setTimeout(resolve, 40));
+  assert.ok(context.loader().step > before, 'the loader advances once the overlay shows');
+  context.loader().stop();
+});
