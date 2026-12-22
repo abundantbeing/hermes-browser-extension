@@ -86,7 +86,7 @@ test('roster density is picked from cards that show the spacing', () => {
   assert.match(source, /els\.botModeDisplayDensity\.value = [^\n]+\n\s*densityCards\?\.sync\(\);/);
 });
 
-test('the contributor guide asks for visual preview cards on any setting that changes how things look', () => {
-  const guide = read('CONTRIBUTING.md');
-  assert.match(guide, /Settings that change how things look use visual preview cards/);
+test('the design rules ask for visual cards on any setting that changes how things look, and the contributor guide links them', () => {
+  assert.match(read('DESIGN.md'), /Any setting that changes how something looks is a row of visual cards/);
+  assert.match(read('CONTRIBUTING.md'), /\[DESIGN\.md\]\(DESIGN\.md\)/);
 });
