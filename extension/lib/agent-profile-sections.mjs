@@ -38,7 +38,30 @@ export function agentSourceNote(source, reason = '') {
   return REASON_NOTES[reason] || (reason ? 'agent_profile.settings_unavailable' : '');
 }
 
+const COMPANY_NAMES = Object.freeze({
+  deepinfra: 'DeepInfra', edge: 'Microsoft Edge', elevenlabs: 'ElevenLabs', gemini: 'Gemini', groq: 'Groq', kittentts: 'KittenTTS',
+  minimax: 'MiniMax', mistral: 'Mistral', neutts: 'NeuTTS', nous: 'Nous', openai: 'OpenAI', piper: 'Piper', xai: 'xAI',
+});
+const OPTION_NAMES = Object.freeze({
+  'stt.provider': COMPANY_NAMES,
+  'tts.provider': COMPANY_NAMES,
+  'terminal.backend': Object.freeze({ daytona: 'Daytona', docker: 'Docker', modal: 'Modal', ssh: 'SSH', vercel_sandbox: 'Vercel Sandbox' }),
+  'voice.voice_chat_mode': Object.freeze({ 'elevenlabs-live': 'ElevenLabs Live', 'gemini-live': 'Gemini Live', 'gpt-live': 'GPT Live', 'grok-live': 'Grok Live' }),
+  'tts.neutts.device': Object.freeze({ cpu: 'CPU', cuda: 'NVIDIA GPU', mps: 'Apple GPU' }),
+});
+const PLAIN_WORD_KEYS = Object.freeze([...Object.keys(OPTION_NAMES), 'context.engine', 'display.personality', 'memory.provider']);
+
+function plainWords(value) {
+  if (!/^[a-z][a-z0-9_-]*$/.test(value)) return value;
+  const words = value.replace(/[_-]+/g, ' ').trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 const OPTION_TEXTS = Object.freeze({
+  'context.engine': Object.freeze({ compressor: 'agent_profile.context_compressor' }),
+  'stt.provider': Object.freeze({ local: 'agent_profile.option_this_computer' }),
+  'terminal.backend': Object.freeze({ local: 'agent_profile.option_this_computer' }),
+  'voice.voice_chat_mode': Object.freeze({ chained: 'agent_profile.voice_chained' }),
   'agent.service_tier': Object.freeze({ normal: 'ui.off', fast: 'ui.always', auto: 'agent_profile.speed_auto', cold: 'agent_profile.speed_cold' }),
   'agent.tool_use_enforcement': Object.freeze({ true: 'ui.always', false: 'agent_profile.option_never' }),
   'updates.non_interactive_local_changes': Object.freeze({ stash: 'agent_profile.local_stash', discard: 'agent_profile.local_discard' }),
@@ -55,6 +78,8 @@ export function agentSettingName(key, t) {
 export function agentSettingOptionLabel(key, value, t, providers = []) {
   const own = OPTION_TEXTS[key]?.[value];
   if (own) return t(own);
+  const name = OPTION_NAMES[key]?.[value];
+  if (name) return name;
   if (helperOfKey(key)?.leaf === 'provider' && value === 'auto') return t('agent_profile.helper_main');
   if (value === '') {
     if (key === 'display.personality') return t('agent_profile.option_none');
@@ -65,7 +90,8 @@ export function agentSettingOptionLabel(key, value, t, providers = []) {
   if (key.endsWith('reasoning_effort')) return AGENT_SETTING_FIELDS[key].options.includes(value) ? t(`settings.models.effort.${value}`) : value;
   if (key === 'agent.image_input_mode') return ['native', 'text'].includes(value) ? t(`agent_profile.image_${value}`) : value === 'auto' ? t('agent_profile.option_auto') : value;
   if (key === 'delegation.provider' || helperOfKey(key)?.leaf === 'provider') return providers.find((entry) => entry.slug === value)?.name || value;
-  return value === 'auto' ? t('agent_profile.option_auto') : value;
+  if (value === 'auto') return t('agent_profile.option_auto');
+  return PLAIN_WORD_KEYS.includes(key) ? plainWords(value) : value;
 }
 
 function freshSession(name = '') {
@@ -271,7 +297,9 @@ export function createAgentProfileSections({
       if (APPROVAL_ICONS[value]) card.querySelector('.agent-profile-choice-name').after(make('small', '', t(`agent_profile.approvals_${value}_hint`)));
       card.disabled = select.disabled;
     }
-    return cards;
+    const area = make('div', 'agent-profile-cards-area');
+    area.append(cards);
+    return area;
   }
 
   function settingRow(current, key, locked) {
@@ -339,8 +367,8 @@ export function createAgentProfileSections({
     body.replaceChildren();
     body.append(...main);
     if (more.length) {
-      const extra = make('details', 'agent-profile-more');
-      extra.append(make('summary', '', t('agent_profile.more_settings')), ...more);
+      const extra = foldRow('agent-profile-extra', t('agent_profile.more_settings'));
+      extra.append(...more);
       body.append(extra);
     }
     if (!main.length && !more.length) body.append(hint(t('agent_profile.not_in_this_hermes')));

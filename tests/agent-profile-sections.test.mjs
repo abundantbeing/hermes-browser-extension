@@ -109,6 +109,32 @@ test('every setting, option and section has its text', () => {
   }
 });
 
+test('no dropdown shows a raw value from the config file', () => {
+  for (const key of AGENT_SETTING_KEYS) {
+    const field = AGENT_SETTING_FIELDS[key];
+    if (!['select', 'cards'].includes(field.kind) || key === 'approvals.mode') continue;
+    for (const option of field.options) assert.match(agentSettingOptionLabel(key, option, t), /^(?:[A-Z]|xAI$)/, `${key} ${option}`);
+  }
+  assert.equal(agentSettingOptionLabel('terminal.backend', 'local', t), 'On the Hermes computer');
+  assert.equal(agentSettingOptionLabel('terminal.backend', 'vercel_sandbox', t), 'Vercel Sandbox');
+  assert.equal(agentSettingOptionLabel('tts.provider', 'edge', t), 'Microsoft Edge');
+  assert.equal(agentSettingOptionLabel('memory.provider', 'team_notes', t), 'Team notes');
+  assert.equal(agentSettingOptionLabel('display.personality', 'My Own Voice', t), 'My Own Voice');
+});
+
+test('More settings carries the pixel chevron and the approval cards share one area', async () => {
+  const { source } = fakeSource();
+  const view = panel(async () => source);
+  await view.sections.renderSettings(view.settings);
+  const safety = await view.open(view.settings, 'safety');
+  const more = safety.querySelector('.agent-profile-extra');
+  assert.equal(more.querySelector('summary').textContent, english['agent_profile.more_settings']);
+  assert.ok(more.querySelector('summary svg.agent-profile-section-arrow'));
+  assert.equal(safety.querySelectorAll('.agent-profile-cards-area > .agent-profile-cards > .agent-profile-choice').length, 3);
+  const plain = [...view.settings.querySelectorAll('details > summary')].filter((summary) => !summary.querySelector('svg'));
+  assert.deepEqual(plain, [], 'every fold uses the pixel chevron');
+});
+
 test('Settings opens as closed sections and reads a section only when it is opened', async () => {
   const { source, log } = fakeSource();
   const view = panel(async () => source);
