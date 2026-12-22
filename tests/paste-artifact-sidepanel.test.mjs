@@ -72,7 +72,9 @@ test('the paste status says only an excerpt is sent and the full text stays loca
 });
 
 test('the composer shows a visible notice for every paste that is sent as a shortened excerpt', () => {
-  const fn = sidepanel.match(/function renderAttachments\(\) \{[\s\S]*?\n\}\n/)?.[0] || '';
+  const render = sidepanel.match(/function renderAttachments\(\) \{[\s\S]*?\n\}\n/)?.[0] || '';
+  assert.match(render, /attachmentNotes\(plan\)/);
+  const fn = sidepanel.match(/function attachmentNotes\(plan\) \{[\s\S]*?\n\}\n/)?.[0] || '';
   assert.match(fn, /pasteArtifactShortening\(attachment\)/);
   assert.match(fn, /attachments\.paste_excerpt_notice/);
   assert.match(fn, /setAttribute\('role', 'note'\)/);
