@@ -402,3 +402,15 @@ html[data-panel-style="new"] .message-action[data-tip]:is(:hover, :focus-visible
 @media (prefers-reduced-motion: reduce) {
   html[data-panel-style="new"] .message-action[data-tip]::after { transition: none; }
 }
+
+html[data-panel-style="new"] .model-provider-option { border-radius: 999px; }
+html[data-panel-style="new"] .model-option { border-radius: var(--look-radius-sm); }
+html[data-panel-style="new"] .toggle-switch { border-radius: 999px; }
+html[data-panel-style="new"] .toggle-switch::after { border-radius: 50%; }
+html[data-panel-style="new"] .effort-control { border-radius: var(--look-radius); }
+html[data-panel-style="new"] .effort-control-views { overflow: hidden; border-radius: 999px; }
+html[data-panel-style="new"] .effort-control .effort-control-view { border-radius: 999px; }
+html[data-panel-style="new"] .effort-control-lane,
+html[data-panel-style="new"] .effort-control-fill { border-radius: 999px; }
+html[data-panel-style="new"] .effort-control-range::-webkit-slider-thumb { border-radius: 999px; }
+html[data-panel-style="new"] .effort-control-range::-moz-range-thumb { border-radius: 999px; }
