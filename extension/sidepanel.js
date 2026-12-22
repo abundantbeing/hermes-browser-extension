@@ -314,7 +314,9 @@ import {
 } from './lib/appearance-preferences.mjs';
 import { mountBrandedSelect } from './lib/branded-select.mjs';
 import { OVERLAY_SCROLLBAR_CSS, installOverlayScrollbars } from './lib/overlay-scrollbar.mjs';
-import { createEffortControl } from './lib/effort-control.mjs';
+import { EFFORT_PRESENTATION_STORAGE_KEY, EFFORT_STYLE_STORAGE_KEY, createEffortControl, effortPickerChoice, effortPickerPreferences, syncEffortCards } from './lib/effort-control.mjs';
+import { mountEffortPickerPreviews } from './lib/effort-picker-preview.mjs';
+import { modelOptionsForModel, reasoningEffortForModel, reasoningEffortMovesWithModel, reasoningEffortOptions } from './lib/model-runtime-options.mjs';
 import { probeSignatureFonts } from './lib/font-availability.mjs';
 import { refreshHermesContextRegistry } from './lib/hermes-context-sync.mjs';
 import { GATEWAY_MODEL_CONTEXT_STORAGE_KEY, gatewayModelContext } from './lib/gateway-model-context.mjs';
@@ -376,18 +378,20 @@ import { appendUserImageAttachments, extractHistoryMediaAttachments, normalizeUs
 import { createRestFollowState, messageCountFromSessionPayload, restFollowDue, restFollowStep } from './lib/session-follow.mjs';
 import { collectSessionPages, DASHBOARD_SESSION_MAX_PAGES, DASHBOARD_SESSION_PAGE_LIMIT } from './lib/session-paging.mjs';
 import { CORS_ORIGINS_SETTING, materializeSessionRoute, restSessionCreateSource, sessionRouteError, sessionRouteOriginRefusal } from './lib/session-materialization.mjs';
-import { createUserFileAttachment, createPageContextAttachment, appendUserFileAttachments, stageUserFiles, attachmentFileContext, attachmentSourceKey, rememberUserFileAttachments, restoreUserFileAttachments, openUserFileAttachment, downloadUserFileAttachment } from './lib/user-file-attachments.mjs';
+import { createUserFileAttachment, createPageContextAttachment, appendUserFileAttachments, stageUserFiles, attachmentFileContext, attachmentSourceKey, rememberUserFileAttachments, restoreUserFileAttachments, readUserFileAttachment, downloadUserFileAttachment } from './lib/user-file-attachments.mjs';
 import { mediaDisplayName, mediaSourcePlan, probeArtifactFileSource, resolveArtifactDownloadSource, resolveArtifactFileSource } from './lib/media-source.mjs';
 import { createGatewayMediaReader } from './lib/media-data-cache.mjs';
 import { isFinishedImageStatus, pickImageGenerationCard, planImageReveals } from './lib/image-reveal-plan.mjs';
 import { classifyMediaKind, resolveMediaFetchPlan } from './lib/media-persistence.mjs';
-import { artifactActionPlan, artifactFailureNotice } from './lib/artifact-actions.mjs';
+import { artifactActionPlan, artifactFailureNotice, artifactPreviewMode } from './lib/artifact-actions.mjs';
 import { revealArtifactOnComputer } from './lib/artifact-folder.mjs';
 import { captureBotTabScreenshot, collectBotPageContext, queryPanelActiveTab } from './lib/bot-browser-capture.mjs';
 import { MAX_TURN_SCREENSHOTS } from './lib/screenshot-limits.mjs';
 import { settleGroupComposer } from './lib/group-composer-settle.mjs';
 import { describeGroupContextOutcome, groupBrowserContextAllowed, prepareBotBrowserTurn } from './lib/bot-browser-turn.mjs';
 import { hydrateArtifactCards, setArtifactCardBusy, setArtifactCardNote } from './lib/artifact-card.mjs';
+import { currentTurnRows, fetchRemoteVideoObjectUrl, finishedVideosByReply, isVideoGenerationTool, videoAspectClass, videoFileName, videoGenerationOutcome, videoReferencesInText, sameVideoSource } from './lib/video-generation.mjs';
+import { createFilePreview, splitViewBounds } from './lib/file-preview.mjs';
 import { pickSidecarArt, sidecarArtCssValue } from './lib/sidecar-art.mjs';
 import { createBackgroundArtRotation, isFirstRunStorage } from './lib/background-art.mjs';
 import { createBackdropUploadStore, indexedDbBackdropBackend, readBackdropChoices } from './lib/backdrop.mjs';
@@ -489,6 +493,7 @@ import {
 } from './lib/bot-group-runtime.mjs';
 import { createHostedGroupRuntime, createHostedRoomBindings, probeHostedGroups } from './lib/hosted-group-room.mjs';
 import {
+  cloudWebappLocator,
   dashboardTrustPrompt,
   findDashboardTab,
   isTrustedDashboardOrigin,
@@ -929,7 +934,7 @@ import {
 } from './lib/message-rewind.mjs';
 import { rewindSessionToMessage, usesAuthorityRewind } from './lib/session-rewind.mjs';
 import { botChatDeliveryFrame, botChatRefusalState, isPendingBotChatDelivery, movedAsideBotChat, movedBotChatSessionId } from './lib/bot-chat-delivery.mjs';
-import { applyModelOptionPick, switchSessionModel } from './lib/session-runtime-pick.mjs';
+import { applyModelOptionPick, reasoningLevel, switchSessionModel } from './lib/session-runtime-pick.mjs';
 import { INLINE_SITE_CONTEXT_STORAGE_KEY, explicitSiteCaptureAction, inlineSiteForHost, inlineSiteFromInput, inlineSiteLabel, isGmailThreadUrl, normalizeInlineSiteContextPreferences } from './lib/site-adapters.mjs';
 import { SURFACE_KINDS } from './lib/surface-protocol.mjs';
 import { resolveBrowserApi } from './lib/browser-api.mjs';
@@ -3546,6 +3551,18 @@ async function trackInstantSave(pane, work) {
   }
 }
 
+let settingsRuntimeCardsCache = null;
+
+function settingsRuntimeCards() {
+  if (!settingsRuntimeCardsCache) {
+    settingsRuntimeCardsCache = {
+      toggles: [...document.querySelectorAll('[data-runtime-toggle]')],
+      efforts: [...document.querySelectorAll('[data-runtime-effort]')],
+    };
+  }
+  return settingsRuntimeCardsCache;
+}
+
 function renderSettingsModelSummary() {
   const nameEl = document.getElementById('settingsCurrentModel');
   if (!nameEl) return;
@@ -3564,20 +3581,113 @@ function renderSettingsModelSummary() {
   }
   const thinking = settings.thinkingEnabled !== false;
   const fast = normalizeFastMode(settings.fastMode);
-  const effort = normalizeReasoningEffort(settings.reasoningEffort);
-  for (const toggle of document.querySelectorAll('[data-runtime-toggle]')) {
+  const runtimeModel = currentSelectedModel();
+  const effort = reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), runtimeModel);
+  const runtimeCards = settingsRuntimeCards();
+  for (const toggle of runtimeCards.toggles) {
     toggle.setAttribute('aria-checked', String(toggle.dataset.runtimeToggle === 'fast' ? fast : thinking));
   }
-  for (const card of document.querySelectorAll('[data-runtime-effort]')) {
-    card.setAttribute('aria-checked', String(card.dataset.runtimeEffort === effort));
-  }
+  syncEffortCards(runtimeCards.efforts, reasoningEffortOptions(runtimeModel), effort);
   const countEl = document.getElementById('settingsModelCatalogCount');
   if (countEl) countEl.textContent = t('settings.models.catalog_count', { count: availableModels.filter(isModelRuntimeSelectable).length });
+  void renderSettingsEffortPicker();
+}
+
+let settingsEffortPickerSaved = null;
+let settingsEffortPickerRead = null;
+
+function settingsEffortPickerSavedValues(saved = {}) {
+  return {
+    [EFFORT_PRESENTATION_STORAGE_KEY]: saved?.[EFFORT_PRESENTATION_STORAGE_KEY],
+    [EFFORT_STYLE_STORAGE_KEY]: saved?.[EFFORT_STYLE_STORAGE_KEY],
+  };
+}
+
+function applySettingsEffortPickerChoice() {
+  if (!settingsEffortPickerSaved) return;
+  const choice = effortPickerChoice({
+    presentation: settingsEffortPickerSaved[EFFORT_PRESENTATION_STORAGE_KEY],
+    style: settingsEffortPickerSaved[EFFORT_STYLE_STORAGE_KEY],
+  });
+  for (const card of document.querySelectorAll('[data-effort-picker]')) {
+    const chosen = card.dataset.effortPicker === choice;
+    card.setAttribute('aria-checked', String(chosen));
+    card.tabIndex = chosen ? 0 : -1;
+  }
+  syncSettingsEffortPreviews(choice);
+}
+
+function syncSettingsEffortPreviews(choice) {
+  const grid = document.querySelector('.models-effort-picker-grid');
+  mountEffortPickerPreviews(grid, { effortLabel: (option) => t(`settings.models.effort.${option.value}`) })?.sync(choice);
+}
+
+function bindSettingsModelsPane() {
+  const pane = document.getElementById('settingsPane-models');
+  pane?.addEventListener('click', handleSettingsRuntimeClick);
+  pane?.addEventListener('keydown', handleSettingsModelsKeydown);
+  browserApi.storage.onChanged?.addListener((changes, area) => {
+    if (area === 'local' && (Object.hasOwn(changes, EFFORT_PRESENTATION_STORAGE_KEY) || Object.hasOwn(changes, EFFORT_STYLE_STORAGE_KEY))) adoptSettingsEffortPickerChange(changes);
+  });
+  return renderSettingsEffortPicker();
+}
+
+function handleSettingsModelsKeydown(event) {
+  if (event.target.closest?.('[data-effort-picker]')) handleRadioCardKeydown(event);
+}
+
+async function renderSettingsEffortPicker() {
+  if (!document.querySelector('[data-effort-picker]')) return;
+  if (!settingsEffortPickerSaved) {
+    settingsEffortPickerRead ||= Promise.resolve()
+      .then(() => browserApi.storage.local.get([EFFORT_PRESENTATION_STORAGE_KEY, EFFORT_STYLE_STORAGE_KEY]))
+      .then((saved) => saved || {}, () => ({}));
+    const read = settingsEffortPickerRead;
+    const saved = await read;
+    if (settingsEffortPickerRead === read) settingsEffortPickerRead = null;
+    if (!settingsEffortPickerSaved) settingsEffortPickerSaved = settingsEffortPickerSavedValues(saved);
+  }
+  applySettingsEffortPickerChoice();
+}
+
+function adoptSettingsEffortPickerChange(changes) {
+  if (settingsEffortPickerSaved) {
+    const next = { ...settingsEffortPickerSaved };
+    for (const key of [EFFORT_PRESENTATION_STORAGE_KEY, EFFORT_STYLE_STORAGE_KEY]) {
+      if (Object.hasOwn(changes, key)) next[key] = changes[key]?.newValue;
+    }
+    settingsEffortPickerSaved = next;
+  }
+  void renderSettingsEffortPicker();
+}
+
+async function selectSettingsEffortPicker(choice) {
+  const status = document.getElementById('settingsEffortPickerStatus');
+  if (status) status.hidden = true;
+  const preferences = effortPickerPreferences(choice);
+  settingsEffortPickerSaved = { ...settingsEffortPickerSavedValues(settingsEffortPickerSaved), ...preferences };
+  applySettingsEffortPickerChoice();
+  try {
+    await browserApi.storage.local.set(preferences);
+  } catch {
+    settingsEffortPickerSaved = null;
+    settingsEffortPickerRead = null;
+    if (status) {
+      status.textContent = translateUiText('Could not save the effort display.');
+      status.hidden = false;
+    }
+    await renderSettingsEffortPicker();
+  }
 }
 
 function handleSettingsRuntimeClick(event) {
   const toggle = event.target.closest?.('[data-runtime-toggle]');
   const effort = event.target.closest?.('[data-runtime-effort]');
+  const picker = event.target.closest?.('[data-effort-picker]');
+  if (picker) {
+    void selectSettingsEffortPicker(picker.dataset.effortPicker);
+    return;
+  }
   if (toggle) {
     if (toggle.dataset.runtimeToggle === 'fast') setModelRuntimeOption('fastMode', !normalizeFastMode(settings.fastMode));
     else setModelRuntimeOption('thinkingEnabled', settings.thinkingEnabled === false);
@@ -5370,6 +5480,14 @@ function webappHintKey(hint = '') {
   return '';
 }
 
+function hermesWebChatId() {
+  if (activeGroupProjection) return '';
+  if (!messages.some((message) => message?.role === 'assistant')) return '';
+  const sessionId = String(settings.sessionId || '').trim();
+  if (isUnsavedBrowserDraftSession({ sessionId, sessions: availableSessions })) return '';
+  return sessionId;
+}
+
 async function openHermesWeb() {
   if (webappOpening) return;
   webappOpening = true;
@@ -5385,6 +5503,13 @@ async function openHermesWeb() {
       credentials: webappCredentialStore(),
       tickets: webappGatewayTickets(),
       opener: hermesWebOpener(),
+      sessionId: hermesWebChatId(),
+      locateWebapp: cloudWebappLocator({
+        settings,
+        tabsApi: browserApi.tabs,
+        scriptingApi: browserApi.scripting,
+        tabId: trustedDashboardTabId,
+      }),
     });
     if (result.status === 'opened' && webappHintKey(result.hint)) {
       showOperationToast({
@@ -5392,6 +5517,8 @@ async function openHermesWeb() {
         detail: t(webappHintKey(result.hint)),
         duration: 10000,
       });
+    } else if (result.status === 'focused' && result.chat === 'not-moved') {
+      showOperationToast({ kind: 'warn', title: t('webapp.already_open_title'), detail: t('webapp.chat_not_moved') });
     } else if (result.status === 'open-failed') {
       showOperationToast({ kind: 'warn', title: t('webapp.open_failed'), detail: result.reason || '' });
     } else if (!['opened', 'focused'].includes(result.status)) {
@@ -10515,7 +10642,7 @@ function renderAttachments() {
     label.textContent = attachment.localPath ? `${attachment.label} · saved` : attachment.label;
     if (attachment.kind === 'file') {
       label.type = 'button'; label.className = 'attachment-open';
-      label.addEventListener('click', () => { void openUserFileAttachment(attachment, { translate: t }).catch(() => setStatus('warn', t('ui.file'), t('attachments.file_unavailable'))); });
+      label.addEventListener('click', () => { void openUserFilePreview(attachment).catch(() => setStatus('warn', t('ui.file'), t('attachments.file_unavailable'))); });
     }
 
     const close = document.createElement('button');
@@ -11114,7 +11241,7 @@ function preferredModelBindingForNewSession() {
 }
 
 function updateModelButtonMeta() {
-  const effort = reasoningEffortShortLabel(settings.reasoningEffort);
+  const effort = reasoningEffortShortLabel(reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), currentSelectedModel()));
   const fastMode = normalizeFastMode(settings.fastMode);
   const fast = fastMode ? ' Fast' : '';
   els.currentModelEffort.textContent = `${fast}${effort}`.trim();
@@ -11452,6 +11579,14 @@ function renderModelMenu(query = els.modelSearchInput?.value || '') {
   }
 }
 
+function modelEffortRowsHtml(effortOptions, { selected = '', locked = false } = {}) {
+  return effortOptions.map((item) => `
+    <button class="model-effort-option ${item.value === selected ? 'selected' : ''}" type="button" data-effort="${item.value}"${locked ? ' disabled' : ''}>
+      <span>${escapeHtml(t(`settings.models.effort.${item.value}`))}</span><strong>${item.value === selected ? '✓' : ''}</strong>
+    </button>
+  `).join('');
+}
+
 function renderModelRuntimeOptions() {
   if (!els.modelOptionsList) return;
   const restoreRangeFocus = els.modelOptionsList.contains(document.activeElement)
@@ -11474,7 +11609,8 @@ function renderModelRuntimeOptions() {
   const memberEffortListed = memberReady && MODEL_EFFORTS.some((item) => item.value === memberOptions.reasoningEffort);
   const effort = roomTarget
     ? (memberEffortListed ? memberOptions.reasoningEffort : 'medium')
-    : assistTarget ? assistOptions.reasoningEffort : normalizeReasoningEffort(settings.reasoningEffort);
+    : assistTarget ? assistOptions.reasoningEffort : reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), currentSelectedModel());
+  const effortOptions = roomTarget || assistTarget ? MODEL_EFFORTS : reasoningEffortOptions(currentSelectedModel());
   const roomLocked = roomTarget && !memberReady;
   const showSelectedEffort = !roomTarget || (memberReady && memberEffortListed && thinkingEnabled);
   const roomStatusText = !roomTarget ? ''
@@ -11482,11 +11618,7 @@ function renderModelRuntimeOptions() {
       : memberOptions.state === 'no-session' ? translateUiText('This bot has no active session in this room yet. Its settings apply once it has replied.')
         : memberOptions.state !== 'ok' ? translateUiText('Could not read this bot’s settings.')
           : (!memberEffortListed && thinkingEnabled ? `${translateUiText('Effort')}: ${memberOptions.reasoningEffort}` : '');
-  const effortRows = MODEL_EFFORTS.map((item) => `
-    <button class="model-effort-option ${showSelectedEffort && item.value === effort ? 'selected' : ''}" type="button" data-effort="${item.value}"${roomLocked ? ' disabled' : ''}>
-      <span>${escapeHtml(t(`settings.models.effort.${item.value}`))}</span><strong>${showSelectedEffort && item.value === effort ? '✓' : ''}</strong>
-    </button>
-  `).join('');
+  const effortRows = modelEffortRowsHtml(effortOptions, { selected: showSelectedEffort ? effort : '', locked: roomLocked });
   const heading = t(assistTarget ? 'assist.options_heading' : roomTarget ? 'ui.bot.options' : 'ui.options');
   els.modelOptionsList.innerHTML = `
     <div class="model-options-heading">${escapeHtml(heading)}</div>
@@ -11502,6 +11634,7 @@ function renderModelRuntimeOptions() {
   const effortButtons = els.modelOptionsList.querySelector('.model-effort-list');
   const control = createEffortControl({
     value: effort,
+    options: effortOptions,
     buttons: effortButtons,
     storage: browserApi.storage,
     translate: translateUiText,
@@ -11563,11 +11696,65 @@ function setModelRuntimeOption(key, value) {
   void syncSessionModelOptions({
     sessionId: settings.sessionId,
     optionVersion: modelOptionSelectionVersion,
-    requestedOptions: scope.extensionPreferredModelOptions,
+    requestedOptions: modelOptionsForModel(scope.extensionPreferredModelOptions, currentSelectedModel()),
     previousOptions,
     previousPreferredModelOptions,
     previousSessionModelOptionBindings,
   });
+}
+
+function resyncModelOptionsAfterModelSwitch({ sessionId, version } = {}) {
+  if (sessionId !== settings.sessionId || version !== modelSelectionVersion) return null;
+  const options = resolveBrowserEffectiveModelOptions({
+    sessionId,
+    sessionModelOptionBindings: settings.sessionModelOptionBindings,
+    extensionPreferredModelOptions: settings.extensionPreferredModelOptions,
+  });
+  if (options?.thinkingEnabled === false) return null;
+  if (!authoritySessionConnection(sessionId)) {
+    return usesDashboardWsChatTransport() ? resyncDashboardWsReasoning({ sessionId, version, options }) : null;
+  }
+  return syncSessionModelOptions({
+    sessionId,
+    optionVersion: modelOptionSelectionVersion,
+    requestedOptions: modelOptionsForModel(options, currentSelectedModel()),
+    previousOptions: options,
+    previousPreferredModelOptions: settings.extensionPreferredModelOptions,
+    previousSessionModelOptionBindings: { ...(settings.sessionModelOptionBindings || {}) },
+  });
+}
+
+async function resyncDashboardWsReasoning({ sessionId, version, options } = {}) {
+  const level = reasoningLevel(modelOptionsForModel(options, currentSelectedModel()));
+  if (!level) return null;
+  const loadId = sessionLoadRequestId;
+  const scopeId = scopeRevision.current();
+  const profile = settings.activeProfile;
+  const gatewayScope = JSON.stringify([settings.connectionTransport, settings.gatewayUrl]);
+  const isCurrent = () => sessionId === settings.sessionId && version === modelSelectionVersion
+    && settings.activeProfile === profile && sessionLoadRequestId === loadId && scopeRevision.isCurrent(scopeId)
+    && gatewayScope === JSON.stringify([settings.connectionTransport, settings.gatewayUrl]);
+  try {
+    const connection = await ensureActiveDashboardWsConnection();
+    if (!isCurrent()) return { state: 'stale' };
+    const liveSessionId = await ensureRemoteWsSession(connection);
+    if (!isCurrent() || (connection.wsStoredSessionId && connection.wsStoredSessionId !== sessionId)) return { state: 'stale' };
+    await connection.client.request(WS_METHODS.configSet, { session_id: liveSessionId, key: 'reasoning', value: level });
+    if (!isCurrent()) return { state: 'stale' };
+    const readBack = await connection.client.request(WS_METHODS.configGet, { session_id: liveSessionId, key: 'reasoning' }).catch(() => null);
+    if (!isCurrent()) return { state: 'stale' };
+    const confirmed = String(readBack?.value ?? '').trim().toLowerCase() === level;
+    setStatus(
+      confirmed ? 'ok' : 'warn',
+      confirmed ? 'Hermes model options confirmed' : 'Hermes model options pending',
+      `Reasoning effort ${level} for this session.`,
+    );
+    return { state: confirmed ? 'confirmed' : 'pending' };
+  } catch (error) {
+    if (!isCurrent()) return { state: 'stale' };
+    setStatus('error', 'Hermes model options failed', error?.message || String(error), { translateDetail: false });
+    return { state: 'failed', error };
+  }
 }
 
 async function fetchAcknowledgedSessionModelOptions(sessionId) {
@@ -11588,6 +11775,7 @@ async function syncSessionModelOptions({
 } = {}) {
   if (!sessionId) return { state: 'pending' };
   if (sessionId !== settings.sessionId) return { state: 'stale' };
+  requestedOptions = modelOptionsForModel(requestedOptions, currentSelectedModel());
   const authority = authoritySessionConnection(sessionId);
   if (authority) {
     // Serialize the whole write/read-back transaction per gateway, profile and session.
@@ -12018,6 +12206,7 @@ function closeModelSwitchDialog() {
 function applySelectedModel(selectedId, { persist = true, keepOpen = false } = {}) {
   const previousId = settings.model;
   const previousBinding = currentEffectiveModelBinding();
+  const previousModel = persist ? currentSelectedModel() : null;
   const nextId = selectedId || DEFAULT_SETTINGS.model;
   const listed = availableModels.find((model) => model.id === nextId);
   if (listed?.source === 'external') {
@@ -12072,12 +12261,19 @@ function applySelectedModel(selectedId, { persist = true, keepOpen = false } = {
     };
     const status = modelRuntimeStatus(selected);
     const requestedDetail = `${modelProviderLabel(selected)} · ${modelDisplayName(selected)}`;
-    void syncSessionModelLock(selected, {
+    const lock = syncSessionModelLock(selected, {
       previousId,
       previousBinding,
       requestedDetail,
       statusDetail: status.detail,
     });
+    if (reasoningEffortMovesWithModel(normalizeReasoningEffort(settings.reasoningEffort), previousModel, selected)) {
+      const sessionId = settings.sessionId;
+      const version = modelSelectionVersion;
+      void Promise.resolve(lock).then((result) => (
+        result?.state === 'confirmed' || result?.state === 'pending' ? resyncModelOptionsAfterModelSwitch({ sessionId, version }) : null
+      )).catch(() => undefined);
+    }
   }
 }
 
@@ -21315,7 +21511,7 @@ async function createHermesBrowserSession({ title = makeBrowserSessionTitle(), f
             provider: requestProvider,
             gatewayDefault: preferredModel?.gatewayDefault === true || preferredBinding?.gatewayDefault === true,
           }),
-          reasoning_effort: preferredOptions.thinkingEnabled ? preferredOptions.reasoningEffort : 'none',
+          reasoning_effort: preferredOptions.thinkingEnabled ? reasoningEffortForModel(preferredOptions.reasoningEffort, preferredModel) : 'none',
           fast: preferredOptions.fastMode,
           profile: safeActiveProfile(),
         }),
@@ -21401,7 +21597,7 @@ async function createHermesBrowserSession({ title = makeBrowserSessionTitle(), f
       source: restSessionCreateSource(settings.sessionSource),
       model: requestModel,
       provider: requestProvider || undefined,
-      model_options: buildHermesModelOptions(preferredOptions),
+      model_options: buildHermesModelOptions(preferredOptions, preferredModel),
       system_prompt: currentHermesBrowserSystemPrompt(),
     }),
   });
@@ -22049,6 +22245,7 @@ async function hydrateSessionMediaInElement(element) {
       return;
     }
     if (kind === 'video' && plan.transport === 'dashboard-stream') {
+      if (videoCardPlaysSource(node, filePath)) return;
       // A <video> cannot send the session header, so the file is read with it
       // and played from a blob URL that never carries the token.
       const streamUrl = await fetchDashboardFileStreamObjectUrl({ baseUrl, filePath, token });
@@ -22062,6 +22259,7 @@ async function hydrateSessionMediaInElement(element) {
       }
       const video = doc.createElement('video');
       video.className = 'session-media-player';
+      video.dataset.mediaPath = filePath;
       video.controls = true;
       video.preload = 'metadata';
       video.src = streamUrl;
@@ -22072,6 +22270,7 @@ async function hydrateSessionMediaInElement(element) {
         if (video.isConnected) video.replaceWith(node);
       }, { once: true });
       replaceHydratedMediaNode(node, video);
+      markVideoCardCopies(video.closest?.('.message'));
     }
   }));
 }
@@ -22094,7 +22293,8 @@ let artifactDashboardContext = { baseUrl: '', token: '' };
 
 function artifactCardLabels() {
   return {
-    open: translateUiText('Open'),
+    preview: translateUiText('Preview'),
+    open: translateUiText('Open in new tab'),
     'open-on-computer': translateUiText('Open on computer'),
     save: translateUiText('Save'),
     localSource: translateUiText('On this computer'),
@@ -22119,15 +22319,15 @@ async function resolveArtifactDashboardContext() {
 
 // One HEAD probe decides whether a card may offer buttons at all; the result is
 // cached briefly so a streaming render does not re-ask per token.
-async function probeArtifactReadable(filePath) {
+async function probeArtifactReadable(filePath, { signal } = {}) {
   if (!artifactDashboardContext.baseUrl) await resolveArtifactDashboardContext();
   const { baseUrl, token } = artifactDashboardContext;
   if (!baseUrl) return { ok: false, reason: 'missing-base-url' };
   const key = `${baseUrl}|${filePath}`;
   const cached = artifactProbeCache.get(key);
   if (cached && Date.now() - cached.at < ARTIFACT_PROBE_CACHE_MS) return cached.state;
-  const state = await probeArtifactFileSource(filePath, { baseUrl, token });
-  artifactProbeCache.set(key, { at: Date.now(), state });
+  const state = await probeArtifactFileSource(filePath, { baseUrl, token, signal });
+  if (state?.reason !== 'aborted') artifactProbeCache.set(key, { at: Date.now(), state });
   return state;
 }
 
@@ -22166,14 +22366,18 @@ async function openArtifactUrlInTab(url) {
   }
 }
 
-async function openArtifactCardInBrowser(plan) {
+async function artifactBlobUrlFor(plan) {
   const { baseUrl, token } = artifactDashboardContext.baseUrl
     ? artifactDashboardContext
     : await resolveArtifactDashboardContext();
   const result = await resolveArtifactFileSource(plan.source, { baseUrl, token });
   if (!result.ok) throw new Error(artifactFailureNotice(result.reason));
   scheduleArtifactBlobRevoke(result.url);
-  await openArtifactUrlInTab(result.url);
+  return result.url;
+}
+
+async function openArtifactCardInBrowser(plan) {
+  await openArtifactUrlInTab(await artifactBlobUrlFor(plan));
 }
 
 function artifactInterruptedMessage(delta = {}) {
@@ -22271,8 +22475,155 @@ async function runArtifactCardAction(plan, card, busyLabelKey, action) {
   }
 }
 
+let activeFilePreview = null;
+let filePreviewRequest = 0;
+
+function filePreviewLabels() {
+  return {
+    title: translateUiText('File preview'),
+    close: translateUiText('Close preview'),
+    openTab: translateUiText('Open in new tab'),
+    split: translateUiText('Split view'),
+    openOnComputer: translateUiText('Open on computer'),
+    save: translateUiText('Save'),
+    loading: translateUiText('Loading preview…'),
+    failed: translateUiText('Could not show this file.'),
+    noPreview: translateUiText('This kind of file has no preview in the panel.'),
+    tooLarge: translateUiText('This file is too large to preview in the panel.'),
+    truncated: translateUiText('Showing the first {count} characters.'),
+  };
+}
+
+async function loadArtifactPreviewBytes(plan, { signal, maxBytes } = {}) {
+  const { baseUrl, token } = artifactDashboardContext.baseUrl
+    ? artifactDashboardContext
+    : await resolveArtifactDashboardContext();
+  if (signal?.aborted) throw new Error(artifactFailureNotice('aborted'));
+  const result = await resolveArtifactFileSource(plan.source, { baseUrl, token, withUrl: false, signal, maxBytes });
+  if (!result.ok && result.reason === 'file-too-large') return { tooLarge: true };
+  if (!result.ok) throw new Error(artifactFailureNotice(result.reason));
+  return { blob: result.blob };
+}
+
+async function openArtifactInSplitView(plan) {
+  await openUrlInSplitView(await artifactBlobUrlFor(plan));
+}
+
+async function openUrlInSplitView(url) {
+  const windowsApi = browserApi?.windows;
+  if (!windowsApi?.create) {
+    await openArtifactUrlInTab(url);
+    return;
+  }
+  let current = null;
+  try { current = await windowsApi.getCurrent(); }
+  catch (error) { console.debug('[Hermes] split view could not read this window', error); }
+  const bounds = splitViewBounds(window.screen, current);
+  try {
+    if (current?.id != null) {
+      if (current.state && current.state !== 'normal') await windowsApi.update(current.id, { state: 'normal' });
+      await windowsApi.update(current.id, bounds.current);
+    }
+  } catch (error) {
+    console.debug('[Hermes] split view could not move this window', error);
+  }
+  await windowsApi.create({ url, type: 'normal', focused: true, ...bounds.file });
+}
+
+async function saveUserFileFromPreview(item) {
+  try {
+    await downloadUserFileAttachment(item);
+  } catch (error) {
+    throw new Error(error?.uiKey ? t(error.uiKey) : String(error?.message || error || t('attachments.file_unavailable')));
+  }
+}
+
+async function openUserFilePreview(item) {
+  const request = ++filePreviewRequest;
+  activeFilePreview?.close();
+  const plan = artifactActionPlan(item.name || item.label);
+  let retained = null;
+  let excerpt = '';
+  const load = async () => {
+    if (retained) return retained;
+    if (excerpt) return { blob: new Blob([excerpt], { type: 'text/plain' }), notice: t('attachments.file_unavailable') };
+    throw new Error(t('attachments.file_unavailable'));
+  };
+  const openBlob = async (open) => {
+    const { blob } = await load();
+    const url = URL.createObjectURL(plan.mime && blob.type !== plan.mime ? new Blob([blob], { type: plan.mime }) : blob);
+    scheduleArtifactBlobRevoke(url);
+    await open(url);
+  };
+  const prepare = async () => {
+    try { retained = await readUserFileAttachment(item); }
+    catch { retained = null; }
+    if (request !== filePreviewRequest) return null;
+    excerpt = !retained && typeof item.text === 'string' && item.text ? item.text : '';
+    const textLike = item.isText && artifactPreviewMode(plan.kind) === 'details';
+    return {
+      mode: excerpt || textLike ? 'text' : '',
+      excerpt: Boolean(excerpt),
+      actions: retained ? {
+        openTab: () => openBlob(openArtifactUrlInTab),
+        split: () => openBlob(openUrlInSplitView),
+        save: () => saveUserFileFromPreview(item),
+      } : {},
+    };
+  };
+  const preview = createFilePreview({
+    plan,
+    size: item.size || null,
+    labels: filePreviewLabels(),
+    prepare,
+    load,
+    renderMarkdown: renderMarkdownSafe,
+    sanitizeHtml,
+    onClose: () => { if (activeFilePreview === preview) activeFilePreview = null; },
+  });
+  activeFilePreview = preview;
+  document.body.append(preview.element);
+  preview.focus();
+  await preview.ready;
+}
+
+async function openArtifactPreview(plan) {
+  const request = ++filePreviewRequest;
+  activeFilePreview?.close();
+  const prepare = async (_plan, { signal } = {}) => {
+    let size = null;
+    try {
+      const probe = await probeArtifactReadable(plan.source, { signal });
+      if (probe?.ok) size = probe.size ?? null;
+    } catch (error) {
+      console.debug('[Hermes] preview size check failed', error);
+    }
+    return request === filePreviewRequest ? { size } : null;
+  };
+  const preview = createFilePreview({
+    plan,
+    labels: filePreviewLabels(),
+    prepare,
+    load: loadArtifactPreviewBytes,
+    renderMarkdown: renderMarkdownSafe,
+    sanitizeHtml,
+    actions: {
+      openTab: openArtifactCardInBrowser,
+      split: openArtifactInSplitView,
+      openOnComputer: openArtifactCardOnComputer,
+      save: saveArtifactCardFile,
+    },
+    onClose: () => { if (activeFilePreview === preview) activeFilePreview = null; },
+  });
+  activeFilePreview = preview;
+  document.body.append(preview.element);
+  preview.focus();
+  await preview.ready;
+}
+
 function artifactCardHandlers() {
   return {
+    preview: (plan) => { void openArtifactPreview(plan); },
     open: (plan, card) => runArtifactCardAction(plan, card, 'opening', () => openArtifactCardInBrowser(plan)),
     'open-on-computer': (plan, card) => runArtifactCardAction(plan, card, 'openingOnComputer', () => openArtifactCardOnComputer(plan)),
     save: (plan, card) => runArtifactCardAction(plan, card, 'saving', () => saveArtifactCardFile(plan)),
@@ -22283,13 +22634,15 @@ function artifactCardHandlers() {
 // become the same card; the shared hydrator owns the mechanics so the side
 // panel and the full tab cannot drift apart.
 async function hydrateArtifactFileCards(root, { scanText = true } = {}) {
-  return hydrateArtifactCards(root, {
+  const placed = await hydrateArtifactCards(root, {
     buildPlan: artifactPlanForFile,
     labels: artifactCardLabels,
     handlers: artifactCardHandlers,
     scanText,
     limit: ARTIFACT_CARD_LIMIT,
   });
+  markVideoCardCopies(root?.closest?.('.message') || root);
+  return placed;
 }
 
 async function commitFetchedSessionMessages(result, { sessionId, requestId = null, scopeRevisionId = scopeRevision.current() } = {}) {
@@ -22742,6 +23095,7 @@ function renderMessageContentElement(element, content = '') {
       inkFor: (owner) => roomIdentityForMember(owner)?.ink || '',
     });
   }
+  markVideoCardCopies(element?.closest?.('.message'));
   wrapGeneratedImagesForInspection(element);
   void hydrateSessionMediaInElement(element);
   // Only Hermes' own replies can name a file it just produced; a path the user
@@ -23121,6 +23475,31 @@ function configureImageVhsLayer(layer, variant) {
   layer.style.setProperty('--image-gen-vhs-band-opacity', `${scan.bandOpacity}`);
 }
 
+function generationPlaceholderOverlay({ title = '', meta = '', phases = [] } = {}) {
+  const chrome = document.createElement('div');
+  chrome.className = 'image-gen-chrome';
+  const heading = document.createElement('strong');
+  heading.textContent = title;
+  const label = document.createElement('span');
+  label.textContent = meta;
+  chrome.append(heading, label);
+  const status = document.createElement('div');
+  status.className = 'image-gen-status';
+  const phaseTrack = document.createElement('div');
+  phaseTrack.className = 'image-gen-phase-track';
+  for (const phase of phases) {
+    const phaseLabel = document.createElement('span');
+    phaseLabel.textContent = translateUiText(phase);
+    phaseTrack.appendChild(phaseLabel);
+  }
+  const pulse = document.createElement('span');
+  pulse.className = 'image-gen-pulse';
+  pulse.setAttribute('aria-hidden', 'true');
+  pulse.append(document.createElement('i'), document.createElement('i'), document.createElement('i'));
+  status.append(phaseTrack, pulse);
+  return { chrome, status, meta: label };
+}
+
 function renderImageGenPlaceholder(activity = {}) {
   const root = document.createElement('div');
   const aspectRatio = activity.aspectRatio || 'landscape';
@@ -23156,28 +23535,11 @@ function renderImageGenPlaceholder(activity = {}) {
     registration.appendChild(mark);
   }
 
-  const imageChrome = document.createElement('div');
-  imageChrome.className = 'image-gen-chrome';
-  const title = document.createElement('strong');
-  title.textContent = translateUiText('Hermes image synthesis');
-  const meta = document.createElement('span');
-  meta.textContent = t('image.meta_active', { aspectRatio });
-  imageChrome.append(title, meta);
-
-  const status = document.createElement('div');
-  status.className = 'image-gen-status';
-  const phaseTrack = document.createElement('div');
-  phaseTrack.className = 'image-gen-phase-track';
-  for (const phase of ['LATENT FIELD', 'DENOISING', 'RESOLVING', 'FINALIZING']) {
-    const phaseLabel = document.createElement('span');
-    phaseLabel.textContent = translateUiText(phase);
-    phaseTrack.appendChild(phaseLabel);
-  }
-  const pulse = document.createElement('span');
-  pulse.className = 'image-gen-pulse';
-  pulse.setAttribute('aria-hidden', 'true');
-  pulse.append(document.createElement('i'), document.createElement('i'), document.createElement('i'));
-  status.append(phaseTrack, pulse);
+  const { chrome: imageChrome, status } = generationPlaceholderOverlay({
+    title: translateUiText('Hermes image synthesis'),
+    meta: t('image.meta_active', { aspectRatio }),
+    phases: ['LATENT FIELD', 'DENOISING', 'RESOLVING', 'FINALIZING'],
+  });
 
   root.append(canvas, grid, vhs, registration, imageChrome, status);
   const diffusion = createDiffusionCanvas(canvas, { aspectRatio, seed: visualSeed });
@@ -23186,6 +23548,480 @@ function renderImageGenPlaceholder(activity = {}) {
   root._dispose = () => diffusion.stop();
   root._settle = () => diffusion.settle();
   return root;
+}
+
+const VIDEO_CARD_LIMIT = 24;
+const VIDEO_AWAITING_GRACE_MS = 30_000;
+const VIDEO_HISTORY_RETRY_MS = 5_000;
+const videoCardsByKey = new Map();
+const VIDEO_CARD_GLYPHS = {
+  'open-tab': 'M12 2h10v2H12zm8 2h2v8h-2zm-2 0h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zM2 4h8v2H2zm0 2h2v14H2zm0 14h20v2H2zm18-6h2v6h-2z',
+  download: 'M11 3h2v14h-2zM7 11h2v2H7zm8 0h2v2h-2zm-6 2h2v2H9zm4 0h2v2h-2zM3 15h2v4H3zm16 0h2v4h-2zM3 19h18v2H3z',
+  play: 'M15 11h-2V9h2zm0 4h-2v-2h2zm-2 2h-2v-2h2zm0-8h-2V7h2zm-2-2H9V5h2zM9 21H7V3h2zm6-8h2v-2h-2zm-6 4h2v2H9z',
+  monitor: 'M4 2h16v2H4zm0 14h16v2H4zM2 4h2v12H2zm18 0h2v12h-2zm-9 14h2v2h-2zm-3 2h8v2H8z',
+  'circle-info': 'M18 22H6V20H18V22ZM6 20H4V18H6V20ZM20 20H18V18H20V20ZM4 18H2V6H4V18ZM22 18H20V6H22V18ZM13 17H11V11H13V17ZM13 9H11V7H13V9ZM6 6H4V4H6V6ZM20 6H18V4H20V6ZM18 4H6V2H18V4Z',
+  'warning-diamond': 'M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z',
+};
+
+function videoCardGlyph(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', '16');
+  svg.setAttribute('height', '16');
+  svg.setAttribute('fill', 'currentColor');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('data-icon', name);
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', VIDEO_CARD_GLYPHS[name] || '');
+  svg.appendChild(path);
+  return svg;
+}
+
+function videoCardButton(action, label, glyph, onClick) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = `video-gen-action video-gen-action-${action}`;
+  button.dataset.videoAction = action;
+  button.setAttribute('aria-label', label);
+  button.title = label;
+  button.appendChild(videoCardGlyph(glyph));
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+function videoElapsedLabel(ms) {
+  const seconds = Math.max(0, Math.floor(ms / 1000));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+function startVideoCardMotion(root) {
+  const canvas = root.querySelector('.image-gen-diffusion-canvas');
+  if (!root._diffusion && canvas) root._diffusion = createDiffusionCanvas(canvas, { aspectRatio: root.dataset.shape || 'landscape', seed: root.dataset.visualSeed || '' });
+  root._diffusion?.start();
+  clearInterval(root._clock);
+  const elapsed = root.querySelector('.video-gen-elapsed');
+  const startedAt = Number(root.dataset.startedAt) || Date.now();
+  const tick = () => { if (elapsed) elapsed.textContent = videoElapsedLabel(Date.now() - startedAt); };
+  tick();
+  root._clock = setInterval(() => {
+    if (!root.isConnected) {
+      stopVideoCardMotion(root);
+      return;
+    }
+    tick();
+  }, 1000);
+}
+
+function stopVideoCardMotion(root) {
+  root._diffusion?.stop();
+  root._diffusion = null;
+  clearInterval(root._clock);
+  root._clock = 0;
+}
+
+function paintRunningVideoCard(root, activity = {}) {
+  const shape = videoAspectClass(activity.aspectRatio);
+  const visualSeed = imageVisualSeed(activity);
+  const variant = diffusionVariantForSeed(visualSeed);
+  root.className = `video-gen-card video-gen-placeholder video-gen-placeholder-${shape}`;
+  root.dataset.videoState = 'running';
+  root.dataset.shape = shape;
+  root.dataset.aspectRatio = String(activity.aspectRatio || '').trim();
+  root.dataset.visualSeed = String(visualSeed);
+  root.setAttribute('role', 'status');
+  root.setAttribute('aria-live', 'polite');
+  root.setAttribute('aria-label', translateUiText('Hermes is generating a video'));
+  const canvas = document.createElement('canvas');
+  canvas.className = 'image-gen-diffusion-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  const vhs = document.createElement('div');
+  vhs.className = 'image-gen-vhs';
+  vhs.setAttribute('aria-hidden', 'true');
+  configureImageVhsLayer(vhs, variant);
+  const strip = document.createElement('div');
+  strip.className = 'video-gen-strip';
+  strip.setAttribute('aria-hidden', 'true');
+  const { chrome, status, meta } = generationPlaceholderOverlay({
+    title: translateUiText('Hermes video synthesis'),
+    meta: t('image.meta_active', { aspectRatio: activity.aspectRatio || shape }),
+    phases: ['STORYBOARD', 'MOTION', 'FRAMES', 'ENCODING'],
+  });
+  meta.className = 'video-gen-meta';
+  const elapsed = document.createElement('span');
+  elapsed.className = 'video-gen-elapsed';
+  elapsed.setAttribute('aria-hidden', 'true');
+  status.insertBefore(elapsed, status.lastChild);
+  root.replaceChildren(canvas, vhs, strip, chrome, status);
+  root._diffusion = createDiffusionCanvas(canvas, { aspectRatio: shape, seed: visualSeed });
+  return root;
+}
+
+function renderVideoGenPlaceholder(activity = {}) {
+  const root = document.createElement('div');
+  root.dataset.toolName = activity.rawName || 'video_generate';
+  root.dataset.toolStatus = activity.status || 'progress';
+  root.dataset.startedAt = String(Date.now());
+  paintRunningVideoCard(root, activity);
+  root._start = () => startVideoCardMotion(root);
+  root._dispose = () => stopVideoCardMotion(root);
+  return root;
+}
+
+function videoGenerationPlaceholders(node) {
+  return [...(node?.querySelectorAll?.('.message-tool-activity .video-gen-placeholder') || [])];
+}
+
+function videoGenerationCards(node) {
+  return [...(node?.querySelectorAll?.('.message-tool-activity .video-gen-card') || [])];
+}
+
+function dropRunningVideoPlaceholders(node, { keepAwaiting = true } = {}) {
+  for (const placeholder of videoGenerationPlaceholders(node)) {
+    if (keepAwaiting && placeholder.dataset.videoState === 'awaiting') continue;
+    placeholder._dispose?.();
+    placeholder.remove();
+  }
+  syncVideoCardMarker(node);
+}
+
+function syncVideoCardMarker(node) {
+  if (!node?.dataset) return;
+  if (videoGenerationCards(node).some((card) => card.dataset.videoState === 'ready')) node.dataset.videoCard = 'ready';
+  else delete node.dataset.videoCard;
+  markVideoCardCopies(node);
+}
+
+const VIDEO_CARD_COPY_SELECTOR = '[data-session-media="video"][data-media-path], video.session-media-player[data-media-path], .artifact-card[data-artifact-path]';
+
+function readyVideoCardSources(scope) {
+  return videoGenerationCards(scope)
+    .filter((card) => card.dataset.videoState === 'ready' && card.dataset.videoSource)
+    .map((card) => card.dataset.videoSource);
+}
+
+function videoSourceListed(sources, source) {
+  return sources.some((shown) => sameVideoSource(shown, source));
+}
+
+function videoCardPlaysSource(element, source) {
+  const scope = element?.closest?.('.message');
+  return Boolean(scope) && videoSourceListed(readyVideoCardSources(scope), source);
+}
+
+function markVideoCardCopies(root) {
+  if (!root?.querySelectorAll) return;
+  const scopes = root.matches?.('.message') ? [root] : [...root.querySelectorAll('.message')];
+  for (const scope of scopes) {
+    const content = scope.querySelector('.message-content');
+    if (!content) continue;
+    const sources = readyVideoCardSources(scope);
+    const items = sources.length ? content.querySelectorAll(VIDEO_CARD_COPY_SELECTOR) : content.querySelectorAll('[data-video-card-copy]');
+    for (const item of items) {
+      const path = item.getAttribute('data-media-path') || item.getAttribute('data-artifact-path') || '';
+      if (videoSourceListed(sources, path)) item.setAttribute('data-video-card-copy', '');
+      else item.removeAttribute('data-video-card-copy');
+    }
+  }
+}
+
+function rememberVideoCard(key, card) {
+  if (!key) return;
+  videoCardsByKey.delete(key);
+  videoCardsByKey.set(key, card);
+  for (const [oldKey, oldCard] of videoCardsByKey) {
+    if (videoCardsByKey.size <= VIDEO_CARD_LIMIT) break;
+    if (oldCard.isConnected) continue;
+    videoCardsByKey.delete(oldKey);
+    releaseVideoCardSource(oldCard);
+  }
+}
+
+function releaseVideoCardSource(card) {
+  const url = card?._videoUrl || '';
+  card._videoUrl = '';
+  if (!url) return;
+  if (card._videoUrlKind === 'remote') {
+    try { URL.revokeObjectURL(url); }
+    catch { return; }
+  } else {
+    releaseDashboardStreamBlob(url);
+  }
+}
+
+function openGeneratedVideo(outcome) {
+  const action = outcome.remote
+    ? openArtifactUrlInTab(outcome.video)
+    : openArtifactCardInBrowser(artifactActionPlan(outcome.video, { readable: true }));
+  void Promise.resolve(action).catch((error) => setStatus('warn', translateUiText('Generated video'), String(error?.message || error)));
+}
+
+async function saveRemoteVideo(outcome, card) {
+  const url = card?._videoUrl || outcome.video;
+  const downloadId = await browserApi.downloads.download({ url, filename: videoFileName(outcome.video), saveAs: true });
+  if (!Number.isInteger(downloadId)) throw new Error('The browser did not start the download.');
+}
+
+function openGeneratedVideoOnComputer(outcome) {
+  void Promise.resolve(openArtifactCardOnComputer(artifactActionPlan(outcome.video, { readable: true })))
+    .catch((error) => setStatus('warn', translateUiText('Generated video'), String(error?.message || error)));
+}
+
+function saveGeneratedVideo(outcome, card) {
+  const action = outcome.remote
+    ? saveRemoteVideo(outcome, card)
+    : saveArtifactCardFile(artifactActionPlan(outcome.video, { readable: true }));
+  void Promise.resolve(action).catch((error) => setStatus('warn', translateUiText('Generated video'), String(error?.message || error)));
+}
+
+async function loadGeneratedVideoSource(outcome) {
+  if (outcome.remote) {
+    const url = await fetchRemoteVideoObjectUrl(outcome.video);
+    return { url, kind: 'remote' };
+  }
+  const { baseUrl, token } = artifactDashboardContext.baseUrl
+    ? artifactDashboardContext
+    : await resolveArtifactDashboardContext();
+  const url = baseUrl ? await fetchDashboardFileStreamObjectUrl({ baseUrl, filePath: artifactActionPlan(outcome.video).source || outcome.video, token }) : '';
+  return { url, kind: 'local' };
+}
+
+function showVideoCardFallback(card, outcome) {
+  card.dataset.playback = 'external';
+  const frame = card.querySelector('.video-gen-frame');
+  if (!frame) return;
+  const play = videoCardButton('play', translateUiText('Open in new tab'), 'play', () => openGeneratedVideo(outcome));
+  play.classList.add('video-gen-play');
+  const note = document.createElement('p');
+  note.className = 'video-gen-note';
+  note.textContent = translateUiText('This video cannot play here. Open it in a new tab to watch it.');
+  frame.replaceChildren(play, note);
+}
+
+async function attachVideoCardSource(card, outcome) {
+  const player = card.querySelector('video.video-gen-player');
+  if (!player) return;
+  const loading = (card._videoLoading = loadGeneratedVideoSource(outcome).catch(() => ({ url: '', kind: '' })));
+  const { url, kind } = await loading;
+  if (card._videoLoading !== loading || card.dataset.videoSource !== outcome.video) {
+    if (url && kind === 'remote') URL.revokeObjectURL(url);
+    else if (url) releaseDashboardStreamBlob(url);
+    return;
+  }
+  card._videoLoading = null;
+  if (!url) {
+    showVideoCardFallback(card, outcome);
+    return;
+  }
+  card._videoUrl = url;
+  card._videoUrlKind = kind;
+  if (kind === 'local') attachDashboardStreamBlob(url, player);
+  player.addEventListener('error', () => {
+    if (player.src !== url) return;
+    releaseVideoCardSource(card);
+    showVideoCardFallback(card, outcome);
+  }, { once: true });
+  player.src = url;
+  card.dataset.playback = 'ready';
+}
+
+function paintFinishedVideoCard(card, outcome) {
+  stopVideoCardMotion(card);
+  releaseVideoCardSource(card);
+  const shape = videoAspectClass(outcome.aspectRatio || card.dataset.aspectRatio);
+  card.className = `video-gen-card video-gen-card-ready video-gen-card-${shape}`;
+  card.dataset.videoState = 'ready';
+  card.dataset.shape = shape;
+  card.dataset.videoSource = outcome.video;
+  card.dataset.playback = 'loading';
+  card.removeAttribute('aria-live');
+  card.setAttribute('role', 'group');
+  card.setAttribute('aria-label', translateUiText('Generated video'));
+  const frame = document.createElement('div');
+  frame.className = 'video-gen-frame';
+  const player = document.createElement('video');
+  player.className = 'video-gen-player';
+  player.controls = true;
+  player.preload = 'metadata';
+  player.playsInline = true;
+  player.setAttribute('playsinline', '');
+  frame.appendChild(player);
+  const bar = document.createElement('div');
+  bar.className = 'video-gen-bar';
+  const copy = document.createElement('div');
+  copy.className = 'video-gen-copy';
+  const name = document.createElement('strong');
+  name.className = 'video-gen-name';
+  name.textContent = videoFileName(outcome.video);
+  name.title = outcome.video;
+  const source = document.createElement('small');
+  source.className = 'video-gen-source';
+  source.textContent = [outcome.remote ? outcome.host : translateUiText('On this computer'), outcome.aspectRatio, outcome.duration ? `${outcome.duration}s` : '']
+    .filter(Boolean).join(' · ');
+  copy.append(name, source);
+  const actions = document.createElement('div');
+  actions.className = 'video-gen-actions';
+  actions.append(videoCardButton('open-tab', translateUiText('Open in new tab'), 'open-tab', () => openGeneratedVideo(outcome)));
+  if (!outcome.remote) actions.append(videoCardButton('open-on-computer', translateUiText('Open on computer'), 'monitor', () => openGeneratedVideoOnComputer(outcome)));
+  actions.append(videoCardButton('save', translateUiText('Save video'), 'download', () => saveGeneratedVideo(outcome, card)));
+  bar.append(copy, actions);
+  card.replaceChildren(frame, bar);
+  void attachVideoCardSource(card, outcome);
+  return card;
+}
+
+function paintFailedVideoCard(card, outcome, { unknown = false } = {}) {
+  stopVideoCardMotion(card);
+  const shape = card.dataset.shape || 'landscape';
+  const heading = translateUiText(unknown ? 'No video came back' : 'Video generation failed');
+  card.className = `video-gen-card video-gen-card-failed${unknown ? ' video-gen-card-unknown' : ''} video-gen-card-${shape}`;
+  card.dataset.videoState = unknown ? 'unknown' : 'failed';
+  card.dataset.videoError = outcome.error || '';
+  card.setAttribute('role', 'status');
+  card.setAttribute('aria-live', 'polite');
+  card.setAttribute('aria-label', heading);
+  const icon = document.createElement('span');
+  icon.className = 'video-gen-failed-icon';
+  icon.appendChild(videoCardGlyph(unknown ? 'circle-info' : 'warning-diamond'));
+  const copy = document.createElement('div');
+  copy.className = 'video-gen-copy';
+  const title = document.createElement('strong');
+  title.className = 'video-gen-name';
+  title.textContent = heading;
+  const detail = document.createElement('small');
+  detail.className = 'video-gen-error';
+  detail.textContent = outcome.error || translateUiText(unknown ? 'The turn ended before Hermes sent this video.' : 'Hermes could not make this video.');
+  copy.append(title, detail);
+  card.replaceChildren(icon, copy);
+  return card;
+}
+
+function videoActivitySlot(node) {
+  let slot = node.querySelector('.message-tool-activity');
+  if (!slot) {
+    slot = document.createElement('div');
+    slot.className = 'message-tool-activity';
+    const content = node.querySelector('.message-content');
+    if (content?.nextSibling) node.insertBefore(slot, content.nextSibling);
+    else node.appendChild(slot);
+  }
+  return slot;
+}
+
+function findVideoCard(node, key, outcome) {
+  const cards = videoGenerationCards(node);
+  if (key) {
+    const own = cards.find((card) => card.dataset.activityKey === key);
+    if (own) return own;
+    const kept = videoCardsByKey.get(key);
+    if (kept) {
+      videoActivitySlot(node).appendChild(kept);
+      return kept;
+    }
+  }
+  if (outcome.state === 'ready') {
+    const shown = cards.find((card) => card.dataset.videoSource === outcome.video);
+    if (shown) return shown;
+  }
+  if (!key) return cards.filter((card) => card.dataset.videoState === 'running' || card.dataset.videoState === 'awaiting').at(-1) || null;
+  return null;
+}
+
+function reshapeVideoPlaceholder(placeholder, activity) {
+  const aspect = String(activity.aspectRatio || '').trim();
+  if (!aspect || aspect === placeholder.dataset.aspectRatio) return placeholder;
+  if (videoAspectClass(aspect) !== placeholder.dataset.shape) {
+    const running = Boolean(placeholder._clock);
+    stopVideoCardMotion(placeholder);
+    paintRunningVideoCard(placeholder, activity);
+    if (running || placeholder.isConnected) placeholder._start?.();
+    return placeholder;
+  }
+  placeholder.dataset.aspectRatio = aspect;
+  const meta = placeholder.querySelector('.video-gen-meta');
+  if (meta) meta.textContent = t('image.meta_active', { aspectRatio: aspect });
+  return placeholder;
+}
+
+function setVideoGenerationActivity(node, activity) {
+  const key = String(activity.activityId || '').trim();
+  const outcome = videoGenerationOutcome(activity);
+  let card = findVideoCard(node, key, outcome);
+  const state = card?.dataset.videoState || '';
+  if (card && (state === 'ready' || ((state === 'failed' || state === 'unknown') && outcome.state !== 'ready'))) {
+    if (outcome.state === 'ready' && card.dataset.videoSource !== outcome.video) paintFinishedVideoCard(card, outcome);
+    if (state === 'failed' && outcome.error && card.dataset.videoError !== outcome.error) paintFailedVideoCard(card, outcome);
+    if (state === 'unknown' && outcome.state === 'failed') paintFailedVideoCard(card, outcome);
+    syncVideoCardMarker(node);
+    return card;
+  }
+  if (!card) {
+    if (outcome.state !== 'ready' && outcome.state !== 'failed' && outcome.state !== 'running') return null;
+    card = renderVideoGenPlaceholder(activity);
+    card.dataset.activityKey = key;
+    videoActivitySlot(node).appendChild(card);
+    if (outcome.state === 'running') card._start?.();
+  }
+  rememberVideoCard(key || outcome.video || '', card);
+  card.dataset.toolStatus = activity.status || 'progress';
+  if (outcome.state === 'running' || outcome.state === 'awaiting') {
+    reshapeVideoPlaceholder(card, activity);
+    card.dataset.videoState = outcome.state;
+    if (!card._clock) card._start?.();
+  } else if (outcome.state === 'ready') {
+    paintFinishedVideoCard(card, outcome);
+  } else {
+    paintFailedVideoCard(card, outcome);
+  }
+  syncVideoCardMarker(node);
+  scrollMessageStreamToBottom();
+  return card;
+}
+
+function hasAwaitingVideoCards(node) {
+  return videoGenerationCards(node).some((card) => card.dataset.videoState === 'awaiting');
+}
+
+function settleAwaitingVideoCards(node, text = '') {
+  const cards = videoGenerationCards(node);
+  const waiting = cards.filter((card) => card.dataset.videoState === 'awaiting');
+  if (waiting.length !== 1) return;
+  const shown = cards.filter((card) => card.dataset.videoState === 'ready').map((card) => card.dataset.videoSource || '');
+  const references = videoReferencesInText(text).filter((reference) => !videoSourceListed(shown, reference));
+  if (references.length !== 1) return;
+  const [card] = waiting;
+  setVideoGenerationActivity(node, {
+    rawName: card.dataset.toolName,
+    activityId: card.dataset.activityKey,
+    status: 'completed',
+    result: { success: true, video: references[0], aspect_ratio: card.dataset.aspectRatio || '' },
+  });
+}
+
+function fillVideoCardsFromTurnRows(node, rows = []) {
+  const turnStart = rows.findLastIndex((row) => row?.role === 'user');
+  const turnRows = turnStart >= 0 ? rows.slice(turnStart) : rows;
+  const stored = [...finishedVideosByReply(turnRows).values()].flat();
+  const keys = new Set(videoGenerationCards(node).map((card) => card.dataset.activityKey).filter(Boolean));
+  const claimed = new Set(stored.map((video) => video.activityId).filter((id) => keys.has(id)));
+  const spare = videoGenerationCards(node).filter((card) => card.dataset.videoState === 'awaiting' && !claimed.has(card.dataset.activityKey));
+  for (const video of stored) {
+    const own = keys.has(video.activityId);
+    const stand = own || !spare.length ? video : { ...video, activityId: spare.shift().dataset.activityKey };
+    setVideoGenerationActivity(node, stand);
+  }
+  return turnRows;
+}
+
+function expireAwaitingVideoCards(node) {
+  for (const card of videoGenerationCards(node)) {
+    if (card.dataset.videoState === 'awaiting') paintFailedVideoCard(card, { error: '' }, { unknown: true });
+  }
+  syncVideoCardMarker(node);
+}
+
+function expireAwaitingVideoCardsLater(node, delay = VIDEO_AWAITING_GRACE_MS) {
+  if (!hasAwaitingVideoCards(node)) return;
+  setTimeout(() => expireAwaitingVideoCards(node), delay);
 }
 
 function renderToolActivity(activity = {}) {
@@ -23233,7 +24069,12 @@ function renderToolActivity(activity = {}) {
 function setToolActivity(node, activity = null, { settle = false } = {}) {
   if (!node) return;
   if (!activity) {
+    dropRunningVideoPlaceholders(node, { keepAwaiting: !settle });
     dropUnrevealedImagePlaceholders(node, { settle });
+    return;
+  }
+  if (!activity.history && isVideoGenerationTool(activity.rawName)) {
+    setVideoGenerationActivity(node, activity);
     return;
   }
   // Ordinary tool calls never belong in the bubble; only image generations do.
@@ -24012,7 +24853,7 @@ function addMessage(role, content, {
     });
     appendUserFileAttachments(node.querySelector('.message-content'), attachments, {
       translate: t,
-      onOpen: (item) => { void openUserFileAttachment(item, { translate: t }).catch(() => setStatus('warn', t('ui.file'), t('attachments.file_unavailable'))); },
+      onOpen: (item) => { void openUserFilePreview(item).catch(() => setStatus('warn', t('ui.file'), t('attachments.file_unavailable'))); },
       onDownload: (item) => { void downloadUserFileAttachment(item).catch(() => setStatus('warn', t('ui.file'), t('attachments.file_unavailable'))); },
     });
   }
@@ -24127,11 +24968,13 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
     // reply takes over.
     if (node.classList.contains('image-cards-pending')) setMessageContent(node, pending);
     await settleTurnImages(node, { content: pending, imageSources });
+    settleAwaitingVideoCards(node, pending);
     // Drops the generations that never produced a picture; revealed pictures stay.
     setToolActivity(node, null);
     node.classList.remove('image-cards-pending');
     node.hermesStreaming = false;
     setMessageContent(node, pending);
+    expireAwaitingVideoCardsLater(node);
     const row = node.closest('.message-row');
     panelMessageThread?.setStreaming(row, false);
     setRailCopyEnabled(row?.querySelector('.message-rail'), true);
@@ -24221,7 +25064,8 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
   function rememberImageActivity(tool) {
     const key = String(tool?.activityId || '').trim();
     if (!key) return;
-    imageActivities.set(key, { ...(imageActivities.get(key) || {}), ...tool });
+    const previous = imageActivities.get(key) || {};
+    imageActivities.set(key, { ...previous, ...tool, aspectRatio: tool.aspectRatio || previous.aspectRatio });
   }
   function updateTool(tool = null) {
     activity = tool;
@@ -24229,9 +25073,9 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
     if (tool && !/^(completed|failed|done|error)$/i.test(String(tool.status || ''))) reasoning = reduceTurnReasoning(reasoning, { kind: 'boundary' });
     if (tool) calls = mergeToolCallActivity(calls, tool);
     renderCalls();
-    // Only a generated picture keeps a place in the bubble. Ordinary tool calls belong in the
-    // disclosure outside it and must not disturb the pictures already waiting there.
-    if (/image_generate/i.test(tool?.rawName || '')) {
+    // Only a generated picture or video keeps a place in the bubble. Ordinary tool calls belong
+    // in the disclosure outside it and must not disturb the cards already waiting there.
+    if (/image_generate/i.test(tool?.rawName || '') || isVideoGenerationTool(tool?.rawName)) {
       rememberImageActivity(tool);
       setToolActivity(node, tool);
     }
@@ -24315,25 +25159,62 @@ function renderMessageReasoning(node, text = '', { live = false } = {}) {
   return renderReasoningBox(node, text, { document, translate: translateUiText, live });
 }
 
+async function readCurrentTurnRows({ sessionId, node, replyText, earlierReply, read }) {
+  const callIds = videoGenerationCards(node).map((card) => card.dataset.activityKey).filter(Boolean);
+  const viewed = () => String(settings.sessionId || '').trim() === sessionId && Boolean(node?.isConnected);
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    if (attempt) await new Promise((resolve) => setTimeout(resolve, VIDEO_HISTORY_RETRY_MS));
+    if (!viewed()) return null;
+    const result = await Promise.resolve().then(read).catch(() => null);
+    if (!viewed()) return null;
+    const turn = currentTurnRows(result?.messages, { reply: replyText, earlierReply, callIds });
+    if (turn) return turn;
+    if (!hasAwaitingVideoCards(node)) return null;
+  }
+  return null;
+}
+
 // The REST stream carries the notes a model writes beside its tool calls, but
 // never its reasoning, which Hermes stores with the turn's rows. Once the reply
-// is in, the newest history page is read once and the turn's stored reasoning
-// is shown on the reply and kept with it. Best effort: nothing else changes.
-async function showStoredTurnReasoning({ sessionId, reply, node }) {
+// is in, the newest history page is read and the turn's stored reasoning
+// is shown on the reply and kept with it. A video card still waiting for its
+// result takes it from the same rows. Best effort: nothing else changes.
+async function showStoredTurnReasoning({ sessionId, reply, node, replyText = reply?.content, earlierReply = '' }) {
+  if (!node || !reply) return;
+  const turnRows = await readCurrentTurnRows({
+    sessionId,
+    node,
+    replyText,
+    earlierReply,
+    read: () => fetchSessionMessagesQuietly(sessionId, { transport: 'rest' }),
+  });
+  if (!turnRows) return;
   try {
-    const { messages: rows } = await fetchSessionMessagesQuietly(sessionId, { transport: 'rest' });
-    if (String(settings.sessionId || '').trim() !== sessionId || !node?.isConnected || !reply) return;
-    const turnStart = rows.findLastIndex((row) => row?.role === 'user');
-    const summaries = storedTurnSummaries(turnStart >= 0 ? rows.slice(turnStart) : rows);
-    const [[lastReply, summary] = []] = [...summaries];
+    fillVideoCardsFromTurnRows(node, turnRows);
+    expireAwaitingVideoCards(node);
+    const [[lastReply, summary] = []] = [...storedTurnSummaries(turnRows)];
     const sameReply = String(lastReply?.content || '').trim() === String(reply.content || '').trim();
     if (!sameReply || !summary?.reasoning || reply.reasoning) return;
     reply.reasoning = summary.reasoning;
     renderMessageReasoning(node, summary.reasoning);
     await trimAndSaveMessages();
   } catch {
-    // The reply stands without its reasoning.
+    return;
   }
+}
+
+async function fillAwaitingVideoCardsFromDashboard({ sessionId, node, replyText, earlierReply = '' }) {
+  if (!node) return;
+  const turnRows = await readCurrentTurnRows({
+    sessionId,
+    node,
+    replyText,
+    earlierReply,
+    read: () => fetchDashboardHistoryWithResume(sessionId),
+  });
+  if (!turnRows) return;
+  fillVideoCardsFromTurnRows(node, turnRows);
+  expireAwaitingVideoCards(node);
 }
 
 // A turn refused as permission_denied on a chat an older build saved under a
@@ -24753,6 +25634,7 @@ function renderMessagesFromStorage() {
   const turnSummaries = activeGroupProjection
     ? new Map()
     : storedTurnSummaries(visibleMessages, { normalizeTs: (value) => normalizeMessageTimestamp(value) });
+  const finishedVideos = finishedVideosByReply(visibleMessages);
   let turnToolGroups = [];
   let undockedToolGroups = [];
   for (const message of groupToolHistoryMessages(sessionToolDisplayMessages(visibleMessages))) {
@@ -24792,6 +25674,7 @@ function renderMessagesFromStorage() {
       for (const group of undockedToolGroups) placeTurnToolGroup(group, added.row, added.node);
       undockedToolGroups = [];
     }
+    if (added?.node) for (const video of finishedVideos.get(message) || []) setVideoGenerationActivity(added.node, video);
   }
   if (viewedStream && !activeGroupProjection) {
     if (retainedLiveRow) {
@@ -28927,7 +29810,7 @@ async function readSseResponse(response, onDelta, onTool, { signal, onRun, onSte
 }
 
 function currentModelOptionsPayload() {
-  return buildHermesModelOptions(settings);
+  return buildHermesModelOptions(settings, currentSelectedModel());
 }
 
 // The model, provider, options and lock a turn request carries: the chat's own, or the one-turn override
@@ -29239,7 +30122,7 @@ async function ensureRemoteWsSession(connection) {
     createParams: {
       title: settings.sessionTitle,
       ...currentDashboardModelParams(),
-      reasoning_effort: normalizeReasoningEffort(settings.reasoningEffort),
+      reasoning_effort: reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), currentSelectedModel()),
       fast: normalizeFastMode(settings.fastMode),
       profile: safeActiveProfile(),
     },
@@ -30781,8 +31664,11 @@ ${streamError.message}`);
       const turnReasoning = streamView.reasoningText;
       messages.push({ role: 'assistant', content: finalAnswerForStorage, ts: Date.now(), responseStyle: assistantStyle, ...(turnReasoning ? { reasoning: turnReasoning } : {}) });
       await trimAndSaveMessages();
-      if (!dashboardTransport && !turnReasoning) {
-        void showStoredTurnReasoning({ sessionId: runSessionId, reply: messages.at(-1), node: streamView.node });
+      const earlierReply = messages.slice(0, -1).findLast((message) => message?.role === 'assistant')?.content || '';
+      if (!dashboardTransport && (!turnReasoning || hasAwaitingVideoCards(streamView.node))) {
+        void showStoredTurnReasoning({ sessionId: runSessionId, reply: messages.at(-1), node: streamView.node, replyText: finalAnswerForStorage, earlierReply });
+      } else if (dashboardTransport && hasAwaitingVideoCards(streamView.node)) {
+        void fillAwaitingVideoCardsFromDashboard({ sessionId: runSessionId, node: streamView.node, replyText: finalAnswerForStorage, earlierReply });
       }
     }
     if (profileContextHandoff
@@ -31092,7 +31978,7 @@ async function createInlineBackgroundSession(request) {
       createParams: {
         title,
         ...currentDashboardModelParams(),
-        reasoning_effort: normalizeReasoningEffort(settings.reasoningEffort),
+        reasoning_effort: reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), currentSelectedModel()),
         fast: normalizeFastMode(settings.fastMode),
       },
     });
@@ -32515,7 +33401,7 @@ function bindEvents() {
       renderSettingsModelSummary();
     }, 900);
   });
-  document.getElementById('settingsPane-models')?.addEventListener('click', handleSettingsRuntimeClick);
+  void bindSettingsModelsPane();
   const settingsRefreshStatus = document.getElementById('settingsModelRefreshStatus');
   if (els.modelRefreshStatus && settingsRefreshStatus) {
     new MutationObserver(() => {

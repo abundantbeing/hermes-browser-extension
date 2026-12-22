@@ -1111,10 +1111,6 @@
     "message": "Puedes adjuntar archivos de hasta 25 MiB.",
     "description": "Runtime interface message attachments.attachment_too_large"
   },
-  "runtime_attachments_download_to_open": {
-    "message": "Descarga este archivo para abrirlo en una aplicación compatible.",
-    "description": "Runtime interface message attachments.download_to_open"
-  },
   "runtime_attachments_file_unavailable": {
     "message": "El archivo original no está disponible. Vuelve a adjuntarlo.",
     "description": "Runtime interface message attachments.file_unavailable"
@@ -1122,10 +1118,6 @@
   "runtime_attachments_paste_excerpt_notice": {
     "message": "Only the first {head} and last {tail} characters of this {total}-character paste are sent to Hermes. The {omitted} characters in the middle stay on this device and are never uploaded.",
     "description": "Runtime interface message attachments.paste_excerpt_notice"
-  },
-  "runtime_attachments_preview_limited": {
-    "message": "Vista previa limitada. Descarga el archivo completo.",
-    "description": "Runtime interface message attachments.preview_limited"
   },
   "runtime_attachments_upload_unavailable": {
     "message": "No se confirmó la carga del archivo completo. Revisa la conexión o usa una conexión WebSocket del panel y vuelve a intentarlo.",
@@ -5479,6 +5471,66 @@
     "message": "Añade o quita modelos en Hermes Desktop o con el comando de modelo de Hermes y luego actualiza aquí.",
     "description": "Runtime interface message settings.models.desktop_hint"
   },
+  "runtime_settings_models_effort_picker_bars": {
+    "message": "Barras",
+    "description": "Runtime interface message settings.models.effort_picker.bars"
+  },
+  "runtime_settings_models_effort_picker_bars_hint": {
+    "message": "Barras que suben con topes brillantes.",
+    "description": "Runtime interface message settings.models.effort_picker.bars_hint"
+  },
+  "runtime_settings_models_effort_picker_buttons": {
+    "message": "Botones",
+    "description": "Runtime interface message settings.models.effort_picker.buttons"
+  },
+  "runtime_settings_models_effort_picker_buttons_hint": {
+    "message": "Una lista de niveles para tocar, sin control deslizante.",
+    "description": "Runtime interface message settings.models.effort_picker.buttons_hint"
+  },
+  "runtime_settings_models_effort_picker_dither": {
+    "message": "Tramado",
+    "description": "Runtime interface message settings.models.effort_picker.dither"
+  },
+  "runtime_settings_models_effort_picker_dither_hint": {
+    "message": "Una barra tramada con un barrido en movimiento.",
+    "description": "Runtime interface message settings.models.effort_picker.dither_hint"
+  },
+  "runtime_settings_models_effort_picker_line": {
+    "message": "Línea",
+    "description": "Runtime interface message settings.models.effort_picker.line"
+  },
+  "runtime_settings_models_effort_picker_line_hint": {
+    "message": "Una barra sencilla con marcas.",
+    "description": "Runtime interface message settings.models.effort_picker.line_hint"
+  },
+  "runtime_settings_models_effort_picker_sparks": {
+    "message": "Chispas",
+    "description": "Runtime interface message settings.models.effort_picker.sparks"
+  },
+  "runtime_settings_models_effort_picker_sparks_hint": {
+    "message": "Celdas de píxeles con un cabezal que gira y chispas.",
+    "description": "Runtime interface message settings.models.effort_picker.sparks_hint"
+  },
+  "runtime_settings_models_effort_picker_stars": {
+    "message": "Estrellas",
+    "description": "Runtime interface message settings.models.effort_picker.stars"
+  },
+  "runtime_settings_models_effort_picker_stars_hint": {
+    "message": "Estrellas unidas por líneas, una por nivel.",
+    "description": "Runtime interface message settings.models.effort_picker.stars_hint"
+  },
+  "runtime_settings_models_effort_picker_title": {
+    "message": "Selector de esfuerzo",
+    "description": "Runtime interface message settings.models.effort_picker.title"
+  },
+  "runtime_settings_models_effort_picker_wave": {
+    "message": "Onda",
+    "description": "Runtime interface message settings.models.effort_picker.wave"
+  },
+  "runtime_settings_models_effort_picker_wave_hint": {
+    "message": "Dos ondas que crecen con el esfuerzo.",
+    "description": "Runtime interface message settings.models.effort_picker.wave_hint"
+  },
   "runtime_settings_models_effort_high": {
     "message": "Alto",
     "description": "Runtime interface message settings.models.effort.high"
@@ -5498,6 +5550,10 @@
   "runtime_settings_models_effort_minimal": {
     "message": "Mínimo",
     "description": "Runtime interface message settings.models.effort.minimal"
+  },
+  "runtime_settings_models_effort_persistent": {
+    "message": "Persistente",
+    "description": "Runtime interface message settings.models.effort.persistent"
   },
   "runtime_settings_models_effort_ultra": {
     "message": "Ultra",
@@ -5962,6 +6018,10 @@
   "runtime_ui_approve_document_access": {
     "message": "Approve document access",
     "description": "Runtime interface message ui.approve_document_access"
+  },
+  "runtime_ui_artifact_open_on_computer": {
+    "message": "Abrir en el equipo",
+    "description": "Runtime interface message ui.artifact.open_on_computer"
   },
   "runtime_ui_artifact_open_on_computer_blocked": {
     "message": "\"{name}\" is a program or script, so it cannot be opened from here. Save it instead and check it before running it.",
@@ -7418,6 +7478,42 @@
   "runtime_ui_file": {
     "message": "Archivo",
     "description": "Runtime interface message ui.file"
+  },
+  "runtime_ui_file_preview_close": {
+    "message": "Cerrar vista previa",
+    "description": "Runtime interface message ui.file_preview.close"
+  },
+  "runtime_ui_file_preview_failed": {
+    "message": "No se pudo mostrar este archivo.",
+    "description": "Runtime interface message ui.file_preview.failed"
+  },
+  "runtime_ui_file_preview_loading": {
+    "message": "Cargando vista previa…",
+    "description": "Runtime interface message ui.file_preview.loading"
+  },
+  "runtime_ui_file_preview_no_preview": {
+    "message": "Este tipo de archivo no tiene vista previa en el panel.",
+    "description": "Runtime interface message ui.file_preview.no_preview"
+  },
+  "runtime_ui_file_preview_open_tab": {
+    "message": "Abrir en una pestaña nueva",
+    "description": "Runtime interface message ui.file_preview.open_tab"
+  },
+  "runtime_ui_file_preview_split": {
+    "message": "Vista dividida",
+    "description": "Runtime interface message ui.file_preview.split"
+  },
+  "runtime_ui_file_preview_title": {
+    "message": "Vista previa del archivo",
+    "description": "Runtime interface message ui.file_preview.title"
+  },
+  "runtime_ui_file_preview_too_large": {
+    "message": "Este archivo es demasiado grande para verlo en el panel.",
+    "description": "Runtime interface message ui.file_preview.too_large"
+  },
+  "runtime_ui_file_preview_truncated": {
+    "message": "Se muestran los primeros {count} caracteres.",
+    "description": "Runtime interface message ui.file_preview.truncated"
   },
   "runtime_ui_files": {
     "message": "Archivos...",
@@ -10375,6 +10471,66 @@
     "message": "¿No hay un clon local del repositorio en esta máquina?",
     "description": "Runtime interface message update.no_local_checkout"
   },
+  "runtime_video_cannot_play": {
+    "message": "Este video no se puede reproducir aquí. Ábrelo en una pestaña nueva para verlo.",
+    "description": "Runtime interface message video.cannot_play"
+  },
+  "runtime_video_failed": {
+    "message": "No se pudo generar el video",
+    "description": "Runtime interface message video.failed"
+  },
+  "runtime_video_failed_detail": {
+    "message": "Hermes no pudo crear este video.",
+    "description": "Runtime interface message video.failed_detail"
+  },
+  "runtime_video_generated": {
+    "message": "Video generado",
+    "description": "Runtime interface message video.generated"
+  },
+  "runtime_video_generating": {
+    "message": "Hermes está generando un video",
+    "description": "Runtime interface message video.generating"
+  },
+  "runtime_video_local_source": {
+    "message": "En este equipo",
+    "description": "Runtime interface message video.local_source"
+  },
+  "runtime_video_open_tab": {
+    "message": "Abrir en una pestaña nueva",
+    "description": "Runtime interface message video.open_tab"
+  },
+  "runtime_video_phase_encoding": {
+    "message": "CODIFICACIÓN",
+    "description": "Runtime interface message video.phase_encoding"
+  },
+  "runtime_video_phase_frames": {
+    "message": "FOTOGRAMAS",
+    "description": "Runtime interface message video.phase_frames"
+  },
+  "runtime_video_phase_motion": {
+    "message": "MOVIMIENTO",
+    "description": "Runtime interface message video.phase_motion"
+  },
+  "runtime_video_phase_storyboard": {
+    "message": "GUION GRÁFICO",
+    "description": "Runtime interface message video.phase_storyboard"
+  },
+  "runtime_video_save": {
+    "message": "Guardar video",
+    "description": "Runtime interface message video.save"
+  },
+  "runtime_video_synthesis": {
+    "message": "Síntesis de video de Hermes",
+    "description": "Runtime interface message video.synthesis"
+  },
+  "runtime_video_unknown": {
+    "message": "No llegó ningún video",
+    "description": "Runtime interface message video.unknown"
+  },
+  "runtime_video_unknown_detail": {
+    "message": "El turno terminó antes de que Hermes enviara este video.",
+    "description": "Runtime interface message video.unknown_detail"
+  },
   "runtime_voice_browser_preview": {
     "message": "Modo de voz: alternativa de reconocimiento de voz del navegador\n\n{preview}",
     "description": "Runtime interface message voice.browser.preview"
@@ -10431,9 +10587,17 @@
     "message": "Turn on wake word",
     "description": "Runtime interface message wake.turn_on"
   },
+  "runtime_webapp_already_open_title": {
+    "message": "Hermes Web ya está abierto",
+    "description": "Runtime interface message webapp.already_open_title"
+  },
   "runtime_webapp_assist_detail": {
     "message": "Abre la aplicación Hermes Web en una pestaña nueva.",
     "description": "Runtime interface message webapp.assist_detail"
+  },
+  "runtime_webapp_chat_not_moved": {
+    "message": "Se quedó en otro chat. Abre este desde la lista de chats de Hermes Web.",
+    "description": "Runtime interface message webapp.chat_not_moved"
   },
   "runtime_webapp_copy_command": {
     "message": "Copiar comando",
