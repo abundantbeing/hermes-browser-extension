@@ -3967,6 +3967,38 @@
     "message": "Formato de archivo no compatible",
     "description": "Runtime interface message marketplace.unsupported_archive"
   },
+  "runtime_model_menu_count": {
+    "message": "{count} modelos",
+    "description": "Runtime interface message model_menu.count"
+  },
+  "runtime_model_menu_esc": {
+    "message": "Esc",
+    "description": "Runtime interface message model_menu.esc"
+  },
+  "runtime_model_menu_favorite_add": {
+    "message": "Añadir {model} a favoritos",
+    "description": "Runtime interface message model_menu.favorite_add"
+  },
+  "runtime_model_menu_favorite_remove": {
+    "message": "Quitar {model} de favoritos",
+    "description": "Runtime interface message model_menu.favorite_remove"
+  },
+  "runtime_model_menu_favorites": {
+    "message": "Favoritos",
+    "description": "Runtime interface message model_menu.favorites"
+  },
+  "runtime_model_menu_result": {
+    "message": "{count} resultado",
+    "description": "Runtime interface message model_menu.result"
+  },
+  "runtime_model_menu_results": {
+    "message": "{count} resultados",
+    "description": "Runtime interface message model_menu.results"
+  },
+  "runtime_model_menu_thinks": {
+    "message": "Piensa",
+    "description": "Runtime interface message model_menu.thinks"
+  },
   "runtime_new_look_body": {
     "message": "Tus herramientas ahora están en el menú +, y el botón de arriba a la izquierda elige tu agente. El estilo clásico sigue a un clic en Ajustes.",
     "description": "Runtime interface message new_look.body"
