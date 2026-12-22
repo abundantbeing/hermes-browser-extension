@@ -8050,9 +8050,9 @@ html[dir="rtl"] .composer-input-wrap.busy-draft.can-steer textarea { padding-rig
 .theme-card {
   position: relative;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-content: start;
   gap: 5px;
-  aspect-ratio: 5 / 4;
   min-width: 0;
   min-height: 0;
   border: 1px solid var(--hermes-line);
@@ -8104,15 +8104,19 @@ html[dir="rtl"] .composer-input-wrap.busy-draft.can-steer textarea { padding-rig
   border: 1px solid var(--preview-accent);
   background: color-mix(in srgb, var(--preview-accent) 24%, transparent);
 }
+.theme-card > .theme-preview { aspect-ratio: 9 / 5; }
 .theme-card-copy { min-width: 0; }
 .theme-card-copy strong {
-  display: block;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  padding-bottom: 1px;
   color: var(--hermes-ink);
   font-size: calc(10.5px * var(--hermes-text-zoom, 1));
-  line-height: 1.05;
+  line-height: 1.25;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 /* Only the chosen theme carries a mark: the square radio mark from the
    response styles, kept small, with a square dot inside. */
