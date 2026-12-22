@@ -9,6 +9,7 @@ import {
   applyAllowlist,
   auditPanelPage,
   countGridTracks,
+  readAllowlist,
   runtimeLabelling,
   validateAllowlist,
 } from '../scripts/check-layout-guards.mjs';
@@ -154,6 +155,19 @@ test('square boxed controls are flagged in the new look only', () => {
   assert.equal(findings.find((finding) => finding.target === '#boxed').look, 'new');
 });
 
+test('classic-round-corner flags a boxed control or menu that keeps rounded corners in Classic, and leaves the new look alone', () => {
+  const css = [
+    '.soft { border: 1px solid #fff; border-radius: 6px; }',
+    '.corner { border: 1px solid #fff; border-top-left-radius: 4px; }',
+    '.sharp { border: 1px solid #fff; border-radius: 8px; }',
+    'html:not([data-panel-style="new"]) .sharp { border-radius: 0; }',
+    '.plain { border: 0; background: transparent; border-radius: 8px; }',
+  ].join('\n');
+  const findings = audit({ css, body: '<button id="soft" class="soft">A</button><button id="corner" class="corner">B</button><button id="sharp" class="sharp">C</button><button id="plain" class="plain">D</button><div id="menu" class="soft" role="menu"></div>' });
+  assert.deepEqual(kinds(findings, 'classic-round-corner'), ['#soft', '#corner', '#menu']);
+  assert.equal(findings.find((finding) => finding.check === 'classic-round-corner').look, 'classic');
+});
+
 test('the allowlist needs a reason, a known check, and goes stale when the problem is gone', () => {
   assert.deepEqual(validateAllowlist([{ check: 'grid-overflow', target: '#chip', reason: 'two rows on purpose here' }]), []);
   assert.equal(validateAllowlist([{ check: 'nope', target: '#chip', reason: 'two rows on purpose here' }]).length, 1);
@@ -169,8 +183,8 @@ test('the allowlist needs a reason, a known check, and goes stale when the probl
   assert.ok(CHECKS.includes('grid-overflow'));
 });
 
-test('the real side panel has no unlabelled icon button, stuck ellipsis, covering control or square new-look control', () => {
+test('the real side panel has no unlabelled icon button, stuck ellipsis, covering control, square new-look control or round Classic box', () => {
   const findings = auditPanelPage('extension/sidepanel.html');
-  const blocking = findings.filter((finding) => finding.check !== 'grid-overflow');
+  const blocking = applyAllowlist(findings, readAllowlist()).left.filter((finding) => finding.check !== 'grid-overflow');
   assert.deepEqual(blocking.map((finding) => `${finding.check} ${finding.target}`), []);
 });
