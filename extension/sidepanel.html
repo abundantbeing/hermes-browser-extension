@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="lib/adaptive-ui.css" />
     <link rel="stylesheet" href="lib/panel-layout.css" />
     <link rel="stylesheet" href="lib/new-look.css" />
+    <link rel="stylesheet" href="lib/new-look-model-menu.css" />
     <link rel="stylesheet" href="lib/new-look-bot-mode.css" />
     <link rel="stylesheet" href="lib/group-dialog.css" />
     <link rel="stylesheet" href="lib/classic-history-sheet.css" />
@@ -499,7 +500,7 @@
               <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="attachment"><path d="M7 7v10H5V7zm12 0v12h-2V7zm-8 2v10H9V9zm4 0v8h-2V9zm0-6v2H9V3zm-2 4v2h-2V7zm4 12v2h-6v-2zm0-14v2h-2V5zM9 5v2H7V5z"/></svg>
             </button>
             <button id="modelMenuButton" class="model-menu-button composer-model-chip" type="button" aria-haspopup="dialog" aria-expanded="false">
-              <span class="model-button-copy"><span id="currentModelName">Select model</span><strong id="currentModelEffort" class="sr-only">Med</strong></span>
+              <span class="model-button-copy"><span id="currentModelName">Select model</span><i id="currentModelLogo" class="composer-model-logo" aria-hidden="true"></i><strong id="currentModelEffort" class="sr-only">Med</strong></span>
               <span class="composer-model-caret" aria-hidden="true"></span>
             </button>
             <button id="wakeButton" class="composer-icon composer-wake" type="button" hidden aria-label="Turn on wake word" title="Turn on wake word" data-i18n-title="wake.turn_on" data-i18n-aria-label="wake.turn_on">
@@ -628,12 +629,17 @@
             <strong id="modelMenuTitle">Choose Assist model</strong>
             <button id="modelMenuCloseButton" class="pixel-icon-button" type="button" aria-label="Close model picker" data-tip="Close model picker" data-i18n-aria-label="ui.close.model.picker" data-i18n-tip="ui.close.model.picker"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="close"><path d="M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z"/></svg></button>
           </header>
-          <input id="modelSearchInput" type="search" placeholder="Search all models" autocomplete="off" data-i18n-placeholder="ui.search.all.models" />
+          <div class="model-search">
+            <span class="model-search-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="search"><path d="M6 2h8v2h-8zM4 4h2v2h-2zM14 4h2v2h-2zM2 6h2v2h-2zM16 6h2v2h-2zM2 8h2v2h-2zM16 8h2v2h-2zM2 10h2v2h-2zM16 10h2v2h-2zM2 12h2v2h-2zM16 12h2v2h-2zM4 14h2v2h-2zM14 14h2v2h-2zM6 16h8v2h-8zM16 16h2v2h-2zM16 18h4v2h-4zM18 20h4v2h-4z"/></svg></span>
+            <input id="modelSearchInput" type="search" placeholder="Search all models" autocomplete="off" data-i18n-placeholder="ui.search.all.models" />
+            <kbd class="model-search-esc" aria-hidden="true" data-i18n="model_menu.esc">Esc</kbd>
+          </div>
           <div id="modelProviderList" class="model-provider-list" aria-label="Model providers" data-i18n-aria-label="ui.model.providers"></div>
           <div id="modelMenuList" class="model-menu-list"></div>
           <section id="modelOptionsList" class="model-options-list" aria-label="Model runtime options" data-i18n-aria-label="ui.model.runtime.options"></section>
           <footer>
             <button id="refreshModelsButton" class="secondary pixel-icon-button" type="button" aria-busy="false" aria-label="Refresh model catalog" data-tip="Refresh model catalog" data-i18n-aria-label="ui.refresh.model.catalog" data-i18n-tip="ui.refresh.model.catalog"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="reload"><path d="M16 4h2v6h-2zm-2-2h2v2h-2zm0 2h2v8h-2zM4 8H2v5h2z"/><path d="M4 6h16v2H4zm4 14H6v-6h2zm2 2H8v-2h2zm0-2H8v-8h2zm10-4h2v-5h-2z"/><path d="M20 18H4v-2h16z"/></svg></button>
+            <span id="modelMenuCount" class="model-menu-count" hidden></span>
             <button id="editModelsButton" class="secondary pixel-icon-button" type="button" aria-label="Edit Models..." data-tip="Edit Models..." data-i18n-aria-label="ui.edit.models" data-i18n-tip="ui.edit.models"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="settings-cog"><path d="M4 20h3v-2h4v4h2v-4h4v2h-2v4H9v-4H7v2H2v-5h2v3Zm18 2h-5v-2h3v-3h2v5ZM6 11H2v2h4v4H4v-2H0V9h4V7h2v4Zm14-2h4v6h-4v2h-2v-4h4v-2h-4V7h2v2Zm-6 7h-4v-2h4v2Zm-4-2H8v-4h2v4Zm6 0h-2v-4h2v4Zm-2-4h-4V8h4v2ZM7 4H4v3H2V2h5v2Zm8 0h2V2h5v5h-2V4h-3v2h-4V2h-2v4H7V4h2V0h6v4Z"/></svg></button>
           </footer>
           <p id="modelRefreshStatus" class="model-refresh-status" role="status" aria-live="polite" hidden></p>
