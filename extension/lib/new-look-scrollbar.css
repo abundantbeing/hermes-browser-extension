@@ -1,0 +1,42 @@
+:root[data-panel-style="new"] {
+  --look-scroll-line: rgba(var(--hermes-fg-rgb),0.16);
+  --look-scroll-line-strong: rgba(var(--hermes-fg-rgb),0.34);
+  --look-scroll-accent: var(--hermes-brand-mark, var(--hermes-accent));
+  --look-scroll-thumb: color-mix(in srgb, var(--look-scroll-accent) 38%, var(--look-scroll-line-strong));
+  --look-scroll-thumb-hover: color-mix(in srgb, var(--look-scroll-accent) 70%, var(--look-scroll-line-strong));
+}
+:root[data-panel-style="new"] ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+  background: transparent;
+}
+:root[data-panel-style="new"] ::-webkit-scrollbar-track {
+  margin: var(--scroll-inset, 10px);
+  border: 0;
+  background: linear-gradient(var(--look-scroll-line) 50%, transparent 0) center / 2px 4px repeat-y;
+}
+:root[data-panel-style="new"] ::-webkit-scrollbar-track:horizontal {
+  background: linear-gradient(90deg, var(--look-scroll-line) 50%, transparent 0) center / 4px 2px repeat-x;
+}
+:root[data-panel-style="new"] ::-webkit-scrollbar-thumb {
+  min-height: 28px;
+  border: 3px solid transparent;
+  border-radius: 0;
+  background: var(--look-scroll-thumb) padding-box;
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.18), inset -1px -1px 0 rgb(0 0 0 / 0.3);
+}
+:root[data-panel-style="new"] ::-webkit-scrollbar-thumb:hover {
+  background: var(--look-scroll-thumb-hover) padding-box;
+}
+:root[data-panel-style="new"] ::-webkit-scrollbar-thumb:active {
+  background: var(--look-scroll-accent) padding-box;
+}
+:root[data-panel-style="new"] ::-webkit-scrollbar-button,
+:root[data-panel-style="new"] ::-webkit-scrollbar-corner {
+  display: none;
+  background: transparent;
+}
+@supports not selector(::-webkit-scrollbar) {
+  :where(:root[data-panel-style="new"]) * { scrollbar-width: thin; }
+  :root[data-panel-style="new"] * { scrollbar-color: var(--look-scroll-thumb) transparent; }
+}
