@@ -35,7 +35,7 @@ test('each Bot chats row names the agent model by its short name when the roster
     { profileName: 'ledger', displayName: 'Ledger', model: 'gpt-5.5' },
     { profileName: 'muse', displayName: 'Muse' },
   ]);
-  assert.deepEqual(rows.map((row) => row.model), ['Astra 6.3', 'GPT 5.5', '']);
+  assert.deepEqual(rows.map((row) => row.model || ''), ['Astra 6.3', 'GPT 5.5', '']);
   const dom = new JSDOM('<!doctype html><section id="sheet"></section>');
   const container = dom.window.document.getElementById('sheet');
   const sheet = createHistorySheet({ container, t, getLocale: () => 'en', now: () => 0, renderFace: () => {}, onClose: () => {}, openSession: () => {}, openBotChat: () => {}, openRoom: () => {}, newGroup: () => {}, newBot: () => {} });

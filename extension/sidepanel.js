@@ -15229,7 +15229,7 @@ function historyBotChatRows() {
       return {
         profileName: entry.profileName,
         agentName: botProfileDisplayName(entry),
-        model: entry.model ? friendlyModelName(entry.model) : '',
+        ...(entry.model ? { model: friendlyModelName(entry.model) } : {}),
         sessionId,
         title: BOT_CHAT_TITLE,
         preview: entry.canonical?.preview || entry.preview || '',
@@ -36370,7 +36370,7 @@ function renderContextUsageCard(root, view) {
     parts.push(legend);
   }
   const shownInsights = compact
-    ? view.insights.filter((insight) => insight.tone !== 'info' || ['no-breakdown', 'estimate', 'api-key'].includes(insight.id)).slice(0, compactInsightLimit)
+    ? view.insights.filter((insight) => insight.tone !== 'info' || insight.id === 'no-breakdown' || insight.id === 'estimate' || insight.id === 'api-key').slice(0, compactInsightLimit)
     : view.insights;
   if (shownInsights.length) {
     const insights = contextUsageNode('ul', 'context-usage-insights');

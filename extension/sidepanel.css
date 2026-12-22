@@ -668,14 +668,6 @@ textarea::-webkit-scrollbar-thumb,
   background: rgba(var(--hermes-fg-rgb),0.45);
   border: 1px solid var(--hermes-line-strong);
 }
-:where(html:not([data-panel-style="new"])) ::-webkit-scrollbar { width: 8px; height: 8px; }
-:where(html:not([data-panel-style="new"])) ::-webkit-scrollbar-track,
-:where(html:not([data-panel-style="new"])) ::-webkit-scrollbar-corner { background: transparent; }
-:where(html:not([data-panel-style="new"])) ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
-:where(html:not([data-panel-style="new"])) ::-webkit-scrollbar-thumb {
-  background: rgba(var(--hermes-fg-rgb),0.45);
-  border: 1px solid var(--hermes-line-strong);
-}
 .bot-mode-check-grid,
 .bot-mode-member-list,
 .new-group-bot-list,
@@ -12930,4 +12922,10 @@ html[dir="rtl"] .file-preview-details .file-action-icon[data-tip]::after { left:
 @media (forced-colors: active) {
   .file-preview { border: 1px solid CanvasText; }
   .file-action-icon[data-tip]::after { border-color: CanvasText; background: Canvas; color: CanvasText; }
+}
+
+:where(html:not([data-panel-style="new"])) ::-webkit-scrollbar { width: 8px; height: 8px; }
+:where(html:not([data-panel-style="new"])) ::-webkit-scrollbar-thumb {
+  background: rgba(var(--hermes-fg-rgb),0.45);
+  border: 1px solid var(--hermes-line-strong);
 }

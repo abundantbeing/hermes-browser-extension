@@ -15,7 +15,7 @@ test('every Classic scroller gets the square theme thumb, not the gray browser b
   assert.match(rule('-thumb'), /background:\s*rgba\(var\(--hermes-fg-rgb\),\s*0\.45\)/);
   assert.match(rule('-thumb'), /border:\s*1px solid var\(--hermes-line-strong\)/);
   assert.doesNotMatch(rule('-thumb'), /border-radius/);
-  assert.match(rule('-button'), /display:\s*none/);
+  assert.equal(css.includes(`${classic} ::-webkit-scrollbar-button`), false, 'a styled bar shows no arrow buttons by itself');
 });
 
 test('the default stays below every scroller of its own', () => {

@@ -96,6 +96,7 @@ function harness({ fail = false, profiles = [{ name: 'default' }], previous = []
     hermesGatewayKey: () => '', fetch: async () => { throw new Error('not expected'); },
     setTimeout: (callback, delay) => { const timer = setTimeout(callback, delay); timer.unref(); return timer; },
     clearTimeout, console,
+    syncComposerModelButton: () => {},
   };
   vm.createContext(context);
   installGroupLifecycleHarness(context, source);
@@ -537,6 +538,7 @@ test('an in-place roster sync keeps the open room runtime callbacks live', async
   const captured = [];
   const persisted = [];
   const context = {
+    syncComposerModelButton: () => {},
     isRemoteMode: () => false,
     isRemoteWsMode: () => false,
     sending: false,
