@@ -62,7 +62,7 @@ html[data-panel-style] .composer-drawer.is-resizing {
 }
 
 html[data-panel-style="classic"] .composer-drawer {
-  --drawer-border: var(--hermes-line-strong);
+  --drawer-border: var(--composer-edge, var(--hermes-line-strong));
   --drawer-radius: 0;
 }
 html[data-panel-style="classic"] .composer[data-drawer-open] .status-stack-toggle { visibility: hidden; }
