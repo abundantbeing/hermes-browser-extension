@@ -14,16 +14,13 @@ import {
 import { holdFocusInside } from './lib/dialog-focus.mjs';
 import { createWingFlap } from './lib/wing-dust.mjs';
 import {
-  AGENT_SETTING_FIELDS,
-  AGENT_SETTING_GROUPS,
-  agentSettingChanges,
-  agentSettingChoices,
+  agentSettingLabel,
   applyProfileModel,
-  loadAgentSettings,
   profileModelChange,
   runProfileManage,
-  saveAgentSettings,
 } from './lib/agent-profile-editor.mjs';
+import { createAgentProfileSections, agentSourceNote } from './lib/agent-profile-sections.mjs';
+import { createSocketAgentSource, openCompanionAgentSource } from './lib/agent-profile-source.mjs';
 import { createModalLayer, createPopoverLayer, makeOutsideInert } from './lib/modal-layer.mjs';
 import {
   AGENT_PICK_STORAGE_KEY,
@@ -18196,7 +18193,15 @@ let botSheetModelProviders = [];
 let botSheetModelOriginal = { provider: '', model: '' };
 let botSheetModelConfirm = false;
 const botSheetDirty = new Set();
-let botSheetSettings = { state: 'idle', config: {}, values: {}, draft: {} };
+const agentProfileClient = createHermesClient({ getConnection: () => ({ ...settings, activeProfile: '' }) });
+const agentProfileSections = createAgentProfileSections({
+  t,
+  locale: getLocale,
+  mountSelect: mountBrandedSelect,
+  openSource: openAgentProfileSource,
+  onChange: (section) => markBotSheetDirty(section),
+  onSource: (source, reason) => applyAgentProfileSource(source, reason),
+});
 let botSheetModal = null;
 let botSheetReturnFocus = null;
 let botSheetDeleteArmedUntil = 0;
@@ -18258,10 +18263,45 @@ function fillBotCreateModelSelects({ provider = '', model = '' } = {}) {
   mountBrandedSelect(providerSelect);
 }
 
+async function openAgentProfileSource(profileName) {
+  try {
+    await ensureActiveDashboardWsConnection();
+  } catch {
+    return openCompanionAgentSource(agentProfileClient.fetch, profileName);
+  }
+  return createSocketAgentSource(async (method, params) => (await ensureActiveDashboardWsConnection()).client.request(method, params));
+}
+
+function setAgentProfileFieldsReadOnly(readOnly) {
+  for (const id of ['botModeSheetDescriptionInput', 'botModeSheetSoulInput', 'botModeSheetProvider', 'botModeSheetModel']) {
+    const field = document.getElementById(id);
+    if (!field) continue;
+    field.disabled = readOnly;
+    field.brandedSelect?.sync();
+  }
+}
+
+function applyAgentProfileSource(source, reason = '') {
+  if (!els.botModeSheet || botSheetMode !== 'edit') return;
+  els.botModeSheet.dataset.source = source?.kind || 'none';
+  const note = document.getElementById('agentProfileSourceNote');
+  const key = agentSourceNote(source, reason);
+  if (note) {
+    note.hidden = !key;
+    note.textContent = key ? t(key) : '';
+  }
+  const capabilities = document.getElementById('agentProfileTabCapabilities');
+  if (capabilities) capabilities.hidden = source?.kind !== 'socket';
+  setAgentProfileFieldsReadOnly(source?.readOnly === true);
+  refreshBotModeSheetDirtyState();
+}
+
 async function loadBotSheetModelOptions(profileName = '') {
   try {
-    const connection = await ensureActiveDashboardWsConnection();
-    const payload = await connection.client.request(WS_METHODS.modelOptions, profileName ? { profile: profileName } : {});
+    const source = profileName ? await agentProfileSections.source() : null;
+    const payload = source
+      ? await source.modelOptions(profileName)
+      : await (await ensureActiveDashboardWsConnection()).client.request(WS_METHODS.modelOptions, {});
     botSheetModelProviders = profileModelProvidersFromOptions(payload);
   } catch {
     botSheetModelProviders = [];
@@ -18298,7 +18338,10 @@ function clearBotModeSheetWarning() {
 }
 
 function refreshBotModeSheetDirtyState() {
-  if (els.botModeSheetSaveButton) els.botModeSheetSaveButton.disabled = botSheetSaving;
+  if (els.botModeSheetSaveButton) {
+    els.botModeSheetSaveButton.disabled = botSheetSaving || (botSheetMode === 'edit' && ['none', 'companion'].includes(els.botModeSheet?.dataset.source));
+    els.botModeSheetSaveButton.setAttribute('aria-busy', String(botSheetSaving));
+  }
 }
 
 function nameAvatarColor(name = '') {
@@ -18756,8 +18799,9 @@ function switchBotModeSheetTab(tab = 'avatar') {
     renderBotModeSheetSkills();
     renderBotModeSheetTools();
     renderBotModeSheetMcp();
+    if (botSheetMode === 'edit') void agentProfileSections.renderExtras(document.getElementById('agentProfileExtras'));
   } else if (tab === 'settings') {
-    void loadBotSheetSettings();
+    void agentProfileSections.renderSettings(document.getElementById('agentProfileSettings'));
   }
 }
 
@@ -18772,121 +18816,6 @@ function moveBotSheetTab(event) {
   const next = tabs[(index + step + tabs.length) % tabs.length];
   next.focus();
   switchBotModeSheetTab(next.dataset.sheetTab);
-}
-
-function agentSettingOptionLabel(key, value) {
-  if (value === '') return key === 'display.personality' ? t('agent_profile.option_none') : t('agent_profile.option_default');
-  if (key === 'code_execution.mode') return value === 'strict' ? t('agent_profile.mode_strict') : value === 'project' ? t('agent_profile.mode_project') : value;
-  return value;
-}
-
-function agentSettingControl(key) {
-  const field = AGENT_SETTING_FIELDS[key];
-  const value = Object.hasOwn(botSheetSettings.draft, key) ? botSheetSettings.draft[key] : botSheetSettings.values[key];
-  const id = `agentSetting_${key.replace(/[^a-z0-9]/gi, '_')}`;
-  const update = (next) => {
-    botSheetSettings.draft[key] = next;
-    markBotSheetDirty('settings');
-  };
-  if (field.kind === 'toggle') {
-    const input = document.createElement('input');
-    input.type = 'checkbox';
-    input.id = id;
-    input.className = 'agent-profile-switch';
-    input.setAttribute('role', 'switch');
-    input.checked = value === true;
-    input.addEventListener('change', () => update(input.checked));
-    return input;
-  }
-  if (field.kind === 'select') {
-    const select = document.createElement('select');
-    select.id = id;
-    for (const choice of agentSettingChoices(key, botSheetSettings.config, value)) {
-      const option = document.createElement('option');
-      option.value = choice;
-      option.textContent = agentSettingOptionLabel(key, choice);
-      select.append(option);
-    }
-    select.value = value ?? '';
-    select.addEventListener('change', () => update(select.value));
-    return select;
-  }
-  const input = document.createElement('input');
-  input.id = id;
-  input.type = field.kind === 'number' ? 'number' : 'text';
-  if (field.kind === 'number') {
-    input.min = '1';
-    input.step = '1';
-    input.placeholder = t('agent_profile.option_default');
-  }
-  input.autocomplete = 'off';
-  input.spellcheck = false;
-  input.value = value === null || value === undefined ? '' : String(value);
-  input.addEventListener('input', () => update(input.value));
-  return input;
-}
-
-function renderBotSheetSettings() {
-  const host = document.getElementById('agentProfileSettings');
-  const status = document.getElementById('agentProfileSettingsStatus');
-  if (!host) return;
-  host.replaceChildren();
-  const state = botSheetSettings.state;
-  if (status) {
-    status.hidden = state === 'ready';
-    status.textContent = state === 'loading'
-      ? t('agent_profile.settings_loading')
-      : state === 'error' ? t('agent_profile.settings_unavailable') : '';
-  }
-  if (state !== 'ready') return;
-  for (const group of AGENT_SETTING_GROUPS) {
-    const section = document.createElement('section');
-    section.className = 'agent-profile-group';
-    const title = document.createElement('h3');
-    title.className = 'agent-profile-group-title';
-    title.textContent = t(`agent_profile.group_${group.id}`);
-    section.append(title);
-    for (const key of group.keys) {
-      const row = document.createElement('div');
-      row.className = 'agent-profile-row';
-      row.dataset.settingKey = key;
-      const control = agentSettingControl(key);
-      const copy = document.createElement('label');
-      copy.className = 'agent-profile-row-copy';
-      copy.htmlFor = control.id;
-      const name = document.createElement('strong');
-      name.textContent = t(`agent_profile.setting.${key}`);
-      const hint = document.createElement('small');
-      hint.textContent = t(`agent_profile.setting_hint.${key}`);
-      copy.append(name, hint);
-      row.append(copy, control);
-      section.append(row);
-      if (control.tagName === 'SELECT') mountBrandedSelect(control);
-    }
-    host.append(section);
-  }
-}
-
-async function loadBotSheetSettings() {
-  const profileName = botSheetProfileName;
-  if (botSheetMode !== 'edit' || !profileName) return;
-  if (botSheetSettings.state === 'ready' || botSheetSettings.state === 'loading') {
-    renderBotSheetSettings();
-    return;
-  }
-  botSheetSettings = { state: 'loading', config: {}, values: {}, draft: {} };
-  renderBotSheetSettings();
-  try {
-    const connection = await ensureActiveDashboardWsConnection();
-    const request = (method, params) => connection.client.request(method, params);
-    const loaded = await loadAgentSettings(request, profileName);
-    if (botSheetProfileName !== profileName || botSheetMode !== 'edit') return;
-    botSheetSettings = { state: 'ready', config: loaded.config, values: loaded.values, draft: {} };
-  } catch {
-    if (botSheetProfileName !== profileName) return;
-    botSheetSettings = { state: 'error', config: {}, values: {}, draft: {} };
-  }
-  renderBotSheetSettings();
 }
 
 function applyBotSheetCapabilities(described) {
@@ -18911,10 +18840,14 @@ function applyBotSheetCapabilities(described) {
 async function loadBotProfileDescribe(profileName) {
   if (!profileName) return false;
   try {
-    const connection = await ensureActiveDashboardWsConnection();
-    const described = await connection.client.request(WS_METHODS.profilesDescribe, { name: profileName });
+    const source = await agentProfileSections.source();
+    const described = source.snapshot
+      || await (await ensureActiveDashboardWsConnection()).client.request(WS_METHODS.profilesDescribe, { name: profileName });
     if (botSheetProfileName !== profileName || botSheetMode !== 'edit') return false;
     applyBotSheetCapabilities(described);
+    if (source.snapshot && els.botModeSheetDescriptionInput) {
+      els.botModeSheetDescriptionInput.value = String(described.description || '');
+    }
     const soulInput = document.getElementById('botModeSheetSoulInput');
     if (soulInput && !botSheetDirty.has('soul')) soulInput.value = String(botSheetProfileDescribe?.soul || '');
     botSheetModelOriginal = {
@@ -18925,7 +18858,9 @@ async function loadBotProfileDescribe(profileName) {
     refreshBotModeSheetDirtyState();
     return true;
   } catch {
-    showBotModeSheetWarning(translateUiText('Profile capabilities are unavailable on this Hermes connection.'));
+    if (els.botModeSheet?.dataset.source === 'socket') {
+      showBotModeSheetWarning(translateUiText('Profile capabilities are unavailable on this Hermes connection.'));
+    }
     return false;
   }
 }
@@ -19079,7 +19014,11 @@ function openBotProfileSheet({ mode = 'edit', profileName = '', cloneFrom = '' }
   botSheetDirty.clear();
   botSheetModelOriginal = { provider: '', model: '' };
   botSheetModelConfirm = false;
-  botSheetSettings = { state: 'idle', config: {}, values: {}, draft: {} };
+  agentProfileSections.reset(botSheetProfileName, [document.getElementById('agentProfileSettings'), document.getElementById('agentProfileExtras')]);
+  delete els.botModeSheet.dataset.source;
+  setAgentProfileFieldsReadOnly(false);
+  const sourceNote = document.getElementById('agentProfileSourceNote');
+  if (sourceNote) sourceNote.hidden = true;
   botSheetDeleteArmedUntil = 0;
   botSheetProfilePath = '';
   petSelection = null;
@@ -19103,6 +19042,8 @@ function openBotProfileSheet({ mode = 'edit', profileName = '', cloneFrom = '' }
   }
   for (const [id, show] of [
     ['agentProfileTabSettings', mode === 'edit'],
+    ['agentProfileTabCapabilities', true],
+    ['agentProfileExtras', mode === 'edit'],
     ['botModeSheetSkillsField', mode === 'edit'],
     ['botModeCloneField', mode === 'create'],
     ['botModeCreateFlags', mode === 'create'],
@@ -19155,7 +19096,6 @@ function openBotProfileSheet({ mode = 'edit', profileName = '', cloneFrom = '' }
   if (els.botModeSheetSkillsSearch) els.botModeSheetSkillsSearch.value = '';
   clearBotModeSheetWarning();
   refreshBotModeSheetDirtyState();
-  renderBotSheetSettings();
   els.botModeSheet.hidden = false;
   getBotSheetModal().open();
   botSheetFaceMode = 'blob';
@@ -19457,21 +19397,17 @@ function botSheetCapabilityEdits() {
 }
 
 async function saveBotSheetModelAndSettings(profileName) {
-  const connection = await ensureActiveDashboardWsConnection();
-  const request = (method, params) => connection.client.request(method, params);
   const problems = [];
   if (botSheetDirty.has('model')) {
+    const connection = await ensureActiveDashboardWsConnection();
+    const request = (method, params) => connection.client.request(method, params);
     const change = profileModelChange(botSheetModelOriginal, botSheetModelDraft());
     const result = await applyProfileModel(request, profileName, change, { confirmed: botSheetModelConfirm });
     if (result.reason === 'confirm') return { confirm: result.message || t('agent_profile.model_confirm') };
     if (!result.ok) problems.push(t('ui.model.68c2cc7f'));
     else botSheetDirty.delete('model');
   }
-  if (botSheetDirty.has('settings') && botSheetSettings.state === 'ready') {
-    const changes = agentSettingChanges(botSheetSettings.values, { ...botSheetSettings.values, ...botSheetSettings.draft });
-    const saved = await saveAgentSettings(request, profileName, changes);
-    if (!saved.ok) problems.push(...saved.failed.map((key) => t(`agent_profile.setting.${key}`)));
-  }
+  problems.push(...(await agentProfileSections.save()).problems);
   return { problems };
 }
 
@@ -19521,6 +19457,13 @@ async function saveBotProfileSheet() {
   const profileName = botSheetProfileName;
   if (!profileName || !botSheetRosterRow(profileName)) {
     showBotModeSheetWarning(t('agent_profile.missing_profile'));
+    return;
+  }
+  if (agentProfileSections.invalidSettings().length) {
+    switchBotModeSheetTab('settings');
+    showBotModeSheetWarning(t('agent_profile.invalid_settings', {
+      items: agentProfileSections.invalidSettings().map((key) => t(`agent_profile.setting.${agentSettingLabel(key)}`)).join(', '),
+    }));
     return;
   }
   const entry = botSheetEntryForSave(profileName, title, description);
