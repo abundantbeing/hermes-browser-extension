@@ -215,9 +215,17 @@
     "message": "Cargando el perfil, el modelo y el chat del bot…",
     "description": "Runtime interface message activity.opening_agent_detail"
   },
+  "runtime_activity_opening_group": {
+    "message": "Abriendo el chat grupal",
+    "description": "Runtime interface message activity.opening_group"
+  },
   "runtime_activity_opening_session": {
     "message": "Abriendo sesión",
     "description": "Runtime interface message activity.opening_session"
+  },
+  "runtime_activity_pack_detail": {
+    "message": "Se reproduce en cada pantalla de carga y, si eliges Paquetes de actividad, mientras Hermes piensa.",
+    "description": "Runtime interface message activity.pack_detail"
   },
   "runtime_activity_pack_title": {
     "message": "Paquete de actividad",
@@ -272,7 +280,7 @@
     "description": "Runtime interface message activity.restoring_sessions_detail"
   },
   "runtime_activity_setting_detail": {
-    "message": "Lo que se muestra mientras Hermes carga un chat, piensa y ejecuta cada herramienta: paquetes de actividad en píxeles o caras kaomoji.",
+    "message": "Las pantallas de carga siempre muestran tu paquete de actividad. Elige qué muestran la burbuja de pensamiento y las filas de herramientas.",
     "description": "Runtime interface message activity.setting_detail"
   },
   "runtime_activity_setting_title": {
@@ -288,7 +296,7 @@
     "description": "Runtime interface message activity.style.kaomoji"
   },
   "runtime_activity_style_kaomoji_hint": {
-    "message": "Caras kaomoji animadas, sin animación en píxeles.",
+    "message": "Caras kaomoji mientras Hermes piensa. Las pantallas de carga mantienen el paquete.",
     "description": "Runtime interface message activity.style.kaomoji_hint"
   },
   "runtime_activity_style_packs": {
@@ -296,8 +304,12 @@
     "description": "Runtime interface message activity.style.packs"
   },
   "runtime_activity_style_packs_hint": {
-    "message": "Animaciones en píxeles, una para cada tipo de trabajo.",
+    "message": "La animación de píxeles del paquete, una para cada tipo de trabajo.",
     "description": "Runtime interface message activity.style.packs_hint"
+  },
+  "runtime_activity_thinking_title": {
+    "message": "Burbuja de pensamiento",
+    "description": "Runtime interface message activity.thinking_title"
   },
   "runtime_addconn_add": {
     "message": "Añadir conexión",
@@ -603,6 +615,34 @@
     "message": "No se pudo conectar con este Hermes.",
     "description": "Runtime interface message agent_menu.unreachable"
   },
+  "runtime_agent_profile_approvals_manual": {
+    "message": "Preguntarme",
+    "description": "Runtime interface message agent_profile.approvals_manual"
+  },
+  "runtime_agent_profile_approvals_manual_hint": {
+    "message": "Apruebas cada comando arriesgado.",
+    "description": "Runtime interface message agent_profile.approvals_manual_hint"
+  },
+  "runtime_agent_profile_approvals_off": {
+    "message": "No preguntar nunca",
+    "description": "Runtime interface message agent_profile.approvals_off"
+  },
+  "runtime_agent_profile_approvals_off_hint": {
+    "message": "Todos los comandos se ejecutan al momento.",
+    "description": "Runtime interface message agent_profile.approvals_off_hint"
+  },
+  "runtime_agent_profile_approvals_smart": {
+    "message": "Inteligente",
+    "description": "Runtime interface message agent_profile.approvals_smart"
+  },
+  "runtime_agent_profile_approvals_smart_hint": {
+    "message": "Hermes permite los seguros y pregunta por el resto.",
+    "description": "Runtime interface message agent_profile.approvals_smart_hint"
+  },
+  "runtime_agent_profile_apps_empty": {
+    "message": "No hay apps conectadas.",
+    "description": "Runtime interface message agent_profile.apps_empty"
+  },
   "runtime_agent_profile_delete": {
     "message": "Eliminar agente",
     "description": "Runtime interface message agent_profile.delete"
@@ -635,9 +675,65 @@
     "message": "Perfil nuevo",
     "description": "Runtime interface message agent_profile.fresh_profile"
   },
+  "runtime_agent_profile_group_apps": {
+    "message": "Apps conectadas",
+    "description": "Runtime interface message agent_profile.group_apps"
+  },
+  "runtime_agent_profile_group_browser": {
+    "message": "Navegador y accesos",
+    "description": "Runtime interface message agent_profile.group_browser"
+  },
   "runtime_agent_profile_group_execution": {
     "message": "Ejecución",
     "description": "Runtime interface message agent_profile.group_execution"
+  },
+  "runtime_agent_profile_group_hint_browser": {
+    "message": "Cómo usa sitios web este agente",
+    "description": "Runtime interface message agent_profile.group_hint_browser"
+  },
+  "runtime_agent_profile_group_hint_execution": {
+    "message": "Dónde se ejecutan los comandos y sus límites",
+    "description": "Runtime interface message agent_profile.group_hint_execution"
+  },
+  "runtime_agent_profile_group_hint_long_chats": {
+    "message": "Qué pasa cuando un chat se alarga",
+    "description": "Runtime interface message agent_profile.group_hint_long_chats"
+  },
+  "runtime_agent_profile_group_hint_memory": {
+    "message": "Lo que recuerda este agente",
+    "description": "Runtime interface message agent_profile.group_hint_memory"
+  },
+  "runtime_agent_profile_group_hint_messaging": {
+    "message": "Dónde se puede contactar con este agente",
+    "description": "Runtime interface message agent_profile.group_hint_messaging"
+  },
+  "runtime_agent_profile_group_hint_providers": {
+    "message": "Proveedores listos para usar",
+    "description": "Runtime interface message agent_profile.group_hint_providers"
+  },
+  "runtime_agent_profile_group_hint_responses": {
+    "message": "Personalidad, razonamiento e imágenes",
+    "description": "Runtime interface message agent_profile.group_hint_responses"
+  },
+  "runtime_agent_profile_group_hint_safety": {
+    "message": "Lo que necesita tu visto bueno antes",
+    "description": "Runtime interface message agent_profile.group_hint_safety"
+  },
+  "runtime_agent_profile_group_hint_schedules": {
+    "message": "Tareas que se ejecutan solas",
+    "description": "Runtime interface message agent_profile.group_hint_schedules"
+  },
+  "runtime_agent_profile_group_hint_subagents": {
+    "message": "Ayudantes que este agente puede iniciar",
+    "description": "Runtime interface message agent_profile.group_hint_subagents"
+  },
+  "runtime_agent_profile_group_hint_voice": {
+    "message": "Hablar y escuchar",
+    "description": "Runtime interface message agent_profile.group_hint_voice"
+  },
+  "runtime_agent_profile_group_hint_workspace": {
+    "message": "Carpeta y archivos",
+    "description": "Runtime interface message agent_profile.group_hint_workspace"
   },
   "runtime_agent_profile_group_long_chats": {
     "message": "Chats largos",
@@ -647,9 +743,33 @@
     "message": "Memoria",
     "description": "Runtime interface message agent_profile.group_memory"
   },
+  "runtime_agent_profile_group_messaging": {
+    "message": "Apps de chat",
+    "description": "Runtime interface message agent_profile.group_messaging"
+  },
+  "runtime_agent_profile_group_plugins": {
+    "message": "Plugins",
+    "description": "Runtime interface message agent_profile.group_plugins"
+  },
+  "runtime_agent_profile_group_providers": {
+    "message": "Proveedores de modelos",
+    "description": "Runtime interface message agent_profile.group_providers"
+  },
   "runtime_agent_profile_group_responses": {
     "message": "Respuestas",
     "description": "Runtime interface message agent_profile.group_responses"
+  },
+  "runtime_agent_profile_group_safety": {
+    "message": "Seguridad y aprobaciones",
+    "description": "Runtime interface message agent_profile.group_safety"
+  },
+  "runtime_agent_profile_group_schedules": {
+    "message": "Tareas programadas",
+    "description": "Runtime interface message agent_profile.group_schedules"
+  },
+  "runtime_agent_profile_group_subagents": {
+    "message": "Subagentes",
+    "description": "Runtime interface message agent_profile.group_subagents"
   },
   "runtime_agent_profile_group_voice": {
     "message": "Voz",
@@ -659,9 +779,33 @@
     "message": "Espacio de trabajo",
     "description": "Runtime interface message agent_profile.group_workspace"
   },
+  "runtime_agent_profile_image_native": {
+    "message": "Enviar la imagen",
+    "description": "Runtime interface message agent_profile.image_native"
+  },
+  "runtime_agent_profile_image_text": {
+    "message": "Describirla con palabras",
+    "description": "Runtime interface message agent_profile.image_text"
+  },
   "runtime_agent_profile_inherited": {
     "message": "Heredado",
     "description": "Runtime interface message agent_profile.inherited"
+  },
+  "runtime_agent_profile_invalid_settings": {
+    "message": "Revisa antes estos valores: {items}.",
+    "description": "Runtime interface message agent_profile.invalid_settings"
+  },
+  "runtime_agent_profile_logins": {
+    "message": "Accesos guardados a sitios web",
+    "description": "Runtime interface message agent_profile.logins"
+  },
+  "runtime_agent_profile_logins_empty": {
+    "message": "No hay accesos guardados.",
+    "description": "Runtime interface message agent_profile.logins_empty"
+  },
+  "runtime_agent_profile_logins_hint": {
+    "message": "Solo los nombres. Añade o quita accesos en Hermes.",
+    "description": "Runtime interface message agent_profile.logins_hint"
   },
   "runtime_agent_profile_manage": {
     "message": "Gestionar",
@@ -678,6 +822,14 @@
   "runtime_agent_profile_manage_failed": {
     "message": "Hermes no hizo ese cambio. Revisa la conexión e inténtalo de nuevo.",
     "description": "Runtime interface message agent_profile.manage_failed"
+  },
+  "runtime_agent_profile_messaging_empty": {
+    "message": "No hay apps de chat conectadas.",
+    "description": "Runtime interface message agent_profile.messaging_empty"
+  },
+  "runtime_agent_profile_messaging_hint": {
+    "message": "Las apps de chat se configuran en Hermes porque necesitan sus propias claves.",
+    "description": "Runtime interface message agent_profile.messaging_hint"
   },
   "runtime_agent_profile_missing_profile": {
     "message": "Este agente ya no está en esta conexión de Hermes. Vuelve a abrir el menú de agentes e inténtalo de nuevo.",
@@ -707,6 +859,38 @@
     "message": "Elige proveedor y modelo, o deja ambos en Heredado.",
     "description": "Runtime interface message agent_profile.model_incomplete"
   },
+  "runtime_agent_profile_more_settings": {
+    "message": "Más ajustes",
+    "description": "Runtime interface message agent_profile.more_settings"
+  },
+  "runtime_agent_profile_new_chats_hint": {
+    "message": "Los cambios se aplican desde el próximo chat nuevo.",
+    "description": "Runtime interface message agent_profile.new_chats_hint"
+  },
+  "runtime_agent_profile_not_in_this_hermes": {
+    "message": "Esta versión de Hermes no tiene estos ajustes. Actualiza Hermes para tenerlos.",
+    "description": "Runtime interface message agent_profile.not_in_this_hermes"
+  },
+  "runtime_agent_profile_note_api_key": {
+    "message": "Esta conexión solo tiene una clave API, así que aquí puedes ver este agente pero no cambiarlo. Para editarlo, inicia sesión con tu cuenta de Hermes en Ajustes > Conexiones.",
+    "description": "Runtime interface message agent_profile.note_api_key"
+  },
+  "runtime_agent_profile_note_no_plugin": {
+    "message": "Esta conexión solo tiene una clave API y Hermes necesita el plugin Hermes Browser Extension para compartir los ajustes de un agente. Instala el plugin en el equipo que ejecuta Hermes o inicia sesión con tu cuenta de Hermes en Ajustes > Conexiones.",
+    "description": "Runtime interface message agent_profile.note_no_plugin"
+  },
+  "runtime_agent_profile_note_not_served": {
+    "message": "Esta conexión no ejecuta este agente. Conéctate al gateway que lo ejecuta para editar su perfil.",
+    "description": "Runtime interface message agent_profile.note_not_served"
+  },
+  "runtime_agent_profile_note_plugin_old": {
+    "message": "El plugin Hermes Browser Extension de este gateway es demasiado antiguo para editar agentes. Actualízalo en el equipo que ejecuta Hermes y reinicia el gateway.",
+    "description": "Runtime interface message agent_profile.note_plugin_old"
+  },
+  "runtime_agent_profile_option_auto": {
+    "message": "Automático",
+    "description": "Runtime interface message agent_profile.option_auto"
+  },
   "runtime_agent_profile_option_default": {
     "message": "Predeterminado",
     "description": "Runtime interface message agent_profile.option_default"
@@ -723,6 +907,18 @@
     "message": "Elige un modelo",
     "description": "Runtime interface message agent_profile.pick_model"
   },
+  "runtime_agent_profile_plugins_empty": {
+    "message": "No hay plugins añadidos.",
+    "description": "Runtime interface message agent_profile.plugins_empty"
+  },
+  "runtime_agent_profile_providers_empty": {
+    "message": "Aún no hay ningún proveedor listo.",
+    "description": "Runtime interface message agent_profile.providers_empty"
+  },
+  "runtime_agent_profile_providers_hint": {
+    "message": "Las claves se añaden en Hermes. Hermes Browser Extension nunca las ve ni las guarda.",
+    "description": "Runtime interface message agent_profile.providers_hint"
+  },
   "runtime_agent_profile_rename": {
     "message": "Cambiar nombre del perfil",
     "description": "Runtime interface message agent_profile.rename"
@@ -735,13 +931,109 @@
     "message": "Perfil renombrado",
     "description": "Runtime interface message agent_profile.renamed"
   },
+  "runtime_agent_profile_schedule_done": {
+    "message": "Terminada",
+    "description": "Runtime interface message agent_profile.schedule_done"
+  },
+  "runtime_agent_profile_schedule_incomplete": {
+    "message": "Rellena el nombre, la hora y la tarea.",
+    "description": "Runtime interface message agent_profile.schedule_incomplete"
+  },
+  "runtime_agent_profile_schedule_new": {
+    "message": "Nueva tarea programada",
+    "description": "Runtime interface message agent_profile.schedule_new"
+  },
+  "runtime_agent_profile_schedule_next": {
+    "message": "Próxima: {time}",
+    "description": "Runtime interface message agent_profile.schedule_next"
+  },
+  "runtime_agent_profile_schedule_pause": {
+    "message": "Pausar",
+    "description": "Runtime interface message agent_profile.schedule_pause"
+  },
+  "runtime_agent_profile_schedule_paused": {
+    "message": "En pausa",
+    "description": "Runtime interface message agent_profile.schedule_paused"
+  },
+  "runtime_agent_profile_schedule_prompt": {
+    "message": "¿Qué debe hacer el agente?",
+    "description": "Runtime interface message agent_profile.schedule_prompt"
+  },
+  "runtime_agent_profile_schedule_refused": {
+    "message": "Hermes no aceptó esta programación. Revisa la hora e inténtalo de nuevo.",
+    "description": "Runtime interface message agent_profile.schedule_refused"
+  },
+  "runtime_agent_profile_schedule_remove": {
+    "message": "Eliminar {name}",
+    "description": "Runtime interface message agent_profile.schedule_remove"
+  },
+  "runtime_agent_profile_schedule_remove_confirm": {
+    "message": "Haz clic otra vez en eliminar para quitar {name}.",
+    "description": "Runtime interface message agent_profile.schedule_remove_confirm"
+  },
+  "runtime_agent_profile_schedule_resume": {
+    "message": "Reanudar",
+    "description": "Runtime interface message agent_profile.schedule_resume"
+  },
+  "runtime_agent_profile_schedule_run": {
+    "message": "Ejecutar ahora",
+    "description": "Runtime interface message agent_profile.schedule_run"
+  },
+  "runtime_agent_profile_schedule_started": {
+    "message": "{name} se está ejecutando.",
+    "description": "Runtime interface message agent_profile.schedule_started"
+  },
+  "runtime_agent_profile_schedule_when": {
+    "message": "Cuándo",
+    "description": "Runtime interface message agent_profile.schedule_when"
+  },
+  "runtime_agent_profile_schedule_when_example": {
+    "message": "every 2h o 0 9 * * *",
+    "description": "Runtime interface message agent_profile.schedule_when_example"
+  },
+  "runtime_agent_profile_schedules_empty": {
+    "message": "Aún no hay tareas programadas.",
+    "description": "Runtime interface message agent_profile.schedules_empty"
+  },
+  "runtime_agent_profile_setting_hint_agent_image_input_mode": {
+    "message": "Cómo llegan las imágenes al modelo.",
+    "description": "Runtime interface message agent_profile.setting_hint.agent.image_input_mode"
+  },
   "runtime_agent_profile_setting_hint_agent_max_turns": {
     "message": "Máximo de turnos con herramientas antes de detener una ejecución.",
     "description": "Runtime interface message agent_profile.setting_hint.agent.max_turns"
   },
+  "runtime_agent_profile_setting_hint_agent_reasoning_effort": {
+    "message": "Cuánto piensa el modelo antes de responder.",
+    "description": "Runtime interface message agent_profile.setting_hint.agent.reasoning_effort"
+  },
+  "runtime_agent_profile_setting_hint_approvals_mode": {
+    "message": "Quién decide cuando un comando puede causar daños.",
+    "description": "Runtime interface message agent_profile.setting_hint.approvals.mode"
+  },
+  "runtime_agent_profile_setting_hint_browser_allow_private_urls": {
+    "message": "El navegador puede abrir páginas de tu propia red.",
+    "description": "Runtime interface message agent_profile.setting_hint.browser.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_hint_browser_auto_local_for_private_urls": {
+    "message": "Las páginas privadas se abren en el equipo que ejecuta Hermes, no en un navegador en la nube.",
+    "description": "Runtime interface message agent_profile.setting_hint.browser.auto_local_for_private_urls"
+  },
+  "runtime_agent_profile_setting_hint_browser_use_real_profile": {
+    "message": "Navega con tus propias sesiones y cookies.",
+    "description": "Runtime interface message agent_profile.setting_hint.browser.use_real_profile"
+  },
+  "runtime_agent_profile_setting_hint_checkpoints_enabled": {
+    "message": "Guarda los archivos antes de cambiarlos para poder volver atrás.",
+    "description": "Runtime interface message agent_profile.setting_hint.checkpoints.enabled"
+  },
   "runtime_agent_profile_setting_hint_code_execution_mode": {
     "message": "Qué tan estrictamente el código se queda en el proyecto actual.",
     "description": "Runtime interface message agent_profile.setting_hint.code_execution.mode"
+  },
+  "runtime_agent_profile_setting_hint_command_allowlist": {
+    "message": "Uno por línea. Se ejecutan sin preguntar.",
+    "description": "Runtime interface message agent_profile.setting_hint.command_allowlist"
   },
   "runtime_agent_profile_setting_hint_compression_enabled": {
     "message": "Resume el contexto antiguo cuando un chat se alarga.",
@@ -771,9 +1063,21 @@
     "message": "Mantiene un perfil breve de tus preferencias.",
     "description": "Runtime interface message agent_profile.setting_hint.memory.user_profile_enabled"
   },
+  "runtime_agent_profile_setting_hint_security_allow_private_urls": {
+    "message": "Las herramientas pueden abrir direcciones de tu propia red.",
+    "description": "Runtime interface message agent_profile.setting_hint.security.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_hint_security_redact_secrets": {
+    "message": "Las claves y contraseñas se ocultan en la salida de las herramientas.",
+    "description": "Runtime interface message agent_profile.setting_hint.security.redact_secrets"
+  },
   "runtime_agent_profile_setting_hint_stt_enabled": {
     "message": "Convierte tus mensajes de voz en texto.",
     "description": "Runtime interface message agent_profile.setting_hint.stt.enabled"
+  },
+  "runtime_agent_profile_setting_hint_stt_language": {
+    "message": "Un código de idioma como es. Vacío lo detecta.",
+    "description": "Runtime interface message agent_profile.setting_hint.stt.language"
   },
   "runtime_agent_profile_setting_hint_stt_provider": {
     "message": "Transcribe lo que dices.",
@@ -787,6 +1091,14 @@
     "message": "Carpeta predeterminada para las herramientas y la terminal de este agente.",
     "description": "Runtime interface message agent_profile.setting_hint.terminal.cwd"
   },
+  "runtime_agent_profile_setting_hint_terminal_persistent_shell": {
+    "message": "La carpeta y las variables se conservan entre comandos.",
+    "description": "Runtime interface message agent_profile.setting_hint.terminal.persistent_shell"
+  },
+  "runtime_agent_profile_setting_hint_timezone": {
+    "message": "Por ejemplo Europe/Copenhagen. Vacío usa la hora del servidor.",
+    "description": "Runtime interface message agent_profile.setting_hint.timezone"
+  },
   "runtime_agent_profile_setting_hint_tts_provider": {
     "message": "Convierte las respuestas en voz.",
     "description": "Runtime interface message agent_profile.setting_hint.tts.provider"
@@ -795,25 +1107,113 @@
     "message": "Lee automáticamente las respuestas de este agente.",
     "description": "Runtime interface message agent_profile.setting_hint.voice.auto_tts"
   },
+  "runtime_agent_profile_setting_hint_voice_instructions": {
+    "message": "Cómo debe sonar y hablar este agente.",
+    "description": "Runtime interface message agent_profile.setting_hint.voice.instructions"
+  },
   "runtime_agent_profile_setting_hint_voice_voice_chat_mode": {
     "message": "Cómo funciona una conversación hablada con este agente.",
     "description": "Runtime interface message agent_profile.setting_hint.voice.voice_chat_mode"
+  },
+  "runtime_agent_profile_setting_agent_api_max_retries": {
+    "message": "Reintentos cuando falla un modelo",
+    "description": "Runtime interface message agent_profile.setting.agent.api_max_retries"
+  },
+  "runtime_agent_profile_setting_agent_image_input_mode": {
+    "message": "Imágenes que envías",
+    "description": "Runtime interface message agent_profile.setting.agent.image_input_mode"
   },
   "runtime_agent_profile_setting_agent_max_turns": {
     "message": "Pasos máximos del agente",
     "description": "Runtime interface message agent_profile.setting.agent.max_turns"
   },
+  "runtime_agent_profile_setting_agent_reasoning_effort": {
+    "message": "Esfuerzo de razonamiento",
+    "description": "Runtime interface message agent_profile.setting.agent.reasoning_effort"
+  },
+  "runtime_agent_profile_setting_approvals_mcp_reload_confirm": {
+    "message": "Preguntar antes de recargar servidores MCP",
+    "description": "Runtime interface message agent_profile.setting.approvals.mcp_reload_confirm"
+  },
+  "runtime_agent_profile_setting_approvals_mode": {
+    "message": "Aprobación de comandos",
+    "description": "Runtime interface message agent_profile.setting.approvals.mode"
+  },
+  "runtime_agent_profile_setting_approvals_timeout": {
+    "message": "Esperar tu respuesta (segundos)",
+    "description": "Runtime interface message agent_profile.setting.approvals.timeout"
+  },
+  "runtime_agent_profile_setting_browser_allow_private_urls": {
+    "message": "Abrir páginas de red privada",
+    "description": "Runtime interface message agent_profile.setting.browser.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_browser_auto_local_for_private_urls": {
+    "message": "Navegador local para páginas privadas",
+    "description": "Runtime interface message agent_profile.setting.browser.auto_local_for_private_urls"
+  },
+  "runtime_agent_profile_setting_browser_use_real_profile": {
+    "message": "Usar mi perfil real del navegador",
+    "description": "Runtime interface message agent_profile.setting.browser.use_real_profile"
+  },
+  "runtime_agent_profile_setting_checkpoints_enabled": {
+    "message": "Copias de archivos",
+    "description": "Runtime interface message agent_profile.setting.checkpoints.enabled"
+  },
+  "runtime_agent_profile_setting_checkpoints_max_snapshots": {
+    "message": "Copias que se conservan",
+    "description": "Runtime interface message agent_profile.setting.checkpoints.max_snapshots"
+  },
   "runtime_agent_profile_setting_code_execution_mode": {
     "message": "Modo de ejecución de código",
     "description": "Runtime interface message agent_profile.setting.code_execution.mode"
+  },
+  "runtime_agent_profile_setting_command_allowlist": {
+    "message": "Comandos siempre permitidos",
+    "description": "Runtime interface message agent_profile.setting.command_allowlist"
   },
   "runtime_agent_profile_setting_compression_enabled": {
     "message": "Compresión automática",
     "description": "Runtime interface message agent_profile.setting.compression.enabled"
   },
+  "runtime_agent_profile_setting_compression_protect_last_n": {
+    "message": "Últimos mensajes que quedan intactos",
+    "description": "Runtime interface message agent_profile.setting.compression.protect_last_n"
+  },
+  "runtime_agent_profile_setting_compression_target_ratio": {
+    "message": "Parte que se conserva (0 a 1)",
+    "description": "Runtime interface message agent_profile.setting.compression.target_ratio"
+  },
+  "runtime_agent_profile_setting_compression_threshold": {
+    "message": "Comprimir al llegar a (0 a 1)",
+    "description": "Runtime interface message agent_profile.setting.compression.threshold"
+  },
   "runtime_agent_profile_setting_context_engine": {
     "message": "Motor de contexto",
     "description": "Runtime interface message agent_profile.setting.context.engine"
+  },
+  "runtime_agent_profile_setting_delegation_child_timeout_seconds": {
+    "message": "Límite de tiempo por subagente (segundos)",
+    "description": "Runtime interface message agent_profile.setting.delegation.child_timeout_seconds"
+  },
+  "runtime_agent_profile_setting_delegation_max_concurrent_children": {
+    "message": "Subagentes a la vez",
+    "description": "Runtime interface message agent_profile.setting.delegation.max_concurrent_children"
+  },
+  "runtime_agent_profile_setting_delegation_max_iterations": {
+    "message": "Máximo de pasos por subagente",
+    "description": "Runtime interface message agent_profile.setting.delegation.max_iterations"
+  },
+  "runtime_agent_profile_setting_delegation_model": {
+    "message": "Modelo de los subagentes",
+    "description": "Runtime interface message agent_profile.setting.delegation.model"
+  },
+  "runtime_agent_profile_setting_delegation_provider": {
+    "message": "Proveedor de los subagentes",
+    "description": "Runtime interface message agent_profile.setting.delegation.provider"
+  },
+  "runtime_agent_profile_setting_delegation_reasoning_effort": {
+    "message": "Esfuerzo de razonamiento de los subagentes",
+    "description": "Runtime interface message agent_profile.setting.delegation.reasoning_effort"
   },
   "runtime_agent_profile_setting_display_personality": {
     "message": "Personalidad",
@@ -823,6 +1223,14 @@
     "message": "Mostrar razonamiento",
     "description": "Runtime interface message agent_profile.setting.display.show_reasoning"
   },
+  "runtime_agent_profile_setting_file_read_max_chars": {
+    "message": "Lectura máxima de archivo (caracteres)",
+    "description": "Runtime interface message agent_profile.setting.file_read_max_chars"
+  },
+  "runtime_agent_profile_setting_memory_memory_char_limit": {
+    "message": "Tamaño de la memoria (caracteres)",
+    "description": "Runtime interface message agent_profile.setting.memory.memory_char_limit"
+  },
   "runtime_agent_profile_setting_memory_memory_enabled": {
     "message": "Memoria persistente",
     "description": "Runtime interface message agent_profile.setting.memory.memory_enabled"
@@ -831,13 +1239,33 @@
     "message": "Proveedor de memoria",
     "description": "Runtime interface message agent_profile.setting.memory.provider"
   },
+  "runtime_agent_profile_setting_memory_user_char_limit": {
+    "message": "Tamaño del perfil de usuario (caracteres)",
+    "description": "Runtime interface message agent_profile.setting.memory.user_char_limit"
+  },
   "runtime_agent_profile_setting_memory_user_profile_enabled": {
     "message": "Perfil de usuario",
     "description": "Runtime interface message agent_profile.setting.memory.user_profile_enabled"
   },
+  "runtime_agent_profile_setting_security_allow_private_urls": {
+    "message": "Permitir direcciones de red privada",
+    "description": "Runtime interface message agent_profile.setting.security.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_security_redact_secrets": {
+    "message": "Ocultar secretos",
+    "description": "Runtime interface message agent_profile.setting.security.redact_secrets"
+  },
+  "runtime_agent_profile_setting_stt_model": {
+    "message": "Modelo de voz a texto",
+    "description": "Runtime interface message agent_profile.setting.stt_model"
+  },
   "runtime_agent_profile_setting_stt_enabled": {
     "message": "Voz a texto",
     "description": "Runtime interface message agent_profile.setting.stt.enabled"
+  },
+  "runtime_agent_profile_setting_stt_language": {
+    "message": "Idioma hablado",
+    "description": "Runtime interface message agent_profile.setting.stt.language"
   },
   "runtime_agent_profile_setting_stt_provider": {
     "message": "Proveedor de voz a texto",
@@ -851,6 +1279,34 @@
     "message": "Directorio de trabajo",
     "description": "Runtime interface message agent_profile.setting.terminal.cwd"
   },
+  "runtime_agent_profile_setting_terminal_persistent_shell": {
+    "message": "Mantener la terminal abierta",
+    "description": "Runtime interface message agent_profile.setting.terminal.persistent_shell"
+  },
+  "runtime_agent_profile_setting_terminal_timeout": {
+    "message": "Límite de tiempo por comando (segundos)",
+    "description": "Runtime interface message agent_profile.setting.terminal.timeout"
+  },
+  "runtime_agent_profile_setting_timezone": {
+    "message": "Zona horaria",
+    "description": "Runtime interface message agent_profile.setting.timezone"
+  },
+  "runtime_agent_profile_setting_tool_output_max_bytes": {
+    "message": "Límite de salida de herramientas (bytes)",
+    "description": "Runtime interface message agent_profile.setting.tool_output.max_bytes"
+  },
+  "runtime_agent_profile_setting_tool_output_max_lines": {
+    "message": "Límite de salida de herramientas (líneas)",
+    "description": "Runtime interface message agent_profile.setting.tool_output.max_lines"
+  },
+  "runtime_agent_profile_setting_tts_model": {
+    "message": "Modelo de texto a voz",
+    "description": "Runtime interface message agent_profile.setting.tts_model"
+  },
+  "runtime_agent_profile_setting_tts_voice": {
+    "message": "Voz",
+    "description": "Runtime interface message agent_profile.setting.tts_voice"
+  },
   "runtime_agent_profile_setting_tts_provider": {
     "message": "Proveedor de texto a voz",
     "description": "Runtime interface message agent_profile.setting.tts.provider"
@@ -858,6 +1314,22 @@
   "runtime_agent_profile_setting_voice_auto_tts": {
     "message": "Leer respuestas en voz alta",
     "description": "Runtime interface message agent_profile.setting.voice.auto_tts"
+  },
+  "runtime_agent_profile_setting_voice_concise_responses": {
+    "message": "Respuestas habladas cortas",
+    "description": "Runtime interface message agent_profile.setting.voice.concise_responses"
+  },
+  "runtime_agent_profile_setting_voice_greeting": {
+    "message": "Saludar al empezar una llamada",
+    "description": "Runtime interface message agent_profile.setting.voice.greeting"
+  },
+  "runtime_agent_profile_setting_voice_instructions": {
+    "message": "Instrucciones de voz",
+    "description": "Runtime interface message agent_profile.setting.voice.instructions"
+  },
+  "runtime_agent_profile_setting_voice_max_recording_seconds": {
+    "message": "Grabación más larga (segundos)",
+    "description": "Runtime interface message agent_profile.setting.voice.max_recording_seconds"
   },
   "runtime_agent_profile_setting_voice_voice_chat_mode": {
     "message": "Conversación por voz",
@@ -1156,12 +1628,60 @@
     "description": "Runtime interface message attach_tools.threads"
   },
   "runtime_attachments_attachment_too_large": {
-    "message": "Puedes adjuntar archivos de hasta 25 MiB.",
+    "message": "Puedes adjuntar archivos de hasta {max}.",
     "description": "Runtime interface message attachments.attachment_too_large"
   },
   "runtime_attachments_file_unavailable": {
     "message": "El archivo original no está disponible. Vuelve a adjuntarlo.",
     "description": "Runtime interface message attachments.file_unavailable"
+  },
+  "runtime_attachments_limit_count_images": {
+    "message": "Hermes admite hasta {max} imágenes por mensaje.",
+    "description": "Runtime interface message attachments.limit.count_images"
+  },
+  "runtime_attachments_limit_count_items": {
+    "message": "Los chats de grupo admiten hasta {max} imágenes y archivos por mensaje.",
+    "description": "Runtime interface message attachments.limit.count_items"
+  },
+  "runtime_attachments_limit_list": {
+    "message": "La lista de adjuntos es demasiado larga para un mensaje.",
+    "description": "Runtime interface message attachments.limit.list"
+  },
+  "runtime_attachments_limit_refused": {
+    "message": "Hermes rechazó esto: {reason}",
+    "description": "Runtime interface message attachments.limit.refused"
+  },
+  "runtime_attachments_limit_route_file": {
+    "message": "Esta conexión admite imágenes, no archivos. Usa una conexión del panel para enviar archivos.",
+    "description": "Runtime interface message attachments.limit.route_file"
+  },
+  "runtime_attachments_limit_route_group": {
+    "message": "Este chat de grupo admite imágenes, no archivos.",
+    "description": "Runtime interface message attachments.limit.route_group"
+  },
+  "runtime_attachments_limit_route_note": {
+    "message": "Los chats de grupo solo admiten imágenes y archivos.",
+    "description": "Runtime interface message attachments.limit.route_note"
+  },
+  "runtime_attachments_limit_size_file": {
+    "message": "Este archivo pesa {size}. Hermes admite archivos de hasta {max}.",
+    "description": "Runtime interface message attachments.limit.size_file"
+  },
+  "runtime_attachments_limit_size_image": {
+    "message": "Esta imagen pesa {size}. Hermes admite imágenes de hasta {max}.",
+    "description": "Runtime interface message attachments.limit.size_image"
+  },
+  "runtime_attachments_limit_summary": {
+    "message": "Se envían {going} de {total}. Se quedan en el cuadro de chat: {held}.",
+    "description": "Runtime interface message attachments.limit.summary"
+  },
+  "runtime_attachments_limit_total": {
+    "message": "Demasiado grande en conjunto. Hermes admite hasta {max} por mensaje.",
+    "description": "Runtime interface message attachments.limit.total"
+  },
+  "runtime_attachments_limit_type": {
+    "message": "Hermes admite imágenes PNG, JPEG, GIF y WebP.",
+    "description": "Runtime interface message attachments.limit.type"
   },
   "runtime_attachments_more": {
     "message": "{count} más",
@@ -1355,21 +1875,21 @@
     "message": "Active now",
     "description": "Runtime interface message bot_mode.active_now"
   },
-  "runtime_bot_mode_animate_avatars": {
-    "message": "Animar avatares",
-    "description": "Runtime interface message bot_mode.animate_avatars"
-  },
   "runtime_bot_mode_avatar_preview": {
-    "message": "Avatar preview",
+    "message": "Vista previa del avatar",
     "description": "Runtime interface message bot_mode.avatar_preview"
   },
   "runtime_bot_mode_blobatar_title": {
-    "message": "Official blobatar face",
+    "message": "Cara oficial de blobatar",
     "description": "Runtime interface message bot_mode.blobatar_title"
   },
   "runtime_bot_mode_chat_empty": {
     "message": "Say something to get started.",
     "description": "Runtime interface message bot_mode.chat_empty"
+  },
+  "runtime_bot_mode_choose_image": {
+    "message": "Elegir una imagen…",
+    "description": "Runtime interface message bot_mode.choose_image"
   },
   "runtime_bot_mode_clear_avatar": {
     "message": "Clear avatar",
@@ -1607,20 +2127,16 @@
     "message": "Abrir modo bot",
     "description": "Runtime interface message bot_mode.open_title"
   },
-  "runtime_bot_mode_pet_apply": {
-    "message": "Aplicar al agente seleccionado",
-    "description": "Runtime interface message bot_mode.pet_apply"
-  },
-  "runtime_bot_mode_pet_clear": {
-    "message": "Borrar",
-    "description": "Runtime interface message bot_mode.pet_clear"
+  "runtime_bot_mode_pet_count": {
+    "message": "Mascotas: {count}",
+    "description": "Runtime interface message bot_mode.pet_count"
   },
   "runtime_bot_mode_pet_gallery_empty": {
     "message": "Aún no hay mascotas en la galería de petdex.",
     "description": "Runtime interface message bot_mode.pet_gallery_empty"
   },
   "runtime_bot_mode_pet_gallery_failed": {
-    "message": "Hermes no pudo cargar la galería de mascotas. Mantente conectado y vuelve a abrirla.",
+    "message": "No se puede acceder a Petdex ni a tu Hermes ahora. Comprueba la conexión e inténtalo de nuevo.",
     "description": "Runtime interface message bot_mode.pet_gallery_failed"
   },
   "runtime_bot_mode_pet_grid_label": {
@@ -1635,6 +2151,18 @@
     "message": "Cargando el resto de petdex…",
     "description": "Runtime interface message bot_mode.pet_loading_rest"
   },
+  "runtime_bot_mode_pet_motion": {
+    "message": "Avatares de mascotas",
+    "description": "Runtime interface message bot_mode.pet_motion"
+  },
+  "runtime_bot_mode_pet_motion_moving": {
+    "message": "En movimiento",
+    "description": "Runtime interface message bot_mode.pet_motion_moving"
+  },
+  "runtime_bot_mode_pet_motion_still": {
+    "message": "Quietos",
+    "description": "Runtime interface message bot_mode.pet_motion_still"
+  },
   "runtime_bot_mode_pet_no_match": {
     "message": "Ninguna mascota coincide con esta búsqueda.",
     "description": "Runtime interface message bot_mode.pet_no_match"
@@ -1643,9 +2171,29 @@
     "message": "Ninguno",
     "description": "Runtime interface message bot_mode.pet_none"
   },
+  "runtime_bot_mode_pet_normal_face": {
+    "message": "Cara normal",
+    "description": "Runtime interface message bot_mode.pet_normal_face"
+  },
+  "runtime_bot_mode_pet_offline_installed": {
+    "message": "No se puede acceder a Petdex ahora. Estas mascotas están instaladas en tu Hermes.",
+    "description": "Runtime interface message bot_mode.pet_offline_installed"
+  },
+  "runtime_bot_mode_pet_offline_saved": {
+    "message": "No se puede acceder a Petdex ahora. Estas son las mascotas de la última vez.",
+    "description": "Runtime interface message bot_mode.pet_offline_saved"
+  },
   "runtime_bot_mode_pet_picker_moved": {
-    "message": "Profile pictures (petdex pets, custom images) are edited per agent in Bot Mode via Edit Profile.",
+    "message": "Elige una mascota o una imagen para un agente con Editar perfil en el menú de agentes.",
     "description": "Runtime interface message bot_mode.pet_picker_moved"
+  },
+  "runtime_bot_mode_pet_saved_here": {
+    "message": "Este Hermes no se puede cambiar desde aquí, así que la mascota solo se ve en este navegador.",
+    "description": "Runtime interface message bot_mode.pet_saved_here"
+  },
+  "runtime_bot_mode_pet_saved_here_title": {
+    "message": "Mascota guardada en este navegador",
+    "description": "Runtime interface message bot_mode.pet_saved_here_title"
   },
   "runtime_bot_mode_pet_search": {
     "message": "Buscar mascotas",
@@ -1654,6 +2202,10 @@
   "runtime_bot_mode_pet_title": {
     "message": "Mascota como avatar",
     "description": "Runtime interface message bot_mode.pet_title"
+  },
+  "runtime_bot_mode_pet_unavailable": {
+    "message": "No se puede cargar {name} ahora. Elige otra mascota o inténtalo de nuevo.",
+    "description": "Runtime interface message bot_mode.pet_unavailable"
   },
   "runtime_bot_mode_picture_generate": {
     "message": "Generar imagen",
@@ -3251,6 +3803,18 @@
     "message": "Pestaña adjunta",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "Estimación",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "Es una estimación: Hermes no informa del número real con esta conexión. Unos {tokens} son para sus propias instrucciones y herramientas.",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "Es una estimación: Hermes no informa del número real con esta conexión. No incluye sus propias instrucciones y herramientas, así que el número real es mayor.",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "Esta conexión no tiene un socket de sesión de Hermes, así que no se puede leer el desglose por categorías.",
     "description": "Runtime interface message context.card.no_socket"
@@ -3767,17 +4331,65 @@
     "message": "Tabla",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_archive": {
+    "message": "Archivar",
+    "description": "Runtime interface message history.archive"
+  },
+  "runtime_history_archived": {
+    "message": "Archivadas",
+    "description": "Runtime interface message history.archived"
+  },
+  "runtime_history_archived_here": {
+    "message": "Hermes no puede mostrar las sesiones archivadas con esta conexión. Estas son las que se archivaron desde este navegador.",
+    "description": "Runtime interface message history.archived_here"
+  },
+  "runtime_history_back_to_sessions": {
+    "message": "Volver a las sesiones",
+    "description": "Runtime interface message history.back_to_sessions"
+  },
   "runtime_history_bot_chat_meta": {
     "message": "Chat directo con el agente",
     "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_cancel": {
+    "message": "Cancelar",
+    "description": "Runtime interface message history.cancel"
+  },
+  "runtime_history_change_failed": {
+    "message": "Hermes no guardó el cambio. Revisa la conexión e inténtalo de nuevo.",
+    "description": "Runtime interface message history.change_failed"
   },
   "runtime_history_close": {
     "message": "Cerrar chats y grupos",
     "description": "Runtime interface message history.close"
   },
+  "runtime_history_delete": {
+    "message": "Eliminar",
+    "description": "Runtime interface message history.delete"
+  },
+  "runtime_history_delete_body": {
+    "message": "«{title}» y todos sus mensajes se eliminarán de Hermes. Esta acción no se puede deshacer.",
+    "description": "Runtime interface message history.delete_body"
+  },
+  "runtime_history_delete_busy": {
+    "message": "Eliminando…",
+    "description": "Runtime interface message history.delete_busy"
+  },
+  "runtime_history_delete_title": {
+    "message": "¿Eliminar esta sesión?",
+    "description": "Runtime interface message history.delete_title"
+  },
   "runtime_history_earlier": {
     "message": "Anteriores",
     "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_export": {
+    "message": "Exportar",
+    "description": "Runtime interface message history.export"
+  },
+  "runtime_history_export_failed": {
+    "message": "No se pudo exportar la sesión. Revisa la conexión e inténtalo de nuevo.",
+    "description": "Runtime interface message history.export_failed"
   },
   "runtime_history_eyebrow_groups": {
     "message": "Chats grupales",
@@ -3787,6 +4399,14 @@
     "message": "Chats y grupos",
     "description": "Runtime interface message history.eyebrow_sessions"
   },
+  "runtime_history_mark_read": {
+    "message": "Marcar como leída",
+    "description": "Runtime interface message history.mark_read"
+  },
+  "runtime_history_mark_unread": {
+    "message": "Marcar como no leída",
+    "description": "Runtime interface message history.mark_unread"
+  },
   "runtime_history_message_count": {
     "message": "{count} mensajes",
     "description": "Runtime interface message history.message_count"
@@ -3794,6 +4414,10 @@
   "runtime_history_new_group": {
     "message": "Nuevo chat grupal",
     "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_archived": {
+    "message": "No hay sesiones archivadas.",
+    "description": "Runtime interface message history.no_archived"
   },
   "runtime_history_no_groups": {
     "message": "Aún no hay chats grupales.",
@@ -3815,6 +4439,26 @@
     "message": "Chats y grupos",
     "description": "Runtime interface message history.open"
   },
+  "runtime_history_open_failed": {
+    "message": "No se pudo abrir la sesión ahí.",
+    "description": "Runtime interface message history.open_failed"
+  },
+  "runtime_history_open_tab": {
+    "message": "Abrir en pestaña nueva",
+    "description": "Runtime interface message history.open_tab"
+  },
+  "runtime_history_open_window": {
+    "message": "Ventana nueva",
+    "description": "Runtime interface message history.open_window"
+  },
+  "runtime_history_pin": {
+    "message": "Fijar",
+    "description": "Runtime interface message history.pin"
+  },
+  "runtime_history_pinned": {
+    "message": "Fijadas",
+    "description": "Runtime interface message history.pinned"
+  },
   "runtime_history_room_members": {
     "message": "{count} agentes",
     "description": "Runtime interface message history.room_members"
@@ -3823,9 +4467,17 @@
     "message": "Opciones de {title}",
     "description": "Runtime interface message history.row_options"
   },
+  "runtime_history_running": {
+    "message": "Hermes sigue trabajando en esta sesión. Detenla e inténtalo de nuevo.",
+    "description": "Runtime interface message history.running"
+  },
   "runtime_history_search_groups": {
-    "message": "Buscar chats grupales y agentes",
+    "message": "Buscar grupos y agentes",
     "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_sign_in_tab": {
+    "message": "Abre tu panel de Hermes en una pestaña, inicia sesión e inténtalo de nuevo.",
+    "description": "Runtime interface message history.sign_in_tab"
   },
   "runtime_history_tab_bots": {
     "message": "Chats de bots",
@@ -3858,6 +4510,22 @@
   "runtime_history_today": {
     "message": "Hoy",
     "description": "Runtime interface message history.today"
+  },
+  "runtime_history_unarchive": {
+    "message": "Desarchivar",
+    "description": "Runtime interface message history.unarchive"
+  },
+  "runtime_history_unpin": {
+    "message": "Dejar de fijar",
+    "description": "Runtime interface message history.unpin"
+  },
+  "runtime_history_unread": {
+    "message": "No leída",
+    "description": "Runtime interface message history.unread"
+  },
+  "runtime_history_unsupported": {
+    "message": "Este Hermes no puede hacer eso con esta conexión.",
+    "description": "Runtime interface message history.unsupported"
   },
   "runtime_history_untitled": {
     "message": "Sesión sin título",
@@ -5238,6 +5906,30 @@
   "runtime_responses_layout_user_bubble_hint": {
     "message": "Tus mensajes en una burbuja; Hermes responde como texto corrido.",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
+  },
+  "runtime_responses_receipt_description": {
+    "message": "Una lista bajo cada mensaje que envías, con la página, las pestañas y el texto que Hermes leyó con él.",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Lo que vio Hermes",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "Desactivado",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "Tus mensajes muestran solo lo que escribiste.",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "Activado",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "Una lista desplegable bajo tu mensaje muestra lo que leyó Hermes.",
+    "description": "Runtime interface message responses.receipt.on_hint"
   },
   "runtime_responses_setup_again": {
     "message": "Volver a ejecutar la configuración inicial",
@@ -9548,7 +10240,7 @@
     "description": "Runtime interface message ui.search.chats"
   },
   "runtime_ui_search_sessions": {
-    "message": "Sesiones de búsqueda",
+    "message": "Buscar sesiones",
     "description": "Runtime interface message ui.search.sessions"
   },
   "runtime_ui_search_tabs": {

@@ -9,7 +9,8 @@
 //
 // Pure: the socket is injected. Never throws.
 
-import { WS_METHODS, isUnknownMethodError } from './gateway-ws.mjs';
+import { imageUploadName } from './attachment-limits.mjs';
+import { WS_METHODS, isUnknownMethodError, sendUpload, useExplicitAttachments } from './gateway-ws.mjs';
 
 function text(value) {
   return typeof value === 'string' ? value.trim() : '';
@@ -34,11 +35,12 @@ export async function stageImageViaSessionSocket({ client = null, sessionId = ''
     const snapshot = await client.request(WS_METHODS.sessionResume, { session_id: stored, omit_messages: true });
     live = text(snapshot?.session_id) || stored;
     subscriptionId = text(snapshot?.subscription_id);
-    const result = await client.request(WS_METHODS.imageAttachBytes, {
+    await useExplicitAttachments(client);
+    const result = await sendUpload(client, WS_METHODS.imageAttachBytes, {
       session_id: live,
       content_base64: dataUrl,
-      filename: text(filename).slice(0, 200) || 'image.png',
-    });
+      filename: imageUploadName(filename, dataUrl),
+    }, dataUrl.length);
     if (result?.attached !== true || !text(result.path)) return { ok: false, reason: 'refused', detail: text(result?.message) };
     return { ok: true, path: text(result.path), name: text(result.name), mime: text(result.mime), bytes: Number(result.bytes) || 0 };
   } catch (error) {

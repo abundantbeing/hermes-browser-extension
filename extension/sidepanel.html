@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="lib/group-dialog.css" />
     <link rel="stylesheet" href="lib/room-agents.css" />
     <link rel="stylesheet" href="lib/classic-history-sheet.css" />
+    <link rel="stylesheet" href="lib/session-options.css" />
     <link rel="stylesheet" href="lib/backdrop.css" />
     <link rel="stylesheet" href="lib/activity-icon.css" />
     <link rel="stylesheet" href="lib/reply-header.css" />
@@ -34,9 +35,11 @@
     <link rel="stylesheet" href="lib/new-look-onboarding.css" />
     <link rel="stylesheet" href="lib/new-look-topbar.css" />
     <link rel="stylesheet" href="lib/agent-profile-dialog.css" />
+    <link rel="stylesheet" href="lib/agent-profile-sections.css" />
     <link rel="stylesheet" href="lib/composer-drawer.css" />
     <link rel="stylesheet" href="lib/composer-float-row.css" />
     <link rel="stylesheet" href="lib/new-look-scrollbar.css" />
+    <link rel="stylesheet" href="lib/pets.css" />
   </head>
   <body>
     <span id="testConnectionAnnouncement" class="sr-only" role="status" aria-live="polite"></span>
@@ -113,6 +116,7 @@
             <button id="agentProfileTabSettings" class="agent-profile-tab" type="button" role="tab" aria-selected="false" aria-controls="agentProfilePaneSettings" data-sheet-tab="settings" data-i18n="ui.settings">Settings</button>
           </nav>
           <div class="agent-profile-body">
+            <p id="agentProfileSourceNote" class="agent-profile-source-note" role="status" data-i18n-runtime hidden></p>
             <div id="agentProfilePaneProfile" class="agent-profile-pane" role="tabpanel" aria-labelledby="agentProfileTabProfile" data-sheet-pane="avatar">
               <div class="agent-profile-avatar-stage">
                 <span id="botModeSheetAvatarPreview" class="bot-mode-avatar bot-mode-avatar-sheet"></span>
@@ -154,10 +158,11 @@
                 </summary>
                 <div class="bot-mode-pet-body">
                   <input id="botModePetSearch" type="search" placeholder="Search pets" autocomplete="off" data-i18n-placeholder="bot_mode.pet_search" data-i18n-aria-label="bot_mode.pet_search" aria-label="Search pets" />
-                  <p class="hint" id="botModePetHint" data-i18n-runtime></p>
-                  <div id="botModePetGrid" class="bot-mode-pet-grid" role="listbox" data-i18n-aria-label="bot_mode.pet_grid_label" aria-label="Petdex pets"></div>
-                  <button id="botModePetApply" class="secondary" type="button" data-i18n="ui.apply" hidden>Apply</button>
-                  <button id="botModePetClear" class="agent-profile-secondary" type="button" data-i18n="bot_mode.pet_clear" hidden>Clear pet</button>
+                  <div class="pet-status">
+                    <p class="hint" id="botModePetHint" role="status" data-i18n-runtime></p>
+                    <button id="botModePetRetry" class="agent-profile-secondary" type="button" data-i18n="addconn.try_again" hidden>Try again</button>
+                  </div>
+                  <div id="botModePetGrid" class="pet-grid" role="listbox" data-i18n-aria-label="bot_mode.pet_grid_label" aria-label="Petdex pets"></div>
                 </div>
               </details>
               <label class="agent-profile-field" id="botModeSheetNameField" hidden>
@@ -168,7 +173,7 @@
                 <span class="agent-profile-label" data-i18n="bot_mode.field_title">Display title</span>
                 <input id="botModeSheetTitleInput" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="bot_mode.field_title" data-i18n-aria-label="bot_mode.field_title" aria-label="Display title" />
               </label>
-              <label class="agent-profile-field">
+              <label class="agent-profile-field agent-profile-about">
                 <span class="agent-profile-label" data-i18n="bot_mode.field_description">Description</span>
                 <textarea id="botModeSheetDescriptionInput" rows="3" spellcheck="false" data-i18n-placeholder="bot_mode.field_description" data-i18n-aria-label="bot_mode.field_description" aria-label="Description"></textarea>
               </label>
@@ -242,34 +247,34 @@
               </div>
             </div>
             <div id="agentProfilePaneCapabilities" class="agent-profile-pane" role="tabpanel" aria-labelledby="agentProfileTabCapabilities" data-sheet-pane="skills" hidden>
-              <div class="agent-profile-field">
-                <span class="agent-profile-label" data-i18n="bot_mode.toolsets">Toolsets</span>
+              <details class="agent-profile-section" open>
+                <summary class="agent-profile-section-head"><span class="agent-profile-section-copy"><strong data-i18n="bot_mode.toolsets">Toolsets</strong></span><svg class="agent-profile-section-arrow" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-down"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></svg></summary>
                 <div class="bot-mode-check-tools">
                   <input id="botModeSheetToolsSearch" type="search" data-i18n-placeholder="bot_mode.search_tools" placeholder="Search tools" data-i18n-aria-label="bot_mode.search_tools" aria-label="Search tools" autocomplete="off" spellcheck="false">
                   <span id="botModeSheetToolsCount" class="bot-mode-check-count"></span>
                 </div>
                 <div id="botModeSheetToolsList" class="bot-mode-check-grid"></div>
-              </div>
-              <div class="agent-profile-field" id="botModeSheetSkillsField">
-                <span class="agent-profile-label" data-i18n="bot_mode.installed_skills">Installed skills</span>
+              </details>
+              <details class="agent-profile-section" id="botModeSheetSkillsField">
+                <summary class="agent-profile-section-head"><span class="agent-profile-section-copy"><strong data-i18n="bot_mode.installed_skills">Installed skills</strong></span><svg class="agent-profile-section-arrow" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-down"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></svg></summary>
                 <div class="bot-mode-check-tools">
                   <input id="botModeSheetSkillsSearch" type="search" placeholder="Search skills" autocomplete="off" data-i18n-placeholder="bot_mode.search_skills" data-i18n-aria-label="bot_mode.search_skills" aria-label="Search skills" />
                   <span id="botModeSheetSkillsCount" class="bot-mode-check-count" aria-live="polite"></span>
                 </div>
                 <div id="botModeSheetSkillsList" class="bot-mode-check-grid"></div>
-              </div>
-              <div class="agent-profile-field">
-                <span class="agent-profile-label" data-i18n="bot_mode.mcp_servers">MCP servers</span>
+              </details>
+              <details class="agent-profile-section">
+                <summary class="agent-profile-section-head"><span class="agent-profile-section-copy"><strong data-i18n="bot_mode.mcp_servers">MCP servers</strong></span><svg class="agent-profile-section-arrow" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-down"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></svg></summary>
                 <div class="bot-mode-check-tools">
                   <input id="botModeSheetMcpSearch" type="search" data-i18n-placeholder="bot_mode.search_mcp" placeholder="Search MCP servers" data-i18n-aria-label="bot_mode.search_mcp" aria-label="Search MCP servers" autocomplete="off" spellcheck="false">
                   <span id="botModeSheetMcpCount" class="bot-mode-check-count"></span>
                 </div>
                 <div id="botModeSheetMcpList" class="bot-mode-check-grid"></div>
-              </div>
+              </details>
+              <div id="agentProfileExtras" class="agent-profile-settings" data-i18n-runtime></div>
             </div>
             <div id="agentProfilePaneSettings" class="agent-profile-pane" role="tabpanel" aria-labelledby="agentProfileTabSettings" data-sheet-pane="settings" hidden>
-              <p id="agentProfileSettingsStatus" class="hint" role="status" aria-live="polite" data-i18n-runtime></p>
-              <div id="agentProfileSettings" class="agent-profile-settings"></div>
+              <div id="agentProfileSettings" class="agent-profile-settings" data-i18n-runtime></div>
             </div>
           </div>
           <footer class="agent-profile-foot">
@@ -866,11 +871,15 @@
           <div id="activityPackSetting" class="appearance-control-stack activity-pack-setting">
             <div>
               <strong data-i18n="activity.setting_title">Loading and activity</strong>
-              <span data-i18n="activity.setting_detail">What shows while Hermes loads a chat, thinks and runs each tool: pixel activity packs or kaomoji faces.</span>
+              <span data-i18n="activity.setting_detail">Loading screens always play your activity pack. Pick what the thinking bubble and tool rows show.</span>
             </div>
-            <div id="activityStyleGrid" class="activity-pack-grid activity-style-grid" role="radiogroup" aria-label="Loading and activity" data-i18n-aria-label="activity.setting_title"></div>
+            <div class="activity-pack-choices activity-style-choices">
+              <strong class="activity-pack-choices-title" data-i18n="activity.thinking_title">Thinking bubble</strong>
+              <div id="activityStyleGrid" class="activity-pack-grid activity-style-grid" role="radiogroup" aria-label="Thinking bubble" data-i18n-aria-label="activity.thinking_title"></div>
+            </div>
             <div id="activityPackChoices" class="activity-pack-choices">
               <strong class="activity-pack-choices-title" data-i18n="activity.pack_title">Activity pack</strong>
+              <span class="activity-pack-choices-detail" data-i18n="activity.pack_detail">Plays on every loading screen, and while Hermes thinks when Activity packs is picked.</span>
               <div id="activityPackGrid" class="activity-pack-grid" role="radiogroup" aria-label="Activity pack" data-i18n-aria-label="activity.pack_title"></div>
             </div>
           </div>
@@ -1064,6 +1073,12 @@
             <strong data-i18n="responses.layout.label">Chat layout</strong>
             <span data-i18n="responses.layout.description">Where messages sit in the chat.</span>
             <div id="messageLayoutChoices" class="presentation-choices" role="radiogroup" aria-label="Chat layout" data-i18n-aria-label="responses.layout.label"></div>
+          </div>
+
+          <div class="presentation-setting context-receipt-setting">
+            <strong data-i18n="responses.receipt.label">What Hermes saw</strong>
+            <span data-i18n="responses.receipt.description">A list under each message you send, naming the page, tabs and text Hermes read with it.</span>
+            <div id="contextReceiptChoices" class="presentation-choices" role="radiogroup" aria-label="What Hermes saw" data-i18n-aria-label="responses.receipt.label"></div>
           </div>
 
           <button id="rerunOnboardingButton" class="settings-setup-row" type="button">
@@ -1268,8 +1283,8 @@
         <section class="settings-section bot-mode-settings" aria-labelledby="botModeSettingsTitle">
           <div class="settings-section-head"><div><h3 id="botModeSettingsTitle" data-i18n="bot_mode.settings_title">Agents &amp; Bot Mode</h3><p data-i18n="bot_mode.settings_copy_sidepanel">Each agent on this Hermes has its own Bot Chat beside its regular sessions. Choose how the agent roster looks here.</p></div></div>
           <label class="bot-mode-density-row" for="botModeDisplayDensity"><span data-i18n="bot_mode.density">Roster density</span><select id="botModeDisplayDensity" aria-label="Roster density" data-i18n-aria-label="bot_mode.density"><option value="comfortable" data-i18n="bot_mode.density_comfortable">Comfortable</option><option value="compact" data-i18n="bot_mode.density_compact">Compact</option></select><span id="botModeDensityCards" class="density-cards"></span></label>
-          <label class="bot-mode-density-row" for="botModeAnimateAvatars"><span data-i18n="bot_mode.animate_avatars">Animate avatars</span><select id="botModeAnimateAvatars"><option value="off">Off</option><option value="on">On</option></select></label>
-          <p class="hint" data-i18n="bot_mode.pet_picker_moved">Profile pictures (petdex pets, custom images) are edited per agent in Bot Mode via Edit Profile.</p>
+          <label class="bot-mode-density-row" for="petMotion"><span data-i18n="bot_mode.pet_motion">Pet avatars</span><select id="petMotion" aria-label="Pet avatars" data-i18n-aria-label="bot_mode.pet_motion"><option value="moving" data-i18n="bot_mode.pet_motion_moving">Moving</option><option value="still" data-i18n="bot_mode.pet_motion_still">Still</option></select><span id="petMotionCards" class="density-cards"></span></label>
+          <p class="hint" data-i18n="bot_mode.pet_picker_moved">Pick a pet or a picture for an agent with Edit profile in the agent menu.</p>
           <details class="bot-mode-cron-card" id="botModeCronCard">
             <summary class="bot-mode-cron-head">
               <div class="bot-mode-cron-title">

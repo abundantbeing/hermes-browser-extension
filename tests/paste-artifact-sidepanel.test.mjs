@@ -16,10 +16,10 @@ test('composer paste listener routes non-image pastes through handlePasteText', 
   assert.match(listener, /handlePasteText\(event\)/);
 });
 
-test('handlePasteText guards group rooms, the attachment cap, and prevents the default paste', () => {
+test('handlePasteText guards group rooms and prevents the default paste', () => {
   const fn = sidepanel.match(/function handlePasteText\(event\)[\s\S]*?\n\}/)?.[0] || '';
   assert.match(fn, /activeGroupProjection/);
-  assert.match(fn, /PASTE_ARTIFACT_MAX_ATTACHMENTS/);
+  assert.doesNotMatch(fn, /attachments\.length/);
   assert.match(fn, /classifyPastedText\(text\)\.large/);
   assert.match(fn, /event\.preventDefault\(\)/);
   assert.match(fn, /addPasteArtifact\(text\)/);

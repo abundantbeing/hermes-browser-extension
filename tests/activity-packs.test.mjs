@@ -29,7 +29,6 @@ import {
   watchActivityVisibility,
 } from '../extension/lib/activity-icon.mjs';
 import { createActivityPackPicker } from '../extension/lib/activity-pack-settings.mjs';
-import { CLASSIC_THINKING_FACES } from '../extension/lib/thinking-faces.mjs';
 import { SUPPORTED_LOCALES, loadLocaleMessages } from '../extension/lib/i18n-registry.mjs';
 import english from '../extension/lib/locales/en.mjs';
 
@@ -169,17 +168,12 @@ test('the session loader steps through loading, thinking, searching, writing and
   assert.deepEqual(seen, [...SESSION_LOADER_CYCLE]);
   loader.stop();
   applyActivityDisplayToRoot(doc.documentElement, { style: 'kaomoji' });
-  const faceLoader = createSessionLoader(doc, { stepMs: 60_000, t: (key) => `#${key}` });
-  doc.body.append(faceLoader.node);
-  assert.equal(faceLoader.node.querySelector('.activity-icon'), null);
-  const faces = [];
-  for (let index = 0; index < SESSION_LOADER_CYCLE.length; index += 1) {
-    faces.push(faceLoader.node.querySelector('.session-loader-face').textContent);
-    faceLoader.advance();
-  }
-  assert.equal(new Set(faces).size, SESSION_LOADER_CYCLE.length);
-  for (const face of faces) assert.ok(CLASSIC_THINKING_FACES.includes(face));
-  faceLoader.stop();
+  const packLoader = createSessionLoader(doc, { stepMs: 60_000, t: (key) => `#${key}` });
+  doc.body.append(packLoader.node);
+  assert.ok(packLoader.node.querySelector('.activity-icon'), 'loaders keep the pack when the thinking bubble uses kaomoji');
+  assert.equal(packLoader.node.querySelector('.session-loader-face'), null);
+  packLoader.stop();
+  packLoader.node.remove();
 });
 
 test('the session loader stops its timer once it leaves the page, and never starts one for reduced motion', async () => {
@@ -200,10 +194,10 @@ test('the session loader stops its timer once it leaves the page, and never star
   await new Promise((resolve) => setTimeout(resolve, 50));
   assert.equal(quiet.step, 0);
   applyActivityDisplayToRoot(doc.documentElement, { style: 'kaomoji' });
-  const faces = createSessionLoader(doc, { stepMs: 60_000 });
-  assert.equal(faces.node.querySelector('.activity-icon'), null);
-  assert.equal(faces.node.querySelector('.session-loader-stage').dataset.faces, 'true');
-  faces.stop();
+  const packs = createSessionLoader(doc, { stepMs: 60_000 });
+  assert.ok(packs.node.querySelector('.activity-icon'));
+  assert.equal(packs.node.querySelector('.session-loader-stage').dataset.faces, undefined);
+  packs.stop();
 });
 
 test('Settings offers Activity packs or Kaomoji as cards, then a card for each pack, and saves the choice', async (t) => {
@@ -252,7 +246,7 @@ test('Settings offers Activity packs or Kaomoji as cards, then a card for each p
   assert.equal(storage.data[ACTIVITY_PACK_STORAGE_KEY], 'cobalt-matrix', 'the pack is kept for when packs come back');
   assert.equal(doc.documentElement.dataset.activityStyle, 'kaomoji');
   assert.equal(styles[1].getAttribute('aria-checked'), 'true');
-  assert.equal(section.hidden, true, 'the pack cards hide while kaomoji is on');
+  assert.equal(section.hidden, false, 'the pack cards stay, since loading screens still use the pack');
   assert.deepEqual(changes, [{ style: 'packs', pack: 'cobalt-matrix' }, { style: 'kaomoji', pack: 'cobalt-matrix' }]);
   assert.equal(picker.storageChanged({ [ACTIVITY_STYLE_STORAGE_KEY]: { newValue: 'packs' } }, 'local'), true);
   assert.equal(doc.documentElement.dataset.activityStyle, 'packs');

@@ -88,7 +88,8 @@
 .look-preview-new .look-preview-tool { border-radius: 4px; }
 .look-preview-new .look-preview-user { border-radius: 8px 8px 2px 8px; }
 .look-preview-new .look-preview-reply { padding-inline: 2px; }
-.look-preview-new .look-preview-reply .look-preview-name { width: 30%; border-radius: 999px; box-shadow: -7px 0 0 -1px var(--lp-accent); margin-inline-start: 7px; }
+.look-preview-new .look-preview-reply .look-preview-name { position: relative; width: 30%; border-radius: 999px; margin-inline-start: 7px; }
+.look-preview-new .look-preview-reply .look-preview-name::before { content: ""; position: absolute; inset-inline-start: -7px; inset-block: 0; width: 4px; border-radius: 999px; background: var(--lp-accent); }
 .look-preview-new .look-preview-composer {
   border-color: transparent;
   border-radius: 10px;

@@ -215,9 +215,17 @@
     "message": "प्रोफ़ाइल, मॉडल और बॉट चैट लोड हो रहे हैं…",
     "description": "Runtime interface message activity.opening_agent_detail"
   },
+  "runtime_activity_opening_group": {
+    "message": "ग्रुप चैट खुल रही है",
+    "description": "Runtime interface message activity.opening_group"
+  },
   "runtime_activity_opening_session": {
     "message": "सत्र खुल रहा है",
     "description": "Runtime interface message activity.opening_session"
+  },
+  "runtime_activity_pack_detail": {
+    "message": "हर लोडिंग स्क्रीन पर चलता है, और एक्टिविटी पैक चुनने पर Hermes के सोचते समय भी।",
+    "description": "Runtime interface message activity.pack_detail"
   },
   "runtime_activity_pack_title": {
     "message": "गतिविधि पैक",
@@ -272,7 +280,7 @@
     "description": "Runtime interface message activity.restoring_sessions_detail"
   },
   "runtime_activity_setting_detail": {
-    "message": "Hermes जब चैट लोड करता है, सोचता है और हर टूल चलाता है, तब क्या दिखे: पिक्सेल गतिविधि पैक या काओमोजी चेहरे।",
+    "message": "लोडिंग स्क्रीन पर हमेशा आपका एक्टिविटी पैक चलता है। चुनें कि थिंकिंग बबल और टूल पंक्तियाँ क्या दिखाएँ।",
     "description": "Runtime interface message activity.setting_detail"
   },
   "runtime_activity_setting_title": {
@@ -288,7 +296,7 @@
     "description": "Runtime interface message activity.style.kaomoji"
   },
   "runtime_activity_style_kaomoji_hint": {
-    "message": "एनिमेटेड काओमोजी चेहरे, बिना पिक्सेल एनिमेशन।",
+    "message": "Hermes के सोचते समय काओमोजी चेहरे। लोडिंग स्क्रीन पर पैक ही रहता है।",
     "description": "Runtime interface message activity.style.kaomoji_hint"
   },
   "runtime_activity_style_packs": {
@@ -296,8 +304,12 @@
     "description": "Runtime interface message activity.style.packs"
   },
   "runtime_activity_style_packs_hint": {
-    "message": "पिक्सेल एनिमेशन, हर तरह के काम के लिए एक।",
+    "message": "पैक का पिक्सेल एनिमेशन, हर तरह के काम के लिए एक।",
     "description": "Runtime interface message activity.style.packs_hint"
+  },
+  "runtime_activity_thinking_title": {
+    "message": "थिंकिंग बबल",
+    "description": "Runtime interface message activity.thinking_title"
   },
   "runtime_addconn_add": {
     "message": "कनेक्शन जोड़ें",
@@ -603,6 +615,34 @@
     "message": "यह Hermes उपलब्ध नहीं है।",
     "description": "Runtime interface message agent_menu.unreachable"
   },
+  "runtime_agent_profile_approvals_manual": {
+    "message": "मुझसे पूछें",
+    "description": "Runtime interface message agent_profile.approvals_manual"
+  },
+  "runtime_agent_profile_approvals_manual_hint": {
+    "message": "हर जोखिम भरी कमांड आप मंज़ूर करते हैं।",
+    "description": "Runtime interface message agent_profile.approvals_manual_hint"
+  },
+  "runtime_agent_profile_approvals_off": {
+    "message": "कभी न पूछें",
+    "description": "Runtime interface message agent_profile.approvals_off"
+  },
+  "runtime_agent_profile_approvals_off_hint": {
+    "message": "हर कमांड तुरंत चलती है।",
+    "description": "Runtime interface message agent_profile.approvals_off_hint"
+  },
+  "runtime_agent_profile_approvals_smart": {
+    "message": "स्मार्ट",
+    "description": "Runtime interface message agent_profile.approvals_smart"
+  },
+  "runtime_agent_profile_approvals_smart_hint": {
+    "message": "Hermes सुरक्षित कमांड चलने देता है और बाकी के लिए पूछता है।",
+    "description": "Runtime interface message agent_profile.approvals_smart_hint"
+  },
+  "runtime_agent_profile_apps_empty": {
+    "message": "कोई जुड़ा हुआ ऐप नहीं।",
+    "description": "Runtime interface message agent_profile.apps_empty"
+  },
   "runtime_agent_profile_delete": {
     "message": "एजेंट हटाएँ",
     "description": "Runtime interface message agent_profile.delete"
@@ -635,9 +675,65 @@
     "message": "नई प्रोफ़ाइल",
     "description": "Runtime interface message agent_profile.fresh_profile"
   },
+  "runtime_agent_profile_group_apps": {
+    "message": "जुड़े हुए ऐप",
+    "description": "Runtime interface message agent_profile.group_apps"
+  },
+  "runtime_agent_profile_group_browser": {
+    "message": "ब्राउज़र और लॉगिन",
+    "description": "Runtime interface message agent_profile.group_browser"
+  },
   "runtime_agent_profile_group_execution": {
     "message": "निष्पादन",
     "description": "Runtime interface message agent_profile.group_execution"
+  },
+  "runtime_agent_profile_group_hint_browser": {
+    "message": "यह एजेंट वेबसाइटें कैसे इस्तेमाल करता है",
+    "description": "Runtime interface message agent_profile.group_hint_browser"
+  },
+  "runtime_agent_profile_group_hint_execution": {
+    "message": "कमांड कहाँ चलती हैं और उनकी सीमाएँ",
+    "description": "Runtime interface message agent_profile.group_hint_execution"
+  },
+  "runtime_agent_profile_group_hint_long_chats": {
+    "message": "चैट लंबी होने पर क्या होता है",
+    "description": "Runtime interface message agent_profile.group_hint_long_chats"
+  },
+  "runtime_agent_profile_group_hint_memory": {
+    "message": "यह एजेंट क्या याद रखता है",
+    "description": "Runtime interface message agent_profile.group_hint_memory"
+  },
+  "runtime_agent_profile_group_hint_messaging": {
+    "message": "लोग इस एजेंट से कहाँ बात कर सकते हैं",
+    "description": "Runtime interface message agent_profile.group_hint_messaging"
+  },
+  "runtime_agent_profile_group_hint_providers": {
+    "message": "इस्तेमाल के लिए तैयार प्रदाता",
+    "description": "Runtime interface message agent_profile.group_hint_providers"
+  },
+  "runtime_agent_profile_group_hint_responses": {
+    "message": "व्यक्तित्व, तर्क और चित्र",
+    "description": "Runtime interface message agent_profile.group_hint_responses"
+  },
+  "runtime_agent_profile_group_hint_safety": {
+    "message": "किसके लिए पहले आपकी मंज़ूरी चाहिए",
+    "description": "Runtime interface message agent_profile.group_hint_safety"
+  },
+  "runtime_agent_profile_group_hint_schedules": {
+    "message": "अपने आप चलने वाले काम",
+    "description": "Runtime interface message agent_profile.group_hint_schedules"
+  },
+  "runtime_agent_profile_group_hint_subagents": {
+    "message": "सहायक जिन्हें यह एजेंट शुरू कर सकता है",
+    "description": "Runtime interface message agent_profile.group_hint_subagents"
+  },
+  "runtime_agent_profile_group_hint_voice": {
+    "message": "बोलना और सुनना",
+    "description": "Runtime interface message agent_profile.group_hint_voice"
+  },
+  "runtime_agent_profile_group_hint_workspace": {
+    "message": "फ़ोल्डर और फ़ाइलें",
+    "description": "Runtime interface message agent_profile.group_hint_workspace"
   },
   "runtime_agent_profile_group_long_chats": {
     "message": "लंबी चैट",
@@ -647,9 +743,33 @@
     "message": "मेमोरी",
     "description": "Runtime interface message agent_profile.group_memory"
   },
+  "runtime_agent_profile_group_messaging": {
+    "message": "चैट ऐप",
+    "description": "Runtime interface message agent_profile.group_messaging"
+  },
+  "runtime_agent_profile_group_plugins": {
+    "message": "प्लगइन",
+    "description": "Runtime interface message agent_profile.group_plugins"
+  },
+  "runtime_agent_profile_group_providers": {
+    "message": "मॉडल प्रदाता",
+    "description": "Runtime interface message agent_profile.group_providers"
+  },
   "runtime_agent_profile_group_responses": {
     "message": "जवाब",
     "description": "Runtime interface message agent_profile.group_responses"
+  },
+  "runtime_agent_profile_group_safety": {
+    "message": "सुरक्षा और मंज़ूरी",
+    "description": "Runtime interface message agent_profile.group_safety"
+  },
+  "runtime_agent_profile_group_schedules": {
+    "message": "शेड्यूल",
+    "description": "Runtime interface message agent_profile.group_schedules"
+  },
+  "runtime_agent_profile_group_subagents": {
+    "message": "उप-एजेंट",
+    "description": "Runtime interface message agent_profile.group_subagents"
   },
   "runtime_agent_profile_group_voice": {
     "message": "आवाज़",
@@ -659,9 +779,33 @@
     "message": "कार्यक्षेत्र",
     "description": "Runtime interface message agent_profile.group_workspace"
   },
+  "runtime_agent_profile_image_native": {
+    "message": "चित्र भेजें",
+    "description": "Runtime interface message agent_profile.image_native"
+  },
+  "runtime_agent_profile_image_text": {
+    "message": "शब्दों में बताएँ",
+    "description": "Runtime interface message agent_profile.image_text"
+  },
   "runtime_agent_profile_inherited": {
     "message": "इनहेरिटेड",
     "description": "Runtime interface message agent_profile.inherited"
+  },
+  "runtime_agent_profile_invalid_settings": {
+    "message": "पहले ये मान जाँचें: {items}।",
+    "description": "Runtime interface message agent_profile.invalid_settings"
+  },
+  "runtime_agent_profile_logins": {
+    "message": "सहेजे गए वेबसाइट लॉगिन",
+    "description": "Runtime interface message agent_profile.logins"
+  },
+  "runtime_agent_profile_logins_empty": {
+    "message": "कोई सहेजा गया लॉगिन नहीं।",
+    "description": "Runtime interface message agent_profile.logins_empty"
+  },
+  "runtime_agent_profile_logins_hint": {
+    "message": "सिर्फ़ नाम। लॉगिन Hermes में जोड़ें या हटाएँ।",
+    "description": "Runtime interface message agent_profile.logins_hint"
   },
   "runtime_agent_profile_manage": {
     "message": "प्रबंधित करें",
@@ -678,6 +822,14 @@
   "runtime_agent_profile_manage_failed": {
     "message": "Hermes ने वह बदलाव नहीं किया। कनेक्शन जाँचें और फिर से कोशिश करें।",
     "description": "Runtime interface message agent_profile.manage_failed"
+  },
+  "runtime_agent_profile_messaging_empty": {
+    "message": "कोई चैट ऐप जुड़ा नहीं है।",
+    "description": "Runtime interface message agent_profile.messaging_empty"
+  },
+  "runtime_agent_profile_messaging_hint": {
+    "message": "चैट ऐप Hermes में सेट होते हैं, क्योंकि उन्हें अपनी कुंजियाँ चाहिए।",
+    "description": "Runtime interface message agent_profile.messaging_hint"
   },
   "runtime_agent_profile_missing_profile": {
     "message": "यह एजेंट अब इस Hermes कनेक्शन पर नहीं है। एजेंट मेनू फिर खोलें और दोबारा कोशिश करें।",
@@ -707,6 +859,38 @@
     "message": "प्रदाता और मॉडल दोनों चुनें, या दोनों को इनहेरिटेड पर छोड़ें।",
     "description": "Runtime interface message agent_profile.model_incomplete"
   },
+  "runtime_agent_profile_more_settings": {
+    "message": "और सेटिंग",
+    "description": "Runtime interface message agent_profile.more_settings"
+  },
+  "runtime_agent_profile_new_chats_hint": {
+    "message": "बदलाव अगली नई चैट से लागू होते हैं।",
+    "description": "Runtime interface message agent_profile.new_chats_hint"
+  },
+  "runtime_agent_profile_not_in_this_hermes": {
+    "message": "Hermes के इस संस्करण में ये सेटिंग नहीं हैं। इन्हें पाने के लिए Hermes अपडेट करें।",
+    "description": "Runtime interface message agent_profile.not_in_this_hermes"
+  },
+  "runtime_agent_profile_note_api_key": {
+    "message": "इस कनेक्शन में सिर्फ़ API कुंजी है, इसलिए आप इस एजेंट को यहाँ देख सकते हैं पर बदल नहीं सकते। इसे संपादित करने के लिए सेटिंग > कनेक्शन में अपने Hermes खाते से साइन इन करें।",
+    "description": "Runtime interface message agent_profile.note_api_key"
+  },
+  "runtime_agent_profile_note_no_plugin": {
+    "message": "इस कनेक्शन में सिर्फ़ API कुंजी है, और एजेंट की सेटिंग साझा करने के लिए Hermes को Hermes Browser Extension प्लगइन चाहिए। Hermes चलाने वाले कंप्यूटर पर प्लगइन इंस्टॉल करें, या सेटिंग > कनेक्शन में अपने Hermes खाते से साइन इन करें।",
+    "description": "Runtime interface message agent_profile.note_no_plugin"
+  },
+  "runtime_agent_profile_note_not_served": {
+    "message": "यह कनेक्शन इस एजेंट को नहीं चलाता। इसकी प्रोफ़ाइल संपादित करने के लिए इसे चलाने वाले गेटवे से जुड़ें।",
+    "description": "Runtime interface message agent_profile.note_not_served"
+  },
+  "runtime_agent_profile_note_plugin_old": {
+    "message": "इस गेटवे पर Hermes Browser Extension प्लगइन एजेंट संपादित करने के लिए बहुत पुराना है। Hermes चलाने वाले कंप्यूटर पर प्लगइन अपडेट करें, फिर गेटवे रीस्टार्ट करें।",
+    "description": "Runtime interface message agent_profile.note_plugin_old"
+  },
+  "runtime_agent_profile_option_auto": {
+    "message": "अपने आप",
+    "description": "Runtime interface message agent_profile.option_auto"
+  },
   "runtime_agent_profile_option_default": {
     "message": "डिफ़ॉल्ट",
     "description": "Runtime interface message agent_profile.option_default"
@@ -723,6 +907,18 @@
     "message": "मॉडल चुनें",
     "description": "Runtime interface message agent_profile.pick_model"
   },
+  "runtime_agent_profile_plugins_empty": {
+    "message": "कोई जोड़ा गया प्लगइन नहीं।",
+    "description": "Runtime interface message agent_profile.plugins_empty"
+  },
+  "runtime_agent_profile_providers_empty": {
+    "message": "अभी कोई प्रदाता तैयार नहीं है।",
+    "description": "Runtime interface message agent_profile.providers_empty"
+  },
+  "runtime_agent_profile_providers_hint": {
+    "message": "कुंजियाँ Hermes में जोड़ी जाती हैं। Hermes Browser Extension इन्हें कभी नहीं देखता या रखता।",
+    "description": "Runtime interface message agent_profile.providers_hint"
+  },
   "runtime_agent_profile_rename": {
     "message": "प्रोफ़ाइल का नाम बदलें",
     "description": "Runtime interface message agent_profile.rename"
@@ -735,13 +931,109 @@
     "message": "प्रोफ़ाइल का नाम बदला गया",
     "description": "Runtime interface message agent_profile.renamed"
   },
+  "runtime_agent_profile_schedule_done": {
+    "message": "पूरा हुआ",
+    "description": "Runtime interface message agent_profile.schedule_done"
+  },
+  "runtime_agent_profile_schedule_incomplete": {
+    "message": "नाम, समय और काम भरें।",
+    "description": "Runtime interface message agent_profile.schedule_incomplete"
+  },
+  "runtime_agent_profile_schedule_new": {
+    "message": "नया शेड्यूल",
+    "description": "Runtime interface message agent_profile.schedule_new"
+  },
+  "runtime_agent_profile_schedule_next": {
+    "message": "अगला: {time}",
+    "description": "Runtime interface message agent_profile.schedule_next"
+  },
+  "runtime_agent_profile_schedule_pause": {
+    "message": "रोकें",
+    "description": "Runtime interface message agent_profile.schedule_pause"
+  },
+  "runtime_agent_profile_schedule_paused": {
+    "message": "रुका हुआ",
+    "description": "Runtime interface message agent_profile.schedule_paused"
+  },
+  "runtime_agent_profile_schedule_prompt": {
+    "message": "एजेंट को क्या करना है?",
+    "description": "Runtime interface message agent_profile.schedule_prompt"
+  },
+  "runtime_agent_profile_schedule_refused": {
+    "message": "Hermes ने यह शेड्यूल स्वीकार नहीं किया। समय जाँचें और फिर कोशिश करें।",
+    "description": "Runtime interface message agent_profile.schedule_refused"
+  },
+  "runtime_agent_profile_schedule_remove": {
+    "message": "{name} मिटाएँ",
+    "description": "Runtime interface message agent_profile.schedule_remove"
+  },
+  "runtime_agent_profile_schedule_remove_confirm": {
+    "message": "{name} हटाने के लिए मिटाएँ पर फिर क्लिक करें।",
+    "description": "Runtime interface message agent_profile.schedule_remove_confirm"
+  },
+  "runtime_agent_profile_schedule_resume": {
+    "message": "फिर शुरू करें",
+    "description": "Runtime interface message agent_profile.schedule_resume"
+  },
+  "runtime_agent_profile_schedule_run": {
+    "message": "अभी चलाएँ",
+    "description": "Runtime interface message agent_profile.schedule_run"
+  },
+  "runtime_agent_profile_schedule_started": {
+    "message": "{name} अभी चल रहा है।",
+    "description": "Runtime interface message agent_profile.schedule_started"
+  },
+  "runtime_agent_profile_schedule_when": {
+    "message": "कब",
+    "description": "Runtime interface message agent_profile.schedule_when"
+  },
+  "runtime_agent_profile_schedule_when_example": {
+    "message": "every 2h या 0 9 * * *",
+    "description": "Runtime interface message agent_profile.schedule_when_example"
+  },
+  "runtime_agent_profile_schedules_empty": {
+    "message": "अभी कोई शेड्यूल नहीं।",
+    "description": "Runtime interface message agent_profile.schedules_empty"
+  },
+  "runtime_agent_profile_setting_hint_agent_image_input_mode": {
+    "message": "चित्र मॉडल तक कैसे पहुँचते हैं।",
+    "description": "Runtime interface message agent_profile.setting_hint.agent.image_input_mode"
+  },
   "runtime_agent_profile_setting_hint_agent_max_turns": {
     "message": "रन रुकने से पहले टूल कॉल के अधिकतम दौर।",
     "description": "Runtime interface message agent_profile.setting_hint.agent.max_turns"
   },
+  "runtime_agent_profile_setting_hint_agent_reasoning_effort": {
+    "message": "जवाब देने से पहले मॉडल कितना सोचता है।",
+    "description": "Runtime interface message agent_profile.setting_hint.agent.reasoning_effort"
+  },
+  "runtime_agent_profile_setting_hint_approvals_mode": {
+    "message": "जब कमांड नुकसान कर सकती हो तो कौन तय करता है।",
+    "description": "Runtime interface message agent_profile.setting_hint.approvals.mode"
+  },
+  "runtime_agent_profile_setting_hint_browser_allow_private_urls": {
+    "message": "ब्राउज़र आपके अपने नेटवर्क के पेज खोल सकता है।",
+    "description": "Runtime interface message agent_profile.setting_hint.browser.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_hint_browser_auto_local_for_private_urls": {
+    "message": "निजी पेज क्लाउड ब्राउज़र में नहीं, Hermes चलाने वाले कंप्यूटर पर खुलते हैं।",
+    "description": "Runtime interface message agent_profile.setting_hint.browser.auto_local_for_private_urls"
+  },
+  "runtime_agent_profile_setting_hint_browser_use_real_profile": {
+    "message": "आपके अपने साइन-इन और कुकी के साथ ब्राउज़ करता है।",
+    "description": "Runtime interface message agent_profile.setting_hint.browser.use_real_profile"
+  },
+  "runtime_agent_profile_setting_hint_checkpoints_enabled": {
+    "message": "बदलाव से पहले फ़ाइलें सहेजता है, ताकि आप वापस जा सकें।",
+    "description": "Runtime interface message agent_profile.setting_hint.checkpoints.enabled"
+  },
   "runtime_agent_profile_setting_hint_code_execution_mode": {
     "message": "कोड मौजूदा प्रोजेक्ट के भीतर कितनी सख़्ती से रहे।",
     "description": "Runtime interface message agent_profile.setting_hint.code_execution.mode"
+  },
+  "runtime_agent_profile_setting_hint_command_allowlist": {
+    "message": "हर पंक्ति में एक। ये बिना पूछे चलती हैं।",
+    "description": "Runtime interface message agent_profile.setting_hint.command_allowlist"
   },
   "runtime_agent_profile_setting_hint_compression_enabled": {
     "message": "चैट लंबी होने पर पुराना कॉन्टेक्स्ट सारांशित करें।",
@@ -771,9 +1063,21 @@
     "message": "आपकी पसंद की एक छोटी प्रोफ़ाइल रखें।",
     "description": "Runtime interface message agent_profile.setting_hint.memory.user_profile_enabled"
   },
+  "runtime_agent_profile_setting_hint_security_allow_private_urls": {
+    "message": "टूल आपके अपने नेटवर्क के पते खोल सकते हैं।",
+    "description": "Runtime interface message agent_profile.setting_hint.security.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_hint_security_redact_secrets": {
+    "message": "टूल के आउटपुट में कुंजियाँ और पासवर्ड ढके जाते हैं।",
+    "description": "Runtime interface message agent_profile.setting_hint.security.redact_secrets"
+  },
   "runtime_agent_profile_setting_hint_stt_enabled": {
     "message": "आपके वॉइस संदेशों को टेक्स्ट में बदलें।",
     "description": "Runtime interface message agent_profile.setting_hint.stt.enabled"
+  },
+  "runtime_agent_profile_setting_hint_stt_language": {
+    "message": "भाषा कोड, जैसे hi। खाली छोड़ने पर अपने आप पहचानता है।",
+    "description": "Runtime interface message agent_profile.setting_hint.stt.language"
   },
   "runtime_agent_profile_setting_hint_stt_provider": {
     "message": "आप जो कहते हैं उसे लिखता है।",
@@ -787,6 +1091,14 @@
     "message": "इस एजेंट के टूल और टर्मिनल काम का डिफ़ॉल्ट फ़ोल्डर।",
     "description": "Runtime interface message agent_profile.setting_hint.terminal.cwd"
   },
+  "runtime_agent_profile_setting_hint_terminal_persistent_shell": {
+    "message": "कमांड के बीच फ़ोल्डर और वेरिएबल बने रहते हैं।",
+    "description": "Runtime interface message agent_profile.setting_hint.terminal.persistent_shell"
+  },
+  "runtime_agent_profile_setting_hint_timezone": {
+    "message": "जैसे Europe/Copenhagen। खाली छोड़ने पर सर्वर का समय इस्तेमाल होता है।",
+    "description": "Runtime interface message agent_profile.setting_hint.timezone"
+  },
   "runtime_agent_profile_setting_hint_tts_provider": {
     "message": "जवाबों को आवाज़ में बदलता है।",
     "description": "Runtime interface message agent_profile.setting_hint.tts.provider"
@@ -795,25 +1107,113 @@
     "message": "इस एजेंट के जवाब अपने-आप बोलें।",
     "description": "Runtime interface message agent_profile.setting_hint.voice.auto_tts"
   },
+  "runtime_agent_profile_setting_hint_voice_instructions": {
+    "message": "इस एजेंट की आवाज़ और बोलने का ढंग।",
+    "description": "Runtime interface message agent_profile.setting_hint.voice.instructions"
+  },
   "runtime_agent_profile_setting_hint_voice_voice_chat_mode": {
     "message": "इस एजेंट से बोलकर बातचीत कैसे जुड़ी है।",
     "description": "Runtime interface message agent_profile.setting_hint.voice.voice_chat_mode"
+  },
+  "runtime_agent_profile_setting_agent_api_max_retries": {
+    "message": "मॉडल विफल होने पर दोबारा कोशिशें",
+    "description": "Runtime interface message agent_profile.setting.agent.api_max_retries"
+  },
+  "runtime_agent_profile_setting_agent_image_input_mode": {
+    "message": "आपके भेजे चित्र",
+    "description": "Runtime interface message agent_profile.setting.agent.image_input_mode"
   },
   "runtime_agent_profile_setting_agent_max_turns": {
     "message": "अधिकतम एजेंट चरण",
     "description": "Runtime interface message agent_profile.setting.agent.max_turns"
   },
+  "runtime_agent_profile_setting_agent_reasoning_effort": {
+    "message": "तर्क का स्तर",
+    "description": "Runtime interface message agent_profile.setting.agent.reasoning_effort"
+  },
+  "runtime_agent_profile_setting_approvals_mcp_reload_confirm": {
+    "message": "MCP सर्वर फिर से लोड करने से पहले पूछें",
+    "description": "Runtime interface message agent_profile.setting.approvals.mcp_reload_confirm"
+  },
+  "runtime_agent_profile_setting_approvals_mode": {
+    "message": "कमांड की मंज़ूरी",
+    "description": "Runtime interface message agent_profile.setting.approvals.mode"
+  },
+  "runtime_agent_profile_setting_approvals_timeout": {
+    "message": "आपके जवाब का इंतज़ार (सेकंड)",
+    "description": "Runtime interface message agent_profile.setting.approvals.timeout"
+  },
+  "runtime_agent_profile_setting_browser_allow_private_urls": {
+    "message": "निजी नेटवर्क के पेज खोलें",
+    "description": "Runtime interface message agent_profile.setting.browser.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_browser_auto_local_for_private_urls": {
+    "message": "निजी पेजों के लिए स्थानीय ब्राउज़र",
+    "description": "Runtime interface message agent_profile.setting.browser.auto_local_for_private_urls"
+  },
+  "runtime_agent_profile_setting_browser_use_real_profile": {
+    "message": "मेरी असली ब्राउज़र प्रोफ़ाइल इस्तेमाल करें",
+    "description": "Runtime interface message agent_profile.setting.browser.use_real_profile"
+  },
+  "runtime_agent_profile_setting_checkpoints_enabled": {
+    "message": "फ़ाइल स्नैपशॉट",
+    "description": "Runtime interface message agent_profile.setting.checkpoints.enabled"
+  },
+  "runtime_agent_profile_setting_checkpoints_max_snapshots": {
+    "message": "रखे जाने वाले स्नैपशॉट",
+    "description": "Runtime interface message agent_profile.setting.checkpoints.max_snapshots"
+  },
   "runtime_agent_profile_setting_code_execution_mode": {
     "message": "कोड निष्पादन मोड",
     "description": "Runtime interface message agent_profile.setting.code_execution.mode"
+  },
+  "runtime_agent_profile_setting_command_allowlist": {
+    "message": "हमेशा अनुमत कमांड",
+    "description": "Runtime interface message agent_profile.setting.command_allowlist"
   },
   "runtime_agent_profile_setting_compression_enabled": {
     "message": "ऑटो-कंप्रेशन",
     "description": "Runtime interface message agent_profile.setting.compression.enabled"
   },
+  "runtime_agent_profile_setting_compression_protect_last_n": {
+    "message": "जैसे हैं वैसे रखे जाने वाले नए संदेश",
+    "description": "Runtime interface message agent_profile.setting.compression.protect_last_n"
+  },
+  "runtime_agent_profile_setting_compression_target_ratio": {
+    "message": "रखा जाने वाला हिस्सा (0 से 1)",
+    "description": "Runtime interface message agent_profile.setting.compression.target_ratio"
+  },
+  "runtime_agent_profile_setting_compression_threshold": {
+    "message": "इतना भरने पर छोटा करें (0 से 1)",
+    "description": "Runtime interface message agent_profile.setting.compression.threshold"
+  },
   "runtime_agent_profile_setting_context_engine": {
     "message": "कॉन्टेक्स्ट इंजन",
     "description": "Runtime interface message agent_profile.setting.context.engine"
+  },
+  "runtime_agent_profile_setting_delegation_child_timeout_seconds": {
+    "message": "उप-एजेंट की समय सीमा (सेकंड)",
+    "description": "Runtime interface message agent_profile.setting.delegation.child_timeout_seconds"
+  },
+  "runtime_agent_profile_setting_delegation_max_concurrent_children": {
+    "message": "एक साथ चलने वाले उप-एजेंट",
+    "description": "Runtime interface message agent_profile.setting.delegation.max_concurrent_children"
+  },
+  "runtime_agent_profile_setting_delegation_max_iterations": {
+    "message": "हर उप-एजेंट के ज़्यादा से ज़्यादा चरण",
+    "description": "Runtime interface message agent_profile.setting.delegation.max_iterations"
+  },
+  "runtime_agent_profile_setting_delegation_model": {
+    "message": "उप-एजेंट का मॉडल",
+    "description": "Runtime interface message agent_profile.setting.delegation.model"
+  },
+  "runtime_agent_profile_setting_delegation_provider": {
+    "message": "उप-एजेंट का प्रदाता",
+    "description": "Runtime interface message agent_profile.setting.delegation.provider"
+  },
+  "runtime_agent_profile_setting_delegation_reasoning_effort": {
+    "message": "उप-एजेंट के तर्क का स्तर",
+    "description": "Runtime interface message agent_profile.setting.delegation.reasoning_effort"
   },
   "runtime_agent_profile_setting_display_personality": {
     "message": "व्यक्तित्व",
@@ -823,6 +1223,14 @@
     "message": "तर्क दिखाएँ",
     "description": "Runtime interface message agent_profile.setting.display.show_reasoning"
   },
+  "runtime_agent_profile_setting_file_read_max_chars": {
+    "message": "सबसे बड़ी फ़ाइल रीड (अक्षर)",
+    "description": "Runtime interface message agent_profile.setting.file_read_max_chars"
+  },
+  "runtime_agent_profile_setting_memory_memory_char_limit": {
+    "message": "मेमोरी का आकार (अक्षर)",
+    "description": "Runtime interface message agent_profile.setting.memory.memory_char_limit"
+  },
   "runtime_agent_profile_setting_memory_memory_enabled": {
     "message": "स्थायी मेमोरी",
     "description": "Runtime interface message agent_profile.setting.memory.memory_enabled"
@@ -831,13 +1239,33 @@
     "message": "मेमोरी प्रदाता",
     "description": "Runtime interface message agent_profile.setting.memory.provider"
   },
+  "runtime_agent_profile_setting_memory_user_char_limit": {
+    "message": "उपयोगकर्ता प्रोफ़ाइल का आकार (अक्षर)",
+    "description": "Runtime interface message agent_profile.setting.memory.user_char_limit"
+  },
   "runtime_agent_profile_setting_memory_user_profile_enabled": {
     "message": "उपयोगकर्ता प्रोफ़ाइल",
     "description": "Runtime interface message agent_profile.setting.memory.user_profile_enabled"
   },
+  "runtime_agent_profile_setting_security_allow_private_urls": {
+    "message": "निजी नेटवर्क पते की अनुमति दें",
+    "description": "Runtime interface message agent_profile.setting.security.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_security_redact_secrets": {
+    "message": "गोपनीय जानकारी छिपाएँ",
+    "description": "Runtime interface message agent_profile.setting.security.redact_secrets"
+  },
+  "runtime_agent_profile_setting_stt_model": {
+    "message": "बोली से टेक्स्ट मॉडल",
+    "description": "Runtime interface message agent_profile.setting.stt_model"
+  },
   "runtime_agent_profile_setting_stt_enabled": {
     "message": "बोली से टेक्स्ट",
     "description": "Runtime interface message agent_profile.setting.stt.enabled"
+  },
+  "runtime_agent_profile_setting_stt_language": {
+    "message": "बोली जाने वाली भाषा",
+    "description": "Runtime interface message agent_profile.setting.stt.language"
   },
   "runtime_agent_profile_setting_stt_provider": {
     "message": "बोली से टेक्स्ट प्रदाता",
@@ -851,6 +1279,34 @@
     "message": "कार्य फ़ोल्डर",
     "description": "Runtime interface message agent_profile.setting.terminal.cwd"
   },
+  "runtime_agent_profile_setting_terminal_persistent_shell": {
+    "message": "शेल खुला रखें",
+    "description": "Runtime interface message agent_profile.setting.terminal.persistent_shell"
+  },
+  "runtime_agent_profile_setting_terminal_timeout": {
+    "message": "कमांड की समय सीमा (सेकंड)",
+    "description": "Runtime interface message agent_profile.setting.terminal.timeout"
+  },
+  "runtime_agent_profile_setting_timezone": {
+    "message": "समय क्षेत्र",
+    "description": "Runtime interface message agent_profile.setting.timezone"
+  },
+  "runtime_agent_profile_setting_tool_output_max_bytes": {
+    "message": "टूल आउटपुट की सीमा (बाइट)",
+    "description": "Runtime interface message agent_profile.setting.tool_output.max_bytes"
+  },
+  "runtime_agent_profile_setting_tool_output_max_lines": {
+    "message": "टूल आउटपुट की सीमा (पंक्तियाँ)",
+    "description": "Runtime interface message agent_profile.setting.tool_output.max_lines"
+  },
+  "runtime_agent_profile_setting_tts_model": {
+    "message": "टेक्स्ट से बोली मॉडल",
+    "description": "Runtime interface message agent_profile.setting.tts_model"
+  },
+  "runtime_agent_profile_setting_tts_voice": {
+    "message": "आवाज़",
+    "description": "Runtime interface message agent_profile.setting.tts_voice"
+  },
   "runtime_agent_profile_setting_tts_provider": {
     "message": "टेक्स्ट से बोली प्रदाता",
     "description": "Runtime interface message agent_profile.setting.tts.provider"
@@ -858,6 +1314,22 @@
   "runtime_agent_profile_setting_voice_auto_tts": {
     "message": "जवाब ज़ोर से पढ़ें",
     "description": "Runtime interface message agent_profile.setting.voice.auto_tts"
+  },
+  "runtime_agent_profile_setting_voice_concise_responses": {
+    "message": "बोलकर छोटे जवाब",
+    "description": "Runtime interface message agent_profile.setting.voice.concise_responses"
+  },
+  "runtime_agent_profile_setting_voice_greeting": {
+    "message": "कॉल शुरू होने पर नमस्ते कहें",
+    "description": "Runtime interface message agent_profile.setting.voice.greeting"
+  },
+  "runtime_agent_profile_setting_voice_instructions": {
+    "message": "आवाज़ के निर्देश",
+    "description": "Runtime interface message agent_profile.setting.voice.instructions"
+  },
+  "runtime_agent_profile_setting_voice_max_recording_seconds": {
+    "message": "सबसे लंबी रिकॉर्डिंग (सेकंड)",
+    "description": "Runtime interface message agent_profile.setting.voice.max_recording_seconds"
   },
   "runtime_agent_profile_setting_voice_voice_chat_mode": {
     "message": "आवाज़ बातचीत",
@@ -1156,12 +1628,60 @@
     "description": "Runtime interface message attach_tools.threads"
   },
   "runtime_attachments_attachment_too_large": {
-    "message": "25 MiB तक की फ़ाइलें संलग्न की जा सकती हैं।",
+    "message": "{max} तक की फ़ाइलें संलग्न की जा सकती हैं।",
     "description": "Runtime interface message attachments.attachment_too_large"
   },
   "runtime_attachments_file_unavailable": {
     "message": "मूल फ़ाइल उपलब्ध नहीं है। पहुँच वापस पाने के लिए इसे फिर संलग्न करें।",
     "description": "Runtime interface message attachments.file_unavailable"
+  },
+  "runtime_attachments_limit_count_images": {
+    "message": "Hermes एक संदेश में {max} तक इमेज लेता है।",
+    "description": "Runtime interface message attachments.limit.count_images"
+  },
+  "runtime_attachments_limit_count_items": {
+    "message": "ग्रुप चैट एक संदेश में {max} तक इमेज और फ़ाइलें लेते हैं।",
+    "description": "Runtime interface message attachments.limit.count_items"
+  },
+  "runtime_attachments_limit_list": {
+    "message": "अटैचमेंट की सूची एक संदेश के लिए बहुत लंबी है।",
+    "description": "Runtime interface message attachments.limit.list"
+  },
+  "runtime_attachments_limit_refused": {
+    "message": "Hermes ने इसे अस्वीकार किया: {reason}",
+    "description": "Runtime interface message attachments.limit.refused"
+  },
+  "runtime_attachments_limit_route_file": {
+    "message": "यह कनेक्शन इमेज लेता है, फ़ाइलें नहीं। फ़ाइलें भेजने के लिए डैशबोर्ड कनेक्शन का उपयोग करें।",
+    "description": "Runtime interface message attachments.limit.route_file"
+  },
+  "runtime_attachments_limit_route_group": {
+    "message": "यह ग्रुप चैट इमेज लेता है, फ़ाइलें नहीं।",
+    "description": "Runtime interface message attachments.limit.route_group"
+  },
+  "runtime_attachments_limit_route_note": {
+    "message": "ग्रुप चैट केवल इमेज और फ़ाइलें लेते हैं।",
+    "description": "Runtime interface message attachments.limit.route_note"
+  },
+  "runtime_attachments_limit_size_file": {
+    "message": "यह फ़ाइल {size} की है। Hermes {max} तक की फ़ाइलें लेता है।",
+    "description": "Runtime interface message attachments.limit.size_file"
+  },
+  "runtime_attachments_limit_size_image": {
+    "message": "यह इमेज {size} की है। Hermes {max} तक की इमेज लेता है।",
+    "description": "Runtime interface message attachments.limit.size_image"
+  },
+  "runtime_attachments_limit_summary": {
+    "message": "{total} में से {going} भेजे जा रहे हैं। चैट बॉक्स में रहेंगे: {held}।",
+    "description": "Runtime interface message attachments.limit.summary"
+  },
+  "runtime_attachments_limit_total": {
+    "message": "कुल मिलाकर बहुत बड़ा है। Hermes एक संदेश में {max} तक लेता है।",
+    "description": "Runtime interface message attachments.limit.total"
+  },
+  "runtime_attachments_limit_type": {
+    "message": "Hermes PNG, JPEG, GIF और WebP इमेज लेता है।",
+    "description": "Runtime interface message attachments.limit.type"
   },
   "runtime_attachments_more": {
     "message": "{count} और",
@@ -1355,21 +1875,21 @@
     "message": "Active now",
     "description": "Runtime interface message bot_mode.active_now"
   },
-  "runtime_bot_mode_animate_avatars": {
-    "message": "अवतार एनिमेट करें",
-    "description": "Runtime interface message bot_mode.animate_avatars"
-  },
   "runtime_bot_mode_avatar_preview": {
-    "message": "Avatar preview",
+    "message": "अवतार पूर्वावलोकन",
     "description": "Runtime interface message bot_mode.avatar_preview"
   },
   "runtime_bot_mode_blobatar_title": {
-    "message": "Official blobatar face",
+    "message": "आधिकारिक blobatar चेहरा",
     "description": "Runtime interface message bot_mode.blobatar_title"
   },
   "runtime_bot_mode_chat_empty": {
     "message": "Say something to get started.",
     "description": "Runtime interface message bot_mode.chat_empty"
+  },
+  "runtime_bot_mode_choose_image": {
+    "message": "एक छवि चुनें…",
+    "description": "Runtime interface message bot_mode.choose_image"
   },
   "runtime_bot_mode_clear_avatar": {
     "message": "Clear avatar",
@@ -1607,20 +2127,16 @@
     "message": "बॉट मोड खोलें",
     "description": "Runtime interface message bot_mode.open_title"
   },
-  "runtime_bot_mode_pet_apply": {
-    "message": "चयनित एजेंट पर लागू करें",
-    "description": "Runtime interface message bot_mode.pet_apply"
-  },
-  "runtime_bot_mode_pet_clear": {
-    "message": "साफ़ करें",
-    "description": "Runtime interface message bot_mode.pet_clear"
+  "runtime_bot_mode_pet_count": {
+    "message": "पालतू: {count}",
+    "description": "Runtime interface message bot_mode.pet_count"
   },
   "runtime_bot_mode_pet_gallery_empty": {
     "message": "पेटडेक्स गैलरी में अभी कोई पालतू नहीं है।",
     "description": "Runtime interface message bot_mode.pet_gallery_empty"
   },
   "runtime_bot_mode_pet_gallery_failed": {
-    "message": "Hermes पालतू गैलरी लोड नहीं कर सका। कनेक्टेड रहें और इसे दोबारा खोलें।",
+    "message": "अभी Petdex या आपके Hermes तक पहुँच नहीं है। कनेक्शन जाँचें और फिर कोशिश करें।",
     "description": "Runtime interface message bot_mode.pet_gallery_failed"
   },
   "runtime_bot_mode_pet_grid_label": {
@@ -1635,6 +2151,18 @@
     "message": "शेष पेटडेक्स लोड हो रहा है…",
     "description": "Runtime interface message bot_mode.pet_loading_rest"
   },
+  "runtime_bot_mode_pet_motion": {
+    "message": "पालतू अवतार",
+    "description": "Runtime interface message bot_mode.pet_motion"
+  },
+  "runtime_bot_mode_pet_motion_moving": {
+    "message": "चलते हुए",
+    "description": "Runtime interface message bot_mode.pet_motion_moving"
+  },
+  "runtime_bot_mode_pet_motion_still": {
+    "message": "स्थिर",
+    "description": "Runtime interface message bot_mode.pet_motion_still"
+  },
   "runtime_bot_mode_pet_no_match": {
     "message": "इस खोज से कोई पालतू मेल नहीं खाता।",
     "description": "Runtime interface message bot_mode.pet_no_match"
@@ -1643,9 +2171,29 @@
     "message": "कोई नहीं",
     "description": "Runtime interface message bot_mode.pet_none"
   },
+  "runtime_bot_mode_pet_normal_face": {
+    "message": "सामान्य चेहरा",
+    "description": "Runtime interface message bot_mode.pet_normal_face"
+  },
+  "runtime_bot_mode_pet_offline_installed": {
+    "message": "अभी Petdex तक पहुँच नहीं है। ये पालतू आपके Hermes में इंस्टॉल हैं।",
+    "description": "Runtime interface message bot_mode.pet_offline_installed"
+  },
+  "runtime_bot_mode_pet_offline_saved": {
+    "message": "अभी Petdex तक पहुँच नहीं है। ये पिछली बार के पालतू हैं।",
+    "description": "Runtime interface message bot_mode.pet_offline_saved"
+  },
   "runtime_bot_mode_pet_picker_moved": {
-    "message": "Profile pictures (petdex pets, custom images) are edited per agent in Bot Mode via Edit Profile.",
+    "message": "एजेंट मेनू में प्रोफ़ाइल संपादित करें से किसी एजेंट के लिए पालतू या तस्वीर चुनें।",
     "description": "Runtime interface message bot_mode.pet_picker_moved"
+  },
+  "runtime_bot_mode_pet_saved_here": {
+    "message": "इस Hermes को यहाँ से बदला नहीं जा सकता, इसलिए पालतू केवल इसी ब्राउज़र में दिखता है।",
+    "description": "Runtime interface message bot_mode.pet_saved_here"
+  },
+  "runtime_bot_mode_pet_saved_here_title": {
+    "message": "पालतू इस ब्राउज़र में रखा गया",
+    "description": "Runtime interface message bot_mode.pet_saved_here_title"
   },
   "runtime_bot_mode_pet_search": {
     "message": "पालतू खोजें",
@@ -1654,6 +2202,10 @@
   "runtime_bot_mode_pet_title": {
     "message": "पालतू अवतार",
     "description": "Runtime interface message bot_mode.pet_title"
+  },
+  "runtime_bot_mode_pet_unavailable": {
+    "message": "{name} अभी लोड नहीं हो सकता। कोई दूसरा पालतू चुनें या फिर कोशिश करें।",
+    "description": "Runtime interface message bot_mode.pet_unavailable"
   },
   "runtime_bot_mode_picture_generate": {
     "message": "चित्र बनाएँ",
@@ -3251,6 +3803,18 @@
     "message": "संलग्न टैब",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "अनुमान",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "यह अनुमान है: Hermes इस कनेक्शन पर असली संख्या नहीं बताता। इसमें लगभग {tokens} उसके अपने निर्देशों और टूल के लिए है।",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "यह अनुमान है: Hermes इस कनेक्शन पर असली संख्या नहीं बताता। उसके अपने निर्देश और टूल इसमें नहीं गिने गए, इसलिए असली संख्या ज़्यादा है।",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "इस कनेक्शन में कोई Hermes सेशन सॉकेट नहीं है, इसलिए श्रेणी-वार विवरण नहीं पढ़ा जा सकता।",
     "description": "Runtime interface message context.card.no_socket"
@@ -3767,17 +4331,65 @@
     "message": "टेबल",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_archive": {
+    "message": "संग्रहित करें",
+    "description": "Runtime interface message history.archive"
+  },
+  "runtime_history_archived": {
+    "message": "संग्रहित",
+    "description": "Runtime interface message history.archived"
+  },
+  "runtime_history_archived_here": {
+    "message": "Hermes इस कनेक्शन पर संग्रहित सत्र नहीं दिखा सकता। ये इस ब्राउज़र से संग्रहित किए गए सत्र हैं।",
+    "description": "Runtime interface message history.archived_here"
+  },
+  "runtime_history_back_to_sessions": {
+    "message": "सत्रों पर वापस जाएँ",
+    "description": "Runtime interface message history.back_to_sessions"
+  },
   "runtime_history_bot_chat_meta": {
     "message": "एजेंट से सीधी चैट",
     "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_cancel": {
+    "message": "रद्द करें",
+    "description": "Runtime interface message history.cancel"
+  },
+  "runtime_history_change_failed": {
+    "message": "Hermes ने यह बदलाव सहेजा नहीं। कनेक्शन जाँचें और फिर कोशिश करें।",
+    "description": "Runtime interface message history.change_failed"
   },
   "runtime_history_close": {
     "message": "चैट और समूह बंद करें",
     "description": "Runtime interface message history.close"
   },
+  "runtime_history_delete": {
+    "message": "हटाएँ",
+    "description": "Runtime interface message history.delete"
+  },
+  "runtime_history_delete_body": {
+    "message": "“{title}” और इसके सभी संदेश Hermes से हटा दिए जाएँगे। इसे वापस नहीं लाया जा सकता।",
+    "description": "Runtime interface message history.delete_body"
+  },
+  "runtime_history_delete_busy": {
+    "message": "हटाया जा रहा है…",
+    "description": "Runtime interface message history.delete_busy"
+  },
+  "runtime_history_delete_title": {
+    "message": "यह सत्र हटाएँ?",
+    "description": "Runtime interface message history.delete_title"
+  },
   "runtime_history_earlier": {
     "message": "पहले",
     "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_export": {
+    "message": "एक्सपोर्ट करें",
+    "description": "Runtime interface message history.export"
+  },
+  "runtime_history_export_failed": {
+    "message": "सत्र एक्सपोर्ट नहीं हो सका। कनेक्शन जाँचें और फिर कोशिश करें।",
+    "description": "Runtime interface message history.export_failed"
   },
   "runtime_history_eyebrow_groups": {
     "message": "समूह चैट",
@@ -3787,6 +4399,14 @@
     "message": "चैट और समूह",
     "description": "Runtime interface message history.eyebrow_sessions"
   },
+  "runtime_history_mark_read": {
+    "message": "पढ़ा हुआ चिह्नित करें",
+    "description": "Runtime interface message history.mark_read"
+  },
+  "runtime_history_mark_unread": {
+    "message": "अपठित चिह्नित करें",
+    "description": "Runtime interface message history.mark_unread"
+  },
   "runtime_history_message_count": {
     "message": "{count} संदेश",
     "description": "Runtime interface message history.message_count"
@@ -3794,6 +4414,10 @@
   "runtime_history_new_group": {
     "message": "नया समूह चैट",
     "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_archived": {
+    "message": "कोई संग्रहित सत्र नहीं।",
+    "description": "Runtime interface message history.no_archived"
   },
   "runtime_history_no_groups": {
     "message": "अभी कोई समूह चैट नहीं।",
@@ -3815,6 +4439,26 @@
     "message": "चैट और समूह",
     "description": "Runtime interface message history.open"
   },
+  "runtime_history_open_failed": {
+    "message": "सत्र वहाँ नहीं खोला जा सका।",
+    "description": "Runtime interface message history.open_failed"
+  },
+  "runtime_history_open_tab": {
+    "message": "नए टैब में खोलें",
+    "description": "Runtime interface message history.open_tab"
+  },
+  "runtime_history_open_window": {
+    "message": "नई विंडो",
+    "description": "Runtime interface message history.open_window"
+  },
+  "runtime_history_pin": {
+    "message": "पिन करें",
+    "description": "Runtime interface message history.pin"
+  },
+  "runtime_history_pinned": {
+    "message": "पिन किए गए",
+    "description": "Runtime interface message history.pinned"
+  },
   "runtime_history_room_members": {
     "message": "{count} एजेंट",
     "description": "Runtime interface message history.room_members"
@@ -3823,9 +4467,17 @@
     "message": "{title} के विकल्प",
     "description": "Runtime interface message history.row_options"
   },
+  "runtime_history_running": {
+    "message": "Hermes अभी भी इस सत्र में काम कर रहा है। इसे रोकें, फिर कोशिश करें।",
+    "description": "Runtime interface message history.running"
+  },
   "runtime_history_search_groups": {
-    "message": "समूह चैट और एजेंट खोजें",
+    "message": "समूह और एजेंट खोजें",
     "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_sign_in_tab": {
+    "message": "अपना Hermes डैशबोर्ड किसी टैब में खोलें, साइन इन करें और फिर कोशिश करें।",
+    "description": "Runtime interface message history.sign_in_tab"
   },
   "runtime_history_tab_bots": {
     "message": "बॉट चैट",
@@ -3858,6 +4510,22 @@
   "runtime_history_today": {
     "message": "आज",
     "description": "Runtime interface message history.today"
+  },
+  "runtime_history_unarchive": {
+    "message": "संग्रह से निकालें",
+    "description": "Runtime interface message history.unarchive"
+  },
+  "runtime_history_unpin": {
+    "message": "अनपिन करें",
+    "description": "Runtime interface message history.unpin"
+  },
+  "runtime_history_unread": {
+    "message": "अपठित",
+    "description": "Runtime interface message history.unread"
+  },
+  "runtime_history_unsupported": {
+    "message": "यह Hermes इस कनेक्शन पर ऐसा नहीं कर सकता।",
+    "description": "Runtime interface message history.unsupported"
   },
   "runtime_history_untitled": {
     "message": "बिना शीर्षक का सत्र",
@@ -5238,6 +5906,30 @@
   "runtime_responses_layout_user_bubble_hint": {
     "message": "आपके संदेश बबल में, Hermes के जवाब सामान्य टेक्स्ट में।",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
+  },
+  "runtime_responses_receipt_description": {
+    "message": "आपके हर भेजे गए संदेश के नीचे एक सूची, जिसमें वह पेज, टैब और टेक्स्ट है जो Hermes ने साथ में पढ़ा।",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Hermes ने क्या देखा",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "बंद",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "आपके संदेशों में सिर्फ़ वही दिखता है जो आपने लिखा।",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "चालू",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "आपके संदेश के नीचे खुलने वाली सूची दिखाती है कि Hermes ने क्या पढ़ा।",
+    "description": "Runtime interface message responses.receipt.on_hint"
   },
   "runtime_responses_setup_again": {
     "message": "पहली बार वाला सेटअप फिर से चलाएँ",

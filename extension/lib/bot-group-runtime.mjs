@@ -1,4 +1,4 @@
-import { remoteSessionIdentity, runtimeModelFromSessionStatus, buildSessionModelSwitchRequest, promptSubmitParamsFor, sessionCreateParamsFor } from './gateway-ws.mjs';
+import { remoteSessionIdentity, runtimeModelFromSessionStatus, buildSessionModelSwitchRequest, promptSubmitParamsFor, sendUpload, sessionCreateParamsFor } from './gateway-ws.mjs';
 import { profileDefaultModelFromOptions } from './model-discovery.mjs';
 import { screenshotAttachParams } from './bot-browser-bridge.mjs';
 import { formatGroupTurnWithBrowserContext } from './group-turn-context.mjs';
@@ -636,9 +636,9 @@ async function stageMemberScreenshots(client, sessionId, attachments = []) {
   try {
     for (const attachment of attachments) {
       const params = screenshotAttachParams(attachment, sessionId);
-      if (!params) throw new Error('A browser tab screenshot attachment was invalid.');
-      const result = await client.request('image.attach_bytes', params);
-      if (result?.attached !== true) throw new Error('Hermes did not attach the browser tab screenshot.');
+      if (!params) throw new Error('An image attachment was invalid.');
+      const result = await sendUpload(client, 'image.attach_bytes', params, params.content_base64.length);
+      if (result?.attached !== true) throw new Error('Hermes did not attach the image.');
       if (result?.path) staged.push(String(result.path));
     }
     return staged;

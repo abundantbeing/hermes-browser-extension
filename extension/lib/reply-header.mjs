@@ -134,7 +134,7 @@ export function renderReplyHead(header, {
   model, time, translate = (key) => key,
 } = {}) {
   if (!header || !document || !identity) return null;
-  const key = `${identity.profileName}|${identity.name}|${classicText}`;
+  const key = `${identity.profileName}|${identity.name}|${identity.avatarProfile || ''}|${identity.avatarName || ''}|${identity.mark ? 'mark' : 'face'}|${classicText}`;
   if (header.dataset.agentKey !== key || !header.querySelector('.reply-agent-avatar')) {
     header.dataset.agentKey = key;
     const text = document.createElement('span');

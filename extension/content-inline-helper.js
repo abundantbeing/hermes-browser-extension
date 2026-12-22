@@ -137,7 +137,7 @@
     .launcher[data-size="small"] .launcher-logo { width:15px; height:15px; }
     .launcher[data-size="small"][data-icon="girl"] .launcher-logo { width:18px; height:18px; }
     .launcher[hidden], .panel[hidden] { display:none; }
-    .panel { position:fixed; z-index:1; width:min(380px,calc(100vw - 20px)); max-height:min(680px,calc(100vh - 20px)); overflow:auto; border:1px solid var(--hb-blue); border-radius:0; background:var(--hb-paper); color:var(--hb-blue); pointer-events:auto; box-shadow:0 18px 50px rgba(0,0,0,.32), 0 0 0 1px color-mix(in srgb,var(--hb-blue) 14%,transparent); }
+    .panel { position:fixed; z-index:1; width:min(380px,calc(100vw - 20px)); max-height:min(680px,calc(100vh - 20px)); overflow:auto; border:1px solid var(--hb-blue); border-radius:0; background:var(--hb-paper); color:var(--hb-blue); pointer-events:auto; }
     /* The panel, the result preview and the dropdown lists float the branded thumb over their content
        (lib/overlay-scrollbar.mjs): no strip is kept beside a search box or a row. The instruction box is a
        textarea, which cannot hold the thumb, so it keeps the canonical sharp bar, with no strip reserved. */
@@ -217,7 +217,7 @@
     .dd-chevron { flex:none; width:6px; height:6px; margin-top:-3px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(45deg); }
     .dd-button[aria-expanded="true"] .dd-chevron { margin-top:3px; transform:rotate(225deg); }
     .dd-button:focus-visible { outline:2px solid var(--hb-accent); outline-offset:1px; }
-    .dd-list { position:absolute; z-index:6; right:0; bottom:calc(100% + 6px); display:flex; flex-direction:column; min-width:max(100%, 190px); max-width:280px; max-height:240px; overflow:auto; border:1px solid var(--hb-line); background:var(--hb-paper); box-shadow:0 8px 24px rgba(0,0,0,.35); }
+    .dd-list { position:absolute; z-index:6; right:0; bottom:calc(100% + 6px); display:flex; flex-direction:column; min-width:max(100%, 190px); max-width:280px; max-height:240px; overflow:auto; border:1px solid var(--hermes-line-strong); background:var(--hb-paper); }
     .dd-list[hidden] { display:none; }
     .quick-opt .dd-list { top:calc(100% + 6px); bottom:auto; }
     .foot .dd-list { left:0; right:auto; }
@@ -272,7 +272,7 @@
     .quick-input::placeholder { color:var(--hb-muted); }
     .quick-close { display:grid; place-items:center; flex:none; width:22px; height:22px; padding:0; border:1px solid var(--hb-line); border-radius:0; background:transparent; color:var(--hb-muted); cursor:pointer; font-size:calc(15px * var(--hermes-text-zoom, 1)); line-height:1; }
     .quick-close:hover, .quick-close:focus-visible { color:var(--hb-blue); border-color:var(--hb-accent); outline:none; }
-    .pop-ghost { position:fixed; z-index:1; box-sizing:border-box; pointer-events:none; border:1px solid var(--hb-blue); background:var(--hb-paper); box-shadow:0 18px 50px rgba(0,0,0,.32); }
+    .pop-ghost { position:fixed; z-index:1; box-sizing:border-box; pointer-events:none; border:1px solid var(--hb-blue); background:var(--hb-paper); }
     .quick-label { padding:9px 12px 4px; }
     .quick-list { display:grid; }
     .quick-item { display:grid; grid-template-columns:20px 1fr; gap:10px; align-items:center; padding:8px 12px; border:0; background:transparent; color:var(--hb-blue); text-align:left; cursor:pointer; font-family:var(--hb-font-ui); }

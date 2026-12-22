@@ -5,7 +5,6 @@ import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
 
 import {
-  allGoPlan,
   fitTwoRows,
   focusAfterRemoval,
   galleryStep,
@@ -16,6 +15,7 @@ import {
   revealItem,
   updateOverflowBadges,
 } from '../extension/lib/composer-float-row.mjs';
+import { ATTACHMENT_HOLD_REASONS, ATTACHMENT_ROUTES, planAttachments } from '../extension/lib/attachment-limits.mjs';
 import { createI18nRuntime } from '../extension/lib/i18n.mjs';
 import { loadLocaleMessages } from '../extension/lib/i18n-registry.mjs';
 import { pasteArtifactShortening } from '../extension/lib/paste-artifact.mjs';
@@ -138,7 +138,6 @@ test('items the send plan holds back are marked and carry the reason, never drop
   assert.match(held.querySelector('.attachment-float-open').getAttribute('aria-label'), /Over the 10 images/);
   assert.equal(track.children.length, 3);
   assert.deepEqual(planRows(null, items).map((row) => row.goes), [true, true, true]);
-  assert.deepEqual(allGoPlan(items), { rows: items.map((item) => ({ id: item.id, goes: true, reason: '', text: '' })), going: 3, held: 0, summary: '' });
 });
 
 test('new items are reported so the pill can scroll them into view', () => {
@@ -236,7 +235,11 @@ async function panelHarness(look, plan = null) {
     t: i18n.t,
     currentPanelStyle: look,
     planOverride: plan,
-    allGoPlan,
+    route: ATTACHMENT_ROUTES.SOCKET,
+    ATTACHMENT_ROUTES,
+    ATTACHMENT_HOLD_REASONS,
+    planAttachments,
+    formatBytes: (bytes) => `${bytes} B`,
     planRows,
     imageGallery,
     renderAttachmentPill,
@@ -254,14 +257,17 @@ async function panelHarness(look, plan = null) {
     updateComposerBusyState: () => {},
     globalThis: {},
   });
-  const names = ['attachmentSendPlan', 'openAttachment', 'removeAttachmentFromPill', 'attachmentNotes', 'renderClassicAttachmentRow', 'refreshAttachmentOverflow', 'renderFloatingAttachments', 'updateComposerFloatRow', 'renderAttachments'];
+  const names = ['currentAttachmentPlan', 'limitSizeLabel', 'attachmentHoldText', 'attachmentSendPlan', 'openAttachment', 'removeAttachmentFromPill', 'attachmentNotes', 'renderClassicAttachmentRow', 'refreshAttachmentOverflow', 'renderFloatingAttachments', 'updateComposerFloatRow', 'renderAttachments'];
   vm.runInContext([
     'let attachments = [];',
     'let floatAttachmentIds = new Set();',
     'let floatOverflowObserver = null;',
+    'let heldAttachmentIds = new Set();',
+    'const pendingCommentPictures = () => [];',
+    'const currentAttachmentRoute = () => route;',
     ...names.map(functionSource),
     'if (planOverride) attachmentSendPlan = () => planOverride;',
-    'this.api = { set: (items) => { attachments = items; }, renderAttachments, attachmentSendPlan };',
+    'this.api = { set: (items) => { attachments = items; }, keep: (ids) => { heldAttachmentIds = new Set(ids); }, renderAttachments, attachmentSendPlan };',
   ].join('\n'), context);
   return { window, document, els, api: context.api, opened };
 }

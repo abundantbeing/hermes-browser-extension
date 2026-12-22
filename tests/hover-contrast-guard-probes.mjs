@@ -45,7 +45,7 @@ const FIXTURES = `(() => {
   if (roster) { roster.append(botRow('Alpha', true), botRow('Beta', false), botRow('Gamma', false)); }
   if (groups) { groups.append(groupRow('Launch room'), groupRow('Ops room')); }
   const grid = document.getElementById('botModePetGrid');
-  if (grid) for (const n of ['Cat', 'Fox']) { const t = el('button', 'bot-mode-pet-tile', '', { type: 'button', role: 'option', 'aria-selected': 'false', 'data-guard-fixture': '1' }); t.append(el('span', 'bot-mode-pet-thumb'), el('span', 'bot-mode-pet-name', n)); grid.append(t); }
+  if (grid) for (const n of ['Cat', 'Fox']) { const t = el('button', 'pet-tile', '', { type: 'button', role: 'option', 'aria-selected': 'false', 'data-guard-fixture': '1' }); t.append(el('span', 'pet-tile-art'), el('span', 'pet-tile-name', n)); grid.append(t); }
   const ng = document.getElementById('newGroupBotList');
   if (ng) for (const n of ['Alpha', 'Beta']) { const l = el('label', 'new-group-bot-row', '', { 'data-guard-fixture': '1' }); const av = el('span', 'bot-mode-avatar bot-mode-avatar-mini'); const c = el('span', 'new-group-bot-copy'); c.append(el('strong', '', n), el('span', '', '@' + n.toLowerCase())); const cb = el('input'); cb.type = 'checkbox'; l.append(av, c, cb); ng.append(l); }
   return true;

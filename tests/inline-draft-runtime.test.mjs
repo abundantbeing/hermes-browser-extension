@@ -34,7 +34,8 @@ test('inline helper uses approved Hermes branding, routes sessions, and supports
   assert.match(source, /maskImage|webkitMaskImage/);
   assert.match(source, /\.launcher \{[^}]*border-radius:50%/);
   assert.match(source, /inlineAssistIconAsset/);
-  assert.match(source, /\.panel \{[^}]*box-shadow:0 18px 50px rgba\(0,0,0,\.32\)/);
+  assert.match(source, /\.panel \{[^}]*border:1px solid var\(--hb-blue\)/);
+  assert.doesNotMatch(source, /\.panel \{[^}]*box-shadow/);
   assert.match(source, /width:24px; height:24px/);
   assert.match(source, /\.launcher \{[^}]*padding:0;/s);
   assert.match(source, /\.launcher-logo \{ width:18px; height:18px;/);

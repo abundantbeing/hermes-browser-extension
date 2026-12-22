@@ -17,6 +17,7 @@ import {
 import { PROJECTS_UNAVAILABLE } from './projects-client.mjs';
 import { pixelUiIcon, setPixelIconButton } from './pixel-icon-button.mjs';
 import { HOST_FOLDER_PAGE, breadcrumbs, filterFolders, parentPath, samePathLoose } from './host-folders.mjs';
+import { createCompactLoader } from './activity-icon.mjs';
 
 function h(doc, tag, attrs = {}, ...children) {
   const node = doc.createElement(tag);
@@ -182,9 +183,7 @@ function failureBlock({ doc, failure, t, controller, retry = true }) {
 }
 
 function loadingBlock({ doc, t, text }) {
-  return h(doc, 'div', { class: 'projects-state projects-state-loading', role: 'status' },
-    h(doc, 'span', { class: 'projects-spinner', 'aria-hidden': 'true' }),
-    h(doc, 'span', { text: text || t('projects.loading') }));
+  return createCompactLoader(doc, { label: text || t('projects.loading'), t, className: 'projects-state projects-state-loading' });
 }
 
 function backButton({ doc, controller, label, disabled = false }) {

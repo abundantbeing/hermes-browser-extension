@@ -1,8 +1,3 @@
-export function allGoPlan(items = []) {
-  const rows = items.map((item) => ({ id: item.id, goes: true, reason: '', text: '' }));
-  return { rows, going: rows.length, held: 0, summary: '' };
-}
-
 export function planRows(plan, items = []) {
   const byId = new Map();
   for (const row of plan?.rows || []) {

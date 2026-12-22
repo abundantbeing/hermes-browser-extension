@@ -635,3 +635,7 @@ html[dir="rtl"] .attach-menu .attach-scope-view .context-scope-menu .context-sco
   .attach-menu .attach-scope-view .context-scope-menu .context-scope-include-toggle::after { transition: none; }
 }
 .attach-scope-view .context-scope-pin-action.selected small { border-color: transparent; }
+
+@media (max-width: 380px) {
+  .panel-style-grid strong { font-size: calc(11px * var(--hermes-text-zoom, 1)); letter-spacing: 0; text-transform: none; overflow-wrap: anywhere; }
+}

@@ -1,4 +1,11 @@
 {
   "version": 1,
-  "entries": []
+  "entries": [
+    {
+      "file": "extension/sidepanel.html",
+      "check": "classic-round-corner",
+      "target": "#newLookKeepButton",
+      "reason": "belongs to the one-time new look notice, which never shows in Classic"
+    }
+  ]
 }

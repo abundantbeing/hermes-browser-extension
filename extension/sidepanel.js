@@ -14,16 +14,13 @@ import {
 import { holdFocusInside } from './lib/dialog-focus.mjs';
 import { createWingFlap } from './lib/wing-dust.mjs';
 import {
-  AGENT_SETTING_FIELDS,
-  AGENT_SETTING_GROUPS,
-  agentSettingChanges,
-  agentSettingChoices,
+  agentSettingLabel,
   applyProfileModel,
-  loadAgentSettings,
   profileModelChange,
   runProfileManage,
-  saveAgentSettings,
 } from './lib/agent-profile-editor.mjs';
+import { createAgentProfileSections, agentSourceNote } from './lib/agent-profile-sections.mjs';
+import { createSocketAgentSource, openCompanionAgentSource } from './lib/agent-profile-source.mjs';
 import { createModalLayer, createPopoverLayer, makeOutsideInert } from './lib/modal-layer.mjs';
 import {
   AGENT_PICK_STORAGE_KEY,
@@ -35,9 +32,9 @@ import {
   shouldFetchRemoteRoster,
 } from './lib/agent-menu.mjs';
 import { chatOnlyToggleState, renderChatOnlyToggle } from './lib/chat-only-toggle.mjs';
-import { attachPageRowState, attachTabsRowState, contextChipRowState, placeContextControls } from './lib/attach-page-controls.mjs';
+import { attachPageRowState, attachTabsRowState, contextChipRowState, pageContextUnreadable, placeContextControls } from './lib/attach-page-controls.mjs';
 import { createComposerDrawer } from './lib/composer-drawer.mjs';
-import { allGoPlan, focusAfterRemoval, fitTwoRows, galleryStep, imageGallery, planRows, renderAttachmentPill, revealItem, updateOverflowBadges } from './lib/composer-float-row.mjs';
+import { focusAfterRemoval, fitTwoRows, galleryStep, imageGallery, planRows, renderAttachmentPill, revealItem, updateOverflowBadges } from './lib/composer-float-row.mjs';
 import {
   INLINE_ASSIST_AUTO_REPLACE_STORAGE_KEY,
   INLINE_ASSIST_HIDDEN_SITES_STORAGE_KEY,
@@ -225,19 +222,11 @@ import {
   fetchGatewayProfileAvatar,
 } from './lib/desktop-roster.mjs';
 import { createBackgroundLoopbackFetch } from './lib/loopback-cors.mjs';
-import {
-  fetchPetGallery,
-  petFrameIcon,
-  readAllPetAvatars,
-  readPetAvatar,
-  writePetAvatar,
-} from './lib/pet-avatar.mjs';
-import {
-  createPetStripCache,
-  loadPetIdleStrip,
-  petAnimationAllowed,
-  petStripCssVars,
-} from './lib/pet-animation.mjs';
+import { PET_FACE_CLASS } from './lib/pet-stage.mjs';
+import { PET_STORE_KEY } from './lib/pet-store.mjs';
+import { createPetPicker } from './lib/pet-picker.mjs';
+import { petMotionPreview } from './lib/pet-sample.mjs';
+import { createPets, petAgentKey } from './lib/pets.mjs';
 import { blobatar as blobatarSvg } from './lib/vendor/blobatar-2.0.0.js';
 import { renderMarkdownSafe, renderResponseSafe, sanitizeHtml } from './lib/sanitizer.mjs';
 import { containsAdaptiveBlocks, dispatchAdaptiveAction, readAdaptiveAction } from './lib/adaptive-ui.mjs';
@@ -251,6 +240,7 @@ import {
   lockAssistantResponseStyles,
   preserveAssistantResponseStyles,
   resolveMessageResponseStyle,
+  contextReceiptShown,
   responsePresentationFromSettings,
   responseStyleInstructions,
   responseStyleTurnContract,
@@ -289,7 +279,6 @@ import {
 } from './lib/assist-model-contract.mjs';
 import { serializeBrowserTurnEnvelope } from './lib/browser-context-protocol.mjs';
 import {
-  PASTE_ARTIFACT_MAX_ATTACHMENTS,
   PASTE_ARTIFACT_MAX_CHARS,
   buildPasteArtifact,
   classifyPastedText,
@@ -359,10 +348,25 @@ import {
   sessionContextEntry,
 } from './lib/session-context-store.mjs';
 import { buildContextUsageView, resolveContextOccupancy } from './lib/context-usage-view.mjs';
+import { createContextReadings } from './lib/context-readings.mjs';
 import { liveStateBadge, mergeLiveSignals } from './lib/session-live-state.mjs';
 import { createProjectsController } from './lib/projects-controller.mjs';
 import { renderProjectsPanel } from './lib/projects-panel.mjs';
 import { createHistorySheet } from './lib/history-sheet.mjs';
+import {
+  SESSION_MARKS_STORAGE_KEY,
+  changeSessionFlags,
+  createApiSessionRoute,
+  createDashboardSessionRoute,
+  createSocketSessionRoute,
+  createTabSessionRoute,
+  sessionExportFilename,
+  sessionExportPayload,
+  sessionFailureKey,
+  sessionPath,
+} from './lib/session-options.mjs';
+import { createSessionOptions } from './lib/session-options-controller.mjs';
+import { readSessionTranscriptViaSocket } from './lib/session-transcript-export.mjs';
 import { createNewGroupDialog } from './lib/new-group-dialog.mjs';
 import { paintAgentPresence } from './lib/agent-presence.mjs';
 import { ATTACHMENT_PIXEL_ICONS, commandPixelIcon, installPixelIconTips, pixelUiIcon, setPixelIconButton, setPixelIconLabel } from './lib/pixel-icon-button.mjs';
@@ -370,7 +374,7 @@ import { chatContextFor, renderChatContextHeader } from './lib/chat-context-head
 import { applyGroupTrigger, groupTriggerFor, groupTriggerSignature, groupTriggerText } from './lib/group-trigger.mjs';
 import { gatewayLabel } from './lib/agent-menu.mjs';
 import { SESSION_MENU_TABS, SESSION_MENU_TAB_KEY, normalizeSessionMenuTab } from './lib/projects-view.mjs';
-import { friendlyModelName } from './lib/model-friendly-name.mjs';
+import { friendlyModelName, shownModelName } from './lib/model-friendly-name.mjs';
 import { modelLogoElement } from './lib/model-logos.mjs';
 import { FAVORITE_MODELS_STORAGE_KEY, loadFavoriteModels, modelMenuSections, moveModelMenuCursor, normalizeFavoriteModels, renderModelMenuSections, saveFavoriteModels, toggleFavoriteModel } from './lib/model-menu-list.mjs';
 import { classicThinkingFace, createToolCallGroup, refreshToolCallActivities, updateToolCallGroup, groupToolHistoryMessages, mergeToolCallActivity, refreshToolCallDurations, setToolCallGroupTime } from './lib/tool-call-group.mjs';
@@ -386,7 +390,9 @@ import { appendUserImageAttachments, extractHistoryMediaAttachments, normalizeUs
 import { createRestFollowState, messageCountFromSessionPayload, restFollowDue, restFollowStep } from './lib/session-follow.mjs';
 import { collectSessionPages, DASHBOARD_SESSION_MAX_PAGES, DASHBOARD_SESSION_PAGE_LIMIT } from './lib/session-paging.mjs';
 import { CORS_ORIGINS_SETTING, materializeSessionRoute, restSessionCreateSource, sessionRouteError, sessionRouteOriginRefusal } from './lib/session-materialization.mjs';
-import { createUserFileAttachment, createPageContextAttachment, appendUserFileAttachments, stageUserFiles, attachmentFileContext, attachmentSourceKey, rememberUserFileAttachments, restoreUserFileAttachments, readUserFileAttachment, downloadUserFileAttachment } from './lib/user-file-attachments.mjs';
+import { createUserFileAttachment, blobDataUrl, dataUrlBlob, saveDraftImage, readDraftImage, forgetDraftImage, sweepDraftImages, createPageContextAttachment, appendUserFileAttachments, stageUserFiles, attachmentFileContext, attachmentSourceKey, rememberUserFileAttachments, restoreUserFileAttachments, readUserFileAttachment, downloadUserFileAttachment } from './lib/user-file-attachments.mjs';
+import { ATTACHMENT_HOLD_REASONS, ATTACHMENT_ROUTES, HERMES_FILE_MAX_BYTES, attachmentKindForFile, imageTypeFromBytes, imageUploadName, inlineImages, planAttachments } from './lib/attachment-limits.mjs';
+import { attachmentThumbnail } from './lib/attachment-thumbnail.mjs';
 import { mediaDisplayName, mediaSourcePlan, probeArtifactFileSource, resolveArtifactDownloadSource, resolveArtifactFileSource } from './lib/media-source.mjs';
 import { createGatewayMediaReader } from './lib/media-data-cache.mjs';
 import { isFinishedImageStatus, pickImageGenerationCard, planImageReveals } from './lib/image-reveal-plan.mjs';
@@ -394,7 +400,6 @@ import { classifyMediaKind, resolveMediaFetchPlan } from './lib/media-persistenc
 import { artifactActionPlan, artifactFailureNotice, artifactPreviewMode } from './lib/artifact-actions.mjs';
 import { revealArtifactOnComputer } from './lib/artifact-folder.mjs';
 import { captureBotTabScreenshot, collectBotPageContext, queryPanelActiveTab } from './lib/bot-browser-capture.mjs';
-import { MAX_TURN_SCREENSHOTS } from './lib/screenshot-limits.mjs';
 import { settleGroupComposer } from './lib/group-composer-settle.mjs';
 import { describeGroupContextOutcome, groupBrowserContextAllowed, prepareBotBrowserTurn } from './lib/bot-browser-turn.mjs';
 import { hydrateArtifactCards, setArtifactCardBusy, setArtifactCardNote } from './lib/artifact-card.mjs';
@@ -406,7 +411,7 @@ import { createBackdropUploadStore, indexedDbBackdropBackend, readBackdropChoice
 import { createBackdropController } from './lib/backdrop-panel.mjs';
 import { createActivityPackPicker } from './lib/activity-pack-settings.mjs';
 import { mountSelectCards } from './lib/select-cards.mjs';
-import { activeActivityPack, createActivityIcon, createSessionLoader, watchActivityVisibility } from './lib/activity-icon.mjs';
+import { activeActivityPack, createActivityIcon, createCompactLoader, createSessionLoader, handOffFromLoader, holdLoaderReveal, watchActivityVisibility } from './lib/activity-icon.mjs';
 import { thinkingPhraseKey } from './lib/thinking-phrases.mjs';
 import { createStartupScreen } from './lib/startup-screen.mjs';
 import { applyStartupComposerLock, startupComposerLocked } from './lib/startup-composer-lock.mjs';
@@ -453,6 +458,10 @@ import {
   sessionRuntimeFromSnapshot,
   WS_EVENTS,
   WS_METHODS,
+  gatewayRefusalText,
+  isGatewayRefusal,
+  sendUpload,
+  useExplicitAttachments,
 } from './lib/gateway-ws.mjs';
 import { createDashboardStreamWatchdog, dashboardWatchdogTimeoutAction, isDashboardIdleTimeout, matchesDashboardSessionEvent, shouldReattachDashboardStream } from './lib/dashboard-stream-watchdog.mjs';
 import { clearComposerDraft, loadComposerDraft, persistComposerDraft } from './lib/composer-draft.mjs';
@@ -510,6 +519,7 @@ import {
   originOf,
   renameFailureDetail,
   renameSessionViaTab,
+  runSessionRequestViaTab,
   sessionMutationFence,
   summarizeRenameFailures,
   ticketFailureHelp,
@@ -794,6 +804,7 @@ import {
 } from './lib/run-control-lifecycle.mjs';
 import {
   PANEL_RESIDENCY_MODES,
+  buildSidePanelPath,
   normalizePanelResidencyMode,
   parseSidePanelParams,
 } from './lib/panel-residency.mjs';
@@ -931,7 +942,7 @@ import {
   transcriptViewKey,
 } from './lib/scroll-latest.mjs';
 import { highlightMentions, insertMention } from './lib/room-mentions.mjs';
-import { buildRoomAgentMenu, placeRoomAgentMenu, roomAgentModelState } from './lib/room-agent-menu.mjs';
+import { buildRoomAgentMenu, placeRoomAgentMenu, roomAgentModelState, roomMemberModelText } from './lib/room-agent-menu.mjs';
 import {
   truncateSubmitParams,
   resolveRowIdByDisplayText,
@@ -1241,6 +1252,7 @@ const els = {
   firstPromptChip: $('#firstPromptChip'),
   responseStyleChoices: $('#responseStyleChoices'),
   messageLayoutChoices: $('#messageLayoutChoices'),
+  contextReceiptChoices: $('#contextReceiptChoices'),
   rerunOnboardingButton: $('#rerunOnboardingButton'),
   sessionMenuButton: $('#sessionMenuButton'),
   currentSessionName: $('#currentSessionName'),
@@ -1417,7 +1429,7 @@ const els = {
   botModeSheetHeadFace: $('#botModeSheetHeadFace'),
   botModeSheetWarning: $('#botModeSheetWarning'),
   botModeDisplayDensity: $('#botModeDisplayDensity'),
-  botModeAnimateAvatars: $('#botModeAnimateAvatars'),
+  petMotion: $('#petMotion'),
   botModeCronCard: $('#botModeCronCard'),
   botModeCronList: $('#botModeCronList'),
   botModeCronStatus: $('#botModeCronStatus'),
@@ -1427,8 +1439,6 @@ const els = {
   scanAgentRosterButton: $('#scanAgentRosterButton'),
   botModePetSearch: $('#botModePetSearch'),
   botModePetGrid: $('#botModePetGrid'),
-  botModePetApply: $('#botModePetApply'),
-  botModePetClear: $('#botModePetClear'),
   botModePetHint: $('#botModePetHint'),
   startupActions: $('#startupActions'),
   startupTestConnectionButton: $('#startupTestConnectionButton'),
@@ -1878,6 +1888,7 @@ let subagentControlError = '';
 let subagentTimer = null;
 const subagentBoundClients = new WeakSet();
 let loadedSessionContextEstimate = { sessionId: '', contextTokens: 0, visibleTokens: 0 };
+const contextReadings = createContextReadings();
 let availableModels = [];
 let availableSessions = [];
 let availableSkills = [];
@@ -1935,6 +1946,8 @@ let botHistoryVisibleCount = BOT_HISTORY_PAGE_SIZE;
 // The bot's earlier messages from a Bot Chat Hermes moved aside (refreshBotChatEarlier).
 let botChatEarlier = { profile: '', session: null, loaded: false };
 let attachments = [];
+let heldAttachmentIds = new Set();
+let draftImagesReady = Promise.resolve();
 let selectedModelProvider = '';
 let modelSelectionTarget = 'chat';
 let favoriteModels = [];
@@ -2316,10 +2329,18 @@ function openContextChannel({ force = false } = {}) {
     contextChannelOpening = false;
     if (connection?.client) bindContextTelemetryClient(connection.client);
     if (dashboardContextTarget()) refreshSessionContextTelemetry({ force: true });
-    else renderContextWindow();
+    else {
+      renderContextWindow();
+      void readContextFromSessionRow(durableId);
+    }
     refreshCapabilityViews();
   });
   return true;
+}
+
+async function readContextFromSessionRow(sessionId) {
+  const session = await readSessionThroughApi(sessionId).catch(() => null);
+  if (session && contextReadings.record(session) && String(settings.sessionId || '').trim() === sessionId) renderContextWindow();
 }
 
 // Whether the context card can ask Hermes for a breakdown: 'open' (a socket is there or being opened),
@@ -3604,7 +3625,7 @@ function renderSettingsModelSummary() {
   const nameEl = document.getElementById('settingsCurrentModel');
   if (!nameEl) return;
   const selected = availableModels.find((model) => model.id === settings.model || model.rawModelId === settings.model) || null;
-  const label = selected ? modelDisplayName(selected) : String(settings.model || '').trim();
+  const label = selected ? modelDisplayName(selected) : shownModelName(settings.model);
   nameEl.textContent = label || t('settings.models.none');
   const meta = [];
   const provider = selected ? modelProviderLabel(selected) : '';
@@ -4961,6 +4982,17 @@ function forgetComposerDraft() {
   clearComposerDraft(composerDraftStorage(), { instanceId: connectionLocalStorageKey(ensureSidepanelInstanceId()) });
 }
 
+async function restoreDraftImages(items = []) {
+  const waiting = items.filter((item) => item.kind === 'image' && item.blobId && !item.dataUrl);
+  if (!waiting.length) return;
+  for (const item of waiting) {
+    const blob = await readDraftImage(item.blobId).catch(() => null);
+    if (!blob) continue;
+    [item.dataUrl, item.thumbUrl] = await Promise.all([blobDataUrl(blob), attachmentThumbnail(blob, { toDataUrl: blobDataUrl })]);
+  }
+  renderAttachments();
+}
+
 function restoreComposerDraft() {
   const draft = loadComposerDraft(composerDraftStorage(), { instanceId: connectionLocalStorageKey(ensureSidepanelInstanceId()) });
   if (!draft) return false;
@@ -4973,6 +5005,7 @@ function restoreComposerDraft() {
     if (!attachments.length && draft.attachments.length) {
       attachments = draft.attachments;
       renderAttachments();
+      draftImagesReady = restoreDraftImages(attachments);
     } else {
       renderContextWindow();
       updateComposerBusyState();
@@ -5875,7 +5908,7 @@ function renderAttachPageControls() {
     gateAllowed: gate.allowed !== false,
     pageTitle: currentContext?.activeTab?.title || '',
     chipLabel: els.contextChipLabel?.textContent || '',
-    restricted: Boolean(pc && (pc.restricted || pc.ok === false || pc.meta?.siteAdapter?.suppressed)),
+    restricted: pageContextUnreadable(pc),
     chatOnlyText: t('attach_tools.chat_only_on'),
     blockedText: translateUiText(gate.reason === 'principal-unavailable' ? 'Verify this connection first' : 'Page context approval required'),
   });
@@ -6380,6 +6413,10 @@ function markSavedConnectionSwitchSeen() {
 async function initializeSessionForPanelOpen({ focus = false } = {}) {
   if (!minimumConnectionReady()) return;
   const switchPending = pendingSavedConnectionSwitch();
+  if (await openLinkedSession({ focus })) {
+    if (switchPending) markSavedConnectionSwitchSeen();
+    return;
+  }
   if (switchPending || shouldCreateFreshSessionOnOpen(settings)) {
     await beginHermesBrowserDraft({ title: makeBrowserSessionTitle(), focus });
     if (switchPending) markSavedConnectionSwitchSeen();
@@ -7578,6 +7615,7 @@ function updateComposerBusyState() {
   if (turnRunning && !readAloudTurnWasRunning) readAloudPlayer.turnStarted();
   readAloudTurnWasRunning = turnRunning;
   document.body.classList.toggle('turn-running', turnRunning);
+  syncPetPrompts();
   panelMessageThread?.refreshActions();
   renderRunControlRecovery();
   const state = currentComposerDraftState();
@@ -10759,13 +10797,49 @@ function isLikelyTextFile(file) {
 }
 
 function addAttachment(attachment) {
-  attachments = [...attachments.filter((item) => item.id !== attachment.id), attachment];
+  addAttachments([attachment]);
+}
+
+async function keepDraftImage(item, blob) {
+  const blobId = globalThis.crypto.randomUUID();
+  const [thumbUrl, saved] = await Promise.all([
+    attachmentThumbnail(blob, { toDataUrl: blobDataUrl }),
+    saveDraftImage(blobId, blob, { name: item.label }).then(() => true, () => false),
+  ]);
+  item.thumbUrl = thumbUrl;
+  if (saved) item.blobId = blobId;
+}
+
+async function keepLooseDraftImages(items) {
+  for (const item of items) {
+    const blob = dataUrlBlob(item.dataUrl);
+    if (!blob) continue;
+    await keepDraftImage(item, blob);
+    const live = attachments.find((entry) => entry.id === item.id);
+    if (live && live !== item) Object.assign(live, { thumbUrl: item.thumbUrl, ...(item.blobId ? { blobId: item.blobId } : {}) });
+  }
+  const ids = new Set(items.map((item) => item.id));
+  if (attachments.some((item) => ids.has(item.id))) {
+    renderAttachments();
+    persistCurrentComposerDraft();
+  }
+}
+
+function addAttachments(items = []) {
+  const added = items.filter(Boolean);
+  if (!added.length) return;
+  const loose = added.filter((item) => item.kind === 'image' && item.dataUrl && !item.blobId);
+  if (loose.length) void keepLooseDraftImages(loose);
+  const ids = new Set(added.map((item) => item.id));
+  attachments = [...attachments.filter((item) => !ids.has(item.id)), ...added];
   renderAttachments();
   renderContextWindow();
   persistCurrentComposerDraft();
 }
 
 function removeAttachment(id) {
+  const removed = attachments.find((item) => item.id === id);
+  if (removed?.kind === 'image' && removed.blobId) void forgetDraftImage(removed.blobId).catch(() => {});
   attachments = attachments.filter((item) => item.id !== id);
   renderAttachments();
   renderContextWindow();
@@ -10779,8 +10853,88 @@ function clearAttachments() {
   persistCurrentComposerDraft({ immediate: true });
 }
 
+function currentAttachmentRoute() {
+  if (activeGroupProjection) return activeGroupRuntime?.hosted ? ATTACHMENT_ROUTES.HOSTED_GROUP : ATTACHMENT_ROUTES.MEMBER_GROUP;
+  if (!usesDashboardWsChatTransport()) return ATTACHMENT_ROUTES.API;
+  const ready = activeDashboardWsConnection?.client?.readyPayload;
+  return ready && ready.session_authority !== true ? ATTACHMENT_ROUTES.LEGACY_SOCKET : ATTACHMENT_ROUTES.SOCKET;
+}
+
+function currentAttachmentPlan(items = []) {
+  return planAttachments(items, { route: currentAttachmentRoute() });
+}
+
+function pendingCommentPictures() {
+  if (activeGroupProjection) return [];
+  return pendingPageAnnotations(pageAnnotationStack, pageCommentSendIds)
+    .filter((pin) => pin.imageDataUrl)
+    .map((pin) => ({ id: `comment:${pin.id}`, pinId: pin.id, kind: 'image', label: `Comment_${pin.number}.png`, dataUrl: pin.imageDataUrl }));
+}
+
+function commentPinsThatFit(pins = []) {
+  const pictures = pendingCommentPictures();
+  if (!pictures.length) return pins;
+  const plan = currentAttachmentPlan(pictures);
+  const waiting = new Set(pictures.filter((_, index) => !plan.rows[index].goes).map((picture) => picture.pinId));
+  return pins.filter((pin) => !waiting.has(pin.id));
+}
+
+function limitSizeLabel(bytes) {
+  const value = Number(bytes) || 0;
+  return value % 1_000_000 === 0 ? `${value / 1_000_000} MB` : `${Math.round((value / 1_048_576) * 10) / 10} MB`;
+}
+
+function attachmentHoldText({ reason = '', values = {} } = {}) {
+  if (!reason) return '';
+  if (reason === ATTACHMENT_HOLD_REASONS.COUNT) return t(values.kind === 'image' ? 'attachments.limit.count_images' : 'attachments.limit.count_items', { max: values.max });
+  if (reason === ATTACHMENT_HOLD_REASONS.SIZE) return t(values.kind === 'image' ? 'attachments.limit.size_image' : 'attachments.limit.size_file', { size: formatBytes(values.bytes), max: limitSizeLabel(values.max) });
+  if (reason === ATTACHMENT_HOLD_REASONS.TOTAL) return t('attachments.limit.total', { max: limitSizeLabel(values.max) });
+  if (reason === ATTACHMENT_HOLD_REASONS.TYPE) return t('attachments.limit.type');
+  if (reason === ATTACHMENT_HOLD_REASONS.ROUTE) {
+    if (values.kind !== 'file') return t('attachments.limit.route_note');
+    return t(values.route === ATTACHMENT_ROUTES.MEMBER_GROUP ? 'attachments.limit.route_group' : 'attachments.limit.route_file');
+  }
+  if (reason === ATTACHMENT_HOLD_REASONS.LIST) return t('attachments.limit.list');
+  if (reason === ATTACHMENT_HOLD_REASONS.REFUSED) return t('attachments.limit.refused', { reason: values.reason });
+  return t('attachments.file_unavailable');
+}
+
 function attachmentSendPlan(items = attachments) {
-  return allGoPlan(items);
+  const comments = pendingCommentPictures();
+  const list = (Array.isArray(items) ? items : []).filter(Boolean);
+  const rows = currentAttachmentPlan([...comments, ...list]).rows.slice(comments.length)
+    .map((row) => ({ id: row.id, goes: row.goes, reason: row.reason, text: attachmentHoldText(row) }));
+  const going = rows.filter((row) => row.goes).length;
+  const held = rows.length - going;
+  return { rows, going, held, summary: held ? t('attachments.limit.summary', { going, total: rows.length, held }) : '' };
+}
+
+function splitTurnAttachments(items = []) {
+  const comments = items.filter((item) => item?.source === 'page-annotations');
+  const plan = currentAttachmentPlan([...comments, ...items.filter((item) => item?.source !== 'page-annotations')]);
+  const waiting = new Map(plan.rows.filter((row) => !row.goes).map((row) => [row.id, row]));
+  const held = items.filter((item) => waiting.has(item.id));
+  return { going: items.filter((item) => !waiting.has(item.id)), held, firstReason: held.length ? attachmentHoldText(waiting.get(held[0].id)) : '' };
+}
+
+function composerIsFree() {
+  return !els.input.value.trim() && attachments.every((item) => heldAttachmentIds.has(item.id));
+}
+
+function withHeldAttachments(items = []) {
+  const ids = new Set(items.map((item) => item.id));
+  return [...items, ...attachments.filter((item) => heldAttachmentIds.has(item.id) && !ids.has(item.id))];
+}
+
+function keepInComposer(items = []) {
+  const kept = items.filter(Boolean);
+  if (!kept.length) return;
+  heldAttachmentIds = new Set([...heldAttachmentIds, ...kept.map((item) => item.id)]);
+  addAttachments(kept);
+}
+
+function takeRefusedAttachments(items = []) {
+  return { accepted: items.filter((item) => !item?.refusal), refused: items.filter((item) => item?.refusal) };
 }
 
 function openAttachment(attachment, items = attachments) {
@@ -10989,8 +11143,8 @@ async function uploadImageAttachment(attachment) {
 async function ensureImageAttachmentsSaved() {
   if (!attachments.some((attachment) => attachment.kind === 'image' && attachment.dataUrl && !attachment.localPath)) return;
   if (!settings.apiKey) return;
-  const next = await saveImageAttachmentsForTurn(attachments);
-  attachments = next;
+  const saved = new Map((await saveImageAttachmentsForTurn(attachments)).map((item) => [item.id, item]));
+  attachments = attachments.map((item) => saved.get(item.id) || item);
   renderAttachments();
   renderContextWindow();
 }
@@ -11061,6 +11215,12 @@ async function stageImageViaGatewaySocket(attachment) {
   }
 }
 
+function stagedTurnImages(items = [], sessionId = '') {
+  return items
+    .filter((item) => item?.stagedImage?.sessionId === sessionId && item.stagedImage.path && item.stagedImage.mime)
+    .map((item) => ({ path: item.stagedImage.path, mime: item.stagedImage.mime }));
+}
+
 // Local dashboard turns carry no pixels through `prompt.submit`, so pasted
 // images must ride the gateway's session-scoped `image.attach_bytes` RPC (the
 // same contract Hermes Desktop uses) before the prompt submits. The gateway
@@ -11071,29 +11231,33 @@ async function attachDashboardTurnImages(client, sessionId, items = []) {
     && attachment.dataUrl
     && attachment.dashboardAttachedSessionId !== sessionId);
   if (!pending.length || !client || !sessionId) return items;
+  await useExplicitAttachments(client);
   let attached = 0;
   let failed = 0;
   for (const attachment of pending) {
     try {
-      const result = await client.request(WS_METHODS.imageAttachBytes, {
+      const result = await sendUpload(client, WS_METHODS.imageAttachBytes, {
         session_id: sessionId,
         content_base64: attachment.dataUrl,
-        filename: attachment.label || 'image.png',
-      });
-      if (result?.attached !== true) throw new Error(result?.message || 'Hermes did not confirm the image attach.');
+        filename: imageUploadName(attachment.label, attachment.dataUrl),
+      }, attachment.dataUrl.length);
+      if (result?.attached !== true) throw Object.assign(new Error(result?.message || 'Hermes did not confirm the image attach.'), { data: { reason: result?.message || 'not attached' } });
       attachment.dashboardAttachedSessionId = sessionId;
+      attachment.stagedImage = { sessionId, path: String(result.path || ''), mime: String(result.mime || '') };
       if (result.path) {
         attachment.localPath = result.path;
         attachment.detail = `${attachment.detail || 'image'} · attached for Hermes vision`;
       }
       attached += 1;
     } catch (error) {
+      if (!isGatewayRefusal(error)) throw Object.assign(new Error('attachments.upload_unavailable'), { attachmentFailure: true, uiKey: 'attachments.upload_unavailable', cause: error });
       failed += 1;
       attachment.uploadError = error?.message || String(error);
+      attachment.refusal = gatewayRefusalText(error);
     }
   }
   if (attached) setStatus('ok', 'Image ready for Hermes vision', `${attached} pasted image${attached === 1 ? '' : 's'} attached to this session`);
-  if (failed) setStatus('warn', 'Image stayed inline only', `${failed} image${failed === 1 ? '' : 's'} could not be attached to the live session`);
+  if (failed) setStatus('warn', t('ui.attachment'), t('attachments.limit.refused', { reason: pending.find((attachment) => attachment.refusal)?.refusal || '' }), { translateTitle: false, translateDetail: false });
   return items;
 }
 
@@ -11111,29 +11275,35 @@ function noteDashboardImageAttach(items = [], sessionId = '') {
   renderCompatibilityPanel();
 }
 
+async function createImageAttachment(file, label = file?.name || 'image') {
+  const dataUrl = await readFileAsDataUrl(file);
+  if (!imageTypeFromBytes(dataUrl)) return null;
+  const item = {
+    id: attachmentId('image', label),
+    kind: 'image',
+    label,
+    detail: `${file.type || 'image'} · ${formatBytes(file.size)}`,
+    size: file.size,
+    dataUrl,
+  };
+  await keepDraftImage(item, file);
+  return item;
+}
+
 async function attachFiles(fileList, { imagesOnly = false } = {}) {
   const files = Array.from(fileList || []);
+  const added = [];
   for (const file of files) {
     if (!file) continue;
-    const isImage = String(file.type || '').startsWith('image/');
-    if (imagesOnly && !isImage) continue;
-    if (isImage) {
-      const dataUrl = await readFileAsDataUrl(file);
-      addAttachment({
-        id: attachmentId('image', file.name),
-        kind: 'image',
-        label: file.name || 'image',
-        detail: `${file.type || 'image'} · ${formatBytes(file.size)}`,
-        dataUrl,
-      });
-      continue;
-    }
+    if (imagesOnly && !String(file.type || '').startsWith('image/')) continue;
     try {
-      addAttachment(await createUserFileAttachment(file));
+      const image = attachmentKindForFile(file) === 'image' ? await createImageAttachment(file) : null;
+      added.push(image || await createUserFileAttachment(file));
     } catch (error) {
-      setStatus('warn', t('ui.attachment'), t(error.uiKey || 'attachments.file_unavailable'), { translateTitle: false, translateDetail: false });
+      setStatus('warn', t('ui.attachment'), t(error.uiKey || 'attachments.file_unavailable', { max: limitSizeLabel(HERMES_FILE_MAX_BYTES) }), { translateTitle: false, translateDetail: false });
     }
   }
+  addAttachments(added);
   await ensureImageAttachmentsSaved();
   persistCurrentComposerDraft({ immediate: true });
 }
@@ -11207,7 +11377,7 @@ function imageDataUrlsFromPasteEvent(event) {
       if (!urls.includes(match[0])) urls.push(match[0]);
     }
   }
-  return urls.slice(0, 6);
+  return urls;
 }
 
 async function handlePasteImages(event) {
@@ -11216,15 +11386,13 @@ async function handlePasteImages(event) {
   if (!imageFiles.length && !dataUrls.length) return false;
   event.preventDefault();
   if (imageFiles.length) await attachFiles(imageFiles, { imagesOnly: true });
-  for (const dataUrl of dataUrls) {
-    addAttachment({
-      id: attachmentId('image', 'pasted-image'),
-      kind: 'image',
-      label: `pasted-image-${Date.now()}.png`,
-      detail: 'image data pasted from clipboard',
-      dataUrl,
-    });
-  }
+  addAttachments(dataUrls.map((dataUrl, index) => ({
+    id: attachmentId('image', `pasted-image-${index}`),
+    kind: 'image',
+    label: `pasted-image-${Date.now()}${dataUrls.length > 1 ? `-${index + 1}` : ''}.png`,
+    detail: 'image data pasted from clipboard',
+    dataUrl,
+  })));
   const total = imageFiles.length + dataUrls.length;
   setStatus('ok', 'Image pasted into Hermes', `${total} image${total === 1 ? '' : 's'} attached`);
   els.input.focus();
@@ -11258,14 +11426,10 @@ function addPasteArtifact(text) {
 function handlePasteText(event) {
   const text = String(event?.clipboardData?.getData?.('text/plain') || '');
   if (!classifyPastedText(text).large) return false;
-  // Group rooms cannot carry attachments today. Warn honestly instead of a
+  // Group rooms take images and files, not a long paste. Warn honestly instead of a
   // silent no-op that leaves the user thinking the paste was preserved.
   if (activeGroupProjection) {
-    setStatus('warn', 'Large paste not attached', `Group chats cannot carry attachments yet, so this ${text.length.toLocaleString()}-character paste was not attached. Only the first 6,000 characters are sent inline; the full text stays on this device.`);
-    return false;
-  }
-  if (attachments.length >= PASTE_ARTIFACT_MAX_ATTACHMENTS) {
-    setStatus('warn', 'Paste kept as plain text', `Hermes turns carry at most ${PASTE_ARTIFACT_MAX_ATTACHMENTS} attachments; remove one to paste this as a file instead. Only the first 6,000 characters of an inline message are sent; the rest stays on this device.`);
+    setStatus('warn', 'Large paste not attached', `Group chats take images and files, not long pastes, so this ${text.length.toLocaleString()}-character paste was not attached. Only the first 6,000 characters are sent inline; the full text stays on this device.`);
     return false;
   }
   // Reject over the local preservation ceiling before preventDefault so the
@@ -11364,11 +11528,11 @@ function userTextWithAttachments(userText = '', items = attachments) {
 }
 
 function outboundContent(prompt = '', items = attachments) {
-  const images = items.filter((attachment) => attachment.kind === 'image' && attachment.dataUrl);
+  const images = inlineImages(items);
   if (!images.length) return prompt;
   return [
     { type: 'text', text: prompt },
-    ...images.slice(0, 6).map((image) => ({ type: 'image_url', image_url: { url: image.dataUrl, detail: 'auto' } })),
+    ...images.map((image) => ({ type: 'image_url', image_url: { url: image.dataUrl, detail: 'auto' } })),
   ];
 }
 
@@ -11542,7 +11706,7 @@ function renderInlineAssistModelOptions(models = availableModels) {
     || (!selectedId ? models.find(isModelRuntimeSelectable) : null)
     || null;
   els.inlineAssistModel.value = selected?.id || selectedId;
-  if (els.inlineAssistModelLabel) els.inlineAssistModelLabel.textContent = selected ? modelDisplayName(selected) : (selectedId || translateUiText('Choose model'));
+  if (els.inlineAssistModelLabel) els.inlineAssistModelLabel.textContent = selected ? modelDisplayName(selected) : (shownModelName(selectedId) || translateUiText('Choose model'));
   if (els.inlineAssistModelButton) {
     els.inlineAssistModelButton.disabled = false;
     els.inlineAssistModelButton.title = selected
@@ -11905,6 +12069,9 @@ function renderNewLookModelMenu(query, menuModelId) {
     selectedExtras: () => newLookModelRowToggles(),
     emptyText: translateUiText(availableModels.length ? 'No models match' : 'No providers found'),
   });
+  if (!availableModels.length && modelsRefreshing) {
+    els.modelMenuList.querySelector('.model-menu-empty')?.replaceWith(createCompactLoader(document, { label: t('ui.loading'), t, className: 'model-menu-loading' }));
+  }
   els.modelSearchInput.setAttribute('aria-controls', els.modelMenuList.id);
   const count = document.getElementById('modelMenuCount');
   if (count) {
@@ -12374,6 +12541,13 @@ const densityCards = mountSelectCards({
   },
 });
 subscribeLocale(() => queueMicrotask(() => densityCards?.rebuild()));
+const petMotionCards = mountSelectCards({
+  select: els.petMotion,
+  container: document.getElementById('petMotionCards'),
+  cardClass: 'density-card',
+  preview: (value) => petMotionPreview(document, value),
+});
+subscribeLocale(() => queueMicrotask(() => petMotionCards?.rebuild()));
 
 function renderContextWindow(userText = els.input?.value || '') {
   const stats = estimateContextWindow({
@@ -12397,11 +12571,17 @@ function renderContextWindow(userText = els.input?.value || '') {
     loadedContextTokens: loadedContextEstimate.contextTokens,
     loadedVisibleTokens: loadedContextEstimate.visibleTokens,
   });
+  const reading = contextReadings.resolve({
+    sessions: availableSessions,
+    sessionId: settings.sessionId,
+    model: runtime.model || session.model || settings.model,
+    localTokens: localSessionContextTokens,
+  });
   const accounting = contextAccountingSnapshot({
-    localPromptTokens: localSessionContextTokens,
+    localPromptTokens: reading.estimatedTokens,
     draftTokens: attachmentTokens,
     runtime,
-    session,
+    session: { ...session, lastPromptTokens: session.lastPromptTokens || reading.measuredTokens },
     modelContextTokens: stats.modelContextTokens,
   });
   const contextLimit = accounting.contextLimitTokens || stats.modelContextTokens;
@@ -12413,7 +12593,8 @@ function renderContextWindow(userText = els.input?.value || '') {
   const contextView = buildContextUsageView({
     entry: viewedSessionContextEntry(),
     local: {
-      usedTokens: compaction.usedTokens || localSessionContextTokens,
+      usedTokens: compaction.usedTokens || reading.estimatedTokens,
+      fixedTokens: reading.fixedTokens,
       limitTokens: contextLimit,
       source: accounting.source,
       estimated: accounting.source === 'local-estimate',
@@ -12429,7 +12610,7 @@ function renderContextWindow(userText = els.input?.value || '') {
   const meterPercent = contextView.percent ?? 0;
   const meterLimit = contextView.limitTokens || 0;
   els.contextCompactLabel.textContent = meter.compactLabel;
-  els.contextPercentLabel.textContent = contextView.percent === null ? meter.percentLabel : `${contextView.percent}%`;
+  els.contextPercentLabel.textContent = contextView.percent === null ? meter.percentLabel : `${contextView.estimated ? '~' : ''}${contextView.percent}%`;
   els.contextBarButton.title = contextView.summaryLabel
     ? [contextView.summaryLabel, contextView.percentLabel, contextView.sourceLabel].filter(Boolean).join(' · ')
     : meter.title;
@@ -12523,7 +12704,7 @@ function renderContextWindow(userText = els.input?.value || '') {
       chipLabel: chipBlocked
         ? translateUiText(chipGate.reason === 'principal-unavailable' ? 'Verify this connection first' : 'Page context approval required')
         : withoutChipGlyph(translateUiText(chip.label)),
-      restricted: chipBlocked || Boolean(pc && (pc.restricted || pc.skipped === true || pc.ok === false || pc.meta?.siteAdapter?.suppressed)),
+      restricted: chipBlocked || pageContextUnreadable(pc),
     });
     els.contextChipLabel.textContent = chipRow.stats;
     els.contextChip?.classList.toggle('is-restricted', chipRow.restricted);
@@ -12595,7 +12776,8 @@ function currentSessionContextUsedTokens() {
     loadedContextTokens: loaded.contextTokens,
     loadedVisibleTokens: loaded.visibleTokens,
   });
-  const occupancy = resolveContextOccupancy(viewedSessionContextEntry(), { usedTokens: localSessionContextTokens });
+  const reading = contextReadings.resolve({ sessions: availableSessions, sessionId: settings.sessionId, model: settings.model, localTokens: localSessionContextTokens });
+  const occupancy = resolveContextOccupancy(viewedSessionContextEntry(), { usedTokens: reading.measuredTokens || reading.estimatedTokens });
   return Math.max(0, Math.floor(Number(occupancy.usedTokens) || 0));
 }
 
@@ -14023,7 +14205,7 @@ function renderProfileRosterPreview() {
     const name = document.createElement('strong');
     name.textContent = profile.name;
     const meta = document.createElement('span');
-    meta.textContent = [profile.model, profile.provider, profile.skillCount ? `${profile.skillCount} ${translateUiText('skills')}` : ''].filter(Boolean).join(' · ') || translateUiText('profile');
+    meta.textContent = [shownModelName(profile.model), profile.provider, profile.skillCount ? `${profile.skillCount} ${translateUiText('skills')}` : ''].filter(Boolean).join(' · ') || translateUiText('profile');
     copy.append(name, meta);
     if (profile.name === settings.activeProfile) {
       const activeTag = document.createElement('em');
@@ -14054,7 +14236,7 @@ function renderProfiles() {
   for (const profile of availableProfiles) {
     const option = document.createElement('option');
     option.value = profile.name;
-    option.textContent = `${profile.name}${profile.active ? ` · ${translateUiText('active')}` : ''}${profile.model ? ` · ${profile.model}` : ''}`;
+    option.textContent = `${profile.name}${profile.active ? ` · ${translateUiText('active')}` : ''}${profile.model ? ` · ${shownModelName(profile.model)}` : ''}`;
     option.selected = profile.name === selected;
     els.profileSelect.appendChild(option);
   }
@@ -14071,7 +14253,7 @@ function renderProfiles() {
     els.profileStatus.textContent = active
       ? t('profile.using', {
         name: active.name,
-        model: active.model ? ` · ${active.model}` : '',
+        model: active.model ? ` · ${shownModelName(active.model)}` : '',
         skills: active.skillCount ? ` · ${active.skillCount} ${translateUiText('skills')}` : '',
       })
       : t('profile.available', { count: availableProfiles.length });
@@ -14553,12 +14735,6 @@ async function activateLocalDashboardTransport({ timeoutMs = 5_000 } = {}) {
   }
 }
 
-// Bot Mode avatar: custom image or petdex pet override (hermesBotProfileOverrides),
-// legacy pet store, then the same deterministic blobatar the desktop Bot Mode
-// renders (vendored, identical SVG). Remote ui_meta avatars (normalizeBotProfileList
-// row.avatar) win over everything when they carry a usable image.
-const petAvatarsByProfile = new Map();
-
 // Legacy local cache retained only for draft migration/cleanup. It is never
 // roster authority; server profile metadata/assets win on every render.
 const BOT_PROFILE_OVERRIDES_KEY = 'hermesBotProfileOverrides';
@@ -14611,157 +14787,204 @@ function botProfileDisplayName(row) {
 // remoteAvatarImageOf is imported from ./lib/room-avatar.mjs so the same pure
 // rule is unit tested and shared with the resolver.
 
-async function refreshPetAvatarCache() {
+const PET_LINK_REST_MS = 60_000;
+const PET_CONNECT_MS = 30_000;
+const FACE_REPAINT_MS = 10_000;
+const FACE_LIMIT = 300;
+let petLinkJob = null;
+let petLinkRestUntil = 0;
+let petsConnectedAt = 0;
+
+function petGateway() {
+  return normalizeGatewayUrl(settings.gatewayUrl);
+}
+
+function activePetKey() {
+  const chosen = isBotModeEngaged() ? settings.botModeSelectedProfile : '';
+  return petAgentKey(petGateway(), chosen || safeActiveProfile() || 'default');
+}
+
+function petLink() {
+  if (activeDashboardWsConnection?.client?.readyState === 1) return Promise.resolve(activeDashboardWsConnection.client);
+  if (petLinkJob) return petLinkJob;
+  if (Date.now() < petLinkRestUntil) return Promise.reject(new Error('pets-offline'));
+  petLinkJob = ensureProfileWsConnection({ readyTimeoutMs: 5_000 })
+    .then((connection) => connection.client)
+    .catch((error) => {
+      petLinkRestUntil = Date.now() + PET_LINK_REST_MS;
+      throw error;
+    })
+    .finally(() => { petLinkJob = null; });
+  return petLinkJob;
+}
+
+async function requestPet(gateway, method, params = {}) {
+  if (gateway !== petGateway()) throw new Error('pets-other-gateway');
+  const client = await petLink();
+  if (gateway !== petGateway()) throw new Error('pets-other-gateway');
+  return client.request(method, params, { timeoutMs: 20_000 });
+}
+
+const agentFaces = new Map();
+const elsewherePictures = new Map();
+const pets = createPets({
+  doc: document,
+  storage: browserApi?.storage?.local,
+  request: requestPet,
+  animate: () => settings.petMotion !== 'still',
+  onChange: (key) => {
+    repaintAgentFaces(key);
+    if (els.botModeSheet && !els.botModeSheet.hidden) syncPetPickerState();
+  },
+});
+
+function rememberAgentFace(container, key, paint) {
+  if (agentFaces.size >= FACE_LIMIT) {
+    for (const [held] of agentFaces) if (!held.isConnected) agentFaces.delete(held);
+  }
+  agentFaces.set(container, { key, paint, node: container.firstChild, at: Date.now() });
+}
+
+function repaintAgentFaces(key = '') {
+  for (const [container, face] of [...agentFaces]) {
+    if ((!container.isConnected && Date.now() - face.at > FACE_REPAINT_MS) || container.firstChild !== face.node) agentFaces.delete(container);
+    else if (!key || face.key === key) face.paint();
+  }
+}
+
+async function loadPets() {
+  const gateways = [settings.gatewayUrl, ...agentMenuConnections().map((entry) => entry.connection?.gatewayUrl)]
+    .filter(Boolean)
+    .map((url) => normalizeGatewayUrl(url));
+  await pets.load({ gateways }).catch(() => undefined);
+  repaintAgentFaces();
+}
+
+function refreshPets() {
+  petLinkRestUntil = 0;
+  pets.refresh();
+  repaintAgentFaces();
+}
+
+function refreshPetsOnConnect() {
+  if (Date.now() - petsConnectedAt < PET_CONNECT_MS) return;
+  petsConnectedAt = Date.now();
+  refreshPets();
+}
+
+const PET_TOOL_OVER = /^(completed|failed|done|error|cancelled|canceled)$/i;
+
+function startPetTurn(key = activePetKey()) {
+  const tools = new Set();
+  let open = true;
+  const show = (flags) => { if (open) pets.stage.setActivity(key, flags); };
+  show({ busy: true, tool: false, reasoning: false });
+  return {
+    tool(activity) {
+      if (!activity) return;
+      const id = String(activity.activityId || activity.tool_call_id || activity.rawName || 'tool');
+      if (PET_TOOL_OVER.test(String(activity.status || ''))) tools.delete(id);
+      else tools.add(id);
+      show({ tool: tools.size > 0 });
+    },
+    reasoning: () => show({ reasoning: true }),
+    writing: () => show({ reasoning: false }),
+    end(reaction = '') {
+      if (!open) return;
+      show({ busy: false });
+      open = false;
+      if (reaction) pets.stage.react(key, reaction);
+    },
+    failed: () => pets.stage.react(key, 'failed'),
+  };
+}
+
+let petPromptKey = '';
+
+function syncPetPrompts() {
+  const key = activePetKey();
+  if (petPromptKey && petPromptKey !== key) pets.stage.setActivity(petPromptKey, { awaiting: false });
+  petPromptKey = key;
+  pets.stage.setActivity(key, { awaiting: !activeGroupProjection && promptController.hasPending(promptViewedSessionIds()) });
+}
+
+function syncGroupPets(activity = {}) {
+  const over = activity.kind === 'idle';
+  for (const entry of activeGroupPresence.members) {
+    pets.stage.setActivity(petAgentKey(petGateway(), entry.member), {
+      busy: !over && ['working', 'typing', 'tool'].includes(entry.state),
+      tool: !over && entry.state === 'tool',
+    });
+  }
+  const reaction = { reply: 'waving', failed: 'failed' }[activity.kind];
+  if (reaction && activity.member) pets.stage.react(petAgentKey(petGateway(), activity.member), reaction);
+}
+
+function petFollowsAgent(container) {
+  const message = container.closest?.('.message');
+  if (!message || message.hermesStreaming) return true;
+  let next = (message.closest('.message-row') || message).nextElementSibling;
+  while (next) {
+    if (next.matches('.message-row, .message')) return false;
+    next = next.nextElementSibling;
+  }
+  return true;
+}
+
+function paintFacePicture(container, picture) {
+  const shown = container.firstElementChild;
+  if (container.childElementCount === 1 && shown.localName === 'img' && shown.getAttribute('src') === picture) return;
+  const img = document.createElement('img');
+  img.src = picture;
+  img.alt = '';
+  img.className = 'bot-mode-avatar-pet';
+  container.replaceChildren(img);
+}
+
+function paintNormalFace(container, displayName, profileName = '', seed = '') {
+  let face = null;
   try {
-    const all = await readAllPetAvatars();
-    petAvatarsByProfile.clear();
-    for (const [profileName, entry] of Object.entries(all || {})) {
-      if (entry && typeof entry.icon === 'string') petAvatarsByProfile.set(profileName, entry);
-    }
-  } catch {
-    /* storage unavailable — blobatar fallback */
-  }
-}
-
-// Same gate as the desktop avatars: the setting must be on and the OS must not
-// have asked for reduced motion. Otherwise the static frame-0 icon renders.
-function petAvatarMotionAllowed() {
-  return petAnimationAllowed({
-    animateAvatars: settings.botModeAnimateAvatars === true,
-    reducedMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true,
-  });
-}
-
-function animatedPetFor(profileName) {
-  if (!profileName || !petAvatarMotionAllowed()) return null;
-  const pet = petAvatarsByProfile.get(profileName);
-  if (!pet) return null;
-  const sheet = pet.spritesheetUrl
-    || petGalleryCache.find((entry) => entry.slug === pet.slug || entry.displayName === pet.displayName)?.spritesheetUrl
-    || '';
-  if (!sheet) void ensurePetSheets();
-  return sheet ? { ...pet, spritesheetUrl: sheet } : null;
-}
-
-// A pet saved before its sheet address was stored carries only its slug and
-// frame icon, so it could not animate until the pet picker happened to load the
-// gallery. With Animate avatars on, the missing sheets are looked up once (the
-// gateway's pet gallery, then the public Petdex manifest), kept on the saved
-// pets, and the roster repaints.
-let petSheetLookup = null;
-function ensurePetSheets() {
-  if (petSheetLookup || !petAvatarMotionAllowed()) return petSheetLookup;
-  const missing = [...petAvatarsByProfile].filter(([, pet]) => !pet?.spritesheetUrl);
-  if (!missing.length) return null;
-  petSheetLookup = (async () => {
-    const sheetIn = (list, pet) => list.find((entry) => entry.slug === pet.slug || entry.displayName === pet.displayName)?.spritesheetUrl || '';
-    let gallery = petGalleryCache;
-    if (!gallery.length) gallery = await loadPetGalleryFromGateway().catch(() => []);
-    const manifest = missing.some(([, pet]) => !sheetIn(gallery, pet)) ? await fetchPetGallery().catch(() => []) : [];
-    let found = 0;
-    for (const [profileName, pet] of missing) {
-      const spritesheetUrl = sheetIn(gallery, pet) || sheetIn(manifest, pet);
-      if (!spritesheetUrl || petAvatarsByProfile.get(profileName) !== pet) continue;
-      const entry = { ...pet, spritesheetUrl };
-      petAvatarsByProfile.set(profileName, entry);
-      found += 1;
-      await writePetAvatar(profileName, entry).catch(() => undefined);
-    }
-    if (found) renderRosterSurfaces();
-  })().catch(() => undefined);
-  return petSheetLookup;
-}
-
-// The remote sheet cannot be a CSS background here (the extension CSP only
-// allows self/data/blob images), so each pet's idle row is baked once into a
-// small strip data URL and stepped by CSS. Until it is ready the span shows the
-// static frame 0.
-const petIdleStrip = createPetStripCache(loadPetIdleStrip);
-let petAvatarVisibility = null;
-
-// Park the CSS loop for avatars scrolled out of view, like the desktop pauses
-// its offscreen faces.
-function watchPetAvatarVisibility(node) {
-  if (typeof IntersectionObserver !== 'function') return;
-  petAvatarVisibility ||= new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      entry.target.classList.toggle('is-paused', !entry.isIntersecting);
-      if (!entry.target.isConnected) petAvatarVisibility.unobserve(entry.target);
-    }
-  });
-  petAvatarVisibility.observe(node);
-}
-
-function appendAnimatedPetAvatar(container, pet) {
-  const live = document.createElement('span');
-  live.className = 'bot-mode-pet-live';
-  if (typeof pet.icon === 'string' && pet.icon.startsWith('data:image/')) live.style.backgroundImage = `url("${pet.icon}")`;
-  live.title = pet.displayName || pet.slug || '';
-  container.replaceChildren(live);
-  void petIdleStrip(pet.spritesheetUrl).then((strip) => {
-    const vars = strip && petStripCssVars(strip.frames);
-    if (!vars) return;
-    live.style.backgroundImage = `url("${strip.url}")`;
-    for (const [name, value] of Object.entries(vars)) live.style.setProperty(name, value);
-    live.classList.add('is-animated');
-    watchPetAvatarVisibility(live);
-  });
-}
-
-function appendBotModeAvatar(container, displayName, profileName = '', remoteAvatar = null) {
-  const livePet = animatedPetFor(profileName);
-  if (livePet) {
-    appendAnimatedPetAvatar(container, livePet);
-    return;
-  }
-  const override = botProfileOverrideFor(profileName);
-  const overrideImage = typeof override?.icon === 'string' && override.icon.startsWith('data:image/')
-    ? override.icon
-    : '';
-  const remoteImage = remoteAvatarImageOf(remoteAvatar);
-  if (remoteImage) {
-    const img = document.createElement('img');
-    img.src = remoteImage;
-    img.alt = '';
-    img.className = 'bot-mode-avatar-pet';
-    container.replaceChildren(img);
-    return;
-  }
-  if (overrideImage) {
-    const img = document.createElement('img');
-    img.src = overrideImage;
-    img.alt = '';
-    img.className = 'bot-mode-avatar-pet';
-    container.replaceChildren(img);
-    return;
-  }
-  const pet = profileName ? petAvatarsByProfile.get(profileName) : null;
-    if (pet) {
-    const img = document.createElement('img');
-    img.src = pet.icon;
-    img.alt = '';
-    img.className = 'bot-mode-avatar-pet';
-    img.title = pet.displayName || pet.slug;
-    container.replaceChildren(img);
-    return;
-  }
-  const seed = override?.blobatarSeed || displayName || profileName || 'agent';
-  let svgMarkup = '';
-  try {
-    svgMarkup = blobatarSvg(seed, { size: 40 });
-  } catch {
-    svgMarkup = '';
-  }
-  if (svgMarkup) {
     const template = document.createElement('template');
-    template.innerHTML = svgMarkup.trim();
-    const svgNode = template.content.firstElementChild;
-    if (svgNode) {
-      container.replaceChildren(svgNode);
-      return;
-    }
+    template.innerHTML = blobatarSvg(seed || displayName || profileName || 'agent', { size: 40 }).trim();
+    face = template.content.firstElementChild;
+  } catch {
+    face = null;
   }
-  container.textContent = (displayName || profileName || '?').charAt(0).toUpperCase();
+  if (face) container.replaceChildren(face);
+  else container.textContent = (displayName || profileName || '?').charAt(0).toUpperCase();
+}
+
+function agentFaceOf(profileName = '', remoteAvatar = null, scope = {}) {
+  const gateway = scope.gateway || petGateway();
+  const here = gateway === petGateway();
+  const key = petAgentKey(gateway, profileName);
+  const row = scope.row || (here && profileName ? botModeRoster.find((entry) => entry.profileName === profileName) : null) || null;
+  const fetched = here ? botModeRemoteAvatarCache.get(botModeAvatarCacheKey(profileName)) : elsewherePictures.get(key)?.picture;
+  const picture = remoteAvatarImageOf(row?.avatar) || (row?.hasAvatar === false ? '' : fetched) || remoteAvatarImageOf(remoteAvatar) || '';
+  const face = pets.resolve({
+    gateway,
+    profile: profileName,
+    picture,
+    hasPicture: Boolean(picture) || row?.hasAvatar === true,
+    chosenShape: row?.imageKind === 'shape',
+    petSlug: row?.petSlug || '',
+    listed: here && Boolean(row) && row.namesOnly !== true,
+  });
+  return { face, key };
+}
+
+function appendBotModeAvatar(container, displayName, profileName = '', remoteAvatar = null, scope = {}) {
+  const { face, key } = agentFaceOf(profileName, remoteAvatar, scope);
+  if (face.kind === 'pet') {
+    pets.stage.mount(container, face.pet, { agent: key, follows: () => petFollowsAgent(container) });
+  } else {
+    container.classList.remove(PET_FACE_CLASS);
+    const override = botProfileOverrideFor(profileName);
+    const custom = typeof override?.icon === 'string' && override.icon.startsWith('data:image/') ? override.icon : '';
+    if (face.picture || custom) paintFacePicture(container, face.picture || custom);
+    else paintNormalFace(container, displayName, profileName, override?.blobatarSeed);
+  }
+  rememberAgentFace(container, key, () => appendBotModeAvatar(container, displayName, profileName, remoteAvatar, scope));
 }
 
 // Server avatar hydration for has_avatar roster rows. The canonical avatar is
@@ -14879,12 +15102,21 @@ async function hydrateBotModeRemoteAvatar(row, container) {
   if (!row?.profileName || !container) return;
   const dataUrl = await fetchBotModeRemoteAvatar(row);
   if (!dataUrl || !container.isConnected) return;
-  const img = document.createElement('img');
-  img.src = dataUrl;
-  img.alt = '';
-  img.className = 'bot-mode-avatar-pet';
-  img.title = botProfileDisplayName(row);
-  container.replaceChildren(img);
+  const face = agentFaces.get(container);
+  if (face && face.key !== petAgentKey(petGateway(), row.profileName)) return;
+  appendBotModeAvatar(container, botProfileDisplayName(row), row.profileName, { image: dataUrl });
+}
+
+async function hydrateElsewhereFace(connectionId, agent, gateway) {
+  const key = petAgentKey(gateway, agent.profileName);
+  const known = elsewherePictures.get(key);
+  if (known && isAvatarCacheFresh(known.at)) return;
+  const entry = agentMenuConnections().find((item) => item.id === connectionId);
+  elsewherePictures.set(key, { picture: known?.picture || '', at: Date.now() });
+  const picture = await fetchGatewayProfileAvatar({ gatewayUrl: gateway, apiKey: entry?.connection?.apiKey || '', profileName: agent.profileName });
+  if (!picture || picture === known?.picture) return;
+  elsewherePictures.set(key, { picture, at: Date.now() });
+  repaintAgentFaces(key);
 }
 
 // Single resolver for every Bot Mode room avatar surface: the room message
@@ -14965,6 +15197,9 @@ function historySheetData() {
   const row = botModeRoster.find((entry) => entry.profileName === profileName) || null;
   const loadedIds = new Set(availableSessions.map((item) => item.id));
   const sessions = [...availableSessions, ...liveDiscoveredSessions.filter((item) => !loadedIds.has(item.id))];
+  const options = getSessionOptions();
+  const listed = options.decorate(sessions);
+  const archivedView = options.archived();
   const botChatId = String(row?.canonical?.durableId || '');
   const botChat = row ? {
     profileName,
@@ -14979,7 +15214,9 @@ function historySheetData() {
   return {
     agentName: row ? botProfileDisplayName(row) : historyMemberName(profileName),
     connectionName: historyConnectionName(),
-    sessions: botChat ? sessions.filter((item) => String(item.title || '') !== BOT_CHAT_TITLE) : sessions,
+    sessions: botChat ? listed.filter((item) => String(item.title || '') !== BOT_CHAT_TITLE) : listed,
+    archived: archivedView.sessions,
+    archivedPartial: archivedView.partial,
     botChat,
     botChats: historyBotChatRows(),
     rooms: botModeGroupChats,
@@ -15049,12 +15286,211 @@ function getHistorySheet() {
       copySessionId: (session) => { void copyTextToClipboard(session.id, { label: translateUiText('Copy session ID') }); },
       moveSession: (session) => moveSessionFromHistory(session),
       canMoveSession: () => getProjectsController().availability().available === true,
+      openSessionInTab: (session) => { void openSessionPage(session, 'tab'); },
+      openSessionInWindow: (session) => { void openSessionPage(session, 'window'); },
+      changeSession: (session, change) => { void changeSessionFromHistory(session, change); },
+      exportSession: (session) => { void exportSessionFromHistory(session); },
+      deleteSession: (session) => deleteSessionFromHistory(session),
       openRoomAgents: (room) => { void openRoomAgentsFromHistory(room); },
       openRoomSettings: (room) => openRoomSettingsFromHistory(room),
       canRoomActions: () => currentPanelStyle === 'new',
     });
   }
   return historySheet;
+}
+
+let sessionOptions = null;
+
+function getSessionOptions() {
+  sessionOptions ||= createSessionOptions({
+    routes: sessionOptionRoutes,
+    scope: () => JSON.stringify([liveSessionScopeKey(), settings.activeSavedConnectionId || '']),
+    storageKey: () => connectionLocalStorageKey(`${SESSION_MARKS_STORAGE_KEY}:${safeActiveProfile() || 'default'}`),
+    storage: browserApi.storage.local,
+    readRows: readSessionOptionRows,
+    readSession: readSessionThroughApi,
+    patchSession: (sessionId, change) => {
+      const patch = (item) => (item.id === sessionId ? { ...item, ...change } : item);
+      availableSessions = availableSessions.map(patch);
+      liveDiscoveredSessions = liveDiscoveredSessions.map(patch);
+    },
+    dropSession: (sessionId) => {
+      availableSessions = availableSessions.filter((item) => item.id !== sessionId);
+      liveDiscoveredSessions = liveDiscoveredSessions.filter((item) => item.id !== sessionId);
+      renderSessionMenu();
+    },
+    currentSessionId: () => (activeGroupProjection ? '' : settings.sessionId),
+    onChange: renderHistorySheetIfOpen,
+  });
+  return sessionOptions;
+}
+
+function sessionSocketRoute() {
+  return createSocketSessionRoute({
+    client: () => (isRemoteWsMode() ? remoteWsConnection?.client : sessionAuthoritySideSocket()) || null,
+    profile: safeActiveProfile,
+  });
+}
+
+function requestSessionViaTab(input) {
+  return runSessionRequestViaTab({
+    tabsApi: browserApi.tabs,
+    scriptingApi: browserApi.scripting,
+    baseUrl: normalizeGatewayUrl(settings.gatewayUrl),
+    tabId: Number.isFinite(trustedDashboardTabId) ? trustedDashboardTabId : null,
+    profile: safeActiveProfile(),
+    ...input,
+  });
+}
+
+async function requestSessionViaDashboard(path, options) {
+  return readJsonResponse(await dashboardApiRequest(path, options));
+}
+
+function sessionOptionRoutes() {
+  const socket = sessionSocketRoute();
+  if (isRemoteWsMode()) {
+    const tab = createTabSessionRoute({ run: requestSessionViaTab });
+    return remoteWsConnection?.client?.readyPayload?.session_authority === true ? [socket, tab] : [tab, socket];
+  }
+  return [
+    settings.apiKey ? createApiSessionRoute({ request: apiFetch }) : null,
+    localDashboardUrl() ? createDashboardSessionRoute({ request: requestSessionViaDashboard, fence: sessionMutationFence, profile: safeActiveProfile }) : null,
+    sessionAuthoritySideSocket() ? socket : null,
+  ].filter(Boolean);
+}
+
+async function readDashboardSessionPage(query) {
+  if (isRemoteWsMode()) {
+    const result = await requestSessionViaTab({ action: 'list', query });
+    return result?.ok ? result.payload : null;
+  }
+  if (!localDashboardUrl()) return null;
+  const params = new URLSearchParams({ ...query, ...(safeActiveProfile() ? { profile: safeActiveProfile() } : {}) });
+  return requestSessionViaDashboard(`/api/sessions?${params}`, { method: 'GET' }).catch(() => null);
+}
+
+async function readSessionOptionRows({ archived = false } = {}) {
+  const query = { limit: DASHBOARD_SESSION_PAGE_LIMIT, order: 'recent', ...(archived ? { archived: 'only' } : {}) };
+  const first = await readDashboardSessionPage({ ...query, offset: 0 });
+  if (first) {
+    const rows = normalizeHermesSessions(first);
+    const second = rows.length < DASHBOARD_SESSION_PAGE_LIMIT ? null : await readDashboardSessionPage({ ...query, offset: DASHBOARD_SESSION_PAGE_LIMIT });
+    return second ? [...rows, ...normalizeHermesSessions(second)] : rows;
+  }
+  const client = isRemoteWsMode() ? remoteWsConnection?.client : sessionAuthoritySideSocket();
+  if (archived || client?.readyState !== 1 || client.readyPayload?.session_authority !== true) return null;
+  const payload = await client.request(WS_METHODS.sessionList, { ...sessionListParamsFor(client, { limit: 200, profile: safeActiveProfile() }), picker: true });
+  return normalizeHermesSessions(payload);
+}
+
+async function readSessionThroughApi(sessionId) {
+  if (isRemoteWsMode() || !settings.apiKey) return undefined;
+  const response = await apiFetch(sessionPath(sessionId), { method: 'GET' });
+  if (response.status === 404) return null;
+  if (!response.ok) return undefined;
+  const payload = await readJsonResponse(response);
+  return normalizeHermesSessions([payload?.session || payload])[0];
+}
+
+async function changeSessionFromHistory(session = {}, change = {}) {
+  const result = await getSessionOptions().change(session, change);
+  if (!result.ok) {
+    historySheet?.notice(t(sessionFailureKey(result.failures)), { kind: 'warn', duration: 12_000 });
+    return false;
+  }
+  renderSessionMenu();
+  if (change.archived === false) await loadSessions({ quiet: true });
+  renderHistorySheetIfOpen();
+  return true;
+}
+
+async function deleteSessionFromHistory(session = {}) {
+  const sessionId = String(session.id || '').trim();
+  const wasOpen = !activeGroupProjection && String(settings.sessionId || '') === sessionId;
+  const result = await getSessionOptions().remove(session);
+  if (!result.ok) return { ok: false, message: t(sessionFailureKey(result.failures)) };
+  if (wasOpen) {
+    await beginHermesBrowserDraft({ focus: false });
+    renderHistorySheetIfOpen();
+  }
+  return { ok: true };
+}
+
+async function openSessionPage(session = {}, target = 'tab') {
+  const url = browserApi.runtime.getURL(buildSidePanelPath({ mode: PANEL_RESIDENCY_MODES.GLOBAL, sessionId: session.id }));
+  try {
+    if (target === 'window') await browserApi.windows.create({ url, type: 'popup', width: 420, height: 800 });
+    else await browserApi.tabs.create({ url, active: true });
+    void getSessionOptions().opened(session);
+    return true;
+  } catch (error) {
+    console.warn('[Hermes Browser] Could not open the session page:', error?.message || error);
+    historySheet?.notice(t('history.open_failed'), { kind: 'warn' });
+    return false;
+  }
+}
+
+async function readSessionTranscript(sessionId) {
+  if (isRemoteWsMode()) {
+    const result = await requestSessionViaTab({ action: 'export', sessionId });
+    if (result?.ok) return result.payload;
+    return readSessionTranscriptViaSocket(remoteWsConnection?.client, sessionId, { profile: safeActiveProfile() });
+  }
+  const throughApi = async () => {
+    const [session, history] = await Promise.all([
+      apiFetch(sessionPath(sessionId), { method: 'GET' }).then(readJsonResponse).then((payload) => payload?.session || payload).catch(() => null),
+      fetchSessionHistoryPages(async (query) => {
+        const response = await apiFetch(`${sessionPath(sessionId, '/messages')}${query ? `?${query}` : ''}`, { method: 'GET' });
+        if (!response.ok) throw new Error(`messages-${response.status}`);
+        return readJsonResponse(response);
+      }),
+    ]);
+    return { session, messages: history.rows };
+  };
+  if (!localDashboardUrl()) return throughApi();
+  const query = safeActiveProfile() ? { profile: safeActiveProfile() } : {};
+  return requestSessionViaDashboard(sessionPath(sessionId, '/export', query), { method: 'GET' })
+    .catch((error) => (settings.apiKey ? throughApi() : Promise.reject(error)));
+}
+
+async function exportSessionFromHistory(session = {}) {
+  let url = '';
+  try {
+    const { messages: rows, session: nested, ...fields } = await readSessionTranscript(session.id);
+    if (!Array.isArray(rows)) throw new Error('no-messages');
+    const payload = sessionExportPayload({ sessionId: session.id, title: session.title, session: nested || fields, messages: rows });
+    url = URL.createObjectURL(new Blob([`${JSON.stringify(payload, null, 2)}\n`], { type: 'application/json' }));
+  } catch (error) {
+    console.warn('[Hermes Browser] Session export failed:', error?.message || error);
+    historySheet?.notice(t('history.export_failed'), { kind: 'warn', duration: 12_000 });
+    return false;
+  }
+  scheduleArtifactBlobRevoke(url);
+  try {
+    await browserApi.downloads.download({ url, filename: sessionExportFilename(session.id, session.title), saveAs: true });
+    return true;
+  } catch (error) {
+    if (!/cancel/i.test(error?.message || '')) historySheet?.notice(t('history.export_failed'), { kind: 'warn', duration: 12_000 });
+    return false;
+  }
+}
+
+let linkedSessionId = sidePanelParams.sessionId;
+
+async function openLinkedSession({ focus = false } = {}) {
+  const sessionId = linkedSessionId;
+  linkedSessionId = '';
+  if (!sessionId) return false;
+  await loadSessions({ quiet: true });
+  const session = availableSessions.find((item) => item.id === sessionId)
+    || await readSessionThroughApi(sessionId).catch(() => null)
+    || { id: sessionId, title: t('history.untitled') };
+  const opened = await openHermesSession({ ...session, profile: session.profile || safeActiveProfile() });
+  if (!opened) return false;
+  void getSessionOptions().opened(session);
+  if (focus) els.input.focus();
+  return true;
 }
 
 async function renameSessionFromHistory(session = {}, rawTitle = '') {
@@ -15106,6 +15542,7 @@ function openHistorySheet({ tab = '', opener = els.historyButton } = {}) {
   const sheet = getHistorySheet();
   if (!sheet) return;
   closeFloatingPanels();
+  sheet.reset?.();
   if (tab) sheet.setTab(tab);
   els.historySheet.hidden = false;
   historySheetOpener = opener || els.historyButton;
@@ -15116,6 +15553,7 @@ function openHistorySheet({ tab = '', opener = els.historyButton } = {}) {
   sheet.focusSearch();
   if (!botModeRoster.length) void loadProfiles({ quiet: true, allowDashboardTrust: true });
   void loadSessions({ quiet: true }).then(renderHistorySheetIfOpen, () => undefined);
+  void getSessionOptions().refresh();
 }
 
 function closeHistorySheet({ restoreFocus = false } = {}) {
@@ -15132,6 +15570,7 @@ async function openSessionFromHistory(session) {
   const profileName = historyAgentProfile();
   closeHistorySheet();
   if (isBotModeEngaged() && !(await leaveBotModeForRegularSession())) return false;
+  void getSessionOptions().opened(session);
   return openHermesSession({ ...session, profile: session.profile || profileName });
 }
 
@@ -15400,23 +15839,33 @@ function roomMemberRow(roomId, member) {
     });
     actions.append(reset);
   }
-  const change = document.createElement('button');
-  change.type = 'button';
-  change.className = 'room-member-change';
-  change.textContent = translateUiText('Change');
-  change.setAttribute('aria-label', `${change.textContent} · ${name.textContent}`);
-  if (activeGroupRuntime?.hosted === true) {
-    change.disabled = true;
-    change.setAttribute('aria-describedby', 'roomMemberHostedNote');
+  let change = null;
+  if (activeGroupRuntime?.hosted !== true) {
+    change = document.createElement('button');
+    change.type = 'button';
+    change.className = 'room-member-change';
+    change.textContent = translateUiText('Change');
+    change.setAttribute('aria-label', `${change.textContent} · ${name.textContent}`);
+    change.addEventListener('click', (event) => {
+      event.stopPropagation();
+      openRoomMemberModelMenu(roomId, member);
+    });
+    actions.append(change);
   }
-  change.addEventListener('click', (event) => {
-    event.stopPropagation();
-    openRoomMemberModelMenu(roomId, member);
-  });
-  actions.append(change);
 
   row.append(avatar, name, model, actions);
   return { row, model, change, binding };
+}
+
+function roomMemberReplyModel(memberName) {
+  const members = groupRuntimeMembers();
+  for (const record of [...(activeGroupMessages || [])].reverse()) {
+    if (record?.role !== 'assistant') continue;
+    if (resolveRoomSpeaker(record, members)?.name !== memberName) continue;
+    const model = String(record.model || record.runtime?.model || '').trim();
+    if (model) return model;
+  }
+  return '';
 }
 
 let roomAgentMenuState = null;
@@ -15546,10 +15995,13 @@ function renderRoomPopover() {
     if (!list.contains(entry.row)) return;
     // Show the confirmed provider beside the model, matching the standing
     // model/provider disclosure convention; never an assumed value.
-    const label = read?.state === 'ok' && read.model
-      ? `${read.model}${read.provider ? ` · ${read.provider}` : ''}`
-      : t(read?.state === 'no-session' ? 'ui.room.profile.default' : 'ui.room.unknown');
-    entry.model.textContent = label;
+    entry.model.textContent = roomMemberModelText(read, {
+      boundModel: activeGroupRuntime?.hosted === true ? '' : entry.binding?.model,
+      replyModel: roomMemberReplyModel(member.name),
+      profileModel: roomAgentProfileModel(member.name),
+      modelLabel: friendlyModelName,
+      t,
+    });
     if (read?.state === 'ok') roomMemberModelReads.set(roomMemberReadKey(roomId, member.name), { model: read.model, provider: read.provider });
     if (read?.state === 'ok' && entry.binding?.model === read.model) {
       entry.row.title = t('ui.room.model.note');
@@ -15693,7 +16145,7 @@ function openRoomModelConfirm({ member, model, provider, message, onConfirm }) {
   title.textContent = name;
   const detail = document.createElement('p');
   detail.className = 'room-model-confirm-detail';
-  detail.textContent = `${model}${providerLabel} — ${message || ''}`.trim();
+  detail.textContent = `${shownModelName(model)}${providerLabel} — ${message || ''}`.trim();
   const actions = document.createElement('div');
   actions.className = 'profile-switch-actions';
   const confirmButton = document.createElement('button');
@@ -15772,7 +16224,7 @@ async function setRoomMemberModel(model, { confirm = false } = {}) {
     provider: result.provider || '',
     setAt: Date.now(),
   }));
-  const content = t('ui.room.member.now.uses', { name: member.title || member.name, model: result.model || modelId });
+  const content = t('ui.room.member.now.uses', { name: member.title || member.name, model: shownModelName(result.model || modelId) });
   appendRoomEventLine(content);
   setStatus('ok', content, '', { translateDetail: false });
   roomModelPickTarget = { roomId, member, model: result.model || modelId, hasBinding: true };
@@ -15984,6 +16436,7 @@ function showGroupWorkingFrame(frame) {
 function updateActiveGroupActivity(activity = {}) {
   if (!activeGroupProjection) return;
   activeGroupPresence = reducePresence(activeGroupPresence, activity);
+  syncGroupPets(activity);
   if (activity.kind === 'turn_start') {
     clearTimeout(activeGroupPresenceTimer);
     activeGroupPresenceThread = activity.thread || 'main';
@@ -16045,6 +16498,7 @@ function updateActiveGroupActivity(activity = {}) {
 
 function resetActiveGroupTypingIndicator({ clearPresence = true } = {}) {
   clearActiveGroupLiveMessage();
+  syncGroupPets({ kind: 'idle' });
   if (clearPresence) {
     clearTimeout(activeGroupPresenceTimer);
     activeGroupPresenceTimer = 0;
@@ -16170,24 +16624,22 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
     setStatus('warn', 'Group chat unavailable', 'This group chat has no verified Dashboard transport on the current Hermes runtime.', { translateDetail: false });
     return false;
   }
-  if (Array.isArray(turnAttachments) && turnAttachments.some((item) => item?.browserTabScreenshot !== true)) {
-    setStatus('warn', 'Group attachments unavailable', 'Only explicitly captured tab screenshots are supported here. Remove other attachments or open an agent chat.', { translateDetail: false });
-    return false;
-  }
-  if (activeGroupRuntime.hosted && Array.isArray(turnAttachments) && turnAttachments.length) {
-    setStatus('warn', 'Group attachments unavailable', 'Tab screenshots are not sent to a group chat Hermes runs itself yet. Remove the screenshot to send the message.', { translateDetail: false });
-    return false;
-  }
   if (sending) {
     setStatus('warn', 'Group chat is working', 'Wait for the current group turn to finish before sending another message.', { translateDetail: false });
     return false;
   }
   const value = String(text || '').trim();
+  const split = splitTurnAttachments(turnAttachments);
   if (!value) {
-    if (Array.isArray(turnAttachments) && turnAttachments.length) {
-      setStatus('warn', 'Add a message', 'A tab screenshot is sent together with a message to the group chat.', { translateDetail: false });
+    if (!turnAttachments.length) return false;
+    if (!split.going.length) {
+      setStatus('warn', t('ui.attachment'), split.firstReason, { translateTitle: false, translateDetail: false });
+      return false;
     }
-    return false;
+    if (!activeGroupRuntime.hosted) {
+      setStatus('warn', 'Add a message', 'Images are sent together with a message to the group chat.', { translateDetail: false });
+      return false;
+    }
   }
   const groupProjection = activeGroupProjection;
   const groupRuntime = activeGroupRuntime;
@@ -16219,12 +16671,15 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
     const browserScopeKey = JSON.stringify(browserScope);
     const turnGatewayUrl = settings.gatewayUrl;
     // A hosted room shows everything sent to it to every bot and in its log, so no page rides along.
-    const browserTurn = groupRuntime.hosted ? { browserContext: null, screenshotAttachments: [] } : await prepareBotBrowserTurn({
+    if (groupRuntime.hosted && split.going.some((item) => item.browserTabScreenshot === true) && !groupBrowserContextAllowed({ scope: browserScope, gatewayUrl: turnGatewayUrl })) {
+      throw new Error('Browser context is disabled. Remove the tab screenshot or enable approved context.');
+    }
+    const browserTurn = groupRuntime.hosted ? { attachments: split.going } : await prepareBotBrowserTurn({
       group: true,
       scope: browserScope,
       settings,
       gatewayUrl: turnGatewayUrl,
-      attachments: turnAttachments,
+      attachments: split.going,
       getContext: () => collectBotPageContext({ browserApi, scope: browserScope, settings }),
       isCurrent: () => !abortController.signal.aborted
         && groupGeneration === activeGroupGeneration
@@ -16232,6 +16687,11 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
         && settings.gatewayUrl === turnGatewayUrl
         && JSON.stringify(effectiveContextGate(contextScope).scope) === browserScopeKey,
     });
+    if (!groupRuntime.hosted) {
+      browserTurn.screenshotAttachments.push(...split.going
+        .filter((item) => item.browserTabScreenshot !== true)
+        .map((item) => ({ type: 'image', mime: imageTypeFromBytes(item.dataUrl), name: item.label || item.name, title: item.label || item.name, data: item.dataUrl })));
+    }
     contextNote = groupRuntime.hosted
       ? (groupBrowserContextAllowed({ scope: browserScope, gatewayUrl: turnGatewayUrl })
         ? 'This page was not shared: a group room Hermes runs itself shows everything sent to it to every bot and in the room log.'
@@ -16239,8 +16699,12 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
       : describeGroupContextOutcome({ scope: browserScope, gatewayUrl: turnGatewayUrl, browserContext: browserTurn.browserContext }).note;
     // From here the turn is dispatched: the draft, its attachments and a pending new-thread intent are spent.
     activeGroupPendingNewThread = false;
-    settleGroupComposerUi(value, turnAttachments);
+    heldAttachmentIds = new Set(split.held.map((item) => item.id));
+    settleGroupComposerUi(value, split.going);
     draftSettled = true;
+    if (split.held.length) {
+      showOperationToast({ kind: 'warn', title: t('ui.attachment'), detail: t('attachments.limit.summary', { going: split.going.length, total: turnAttachments.length, held: split.held.length }), duration: 9_000 });
+    }
     const result = await groupRuntime.send({
       roomId: groupProjection.roomId || groupProjection.id,
       groupName: groupProjection.displayName,
@@ -16251,6 +16715,11 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
       signal: abortController.signal,
       thread: targetThreadId,
     });
+    const refusedItems = Array.isArray(result.refused) ? result.refused : [];
+    if (refusedItems.length) {
+      keepInComposer(refusedItems.map(({ item, reason }) => Object.assign(item, { refusal: reason })));
+      setStatus('warn', t('ui.attachment'), t('attachments.limit.refused', { reason: refusedItems[0].reason }), { translateTitle: false, translateDetail: false });
+    }
     // Staleness is the generation/runtime token only. An in-place roster sync
     // replaces the projection object for the SAME open room, so identity here
     // would silently discard a legitimate completed turn mid-send.
@@ -16303,8 +16772,11 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
       // back it may be in the room, but the room keeps its event id, so the same text sent again is not posted twice.
       const deliveryUnknown = error?.deliveryUnknown === true;
       const draftRestored = draftSettled && (error?.notSent === true || deliveryUnknown) && !els.input.value.trim();
+      for (const { item, reason } of Array.isArray(error?.refused) ? error.refused : []) item.refusal = reason;
       if (draftRestored) {
         els.input.value = value;
+        attachments = withHeldAttachments(split.going);
+        renderAttachments();
         persistCurrentComposerDraft({ immediate: true });
       }
       const draftNote = !draftSettled
@@ -16820,6 +17292,7 @@ async function openBotGroupChat(row) {
   document.body.classList.add('bot-mode-engaged');
   renderGroupThreadStrip();
   renderMessagesFromStorage();
+  if (!activeGroupMessages.length) renderGroupOpeningLoading(row);
   updateSessionLabel();
   let groupRuntime = null;
   // Liveness is the generation token, never the projection object's identity.
@@ -16927,6 +17400,7 @@ async function openBotGroupChat(row) {
         client: connection.client,
         profile: groupMode.profile,
         bindings: createHostedRoomBindings({ storage: browserApi.storage.local, gatewayKey: normalizeGatewayUrl(settings.gatewayUrl) }),
+        readDataUrl: async (item) => (item.kind === 'image' ? String(item.dataUrl || '') : blobDataUrl((await readUserFileAttachment(item)).blob)),
         onMessage: runtimeHooks.onMessage,
         onActivity: runtimeHooks.onActivity,
       })
@@ -17163,7 +17637,7 @@ async function loadBotChatEarlierMessages() {
     line.textContent = t(key, { title: String(session.title || '') });
     return line;
   };
-  els.botChatEarlierList.replaceChildren(note('bot_mode.earlier_messages_loading'));
+  els.botChatEarlierList.replaceChildren(createCompactLoader(document, { label: t('bot_mode.earlier_messages_loading'), t }));
   try {
     const response = await hermesClient.fetch(`/p/${encodeURIComponent(profile)}/api/sessions/${encodeSessionId(session.id)}/messages`, { method: 'GET' });
     const payload = await hermesClient.readJson(response);
@@ -17822,6 +18296,7 @@ async function openBotProfile(row) {
           }
           appendBotModeAvatar(els.botModeLoadingAvatar, name, row?.profileName, avatar);
         }
+    holdLoaderReveal(els.botModeLoadingOverlay);
     els.botModeLoadingOverlay.hidden = false;
   }
   activeGroupGeneration += 1;
@@ -17987,6 +18462,7 @@ async function leaveBotModeForRegularSession() {
       img.style.objectFit = 'contain';
       els.botModeLoadingAvatar.append(img);
     }
+    holdLoaderReveal(els.botModeLoadingOverlay);
     els.botModeLoadingOverlay.hidden = false;
   }
 
@@ -18302,7 +18778,15 @@ let botSheetModelProviders = [];
 let botSheetModelOriginal = { provider: '', model: '' };
 let botSheetModelConfirm = false;
 const botSheetDirty = new Set();
-let botSheetSettings = { state: 'idle', config: {}, values: {}, draft: {} };
+const agentProfileClient = createHermesClient({ getConnection: () => ({ ...settings, activeProfile: '' }) });
+const agentProfileSections = createAgentProfileSections({
+  t,
+  locale: getLocale,
+  mountSelect: mountBrandedSelect,
+  openSource: openAgentProfileSource,
+  onChange: (section) => markBotSheetDirty(section),
+  onSource: (source, reason) => applyAgentProfileSource(source, reason),
+});
 let botSheetModal = null;
 let botSheetReturnFocus = null;
 let botSheetDeleteArmedUntil = 0;
@@ -18350,8 +18834,8 @@ function fillBotCreateModelSelects({ provider = '', model = '' } = {}) {
     const current = providerSelect.value;
     modelSelect.replaceChildren(option('', current ? t('agent_profile.pick_model') : t('agent_profile.inherited')));
     const entry = providers.find((item) => item.slug === current);
-    for (const id of entry?.models || []) modelSelect.append(option(id, id));
-    if (selected && ![...modelSelect.options].some((node) => node.value === selected)) modelSelect.append(option(selected, selected));
+    for (const id of entry?.models || []) modelSelect.append(option(id, shownModelName(id)));
+    if (selected && ![...modelSelect.options].some((node) => node.value === selected)) modelSelect.append(option(selected, shownModelName(selected)));
     modelSelect.value = selected;
     mountBrandedSelect(modelSelect);
   };
@@ -18364,10 +18848,45 @@ function fillBotCreateModelSelects({ provider = '', model = '' } = {}) {
   mountBrandedSelect(providerSelect);
 }
 
+async function openAgentProfileSource(profileName) {
+  try {
+    await ensureActiveDashboardWsConnection();
+  } catch {
+    return openCompanionAgentSource(agentProfileClient.fetch, profileName);
+  }
+  return createSocketAgentSource(async (method, params) => (await ensureActiveDashboardWsConnection()).client.request(method, params));
+}
+
+function setAgentProfileFieldsReadOnly(readOnly) {
+  for (const id of ['botModeSheetDescriptionInput', 'botModeSheetSoulInput', 'botModeSheetProvider', 'botModeSheetModel']) {
+    const field = document.getElementById(id);
+    if (!field) continue;
+    field.disabled = readOnly;
+    field.brandedSelect?.sync();
+  }
+}
+
+function applyAgentProfileSource(source, reason = '') {
+  if (!els.botModeSheet || botSheetMode !== 'edit') return;
+  els.botModeSheet.dataset.source = source?.kind || 'none';
+  const note = document.getElementById('agentProfileSourceNote');
+  const key = agentSourceNote(source, reason);
+  if (note) {
+    note.hidden = !key;
+    note.textContent = key ? t(key) : '';
+  }
+  const capabilities = document.getElementById('agentProfileTabCapabilities');
+  if (capabilities) capabilities.hidden = source?.kind !== 'socket';
+  setAgentProfileFieldsReadOnly(source?.readOnly === true);
+  refreshBotModeSheetDirtyState();
+}
+
 async function loadBotSheetModelOptions(profileName = '') {
   try {
-    const connection = await ensureActiveDashboardWsConnection();
-    const payload = await connection.client.request(WS_METHODS.modelOptions, profileName ? { profile: profileName } : {});
+    const source = profileName ? await agentProfileSections.source() : null;
+    const payload = source
+      ? await source.modelOptions(profileName)
+      : await (await ensureActiveDashboardWsConnection()).client.request(WS_METHODS.modelOptions, {});
     botSheetModelProviders = profileModelProvidersFromOptions(payload);
   } catch {
     botSheetModelProviders = [];
@@ -18404,7 +18923,10 @@ function clearBotModeSheetWarning() {
 }
 
 function refreshBotModeSheetDirtyState() {
-  if (els.botModeSheetSaveButton) els.botModeSheetSaveButton.disabled = botSheetSaving;
+  if (els.botModeSheetSaveButton) {
+    els.botModeSheetSaveButton.disabled = botSheetSaving || (botSheetMode === 'edit' && ['none', 'companion'].includes(els.botModeSheet?.dataset.source));
+    els.botModeSheetSaveButton.setAttribute('aria-busy', String(botSheetSaving));
+  }
 }
 
 function nameAvatarColor(name = '') {
@@ -18580,58 +19102,100 @@ function botSheetBaseName() {
 }
 
 function renderBotModeSheetAvatarPreview() {
-  paintBotSheetAvatarPreview();
-  const head = els.botModeSheetHeadFace;
-  if (head && els.botModeSheetAvatarPreview) head.replaceChildren(...[...els.botModeSheetAvatarPreview.childNodes].map((node) => node.cloneNode(true)));
+  paintBotSheetAvatar(els.botModeSheetAvatarPreview);
+  paintBotSheetAvatar(els.botModeSheetHeadFace);
 }
 
-function paintBotSheetAvatarPreview() {
-  const host = els.botModeSheetAvatarPreview;
+function paintBotSheetAvatar(host) {
   if (!host) return;
   const choice = botSheetAvatarChoice;
-  if (choice?.kind === 'classic') {
-      host.innerHTML = classicShapeSvg(choice.shape, choice.color || botSheetClassicColorValue());
-      return;
-    }
-  const icon = choice?.kind === 'image' || choice?.kind === 'pet' ? choice.icon : '';
-  if (icon) {
-    const img = document.createElement('img');
-    img.src = icon;
-    img.alt = '';
-    img.className = 'bot-mode-avatar-pet';
-    host.replaceChildren(img);
+  if (choice?.kind === 'pet') {
+    const pet = { ...choice.pet, icon: choice.icon || choice.thumb };
+    pets.stage.mount(host, pets.descriptor(pet, { gateway: petGateway(), profile: botSheetProfileName }));
     return;
   }
   const row = botSheetRosterRow();
-  const seed = choice?.kind === 'blobatar'
-    ? choice.seed
-    : choice?.kind === 'clear' || botSheetMode === 'create'
-      ? botSheetBaseName()
-      : '';
-  if (seed) {
-    let svgMarkup = '';
-    try {
-      svgMarkup = blobatarSvg(seed, { size: 40 });
-    } catch {
-      svgMarkup = '';
-    }
-    if (svgMarkup) {
-      const template = document.createElement('template');
-      template.innerHTML = svgMarkup.trim();
-      const svg = template.content.firstElementChild;
-      if (svg) {
-        svg.setAttribute('aria-hidden', 'true');
-        host.replaceChildren(svg);
-        return;
-      }
-    }
+  if (!choice && row) {
+    appendBotModeAvatar(host, botProfileDisplayName(row) || botSheetBaseName(), botSheetProfileName, row.avatar);
+    if (row.hasAvatar && !remoteAvatarImageOf(row.avatar)) void hydrateBotModeRemoteAvatar(row, host);
+    return;
   }
-  // No pending avatar choice: show what the roster renders today.
-  appendBotModeAvatar(host, botProfileDisplayName(row) || botSheetBaseName(), botSheetProfileName, row?.avatar);
-    if (!choice && row && !host.querySelector('img, .bot-mode-pet-live')) {
-      void hydrateBotModeRemoteAvatar(row, host);
-    }
+  host.classList.remove(PET_FACE_CLASS);
+  if (choice?.kind === 'classic') host.innerHTML = classicShapeSvg(choice.shape, choice.color || botSheetClassicColorValue());
+  else if (choice?.kind === 'image') paintFacePicture(host, choice.icon);
+  else paintNormalFace(host, botSheetBaseName(), '', choice?.kind === 'blobatar' ? choice.seed : '');
+}
+
+function botSheetPet() {
+  const choice = botSheetAvatarChoice;
+  if (choice) return choice.kind === 'pet' ? { slug: choice.petSlug, displayName: choice.petDisplayName } : null;
+  if (botSheetMode === 'create' || !botSheetProfileName) return null;
+  const { face } = agentFaceOf(botSheetProfileName);
+  return face.kind === 'pet' ? face.pet : null;
+}
+
+function stageBotSheetAvatar(choice) {
+  botSheetAvatarChoice = choice;
+  renderBotModeFaceGrid();
+  renderBotModeSheetAvatarPreview();
+  refreshBotModeSheetDirtyState();
+}
+
+function stageBotSheetPet({ pet, thumb = '', ready }) {
+  const choice = { kind: 'pet', pet, petSlug: pet.slug, petDisplayName: pet.displayName, thumb, icon: '', before: botSheetAvatarChoice };
+  choice.ready = ready.then(({ picture }) => {
+    choice.icon = picture;
+    return Boolean(picture);
+  });
+  stageBotSheetAvatar(choice);
+}
+
+const petPicker = createPetPicker({
+  root: document.getElementById('botModePetPicker'),
+  search: els.botModePetSearch,
+  grid: els.botModePetGrid,
+  hint: els.botModePetHint,
+  retry: document.getElementById('botModePetRetry'),
+  summary: document.getElementById('botModePetSummaryValue'),
+  pets,
+  t,
+  formatCount: (count) => count.toLocaleString(getLocale()),
+  scope: () => ({ gateway: petGateway(), profile: botSheetProfileName }),
+  chosen: botSheetPet,
+  normalFace: (host) => paintNormalFace(host, botSheetBaseName()),
+  onPick: stageBotSheetPet,
+  onRemove: ({ failed = false } = {}) => stageBotSheetAvatar(failed ? botSheetAvatarChoice?.before || null : { kind: 'clear' }),
+});
+subscribeLocale(() => { if (els.botModeSheet && !els.botModeSheet.hidden) petPicker.render(); });
+
+function syncPetPickerState() {
+  petPicker.sync();
+}
+
+async function botSheetPetReady() {
+  const choice = botSheetAvatarChoice;
+  if (choice?.kind !== 'pet' || choice.icon) return true;
+  return (await choice.ready) && botSheetAvatarChoice === choice;
+}
+
+async function keepBotSheetPet(profileName, choice, { local = false } = {}) {
+  if (!choice || !profileName) return;
+  const gateway = petGateway();
+  const cacheKey = botModeAvatarCacheKey(profileName);
+  if (choice.kind === 'pet') {
+    await pets.keep(gateway, profileName, { ...choice.pet, icon: choice.icon }, { local, over: botModeRemoteAvatarCache.get(cacheKey) || '' });
+  } else {
+    await pets.forget(gateway, profileName);
   }
+  if (local) return;
+  const picture = choice.kind === 'pet' || choice.kind === 'image' ? choice.icon : '';
+  botModeRemoteAvatarFetchedAt.delete(cacheKey);
+  if (picture) botModeRemoteAvatarCache.set(cacheKey, picture);
+  else botModeRemoteAvatarCache.delete(cacheKey);
+  const row = botSheetRosterRow(profileName);
+  if (row) Object.assign(row, { avatar: null, hasAvatar: Boolean(picture), petSlug: choice.kind === 'pet' ? choice.petSlug : '', imageKind: picture ? 'photo' : 'shape' });
+  repaintAgentFaces(petAgentKey(gateway, profileName));
+}
 
 function botSheetCurrentBlobatarSeed() {
   const choice = botSheetAvatarChoice;
@@ -18639,7 +19203,7 @@ function botSheetCurrentBlobatarSeed() {
   const override = botProfileOverrideFor(botSheetProfileName);
   if (!choice && !override?.icon && !override?.petSlug && !override?.blobatarSeed) {
     const row = botSheetRosterRow();
-    if (!remoteAvatarImageOf(row?.avatar)) return botSheetBaseName();
+    if (!remoteAvatarImageOf(row?.avatar) && !row?.hasAvatar && !botSheetPet()) return botSheetBaseName();
   }
   if (!choice && override?.blobatarSeed) return override.blobatarSeed;
   return '';
@@ -18862,8 +19426,9 @@ function switchBotModeSheetTab(tab = 'avatar') {
     renderBotModeSheetSkills();
     renderBotModeSheetTools();
     renderBotModeSheetMcp();
+    if (botSheetMode === 'edit') void agentProfileSections.renderExtras(document.getElementById('agentProfileExtras'));
   } else if (tab === 'settings') {
-    void loadBotSheetSettings();
+    void agentProfileSections.renderSettings(document.getElementById('agentProfileSettings'));
   }
 }
 
@@ -18878,121 +19443,6 @@ function moveBotSheetTab(event) {
   const next = tabs[(index + step + tabs.length) % tabs.length];
   next.focus();
   switchBotModeSheetTab(next.dataset.sheetTab);
-}
-
-function agentSettingOptionLabel(key, value) {
-  if (value === '') return key === 'display.personality' ? t('agent_profile.option_none') : t('agent_profile.option_default');
-  if (key === 'code_execution.mode') return value === 'strict' ? t('agent_profile.mode_strict') : value === 'project' ? t('agent_profile.mode_project') : value;
-  return value;
-}
-
-function agentSettingControl(key) {
-  const field = AGENT_SETTING_FIELDS[key];
-  const value = Object.hasOwn(botSheetSettings.draft, key) ? botSheetSettings.draft[key] : botSheetSettings.values[key];
-  const id = `agentSetting_${key.replace(/[^a-z0-9]/gi, '_')}`;
-  const update = (next) => {
-    botSheetSettings.draft[key] = next;
-    markBotSheetDirty('settings');
-  };
-  if (field.kind === 'toggle') {
-    const input = document.createElement('input');
-    input.type = 'checkbox';
-    input.id = id;
-    input.className = 'agent-profile-switch';
-    input.setAttribute('role', 'switch');
-    input.checked = value === true;
-    input.addEventListener('change', () => update(input.checked));
-    return input;
-  }
-  if (field.kind === 'select') {
-    const select = document.createElement('select');
-    select.id = id;
-    for (const choice of agentSettingChoices(key, botSheetSettings.config, value)) {
-      const option = document.createElement('option');
-      option.value = choice;
-      option.textContent = agentSettingOptionLabel(key, choice);
-      select.append(option);
-    }
-    select.value = value ?? '';
-    select.addEventListener('change', () => update(select.value));
-    return select;
-  }
-  const input = document.createElement('input');
-  input.id = id;
-  input.type = field.kind === 'number' ? 'number' : 'text';
-  if (field.kind === 'number') {
-    input.min = '1';
-    input.step = '1';
-    input.placeholder = t('agent_profile.option_default');
-  }
-  input.autocomplete = 'off';
-  input.spellcheck = false;
-  input.value = value === null || value === undefined ? '' : String(value);
-  input.addEventListener('input', () => update(input.value));
-  return input;
-}
-
-function renderBotSheetSettings() {
-  const host = document.getElementById('agentProfileSettings');
-  const status = document.getElementById('agentProfileSettingsStatus');
-  if (!host) return;
-  host.replaceChildren();
-  const state = botSheetSettings.state;
-  if (status) {
-    status.hidden = state === 'ready';
-    status.textContent = state === 'loading'
-      ? t('agent_profile.settings_loading')
-      : state === 'error' ? t('agent_profile.settings_unavailable') : '';
-  }
-  if (state !== 'ready') return;
-  for (const group of AGENT_SETTING_GROUPS) {
-    const section = document.createElement('section');
-    section.className = 'agent-profile-group';
-    const title = document.createElement('h3');
-    title.className = 'agent-profile-group-title';
-    title.textContent = t(`agent_profile.group_${group.id}`);
-    section.append(title);
-    for (const key of group.keys) {
-      const row = document.createElement('div');
-      row.className = 'agent-profile-row';
-      row.dataset.settingKey = key;
-      const control = agentSettingControl(key);
-      const copy = document.createElement('label');
-      copy.className = 'agent-profile-row-copy';
-      copy.htmlFor = control.id;
-      const name = document.createElement('strong');
-      name.textContent = t(`agent_profile.setting.${key}`);
-      const hint = document.createElement('small');
-      hint.textContent = t(`agent_profile.setting_hint.${key}`);
-      copy.append(name, hint);
-      row.append(copy, control);
-      section.append(row);
-      if (control.tagName === 'SELECT') mountBrandedSelect(control);
-    }
-    host.append(section);
-  }
-}
-
-async function loadBotSheetSettings() {
-  const profileName = botSheetProfileName;
-  if (botSheetMode !== 'edit' || !profileName) return;
-  if (botSheetSettings.state === 'ready' || botSheetSettings.state === 'loading') {
-    renderBotSheetSettings();
-    return;
-  }
-  botSheetSettings = { state: 'loading', config: {}, values: {}, draft: {} };
-  renderBotSheetSettings();
-  try {
-    const connection = await ensureActiveDashboardWsConnection();
-    const request = (method, params) => connection.client.request(method, params);
-    const loaded = await loadAgentSettings(request, profileName);
-    if (botSheetProfileName !== profileName || botSheetMode !== 'edit') return;
-    botSheetSettings = { state: 'ready', config: loaded.config, values: loaded.values, draft: {} };
-  } catch {
-    if (botSheetProfileName !== profileName) return;
-    botSheetSettings = { state: 'error', config: {}, values: {}, draft: {} };
-  }
-  renderBotSheetSettings();
 }
 
 function applyBotSheetCapabilities(described) {
@@ -19017,10 +19467,14 @@ function applyBotSheetCapabilities(described) {
 async function loadBotProfileDescribe(profileName) {
   if (!profileName) return false;
   try {
-    const connection = await ensureActiveDashboardWsConnection();
-    const described = await connection.client.request(WS_METHODS.profilesDescribe, { name: profileName });
+    const source = await agentProfileSections.source();
+    const described = source.snapshot
+      || await (await ensureActiveDashboardWsConnection()).client.request(WS_METHODS.profilesDescribe, { name: profileName });
     if (botSheetProfileName !== profileName || botSheetMode !== 'edit') return false;
     applyBotSheetCapabilities(described);
+    if (source.snapshot && els.botModeSheetDescriptionInput) {
+      els.botModeSheetDescriptionInput.value = String(described.description || '');
+    }
     const soulInput = document.getElementById('botModeSheetSoulInput');
     if (soulInput && !botSheetDirty.has('soul')) soulInput.value = String(botSheetProfileDescribe?.soul || '');
     botSheetModelOriginal = {
@@ -19031,7 +19485,9 @@ async function loadBotProfileDescribe(profileName) {
     refreshBotModeSheetDirtyState();
     return true;
   } catch {
-    showBotModeSheetWarning(translateUiText('Profile capabilities are unavailable on this Hermes connection.'));
+    if (els.botModeSheet?.dataset.source === 'socket') {
+      showBotModeSheetWarning(translateUiText('Profile capabilities are unavailable on this Hermes connection.'));
+    }
     return false;
   }
 }
@@ -19120,6 +19576,8 @@ async function runBotSheetManage(action, nextName = '') {
     return false;
   }
   showBotSheetManageNote('');
+  if (action === 'delete') void pets.forget(petGateway(), profileName).catch(() => undefined);
+  else if (action === 'rename') void pets.rename(petGateway(), profileName, nextName).catch(() => undefined);
   closeBotModeSheet();
   setStatus('ok', action === 'delete' ? t('agent_profile.deleted') : t('agent_profile.renamed'), action === 'delete' ? profileName : `${profileName} → ${nextName}`, { translateTitle: false, translateDetail: false });
   try {
@@ -19185,10 +19643,14 @@ function openBotProfileSheet({ mode = 'edit', profileName = '', cloneFrom = '' }
   botSheetDirty.clear();
   botSheetModelOriginal = { provider: '', model: '' };
   botSheetModelConfirm = false;
-  botSheetSettings = { state: 'idle', config: {}, values: {}, draft: {} };
+  agentProfileSections.reset(botSheetProfileName, [document.getElementById('agentProfileSettings'), document.getElementById('agentProfileExtras')]);
+  delete els.botModeSheet.dataset.source;
+  setAgentProfileFieldsReadOnly(false);
+  const sourceNote = document.getElementById('agentProfileSourceNote');
+  if (sourceNote) sourceNote.hidden = true;
   botSheetDeleteArmedUntil = 0;
   botSheetProfilePath = '';
-  petSelection = null;
+  petPicker.reset();
   botSheetSaving = false;
   els.botModeSheet.dataset.mode = mode;
   if (els.botModeSheetTitle) {
@@ -19209,6 +19671,8 @@ function openBotProfileSheet({ mode = 'edit', profileName = '', cloneFrom = '' }
   }
   for (const [id, show] of [
     ['agentProfileTabSettings', mode === 'edit'],
+    ['agentProfileTabCapabilities', true],
+    ['agentProfileExtras', mode === 'edit'],
     ['botModeSheetSkillsField', mode === 'edit'],
     ['botModeCloneField', mode === 'create'],
     ['botModeCreateFlags', mode === 'create'],
@@ -19261,7 +19725,6 @@ function openBotProfileSheet({ mode = 'edit', profileName = '', cloneFrom = '' }
   if (els.botModeSheetSkillsSearch) els.botModeSheetSkillsSearch.value = '';
   clearBotModeSheetWarning();
   refreshBotModeSheetDirtyState();
-  renderBotSheetSettings();
   els.botModeSheet.hidden = false;
   getBotSheetModal().open();
   botSheetFaceMode = 'blob';
@@ -19280,11 +19743,6 @@ function openBotProfileSheet({ mode = 'edit', profileName = '', cloneFrom = '' }
   els.botModeSheet.querySelector('.agent-profile-body')?.scrollTo(0, 0);
   syncPetPickerState();
   if (mode === 'edit') {
-    void refreshPetAvatarCache().then(() => {
-      if (botSheetMode === 'edit' && botSheetProfileName === profileName && !botSheetAvatarChoice) {
-        renderBotModeSheetAvatarPreview();
-      }
-    });
     void loadBotProfileDescribe(profileName);
     void loadBotSheetProfilePath(profileName);
   } else {
@@ -19302,7 +19760,7 @@ function closeBotModeSheet({ restoreFocus = true } = {}) {
   els.botModeSheet.hidden = true;
   botSheetModal?.close();
   botSheetAvatarChoice = null;
-  petSelection = null;
+  petPicker.reset();
   botSheetSaving = false;
   const target = botSheetReturnFocus;
   botSheetReturnFocus = null;
@@ -19346,6 +19804,7 @@ async function dashboardApiRequest(path, { method = 'GET', body = null, timeoutM
   if (!response.ok) {
     const error = new Error(`dashboard-${method.toLowerCase()}-${response.status}`);
     error.status = response.status;
+    error.detail = await response.text().catch(() => '');
     throw error;
   }
   return response;
@@ -19496,13 +19955,14 @@ async function writeBotProfileToServer({
     if (field !== undefined && configureResult?.applied?.[key] !== true) throw new Error(`Hermes rejected the profile ${key} update.`);
   }
 
-  const wantsAvatarWrite = choice?.kind === 'clear' || choice?.kind === 'blobatar' || choice?.kind === 'image' || choice?.kind === 'pet';
+  const wantsAvatarWrite = ['clear', 'blobatar', 'classic', 'image', 'pet'].includes(choice?.kind);
+  const wantsPicture = choice?.kind === 'image' || choice?.kind === 'pet';
   if (wantsAvatarWrite) {
-    const icon = typeof entry?.icon === 'string' && entry.icon.startsWith('data:image/') ? entry.icon : '';
+    const icon = wantsPicture && typeof entry?.icon === 'string' && entry.icon.startsWith('data:image/') ? entry.icon : '';
     const assetResult = await client.request(WS_METHODS.profilesSetAsset, {
       name: profileName,
       asset: 'avatar',
-      clear: choice.kind === 'clear' || choice.kind === 'blobatar',
+      clear: !wantsPicture,
       data: icon,
     });
     if (assetResult?.ok !== true) throw new Error('Hermes rejected the profile avatar update.');
@@ -19540,7 +20000,7 @@ async function writeBotProfileToServer({
   if (wantsAvatarWrite) {
     const asset = await client.request(WS_METHODS.profilesGetAsset, { name: profileName, asset: 'avatar' });
     const found = asset?.found === true;
-    if (found === (choice.kind === 'clear' || choice.kind === 'blobatar')) {
+    if (found !== wantsPicture) {
       throw new Error('Profile avatar write verification did not match the requested state.');
     }
   }
@@ -19563,26 +20023,39 @@ function botSheetCapabilityEdits() {
 }
 
 async function saveBotSheetModelAndSettings(profileName) {
-  const connection = await ensureActiveDashboardWsConnection();
-  const request = (method, params) => connection.client.request(method, params);
   const problems = [];
   if (botSheetDirty.has('model')) {
+    const connection = await ensureActiveDashboardWsConnection();
+    const request = (method, params) => connection.client.request(method, params);
     const change = profileModelChange(botSheetModelOriginal, botSheetModelDraft());
     const result = await applyProfileModel(request, profileName, change, { confirmed: botSheetModelConfirm });
     if (result.reason === 'confirm') return { confirm: result.message || t('agent_profile.model_confirm') };
     if (!result.ok) problems.push(t('ui.model.68c2cc7f'));
     else botSheetDirty.delete('model');
   }
-  if (botSheetDirty.has('settings') && botSheetSettings.state === 'ready') {
-    const changes = agentSettingChanges(botSheetSettings.values, { ...botSheetSettings.values, ...botSheetSettings.draft });
-    const saved = await saveAgentSettings(request, profileName, changes);
-    if (!saved.ok) problems.push(...saved.failed.map((key) => t(`agent_profile.setting.${key}`)));
-  }
+  problems.push(...(await agentProfileSections.save()).problems);
   return { problems };
+}
+
+function botSheetTextUnchanged(profileName, title, description) {
+  const row = botSheetRosterRow(profileName);
+  return title === String(row?.displayName || '').trim().slice(0, 120) && description === String(row?.description || '').trim().slice(0, 500);
+}
+
+async function keepPetInThisBrowser(profileName, choice) {
+  const removesLocal = choice && choice.kind !== 'pet' && pets.savedFor(petGateway(), profileName)?.local;
+  if ((choice?.kind !== 'pet' && !removesLocal) || activeDashboardWsConnection?.client?.readyState === 1) return false;
+  try {
+    await keepBotSheetPet(profileName, choice, { local: true });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 async function saveBotProfileSheet() {
   if (botSheetSaving || !els.botModeSheet || els.botModeSheet.hidden) return;
+  if (!(await botSheetPetReady()) || botSheetSaving) return;
   const title = String(els.botModeSheetTitleInput?.value || '').trim().slice(0, 120);
   const description = String(els.botModeSheetDescriptionInput?.value || '').trim().slice(0, 500);
   const soulText = String(document.getElementById('botModeSheetSoulInput')?.value || '');
@@ -19613,6 +20086,7 @@ async function saveBotProfileSheet() {
         soul: soulText.trim() ? soulText : undefined,
         ...botSheetCapabilityEdits(),
       });
+      await keepBotSheetPet(profileName, botSheetAvatarChoice).catch(() => undefined);
       closeBotModeSheet();
       setStatus('ok', 'Agent created', `${profileName} was created; refreshing the roster.`);
       await loadProfiles();
@@ -19627,6 +20101,13 @@ async function saveBotProfileSheet() {
   const profileName = botSheetProfileName;
   if (!profileName || !botSheetRosterRow(profileName)) {
     showBotModeSheetWarning(t('agent_profile.missing_profile'));
+    return;
+  }
+  if (agentProfileSections.invalidSettings().length) {
+    switchBotModeSheetTab('settings');
+    showBotModeSheetWarning(t('agent_profile.invalid_settings', {
+      items: agentProfileSections.invalidSettings().map((key) => t(`agent_profile.setting.${agentSettingLabel(key)}`)).join(', '),
+    }));
     return;
   }
   const entry = botSheetEntryForSave(profileName, title, description);
@@ -19646,21 +20127,19 @@ async function saveBotProfileSheet() {
     });
     for (const section of ['skills', 'toolsets', 'mcp', 'soul']) botSheetDirty.delete(section);
     await writeBotProfileOverride(profileName, null);
-    if (choice?.kind === 'pet' && choice.spritesheetUrl) {
-      const petEntry = { slug: choice.petSlug, displayName: choice.petDisplayName, icon: entry.icon, spritesheetUrl: choice.spritesheetUrl };
-      petAvatarsByProfile.set(profileName, petEntry);
-      void writePetAvatar(profileName, petEntry);
-    } else {
-      petAvatarsByProfile.delete(profileName);
-      void writePetAvatar(profileName, null);
-    }
-    botModeRemoteAvatarCache.delete(botModeAvatarCacheKey(profileName));
-    botModeRemoteAvatarFetchedAt.delete(botModeAvatarCacheKey(profileName));
+    await keepBotSheetPet(profileName, choice).catch(() => undefined);
     followUp = await saveBotSheetModelAndSettings(profileName);
   } catch {
-    showBotModeSheetWarning(translateUiText('Hermes could not save this profile. Reload the profile and try again.'));
+    const keptHere = await keepPetInThisBrowser(profileName, choice);
     botSheetSaving = false;
     refreshBotModeSheetDirtyState();
+    if (keptHere && !botSheetDirty.size && botSheetTextUnchanged(profileName, title, description)) {
+      closeBotModeSheet();
+      setStatus('warn', t('bot_mode.pet_saved_here_title'), t('bot_mode.pet_saved_here'), { translateTitle: false, translateDetail: false });
+      return;
+    }
+    const problem = translateUiText('Hermes could not save this profile. Reload the profile and try again.');
+    showBotModeSheetWarning(keptHere ? `${t('bot_mode.pet_saved_here')} ${problem}` : problem);
     return;
   }
   botSheetSaving = false;
@@ -19683,331 +20162,6 @@ async function saveBotProfileSheet() {
     setStatus('warn', 'Profile saved', 'Hermes accepted the change, but the roster refresh is still pending.');
   }
   renderBotChatIntro();
-}
-
-// ── Petdex pet picker (Bot Mode profile sheet): frame-0 icons, per-profile assignment ──
-let petGalleryCache = [];
-let petGalleryLoading = false;
-let petGalleryLoaded = false;
-let petSelection = null; // { slug, displayName, spritesheetUrl, icon }
-const petIconJobs = new Map();
-let petThumbObserver = null;
-
-// One gateway thumb per pet, cached per slug. The RPC can stall on a cold
-// server-side crop (the desktop caps it at 15s for the same reason), so this
-// races a timeout and never caches a failure: a stalled request must not wedge
-// the tile, the picker, or the avatar apply that awaits it.
-const PET_THUMB_TIMEOUT_MS = 12_000;
-async function petIconFor(spriteUrl, slug = '') {
-  const key = slug || spriteUrl;
-  if (!key) return null;
-  const cached = petIconJobs.get(key);
-  if (cached) {
-    const icon = await cached;
-    if (icon) return icon;
-    petIconJobs.delete(key);
-  }
-  const job = Promise.race([
-    requestPetGateway('pet.thumb', { slug, url: spriteUrl || '' })
-      .then((result) => (result?.ok && result.dataUri ? result.dataUri : null))
-      .catch(() => null),
-    new Promise((resolve) => setTimeout(() => resolve(null), PET_THUMB_TIMEOUT_MS)),
-  ]);
-  petIconJobs.set(key, job);
-  const icon = await job;
-  if (!icon) petIconJobs.delete(key);
-  return icon;
-}
-
-const petSheetBlobJobs = new Map();
-
-async function petSheetBlob(spriteUrl) {
-  if (!spriteUrl) return null;
-  const cached = petSheetBlobJobs.get(spriteUrl);
-  if (cached) {
-    const url = await cached;
-    if (url) return url;
-    petSheetBlobJobs.delete(spriteUrl);
-  }
-  const job = (async () => {
-    try {
-      const response = await fetch(spriteUrl, { signal: AbortSignal.timeout(20000) });
-      if (!response.ok) return null;
-      return URL.createObjectURL(await response.blob());
-    } catch {
-      return null;
-    }
-  })();
-  petSheetBlobJobs.set(spriteUrl, job);
-  const url = await job;
-  if (!url) petSheetBlobJobs.delete(spriteUrl);
-  return url;
-}
-
-function paintPetThumb(thumb, pet, { eager = false } = {}) {
-  const slug = pet?.slug || '';
-  const spriteUrl = pet?.spritesheetUrl || '';
-  if (!thumb || !slug) return;
-  thumb.dataset.sprite = spriteUrl;
-  thumb.dataset.slug = slug;
-  // The first screenful paints immediately: the picker lives inside a details
-  // element that is closed at render time, and a lazy observer alone leaves the
-  // gallery blank until it happens to fire. Everything below the fold still
-  // rides the observer so a 4800-pet catalog stays cheap.
-  if (eager) {
-    enqueuePetThumb(thumb, spriteUrl, slug);
-    return;
-  }
-  if (!petThumbObserver) {
-    petThumbObserver = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        petThumbObserver.unobserve(entry.target);
-        enqueuePetThumb(entry.target, entry.target.dataset.sprite, entry.target.dataset.slug);
-      }
-    }, { root: null, rootMargin: '240px' });
-  }
-  petThumbObserver.observe(thumb);
-}
-
-// Paint whatever the open picker shows but never got a thumb for (observer
-// missed it, or the panel was resized after render).
-function primePetThumbs(limit = 12) {
-  const grid = els.botModePetGrid;
-  if (!grid) return;
-  let queued = 0;
-  for (const thumb of grid.querySelectorAll('.bot-mode-pet-thumb')) {
-    if (queued >= limit) break;
-    if (thumb.querySelector('img')) continue;
-    const slug = thumb.dataset.slug || '';
-    if (!slug || petIconJobs.has(slug)) continue;
-    enqueuePetThumb(thumb, thumb.dataset.sprite || '', slug);
-    queued += 1;
-  }
-}
-
-const petDecodeQueue = [];
-let petDecodeActive = 0;
-
-function enqueuePetThumb(thumb, spriteUrl, slug = '') {
-  const run = () => {
-    petDecodeActive += 1;
-    petIconFor(spriteUrl, slug).then((icon) => {
-      if (!icon || !thumb.isConnected) return;
-      const img = document.createElement('img');
-      img.src = icon;
-      img.alt = '';
-      img.width = 52;
-      img.height = 56;
-      thumb.replaceChildren(img);
-    }).finally(() => {
-      petDecodeActive -= 1;
-      const next = petDecodeQueue.shift();
-      if (next) next();
-    });
-  };
-  if (petDecodeActive < 3) run();
-  else petDecodeQueue.push(run);
-}
-
-async function renderPetGrid() {
-  const grid = els.botModePetGrid;
-  if (!grid) return;
-  petThumbObserver?.disconnect();
-  petDecodeQueue.length = 0;
-  const needle = String(els.botModePetSearch?.value || '').trim().toLowerCase();
-  const seen = new Set();
-  const pets = [];
-  for (const pet of petGalleryCache) {
-    if (!pet?.slug || seen.has(pet.slug)) continue;
-    if (needle && !`${pet.slug} ${pet.displayName}`.toLowerCase().includes(needle)) continue;
-    seen.add(pet.slug);
-    pets.push(pet);
-  }
-  const visible = pets.slice(0, petGridLimit);
-  grid.replaceChildren();
-  for (const [index, pet] of visible.entries()) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'bot-mode-pet-tile';
-    button.setAttribute('role', 'option');
-    button.setAttribute('aria-selected', String(petSelection?.slug === pet.slug));
-    button.title = pet.displayName;
-    const thumb = document.createElement('span');
-    thumb.className = 'bot-mode-pet-thumb';
-    button.append(thumb);
-    const label = document.createElement('span');
-    label.className = 'bot-mode-pet-name';
-    label.textContent = pet.displayName;
-    button.append(label);
-    paintPetThumb(thumb, pet, { eager: index < 12 });
-    button.addEventListener('click', async () => {
-      petSelection = { ...pet };
-      grid.querySelectorAll('[aria-selected]').forEach((el) => el.setAttribute('aria-selected', 'false'));
-      button.setAttribute('aria-selected', 'true');
-      if (!pet.icon) pet.icon = await petIconFor(pet.spritesheetUrl, pet.slug);
-      petSelection = { ...pet, icon: pet.icon };
-      void applyPetSelection();
-    });
-    grid.append(button);
-  }
-  if (!pets.length && petGalleryLoaded) {
-    const empty = document.createElement('p');
-    empty.className = 'hint';
-    empty.textContent = needle
-          ? t('bot_mode.pet_no_match')
-          : (petGalleryFailed ? t('bot_mode.pet_gallery_failed') : t('bot_mode.pet_gallery_empty'));
-    grid.append(empty);
-  }
-  if (pets.length > visible.length) {
-    const more = document.createElement('button');
-    more.type = 'button';
-    more.className = 'bot-mode-action';
-    more.textContent = `Show more (${pets.length - visible.length} left)`;
-    more.addEventListener('click', () => {
-      petGridLimit += 48;
-      renderPetGrid();
-    });
-    grid.append(more);
-  }
-}
-
-async function requestPetGateway(method, params = {}) {
-  const connection = await ensureActiveDashboardWsConnection();
-  return connection.client.request(method, params);
-}
-
-function normalizePetGallery(payload) {
-  const pets = Array.isArray(payload?.pets) ? payload.pets : [];
-  const seen = new Set();
-  const normalized = [];
-  for (const pet of pets) {
-    if (!pet?.slug || seen.has(pet.slug)) continue;
-    seen.add(pet.slug);
-    normalized.push({
-      slug: String(pet.slug),
-      displayName: String(pet.displayName || pet.slug),
-      spritesheetUrl: String(pet.spritesheetUrl || ''),
-      curated: pet.curated === true,
-      installed: pet.installed === true,
-    });
-  }
-  normalized.sort((left, right) => {
-    const rank = (pet) => (pet.installed ? 0 : pet.curated ? 1 : 2);
-    return rank(left) - rank(right) || left.displayName.localeCompare(right.displayName);
-  });
-  return normalized;
-}
-
-async function loadPetGalleryFromGateway() {
-  const local = await requestPetGateway('pet.gallery', { localOnly: true });
-  return normalizePetGallery(local);
-}
-
-let petGalleryFullLoading = false;
-let petGalleryFullLoaded = false;
-let petGridLimit = 48;
-
-async function loadFullPetGallery() {
-  if (petGalleryFullLoading || petGalleryFullLoaded) return;
-  petGalleryFullLoading = true;
-  if (els.botModePetHint) els.botModePetHint.textContent = t('bot_mode.pet_loading_rest');
-  try {
-    const full = await requestPetGateway('pet.gallery', {});
-    const pets = normalizePetGallery(full);
-    if (pets.length) {
-          petGalleryCache = pets;
-          petGalleryFailed = false;
-          petGalleryFullLoaded = true;
-          renderPetGrid();
-        }
-  } catch {
-    /* Keep the installed pets if the full catalog is slow. */
-  } finally {
-    petGalleryFullLoading = false;
-    if (els.botModePetHint && !petGalleryFailed) els.botModePetHint.textContent = '';
-  }
-}
-
-let petGalleryFailed = false;
-
-async function ensurePetGallery() {
-  if (petGalleryLoading) return;
-  if (petGalleryLoaded && petGalleryCache.length) {
-    renderPetGrid();
-    void loadFullPetGallery();
-    return;
-  }
-  petGalleryLoading = true;
-  if (els.botModePetGrid && !petGalleryLoaded) {
-      if (els.botModePetHint) els.botModePetHint.textContent = t('bot_mode.pet_loading_installed');
-    }
-  try {
-    petGalleryCache = await loadPetGalleryFromGateway();
-        petGalleryFailed = false;
-        petGalleryLoaded = true;
-        renderPetGrid();
-        void loadFullPetGallery();
-  } catch {
-    petGalleryCache = [];
-    petGalleryFailed = true;
-    petGalleryLoaded = true;
-  } finally {
-    petGalleryLoading = false;
-  }
-  renderPetGrid();
-}
-
-function syncPetPickerState() {
-  const profile = botSheetProfileName;
-  const pet = profile ? petAvatarsByProfile.get(profile) : null;
-  const override = botProfileOverrideFor(profile);
-  if (els.botModePetClear) els.botModePetClear.hidden = !pet && !override?.icon;
-  const summary = document.getElementById('botModePetSummaryValue');
-    if (summary) {
-      summary.textContent = (botSheetAvatarChoice?.kind === 'pet' && botSheetAvatarChoice.petDisplayName)
-      || pet?.displayName
-      || override?.petDisplayName
-      || (override?.icon ? t('bot_mode.custom_image') : t('bot_mode.pet_none'));
-    }
-    if (els.botModePetHint) {
-      els.botModePetHint.textContent = petGalleryFullLoading ? t('bot_mode.pet_loading_rest') : '';
-    }
-  if (els.botModePetApply) els.botModePetApply.disabled = !(profile && petSelection);
-}
-
-async function applyPetSelection() {
-  // No profile name required: a brand-new bot has none until it is created, and
-  // the pet is staged in botSheetAvatarChoice exactly like a classic face is.
-  if (!petSelection) return;
-  const icon = petSelection.icon || await petIconFor(petSelection.spritesheetUrl, petSelection.slug);
-  if (!icon) {
-    // Never leave a phantom selection: the tile reads as picked while the
-    // avatar never changes. Reset it and say why.
-    petSelection = null;
-    els.botModePetGrid?.querySelectorAll('[aria-selected="true"]').forEach((el) => el.setAttribute('aria-selected', 'false'));
-    syncPetPickerState();
-    showBotModeSheetWarning(translateUiText('Pet unavailable'));
-    return;
-  }
-  // Stage the pet as this agent's avatar; Save commits it to the override store.
-  botSheetAvatarChoice = { kind: 'pet', petSlug: petSelection.slug, petDisplayName: petSelection.displayName, icon, spritesheetUrl: petSelection.spritesheetUrl || '' };
-  petSelection = null;
-  if (els.botModePetApply) els.botModePetApply.disabled = true;
-  renderBotModeSheetAvatarPreview();
-  syncPetPickerState();
-  refreshBotModeSheetDirtyState();
-}
-
-async function clearPetSelection() {
-  if (!botSheetAvatarChoice && !petSelection && !botSheetProfileName) return;
-  // Same as "Clear avatar": revert to the deterministic blobatar face on Save.
-  botSheetAvatarChoice = { kind: 'clear' };
-  petSelection = null;
-  if (els.botModePetApply) els.botModePetApply.disabled = true;
-  renderBotModeSheetAvatarPreview();
-  syncPetPickerState();
-  refreshBotModeSheetDirtyState();
 }
 
 // ---------------------------------------------------------------------------
@@ -20456,12 +20610,23 @@ function renderResponsePresentationControls() {
   const translate = (key) => t(key);
   syncPresentationCards(els.responseStyleChoices, 'style', { selected: responseStyle, attribute: 'data-response-style', translate, sanitize: sanitizeHtml });
   syncPresentationCards(els.messageLayoutChoices, 'layout', { selected: messageLayout, attribute: 'data-message-layout', translate, sanitize: sanitizeHtml });
+  syncPresentationCards(els.contextReceiptChoices, 'receipt', { selected: responsePresentationFromSettings(settings).contextReceipt, attribute: 'data-context-receipt', translate, sanitize: sanitizeHtml });
 }
 
 function applyResponsePresentation() {
   const { responseStyle, messageLayout } = responsePresentationFromSettings(settings);
   document.documentElement.dataset.responseStyle = responseStyle;
   document.documentElement.dataset.messageLayout = messageLayout;
+  syncContextReceipts();
+}
+
+function syncContextReceipts() {
+  const shown = contextReceiptShown(settings);
+  document.documentElement.dataset.contextReceipt = shown ? 'on' : 'off';
+  for (const node of els.messages?.querySelectorAll?.('.message') || []) {
+    if (shown && node.hermesContextReceipt) appendContextReceipt(node, node.hermesContextReceipt);
+    else node.querySelector(':scope > .context-receipt')?.remove();
+  }
 }
 
 // Lock the style each existing reply was created with before changing the
@@ -20491,10 +20656,10 @@ function lockExistingMessageResponseStyles(previousStyle) {
 // panel's next full settings write can't put the old style back. A setup
 // preselection that was never saved is left alone.
 function adoptStoredResponsePresentation(stored = {}) {
-  if (!Object.hasOwn(stored, 'responseStyle') && !Object.hasOwn(stored, 'messageLayout')) return;
+  if (!Object.hasOwn(stored, 'responseStyle') && !Object.hasOwn(stored, 'messageLayout') && !Object.hasOwn(stored, 'contextReceipt')) return;
   const before = responsePresentationFromSettings(settings);
   const after = responsePresentationFromSettings({ ...settings, ...stored });
-  if (before.responseStyle === after.responseStyle && before.messageLayout === after.messageLayout) return;
+  if (before.responseStyle === after.responseStyle && before.messageLayout === after.messageLayout && before.contextReceipt === after.contextReceipt) return;
   if (before.responseStyle !== after.responseStyle) lockExistingMessageResponseStyles(before.responseStyle);
   settings = withResponsePresentationUpdate(settings, after);
   applyResponsePresentation();
@@ -21277,7 +21442,10 @@ function renderSessionMenu(query = els.sessionSearchInput?.value || '') {
       button.setAttribute('aria-label', `${sessionDisplayName(session)}${row.dataset.liveState === 'running' ? ` · ${translateUiText('Running')}` : ''}`);
       // An empty meta cell would still cost its grid gap, so it is added only when it has something to say.
       button.append(...(meta.textContent ? [name, meta] : [name]));
-      button.addEventListener('click', () => openHermesSession(session));
+      button.addEventListener('click', () => {
+        void getSessionOptions().opened(session);
+        return openHermesSession(session);
+      });
 
       const actions = document.createElement('span');
       actions.className = 'session-actions';
@@ -21821,6 +21989,11 @@ async function renameSessionViaDashboardRest(sessionId, title) {
   }
 }
 
+async function renameSessionViaAuthority(sessionId, title) {
+  const result = await changeSessionFlags([sessionSocketRoute()], sessionId, { title });
+  return result.ok ? { ok: true, title } : { ok: false, reason: 'authority-refused', detail: result.failures[0]?.detail || '' };
+}
+
 function sessionRenameFailureMessage(failures = []) {
   const reasons = failures.map((entry) => String(entry?.reason || ''));
   if (isRemoteWsMode()) {
@@ -21902,6 +22075,12 @@ async function renameHermesSessionTitle(sessionId, title, { quiet = false } = {}
     const dashboardRest = await renameSessionViaDashboardRest(sessionId, nextTitle);
     if (dashboardRest.ok) persisted = dashboardRest.title;
     else failures.push(dashboardRest);
+  }
+
+  if (!persisted) {
+    const mutation = await renameSessionViaAuthority(sessionId, nextTitle);
+    if (mutation.ok) persisted = mutation.title;
+    else failures.push(mutation);
   }
 
   if (!persisted) {
@@ -22240,6 +22419,20 @@ function renderSessionHistoryLoading(session = {}) {
   rail.setAttribute('aria-hidden', 'true');
   card.append(activeSessionLoader.node, rail);
   loading.append(card);
+  holdLoaderReveal(loading);
+  els.messages.replaceChildren(loading);
+}
+
+function renderGroupOpeningLoading(row = {}) {
+  stopSessionLoader();
+  const loading = document.createElement('section');
+  loading.className = 'new-session-loading group-opening-loading';
+  loading.setAttribute('role', 'status');
+  loading.setAttribute('aria-live', 'polite');
+  loading.setAttribute('aria-label', t('activity.opening_group'));
+  activeSessionLoader = createSessionLoader(document, { title: t('activity.opening_group'), detail: String(row?.displayName || ''), t });
+  loading.append(activeSessionLoader.node);
+  holdLoaderReveal(loading);
   els.messages.replaceChildren(loading);
 }
 
@@ -22268,6 +22461,7 @@ function renderNewSessionLoading() {
   loading.setAttribute('aria-label', t('activity.starting_session'));
   activeSessionLoader = createSessionLoader(document, { title: t('activity.starting_session'), t });
   loading.append(activeSessionLoader.node);
+  holdLoaderReveal(loading);
   els.messages.replaceChildren(loading);
 }
 
@@ -22496,6 +22690,7 @@ async function attachLiveSessionIfRunning(sessionId, { scopeRevisionId = scopeRe
     // Paint the final text before tearing down the updater.
     const paint = status && finalText ? view.flush(finalText) : Promise.resolve();
     Promise.resolve(paint).finally(() => {
+      if (status === 'failed') view.failed();
       // Always release this attach's listeners; a view change may have bumped
       // the generation already, in which case this is a no-op.
       if (liveAttach?.generation === generation) detachLiveSession();
@@ -24972,10 +25167,16 @@ function applySoloBotIdentity(node, record) {
   header.append(avatar, name);
 }
 
+function agentFaceNow() {
+  const profileName = String(settings.botModeSelectedProfile && isBotModeEngaged() ? settings.botModeSelectedProfile : settings.activeProfile || 'default');
+  const row = botModeRoster.find((entry) => entry.profileName === profileName) || null;
+  return { profileName, row, name: row ? botProfileDisplayName(row) : profileName };
+}
+
 function replyAgentIdentityNow() {
-  const profileName = safeActiveProfile();
-  const row = botModeRoster.find((entry) => entry.type !== 'group' && entry.profileName === profileName) || null;
-  return replyAgentIdentity({ profileName, row, displayName: row ? botProfileDisplayName(row) : '' });
+  const face = agentFaceNow();
+  const row = face.row?.type !== 'group' ? face.row : null;
+  return replyAgentIdentity({ profileName: face.profileName, row, displayName: row ? botProfileDisplayName(row) : '', face });
 }
 
 function replyModelId(record) {
@@ -24999,8 +25200,9 @@ function applyReplyAgentIdentity(node, record, identity = replyAgentIdentityNow(
     ...(meta && !streaming ? { time: replyHeadTime(record) } : {}),
     classicText: assistantMessageRoleLabel(),
     renderAvatar: (container, who) => {
-      const row = botModeRoster.find((entry) => entry.profileName === who.profileName) || null;
-      appendBotModeAvatar(container, who.name, who.profileName, row?.avatar || null);
+      const profileName = who.avatarProfile || who.profileName;
+      const row = botModeRoster.find((entry) => entry.profileName === profileName) || null;
+      appendBotModeAvatar(container, who.avatarName || who.name, profileName, row?.avatar || null);
       if (row?.hasAvatar && !remoteAvatarImageOf(row?.avatar)) void hydrateBotModeRemoteAvatar(row, container);
     },
   });
@@ -25518,7 +25720,10 @@ function addMessage(role, content, {
     ? t('ui.steered.label')
     : (roleLabel || (role === 'assistant' ? assistantMessageRoleLabel() : role));
   renderMessageContentElement(node.querySelector('.message-content'), messageDisplayText(role, content || ''));
-  if (contextReceipt && contextReceipt?.items?.length) appendContextReceipt(node, contextReceipt);
+  if (contextReceipt && contextReceipt?.items?.length) {
+    node.hermesContextReceipt = contextReceipt;
+    if (contextReceiptShown(settings)) appendContextReceipt(node, contextReceipt);
+  }
   if (role === 'user') {
     appendUserImageAttachments(node.querySelector('.message-content'), attachments, {
       onOpen: (image) => openSentImage(image),
@@ -25603,6 +25808,7 @@ function noteLiveReplyModel(model = '') {
 function createStreamingMessageUpdater(node, record = {role:'assistant',content:''}, { startedAt = Date.now(), liveHead = true } = {}) {
   node.hermesStreamRecord = record;
   node.hermesStreaming = true;
+  const petTurn = liveHead ? startPetTurn() : null;
   let headClock = null;
   if (liveHead && replyHeaderOf(node)) {
     if (record && typeof record === 'object' && !record.model) record.model = String(currentModelRequestId() || '').trim();
@@ -25650,6 +25856,7 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
     pending = content || '';
     activity = null;
     running = false;
+    petTurn?.end('waving');
     stopClock();
     turnDurationByRecord.set(record, elapsed());
     headClock?.finish(elapsed());
@@ -25681,6 +25888,7 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
   };
   const updateText = (content = '') => {
     pending = content || '';
+    if (pending) petTurn?.writing();
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
@@ -25755,6 +25963,7 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
       return;
     }
     reasoning = next;
+    petTurn?.reasoning();
     if (!reasoningFrame) reasoningFrame = requestAnimationFrame(paintReasoning);
   }
   function rememberImageActivity(tool) {
@@ -25765,6 +25974,7 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
   }
   function updateTool(tool = null) {
     activity = tool;
+    petTurn?.tool(tool);
     // A new tool starts a new paragraph of reasoning.
     if (tool && !/^(completed|failed|done|error)$/i.test(String(tool.status || ''))) reasoning = reduceTurnReasoning(reasoning, { kind: 'boundary' });
     if (tool) calls = mergeToolCallActivity(calls, tool);
@@ -25801,6 +26011,7 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
     // tool-activity slot so the placeholder cannot keep animating after the turn.
     activity = null;
     running = false;
+    petTurn?.end();
     stopClock();
     headClock?.finish(elapsed());
     renderCalls();
@@ -25830,6 +26041,7 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
     get reasoningText() { return reasoning.text; },
     flush,
     dispose,
+    failed: () => petTurn?.failed(),
   };
 }
 
@@ -25964,7 +26176,7 @@ async function offerLegacySessionRecovery({ sessionId, resendText, resendAttachm
             // The draft restored after the refusal is now the message in the copy.
             if (sent !== false && String(els.input?.value || '').trim() === String(resendText || '').trim()) {
               els.input.value = '';
-              attachments = [];
+              attachments = attachments.filter((item) => heldAttachmentIds.has(item.id));
               renderAttachments();
               persistCurrentComposerDraft({ immediate: true });
             }
@@ -26266,6 +26478,7 @@ async function loadSettings({ restoreMessages = false } = {}) {
   hbeBootEmit('panel:messages-painted', { startMark: 'panel:body-start' });
   renderTaskStack();
   restoreComposerDraft();
+  void sweepDraftImages().catch(() => {});
 }
 
 function renderMessagesFromStorage() {
@@ -26312,6 +26525,7 @@ function renderMessagesFromStorage() {
   const retainedLiveRow = viewedStream?.view.node?.closest?.('.message-row');
   viewedStream?.view.captureViewState?.();
   panelMessageThread?.reset();
+  handOffFromLoader(els.messages);
   els.messages.innerHTML = '';
   // Thread-filtered view: when a group thread is expanded, match threadId strictly or by prefix/content
   let visibleMessages = messages;
@@ -27082,7 +27296,11 @@ function syncSettingsForm() {
   renderProfiles();
   if (els.botModeDisplayDensity) els.botModeDisplayDensity.value = settings.botModeDisplayDensity === 'compact' ? 'compact' : 'comfortable';
   densityCards?.sync();
-  if (els.botModeAnimateAvatars) els.botModeAnimateAvatars.value = settings.botModeAnimateAvatars === true ? 'on' : 'off';
+  if (els.petMotion) {
+    els.petMotion.value = settings.petMotion === 'still' ? 'still' : 'moving';
+    petMotionCards?.sync();
+    pets.stage.refresh();
+  }
   renderRosterSurfaces();
   renderModelOptions(availableModels);
   if (els.connectionModeInput) els.connectionModeInput.value = normalizeConnectionMode(settings.connectionMode);
@@ -27227,7 +27445,7 @@ async function saveSettingsFromForm({ lockHeld = false } = {}) {
     }),
     activeProfile: settings.activeProfile || DEFAULT_SETTINGS.activeProfile,
     botModeDisplayDensity: els.botModeDisplayDensity?.value === 'compact' ? 'compact' : 'comfortable',
-    botModeAnimateAvatars: els.botModeAnimateAvatars?.value === 'on',
+    petMotion: els.petMotion?.value === 'still' ? 'still' : 'moving',
     contextDepth: els.contextDepthInputs.find((input) => input.checked)?.value || settings.contextDepth || DEFAULT_SETTINGS.contextDepth,
     includeTabs: els.includeTabsInput.checked,
     includePageText: els.includePageTextInput.checked,
@@ -28619,6 +28837,7 @@ function pageCommentThemeFromPanel() {
     fg: read('--hermes-fg', '#f1f1f1'),
     muted: read('--hermes-muted', 'rgba(241,241,241,0.62)'),
     border: read('--hermes-line', 'rgba(229,229,229,0.44)'),
+    borderStrong: read('--hermes-line-strong', 'rgba(229,229,229,0.78)'),
     primary: read('--hermes-ink', read('--hermes-blue', '#e5e5e5')),
     primaryFg: read('--hermes-paper', '#111111'),
     accent: read('--hermes-accent', read('--hermes-ink', '#e5e5e5')),
@@ -30015,6 +30234,7 @@ async function respondRestPrompt(entry, body) {
 }
 
 function handlePromptNotice({ type, entry, detail = '', reason = '', viewed = true }) {
+  queueMicrotask(syncPetPrompts);
   const clarify = entry?.kind === 'clarify';
   const plain = { translateTitle: false, translateDetail: false };
   const kicker = t(clarify ? 'clarify.kicker' : 'exec_approval.kicker');
@@ -30067,9 +30287,11 @@ function createChatGatewayClient({ replayEndpoint = '', ...options } = {}) {
   gatewayClient.on('close', () => promptController.dropClient(gatewayClient));
   // The capability ledger follows the socket: a handshake turns every positive
   // record current, a close turns it into a cached one.
+  gatewayClient.on('pet.changed', () => refreshPets());
   gatewayClient.on('gateway.ready', () => {
     refreshCapabilityViews();
     void refreshCompanionPluginStatus({ force: true }).catch(() => undefined);
+    refreshPetsOnConnect();
   });
   gatewayClient.on('close', () => refreshCapabilityViews());
   return gatewayClient;
@@ -31136,8 +31358,10 @@ async function streamDashboardWsChatAttempt(connection, sessionId, prompt, onDel
         try {
           await attachDashboardTurnImages(client, sessionId, turnAttachments);
           noteDashboardImageAttach(turnAttachments, sessionId);
+          keepInComposer(takeRefusedAttachments(turnAttachments).refused);
         } catch (error) {
-          console.warn('[Hermes Browser] Dashboard image attach failed:', error);
+          finish(reject, error);
+          return;
         }
         const quirkGatewayUrl = connection.baseUrl || settings.gatewayUrl;
         await gatewayQuirks.load();
@@ -31149,6 +31373,7 @@ async function streamDashboardWsChatAttempt(connection, sessionId, prompt, onDel
           ...browserTurnDisplayParam(prompt, quirkGatewayUrl),
           ...truncateSubmitParams({ rowId: truncate?.rowId }),
           ...voiceParams,
+          attachments: stagedTurnImages(turnAttachments, sessionId),
         }, submissionId);
         const firstSubmit = submitParams();
         client.request(WS_METHODS.promptSubmit, firstSubmit).catch(async (error) => {
@@ -31838,7 +32063,7 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
     return false;
   }
   let commentPack = { displayUserText: '', consumed: false, ids: [] };
-  const commentPins = pendingPageAnnotations(pageAnnotationStack, pageCommentSendIds);
+  const commentPins = commentPinsThatFit(pendingPageAnnotations(pageAnnotationStack, pageCommentSendIds));
   if (commentPins.length) {
     const bundle = buildPageAnnotationComposerBundle({
       ...pageAnnotationStack,
@@ -31925,6 +32150,19 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
       updateComposerBusyState();
       return false;
     }
+  await draftImagesReady;
+  const split = splitTurnAttachments(turnAttachments);
+  if (split.held.length && !split.going.length && !String(userText || '').trim()) {
+    activeRunControl = markRunTerminal(activeRunControl, 'failed');
+    updateComposerBusyState();
+    setStatus('warn', t('ui.attachment'), split.firstReason, { translateTitle: false, translateDetail: false });
+    return false;
+  }
+  turnAttachments = split.going;
+  let returnAfterSend = turnOptions.preserveComposer ? split.held : [];
+  if (split.held.length) {
+    showOperationToast({ kind: 'warn', title: t('ui.attachment'), detail: t('attachments.limit.summary', { going: split.going.length, total: split.going.length + split.held.length, held: split.held.length }), duration: 9_000 });
+  }
     activeAbortController = new AbortController();
   sending = true;
   // Bind this run to the session it started in. Once set, the run's reply is
@@ -31937,11 +32175,13 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
   updateComposerBusyState();
   if (!turnOptions.preserveComposer) {
     els.input.value = '';
-    attachments = [];
+    attachments = [...split.held];
+    heldAttachmentIds = new Set(split.held.map((item) => item.id));
     renderAttachments();
     renderSkillSuggestions();
     renderContextWindow('');
-    forgetComposerDraft();
+    if (attachments.length) persistCurrentComposerDraft({ immediate: true });
+    else forgetComposerDraft();
   }
 
   let didSend = false;
@@ -31981,12 +32221,13 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
   try {
     let preparedAttachments = await saveImageAttachmentsForTurn(turnAttachments);
     if (!runIsViewed()) throw new Error('Session changed before submission. The original draft is held and was not sent.');
+    const onRefused = (item, reason) => { item.refusal = reason; };
     if (preparedAttachments.some((item) => item.kind === 'file')) {
       if (!dashboardTransport) throw Object.assign(new Error('attachments.upload_unavailable'), { attachmentFailure: true, uiKey: 'attachments.upload_unavailable' });
       const fileConnection = await ensureActiveDashboardWsConnection();
       const fileSessionId = await ensureRemoteWsSession(fileConnection);
       if (!runIsViewed()) throw new Error('Session changed before upload. The original draft is held.');
-      await stageUserFiles(fileConnection.client, fileSessionId, preparedAttachments, { sourceKey: attachmentSourceKey(settings) });
+      await stageUserFiles(fileConnection.client, fileSessionId, preparedAttachments, { sourceKey: attachmentSourceKey(settings), onRefused });
     }
     if (dashboardTransport && preparedAttachments.some((attachment) => attachment.kind === 'image' && attachment.dataUrl)) {
       try {
@@ -31996,8 +32237,21 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
         preparedAttachments = await attachDashboardTurnImages(attachConnection.client, attachSessionId, preparedAttachments);
         noteDashboardImageAttach(preparedAttachments, attachSessionId);
       } catch (error) {
+        if (error?.attachmentFailure) throw error;
         console.warn('[Hermes Browser] Dashboard image attach failed:', error);
       }
+    }
+    const { accepted, refused } = takeRefusedAttachments(preparedAttachments);
+    if (refused.length) {
+      if (!accepted.length && !String(userText || '').trim() && typeof turnOptions.resolveUserText !== 'function') {
+        turnAttachments = refused;
+        throw Object.assign(new Error('attachments.limit.refused'), { attachmentFailure: true, uiKey: 'attachments.limit.refused', uiValues: { reason: refused[0].refusal } });
+      }
+      const refusedIds = new Set(refused.map((item) => item.id));
+      preparedAttachments = accepted;
+      turnAttachments = turnAttachments.filter((item) => !refusedIds.has(item.id));
+      if (turnOptions.preserveComposer) returnAfterSend = [...returnAfterSend, ...refused];
+      else keepInComposer(refused);
     }
     if (typeof turnOptions.resolveUserText === 'function' && dashboardTransport) {
       const consentConnection = await ensureActiveDashboardWsConnection();
@@ -32440,6 +32694,7 @@ ${streamError.message}`);
       activeRunControl = markRunTerminal(activeRunControl, streamTerminalStatus || 'completed');
     }
     didSend = true;
+    keepInComposer(returnAfterSend);
     if (commentPack.consumed) {
       pageAnnotationStack = markPageAnnotationsSent(pageAnnotationStack, commentPack.ids);
       pageAnnotationDraft = null;
@@ -32457,14 +32712,14 @@ ${streamError.message}`);
     if (error?.requestAccepted !== true) holdPostTurnRefresh = true;
     if (turnRefusedBeforeStart(error, { started: turnRunStarted })) turnOptions.onNotAccepted?.(error);
     if (error?.attachmentFailure) {
-      if (!turnOptions.preserveComposer && !els.input.value.trim() && !attachments.length) {
+      if (!turnOptions.preserveComposer && composerIsFree()) {
         els.input.value = userText;
-        attachments = [...turnAttachments];
+        attachments = withHeldAttachments(turnAttachments);
         renderAttachments();
         persistCurrentComposerDraft({ immediate: true });
       }
       activeRunControl = markRunTerminal(activeRunControl, 'failed');
-      setStatus('warn', t('ui.attachment'), t(error.uiKey || 'attachments.upload_unavailable'), { translateTitle: false, translateDetail: false });
+      setStatus('warn', t('ui.attachment'), t(error.uiKey || 'attachments.upload_unavailable', error.uiValues || { max: limitSizeLabel(HERMES_FILE_MAX_BYTES) }), { translateTitle: false, translateDetail: false });
       return false;
     }
     // Terminal stream errors leave the image-generation placeholder (and its
@@ -32475,16 +32730,21 @@ ${streamError.message}`);
       streamPacer?.flush?.();
       streamView?.dispose?.();
     }
+    if (error?.requestAccepted !== true && !isAbortError(error)) {
+      if (streamView) streamView.failed();
+      else pets.stage.react(activePetKey(), 'failed');
+    }
     if (error?.requestAccepted === true) {
-      if (!turnOptions.preserveComposer && !els.input.value.trim() && !attachments.length) {
+      if (!turnOptions.preserveComposer && composerIsFree()) {
         els.input.value = commentPack.consumed ? (commentPack.displayUserText || '') : userText;
-        attachments = commentPack.consumed
-          ? [...turnAttachments].filter((item) => item?.source !== 'page-annotations')
-          : [...turnAttachments];
+        attachments = withHeldAttachments(commentPack.consumed
+          ? turnAttachments.filter((item) => item?.source !== 'page-annotations')
+          : turnAttachments);
         renderAttachments();
         renderSkillSuggestions();
       }
       await streamView?.flush('Hermes accepted the turn, but the extension could not recover the response in time. The turn was not retried.');
+      streamView?.failed();
       addMessage('system', 'The accepted turn could not be recovered. Refresh this session later to check for a late image or response; no duplicate request was sent.');
       setStatus('warn', 'Response recovery timed out', 'The accepted turn was not retried, and the draft was preserved.', { translateDetail: false });
       return didSend;
@@ -32499,11 +32759,11 @@ ${streamError.message}`);
         streamView?.dispose?.();
         markGatewayDegraded(error);
         if (!turnOptions.preserveComposer) {
-          if (!els.input.value.trim() && !attachments.length) {
+          if (composerIsFree()) {
             els.input.value = commentPack.consumed ? (commentPack.displayUserText || '') : userText;
-            attachments = commentPack.consumed
-              ? [...turnAttachments].filter((item) => item?.source !== 'page-annotations')
-              : [...turnAttachments];
+            attachments = withHeldAttachments(commentPack.consumed
+              ? turnAttachments.filter((item) => item?.source !== 'page-annotations')
+              : turnAttachments);
             renderAttachments();
             renderSkillSuggestions();
           } else if (!queuedTurn) {
@@ -32529,9 +32789,9 @@ ${streamError.message}`);
           ? [...turnAttachments].filter((item) => item?.source !== 'page-annotations')
           : [...turnAttachments];
         if (await offerLegacySessionRecovery({ sessionId: runSessionId, resendText, resendAttachments, streamView })) {
-          if (!turnOptions.preserveComposer && !els.input.value.trim() && !attachments.length) {
+          if (!turnOptions.preserveComposer && composerIsFree()) {
             els.input.value = resendText;
-            attachments = [...resendAttachments];
+            attachments = withHeldAttachments(resendAttachments);
             renderAttachments();
             renderSkillSuggestions();
             persistCurrentComposerDraft({ immediate: true });
@@ -32542,11 +32802,11 @@ ${streamError.message}`);
       if (error?.originRefused) {
         // The session route was refused before the chat request, so the turn
         // was not delivered: restore the draft and leave the connection alone.
-        if (!turnOptions.preserveComposer && !els.input.value.trim() && !attachments.length) {
+        if (!turnOptions.preserveComposer && composerIsFree()) {
           els.input.value = commentPack.consumed ? (commentPack.displayUserText || '') : userText;
-          attachments = commentPack.consumed
-            ? [...turnAttachments].filter((item) => item?.source !== 'page-annotations')
-            : [...turnAttachments];
+          attachments = withHeldAttachments(commentPack.consumed
+            ? turnAttachments.filter((item) => item?.source !== 'page-annotations')
+            : turnAttachments);
           renderAttachments();
           renderSkillSuggestions();
           renderContextWindow('');
@@ -32563,11 +32823,11 @@ ${streamError.message}`);
         || botChatRefusalState(error?.botChatDelivery, botChatRefusalNames())
         || turnRequestFailureState(error);
       if (requestFailure?.gatewayStatus === 'connected') {
-        if (!turnOptions.preserveComposer && !els.input.value.trim() && !attachments.length) {
+        if (!turnOptions.preserveComposer && composerIsFree()) {
           els.input.value = commentPack.consumed ? (commentPack.displayUserText || '') : userText;
-          attachments = commentPack.consumed
-            ? [...turnAttachments].filter((item) => item?.source !== 'page-annotations')
-            : [...turnAttachments];
+          attachments = withHeldAttachments(commentPack.consumed
+            ? turnAttachments.filter((item) => item?.source !== 'page-annotations')
+            : turnAttachments);
           renderAttachments();
           renderSkillSuggestions();
         }
@@ -32582,16 +32842,16 @@ ${streamError.message}`);
       }
       const diagnostic = classifyGatewayError(error, { url: normalizeGatewayUrl(settings.gatewayUrl) });
       const recoveryPlan = gatewayFailureRecoveryPlan({ error, diagnostic });
-      if (recoveryPlan.preserveDraft && !turnOptions.preserveComposer && !els.input.value.trim() && !attachments.length) {
+      if (recoveryPlan.preserveDraft && !turnOptions.preserveComposer && composerIsFree()) {
         // Either the turn provably never reached Hermes, or its delivery is
         // unconfirmed because the connection dropped mid-flight. Either way the
         // composer text belongs to the user, so restore it and keep it
         // persisted across panel reloads; the recovery plan never resends it on
         // its own.
         els.input.value = commentPack.consumed ? (commentPack.displayUserText || '') : userText;
-        attachments = commentPack.consumed
-          ? [...turnAttachments].filter((item) => item?.source !== 'page-annotations')
-          : [...turnAttachments];
+        attachments = withHeldAttachments(commentPack.consumed
+          ? turnAttachments.filter((item) => item?.source !== 'page-annotations')
+          : turnAttachments);
         renderAttachments();
         renderSkillSuggestions();
         renderContextWindow('');
@@ -33575,9 +33835,17 @@ function agentMenuStateText(state, { filtered = false } = {}) {
   return t('agent_menu.none');
 }
 
-function agentMenuFace(container, agent) {
-  container.replaceChildren();
-  appendBotModeAvatar(container, agent.displayName, agent.profileName, agent.row?.avatar || null);
+function agentMenuGateway(connectionId) {
+  const entry = connectionId === agentMenuActiveConnectionId() ? null : agentMenuConnections().find((item) => item.id === connectionId);
+  return entry?.connection?.gatewayUrl ? normalizeGatewayUrl(entry.connection.gatewayUrl) : petGateway();
+}
+
+function agentMenuFace(container, agent, connectionId = agentMenuActiveConnectionId()) {
+  const gateway = agentMenuGateway(connectionId);
+  appendBotModeAvatar(container, agent.displayName, agent.profileName, agent.row?.avatar || null, { gateway, row: agent.row });
+  if (!agent.row?.hasAvatar || remoteAvatarImageOf(agent.row.avatar)) return;
+  if (gateway === petGateway()) void hydrateBotModeRemoteAvatar(agent.row, container);
+  else void hydrateElsewhereFace(connectionId, agent, gateway);
 }
 
 function renderAgentMenu() {
@@ -33625,7 +33893,9 @@ function renderAgentMenu() {
       fix.addEventListener('click', () => manageConnectionsFromAgentMenu());
       section.append(note, fix);
     }
-    if (!group.agents.length) {
+    if (!group.agents.length && group.state === 'loading' && !(group.total > 0)) {
+      section.append(createCompactLoader(document, { label: agentMenuStateText('loading'), t, className: 'agent-menu-loading' }));
+    } else if (!group.agents.length) {
       const note = document.createElement('p');
       note.className = 'agent-menu-note';
       note.textContent = agentMenuStateText(group.state, { filtered: group.total > 0 });
@@ -33667,8 +33937,7 @@ function buildAgentMenuRow(group, agent, activeProfile = '') {
   const face = document.createElement('span');
   face.className = 'agent-menu-face';
   face.setAttribute('aria-hidden', 'true');
-  agentMenuFace(face, agent);
-  if (group.active && agent.row?.hasAvatar && !remoteAvatarImageOf(agent.row?.avatar)) void hydrateBotModeRemoteAvatar(agent.row, face);
+  agentMenuFace(face, agent, group.id);
   const label = document.createElement('span');
   label.className = 'agent-menu-row-name';
   label.textContent = agent.displayName;
@@ -33701,7 +33970,7 @@ function scheduleAgentMenuRender(delayMs = 120) {
 
 function showAgentMenuChoice(selection) {
   agentMenuSelection = selection;
-  agentMenuFace(els.agentMenuChoiceFace, selection.agent);
+  agentMenuFace(els.agentMenuChoiceFace, selection.agent, selection.connectionId);
   els.agentMenuChoiceName.textContent = selection.agent.displayName;
   els.agentMenuChoiceGateway.textContent = selection.gateway;
   els.agentMenuList.hidden = true;
@@ -33882,14 +34151,15 @@ async function consumePendingAgentPick({ waitMs = 15_000 } = {}) {
 
 function agentAvatarSignature(profileName, name, avatar) {
   const override = botProfileOverrideFor(profileName);
-  const pet = profileName ? petAvatarsByProfile.get(profileName) : null;
+  const pet = pets.savedFor(petGateway(), profileName);
   return JSON.stringify([
+    petGateway(),
     name,
     remoteAvatarImageOf(avatar) || '',
     typeof override?.icon === 'string' ? override.icon : '',
     override?.blobatarSeed || '',
+    pet?.slug || '',
     pet?.icon || '',
-    animatedPetFor(profileName)?.spritesheetUrl || '',
   ]);
 }
 
@@ -33946,14 +34216,11 @@ function renderAgentMenuTrigger() {
   renderAgentMenuGroupTrigger();
   const face = els.agentMenuAvatar;
   if (!face) return;
-  const profileName = String(settings.botModeSelectedProfile && isBotModeEngaged() ? settings.botModeSelectedProfile : settings.activeProfile || 'default');
-  const row = botModeRoster.find((entry) => entry.profileName === profileName) || null;
-  const name = row ? botProfileDisplayName(row) : profileName;
+  const { profileName, row, name } = agentFaceNow();
   const signature = agentAvatarSignature(profileName, name, row?.avatar || null);
   if (face.dataset.profile === profileName && agentMenuTriggerSignature === signature) return;
   face.dataset.profile = profileName;
   agentMenuTriggerSignature = signature;
-  face.replaceChildren();
   appendBotModeAvatar(face, name, profileName, row?.avatar || null);
   if (row?.hasAvatar && !remoteAvatarImageOf(row?.avatar)) void hydrateBotModeRemoteAvatar(row, face);
 }
@@ -34362,28 +34629,6 @@ function bindEvents() {
   });
   els.botModeSheetSaveButton?.addEventListener('click', () => { void saveBotProfileSheet(); });
   els.scanAgentRosterButton?.addEventListener('click', () => { void loadProfiles(); });
-  els.botModePetSearch?.addEventListener('input', () => renderPetGrid());
-  document.getElementById('botModePetPicker')?.addEventListener('toggle', (event) => {
-    if (event.currentTarget.open) {
-      void ensurePetGallery();
-      // Thumbs are painted eagerly on render, but a gallery rendered while the
-      // picker was closed can predate the open: top it up on toggle.
-      primePetThumbs();
-    }
-  });
-  els.botModePetApply?.addEventListener('click', () => { void applyPetSelection(); });
-  els.botModePetClear?.addEventListener('click', () => { void clearPetSelection(); });
-  els.botModePetSearch?.addEventListener('focus', () => { void ensurePetGallery(); });
-  // Observer-independent top-up: whatever the picker shows but has no thumb yet
-  // is painted on scroll, so a closed-then-opened grid never stays blank.
-  let petPrimeTimer = 0;
-  els.botModePetGrid?.addEventListener('scroll', () => {
-    if (petPrimeTimer) return;
-    petPrimeTimer = setTimeout(() => {
-      petPrimeTimer = 0;
-      primePetThumbs(6);
-    }, 250);
-  }, { passive: true });
   els.botModeDisplayDensity?.addEventListener('change', () => {
       const density = els.botModeDisplayDensity?.value === 'compact' ? 'compact' : 'comfortable';
       settings = { ...settings, botModeDisplayDensity: density };
@@ -34391,14 +34636,11 @@ function bindEvents() {
         renderRosterSurfaces();
       });
     });
-    els.botModeAnimateAvatars?.addEventListener('change', () => {
-      settings = { ...settings, botModeAnimateAvatars: els.botModeAnimateAvatars.value === 'on' };
-          void trackInstantSave('agents', setPackedBrowserSettings(settings)).catch(() => undefined).then(async () => {
-            if (settings.botModeAnimateAvatars) await ensurePetGallery().catch(() => undefined);
-            renderRosterSurfaces();
-            renderActiveProfileIndicator();
-          });
-    });
+  els.petMotion?.addEventListener('change', () => {
+    settings = { ...settings, petMotion: els.petMotion.value === 'still' ? 'still' : 'moving' };
+    pets.stage.refresh();
+    void trackInstantSave('agents', setPackedBrowserSettings(settings)).catch(() => undefined);
+  });
   els.botModeCronRefreshButton?.addEventListener('click', () => {
     els.botModeCronRefreshButton.classList.add('is-refreshing');
     setTimeout(() => els.botModeCronRefreshButton?.classList.remove('is-refreshing'), 600);
@@ -35063,9 +35305,6 @@ function bindEvents() {
       if (kind === 'url') attachUrl();
       if (kind === 'tab-screenshot') {
         const gate = effectiveContextGate(contextScope);
-        if (attachments.filter((item) => item.browserTabScreenshot === true).length >= MAX_TURN_SCREENSHOTS) {
-          throw new Error(`A turn carries at most ${MAX_TURN_SCREENSHOTS} tab screenshots. Remove one first.`);
-        }
         const target = gate.scope.mode === 'pinned-tab'
           ? await browserApi.tabs.get(Number(gate.scope.pinnedTabId))
           : await queryPanelActiveTab(browserApi);
@@ -35275,6 +35514,11 @@ function bindEvents() {
   });
   els.responseStyleChoices?.addEventListener('keydown', (event) => handleRadioCardKeydown(event, els.responseStyleChoices));
   els.messageLayoutChoices?.addEventListener('keydown', (event) => handleRadioCardKeydown(event, els.messageLayoutChoices));
+  els.contextReceiptChoices?.addEventListener('click', (event) => {
+    const choice = event.target.closest('[data-context-receipt]');
+    if (choice) void setResponsePresentation({ contextReceipt: choice.dataset.contextReceipt });
+  });
+  els.contextReceiptChoices?.addEventListener('keydown', (event) => handleRadioCardKeydown(event, els.contextReceiptChoices));
   els.messages?.addEventListener('click', handleAdaptiveUiClick);
   els.rerunOnboardingButton?.addEventListener('click', () => {
     closeSettingsDialog();
@@ -35449,6 +35693,7 @@ function bindEvents() {
     if (Object.hasOwn(changes, INLINE_SITE_CONTEXT_STORAGE_KEY)) adoptInlineAssistSitesChange({ contextPrefs: changes[INLINE_SITE_CONTEXT_STORAGE_KEY]?.newValue });
     if (Object.hasOwn(changes, ONBOARDING_COMPLETED_STORAGE_KEY)) adoptOnboardingCompletedChange(changes);
     if (Object.hasOwn(changes, CUSTOM_THEME_STORAGE_KEY)) void handleCustomThemeStoreChange();
+    if (Object.hasOwn(changes, PET_STORE_KEY)) pets.adopt(changes[PET_STORE_KEY]?.newValue);
     if (Object.hasOwn(changes, CONTEXT_CONSENT_STORAGE_KEY)) {
       settings = {
         ...settings,
@@ -35807,6 +36052,7 @@ async function runPanelConnectionReadiness({ restoreSettings = false } = {}) {
       restoreSettings: async () => {
         if (restoreSettings) {
           await loadSettings({ restoreMessages: false });
+          void loadPets();
           await loadElementPickState();
           await loadPageAnnotationState();
           await loadSessionContextStore();
@@ -35961,7 +36207,7 @@ hbeBootEmit('panel:i18n-ready');
 bindEvents();
 bindAgentMenuAndPanelStyle();
 void loadBotProfileOverrides().then(renderAgentMenuTrigger);
-void refreshPetAvatarCache().then(renderAgentMenuTrigger);
+void pets.load().then(() => repaintAgentFaces()).catch(() => undefined);
 await runStartupReadiness();
 await initializePanelStyle();
 void consumePendingAgentPick();
@@ -36129,7 +36375,7 @@ function renderContextUsageCard(root, view) {
     parts.push(legend);
   }
   const shownInsights = compact
-    ? view.insights.filter((insight) => insight.tone !== 'info' || insight.id === 'no-breakdown').slice(0, compactInsightLimit)
+    ? view.insights.filter((insight) => insight.tone !== 'info' || insight.id === 'no-breakdown' || insight.id === 'estimate').slice(0, compactInsightLimit)
     : view.insights;
   if (shownInsights.length) {
     const insights = contextUsageNode('ul', 'context-usage-insights');

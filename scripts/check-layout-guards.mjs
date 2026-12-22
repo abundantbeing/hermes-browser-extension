@@ -16,9 +16,11 @@ export const CHECKS = Object.freeze([
   'icon-only-button-label',
   'new-look-square-control',
   'new-look-scrollbar',
+  'classic-round-corner',
 ]);
 
 const CONTROL_SELECTOR = 'button, select, textarea, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"])';
+const BOX_SELECTOR = `${CONTROL_SELECTOR}, dialog, [role="dialog"], [role="menu"], [role="listbox"]`;
 const INTERACTIVE_SELECTOR = 'button, select, textarea, input:not([type="hidden"]), a[href], [role="button"]';
 const SKIP_TAGS = new Set(['SCRIPT', 'TEMPLATE', 'STYLE', 'LINK', 'META', 'NOSCRIPT']);
 
@@ -502,6 +504,29 @@ export function auditNewLookScrollbars(window) {
   return findings;
 }
 
+function literalRadius(cs) {
+  const values = [cs.getPropertyValue('border-radius'), ...['top-left', 'top-right', 'bottom-right', 'bottom-left']
+    .map((corner) => cs.getPropertyValue(`border-${corner}-radius`))];
+  return values.map((value) => value.trim()).find((value) => value && value.split(/[\s/]+/).some((part) => /^\d*\.?\d+(px|em|rem|%)$/.test(part) && !zeroLength(part))) || '';
+}
+
+export function auditClassicRoundCorners(window) {
+  const findings = [];
+  for (const el of window.document.querySelectorAll(BOX_SELECTOR)) {
+    const cs = style(window, el);
+    if (cs.display === 'none' || !hasBox(cs)) continue;
+    const radius = literalRadius(cs);
+    if (!radius) continue;
+    findings.push({
+      check: 'classic-round-corner',
+      look: 'classic',
+      target: describeElement(el),
+      detail: `rounded corner (border-radius ${radius}) in Classic, where boxes and controls are square`,
+    });
+  }
+  return findings;
+}
+
 function panelScriptSource(htmlFile, rootDir) {
   const abs = path.join(rootDir, htmlFile.replace(/\.html$/, '.js'));
   return fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : '';
@@ -517,6 +542,7 @@ export function auditPanelPage(htmlFile, { rootDir = root } = {}) {
     findings.push(...auditAbsoluteControlsInRows(window, look));
     findings.push(...auditEllipsisLabels(window, look));
     if (look === 'new') findings.push(...auditNewLookSquareControls(window));
+    else findings.push(...auditClassicRoundCorners(window));
   }
   findings.push(...auditIconOnlyButtons(window, panelScriptSource(htmlFile, rootDir)));
   findings.push(...auditNewLookScrollbars(window));

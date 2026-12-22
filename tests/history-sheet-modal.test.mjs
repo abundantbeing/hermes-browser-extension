@@ -39,6 +39,7 @@ function harness() {
     loadProfiles: async () => {},
     loadSessions: async () => {},
     renderHistorySheetIfOpen: () => {},
+    getSessionOptions: () => ({ refresh: async () => {} }),
   });
   const names = ['historySheetModal', 'openHistorySheet', 'closeHistorySheet'];
   vm.runInContext(`let historySheetLayer = null;\n${names.map(functionSource).join('\n')}\nthis.api = { ${names.join(', ')}, layer: () => historySheetLayer };`, context);

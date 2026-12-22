@@ -79,10 +79,10 @@ function applyLabel(node, label) {
   }
 }
 
-export function createActivityIcon(doc, { kind = 'thinking', pack = activeActivityPack(doc), size = 16, still = false, label = '', fixedPack = false } = {}) {
+export function createActivityIcon(doc, { kind = 'thinking', pack = activeActivityPack(doc), size = 16, still = false, label = '', fixedPack = false, always = false } = {}) {
   const resolvedPack = normalizeActivityPack(pack);
   if (!packHasSprites(resolvedPack)) return null;
-  if (!fixedPack && !activityIconsOn(doc)) return null;
+  if (!fixedPack && !always && !activityIconsOn(doc)) return null;
   const resolvedKind = normalizeActivityKind(kind);
   const node = doc.createElement('span');
   node.className = 'activity-icon';
@@ -167,7 +167,7 @@ export function createSessionLoader(doc, { pack = activeActivityPack(doc), title
   stage.setAttribute('aria-hidden', 'true');
   let step = 0;
   const kinds = cycle.length ? cycle : SESSION_LOADER_CYCLE;
-  const icon = createActivityIcon(doc, { kind: kinds[0], pack: resolvedPack, size: compact ? 40 : 56 });
+  const icon = createActivityIcon(doc, { kind: kinds[0], pack: resolvedPack, size: compact ? 40 : 56, always: true });
   const face = icon ? null : doc.createElement('span');
   if (icon) {
     stage.append(icon);
@@ -220,4 +220,46 @@ export function createSessionLoader(doc, { pack = activeActivityPack(doc), title
     }, stepMs);
   }
   return { node, stop, advance, get step() { return step; } };
+}
+
+export const LOADER_REVEAL_MS = 140;
+export const LOADER_HANDOFF_MS = 240;
+
+export function holdLoaderReveal(node, { delayMs = LOADER_REVEAL_MS } = {}) {
+  if (!node?.ownerDocument) return () => {};
+  const view = node.ownerDocument.defaultView || globalThis;
+  node.dataset.loaderPending = 'true';
+  const timer = view.setTimeout(() => {
+    delete node.dataset.loaderPending;
+    node.dataset.loaderShown = 'true';
+  }, Math.max(0, Number(delayMs) || 0));
+  return () => view.clearTimeout(timer);
+}
+
+export function handOffFromLoader(host, { durationMs = LOADER_HANDOFF_MS } = {}) {
+  const doc = host?.ownerDocument;
+  if (!doc) return false;
+  const shown = [...host.querySelectorAll('[data-loader-shown="true"]')].some((node) => node.querySelector('.session-loader'));
+  for (const node of host.querySelectorAll('[data-loader-pending], [data-loader-shown]')) {
+    delete node.dataset.loaderPending;
+    delete node.dataset.loaderShown;
+  }
+  if (!shown || reducedMotion(doc)) return false;
+  const view = doc.defaultView || globalThis;
+  host.dataset.loaderHandoff = 'true';
+  view.clearTimeout(host.hermesLoaderHandoffTimer);
+  host.hermesLoaderHandoffTimer = view.setTimeout(() => { delete host.dataset.loaderHandoff; }, durationMs);
+  return true;
+}
+
+export function createCompactLoader(doc, { label = '', t = (key) => key, className = '' } = {}) {
+  const wrap = doc.createElement('div');
+  wrap.className = `compact-loading${className ? ` ${className}` : ''}`;
+  wrap.setAttribute('role', 'status');
+  if (label) wrap.setAttribute('aria-label', label);
+  const loader = createSessionLoader(doc, { compact: true, t, title: label });
+  wrap.append(loader.node);
+  holdLoaderReveal(wrap);
+  wrap.hermesLoader = loader;
+  return wrap;
 }
