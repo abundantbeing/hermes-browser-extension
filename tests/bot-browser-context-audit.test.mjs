@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { prepareBotBrowserTurn, groupBrowserContextAllowed } from '../extension/lib/bot-browser-turn.mjs';
 import { collectBotPageContext } from '../extension/lib/bot-browser-capture.mjs';
-import { MAX_TURN_SCREENSHOTS, MAX_TURN_SCREENSHOT_CHARS } from '../extension/lib/screenshot-limits.mjs';
 import { createBotGroupRuntime } from '../extension/lib/bot-group-runtime.mjs';
 import { prepareTabScreenshotAttachment, resolveBotBrowserContext } from '../extension/lib/bot-browser-bridge.mjs';
 
@@ -11,18 +10,10 @@ const getContext = async () => ({ activeTab: tab, tabs: [tab], pageContext: { te
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 const shot = (n = 0) => ({ browserTabScreenshot: true, tabId: 7, tabUrl: tab.url, dataUrl: PNG, label: `s${n}.png` });
 
-test('a turn carries a bounded number of tab screenshots', async () => {
+test('a turn carries every tab screenshot it was given', async () => {
   const ok = await prepareBotBrowserTurn({ gatewayUrl: 'http://127.0.0.1:8642', scope: { mode: 'follow-active' }, getContext,
-    attachments: Array.from({ length: MAX_TURN_SCREENSHOTS }, (_, i) => shot(i)) });
-  assert.equal(ok.screenshotAttachments.length, MAX_TURN_SCREENSHOTS);
-  await assert.rejects(prepareBotBrowserTurn({ gatewayUrl: 'http://127.0.0.1:8642', scope: { mode: 'follow-active' }, getContext,
-    attachments: Array.from({ length: MAX_TURN_SCREENSHOTS + 1 }, (_, i) => shot(i)) }), /at most|too many/i);
-});
-
-test('the combined size of tab screenshots is bounded', async () => {
-  const big = `data:image/png;base64,${'A'.repeat(Math.floor(MAX_TURN_SCREENSHOT_CHARS / 2) + 1000)}`;
-  await assert.rejects(prepareBotBrowserTurn({ gatewayUrl: 'http://127.0.0.1:8642', scope: { mode: 'follow-active' }, getContext,
-    attachments: [{ ...shot(1), dataUrl: big }, { ...shot(2), dataUrl: big }] }), /too large|combined|size/i);
+    attachments: Array.from({ length: 10 }, (_, i) => shot(i)) });
+  assert.equal(ok.screenshotAttachments.length, 10);
 });
 
 test('group context is allowed only for a non-chat-only scope on a loopback gateway', () => {

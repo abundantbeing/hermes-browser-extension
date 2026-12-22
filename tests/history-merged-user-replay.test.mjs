@@ -152,6 +152,7 @@ test('the real async history commit saves the repaired transcript and rejects a 
     saveMessagesForActiveScope: () => saved.push(true),
     hydrateSessionMedia: async () => {},
     renderMessagesFromStorage: () => painted.push(true),
+    renderContextWindow: () => {},
     noteLongSharedSessionIfDue: () => {},
   };
   // Only I/O and UI side effects are stubbed; reconciliation, attachment/style

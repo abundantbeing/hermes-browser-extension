@@ -31,10 +31,34 @@ const VENDOR_CASING = [
 ];
 const PARAMETER_COUNT = /\b(a?)(\d+(?:\.\d+)?)b\b/gi;
 
+export const NAMED_GPT_MODELS = Object.freeze(['Luna', 'Terra', 'Sol', 'Astra']);
+const NAMED_GPT_WORDS = NAMED_GPT_MODELS.map((name) => name.toLowerCase()).join('|');
+const NAMED_GPT_VERSION_FIRST = new RegExp(`^gpt-?(\\d+(?:\\.\\d+)*)-(${NAMED_GPT_WORDS})(?=[-[]|$)`, 'i');
+const NAMED_GPT_NAME_FIRST = new RegExp(`^gpt-(${NAMED_GPT_WORDS})-(\\d+(?:\\.\\d+)*)(?=[-[]|$)`, 'i');
+
 function baseModelId(id) {
   const text = String(id || '').trim();
   const slash = text.lastIndexOf('/');
-  return slash >= 0 ? text.slice(slash + 1) : text;
+  const tail = slash >= 0 ? text.slice(slash + 1) : text;
+  const colon = tail.lastIndexOf(':');
+  const base = colon >= 0 && /^gpt/i.test(tail.slice(colon + 1).trim()) ? tail.slice(colon + 1).trim() : tail;
+  return /^gpt[\s-]/i.test(base) ? base.replace(/\s+/g, '-') : base;
+}
+
+function namedGptParts(base) {
+  const versionFirst = base.match(NAMED_GPT_VERSION_FIRST);
+  if (versionFirst) return { name: versionFirst[2], version: versionFirst[1], rest: base.slice(versionFirst[0].length) };
+  const nameFirst = base.match(NAMED_GPT_NAME_FIRST);
+  if (nameFirst) return { name: nameFirst[1], version: nameFirst[2], rest: base.slice(nameFirst[0].length) };
+  return null;
+}
+
+function namedGptName(base) {
+  const parts = namedGptParts(base);
+  if (!parts) return '';
+  const name = NAMED_GPT_MODELS.find((entry) => entry.toLowerCase() === parts.name.toLowerCase()) || parts.name;
+  const rest = applyVendorCasing(titleCaseWords(parts.rest.replace(/-/g, ' ')));
+  return [name, parts.version, rest].filter(Boolean).join(' ');
 }
 
 function titleCaseWords(text) {
@@ -54,6 +78,8 @@ function prettifyModelBase(base) {
     return applyVendorCasing(titleCaseWords(rest));
   }
   if (/^gpt-/i.test(base)) {
+    const named = namedGptName(base);
+    if (named) return named;
     return applyVendorCasing(titleCaseWords(`GPT ${base.replace(/^gpt-/i, '').replace(/-/g, ' ')}`));
   }
   if (/^o\d/i.test(base)) {
@@ -95,4 +121,16 @@ export function friendlyModelParts(id) {
 export function friendlyModelName(id) {
   const { name, tag } = friendlyModelParts(id);
   return tag ? `${name} ${tag}` : name;
+}
+
+export function isNamedGptModel(id) {
+  return Boolean(namedGptParts(baseModelId(id)));
+}
+
+export function shortGptModelName(id) {
+  return isNamedGptModel(id) ? friendlyModelName(id) : '';
+}
+
+export function shownModelName(id) {
+  return shortGptModelName(id) || String(id || '').trim();
 }

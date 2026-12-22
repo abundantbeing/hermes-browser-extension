@@ -129,7 +129,7 @@ export function assignRoomIdentities(members = [], { mode = 'dark' } = {}) {
     };
   });
 }
-// Older room rows were stored with only a display label ("Roxas") and no
+// Older room rows were stored with only a display label ("Atlas") and no
 // profile speaker, so identity lookups by exact profile name missed them.
 // Resolve a record to a room member by speaker, then by label, matching the
 // profile name or display title case-insensitively. "default" and the
@@ -139,7 +139,7 @@ export function resolveRoomSpeaker(record = {}, members = []) {
   const norm = (value) => String(value ?? '').trim().toLowerCase();
   const aliases = (value) => {
     const v = norm(value);
-    return v === 'roxas' || v === 'default' ? ['roxas', 'default'] : [v];
+    return v === 'hermes' || v === 'default' ? ['hermes', 'default'] : [v];
   };
   for (const raw of [record?.speaker, record?.roleLabel]) {
     const wanted = aliases(raw).filter(Boolean);

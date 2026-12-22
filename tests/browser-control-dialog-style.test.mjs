@@ -110,7 +110,7 @@ test('the status light colours are theme tokens defined per mode, and they hold 
   const light = { on: token('html[data-hermes-mode="light"]', '--control-on'), off: token('html[data-hermes-mode="light"]', '--control-off') };
   for (const colour of [dark.on, dark.off, light.on, light.off]) assert.match(colour || '', /^#[0-9a-f]{6}$/i, 'each mode defines both colours');
   // The --hermes-paper of each built-in theme and mode (the window sits on this paper), plus the default.
-  const darkPapers = ['#0a3572', '#121029', '#2a0b02', '#171717', '#001b08', '#0f1a22', '#10221f', '#24111d', '#28231b', '#2d353b', '#232335', '#101b30'];
+  const darkPapers = ['#0a0f2e', '#121029', '#2a0b02', '#171717', '#001b08', '#0f1a22', '#10221f', '#24111d', '#28231b', '#2d353b', '#232335', '#101b30'];
   const lightPapers = ['#ffffff', '#fffaf6', '#fbfffc', '#fbf8ef', '#fff7fb', '#fffbf3', '#fdf6e3', '#f0f0ef', '#fbfcff'];
   for (const paper of darkPapers) {
     assert.ok(contrast(dark.on, paper) >= 3, `dark ON ${dark.on} on ${paper}`);

@@ -208,10 +208,10 @@ function openControllerSocket({
       if (!settled) {
         settled = true;
         clearTimeout(timer);
-        reject(new Error(`Controller WebSocket closed before open (code ${event?.code ?? '?' }).`));
+        reject(new Error(`Controller WebSocket closed before open (code ${event?.code ?? '?'}).`));
         return;
       }
-      onClose?.(new Error(`Controller WebSocket closed (code ${event?.code ?? '?' }).`));
+      onClose?.(new Error(`Controller WebSocket closed (code ${event?.code ?? '?'}).`));
     });
   });
 }
@@ -385,7 +385,7 @@ export function createControllerConnector({
       })).catch(() => undefined);
     });
     const unsubscribeClose = client.on('close', (event) => {
-      onClose?.(new Error(`Dashboard controller connection closed (code ${event?.payload?.code ?? '?' }).`));
+      onClose?.(new Error(`Dashboard controller connection closed (code ${event?.payload?.code ?? '?'}).`));
     });
 
     try {

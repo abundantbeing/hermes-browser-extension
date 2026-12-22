@@ -164,7 +164,9 @@ print(json.dumps({"good": good, "raising": [raising["ok"], raising["anonymous"]]
     'GET /api/plugins/hermes-browser-extension/profiles',
     'HEAD /api/plugins/hermes-browser-extension/profiles',
     'GET /api/plugins/hermes-browser-extension/profiles/{name}/avatar',
+    'GET /api/plugins/hermes-browser-extension/profiles/{name}/settings',
     'HEAD /api/plugins/hermes-browser-extension/profiles/{name}/avatar',
+    'HEAD /api/plugins/hermes-browser-extension/profiles/{name}/settings',
     'POST /api/plugins/hermes-browser-extension/context',
     'POST /api/plugins/hermes-browser-extension/control/register',
   ].sort();

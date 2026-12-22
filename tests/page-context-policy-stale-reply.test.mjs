@@ -5,7 +5,6 @@ import test from 'node:test';
 
 test('stale allow reply does not unblock after a newer deny', async () => {
   const gateSource = await readFile(new URL('../extension/lib/page-context-bundle-gate.js', import.meta.url), 'utf8');
-  let seq = 0;
   const responses = new Map([
     [1, { inject: true, seq: 1 }],
     [2, { inject: false, seq: 2 }],
@@ -16,7 +15,6 @@ test('stale allow reply does not unblock after a newer deny', async () => {
     browser: {
       runtime: {
         sendMessage(message) {
-          seq += 1;
           const reply = responses.get(message.seq) || { inject: false, seq: message.seq };
           if (message.seq === 1) {
             return new Promise((resolve) => {

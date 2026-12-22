@@ -128,3 +128,23 @@ test('queued steer sits under the newest user message; restore popover flips whe
   assert.ok(!/renderMessageContentElement\(body, messageDisplayText\('user', steerText\)\);\s*\}\s*els\.messages\.appendChild\(existing\)/.test(js));
   assert.ok(fs.readFileSync('extension/sidepanel.css', 'utf8').includes('.message-restore-popover.is-below {'));
 });
+
+test('a mention shows the agent name in its own ink while keeping the handle it routes to', () => {
+  const crew = [{ name: 'scout', title: 'Scout' }, { name: 'atlas-2', title: 'Atlas' }];
+  const { document } = parseHTML('<html><body><div id="c"><p>@scout and @atlas-2, then @everyone</p></div></body></html>');
+  const root = document.querySelector('#c');
+  const inks = { scout: 'hsl(160 70% 70%)', 'atlas-2': 'hsl(30 80% 70%)' };
+  const count = highlightMentions(root, {
+    document,
+    members: crew,
+    inkFor: (owner) => inks[owner],
+    labelFor: (owner) => crew.find((member) => member.name === owner)?.title,
+  });
+  assert.equal(count, 3);
+  const spans = [...root.querySelectorAll('.room-mention')];
+  assert.deepEqual(spans.map((s) => s.textContent), ['@Scout', '@Atlas', '@everyone']);
+  assert.deepEqual(spans.map((s) => s.getAttribute('data-handle')), ['scout', 'atlas-2', 'everyone']);
+  assert.equal(spans[0].style.getPropertyValue('--mention-ink'), inks.scout);
+  assert.equal(spans[1].style.getPropertyValue('--mention-ink'), inks['atlas-2']);
+  assert.ok(!spans[2].style.getPropertyValue('--mention-ink'));
+});

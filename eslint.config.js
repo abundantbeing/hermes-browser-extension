@@ -71,8 +71,9 @@ export default [
       'no-unused-vars': ['warn', { argsIgnorePattern: '^_', caughtErrors: 'none' }],
       'no-console': 'off',
       'no-var': 'error',
-      'prefer-const': 'warn',
-      'prefer-template': 'warn',
+      'prefer-const': 'error',
+      'prefer-template': 'error',
+      'template-curly-spacing': ['warn', 'never'],
       'no-throw-literal': 'warn',
       'prefer-object-spread': 'warn',
     },
@@ -103,7 +104,15 @@ export default [
   {
     files: ['scripts/**', 'tests/**'],
     rules: {
-      'no-unused-vars': ['warn', { argsIgnorePattern: '^_', caughtErrors: 'none', varsIgnorePattern: '^(assert|test)$' }],
+      'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrors: 'none', varsIgnorePattern: '^(assert|test)$' }],
+    },
+  },
+
+  {
+    files: ['extension/lib/**'],
+    ignores: ['extension/lib/inline-assist-look.mjs'],
+    rules: {
+      'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrors: 'none' }],
     },
   },
 
@@ -174,6 +183,10 @@ export default [
         {
           selector: 'CallExpression[callee.name="chooseOpenSessionTransport"] > ObjectExpression:not(:has(> Property[key.name="ownedByAnotherApp"]))',
           message: 'Pass ownedByAnotherApp: a chat Hermes Desktop, the TUI or the CLI started can only be continued over the Hermes Web socket.',
+        },
+        {
+          selector: 'CallExpression[callee.name=/^(showStoredTurnReasoning|fillAwaitingVideoCardsFromDashboard)$/] Property[key.name="replyText"][value.name="finalAnswer"]',
+          message: 'Stored rows hold the reply with its recovered image markdown: pass replyText from finalAnswerForStorage, or a turn with recovered images never matches its stored row.',
         },
       ],
     },

@@ -20,14 +20,6 @@ function createBundleRestartHarness({ restartDelayMs = 60 } = {}) {
   };
   const anchorHref = 'https://coalesce.test/app';
   const anchorToken = `https://coalesce.test\u0000${anchorHref}`;
-  const binding = {
-    tabId: 1,
-    frameId: 0,
-    documentId: 'doc-coalesce-test',
-    allowFrameFallback: false,
-    anchorToken,
-    captureRequestAnchorToken: anchorToken,
-  };
   const executeScript = async (request) => {
     if (request.files) {
       restartInjectionCount += 1;

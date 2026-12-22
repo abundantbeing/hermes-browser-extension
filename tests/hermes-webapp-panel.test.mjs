@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate } from 'node:timers';
 import { JSDOM } from 'jsdom';
 
 import { createWebappDialog } from '../extension/lib/hermes-webapp-dialog.mjs';
@@ -79,6 +80,59 @@ test('with Hermes Web already open in a tab, the button just switches to it', as
   }
 });
 
+test('an open Hermes Web tab that cannot switch to the chat is brought forward and the panel says it stayed on another chat', async () => {
+  const p = await panel({
+    settings: { ...local, sessionId: 'hermes-browser-extension-42' },
+    tabs: [{ id: 8, windowId: 2, url: 'http://127.0.0.1:9120/#/other' }],
+  });
+  try {
+    p.h.scope.availableSessions = [{ id: 'hermes-browser-extension-42', title: 'hi' }];
+    p.h.scope.messages = [{ role: 'user', content: 'hi' }, { role: 'assistant', content: 'hello' }];
+    p.h.scope.browserApi.tabs.update = async (id, info) => {
+      p.calls.update.push([id, info]);
+      if (info.url) throw new Error('No tab with id: 8.');
+    };
+    await p.open();
+    assert.deepEqual(p.calls.update, [[8, { active: true }], [8, { url: 'http://127.0.0.1:9120/#/hermes-browser-extension-42' }]]);
+    assert.deepEqual(p.calls.toasts.map(({ kind, title, detail }) => ({ kind, title, detail })), [{ kind: 'warn', title: 'webapp.already_open_title', detail: 'webapp.chat_not_moved' }]);
+    assert.equal(p.dialog.hidden, true);
+  } finally {
+    p.close();
+  }
+});
+
+test('a chat move that never settles cannot leave the Hermes Web button stuck', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const p = await panel({
+    settings: { ...local, sessionId: 'hermes-browser-extension-42' },
+    tabs: [{ id: 8, windowId: 2, url: 'http://127.0.0.1:9120/#/other' }],
+  });
+  try {
+    p.h.scope.availableSessions = [{ id: 'hermes-browser-extension-42', title: 'hi' }];
+    p.h.scope.messages = [{ role: 'user', content: 'hi' }, { role: 'assistant', content: 'hello' }];
+    p.h.scope.browserApi.tabs.update = (id, info) => {
+      p.calls.update.push([id, info]);
+      return info.url ? new Promise(() => {}) : Promise.resolve();
+    };
+    let settled = false;
+    const opening = p.open().then(() => { settled = true; });
+    for (let i = 0; i < 50 && p.calls.update.length < 2; i += 1) await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(p.calls.update.length, 2, 'the move to the chat started');
+    assert.equal(settled, false);
+    t.mock.timers.tick(3000);
+    await opening;
+    assert.equal(p.h.scope.webappOpening, false);
+    assert.equal(p.calls.toasts.at(-1).detail, 'webapp.chat_not_moved');
+    const second = p.open();
+    for (let i = 0; i < 50 && p.calls.update.length < 4; i += 1) await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(p.calls.update.length, 4, 'a second click reaches the tab again');
+    t.mock.timers.tick(3000);
+    await second;
+  } finally {
+    p.close();
+  }
+});
+
 test('with the Webapp on and answering, the button opens it and shows the sign-in hint once', async () => {
   const p = await panel({ settings: { ...local, activeProfile: 'work' } });
   try {
@@ -92,6 +146,35 @@ test('with the Webapp on and answering, the button opens it and shows the sign-i
     await p.open();
     assert.equal(p.calls.create.length, 2);
     assert.equal(p.calls.toasts.length, 1, 'the hint is shown once, not on every open');
+  } finally {
+    p.close();
+  }
+});
+
+test('the real button opens the chat the panel is on, under its profile', async () => {
+  const p = await panel({ settings: { ...local, activeProfile: 'work', sessionId: 'hermes-browser-extension-42' } });
+  try {
+    p.h.scope.messages = [{ role: 'user', content: 'hi' }, { role: 'assistant', content: 'hello' }];
+    await p.open();
+    assert.deepEqual(p.calls.create, [{ url: 'http://127.0.0.1:9120/?profile=work#/hermes-browser-extension-42?profile=work', active: true }]);
+    p.h.scope.messages = [{ role: 'user', content: 'hi' }];
+    await p.open();
+    assert.deepEqual(p.calls.create[1], { url: 'http://127.0.0.1:9120/?profile=work', active: true }, 'a chat Hermes has not answered yet opens the home page');
+  } finally {
+    p.close();
+  }
+});
+
+test('a new chat Hermes has not saved yet opens the home page, even while its first reply streams', async () => {
+  const draft = 'hermes-browser-extension-20261218101500-ab12cd';
+  const p = await panel({ settings: { ...local, sessionId: draft } });
+  try {
+    p.h.scope.messages = [{ role: 'user', content: 'hi' }, { role: 'assistant', content: 'hel', pending: true }];
+    await p.open();
+    assert.deepEqual(p.calls.create, [{ url: 'http://127.0.0.1:9120/', active: true }]);
+    p.h.scope.availableSessions = [{ id: draft, title: 'hi' }];
+    await p.open();
+    assert.deepEqual(p.calls.create[1], { url: `http://127.0.0.1:9120/#/${draft}`, active: true }, 'once Hermes lists the chat it opens on it');
   } finally {
     p.close();
   }

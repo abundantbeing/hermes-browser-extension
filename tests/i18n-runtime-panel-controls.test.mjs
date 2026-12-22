@@ -4,8 +4,10 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
 import { MODEL_EFFORTS, escapeHtml, normalizeFastMode, normalizeReasoningEffort } from '../extension/lib/common.mjs';
+import { reasoningEffortForModel, reasoningEffortOptions } from '../extension/lib/model-runtime-options.mjs';
 import { createI18nRuntime, LOCALE_STORAGE_KEY } from '../extension/lib/i18n.mjs';
 import { loadLocaleMessages } from '../extension/lib/i18n-registry.mjs';
+import { setPixelIconButton } from '../extension/lib/pixel-icon-button.mjs';
 
 // These controls are built in sidepanel.js at run time, so the static HTML check in check-i18n.mjs never
 // sees them. Each test runs the real function from sidepanel.js against a real locale catalog.
@@ -38,7 +40,7 @@ function run(name, globals, document) {
 // Words that read the same in some languages (German "Minimal", "Max", "Ultra") are left out.
 const ENGLISH_CONTROL_TEXT = /\b(?:Options|Bot options|Hermes Assist options|Thinking|Fast|Medium|Extra High|Steer this subagent|Stop this subagent|Not accepting steer|Open generated image for closer inspection|Hermes is thinking)\b/;
 
-async function renderOptionsMenu(locale, target) {
+async function renderOptionsMenu(locale, target, model = { id: 'gpt-5.5' }) {
   const { runtime, messages } = await localeRuntime(locale);
   const { document } = new JSDOM('<!doctype html><body><div id="list"></div></body>').window;
   const list = document.getElementById('list');
@@ -49,6 +51,9 @@ async function renderOptionsMenu(locale, target) {
     inlineAssistRuntimeOptions: () => ({ thinkingEnabled: true, fastMode: false, reasoningEffort: 'medium' }),
     currentRoomMemberRuntimeOptions: () => ({ state: 'ok', thinkingEnabled: true, fastMode: false, reasoningEffort: 'medium' }),
     MODEL_EFFORTS,
+    reasoningEffortForModel,
+    reasoningEffortOptions,
+    currentSelectedModel: () => model,
     normalizeFastMode,
     normalizeReasoningEffort,
     escapeHtml,
@@ -58,7 +63,9 @@ async function renderOptionsMenu(locale, target) {
     browserApi: { storage: { local: { set: async () => {} } } },
     setRoomMemberRuntimeOption: () => {},
     setModelRuntimeOption: () => {},
+    syncNewLookModelRowToggles: () => {},
   }, document);
+  vm.runInContext(`${functionSource('modelEffortRowsHtml')}\nthis.modelEffortRowsHtml = modelEffortRowsHtml;`, context);
   context.renderModelRuntimeOptions();
   return { list, messages };
 }
@@ -82,6 +89,16 @@ test('the model options menu keeps its English wording in English', async () => 
   assert.equal(list.querySelector('[data-effort="medium"] span').textContent, 'Medium');
 });
 
+test('a model that offers persistent reasoning adds Persistent to the chat menu, in the panel language', async () => {
+  const astra = { id: 'gpt-6.3-astra', persistentReasoning: true };
+  const { list, messages } = await renderOptionsMenu('de', 'chat', astra);
+  const efforts = [...list.querySelectorAll('.model-effort-option')].map((node) => node.dataset.effort);
+  assert.equal(efforts.at(-1), 'persistent');
+  assert.equal(list.querySelector('[data-effort="persistent"] span').textContent, messages['settings.models.effort.persistent']);
+  const assist = await renderOptionsMenu('en', 'assist', astra);
+  assert.equal(assist.list.querySelector('[data-effort="persistent"]'), null, 'Hermes Assist keeps the seven levels');
+});
+
 test('the thinking indicator announces itself in the panel language', async () => {
   const { runtime } = await localeRuntime('ja');
   const { document } = new JSDOM('<!doctype html><body><div id="host"></div></body>').window;
@@ -90,6 +107,8 @@ test('the thinking indicator announces itself in the panel language', async () =
     scheduleClassicThinkingFaces: () => {},
     THINKING_STATUSES: ['thinking'],
     classicThinkingFace: () => '(•‿•)',
+    thinkingPhraseKey: () => 'activity.phrase.wondering',
+    placeThinkingActivityIcon: () => {},
     thinkingFaceStep: 0,
     escapeHtml,
     t: runtime.t,
@@ -174,16 +193,18 @@ test('the group Settings button speaks the panel language', async () => {
     openGroupSettingsModal: () => {},
     openSessionRenameEditor: () => {},
     activeGroupProjection: { id: 'group-1', displayName: 'Room' },
+    setPixelIconButton,
+    escapeHtml: (text) => text,
     t: runtime.t,
     translateUiText: runtime.translateText,
   }, document);
   context.renderSessionMenu();
   const button = document.querySelector('.session-action-button');
   assert.ok(button, 'the group row renders its Settings button');
-  assert.equal(button.textContent, messages['ui.settings']);
-  assert.equal(button.title, messages['ui.group.settings']);
+  assert.equal(button.textContent, '');
+  assert.equal(button.querySelector('svg[data-icon]')?.getAttribute('data-icon'), 'settings-cog');
+  assert.equal(button.dataset.tip, messages['ui.group.settings']);
   assert.equal(button.getAttribute('aria-label'), messages['ui.group.settings']);
-  assert.notEqual(button.textContent, 'Settings');
   assert.notEqual(button.getAttribute('aria-label'), 'Group settings');
 });
 
@@ -199,6 +220,8 @@ test('controls built before a language change are relabelled by the panel pass',
     scheduleClassicThinkingFaces: () => {},
     THINKING_STATUSES: ['thinking'],
     classicThinkingFace: () => '(•‿•)',
+    thinkingPhraseKey: () => 'activity.phrase.wondering',
+    placeThinkingActivityIcon: () => {},
     thinkingFaceStep: 0,
   });
   vm.runInContext(`${functionSource('wrapGeneratedImagesForInspection')}\n${functionSource('renderThinkingIndicator')}\nthis.wrapGeneratedImagesForInspection = wrapGeneratedImagesForInspection;\nthis.renderThinkingIndicator = renderThinkingIndicator;`, context);
@@ -271,6 +294,8 @@ test('subagent and group controls are relabelled when the language changes', asy
     openGroupSettingsModal: () => {},
     openSessionRenameEditor: () => {},
     activeGroupProjection: { id: 'group-1', displayName: 'Room' },
+    setPixelIconButton,
+    escapeHtml: (text) => text,
     t: runtime.t,
     translateUiText: runtime.translateText,
   });
@@ -280,7 +305,7 @@ test('subagent and group controls are relabelled when the language changes', asy
   const [steer, stop] = document.querySelectorAll('.subagent-stack-icon');
   const input = document.getElementById('subagentSteerInput');
   const settings = document.querySelector('.session-action-button');
-  const before = { steer: steer.getAttribute('aria-label'), placeholder: input.placeholder, settings: settings.textContent };
+  const before = { steer: steer.getAttribute('aria-label'), placeholder: input.placeholder, settings: settings.dataset.tip };
 
   await runtime.setLocale('ja');
   const japanese = await loadLocaleMessages('ja');
@@ -291,10 +316,9 @@ test('subagent and group controls are relabelled when the language changes', asy
   assert.equal(input.placeholder, japanese['ui.steer.this.subagent']);
   assert.notEqual(steer.getAttribute('aria-label'), before.steer);
   assert.notEqual(input.placeholder, before.placeholder);
-  assert.equal(settings.textContent, japanese['ui.settings']);
-  assert.equal(settings.title, japanese['ui.group.settings']);
+  assert.equal(settings.dataset.tip, japanese['ui.group.settings']);
   assert.equal(settings.getAttribute('aria-label'), japanese['ui.group.settings']);
-  assert.notEqual(settings.textContent, before.settings);
+  assert.notEqual(settings.dataset.tip, before.settings);
 });
 
 test('every new control string exists in every locale', async () => {

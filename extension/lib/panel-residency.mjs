@@ -21,14 +21,21 @@ function finiteTabId(value) {
   return Number.isFinite(numeric) && numeric > 0 ? numeric : null;
 }
 
-export function buildSidePanelPath({ mode = DEFAULT_PANEL_RESIDENCY_MODE, tabId = null, defaultPath = 'sidepanel.html' } = {}) {
+function linkedSessionId(value) {
+  const id = String(value ?? '').trim();
+  return id.length <= 256 && !/\p{Cc}/u.test(id) ? id : '';
+}
+
+export function buildSidePanelPath({ mode = DEFAULT_PANEL_RESIDENCY_MODE, tabId = null, defaultPath = 'sidepanel.html', sessionId = '' } = {}) {
   const normalized = normalizePanelResidencyMode(mode);
   const basePath = panelPagePath(defaultPath);
-  if (normalized === PANEL_RESIDENCY_MODES.GLOBAL) return `${basePath}?panel=global`;
+  const linked = linkedSessionId(sessionId);
+  const session = linked ? `&session=${encodeURIComponent(linked)}` : '';
+  if (normalized === PANEL_RESIDENCY_MODES.GLOBAL) return `${basePath}?panel=global${session}`;
   const cleanTabId = finiteTabId(tabId);
   return cleanTabId
-    ? `${basePath}?panel=tab&tabId=${encodeURIComponent(cleanTabId)}`
-    : `${basePath}?panel=tab`;
+    ? `${basePath}?panel=tab&tabId=${encodeURIComponent(cleanTabId)}${session}`
+    : `${basePath}?panel=tab${session}`;
 }
 
 export function parseSidePanelParams(search = '') {
@@ -39,5 +46,6 @@ export function parseSidePanelParams(search = '') {
   return {
     panelMode,
     tabId: finiteTabId(params.get('tabId')),
+    sessionId: linkedSessionId(params.get('session')),
   };
 }

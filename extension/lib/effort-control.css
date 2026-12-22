@@ -114,6 +114,17 @@ html[data-hermes-font-profile="signature"] .effort-control-value {
   cursor: ew-resize;
   touch-action: pan-y;
 }
+.effort-control-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.effort-control:not([data-effort-style="line"]) :is(.effort-control-lane, .effort-control-sparks) { display: none; }
+.effort-control:not([data-effort-style="line"]) .effort-control-range::-webkit-slider-thumb { opacity: 0; }
+.effort-control:not([data-effort-style="line"]) .effort-control-range::-moz-range-thumb { opacity: 0; }
 .effort-control-range:focus-visible { outline: 2px solid var(--effort-ink); outline-offset: 1px; }
 .effort-control-range::-webkit-slider-runnable-track { height: 18px; border: 0; background: transparent; }
 .effort-control-range::-webkit-slider-thumb {
@@ -252,12 +263,70 @@ html[data-hermes-font-profile="signature"] .effort-control-value {
 }
 @media (forced-colors: active) {
   .effort-control { border-color: CanvasText; color: CanvasText; }
-  .effort-control-lane, .effort-control-sparks { display: none; }
+  .effort-control-lane, .effort-control-sparks, .effort-control-canvas { display: none; }
+  .effort-control:not([data-effort-style="line"]) .effort-control-range::-webkit-slider-thumb { opacity: 1; }
+  .effort-control:not([data-effort-style="line"]) .effort-control-range::-moz-range-thumb { opacity: 1; }
   .effort-control input.effort-control-range { appearance: auto; -webkit-appearance: auto; forced-color-adjust: auto; }
   .effort-control-range::-webkit-slider-thumb { -webkit-appearance: auto; background: Highlight; box-shadow: none; }
   .effort-control-range::-moz-range-thumb { background: Highlight; box-shadow: none; }
   .effort-control .effort-control-view[aria-checked="true"] { background: Highlight; color: HighlightText; }
 }
+
+.settings-dialog .effort-picker-choice > .effort-picker-preview { grid-column: 1 / -1; }
+.settings-dialog .effort-control.effort-picker-preview {
+  --effort-ink: var(--hermes-ink);
+  --effort-paper: var(--hermes-paper);
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 3px 6px 4px;
+  border: 1px solid color-mix(in srgb, var(--effort-ink) 14%, transparent);
+  background: color-mix(in srgb, var(--effort-ink) 3%, var(--effort-paper));
+  pointer-events: none;
+  overflow: hidden;
+}
+.settings-dialog .effort-picker-choice[aria-checked="true"] > .effort-picker-preview { border-color: color-mix(in srgb, var(--hermes-accent) 48%, transparent); }
+.settings-dialog .effort-picker-choice:is(:hover, :focus-visible) > .effort-picker-preview { border-color: color-mix(in srgb, var(--hermes-accent) 34%, transparent); }
+.effort-picker-preview-level {
+  justify-self: end;
+  min-height: 11px;
+  color: color-mix(in srgb, var(--effort-ink) 62%, transparent);
+  font: calc(8.5px * var(--hermes-text-zoom, 1))/1.3 var(--hermes-font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.effort-picker-preview[data-effort-playing] .effort-picker-preview-level { color: var(--effort-ink); }
+.effort-control .effort-picker-preview-track { display: block; height: 34px; }
+.effort-picker-preview .effort-control-lane { top: 10px; bottom: 10px; }
+.effort-picker-preview-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: calc(7px + (100% - 14px) * var(--effort-progress));
+  width: 10px;
+  border: 1px solid var(--effort-ink);
+  background: var(--effort-thumb);
+  box-shadow: 0 0 0 2px var(--effort-paper);
+  transform: translateX(-50%);
+  transition: left 160ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 180ms ease;
+}
+.effort-picker-preview .effort-control-sparks { inset: 0 auto 0 7px; width: calc((100% - 14px) * var(--effort-progress)); }
+.effort-picker-preview .effort-control-spark { bottom: 10px; }
+.effort-picker-preview:not([data-effort-playing]) :is(*, *::before, *::after) { animation-play-state: paused !important; }
+.effort-picker-preview:not([data-effort-playing]) .effort-control-spark { animation: none !important; }
+.settings-dialog .effort-control.effort-picker-preview[data-effort-presentation="buttons"] { padding: 6px; }
+.effort-picker-preview .effort-picker-preview-list { gap: 3px; }
+.effort-picker-preview .model-effort-option {
+  min-height: 20px;
+  padding: 2px 5px;
+  color: color-mix(in srgb, var(--effort-ink) 88%, transparent);
+  font-size: calc(10px * var(--hermes-text-zoom, 1));
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+.effort-picker-preview .model-effort-option strong { font-size: calc(10px * var(--hermes-text-zoom, 1)); }
+html[data-panel-style="new"] .settings-dialog .effort-control.effort-picker-preview { border-radius: var(--look-radius-sm, 8px); }
+html[data-panel-style="new"] .effort-picker-preview .model-effort-option { border-radius: 5px; }
 
 /* Anti-Nous dark: signature red. The generic effort colour mixes the accent into
    cream ink, and the theme accent (#ff4d4d) still carries enough green/blue to read

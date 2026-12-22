@@ -31,7 +31,6 @@ import {
 } from '../extension/lib/artifact-card.mjs';
 import {
   probeArtifactFileSource,
-  resolveArtifactDownloadSource,
   resolveArtifactFileSource,
 } from '../extension/lib/media-source.mjs';
 
@@ -78,6 +77,8 @@ const KIND_MATRIX = [
   ['C:\\Users\\Jaybo\\Documents\\clip.mp4', 'video', 'video/mp4', true],
   ['C:\\Users\\Jaybo\\Documents\\voice.mp3', 'audio', 'audio/mpeg', true],
   ['C:\\Users\\Jaybo\\Documents\\plain.txt', 'text', 'text/plain', true],
+  ['C:\\Users\\Jaybo\\Documents\\train.py', 'code', 'text/plain', true],
+  ['/home/jaybo/app/main.ts', 'code', 'text/plain', true],
   ['C:\\Users\\Jaybo\\Documents\\backup.zip', 'archive', 'application/zip', false],
   ['C:\\Users\\Jaybo\\Documents\\book.xlsx', 'sheet', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', false],
   ['C:\\Users\\Jaybo\\Documents\\brief.docx', 'document', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', false],
@@ -98,7 +99,7 @@ test('every returned-file kind maps to its viewability, MIME type, and action li
     const ids = plan.actions.map((action) => action.id);
     assert.deepEqual(
       ids,
-      viewable ? ['open', 'open-on-computer', 'save'] : ['open-on-computer', 'save'],
+      viewable ? ['preview', 'open', 'open-on-computer', 'save'] : ['preview', 'open-on-computer', 'save'],
       `${kind} actions`,
     );
     if (!viewable) {
@@ -117,6 +118,7 @@ test('every kind lands in one of the five card families, and the family is carri
     text: 'document',
     markdown: 'document',
     json: 'document',
+    code: 'document',
     document: 'document',
     presentation: 'document',
     sheet: 'sheet',
@@ -135,6 +137,7 @@ test('every kind lands in one of the five card families, and the family is carri
     text: 'txt',
     markdown: 'md',
     json: 'json',
+    code: 'py',
     document: 'docx',
     presentation: 'pptx',
     sheet: 'xlsx',
@@ -190,6 +193,15 @@ test('a file the dashboard cannot read disables every action and says why', () =
   assert.match(unknown.notice, /teapot-mode/, 'an unknown reason stays visible instead of being flattened');
   assert.match(artifactFailureNotice('http-404'), /HTTP 404/);
   assert.match(artifactFailureNotice(''), /could not read this file/);
+});
+
+test('a capped read that stops early gives a plain notice, not its reason code', () => {
+  for (const reason of ['file-too-large', 'stream-unavailable']) {
+    const notice = artifactFailureNotice(reason);
+    assert.ok(!notice.includes(reason), notice);
+    assert.match(notice, /Its actions are disabled/);
+  }
+  assert.match(artifactFailureNotice('file-too-large'), /too large to preview/);
 });
 
 // ---------------------------------------------------------------------------
@@ -288,6 +300,7 @@ test('resolveArtifactFileSource fetches the file with the session header and ret
     url: 'blob:http://127.0.0.1:8765/fake-object-1',
     transport: 'dashboard-file-download',
     size: 4,
+    blob,
   });
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, `${BASE_URL}/api/files/download?path=${encodeURIComponent(PDF_PATH)}`);
@@ -295,6 +308,19 @@ test('resolveArtifactFileSource fetches the file with the session header and ret
   assert.equal(calls[0].options.method, 'GET');
   assert.equal(calls[0].options.headers['X-Hermes-Session-Token'], 'session-token');
   assert.equal(calls[0].options.credentials, 'include');
+});
+
+test('resolveArtifactFileSource can hand back only the bytes, with no blob URL left to free', async () => {
+  const blob = new Blob([new Uint8Array([1, 2, 3])], { type: 'text/plain' });
+  let minted = 0;
+  const result = await resolveArtifactFileSource(PDF_PATH, {
+    baseUrl: BASE_URL,
+    fetchImpl: async () => ({ ok: true, status: 200, blob: async () => blob }),
+    createObjectUrl: () => { minted += 1; return 'blob:http://127.0.0.1:8765/unused'; },
+    withUrl: false,
+  });
+  assert.equal(minted, 0);
+  assert.deepEqual(result, { ok: true, url: '', transport: 'dashboard-file-download', size: 3, blob });
 });
 
 test('resolveArtifactFileSource fails honestly instead of handing back a dead URL', async () => {
@@ -408,30 +434,31 @@ test('a viewable file gets a leading type token, a de-emphasised extension, the 
   assert.equal(meta.title, PDF_PATH);
   assert.equal(card.getAttribute('title'), null, 'the card root carries no title of its own');
   assert.equal(card.dataset.artifactReveal, 'enter', 'a freshly built card is marked for the short reveal');
-  assert.deepEqual(actionIds(card), ['open', 'open-on-computer', 'save']);
+  assert.deepEqual(actionIds(card), ['preview', 'open', 'open-on-computer', 'save']);
   assert.equal(buttons(card).every((button) => button.disabled === false), true);
   assert.equal(card.querySelector('.artifact-card-note'), null, 'a readable card has no note');
 
   // The first action of the plan is the primary tile, the rest are outlined.
   const primary = card.querySelector(`.${ARTIFACT_CARD_PRIMARY_CLASS}`);
-  assert.equal(primary.dataset.artifactAction, 'open');
+  assert.equal(primary.dataset.artifactAction, 'preview');
   assert.equal(buttons(card).filter((button) => button.classList.contains(ARTIFACT_CARD_PRIMARY_CLASS)).length, 1);
   assert.equal(card.querySelector(`[data-artifact-action="save"]`).classList.contains(ARTIFACT_CARD_PRIMARY_CLASS), false);
 
   const clicked = [];
   const wired = buildArtifactFileCard(document, plan, {
-    handlers: { open: (receivedPlan, receivedCard) => clicked.push([receivedPlan.source, receivedCard === wired]) },
+    handlers: { preview: (receivedPlan, receivedCard) => clicked.push([receivedPlan.source, receivedCard === wired]) },
   });
   buttons(wired)[0].click();
   assert.deepEqual(clicked, [[PDF_PATH, true]]);
 });
 
-test('a kind the browser cannot preview leads with Open on computer instead of Open', () => {
+test('a kind the browser cannot open still leads with Preview, and has no Open', () => {
   const card = buildArtifactFileCard(document, artifactActionPlan('C:\\a\\book.xlsx', { readable: true }), { size: 2048 });
   assert.equal(card.dataset.artifactFamily, 'sheet');
   const primary = card.querySelector(`.${ARTIFACT_CARD_PRIMARY_CLASS}`);
-  assert.equal(primary.dataset.artifactAction, 'open-on-computer');
-  assert.equal(primary.textContent, 'Open on computer');
+  assert.equal(primary.dataset.artifactAction, 'preview');
+  assert.equal(primary.getAttribute('aria-label'), 'Preview');
+  assert.equal(primary.dataset.tip, 'Preview');
   assert.equal(card.querySelector(`[data-artifact-action="open"]`), null);
   assert.equal(card.querySelector('.artifact-card-source').textContent, 'On this computer · 2 KB');
   assert.equal(card.querySelector('.artifact-card-name-ext').textContent, '.xlsx');
@@ -449,17 +476,17 @@ test('file names split into a base and an extension without losing a character',
 
 test('a file the browser cannot preview offers no Open button at all', () => {
   const spreadsheet = buildArtifactFileCard(document, artifactActionPlan('C:\\a\\book.xlsx', { readable: true }));
-  assert.deepEqual(actionIds(spreadsheet), ['open-on-computer', 'save']);
+  assert.deepEqual(actionIds(spreadsheet), ['preview', 'open-on-computer', 'save']);
   assert.equal(spreadsheet.querySelector('[data-artifact-action="open"]'), null);
 
   const archive = buildArtifactFileCard(document, artifactActionPlan('C:\\a\\bundle.zip', { readable: true }));
-  assert.deepEqual(actionIds(archive), ['open-on-computer', 'save']);
+  assert.deepEqual(actionIds(archive), ['preview', 'open-on-computer', 'save']);
 });
 
 test('an unreadable card is disabled, dashed, and explains itself', () => {
   const card = buildArtifactFileCard(document, artifactActionPlan('C:\\a\\book.xlsx', { readable: false, reason: 'http-404' }));
   assert.equal(card.dataset.artifactState, 'unreadable');
-  assert.equal(buttons(card).length, 2);
+  assert.equal(buttons(card).length, 3);
   for (const button of buttons(card)) {
     assert.equal(button.disabled, true);
     assert.equal(button.getAttribute('aria-disabled'), 'true');
@@ -470,10 +497,11 @@ test('an unreadable card is disabled, dashed, and explains itself', () => {
 
 test('labels and sizes stay honest and localizable', () => {
   const card = buildArtifactFileCard(document, artifactActionPlan(PDF_PATH, { readable: true }), {
-    labels: { open: 'Ouvrir', save: 'Enregistrer sous' },
+    labels: { preview: 'Aperçu', open: 'Ouvrir', save: 'Enregistrer sous' },
     size: 1_500_000,
   });
-  assert.deepEqual(buttons(card).map((button) => button.textContent), ['Ouvrir', 'Open on computer', 'Enregistrer sous']);
+  assert.deepEqual(buttons(card).map((button) => button.getAttribute('aria-label')), ['Aperçu', 'Ouvrir', 'Open on computer', 'Enregistrer sous']);
+  assert.deepEqual(buttons(card).map((button) => button.dataset.tip), ['Aperçu', 'Ouvrir', 'Open on computer', 'Enregistrer sous']);
   assert.match(card.querySelector('.artifact-card-source').textContent, /1\.4 MB/);
 
   assert.equal(formatArtifactBytes(0), '0 B');
@@ -526,7 +554,7 @@ test('hydration upgrades the chip into the live card with the seeded plan', asyn
   assert.equal(root.querySelectorAll('.artifact-card-pending').length, 0);
   const card = root.querySelector('.artifact-card');
   assert.equal(card.dataset.artifactState, 'ready');
-  assert.deepEqual(actionIds(card), ['open', 'open-on-computer', 'save']);
+  assert.deepEqual(actionIds(card), ['preview', 'open', 'open-on-computer', 'save']);
   assert.equal(card.getAttribute('title'), null);
   assert.match(card.textContent, /quarterly-report\.pdf/);
   assert.match(card.textContent, /2 KB/);
@@ -543,7 +571,7 @@ test('hydration fails honestly when the file cannot be resolved', async () => {
 
   const card = root.querySelector('.artifact-card');
   assert.equal(card.dataset.artifactState, 'unreadable');
-  assert.deepEqual(actionIds(card), ['open-on-computer', 'save']);
+  assert.deepEqual(actionIds(card), ['preview', 'open-on-computer', 'save']);
   assert.equal(buttons(card).every((button) => button.disabled === true), true);
   assert.match(card.querySelector('.artifact-card-note').textContent, /HTTP 403/);
 
@@ -564,7 +592,7 @@ test('a card stranded before the dashboard answered heals itself once the file i
   await hydrateArtifactCards(root, { buildPlan: async () => ({ plan: readable, size: 8 }) });
   const healed = root.querySelector('.artifact-card');
   assert.equal(healed.dataset.artifactState, 'ready');
-  assert.deepEqual(actionIds(healed), ['open', 'open-on-computer', 'save']);
+  assert.deepEqual(actionIds(healed), ['preview', 'open', 'open-on-computer', 'save']);
   assert.equal(buttons(healed).every((button) => button.disabled === false), true);
   assert.equal(root.querySelectorAll('.artifact-card').length, 1);
 });
@@ -603,7 +631,7 @@ test('hydration also works on a message body rendered before it is appended', as
     buildPlan: async (filePath) => ({ plan: artifactActionPlan(filePath, { readable: true }) }),
   });
   assert.equal(placed, 1);
-  assert.deepEqual(actionIds(detached.querySelector('.artifact-card')), ['open', 'open-on-computer', 'save']);
+  assert.deepEqual(actionIds(detached.querySelector('.artifact-card')), ['preview', 'open', 'open-on-computer', 'save']);
 });
 
 test('hydration never floods a message: the per-root card budget is respected', async () => {
@@ -629,7 +657,7 @@ test('hydration ignores code blocks and content it has already processed', async
 // ---------------------------------------------------------------------------
 
 test('the side panel hydrates returned-file cards and keeps the honest chip fallback', () => {
-  assert.match(sidepanelSource, /import \{ hydrateArtifactCards, setArtifactCardBusy, setArtifactCardNote \} from '\.\/lib\/artifact-card\.mjs';/);
+  assert.match(sidepanelSource, /import \{ (?:artifactFileChipMarkup, )?hydrateArtifactCards, setArtifactCardBusy, setArtifactCardNote \} from '\.\/lib\/artifact-card\.mjs';/);
   const sourceImport = sidepanelSource.match(/import\s*\{([\s\S]*?)\}\s*from '\.\/lib\/media-source\.mjs';/);
   assert.ok(sourceImport, 'the side panel should import from the media-source module');
   for (const name of ['mediaDisplayName', 'mediaSourcePlan', 'probeArtifactFileSource', 'resolveArtifactFileSource']) {
@@ -639,7 +667,7 @@ test('the side panel hydrates returned-file cards and keeps the honest chip fall
   assert.match(sidepanelSource, /if \(!element\?\.closest\?\.\('\.message\.user'\)\) void hydrateArtifactFileCards\(element\);/);
   assert.match(sidepanelSource, /await hydrateArtifactFileCards\(els\.messages\);/);
   // The three actions, on the one authenticated transport the panel already uses.
-  assert.match(sidepanelSource, /await probeArtifactFileSource\(filePath, \{ baseUrl, token \}\)/);
+  assert.match(sidepanelSource, /await probeArtifactFileSource\(filePath, \{ baseUrl, token, signal \}\)/);
   assert.match(sidepanelSource, /await resolveArtifactFileSource\(plan\.source, \{ baseUrl, token \}\)/);
   assert.match(sidepanelSource, /await revealArtifactOnComputer\(plan\.source,/);
   assert.doesNotMatch(sidepanelSource, /browserApi\.downloads\.open\(/);
@@ -674,4 +702,121 @@ test('the side panel styles the card, its disabled state, and its unreadable bou
   const sidepanelHover = sidepanelCss.match(/button:hover,\r?\nbutton:focus-visible[^}]*\}/)?.[0] || '';
   assert.match(sidepanelHover, /background: var\(--hermes-primary-bg, var\(--hermes-ink\)\)/);
   assert.doesNotMatch(sidepanelHover, /255,\s*255,\s*255|#fff/i);
+});
+
+test('two paths in one sentence both get a card, however much prose sits between them', () => {
+  const text = 'Done. The plan is in /home/jon/notes/launch-plan.md and the theme check is in /home/jon/notes/contrast.csv.';
+  assert.deepEqual(extractArtifactPaths(text, { limit: 5 }).map((entry) => entry.source), [
+    '/home/jon/notes/launch-plan.md',
+    '/home/jon/notes/contrast.csv',
+  ]);
+  assert.deepEqual(extractArtifactPaths('Wrote C:\\work\\a.docx, which the team asked for yesterday, and C:\\work\\b.xlsx', { limit: 5 }).map((entry) => entry.name), ['a.docx', 'b.xlsx']);
+  assert.deepEqual(extractArtifactPaths('See /Users/me/My Docs/report final.pdf for details', { limit: 5 }).map((entry) => entry.source), ['/Users/me/My Docs/report final.pdf']);
+});
+
+test('a filename holding two extensions with long prose after it gets no card for its first half', () => {
+  const text = '/home/example/report.pdf final version.pdf and the team reviewed this file yesterday /home/example/other.csv';
+  const sources = extractArtifactPaths(text, { limit: 5 }).map((entry) => entry.source);
+  assert.ok(!sources.includes('/home/example/report.pdf'));
+  assert.ok(sources.includes('/home/example/other.csv'));
+});
+
+test('a very long sentence before a second path still gives no card for an ambiguous first name', () => {
+  const words = Array.from({ length: 4000 }, (_, index) => `word${index}`).join(' ');
+  const text = `/home/example/a.pdf ${words} b.pdf ${words} /home/example/other.csv`;
+  const sources = extractArtifactPaths(text, { limit: 5 }).map((entry) => entry.source);
+  assert.deepEqual(sources, ['/home/example/other.csv']);
+});
+
+test('the scan before a second path grows with the sentence, not with its square', () => {
+  const words = Array.from({ length: 40000 }, (_, index) => `word${index}`).join(' ');
+  const text = `/home/example/a.pdf ${words} b.pdf ${words} /home/example/other.csv`;
+  const started = performance.now();
+  const sources = extractArtifactPaths(text, { limit: 5 }).map((entry) => entry.source);
+  const elapsed = performance.now() - started;
+  assert.deepEqual(sources, ['/home/example/other.csv']);
+  assert.ok(elapsed < 1500, `80,000 words took ${Math.round(elapsed)} ms; a scan that re-reads every prefix takes several seconds`);
+});
+
+test('a stray full stop after the first path does not hide its card', () => {
+  const sources = extractArtifactPaths('~/f.png .. it it and . see /home/x/a.pdf', { limit: 5 }).map((entry) => entry.source);
+  assert.deepEqual(sources, ['~/f.png', '/home/x/a.pdf']);
+});
+
+function streamedResponse(chunks, { headers = {} } = {}) {
+  const log = { reads: 0, cancelled: 0, blobCalls: 0 };
+  const pending = chunks.map((chunk) => new Uint8Array(chunk));
+  const response = {
+    ok: true,
+    status: 200,
+    headers: { get: (name) => headers[name.toLowerCase()] ?? null },
+    blob: async () => { log.blobCalls += 1; return new Blob(pending); },
+    body: {
+      getReader: () => ({
+        read: async () => {
+          log.reads += 1;
+          return pending.length ? { done: false, value: pending.shift() } : { done: true, value: undefined };
+        },
+        cancel: async () => { log.cancelled += 1; },
+      }),
+      cancel: async () => { log.cancelled += 1; },
+    },
+  };
+  return { response, log };
+}
+
+test('resolveArtifactFileSource with a byte cap reads the stream and keeps a file under the cap', async () => {
+  const { response, log } = streamedResponse([[1, 2], [3, 4]], { headers: { 'content-type': 'video/mp4' } });
+  const result = await resolveArtifactFileSource(PDF_PATH, { baseUrl: BASE_URL, fetchImpl: async () => response, withUrl: false, maxBytes: 4 });
+  assert.equal(result.ok, true);
+  assert.equal(result.size, 4);
+  assert.equal(result.blob.type, 'video/mp4');
+  assert.deepEqual([...new Uint8Array(await result.blob.arrayBuffer())], [1, 2, 3, 4]);
+  assert.equal(log.blobCalls, 0);
+  assert.equal(log.cancelled, 0);
+});
+
+test('resolveArtifactFileSource with a byte cap stops reading as soon as the file passes it', async () => {
+  const { response, log } = streamedResponse([[1, 2, 3], [4, 5, 6], [7, 8, 9]]);
+  const result = await resolveArtifactFileSource(PDF_PATH, { baseUrl: BASE_URL, fetchImpl: async () => response, withUrl: false, maxBytes: 5 });
+  assert.deepEqual(result, { ok: false, reason: 'file-too-large' });
+  assert.equal(log.reads, 2);
+  assert.equal(log.cancelled, 1);
+  assert.equal(log.blobCalls, 0);
+});
+
+test('resolveArtifactFileSource with a byte cap refuses a declared size past it before reading', async () => {
+  const { response, log } = streamedResponse([[1]], { headers: { 'content-length': '6' } });
+  const result = await resolveArtifactFileSource(PDF_PATH, { baseUrl: BASE_URL, fetchImpl: async () => response, withUrl: false, maxBytes: 5 });
+  assert.deepEqual(result, { ok: false, reason: 'file-too-large' });
+  assert.equal(log.reads, 0);
+  assert.equal(log.cancelled, 1);
+  assert.equal(log.blobCalls, 0);
+});
+
+test('resolveArtifactFileSource with a byte cap never buffers a body it cannot read in pieces', async () => {
+  let blobCalls = 0;
+  const result = await resolveArtifactFileSource(PDF_PATH, {
+    baseUrl: BASE_URL,
+    fetchImpl: async () => ({ ok: true, status: 200, blob: async () => { blobCalls += 1; return new Blob(['x']); } }),
+    withUrl: false,
+    maxBytes: 5,
+  });
+  assert.deepEqual(result, { ok: false, reason: 'stream-unavailable' });
+  assert.equal(blobCalls, 0);
+});
+
+test('resolveArtifactFileSource with a byte cap reports a read stopped mid-stream as interrupted', async () => {
+  const response = {
+    ok: true,
+    status: 200,
+    body: {
+      getReader: () => ({
+        read: async () => { const error = new Error('stopped'); error.name = 'AbortError'; throw error; },
+        cancel: async () => {},
+      }),
+    },
+  };
+  const result = await resolveArtifactFileSource(PDF_PATH, { baseUrl: BASE_URL, fetchImpl: async () => response, maxBytes: 5 });
+  assert.deepEqual(result, { ok: false, reason: 'aborted' });
 });

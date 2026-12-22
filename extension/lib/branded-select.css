@@ -167,27 +167,12 @@ html[data-hermes-font-profile="signature"] .release-sidecar-copy .eyebrow {
 }
 
 .bot-chat-intro-title,
-.bot-mode-head h2,
-.bot-mode-sheet-head h2,
-.bot-mode-rail > header h2,
-.bot-mode-row-copy strong {
+.bot-mode-rail > header h2 {
   font-weight: 500;
   font-synthesis: none;
   letter-spacing: 0.02em;
 }
-.bot-mode-row-copy strong {
-  font-family: var(--hermes-font-ui);
-  font-size: calc(15px * var(--hermes-text-zoom, 1));
-  font-weight: 650;
-  line-height: 1.25;
-  letter-spacing: 0.01em;
-  text-transform: none;
-}
-.bot-chat-intro-subtitle,
-.bot-mode-head p,
-.bot-mode-sheet-head p,
-.bot-mode-row-copy span,
-.bot-mode-row-copy small {
+.bot-chat-intro-subtitle {
   font-family: var(--hermes-font-ui);
   font-synthesis: none;
   letter-spacing: 0.01em;
