@@ -25,13 +25,7 @@ export function toolCallDurationMs(call = {}, { running = false, now = Date.now(
   return null;
 }
 
-// Compact classic faces stay inline inside the existing thinking card.
-export const CLASSIC_THINKING_FACES = Object.freeze([
-  '(o_o)', '(¬_¬)', '(•_•)', '(°_°)', '(¬‿¬)', '(◔_◔)', '(⊙_⊙)', '(^_^)',
-]);
-export function classicThinkingFace(step = 0) {
-  return CLASSIC_THINKING_FACES[Math.abs(Math.floor(Number(step) || 0)) % CLASSIC_THINKING_FACES.length];
-}
+export { CLASSIC_THINKING_FACES, classicThinkingFace } from './thinking-faces.mjs';
 
 export function mergeToolCallActivity(calls = [], activity = {}) {
   const id = activity.activityId || activity.tool_call_id || '';
