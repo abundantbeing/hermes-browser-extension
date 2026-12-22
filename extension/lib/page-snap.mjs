@@ -202,10 +202,12 @@ async function ensureCurrent(deps, tab) {
   if (!snapTabStillCurrent(tab, latest, visible)) throw new PageSnapError('tab-changed');
 }
 
-async function captureFrame(deps, tab, state) {
+const captureClock = { lastCapture: null };
+
+async function captureFrame(deps, tab, state = captureClock) {
   if (state.lastCapture !== null) {
-    const wait = SNAP_CAPTURE_INTERVAL_MS - (deps.now() - state.lastCapture);
-    if (wait > 0) await deps.sleep(wait);
+    const elapsed = deps.now() - state.lastCapture;
+    if (elapsed >= 0 && elapsed < SNAP_CAPTURE_INTERVAL_MS) await deps.sleep(SNAP_CAPTURE_INTERVAL_MS - elapsed);
   }
   await ensureCurrent(deps, tab);
   const dataUrl = await deps.captureVisible(tab.windowId);
@@ -243,7 +245,7 @@ async function snapRegion(deps, tab, options) {
   if (!response) throw new PageSnapError('no-page-script');
   if (response.cancelled) throw new PageSnapError('cancelled');
   if (!response.ok || !response.rect || !response.viewport) throw new PageSnapError(response.reason || 'capture-failed');
-  const image = await captureFrame(deps, tab, { lastCapture: null });
+  const image = await captureFrame(deps, tab);
   const crop = cropRectForCapture(response.rect, {
     viewportWidth: response.viewport.width,
     viewportHeight: response.viewport.height,
@@ -257,7 +259,7 @@ async function snapRegion(deps, tab, options) {
 }
 
 async function snapVisible(deps, tab, options) {
-  const image = await captureFrame(deps, tab, { lastCapture: null });
+  const image = await captureFrame(deps, tab);
   const crop = { x: 0, y: 0, width: image.width, height: image.height };
   const encoded = await encodeCrop(deps, image, crop, { maxChars: options.maxChars, preferPng: true });
   if (!encoded) throw new PageSnapError('too-large');
@@ -280,7 +282,6 @@ async function snapFull(deps, tab, options) {
   const viewportWidth = Math.max(clientWidth, Number(metrics.viewportWidth) || clientWidth);
   const { height, truncated } = fullPageHeight(metrics, options.maxHeight || SNAP_FULL_PAGE_MAX_CSS_HEIGHT);
   const strips = [];
-  const state = { lastCapture: null };
   let covered = 0;
   let imageScale = 0;
   let stripScale = 0;
@@ -293,11 +294,11 @@ async function snapFull(deps, tab, options) {
         const scrollTo = () => Promise.resolve(deps.sendToTab({ type: PAGE_SNAP_MESSAGES.SCROLL, y: target, hideFixed: covered > 0 })).catch(() => null);
         let scrolled = await scrollTo();
         if (!scrolled?.ok) throw new PageSnapError('no-page-script');
-        let image = await captureFrame(deps, tab, state);
+        let image = await captureFrame(deps, tab);
         if ((Number(scrolled.scrollY) || 0) > target) {
           scrolled = await scrollTo();
           if (!scrolled?.ok) throw new PageSnapError('no-page-script');
-          image = await captureFrame(deps, tab, state);
+          image = await captureFrame(deps, tab);
         }
         const slice = stitchSlice(covered, Number(scrolled.scrollY) || 0, { height, viewportHeight });
         if (!slice) break;
