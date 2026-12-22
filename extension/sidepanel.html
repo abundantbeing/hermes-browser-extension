@@ -1233,15 +1233,7 @@
             <span class="settings-pane-flags"><span class="settings-pane-edited" hidden data-i18n="settings.categories.edited_hint">Unsaved edits</span><span class="settings-pane-saved" role="status" aria-live="polite" hidden></span></span>
           </div>
         <section class="settings-section bot-mode-settings" aria-labelledby="botModeSettingsTitle">
-          <div class="settings-section-head"><div><h3 id="botModeSettingsTitle" data-i18n="bot_mode.settings_title">Agents &amp; Bot Mode</h3><p data-i18n="bot_mode.settings_copy_sidepanel">Turn on the optional profile roster and canonical Bot Chat navigator for this browser.</p></div></div>
-          <label class="settings-toggle-card bot-mode-toggle-card" for="botModeEnabledInput">
-            <input id="botModeEnabledInput" class="settings-switch-input" type="checkbox" role="switch" />
-            <span class="bot-mode-toggle-copy settings-toggle-copy">
-              <strong data-i18n="bot_mode.enable_label">Enable Bot Mode</strong>
-              <small data-i18n="bot_mode.off_hint_sidepanel">Off by default. Uses the currently connected Hermes instance.</small>
-            </span>
-            <span class="settings-switch" aria-hidden="true"></span>
-          </label>
+          <div class="settings-section-head"><div><h3 id="botModeSettingsTitle" data-i18n="bot_mode.settings_title">Agents &amp; Bot Mode</h3><p data-i18n="bot_mode.settings_copy_sidepanel">Each agent on this Hermes has its own Bot Chat beside its regular sessions. Choose how the agent roster looks here.</p></div></div>
           <label class="bot-mode-density-row" for="botModeDisplayDensity"><span data-i18n="bot_mode.density">Roster density</span><select id="botModeDisplayDensity" aria-label="Roster density" data-i18n-aria-label="bot_mode.density"><option value="comfortable" data-i18n="bot_mode.density_comfortable">Comfortable</option><option value="compact" data-i18n="bot_mode.density_compact">Compact</option></select><span id="botModeDensityCards" class="density-cards"></span></label>
           <label class="bot-mode-density-row" for="botModeAnimateAvatars"><span data-i18n="bot_mode.animate_avatars">Animate avatars</span><select id="botModeAnimateAvatars"><option value="off">Off</option><option value="on">On</option></select></label>
           <p class="hint" data-i18n="bot_mode.pet_picker_moved">Profile pictures (petdex pets, custom images) are edited per agent in Bot Mode via Edit Profile.</p>
@@ -1262,7 +1254,6 @@
               <p id="botModeCronStatus" class="hint" role="status">Cron schedule loads when Hermes is connected.</p>
             </div>
           </details>
-          <p id="botModeSettingsStatus" class="hint" role="status" aria-live="polite">Bot Mode is off.</p>
         </section>
         </section>
 

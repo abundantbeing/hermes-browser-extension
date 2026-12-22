@@ -1391,10 +1391,6 @@
     "message": "Hermes가 {name}와(과)의 이전 채팅을 “{title}”(으)로 옮겨 두고 이 채팅을 시작했기 때문에, {name}은(는) 여기서 이 메시지들을 보지 않습니다.",
     "description": "Runtime interface message bot_mode.earlier_messages_note"
   },
-  "runtime_bot_mode_enable_label": {
-    "message": "봇 모드 사용",
-    "description": "Runtime interface message bot_mode.enable_label"
-  },
   "runtime_bot_mode_face_blobatar": {
     "message": "블로바타",
     "description": "Runtime interface message bot_mode.face_blobatar"
@@ -1563,10 +1559,6 @@
     "message": "새 그룹 채팅",
     "description": "Runtime interface message bot_mode.new_group"
   },
-  "runtime_bot_mode_off_hint_sidepanel": {
-    "message": "기본적으로 꺼져 있습니다. 현재 연결된 Hermes 인스턴스를 사용합니다.",
-    "description": "Runtime interface message bot_mode.off_hint_sidepanel"
-  },
   "runtime_bot_mode_open_title": {
     "message": "봇 모드 열기",
     "description": "Runtime interface message bot_mode.open_title"
@@ -1684,7 +1676,7 @@
     "description": "Runtime interface message bot_mode.search_tools"
   },
   "runtime_bot_mode_settings_copy_sidepanel": {
-    "message": "이 브라우저에서 선택적 프로필 목록과 표준 Bot Chat 탐색을 사용합니다.",
+    "message": "이 Hermes의 각 에이전트에는 일반 세션과 별도로 자체 Bot Chat이 있습니다. 에이전트 목록의 모양을 여기에서 선택하세요.",
     "description": "Runtime interface message bot_mode.settings_copy_sidepanel"
   },
   "runtime_bot_mode_settings_title": {

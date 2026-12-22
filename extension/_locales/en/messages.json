@@ -1391,10 +1391,6 @@
     "message": "Hermes moved your earlier chat with {name} aside as “{title}” and started this one, so {name} doesn't see these messages here.",
     "description": "Runtime interface message bot_mode.earlier_messages_note"
   },
-  "runtime_bot_mode_enable_label": {
-    "message": "Enable Bot Mode",
-    "description": "Runtime interface message bot_mode.enable_label"
-  },
   "runtime_bot_mode_face_blobatar": {
     "message": "Blobatar",
     "description": "Runtime interface message bot_mode.face_blobatar"
@@ -1563,10 +1559,6 @@
     "message": "New Group Chat",
     "description": "Runtime interface message bot_mode.new_group"
   },
-  "runtime_bot_mode_off_hint_sidepanel": {
-    "message": "Off by default. Uses the currently connected Hermes instance.",
-    "description": "Runtime interface message bot_mode.off_hint_sidepanel"
-  },
   "runtime_bot_mode_open_title": {
     "message": "Open Bot Mode",
     "description": "Runtime interface message bot_mode.open_title"
@@ -1684,7 +1676,7 @@
     "description": "Runtime interface message bot_mode.search_tools"
   },
   "runtime_bot_mode_settings_copy_sidepanel": {
-    "message": "Turn on the optional profile roster and canonical Bot Chat navigator for this browser.",
+    "message": "Each agent on this Hermes has its own Bot Chat beside its regular sessions. Choose how the agent roster looks here.",
     "description": "Runtime interface message bot_mode.settings_copy_sidepanel"
   },
   "runtime_bot_mode_settings_title": {

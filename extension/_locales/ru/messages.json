@@ -1391,10 +1391,6 @@
     "message": "Hermes отложил ваш прежний чат с {name} под названием «{title}» и начал этот, поэтому {name} не видит здесь эти сообщения.",
     "description": "Runtime interface message bot_mode.earlier_messages_note"
   },
-  "runtime_bot_mode_enable_label": {
-    "message": "Включить режим бота",
-    "description": "Runtime interface message bot_mode.enable_label"
-  },
   "runtime_bot_mode_face_blobatar": {
     "message": "Блобатар",
     "description": "Runtime interface message bot_mode.face_blobatar"
@@ -1563,10 +1559,6 @@
     "message": "Новая группа",
     "description": "Runtime interface message bot_mode.new_group"
   },
-  "runtime_bot_mode_off_hint_sidepanel": {
-    "message": "По умолчанию отключено. Используется текущий подключённый экземпляр Hermes.",
-    "description": "Runtime interface message bot_mode.off_hint_sidepanel"
-  },
   "runtime_bot_mode_open_title": {
     "message": "Открыть режим бота",
     "description": "Runtime interface message bot_mode.open_title"
@@ -1684,7 +1676,7 @@
     "description": "Runtime interface message bot_mode.search_tools"
   },
   "runtime_bot_mode_settings_copy_sidepanel": {
-    "message": "Включает дополнительный список профилей и каноническую навигацию Bot Chat в этом браузере.",
+    "message": "У каждого агента в этом Hermes есть свой Bot Chat рядом с обычными сессиями. Здесь можно выбрать вид списка агентов.",
     "description": "Runtime interface message bot_mode.settings_copy_sidepanel"
   },
   "runtime_bot_mode_settings_title": {

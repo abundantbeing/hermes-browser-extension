@@ -1391,10 +1391,6 @@
     "message": "Hermes har lagt din tidligere chat med {name} til side som “{title}” og startet denne, så {name} ser ikke disse beskeder her.",
     "description": "Runtime interface message bot_mode.earlier_messages_note"
   },
-  "runtime_bot_mode_enable_label": {
-    "message": "Aktivér bot-tilstand",
-    "description": "Runtime interface message bot_mode.enable_label"
-  },
   "runtime_bot_mode_face_blobatar": {
     "message": "Blobatar",
     "description": "Runtime interface message bot_mode.face_blobatar"
@@ -1563,10 +1559,6 @@
     "message": "Ny gruppechat",
     "description": "Runtime interface message bot_mode.new_group"
   },
-  "runtime_bot_mode_off_hint_sidepanel": {
-    "message": "Slået fra som standard. Bruger den aktuelt forbundne Hermes-instans.",
-    "description": "Runtime interface message bot_mode.off_hint_sidepanel"
-  },
   "runtime_bot_mode_open_title": {
     "message": "Åbn bot-tilstand",
     "description": "Runtime interface message bot_mode.open_title"
@@ -1684,7 +1676,7 @@
     "description": "Runtime interface message bot_mode.search_tools"
   },
   "runtime_bot_mode_settings_copy_sidepanel": {
-    "message": "Aktiverer den valgfrie profiliste og den kanoniske Bot Chat-navigator i denne browser.",
+    "message": "Hver agent på denne Hermes har sin egen Bot Chat ved siden af sine almindelige sessioner. Vælg her, hvordan agentlisten ser ud.",
     "description": "Runtime interface message bot_mode.settings_copy_sidepanel"
   },
   "runtime_bot_mode_settings_title": {

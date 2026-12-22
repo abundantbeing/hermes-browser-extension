@@ -1391,10 +1391,6 @@
     "message": "Hermes 已将你与 {name} 的早前聊天另存为“{title}”并开始了这个聊天，所以 {name} 在这里看不到这些消息。",
     "description": "Runtime interface message bot_mode.earlier_messages_note"
   },
-  "runtime_bot_mode_enable_label": {
-    "message": "启用 Bot 模式",
-    "description": "Runtime interface message bot_mode.enable_label"
-  },
   "runtime_bot_mode_face_blobatar": {
     "message": "斑点脸",
     "description": "Runtime interface message bot_mode.face_blobatar"
@@ -1563,10 +1559,6 @@
     "message": "新建群聊",
     "description": "Runtime interface message bot_mode.new_group"
   },
-  "runtime_bot_mode_off_hint_sidepanel": {
-    "message": "默认关闭。使用当前连接的 Hermes 实例。",
-    "description": "Runtime interface message bot_mode.off_hint_sidepanel"
-  },
   "runtime_bot_mode_open_title": {
     "message": "打开 Bot 模式",
     "description": "Runtime interface message bot_mode.open_title"
@@ -1684,7 +1676,7 @@
     "description": "Runtime interface message bot_mode.search_tools"
   },
   "runtime_bot_mode_settings_copy_sidepanel": {
-    "message": "开启可选的配置文件列表和此浏览器的规范 Bot Chat 导航。",
+    "message": "此 Hermes 上的每个代理在常规会话之外都有自己的 Bot Chat。在这里选择代理列表的显示方式。",
     "description": "Runtime interface message bot_mode.settings_copy_sidepanel"
   },
   "runtime_bot_mode_settings_title": {

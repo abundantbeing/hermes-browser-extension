@@ -1391,10 +1391,6 @@
     "message": "Hermes は {name} との以前のチャットを「{title}」として別に移し、このチャットを始めました。そのため {name} はここでこれらのメッセージを参照しません。",
     "description": "Runtime interface message bot_mode.earlier_messages_note"
   },
-  "runtime_bot_mode_enable_label": {
-    "message": "ボットモードを有効化",
-    "description": "Runtime interface message bot_mode.enable_label"
-  },
   "runtime_bot_mode_face_blobatar": {
     "message": "ブロブ顔",
     "description": "Runtime interface message bot_mode.face_blobatar"
@@ -1563,10 +1559,6 @@
     "message": "新規グループチャット",
     "description": "Runtime interface message bot_mode.new_group"
   },
-  "runtime_bot_mode_off_hint_sidepanel": {
-    "message": "既定ではオフです。現在接続中の Hermes インスタンスを使用します。",
-    "description": "Runtime interface message bot_mode.off_hint_sidepanel"
-  },
   "runtime_bot_mode_open_title": {
     "message": "ボットモードを開く",
     "description": "Runtime interface message bot_mode.open_title"
@@ -1684,7 +1676,7 @@
     "description": "Runtime interface message bot_mode.search_tools"
   },
   "runtime_bot_mode_settings_copy_sidepanel": {
-    "message": "このブラウザーで、オプションのプロファイルリストと正規の Bot Chat ナビゲーションを有効にします。",
+    "message": "この Hermes の各エージェントには、通常のセッションとは別に専用の Bot Chat があります。エージェント一覧の表示はここで選べます。",
     "description": "Runtime interface message bot_mode.settings_copy_sidepanel"
   },
   "runtime_bot_mode_settings_title": {

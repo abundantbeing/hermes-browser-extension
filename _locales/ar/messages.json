@@ -1391,10 +1391,6 @@
     "message": "نقل Hermes محادثتك السابقة مع {name} جانبًا باسم “{title}” وبدأ هذه المحادثة، لذلك لا يرى {name} هذه الرسائل هنا.",
     "description": "Runtime interface message bot_mode.earlier_messages_note"
   },
-  "runtime_bot_mode_enable_label": {
-    "message": "تفعيل وضع البوت",
-    "description": "Runtime interface message bot_mode.enable_label"
-  },
   "runtime_bot_mode_face_blobatar": {
     "message": "بلوباتار",
     "description": "Runtime interface message bot_mode.face_blobatar"
@@ -1563,10 +1559,6 @@
     "message": "مجموعة دردشة جديدة",
     "description": "Runtime interface message bot_mode.new_group"
   },
-  "runtime_bot_mode_off_hint_sidepanel": {
-    "message": "متوقف افتراضيًا. يستخدم مثيل Hermes المتصل حاليًا.",
-    "description": "Runtime interface message bot_mode.off_hint_sidepanel"
-  },
   "runtime_bot_mode_open_title": {
     "message": "افتح وضع البوت",
     "description": "Runtime interface message bot_mode.open_title"
@@ -1684,7 +1676,7 @@
     "description": "Runtime interface message bot_mode.search_tools"
   },
   "runtime_bot_mode_settings_copy_sidepanel": {
-    "message": "يشغّل قائمة الملفات التعريفية الاختيارية ومستكشف Bot Chat القياسي لهذا المتصفح.",
+    "message": "لكل وكيل على Hermes هذا محادثة Bot Chat خاصة به إلى جانب جلساته العادية. اختر هنا كيف تبدو قائمة الوكلاء.",
     "description": "Runtime interface message bot_mode.settings_copy_sidepanel"
   },
   "runtime_bot_mode_settings_title": {
