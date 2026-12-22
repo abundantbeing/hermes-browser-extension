@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 
 const read = (path) => fs.readFile(new URL(path, import.meta.url), 'utf8');
-const [sidepanel, html, css, en, pkg] = await Promise.all([
+const [sidepanel, html, css, en, pkg, newLook] = await Promise.all([
   read('../extension/sidepanel.js'),
   read('../extension/sidepanel.html'),
   read('../extension/sidepanel.css'),
   read('../extension/lib/locales/en.mjs'),
   read('../scripts/check-js.mjs'),
+  read('../extension/lib/new-look.css'),
 ]);
 
 function functionBody(name) {
@@ -25,9 +26,10 @@ test('the pill is a real, initially hidden button with an i18n label inside the 
   assert.match(dock, /id="jumpToLatestLabel"[^>]*data-i18n="chat\.jump_to_latest"/);
 });
 
-test('the pill keeps square corners, the accent border and theme tokens', () => {
+test('the pill is square in Classic, round in the new look, and keeps the accent border and theme tokens', () => {
   const rule = css.slice(css.indexOf('.jump-to-latest {'), css.indexOf('.jump-to-latest[hidden]'));
   assert.match(rule, /border-radius: 0/);
+  assert.match(newLook, /\.jump-to-latest \{ border-radius: 999px; \}/);
   assert.match(rule, /var\(--hermes-accent\)/);
   assert.match(rule, /var\(--hermes-font-mono\)/);
   assert.match(rule, /inset-block-end: calc\(100% \+/);
