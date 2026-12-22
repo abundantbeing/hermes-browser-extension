@@ -387,10 +387,10 @@ Classic stays what it was. People who choose it want the look they know, so a ch
 ### Chat box
 
 - **Do:** draw exactly one border around the chat box.
-- **Do:** let the handle sit on the top line of that border, in the middle. It has the color of the border in every theme, light and dark, also while someone is typing.
+- **Do:** let the handle sit on the top line of that border, in the middle. It has the color of the border in every theme, light and dark, also while someone is typing. It is a small square tab with a grip bar inside, filled with the panel color, so its shape still shows on the thick line while someone types.
 - **Do:** let the page row, the plus drawer and the comments drawer all grow up out of that one border.
 - **Don't:** put an outer frame around the chat box, or a second line above it.
-- **Guard:** by eye, in every theme, at rest and while typing.
+- **Guard:** `tests/classic-handle-shape.test.mjs`, and by eye in every theme, at rest and while typing.
 
 ### Page row
 

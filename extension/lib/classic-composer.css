@@ -38,8 +38,17 @@ html[data-panel-style="classic"] .composer > .status-stack-toggle:is(:hover, :fo
   color: var(--composer-edge-top, var(--composer-edge));
   opacity: 1;
 }
-html[data-panel-style="classic"] .composer > .status-stack-toggle::before { transition: width 140ms ease-out; }
-html[data-panel-style="classic"] .composer > .status-stack-toggle:is(:hover, :focus-visible)::before { width: 40px; }
+html[data-panel-style="classic"] .composer > .status-stack-toggle { top: -10px; height: 18px; }
+html[data-panel-style="classic"] .composer > .status-stack-toggle::before {
+  box-sizing: border-box;
+  width: 34px;
+  height: 10px;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  background: linear-gradient(currentColor, currentColor) center / 16px 2px no-repeat, var(--hermes-paper);
+  transition: width 140ms ease-out;
+}
+html[data-panel-style="classic"] .composer > .status-stack-toggle:is(:hover, :focus-visible)::before { width: 42px; background-size: 22px 2px, auto; }
 html[data-panel-style="classic"] .composer > .status-stack-toggle:focus-visible { outline: 2px solid var(--hermes-accent); outline-offset: 1px; }
 
 @media (prefers-reduced-motion: reduce) {
