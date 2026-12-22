@@ -1348,16 +1348,20 @@
     "description": "Runtime interface message bot_mode.animate_avatars"
   },
   "runtime_bot_mode_avatar_preview": {
-    "message": "Avatar preview",
+    "message": "معاينة الصورة الرمزية",
     "description": "Runtime interface message bot_mode.avatar_preview"
   },
   "runtime_bot_mode_blobatar_title": {
-    "message": "Official blobatar face",
+    "message": "وجه blobatar الرسمي",
     "description": "Runtime interface message bot_mode.blobatar_title"
   },
   "runtime_bot_mode_chat_empty": {
     "message": "Say something to get started.",
     "description": "Runtime interface message bot_mode.chat_empty"
+  },
+  "runtime_bot_mode_choose_image": {
+    "message": "اختر صورة…",
+    "description": "Runtime interface message bot_mode.choose_image"
   },
   "runtime_bot_mode_clear_avatar": {
     "message": "Clear avatar",
@@ -3239,6 +3243,18 @@
     "message": "علامة التبويب المرفقة",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "تقدير",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "هذا تقدير: لا يبلّغ Hermes عن الرقم الحقيقي عبر هذا الاتصال. نحو {tokens} منه لتعليماته وأدواته الخاصة.",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "هذا تقدير: لا يبلّغ Hermes عن الرقم الحقيقي عبر هذا الاتصال. تعليماته وأدواته الخاصة غير محسوبة، لذا فالرقم الحقيقي أعلى.",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "ليس لهذا الاتصال مقبس جلسة Hermes، لذا لا يمكن قراءة تفصيل الفئات.",
     "description": "Runtime interface message context.card.no_socket"
@@ -3755,17 +3771,65 @@
     "message": "جدول",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_archive": {
+    "message": "أرشفة",
+    "description": "Runtime interface message history.archive"
+  },
+  "runtime_history_archived": {
+    "message": "المؤرشفة",
+    "description": "Runtime interface message history.archived"
+  },
+  "runtime_history_archived_here": {
+    "message": "لا يستطيع Hermes عرض الجلسات المؤرشفة عبر هذا الاتصال. هذه هي الجلسات التي أُرشفت من هذا المتصفح.",
+    "description": "Runtime interface message history.archived_here"
+  },
+  "runtime_history_back_to_sessions": {
+    "message": "العودة إلى الجلسات",
+    "description": "Runtime interface message history.back_to_sessions"
+  },
   "runtime_history_bot_chat_meta": {
     "message": "محادثة مباشرة مع الوكيل",
     "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_cancel": {
+    "message": "إلغاء",
+    "description": "Runtime interface message history.cancel"
+  },
+  "runtime_history_change_failed": {
+    "message": "لم يحفظ Hermes هذا التغيير. تحقق من الاتصال ثم حاول مرة أخرى.",
+    "description": "Runtime interface message history.change_failed"
   },
   "runtime_history_close": {
     "message": "إغلاق المحادثات والمجموعات",
     "description": "Runtime interface message history.close"
   },
+  "runtime_history_delete": {
+    "message": "حذف",
+    "description": "Runtime interface message history.delete"
+  },
+  "runtime_history_delete_body": {
+    "message": "سيتم حذف “{title}” وجميع رسائلها من Hermes. لا يمكن التراجع عن ذلك.",
+    "description": "Runtime interface message history.delete_body"
+  },
+  "runtime_history_delete_busy": {
+    "message": "جارٍ الحذف…",
+    "description": "Runtime interface message history.delete_busy"
+  },
+  "runtime_history_delete_title": {
+    "message": "حذف هذه الجلسة؟",
+    "description": "Runtime interface message history.delete_title"
+  },
   "runtime_history_earlier": {
     "message": "سابقًا",
     "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_export": {
+    "message": "تصدير",
+    "description": "Runtime interface message history.export"
+  },
+  "runtime_history_export_failed": {
+    "message": "تعذر تصدير الجلسة. تحقق من الاتصال ثم حاول مرة أخرى.",
+    "description": "Runtime interface message history.export_failed"
   },
   "runtime_history_eyebrow_groups": {
     "message": "محادثات المجموعات",
@@ -3775,6 +3839,14 @@
     "message": "المحادثات والمجموعات",
     "description": "Runtime interface message history.eyebrow_sessions"
   },
+  "runtime_history_mark_read": {
+    "message": "وضع علامة كمقروءة",
+    "description": "Runtime interface message history.mark_read"
+  },
+  "runtime_history_mark_unread": {
+    "message": "وضع علامة كغير مقروءة",
+    "description": "Runtime interface message history.mark_unread"
+  },
   "runtime_history_message_count": {
     "message": "{count} رسالة",
     "description": "Runtime interface message history.message_count"
@@ -3782,6 +3854,10 @@
   "runtime_history_new_group": {
     "message": "محادثة مجموعة جديدة",
     "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_archived": {
+    "message": "لا توجد جلسات مؤرشفة.",
+    "description": "Runtime interface message history.no_archived"
   },
   "runtime_history_no_groups": {
     "message": "لا توجد محادثات مجموعات بعد.",
@@ -3803,6 +3879,26 @@
     "message": "المحادثات والمجموعات",
     "description": "Runtime interface message history.open"
   },
+  "runtime_history_open_failed": {
+    "message": "تعذر فتح الجلسة هناك.",
+    "description": "Runtime interface message history.open_failed"
+  },
+  "runtime_history_open_tab": {
+    "message": "فتح في علامة تبويب جديدة",
+    "description": "Runtime interface message history.open_tab"
+  },
+  "runtime_history_open_window": {
+    "message": "نافذة جديدة",
+    "description": "Runtime interface message history.open_window"
+  },
+  "runtime_history_pin": {
+    "message": "تثبيت",
+    "description": "Runtime interface message history.pin"
+  },
+  "runtime_history_pinned": {
+    "message": "المثبتة",
+    "description": "Runtime interface message history.pinned"
+  },
   "runtime_history_room_members": {
     "message": "{count} وكيل",
     "description": "Runtime interface message history.room_members"
@@ -3811,9 +3907,17 @@
     "message": "خيارات {title}",
     "description": "Runtime interface message history.row_options"
   },
+  "runtime_history_running": {
+    "message": "لا يزال Hermes يعمل في هذه الجلسة. أوقفها ثم حاول مرة أخرى.",
+    "description": "Runtime interface message history.running"
+  },
   "runtime_history_search_groups": {
-    "message": "ابحث في محادثات المجموعات والوكلاء",
+    "message": "ابحث في المجموعات والوكلاء",
     "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_sign_in_tab": {
+    "message": "افتح لوحة تحكم Hermes في علامة تبويب وسجّل الدخول، ثم حاول مرة أخرى.",
+    "description": "Runtime interface message history.sign_in_tab"
   },
   "runtime_history_tab_bots": {
     "message": "محادثات البوتات",
@@ -3846,6 +3950,22 @@
   "runtime_history_today": {
     "message": "اليوم",
     "description": "Runtime interface message history.today"
+  },
+  "runtime_history_unarchive": {
+    "message": "إلغاء الأرشفة",
+    "description": "Runtime interface message history.unarchive"
+  },
+  "runtime_history_unpin": {
+    "message": "إلغاء التثبيت",
+    "description": "Runtime interface message history.unpin"
+  },
+  "runtime_history_unread": {
+    "message": "غير مقروءة",
+    "description": "Runtime interface message history.unread"
+  },
+  "runtime_history_unsupported": {
+    "message": "لا يستطيع Hermes هذا تنفيذ ذلك عبر هذا الاتصال.",
+    "description": "Runtime interface message history.unsupported"
   },
   "runtime_history_untitled": {
     "message": "جلسة بلا عنوان",
@@ -9532,7 +9652,7 @@
     "description": "Runtime interface message ui.search.chats"
   },
   "runtime_ui_search_sessions": {
-    "message": "جلسات البحث",
+    "message": "ابحث في الجلسات",
     "description": "Runtime interface message ui.search.sessions"
   },
   "runtime_ui_search_tabs": {

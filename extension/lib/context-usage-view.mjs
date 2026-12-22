@@ -47,7 +47,7 @@ const SOURCE_LABELS = Object.freeze({
   reported: 'Reported by Hermes',
   runtime: 'Reported by the last Hermes turn',
   session: 'Saved with the session',
-  local: 'Panel estimate',
+  local: 'Estimate',
 });
 // Where a non-gateway reading came from: the extension's own accounting
 // (lib/common.mjs contextAccountingSnapshot) names these three.
@@ -198,7 +198,8 @@ function contextLevel(percent, overLimit, autoCompactPercent) {
  * @param {object} options
  * @param {object|null} options.entry       lib/session-context-store.mjs entry for the viewed session
  * @param {{usedTokens?: number, limitTokens?: number, source?: string, estimated?: boolean}} options.local
- *   the panel's own reading: its estimate, or a REST turn's runtime / saved-session count
+ *   the panel's own reading: its estimate, or a REST turn's runtime / saved-session count. `fixedTokens` is the
+ *   part of an estimate that stands for Hermes' own instructions and tools
  * @param {{percent?: number, tokens?: number}|null} options.autoCompact  reported auto-compact point
  * @param {boolean} options.breakdownSupported  the connection can answer session.context_breakdown
  * @param {'open'|'sign-in'|'none'} [options.channel]  whether a session socket exists to ask: open, none but a Hermes
@@ -259,7 +260,14 @@ export function buildContextUsageView({
   const compressions = finite(entry?.usage?.compressions);
 
   const insights = [];
+  const fixedTokens = finite(local?.fixedTokens);
+  const guessed = !occupancy.reported && !occupancy.source && usedTokens !== null;
   const note = (id, tone, template, vars) => insights.push({ id, tone, text: say(template, vars) });
+  if (guessed) {
+    note('estimate', 'info', fixedTokens
+      ? 'This is an estimate: Hermes does not report the real number over this connection. About {tokens} of it is for its own instructions and tools.'
+      : 'This is an estimate: Hermes does not report the real number over this connection. Its own instructions and tools are not counted, so the real number is higher.', { tokens: formatTokenCount(fixedTokens || 0) });
+  }
   if (overLimit) {
     note('over-limit', 'danger', 'Over the context window by {tokens}.', { tokens: formatTokenCount(usedTokens - limitTokens) });
   } else if (percent !== null && percent >= CONTEXT_FULL_PERCENT) {

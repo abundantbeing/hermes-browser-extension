@@ -53,6 +53,8 @@ function panel({ models = [], signIn = false, openSocket = null } = {}) {
     ...store,
     createSessionLineage,
     createReplayWatermarks,
+    contextReadings: { record: () => false },
+    readSessionThroughApi: async () => null,
     gatewayModelContext,
     GATEWAY_MODEL_CONTEXT_STORAGE_KEY,
     normalizeHermesModels,

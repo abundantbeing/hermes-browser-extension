@@ -1348,16 +1348,20 @@
     "description": "Runtime interface message bot_mode.animate_avatars"
   },
   "runtime_bot_mode_avatar_preview": {
-    "message": "Avatar preview",
+    "message": "Avatar önizlemesi",
     "description": "Runtime interface message bot_mode.avatar_preview"
   },
   "runtime_bot_mode_blobatar_title": {
-    "message": "Official blobatar face",
+    "message": "Resmî blobatar yüzü",
     "description": "Runtime interface message bot_mode.blobatar_title"
   },
   "runtime_bot_mode_chat_empty": {
     "message": "Say something to get started.",
     "description": "Runtime interface message bot_mode.chat_empty"
+  },
+  "runtime_bot_mode_choose_image": {
+    "message": "Bir resim seç…",
+    "description": "Runtime interface message bot_mode.choose_image"
   },
   "runtime_bot_mode_clear_avatar": {
     "message": "Clear avatar",
@@ -3239,6 +3243,18 @@
     "message": "Ekli sekme",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "Tahmin",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "Bu bir tahmin: Hermes bu bağlantıda gerçek sayıyı bildirmiyor. Yaklaşık {tokens} kendi yönergeleri ve araçları için.",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "Bu bir tahmin: Hermes bu bağlantıda gerçek sayıyı bildirmiyor. Kendi yönergeleri ve araçları sayılmadı, bu yüzden gerçek sayı daha yüksek.",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "Bu bağlantının Hermes oturum soketi yok, bu yüzden kategori dökümü okunamıyor.",
     "description": "Runtime interface message context.card.no_socket"
@@ -3755,17 +3771,65 @@
     "message": "Tablo",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_archive": {
+    "message": "Arşivle",
+    "description": "Runtime interface message history.archive"
+  },
+  "runtime_history_archived": {
+    "message": "Arşivlenenler",
+    "description": "Runtime interface message history.archived"
+  },
+  "runtime_history_archived_here": {
+    "message": "Hermes bu bağlantıda arşivlenmiş oturumları listeleyemiyor. Bunlar bu tarayıcıdan arşivlenenler.",
+    "description": "Runtime interface message history.archived_here"
+  },
+  "runtime_history_back_to_sessions": {
+    "message": "Oturumlara dön",
+    "description": "Runtime interface message history.back_to_sessions"
+  },
   "runtime_history_bot_chat_meta": {
     "message": "Ajanla doğrudan sohbet",
     "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_cancel": {
+    "message": "İptal",
+    "description": "Runtime interface message history.cancel"
+  },
+  "runtime_history_change_failed": {
+    "message": "Hermes değişikliği kaydetmedi. Bağlantıyı kontrol edip yeniden dene.",
+    "description": "Runtime interface message history.change_failed"
   },
   "runtime_history_close": {
     "message": "Sohbetleri ve grupları kapat",
     "description": "Runtime interface message history.close"
   },
+  "runtime_history_delete": {
+    "message": "Sil",
+    "description": "Runtime interface message history.delete"
+  },
+  "runtime_history_delete_body": {
+    "message": "“{title}” ve içindeki tüm mesajlar Hermes'ten silinecek. Bu işlem geri alınamaz.",
+    "description": "Runtime interface message history.delete_body"
+  },
+  "runtime_history_delete_busy": {
+    "message": "Siliniyor…",
+    "description": "Runtime interface message history.delete_busy"
+  },
+  "runtime_history_delete_title": {
+    "message": "Bu oturum silinsin mi?",
+    "description": "Runtime interface message history.delete_title"
+  },
   "runtime_history_earlier": {
     "message": "Daha önce",
     "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_export": {
+    "message": "Dışa aktar",
+    "description": "Runtime interface message history.export"
+  },
+  "runtime_history_export_failed": {
+    "message": "Oturum dışa aktarılamadı. Bağlantıyı kontrol edip yeniden dene.",
+    "description": "Runtime interface message history.export_failed"
   },
   "runtime_history_eyebrow_groups": {
     "message": "Grup sohbetleri",
@@ -3775,6 +3839,14 @@
     "message": "Sohbetler ve gruplar",
     "description": "Runtime interface message history.eyebrow_sessions"
   },
+  "runtime_history_mark_read": {
+    "message": "Okundu olarak işaretle",
+    "description": "Runtime interface message history.mark_read"
+  },
+  "runtime_history_mark_unread": {
+    "message": "Okunmadı olarak işaretle",
+    "description": "Runtime interface message history.mark_unread"
+  },
   "runtime_history_message_count": {
     "message": "{count} mesaj",
     "description": "Runtime interface message history.message_count"
@@ -3782,6 +3854,10 @@
   "runtime_history_new_group": {
     "message": "Yeni grup sohbeti",
     "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_archived": {
+    "message": "Arşivlenmiş oturum yok.",
+    "description": "Runtime interface message history.no_archived"
   },
   "runtime_history_no_groups": {
     "message": "Henüz grup sohbeti yok.",
@@ -3803,6 +3879,26 @@
     "message": "Sohbetler ve gruplar",
     "description": "Runtime interface message history.open"
   },
+  "runtime_history_open_failed": {
+    "message": "Oturum orada açılamadı.",
+    "description": "Runtime interface message history.open_failed"
+  },
+  "runtime_history_open_tab": {
+    "message": "Yeni sekmede aç",
+    "description": "Runtime interface message history.open_tab"
+  },
+  "runtime_history_open_window": {
+    "message": "Yeni pencere",
+    "description": "Runtime interface message history.open_window"
+  },
+  "runtime_history_pin": {
+    "message": "Sabitle",
+    "description": "Runtime interface message history.pin"
+  },
+  "runtime_history_pinned": {
+    "message": "Sabitlenenler",
+    "description": "Runtime interface message history.pinned"
+  },
   "runtime_history_room_members": {
     "message": "{count} ajan",
     "description": "Runtime interface message history.room_members"
@@ -3811,9 +3907,17 @@
     "message": "{title} seçenekleri",
     "description": "Runtime interface message history.row_options"
   },
+  "runtime_history_running": {
+    "message": "Hermes bu oturumda hâlâ çalışıyor. Durdurup yeniden dene.",
+    "description": "Runtime interface message history.running"
+  },
   "runtime_history_search_groups": {
-    "message": "Grup sohbetlerinde ve ajanlarda ara",
+    "message": "Grup ve ajan ara",
     "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_sign_in_tab": {
+    "message": "Hermes panelini bir sekmede açıp oturum aç, sonra yeniden dene.",
+    "description": "Runtime interface message history.sign_in_tab"
   },
   "runtime_history_tab_bots": {
     "message": "Bot sohbetleri",
@@ -3846,6 +3950,22 @@
   "runtime_history_today": {
     "message": "Bugün",
     "description": "Runtime interface message history.today"
+  },
+  "runtime_history_unarchive": {
+    "message": "Arşivden çıkar",
+    "description": "Runtime interface message history.unarchive"
+  },
+  "runtime_history_unpin": {
+    "message": "Sabitlemeyi kaldır",
+    "description": "Runtime interface message history.unpin"
+  },
+  "runtime_history_unread": {
+    "message": "Okunmadı",
+    "description": "Runtime interface message history.unread"
+  },
+  "runtime_history_unsupported": {
+    "message": "Bu Hermes bunu bu bağlantıda yapamıyor.",
+    "description": "Runtime interface message history.unsupported"
   },
   "runtime_history_untitled": {
     "message": "Başlıksız oturum",

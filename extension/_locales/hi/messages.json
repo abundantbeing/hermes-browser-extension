@@ -1348,16 +1348,20 @@
     "description": "Runtime interface message bot_mode.animate_avatars"
   },
   "runtime_bot_mode_avatar_preview": {
-    "message": "Avatar preview",
+    "message": "अवतार पूर्वावलोकन",
     "description": "Runtime interface message bot_mode.avatar_preview"
   },
   "runtime_bot_mode_blobatar_title": {
-    "message": "Official blobatar face",
+    "message": "आधिकारिक blobatar चेहरा",
     "description": "Runtime interface message bot_mode.blobatar_title"
   },
   "runtime_bot_mode_chat_empty": {
     "message": "Say something to get started.",
     "description": "Runtime interface message bot_mode.chat_empty"
+  },
+  "runtime_bot_mode_choose_image": {
+    "message": "एक छवि चुनें…",
+    "description": "Runtime interface message bot_mode.choose_image"
   },
   "runtime_bot_mode_clear_avatar": {
     "message": "Clear avatar",
@@ -3239,6 +3243,18 @@
     "message": "संलग्न टैब",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "अनुमान",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "यह अनुमान है: Hermes इस कनेक्शन पर असली संख्या नहीं बताता। इसमें लगभग {tokens} उसके अपने निर्देशों और टूल के लिए है।",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "यह अनुमान है: Hermes इस कनेक्शन पर असली संख्या नहीं बताता। उसके अपने निर्देश और टूल इसमें नहीं गिने गए, इसलिए असली संख्या ज़्यादा है।",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "इस कनेक्शन में कोई Hermes सेशन सॉकेट नहीं है, इसलिए श्रेणी-वार विवरण नहीं पढ़ा जा सकता।",
     "description": "Runtime interface message context.card.no_socket"
@@ -3755,17 +3771,65 @@
     "message": "टेबल",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_archive": {
+    "message": "संग्रहित करें",
+    "description": "Runtime interface message history.archive"
+  },
+  "runtime_history_archived": {
+    "message": "संग्रहित",
+    "description": "Runtime interface message history.archived"
+  },
+  "runtime_history_archived_here": {
+    "message": "Hermes इस कनेक्शन पर संग्रहित सत्र नहीं दिखा सकता। ये इस ब्राउज़र से संग्रहित किए गए सत्र हैं।",
+    "description": "Runtime interface message history.archived_here"
+  },
+  "runtime_history_back_to_sessions": {
+    "message": "सत्रों पर वापस जाएँ",
+    "description": "Runtime interface message history.back_to_sessions"
+  },
   "runtime_history_bot_chat_meta": {
     "message": "एजेंट से सीधी चैट",
     "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_cancel": {
+    "message": "रद्द करें",
+    "description": "Runtime interface message history.cancel"
+  },
+  "runtime_history_change_failed": {
+    "message": "Hermes ने यह बदलाव सहेजा नहीं। कनेक्शन जाँचें और फिर कोशिश करें।",
+    "description": "Runtime interface message history.change_failed"
   },
   "runtime_history_close": {
     "message": "चैट और समूह बंद करें",
     "description": "Runtime interface message history.close"
   },
+  "runtime_history_delete": {
+    "message": "हटाएँ",
+    "description": "Runtime interface message history.delete"
+  },
+  "runtime_history_delete_body": {
+    "message": "“{title}” और इसके सभी संदेश Hermes से हटा दिए जाएँगे। इसे वापस नहीं लाया जा सकता।",
+    "description": "Runtime interface message history.delete_body"
+  },
+  "runtime_history_delete_busy": {
+    "message": "हटाया जा रहा है…",
+    "description": "Runtime interface message history.delete_busy"
+  },
+  "runtime_history_delete_title": {
+    "message": "यह सत्र हटाएँ?",
+    "description": "Runtime interface message history.delete_title"
+  },
   "runtime_history_earlier": {
     "message": "पहले",
     "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_export": {
+    "message": "एक्सपोर्ट करें",
+    "description": "Runtime interface message history.export"
+  },
+  "runtime_history_export_failed": {
+    "message": "सत्र एक्सपोर्ट नहीं हो सका। कनेक्शन जाँचें और फिर कोशिश करें।",
+    "description": "Runtime interface message history.export_failed"
   },
   "runtime_history_eyebrow_groups": {
     "message": "समूह चैट",
@@ -3775,6 +3839,14 @@
     "message": "चैट और समूह",
     "description": "Runtime interface message history.eyebrow_sessions"
   },
+  "runtime_history_mark_read": {
+    "message": "पढ़ा हुआ चिह्नित करें",
+    "description": "Runtime interface message history.mark_read"
+  },
+  "runtime_history_mark_unread": {
+    "message": "अपठित चिह्नित करें",
+    "description": "Runtime interface message history.mark_unread"
+  },
   "runtime_history_message_count": {
     "message": "{count} संदेश",
     "description": "Runtime interface message history.message_count"
@@ -3782,6 +3854,10 @@
   "runtime_history_new_group": {
     "message": "नया समूह चैट",
     "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_archived": {
+    "message": "कोई संग्रहित सत्र नहीं।",
+    "description": "Runtime interface message history.no_archived"
   },
   "runtime_history_no_groups": {
     "message": "अभी कोई समूह चैट नहीं।",
@@ -3803,6 +3879,26 @@
     "message": "चैट और समूह",
     "description": "Runtime interface message history.open"
   },
+  "runtime_history_open_failed": {
+    "message": "सत्र वहाँ नहीं खोला जा सका।",
+    "description": "Runtime interface message history.open_failed"
+  },
+  "runtime_history_open_tab": {
+    "message": "नए टैब में खोलें",
+    "description": "Runtime interface message history.open_tab"
+  },
+  "runtime_history_open_window": {
+    "message": "नई विंडो",
+    "description": "Runtime interface message history.open_window"
+  },
+  "runtime_history_pin": {
+    "message": "पिन करें",
+    "description": "Runtime interface message history.pin"
+  },
+  "runtime_history_pinned": {
+    "message": "पिन किए गए",
+    "description": "Runtime interface message history.pinned"
+  },
   "runtime_history_room_members": {
     "message": "{count} एजेंट",
     "description": "Runtime interface message history.room_members"
@@ -3811,9 +3907,17 @@
     "message": "{title} के विकल्प",
     "description": "Runtime interface message history.row_options"
   },
+  "runtime_history_running": {
+    "message": "Hermes अभी भी इस सत्र में काम कर रहा है। इसे रोकें, फिर कोशिश करें।",
+    "description": "Runtime interface message history.running"
+  },
   "runtime_history_search_groups": {
-    "message": "समूह चैट और एजेंट खोजें",
+    "message": "समूह और एजेंट खोजें",
     "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_sign_in_tab": {
+    "message": "अपना Hermes डैशबोर्ड किसी टैब में खोलें, साइन इन करें और फिर कोशिश करें।",
+    "description": "Runtime interface message history.sign_in_tab"
   },
   "runtime_history_tab_bots": {
     "message": "बॉट चैट",
@@ -3846,6 +3950,22 @@
   "runtime_history_today": {
     "message": "आज",
     "description": "Runtime interface message history.today"
+  },
+  "runtime_history_unarchive": {
+    "message": "संग्रह से निकालें",
+    "description": "Runtime interface message history.unarchive"
+  },
+  "runtime_history_unpin": {
+    "message": "अनपिन करें",
+    "description": "Runtime interface message history.unpin"
+  },
+  "runtime_history_unread": {
+    "message": "अपठित",
+    "description": "Runtime interface message history.unread"
+  },
+  "runtime_history_unsupported": {
+    "message": "यह Hermes इस कनेक्शन पर ऐसा नहीं कर सकता।",
+    "description": "Runtime interface message history.unsupported"
   },
   "runtime_history_untitled": {
     "message": "बिना शीर्षक का सत्र",

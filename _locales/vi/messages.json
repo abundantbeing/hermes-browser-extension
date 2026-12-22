@@ -1348,16 +1348,20 @@
     "description": "Runtime interface message bot_mode.animate_avatars"
   },
   "runtime_bot_mode_avatar_preview": {
-    "message": "Avatar preview",
+    "message": "Xem trước ảnh đại diện",
     "description": "Runtime interface message bot_mode.avatar_preview"
   },
   "runtime_bot_mode_blobatar_title": {
-    "message": "Official blobatar face",
+    "message": "Khuôn mặt blobatar chính thức",
     "description": "Runtime interface message bot_mode.blobatar_title"
   },
   "runtime_bot_mode_chat_empty": {
     "message": "Say something to get started.",
     "description": "Runtime interface message bot_mode.chat_empty"
+  },
+  "runtime_bot_mode_choose_image": {
+    "message": "Chọn hình ảnh…",
+    "description": "Runtime interface message bot_mode.choose_image"
   },
   "runtime_bot_mode_clear_avatar": {
     "message": "Clear avatar",
@@ -3239,6 +3243,18 @@
     "message": "Tab đính kèm",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "Ước tính",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "Đây là ước tính: Hermes không báo con số thật qua kết nối này. Khoảng {tokens} dành cho chỉ dẫn và công cụ của chính nó.",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "Đây là ước tính: Hermes không báo con số thật qua kết nối này. Chỉ dẫn và công cụ của chính nó chưa được tính, nên con số thật cao hơn.",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "Kết nối này không có socket phiên Hermes, nên không thể đọc phân tích theo danh mục.",
     "description": "Runtime interface message context.card.no_socket"
@@ -3755,17 +3771,65 @@
     "message": "Bảng",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_archive": {
+    "message": "Lưu trữ",
+    "description": "Runtime interface message history.archive"
+  },
+  "runtime_history_archived": {
+    "message": "Đã lưu trữ",
+    "description": "Runtime interface message history.archived"
+  },
+  "runtime_history_archived_here": {
+    "message": "Hermes không liệt kê được phiên đã lưu trữ qua kết nối này. Đây là những phiên được lưu trữ từ trình duyệt này.",
+    "description": "Runtime interface message history.archived_here"
+  },
+  "runtime_history_back_to_sessions": {
+    "message": "Quay lại các phiên",
+    "description": "Runtime interface message history.back_to_sessions"
+  },
   "runtime_history_bot_chat_meta": {
     "message": "Trò chuyện trực tiếp với tác tử",
     "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_cancel": {
+    "message": "Hủy",
+    "description": "Runtime interface message history.cancel"
+  },
+  "runtime_history_change_failed": {
+    "message": "Hermes chưa lưu thay đổi đó. Hãy kiểm tra kết nối rồi thử lại.",
+    "description": "Runtime interface message history.change_failed"
   },
   "runtime_history_close": {
     "message": "Đóng trò chuyện và nhóm",
     "description": "Runtime interface message history.close"
   },
+  "runtime_history_delete": {
+    "message": "Xóa",
+    "description": "Runtime interface message history.delete"
+  },
+  "runtime_history_delete_body": {
+    "message": "“{title}” và mọi tin nhắn trong đó sẽ bị xóa khỏi Hermes. Không thể hoàn tác việc này.",
+    "description": "Runtime interface message history.delete_body"
+  },
+  "runtime_history_delete_busy": {
+    "message": "Đang xóa…",
+    "description": "Runtime interface message history.delete_busy"
+  },
+  "runtime_history_delete_title": {
+    "message": "Xóa phiên này?",
+    "description": "Runtime interface message history.delete_title"
+  },
   "runtime_history_earlier": {
     "message": "Trước đó",
     "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_export": {
+    "message": "Xuất",
+    "description": "Runtime interface message history.export"
+  },
+  "runtime_history_export_failed": {
+    "message": "Không xuất được phiên. Hãy kiểm tra kết nối rồi thử lại.",
+    "description": "Runtime interface message history.export_failed"
   },
   "runtime_history_eyebrow_groups": {
     "message": "Trò chuyện nhóm",
@@ -3775,6 +3839,14 @@
     "message": "Trò chuyện và nhóm",
     "description": "Runtime interface message history.eyebrow_sessions"
   },
+  "runtime_history_mark_read": {
+    "message": "Đánh dấu đã đọc",
+    "description": "Runtime interface message history.mark_read"
+  },
+  "runtime_history_mark_unread": {
+    "message": "Đánh dấu chưa đọc",
+    "description": "Runtime interface message history.mark_unread"
+  },
   "runtime_history_message_count": {
     "message": "{count} tin nhắn",
     "description": "Runtime interface message history.message_count"
@@ -3782,6 +3854,10 @@
   "runtime_history_new_group": {
     "message": "Trò chuyện nhóm mới",
     "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_archived": {
+    "message": "Không có phiên nào được lưu trữ.",
+    "description": "Runtime interface message history.no_archived"
   },
   "runtime_history_no_groups": {
     "message": "Chưa có trò chuyện nhóm nào.",
@@ -3803,6 +3879,26 @@
     "message": "Trò chuyện và nhóm",
     "description": "Runtime interface message history.open"
   },
+  "runtime_history_open_failed": {
+    "message": "Không mở được phiên ở đó.",
+    "description": "Runtime interface message history.open_failed"
+  },
+  "runtime_history_open_tab": {
+    "message": "Mở trong thẻ mới",
+    "description": "Runtime interface message history.open_tab"
+  },
+  "runtime_history_open_window": {
+    "message": "Cửa sổ mới",
+    "description": "Runtime interface message history.open_window"
+  },
+  "runtime_history_pin": {
+    "message": "Ghim",
+    "description": "Runtime interface message history.pin"
+  },
+  "runtime_history_pinned": {
+    "message": "Đã ghim",
+    "description": "Runtime interface message history.pinned"
+  },
   "runtime_history_room_members": {
     "message": "{count} tác tử",
     "description": "Runtime interface message history.room_members"
@@ -3811,9 +3907,17 @@
     "message": "Tùy chọn cho {title}",
     "description": "Runtime interface message history.row_options"
   },
+  "runtime_history_running": {
+    "message": "Hermes vẫn đang làm việc trong phiên này. Hãy dừng lại rồi thử lại.",
+    "description": "Runtime interface message history.running"
+  },
   "runtime_history_search_groups": {
-    "message": "Tìm trò chuyện nhóm và tác tử",
+    "message": "Tìm nhóm và tác tử",
     "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_sign_in_tab": {
+    "message": "Mở bảng điều khiển Hermes trong một thẻ, đăng nhập rồi thử lại.",
+    "description": "Runtime interface message history.sign_in_tab"
   },
   "runtime_history_tab_bots": {
     "message": "Trò chuyện với bot",
@@ -3846,6 +3950,22 @@
   "runtime_history_today": {
     "message": "Hôm nay",
     "description": "Runtime interface message history.today"
+  },
+  "runtime_history_unarchive": {
+    "message": "Bỏ lưu trữ",
+    "description": "Runtime interface message history.unarchive"
+  },
+  "runtime_history_unpin": {
+    "message": "Bỏ ghim",
+    "description": "Runtime interface message history.unpin"
+  },
+  "runtime_history_unread": {
+    "message": "Chưa đọc",
+    "description": "Runtime interface message history.unread"
+  },
+  "runtime_history_unsupported": {
+    "message": "Hermes này không làm được việc đó qua kết nối này.",
+    "description": "Runtime interface message history.unsupported"
   },
   "runtime_history_untitled": {
     "message": "Phiên không có tiêu đề",
@@ -9532,7 +9652,7 @@
     "description": "Runtime interface message ui.search.chats"
   },
   "runtime_ui_search_sessions": {
-    "message": "Phiên tìm kiếm",
+    "message": "Tìm phiên",
     "description": "Runtime interface message ui.search.sessions"
   },
   "runtime_ui_search_tabs": {

@@ -357,10 +357,25 @@ import {
   sessionContextEntry,
 } from './lib/session-context-store.mjs';
 import { buildContextUsageView, resolveContextOccupancy } from './lib/context-usage-view.mjs';
+import { createContextReadings } from './lib/context-readings.mjs';
 import { liveStateBadge, mergeLiveSignals } from './lib/session-live-state.mjs';
 import { createProjectsController } from './lib/projects-controller.mjs';
 import { renderProjectsPanel } from './lib/projects-panel.mjs';
 import { createHistorySheet } from './lib/history-sheet.mjs';
+import {
+  SESSION_MARKS_STORAGE_KEY,
+  changeSessionFlags,
+  createApiSessionRoute,
+  createDashboardSessionRoute,
+  createSocketSessionRoute,
+  createTabSessionRoute,
+  sessionExportFilename,
+  sessionExportPayload,
+  sessionFailureKey,
+  sessionPath,
+} from './lib/session-options.mjs';
+import { createSessionOptions } from './lib/session-options-controller.mjs';
+import { readSessionTranscriptViaSocket } from './lib/session-transcript-export.mjs';
 import { createNewGroupDialog } from './lib/new-group-dialog.mjs';
 import { paintAgentPresence } from './lib/agent-presence.mjs';
 import { ATTACHMENT_PIXEL_ICONS, commandPixelIcon, installPixelIconTips, pixelUiIcon, setPixelIconButton, setPixelIconLabel } from './lib/pixel-icon-button.mjs';
@@ -508,6 +523,7 @@ import {
   originOf,
   renameFailureDetail,
   renameSessionViaTab,
+  runSessionRequestViaTab,
   sessionMutationFence,
   summarizeRenameFailures,
   ticketFailureHelp,
@@ -792,6 +808,7 @@ import {
 } from './lib/run-control-lifecycle.mjs';
 import {
   PANEL_RESIDENCY_MODES,
+  buildSidePanelPath,
   normalizePanelResidencyMode,
   parseSidePanelParams,
 } from './lib/panel-residency.mjs';
@@ -1868,6 +1885,7 @@ let subagentControlError = '';
 let subagentTimer = null;
 const subagentBoundClients = new WeakSet();
 let loadedSessionContextEstimate = { sessionId: '', contextTokens: 0, visibleTokens: 0 };
+const contextReadings = createContextReadings();
 let availableModels = [];
 let availableSessions = [];
 let availableSkills = [];
@@ -2306,10 +2324,18 @@ function openContextChannel({ force = false } = {}) {
     contextChannelOpening = false;
     if (connection?.client) bindContextTelemetryClient(connection.client);
     if (dashboardContextTarget()) refreshSessionContextTelemetry({ force: true });
-    else renderContextWindow();
+    else {
+      renderContextWindow();
+      void readContextFromSessionRow(durableId);
+    }
     refreshCapabilityViews();
   });
   return true;
+}
+
+async function readContextFromSessionRow(sessionId) {
+  const session = await readSessionThroughApi(sessionId).catch(() => null);
+  if (session && contextReadings.record(session) && String(settings.sessionId || '').trim() === sessionId) renderContextWindow();
 }
 
 // Whether the context card can ask Hermes for a breakdown: 'open' (a socket is there or being opened),
@@ -6370,6 +6396,10 @@ function markSavedConnectionSwitchSeen() {
 async function initializeSessionForPanelOpen({ focus = false } = {}) {
   if (!minimumConnectionReady()) return;
   const switchPending = pendingSavedConnectionSwitch();
+  if (await openLinkedSession({ focus })) {
+    if (switchPending) markSavedConnectionSwitchSeen();
+    return;
+  }
   if (switchPending || shouldCreateFreshSessionOnOpen(settings)) {
     await beginHermesBrowserDraft({ title: makeBrowserSessionTitle(), focus });
     if (switchPending) markSavedConnectionSwitchSeen();
@@ -12291,11 +12321,17 @@ function renderContextWindow(userText = els.input?.value || '') {
     loadedContextTokens: loadedContextEstimate.contextTokens,
     loadedVisibleTokens: loadedContextEstimate.visibleTokens,
   });
+  const reading = contextReadings.resolve({
+    sessions: availableSessions,
+    sessionId: settings.sessionId,
+    model: runtime.model || session.model || settings.model,
+    localTokens: localSessionContextTokens,
+  });
   const accounting = contextAccountingSnapshot({
-    localPromptTokens: localSessionContextTokens,
+    localPromptTokens: reading.estimatedTokens,
     draftTokens: attachmentTokens,
     runtime,
-    session,
+    session: { ...session, lastPromptTokens: session.lastPromptTokens || reading.measuredTokens },
     modelContextTokens: stats.modelContextTokens,
   });
   const contextLimit = accounting.contextLimitTokens || stats.modelContextTokens;
@@ -12307,7 +12343,8 @@ function renderContextWindow(userText = els.input?.value || '') {
   const contextView = buildContextUsageView({
     entry: viewedSessionContextEntry(),
     local: {
-      usedTokens: compaction.usedTokens || localSessionContextTokens,
+      usedTokens: compaction.usedTokens || reading.estimatedTokens,
+      fixedTokens: reading.fixedTokens,
       limitTokens: contextLimit,
       source: accounting.source,
       estimated: accounting.source === 'local-estimate',
@@ -12323,7 +12360,7 @@ function renderContextWindow(userText = els.input?.value || '') {
   const meterPercent = contextView.percent ?? 0;
   const meterLimit = contextView.limitTokens || 0;
   els.contextCompactLabel.textContent = meter.compactLabel;
-  els.contextPercentLabel.textContent = contextView.percent === null ? meter.percentLabel : `${contextView.percent}%`;
+  els.contextPercentLabel.textContent = contextView.percent === null ? meter.percentLabel : `${contextView.estimated ? '~' : ''}${contextView.percent}%`;
   els.contextBarButton.title = contextView.summaryLabel
     ? [contextView.summaryLabel, contextView.percentLabel, contextView.sourceLabel].filter(Boolean).join(' · ')
     : meter.title;
@@ -12489,7 +12526,8 @@ function currentSessionContextUsedTokens() {
     loadedContextTokens: loaded.contextTokens,
     loadedVisibleTokens: loaded.visibleTokens,
   });
-  const occupancy = resolveContextOccupancy(viewedSessionContextEntry(), { usedTokens: localSessionContextTokens });
+  const reading = contextReadings.resolve({ sessions: availableSessions, sessionId: settings.sessionId, model: settings.model, localTokens: localSessionContextTokens });
+  const occupancy = resolveContextOccupancy(viewedSessionContextEntry(), { usedTokens: reading.measuredTokens || reading.estimatedTokens });
   return Math.max(0, Math.floor(Number(occupancy.usedTokens) || 0));
 }
 
@@ -14859,6 +14897,9 @@ function historySheetData() {
   const row = botModeRoster.find((entry) => entry.profileName === profileName) || null;
   const loadedIds = new Set(availableSessions.map((item) => item.id));
   const sessions = [...availableSessions, ...liveDiscoveredSessions.filter((item) => !loadedIds.has(item.id))];
+  const options = getSessionOptions();
+  const listed = options.decorate(sessions);
+  const archivedView = options.archived();
   const botChatId = String(row?.canonical?.durableId || '');
   const botChat = row ? {
     profileName,
@@ -14873,7 +14914,9 @@ function historySheetData() {
   return {
     agentName: row ? botProfileDisplayName(row) : historyMemberName(profileName),
     connectionName: historyConnectionName(),
-    sessions: botChat ? sessions.filter((item) => String(item.title || '') !== BOT_CHAT_TITLE) : sessions,
+    sessions: botChat ? listed.filter((item) => String(item.title || '') !== BOT_CHAT_TITLE) : listed,
+    archived: archivedView.sessions,
+    archivedPartial: archivedView.partial,
     botChat,
     botChats: historyBotChatRows(),
     rooms: botModeGroupChats,
@@ -14943,12 +14986,211 @@ function getHistorySheet() {
       copySessionId: (session) => { void copyTextToClipboard(session.id, { label: translateUiText('Copy session ID') }); },
       moveSession: (session) => moveSessionFromHistory(session),
       canMoveSession: () => getProjectsController().availability().available === true,
+      openSessionInTab: (session) => { void openSessionPage(session, 'tab'); },
+      openSessionInWindow: (session) => { void openSessionPage(session, 'window'); },
+      changeSession: (session, change) => { void changeSessionFromHistory(session, change); },
+      exportSession: (session) => { void exportSessionFromHistory(session); },
+      deleteSession: (session) => deleteSessionFromHistory(session),
       openRoomAgents: (room) => { void openRoomAgentsFromHistory(room); },
       openRoomSettings: (room) => openRoomSettingsFromHistory(room),
       canRoomActions: () => currentPanelStyle === 'new',
     });
   }
   return historySheet;
+}
+
+let sessionOptions = null;
+
+function getSessionOptions() {
+  sessionOptions ||= createSessionOptions({
+    routes: sessionOptionRoutes,
+    scope: () => JSON.stringify([liveSessionScopeKey(), settings.activeSavedConnectionId || '']),
+    storageKey: () => connectionLocalStorageKey(`${SESSION_MARKS_STORAGE_KEY}:${safeActiveProfile() || 'default'}`),
+    storage: browserApi.storage.local,
+    readRows: readSessionOptionRows,
+    readSession: readSessionThroughApi,
+    patchSession: (sessionId, change) => {
+      const patch = (item) => (item.id === sessionId ? { ...item, ...change } : item);
+      availableSessions = availableSessions.map(patch);
+      liveDiscoveredSessions = liveDiscoveredSessions.map(patch);
+    },
+    dropSession: (sessionId) => {
+      availableSessions = availableSessions.filter((item) => item.id !== sessionId);
+      liveDiscoveredSessions = liveDiscoveredSessions.filter((item) => item.id !== sessionId);
+      renderSessionMenu();
+    },
+    currentSessionId: () => (activeGroupProjection ? '' : settings.sessionId),
+    onChange: renderHistorySheetIfOpen,
+  });
+  return sessionOptions;
+}
+
+function sessionSocketRoute() {
+  return createSocketSessionRoute({
+    client: () => (isRemoteWsMode() ? remoteWsConnection?.client : sessionAuthoritySideSocket()) || null,
+    profile: safeActiveProfile,
+  });
+}
+
+function requestSessionViaTab(input) {
+  return runSessionRequestViaTab({
+    tabsApi: browserApi.tabs,
+    scriptingApi: browserApi.scripting,
+    baseUrl: normalizeGatewayUrl(settings.gatewayUrl),
+    tabId: Number.isFinite(trustedDashboardTabId) ? trustedDashboardTabId : null,
+    profile: safeActiveProfile(),
+    ...input,
+  });
+}
+
+async function requestSessionViaDashboard(path, options) {
+  return readJsonResponse(await dashboardApiRequest(path, options));
+}
+
+function sessionOptionRoutes() {
+  const socket = sessionSocketRoute();
+  if (isRemoteWsMode()) {
+    const tab = createTabSessionRoute({ run: requestSessionViaTab });
+    return remoteWsConnection?.client?.readyPayload?.session_authority === true ? [socket, tab] : [tab, socket];
+  }
+  return [
+    settings.apiKey ? createApiSessionRoute({ request: apiFetch }) : null,
+    localDashboardUrl() ? createDashboardSessionRoute({ request: requestSessionViaDashboard, fence: sessionMutationFence, profile: safeActiveProfile }) : null,
+    sessionAuthoritySideSocket() ? socket : null,
+  ].filter(Boolean);
+}
+
+async function readDashboardSessionPage(query) {
+  if (isRemoteWsMode()) {
+    const result = await requestSessionViaTab({ action: 'list', query });
+    return result?.ok ? result.payload : null;
+  }
+  if (!localDashboardUrl()) return null;
+  const params = new URLSearchParams({ ...query, ...(safeActiveProfile() ? { profile: safeActiveProfile() } : {}) });
+  return requestSessionViaDashboard(`/api/sessions?${params}`, { method: 'GET' }).catch(() => null);
+}
+
+async function readSessionOptionRows({ archived = false } = {}) {
+  const query = { limit: DASHBOARD_SESSION_PAGE_LIMIT, order: 'recent', ...(archived ? { archived: 'only' } : {}) };
+  const first = await readDashboardSessionPage({ ...query, offset: 0 });
+  if (first) {
+    const rows = normalizeHermesSessions(first);
+    const second = rows.length < DASHBOARD_SESSION_PAGE_LIMIT ? null : await readDashboardSessionPage({ ...query, offset: DASHBOARD_SESSION_PAGE_LIMIT });
+    return second ? [...rows, ...normalizeHermesSessions(second)] : rows;
+  }
+  const client = isRemoteWsMode() ? remoteWsConnection?.client : sessionAuthoritySideSocket();
+  if (archived || client?.readyState !== 1 || client.readyPayload?.session_authority !== true) return null;
+  const payload = await client.request(WS_METHODS.sessionList, { ...sessionListParamsFor(client, { limit: 200, profile: safeActiveProfile() }), picker: true });
+  return normalizeHermesSessions(payload);
+}
+
+async function readSessionThroughApi(sessionId) {
+  if (isRemoteWsMode() || !settings.apiKey) return undefined;
+  const response = await apiFetch(sessionPath(sessionId), { method: 'GET' });
+  if (response.status === 404) return null;
+  if (!response.ok) return undefined;
+  const payload = await readJsonResponse(response);
+  return normalizeHermesSessions([payload?.session || payload])[0];
+}
+
+async function changeSessionFromHistory(session = {}, change = {}) {
+  const result = await getSessionOptions().change(session, change);
+  if (!result.ok) {
+    historySheet?.notice(t(sessionFailureKey(result.failures)), { kind: 'warn', duration: 12_000 });
+    return false;
+  }
+  renderSessionMenu();
+  if (change.archived === false) await loadSessions({ quiet: true });
+  renderHistorySheetIfOpen();
+  return true;
+}
+
+async function deleteSessionFromHistory(session = {}) {
+  const sessionId = String(session.id || '').trim();
+  const wasOpen = !activeGroupProjection && String(settings.sessionId || '') === sessionId;
+  const result = await getSessionOptions().remove(session);
+  if (!result.ok) return { ok: false, message: t(sessionFailureKey(result.failures)) };
+  if (wasOpen) {
+    await beginHermesBrowserDraft({ focus: false });
+    renderHistorySheetIfOpen();
+  }
+  return { ok: true };
+}
+
+async function openSessionPage(session = {}, target = 'tab') {
+  const url = browserApi.runtime.getURL(buildSidePanelPath({ mode: PANEL_RESIDENCY_MODES.GLOBAL, sessionId: session.id }));
+  try {
+    if (target === 'window') await browserApi.windows.create({ url, type: 'popup', width: 420, height: 800 });
+    else await browserApi.tabs.create({ url, active: true });
+    void getSessionOptions().opened(session);
+    return true;
+  } catch (error) {
+    console.warn('[Hermes Browser] Could not open the session page:', error?.message || error);
+    historySheet?.notice(t('history.open_failed'), { kind: 'warn' });
+    return false;
+  }
+}
+
+async function readSessionTranscript(sessionId) {
+  if (isRemoteWsMode()) {
+    const result = await requestSessionViaTab({ action: 'export', sessionId });
+    if (result?.ok) return result.payload;
+    return readSessionTranscriptViaSocket(remoteWsConnection?.client, sessionId, { profile: safeActiveProfile() });
+  }
+  const throughApi = async () => {
+    const [session, history] = await Promise.all([
+      apiFetch(sessionPath(sessionId), { method: 'GET' }).then(readJsonResponse).then((payload) => payload?.session || payload).catch(() => null),
+      fetchSessionHistoryPages(async (query) => {
+        const response = await apiFetch(`${sessionPath(sessionId, '/messages')}${query ? `?${query}` : ''}`, { method: 'GET' });
+        if (!response.ok) throw new Error(`messages-${response.status}`);
+        return readJsonResponse(response);
+      }),
+    ]);
+    return { session, messages: history.rows };
+  };
+  if (!localDashboardUrl()) return throughApi();
+  const query = safeActiveProfile() ? { profile: safeActiveProfile() } : {};
+  return requestSessionViaDashboard(sessionPath(sessionId, '/export', query), { method: 'GET' })
+    .catch((error) => (settings.apiKey ? throughApi() : Promise.reject(error)));
+}
+
+async function exportSessionFromHistory(session = {}) {
+  let url = '';
+  try {
+    const { messages: rows, session: nested, ...fields } = await readSessionTranscript(session.id);
+    if (!Array.isArray(rows)) throw new Error('no-messages');
+    const payload = sessionExportPayload({ sessionId: session.id, title: session.title, session: nested || fields, messages: rows });
+    url = URL.createObjectURL(new Blob([`${JSON.stringify(payload, null, 2)}\n`], { type: 'application/json' }));
+  } catch (error) {
+    console.warn('[Hermes Browser] Session export failed:', error?.message || error);
+    historySheet?.notice(t('history.export_failed'), { kind: 'warn', duration: 12_000 });
+    return false;
+  }
+  scheduleArtifactBlobRevoke(url);
+  try {
+    await browserApi.downloads.download({ url, filename: sessionExportFilename(session.id, session.title), saveAs: true });
+    return true;
+  } catch (error) {
+    if (!/cancel/i.test(error?.message || '')) historySheet?.notice(t('history.export_failed'), { kind: 'warn', duration: 12_000 });
+    return false;
+  }
+}
+
+let linkedSessionId = sidePanelParams.sessionId;
+
+async function openLinkedSession({ focus = false } = {}) {
+  const sessionId = linkedSessionId;
+  linkedSessionId = '';
+  if (!sessionId) return false;
+  await loadSessions({ quiet: true });
+  const session = availableSessions.find((item) => item.id === sessionId)
+    || await readSessionThroughApi(sessionId).catch(() => null)
+    || { id: sessionId, title: t('history.untitled') };
+  const opened = await openHermesSession({ ...session, profile: session.profile || safeActiveProfile() });
+  if (!opened) return false;
+  void getSessionOptions().opened(session);
+  if (focus) els.input.focus();
+  return true;
 }
 
 async function renameSessionFromHistory(session = {}, rawTitle = '') {
@@ -15000,6 +15242,7 @@ function openHistorySheet({ tab = '', opener = els.historyButton } = {}) {
   const sheet = getHistorySheet();
   if (!sheet) return;
   closeFloatingPanels();
+  sheet.reset?.();
   if (tab) sheet.setTab(tab);
   els.historySheet.hidden = false;
   historySheetOpener = opener || els.historyButton;
@@ -15010,6 +15253,7 @@ function openHistorySheet({ tab = '', opener = els.historyButton } = {}) {
   sheet.focusSearch();
   if (!botModeRoster.length) void loadProfiles({ quiet: true, allowDashboardTrust: true });
   void loadSessions({ quiet: true }).then(renderHistorySheetIfOpen, () => undefined);
+  void getSessionOptions().refresh();
 }
 
 function closeHistorySheet({ restoreFocus = false } = {}) {
@@ -15026,6 +15270,7 @@ async function openSessionFromHistory(session) {
   const profileName = historyAgentProfile();
   closeHistorySheet();
   if (isBotModeEngaged() && !(await leaveBotModeForRegularSession())) return false;
+  void getSessionOptions().opened(session);
   return openHermesSession({ ...session, profile: session.profile || profileName });
 }
 
@@ -19240,6 +19485,7 @@ async function dashboardApiRequest(path, { method = 'GET', body = null, timeoutM
   if (!response.ok) {
     const error = new Error(`dashboard-${method.toLowerCase()}-${response.status}`);
     error.status = response.status;
+    error.detail = await response.text().catch(() => '');
     throw error;
   }
   return response;
@@ -21171,7 +21417,10 @@ function renderSessionMenu(query = els.sessionSearchInput?.value || '') {
       button.setAttribute('aria-label', `${sessionDisplayName(session)}${row.dataset.liveState === 'running' ? ` · ${translateUiText('Running')}` : ''}`);
       // An empty meta cell would still cost its grid gap, so it is added only when it has something to say.
       button.append(...(meta.textContent ? [name, meta] : [name]));
-      button.addEventListener('click', () => openHermesSession(session));
+      button.addEventListener('click', () => {
+        void getSessionOptions().opened(session);
+        return openHermesSession(session);
+      });
 
       const actions = document.createElement('span');
       actions.className = 'session-actions';
@@ -21715,6 +21964,11 @@ async function renameSessionViaDashboardRest(sessionId, title) {
   }
 }
 
+async function renameSessionViaAuthority(sessionId, title) {
+  const result = await changeSessionFlags([sessionSocketRoute()], sessionId, { title });
+  return result.ok ? { ok: true, title } : { ok: false, reason: 'authority-refused', detail: result.failures[0]?.detail || '' };
+}
+
 function sessionRenameFailureMessage(failures = []) {
   const reasons = failures.map((entry) => String(entry?.reason || ''));
   if (isRemoteWsMode()) {
@@ -21796,6 +22050,12 @@ async function renameHermesSessionTitle(sessionId, title, { quiet = false } = {}
     const dashboardRest = await renameSessionViaDashboardRest(sessionId, nextTitle);
     if (dashboardRest.ok) persisted = dashboardRest.title;
     else failures.push(dashboardRest);
+  }
+
+  if (!persisted) {
+    const mutation = await renameSessionViaAuthority(sessionId, nextTitle);
+    if (mutation.ok) persisted = mutation.title;
+    else failures.push(mutation);
   }
 
   if (!persisted) {
@@ -35917,7 +36177,7 @@ function renderContextUsageCard(root, view) {
     parts.push(legend);
   }
   const shownInsights = compact
-    ? view.insights.filter((insight) => insight.tone !== 'info' || insight.id === 'no-breakdown').slice(0, compactInsightLimit)
+    ? view.insights.filter((insight) => insight.tone !== 'info' || insight.id === 'no-breakdown' || insight.id === 'estimate').slice(0, compactInsightLimit)
     : view.insights;
   if (shownInsights.length) {
     const insights = contextUsageNode('ul', 'context-usage-insights');
