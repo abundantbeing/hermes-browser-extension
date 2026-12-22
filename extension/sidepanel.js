@@ -28444,6 +28444,7 @@ function pageCommentThemeFromPanel() {
     fg: read('--hermes-fg', '#f1f1f1'),
     muted: read('--hermes-muted', 'rgba(241,241,241,0.62)'),
     border: read('--hermes-line', 'rgba(229,229,229,0.44)'),
+    borderStrong: read('--hermes-line-strong', 'rgba(229,229,229,0.78)'),
     primary: read('--hermes-ink', read('--hermes-blue', '#e5e5e5')),
     primaryFg: read('--hermes-paper', '#111111'),
     accent: read('--hermes-accent', read('--hermes-ink', '#e5e5e5')),
