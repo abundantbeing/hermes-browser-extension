@@ -76,7 +76,8 @@
     "test:e2e:settings-inset": "npm run build && node tests/e2e-settings-form-field-inset.mjs",
     "test:e2e:layout": "npm run build && node tests/e2e-layout-guard.mjs",
     "test:e2e:focus-contrast": "npm run build && node tests/e2e-composer-focus-contrast.mjs",
-    "test:e2e:drawer-icons": "npm run build && node tests/e2e-plus-drawer-icons.mjs"
+    "test:e2e:drawer-icons": "npm run build && node tests/e2e-plus-drawer-icons.mjs",
+    "test:e2e:jump-edge": "npm run build && node tests/e2e-jump-latest-edge.mjs"
   },
   "engines": {
     "node": ">=20"
