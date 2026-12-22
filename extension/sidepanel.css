@@ -4369,7 +4369,7 @@ html[data-hermes-theme^="custom:"] .message.user .message-content pre code.hljs 
   z-index: -1;
   border: 1px solid var(--hermes-line-strong);
   border-bottom: 0;
-  border-radius: 7px 7px 0 0;
+  border-radius: var(--radius) var(--radius) 0 0;
   background: var(--hermes-paper);
   transition: border-color 120ms ease;
 }
