@@ -357,6 +357,7 @@ import {
   sessionContextEntry,
 } from './lib/session-context-store.mjs';
 import { buildContextUsageView, resolveContextOccupancy } from './lib/context-usage-view.mjs';
+import { createContextReadings } from './lib/context-readings.mjs';
 import { liveStateBadge, mergeLiveSignals } from './lib/session-live-state.mjs';
 import { createProjectsController } from './lib/projects-controller.mjs';
 import { renderProjectsPanel } from './lib/projects-panel.mjs';
@@ -1884,6 +1885,7 @@ let subagentControlError = '';
 let subagentTimer = null;
 const subagentBoundClients = new WeakSet();
 let loadedSessionContextEstimate = { sessionId: '', contextTokens: 0, visibleTokens: 0 };
+const contextReadings = createContextReadings();
 let availableModels = [];
 let availableSessions = [];
 let availableSkills = [];
@@ -2322,10 +2324,18 @@ function openContextChannel({ force = false } = {}) {
     contextChannelOpening = false;
     if (connection?.client) bindContextTelemetryClient(connection.client);
     if (dashboardContextTarget()) refreshSessionContextTelemetry({ force: true });
-    else renderContextWindow();
+    else {
+      renderContextWindow();
+      void readContextFromSessionRow(durableId);
+    }
     refreshCapabilityViews();
   });
   return true;
+}
+
+async function readContextFromSessionRow(sessionId) {
+  const session = await readSessionThroughApi(sessionId).catch(() => null);
+  if (session && contextReadings.record(session) && String(settings.sessionId || '').trim() === sessionId) renderContextWindow();
 }
 
 // Whether the context card can ask Hermes for a breakdown: 'open' (a socket is there or being opened),
@@ -12311,11 +12321,17 @@ function renderContextWindow(userText = els.input?.value || '') {
     loadedContextTokens: loadedContextEstimate.contextTokens,
     loadedVisibleTokens: loadedContextEstimate.visibleTokens,
   });
+  const reading = contextReadings.resolve({
+    sessions: availableSessions,
+    sessionId: settings.sessionId,
+    model: runtime.model || session.model || settings.model,
+    localTokens: localSessionContextTokens,
+  });
   const accounting = contextAccountingSnapshot({
-    localPromptTokens: localSessionContextTokens,
+    localPromptTokens: reading.estimatedTokens,
     draftTokens: attachmentTokens,
     runtime,
-    session,
+    session: { ...session, lastPromptTokens: session.lastPromptTokens || reading.measuredTokens },
     modelContextTokens: stats.modelContextTokens,
   });
   const contextLimit = accounting.contextLimitTokens || stats.modelContextTokens;
@@ -12327,7 +12343,8 @@ function renderContextWindow(userText = els.input?.value || '') {
   const contextView = buildContextUsageView({
     entry: viewedSessionContextEntry(),
     local: {
-      usedTokens: compaction.usedTokens || localSessionContextTokens,
+      usedTokens: compaction.usedTokens || reading.estimatedTokens,
+      fixedTokens: reading.fixedTokens,
       limitTokens: contextLimit,
       source: accounting.source,
       estimated: accounting.source === 'local-estimate',
@@ -12343,7 +12360,7 @@ function renderContextWindow(userText = els.input?.value || '') {
   const meterPercent = contextView.percent ?? 0;
   const meterLimit = contextView.limitTokens || 0;
   els.contextCompactLabel.textContent = meter.compactLabel;
-  els.contextPercentLabel.textContent = contextView.percent === null ? meter.percentLabel : `${contextView.percent}%`;
+  els.contextPercentLabel.textContent = contextView.percent === null ? meter.percentLabel : `${contextView.estimated ? '~' : ''}${contextView.percent}%`;
   els.contextBarButton.title = contextView.summaryLabel
     ? [contextView.summaryLabel, contextView.percentLabel, contextView.sourceLabel].filter(Boolean).join(' · ')
     : meter.title;
@@ -12509,7 +12526,8 @@ function currentSessionContextUsedTokens() {
     loadedContextTokens: loaded.contextTokens,
     loadedVisibleTokens: loaded.visibleTokens,
   });
-  const occupancy = resolveContextOccupancy(viewedSessionContextEntry(), { usedTokens: localSessionContextTokens });
+  const reading = contextReadings.resolve({ sessions: availableSessions, sessionId: settings.sessionId, model: settings.model, localTokens: localSessionContextTokens });
+  const occupancy = resolveContextOccupancy(viewedSessionContextEntry(), { usedTokens: reading.measuredTokens || reading.estimatedTokens });
   return Math.max(0, Math.floor(Number(occupancy.usedTokens) || 0));
 }
 
@@ -36158,7 +36176,7 @@ function renderContextUsageCard(root, view) {
     parts.push(legend);
   }
   const shownInsights = compact
-    ? view.insights.filter((insight) => insight.tone !== 'info' || insight.id === 'no-breakdown').slice(0, compactInsightLimit)
+    ? view.insights.filter((insight) => insight.tone !== 'info' || insight.id === 'no-breakdown' || insight.id === 'estimate').slice(0, compactInsightLimit)
     : view.insights;
   if (shownInsights.length) {
     const insights = contextUsageNode('ul', 'context-usage-insights');

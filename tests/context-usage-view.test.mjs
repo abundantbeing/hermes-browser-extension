@@ -98,7 +98,7 @@ test('header numbers follow the newest reading; the breakdown keeps supplying ca
 test('with no gateway reading the panel estimate fills in and is labelled as such', () => {
   const view = buildContextUsageView({ entry: null, local: { usedTokens: 3_400, limitTokens: 128_000 }, breakdownSupported: false });
   assert.equal(view.reported, false);
-  assert.equal(view.sourceLabel, 'Panel estimate');
+  assert.equal(view.sourceLabel, 'Estimate');
   assert.equal(view.summaryLabel, '~3.4k / 128k Tokens');
   assert.equal(view.compressionsLabel, '', 'an unreported count is not shown as zero');
   assert.equal(view.breakdownState, 'unsupported');
@@ -171,7 +171,7 @@ test('a REST turn\'s own runtime count is labelled as that, not as a panel estim
   const saved = buildContextUsageView({ local: { usedTokens: 42_000, limitTokens: 200_000, source: 'session' } });
   assert.equal(saved.sourceLabel, 'Saved with the session');
   assert.equal(saved.summaryLabel, '42k / 200k Tokens', 'a saved last_prompt_tokens is a provider count too');
-  assert.equal(buildContextUsageView({ local: { usedTokens: 1, source: 'bogus' } }).sourceLabel, 'Panel estimate');
+  assert.equal(buildContextUsageView({ local: { usedTokens: 1, source: 'bogus' } }).sourceLabel, 'Estimate');
 });
 
 test('the "not reported" notes say what is true of the channel: no socket, sign-in would open one, socket open but session not held', () => {
