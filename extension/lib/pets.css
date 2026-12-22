@@ -17,6 +17,7 @@
   image-rendering: pixelated;
 }
 .profile-switch-option > .has-pet { width: 28px; height: 28px; }
+.message-role .room-avatar-button.has-pet:hover { transform: translateY(-1px); }
 .bot-mode-avatar-pet,
 .bot-mode-avatar-sheet .bot-mode-avatar-pet,
 .bot-mode-avatar-sheet:hover .bot-mode-avatar-pet {
@@ -51,7 +52,7 @@
   gap: 5px;
   min-width: 0;
   min-height: 0;
-  padding: 8px 4px 6px;
+  padding: 8px 2px 6px;
   border: 1px solid var(--hermes-line);
   border-radius: 0;
   background: transparent;
@@ -80,6 +81,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.pet-tile[data-slug=""] > .pet-tile-name { overflow-wrap: anywhere; text-wrap: balance; white-space: normal; }
 .pet-tile-check {
   position: absolute;
   top: 3px;

@@ -19583,7 +19583,7 @@ async function keepPetInThisBrowser(profileName, choice) {
 
 async function saveBotProfileSheet() {
   if (botSheetSaving || !els.botModeSheet || els.botModeSheet.hidden) return;
-  if (!(await botSheetPetReady())) return;
+  if (!(await botSheetPetReady()) || botSheetSaving) return;
   const title = String(els.botModeSheetTitleInput?.value || '').trim().slice(0, 120);
   const description = String(els.botModeSheetDescriptionInput?.value || '').trim().slice(0, 500);
   const soulText = String(document.getElementById('botModeSheetSoulInput')?.value || '');

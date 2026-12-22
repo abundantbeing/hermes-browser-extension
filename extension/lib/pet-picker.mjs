@@ -17,6 +17,7 @@ export function createPetPicker({ root, search, grid, hint, retry, summary, pets
   let views = null;
   let end = null;
   let trouble = '';
+  let total = 0;
   let none = null;
 
   const chosenSlug = () => chosen()?.slug || '';
@@ -125,14 +126,14 @@ export function createPetPicker({ root, search, grid, hint, retry, summary, pets
     sync();
   }
 
-  function status(found) {
+  function status() {
     if (trouble) return trouble;
-    const count = t('bot_mode.pet_count', { count: formatCount(found) });
+    const count = t('bot_mode.pet_count', { count: formatCount(total) });
     if (gallery.state === 'idle') return '';
     if (gallery.state === 'loading') return gallery.pets.length ? `${count} · ${t('bot_mode.pet_loading_rest')}` : t('bot_mode.pet_loading_installed');
     if (gallery.state === 'saved') return t('bot_mode.pet_offline_saved');
     if (gallery.state === 'failed') return t(gallery.pets.length ? 'bot_mode.pet_offline_installed' : 'bot_mode.pet_gallery_failed');
-    if (!found) return t(String(search?.value || '').trim() ? 'bot_mode.pet_no_match' : 'bot_mode.pet_gallery_empty');
+    if (!total) return t(String(search?.value || '').trim() ? 'bot_mode.pet_no_match' : 'bot_mode.pet_gallery_empty');
     return count;
   }
 
@@ -148,6 +149,7 @@ export function createPetPicker({ root, search, grid, hint, retry, summary, pets
     stop ||= grid.querySelector('.pet-tile');
     if (stop) stop.tabIndex = 0;
     if (summary) summary.textContent = chosen()?.displayName || t('bot_mode.pet_none');
+    if (hint) hint.textContent = status();
   }
 
   function render() {
@@ -174,8 +176,8 @@ export function createPetPicker({ root, search, grid, hint, retry, summary, pets
       watcher.unobserve(end);
       watcher.observe(end);
     }
+    total = found.length;
     sync();
-    if (hint) hint.textContent = status(found.length);
     if (retry) retry.hidden = !['saved', 'failed'].includes(gallery.state);
   }
 
