@@ -2183,10 +2183,6 @@
     "message": "Your image",
     "description": "Runtime interface message backdrop.yours"
   },
-  "runtime_bot_mode_active_now": {
-    "message": "Active now",
-    "description": "Runtime interface message bot_mode.active_now"
-  },
   "runtime_bot_mode_avatar_preview": {
     "message": "Avatar preview",
     "description": "Runtime interface message bot_mode.avatar_preview"
@@ -2407,10 +2403,6 @@
     "message": "MCP servers",
     "description": "Runtime interface message bot_mode.mcp_servers"
   },
-  "runtime_bot_mode_mcp_servers_hint": {
-    "message": "Capability-gated MCP integrations for this connected runtime.",
-    "description": "Runtime interface message bot_mode.mcp_servers_hint"
-  },
   "runtime_bot_mode_model_switch_confirm": {
     "message": "Switch anyway",
     "description": "Runtime interface message bot_mode.model_switch_confirm"
@@ -2426,10 +2418,6 @@
   "runtime_bot_mode_model_switch_title": {
     "message": "Switch to {model}?",
     "description": "Runtime interface message bot_mode.model_switch_title"
-  },
-  "runtime_bot_mode_new_agent": {
-    "message": "New Bot",
-    "description": "Runtime interface message bot_mode.new_agent"
   },
   "runtime_bot_mode_new_group": {
     "message": "New Group Chat",
@@ -2599,14 +2587,6 @@
     "message": "Subscriptions, OAuth logins, and API keys stay shared, not copied. Uncheck for an isolated copy.",
     "description": "Runtime interface message bot_mode.share_keys_hint"
   },
-  "runtime_bot_mode_sheet_create_failed": {
-    "message": "Hermes could not create the agent: {reason}",
-    "description": "Runtime interface message bot_mode.sheet_create_failed"
-  },
-  "runtime_bot_mode_sheet_create_offline": {
-    "message": "No Hermes desktop dashboard connection. Open Hermes Desktop, then try again.",
-    "description": "Runtime interface message bot_mode.sheet_create_offline"
-  },
   "runtime_bot_mode_sheet_edit_title": {
     "message": "Edit profile",
     "description": "Runtime interface message bot_mode.sheet_edit_title"
@@ -2623,22 +2603,6 @@
     "message": "Give the new agent a profile name.",
     "description": "Runtime interface message bot_mode.sheet_name_required"
   },
-  "runtime_bot_mode_sheet_remote_conflict": {
-    "message": "Another client updated this profile · your changes were saved on this device · reopen the sheet to load the latest revision",
-    "description": "Runtime interface message bot_mode.sheet_remote_conflict"
-  },
-  "runtime_bot_mode_sheet_remote_failed": {
-    "message": "Saved on this device · Hermes sync failed: {reason}",
-    "description": "Runtime interface message bot_mode.sheet_remote_failed"
-  },
-  "runtime_bot_mode_sheet_saved_local": {
-    "message": "Saved on this device",
-    "description": "Runtime interface message bot_mode.sheet_saved_local"
-  },
-  "runtime_bot_mode_sheet_saved_remote": {
-    "message": "Saved on this device · synced to Hermes",
-    "description": "Runtime interface message bot_mode.sheet_saved_remote"
-  },
   "runtime_bot_mode_sheet_tabs_label": {
     "message": "Profile editor sections",
     "description": "Runtime interface message bot_mode.sheet_tabs_label"
@@ -2646,14 +2610,6 @@
   "runtime_bot_mode_soul_auto_placeholder": {
     "message": "Leave blank to auto-generate from the name, title, and description.",
     "description": "Runtime interface message bot_mode.soul_auto_placeholder"
-  },
-  "runtime_bot_mode_soul_hint": {
-    "message": "The core personality and architectural directive for this agent.",
-    "description": "Runtime interface message bot_mode.soul_hint"
-  },
-  "runtime_bot_mode_soul_instruction": {
-    "message": "SOUL.md instruction",
-    "description": "Runtime interface message bot_mode.soul_instruction"
   },
   "runtime_bot_mode_soul_md": {
     "message": "SOUL.md",
@@ -2663,25 +2619,9 @@
     "message": "Optional. Replaces the generated persona. Leave blank to build it from the name, title, and description.",
     "description": "Runtime interface message bot_mode.soul_optional_hint"
   },
-  "runtime_bot_mode_soul_placeholder": {
-    "message": "Enter custom SOUL prompt...",
-    "description": "Runtime interface message bot_mode.soul_placeholder"
-  },
   "runtime_bot_mode_switch_profile": {
     "message": "Switch profile",
     "description": "Runtime interface message bot_mode.switch_profile"
-  },
-  "runtime_bot_mode_syncing": {
-    "message": "SYNCING BOT",
-    "description": "Runtime interface message bot_mode.syncing"
-  },
-  "runtime_bot_mode_syncing_detail": {
-    "message": "Loading profile, model, and Bot Chat session…",
-    "description": "Runtime interface message bot_mode.syncing_detail"
-  },
-  "runtime_bot_mode_tab_avatar": {
-    "message": "Avatar",
-    "description": "Runtime interface message bot_mode.tab_avatar"
   },
   "runtime_bot_mode_tab_bot": {
     "message": "Bot",
@@ -2698,10 +2638,6 @@
   "runtime_bot_mode_tab_skills": {
     "message": "Skills",
     "description": "Runtime interface message bot_mode.tab_skills"
-  },
-  "runtime_bot_mode_tab_soul": {
-    "message": "SOUL",
-    "description": "Runtime interface message bot_mode.tab_soul"
   },
   "runtime_bot_mode_tab_tools": {
     "message": "Tools",
@@ -2726,10 +2662,6 @@
   "runtime_bot_mode_toolsets": {
     "message": "Toolsets",
     "description": "Runtime interface message bot_mode.toolsets"
-  },
-  "runtime_bot_mode_toolsets_hint": {
-    "message": "Enabled tool capabilities for this agent profile.",
-    "description": "Runtime interface message bot_mode.toolsets_hint"
   },
   "runtime_browser_control_active_tabs_help": {
     "message": "Alternative to background tabs. After you approve the named tab, task tabs open in front and Hermes can switch to them. Leave this off to keep Background task tabs in the background.",
@@ -7691,10 +7623,6 @@
     "message": "Screenshot unavailable",
     "description": "Runtime interface message ui.comment.capture.unavailable"
   },
-  "runtime_ui_comment_count": {
-    "message": "{count} comments",
-    "description": "Runtime interface message ui.comment.count"
-  },
   "runtime_ui_comment_iframe_unsupported": {
     "message": "Comments inside cross-origin iframes are not supported",
     "description": "Runtime interface message ui.comment.iframe.unsupported"
@@ -7706,18 +7634,6 @@
   "runtime_ui_comment_on_page": {
     "message": "Comment on page",
     "description": "Runtime interface message ui.comment.on.page"
-  },
-  "runtime_ui_comment_page_changed": {
-    "message": "Page changed - comments need review",
-    "description": "Runtime interface message ui.comment.page.changed"
-  },
-  "runtime_ui_comment_persistence_unavailable": {
-    "message": "Could not save comments locally",
-    "description": "Runtime interface message ui.comment.persistence.unavailable"
-  },
-  "runtime_ui_comment_target_changed": {
-    "message": "Target changed",
-    "description": "Runtime interface message ui.comment.target.changed"
   },
   "runtime_ui_commit": {
     "message": "Commit",
