@@ -5,7 +5,8 @@
   display: grid;
   place-items: center;
   padding: 12px;
-  background: rgba(0, 0, 0, 0.52);
+  background: color-mix(in srgb, var(--hermes-app-bg) 74%, transparent);
+  backdrop-filter: blur(10px);
 }
 .agent-profile-dialog[hidden] { display: none; }
 .agent-profile-dialog,
@@ -218,7 +219,7 @@
 .agent-profile-primary:is(:hover, :focus-visible):not(:disabled) { filter: brightness(1.08); outline: none; }
 .agent-profile-danger-button { border-color: var(--hermes-danger, #d4534b); color: var(--hermes-danger, #d4534b); }
 .agent-profile-danger-button:is(:hover, :focus-visible):not(:disabled) { background: rgba(212, 83, 75, 0.12); outline: none; }
-.agent-profile-dialog :is(button, input, select):disabled { opacity: 0.45; cursor: not-allowed; }
+.agent-profile-dialog :is(button, input, select, textarea):disabled { opacity: 0.45; cursor: not-allowed; }
 .agent-profile-foot {
   display: grid;
   gap: 8px;
