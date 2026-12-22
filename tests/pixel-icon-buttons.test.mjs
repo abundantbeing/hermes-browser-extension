@@ -145,7 +145,7 @@ test('menu rows keep their words and lead with a vendored pixel icon', () => {
   assert.equal(document.querySelector('#taskStackToggle .task-stack-title svg')?.getAttribute('data-icon'), 'checkbox-on');
   assert.equal(document.querySelectorAll('.task-stack-chevron svg[data-icon="chevron-up"]').length, 2);
   assert.equal(document.querySelector('#inlineAssistModelButton svg')?.getAttribute('data-icon'), 'chevron-down');
-  assert.equal(document.querySelector('#contextChip .context-chip-icon svg')?.getAttribute('data-icon'), 'attachment');
+  assert.equal(document.querySelector('#contextChip .context-chip-icon svg')?.getAttribute('data-icon'), 'globe');
 });
 
 test('labels that now sit beside a pixel icon carry no text glyph in any language', () => {

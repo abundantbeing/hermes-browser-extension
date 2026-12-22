@@ -519,6 +519,10 @@
     "message": "แก้ไขโปรไฟล์ของ {name}",
     "description": "Runtime interface message agent_menu.edit_profile_for"
   },
+  "runtime_agent_menu_group_trigger": {
+    "message": "แชทกลุ่ม {name}: เปิดแชทและกลุ่ม",
+    "description": "Runtime interface message agent_menu.group_trigger"
+  },
   "runtime_agent_menu_hint": {
     "message": "เลือกเอเจนต์จากการเชื่อมต่อ Hermes ใดก็ได้",
     "description": "Runtime interface message agent_menu.hint"
@@ -5071,6 +5075,10 @@
     "message": "โปรเจกต์ต้องใช้การลงชื่อเข้าใช้ของ Hermes Web เปิด Hermes Web หนึ่งครั้ง (รัน hermes webapp) แล้วลองอีกครั้ง",
     "description": "Runtime interface message projects.unavailable.webapp_sign_in"
   },
+  "runtime_queue_remove": {
+    "message": "นำออกจากคิว",
+    "description": "Runtime interface message queue.remove"
+  },
   "runtime_read_aloud_failed": {
     "message": "ไม่สามารถอ่านคำตอบนี้ออกเสียงได้",
     "description": "Runtime interface message read_aloud.failed"
@@ -5922,6 +5930,10 @@
   "runtime_status_profile_switch_unavailable": {
     "message": "{error} ส่วนขยายจะใช้โปรไฟล์ Hermes ที่กำลังทำงานอยู่",
     "description": "Runtime interface message status.profile_switch_unavailable"
+  },
+  "runtime_steer_pending_label": {
+    "message": "การปรับทิศทางอยู่ในคิว · จะถึงหลังการเรียกใช้เครื่องมือครั้งถัดไป",
+    "description": "Runtime interface message steer.pending_label"
   },
   "runtime_tasks_summary": {
     "message": "{complete} เสร็จสมบูรณ์ · {active} ทำงานอยู่",

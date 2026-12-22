@@ -35,7 +35,7 @@ import {
   shouldFetchRemoteRoster,
 } from './lib/agent-menu.mjs';
 import { chatOnlyToggleState, renderChatOnlyToggle } from './lib/chat-only-toggle.mjs';
-import { attachPageRowState, attachTabsRowState, placeContextControls } from './lib/attach-page-controls.mjs';
+import { attachPageRowState, attachTabsRowState, contextChipRowState, placeContextControls } from './lib/attach-page-controls.mjs';
 import {
   INLINE_ASSIST_AUTO_REPLACE_STORAGE_KEY,
   INLINE_ASSIST_HIDDEN_SITES_STORAGE_KEY,
@@ -365,6 +365,7 @@ import { createNewGroupDialog } from './lib/new-group-dialog.mjs';
 import { paintAgentPresence } from './lib/agent-presence.mjs';
 import { ATTACHMENT_PIXEL_ICONS, commandPixelIcon, installPixelIconTips, pixelUiIcon, setPixelIconButton, setPixelIconLabel } from './lib/pixel-icon-button.mjs';
 import { chatContextFor, renderChatContextHeader } from './lib/chat-context-header.mjs';
+import { applyGroupTrigger, groupTriggerFor, groupTriggerSignature, groupTriggerText } from './lib/group-trigger.mjs';
 import { gatewayLabel } from './lib/agent-menu.mjs';
 import { SESSION_MENU_TABS, SESSION_MENU_TAB_KEY, normalizeSessionMenuTab } from './lib/projects-view.mjs';
 import { friendlyModelName } from './lib/model-friendly-name.mjs';
@@ -376,6 +377,7 @@ import { resolveReplyModel, resolveRoomReplyModel, roomReplyDuration, setReplyHe
 import { branchChatFromReply, canBranchFromReply } from './lib/message-branch.mjs';
 import { emptyTurnReasoning, formatTurnDuration, liveTurnStartedAt, reduceTurnReasoning, replyTextAfterCommentary, storedTurnSummaries, turnReasoningFromRestEvent } from './lib/turn-activity.mjs';
 import { parkUnusedSteer, pendingSteerFromRestEvent, takeParkedSteer } from './lib/rest-pending-steer.mjs';
+import { STEER_PHASE, nextSteerPhase } from './lib/steer-delivery.mjs';
 import { bindDashboardReasoning, ensureSessionShowsReasoning } from './lib/turn-reasoning-socket.mjs';
 import { discoverLiveSessions, readIdleRowSubagents, readLiveAttachSnapshot, rosterAfterFailure, rosterStopTarget, sessionIsLiveFromStatus, shouldAttachLiveSession, sessionToolDisplayMessages, sessionLiveRoster } from './lib/live-session-attach.mjs';
 import { appendUserImageAttachments, extractHistoryMediaAttachments, normalizeUserImageAttachments, preserveUserImageAttachments, rawGeneratedImageCandidatesFromResult, resolveImageSource, resolvedGeneratedImageSources, resolvedGeneratedImageSourcesFromMessages } from './lib/image-render.mjs';
@@ -1214,6 +1216,7 @@ const agentMenuRemoteRosters = new Map();
 let agentMenuSelection = null;
 let agentMenuSearchTimer = 0;
 let agentMenuTriggerSignature = '';
+let historySheetOpener = null;
 
 const els = {
   shell: $('.shell'),
@@ -1276,6 +1279,7 @@ const els = {
   contextChip: $('#contextChip'),
   statusStackToggle: $('#statusStackToggle'),
   contextChipLabel: $('#contextChipLabel'),
+  contextChipTitle: $('#contextChipTitle'),
   contextPreview: $('#contextPreview'),
   explicitSiteCaptureWrap: $('#explicitSiteCaptureWrap'),
   explicitSiteCaptureButton: $('#explicitSiteCaptureButton'),
@@ -1510,6 +1514,7 @@ const els = {
   attachMenuButton: $('#attachMenuButton'),
   chatOnlyToggle: $('#chatOnlyToggle'),
   agentMenuButton: $('#agentMenuButton'),
+  agentMenuHint: $('#agentMenuHint'),
   agentMenuAvatar: $('#agentMenuAvatar'),
   agentPresenceDot: $('#agentPresenceDot'),
   agentMenuNewAgentButton: $('#agentMenuNewAgentButton'),
@@ -1983,6 +1988,7 @@ let activeRunId = '';
 let activeRunControl = null;
 let runControlGeneration = 0;
 let pendingSteerText = '';
+let pendingSteerPhase = STEER_PHASE.NONE;
 const returnedSteerDrafts = new Set();
 const parkedUnusedSteers = new Map();
 let completionSettlePending = false;
@@ -7842,7 +7848,7 @@ function queuedTurnSteerText(turn = queuedTurn) {
 
 function renderQueueNotice() {
   if (!els.queueNotice) return;
-  if (!queuedTurn || (queuedTurn.sessionId && queuedTurn.sessionId !== String(settings.sessionId || '').trim())) {
+  if (!queuedTurn || queuedTurn.kind === 'sending' || (queuedTurn.sessionId && queuedTurn.sessionId !== String(settings.sessionId || '').trim())) {
     els.queueNotice.hidden = true;
     els.queueNotice.textContent = '';
     return;
@@ -7853,36 +7859,41 @@ function renderQueueNotice() {
   els.queueNotice.hidden = false;
   els.queueNotice.textContent = '';
 
+  const label = document.createElement('span');
+  label.className = 'queue-notice-label';
+  label.textContent = t('ui.queued');
+
   const main = document.createElement('span');
   main.className = 'queue-notice-main';
-  main.textContent = `Queued next message${count ? ` · ${count} attachment${count === 1 ? '' : 's'}` : ''}. It will send after the current turn stops or finishes.`;
+  main.textContent = steerText;
+  if (steerText) main.title = steerText;
 
   const actions = document.createElement('div');
   actions.className = 'queue-notice-actions';
+  const action = (name, icon, text) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.queuedAction = name;
+    setPixelIconButton(button, { icon, label: text });
+    return button;
+  };
 
-  const steer = document.createElement('button');
-  steer.type = 'button';
-  steer.dataset.queuedAction = 'steer';
-  steer.textContent = actionState.steer.label;
-  steer.title = actionState.steer.title;
-  steer.disabled = actionState.steer.disabled;
-
-  const remove = document.createElement('button');
-  remove.type = 'button';
-  remove.dataset.queuedAction = 'delete';
-  remove.textContent = actionState.delete.label;
-  remove.title = actionState.delete.title;
-
-  if (!actionState.steer.hidden) actions.append(steer);
-  if (queuedTurn.autoSend === false) {
-    const restore = document.createElement('button');
-    restore.type = 'button';
-    restore.dataset.queuedAction = 'restore';
-    restore.textContent = translateUiText('Restore draft');
-    actions.append(restore);
+  if (!actionState.steer.hidden) {
+    const steer = action('steer', 'compass', t('ui.steer.the.current.run'));
+    steer.disabled = actionState.steer.disabled;
+    actions.append(steer);
   }
-  actions.append(remove);
-  els.queueNotice.append(main, actions);
+  if (queuedTurn.autoSend === false) actions.append(action('restore', 'undo', t('composer.restore_held_draft')));
+  actions.append(action('delete', 'close', t('queue.remove')));
+
+  els.queueNotice.append(label, main);
+  if (count) {
+    const files = document.createElement('span');
+    files.className = 'queue-notice-files';
+    files.append(pixelUiIcon(document, 'file'), document.createTextNode(String(count)));
+    els.queueNotice.append(files);
+  }
+  els.queueNotice.append(actions);
 }
 
 // Steer feedback belongs in the transcript, not the composer dock: a dashed
@@ -7903,6 +7914,7 @@ function renderSteerNotice() {
       body.dataset.steerText = steerText;
       renderMessageContentElement(body, messageDisplayText('user', steerText));
     }
+    markSteerPendingPhase(existing);
     placeSteerPendingRow(existing);
     return;
   }
@@ -7912,12 +7924,29 @@ function renderSteerNotice() {
   node.classList.add('steer-pending-row');
   node.dataset.role = 'pending-steer';
   (node.matches('.message') ? node : node.querySelector('.message'))?.classList.add('user', 'steer-pending-row');
-  node.querySelector('.message-role').textContent = translateUiText('Steer queued · arrives after the next tool call');
   const body = node.querySelector('.message-content');
   body.dataset.steerText = steerText;
   renderMessageContentElement(body, messageDisplayText('user', steerText));
+  markSteerPendingPhase(node);
   placeSteerPendingRow(node);
   scrollMessageStreamToBottom();
+}
+
+function markSteerPendingPhase(node) {
+  const delivered = pendingSteerPhase === STEER_PHASE.DELIVERED;
+  (node.matches('.message') ? node : node.querySelector('.message'))?.classList.toggle('steer-sent', delivered);
+  node.dataset.steerPhase = delivered ? 'delivered' : 'queued';
+  node.querySelector('.message-role').textContent = delivered
+    ? translateUiText('Steered')
+    : translateUiText('Steer queued · arrives after the next tool call');
+}
+
+function noteSteerTurnEvent(event) {
+  if (!pendingSteerText) return;
+  const next = nextSteerPhase(pendingSteerPhase, event);
+  if (next === pendingSteerPhase) return;
+  pendingSteerPhase = next;
+  renderSteerNotice();
 }
 
 // A queued steer belongs directly under the message it steers (the newest user
@@ -8213,6 +8242,7 @@ async function sendSteerText(text) {
   const steerScopeRevisionId = scopeRevision.current();
   const steerIsCurrent = () => steerRequestId === sessionLoadRequestId && scopeRevision.isCurrent(steerScopeRevisionId) && localRunIsViewed();
   pendingSteerText = steerText;
+  pendingSteerPhase = STEER_PHASE.QUEUED;
   if (liveAttach?.sessionId === String(settings.sessionId || '').trim()) {
     const attach = liveAttach;
     const result = await attach.client.request(WS_METHODS.sessionSteer, { session_id: attach.liveId, text: steerText });
@@ -8451,8 +8481,11 @@ async function flushQueuedTurnForSession(sessionId, scopeRevisionId) {
   // Holding during submission prevents the new turn's completion from
   // recursively auto-submitting the same draft. A refused send keeps it.
   next.autoSend = false;
+  next.kind = 'sending';
+  renderQueueNotice();
   const accepted = await askHermes(next.text, next.attachments || [], {preserveComposer:true});
   if (queuedTurn === next && accepted !== false) queuedTurn = null;
+  else if (queuedTurn === next) next.kind = 'held';
   renderQueueNotice();
   return accepted !== false;
 }
@@ -8469,11 +8502,13 @@ async function settleActiveRunTerminal() {
   activeAbortController?.abort();
   activeAbortController = null;
   activeRunId = '';
+  const steeredTurn = Boolean(pendingSteerText) && localRunIsViewed();
   pendingSteerText = '';
   sending = false;
   updateComposerBusyState();
   renderContextWindow();
   recheckBuildIdentityAfterUpdateTurn();
+  if (steeredTurn) await refreshActiveSessionHistoryQuietly(runControlGeneration, { turnRan: true }).catch(() => false);
   const shouldFlushQueue = shouldAutoFlushQueuedTurn(queuedTurn, settledRunControl);
   if (!shouldFlushQueue) return true;
   await flushQueuedTurnForSession(settledRunControl.sessionId, settledRunControl.scopeRevisionId);
@@ -12569,7 +12604,21 @@ function renderContextWindow(userText = els.input?.value || '') {
       chip.label = translateUiText('Thread context off');
       chip.title = translateUiText('Page text is not shared. Enable Gmail thread context once in Settings.');
     }
-    els.contextChipLabel.textContent = withoutChipGlyph(translateUiText(chip.label));
+    const chipGate = effectiveContextGate(contextScope);
+    const chipBlocked = chipGate.allowed === false;
+    const chipRow = contextChipRowState({
+      pageTitle: currentContext.activeTab?.title || pc?.title || '',
+      chipLabel: chipBlocked
+        ? translateUiText(chipGate.reason === 'principal-unavailable' ? 'Verify this connection first' : 'Page context approval required')
+        : withoutChipGlyph(translateUiText(chip.label)),
+      restricted: chipBlocked || Boolean(pc && (pc.restricted || pc.skipped === true || pc.ok === false || pc.meta?.siteAdapter?.suppressed)),
+    });
+    els.contextChipLabel.textContent = chipRow.stats;
+    els.contextChip?.classList.toggle('is-restricted', chipRow.restricted);
+    if (els.contextChipTitle) {
+      els.contextChipTitle.textContent = chipRow.title;
+      els.contextChipTitle.hidden = !chipRow.title;
+    }
     // DOM means the page's structure and text; explain it rather than echo the URL the user is already on.
     els.contextChip.title = (pc && !pc.restricted && pc.ok !== false && !pc.meta?.siteAdapter?.suppressed)
       ? translateUiText('DOM is the page content Hermes reads: the text and structure of the tab you are on. Click to preview exactly what gets sent with your message.')
@@ -15044,20 +15093,14 @@ function openProjectsFromChatHeader() {
 }
 
 function renderChatContextHeaderNow() {
+  renderAgentMenuGroupTrigger();
   if (!els.chatContextHeader) return;
   const context = chatContextFor({
-    room: activeGroupProjection,
     projectChat: activeProjectChat,
     sessionId: activeGroupProjection ? '' : settings.sessionId,
   });
   renderChatContextHeader(els.chatContextHeader, context, {
     t,
-    memberName: historyMemberName,
-    renderFace: renderHistoryFace,
-    onRoom: (event) => {
-      event.stopPropagation();
-      toggleRoomPopover();
-    },
     onProject: (event) => {
       event.stopPropagation();
       openProjectsFromChatHeader();
@@ -15094,6 +15137,9 @@ function getHistorySheet() {
       copySessionId: (session) => { void copyTextToClipboard(session.id, { label: translateUiText('Copy session ID') }); },
       moveSession: (session) => moveSessionFromHistory(session),
       canMoveSession: () => getProjectsController().availability().available === true,
+      openRoomAgents: (room) => { void openRoomAgentsFromHistory(room); },
+      openRoomSettings: (room) => openRoomSettingsFromHistory(room),
+      canRoomActions: () => currentPanelStyle === 'new',
     });
   }
   return historySheet;
@@ -15138,20 +15184,22 @@ let historySheetLayer = null;
 function historySheetModal() {
   historySheetLayer ||= createModalLayer({
     dialog: els.historySheet,
-    keep: () => [els.historyButton],
+    keep: () => [els.historyButton, els.agentMenuButton?.dataset.trigger === 'group' ? els.agentMenuButton : null],
     onEscape: () => closeHistorySheet({ restoreFocus: true }),
   });
   return historySheetLayer;
 }
 
-function openHistorySheet({ tab = '' } = {}) {
+function openHistorySheet({ tab = '', opener = els.historyButton } = {}) {
   const sheet = getHistorySheet();
   if (!sheet) return;
   closeFloatingPanels();
   if (tab) sheet.setTab(tab);
   els.historySheet.hidden = false;
+  historySheetOpener = opener || els.historyButton;
   historySheetModal().open();
   els.historyButton?.setAttribute('aria-expanded', 'true');
+  if (historySheetOpener !== els.historyButton) historySheetOpener?.setAttribute('aria-expanded', 'true');
   sheet.render(historySheetData());
   sheet.focusSearch();
   if (!botModeRoster.length) void loadProfiles({ quiet: true, allowDashboardTrust: true });
@@ -15162,8 +15210,10 @@ function closeHistorySheet({ restoreFocus = false } = {}) {
   historySheetLayer?.close();
   if (!els.historySheet || els.historySheet.hidden) return;
   els.historySheet.hidden = true;
-  els.historyButton?.setAttribute('aria-expanded', 'false');
-  if (restoreFocus) els.historyButton?.focus();
+  const opener = historySheetOpener?.isConnected && !historySheetOpener.hidden ? historySheetOpener : els.historyButton;
+  historySheetOpener = null;
+  for (const button of new Set([els.historyButton, opener])) button?.setAttribute('aria-expanded', 'false');
+  if (restoreFocus) opener?.focus();
 }
 
 async function openSessionFromHistory(session) {
@@ -15617,14 +15667,36 @@ function closeRoomPopover() {
   if (activeGroupProjection) els.activeProfileIndicator?.setAttribute('aria-expanded', 'false');
 }
 
+function roomPopoverReturnTarget() {
+  const indicator = els.activeProfileIndicator;
+  if (indicator && !indicator.hidden && indicator.getClientRects().length) return indicator;
+  return els.agentMenuButton;
+}
+
 function toggleRoomPopover() {
   if (!activeGroupProjection) return;
   if (roomPopoverOpen) {
     closeRoomPopover();
-    els.activeProfileIndicator?.focus?.();
+    roomPopoverReturnTarget()?.focus?.();
     return;
   }
   openRoomPopover();
+}
+
+async function openRoomAgentsFromHistory(room) {
+  closeHistorySheet();
+  if (!room?.id) return;
+  if (activeGroupProjection?.id !== room.id) {
+    await openBotGroupChat(room);
+    if (activeGroupProjection?.id !== room.id) return;
+  }
+  openRoomPopover();
+}
+
+function openRoomSettingsFromHistory(room) {
+  closeHistorySheet();
+  if (!room?.id) return;
+  openGroupSettingsModal(activeGroupProjection?.id === room.id ? activeGroupProjection : room);
 }
 
 function openRoomMemberModelMenu(roomId, member) {
@@ -23404,10 +23476,10 @@ async function loadSessionMessages(sessionId = settings.sessionId, {
 // landed on the server; this picks it up without replaying the prompt. Never
 // commits when a new turn started (generation), the composer is busy, or a group
 // chat owns the transcript.
-async function refreshActiveSessionHistoryQuietly(expectedGeneration = runControlGeneration) {
+async function refreshActiveSessionHistoryQuietly(expectedGeneration = runControlGeneration, { turnRan = false } = {}) {
   const sessionId = String(settings.sessionId || '').trim();
   if (!sessionId || sending || activeGroupProjection) return false;
-  if (isUnsavedBrowserDraftSession({ sessionId, sessions: availableSessions })) return false;
+  if (!turnRan && isUnsavedBrowserDraftSession({ sessionId, sessions: availableSessions })) return false;
   try {
     const result = usesDashboardWsChatTransport()
       ? await fetchDashboardHistoryWithResume(sessionId)
@@ -31919,6 +31991,7 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
           }
           streamPacer.push(liveText.slice(pushedLive));
           pushedLive = liveText.length;
+          if (liveText) noteSteerTurnEvent({ kind: 'text' });
           turnOptions.onDelta?.(liveText);
         },
         (tool) => {
@@ -31931,6 +32004,7 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
           const sources = rawGeneratedImageCandidatesFromResult(activity.result);
           if (sources.length) turnImageSources = [...new Set([...turnImageSources, ...sources])];
           streamView.updateTool(activity);
+          noteSteerTurnEvent({ kind: 'tool', status: tool?.status });
           turnOptions.onTool?.(activity);
         },
         {
@@ -31941,6 +32015,7 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
           sessionRoutesEnsured: ensuredSessionRoutes?.sessionId === String(settings.sessionId || '').trim() ? ensuredSessionRoutes.value : undefined,
           onReasoning: (update) => {
             if (!update || !runControlGenerationMatches(turnRunControlGeneration, runControlGeneration)) return;
+            if (update.kind !== 'wait') noteSteerTurnEvent({ kind: 'reasoning' });
             if (update.kind === 'wait') {
               // Hermes explained a wait on the provider: name it instead of the generic notice.
               if (runIsViewed()) {
@@ -33597,7 +33672,57 @@ function agentAvatarSignature(profileName, name, avatar) {
   ]);
 }
 
+function topbarGroup() {
+  return currentPanelStyle === 'new' ? groupTriggerFor(activeGroupProjection, historyMemberName) : null;
+}
+
+const AGENT_MENU_TRIGGER_I18N = Object.freeze([
+  ['agentMenuButton', 'data-i18n-aria-label', 'agent_menu.trigger'],
+  ['agentMenuHint', 'data-i18n', 'agent_menu.hint'],
+]);
+
+function renderAgentMenuGroupTrigger() {
+  const button = els.agentMenuButton;
+  if (!button) return;
+  const group = topbarGroup();
+  const faces = group ? group.members.map((member) => {
+    const row = botModeRoster.find((entry) => entry.profileName === member) || null;
+    return agentAvatarSignature(member, historyMemberName(member), row?.avatar || null);
+  }) : [];
+  const signature = group ? `${groupTriggerSignature(group)}|${faces.join('|')}|${getLocale()}` : '';
+  if (button.dataset.groupSignature === signature && (Boolean(group) === (button.dataset.trigger === 'group'))) return;
+  if (signature) button.dataset.groupSignature = signature;
+  else delete button.dataset.groupSignature;
+  applyGroupTrigger(button, group, { renderFace: renderHistoryFace });
+  const hint = els.agentMenuHint;
+  if (group) {
+    const text = groupTriggerText(group, t);
+    for (const [key, attribute] of AGENT_MENU_TRIGGER_I18N) els[key]?.removeAttribute(attribute);
+    button.setAttribute('aria-label', text.label);
+    button.setAttribute('aria-controls', 'historySheet');
+    button.setAttribute('aria-expanded', String(historySheetOpener === button && !els.historySheet?.hidden));
+    if (hint) hint.textContent = text.hint;
+    if (!els.agentMenu?.hidden) closeAgentMenu();
+    return;
+  }
+  for (const [key, attribute, messageKey] of AGENT_MENU_TRIGGER_I18N) els[key]?.setAttribute(attribute, messageKey);
+  button.setAttribute('aria-label', t('agent_menu.trigger'));
+  button.setAttribute('aria-controls', 'agentMenu');
+  button.setAttribute('aria-expanded', String(Boolean(els.agentMenu && !els.agentMenu.hidden)));
+  if (hint) hint.textContent = t('agent_menu.hint');
+  if (historySheetOpener === button) historySheetOpener = els.historyButton;
+}
+
+function toggleHistoryFromGroupTrigger() {
+  if (els.historySheet && !els.historySheet.hidden) {
+    closeHistorySheet({ restoreFocus: true });
+    return;
+  }
+  openHistorySheet({ tab: 'groups', opener: els.agentMenuButton });
+}
+
 function renderAgentMenuTrigger() {
+  renderAgentMenuGroupTrigger();
   const face = els.agentMenuAvatar;
   if (!face) return;
   const profileName = String(settings.botModeSelectedProfile && isBotModeEngaged() ? settings.botModeSelectedProfile : settings.activeProfile || 'default');
@@ -33679,6 +33804,10 @@ async function initializePanelStyle() {
 function bindAgentMenuAndPanelStyle() {
   els.agentMenuButton?.addEventListener('click', (event) => {
     event.stopPropagation();
+    if (els.agentMenuButton.dataset.trigger === 'group') {
+      toggleHistoryFromGroupTrigger();
+      return;
+    }
     flapAgentMenuWing();
     if (els.agentMenu && !els.agentMenu.hidden) closeAgentMenu();
     else openAgentMenu();
@@ -34007,7 +34136,7 @@ function bindEvents() {
     if (event.key !== 'Escape' || !roomPopoverOpen) return;
     event.preventDefault();
     closeRoomPopover();
-    els.activeProfileIndicator?.focus?.();
+    roomPopoverReturnTarget()?.focus?.();
   });
   els.botModeSheetSaveButton?.addEventListener('click', () => { void saveBotProfileSheet(); });
   els.scanAgentRosterButton?.addEventListener('click', () => { void loadProfiles(); });

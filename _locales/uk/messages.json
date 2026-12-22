@@ -519,6 +519,10 @@
     "message": "Редагувати профіль {name}",
     "description": "Runtime interface message agent_menu.edit_profile_for"
   },
+  "runtime_agent_menu_group_trigger": {
+    "message": "Груповий чат {name}: відкрити чати й групи",
+    "description": "Runtime interface message agent_menu.group_trigger"
+  },
   "runtime_agent_menu_hint": {
     "message": "Виберіть агента з будь-якого підключення Hermes",
     "description": "Runtime interface message agent_menu.hint"
@@ -5071,6 +5075,10 @@
     "message": "Для проєктів потрібен вхід у Hermes Web. Один раз відкрийте Hermes Web (виконайте hermes webapp) і повторіть спробу.",
     "description": "Runtime interface message projects.unavailable.webapp_sign_in"
   },
+  "runtime_queue_remove": {
+    "message": "Прибрати з черги",
+    "description": "Runtime interface message queue.remove"
+  },
   "runtime_read_aloud_failed": {
     "message": "Не вдалося прочитати цю відповідь вголос",
     "description": "Runtime interface message read_aloud.failed"
@@ -5922,6 +5930,10 @@
   "runtime_status_profile_switch_unavailable": {
     "message": "{error}. Розширення використовуватиме поточний запущений профіль Hermes.",
     "description": "Runtime interface message status.profile_switch_unavailable"
+  },
+  "runtime_steer_pending_label": {
+    "message": "Корекція в черзі · надійде після наступного виклику інструмента",
+    "description": "Runtime interface message steer.pending_label"
   },
   "runtime_tasks_summary": {
     "message": "{complete} виконано · {active} активних",

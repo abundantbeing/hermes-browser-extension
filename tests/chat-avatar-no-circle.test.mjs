@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 const panelCss = readFileSync(new URL('../extension/sidepanel.css', import.meta.url), 'utf8');
 const newLookCss = readFileSync(new URL('../extension/lib/new-look.css', import.meta.url), 'utf8');
 const botModeCss = readFileSync(new URL('../extension/lib/new-look-bot-mode.css', import.meta.url), 'utf8');
+const topbarCss = readFileSync(new URL('../extension/lib/new-look-topbar.css', import.meta.url), 'utf8');
 
 function block(css, startsWith) {
   const start = css.indexOf(startsWith);
@@ -28,8 +29,8 @@ test('group and bot chat replies show the avatar as it is in both looks', () => 
   assertBare(block(panelCss, '.message-row.room-message .room-avatar {'), 'room message avatar');
 });
 
-test('the group chat header shows its agents without circles in the new look', () => {
-  const face = block(botModeCss, 'html[data-panel-style="new"] .chat-context-face {');
+test('the group chat button at the top left shows its agents without circles in the new look', () => {
+  const face = block(topbarCss, 'html[data-panel-style="new"] .agent-menu-group-face {');
   assert.match(face, /border-radius:\s*0/);
   assert.match(face, /border:\s*0/);
   assert.match(face, /background:\s*transparent/);

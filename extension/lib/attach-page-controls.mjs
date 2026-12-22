@@ -19,6 +19,11 @@ export function attachPageRowState({ chatOnly = false, gateAllowed = true, pageT
   return { detail: pageTitle || chipLabel, restricted: false };
 }
 
+export function contextChipRowState({ pageTitle = '', chipLabel = '', restricted = false } = {}) {
+  const title = String(pageTitle || '').replace(/\s+/g, ' ').trim();
+  return { title, stats: String(chipLabel || '').trim(), restricted: Boolean(restricted) };
+}
+
 export function attachTabsRowState({ chatOnly = false, label = '', detail = '', inPrompt = 0, total = 0 } = {}) {
   return {
     hidden: Boolean(chatOnly),

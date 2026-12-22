@@ -34,7 +34,8 @@
     "check:display-typography": "node scripts/check-display-typography.mjs",
     "check:escape-hatches": "node scripts/check-escape-hatches.mjs",
     "check:settings-form-field-inset": "node scripts/check-settings-form-field-inset.mjs",
-    "verify": "npm run test && npm run lint && npm run check:escape-hatches && npm run check:js && npm run check:voice && npm run check:manifest && npm run check:display-typography && npm run check:settings-form-field-inset",
+    "check:layout-guards": "node scripts/check-layout-guards.mjs",
+    "verify": "npm run test && npm run lint && npm run check:escape-hatches && npm run check:js && npm run check:voice && npm run check:manifest && npm run check:display-typography && npm run check:settings-form-field-inset && npm run check:layout-guards",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "build:content-runtime": "node scripts/build-content-runtime.mjs",
@@ -70,7 +71,8 @@
     "test:e2e:prompt-cards": "npm run build && node tests/e2e-agent-prompt-cards.mjs",
     "test:e2e:image-reveal": "npm run build && node tests/e2e-generated-image-reveal.mjs",
     "test:e2e:page-annotation": "npm run build:content-runtime && node tests/e2e-page-annotation.mjs",
-    "test:e2e:settings-inset": "npm run build && node tests/e2e-settings-form-field-inset.mjs"
+    "test:e2e:settings-inset": "npm run build && node tests/e2e-settings-form-field-inset.mjs",
+    "test:e2e:layout": "npm run build && node tests/e2e-layout-guard.mjs"
   },
   "engines": {
     "node": ">=20"

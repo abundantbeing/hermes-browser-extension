@@ -519,6 +519,10 @@
     "message": "编辑 {name} 的资料",
     "description": "Runtime interface message agent_menu.edit_profile_for"
   },
+  "runtime_agent_menu_group_trigger": {
+    "message": "群聊 {name}：打开聊天和群组",
+    "description": "Runtime interface message agent_menu.group_trigger"
+  },
   "runtime_agent_menu_hint": {
     "message": "从任一 Hermes 连接中选择智能体",
     "description": "Runtime interface message agent_menu.hint"
@@ -5071,6 +5075,10 @@
     "message": "项目需要 Hermes Web 的登录。请打开一次 Hermes Web（运行 hermes webapp），然后重试。",
     "description": "Runtime interface message projects.unavailable.webapp_sign_in"
   },
+  "runtime_queue_remove": {
+    "message": "从队列中移除",
+    "description": "Runtime interface message queue.remove"
+  },
   "runtime_read_aloud_failed": {
     "message": "无法朗读此回复",
     "description": "Runtime interface message read_aloud.failed"
@@ -5922,6 +5930,10 @@
   "runtime_status_profile_switch_unavailable": {
     "message": "{error}。扩展将使用当前运行的 Hermes 配置文件。",
     "description": "Runtime interface message status.profile_switch_unavailable"
+  },
+  "runtime_steer_pending_label": {
+    "message": "转向已排队 · 将在下一次工具调用后送达",
+    "description": "Runtime interface message steer.pending_label"
   },
   "runtime_tasks_summary": {
     "message": "已完成 {complete} · 进行中 {active}",

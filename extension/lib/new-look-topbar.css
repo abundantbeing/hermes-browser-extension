@@ -47,6 +47,49 @@ html[data-panel-style="new"] .agent-presence-dot {
   pointer-events: none;
 }
 html[data-panel-style="new"] .agent-presence-dot[data-presence="online"] { background: #3ad06b; }
+html[data-panel-style="new"] .agent-menu-button[data-trigger="group"] {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 1 auto;
+  gap: 8px;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  padding: 3px 8px 3px 4px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--hermes-fg);
+  text-align: start;
+  text-transform: none;
+  letter-spacing: 0;
+}
+html[data-panel-style="new"] .agent-menu-button[data-trigger="group"]:is(:hover, :focus-visible, [aria-expanded="true"]) { background: rgba(var(--hermes-fg-rgb), 0.09); }
+html[data-panel-style="new"] .agent-menu-button[data-trigger="group"]:focus-visible { outline: 2px solid var(--hermes-accent); outline-offset: -2px; }
+html[data-panel-style="new"] .agent-menu-button[data-trigger="group"] :is(.agent-menu-avatar, .agent-presence-dot) { display: none; }
+html:not([data-panel-style="new"]) .agent-menu-group { display: none; }
+html[data-panel-style="new"] .agent-menu-group { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+html[data-panel-style="new"] .agent-menu-group-faces { display: inline-flex; align-items: center; flex: none; }
+html[data-panel-style="new"] .agent-menu-group-face {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+html[data-panel-style="new"] .agent-menu-group-face + .agent-menu-group-face { margin-inline-start: -6px; }
+html[data-panel-style="new"] .agent-menu-group-face > * { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 1.5px var(--hermes-app-bg)); }
+html[data-panel-style="new"] .agent-menu-group-name {
+  min-width: 0;
+  overflow: hidden;
+  font: 600 calc(13px * var(--hermes-text-zoom, 1))/1.25 var(--hermes-font-ui);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 html[data-panel-style="new"][data-hermes-mode="light"] .agent-presence-dot[data-presence="online"] { background: #1f9d4c; }
 
 html[data-panel-style="new"] .topbar :is(#newSessionButton, #historyButton, #openFullViewButton, #settingsButton):not([hidden]) {
