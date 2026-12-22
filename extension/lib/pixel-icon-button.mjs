@@ -39,6 +39,8 @@ const ICON_PATHS = Object.freeze({
   terminal: ['M4 2h16v2H4zm0 18h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zM6 16h2v2H6zm2-2h2v2H8zm-2-2h2v2H6z'],
   bulletlist: ['M10 5h12v2H10zm0 4h8v2h-8zm0 4h12v2H10zm0 4h8v2h-8zm-4-6H4V9h2v2ZM4 9H2V7h2v2Zm4 0H6V7h2v2ZM6 7H4V5h2v2Zm-2 6h2v2H4zm0 4h2v2H4zm-2 0v-2h2v2zm4 0v-2h2v2z'],
   sparkles: ['M11 1h2v4h-2zm0 22h2v-4h-2zM9 5h2v4H9zm0 14h2v-4H9zm4-14h2v4h-2zm0 14h2v-4h-2zM5 9h4v2H5zm14 0h-4v2h4zM1 11h4v2H1zm22 0h-4v2h4zM5 13h4v2H5zm14 0h-4v2h4zm0-12h2v6h-2z', 'M17 3h6v2h-6zM3 17h2v2H3zm-2 2h2v2H1zm2 2h2v2H3zm2-2h2v2H5z'],
+  star: ['M10 0h4v2h-4zM8 2h2v2h-2zM14 2h2v2h-2zM8 4h2v2h-2zM14 4h2v2h-2zM0 6h8v2h-8zM16 6h8v2h-8zM0 8h2v2h-2zM22 8h2v2h-2zM2 10h2v2h-2zM20 10h2v2h-2zM4 12h2v2h-2zM18 12h2v2h-2zM4 14h2v2h-2zM18 14h2v2h-2zM2 16h2v2h-2zM10 16h4v2h-4zM20 16h2v2h-2zM2 18h2v2h-2zM8 18h2v2h-2zM14 18h2v2h-2zM20 18h2v2h-2zM2 20h6v2h-6zM16 20h6v2h-6z'],
+  'star-filled': ['M10 0h4v2h-4zM8 2h8v2h-8zM8 4h8v2h-8zM0 6h24v2h-24zM0 8h24v2h-24zM2 10h20v2h-20zM4 12h16v2h-16zM4 14h16v2h-16zM2 16h20v2h-20zM2 18h8v2h-8zM14 18h8v2h-8zM2 20h6v2h-6zM16 20h6v2h-6z'],
 });
 
 export const COMMAND_PIXEL_ICONS = Object.freeze({

@@ -367,6 +367,8 @@ import { chatContextFor, renderChatContextHeader } from './lib/chat-context-head
 import { gatewayLabel } from './lib/agent-menu.mjs';
 import { SESSION_MENU_TABS, SESSION_MENU_TAB_KEY, normalizeSessionMenuTab } from './lib/projects-view.mjs';
 import { friendlyModelName } from './lib/model-friendly-name.mjs';
+import { modelLogoElement } from './lib/model-logos.mjs';
+import { FAVORITE_MODELS_STORAGE_KEY, loadFavoriteModels, modelMenuSections, moveModelMenuCursor, normalizeFavoriteModels, renderModelMenuSections, saveFavoriteModels, toggleFavoriteModel } from './lib/model-menu-list.mjs';
 import { classicThinkingFace, createToolCallGroup, refreshToolCallActivities, updateToolCallGroup, groupToolHistoryMessages, mergeToolCallActivity, refreshToolCallDurations, setToolCallGroupTime } from './lib/tool-call-group.mjs';
 import { messageReasoningBox, renderReasoningBox, renderReplyAgentHeader, replyAgentIdentity } from './lib/reply-activity.mjs';
 import { resolveReplyModel, setReplyHeadModel, startReplyHeadClock } from './lib/reply-header.mjs';
@@ -1483,6 +1485,7 @@ const els = {
   browserControlRejectButton: $('#browserControlRejectButton'),
   modelMenuButton: $('#modelMenuButton'),
   currentModelName: $('#currentModelName'),
+  currentModelLogo: $('#currentModelLogo'),
   currentModelEffort: $('#currentModelEffort'),
   modelMenu: $('#modelMenu'),
   modelMenuTitle: $('#modelMenuTitle'),
@@ -1906,6 +1909,9 @@ let botChatEarlier = { profile: '', session: null, loaded: false };
 let attachments = [];
 let selectedModelProvider = '';
 let modelSelectionTarget = 'chat';
+let favoriteModels = [];
+let modelMenuPicks = [];
+let modelMenuCursor = -1;
 const modelMenuHome = { parent: els.modelMenu?.parentElement || null, next: els.modelMenu?.nextSibling || null };
 let modelSelectionVersion = 0;
 let modelOptionSelectionVersion = 0;
@@ -11367,6 +11373,7 @@ function renderModelOptions(models = availableModels) {
     }
     const runtimeStatus = modelRuntimeStatus(selected);
     els.currentModelName.textContent = friendlyModelName(selected.rawModelId || selected.id || selected.label || '');
+    els.currentModelLogo?.replaceChildren(modelLogoElement(document, selected, { size: 14 }));
     els.currentModelName.title = `${selected.providerLabel || selected.provider || ''} ${selected.rawModelId || selected.id} · ${runtimeStatus.detail}`.trim();
     updateModelButtonMeta();
   }
@@ -11485,6 +11492,10 @@ function renderModelMenu(query = els.modelSearchInput?.value || '') {
   const menuModelId = modelSelectionTarget === 'assist'
     ? (settings.inlineAssistModel || settings.model)
     : String(roomPick?.model || settings.model);
+  if (currentPanelStyle === 'new') {
+    renderNewLookModelMenu(query, menuModelId);
+    return;
+  }
   const allGroups = groupModelsForMenu(availableModels, menuModelId, '');
   const needle = String(query || '').trim().toLowerCase();
   const matchingGroups = needle ? groupModelsForMenu(availableModels, menuModelId, needle) : allGroups;
@@ -11581,6 +11592,155 @@ function renderModelMenu(query = els.modelSearchInput?.value || '') {
   }
 }
 
+function newLookModelRowToggles() {
+  const wrap = document.createElement('span');
+  wrap.className = 'model-row-toggles';
+  for (const [key, label, icon] of [['thinking', 'ui.thinking', ''], ['fast', 'ui.fast', 'zap']]) {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'model-row-toggle';
+    chip.dataset.rowToggle = key;
+    if (icon) chip.append(pixelUiIcon(document, icon));
+    const text = document.createElement('span');
+    text.textContent = t(label);
+    chip.append(text);
+    wrap.append(chip);
+  }
+  syncNewLookModelRowToggles(wrap);
+  return wrap;
+}
+
+function syncNewLookModelRowToggles(root = els.modelMenuList) {
+  for (const chip of root?.querySelectorAll?.('[data-row-toggle]') || []) {
+    const source = els.modelOptionsList?.querySelector(`[data-toggle="${chip.dataset.rowToggle}"]`);
+    chip.setAttribute('aria-pressed', source?.getAttribute('aria-pressed') === 'true' ? 'true' : 'false');
+    chip.disabled = !source || source.disabled;
+  }
+}
+
+function setModelMenuCursor(index, { focus = false } = {}) {
+  modelMenuCursor = index;
+  for (const [position, pick] of modelMenuPicks.entries()) {
+    pick.closest('.model-row')?.toggleAttribute('data-active', position === index);
+  }
+  const active = modelMenuPicks[index];
+  if (active) {
+    els.modelSearchInput.setAttribute('aria-activedescendant', active.id);
+    active.scrollIntoView?.({ block: 'nearest' });
+    if (focus) active.focus({ preventScroll: true });
+  } else {
+    els.modelSearchInput.removeAttribute('aria-activedescendant');
+  }
+}
+
+function renderNewLookModelMenu(query, menuModelId) {
+  els.modelProviderList.replaceChildren();
+  const sections = modelMenuSections({
+    models: availableModels,
+    favorites: favoriteModels,
+    query,
+    displayName: (model) => friendlyModelName(model.rawModelId || model.id || model.label || ''),
+  });
+  modelMenuPicks = renderModelMenuSections({
+    doc: document,
+    container: els.modelMenuList,
+    sections,
+    selectedId: menuModelId,
+    favorites: favoriteModels,
+    translate: (key, values) => t(key, values),
+    displayName: (model) => friendlyModelName(model.rawModelId || model.id || model.label || ''),
+    detail: (model) => modelRuntimeStatus(model).detail,
+    contextText: (model) => (isModelRuntimeSelectable(model) ? formatTokens(model.contextTokens || 256_000).replace(' tokens', '') : translateUiText('observed')),
+    isDisabled: (model) => model.source === 'external',
+    isObserved: (model) => !isModelRuntimeSelectable(model),
+    selectedExtras: () => newLookModelRowToggles(),
+    emptyText: translateUiText(availableModels.length ? 'No models match' : 'No providers found'),
+  });
+  els.modelSearchInput.setAttribute('aria-controls', els.modelMenuList.id);
+  const count = document.getElementById('modelMenuCount');
+  if (count) {
+    count.textContent = `${historyConnectionName()} · ${t('model_menu.count', { count: availableModels.length })}`;
+    count.hidden = false;
+  }
+  const selectedIndex = modelMenuPicks.findIndex((pick) => pick.dataset.modelId === menuModelId);
+  setModelMenuCursor(String(query || '').trim() ? (modelMenuPicks.length ? 0 : -1) : selectedIndex);
+}
+
+async function pickNewLookModel(modelId) {
+  const model = availableModels.find((item) => item.id === modelId);
+  if (!model) return;
+  if (modelSelectionTarget === 'assist') await applyAssistSelectedModel(model);
+  else if (modelSelectionTarget === 'room-member') await setRoomMemberModel(model);
+  else requestSelectedModelWithContextConfirm(model);
+}
+
+async function toggleFavoriteModelFromMenu(modelId) {
+  const previous = favoriteModels;
+  favoriteModels = toggleFavoriteModel(favoriteModels, modelId);
+  const focusId = modelId;
+  renderModelMenu();
+  [...els.modelMenuList.querySelectorAll('.model-row-star')].find((star) => star.dataset.favoriteModel === focusId)?.focus({ preventScroll: true });
+  try {
+    favoriteModels = await saveFavoriteModels(browserApi.storage.local, favoriteModels);
+  } catch {
+    favoriteModels = previous;
+    renderModelMenu();
+  }
+}
+
+function closeNewLookModelMenu() {
+  const floatingAnchor = els.modelMenu.dataset.floating === 'settings' ? document.getElementById('settingsOpenModelPickerButton') : null;
+  const focusTarget = floatingAnchor || (modelSelectionTarget === 'assist' ? els.inlineAssistModelButton : els.modelMenuButton);
+  closeFloatingPanels();
+  focusTarget?.focus?.();
+}
+
+function handleNewLookModelMenuKeydown(event) {
+  if (currentPanelStyle !== 'new' || els.modelMenu.hidden) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    event.stopPropagation();
+    closeNewLookModelMenu();
+    return;
+  }
+  const inSearch = event.target === els.modelSearchInput;
+  const inList = els.modelMenuList.contains(event.target) && event.target.matches?.('.model-row-pick');
+  if (!inSearch && !inList) return;
+  if (['ArrowDown', 'ArrowUp'].includes(event.key) || (inList && ['Home', 'End'].includes(event.key))) {
+    event.preventDefault();
+    const from = inList ? modelMenuPicks.indexOf(event.target) : modelMenuCursor;
+    setModelMenuCursor(moveModelMenuCursor(modelMenuPicks, from, event.key), { focus: inList });
+    return;
+  }
+  if (event.key === 'Enter' && inSearch) {
+    const active = modelMenuPicks[modelMenuCursor];
+    if (!active || active.disabled) return;
+    event.preventDefault();
+    void pickNewLookModel(active.dataset.modelId);
+  }
+}
+
+function handleNewLookModelMenuClick(event) {
+  if (currentPanelStyle !== 'new') return;
+  const star = event.target.closest('[data-favorite-model]');
+  if (star) {
+    event.preventDefault();
+    void toggleFavoriteModelFromMenu(star.dataset.favoriteModel);
+    return;
+  }
+  const chip = event.target.closest('[data-row-toggle]');
+  if (chip) {
+    event.preventDefault();
+    els.modelOptionsList?.querySelector(`[data-toggle="${chip.dataset.rowToggle}"]`)?.click();
+    return;
+  }
+  const pick = event.target.closest('.model-row-pick');
+  if (pick && !pick.disabled) {
+    event.preventDefault();
+    void pickNewLookModel(pick.dataset.modelId);
+  }
+}
+
 function modelEffortRowsHtml(effortOptions, { selected = '', locked = false } = {}) {
   return effortOptions.map((item) => `
     <button class="model-effort-option ${item.value === selected ? 'selected' : ''}" type="button" data-effort="${item.value}"${locked ? ' disabled' : ''}>
@@ -11659,6 +11819,7 @@ function renderModelRuntimeOptions() {
   });
   els.modelOptionsList.append(control);
   if (restoreRangeFocus) control.querySelector('.effort-control-range')?.focus({ preventScroll: true });
+  syncNewLookModelRowToggles();
 }
 
 function persistModelRuntimeOptions() {
@@ -34241,6 +34402,17 @@ function bindEvents() {
     }
   });
   bindWheelScrollX(els.modelProviderList);
+  els.modelMenuList.addEventListener('click', handleNewLookModelMenuClick);
+  els.modelMenu.addEventListener('keydown', handleNewLookModelMenuKeydown);
+  void loadFavoriteModels(browserApi.storage.local).then((list) => {
+    favoriteModels = list;
+    if (!els.modelMenu.hidden) renderModelMenu();
+  });
+  browserApi.storage.onChanged?.addListener((changes, area) => {
+    if (area !== 'local' || !Object.hasOwn(changes, FAVORITE_MODELS_STORAGE_KEY)) return;
+    favoriteModels = normalizeFavoriteModels(changes[FAVORITE_MODELS_STORAGE_KEY]?.newValue);
+    if (!els.modelMenu.hidden && currentPanelStyle === 'new') renderModelMenu();
+  });
   els.modelSearchInput.addEventListener('input', () => renderModelMenu(els.modelSearchInput.value));
   els.attachMenuButton.addEventListener('click', (event) => {
     event.stopPropagation();
