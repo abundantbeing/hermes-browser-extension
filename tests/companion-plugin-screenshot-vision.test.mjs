@@ -164,3 +164,28 @@ print(json.dumps({"quill": describe(shoot(profile="quill", session="sess-quill")
   assert.equal(data.quill.kind, 'text');
   assert.equal(data.asked, 0);
 });
+
+test('a timed-out inline image inside a running loop returns without waiting for the worker', () => {
+  const out = runPython(`${PRELUDE}
+import time
+tools._INLINE_SCREENSHOT_TIMEOUT_SECONDS = -4.7
+async def no_limit(coro, _timeout):
+    return await coro
+asyncio.wait_for = no_limit
+async def slow():
+    time.sleep(3)
+async def main():
+    begin = time.monotonic()
+    try:
+        tools._run_coroutine(lambda: slow())
+        outcome = "returned"
+    except Exception as error:
+        outcome = type(error).__name__
+    took = time.monotonic() - begin
+    return outcome, took
+outcome, took = asyncio.run(main())
+print(json.dumps({"outcome": outcome, "fast": took < 1.5}))
+`);
+  assert.equal(out.fast, true);
+  assert.notEqual(out.outcome, 'returned');
+});
