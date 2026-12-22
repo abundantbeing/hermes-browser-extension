@@ -243,6 +243,7 @@ import {
   assertAssistModelSelectionAcknowledged,
   assistChatTurnOverride,
   assistModelFallbackNotice,
+  assistModelFromCatalog,
   assistModelRoutingSupported,
   buildAssistModelRouteRequest,
   resolveAssistModelBindingFromCatalog,
@@ -11267,6 +11268,7 @@ async function applyAssistSelectedModel(model) {
     inlineAssistProvider: model.provider || '',
   };
   renderInlineAssistModelOptions();
+  renderModelRuntimeOptions();
   await setPackedBrowserSettings(settings);
   els.modelMenu.hidden = true;
   els.modelMenuButton.setAttribute('aria-expanded', 'false');
@@ -11480,6 +11482,7 @@ function renderModelRuntimeOptions() {
   const assistTarget = modelSelectionTarget === 'assist';
   const roomTarget = modelSelectionTarget === 'room-member';
   const assistOptions = inlineAssistRuntimeOptions();
+  const assistModel = assistTarget ? (assistModelFromCatalog({ settings, models: availableModels }) || {}) : null;
   // A room member shows its OWN session options. Until they are read they are
   // shown as unavailable, never borrowed from the 1:1 chat.
   const memberOptions = roomTarget ? currentRoomMemberRuntimeOptions() : null;
@@ -11493,8 +11496,8 @@ function renderModelRuntimeOptions() {
   const memberEffortListed = memberReady && MODEL_EFFORTS.some((item) => item.value === memberOptions.reasoningEffort);
   const effort = roomTarget
     ? (memberEffortListed ? memberOptions.reasoningEffort : 'medium')
-    : assistTarget ? assistOptions.reasoningEffort : reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), currentSelectedModel());
-  const effortOptions = roomTarget || assistTarget ? MODEL_EFFORTS : reasoningEffortOptions(currentSelectedModel());
+    : assistTarget ? reasoningEffortForModel(assistOptions.reasoningEffort, assistModel) : reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), currentSelectedModel());
+  const effortOptions = roomTarget ? MODEL_EFFORTS : reasoningEffortOptions(assistTarget ? assistModel : currentSelectedModel());
   const roomLocked = roomTarget && !memberReady;
   const showSelectedEffort = !roomTarget || (memberReady && memberEffortListed && thinkingEnabled);
   const roomStatusText = !roomTarget ? ''
@@ -31266,7 +31269,7 @@ async function processInlineDraftRequest(rawRequest, { queued = false } = {}) {
     const assistSettings = await savedInlineAssistSettings();
     const inlineAssistRoute = buildAssistModelRouteRequest(assistSettings, gatewayCapabilities).policy;
     const dashboardTurn = usesDashboardWsChatTransport();
-    const modelRoute = dashboardTurn ? null : assistChatTurnOverride(assistSettings, gatewayCapabilities);
+    const modelRoute = dashboardTurn ? null : assistChatTurnOverride(assistSettings, gatewayCapabilities, availableModels);
     let inlineAssistModelNotice = '';
     if (inlineAssistRoute.mode === 'gateway-default-fallback') {
       inlineAssistModelNotice = assistModelFallbackNotice(
