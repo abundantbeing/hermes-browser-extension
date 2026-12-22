@@ -1,3 +1,5 @@
+import { HELPER_TASKS, helperHasOwnRoute, helperOfKey, mixesValid, readMixes, readRouteList, routeListValid } from './agent-model-routes.mjs';
+
 export const AGENT_PROFILE_SECTIONS = Object.freeze(['profile', 'instructions', 'model', 'capabilities', 'settings']);
 
 const keys = (...names) => Object.freeze(names);
@@ -28,11 +30,53 @@ const PROVIDER_FIELDS = Object.freeze(Object.fromEntries([
   ...providerFields('tts', TTS_MODELS, 'tts_model'),
 ]));
 
+const shownWhen = (key, value) => Object.freeze({ key, value });
+const LIVE_VOICES = Object.freeze({
+  'gpt-live': Object.freeze(['voice', 'instructions']),
+  'grok-live': Object.freeze(['model', 'voice', 'instructions']),
+  'gemini-live': Object.freeze(['model', 'voice', 'instructions']),
+  'elevenlabs-live': Object.freeze(['model', 'voice', 'instructions']),
+});
+const LIVE_FIELDS = Object.freeze(Object.fromEntries(Object.entries(LIVE_VOICES).flatMap(([mode, leaves]) => leaves.map((leaf) => [
+  `voice.${mode.replace('-', '_')}.${leaf}`,
+  Object.freeze({ kind: leaf === 'instructions' ? 'note' : 'text', fallback: '', label: `live_${leaf}`, when: shownWhen('voice.voice_chat_mode', mode) }),
+]))));
+const SPEECH_FIELDS = Object.freeze({
+  'stt.local.language': Object.freeze({ kind: 'text', fallback: '', label: 'stt_language', when: shownWhen('stt.provider', 'local') }),
+  'stt.elevenlabs.language_code': Object.freeze({ kind: 'text', fallback: '', label: 'stt_language', when: shownWhen('stt.provider', 'elevenlabs') }),
+  'stt.elevenlabs.tag_audio_events': Object.freeze({ kind: 'toggle', fallback: false, when: shownWhen('stt.provider', 'elevenlabs') }),
+  'stt.elevenlabs.diarize': Object.freeze({ kind: 'toggle', fallback: false, when: shownWhen('stt.provider', 'elevenlabs') }),
+  'stt.openai.streaming_model': Object.freeze({ kind: 'text', fallback: '', when: shownWhen('stt.provider', 'openai') }),
+  'stt.gemini.mode': Object.freeze({ kind: 'select', fallback: 'verbatim', options: keys('verbatim', 'smart'), when: shownWhen('stt.provider', 'gemini') }),
+  'tts.xai.language': Object.freeze({ kind: 'text', fallback: '', when: shownWhen('tts.provider', 'xai') }),
+  'tts.xai.speed': Object.freeze({ kind: 'number', fallback: null, step: 0.05, max: 1.5, when: shownWhen('tts.provider', 'xai') }),
+  'tts.xai.auto_speech_tags': Object.freeze({ kind: 'toggle', fallback: false, when: shownWhen('tts.provider', 'xai') }),
+  'tts.xai.optimize_streaming_latency': Object.freeze({ kind: 'number', fallback: null, min: 0, max: 2, when: shownWhen('tts.provider', 'xai') }),
+  'tts.xai.sample_rate': Object.freeze({ kind: 'number', fallback: null, when: shownWhen('tts.provider', 'xai') }),
+  'tts.xai.bit_rate': Object.freeze({ kind: 'number', fallback: null, when: shownWhen('tts.provider', 'xai') }),
+  'tts.neutts.device': Object.freeze({ kind: 'select', fallback: 'cpu', options: keys('cpu', 'cuda', 'mps'), when: shownWhen('tts.provider', 'neutts') }),
+  'voice.gemini_live.google_search': Object.freeze({ kind: 'toggle', fallback: false, when: shownWhen('voice.voice_chat_mode', 'gemini-live') }),
+  'voice.gemini_live.turn_detection': Object.freeze({ kind: 'select', fallback: 'balanced', options: keys('patient', 'balanced', 'snappy'), when: shownWhen('voice.voice_chat_mode', 'gemini-live') }),
+});
+const SANDBOX_IMAGES = Object.freeze(Object.fromEntries([
+  ['docker', 'docker_image'], ['singularity', 'singularity_image'], ['modal', 'modal_image'], ['daytona', 'daytona_image'], ['vercel_sandbox', 'vercel_image'],
+].map(([backend, leaf]) => [
+  `terminal.${leaf}`, Object.freeze({ kind: 'text', fallback: '', label: 'sandbox_image', emptyClears: true, when: shownWhen('terminal.backend', backend) }),
+])));
+const HELPER_FIELDS = Object.freeze(Object.fromEntries(HELPER_TASKS.flatMap((task) => [
+  [`auxiliary.${task}.provider`, Object.freeze({ kind: 'select', fallback: 'auto', options: keys('auto'), label: 'helper_provider' })],
+  [`auxiliary.${task}.model`, Object.freeze({ kind: 'model', fallback: '', options: keys(''), label: 'helper_model', when: Object.freeze({ key: `auxiliary.${task}.provider`, not: 'auto' }) })],
+  [`auxiliary.${task}.reasoning_effort`, Object.freeze({ kind: 'select', fallback: '', options: keys('', 'none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'), label: 'helper_effort' })],
+])));
+
 export const AGENT_SETTING_GROUPS = Object.freeze([
+  Object.freeze({ id: 'fallback', tab: 'model', keys: keys('fallback_providers'), more: keys() }),
+  Object.freeze({ id: 'helpers', tab: 'model', keys: keys(...Object.keys(HELPER_FIELDS)), more: keys() }),
+  Object.freeze({ id: 'mixes', tab: 'model', keys: keys('moa.presets', 'moa.default_preset'), more: keys() }),
   Object.freeze({
     id: 'responses',
     keys: keys('display.personality', 'display.show_reasoning', 'agent.reasoning_effort'),
-    more: keys('timezone', 'agent.image_input_mode'),
+    more: keys('agent.service_tier', 'timezone', 'agent.image_input_mode', 'agent.tool_use_enforcement'),
   }),
   Object.freeze({
     id: 'memory',
@@ -42,13 +86,18 @@ export const AGENT_SETTING_GROUPS = Object.freeze([
   Object.freeze({
     id: 'long_chats',
     keys: keys('context.engine', 'compression.enabled'),
-    more: keys('compression.threshold', 'compression.target_ratio', 'compression.protect_last_n'),
+    more: keys(
+      'model.context_length', 'compression.threshold', 'compression.target_ratio', 'compression.protect_last_n',
+      'compression.codex_gpt55_autoraise', 'auxiliary.compression.timeout',
+    ),
   }),
   Object.freeze({
     id: 'voice',
     keys: keys('voice.voice_chat_mode', 'stt.enabled', 'stt.provider', 'voice.auto_tts', 'tts.provider'),
     more: keys(
-      ...Object.keys(PROVIDER_FIELDS), 'stt.language', 'voice.greeting', 'voice.concise_responses',
+      ...Object.keys(LIVE_FIELDS), 'voice.gemini_live.google_search', 'voice.gemini_live.turn_detection',
+      ...Object.keys(PROVIDER_FIELDS), ...Object.keys(SPEECH_FIELDS).filter((key) => !key.startsWith('voice.')),
+      'stt.language', 'stt.streaming', 'stt.echo_transcripts', 'voice.greeting', 'voice.concise_responses',
       'voice.max_recording_seconds', 'voice.instructions',
     ),
   }),
@@ -65,12 +114,15 @@ export const AGENT_SETTING_GROUPS = Object.freeze([
   Object.freeze({
     id: 'workspace',
     keys: keys('terminal.cwd', 'code_execution.mode'),
-    more: keys('terminal.persistent_shell', 'file_read_max_chars'),
+    more: keys('terminal.persistent_shell', 'terminal.env_passthrough', 'file_read_max_chars', 'updates.non_interactive_local_changes'),
   }),
   Object.freeze({
     id: 'execution',
-    keys: keys('terminal.backend', 'agent.max_turns'),
-    more: keys('terminal.timeout', 'agent.api_max_retries', 'tool_output.max_bytes', 'tool_output.max_lines', 'checkpoints.max_snapshots'),
+    keys: keys('terminal.backend', ...Object.keys(SANDBOX_IMAGES), 'agent.max_turns'),
+    more: keys(
+      'terminal.timeout', 'agent.api_max_retries', 'tool_output.max_bytes', 'tool_output.max_lines', 'tool_output.max_line_length',
+      'checkpoints.max_snapshots',
+    ),
   }),
   Object.freeze({
     id: 'subagents',
@@ -134,11 +186,28 @@ export const AGENT_SETTING_FIELDS = Object.freeze({
   'tool_output.max_bytes': Object.freeze({ kind: 'number', fallback: null }),
   'tool_output.max_lines': Object.freeze({ kind: 'number', fallback: null }),
   'delegation.provider': Object.freeze({ kind: 'select', fallback: '', options: Object.freeze(['']) }),
-  'delegation.model': Object.freeze({ kind: 'select', fallback: '', options: Object.freeze(['']) }),
+  'delegation.model': Object.freeze({ kind: 'model', fallback: '', options: Object.freeze(['']) }),
   'delegation.reasoning_effort': Object.freeze({ kind: 'select', fallback: '', options: EFFORTS }),
   'delegation.max_concurrent_children': Object.freeze({ kind: 'number', fallback: null }),
   'delegation.max_iterations': Object.freeze({ kind: 'number', fallback: null }),
   'delegation.child_timeout_seconds': Object.freeze({ kind: 'number', fallback: null, min: 0 }),
+  fallback_providers: Object.freeze({ kind: 'routes', fallback: Object.freeze([]) }),
+  'moa.presets': Object.freeze({ kind: 'mixes', fallback: Object.freeze({}) }),
+  'moa.default_preset': Object.freeze({ kind: 'select', fallback: '', options: keys() }),
+  'agent.service_tier': Object.freeze({ kind: 'select', fallback: '', options: keys('', 'normal', 'fast', 'auto', 'cold') }),
+  'agent.tool_use_enforcement': Object.freeze({ kind: 'select', fallback: 'auto', options: keys('auto', 'true', 'false') }),
+  'model.context_length': Object.freeze({ kind: 'number', fallback: null }),
+  'compression.codex_gpt55_autoraise': Object.freeze({ kind: 'toggle', fallback: true }),
+  'auxiliary.compression.timeout': Object.freeze({ kind: 'number', fallback: null }),
+  'stt.streaming': Object.freeze({ kind: 'toggle', fallback: false }),
+  'stt.echo_transcripts': Object.freeze({ kind: 'toggle', fallback: true }),
+  'terminal.env_passthrough': Object.freeze({ kind: 'lines', fallback: Object.freeze([]) }),
+  'tool_output.max_line_length': Object.freeze({ kind: 'number', fallback: null }),
+  'updates.non_interactive_local_changes': Object.freeze({ kind: 'select', fallback: 'stash', options: keys('stash', 'discard') }),
+  ...LIVE_FIELDS,
+  ...SPEECH_FIELDS,
+  ...SANDBOX_IMAGES,
+  ...HELPER_FIELDS,
   ...PROVIDER_FIELDS,
 });
 
@@ -154,7 +223,13 @@ const PLAIN_LABELS = Object.freeze([
   'voice.max_recording_seconds', 'approvals.timeout', 'approvals.mcp_reload_confirm', 'checkpoints.max_snapshots',
   'terminal.timeout', 'file_read_max_chars', 'agent.api_max_retries', 'tool_output.max_bytes', 'tool_output.max_lines',
   'delegation.provider', 'delegation.model', 'delegation.reasoning_effort', 'delegation.max_concurrent_children',
-  'delegation.max_iterations', 'delegation.child_timeout_seconds',
+  'delegation.max_iterations', 'delegation.child_timeout_seconds', 'fallback_providers', 'moa.presets', 'moa.default_preset',
+  'helper_provider', 'helper_model', 'helper_effort', 'live_voice', 'live_model', 'live_instructions', 'stt_language',
+  'stt.elevenlabs.tag_audio_events', 'stt.elevenlabs.diarize', 'stt.openai.streaming_model', 'stt.gemini.mode', 'stt.streaming',
+  'stt.echo_transcripts', 'tts.xai.language', 'tts.xai.speed', 'tts.xai.auto_speech_tags', 'tts.xai.optimize_streaming_latency',
+  'tts.xai.sample_rate', 'tts.xai.bit_rate', 'tts.neutts.device', 'voice.gemini_live.google_search', 'voice.gemini_live.turn_detection',
+  'agent.tool_use_enforcement', 'compression.codex_gpt55_autoraise', 'auxiliary.compression.timeout', 'tool_output.max_line_length',
+  'updates.non_interactive_local_changes',
 ]);
 
 export function agentSettingHasHint(key) {
@@ -163,8 +238,15 @@ export function agentSettingHasHint(key) {
 
 export function agentSettingShown(key, values = {}) {
   const when = AGENT_SETTING_FIELDS[key]?.when;
-  return !when || values[when.key] === when.value;
+  if (!when) return true;
+  return Object.hasOwn(when, 'not') ? values[when.key] !== when.not : values[when.key] === when.value;
 }
+
+export function agentSettingTab(key) {
+  return AGENT_SETTING_GROUPS.find((group) => group.keys.includes(key) || group.more.includes(key))?.tab || 'settings';
+}
+
+export const agentSettingLock = (key) => (helperOfKey(key) ? `auxiliary.${helperOfKey(key).task}` : key);
 
 function isRecord(value) {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -192,15 +274,18 @@ export function normalizeSettingValue(key, value) {
     if (value === null || value === undefined || value === '') return null;
     const number = Number(value);
     const min = field.min ?? 1;
-    if (!Number.isFinite(number)) return null;
-    if (field.step) return number > 0 && number <= field.max ? number : null;
+    if (!Number.isFinite(number) || (field.max && number > field.max)) return null;
+    if (field.step) return number > 0 ? number : null;
     return Math.floor(number) >= min ? Math.floor(number) : null;
   }
   if (field.kind === 'lines') {
     const items = Array.isArray(value) ? value : String(value ?? '').split('\n');
     return items.map((item) => String(item).trim()).filter(Boolean);
   }
+  if (field.kind === 'routes') return readRouteList(value).value;
+  if (field.kind === 'mixes') return readMixes(value).value;
   if (value === null || value === undefined) return field.fallback;
+  if (helperOfKey(key)?.leaf === 'provider') return String(value).trim() || 'auto';
   if (key === 'approvals.mode' && value === false) return 'off';
   return String(value).trim();
 }
@@ -208,6 +293,13 @@ export function normalizeSettingValue(key, value) {
 export function agentNumberValid(key, value) {
   if (AGENT_SETTING_FIELDS[key]?.kind !== 'number') return true;
   return value === null || value === undefined || String(value).trim() === '' || normalizeSettingValue(key, value) !== null;
+}
+
+export function agentSettingValid(key, value) {
+  const kind = AGENT_SETTING_FIELDS[key]?.kind;
+  if (kind === 'routes') return routeListValid(value);
+  if (kind === 'mixes') return mixesValid(value);
+  return agentNumberValid(key, value);
 }
 
 export function agentSettingValues(config = {}) {
@@ -228,10 +320,17 @@ export function pickAgentSettings(config = {}) {
     for (const part of parts) node = node[part] ||= {};
     node[leaf] = value;
   };
+  const locks = [];
   for (const key of AGENT_SETTING_KEYS) {
     const value = readConfigPath(config, key);
-    if (value !== undefined) put(key, value);
+    if (value === undefined) continue;
+    const { kind } = AGENT_SETTING_FIELDS[key];
+    const read = kind === 'routes' ? readRouteList(value) : kind === 'mixes' ? readMixes(value) : { value, safe: true };
+    put(key, read.value);
+    if (!read.safe) locks.push(key);
   }
+  for (const task of HELPER_TASKS) if (helperHasOwnRoute(readConfigPath(config, `auxiliary.${task}`))) locks.push(`auxiliary.${task}`);
+  if (locks.length) picked.locks = locks;
   for (const path of ['agent.personalities', 'personalities']) {
     const block = readConfigPath(config, path);
     if (isRecord(block)) put(path, Object.fromEntries(Object.keys(block).map((name) => [name, ''])));
@@ -249,20 +348,23 @@ function customPersonalities(config = {}) {
 
 export function agentSettingChoices(key, config = {}, current = undefined, { providers = [], values = {} } = {}) {
   const field = AGENT_SETTING_FIELDS[key];
-  if (!field || !['select', 'cards'].includes(field.kind)) return [];
+  if (!field || !['select', 'cards', 'model'].includes(field.kind)) return [];
   const choices = [...field.options];
   if (key === 'display.personality') choices.push(...customPersonalities(config));
-  if (key === 'delegation.provider') choices.push(...providers.map((entry) => entry.slug));
-  if (key === 'delegation.model') choices.push(...(providers.find((entry) => entry.slug === values['delegation.provider'])?.models || []));
+  if (key === 'delegation.provider' || helperOfKey(key)?.leaf === 'provider') choices.push(...providers.map((entry) => entry.slug));
+  if (field.kind === 'model') choices.push(...(providers.find((entry) => entry.slug === values[key.replace(/model$/, 'provider')])?.models || []));
+  if (key === 'moa.default_preset') choices.push(...Object.keys(values['moa.presets'] || {}));
   const value = current === undefined ? agentSettingValues(config)[key] : current;
   if (typeof value === 'string') choices.push(value);
   return [...new Set(choices)];
 }
 
 function sameValue(left, right) {
-  if (Array.isArray(left) && Array.isArray(right)) return left.length === right.length && left.every((item, index) => item === right[index]);
+  if (left && right && typeof left === 'object' && typeof right === 'object') return JSON.stringify(left) === JSON.stringify(right);
   return left === right || (left == null && right == null);
 }
+
+const STRUCTURED = Object.freeze(['routes', 'mixes']);
 
 export function agentSettingChanges(before = {}, after = {}) {
   const changes = [];
@@ -270,8 +372,9 @@ export function agentSettingChanges(before = {}, after = {}) {
     if (!Object.hasOwn(after, key)) continue;
     const next = normalizeSettingValue(key, after[key]);
     const previous = normalizeSettingValue(key, before[key]);
-    if (sameValue(next, previous) || !agentNumberValid(key, after[key])) continue;
-    changes.push({ key, value: next });
+    if (sameValue(next, previous) || !agentSettingValid(key, after[key])) continue;
+    const { kind, emptyClears } = AGENT_SETTING_FIELDS[key];
+    changes.push({ key, value: emptyClears && next === '' ? null : next, ...(STRUCTURED.includes(kind) ? { before: previous } : {}) });
   }
   return changes;
 }
@@ -281,7 +384,7 @@ export function agentSettingArgv(profileName, change = {}) {
   const key = String(change.key || '');
   if (!profile || !AGENT_SETTING_FIELDS[key]) return null;
   if (change.value === null || change.value === undefined) return ['--profile', profile, 'config', 'unset', key];
-  const text = Array.isArray(change.value) ? JSON.stringify(change.value) : String(change.value);
+  const text = typeof change.value === 'object' ? JSON.stringify(change.value) : String(change.value);
   return ['--profile', profile, 'config', 'set', key, text];
 }
 
@@ -342,10 +445,19 @@ export async function loadAgentSettings(request, profileName, { sections = AGENT
   return { config, values: agentSettingValues(config), complete: read === sections.length };
 }
 
+async function movedOn(request, profileName, changes) {
+  const guarded = changes.filter(({ key }) => helperOfKey(key) || STRUCTURED.includes(AGENT_SETTING_FIELDS[key]?.kind));
+  if (!guarded.length) return [];
+  const fresh = await loadAgentSettings(request, profileName, { sections: [...new Set(guarded.map(({ key }) => key.split('.')[0]))] }).catch(() => null);
+  return guarded.filter(({ key, before }) => !fresh?.complete || fresh.config.locks?.includes(agentSettingLock(key))
+    || (before !== undefined && !sameValue(fresh.values[key], before))).map(({ key }) => key);
+}
+
 export async function saveAgentSettings(request, profileName, changes = []) {
   const applied = {};
+  const stale = await movedOn(request, profileName, changes);
   for (const change of changes) {
-    const argv = agentSettingArgv(profileName, change);
+    const argv = stale.includes(change.key) ? null : agentSettingArgv(profileName, change);
     if (!argv) {
       applied[change.key] = false;
       continue;
