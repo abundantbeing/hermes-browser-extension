@@ -98,6 +98,21 @@ html[data-panel-style] .history-tab-count {
   html[data-panel-style] .history-tab { gap: 4px; padding: 0 4px; }
   html[data-panel-style] .history-tab > svg { display: none; }
 }
+@media (max-width: 460px) {
+  html[data-panel-style] .history-tabs { grid-template-columns: repeat(3, minmax(0, auto)); }
+  html[data-panel-style] .history-tab { height: auto; min-height: 30px; padding-block: 4px; }
+  html[data-panel-style] .history-tab-label {
+    overflow: visible;
+    line-height: 1.15;
+    white-space: normal;
+    text-overflow: clip;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+}
+@media (max-width: 380px) {
+  html[data-panel-style] .history-tab { gap: 3px; padding-inline: 3px; }
+}
 
 html[data-panel-style] .history-search {
   display: flex;

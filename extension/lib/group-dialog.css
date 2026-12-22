@@ -287,3 +287,25 @@ html[lang="th"] .group-dialog :is(.group-dialog-label, .group-dialog-cancel, .gr
   letter-spacing: 0;
   text-transform: none;
 }
+
+@media (max-width: 460px) {
+  .group-dialog-name-row {
+    grid-template-columns: 40px minmax(0, 1fr);
+    grid-template-areas: "crest actions" "name name";
+  }
+  .group-dialog-name-row .group-dialog-crest { grid-area: crest; }
+  .group-dialog-name-row .group-dialog-picture-actions { grid-area: actions; }
+  .group-dialog-name-row .group-dialog-input { grid-area: name; }
+  .group-dialog-foot {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "status" "create" "cancel";
+  }
+  .group-dialog-cancel,
+  .group-dialog-create {
+    height: auto;
+    min-height: 38px;
+    padding: 8px 10px;
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+  }
+}

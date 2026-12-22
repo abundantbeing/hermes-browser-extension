@@ -44,6 +44,12 @@ html[data-panel-style="classic"] .history-tab {
   text-transform: uppercase;
 }
 html[data-panel-style="classic"] .history-tab > svg { display: none; }
+@media (max-width: 460px) {
+  html[data-panel-style="classic"] .history-tab { height: auto; min-height: 38px; padding: 4px; letter-spacing: 0; }
+}
+@media (max-width: 380px) {
+  html[data-panel-style="classic"] .history-tab { padding-inline: 3px; }
+}
 html[data-panel-style="classic"] .history-tab:first-child { border-inline-start: 0; }
 html[data-panel-style="classic"] .history-tab[aria-selected="true"],
 html[data-panel-style="classic"] .history-sheet .history-tab[aria-selected="true"]:is(:hover, :focus-visible) {
