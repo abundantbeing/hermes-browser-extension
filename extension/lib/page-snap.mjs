@@ -299,8 +299,11 @@ async function snapFull(deps, tab, options) {
         const top = Math.max(slice.destY, part.cssTop);
         const bottom = Math.min(slice.destY + slice.height, part.cssTop + part.cssHeight);
         if (bottom <= top) continue;
+        const y0 = Math.round((top - part.cssTop) * k);
+        const y1 = Math.round((bottom - part.cssTop) * k);
+        if (y1 <= y0) continue;
         const srcY = (slice.srcY + (top - slice.destY)) * imageScale;
-        surface.draw(image, 0, srcY, clientWidth * imageScale, (bottom - top) * imageScale, 0, Math.round((top - part.cssTop) * k), width, Math.round((bottom - top) * k));
+        surface.draw(image, 0, srcY, clientWidth * imageScale, (bottom - top) * imageScale, 0, y0, width, y1 - y0);
       }
       return surface.encode(type, quality);
     }, { maxChars });
