@@ -371,7 +371,7 @@ import { modelLogoElement } from './lib/model-logos.mjs';
 import { FAVORITE_MODELS_STORAGE_KEY, loadFavoriteModels, modelMenuSections, moveModelMenuCursor, normalizeFavoriteModels, renderModelMenuSections, saveFavoriteModels, toggleFavoriteModel } from './lib/model-menu-list.mjs';
 import { classicThinkingFace, createToolCallGroup, refreshToolCallActivities, updateToolCallGroup, groupToolHistoryMessages, mergeToolCallActivity, refreshToolCallDurations, setToolCallGroupTime } from './lib/tool-call-group.mjs';
 import { messageReasoningBox, renderReasoningBox, renderReplyAgentHeader, replyAgentIdentity } from './lib/reply-activity.mjs';
-import { resolveReplyModel, setReplyHeadModel, startReplyHeadClock } from './lib/reply-header.mjs';
+import { resolveReplyModel, resolveRoomReplyModel, roomReplyDuration, setReplyHeadModel, setReplyHeadTime, startReplyHeadClock } from './lib/reply-header.mjs';
 import { branchChatFromReply, canBranchFromReply } from './lib/message-branch.mjs';
 import { emptyTurnReasoning, formatTurnDuration, liveTurnStartedAt, reduceTurnReasoning, replyTextAfterCommentary, storedTurnSummaries, turnReasoningFromRestEvent } from './lib/turn-activity.mjs';
 import { parkUnusedSteer, pendingSteerFromRestEvent, takeParkedSteer } from './lib/rest-pending-steer.mjs';
@@ -1896,6 +1896,7 @@ let activeGroupPresence = createPresenceState();
 let activeGroupPresenceTimer = 0;
 let activeGroupPresenceThread = '';
 let activeGroupLiveMessage = null;
+const activeGroupTurnStarts = new Map();
 let activeGroupLiveFrame = 0;
 let activeGroupDisplayEvents = [];
 let activeRoomIdentityKey = '';
@@ -14933,9 +14934,18 @@ function applyRoomMessageIdentity(node, record) {
   name.className = 'room-name';
   name.textContent = title;
   header.append(avatar, name);
+  applyRoomReplyMeta(header, record, member);
+}
+
+function applyRoomReplyMeta(header, record, member) {
+  const binding = readRoomModelBinding(roomMemberBindings(), activeRoomId(), member.name);
+  const rosterRow = botModeRoster.find((entry) => entry.profileName === member.name);
+  setReplyHeadModel(header, resolveRoomReplyModel(record, { boundModel: binding?.model, profileModel: rosterRow?.model }));
+  setReplyHeadTime(header, { ...roomReplyDuration(record), translate: t });
 }
 
 function clearActiveGroupLiveMessage() {
+  activeGroupLiveMessage?.clock?.stop();
   if (activeGroupLiveFrame) cancelAnimationFrame(activeGroupLiveFrame);
   activeGroupLiveFrame = 0;
   activeGroupLiveMessage?.row?.remove();
@@ -15696,6 +15706,7 @@ function updateActiveGroupActivity(activity = {}) {
   if (activity.kind === 'working') {
     // The line under the thread says who is working; a bubble opens only once a reply streams in.
     clearActiveGroupLiveMessage();
+    activeGroupTurnStarts.set(activity.member, Date.now());
   } else if (activity.kind === 'typing' && String(activity.text || '') && activeGroupLiveMessage?.member !== activity.member) {
     clearActiveGroupLiveMessage();
     activeGroupLiveMessage = {
@@ -15706,6 +15717,12 @@ function updateActiveGroupActivity(activity = {}) {
     };
     activeGroupLiveMessage.row.classList.add('is-live');
     activeGroupLiveMessage.node.querySelector('.message-content').style.whiteSpace = 'pre-wrap';
+    const liveHeader = activeGroupLiveMessage.node.querySelector('.message-role');
+    if (liveHeader?.querySelector('.room-avatar')) {
+      activeGroupLiveMessage.clock = startReplyHeadClock(liveHeader, {
+        startedAt: activeGroupTurnStarts.get(activity.member) || Date.now(), translate: t,
+      });
+    }
   }
   if (activity.kind === 'typing' && activeGroupLiveMessage?.member === activity.member) {
     const live = activeGroupLiveMessage;
@@ -16564,6 +16581,7 @@ async function openBotGroupChat(row) {
           const live = activeGroupLiveMessage;
           if (activeGroupLiveFrame) cancelAnimationFrame(activeGroupLiveFrame);
           activeGroupLiveFrame = 0;
+          live.clock?.stop();
           Object.assign(live.record, message);
           live.node.querySelector('.message-content').style.removeProperty('white-space');
           setMessageContent(live.node, message.content);

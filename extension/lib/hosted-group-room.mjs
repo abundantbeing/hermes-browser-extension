@@ -231,10 +231,27 @@ function memberLabel(memberId, roster, event) {
   return clean(actor.display_name) || row?.title || memberId;
 }
 
+function hostedReplyRunFields(event, ts, turnStarts) {
+  const payload = asObject(event?.payload);
+  const model = clean(asObject(payload.runtime).model || payload.model);
+  const startedAt = turnStarts.get(clean(payload.turn_id));
+  const durationMs = startedAt && ts > startedAt ? ts - startedAt : 0;
+  return {
+    ...(model ? { model } : {}),
+    ...(durationMs ? { durationMs } : {}),
+  };
+}
+
 // The panel's display rows for a hosted room log: the user's messages and the members' replies.
 export function displayMessagesFromHostedLog(events = [], members = []) {
   const roster = normalizeRoster(members);
   const rows = [];
+  const turnStarts = new Map();
+  for (const event of asList(events)) {
+    const turnId = clean(asObject(event?.payload).turn_id);
+    const at = eventMs(event);
+    if (turnId && at && (!turnStarts.has(turnId) || at < turnStarts.get(turnId))) turnStarts.set(turnId, at);
+  }
   for (const event of asList(events)) {
     const kind = clean(event?.kind);
     const payload = asObject(event?.payload);
@@ -251,6 +268,7 @@ export function displayMessagesFromHostedLog(events = [], members = []) {
         content: eventText(event),
         ts,
         thread,
+        ...hostedReplyRunFields(event, ts, turnStarts),
       });
     }
   }

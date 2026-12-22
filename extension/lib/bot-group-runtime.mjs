@@ -84,7 +84,17 @@ function normalizeDisplayMessage(message) {
     ts: Number.isFinite(timestamp) && timestamp > 0 ? timestamp : Date.now(),
     ...(roomEvent ? { kind: 'room-event' } : {}),
     ...(speaker ? { speaker } : {}),
+    ...replyRunFields(row),
     ...(Array.isArray(row.attachments) && row.attachments.length ? { attachments: row.attachments } : {}),
+  };
+}
+
+function replyRunFields(row = {}) {
+  const model = clean(row.model).slice(0, 160);
+  const durationMs = Math.round(Number(row.durationMs ?? row.duration_ms));
+  return {
+    ...(model ? { model } : {}),
+    ...(Number.isFinite(durationMs) && durationMs > 0 ? { durationMs } : {}),
   };
 }
 
@@ -148,6 +158,7 @@ export function groupProjectionEntryFromDisplayMessage(message = {}) {
     text: content,
     at: Number.isFinite(timestamp) && timestamp > 0 ? timestamp : Date.now(),
     thread: clean(row.thread).slice(0, 128),
+    ...(role === 'member' ? replyRunFields(row) : {}),
   };
 }
 
@@ -643,7 +654,7 @@ async function stageMemberScreenshots(client, sessionId, attachments = []) {
   }
 }
 
-function waitForMemberCompletion(client, liveId, { signal, timeoutMs = GROUP_TURN_TIMEOUT_MS, text = '', onActivity, attachImages } = {}) {
+function waitForMemberCompletion(client, liveId, { signal, timeoutMs = GROUP_TURN_TIMEOUT_MS, text = '', onActivity, onRuntime, attachImages } = {}) {
   if (typeof client?.on !== 'function') return Promise.reject(new Error('The Hermes dashboard transport cannot stream group turns.'));
   return new Promise((resolve, reject) => {
     let finalText = '';
@@ -714,6 +725,8 @@ function waitForMemberCompletion(client, liveId, { signal, timeoutMs = GROUP_TUR
         return;
       }
       const text = textFromPayload(payload.text ?? payload.content ?? payload.output_text) || finalText;
+      const ranModel = clean(asObject(payload.runtime).model || payload.model);
+      if (ranModel) onRuntime?.({ model: ranModel });
       finish(resolve, text);
     }));
     offs.push(client.on('error', (event) => {
@@ -747,7 +760,7 @@ function waitForMemberCompletion(client, liveId, { signal, timeoutMs = GROUP_TUR
   });
 }
 
-async function submitMemberPrompt(client, session, prompt, { signal, timeoutMs, onActivity, onAttempt, screenshotAttachments = [] } = {}) {
+async function submitMemberPrompt(client, session, prompt, { signal, timeoutMs, onActivity, onRuntime, onAttempt, screenshotAttachments = [] } = {}) {
   let current = session;
   for (let attempt = 0; attempt < 2; attempt += 1) {
     // The per-attempt hook runs before EVERY submission attempt — including a
@@ -762,6 +775,7 @@ async function submitMemberPrompt(client, session, prompt, { signal, timeoutMs, 
         timeoutMs,
         text: prompt,
         onActivity,
+        onRuntime,
         // Screenshots attach AFTER the model re-apply hook above and BEFORE
         // prompt.submit, on every attempt. A failed attach rejects the attempt
         // instead of silently downgrading to a text-only prompt.
@@ -925,6 +939,8 @@ export function createBotGroupRuntime({
       if (signal?.aborted) break;
       await onActivity({ kind: 'working', member: member.name, roleLabel: member.title || member.name });
       activeMember = member.name;
+      const turnStartedAt = Number(now()) || Date.now();
+      let ranModel = '';
       try {
         const session = await memberSessionFor(roomId, member);
         const basePrompt = buildGroupMemberPrompt({ roomId, groupName, members: roster, viewer: member, messages: working });
@@ -936,6 +952,7 @@ export function createBotGroupRuntime({
           timeoutMs,
           screenshotAttachments: screenshots,
           onActivity: (act) => onActivity({ ...act, member: member.name, roleLabel: member.title || member.name }),
+          onRuntime: (runtime) => { ranModel = clean(runtime?.model); },
           // Outcome R guard: a per-room model pick is dropped on session.resume,
           // so the surface re-applies it before EVERY submission attempt (the
           // first, and any rebound after a 4001). The resolved session is
@@ -958,6 +975,7 @@ export function createBotGroupRuntime({
             content: clean(reply).slice(0, GROUP_TEXT_MAX),
             ts: Number(now()) || Date.now(),
             thread: turnThread,
+            ...replyRunFields({ model: ranModel, durationMs: (Number(now()) || Date.now()) - turnStartedAt }),
             ...(member.source ? { source: member.source } : {}),
           };
           working.push(message);
@@ -1048,6 +1066,8 @@ export function createBotGroupRuntime({
       await onActivity({ kind: 'retry', member: name, roleLabel: label });
       await onActivity({ kind: 'working', member: name, roleLabel: label });
       activeMember = name;
+      const turnStartedAt = Number(now()) || Date.now();
+      let ranModel = '';
       const session = await memberSessionFor(roomId, found);
       const basePrompt = buildGroupMemberPrompt({ roomId, groupName, members: roster, viewer: found, messages: working });
       // A retry MUST answer on the exact context the failed turn used, so it
@@ -1059,6 +1079,7 @@ export function createBotGroupRuntime({
         timeoutMs,
         screenshotAttachments: screenshots,
         onActivity: (act) => onActivity({ ...act, member: name, roleLabel: label }),
+        onRuntime: (runtime) => { ranModel = clean(runtime?.model); },
         // Same Outcome R guard as a normal turn: the stored room binding is
         // re-applied and verified before EVERY submission attempt, including a
         // rebound after a 4001. A rejected hook fails the retry with the reason.
@@ -1077,6 +1098,7 @@ export function createBotGroupRuntime({
           content: clean(reply).slice(0, GROUP_TEXT_MAX),
           ts: Number(now()) || Date.now(),
           thread: turnThread,
+          ...replyRunFields({ model: ranModel, durationMs: (Number(now()) || Date.now()) - turnStartedAt }),
           ...(found.source ? { source: found.source } : {}),
         };
         working.push(message);
