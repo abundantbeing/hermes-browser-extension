@@ -10,8 +10,8 @@ html[data-panel-style] .history-menu-line {
   border-top: 1px dashed rgba(var(--hermes-fg-rgb), 0.26);
 }
 html[data-panel-style] .history-sheet .history-menu-item.is-danger,
-html[data-panel-style] .history-sheet .history-menu-item.is-danger svg { color: color-mix(in srgb, var(--hermes-danger) 72%, var(--hermes-fg)); }
-html[data-panel-style] .history-sheet .history-menu-item.is-danger:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--hermes-danger) 16%, transparent); }
+html[data-panel-style] .history-sheet .history-menu-item.is-danger svg { color: color-mix(in srgb, var(--hermes-danger, var(--danger)) 72%, var(--hermes-fg)); }
+html[data-panel-style] .history-sheet .history-menu-item.is-danger:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--hermes-danger, var(--danger)) 16%, transparent); }
 
 html[data-panel-style] .history-pinned {
   display: flex;
@@ -83,7 +83,7 @@ html[data-panel-style] .history-notice {
   overflow-wrap: anywhere;
 }
 html[data-panel-style] .history-notice[hidden] { display: none; }
-html[data-panel-style] .history-notice[data-kind="warn"] { color: color-mix(in srgb, var(--hermes-danger) 60%, var(--hermes-fg)); }
+html[data-panel-style] .history-notice[data-kind="warn"] { color: color-mix(in srgb, var(--hermes-danger, var(--danger)) 60%, var(--hermes-fg)); }
 
 html[data-panel-style] .history-confirm {
   position: absolute;
@@ -118,7 +118,7 @@ html[data-panel-style] :is(.history-confirm-body, .history-confirm-error) {
   color: rgba(var(--hermes-fg-rgb), 0.82);
   overflow-wrap: anywhere;
 }
-html[data-panel-style] .history-confirm-error { font-weight: 500; color: color-mix(in srgb, var(--hermes-danger) 72%, var(--hermes-fg)); }
+html[data-panel-style] .history-confirm-error { font-weight: 500; color: color-mix(in srgb, var(--confirm-danger) 72%, var(--hermes-fg)); }
 html[data-panel-style] .history-confirm-error[hidden] { display: none; }
 html[data-panel-style] .history-confirm-actions {
   display: flex;
@@ -141,12 +141,16 @@ html[data-panel-style] .history-confirm-actions button {
   white-space: nowrap;
   color: var(--hermes-fg);
 }
-html[data-panel-style] .history-confirm-actions .history-confirm-delete {
-  border-color: var(--hermes-danger);
-  background: color-mix(in srgb, var(--hermes-danger) 16%, transparent);
-  color: color-mix(in srgb, var(--hermes-danger) 72%, var(--hermes-fg));
+html[data-panel-style] .history-confirm {
+  --confirm-danger: var(--hermes-danger, #c8234a);
+  --confirm-on-danger: var(--hermes-on-danger, #ffffff);
 }
-html[data-panel-style] .history-confirm-actions .history-confirm-delete:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--hermes-danger) 28%, transparent); }
+html[data-panel-style] .history-confirm-actions .history-confirm-delete {
+  border-color: var(--confirm-danger);
+  background: var(--confirm-danger);
+  color: var(--confirm-on-danger);
+}
+html[data-panel-style] .history-confirm-actions .history-confirm-delete:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--confirm-danger) 86%, var(--confirm-on-danger)); }
 html[data-panel-style] .history-confirm-actions button[aria-disabled="true"] { opacity: 0.6; cursor: default; }
 html[data-panel-style] :is(.history-confirm-actions button, .history-archived-open, .history-archived-back):focus-visible {
   outline: 2px solid var(--hermes-accent);
