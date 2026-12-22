@@ -2509,6 +2509,7 @@ export default Object.freeze({
   "yolo.save_error": "تعذّر تغيير وضع YOLO.",
   "agent_menu.trigger": "اختر وكيلًا",
   "agent_menu.hint": "اختر وكيلًا من أي اتصال Hermes لديك",
+  "agent_menu.group_trigger": "محادثة المجموعة {name}: افتح المحادثات والمجموعات",
   "agent_menu.title": "الوكلاء",
   "agent_menu.close": "إغلاق",
   "agent_menu.search": "ابحث عن وكيل",

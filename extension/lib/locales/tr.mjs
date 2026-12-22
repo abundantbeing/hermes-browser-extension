@@ -2501,6 +2501,7 @@ export default Object.freeze({
   "yolo.save_error": "YOLO modu değiştirilemedi.",
   "agent_menu.trigger": "Ajan seç",
   "agent_menu.hint": "Hermes bağlantılarının herhangi birinden bir ajan seç",
+  "agent_menu.group_trigger": "{name} grup sohbeti: sohbetleri ve grupları aç",
   "agent_menu.title": "Ajanlar",
   "agent_menu.close": "Kapat",
   "agent_menu.search": "Ajan ara",

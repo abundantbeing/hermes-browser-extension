@@ -365,6 +365,7 @@ import { createNewGroupDialog } from './lib/new-group-dialog.mjs';
 import { paintAgentPresence } from './lib/agent-presence.mjs';
 import { ATTACHMENT_PIXEL_ICONS, commandPixelIcon, installPixelIconTips, pixelUiIcon, setPixelIconButton, setPixelIconLabel } from './lib/pixel-icon-button.mjs';
 import { chatContextFor, renderChatContextHeader } from './lib/chat-context-header.mjs';
+import { applyGroupTrigger, groupTriggerFor, groupTriggerSignature, groupTriggerText } from './lib/group-trigger.mjs';
 import { gatewayLabel } from './lib/agent-menu.mjs';
 import { SESSION_MENU_TABS, SESSION_MENU_TAB_KEY, normalizeSessionMenuTab } from './lib/projects-view.mjs';
 import { friendlyModelName } from './lib/model-friendly-name.mjs';
@@ -1207,6 +1208,7 @@ const agentMenuRemoteRosters = new Map();
 let agentMenuSelection = null;
 let agentMenuSearchTimer = 0;
 let agentMenuTriggerSignature = '';
+let historySheetOpener = null;
 
 const els = {
   shell: $('.shell'),
@@ -1504,6 +1506,7 @@ const els = {
   attachMenuButton: $('#attachMenuButton'),
   chatOnlyToggle: $('#chatOnlyToggle'),
   agentMenuButton: $('#agentMenuButton'),
+  agentMenuHint: $('#agentMenuHint'),
   agentMenuAvatar: $('#agentMenuAvatar'),
   agentPresenceDot: $('#agentPresenceDot'),
   agentMenuNewAgentButton: $('#agentMenuNewAgentButton'),
@@ -14865,20 +14868,14 @@ function openProjectsFromChatHeader() {
 }
 
 function renderChatContextHeaderNow() {
+  renderAgentMenuGroupTrigger();
   if (!els.chatContextHeader) return;
   const context = chatContextFor({
-    room: activeGroupProjection,
     projectChat: activeProjectChat,
     sessionId: activeGroupProjection ? '' : settings.sessionId,
   });
   renderChatContextHeader(els.chatContextHeader, context, {
     t,
-    memberName: historyMemberName,
-    renderFace: renderHistoryFace,
-    onRoom: (event) => {
-      event.stopPropagation();
-      toggleRoomPopover();
-    },
     onProject: (event) => {
       event.stopPropagation();
       openProjectsFromChatHeader();
@@ -14915,6 +14912,9 @@ function getHistorySheet() {
       copySessionId: (session) => { void copyTextToClipboard(session.id, { label: translateUiText('Copy session ID') }); },
       moveSession: (session) => moveSessionFromHistory(session),
       canMoveSession: () => getProjectsController().availability().available === true,
+      openRoomAgents: (room) => { void openRoomAgentsFromHistory(room); },
+      openRoomSettings: (room) => openRoomSettingsFromHistory(room),
+      canRoomActions: () => currentPanelStyle === 'new',
     });
   }
   return historySheet;
@@ -14959,20 +14959,22 @@ let historySheetLayer = null;
 function historySheetModal() {
   historySheetLayer ||= createModalLayer({
     dialog: els.historySheet,
-    keep: () => [els.historyButton],
+    keep: () => [els.historyButton, els.agentMenuButton?.dataset.trigger === 'group' ? els.agentMenuButton : null],
     onEscape: () => closeHistorySheet({ restoreFocus: true }),
   });
   return historySheetLayer;
 }
 
-function openHistorySheet({ tab = '' } = {}) {
+function openHistorySheet({ tab = '', opener = els.historyButton } = {}) {
   const sheet = getHistorySheet();
   if (!sheet) return;
   closeFloatingPanels();
   if (tab) sheet.setTab(tab);
   els.historySheet.hidden = false;
+  historySheetOpener = opener || els.historyButton;
   historySheetModal().open();
   els.historyButton?.setAttribute('aria-expanded', 'true');
+  if (historySheetOpener !== els.historyButton) historySheetOpener?.setAttribute('aria-expanded', 'true');
   sheet.render(historySheetData());
   sheet.focusSearch();
   if (!botModeRoster.length) void loadProfiles({ quiet: true, allowDashboardTrust: true });
@@ -14983,8 +14985,10 @@ function closeHistorySheet({ restoreFocus = false } = {}) {
   historySheetLayer?.close();
   if (!els.historySheet || els.historySheet.hidden) return;
   els.historySheet.hidden = true;
-  els.historyButton?.setAttribute('aria-expanded', 'false');
-  if (restoreFocus) els.historyButton?.focus();
+  const opener = historySheetOpener?.isConnected && !historySheetOpener.hidden ? historySheetOpener : els.historyButton;
+  historySheetOpener = null;
+  for (const button of new Set([els.historyButton, opener])) button?.setAttribute('aria-expanded', 'false');
+  if (restoreFocus) opener?.focus();
 }
 
 async function openSessionFromHistory(session) {
@@ -15438,14 +15442,36 @@ function closeRoomPopover() {
   if (activeGroupProjection) els.activeProfileIndicator?.setAttribute('aria-expanded', 'false');
 }
 
+function roomPopoverReturnTarget() {
+  const indicator = els.activeProfileIndicator;
+  if (indicator && !indicator.hidden && indicator.getClientRects().length) return indicator;
+  return els.agentMenuButton;
+}
+
 function toggleRoomPopover() {
   if (!activeGroupProjection) return;
   if (roomPopoverOpen) {
     closeRoomPopover();
-    els.activeProfileIndicator?.focus?.();
+    roomPopoverReturnTarget()?.focus?.();
     return;
   }
   openRoomPopover();
+}
+
+async function openRoomAgentsFromHistory(room) {
+  closeHistorySheet();
+  if (!room?.id) return;
+  if (activeGroupProjection?.id !== room.id) {
+    await openBotGroupChat(room);
+    if (activeGroupProjection?.id !== room.id) return;
+  }
+  openRoomPopover();
+}
+
+function openRoomSettingsFromHistory(room) {
+  closeHistorySheet();
+  if (!room?.id) return;
+  openGroupSettingsModal(activeGroupProjection?.id === room.id ? activeGroupProjection : room);
 }
 
 function openRoomMemberModelMenu(roomId, member) {
@@ -33634,7 +33660,57 @@ function agentAvatarSignature(profileName, name, avatar) {
   ]);
 }
 
+function topbarGroup() {
+  return currentPanelStyle === 'new' ? groupTriggerFor(activeGroupProjection, historyMemberName) : null;
+}
+
+const AGENT_MENU_TRIGGER_I18N = Object.freeze([
+  ['agentMenuButton', 'data-i18n-aria-label', 'agent_menu.trigger'],
+  ['agentMenuHint', 'data-i18n', 'agent_menu.hint'],
+]);
+
+function renderAgentMenuGroupTrigger() {
+  const button = els.agentMenuButton;
+  if (!button) return;
+  const group = topbarGroup();
+  const faces = group ? group.members.map((member) => {
+    const row = botModeRoster.find((entry) => entry.profileName === member) || null;
+    return agentAvatarSignature(member, historyMemberName(member), row?.avatar || null);
+  }) : [];
+  const signature = group ? `${groupTriggerSignature(group)}|${faces.join('|')}|${getLocale()}` : '';
+  if (button.dataset.groupSignature === signature && (Boolean(group) === (button.dataset.trigger === 'group'))) return;
+  if (signature) button.dataset.groupSignature = signature;
+  else delete button.dataset.groupSignature;
+  applyGroupTrigger(button, group, { renderFace: renderHistoryFace });
+  const hint = els.agentMenuHint;
+  if (group) {
+    const text = groupTriggerText(group, t);
+    for (const [key, attribute] of AGENT_MENU_TRIGGER_I18N) els[key]?.removeAttribute(attribute);
+    button.setAttribute('aria-label', text.label);
+    button.setAttribute('aria-controls', 'historySheet');
+    button.setAttribute('aria-expanded', String(historySheetOpener === button && !els.historySheet?.hidden));
+    if (hint) hint.textContent = text.hint;
+    if (!els.agentMenu?.hidden) closeAgentMenu();
+    return;
+  }
+  for (const [key, attribute, messageKey] of AGENT_MENU_TRIGGER_I18N) els[key]?.setAttribute(attribute, messageKey);
+  button.setAttribute('aria-label', t('agent_menu.trigger'));
+  button.setAttribute('aria-controls', 'agentMenu');
+  button.setAttribute('aria-expanded', String(Boolean(els.agentMenu && !els.agentMenu.hidden)));
+  if (hint) hint.textContent = t('agent_menu.hint');
+  if (historySheetOpener === button) historySheetOpener = els.historyButton;
+}
+
+function toggleHistoryFromGroupTrigger() {
+  if (els.historySheet && !els.historySheet.hidden) {
+    closeHistorySheet({ restoreFocus: true });
+    return;
+  }
+  openHistorySheet({ tab: 'groups', opener: els.agentMenuButton });
+}
+
 function renderAgentMenuTrigger() {
+  renderAgentMenuGroupTrigger();
   const face = els.agentMenuAvatar;
   if (!face) return;
   const profileName = String(settings.botModeSelectedProfile && isBotModeEngaged() ? settings.botModeSelectedProfile : settings.activeProfile || 'default');
@@ -33716,6 +33792,10 @@ async function initializePanelStyle() {
 function bindAgentMenuAndPanelStyle() {
   els.agentMenuButton?.addEventListener('click', (event) => {
     event.stopPropagation();
+    if (els.agentMenuButton.dataset.trigger === 'group') {
+      toggleHistoryFromGroupTrigger();
+      return;
+    }
     flapAgentMenuWing();
     if (els.agentMenu && !els.agentMenu.hidden) closeAgentMenu();
     else openAgentMenu();
@@ -34044,7 +34124,7 @@ function bindEvents() {
     if (event.key !== 'Escape' || !roomPopoverOpen) return;
     event.preventDefault();
     closeRoomPopover();
-    els.activeProfileIndicator?.focus?.();
+    roomPopoverReturnTarget()?.focus?.();
   });
   els.botModeSheetSaveButton?.addEventListener('click', () => { void saveBotProfileSheet(); });
   els.scanAgentRosterButton?.addEventListener('click', () => { void loadProfiles(); });

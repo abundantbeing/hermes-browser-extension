@@ -519,6 +519,10 @@
     "message": "{name} profilini düzenle",
     "description": "Runtime interface message agent_menu.edit_profile_for"
   },
+  "runtime_agent_menu_group_trigger": {
+    "message": "{name} grup sohbeti: sohbetleri ve grupları aç",
+    "description": "Runtime interface message agent_menu.group_trigger"
+  },
   "runtime_agent_menu_hint": {
     "message": "Hermes bağlantılarının herhangi birinden bir ajan seç",
     "description": "Runtime interface message agent_menu.hint"

@@ -2501,6 +2501,7 @@ export default Object.freeze({
   "yolo.save_error": "Tidak dapat mengubah mode YOLO.",
   "agent_menu.trigger": "Pilih agen",
   "agent_menu.hint": "Pilih agen dari koneksi Hermes mana pun",
+  "agent_menu.group_trigger": "Obrolan grup {name}: buka obrolan dan grup",
   "agent_menu.title": "Agen",
   "agent_menu.close": "Tutup",
   "agent_menu.search": "Cari agen",

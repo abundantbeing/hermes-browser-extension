@@ -2501,6 +2501,7 @@ export default Object.freeze({
   "yolo.save_error": "無法變更 YOLO 模式。",
   "agent_menu.trigger": "選擇智慧體",
   "agent_menu.hint": "從任一 Hermes 連線中選擇智慧體",
+  "agent_menu.group_trigger": "群組聊天 {name}：開啟聊天與群組",
   "agent_menu.title": "智慧體",
   "agent_menu.close": "關閉",
   "agent_menu.search": "搜尋智慧體",

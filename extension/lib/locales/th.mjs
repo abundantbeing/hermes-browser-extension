@@ -2501,6 +2501,7 @@ export default Object.freeze({
   "yolo.save_error": "เปลี่ยนโหมด YOLO ไม่ได้",
   "agent_menu.trigger": "เลือกเอเจนต์",
   "agent_menu.hint": "เลือกเอเจนต์จากการเชื่อมต่อ Hermes ใดก็ได้",
+  "agent_menu.group_trigger": "แชทกลุ่ม {name}: เปิดแชทและกลุ่ม",
   "agent_menu.title": "เอเจนต์",
   "agent_menu.close": "ปิด",
   "agent_menu.search": "ค้นหาเอเจนต์",

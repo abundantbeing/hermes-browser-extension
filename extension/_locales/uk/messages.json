@@ -519,6 +519,10 @@
     "message": "Редагувати профіль {name}",
     "description": "Runtime interface message agent_menu.edit_profile_for"
   },
+  "runtime_agent_menu_group_trigger": {
+    "message": "Груповий чат {name}: відкрити чати й групи",
+    "description": "Runtime interface message agent_menu.group_trigger"
+  },
   "runtime_agent_menu_hint": {
     "message": "Виберіть агента з будь-якого підключення Hermes",
     "description": "Runtime interface message agent_menu.hint"

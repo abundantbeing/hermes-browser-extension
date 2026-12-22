@@ -519,6 +519,10 @@
     "message": "Edytuj profil: {name}",
     "description": "Runtime interface message agent_menu.edit_profile_for"
   },
+  "runtime_agent_menu_group_trigger": {
+    "message": "Czat grupowy {name}: otwórz czaty i grupy",
+    "description": "Runtime interface message agent_menu.group_trigger"
+  },
   "runtime_agent_menu_hint": {
     "message": "Wybierz agenta z dowolnego połączenia Hermes",
     "description": "Runtime interface message agent_menu.hint"

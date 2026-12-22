@@ -519,6 +519,10 @@
     "message": "Modifier le profil de {name}",
     "description": "Runtime interface message agent_menu.edit_profile_for"
   },
+  "runtime_agent_menu_group_trigger": {
+    "message": "Discussion de groupe {name} : ouvrir les discussions et groupes",
+    "description": "Runtime interface message agent_menu.group_trigger"
+  },
   "runtime_agent_menu_hint": {
     "message": "Choisissez un agent parmi toutes vos connexions Hermes",
     "description": "Runtime interface message agent_menu.hint"

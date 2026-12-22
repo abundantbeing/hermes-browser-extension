@@ -287,6 +287,7 @@ function triggerHarness() {
     remoteAvatarImageOf: (avatar) => avatar?.image || '',
     appendBotModeAvatar: () => { paints += 1; },
     hydrateBotModeRemoteAvatar: async () => {},
+    renderAgentMenuGroupTrigger: () => {},
     JSON,
     String,
   });

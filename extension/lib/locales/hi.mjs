@@ -2501,6 +2501,7 @@ export default Object.freeze({
   "yolo.save_error": "YOLO मोड बदला नहीं जा सका।",
   "agent_menu.trigger": "एजेंट चुनें",
   "agent_menu.hint": "अपने किसी भी Hermes कनेक्शन से एजेंट चुनें",
+  "agent_menu.group_trigger": "समूह चैट {name}: चैट और समूह खोलें",
   "agent_menu.title": "एजेंट",
   "agent_menu.close": "बंद करें",
   "agent_menu.search": "एजेंट खोजें",
