@@ -46,7 +46,11 @@ test('the one rule outranks every older per-scroller rule and loads after them',
     assert.ok(a === 0 && (b < 2 || (b === 2 && c < 1)), `${older} is weaker`);
   }
   const links = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((match) => match[1]);
-  assert.equal(links.at(-1), 'lib/new-look-scrollbar.css');
+  const own = links.indexOf('lib/new-look-scrollbar.css');
+  assert.ok(own >= 0);
+  for (const later of links.slice(own + 1)) {
+    assert.doesNotMatch(readFileSync(new URL(`../extension/${later}`, import.meta.url), 'utf8'), /::-webkit-scrollbar|scrollbar-(?:width|color)/, `${later} loads after the one rule, so it styles no scrollbar`);
+  }
 });
 
 test('the floating thumb gives way to the real bar in the new look, so nothing runs under it', () => {
@@ -54,7 +58,7 @@ test('the floating thumb gives way to the real bar in the new look, so nothing r
   const list = rules(css);
   const area = find(list, ':root[data-panel-style="new"] [data-overlay-scroll]');
   assert.equal(area.style.getPropertyValue('scrollbar-width'), 'auto');
-  assert.equal(area.style.getPropertyValue('scrollbar-gutter'), 'stable', 'room is kept for the bar, so the content never jumps or sits under it');
+  assert.equal(area.style.getPropertyValue('scrollbar-gutter'), '', 'the real bar takes its own room only while it shows, so no empty strip is kept and nothing sits under it');
   assert.equal(find(list, ':root[data-panel-style="new"] [data-overlay-scroll]::-webkit-scrollbar').style.display, 'block');
   const thumb = list.find((rule) => rule.selector.includes('[data-overlay-scroll="shown"]::before'));
   assert.equal(thumb.style.display, 'none');

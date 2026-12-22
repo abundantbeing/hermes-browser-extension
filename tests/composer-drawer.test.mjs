@@ -175,7 +175,8 @@ test('dividers keep the same inset on both sides and headings start where the ro
   assert.match(css, /html\[data-panel-style\] \.composer-drawer hr \{ margin: 5px 0; \}/);
   assert.match(css, /html\[data-panel-style="new"\] \.composer-drawer hr \{ margin: 5px 10px; \}/);
   assert.match(css, /html\[data-panel-style="new"\] \.composer-drawer \.attach-menu-heading \{ padding-inline: 14px; \}/);
-  assert.match(css, /\.composer-drawer\[data-drawer-scrolls\] \{ scrollbar-gutter: stable both-edges; \}/);
+  assert.match(css, /\.composer-drawer\[data-drawer-scrolls\] \{ padding-inline-start: var\(--drawer-bar, 0px\); \}/, 'a scrolling drawer mirrors its bar on the other side without keeping an empty strip');
+  assert.doesNotMatch(css, /scrollbar-gutter/);
   assert.match(css, /max-height: var\(--drawer-fit, /);
   assert.match(css, /html\[data-panel-style="classic"\] \.composer-drawer \{\s*--drawer-border: var\(--composer-edge, /);
 });
