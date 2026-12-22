@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "file": "extension/sidepanel.css",
+      "selector": ".startup-meander-line",
+      "reason": "Loading animation: the drawn line glows while the panel starts."
+    },
+    {
+      "file": "extension/sidepanel.css",
+      "selector": ".startup-meander-head",
+      "reason": "Loading animation: the moving tip of the drawn line glows."
+    },
+    {
+      "file": "extension/sidepanel.css",
+      "selector": ".onboarding.is-finishing .startup-meander-line",
+      "reason": "Loading animation: the finished line lights up once when setup ends."
+    },
+    {
+      "file": "extension/sidepanel.css",
+      "selector": ".image-gen-pulse i",
+      "reason": "Loading animation: the three dots glow while an image is being made."
+    },
+    {
+      "file": "extension/sidepanel.css",
+      "selector": ".update-dialog-mark",
+      "reason": "Light around the logo in the update dialog."
+    },
+    {
+      "file": "extension/sidepanel.css",
+      "selector": "html[data-hermes-theme=\"nous\"][data-hermes-mode=\"light\"] .update-dialog-mark",
+      "reason": "Light around the logo in the update dialog, in the light Nous colours."
+    },
+    {
+      "file": "extension/lib/effort-control.css",
+      "selector": ".effort-control[data-effort-charge=\"ultra\"] .effort-control-lane",
+      "reason": "Charge effect of the effort slider at Ultra, in the level's own colour."
+    },
+    {
+      "file": "extension/lib/new-look-bot-mode.css",
+      "selector": "html[data-panel-style] .history-room-face>:is(img,svg)",
+      "reason": "Outline in the page colour that keeps overlapping group faces apart."
+    },
+    {
+      "file": "extension/lib/new-look-bot-mode.css",
+      "selector": "html[data-panel-style=\"new\"] .face-stack>span>:is(img,svg)",
+      "reason": "Outline in the page colour that keeps overlapping group faces apart."
+    },
+    {
+      "file": "extension/lib/new-look-topbar.css",
+      "selector": "html[data-panel-style=\"new\"] .agent-menu-group-face>*",
+      "reason": "Outline in the page colour that keeps overlapping group faces apart."
+    }
+  ]
+}
