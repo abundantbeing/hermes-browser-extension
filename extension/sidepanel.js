@@ -6015,8 +6015,13 @@ function createSnapSurface(width, height) {
   context.imageSmoothingEnabled = true;
   context.imageSmoothingQuality = 'high';
   return {
+    source: canvas,
     draw: (image, ...box) => context.drawImage(image, ...box),
     encode: (type, quality) => canvas.toDataURL(type, quality),
+    release: () => {
+      canvas.width = 0;
+      canvas.height = 0;
+    },
   };
 }
 

@@ -215,13 +215,21 @@ async function captureFrame(deps, tab, state) {
   return deps.loadImage(dataUrl);
 }
 
+function releaseSurface(surface) {
+  surface?.release?.();
+}
+
 function encodeCrop(deps, image, crop, budget) {
   return encodeWithinBudget(async ({ type, quality, scale }) => {
     const width = Math.max(1, Math.round(crop.width * scale));
     const height = Math.max(1, Math.round(crop.height * scale));
     const surface = deps.createSurface(width, height);
-    surface.draw(image, crop.x, crop.y, crop.width, crop.height, 0, 0, width, height);
-    return surface.encode(type, quality);
+    try {
+      surface.draw(image, crop.x, crop.y, crop.width, crop.height, 0, 0, width, height);
+      return surface.encode(type, quality);
+    } finally {
+      releaseSurface(surface);
+    }
   }, budget);
 }
 
@@ -255,6 +263,14 @@ async function snapVisible(deps, tab, options) {
   return { shots: [{ dataUrl: encoded.dataUrl, type: encoded.type }], truncated: false };
 }
 
+function scaleStrip(deps, image, slice, { clientWidth, imageScale, scale }) {
+  const width = Math.max(1, Math.round(clientWidth * scale));
+  const height = Math.max(1, Math.round(slice.height * scale));
+  const surface = deps.createSurface(width, height);
+  surface.draw(image, 0, slice.srcY * imageScale, clientWidth * imageScale, slice.height * imageScale, 0, 0, width, height);
+  return { surface, slice, width, height };
+}
+
 async function snapFull(deps, tab, options) {
   const metrics = await Promise.resolve(deps.sendToTab({ type: PAGE_SNAP_MESSAGES.MEASURE })).catch(() => null);
   if (!metrics?.ok) throw new PageSnapError(metrics ? (metrics.reason || 'capture-failed') : 'no-page-script');
@@ -262,56 +278,70 @@ async function snapFull(deps, tab, options) {
   const clientWidth = Math.max(1, Number(metrics.clientWidth) || Number(metrics.viewportWidth) || 1);
   const viewportWidth = Math.max(clientWidth, Number(metrics.viewportWidth) || clientWidth);
   const { height, truncated } = fullPageHeight(metrics, options.maxHeight || SNAP_FULL_PAGE_MAX_CSS_HEIGHT);
-  const frames = [];
+  const strips = [];
   const state = { lastCapture: null };
   let covered = 0;
+  let imageScale = 0;
+  let stripScale = 0;
   const maxSteps = Math.ceil(height / viewportHeight) + 2;
   try {
-    for (let step = 0; step < maxSteps; step += 1) {
-      const target = nextScrollTarget(covered, { height, viewportHeight });
-      if (target === null) break;
-      const scrolled = await Promise.resolve(deps.sendToTab({ type: PAGE_SNAP_MESSAGES.SCROLL, y: target, hideFixed: covered > 0 })).catch(() => null);
-      if (!scrolled?.ok) throw new PageSnapError('no-page-script');
-      const image = await captureFrame(deps, tab, state);
-      const slice = stitchSlice(covered, Number(scrolled.scrollY) || 0, { height, viewportHeight });
-      if (!slice) break;
-      frames.push({ image, slice });
-      covered = slice.destY + slice.height;
-    }
-  } finally {
-    await Promise.resolve(deps.sendToTab({ type: PAGE_SNAP_MESSAGES.RESTORE })).catch(() => null);
-  }
-  if (!frames.length) throw new PageSnapError('capture-failed');
-  const imageScale = frames[0].image.width / viewportWidth;
-  const plan = fullPageOutputPlan({ cssWidth: clientWidth, cssHeight: covered, pixelRatio: imageScale });
-  const shots = [];
-  let chars = SNAP_FULL_MAX_CHARS;
-  for (let index = 0; index < plan.parts.length; index += 1) {
-    const part = plan.parts[index];
-    const remaining = plan.parts.length - index;
-    const maxChars = Math.min(Number(options.maxChars) || MAX_INLINE_SCREENSHOT_CHARS, Math.floor(chars / remaining));
-    const encoded = await encodeWithinBudget(async ({ type, quality, scale }) => {
-      const k = plan.scale * scale;
-      const width = Math.max(1, Math.round(clientWidth * k));
-      const partHeight = Math.max(1, Math.round(part.cssHeight * k));
-      const surface = deps.createSurface(width, partHeight);
-      for (const { image, slice } of frames) {
-        const top = Math.max(slice.destY, part.cssTop);
-        const bottom = Math.min(slice.destY + slice.height, part.cssTop + part.cssHeight);
-        if (bottom <= top) continue;
-        const y0 = Math.round((top - part.cssTop) * k);
-        const y1 = Math.round((bottom - part.cssTop) * k);
-        if (y1 <= y0) continue;
-        const srcY = (slice.srcY + (top - slice.destY)) * imageScale;
-        surface.draw(image, 0, srcY, clientWidth * imageScale, (bottom - top) * imageScale, 0, y0, width, y1 - y0);
+    try {
+      for (let step = 0; step < maxSteps; step += 1) {
+        const target = nextScrollTarget(covered, { height, viewportHeight });
+        if (target === null) break;
+        const scrolled = await Promise.resolve(deps.sendToTab({ type: PAGE_SNAP_MESSAGES.SCROLL, y: target, hideFixed: covered > 0 })).catch(() => null);
+        if (!scrolled?.ok) throw new PageSnapError('no-page-script');
+        const image = await captureFrame(deps, tab, state);
+        const slice = stitchSlice(covered, Number(scrolled.scrollY) || 0, { height, viewportHeight });
+        if (!slice) break;
+        if (!stripScale) {
+          imageScale = image.width / viewportWidth;
+          stripScale = fullPageOutputPlan({ cssWidth: clientWidth, cssHeight: height, pixelRatio: imageScale }).scale;
+        }
+        strips.push(scaleStrip(deps, image, slice, { clientWidth, imageScale, scale: stripScale }));
+        covered = slice.destY + slice.height;
       }
-      return surface.encode(type, quality);
-    }, { maxChars });
-    if (!encoded) throw new PageSnapError('too-large');
-    chars -= encoded.dataUrl.length;
-    shots.push({ dataUrl: encoded.dataUrl, type: encoded.type });
+    } finally {
+      await Promise.resolve(deps.sendToTab({ type: PAGE_SNAP_MESSAGES.RESTORE })).catch(() => null);
+    }
+    if (!strips.length) throw new PageSnapError('capture-failed');
+    const plan = fullPageOutputPlan({ cssWidth: clientWidth, cssHeight: covered, pixelRatio: stripScale });
+    const shots = [];
+    let chars = SNAP_FULL_MAX_CHARS;
+    for (let index = 0; index < plan.parts.length; index += 1) {
+      const part = plan.parts[index];
+      const remaining = plan.parts.length - index;
+      const maxChars = Math.min(Number(options.maxChars) || MAX_INLINE_SCREENSHOT_CHARS, Math.floor(chars / remaining));
+      const encoded = await encodeWithinBudget(async ({ type, quality, scale }) => {
+        const k = plan.scale * scale;
+        const width = Math.max(1, Math.round(clientWidth * k));
+        const partHeight = Math.max(1, Math.round(part.cssHeight * k));
+        const surface = deps.createSurface(width, partHeight);
+        try {
+          for (const strip of strips) {
+            const { slice } = strip;
+            const top = Math.max(slice.destY, part.cssTop);
+            const bottom = Math.min(slice.destY + slice.height, part.cssTop + part.cssHeight);
+            if (bottom <= top) continue;
+            const y0 = Math.round((top - part.cssTop) * k);
+            const y1 = Math.round((bottom - part.cssTop) * k);
+            if (y1 <= y0) continue;
+            const ratio = strip.height / slice.height;
+            surface.draw(strip.surface.source, 0, (top - slice.destY) * ratio, strip.width, (bottom - top) * ratio, 0, y0, width, y1 - y0);
+          }
+          return surface.encode(type, quality);
+        } finally {
+          releaseSurface(surface);
+        }
+      }, { maxChars });
+      if (!encoded) throw new PageSnapError('too-large');
+      chars -= encoded.dataUrl.length;
+      shots.push({ dataUrl: encoded.dataUrl, type: encoded.type });
+    }
+    return { shots, truncated: truncated || covered < height, scaledDown: plan.scaledDown || stripScale < imageScale, cssHeight: covered };
+  } finally {
+    strips.forEach((strip) => releaseSurface(strip.surface));
   }
-  return { shots, truncated: truncated || covered < height, scaledDown: plan.scaledDown, cssHeight: covered };
 }
 
 export async function runPageSnap({ area = SNAP_AREAS.VISIBLE, tab, deps, options = {} } = {}) {
