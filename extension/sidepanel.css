@@ -9410,7 +9410,7 @@ body.bot-mode-compact .message.assistant .message-role .room-avatar { width: 16p
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgba(0, 0, 0, 0.78);
+  background: color-mix(in srgb, var(--hermes-app-bg) 74%, transparent);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
