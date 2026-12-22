@@ -28,6 +28,11 @@ CONFIG = {
     'tts': {'provider': 'openai', 'openai': {'voice': 'alloy', 'api_key': 'never-share-this'}},
     'approvals': {'mode': 'smart'},
     'command_allowlist': ['git status'],
+    'fallback_providers': [{'provider': 'spare', 'model': 'one', 'api_key': 'never-share-this', 'base_url': 'https://never-share-this.example'}, 'odd'],
+    'auxiliary': {'vision': {'provider': 'spare', 'model': 'eyes', 'api_key': 'never-share-this', 'base_url': 'https://never-share-this.example'}},
+    'moa': {'default_preset': 'duo', 'presets': {'duo': {
+        'reference_models': [{'provider': 'spare', 'model': 'one', 'api_key': 'never-share-this'}],
+        'aggregator': {'provider': 'spare', 'model': 'two', 'api_key': 'never-share-this'}}}},
 }
 
 
@@ -72,6 +77,10 @@ class AgentSettingsRouteTests(unittest.TestCase):
                         self.assertEqual(body['model'], {'provider': 'stand-in', 'default': 'small'})
                         self.assertEqual(body['config']['tts'], {'provider': 'openai', 'openai': {'voice': 'alloy'}})
                         self.assertEqual(body['config']['command_allowlist'], ['git status'])
+                        self.assertEqual(body['config']['fallback_providers'], [{'provider': 'spare', 'model': 'one'}])
+                        self.assertEqual(body['config']['auxiliary'], {'vision': {'provider': 'spare', 'model': 'eyes'}})
+                        self.assertEqual(body['config']['moa'], {'default_preset': 'duo', 'presets': {'duo': {
+                            'reference_models': [{'provider': 'spare', 'model': 'one'}], 'aggregator': {'provider': 'spare', 'model': 'two'}}}})
                         self.assertNotIn('never-share-this', json.dumps(body))
                         self.assertNotIn(tmp, json.dumps(body))
         asyncio.run(exercise())

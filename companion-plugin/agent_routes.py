@@ -20,6 +20,11 @@ SETTINGS_OBJECT = "hermes.browser_companion.agent_settings"
 MAX_SOUL = 262_144
 _NO_STORE = {"Cache-Control": "no-store"}
 
+HELPER_TASKS = (
+    "vision", "compression", "approval", "mcp", "title_generation", "review", "voice_chat",
+    "triage_specifier", "kanban_decomposer", "profile_describer", "curator",
+)
+
 SETTINGS = (
     "display.personality",
     "display.show_reasoning",
@@ -80,6 +85,32 @@ SETTINGS = (
         ("gemini", ("voice", "model")), ("neutts", ("model",)), ("kittentts", ("voice", "model")),
         ("piper", ("voice",)), ("deepinfra", ("voice", "model")),
     ) for leaf in leaves),
+    "model.context_length",
+    "agent.service_tier",
+    "agent.tool_use_enforcement",
+    "compression.codex_gpt55_autoraise",
+    "auxiliary.compression.timeout",
+    "stt.streaming",
+    "stt.echo_transcripts",
+    "stt.local.language",
+    "stt.elevenlabs.language_code",
+    "stt.elevenlabs.tag_audio_events",
+    "stt.elevenlabs.diarize",
+    "stt.openai.streaming_model",
+    "stt.gemini.mode",
+    *(f"tts.xai.{leaf}" for leaf in (
+        "language", "speed", "auto_speech_tags", "optimize_streaming_latency", "sample_rate", "bit_rate")),
+    "tts.neutts.device",
+    *(f"voice.{name}_live.{leaf}" for name in ("gpt", "grok", "gemini", "elevenlabs")
+      for leaf in ("model", "voice", "instructions")),
+    "voice.gemini_live.google_search",
+    "voice.gemini_live.turn_detection",
+    *(f"terminal.{name}_image" for name in ("docker", "singularity", "modal", "daytona", "vercel")),
+    "terminal.env_passthrough",
+    "tool_output.max_line_length",
+    "updates.non_interactive_local_changes",
+    "moa.default_preset",
+    *(f"auxiliary.{task}.{leaf}" for task in HELPER_TASKS for leaf in ("provider", "model", "reasoning_effort")),
     *(f"stt.{name}.model" for name in ("local", "openai", "groq", "mistral", "xai", "deepinfra", "gemini")),
 )
 
@@ -106,6 +137,30 @@ def _plain(value: Any) -> bool:
     return value is None or isinstance(value, (bool, int, float, str))
 
 
+def _route(value: Any) -> dict[str, str]:
+    """Provider and model only: an entry can also hold an address and a key."""
+    if not isinstance(value, dict):
+        return {"provider": "", "model": ""}
+    return {key: str(value.get(key) or "")[:300] for key in ("provider", "model")}
+
+
+def _routes(value: Any) -> list[dict[str, str]]:
+    return [_route(item) for item in value[:50] if isinstance(item, dict)] if isinstance(value, list) else []
+
+
+def _pick_model_lists(config: Any, picked: dict[str, Any]) -> None:
+    found, chain = _lookup(config, "fallback_providers")
+    if found:
+        picked["fallback_providers"] = _routes(chain)
+    found, presets = _lookup(config, "moa.presets")
+    if found and isinstance(presets, dict):
+        picked.setdefault("moa", {})["presets"] = {
+            str(name)[:120]: {
+                "reference_models": _routes(preset.get("reference_models")), "aggregator": _route(preset.get("aggregator"))}
+            for name, preset in list(presets.items())[:50] if isinstance(preset, dict)
+        }
+
+
 def pick_settings(config: Any) -> dict[str, Any]:
     """The listed keys only, nested the way config.yaml nests them."""
     picked: dict[str, Any] = {}
@@ -118,6 +173,7 @@ def pick_settings(config: Any) -> dict[str, Any]:
         for part in parents:
             node = node.setdefault(part, {})
         node[leaf] = value
+    _pick_model_lists(config, picked)
     found, personalities = _lookup(config, "agent.personalities")
     if found and isinstance(personalities, dict):
         picked.setdefault("agent", {})["personalities"] = {str(name)[:120]: "" for name in list(personalities)[:200]}
