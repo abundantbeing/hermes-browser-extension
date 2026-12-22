@@ -2881,6 +2881,7 @@ html[data-hermes-font-profile] .browser-control-dialog .browser-control-action {
   gap: 10px;
   padding-bottom: 0;
 }
+.messages:has(.message-row) { padding-bottom: 52px; }
 .messages::after {
   content: "";
   display: block;
