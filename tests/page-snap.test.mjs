@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import {
   PAGE_SNAP_MESSAGES,
   SNAP_AREAS,
+  SNAP_FULL_MAX_PARTS,
   cropRectForCapture,
   encodeWithinBudget,
-  freeScreenshotSlots,
   fullPageHeight,
   fullPageOutputPlan,
   nextScrollTarget,
@@ -75,12 +75,12 @@ test('full-page scrolling covers every screen once, ending on the last full scre
   assert.deepEqual(fullPageHeight({ scrollHeight: 400, viewportHeight: 800 }), { height: 800, truncated: false });
 });
 
-test('a long page is split into parts within the free screenshot slots, then scaled down', () => {
-  const roomy = fullPageOutputPlan({ cssWidth: 1280, cssHeight: 6000, pixelRatio: 2, slots: 4 });
+test('a long page is split into a few parts, then scaled down', () => {
+  const roomy = fullPageOutputPlan({ cssWidth: 1280, cssHeight: 6000, pixelRatio: 2 });
   assert.equal(roomy.scale, 1.25, 'wide pictures stay at most 1600 pixels across');
   assert.equal(roomy.parts.length, 2);
   assert.equal(roomy.parts.reduce((sum, part) => sum + part.cssHeight, 0), 6000);
-  const tight = fullPageOutputPlan({ cssWidth: 1000, cssHeight: 16000, pixelRatio: 1, slots: 2 });
+  const tight = fullPageOutputPlan({ cssWidth: 1000, cssHeight: 16000, pixelRatio: 1, maxParts: 2 });
   assert.equal(tight.parts.length, 2);
   assert.equal(tight.scaledDown, true);
   assert.ok(tight.parts.every((part) => part.cssHeight * tight.scale <= 4096));
@@ -145,7 +145,7 @@ function harness({ pageHeight = 2500, viewportHeight = 1000, ratio = 2, switchAf
 
 test('full page scrolls, waits between captures, stitches the slices and restores the page', async () => {
   const h = harness();
-  const result = await runPageSnap({ area: SNAP_AREAS.FULL, tab: h.tab, deps: h.deps, options: { slots: 4 } });
+  const result = await runPageSnap({ area: SNAP_AREAS.FULL, tab: h.tab, deps: h.deps, options: {} });
   assert.equal(result.shots.length, 1);
   assert.equal(result.truncated, false);
   const scrolls = h.sent.filter((message) => message.type === PAGE_SNAP_MESSAGES.SCROLL);
@@ -207,14 +207,17 @@ test('a screenshot in Chat only is an ordinary picture, otherwise it is bound to
   assert.equal(snapFileName(date, { type: 'image/jpeg', part: 1, parts: 3 }), 'Screenshot 2026-12-22 050709 (2 of 3).jpg');
 });
 
-test('free slots count every screenshot already in the chat box', () => {
-  const free = freeScreenshotSlots([
-    { browserTabScreenshot: true, dataUrl: 'x'.repeat(10) },
-    { pageSnap: true, dataUrl: 'y'.repeat(5) },
-    { kind: 'file', dataUrl: 'z'.repeat(99) },
-  ]);
-  assert.equal(free.slots, 2);
-  assert.equal(free.chars, 4_500_000 - 15);
+test('a full page never makes more than a few parts, whatever is already in the chat box', () => {
+  const huge = fullPageOutputPlan({ cssWidth: 1000, cssHeight: 16384, pixelRatio: 3, maxParts: 50 });
+  assert.equal(huge.parts.length, SNAP_FULL_MAX_PARTS);
+  assert.ok(huge.parts.every((part) => part.cssHeight * huge.scale <= 4096));
+});
+
+test('the panel does not refuse a snap because of screenshots already attached; Hermes decides what one message takes', () => {
+  const panel = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
+  const snap = panel.slice(panel.indexOf('async function snapToComposer('), panel.indexOf('function visibleAttachMenuItems('));
+  assert.ok(snap.length > 100);
+  assert.doesNotMatch(snap, /slots|MAX_TURN_SCREENSHOTS|'limit'/);
 });
 
 test('a bound snapshot passes the group chat check that Hermes applies to tab screenshots', async () => {
