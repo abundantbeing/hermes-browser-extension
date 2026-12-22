@@ -240,12 +240,6 @@ html[data-hermes-mode="light"] {
   --hermes-bubble-saturate: 1;
 }
 
-/* Nous light pins the assistant bubble to opaque white with !important, so the
-   room tint rides an inset shadow that survives the forced background. */
-html[data-hermes-theme="nous"][data-hermes-mode="light"] .message-row.room-message > .message.assistant {
-  box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--bot-tint, transparent) 6%, transparent);
-}
-
 /* Keep the Settings banner's original blue treatment separate from the intro. */
 html[data-hermes-theme="nous"][data-hermes-mode="light"] .release-sidecar {
   color: #f8faff;

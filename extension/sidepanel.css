@@ -10155,22 +10155,6 @@ body.turn-running .message-action-restore { display: none; }
 /* ---------------------------------------------------------------------------
    Bot Mode rooms: identity header, live presence strip, live bubble, popover.
    --------------------------------------------------------------------------- */
-.message-row.room-message > .message.assistant {
-  position: relative;
-  padding-left: 16px;
-  /* Premium room card: a full-card hairline in the speaker colour (a color-mix
-     of --bot-bar, not a solid bar) plus a soft coloured glow on the leading
-     edge. No floating inset stripe: the border follows the card radius and the
-     colour fades across the edge instead of stopping at the text block. */
-  border-color: color-mix(in srgb, var(--bot-bar, var(--hermes-ink, #fff)) 42%, transparent);
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--bot-bar, var(--hermes-ink, #fff)) 18%, transparent) 0, transparent 22%),
-    linear-gradient(color-mix(in srgb, var(--bot-tint, transparent) 7%, transparent), color-mix(in srgb, var(--bot-tint, transparent) 7%, transparent)),
-    color-mix(in srgb, var(--hermes-card-bg, var(--hermes-paper)) var(--hermes-bubble-assistant-alpha, 100%), transparent);
-  box-shadow:
-    0 2px 10px rgba(var(--hermes-shadow-rgb, 0, 0, 0), 0.12),
-    -10px 0 22px -17px color-mix(in srgb, var(--bot-bar, var(--hermes-ink, #fff)) 60%, transparent);
-}
 .message-row.room-message .message-role {
   display: flex;
   align-items: center;
@@ -10179,20 +10163,13 @@ body.turn-running .message-action-restore { display: none; }
   font: 600 calc(12.5px * var(--hermes-text-zoom, 1))/1.2 var(--hermes-font-ui);
   letter-spacing: 0;
   text-transform: none;
-  color: var(--bot-ink, var(--hermes-ink, #fff));
+  color: var(--hermes-ink, #fff);
 }
 .message-row.room-message .message-role::before { content: none; }
 .message-row.room-message .room-avatar { width: 20px; height: 20px; flex: 0 0 20px; border-radius: 0; overflow: visible; display: inline-grid; place-items: center; }
 .message-row.room-message .room-avatar > * { width: 100%; height: 100%; }
 .message-row.room-message .room-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .message-row.room-message.is-run-continuation .message-role { display: none; }
-html[data-hermes-mode="light"] .message-row.room-message > .message.assistant {
-  border-color: color-mix(in srgb, var(--bot-bar, var(--hermes-ink, #fff)) 40%, transparent);
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--bot-bar, var(--hermes-ink, #fff)) 13%, transparent) 0, transparent 22%),
-    linear-gradient(color-mix(in srgb, var(--bot-tint, transparent) 6%, transparent), color-mix(in srgb, var(--bot-tint, transparent) 6%, transparent)),
-    var(--hermes-card-bg, var(--hermes-paper));
-}
 
 /* Failure notices with Retry, above the composer. */
 .group-presence { display: grid; gap: 4px; padding: 6px 10px 4px; }
@@ -11845,9 +11822,8 @@ body.onboarding-entering .bottom-dock { animation: onboarding-chrome-up 0.6s cub
 
 /* Chat layout (Settings > Appearance & Themes). "Bubbles both sides" is the
    default bubble pair above. "User bubble only" keeps the user's bubble and
-   lets Hermes reply as flowing text across the column. Group rooms keep their
-   bubbles so each bot's identity colour stays visible. */
-html[data-message-layout="user-bubble"] .message-row:not(.room-message) > .message.assistant {
+   lets Hermes reply as flowing text across the column. */
+html[data-message-layout="user-bubble"] .message-row > .message.assistant {
   align-self: stretch;
   width: 100%;
   padding: 2px 2px 4px;
