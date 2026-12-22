@@ -42,6 +42,8 @@ async function sheetRoom({ meta = {}, picture = '', online = true } = {}) {
   await pets.load({ gateways: [HOME] });
   const context = vm.createContext({
     WS_METHODS,
+    agentProfileSections: { invalidSettings: () => [], source: async () => ({}) },
+    agentSettingLabel: (key) => key,
     profileModelChange,
     pets,
     petAgentKey,
