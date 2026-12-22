@@ -49,6 +49,7 @@ html[data-panel-style="new"] .message.assistant .message-content { font-size: ca
 html[data-panel-style="new"] .message.assistant .message-role { opacity: 0.8; }
 html[data-panel-style="new"] .message.system { border-radius: var(--look-radius); }
 html[data-panel-style="new"] .message.user .message-role { display: none; }
+html[data-panel-style="new"] .message.user:is(.steer-pending-row, .steer-sent) .message-role { display: block; }
 html[data-panel-style="new"] .message-content pre,
 html[data-panel-style="new"] .message-content code,
 html[data-panel-style="new"] .md-table-wrap { border-radius: var(--look-radius-sm); }
