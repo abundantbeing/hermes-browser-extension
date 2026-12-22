@@ -339,7 +339,7 @@ test('Settings shows every image, Shuffle, Upload and a live preview tile for ea
     assert.ok(node.querySelector('canvas'), 'each style has its own live canvas');
     assert.equal(node.querySelector('small').textContent, `backdrop.style_${node.dataset.backdropStyle}_hint`);
   }
-  assert.equal(world.layers.filter((layer) => layer.options.watchVisibility).length, DITHER_STYLES.length + 1);
+  assert.equal(world.layers.filter((layer) => layer.options.watchVisibility).length, DITHER_STYLES.length + 3);
   assert.ok(doc.getElementById('backdropPreviewArt').style.getPropertyValue('--backdrop-thumb').includes(BACKGROUND_ART[1]));
 });
 
