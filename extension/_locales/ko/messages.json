@@ -219,6 +219,10 @@
     "message": "세션 여는 중",
     "description": "Runtime interface message activity.opening_session"
   },
+  "runtime_activity_pack_title": {
+    "message": "활동 팩",
+    "description": "Runtime interface message activity.pack_title"
+  },
   "runtime_activity_pack_cobalt_matrix": {
     "message": "Cobalt Matrix",
     "description": "Runtime interface message activity.pack.cobalt-matrix"
@@ -227,14 +231,6 @@
     "message": "테마의 강조 색으로 그린 디더링 픽셀 기계.",
     "description": "Runtime interface message activity.pack.cobalt-matrix_hint"
   },
-  "runtime_activity_pack_faces": {
-    "message": "얼굴만",
-    "description": "Runtime interface message activity.pack.faces"
-  },
-  "runtime_activity_pack_faces_hint": {
-    "message": "카오모지 얼굴만 표시하고 픽셀 애니메이션은 없습니다.",
-    "description": "Runtime interface message activity.pack.faces_hint"
-  },
   "runtime_activity_pack_signal_minimal": {
     "message": "Signal Minimal",
     "description": "Runtime interface message activity.pack.signal-minimal"
@@ -242,6 +238,22 @@
   "runtime_activity_pack_signal_minimal_hint": {
     "message": "선명한 작은 막대와 펄스, 작업 종류마다 다른 색.",
     "description": "Runtime interface message activity.pack.signal-minimal_hint"
+  },
+  "runtime_activity_phrase_connecting": {
+    "message": "점을 잇는 중..",
+    "description": "Runtime interface message activity.phrase.connecting"
+  },
+  "runtime_activity_phrase_mulling": {
+    "message": "곱씹는 중..",
+    "description": "Runtime interface message activity.phrase.mulling"
+  },
+  "runtime_activity_phrase_pondering": {
+    "message": "곰곰이 생각하는 중..",
+    "description": "Runtime interface message activity.phrase.pondering"
+  },
+  "runtime_activity_phrase_wondering": {
+    "message": "궁금해하는 중..",
+    "description": "Runtime interface message activity.phrase.wondering"
   },
   "runtime_activity_restoring_sessions": {
     "message": "세션으로 돌아가기",
@@ -252,7 +264,7 @@
     "description": "Runtime interface message activity.restoring_sessions_detail"
   },
   "runtime_activity_setting_detail": {
-    "message": "채팅을 불러올 때, 생각할 때, 도구를 호출할 때마다 카오모지 얼굴 옆에 표시되는 픽셀 애니메이션입니다.",
+    "message": "Hermes가 채팅을 불러오고, 생각하고, 각 도구를 실행하는 동안 보여 줄 것: 픽셀 활동 팩 또는 카오모지 얼굴.",
     "description": "Runtime interface message activity.setting_detail"
   },
   "runtime_activity_setting_title": {
@@ -262,6 +274,22 @@
   "runtime_activity_starting_session": {
     "message": "새 세션 시작 중",
     "description": "Runtime interface message activity.starting_session"
+  },
+  "runtime_activity_style_kaomoji": {
+    "message": "카오모지",
+    "description": "Runtime interface message activity.style.kaomoji"
+  },
+  "runtime_activity_style_kaomoji_hint": {
+    "message": "움직이는 카오모지 얼굴, 픽셀 애니메이션 없음.",
+    "description": "Runtime interface message activity.style.kaomoji_hint"
+  },
+  "runtime_activity_style_packs": {
+    "message": "활동 팩",
+    "description": "Runtime interface message activity.style.packs"
+  },
+  "runtime_activity_style_packs_hint": {
+    "message": "작업 종류마다 하나씩 있는 픽셀 애니메이션.",
+    "description": "Runtime interface message activity.style.packs_hint"
   },
   "runtime_addconn_add": {
     "message": "연결 추가",

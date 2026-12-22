@@ -219,6 +219,10 @@
     "message": "सत्र खुल रहा है",
     "description": "Runtime interface message activity.opening_session"
   },
+  "runtime_activity_pack_title": {
+    "message": "गतिविधि पैक",
+    "description": "Runtime interface message activity.pack_title"
+  },
   "runtime_activity_pack_cobalt_matrix": {
     "message": "Cobalt Matrix",
     "description": "Runtime interface message activity.pack.cobalt-matrix"
@@ -227,14 +231,6 @@
     "message": "आपकी थीम के एक्सेंट रंग में डिदर की गई पिक्सेल मशीनें।",
     "description": "Runtime interface message activity.pack.cobalt-matrix_hint"
   },
-  "runtime_activity_pack_faces": {
-    "message": "केवल चेहरे",
-    "description": "Runtime interface message activity.pack.faces"
-  },
-  "runtime_activity_pack_faces_hint": {
-    "message": "केवल काओमोजी चेहरे, कोई पिक्सेल एनिमेशन नहीं।",
-    "description": "Runtime interface message activity.pack.faces_hint"
-  },
   "runtime_activity_pack_signal_minimal": {
     "message": "Signal Minimal",
     "description": "Runtime interface message activity.pack.signal-minimal"
@@ -242,6 +238,22 @@
   "runtime_activity_pack_signal_minimal_hint": {
     "message": "साफ़ छोटी पट्टियाँ और पल्स, हर तरह के काम के लिए एक रंग।",
     "description": "Runtime interface message activity.pack.signal-minimal_hint"
+  },
+  "runtime_activity_phrase_connecting": {
+    "message": "कड़ियाँ जोड़ रहा है..",
+    "description": "Runtime interface message activity.phrase.connecting"
+  },
+  "runtime_activity_phrase_mulling": {
+    "message": "मन में तौल रहा है..",
+    "description": "Runtime interface message activity.phrase.mulling"
+  },
+  "runtime_activity_phrase_pondering": {
+    "message": "विचार कर रहा है..",
+    "description": "Runtime interface message activity.phrase.pondering"
+  },
+  "runtime_activity_phrase_wondering": {
+    "message": "सोच रहा है..",
+    "description": "Runtime interface message activity.phrase.wondering"
   },
   "runtime_activity_restoring_sessions": {
     "message": "अपने सत्रों पर वापस",
@@ -252,7 +264,7 @@
     "description": "Runtime interface message activity.restoring_sessions_detail"
   },
   "runtime_activity_setting_detail": {
-    "message": "चैट लोड होते समय, सोचते समय और हर टूल कॉल पर पिक्सेल एनिमेशन, काओमोजी चेहरों के साथ।",
+    "message": "Hermes जब चैट लोड करता है, सोचता है और हर टूल चलाता है, तब क्या दिखे: पिक्सेल गतिविधि पैक या काओमोजी चेहरे।",
     "description": "Runtime interface message activity.setting_detail"
   },
   "runtime_activity_setting_title": {
@@ -262,6 +274,22 @@
   "runtime_activity_starting_session": {
     "message": "नया सत्र शुरू हो रहा है",
     "description": "Runtime interface message activity.starting_session"
+  },
+  "runtime_activity_style_kaomoji": {
+    "message": "काओमोजी",
+    "description": "Runtime interface message activity.style.kaomoji"
+  },
+  "runtime_activity_style_kaomoji_hint": {
+    "message": "एनिमेटेड काओमोजी चेहरे, बिना पिक्सेल एनिमेशन।",
+    "description": "Runtime interface message activity.style.kaomoji_hint"
+  },
+  "runtime_activity_style_packs": {
+    "message": "गतिविधि पैक",
+    "description": "Runtime interface message activity.style.packs"
+  },
+  "runtime_activity_style_packs_hint": {
+    "message": "पिक्सेल एनिमेशन, हर तरह के काम के लिए एक।",
+    "description": "Runtime interface message activity.style.packs_hint"
   },
   "runtime_addconn_add": {
     "message": "कनेक्शन जोड़ें",

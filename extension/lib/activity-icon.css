@@ -246,3 +246,29 @@ html[data-panel-style="new"][data-hermes-mode="light"] .tool-call-status[data-st
   border-color: color-mix(in srgb, var(--hermes-accent, var(--hermes-ink)) 60%, var(--hermes-ink) 40%);
   color: color-mix(in srgb, var(--hermes-accent, var(--hermes-ink)) 60%, var(--hermes-ink) 40%);
 }
+.thinking-phrase { display: none; }
+.activity-pack-choices { display: grid; gap: 6px; }
+.activity-pack-choices[hidden] { display: none; }
+.activity-pack-setting .activity-pack-choices-title {
+  color: var(--hermes-muted);
+  font: 600 calc(9.5px * var(--hermes-text-zoom, 1))/1.3 var(--hermes-font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.activity-pack-setting .activity-pack-preview .activity-style-bubble {
+  display: inline-flex;
+  margin: 0;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 4px 9px 4px 7px;
+  border: 1px solid color-mix(in srgb, var(--hermes-accent, var(--hermes-ink)) 45%, rgba(var(--hermes-ink-rgb), 0.3));
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--hermes-accent, var(--hermes-ink)) 9%, transparent);
+  color: rgba(var(--hermes-ink-rgb), 0.82);
+  font: 500 calc(11px * var(--hermes-text-zoom, 1))/1.25 var(--hermes-font-mono);
+}
+.activity-pack-setting .activity-pack-preview .activity-style-phrase { display: inline; margin: 0; color: inherit; font: inherit; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.activity-pack-setting .activity-style-bubble .activity-pack-face { font-size: calc(11px * var(--hermes-text-zoom, 1)); color: var(--hermes-accent, var(--hermes-ink)); }
+html[data-panel-style="classic"] .activity-pack-setting .activity-pack-preview .activity-style-bubble { border-radius: 0; }

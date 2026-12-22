@@ -219,6 +219,10 @@
     "message": "กำลังเปิดเซสชัน",
     "description": "Runtime interface message activity.opening_session"
   },
+  "runtime_activity_pack_title": {
+    "message": "แพ็กกิจกรรม",
+    "description": "Runtime interface message activity.pack_title"
+  },
   "runtime_activity_pack_cobalt_matrix": {
     "message": "Cobalt Matrix",
     "description": "Runtime interface message activity.pack.cobalt-matrix"
@@ -227,14 +231,6 @@
     "message": "เครื่องจักรพิกเซลแบบดิทเทอร์ในสีเน้นของธีมคุณ",
     "description": "Runtime interface message activity.pack.cobalt-matrix_hint"
   },
-  "runtime_activity_pack_faces": {
-    "message": "เฉพาะหน้า",
-    "description": "Runtime interface message activity.pack.faces"
-  },
-  "runtime_activity_pack_faces_hint": {
-    "message": "แสดงเฉพาะหน้าคาโอโมจิ ไม่มีแอนิเมชันพิกเซล",
-    "description": "Runtime interface message activity.pack.faces_hint"
-  },
   "runtime_activity_pack_signal_minimal": {
     "message": "Signal Minimal",
     "description": "Runtime interface message activity.pack.signal-minimal"
@@ -242,6 +238,22 @@
   "runtime_activity_pack_signal_minimal_hint": {
     "message": "แท่งเล็กและจังหวะคมชัด สีหนึ่งสำหรับงานแต่ละประเภท",
     "description": "Runtime interface message activity.pack.signal-minimal_hint"
+  },
+  "runtime_activity_phrase_connecting": {
+    "message": "กำลังเชื่อมจุด..",
+    "description": "Runtime interface message activity.phrase.connecting"
+  },
+  "runtime_activity_phrase_mulling": {
+    "message": "กำลังไตร่ตรอง..",
+    "description": "Runtime interface message activity.phrase.mulling"
+  },
+  "runtime_activity_phrase_pondering": {
+    "message": "กำลังครุ่นคิด..",
+    "description": "Runtime interface message activity.phrase.pondering"
+  },
+  "runtime_activity_phrase_wondering": {
+    "message": "กำลังสงสัย..",
+    "description": "Runtime interface message activity.phrase.wondering"
   },
   "runtime_activity_restoring_sessions": {
     "message": "กลับไปยังเซสชันของคุณ",
@@ -252,7 +264,7 @@
     "description": "Runtime interface message activity.restoring_sessions_detail"
   },
   "runtime_activity_setting_detail": {
-    "message": "แอนิเมชันพิกเซลขณะโหลดแชต ขณะคิด และทุกครั้งที่เรียกใช้เครื่องมือ แสดงคู่กับหน้าคาโอโมจิ",
+    "message": "สิ่งที่แสดงขณะ Hermes โหลดแชต คิด และเรียกใช้แต่ละเครื่องมือ: แพ็กกิจกรรมแบบพิกเซลหรือใบหน้าคาโอโมจิ",
     "description": "Runtime interface message activity.setting_detail"
   },
   "runtime_activity_setting_title": {
@@ -262,6 +274,22 @@
   "runtime_activity_starting_session": {
     "message": "กำลังเริ่มเซสชันใหม่",
     "description": "Runtime interface message activity.starting_session"
+  },
+  "runtime_activity_style_kaomoji": {
+    "message": "คาโอโมจิ",
+    "description": "Runtime interface message activity.style.kaomoji"
+  },
+  "runtime_activity_style_kaomoji_hint": {
+    "message": "ใบหน้าคาโอโมจิแบบเคลื่อนไหว ไม่มีแอนิเมชันพิกเซล",
+    "description": "Runtime interface message activity.style.kaomoji_hint"
+  },
+  "runtime_activity_style_packs": {
+    "message": "แพ็กกิจกรรม",
+    "description": "Runtime interface message activity.style.packs"
+  },
+  "runtime_activity_style_packs_hint": {
+    "message": "แอนิเมชันพิกเซล หนึ่งแบบต่องานแต่ละประเภท",
+    "description": "Runtime interface message activity.style.packs_hint"
   },
   "runtime_addconn_add": {
     "message": "เพิ่มการเชื่อมต่อ",
