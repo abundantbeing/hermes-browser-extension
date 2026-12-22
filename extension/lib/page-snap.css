@@ -18,6 +18,8 @@
 .attach-screenshot-row .attach-row-copy > *,
 .attach-comment-row .attach-row-copy > *,
 .attach-snap-option .attach-row-copy > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attach-comment-row .attach-row-copy > .attach-row-detail,
+.attach-snap-option .attach-row-copy > .attach-row-detail { overflow: visible; white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
 .attach-comment-row .attach-row-detail,
 .attach-snap-option .attach-row-detail {
   color: rgba(var(--hermes-fg-rgb),0.6);
