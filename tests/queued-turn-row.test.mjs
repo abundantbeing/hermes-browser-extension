@@ -73,7 +73,7 @@ test('the queued row leaves as soon as Hermes picks the message up, not when tha
   vm.runInContext('renderQueueNotice()', ctx);
   assert.equal(row.hidden, false);
   const done = vm.runInContext("flushQueuedTurnForSession('atlas-1', 1)", ctx);
-  await new Promise((resolve) => setImmediate(resolve));
+  await new Promise((resolve) => setTimeout(resolve, 0));
   assert.deepEqual(seen, [true], 'the row is gone while the queued message runs as the next turn');
   release(true);
   assert.equal(await done, true);
