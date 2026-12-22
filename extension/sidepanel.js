@@ -17348,6 +17348,11 @@ async function openBotGroupChat(row) {
     setStatus('warn', 'Group chat transport unavailable', 'The connected Hermes runtime could not open the existing agent sessions for this group chat.', { translateDetail: false });
     els.input.focus();
     return false;
+  } finally {
+    if (isCurrentOpen() && els.messages?.querySelector(':scope > .group-opening-loading')) {
+      stopSessionLoader();
+      renderMessagesFromStorage();
+    }
   }
 }
 
