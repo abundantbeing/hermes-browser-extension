@@ -4935,7 +4935,7 @@ html:not([data-panel-style="new"]) .composer.status-stack-collapsed #contextScop
 }
 .queued-turn-row .queue-notice-actions button svg { width: 14px; height: 14px; }
 .queued-turn-row .queue-notice-actions button:hover:not(:disabled),
-.queued-turn-row .queue-notice-actions button:focus-visible { background: rgba(var(--hermes-accent-rgb),0.2); }
+.queued-turn-row .queue-notice-actions button:focus-visible { background: rgba(var(--hermes-accent-rgb),0.2); color: var(--hermes-ink); }
 .queued-turn-row .queue-notice-actions button[data-queued-action="delete"]:hover { color: var(--danger); }
 .queued-turn-row .queue-notice-actions button:disabled { opacity: .4; cursor: default; }
 html[data-panel-style="new"] .queue-notice.queued-turn-row { border-radius: var(--look-radius); }
@@ -12418,6 +12418,7 @@ html[dir="rtl"] .qmd-footnote,
 html[dir="rtl"] .qmi-category,
 html[dir="rtl"] .queue-notice,
 html[dir="rtl"] .queue-notice-actions button,
+html[dir="rtl"] .queued-turn-row .queue-notice-label,
 html[dir="rtl"] .quick-more-heading,
 html[dir="rtl"] .quick-more-heading small,
 html[dir="rtl"] .release-row h3,
