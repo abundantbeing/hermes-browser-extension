@@ -603,6 +603,34 @@
     "message": "تعذّر الوصول إلى Hermes هذا.",
     "description": "Runtime interface message agent_menu.unreachable"
   },
+  "runtime_agent_profile_approvals_manual": {
+    "message": "اسألني",
+    "description": "Runtime interface message agent_profile.approvals_manual"
+  },
+  "runtime_agent_profile_approvals_manual_hint": {
+    "message": "توافق أنت على كل أمر فيه مخاطرة.",
+    "description": "Runtime interface message agent_profile.approvals_manual_hint"
+  },
+  "runtime_agent_profile_approvals_off": {
+    "message": "لا تسأل أبدًا",
+    "description": "Runtime interface message agent_profile.approvals_off"
+  },
+  "runtime_agent_profile_approvals_off_hint": {
+    "message": "يعمل كل أمر فورًا.",
+    "description": "Runtime interface message agent_profile.approvals_off_hint"
+  },
+  "runtime_agent_profile_approvals_smart": {
+    "message": "ذكي",
+    "description": "Runtime interface message agent_profile.approvals_smart"
+  },
+  "runtime_agent_profile_approvals_smart_hint": {
+    "message": "يسمح Hermes بالأوامر الآمنة ويسأل عن الباقي.",
+    "description": "Runtime interface message agent_profile.approvals_smart_hint"
+  },
+  "runtime_agent_profile_apps_empty": {
+    "message": "لا توجد تطبيقات متصلة.",
+    "description": "Runtime interface message agent_profile.apps_empty"
+  },
   "runtime_agent_profile_delete": {
     "message": "حذف الوكيل",
     "description": "Runtime interface message agent_profile.delete"
@@ -635,9 +663,65 @@
     "message": "ملف شخصي جديد",
     "description": "Runtime interface message agent_profile.fresh_profile"
   },
+  "runtime_agent_profile_group_apps": {
+    "message": "التطبيقات المتصلة",
+    "description": "Runtime interface message agent_profile.group_apps"
+  },
+  "runtime_agent_profile_group_browser": {
+    "message": "المتصفح وبيانات الدخول",
+    "description": "Runtime interface message agent_profile.group_browser"
+  },
   "runtime_agent_profile_group_execution": {
     "message": "التنفيذ",
     "description": "Runtime interface message agent_profile.group_execution"
+  },
+  "runtime_agent_profile_group_hint_browser": {
+    "message": "كيف يستخدم هذا الوكيل المواقع",
+    "description": "Runtime interface message agent_profile.group_hint_browser"
+  },
+  "runtime_agent_profile_group_hint_execution": {
+    "message": "أين تعمل الأوامر وحدودها",
+    "description": "Runtime interface message agent_profile.group_hint_execution"
+  },
+  "runtime_agent_profile_group_hint_long_chats": {
+    "message": "ما يحدث عندما تطول المحادثة",
+    "description": "Runtime interface message agent_profile.group_hint_long_chats"
+  },
+  "runtime_agent_profile_group_hint_memory": {
+    "message": "ما يتذكره هذا الوكيل",
+    "description": "Runtime interface message agent_profile.group_hint_memory"
+  },
+  "runtime_agent_profile_group_hint_messaging": {
+    "message": "أين يمكن التواصل مع هذا الوكيل",
+    "description": "Runtime interface message agent_profile.group_hint_messaging"
+  },
+  "runtime_agent_profile_group_hint_providers": {
+    "message": "مزودون جاهزون للاستخدام",
+    "description": "Runtime interface message agent_profile.group_hint_providers"
+  },
+  "runtime_agent_profile_group_hint_responses": {
+    "message": "الشخصية والتفكير والصور",
+    "description": "Runtime interface message agent_profile.group_hint_responses"
+  },
+  "runtime_agent_profile_group_hint_safety": {
+    "message": "ما يحتاج إلى موافقتك أولًا",
+    "description": "Runtime interface message agent_profile.group_hint_safety"
+  },
+  "runtime_agent_profile_group_hint_schedules": {
+    "message": "مهام تعمل من تلقاء نفسها",
+    "description": "Runtime interface message agent_profile.group_hint_schedules"
+  },
+  "runtime_agent_profile_group_hint_subagents": {
+    "message": "مساعدون يمكن لهذا الوكيل تشغيلهم",
+    "description": "Runtime interface message agent_profile.group_hint_subagents"
+  },
+  "runtime_agent_profile_group_hint_voice": {
+    "message": "التحدث والاستماع",
+    "description": "Runtime interface message agent_profile.group_hint_voice"
+  },
+  "runtime_agent_profile_group_hint_workspace": {
+    "message": "المجلد والملفات",
+    "description": "Runtime interface message agent_profile.group_hint_workspace"
   },
   "runtime_agent_profile_group_long_chats": {
     "message": "المحادثات الطويلة",
@@ -647,9 +731,33 @@
     "message": "الذاكرة",
     "description": "Runtime interface message agent_profile.group_memory"
   },
+  "runtime_agent_profile_group_messaging": {
+    "message": "تطبيقات الدردشة",
+    "description": "Runtime interface message agent_profile.group_messaging"
+  },
+  "runtime_agent_profile_group_plugins": {
+    "message": "الإضافات",
+    "description": "Runtime interface message agent_profile.group_plugins"
+  },
+  "runtime_agent_profile_group_providers": {
+    "message": "مزودو النماذج",
+    "description": "Runtime interface message agent_profile.group_providers"
+  },
   "runtime_agent_profile_group_responses": {
     "message": "الردود",
     "description": "Runtime interface message agent_profile.group_responses"
+  },
+  "runtime_agent_profile_group_safety": {
+    "message": "الأمان والموافقات",
+    "description": "Runtime interface message agent_profile.group_safety"
+  },
+  "runtime_agent_profile_group_schedules": {
+    "message": "الجداول",
+    "description": "Runtime interface message agent_profile.group_schedules"
+  },
+  "runtime_agent_profile_group_subagents": {
+    "message": "الوكلاء الفرعيون",
+    "description": "Runtime interface message agent_profile.group_subagents"
   },
   "runtime_agent_profile_group_voice": {
     "message": "الصوت",
@@ -659,9 +767,33 @@
     "message": "مساحة العمل",
     "description": "Runtime interface message agent_profile.group_workspace"
   },
+  "runtime_agent_profile_image_native": {
+    "message": "إرسال الصورة",
+    "description": "Runtime interface message agent_profile.image_native"
+  },
+  "runtime_agent_profile_image_text": {
+    "message": "وصفها بالكلمات",
+    "description": "Runtime interface message agent_profile.image_text"
+  },
   "runtime_agent_profile_inherited": {
     "message": "موروث",
     "description": "Runtime interface message agent_profile.inherited"
+  },
+  "runtime_agent_profile_invalid_settings": {
+    "message": "تحقق من هذه القيم أولًا: {items}.",
+    "description": "Runtime interface message agent_profile.invalid_settings"
+  },
+  "runtime_agent_profile_logins": {
+    "message": "بيانات دخول المواقع المحفوظة",
+    "description": "Runtime interface message agent_profile.logins"
+  },
+  "runtime_agent_profile_logins_empty": {
+    "message": "لا توجد بيانات دخول محفوظة.",
+    "description": "Runtime interface message agent_profile.logins_empty"
+  },
+  "runtime_agent_profile_logins_hint": {
+    "message": "الأسماء فقط. أضف بيانات الدخول أو أزلها في Hermes.",
+    "description": "Runtime interface message agent_profile.logins_hint"
   },
   "runtime_agent_profile_manage": {
     "message": "إدارة",
@@ -678,6 +810,14 @@
   "runtime_agent_profile_manage_failed": {
     "message": "لم يُجرِ Hermes هذا التغيير. تحقّق من الاتصال وحاول مرة أخرى.",
     "description": "Runtime interface message agent_profile.manage_failed"
+  },
+  "runtime_agent_profile_messaging_empty": {
+    "message": "لا توجد تطبيقات دردشة متصلة.",
+    "description": "Runtime interface message agent_profile.messaging_empty"
+  },
+  "runtime_agent_profile_messaging_hint": {
+    "message": "تُعد تطبيقات الدردشة في Hermes لأنها تحتاج إلى مفاتيحها الخاصة.",
+    "description": "Runtime interface message agent_profile.messaging_hint"
   },
   "runtime_agent_profile_missing_profile": {
     "message": "لم يعد هذا الوكيل على اتصال Hermes هذا. أعد فتح قائمة الوكلاء وحاول مرة أخرى.",
@@ -707,6 +847,38 @@
     "message": "اختر مزودًا ونموذجًا معًا، أو اترك الاثنين على «موروث».",
     "description": "Runtime interface message agent_profile.model_incomplete"
   },
+  "runtime_agent_profile_more_settings": {
+    "message": "إعدادات أخرى",
+    "description": "Runtime interface message agent_profile.more_settings"
+  },
+  "runtime_agent_profile_new_chats_hint": {
+    "message": "تسري التغييرات من المحادثة الجديدة التالية.",
+    "description": "Runtime interface message agent_profile.new_chats_hint"
+  },
+  "runtime_agent_profile_not_in_this_hermes": {
+    "message": "لا يحتوي إصدار Hermes هذا على هذه الإعدادات. حدّث Hermes للحصول عليها.",
+    "description": "Runtime interface message agent_profile.not_in_this_hermes"
+  },
+  "runtime_agent_profile_note_api_key": {
+    "message": "يملك هذا الاتصال مفتاح API فقط، لذا يمكنك عرض هذا الوكيل هنا دون تغييره. لتعديله، سجّل الدخول بحساب Hermes الخاص بك من الإعدادات > الاتصالات.",
+    "description": "Runtime interface message agent_profile.note_api_key"
+  },
+  "runtime_agent_profile_note_no_plugin": {
+    "message": "يملك هذا الاتصال مفتاح API فقط، ويحتاج Hermes إلى إضافة Hermes Browser Extension لمشاركة إعدادات الوكيل. ثبّت الإضافة على الكمبيوتر الذي يشغّل Hermes، أو سجّل الدخول بحساب Hermes الخاص بك من الإعدادات > الاتصالات.",
+    "description": "Runtime interface message agent_profile.note_no_plugin"
+  },
+  "runtime_agent_profile_note_not_served": {
+    "message": "لا يشغّل هذا الاتصال هذا الوكيل. اتصل بالبوابة التي تشغّله لتعديل ملفه.",
+    "description": "Runtime interface message agent_profile.note_not_served"
+  },
+  "runtime_agent_profile_note_plugin_old": {
+    "message": "إضافة Hermes Browser Extension على هذه البوابة قديمة جدًا لتعديل الوكلاء. حدّث الإضافة على الكمبيوتر الذي يشغّل Hermes، ثم أعد تشغيل البوابة.",
+    "description": "Runtime interface message agent_profile.note_plugin_old"
+  },
+  "runtime_agent_profile_option_auto": {
+    "message": "تلقائي",
+    "description": "Runtime interface message agent_profile.option_auto"
+  },
   "runtime_agent_profile_option_default": {
     "message": "افتراضي",
     "description": "Runtime interface message agent_profile.option_default"
@@ -723,6 +895,18 @@
     "message": "اختر نموذجًا",
     "description": "Runtime interface message agent_profile.pick_model"
   },
+  "runtime_agent_profile_plugins_empty": {
+    "message": "لا توجد إضافات مضافة.",
+    "description": "Runtime interface message agent_profile.plugins_empty"
+  },
+  "runtime_agent_profile_providers_empty": {
+    "message": "لا يوجد مزود جاهز بعد.",
+    "description": "Runtime interface message agent_profile.providers_empty"
+  },
+  "runtime_agent_profile_providers_hint": {
+    "message": "تُضاف المفاتيح في Hermes. لا ترى Hermes Browser Extension المفاتيح ولا تحفظها أبدًا.",
+    "description": "Runtime interface message agent_profile.providers_hint"
+  },
   "runtime_agent_profile_rename": {
     "message": "إعادة تسمية الملف الشخصي",
     "description": "Runtime interface message agent_profile.rename"
@@ -735,13 +919,109 @@
     "message": "تمت إعادة تسمية الملف الشخصي",
     "description": "Runtime interface message agent_profile.renamed"
   },
+  "runtime_agent_profile_schedule_done": {
+    "message": "انتهى",
+    "description": "Runtime interface message agent_profile.schedule_done"
+  },
+  "runtime_agent_profile_schedule_incomplete": {
+    "message": "املأ الاسم والوقت والمهمة.",
+    "description": "Runtime interface message agent_profile.schedule_incomplete"
+  },
+  "runtime_agent_profile_schedule_new": {
+    "message": "جدول جديد",
+    "description": "Runtime interface message agent_profile.schedule_new"
+  },
+  "runtime_agent_profile_schedule_next": {
+    "message": "التالي: {time}",
+    "description": "Runtime interface message agent_profile.schedule_next"
+  },
+  "runtime_agent_profile_schedule_pause": {
+    "message": "إيقاف مؤقت",
+    "description": "Runtime interface message agent_profile.schedule_pause"
+  },
+  "runtime_agent_profile_schedule_paused": {
+    "message": "متوقف مؤقتًا",
+    "description": "Runtime interface message agent_profile.schedule_paused"
+  },
+  "runtime_agent_profile_schedule_prompt": {
+    "message": "ماذا يجب أن يفعل الوكيل؟",
+    "description": "Runtime interface message agent_profile.schedule_prompt"
+  },
+  "runtime_agent_profile_schedule_refused": {
+    "message": "لم يقبل Hermes هذا الجدول. تحقق من الوقت وحاول مرة أخرى.",
+    "description": "Runtime interface message agent_profile.schedule_refused"
+  },
+  "runtime_agent_profile_schedule_remove": {
+    "message": "حذف {name}",
+    "description": "Runtime interface message agent_profile.schedule_remove"
+  },
+  "runtime_agent_profile_schedule_remove_confirm": {
+    "message": "انقر على حذف مرة أخرى لإزالة {name}.",
+    "description": "Runtime interface message agent_profile.schedule_remove_confirm"
+  },
+  "runtime_agent_profile_schedule_resume": {
+    "message": "استئناف",
+    "description": "Runtime interface message agent_profile.schedule_resume"
+  },
+  "runtime_agent_profile_schedule_run": {
+    "message": "تشغيل الآن",
+    "description": "Runtime interface message agent_profile.schedule_run"
+  },
+  "runtime_agent_profile_schedule_started": {
+    "message": "يعمل {name} الآن.",
+    "description": "Runtime interface message agent_profile.schedule_started"
+  },
+  "runtime_agent_profile_schedule_when": {
+    "message": "متى",
+    "description": "Runtime interface message agent_profile.schedule_when"
+  },
+  "runtime_agent_profile_schedule_when_example": {
+    "message": "every 2h أو 0 9 * * *",
+    "description": "Runtime interface message agent_profile.schedule_when_example"
+  },
+  "runtime_agent_profile_schedules_empty": {
+    "message": "لا توجد جداول بعد.",
+    "description": "Runtime interface message agent_profile.schedules_empty"
+  },
+  "runtime_agent_profile_setting_hint_agent_image_input_mode": {
+    "message": "كيف تصل الصور إلى النموذج.",
+    "description": "Runtime interface message agent_profile.setting_hint.agent.image_input_mode"
+  },
   "runtime_agent_profile_setting_hint_agent_max_turns": {
     "message": "أكبر عدد من جولات استدعاء الأدوات قبل توقف التشغيل.",
     "description": "Runtime interface message agent_profile.setting_hint.agent.max_turns"
   },
+  "runtime_agent_profile_setting_hint_agent_reasoning_effort": {
+    "message": "كم يفكر النموذج قبل أن يجيب.",
+    "description": "Runtime interface message agent_profile.setting_hint.agent.reasoning_effort"
+  },
+  "runtime_agent_profile_setting_hint_approvals_mode": {
+    "message": "من يقرر عندما قد يسبب أمر ضررًا.",
+    "description": "Runtime interface message agent_profile.setting_hint.approvals.mode"
+  },
+  "runtime_agent_profile_setting_hint_browser_allow_private_urls": {
+    "message": "يمكن للمتصفح فتح صفحات على شبكتك.",
+    "description": "Runtime interface message agent_profile.setting_hint.browser.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_hint_browser_auto_local_for_private_urls": {
+    "message": "تُفتح الصفحات الخاصة على الكمبيوتر الذي يشغّل Hermes، وليس في متصفح سحابي.",
+    "description": "Runtime interface message agent_profile.setting_hint.browser.auto_local_for_private_urls"
+  },
+  "runtime_agent_profile_setting_hint_browser_use_real_profile": {
+    "message": "التصفح بتسجيلات دخولك وملفات تعريف الارتباط الخاصة بك.",
+    "description": "Runtime interface message agent_profile.setting_hint.browser.use_real_profile"
+  },
+  "runtime_agent_profile_setting_hint_checkpoints_enabled": {
+    "message": "تحفظ الملفات قبل التغيير كي تتمكن من الرجوع.",
+    "description": "Runtime interface message agent_profile.setting_hint.checkpoints.enabled"
+  },
   "runtime_agent_profile_setting_hint_code_execution_mode": {
     "message": "مدى صرامة بقاء الشيفرة داخل المشروع الحالي.",
     "description": "Runtime interface message agent_profile.setting_hint.code_execution.mode"
+  },
+  "runtime_agent_profile_setting_hint_command_allowlist": {
+    "message": "أمر واحد في كل سطر. تعمل دون سؤال.",
+    "description": "Runtime interface message agent_profile.setting_hint.command_allowlist"
   },
   "runtime_agent_profile_setting_hint_compression_enabled": {
     "message": "لخّص السياق الأقدم عندما تطول المحادثة.",
@@ -771,9 +1051,21 @@
     "message": "احتفظ بملف موجز لتفضيلاتك.",
     "description": "Runtime interface message agent_profile.setting_hint.memory.user_profile_enabled"
   },
+  "runtime_agent_profile_setting_hint_security_allow_private_urls": {
+    "message": "يمكن للأدوات فتح عناوين على شبكتك.",
+    "description": "Runtime interface message agent_profile.setting_hint.security.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_hint_security_redact_secrets": {
+    "message": "تُحجب المفاتيح وكلمات المرور في مخرجات الأدوات.",
+    "description": "Runtime interface message agent_profile.setting_hint.security.redact_secrets"
+  },
   "runtime_agent_profile_setting_hint_stt_enabled": {
     "message": "حوّل رسائلك الصوتية إلى نص.",
     "description": "Runtime interface message agent_profile.setting_hint.stt.enabled"
+  },
+  "runtime_agent_profile_setting_hint_stt_language": {
+    "message": "رمز لغة مثل ar. تركه فارغًا يكتشفها تلقائيًا.",
+    "description": "Runtime interface message agent_profile.setting_hint.stt.language"
   },
   "runtime_agent_profile_setting_hint_stt_provider": {
     "message": "يحوّل ما تقوله إلى نص.",
@@ -787,6 +1079,14 @@
     "message": "المجلد الافتراضي لعمل أدوات هذا الوكيل والطرفية.",
     "description": "Runtime interface message agent_profile.setting_hint.terminal.cwd"
   },
+  "runtime_agent_profile_setting_hint_terminal_persistent_shell": {
+    "message": "يبقى المجلد والمتغيرات بين الأوامر.",
+    "description": "Runtime interface message agent_profile.setting_hint.terminal.persistent_shell"
+  },
+  "runtime_agent_profile_setting_hint_timezone": {
+    "message": "مثل Europe/Copenhagen. تركها فارغة يستخدم وقت الخادم.",
+    "description": "Runtime interface message agent_profile.setting_hint.timezone"
+  },
   "runtime_agent_profile_setting_hint_tts_provider": {
     "message": "يحوّل الردود إلى كلام.",
     "description": "Runtime interface message agent_profile.setting_hint.tts.provider"
@@ -795,25 +1095,113 @@
     "message": "انطق ردود هذا الوكيل تلقائيًا.",
     "description": "Runtime interface message agent_profile.setting_hint.voice.auto_tts"
   },
+  "runtime_agent_profile_setting_hint_voice_instructions": {
+    "message": "كيف يبدو صوت هذا الوكيل وكيف يتحدث.",
+    "description": "Runtime interface message agent_profile.setting_hint.voice.instructions"
+  },
   "runtime_agent_profile_setting_hint_voice_voice_chat_mode": {
     "message": "كيف تُدار المحادثة المنطوقة مع هذا الوكيل.",
     "description": "Runtime interface message agent_profile.setting_hint.voice.voice_chat_mode"
+  },
+  "runtime_agent_profile_setting_agent_api_max_retries": {
+    "message": "إعادة المحاولة عند فشل النموذج",
+    "description": "Runtime interface message agent_profile.setting.agent.api_max_retries"
+  },
+  "runtime_agent_profile_setting_agent_image_input_mode": {
+    "message": "الصور التي ترسلها",
+    "description": "Runtime interface message agent_profile.setting.agent.image_input_mode"
   },
   "runtime_agent_profile_setting_agent_max_turns": {
     "message": "أقصى خطوات للوكيل",
     "description": "Runtime interface message agent_profile.setting.agent.max_turns"
   },
+  "runtime_agent_profile_setting_agent_reasoning_effort": {
+    "message": "مستوى التفكير",
+    "description": "Runtime interface message agent_profile.setting.agent.reasoning_effort"
+  },
+  "runtime_agent_profile_setting_approvals_mcp_reload_confirm": {
+    "message": "السؤال قبل إعادة تحميل خوادم MCP",
+    "description": "Runtime interface message agent_profile.setting.approvals.mcp_reload_confirm"
+  },
+  "runtime_agent_profile_setting_approvals_mode": {
+    "message": "الموافقة على الأوامر",
+    "description": "Runtime interface message agent_profile.setting.approvals.mode"
+  },
+  "runtime_agent_profile_setting_approvals_timeout": {
+    "message": "انتظار إجابتك (ثوانٍ)",
+    "description": "Runtime interface message agent_profile.setting.approvals.timeout"
+  },
+  "runtime_agent_profile_setting_browser_allow_private_urls": {
+    "message": "فتح صفحات الشبكة الخاصة",
+    "description": "Runtime interface message agent_profile.setting.browser.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_browser_auto_local_for_private_urls": {
+    "message": "متصفح محلي للصفحات الخاصة",
+    "description": "Runtime interface message agent_profile.setting.browser.auto_local_for_private_urls"
+  },
+  "runtime_agent_profile_setting_browser_use_real_profile": {
+    "message": "استخدام ملف متصفحي الحقيقي",
+    "description": "Runtime interface message agent_profile.setting.browser.use_real_profile"
+  },
+  "runtime_agent_profile_setting_checkpoints_enabled": {
+    "message": "لقطات الملفات",
+    "description": "Runtime interface message agent_profile.setting.checkpoints.enabled"
+  },
+  "runtime_agent_profile_setting_checkpoints_max_snapshots": {
+    "message": "عدد اللقطات المحفوظة",
+    "description": "Runtime interface message agent_profile.setting.checkpoints.max_snapshots"
+  },
   "runtime_agent_profile_setting_code_execution_mode": {
     "message": "وضع تنفيذ الشيفرة",
     "description": "Runtime interface message agent_profile.setting.code_execution.mode"
+  },
+  "runtime_agent_profile_setting_command_allowlist": {
+    "message": "أوامر مسموح بها دائمًا",
+    "description": "Runtime interface message agent_profile.setting.command_allowlist"
   },
   "runtime_agent_profile_setting_compression_enabled": {
     "message": "الضغط التلقائي",
     "description": "Runtime interface message agent_profile.setting.compression.enabled"
   },
+  "runtime_agent_profile_setting_compression_protect_last_n": {
+    "message": "آخر الرسائل التي تبقى كما هي",
+    "description": "Runtime interface message agent_profile.setting.compression.protect_last_n"
+  },
+  "runtime_agent_profile_setting_compression_target_ratio": {
+    "message": "الجزء الذي يبقى (0 إلى 1)",
+    "description": "Runtime interface message agent_profile.setting.compression.target_ratio"
+  },
+  "runtime_agent_profile_setting_compression_threshold": {
+    "message": "الضغط عند امتلاء (0 إلى 1)",
+    "description": "Runtime interface message agent_profile.setting.compression.threshold"
+  },
   "runtime_agent_profile_setting_context_engine": {
     "message": "محرك السياق",
     "description": "Runtime interface message agent_profile.setting.context.engine"
+  },
+  "runtime_agent_profile_setting_delegation_child_timeout_seconds": {
+    "message": "الحد الزمني للوكيل الفرعي (ثوانٍ)",
+    "description": "Runtime interface message agent_profile.setting.delegation.child_timeout_seconds"
+  },
+  "runtime_agent_profile_setting_delegation_max_concurrent_children": {
+    "message": "الوكلاء الفرعيون في الوقت نفسه",
+    "description": "Runtime interface message agent_profile.setting.delegation.max_concurrent_children"
+  },
+  "runtime_agent_profile_setting_delegation_max_iterations": {
+    "message": "أقصى خطوات لكل وكيل فرعي",
+    "description": "Runtime interface message agent_profile.setting.delegation.max_iterations"
+  },
+  "runtime_agent_profile_setting_delegation_model": {
+    "message": "نموذج الوكلاء الفرعيين",
+    "description": "Runtime interface message agent_profile.setting.delegation.model"
+  },
+  "runtime_agent_profile_setting_delegation_provider": {
+    "message": "مزود الوكلاء الفرعيين",
+    "description": "Runtime interface message agent_profile.setting.delegation.provider"
+  },
+  "runtime_agent_profile_setting_delegation_reasoning_effort": {
+    "message": "مستوى تفكير الوكلاء الفرعيين",
+    "description": "Runtime interface message agent_profile.setting.delegation.reasoning_effort"
   },
   "runtime_agent_profile_setting_display_personality": {
     "message": "الشخصية",
@@ -823,6 +1211,14 @@
     "message": "عرض الاستدلال",
     "description": "Runtime interface message agent_profile.setting.display.show_reasoning"
   },
+  "runtime_agent_profile_setting_file_read_max_chars": {
+    "message": "أكبر قراءة ملف (أحرف)",
+    "description": "Runtime interface message agent_profile.setting.file_read_max_chars"
+  },
+  "runtime_agent_profile_setting_memory_memory_char_limit": {
+    "message": "حجم الذاكرة (أحرف)",
+    "description": "Runtime interface message agent_profile.setting.memory.memory_char_limit"
+  },
   "runtime_agent_profile_setting_memory_memory_enabled": {
     "message": "ذاكرة دائمة",
     "description": "Runtime interface message agent_profile.setting.memory.memory_enabled"
@@ -831,13 +1227,33 @@
     "message": "مزود الذاكرة",
     "description": "Runtime interface message agent_profile.setting.memory.provider"
   },
+  "runtime_agent_profile_setting_memory_user_char_limit": {
+    "message": "حجم ملف المستخدم (أحرف)",
+    "description": "Runtime interface message agent_profile.setting.memory.user_char_limit"
+  },
   "runtime_agent_profile_setting_memory_user_profile_enabled": {
     "message": "ملف المستخدم",
     "description": "Runtime interface message agent_profile.setting.memory.user_profile_enabled"
   },
+  "runtime_agent_profile_setting_security_allow_private_urls": {
+    "message": "السماح بعناوين الشبكة الخاصة",
+    "description": "Runtime interface message agent_profile.setting.security.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_security_redact_secrets": {
+    "message": "إخفاء الأسرار",
+    "description": "Runtime interface message agent_profile.setting.security.redact_secrets"
+  },
+  "runtime_agent_profile_setting_stt_model": {
+    "message": "نموذج تحويل الكلام إلى نص",
+    "description": "Runtime interface message agent_profile.setting.stt_model"
+  },
   "runtime_agent_profile_setting_stt_enabled": {
     "message": "تحويل الكلام إلى نص",
     "description": "Runtime interface message agent_profile.setting.stt.enabled"
+  },
+  "runtime_agent_profile_setting_stt_language": {
+    "message": "لغة التحدث",
+    "description": "Runtime interface message agent_profile.setting.stt.language"
   },
   "runtime_agent_profile_setting_stt_provider": {
     "message": "مزود تحويل الكلام إلى نص",
@@ -851,6 +1267,34 @@
     "message": "مجلد العمل",
     "description": "Runtime interface message agent_profile.setting.terminal.cwd"
   },
+  "runtime_agent_profile_setting_terminal_persistent_shell": {
+    "message": "إبقاء الصدفة مفتوحة",
+    "description": "Runtime interface message agent_profile.setting.terminal.persistent_shell"
+  },
+  "runtime_agent_profile_setting_terminal_timeout": {
+    "message": "الحد الزمني للأمر (ثوانٍ)",
+    "description": "Runtime interface message agent_profile.setting.terminal.timeout"
+  },
+  "runtime_agent_profile_setting_timezone": {
+    "message": "المنطقة الزمنية",
+    "description": "Runtime interface message agent_profile.setting.timezone"
+  },
+  "runtime_agent_profile_setting_tool_output_max_bytes": {
+    "message": "حد مخرجات الأدوات (بايت)",
+    "description": "Runtime interface message agent_profile.setting.tool_output.max_bytes"
+  },
+  "runtime_agent_profile_setting_tool_output_max_lines": {
+    "message": "حد مخرجات الأدوات (أسطر)",
+    "description": "Runtime interface message agent_profile.setting.tool_output.max_lines"
+  },
+  "runtime_agent_profile_setting_tts_model": {
+    "message": "نموذج تحويل النص إلى كلام",
+    "description": "Runtime interface message agent_profile.setting.tts_model"
+  },
+  "runtime_agent_profile_setting_tts_voice": {
+    "message": "الصوت",
+    "description": "Runtime interface message agent_profile.setting.tts_voice"
+  },
   "runtime_agent_profile_setting_tts_provider": {
     "message": "مزود تحويل النص إلى كلام",
     "description": "Runtime interface message agent_profile.setting.tts.provider"
@@ -858,6 +1302,22 @@
   "runtime_agent_profile_setting_voice_auto_tts": {
     "message": "قراءة الردود بصوت عالٍ",
     "description": "Runtime interface message agent_profile.setting.voice.auto_tts"
+  },
+  "runtime_agent_profile_setting_voice_concise_responses": {
+    "message": "ردود صوتية قصيرة",
+    "description": "Runtime interface message agent_profile.setting.voice.concise_responses"
+  },
+  "runtime_agent_profile_setting_voice_greeting": {
+    "message": "الترحيب عند بدء المكالمة",
+    "description": "Runtime interface message agent_profile.setting.voice.greeting"
+  },
+  "runtime_agent_profile_setting_voice_instructions": {
+    "message": "تعليمات الصوت",
+    "description": "Runtime interface message agent_profile.setting.voice.instructions"
+  },
+  "runtime_agent_profile_setting_voice_max_recording_seconds": {
+    "message": "أطول تسجيل (ثوانٍ)",
+    "description": "Runtime interface message agent_profile.setting.voice.max_recording_seconds"
   },
   "runtime_agent_profile_setting_voice_voice_chat_mode": {
     "message": "محادثة صوتية",
