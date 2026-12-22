@@ -1468,7 +1468,7 @@
     "description": "Runtime interface message bot_mode.group_create"
   },
   "runtime_bot_mode_group_delivery_unknown": {
-    "message": "Hermes hat nicht geantwortet und hat diese Nachricht vielleicht schon. Sieh im Raum nach, bevor du sie noch einmal sendest.",
+    "message": "Hermes hat nicht geantwortet und hat diese Nachricht vielleicht schon. Sieh im Gruppenchat nach, bevor du sie noch einmal sendest.",
     "description": "Runtime interface message bot_mode.group_delivery_unknown"
   },
   "runtime_bot_mode_group_delivery_unknown_draft": {
@@ -9344,7 +9344,7 @@
     "description": "Runtime interface message ui.room.agent.options"
   },
   "runtime_ui_room_bots_title": {
-    "message": "Bots in diesem Raum",
+    "message": "Agenten in diesem Gruppenchat",
     "description": "Runtime interface message ui.room.bots.title"
   },
   "runtime_ui_room_busy": {
@@ -9380,7 +9380,7 @@
     "description": "Runtime interface message ui.room.member.failed.short"
   },
   "runtime_ui_room_member_now_uses": {
-    "message": "{name} verwendet jetzt {model} in diesem Raum",
+    "message": "{name} verwendet jetzt {model} in diesem Gruppenchat",
     "description": "Runtime interface message ui.room.member.now.uses"
   },
   "runtime_ui_room_member_passed": {
@@ -9396,8 +9396,20 @@
     "description": "Runtime interface message ui.room.member.retry.aria"
   },
   "runtime_ui_room_model_note": {
-    "message": "Modelländerungen gelten nur für diesen Raum.",
+    "message": "Modelländerungen gelten nur für diesen Gruppenchat.",
     "description": "Runtime interface message ui.room.model.note"
+  },
+  "runtime_ui_room_placeholder_all": {
+    "message": "An alle schreiben oder @ Agent",
+    "description": "Runtime interface message ui.room.placeholder.all"
+  },
+  "runtime_ui_room_placeholder_reply": {
+    "message": "In Thread antworten oder @ Agent",
+    "description": "Runtime interface message ui.room.placeholder.reply"
+  },
+  "runtime_ui_room_placeholder_start": {
+    "message": "Neuen Thread beginnen…",
+    "description": "Runtime interface message ui.room.placeholder.start"
   },
   "runtime_ui_room_profile_default": {
     "message": "Profilstandard",

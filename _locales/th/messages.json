@@ -1468,7 +1468,7 @@
     "description": "Runtime interface message bot_mode.group_create"
   },
   "runtime_bot_mode_group_delivery_unknown": {
-    "message": "Hermes ไม่ได้ตอบกลับ จึงอาจได้รับข้อความนี้แล้ว ตรวจสอบห้องก่อนส่งอีกครั้ง",
+    "message": "Hermes ไม่ได้ตอบกลับ จึงอาจได้รับข้อความนี้แล้ว ตรวจสอบแชทกลุ่มก่อนส่งอีกครั้ง",
     "description": "Runtime interface message bot_mode.group_delivery_unknown"
   },
   "runtime_bot_mode_group_delivery_unknown_draft": {
@@ -9344,7 +9344,7 @@
     "description": "Runtime interface message ui.room.agent.options"
   },
   "runtime_ui_room_bots_title": {
-    "message": "บอตในห้องนี้",
+    "message": "เอเจนต์ในแชทกลุ่มนี้",
     "description": "Runtime interface message ui.room.bots.title"
   },
   "runtime_ui_room_busy": {
@@ -9380,7 +9380,7 @@
     "description": "Runtime interface message ui.room.member.failed.short"
   },
   "runtime_ui_room_member_now_uses": {
-    "message": "{name} ใช้ {model} ในห้องนี้แล้ว",
+    "message": "{name} ใช้ {model} ในแชทกลุ่มนี้แล้ว",
     "description": "Runtime interface message ui.room.member.now.uses"
   },
   "runtime_ui_room_member_passed": {
@@ -9396,8 +9396,20 @@
     "description": "Runtime interface message ui.room.member.retry.aria"
   },
   "runtime_ui_room_model_note": {
-    "message": "การเปลี่ยนโมเดลใช้กับห้องนี้เท่านั้น",
+    "message": "การเปลี่ยนโมเดลใช้กับแชทกลุ่มนี้เท่านั้น",
     "description": "Runtime interface message ui.room.model.note"
+  },
+  "runtime_ui_room_placeholder_all": {
+    "message": "ส่งถึงทุกคน หรือ @ เอเจนต์",
+    "description": "Runtime interface message ui.room.placeholder.all"
+  },
+  "runtime_ui_room_placeholder_reply": {
+    "message": "ตอบในเธรด หรือ @ เอเจนต์",
+    "description": "Runtime interface message ui.room.placeholder.reply"
+  },
+  "runtime_ui_room_placeholder_start": {
+    "message": "เริ่มเธรดใหม่…",
+    "description": "Runtime interface message ui.room.placeholder.start"
   },
   "runtime_ui_room_profile_default": {
     "message": "ค่าเริ่มต้นของโปรไฟล์",

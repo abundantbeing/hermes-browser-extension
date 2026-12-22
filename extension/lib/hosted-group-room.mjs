@@ -31,7 +31,7 @@ export const HOSTED_ROOM_POLL_MS = 1_000;
 // A member turn may run for the gateway's own agent timeout; the room is followed this long.
 export const HOSTED_TURN_TIMEOUT_MS = 30 * 60_000;
 export const HOSTED_ROOMS_STORAGE_KEY = 'hermesBrowserHostedGroupRooms';
-export const HOSTED_MEMBER_SETTINGS_NOTE = 'Hermes runs this room\'s bots on their own profile settings. Change a bot\'s model in its own chat.';
+export const HOSTED_MEMBER_SETTINGS_NOTE = 'Hermes runs this group chat\'s agents on their own profile settings. Change an agent\'s model in its own chat.';
 
 function clean(value) {
   return typeof value === 'string' ? value.trim() : '';
@@ -231,10 +231,27 @@ function memberLabel(memberId, roster, event) {
   return clean(actor.display_name) || row?.title || memberId;
 }
 
+function hostedReplyRunFields(event, ts, turnStarts) {
+  const payload = asObject(event?.payload);
+  const model = clean(asObject(payload.runtime).model || payload.model);
+  const startedAt = turnStarts.get(clean(payload.turn_id));
+  const durationMs = startedAt && ts > startedAt ? ts - startedAt : 0;
+  return {
+    ...(model ? { model } : {}),
+    ...(durationMs ? { durationMs } : {}),
+  };
+}
+
 // The panel's display rows for a hosted room log: the user's messages and the members' replies.
 export function displayMessagesFromHostedLog(events = [], members = []) {
   const roster = normalizeRoster(members);
   const rows = [];
+  const turnStarts = new Map();
+  for (const event of asList(events)) {
+    const turnId = clean(asObject(event?.payload).turn_id);
+    const at = eventMs(event);
+    if (turnId && at && (!turnStarts.has(turnId) || at < turnStarts.get(turnId))) turnStarts.set(turnId, at);
+  }
   for (const event of asList(events)) {
     const kind = clean(event?.kind);
     const payload = asObject(event?.payload);
@@ -251,6 +268,7 @@ export function displayMessagesFromHostedLog(events = [], members = []) {
         content: eventText(event),
         ts,
         thread,
+        ...hostedReplyRunFields(event, ts, turnStarts),
       });
     }
   }

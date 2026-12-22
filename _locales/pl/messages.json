@@ -1468,7 +1468,7 @@
     "description": "Runtime interface message bot_mode.group_create"
   },
   "runtime_bot_mode_group_delivery_unknown": {
-    "message": "Hermes nie odpowiedział, więc może już mieć tę wiadomość. Sprawdź pokój, zanim wyślesz ją ponownie.",
+    "message": "Hermes nie odpowiedział, więc może już mieć tę wiadomość. Sprawdź czat grupowy, zanim wyślesz ją ponownie.",
     "description": "Runtime interface message bot_mode.group_delivery_unknown"
   },
   "runtime_bot_mode_group_delivery_unknown_draft": {
@@ -9344,7 +9344,7 @@
     "description": "Runtime interface message ui.room.agent.options"
   },
   "runtime_ui_room_bots_title": {
-    "message": "Boty w tym pokoju",
+    "message": "Agenci w tym czacie grupowym",
     "description": "Runtime interface message ui.room.bots.title"
   },
   "runtime_ui_room_busy": {
@@ -9380,7 +9380,7 @@
     "description": "Runtime interface message ui.room.member.failed.short"
   },
   "runtime_ui_room_member_now_uses": {
-    "message": "{name} używa teraz {model} w tym pokoju",
+    "message": "{name} używa teraz {model} w tym czacie grupowym",
     "description": "Runtime interface message ui.room.member.now.uses"
   },
   "runtime_ui_room_member_passed": {
@@ -9396,8 +9396,20 @@
     "description": "Runtime interface message ui.room.member.retry.aria"
   },
   "runtime_ui_room_model_note": {
-    "message": "Zmiany modelu dotyczą tylko tego pokoju.",
+    "message": "Zmiany modelu dotyczą tylko tego czatu grupowego.",
     "description": "Runtime interface message ui.room.model.note"
+  },
+  "runtime_ui_room_placeholder_all": {
+    "message": "Napisz do wszystkich lub @ agenta",
+    "description": "Runtime interface message ui.room.placeholder.all"
+  },
+  "runtime_ui_room_placeholder_reply": {
+    "message": "Odpowiedz w wątku lub @ agenta",
+    "description": "Runtime interface message ui.room.placeholder.reply"
+  },
+  "runtime_ui_room_placeholder_start": {
+    "message": "Rozpocznij nowy wątek…",
+    "description": "Runtime interface message ui.room.placeholder.start"
   },
   "runtime_ui_room_profile_default": {
     "message": "Domyślny profil",

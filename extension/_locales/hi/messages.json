@@ -1468,7 +1468,7 @@
     "description": "Runtime interface message bot_mode.group_create"
   },
   "runtime_bot_mode_group_delivery_unknown": {
-    "message": "Hermes ने जवाब नहीं दिया, इसलिए हो सकता है कि यह संदेश उसे पहले ही मिल चुका हो। दोबारा भेजने से पहले रूम देख लें।",
+    "message": "Hermes ने जवाब नहीं दिया, इसलिए हो सकता है कि यह संदेश उसे पहले ही मिल चुका हो। दोबारा भेजने से पहले समूह चैट देख लें।",
     "description": "Runtime interface message bot_mode.group_delivery_unknown"
   },
   "runtime_bot_mode_group_delivery_unknown_draft": {
@@ -9344,7 +9344,7 @@
     "description": "Runtime interface message ui.room.agent.options"
   },
   "runtime_ui_room_bots_title": {
-    "message": "इस रूम में बॉट",
+    "message": "इस समूह चैट में एजेंट",
     "description": "Runtime interface message ui.room.bots.title"
   },
   "runtime_ui_room_busy": {
@@ -9380,7 +9380,7 @@
     "description": "Runtime interface message ui.room.member.failed.short"
   },
   "runtime_ui_room_member_now_uses": {
-    "message": "{name} अब इस रूम में {model} का उपयोग करता है",
+    "message": "{name} अब इस समूह चैट में {model} का उपयोग करता है",
     "description": "Runtime interface message ui.room.member.now.uses"
   },
   "runtime_ui_room_member_passed": {
@@ -9396,8 +9396,20 @@
     "description": "Runtime interface message ui.room.member.retry.aria"
   },
   "runtime_ui_room_model_note": {
-    "message": "मॉडल परिवर्तन केवल इस रूम पर लागू होते हैं।",
+    "message": "मॉडल परिवर्तन केवल इस समूह चैट पर लागू होते हैं।",
     "description": "Runtime interface message ui.room.model.note"
+  },
+  "runtime_ui_room_placeholder_all": {
+    "message": "सभी को लिखें, या @ एजेंट",
+    "description": "Runtime interface message ui.room.placeholder.all"
+  },
+  "runtime_ui_room_placeholder_reply": {
+    "message": "थ्रेड में जवाब दें, या @ एजेंट",
+    "description": "Runtime interface message ui.room.placeholder.reply"
+  },
+  "runtime_ui_room_placeholder_start": {
+    "message": "नया थ्रेड शुरू करें…",
+    "description": "Runtime interface message ui.room.placeholder.start"
   },
   "runtime_ui_room_profile_default": {
     "message": "प्रोफ़ाइल डिफ़ॉल्ट",

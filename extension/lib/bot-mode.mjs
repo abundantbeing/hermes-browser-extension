@@ -296,6 +296,7 @@ function normalizeGroupChatMessages(value) {
         text,
         at,
         thread: clean(message.thread).slice(0, 128),
+        ...projectionRunFields(message),
       };
     })
     .filter(Boolean)
@@ -323,7 +324,17 @@ export function groupProjectionMessagesForDisplay(row = {}) {
       // The additive speaker is the real profile name (identity header / B1).
       // User rows carry none.
       ...(message.from.kind === 'user' ? {} : { speaker: message.from.name }),
+      ...(message.from.kind === 'user' ? {} : projectionRunFields(message)),
     }));
+}
+
+function projectionRunFields(message = {}) {
+  const model = clean(message.model).slice(0, 160);
+  const durationMs = Math.round(Number(message.durationMs ?? message.duration_ms));
+  return {
+    ...(model ? { model } : {}),
+    ...(Number.isFinite(durationMs) && durationMs > 0 ? { durationMs } : {}),
+  };
 }
 
 // Group reply labels read like desktop: "Roxas", "Naminé", "Riku" — never a

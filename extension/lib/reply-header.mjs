@@ -11,6 +11,20 @@ export function resolveReplyModel(record = {}, { sessionModel = '', selectedMode
   return '';
 }
 
+export function resolveRoomReplyModel(record = {}, { boundModel = '', profileModel = '' } = {}) {
+  const candidates = [record?.model, record?.runtime?.model, boundModel, profileModel];
+  for (const value of candidates) {
+    const text = String(value || '').trim();
+    if (text) return text;
+  }
+  return '';
+}
+
+export function roomReplyDuration(record = {}) {
+  const ms = Number(record?.durationMs);
+  return Number.isFinite(ms) && ms > 0 ? { ms, live: false } : { ms: null };
+}
+
 export function replyModelLabel(modelId = '') {
   const id = String(modelId || '').trim();
   return id ? friendlyModelName(id) : '';
