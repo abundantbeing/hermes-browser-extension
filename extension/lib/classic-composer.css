@@ -13,6 +13,11 @@ html[data-panel-style="classic"] .composer {
 html[data-panel-style="classic"][data-hermes-effective-mode="light"] .composer {
   --composer-focus-edge: color-mix(in srgb, var(--hermes-accent) 20%, color-mix(in srgb, var(--hermes-ink) 85%, #000));
 }
+@supports (color: oklch(from red l c h)) {
+  html[data-panel-style="classic"][data-hermes-effective-mode="light"] .composer {
+    --composer-focus-edge: oklch(from var(--hermes-accent) min(l, 0.43) min(calc(c * 1.15), 0.2) h);
+  }
+}
 html[data-panel-style="classic"] .composer:is(:has(#promptInput:focus), :has(.composer-input-wrap.dragging)) {
   --composer-edge: var(--composer-focus-edge);
   --composer-edge-top: var(--composer-focus-edge);
