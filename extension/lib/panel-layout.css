@@ -520,6 +520,7 @@ html[data-panel-style="new"] .attach-menu {
 .attach-page-row.is-restricted > svg { color: rgba(var(--hermes-fg-rgb),0.6); }
 .attach-row-copy { display: grid; gap: 1px; flex: 1 1 auto; min-width: 0; }
 .attach-row-copy > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attach-row-copy > .attach-tool-label { white-space: normal; text-overflow: clip; overflow-wrap: anywhere; }
 .attach-row-detail {
   color: rgba(var(--hermes-fg-rgb),0.6);
   font-size: calc(10px * var(--hermes-text-zoom, 1));

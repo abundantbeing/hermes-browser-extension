@@ -38,8 +38,16 @@ html[data-panel-style] .composer-drawer.is-resizing {
     transform: translateY(100%);
     clip-path: inset(0 0 100% 0);
   }
+  to {
+    transform: translateY(0);
+    clip-path: inset(0 0 0 0);
+  }
 }
 @keyframes composer-drawer-in {
+  from {
+    transform: translateY(0);
+    clip-path: inset(0 0 0 0);
+  }
   to {
     transform: translateY(100%);
     clip-path: inset(0 0 100% 0);
@@ -66,7 +74,7 @@ html[data-panel-style="new"] .composer-drawer {
   padding: 8px 0 6px;
 }
 html[data-panel-style="new"] .composer[data-drawer-open] { background: var(--hermes-menu-bg); }
-html[data-panel-style="new"] .composer[data-drawer-open]::before { opacity: 0; }
+html[data-panel-style="new"] body .composer[data-drawer-open]::before { opacity: 0; animation: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html[data-panel-style] .composer-drawer[data-drawer-state],
