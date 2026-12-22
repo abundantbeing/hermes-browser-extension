@@ -121,8 +121,10 @@ The menu stays short, so Tools can be reached without scrolling at the usual pan
 | 2 | Files, Folder, Images | Files, Folder, Images |
 | 3 | Screenshot, Comment on page | Screenshot, Comment on page |
 | 4 | Tools | Tools |
+| 5 | Chat only | Chat only |
 
 - **Don't:** add an entry for something that already works another way. A picture is pasted with the keyboard, so there is no Paste image. Comment on page also picks an element, so there is no separate picker.
+- **Don't:** show the Chat only switch anywhere else in the panel.
 - **Guard:** by eye.
 
 ### Drawers grow out of the chat box
@@ -155,7 +157,7 @@ The plus menu and the page comments open as a drawer.
 - **Do:** run from Minimal, Low, Medium, High, Extra high and Max to Ultra. Persistent shows only for Astra 6.3.
 - **Do:** drop to the model's own highest level when it lacks the one that was picked.
 - **Don't:** show a level that the model does not have.
-- **Guard:** by eye.
+- **Guard:** `tests/effort-picker-model-levels.test.mjs`.
 
 ### Thinking and loading
 
