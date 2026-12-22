@@ -278,8 +278,8 @@ const LONG_FILE_NAME = 'Quarterly pricing review notes for the analytics platfor
 
 async function seedPageComments(page, count = 5) {
   await page.evaluate(() => {
-    globalThis.__layoutGuardSend = async (_tabId, message) => (message?.type === 'HERMES_START_PAGE_ANNOTATION'
-      ? (globalThis.__layoutGuardStart = message, { ok: true, documentKey: 'doc-layout' })
+    globalThis.__layoutGuardSend = async (tabId, message) => (message?.type === 'HERMES_START_PAGE_ANNOTATION'
+      ? (globalThis.__layoutGuardStart = { ...message, tabId }, { ok: true, documentKey: 'doc-layout' })
       : { ok: true });
     document.querySelector('[data-attach="comment-page"]')?.click();
   });
@@ -290,7 +290,7 @@ async function seedPageComments(page, count = 5) {
     for (let index = 0; index < total; index += 1) {
       const note = notes[index % notes.length];
       globalThis.chrome.runtime.onMessage.fire({
-        type: 'HERMES_PAGE_ANNOTATION_PIN_EVENT', version: 1, sessionId: start.sessionId, documentKey: 'doc-layout', pageUrl: 'https://example.com/', pageTitle: 'Pricing', event: 'attach',
+        type: 'HERMES_PAGE_ANNOTATION_PIN_EVENT', version: 1, sessionId: start.sessionId, documentKey: 'doc-layout', pageUrl: 'https://docs.example.com/release/checklist', pageTitle: 'Release checklist', event: 'attach',
         pin: { id: `pin-${index + 1}`, number: index + 1, kind: note ? 'comment' : 'element', note, target: { tag: 'div', selector: `section > div:nth-of-type(${index + 1})`, text: `Target ${index + 1}`, css: {} }, rect: { x: 40, y: 60 * index, width: 200, height: 40 }, viewport: { width: 1280, height: 800, devicePixelRatio: 1 } },
       }, { tab: { id: start.tabId ?? 1 } }, () => {});
     }
@@ -303,8 +303,11 @@ Object.assign(VIEWS, {
   'attach-many': async (page) => (await openChat(page)) && dropAttachments(page, { images: 12, files: FOUR_FILES }),
   'attach-long-name': async (page) => (await openChat(page)) && dropAttachments(page, { images: 1, files: [LONG_FILE_NAME], longName: `${LONG_FILE_NAME}.png` }),
   'attach-narrow': async (page) => {
-    await page.setViewport(280, HEIGHT);
-    return (await openChat(page)) && dropAttachments(page, { images: 12, files: FOUR_FILES });
+    await page.setViewport(320, HEIGHT);
+    if (!(await openChat(page))) return false;
+    if (!(await seedPageComments(page, 2))) return false;
+    await page.evaluate(() => { if (!document.getElementById('pageCommentTray').hidden) document.querySelector('#pageCommentTray [data-action="close"]').click(); });
+    return dropAttachments(page, { images: 12, files: [...FOUR_FILES.slice(0, 3), LONG_FILE_NAME] });
   },
   'comments-drawer': async (page) => {
     if (!(await openChat(page))) return false;
