@@ -57,6 +57,10 @@ New occurrences fail the build. Each existing one is listed in `scripts/escape-h
 
 Rules that set `font-family: var(--hermes-font-display)` (Rules Gothic / HermesDisplay) must keep readable tracking and line height: use `--hermes-display-tracking` (0.04em) and `--hermes-display-line-height` (1.25), avoid clipping descenders with tight `overflow: hidden`, and run `npm run check:display-typography` (included in `npm run verify`) before pushing.
 
+### Settings that change how things look use visual preview cards
+
+Any Settings control that changes how the panel looks (theme, colour mode, panel style, response style, chat layout, backgrounds, dither, motion, text size, loading animations, roster density and anything new like them) is a row of visual preview cards, not a plain text list, dropdown or on/off word. Each card shows a small picture of the result, animated when the setting is about motion, so people see what they pick before they pick it. Reuse the existing card styles (`.backdrop-style-choice`, `.activity-pack-choice`, `.presentation-card`, `.density-card`) or `mountSelectCards` in `extension/lib/select-cards.mjs` when a `<select>` already holds the value. Cards work in both panel looks and in every theme, light and dark, keep a still frame for reduced motion, and pause while the panel is hidden.
+
 ---
 
 ## 3. Submitting Pull Requests
