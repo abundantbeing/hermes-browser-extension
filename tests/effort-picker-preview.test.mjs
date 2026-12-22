@@ -199,3 +199,13 @@ test('the preview walks up to Ultra, back down to Minimal, and up again', () => 
   assert.equal(effortPreviewMode({ chosen: true, engaged: true }), 'demo');
   assert.equal(effortPreviewMode({}), 'still');
 });
+
+test('the preview level label sits at the high end of the left-to-right track in every text direction', () => {
+  const css = readFileSync(new URL('../extension/lib/effort-control.css', import.meta.url), 'utf8');
+  const { document } = new JSDOM(`<!doctype html><html dir="rtl"><head><style>${css}</style></head><body></body></html>`).window;
+  const rules = [...document.styleSheets[0].cssRules].filter((rule) => rule.selectorText === '.effort-picker-preview-level');
+  assert.equal(rules.length, 1);
+  assert.equal(rules[0].style.getPropertyValue('justify-self'), 'right');
+  const track = [...document.styleSheets[0].cssRules].find((rule) => rule.selectorText === '.effort-control-track');
+  assert.equal(track.style.getPropertyValue('direction'), 'ltr');
+});
