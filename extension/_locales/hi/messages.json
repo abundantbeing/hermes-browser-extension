@@ -215,9 +215,17 @@
     "message": "प्रोफ़ाइल, मॉडल और बॉट चैट लोड हो रहे हैं…",
     "description": "Runtime interface message activity.opening_agent_detail"
   },
+  "runtime_activity_opening_group": {
+    "message": "ग्रुप चैट खुल रही है",
+    "description": "Runtime interface message activity.opening_group"
+  },
   "runtime_activity_opening_session": {
     "message": "सत्र खुल रहा है",
     "description": "Runtime interface message activity.opening_session"
+  },
+  "runtime_activity_pack_detail": {
+    "message": "हर लोडिंग स्क्रीन पर चलता है, और एक्टिविटी पैक चुनने पर Hermes के सोचते समय भी।",
+    "description": "Runtime interface message activity.pack_detail"
   },
   "runtime_activity_pack_title": {
     "message": "गतिविधि पैक",
@@ -272,7 +280,7 @@
     "description": "Runtime interface message activity.restoring_sessions_detail"
   },
   "runtime_activity_setting_detail": {
-    "message": "Hermes जब चैट लोड करता है, सोचता है और हर टूल चलाता है, तब क्या दिखे: पिक्सेल गतिविधि पैक या काओमोजी चेहरे।",
+    "message": "लोडिंग स्क्रीन पर हमेशा आपका एक्टिविटी पैक चलता है। चुनें कि थिंकिंग बबल और टूल पंक्तियाँ क्या दिखाएँ।",
     "description": "Runtime interface message activity.setting_detail"
   },
   "runtime_activity_setting_title": {
@@ -288,7 +296,7 @@
     "description": "Runtime interface message activity.style.kaomoji"
   },
   "runtime_activity_style_kaomoji_hint": {
-    "message": "एनिमेटेड काओमोजी चेहरे, बिना पिक्सेल एनिमेशन।",
+    "message": "Hermes के सोचते समय काओमोजी चेहरे। लोडिंग स्क्रीन पर पैक ही रहता है।",
     "description": "Runtime interface message activity.style.kaomoji_hint"
   },
   "runtime_activity_style_packs": {
@@ -296,8 +304,12 @@
     "description": "Runtime interface message activity.style.packs"
   },
   "runtime_activity_style_packs_hint": {
-    "message": "पिक्सेल एनिमेशन, हर तरह के काम के लिए एक।",
+    "message": "पैक का पिक्सेल एनिमेशन, हर तरह के काम के लिए एक।",
     "description": "Runtime interface message activity.style.packs_hint"
+  },
+  "runtime_activity_thinking_title": {
+    "message": "थिंकिंग बबल",
+    "description": "Runtime interface message activity.thinking_title"
   },
   "runtime_addconn_add": {
     "message": "कनेक्शन जोड़ें",
@@ -5886,6 +5898,30 @@
   "runtime_responses_layout_user_bubble_hint": {
     "message": "आपके संदेश बबल में, Hermes के जवाब सामान्य टेक्स्ट में।",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
+  },
+  "runtime_responses_receipt_description": {
+    "message": "आपके हर भेजे गए संदेश के नीचे एक सूची, जिसमें वह पेज, टैब और टेक्स्ट है जो Hermes ने साथ में पढ़ा।",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Hermes ने क्या देखा",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "बंद",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "आपके संदेशों में सिर्फ़ वही दिखता है जो आपने लिखा।",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "चालू",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "आपके संदेश के नीचे खुलने वाली सूची दिखाती है कि Hermes ने क्या पढ़ा।",
+    "description": "Runtime interface message responses.receipt.on_hint"
   },
   "runtime_responses_setup_again": {
     "message": "पहली बार वाला सेटअप फिर से चलाएँ",

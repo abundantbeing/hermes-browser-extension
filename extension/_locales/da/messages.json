@@ -215,9 +215,17 @@
     "message": "Indlæser profil, model og botchat…",
     "description": "Runtime interface message activity.opening_agent_detail"
   },
+  "runtime_activity_opening_group": {
+    "message": "Åbner gruppechat",
+    "description": "Runtime interface message activity.opening_group"
+  },
   "runtime_activity_opening_session": {
     "message": "Åbner session",
     "description": "Runtime interface message activity.opening_session"
+  },
+  "runtime_activity_pack_detail": {
+    "message": "Vises på alle indlæsningsskærme og, når Aktivitetspakker er valgt, mens Hermes tænker.",
+    "description": "Runtime interface message activity.pack_detail"
   },
   "runtime_activity_pack_title": {
     "message": "Aktivitetspakke",
@@ -272,7 +280,7 @@
     "description": "Runtime interface message activity.restoring_sessions_detail"
   },
   "runtime_activity_setting_detail": {
-    "message": "Det, der vises, mens Hermes indlæser en chat, tænker og kører hvert værktøj: pixel-aktivitetspakker eller kaomoji-ansigter.",
+    "message": "Indlæsningsskærme viser altid din aktivitetspakke. Vælg, hvad tænkeboblen og værktøjsrækkerne viser.",
     "description": "Runtime interface message activity.setting_detail"
   },
   "runtime_activity_setting_title": {
@@ -288,7 +296,7 @@
     "description": "Runtime interface message activity.style.kaomoji"
   },
   "runtime_activity_style_kaomoji_hint": {
-    "message": "Animerede kaomoji-ansigter uden pixelanimation.",
+    "message": "Kaomoji-ansigter, mens Hermes tænker. Indlæsningsskærme beholder pakken.",
     "description": "Runtime interface message activity.style.kaomoji_hint"
   },
   "runtime_activity_style_packs": {
@@ -296,8 +304,12 @@
     "description": "Runtime interface message activity.style.packs"
   },
   "runtime_activity_style_packs_hint": {
-    "message": "Pixelanimationer, én for hver slags arbejde.",
+    "message": "Pakkens pixelanimation, én for hver slags arbejde.",
     "description": "Runtime interface message activity.style.packs_hint"
+  },
+  "runtime_activity_thinking_title": {
+    "message": "Tænkeboble",
+    "description": "Runtime interface message activity.thinking_title"
   },
   "runtime_addconn_add": {
     "message": "Tilføj forbindelse",
@@ -5886,6 +5898,30 @@
   "runtime_responses_layout_user_bubble_hint": {
     "message": "Dine beskeder i en boble, Hermes svarer som flydende tekst.",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
+  },
+  "runtime_responses_receipt_description": {
+    "message": "En liste under hver besked, du sender, med siden, fanerne og teksten, Hermes læste med den.",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Hvad Hermes så",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "Fra",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "Dine beskeder viser kun det, du skrev.",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "Til",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "En udfoldelig liste under din besked viser, hvad Hermes læste.",
+    "description": "Runtime interface message responses.receipt.on_hint"
   },
   "runtime_responses_setup_again": {
     "message": "Kør førstegangsopsætningen igen",

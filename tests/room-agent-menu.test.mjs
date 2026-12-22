@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseHTML } from 'linkedom';
-import { buildRoomAgentMenu, placeRoomAgentMenu, roomAgentModelState } from '../extension/lib/room-agent-menu.mjs';
+import { buildRoomAgentMenu, placeRoomAgentMenu, roomAgentModelState, roomMemberModelText } from '../extension/lib/room-agent-menu.mjs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const t = (key, vars = {}) => `${key}${vars.name ? `:${vars.name}` : ''}`;
@@ -22,21 +22,39 @@ function menuFor(state, handlers = {}) {
   return { document, menu };
 }
 
-test('a room Hermes hosts runs every agent on its profile model, so the control is off with its reason', () => {
+test('a room Hermes hosts runs every agent on its profile model, so there is no model change in the menu', () => {
   const state = roomAgentModelState({ runtime: { hosted: true }, binding: { model: 'stub-alt' }, profileModel: 'stub-large' });
   assert.deepEqual(state, { model: 'stub-large', scope: 'profile', canReset: false, enabled: false, reason: 'hosted' });
+  const { menu } = menuFor(state);
+  assert.equal(menu.querySelector('[data-room-agent-action="model"]'), null);
+  assert.equal(menu.querySelector('.room-agent-note'), null);
+  assert.equal(menu.querySelector('.room-agent-model').textContent, 'label(stub-large) · ui.room.profile.default');
+  assert.equal(menu.querySelector('[data-room-agent-action="reset"]'), null);
+  assert.deepEqual([...menu.querySelectorAll('.room-agent-item')].map((item) => item.dataset.roomAgentAction), ['mention']);
+});
+
+test('a room that cannot change models right now keeps the greyed control with its reason', () => {
+  const state = roomAgentModelState({ runtime: null, profileModel: 'stub-large' });
   let asked = 0;
   const { menu } = menuFor(state, { onChangeModel: () => { asked += 1; } });
   const change = menu.querySelector('[data-room-agent-action="model"]');
   assert.equal(change.disabled, true);
-  assert.equal(change.getAttribute('aria-disabled'), 'true');
   const note = menu.querySelector('.room-agent-note');
-  assert.equal(note.textContent, 'ui.room.agent.model.hosted');
+  assert.equal(note.textContent, 'ui.room.agent.model.offline');
   assert.equal(change.getAttribute('aria-describedby'), note.id);
   change.dispatchEvent(new menu.ownerDocument.defaultView.Event('click'));
   assert.equal(asked, 0);
-  assert.equal(menu.querySelector('.room-agent-model').textContent, 'label(stub-large) · ui.room.profile.default');
-  assert.equal(menu.querySelector('[data-room-agent-action="reset"]'), null);
+});
+
+test('the agent list names each agent\'s model instead of Unknown', () => {
+  const label = (id) => `label(${id})`;
+  assert.equal(roomMemberModelText({ state: 'ok', model: 'stub-alt', provider: 'custom' }, { modelLabel: label, t }), 'label(stub-alt) · custom');
+  assert.equal(roomMemberModelText({ state: 'no-session' }, { profileModel: 'stub-large', modelLabel: label, t }), 'label(stub-large)');
+  assert.equal(roomMemberModelText({ state: 'unknown' }, { profileModel: 'stub-large', modelLabel: label, t }), 'label(stub-large)');
+  assert.equal(roomMemberModelText({ state: 'unknown' }, { replyModel: 'stub-reply', profileModel: 'stub-large', modelLabel: label, t }), 'label(stub-reply)');
+  assert.equal(roomMemberModelText({ state: 'unknown' }, { boundModel: 'stub-bound', replyModel: 'stub-reply', modelLabel: label, t }), 'label(stub-bound)');
+  assert.equal(roomMemberModelText({ state: 'no-session' }, { modelLabel: label, t }), 'ui.room.profile.default');
+  assert.equal(roomMemberModelText(null, { modelLabel: label, t }), 'ui.room.unknown');
 });
 
 test('a room the panel drives offers this chat\'s model, a way back to the profile model, and a mention', () => {
@@ -120,13 +138,14 @@ test('room avatars are bare buttons, and mentions keep their agent colour in the
   assert.doesNotMatch(userMention, /color: inherit/);
 });
 
-test('the room\'s agent list also turns Change off with the same reason when Hermes hosts the room', () => {
+test('the room\'s agent list drops Change where Hermes hosts the room and keeps it where the change works', () => {
   const source = read('extension/sidepanel.js');
   const row = source.slice(source.indexOf('function roomMemberRow'), source.indexOf('function renderRoomPopover'));
-  assert.match(row, /if \(activeGroupRuntime\?\.hosted === true\) \{\s*change\.disabled = true;\s*change\.setAttribute\('aria-describedby', 'roomMemberHostedNote'\);/);
+  assert.match(row, /if \(activeGroupRuntime\?\.hosted !== true\) \{\s*change = document\.createElement\('button'\);/);
+  assert.doesNotMatch(row, /change\.disabled = true/);
   const render = source.slice(source.indexOf('function renderRoomPopover'), source.indexOf('function openRoomPopover'));
   assert.match(render, /note\.textContent = t\('ui\.room\.agent\.model\.hosted'\);\s*list\.after\(note\);/);
   assert.match(render, /roomOnlyNote\.hidden = activeGroupRuntime\?\.hosted === true/, 'the "this room only" promise is hidden where it cannot hold');
-  const css = read('extension/lib/room-agents.css');
-  assert.match(css, /\.room-member-change:disabled,\s*\.room-member-change:disabled:hover \{[^}]*background: transparent;/, 'an unavailable Change does not look like a primary button');
+  assert.match(render, /roomMemberModelText\(read, \{[^}]*profileModel: roomAgentProfileModel\(member\.name\)/s);
+  assert.doesNotMatch(render, /read\?\.state === 'no-session' \? 'ui\.room\.profile\.default' : 'ui\.room\.unknown'/);
 });

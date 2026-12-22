@@ -11770,6 +11770,27 @@ body.onboarding-entering .bottom-dock { animation: onboarding-chrome-up 0.6s cub
   background: var(--hermes-paper);
 }
 .presentation-preview .pv-reply-flow { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 1px 0; }
+.presentation-preview.pv-receipt-preview .pv-user { border-radius: 5px 5px 1.5px 5px; }
+.presentation-preview.pv-receipt-on .pv-user { border-radius: 5px 5px 0 0; }
+.presentation-preview .pv-receipt {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-self: flex-end;
+  width: 52%;
+  margin-top: -5px;
+  padding: 3px 5px 4px;
+  border-radius: 0 0 1.5px 5px;
+  background: var(--hermes-user-bg, var(--hermes-blue, #0505e8));
+  box-shadow: 0 0 0 1px rgba(var(--hermes-ink-rgb), 0.2);
+  color: var(--hermes-user-fg, #fff);
+}
+.presentation-preview .pv-receipt > b { height: 1px; background: currentColor; opacity: 0.35; }
+.presentation-preview .pv-receipt-row { display: flex; justify-content: space-between; gap: 4px; }
+.presentation-preview .pv-receipt-row b,
+.presentation-preview .pv-receipt-row em { height: 2px; border-radius: 1px; background: currentColor; opacity: 0.6; }
+.presentation-preview .pv-receipt-row b { width: 36%; }
+.presentation-preview .pv-receipt-row em { width: 26%; opacity: 0.85; }
 
 /* Run first-time setup again: a quiet row closing the section, not a box. */
 .settings-setup-row {

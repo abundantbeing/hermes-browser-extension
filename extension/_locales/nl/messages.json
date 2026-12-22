@@ -215,9 +215,17 @@
     "message": "Profiel, model en botchat laden…",
     "description": "Runtime interface message activity.opening_agent_detail"
   },
+  "runtime_activity_opening_group": {
+    "message": "Groepschat openen",
+    "description": "Runtime interface message activity.opening_group"
+  },
   "runtime_activity_opening_session": {
     "message": "Sessie openen",
     "description": "Runtime interface message activity.opening_session"
+  },
+  "runtime_activity_pack_detail": {
+    "message": "Speelt op elk laadscherm en, als Activiteitspakketten is gekozen, terwijl Hermes nadenkt.",
+    "description": "Runtime interface message activity.pack_detail"
   },
   "runtime_activity_pack_title": {
     "message": "Activiteitspakket",
@@ -272,7 +280,7 @@
     "description": "Runtime interface message activity.restoring_sessions_detail"
   },
   "runtime_activity_setting_detail": {
-    "message": "Wat je ziet terwijl Hermes een chat laadt, nadenkt en elke tool uitvoert: pixel-activiteitspakketten of kaomoji-gezichten.",
+    "message": "Laadschermen spelen altijd je activiteitspakket. Kies wat de denkwolk en toolregels tonen.",
     "description": "Runtime interface message activity.setting_detail"
   },
   "runtime_activity_setting_title": {
@@ -288,7 +296,7 @@
     "description": "Runtime interface message activity.style.kaomoji"
   },
   "runtime_activity_style_kaomoji_hint": {
-    "message": "Geanimeerde kaomoji-gezichten, zonder pixelanimatie.",
+    "message": "Kaomoji-gezichten terwijl Hermes nadenkt. Laadschermen houden het pakket.",
     "description": "Runtime interface message activity.style.kaomoji_hint"
   },
   "runtime_activity_style_packs": {
@@ -296,8 +304,12 @@
     "description": "Runtime interface message activity.style.packs"
   },
   "runtime_activity_style_packs_hint": {
-    "message": "Pixelanimaties, één voor elk soort werk.",
+    "message": "De pixelanimatie van het pakket, één voor elk soort werk.",
     "description": "Runtime interface message activity.style.packs_hint"
+  },
+  "runtime_activity_thinking_title": {
+    "message": "Denkwolk",
+    "description": "Runtime interface message activity.thinking_title"
   },
   "runtime_addconn_add": {
     "message": "Verbinding toevoegen",
@@ -5886,6 +5898,30 @@
   "runtime_responses_layout_user_bubble_hint": {
     "message": "Jouw berichten in een bubbel, Hermes antwoordt als lopende tekst.",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
+  },
+  "runtime_responses_receipt_description": {
+    "message": "Een lijst onder elk bericht dat je stuurt, met de pagina, tabbladen en tekst die Hermes erbij las.",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Wat Hermes zag",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "Uit",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "Je berichten tonen alleen wat je schreef.",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "Aan",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "Een uitklaplijst onder je bericht toont wat Hermes las.",
+    "description": "Runtime interface message responses.receipt.on_hint"
   },
   "runtime_responses_setup_again": {
     "message": "Eerste installatie opnieuw doorlopen",

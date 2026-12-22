@@ -215,9 +215,17 @@
     "message": "Memuat profil, model, dan chat bot…",
     "description": "Runtime interface message activity.opening_agent_detail"
   },
+  "runtime_activity_opening_group": {
+    "message": "Membuka obrolan grup",
+    "description": "Runtime interface message activity.opening_group"
+  },
   "runtime_activity_opening_session": {
     "message": "Membuka sesi",
     "description": "Runtime interface message activity.opening_session"
+  },
+  "runtime_activity_pack_detail": {
+    "message": "Diputar di setiap layar pemuatan, dan saat Hermes berpikir bila Paket aktivitas dipilih.",
+    "description": "Runtime interface message activity.pack_detail"
   },
   "runtime_activity_pack_title": {
     "message": "Paket aktivitas",
@@ -272,7 +280,7 @@
     "description": "Runtime interface message activity.restoring_sessions_detail"
   },
   "runtime_activity_setting_detail": {
-    "message": "Yang tampil saat Hermes memuat obrolan, berpikir, dan menjalankan setiap alat: paket aktivitas piksel atau wajah kaomoji.",
+    "message": "Layar pemuatan selalu memutar paket aktivitasmu. Pilih apa yang ditampilkan gelembung berpikir dan baris alat.",
     "description": "Runtime interface message activity.setting_detail"
   },
   "runtime_activity_setting_title": {
@@ -288,7 +296,7 @@
     "description": "Runtime interface message activity.style.kaomoji"
   },
   "runtime_activity_style_kaomoji_hint": {
-    "message": "Wajah kaomoji beranimasi, tanpa animasi piksel.",
+    "message": "Wajah kaomoji saat Hermes berpikir. Layar pemuatan tetap memakai paket.",
     "description": "Runtime interface message activity.style.kaomoji_hint"
   },
   "runtime_activity_style_packs": {
@@ -296,8 +304,12 @@
     "description": "Runtime interface message activity.style.packs"
   },
   "runtime_activity_style_packs_hint": {
-    "message": "Animasi piksel, satu untuk tiap jenis pekerjaan.",
+    "message": "Animasi piksel dari paket, satu untuk setiap jenis pekerjaan.",
     "description": "Runtime interface message activity.style.packs_hint"
+  },
+  "runtime_activity_thinking_title": {
+    "message": "Gelembung berpikir",
+    "description": "Runtime interface message activity.thinking_title"
   },
   "runtime_addconn_add": {
     "message": "Tambahkan koneksi",
@@ -5886,6 +5898,30 @@
   "runtime_responses_layout_user_bubble_hint": {
     "message": "Pesan Anda dalam balon, balasan Hermes berupa teks mengalir.",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
+  },
+  "runtime_responses_receipt_description": {
+    "message": "Daftar di bawah setiap pesan yang kamu kirim, berisi halaman, tab, dan teks yang dibaca Hermes bersamanya.",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Yang dilihat Hermes",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "Mati",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "Pesanmu hanya menampilkan apa yang kamu tulis.",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "Nyala",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "Daftar lipat di bawah pesanmu menunjukkan apa yang dibaca Hermes.",
+    "description": "Runtime interface message responses.receipt.on_hint"
   },
   "runtime_responses_setup_again": {
     "message": "Jalankan lagi penyiapan awal",

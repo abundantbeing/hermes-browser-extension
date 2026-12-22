@@ -12,6 +12,11 @@ export function placeContextControls({ style, preview, scopeMenu, previewSlot, s
   return inMenu ? 'menu' : 'row';
 }
 
+export function pageContextUnreadable(pageContext = null) {
+  const pc = pageContext;
+  return Boolean(pc && (pc.restricted || pc.skipped === true || pc.ok === false || pc.meta?.siteAdapter?.suppressed));
+}
+
 export function attachPageRowState({ chatOnly = false, gateAllowed = true, pageTitle = '', chipLabel = '', restricted = false, chatOnlyText = '', blockedText = '' } = {}) {
   if (chatOnly) return { detail: chatOnlyText, restricted: false };
   if (!gateAllowed) return { detail: blockedText || chipLabel, restricted: true };

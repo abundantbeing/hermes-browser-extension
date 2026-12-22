@@ -101,7 +101,7 @@ test('every transcript path renders through the one function that opens at the b
   // Session open, startup restore, scope change, bot chat and room openers all
   // call renderMessagesFromStorage; none paints message rows by another route.
   assert.equal((sidepanel.match(/function renderMessagesFromStorage\(/g) || []).length, 1);
-  assert.match(sidepanel, /renderMessagesFromStorage\(\);\s*updateSessionLabel\(\);\s*let groupRuntime = null;/);
+  assert.match(sidepanel, /renderMessagesFromStorage\(\);\s*if \(!activeGroupMessages\.length\) renderGroupOpeningLoading\(row\);\s*updateSessionLabel\(\);\s*let groupRuntime = null;/);
   assert.match(sidepanel, /async function loadMessagesForActiveScope[\s\S]{0,900}renderMessagesFromStorage\(\);/);
   assert.match(sidepanel, /async function commitFetchedSessionMessages[\s\S]{0,4000}renderMessagesFromStorage\(\);/);
 });

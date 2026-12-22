@@ -215,9 +215,17 @@
     "message": "Caricamento di profilo, modello e chat del bot…",
     "description": "Runtime interface message activity.opening_agent_detail"
   },
+  "runtime_activity_opening_group": {
+    "message": "Apertura della chat di gruppo",
+    "description": "Runtime interface message activity.opening_group"
+  },
   "runtime_activity_opening_session": {
     "message": "Apertura della sessione",
     "description": "Runtime interface message activity.opening_session"
+  },
+  "runtime_activity_pack_detail": {
+    "message": "Appare in ogni schermata di caricamento e, se scegli Pacchetti attività, mentre Hermes pensa.",
+    "description": "Runtime interface message activity.pack_detail"
   },
   "runtime_activity_pack_title": {
     "message": "Pacchetto di attività",
@@ -272,7 +280,7 @@
     "description": "Runtime interface message activity.restoring_sessions_detail"
   },
   "runtime_activity_setting_detail": {
-    "message": "Cosa appare mentre Hermes carica una chat, pensa ed esegue ogni strumento: pacchetti di attività in pixel o facce kaomoji.",
+    "message": "Le schermate di caricamento mostrano sempre il tuo pacchetto attività. Scegli cosa mostrano la nuvoletta e le righe degli strumenti.",
     "description": "Runtime interface message activity.setting_detail"
   },
   "runtime_activity_setting_title": {
@@ -288,7 +296,7 @@
     "description": "Runtime interface message activity.style.kaomoji"
   },
   "runtime_activity_style_kaomoji_hint": {
-    "message": "Facce kaomoji animate, senza animazione in pixel.",
+    "message": "Faccine kaomoji mentre Hermes pensa. Le schermate di caricamento mantengono il pacchetto.",
     "description": "Runtime interface message activity.style.kaomoji_hint"
   },
   "runtime_activity_style_packs": {
@@ -296,8 +304,12 @@
     "description": "Runtime interface message activity.style.packs"
   },
   "runtime_activity_style_packs_hint": {
-    "message": "Animazioni in pixel, una per ogni tipo di lavoro.",
+    "message": "L’animazione in pixel del pacchetto, una per ogni tipo di lavoro.",
     "description": "Runtime interface message activity.style.packs_hint"
+  },
+  "runtime_activity_thinking_title": {
+    "message": "Nuvoletta di pensiero",
+    "description": "Runtime interface message activity.thinking_title"
   },
   "runtime_addconn_add": {
     "message": "Aggiungi connessione",
@@ -5886,6 +5898,30 @@
   "runtime_responses_layout_user_bubble_hint": {
     "message": "I tuoi messaggi in una bolla, Hermes risponde come testo continuo.",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
+  },
+  "runtime_responses_receipt_description": {
+    "message": "Un elenco sotto ogni messaggio inviato, con la pagina, le schede e il testo che Hermes ha letto.",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Cosa ha visto Hermes",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "Disattivato",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "I tuoi messaggi mostrano solo ciò che hai scritto.",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "Attivo",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "Un elenco espandibile sotto il messaggio mostra cosa ha letto Hermes.",
+    "description": "Runtime interface message responses.receipt.on_hint"
   },
   "runtime_responses_setup_again": {
     "message": "Ripeti la configurazione iniziale",

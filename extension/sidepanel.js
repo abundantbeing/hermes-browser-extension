@@ -32,7 +32,7 @@ import {
   shouldFetchRemoteRoster,
 } from './lib/agent-menu.mjs';
 import { chatOnlyToggleState, renderChatOnlyToggle } from './lib/chat-only-toggle.mjs';
-import { attachPageRowState, attachTabsRowState, contextChipRowState, placeContextControls } from './lib/attach-page-controls.mjs';
+import { attachPageRowState, attachTabsRowState, contextChipRowState, pageContextUnreadable, placeContextControls } from './lib/attach-page-controls.mjs';
 import { createComposerDrawer } from './lib/composer-drawer.mjs';
 import {
   INLINE_ASSIST_AUTO_REPLACE_STORAGE_KEY,
@@ -239,6 +239,7 @@ import {
   lockAssistantResponseStyles,
   preserveAssistantResponseStyles,
   resolveMessageResponseStyle,
+  contextReceiptShown,
   responsePresentationFromSettings,
   responseStyleInstructions,
   responseStyleTurnContract,
@@ -372,7 +373,7 @@ import { chatContextFor, renderChatContextHeader } from './lib/chat-context-head
 import { applyGroupTrigger, groupTriggerFor, groupTriggerSignature, groupTriggerText } from './lib/group-trigger.mjs';
 import { gatewayLabel } from './lib/agent-menu.mjs';
 import { SESSION_MENU_TABS, SESSION_MENU_TAB_KEY, normalizeSessionMenuTab } from './lib/projects-view.mjs';
-import { friendlyModelName } from './lib/model-friendly-name.mjs';
+import { friendlyModelName, shownModelName } from './lib/model-friendly-name.mjs';
 import { modelLogoElement } from './lib/model-logos.mjs';
 import { FAVORITE_MODELS_STORAGE_KEY, loadFavoriteModels, modelMenuSections, moveModelMenuCursor, normalizeFavoriteModels, renderModelMenuSections, saveFavoriteModels, toggleFavoriteModel } from './lib/model-menu-list.mjs';
 import { classicThinkingFace, createToolCallGroup, refreshToolCallActivities, updateToolCallGroup, groupToolHistoryMessages, mergeToolCallActivity, refreshToolCallDurations, setToolCallGroupTime } from './lib/tool-call-group.mjs';
@@ -409,7 +410,7 @@ import { createBackdropUploadStore, indexedDbBackdropBackend, readBackdropChoice
 import { createBackdropController } from './lib/backdrop-panel.mjs';
 import { createActivityPackPicker } from './lib/activity-pack-settings.mjs';
 import { mountSelectCards } from './lib/select-cards.mjs';
-import { activeActivityPack, createActivityIcon, createSessionLoader, watchActivityVisibility } from './lib/activity-icon.mjs';
+import { activeActivityPack, createActivityIcon, createCompactLoader, createSessionLoader, handOffFromLoader, holdLoaderReveal, watchActivityVisibility } from './lib/activity-icon.mjs';
 import { thinkingPhraseKey } from './lib/thinking-phrases.mjs';
 import { createStartupScreen } from './lib/startup-screen.mjs';
 import { applyStartupComposerLock, startupComposerLocked } from './lib/startup-composer-lock.mjs';
@@ -940,7 +941,7 @@ import {
   transcriptViewKey,
 } from './lib/scroll-latest.mjs';
 import { highlightMentions, insertMention } from './lib/room-mentions.mjs';
-import { buildRoomAgentMenu, placeRoomAgentMenu, roomAgentModelState } from './lib/room-agent-menu.mjs';
+import { buildRoomAgentMenu, placeRoomAgentMenu, roomAgentModelState, roomMemberModelText } from './lib/room-agent-menu.mjs';
 import {
   truncateSubmitParams,
   resolveRowIdByDisplayText,
@@ -1249,6 +1250,7 @@ const els = {
   firstPromptChip: $('#firstPromptChip'),
   responseStyleChoices: $('#responseStyleChoices'),
   messageLayoutChoices: $('#messageLayoutChoices'),
+  contextReceiptChoices: $('#contextReceiptChoices'),
   rerunOnboardingButton: $('#rerunOnboardingButton'),
   sessionMenuButton: $('#sessionMenuButton'),
   currentSessionName: $('#currentSessionName'),
@@ -3615,7 +3617,7 @@ function renderSettingsModelSummary() {
   const nameEl = document.getElementById('settingsCurrentModel');
   if (!nameEl) return;
   const selected = availableModels.find((model) => model.id === settings.model || model.rawModelId === settings.model) || null;
-  const label = selected ? modelDisplayName(selected) : String(settings.model || '').trim();
+  const label = selected ? modelDisplayName(selected) : shownModelName(settings.model);
   nameEl.textContent = label || t('settings.models.none');
   const meta = [];
   const provider = selected ? modelProviderLabel(selected) : '';
@@ -5898,7 +5900,7 @@ function renderAttachPageControls() {
     gateAllowed: gate.allowed !== false,
     pageTitle: currentContext?.activeTab?.title || '',
     chipLabel: els.contextChipLabel?.textContent || '',
-    restricted: Boolean(pc && (pc.restricted || pc.ok === false || pc.meta?.siteAdapter?.suppressed)),
+    restricted: pageContextUnreadable(pc),
     chatOnlyText: t('attach_tools.chat_only_on'),
     blockedText: translateUiText(gate.reason === 'principal-unavailable' ? 'Verify this connection first' : 'Page context approval required'),
   });
@@ -11626,7 +11628,7 @@ function renderInlineAssistModelOptions(models = availableModels) {
     || (!selectedId ? models.find(isModelRuntimeSelectable) : null)
     || null;
   els.inlineAssistModel.value = selected?.id || selectedId;
-  if (els.inlineAssistModelLabel) els.inlineAssistModelLabel.textContent = selected ? modelDisplayName(selected) : (selectedId || translateUiText('Choose model'));
+  if (els.inlineAssistModelLabel) els.inlineAssistModelLabel.textContent = selected ? modelDisplayName(selected) : (shownModelName(selectedId) || translateUiText('Choose model'));
   if (els.inlineAssistModelButton) {
     els.inlineAssistModelButton.disabled = false;
     els.inlineAssistModelButton.title = selected
@@ -11989,6 +11991,9 @@ function renderNewLookModelMenu(query, menuModelId) {
     selectedExtras: () => newLookModelRowToggles(),
     emptyText: translateUiText(availableModels.length ? 'No models match' : 'No providers found'),
   });
+  if (!availableModels.length && modelsRefreshing) {
+    els.modelMenuList.querySelector('.model-menu-empty')?.replaceWith(createCompactLoader(document, { label: t('ui.loading'), t, className: 'model-menu-loading' }));
+  }
   els.modelSearchInput.setAttribute('aria-controls', els.modelMenuList.id);
   const count = document.getElementById('modelMenuCount');
   if (count) {
@@ -12621,7 +12626,7 @@ function renderContextWindow(userText = els.input?.value || '') {
       chipLabel: chipBlocked
         ? translateUiText(chipGate.reason === 'principal-unavailable' ? 'Verify this connection first' : 'Page context approval required')
         : withoutChipGlyph(translateUiText(chip.label)),
-      restricted: chipBlocked || Boolean(pc && (pc.restricted || pc.skipped === true || pc.ok === false || pc.meta?.siteAdapter?.suppressed)),
+      restricted: chipBlocked || pageContextUnreadable(pc),
     });
     els.contextChipLabel.textContent = chipRow.stats;
     els.contextChip?.classList.toggle('is-restricted', chipRow.restricted);
@@ -14122,7 +14127,7 @@ function renderProfileRosterPreview() {
     const name = document.createElement('strong');
     name.textContent = profile.name;
     const meta = document.createElement('span');
-    meta.textContent = [profile.model, profile.provider, profile.skillCount ? `${profile.skillCount} ${translateUiText('skills')}` : ''].filter(Boolean).join(' · ') || translateUiText('profile');
+    meta.textContent = [shownModelName(profile.model), profile.provider, profile.skillCount ? `${profile.skillCount} ${translateUiText('skills')}` : ''].filter(Boolean).join(' · ') || translateUiText('profile');
     copy.append(name, meta);
     if (profile.name === settings.activeProfile) {
       const activeTag = document.createElement('em');
@@ -14153,7 +14158,7 @@ function renderProfiles() {
   for (const profile of availableProfiles) {
     const option = document.createElement('option');
     option.value = profile.name;
-    option.textContent = `${profile.name}${profile.active ? ` · ${translateUiText('active')}` : ''}${profile.model ? ` · ${profile.model}` : ''}`;
+    option.textContent = `${profile.name}${profile.active ? ` · ${translateUiText('active')}` : ''}${profile.model ? ` · ${shownModelName(profile.model)}` : ''}`;
     option.selected = profile.name === selected;
     els.profileSelect.appendChild(option);
   }
@@ -14170,7 +14175,7 @@ function renderProfiles() {
     els.profileStatus.textContent = active
       ? t('profile.using', {
         name: active.name,
-        model: active.model ? ` · ${active.model}` : '',
+        model: active.model ? ` · ${shownModelName(active.model)}` : '',
         skills: active.skillCount ? ` · ${active.skillCount} ${translateUiText('skills')}` : '',
       })
       : t('profile.available', { count: availableProfiles.length });
@@ -15756,23 +15761,33 @@ function roomMemberRow(roomId, member) {
     });
     actions.append(reset);
   }
-  const change = document.createElement('button');
-  change.type = 'button';
-  change.className = 'room-member-change';
-  change.textContent = translateUiText('Change');
-  change.setAttribute('aria-label', `${change.textContent} · ${name.textContent}`);
-  if (activeGroupRuntime?.hosted === true) {
-    change.disabled = true;
-    change.setAttribute('aria-describedby', 'roomMemberHostedNote');
+  let change = null;
+  if (activeGroupRuntime?.hosted !== true) {
+    change = document.createElement('button');
+    change.type = 'button';
+    change.className = 'room-member-change';
+    change.textContent = translateUiText('Change');
+    change.setAttribute('aria-label', `${change.textContent} · ${name.textContent}`);
+    change.addEventListener('click', (event) => {
+      event.stopPropagation();
+      openRoomMemberModelMenu(roomId, member);
+    });
+    actions.append(change);
   }
-  change.addEventListener('click', (event) => {
-    event.stopPropagation();
-    openRoomMemberModelMenu(roomId, member);
-  });
-  actions.append(change);
 
   row.append(avatar, name, model, actions);
   return { row, model, change, binding };
+}
+
+function roomMemberReplyModel(memberName) {
+  const members = groupRuntimeMembers();
+  for (const record of [...(activeGroupMessages || [])].reverse()) {
+    if (record?.role !== 'assistant') continue;
+    if (resolveRoomSpeaker(record, members)?.name !== memberName) continue;
+    const model = String(record.model || record.runtime?.model || '').trim();
+    if (model) return model;
+  }
+  return '';
 }
 
 let roomAgentMenuState = null;
@@ -15902,10 +15917,13 @@ function renderRoomPopover() {
     if (!list.contains(entry.row)) return;
     // Show the confirmed provider beside the model, matching the standing
     // model/provider disclosure convention; never an assumed value.
-    const label = read?.state === 'ok' && read.model
-      ? `${read.model}${read.provider ? ` · ${read.provider}` : ''}`
-      : t(read?.state === 'no-session' ? 'ui.room.profile.default' : 'ui.room.unknown');
-    entry.model.textContent = label;
+    entry.model.textContent = roomMemberModelText(read, {
+      boundModel: activeGroupRuntime?.hosted === true ? '' : entry.binding?.model,
+      replyModel: roomMemberReplyModel(member.name),
+      profileModel: roomAgentProfileModel(member.name),
+      modelLabel: friendlyModelName,
+      t,
+    });
     if (read?.state === 'ok') roomMemberModelReads.set(roomMemberReadKey(roomId, member.name), { model: read.model, provider: read.provider });
     if (read?.state === 'ok' && entry.binding?.model === read.model) {
       entry.row.title = t('ui.room.model.note');
@@ -16049,7 +16067,7 @@ function openRoomModelConfirm({ member, model, provider, message, onConfirm }) {
   title.textContent = name;
   const detail = document.createElement('p');
   detail.className = 'room-model-confirm-detail';
-  detail.textContent = `${model}${providerLabel} — ${message || ''}`.trim();
+  detail.textContent = `${shownModelName(model)}${providerLabel} — ${message || ''}`.trim();
   const actions = document.createElement('div');
   actions.className = 'profile-switch-actions';
   const confirmButton = document.createElement('button');
@@ -16128,7 +16146,7 @@ async function setRoomMemberModel(model, { confirm = false } = {}) {
     provider: result.provider || '',
     setAt: Date.now(),
   }));
-  const content = t('ui.room.member.now.uses', { name: member.title || member.name, model: result.model || modelId });
+  const content = t('ui.room.member.now.uses', { name: member.title || member.name, model: shownModelName(result.model || modelId) });
   appendRoomEventLine(content);
   setStatus('ok', content, '', { translateDetail: false });
   roomModelPickTarget = { roomId, member, model: result.model || modelId, hasBinding: true };
@@ -17196,6 +17214,7 @@ async function openBotGroupChat(row) {
   document.body.classList.add('bot-mode-engaged');
   renderGroupThreadStrip();
   renderMessagesFromStorage();
+  if (!activeGroupMessages.length) renderGroupOpeningLoading(row);
   updateSessionLabel();
   let groupRuntime = null;
   // Liveness is the generation token, never the projection object's identity.
@@ -17540,7 +17559,7 @@ async function loadBotChatEarlierMessages() {
     line.textContent = t(key, { title: String(session.title || '') });
     return line;
   };
-  els.botChatEarlierList.replaceChildren(note('bot_mode.earlier_messages_loading'));
+  els.botChatEarlierList.replaceChildren(createCompactLoader(document, { label: t('bot_mode.earlier_messages_loading'), t }));
   try {
     const response = await hermesClient.fetch(`/p/${encodeURIComponent(profile)}/api/sessions/${encodeSessionId(session.id)}/messages`, { method: 'GET' });
     const payload = await hermesClient.readJson(response);
@@ -18199,6 +18218,7 @@ async function openBotProfile(row) {
           }
           appendBotModeAvatar(els.botModeLoadingAvatar, name, row?.profileName, avatar);
         }
+    holdLoaderReveal(els.botModeLoadingOverlay);
     els.botModeLoadingOverlay.hidden = false;
   }
   activeGroupGeneration += 1;
@@ -18364,6 +18384,7 @@ async function leaveBotModeForRegularSession() {
       img.style.objectFit = 'contain';
       els.botModeLoadingAvatar.append(img);
     }
+    holdLoaderReveal(els.botModeLoadingOverlay);
     els.botModeLoadingOverlay.hidden = false;
   }
 
@@ -18735,8 +18756,8 @@ function fillBotCreateModelSelects({ provider = '', model = '' } = {}) {
     const current = providerSelect.value;
     modelSelect.replaceChildren(option('', current ? t('agent_profile.pick_model') : t('agent_profile.inherited')));
     const entry = providers.find((item) => item.slug === current);
-    for (const id of entry?.models || []) modelSelect.append(option(id, id));
-    if (selected && ![...modelSelect.options].some((node) => node.value === selected)) modelSelect.append(option(selected, selected));
+    for (const id of entry?.models || []) modelSelect.append(option(id, shownModelName(id)));
+    if (selected && ![...modelSelect.options].some((node) => node.value === selected)) modelSelect.append(option(selected, shownModelName(selected)));
     modelSelect.value = selected;
     mountBrandedSelect(modelSelect);
   };
@@ -20511,12 +20532,23 @@ function renderResponsePresentationControls() {
   const translate = (key) => t(key);
   syncPresentationCards(els.responseStyleChoices, 'style', { selected: responseStyle, attribute: 'data-response-style', translate, sanitize: sanitizeHtml });
   syncPresentationCards(els.messageLayoutChoices, 'layout', { selected: messageLayout, attribute: 'data-message-layout', translate, sanitize: sanitizeHtml });
+  syncPresentationCards(els.contextReceiptChoices, 'receipt', { selected: responsePresentationFromSettings(settings).contextReceipt, attribute: 'data-context-receipt', translate, sanitize: sanitizeHtml });
 }
 
 function applyResponsePresentation() {
   const { responseStyle, messageLayout } = responsePresentationFromSettings(settings);
   document.documentElement.dataset.responseStyle = responseStyle;
   document.documentElement.dataset.messageLayout = messageLayout;
+  syncContextReceipts();
+}
+
+function syncContextReceipts() {
+  const shown = contextReceiptShown(settings);
+  document.documentElement.dataset.contextReceipt = shown ? 'on' : 'off';
+  for (const node of els.messages?.querySelectorAll?.('.message') || []) {
+    if (shown && node.hermesContextReceipt) appendContextReceipt(node, node.hermesContextReceipt);
+    else node.querySelector(':scope > .context-receipt')?.remove();
+  }
 }
 
 // Lock the style each existing reply was created with before changing the
@@ -20546,10 +20578,10 @@ function lockExistingMessageResponseStyles(previousStyle) {
 // panel's next full settings write can't put the old style back. A setup
 // preselection that was never saved is left alone.
 function adoptStoredResponsePresentation(stored = {}) {
-  if (!Object.hasOwn(stored, 'responseStyle') && !Object.hasOwn(stored, 'messageLayout')) return;
+  if (!Object.hasOwn(stored, 'responseStyle') && !Object.hasOwn(stored, 'messageLayout') && !Object.hasOwn(stored, 'contextReceipt')) return;
   const before = responsePresentationFromSettings(settings);
   const after = responsePresentationFromSettings({ ...settings, ...stored });
-  if (before.responseStyle === after.responseStyle && before.messageLayout === after.messageLayout) return;
+  if (before.responseStyle === after.responseStyle && before.messageLayout === after.messageLayout && before.contextReceipt === after.contextReceipt) return;
   if (before.responseStyle !== after.responseStyle) lockExistingMessageResponseStyles(before.responseStyle);
   settings = withResponsePresentationUpdate(settings, after);
   applyResponsePresentation();
@@ -22309,6 +22341,20 @@ function renderSessionHistoryLoading(session = {}) {
   rail.setAttribute('aria-hidden', 'true');
   card.append(activeSessionLoader.node, rail);
   loading.append(card);
+  holdLoaderReveal(loading);
+  els.messages.replaceChildren(loading);
+}
+
+function renderGroupOpeningLoading(row = {}) {
+  stopSessionLoader();
+  const loading = document.createElement('section');
+  loading.className = 'new-session-loading group-opening-loading';
+  loading.setAttribute('role', 'status');
+  loading.setAttribute('aria-live', 'polite');
+  loading.setAttribute('aria-label', t('activity.opening_group'));
+  activeSessionLoader = createSessionLoader(document, { title: t('activity.opening_group'), detail: String(row?.displayName || ''), t });
+  loading.append(activeSessionLoader.node);
+  holdLoaderReveal(loading);
   els.messages.replaceChildren(loading);
 }
 
@@ -22337,6 +22383,7 @@ function renderNewSessionLoading() {
   loading.setAttribute('aria-label', t('activity.starting_session'));
   activeSessionLoader = createSessionLoader(document, { title: t('activity.starting_session'), t });
   loading.append(activeSessionLoader.node);
+  holdLoaderReveal(loading);
   els.messages.replaceChildren(loading);
 }
 
@@ -24973,10 +25020,16 @@ function applySoloBotIdentity(node, record) {
   header.append(avatar, name);
 }
 
+function agentFaceNow() {
+  const profileName = String(settings.botModeSelectedProfile && isBotModeEngaged() ? settings.botModeSelectedProfile : settings.activeProfile || 'default');
+  const row = botModeRoster.find((entry) => entry.profileName === profileName) || null;
+  return { profileName, row, name: row ? botProfileDisplayName(row) : profileName };
+}
+
 function replyAgentIdentityNow() {
-  const profileName = safeActiveProfile();
-  const row = botModeRoster.find((entry) => entry.type !== 'group' && entry.profileName === profileName) || null;
-  return replyAgentIdentity({ profileName, row, displayName: row ? botProfileDisplayName(row) : '' });
+  const face = agentFaceNow();
+  const row = face.row?.type !== 'group' ? face.row : null;
+  return replyAgentIdentity({ profileName: face.profileName, row, displayName: row ? botProfileDisplayName(row) : '', face });
 }
 
 function replyModelId(record) {
@@ -25000,8 +25053,9 @@ function applyReplyAgentIdentity(node, record, identity = replyAgentIdentityNow(
     ...(meta && !streaming ? { time: replyHeadTime(record) } : {}),
     classicText: assistantMessageRoleLabel(),
     renderAvatar: (container, who) => {
-      const row = botModeRoster.find((entry) => entry.profileName === who.profileName) || null;
-      appendBotModeAvatar(container, who.name, who.profileName, row?.avatar || null);
+      const profileName = who.avatarProfile || who.profileName;
+      const row = botModeRoster.find((entry) => entry.profileName === profileName) || null;
+      appendBotModeAvatar(container, who.avatarName || who.name, profileName, row?.avatar || null);
       if (row?.hasAvatar && !remoteAvatarImageOf(row?.avatar)) void hydrateBotModeRemoteAvatar(row, container);
     },
   });
@@ -25519,7 +25573,10 @@ function addMessage(role, content, {
     ? t('ui.steered.label')
     : (roleLabel || (role === 'assistant' ? assistantMessageRoleLabel() : role));
   renderMessageContentElement(node.querySelector('.message-content'), messageDisplayText(role, content || ''));
-  if (contextReceipt && contextReceipt?.items?.length) appendContextReceipt(node, contextReceipt);
+  if (contextReceipt && contextReceipt?.items?.length) {
+    node.hermesContextReceipt = contextReceipt;
+    if (contextReceiptShown(settings)) appendContextReceipt(node, contextReceipt);
+  }
   if (role === 'user') {
     appendUserImageAttachments(node.querySelector('.message-content'), attachments, {
       onOpen: (image) => openGeneratedImageLightbox(image),
@@ -26321,6 +26378,7 @@ function renderMessagesFromStorage() {
   const retainedLiveRow = viewedStream?.view.node?.closest?.('.message-row');
   viewedStream?.view.captureViewState?.();
   panelMessageThread?.reset();
+  handOffFromLoader(els.messages);
   els.messages.innerHTML = '';
   // Thread-filtered view: when a group thread is expanded, match threadId strictly or by prefix/content
   let visibleMessages = messages;
@@ -33664,7 +33722,9 @@ function renderAgentMenu() {
       fix.addEventListener('click', () => manageConnectionsFromAgentMenu());
       section.append(note, fix);
     }
-    if (!group.agents.length) {
+    if (!group.agents.length && group.state === 'loading' && !(group.total > 0)) {
+      section.append(createCompactLoader(document, { label: agentMenuStateText('loading'), t, className: 'agent-menu-loading' }));
+    } else if (!group.agents.length) {
       const note = document.createElement('p');
       note.className = 'agent-menu-note';
       note.textContent = agentMenuStateText(group.state, { filtered: group.total > 0 });
@@ -33985,9 +34045,7 @@ function renderAgentMenuTrigger() {
   renderAgentMenuGroupTrigger();
   const face = els.agentMenuAvatar;
   if (!face) return;
-  const profileName = String(settings.botModeSelectedProfile && isBotModeEngaged() ? settings.botModeSelectedProfile : settings.activeProfile || 'default');
-  const row = botModeRoster.find((entry) => entry.profileName === profileName) || null;
-  const name = row ? botProfileDisplayName(row) : profileName;
+  const { profileName, row, name } = agentFaceNow();
   const signature = agentAvatarSignature(profileName, name, row?.avatar || null);
   if (face.dataset.profile === profileName && agentMenuTriggerSignature === signature) return;
   face.dataset.profile = profileName;
@@ -35281,6 +35339,11 @@ function bindEvents() {
   });
   els.responseStyleChoices?.addEventListener('keydown', (event) => handleRadioCardKeydown(event, els.responseStyleChoices));
   els.messageLayoutChoices?.addEventListener('keydown', (event) => handleRadioCardKeydown(event, els.messageLayoutChoices));
+  els.contextReceiptChoices?.addEventListener('click', (event) => {
+    const choice = event.target.closest('[data-context-receipt]');
+    if (choice) void setResponsePresentation({ contextReceipt: choice.dataset.contextReceipt });
+  });
+  els.contextReceiptChoices?.addEventListener('keydown', (event) => handleRadioCardKeydown(event, els.contextReceiptChoices));
   els.messages?.addEventListener('click', handleAdaptiveUiClick);
   els.rerunOnboardingButton?.addEventListener('click', () => {
     closeSettingsDialog();

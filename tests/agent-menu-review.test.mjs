@@ -47,6 +47,7 @@ function menuHarness({ connections = [home, studio, laptop], roster = [], remote
     agentMenuGroups,
     t: (key) => key,
     appendBotModeAvatar: () => {},
+    createCompactLoader: (doc, { label = '' } = {}) => { const node = doc.createElement('div'); node.className = 'compact-loading'; node.setAttribute('aria-label', label); return node; },
     remoteAvatarImageOf: () => '',
     hydrateBotModeRemoteAvatar: async () => {},
     hydrateElsewhereFace: async () => {},
@@ -297,7 +298,7 @@ function triggerHarness() {
     JSON,
     String,
   });
-  vm.runInContext(`let agentMenuTriggerSignature = '';\n${functionSource('agentAvatarSignature')}\n${functionSource('renderAgentMenuTrigger')}\nthis.render = renderAgentMenuTrigger;`, context);
+  vm.runInContext(`let agentMenuTriggerSignature = '';\n${functionSource('agentAvatarSignature')}\n${functionSource('agentFaceNow')}\n${functionSource('renderAgentMenuTrigger')}\nthis.render = renderAgentMenuTrigger;`, context);
   return { render: () => context.render(), paints: () => paints, overrides, pets, roster: context.botModeRoster };
 }
 

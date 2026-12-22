@@ -215,9 +215,17 @@
     "message": "Đang tải hồ sơ, mô hình và trò chuyện với bot…",
     "description": "Runtime interface message activity.opening_agent_detail"
   },
+  "runtime_activity_opening_group": {
+    "message": "Đang mở trò chuyện nhóm",
+    "description": "Runtime interface message activity.opening_group"
+  },
   "runtime_activity_opening_session": {
     "message": "Đang mở phiên",
     "description": "Runtime interface message activity.opening_session"
+  },
+  "runtime_activity_pack_detail": {
+    "message": "Phát trên mọi màn hình tải, và khi Hermes suy nghĩ nếu chọn Gói hoạt động.",
+    "description": "Runtime interface message activity.pack_detail"
   },
   "runtime_activity_pack_title": {
     "message": "Gói hoạt động",
@@ -272,7 +280,7 @@
     "description": "Runtime interface message activity.restoring_sessions_detail"
   },
   "runtime_activity_setting_detail": {
-    "message": "Nội dung hiển thị khi Hermes tải cuộc trò chuyện, suy nghĩ và chạy từng công cụ: gói hoạt động pixel hoặc khuôn mặt kaomoji.",
+    "message": "Màn hình tải luôn phát gói hoạt động của bạn. Chọn nội dung bong bóng suy nghĩ và các dòng công cụ hiển thị.",
     "description": "Runtime interface message activity.setting_detail"
   },
   "runtime_activity_setting_title": {
@@ -288,7 +296,7 @@
     "description": "Runtime interface message activity.style.kaomoji"
   },
   "runtime_activity_style_kaomoji_hint": {
-    "message": "Khuôn mặt kaomoji động, không có hoạt ảnh pixel.",
+    "message": "Mặt kaomoji khi Hermes suy nghĩ. Màn hình tải vẫn dùng gói.",
     "description": "Runtime interface message activity.style.kaomoji_hint"
   },
   "runtime_activity_style_packs": {
@@ -296,8 +304,12 @@
     "description": "Runtime interface message activity.style.packs"
   },
   "runtime_activity_style_packs_hint": {
-    "message": "Hoạt ảnh pixel, mỗi loại công việc một kiểu.",
+    "message": "Hoạt ảnh pixel của gói, mỗi loại công việc một kiểu.",
     "description": "Runtime interface message activity.style.packs_hint"
+  },
+  "runtime_activity_thinking_title": {
+    "message": "Bong bóng suy nghĩ",
+    "description": "Runtime interface message activity.thinking_title"
   },
   "runtime_addconn_add": {
     "message": "Thêm kết nối",
@@ -5886,6 +5898,30 @@
   "runtime_responses_layout_user_bubble_hint": {
     "message": "Tin nhắn của bạn trong bong bóng, Hermes trả lời dạng văn bản liền mạch.",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
+  },
+  "runtime_responses_receipt_description": {
+    "message": "Một danh sách dưới mỗi tin nhắn bạn gửi, nêu trang, các thẻ và văn bản Hermes đã đọc cùng.",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Những gì Hermes đã thấy",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "Tắt",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "Tin nhắn của bạn chỉ hiện những gì bạn viết.",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "Bật",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "Danh sách thu gọn dưới tin nhắn cho thấy Hermes đã đọc gì.",
+    "description": "Runtime interface message responses.receipt.on_hint"
   },
   "runtime_responses_setup_again": {
     "message": "Chạy lại thiết lập lần đầu",

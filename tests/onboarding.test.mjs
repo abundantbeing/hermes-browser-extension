@@ -73,7 +73,7 @@ test('presentation preferences normalize and keep other settings', () => {
   assert.equal(normalizeResponseStyle('markdown'), 'rich');
   assert.equal(normalizeMessageLayout('user-bubble'), 'user-bubble');
   assert.equal(normalizeMessageLayout('left'), 'bubbles');
-  assert.deepEqual(responsePresentationFromSettings({}), { responseStyle: 'rich', messageLayout: 'bubbles' });
+  assert.deepEqual(responsePresentationFromSettings({}), { responseStyle: 'rich', messageLayout: 'bubbles', contextReceipt: 'off' });
   const next = withResponsePresentationUpdate({ appearanceTheme: 'mono', responseStyle: 'rich' }, { responseStyle: 'plain' });
   assert.deepEqual(next, { appearanceTheme: 'mono', responseStyle: 'plain' });
   assert.equal(withResponsePresentationUpdate({}, { messageLayout: '<script>' }).messageLayout, 'bubbles');

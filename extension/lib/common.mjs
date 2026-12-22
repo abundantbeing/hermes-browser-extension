@@ -13,6 +13,7 @@ import { hasCredentialBearingUrl, redactSensitiveText } from './redaction.mjs';
 import { CONNECTION_SCHEMA_VERSION, CONNECTION_TRANSPORTS } from './connection-modes.mjs';
 import { canFlushQueuedTurn } from './run-control-lifecycle.mjs';
 import { hermesContextForModel, HERMES_DEFAULT_FALLBACK_CONTEXT } from './hermes-context-windows.mjs';
+import { shortGptModelName } from './model-friendly-name.mjs';
 import { REASONING_EFFORT_CHOICES, declaredReasoningEfforts, reasoningEffortForModel } from './model-runtime-options.mjs';
 import { contextFromHermesRegistry } from './hermes-context-sync.mjs';
 import { gatewayContextForModel } from './gateway-model-context.mjs';
@@ -3231,8 +3232,9 @@ export function normalizeHermesModels(payload = {}, selectedModel = DEFAULT_SETT
 export function modelDisplayName(model = {}) {
   const raw = String(model.label || model.name || model.rawModelId || model.id || DEFAULT_SETTINGS.model);
   const provider = String(model.provider || model.owner || model.providerLabel || '').trim();
-  if (provider && raw.startsWith(`${provider}:`)) return raw.slice(provider.length + 1);
-  return raw;
+  const shown = provider && raw.startsWith(`${provider}:`) ? raw.slice(provider.length + 1) : raw;
+  const short = shortGptModelName(shown) || (/gpt/i.test(shown) ? shortGptModelName(model.rawModelId || model.id || '') : '');
+  return short || shown;
 }
 
 export function isModelRuntimeSelectable(model = {}) {

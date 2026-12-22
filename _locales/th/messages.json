@@ -215,9 +215,17 @@
     "message": "กำลังโหลดโปรไฟล์ โมเดล และแชตบอต…",
     "description": "Runtime interface message activity.opening_agent_detail"
   },
+  "runtime_activity_opening_group": {
+    "message": "กำลังเปิดแชทกลุ่ม",
+    "description": "Runtime interface message activity.opening_group"
+  },
   "runtime_activity_opening_session": {
     "message": "กำลังเปิดเซสชัน",
     "description": "Runtime interface message activity.opening_session"
+  },
+  "runtime_activity_pack_detail": {
+    "message": "เล่นในทุกหน้าจอโหลด และขณะ Hermes คิดเมื่อเลือกแพ็กกิจกรรม",
+    "description": "Runtime interface message activity.pack_detail"
   },
   "runtime_activity_pack_title": {
     "message": "แพ็กกิจกรรม",
@@ -272,7 +280,7 @@
     "description": "Runtime interface message activity.restoring_sessions_detail"
   },
   "runtime_activity_setting_detail": {
-    "message": "สิ่งที่แสดงขณะ Hermes โหลดแชต คิด และเรียกใช้แต่ละเครื่องมือ: แพ็กกิจกรรมแบบพิกเซลหรือใบหน้าคาโอโมจิ",
+    "message": "หน้าจอโหลดจะเล่นแพ็กกิจกรรมของคุณเสมอ เลือกสิ่งที่บับเบิลความคิดและแถวเครื่องมือแสดง",
     "description": "Runtime interface message activity.setting_detail"
   },
   "runtime_activity_setting_title": {
@@ -288,7 +296,7 @@
     "description": "Runtime interface message activity.style.kaomoji"
   },
   "runtime_activity_style_kaomoji_hint": {
-    "message": "ใบหน้าคาโอโมจิแบบเคลื่อนไหว ไม่มีแอนิเมชันพิกเซล",
+    "message": "หน้าคาโอโมจิขณะ Hermes คิด หน้าจอโหลดยังใช้แพ็กเหมือนเดิม",
     "description": "Runtime interface message activity.style.kaomoji_hint"
   },
   "runtime_activity_style_packs": {
@@ -296,8 +304,12 @@
     "description": "Runtime interface message activity.style.packs"
   },
   "runtime_activity_style_packs_hint": {
-    "message": "แอนิเมชันพิกเซล หนึ่งแบบต่องานแต่ละประเภท",
+    "message": "แอนิเมชันพิกเซลของแพ็ก หนึ่งแบบสำหรับงานแต่ละประเภท",
     "description": "Runtime interface message activity.style.packs_hint"
+  },
+  "runtime_activity_thinking_title": {
+    "message": "บับเบิลความคิด",
+    "description": "Runtime interface message activity.thinking_title"
   },
   "runtime_addconn_add": {
     "message": "เพิ่มการเชื่อมต่อ",
@@ -5886,6 +5898,30 @@
   "runtime_responses_layout_user_bubble_hint": {
     "message": "ข้อความของคุณอยู่ในบับเบิล ส่วนคำตอบของ Hermes เป็นข้อความต่อเนื่อง",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
+  },
+  "runtime_responses_receipt_description": {
+    "message": "รายการใต้ข้อความที่คุณส่งแต่ละข้อความ ระบุหน้า แท็บ และข้อความที่ Hermes อ่านไปด้วย",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "สิ่งที่ Hermes เห็น",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "ปิด",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "ข้อความของคุณแสดงเฉพาะสิ่งที่คุณเขียน",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "เปิด",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "รายการแบบพับได้ใต้ข้อความแสดงสิ่งที่ Hermes อ่าน",
+    "description": "Runtime interface message responses.receipt.on_hint"
   },
   "runtime_responses_setup_again": {
     "message": "เรียกใช้การตั้งค่าครั้งแรกอีกครั้ง",

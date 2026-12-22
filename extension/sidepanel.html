@@ -861,11 +861,15 @@
           <div id="activityPackSetting" class="appearance-control-stack activity-pack-setting">
             <div>
               <strong data-i18n="activity.setting_title">Loading and activity</strong>
-              <span data-i18n="activity.setting_detail">What shows while Hermes loads a chat, thinks and runs each tool: pixel activity packs or kaomoji faces.</span>
+              <span data-i18n="activity.setting_detail">Loading screens always play your activity pack. Pick what the thinking bubble and tool rows show.</span>
             </div>
-            <div id="activityStyleGrid" class="activity-pack-grid activity-style-grid" role="radiogroup" aria-label="Loading and activity" data-i18n-aria-label="activity.setting_title"></div>
+            <div class="activity-pack-choices activity-style-choices">
+              <strong class="activity-pack-choices-title" data-i18n="activity.thinking_title">Thinking bubble</strong>
+              <div id="activityStyleGrid" class="activity-pack-grid activity-style-grid" role="radiogroup" aria-label="Thinking bubble" data-i18n-aria-label="activity.thinking_title"></div>
+            </div>
             <div id="activityPackChoices" class="activity-pack-choices">
               <strong class="activity-pack-choices-title" data-i18n="activity.pack_title">Activity pack</strong>
+              <span class="activity-pack-choices-detail" data-i18n="activity.pack_detail">Plays on every loading screen, and while Hermes thinks when Activity packs is picked.</span>
               <div id="activityPackGrid" class="activity-pack-grid" role="radiogroup" aria-label="Activity pack" data-i18n-aria-label="activity.pack_title"></div>
             </div>
           </div>
@@ -1059,6 +1063,12 @@
             <strong data-i18n="responses.layout.label">Chat layout</strong>
             <span data-i18n="responses.layout.description">Where messages sit in the chat.</span>
             <div id="messageLayoutChoices" class="presentation-choices" role="radiogroup" aria-label="Chat layout" data-i18n-aria-label="responses.layout.label"></div>
+          </div>
+
+          <div class="presentation-setting context-receipt-setting">
+            <strong data-i18n="responses.receipt.label">What Hermes saw</strong>
+            <span data-i18n="responses.receipt.description">A list under each message you send, naming the page, tabs and text Hermes read with it.</span>
+            <div id="contextReceiptChoices" class="presentation-choices" role="radiogroup" aria-label="What Hermes saw" data-i18n-aria-label="responses.receipt.label"></div>
           </div>
 
           <button id="rerunOnboardingButton" class="settings-setup-row" type="button">

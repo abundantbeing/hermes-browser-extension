@@ -215,9 +215,17 @@
     "message": "Profil, model ve bot sohbeti yükleniyor…",
     "description": "Runtime interface message activity.opening_agent_detail"
   },
+  "runtime_activity_opening_group": {
+    "message": "Grup sohbeti açılıyor",
+    "description": "Runtime interface message activity.opening_group"
+  },
   "runtime_activity_opening_session": {
     "message": "Oturum açılıyor",
     "description": "Runtime interface message activity.opening_session"
+  },
+  "runtime_activity_pack_detail": {
+    "message": "Her yükleme ekranında, Etkinlik paketleri seçiliyse Hermes düşünürken de oynar.",
+    "description": "Runtime interface message activity.pack_detail"
   },
   "runtime_activity_pack_title": {
     "message": "Etkinlik paketi",
@@ -272,7 +280,7 @@
     "description": "Runtime interface message activity.restoring_sessions_detail"
   },
   "runtime_activity_setting_detail": {
-    "message": "Hermes bir sohbeti yüklerken, düşünürken ve her aracı çalıştırırken gösterilen: piksel etkinlik paketleri ya da kaomoji yüzler.",
+    "message": "Yükleme ekranları her zaman etkinlik paketini oynatır. Düşünme balonunun ve araç satırlarının ne göstereceğini seç.",
     "description": "Runtime interface message activity.setting_detail"
   },
   "runtime_activity_setting_title": {
@@ -288,7 +296,7 @@
     "description": "Runtime interface message activity.style.kaomoji"
   },
   "runtime_activity_style_kaomoji_hint": {
-    "message": "Hareketli kaomoji yüzler, piksel animasyonu yok.",
+    "message": "Hermes düşünürken kaomoji yüzler. Yükleme ekranları paketi korur.",
     "description": "Runtime interface message activity.style.kaomoji_hint"
   },
   "runtime_activity_style_packs": {
@@ -296,8 +304,12 @@
     "description": "Runtime interface message activity.style.packs"
   },
   "runtime_activity_style_packs_hint": {
-    "message": "Her iş türü için bir piksel animasyonu.",
+    "message": "Paketin piksel animasyonu, her iş türü için bir tane.",
     "description": "Runtime interface message activity.style.packs_hint"
+  },
+  "runtime_activity_thinking_title": {
+    "message": "Düşünme balonu",
+    "description": "Runtime interface message activity.thinking_title"
   },
   "runtime_addconn_add": {
     "message": "Bağlantı ekle",
@@ -5886,6 +5898,30 @@
   "runtime_responses_layout_user_bubble_hint": {
     "message": "Mesajların baloncukta, Hermes'in yanıtları akan metin olarak.",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
+  },
+  "runtime_responses_receipt_description": {
+    "message": "Gönderdiğin her mesajın altında, Hermes'in onunla okuduğu sayfa, sekmeler ve metnin listesi.",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Hermes'in gördükleri",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "Kapalı",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "Mesajların yalnızca yazdıklarını gösterir.",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "Açık",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "Mesajının altındaki açılır liste Hermes'in neyi okuduğunu gösterir.",
+    "description": "Runtime interface message responses.receipt.on_hint"
   },
   "runtime_responses_setup_again": {
     "message": "İlk kurulumu yeniden çalıştır",
