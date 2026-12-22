@@ -18,6 +18,7 @@ test('every focusable control in the panel falls back to the theme focus ring', 
 
 test('the plus drawer rows draw the ring inside the row so the drawer never clips it', () => {
   assert.match(ring, /\.attach-menu :is\(button, input, label, summary, a\[href\]\):focus-visible \{\s*outline:\s*2px solid var\(--hermes-accent\);\s*outline-offset:\s*-2px;/);
+  assert.match(ring, /html\[data-panel-style="classic"\] \.attach-menu [^{]*:focus-visible \{\s*outline-offset:\s*-4px;/, 'Classic rows run edge to edge, so the ring keeps clear of the drawer border');
 });
 
 test('no panel style brings back the browser focus ring', () => {
