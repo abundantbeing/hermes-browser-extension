@@ -403,3 +403,68 @@ test('no Chat only chip sits in the composer in either look; the switch lives in
     assert.equal(toggle.getAttribute('aria-checked'), 'true');
   }
 });
+
+test('while dictating, the mic keeps the themed active fill and text pair in both looks and every theme', () => {
+  for (const look of LOOKS) {
+    for (const theme of themes) {
+      for (const mode of ['dark', 'light']) {
+        const { document } = panel({ look, theme, mode });
+        document.documentElement.dataset.hermesEffectiveMode = mode;
+        const mic = document.getElementById('voiceButton');
+        mic.classList.add('recording', 'active');
+        candidateCache.clear();
+        const label = `${look} ${theme} ${mode}`;
+        assert.equal(winner(mic, ['color'])?.value, 'var(--hermes-primary-fg, var(--hermes-paper))', `${label} glyph from ${winner(mic, ['color'])?.selector}`);
+        assert.equal(winner(mic, ['background', 'background-color'])?.value, 'var(--hermes-primary-bg, var(--hermes-ink))', `${label} fill`);
+        mic.classList.remove('recording', 'active');
+      }
+    }
+  }
+});
+
+test('in light themes the dictation label reads in ink and its dot and bars lean toward ink', () => {
+  for (const look of LOOKS) {
+    for (const theme of themes) {
+      for (const mode of ['dark', 'light']) {
+        for (const state of ['recording', 'transcribing']) {
+          const { document } = panel({ look, theme, mode });
+          document.documentElement.dataset.hermesEffectiveMode = mode;
+          const pill = document.getElementById('voiceActivity');
+          pill.classList.add(state);
+          candidateCache.clear();
+          const label = `${look} ${theme} ${mode} ${state}`;
+          const tint = winner(pill, ['color'])?.value;
+          const words = winner(document.getElementById('voiceActivityLabel'), ['color'])?.value;
+          const timer = winner(document.getElementById('voiceActivityTimer'), ['color'])?.value;
+          if (mode === 'light') {
+            assert.equal(tint, 'color-mix(in srgb, var(--hermes-accent) 40%, var(--hermes-ink))', label);
+            assert.equal(words, 'var(--hermes-ink)', label);
+            assert.equal(timer, 'var(--hermes-ink)', label);
+          } else {
+            assert.match(String(tint), /^var\(--(ok|hermes-accent)/, label);
+            assert.equal(words, 'inherit', label);
+          }
+          pill.classList.remove(state);
+        }
+      }
+    }
+  }
+});
+
+test('the voice glow sits on the edge of the box you can see in each look', () => {
+  for (const look of LOOKS) {
+    const { document, field } = panel({ look });
+    const canvas = document.createElement('canvas');
+    canvas.className = 'voice-wingbeat';
+    field.append(canvas);
+    const shift = winner(canvas, ['transform'])?.value;
+    if (look === 'new') {
+      const composer = document.getElementById('composer');
+      const edge = px(composer, 'padding-bottom') + Number.parseFloat(winner(composer, ['border'])?.value || '0');
+      assert.equal(shift, `translateY(${edge}px)`, 'the glow drops by the rounded box padding and border, onto its bottom edge');
+    } else {
+      assert.ok(!shift || shift === 'none', `classic glow is not moved: ${shift}`);
+    }
+    canvas.remove();
+  }
+});
