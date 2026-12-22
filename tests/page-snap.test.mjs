@@ -108,7 +108,7 @@ function fakeImage(width, height, label) {
   return { width, height, label };
 }
 
-function harness({ pageHeight = 2500, viewportHeight = 1000, ratio = 2, switchAfter = Infinity, region = null, encodeSize = 64 } = {}) {
+function harness({ pageHeight = 2500, viewportHeight = 1000, ratio = 2, switchAfter = Infinity, region = null, encodeSize = 64, overshoot = () => 0 } = {}) {
   const tab = { id: 7, windowId: 3, url: 'https://example.com/pricing', title: 'Pricing', active: true };
   const sent = [];
   const draws = [];
@@ -131,7 +131,7 @@ function harness({ pageHeight = 2500, viewportHeight = 1000, ratio = 2, switchAf
       if (message.type === PAGE_SNAP_MESSAGES.REGION) return region;
       if (message.type === PAGE_SNAP_MESSAGES.MEASURE) return { ok: true, scrollHeight: pageHeight, viewportHeight, viewportWidth: 1000, clientWidth: 985 };
       if (message.type === PAGE_SNAP_MESSAGES.SCROLL) {
-        scrollY = Math.min(message.y, pageHeight - viewportHeight);
+        scrollY = Math.min(message.y + overshoot(message.y), pageHeight - viewportHeight);
         return { ok: true, scrollY };
       }
       return { ok: true };
@@ -146,8 +146,14 @@ function harness({ pageHeight = 2500, viewportHeight = 1000, ratio = 2, switchAf
           draws.push({ image: image.label, box, width, height, target: label });
           events.push(`draw ${image.label} into ${label}`);
         },
-        encode: (type) => `data:${type};base64,${'A'.repeat(encodeSize)}`,
-        release: () => released.add(label),
+        encode: (type) => {
+          events.push(`encode ${label}`);
+          return `data:${type};base64,${'A'.repeat(encodeSize)}`;
+        },
+        release: () => {
+          released.add(label);
+          events.push(`release ${label}`);
+        },
       };
     },
     sleep: async (ms) => { clock += ms; },
@@ -389,5 +395,45 @@ test('a visible or region snap releases its canvas after each try', async () => 
   const h = harness({ encodeSize: 9_000_000 });
   await assert.rejects(runPageSnap({ area: SNAP_AREAS.VISIBLE, tab: h.tab, deps: h.deps, options: {} }), (error) => error.reason === 'too-large');
   assert.ok(h.surfaces() > 2);
+  assert.equal(h.released.size, h.surfaces());
+});
+
+test('a page that lands past the asked spot never leaves a gap in the stitched picture', () => {
+  assert.equal(stitchSlice(800, 900, { height: 2000, viewportHeight: 800 }), null);
+  assert.deepEqual(stitchSlice(800, 800, { height: 2000, viewportHeight: 800 }), { srcY: 0, destY: 800, height: 800 });
+});
+
+test('a full page asks again once when the page scrolls past the spot, then carries on', async () => {
+  let asked = 0;
+  const h = harness({ overshoot: (y) => (y === 1000 && (asked += 1) === 1 ? 100 : 0) });
+  const result = await runPageSnap({ area: SNAP_AREAS.FULL, tab: h.tab, deps: h.deps, options: {} });
+  const scrolls = h.sent.filter((message) => message.type === PAGE_SNAP_MESSAGES.SCROLL).map((message) => message.y);
+  assert.deepEqual(scrolls, [0, 1000, 1000, 1500]);
+  assert.equal(result.truncated, false);
+  assert.equal(result.cssHeight, 2500);
+});
+
+test('a full page that keeps landing past the spot says it stopped partway', async () => {
+  const h = harness({ overshoot: (y) => (y > 0 ? 100 : 0) });
+  const result = await runPageSnap({ area: SNAP_AREAS.FULL, tab: h.tab, deps: h.deps, options: {} });
+  assert.equal(result.truncated, true);
+  assert.equal(result.cssHeight, 1000, 'only the rows that were really captured are kept');
+});
+
+test('back to back snaps keep the browser capture spacing', async () => {
+  const h = harness();
+  await runPageSnap({ area: SNAP_AREAS.VISIBLE, tab: h.tab, deps: h.deps, options: {} });
+  const before = h.waits();
+  await runPageSnap({ area: SNAP_AREAS.VISIBLE, tab: h.tab, deps: h.deps, options: {} });
+  assert.ok(h.waits() - before >= 500, 'the second snap waits for the first one\'s capture');
+});
+
+test('a long page frees each strip once the parts that need it are encoded', async () => {
+  const h = harness({ pageHeight: 16000, viewportHeight: 1000, ratio: 3 });
+  const result = await runPageSnap({ area: SNAP_AREAS.FULL, tab: h.tab, deps: h.deps, options: {} });
+  assert.ok(result.shots.length > 1);
+  const lastEncode = h.events.findLastIndex((event) => event.startsWith('encode '));
+  const firstStripRelease = h.events.findIndex((event) => event.startsWith('release ') && !h.events.includes(event.replace('release', 'encode')));
+  assert.ok(firstStripRelease >= 0 && firstStripRelease < lastEncode, 'a strip is freed before the last part is encoded');
   assert.equal(h.released.size, h.surfaces());
 });
