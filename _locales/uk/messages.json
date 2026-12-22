@@ -631,6 +631,14 @@
     "message": "Немає підключених застосунків.",
     "description": "Runtime interface message agent_profile.apps_empty"
   },
+  "runtime_agent_profile_custom_model": {
+    "message": "Інша модель…",
+    "description": "Runtime interface message agent_profile.custom_model"
+  },
+  "runtime_agent_profile_custom_model_hint": {
+    "message": "Введіть ID моделі",
+    "description": "Runtime interface message agent_profile.custom_model_hint"
+  },
   "runtime_agent_profile_delete": {
     "message": "Видалити агента",
     "description": "Runtime interface message agent_profile.delete"
@@ -655,6 +663,14 @@
     "message": "Новий агент, що починає як копія цього.",
     "description": "Runtime interface message agent_profile.duplicate_hint"
   },
+  "runtime_agent_profile_fallback_add": {
+    "message": "Додати запасну модель",
+    "description": "Runtime interface message agent_profile.fallback_add"
+  },
+  "runtime_agent_profile_fallback_empty": {
+    "message": "Запасних моделей ще немає.",
+    "description": "Runtime interface message agent_profile.fallback_empty"
+  },
   "runtime_agent_profile_folder": {
     "message": "Тека профілю",
     "description": "Runtime interface message agent_profile.folder"
@@ -675,6 +691,14 @@
     "message": "Виконання",
     "description": "Runtime interface message agent_profile.group_execution"
   },
+  "runtime_agent_profile_group_fallback": {
+    "message": "Запасні моделі",
+    "description": "Runtime interface message agent_profile.group_fallback"
+  },
+  "runtime_agent_profile_group_helpers": {
+    "message": "Допоміжні моделі",
+    "description": "Runtime interface message agent_profile.group_helpers"
+  },
   "runtime_agent_profile_group_hint_browser": {
     "message": "Як цей агент користується сайтами",
     "description": "Runtime interface message agent_profile.group_hint_browser"
@@ -682,6 +706,14 @@
   "runtime_agent_profile_group_hint_execution": {
     "message": "Де виконуються команди та їхні межі",
     "description": "Runtime interface message agent_profile.group_hint_execution"
+  },
+  "runtime_agent_profile_group_hint_fallback": {
+    "message": "Використовуються в цьому порядку, якщо основна модель не відповідає",
+    "description": "Runtime interface message agent_profile.group_hint_fallback"
+  },
+  "runtime_agent_profile_group_hint_helpers": {
+    "message": "Яка модель виконує дрібні завдання",
+    "description": "Runtime interface message agent_profile.group_hint_helpers"
   },
   "runtime_agent_profile_group_hint_long_chats": {
     "message": "Що відбувається, коли чат стає довгим",
@@ -694,6 +726,10 @@
   "runtime_agent_profile_group_hint_messaging": {
     "message": "Де можна написати цьому агентові",
     "description": "Runtime interface message agent_profile.group_hint_messaging"
+  },
+  "runtime_agent_profile_group_hint_mixes": {
+    "message": "Кілька моделей радять, одна зводить усе разом",
+    "description": "Runtime interface message agent_profile.group_hint_mixes"
   },
   "runtime_agent_profile_group_hint_providers": {
     "message": "Постачальники, готові до роботи",
@@ -735,6 +771,10 @@
     "message": "Чат-застосунки",
     "description": "Runtime interface message agent_profile.group_messaging"
   },
+  "runtime_agent_profile_group_mixes": {
+    "message": "Набори моделей",
+    "description": "Runtime interface message agent_profile.group_mixes"
+  },
   "runtime_agent_profile_group_plugins": {
     "message": "Плагіни",
     "description": "Runtime interface message agent_profile.group_plugins"
@@ -767,6 +807,54 @@
     "message": "Робочий простір",
     "description": "Runtime interface message agent_profile.group_workspace"
   },
+  "runtime_agent_profile_helper_main": {
+    "message": "Основна модель",
+    "description": "Runtime interface message agent_profile.helper_main"
+  },
+  "runtime_agent_profile_helper_approval": {
+    "message": "Перевірка ризикованих команд",
+    "description": "Runtime interface message agent_profile.helper.approval"
+  },
+  "runtime_agent_profile_helper_compression": {
+    "message": "Скорочення довгих чатів",
+    "description": "Runtime interface message agent_profile.helper.compression"
+  },
+  "runtime_agent_profile_helper_curator": {
+    "message": "Упорядкування навичок",
+    "description": "Runtime interface message agent_profile.helper.curator"
+  },
+  "runtime_agent_profile_helper_kanban_decomposer": {
+    "message": "Поділ великих завдань",
+    "description": "Runtime interface message agent_profile.helper.kanban_decomposer"
+  },
+  "runtime_agent_profile_helper_mcp": {
+    "message": "Вибір потрібних інструментів MCP",
+    "description": "Runtime interface message agent_profile.helper.mcp"
+  },
+  "runtime_agent_profile_helper_profile_describer": {
+    "message": "Опис агентів",
+    "description": "Runtime interface message agent_profile.helper.profile_describer"
+  },
+  "runtime_agent_profile_helper_review": {
+    "message": "Перевірка змін коду",
+    "description": "Runtime interface message agent_profile.helper.review"
+  },
+  "runtime_agent_profile_helper_title_generation": {
+    "message": "Назви чатів",
+    "description": "Runtime interface message agent_profile.helper.title_generation"
+  },
+  "runtime_agent_profile_helper_triage_specifier": {
+    "message": "Опис нових завдань",
+    "description": "Runtime interface message agent_profile.helper.triage_specifier"
+  },
+  "runtime_agent_profile_helper_vision": {
+    "message": "Перегляд зображень",
+    "description": "Runtime interface message agent_profile.helper.vision"
+  },
+  "runtime_agent_profile_helper_voice_chat": {
+    "message": "Відповіді в голосових чатах",
+    "description": "Runtime interface message agent_profile.helper.voice_chat"
+  },
   "runtime_agent_profile_image_native": {
     "message": "Надіслати зображення",
     "description": "Runtime interface message agent_profile.image_native"
@@ -782,6 +870,14 @@
   "runtime_agent_profile_invalid_settings": {
     "message": "Спершу перевірте ці значення: {items}.",
     "description": "Runtime interface message agent_profile.invalid_settings"
+  },
+  "runtime_agent_profile_local_discard": {
+    "message": "Відкинути",
+    "description": "Runtime interface message agent_profile.local_discard"
+  },
+  "runtime_agent_profile_local_stash": {
+    "message": "Зберегти",
+    "description": "Runtime interface message agent_profile.local_stash"
   },
   "runtime_agent_profile_logins": {
     "message": "Збережені логіни сайтів",
@@ -823,6 +919,30 @@
     "message": "Цього агента вже немає в цьому підключенні Hermes. Знову відкрийте меню агентів і спробуйте ще раз.",
     "description": "Runtime interface message agent_profile.missing_profile"
   },
+  "runtime_agent_profile_mix_add_model": {
+    "message": "Додати модель",
+    "description": "Runtime interface message agent_profile.mix_add_model"
+  },
+  "runtime_agent_profile_mix_aggregator": {
+    "message": "Модель, яка зводить усе разом",
+    "description": "Runtime interface message agent_profile.mix_aggregator"
+  },
+  "runtime_agent_profile_mix_name": {
+    "message": "Назва без пробілів",
+    "description": "Runtime interface message agent_profile.mix_name"
+  },
+  "runtime_agent_profile_mix_new": {
+    "message": "Новий набір",
+    "description": "Runtime interface message agent_profile.mix_new"
+  },
+  "runtime_agent_profile_mix_no_models": {
+    "message": "Моделей ще немає.",
+    "description": "Runtime interface message agent_profile.mix_no_models"
+  },
+  "runtime_agent_profile_mix_references": {
+    "message": "Моделі, що радять",
+    "description": "Runtime interface message agent_profile.mix_references"
+  },
   "runtime_agent_profile_mode_project": {
     "message": "Проєкт",
     "description": "Runtime interface message agent_profile.mode_project"
@@ -850,6 +970,14 @@
   "runtime_agent_profile_more_settings": {
     "message": "Інші налаштування",
     "description": "Runtime interface message agent_profile.more_settings"
+  },
+  "runtime_agent_profile_move_down": {
+    "message": "Опустити {name}",
+    "description": "Runtime interface message agent_profile.move_down"
+  },
+  "runtime_agent_profile_move_up": {
+    "message": "Підняти {name}",
+    "description": "Runtime interface message agent_profile.move_up"
   },
   "runtime_agent_profile_new_chats_hint": {
     "message": "Зміни діють із наступного нового чату.",
@@ -883,9 +1011,17 @@
     "message": "Типово",
     "description": "Runtime interface message agent_profile.option_default"
   },
+  "runtime_agent_profile_option_never": {
+    "message": "Ніколи",
+    "description": "Runtime interface message agent_profile.option_never"
+  },
   "runtime_agent_profile_option_none": {
     "message": "Немає",
     "description": "Runtime interface message agent_profile.option_none"
+  },
+  "runtime_agent_profile_own_route": {
+    "message": "Тут указано власну адресу чи ключ або налаштування, яке тут не показано, тож змінити це можна лише в Hermes.",
+    "description": "Runtime interface message agent_profile.own_route"
   },
   "runtime_agent_profile_partly_saved": {
     "message": "Збережено, крім: {items}. Спробуйте їх ще раз.",
@@ -894,6 +1030,10 @@
   "runtime_agent_profile_pick_model": {
     "message": "Виберіть модель",
     "description": "Runtime interface message agent_profile.pick_model"
+  },
+  "runtime_agent_profile_pick_provider": {
+    "message": "Виберіть провайдера",
+    "description": "Runtime interface message agent_profile.pick_provider"
   },
   "runtime_agent_profile_plugins_empty": {
     "message": "Немає доданих плагінів.",
@@ -995,6 +1135,10 @@
     "message": "Як довго модель думає перед відповіддю.",
     "description": "Runtime interface message agent_profile.setting_hint.agent.reasoning_effort"
   },
+  "runtime_agent_profile_setting_hint_agent_service_tier": {
+    "message": "Швидші відповіді, якщо провайдер це підтримує. Може коштувати дорожче.",
+    "description": "Runtime interface message agent_profile.setting_hint.agent.service_tier"
+  },
   "runtime_agent_profile_setting_hint_approvals_mode": {
     "message": "Хто вирішує, якщо команда може нашкодити.",
     "description": "Runtime interface message agent_profile.setting_hint.approvals.mode"
@@ -1051,6 +1195,14 @@
     "message": "Зберігати стислий профіль ваших уподобань.",
     "description": "Runtime interface message agent_profile.setting_hint.memory.user_profile_enabled"
   },
+  "runtime_agent_profile_setting_hint_model_context_length": {
+    "message": "Порожньо: Hermes сам підбере розмір для моделі.",
+    "description": "Runtime interface message agent_profile.setting_hint.model.context_length"
+  },
+  "runtime_agent_profile_setting_hint_sandbox_image": {
+    "message": "Образ, у якому виконуються команди. Порожньо: образ із Hermes.",
+    "description": "Runtime interface message agent_profile.setting_hint.sandbox_image"
+  },
   "runtime_agent_profile_setting_hint_security_allow_private_urls": {
     "message": "Інструменти можуть відкривати адреси у вашій мережі.",
     "description": "Runtime interface message agent_profile.setting_hint.security.allow_private_urls"
@@ -1078,6 +1230,10 @@
   "runtime_agent_profile_setting_hint_terminal_cwd": {
     "message": "Тека за замовчуванням для інструментів і термінала цього агента.",
     "description": "Runtime interface message agent_profile.setting_hint.terminal.cwd"
+  },
+  "runtime_agent_profile_setting_hint_terminal_env_passthrough": {
+    "message": "По одній назві в рядку. Лише назви, без значень.",
+    "description": "Runtime interface message agent_profile.setting_hint.terminal.env_passthrough"
   },
   "runtime_agent_profile_setting_hint_terminal_persistent_shell": {
     "message": "Тека й змінні зберігаються між командами.",
@@ -1119,6 +1275,14 @@
     "message": "Глибина міркувань",
     "description": "Runtime interface message agent_profile.setting.agent.reasoning_effort"
   },
+  "runtime_agent_profile_setting_agent_service_tier": {
+    "message": "Швидкий режим",
+    "description": "Runtime interface message agent_profile.setting.agent.service_tier"
+  },
+  "runtime_agent_profile_setting_agent_tool_use_enforcement": {
+    "message": "Спонукати модель використовувати інструменти",
+    "description": "Runtime interface message agent_profile.setting.agent.tool_use_enforcement"
+  },
   "runtime_agent_profile_setting_approvals_mcp_reload_confirm": {
     "message": "Питати перед перезавантаженням серверів MCP",
     "description": "Runtime interface message agent_profile.setting.approvals.mcp_reload_confirm"
@@ -1130,6 +1294,10 @@
   "runtime_agent_profile_setting_approvals_timeout": {
     "message": "Чекати вашої відповіді (секунди)",
     "description": "Runtime interface message agent_profile.setting.approvals.timeout"
+  },
+  "runtime_agent_profile_setting_auxiliary_compression_timeout": {
+    "message": "Ліміт часу на стискання (секунди)",
+    "description": "Runtime interface message agent_profile.setting.auxiliary.compression.timeout"
   },
   "runtime_agent_profile_setting_browser_allow_private_urls": {
     "message": "Відкривати сторінки приватної мережі",
@@ -1158,6 +1326,10 @@
   "runtime_agent_profile_setting_command_allowlist": {
     "message": "Завжди дозволені команди",
     "description": "Runtime interface message agent_profile.setting.command_allowlist"
+  },
+  "runtime_agent_profile_setting_compression_codex_gpt55_autoraise": {
+    "message": "Стискати пізніше при вході через ChatGPT",
+    "description": "Runtime interface message agent_profile.setting.compression.codex_gpt55_autoraise"
   },
   "runtime_agent_profile_setting_compression_enabled": {
     "message": "Автостиснення",
@@ -1211,9 +1383,37 @@
     "message": "Показувати міркування",
     "description": "Runtime interface message agent_profile.setting.display.show_reasoning"
   },
+  "runtime_agent_profile_setting_fallback_providers": {
+    "message": "Запасні моделі",
+    "description": "Runtime interface message agent_profile.setting.fallback_providers"
+  },
   "runtime_agent_profile_setting_file_read_max_chars": {
     "message": "Найбільше читання файлу (символи)",
     "description": "Runtime interface message agent_profile.setting.file_read_max_chars"
+  },
+  "runtime_agent_profile_setting_helper_effort": {
+    "message": "Глибина міркувань",
+    "description": "Runtime interface message agent_profile.setting.helper_effort"
+  },
+  "runtime_agent_profile_setting_helper_model": {
+    "message": "Модель",
+    "description": "Runtime interface message agent_profile.setting.helper_model"
+  },
+  "runtime_agent_profile_setting_helper_provider": {
+    "message": "Постачальник",
+    "description": "Runtime interface message agent_profile.setting.helper_provider"
+  },
+  "runtime_agent_profile_setting_live_instructions": {
+    "message": "Вказівки для живого голосу",
+    "description": "Runtime interface message agent_profile.setting.live_instructions"
+  },
+  "runtime_agent_profile_setting_live_model": {
+    "message": "Модель живого голосу",
+    "description": "Runtime interface message agent_profile.setting.live_model"
+  },
+  "runtime_agent_profile_setting_live_voice": {
+    "message": "Живий голос",
+    "description": "Runtime interface message agent_profile.setting.live_voice"
   },
   "runtime_agent_profile_setting_memory_memory_char_limit": {
     "message": "Розмір пам’яті (символи)",
@@ -1235,6 +1435,22 @@
     "message": "Профіль користувача",
     "description": "Runtime interface message agent_profile.setting.memory.user_profile_enabled"
   },
+  "runtime_agent_profile_setting_moa_default_preset": {
+    "message": "Набір за замовчуванням",
+    "description": "Runtime interface message agent_profile.setting.moa.default_preset"
+  },
+  "runtime_agent_profile_setting_moa_presets": {
+    "message": "Набори моделей",
+    "description": "Runtime interface message agent_profile.setting.moa.presets"
+  },
+  "runtime_agent_profile_setting_model_context_length": {
+    "message": "Вікно контексту (токени)",
+    "description": "Runtime interface message agent_profile.setting.model.context_length"
+  },
+  "runtime_agent_profile_setting_sandbox_image": {
+    "message": "Образ пісочниці",
+    "description": "Runtime interface message agent_profile.setting.sandbox_image"
+  },
   "runtime_agent_profile_setting_security_allow_private_urls": {
     "message": "Дозволити адреси приватної мережі",
     "description": "Runtime interface message agent_profile.setting.security.allow_private_urls"
@@ -1243,21 +1459,45 @@
     "message": "Приховувати секрети",
     "description": "Runtime interface message agent_profile.setting.security.redact_secrets"
   },
+  "runtime_agent_profile_setting_stt_language": {
+    "message": "Мова мовлення",
+    "description": "Runtime interface message agent_profile.setting.stt.language"
+  },
   "runtime_agent_profile_setting_stt_model": {
     "message": "Модель розпізнавання мовлення",
     "description": "Runtime interface message agent_profile.setting.stt_model"
+  },
+  "runtime_agent_profile_setting_stt_echo_transcripts": {
+    "message": "Надсилати назад розпізнане",
+    "description": "Runtime interface message agent_profile.setting.stt.echo_transcripts"
+  },
+  "runtime_agent_profile_setting_stt_elevenlabs_diarize": {
+    "message": "Розрізняти мовців",
+    "description": "Runtime interface message agent_profile.setting.stt.elevenlabs.diarize"
+  },
+  "runtime_agent_profile_setting_stt_elevenlabs_tag_audio_events": {
+    "message": "Позначати звуки, наприклад сміх",
+    "description": "Runtime interface message agent_profile.setting.stt.elevenlabs.tag_audio_events"
   },
   "runtime_agent_profile_setting_stt_enabled": {
     "message": "Мовлення в текст",
     "description": "Runtime interface message agent_profile.setting.stt.enabled"
   },
-  "runtime_agent_profile_setting_stt_language": {
-    "message": "Мова мовлення",
-    "description": "Runtime interface message agent_profile.setting.stt.language"
+  "runtime_agent_profile_setting_stt_gemini_mode": {
+    "message": "Як записується мовлення",
+    "description": "Runtime interface message agent_profile.setting.stt.gemini.mode"
+  },
+  "runtime_agent_profile_setting_stt_openai_streaming_model": {
+    "message": "Модель живої розшифровки",
+    "description": "Runtime interface message agent_profile.setting.stt.openai.streaming_model"
   },
   "runtime_agent_profile_setting_stt_provider": {
     "message": "Провайдер розпізнавання мовлення",
     "description": "Runtime interface message agent_profile.setting.stt.provider"
+  },
+  "runtime_agent_profile_setting_stt_streaming": {
+    "message": "Показувати слова, поки ви говорите",
+    "description": "Runtime interface message agent_profile.setting.stt.streaming"
   },
   "runtime_agent_profile_setting_terminal_backend": {
     "message": "Середовище виконання",
@@ -1266,6 +1506,10 @@
   "runtime_agent_profile_setting_terminal_cwd": {
     "message": "Робоча тека",
     "description": "Runtime interface message agent_profile.setting.terminal.cwd"
+  },
+  "runtime_agent_profile_setting_terminal_env_passthrough": {
+    "message": "Змінні, які бачить пісочниця",
+    "description": "Runtime interface message agent_profile.setting.terminal.env_passthrough"
   },
   "runtime_agent_profile_setting_terminal_persistent_shell": {
     "message": "Не закривати оболонку",
@@ -1283,6 +1527,10 @@
     "message": "Межа виводу інструментів (байти)",
     "description": "Runtime interface message agent_profile.setting.tool_output.max_bytes"
   },
+  "runtime_agent_profile_setting_tool_output_max_line_length": {
+    "message": "Найдовший рядок із файлу (символи)",
+    "description": "Runtime interface message agent_profile.setting.tool_output.max_line_length"
+  },
   "runtime_agent_profile_setting_tool_output_max_lines": {
     "message": "Межа виводу інструментів (рядки)",
     "description": "Runtime interface message agent_profile.setting.tool_output.max_lines"
@@ -1295,9 +1543,41 @@
     "message": "Голос",
     "description": "Runtime interface message agent_profile.setting.tts_voice"
   },
+  "runtime_agent_profile_setting_tts_neutts_device": {
+    "message": "Де працює голос",
+    "description": "Runtime interface message agent_profile.setting.tts.neutts.device"
+  },
   "runtime_agent_profile_setting_tts_provider": {
     "message": "Провайдер синтезу мовлення",
     "description": "Runtime interface message agent_profile.setting.tts.provider"
+  },
+  "runtime_agent_profile_setting_tts_xai_auto_speech_tags": {
+    "message": "Зробити голос виразнішим",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.auto_speech_tags"
+  },
+  "runtime_agent_profile_setting_tts_xai_bit_rate": {
+    "message": "Бітрейт (біт за секунду)",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.bit_rate"
+  },
+  "runtime_agent_profile_setting_tts_xai_language": {
+    "message": "Мова голосу",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.language"
+  },
+  "runtime_agent_profile_setting_tts_xai_optimize_streaming_latency": {
+    "message": "Починати говорити раніше (0 до 2)",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.optimize_streaming_latency"
+  },
+  "runtime_agent_profile_setting_tts_xai_sample_rate": {
+    "message": "Частота дискретизації (Гц)",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.sample_rate"
+  },
+  "runtime_agent_profile_setting_tts_xai_speed": {
+    "message": "Швидкість мовлення (до 1,5)",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.speed"
+  },
+  "runtime_agent_profile_setting_updates_non_interactive_local_changes": {
+    "message": "Ваші зміни коду під час оновлення Hermes",
+    "description": "Runtime interface message agent_profile.setting.updates.non_interactive_local_changes"
   },
   "runtime_agent_profile_setting_voice_auto_tts": {
     "message": "Озвучувати відповіді",
@@ -1306,6 +1586,14 @@
   "runtime_agent_profile_setting_voice_concise_responses": {
     "message": "Короткі голосові відповіді",
     "description": "Runtime interface message agent_profile.setting.voice.concise_responses"
+  },
+  "runtime_agent_profile_setting_voice_gemini_live_google_search": {
+    "message": "Пошук Google під час дзвінків",
+    "description": "Runtime interface message agent_profile.setting.voice.gemini_live.google_search"
+  },
+  "runtime_agent_profile_setting_voice_gemini_live_turn_detection": {
+    "message": "Коли голос відповідає",
+    "description": "Runtime interface message agent_profile.setting.voice.gemini_live.turn_detection"
   },
   "runtime_agent_profile_setting_voice_greeting": {
     "message": "Вітатися на початку дзвінка",
@@ -1335,6 +1623,14 @@
     "message": "Основна особистість та інструкції, з яких цей агент починає кожен чат.",
     "description": "Runtime interface message agent_profile.soul_hint"
   },
+  "runtime_agent_profile_speed_auto": {
+    "message": "Початок кожної відповіді",
+    "description": "Runtime interface message agent_profile.speed_auto"
+  },
+  "runtime_agent_profile_speed_cold": {
+    "message": "Лише перша відповідь",
+    "description": "Runtime interface message agent_profile.speed_cold"
+  },
   "runtime_agent_profile_tab_instructions": {
     "message": "Інструкції",
     "description": "Runtime interface message agent_profile.tab_instructions"
@@ -1342,6 +1638,26 @@
   "runtime_agent_profile_tab_profile": {
     "message": "Профіль",
     "description": "Runtime interface message agent_profile.tab_profile"
+  },
+  "runtime_agent_profile_transcript_smart": {
+    "message": "Очищений текст",
+    "description": "Runtime interface message agent_profile.transcript_smart"
+  },
+  "runtime_agent_profile_transcript_verbatim": {
+    "message": "Слово в слово",
+    "description": "Runtime interface message agent_profile.transcript_verbatim"
+  },
+  "runtime_agent_profile_turn_balanced": {
+    "message": "Після звичайної паузи",
+    "description": "Runtime interface message agent_profile.turn_balanced"
+  },
+  "runtime_agent_profile_turn_patient": {
+    "message": "Після довгої паузи",
+    "description": "Runtime interface message agent_profile.turn_patient"
+  },
+  "runtime_agent_profile_turn_snappy": {
+    "message": "Одразу",
+    "description": "Runtime interface message agent_profile.turn_snappy"
   },
   "runtime_agent_profile_working": {
     "message": "Виконується…",

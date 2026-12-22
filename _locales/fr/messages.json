@@ -631,6 +631,14 @@
     "message": "Aucune application connectée.",
     "description": "Runtime interface message agent_profile.apps_empty"
   },
+  "runtime_agent_profile_custom_model": {
+    "message": "Autre modèle…",
+    "description": "Runtime interface message agent_profile.custom_model"
+  },
+  "runtime_agent_profile_custom_model_hint": {
+    "message": "Saisissez l'ID du modèle",
+    "description": "Runtime interface message agent_profile.custom_model_hint"
+  },
   "runtime_agent_profile_delete": {
     "message": "Supprimer l'agent",
     "description": "Runtime interface message agent_profile.delete"
@@ -655,6 +663,14 @@
     "message": "Un nouvel agent qui démarre comme une copie de celui-ci.",
     "description": "Runtime interface message agent_profile.duplicate_hint"
   },
+  "runtime_agent_profile_fallback_add": {
+    "message": "Ajouter un modèle de secours",
+    "description": "Runtime interface message agent_profile.fallback_add"
+  },
+  "runtime_agent_profile_fallback_empty": {
+    "message": "Aucun modèle de secours pour l'instant.",
+    "description": "Runtime interface message agent_profile.fallback_empty"
+  },
   "runtime_agent_profile_folder": {
     "message": "Dossier du profil",
     "description": "Runtime interface message agent_profile.folder"
@@ -675,6 +691,14 @@
     "message": "Exécution",
     "description": "Runtime interface message agent_profile.group_execution"
   },
+  "runtime_agent_profile_group_fallback": {
+    "message": "Modèles de secours",
+    "description": "Runtime interface message agent_profile.group_fallback"
+  },
+  "runtime_agent_profile_group_helpers": {
+    "message": "Modèles auxiliaires",
+    "description": "Runtime interface message agent_profile.group_helpers"
+  },
   "runtime_agent_profile_group_hint_browser": {
     "message": "Comment cet agent utilise les sites web",
     "description": "Runtime interface message agent_profile.group_hint_browser"
@@ -682,6 +706,14 @@
   "runtime_agent_profile_group_hint_execution": {
     "message": "Où s'exécutent les commandes, et leurs limites",
     "description": "Runtime interface message agent_profile.group_hint_execution"
+  },
+  "runtime_agent_profile_group_hint_fallback": {
+    "message": "Utilisés dans cet ordre quand le modèle principal échoue",
+    "description": "Runtime interface message agent_profile.group_hint_fallback"
+  },
+  "runtime_agent_profile_group_hint_helpers": {
+    "message": "Quel modèle fait les petites tâches",
+    "description": "Runtime interface message agent_profile.group_hint_helpers"
   },
   "runtime_agent_profile_group_hint_long_chats": {
     "message": "Ce qui se passe quand un chat devient long",
@@ -694,6 +726,10 @@
   "runtime_agent_profile_group_hint_messaging": {
     "message": "Où joindre cet agent",
     "description": "Runtime interface message agent_profile.group_hint_messaging"
+  },
+  "runtime_agent_profile_group_hint_mixes": {
+    "message": "Plusieurs modèles conseillent, un seul rassemble",
+    "description": "Runtime interface message agent_profile.group_hint_mixes"
   },
   "runtime_agent_profile_group_hint_providers": {
     "message": "Fournisseurs prêts à l'emploi",
@@ -735,6 +771,10 @@
     "message": "Applications de chat",
     "description": "Runtime interface message agent_profile.group_messaging"
   },
+  "runtime_agent_profile_group_mixes": {
+    "message": "Mélanges de modèles",
+    "description": "Runtime interface message agent_profile.group_mixes"
+  },
   "runtime_agent_profile_group_plugins": {
     "message": "Plugins",
     "description": "Runtime interface message agent_profile.group_plugins"
@@ -767,6 +807,54 @@
     "message": "Espace de travail",
     "description": "Runtime interface message agent_profile.group_workspace"
   },
+  "runtime_agent_profile_helper_main": {
+    "message": "Modèle principal",
+    "description": "Runtime interface message agent_profile.helper_main"
+  },
+  "runtime_agent_profile_helper_approval": {
+    "message": "Vérifier les commandes risquées",
+    "description": "Runtime interface message agent_profile.helper.approval"
+  },
+  "runtime_agent_profile_helper_compression": {
+    "message": "Raccourcir les longs chats",
+    "description": "Runtime interface message agent_profile.helper.compression"
+  },
+  "runtime_agent_profile_helper_curator": {
+    "message": "Ranger les compétences",
+    "description": "Runtime interface message agent_profile.helper.curator"
+  },
+  "runtime_agent_profile_helper_kanban_decomposer": {
+    "message": "Découper les grandes tâches",
+    "description": "Runtime interface message agent_profile.helper.kanban_decomposer"
+  },
+  "runtime_agent_profile_helper_mcp": {
+    "message": "Choisir les bons outils MCP",
+    "description": "Runtime interface message agent_profile.helper.mcp"
+  },
+  "runtime_agent_profile_helper_profile_describer": {
+    "message": "Décrire les agents",
+    "description": "Runtime interface message agent_profile.helper.profile_describer"
+  },
+  "runtime_agent_profile_helper_review": {
+    "message": "Relire les changements de code",
+    "description": "Runtime interface message agent_profile.helper.review"
+  },
+  "runtime_agent_profile_helper_title_generation": {
+    "message": "Nommer les chats",
+    "description": "Runtime interface message agent_profile.helper.title_generation"
+  },
+  "runtime_agent_profile_helper_triage_specifier": {
+    "message": "Rédiger les nouvelles tâches",
+    "description": "Runtime interface message agent_profile.helper.triage_specifier"
+  },
+  "runtime_agent_profile_helper_vision": {
+    "message": "Regarder les images",
+    "description": "Runtime interface message agent_profile.helper.vision"
+  },
+  "runtime_agent_profile_helper_voice_chat": {
+    "message": "Répondre dans les chats vocaux",
+    "description": "Runtime interface message agent_profile.helper.voice_chat"
+  },
   "runtime_agent_profile_image_native": {
     "message": "Envoyer l'image",
     "description": "Runtime interface message agent_profile.image_native"
@@ -782,6 +870,14 @@
   "runtime_agent_profile_invalid_settings": {
     "message": "Vérifiez d'abord ces valeurs : {items}.",
     "description": "Runtime interface message agent_profile.invalid_settings"
+  },
+  "runtime_agent_profile_local_discard": {
+    "message": "Les supprimer",
+    "description": "Runtime interface message agent_profile.local_discard"
+  },
+  "runtime_agent_profile_local_stash": {
+    "message": "Les garder",
+    "description": "Runtime interface message agent_profile.local_stash"
   },
   "runtime_agent_profile_logins": {
     "message": "Identifiants de sites enregistrés",
@@ -823,6 +919,30 @@
     "message": "Cet agent n'est plus sur cette connexion Hermes. Rouvrez le menu des agents et réessayez.",
     "description": "Runtime interface message agent_profile.missing_profile"
   },
+  "runtime_agent_profile_mix_add_model": {
+    "message": "Ajouter un modèle",
+    "description": "Runtime interface message agent_profile.mix_add_model"
+  },
+  "runtime_agent_profile_mix_aggregator": {
+    "message": "Modèle qui rassemble le tout",
+    "description": "Runtime interface message agent_profile.mix_aggregator"
+  },
+  "runtime_agent_profile_mix_name": {
+    "message": "Nom, sans espaces",
+    "description": "Runtime interface message agent_profile.mix_name"
+  },
+  "runtime_agent_profile_mix_new": {
+    "message": "Nouveau mélange",
+    "description": "Runtime interface message agent_profile.mix_new"
+  },
+  "runtime_agent_profile_mix_no_models": {
+    "message": "Aucun modèle pour l'instant.",
+    "description": "Runtime interface message agent_profile.mix_no_models"
+  },
+  "runtime_agent_profile_mix_references": {
+    "message": "Modèles qui conseillent",
+    "description": "Runtime interface message agent_profile.mix_references"
+  },
   "runtime_agent_profile_mode_project": {
     "message": "Projet",
     "description": "Runtime interface message agent_profile.mode_project"
@@ -850,6 +970,14 @@
   "runtime_agent_profile_more_settings": {
     "message": "Plus de réglages",
     "description": "Runtime interface message agent_profile.more_settings"
+  },
+  "runtime_agent_profile_move_down": {
+    "message": "Descendre {name}",
+    "description": "Runtime interface message agent_profile.move_down"
+  },
+  "runtime_agent_profile_move_up": {
+    "message": "Monter {name}",
+    "description": "Runtime interface message agent_profile.move_up"
   },
   "runtime_agent_profile_new_chats_hint": {
     "message": "Les changements s'appliquent à partir du prochain nouveau chat.",
@@ -883,9 +1011,17 @@
     "message": "Par défaut",
     "description": "Runtime interface message agent_profile.option_default"
   },
+  "runtime_agent_profile_option_never": {
+    "message": "Jamais",
+    "description": "Runtime interface message agent_profile.option_never"
+  },
   "runtime_agent_profile_option_none": {
     "message": "Aucune",
     "description": "Runtime interface message agent_profile.option_none"
+  },
+  "runtime_agent_profile_own_route": {
+    "message": "Ceci utilise sa propre adresse ou clé, ou un réglage qui n'est pas affiché ici. Vous ne pouvez le changer que dans Hermes.",
+    "description": "Runtime interface message agent_profile.own_route"
   },
   "runtime_agent_profile_partly_saved": {
     "message": "Enregistré, sauf : {items}. Réessayez pour ceux-là.",
@@ -894,6 +1030,10 @@
   "runtime_agent_profile_pick_model": {
     "message": "Choisir un modèle",
     "description": "Runtime interface message agent_profile.pick_model"
+  },
+  "runtime_agent_profile_pick_provider": {
+    "message": "Choisir un fournisseur",
+    "description": "Runtime interface message agent_profile.pick_provider"
   },
   "runtime_agent_profile_plugins_empty": {
     "message": "Aucun plugin ajouté.",
@@ -995,6 +1135,10 @@
     "message": "Combien de temps le modèle réfléchit avant de répondre.",
     "description": "Runtime interface message agent_profile.setting_hint.agent.reasoning_effort"
   },
+  "runtime_agent_profile_setting_hint_agent_service_tier": {
+    "message": "Réponses plus rapides, si le fournisseur le propose. Cela peut coûter plus cher.",
+    "description": "Runtime interface message agent_profile.setting_hint.agent.service_tier"
+  },
   "runtime_agent_profile_setting_hint_approvals_mode": {
     "message": "Qui décide quand une commande pourrait faire des dégâts.",
     "description": "Runtime interface message agent_profile.setting_hint.approvals.mode"
@@ -1051,6 +1195,14 @@
     "message": "Garde un profil compact de vos préférences.",
     "description": "Runtime interface message agent_profile.setting_hint.memory.user_profile_enabled"
   },
+  "runtime_agent_profile_setting_hint_model_context_length": {
+    "message": "Vide laisse Hermes trouver la bonne taille pour le modèle.",
+    "description": "Runtime interface message agent_profile.setting_hint.model.context_length"
+  },
+  "runtime_agent_profile_setting_hint_sandbox_image": {
+    "message": "L'image où s'exécutent les commandes. Vide utilise celle de Hermes.",
+    "description": "Runtime interface message agent_profile.setting_hint.sandbox_image"
+  },
   "runtime_agent_profile_setting_hint_security_allow_private_urls": {
     "message": "Les outils peuvent ouvrir des adresses de votre propre réseau.",
     "description": "Runtime interface message agent_profile.setting_hint.security.allow_private_urls"
@@ -1078,6 +1230,10 @@
   "runtime_agent_profile_setting_hint_terminal_cwd": {
     "message": "Dossier par défaut pour les outils et le terminal de cet agent.",
     "description": "Runtime interface message agent_profile.setting_hint.terminal.cwd"
+  },
+  "runtime_agent_profile_setting_hint_terminal_env_passthrough": {
+    "message": "Un nom par ligne. Uniquement les noms, jamais les valeurs.",
+    "description": "Runtime interface message agent_profile.setting_hint.terminal.env_passthrough"
   },
   "runtime_agent_profile_setting_hint_terminal_persistent_shell": {
     "message": "Le dossier et les variables restent entre les commandes.",
@@ -1119,6 +1275,14 @@
     "message": "Effort de raisonnement",
     "description": "Runtime interface message agent_profile.setting.agent.reasoning_effort"
   },
+  "runtime_agent_profile_setting_agent_service_tier": {
+    "message": "Mode rapide",
+    "description": "Runtime interface message agent_profile.setting.agent.service_tier"
+  },
+  "runtime_agent_profile_setting_agent_tool_use_enforcement": {
+    "message": "Pousser le modèle à utiliser ses outils",
+    "description": "Runtime interface message agent_profile.setting.agent.tool_use_enforcement"
+  },
   "runtime_agent_profile_setting_approvals_mcp_reload_confirm": {
     "message": "Demander avant de recharger les serveurs MCP",
     "description": "Runtime interface message agent_profile.setting.approvals.mcp_reload_confirm"
@@ -1130,6 +1294,10 @@
   "runtime_agent_profile_setting_approvals_timeout": {
     "message": "Attendre votre réponse (secondes)",
     "description": "Runtime interface message agent_profile.setting.approvals.timeout"
+  },
+  "runtime_agent_profile_setting_auxiliary_compression_timeout": {
+    "message": "Durée maximale de la compression (secondes)",
+    "description": "Runtime interface message agent_profile.setting.auxiliary.compression.timeout"
   },
   "runtime_agent_profile_setting_browser_allow_private_urls": {
     "message": "Ouvrir les pages de réseau privé",
@@ -1158,6 +1326,10 @@
   "runtime_agent_profile_setting_command_allowlist": {
     "message": "Commandes toujours autorisées",
     "description": "Runtime interface message agent_profile.setting.command_allowlist"
+  },
+  "runtime_agent_profile_setting_compression_codex_gpt55_autoraise": {
+    "message": "Compresser plus tard avec une connexion ChatGPT",
+    "description": "Runtime interface message agent_profile.setting.compression.codex_gpt55_autoraise"
   },
   "runtime_agent_profile_setting_compression_enabled": {
     "message": "Compression automatique",
@@ -1211,9 +1383,37 @@
     "message": "Afficher le raisonnement",
     "description": "Runtime interface message agent_profile.setting.display.show_reasoning"
   },
+  "runtime_agent_profile_setting_fallback_providers": {
+    "message": "Modèles de secours",
+    "description": "Runtime interface message agent_profile.setting.fallback_providers"
+  },
   "runtime_agent_profile_setting_file_read_max_chars": {
     "message": "Lecture maximale d'un fichier (caractères)",
     "description": "Runtime interface message agent_profile.setting.file_read_max_chars"
+  },
+  "runtime_agent_profile_setting_helper_effort": {
+    "message": "Effort de raisonnement",
+    "description": "Runtime interface message agent_profile.setting.helper_effort"
+  },
+  "runtime_agent_profile_setting_helper_model": {
+    "message": "Modèle",
+    "description": "Runtime interface message agent_profile.setting.helper_model"
+  },
+  "runtime_agent_profile_setting_helper_provider": {
+    "message": "Fournisseur",
+    "description": "Runtime interface message agent_profile.setting.helper_provider"
+  },
+  "runtime_agent_profile_setting_live_instructions": {
+    "message": "Instructions pour la voix en direct",
+    "description": "Runtime interface message agent_profile.setting.live_instructions"
+  },
+  "runtime_agent_profile_setting_live_model": {
+    "message": "Modèle de voix en direct",
+    "description": "Runtime interface message agent_profile.setting.live_model"
+  },
+  "runtime_agent_profile_setting_live_voice": {
+    "message": "Voix en direct",
+    "description": "Runtime interface message agent_profile.setting.live_voice"
   },
   "runtime_agent_profile_setting_memory_memory_char_limit": {
     "message": "Taille de la mémoire (caractères)",
@@ -1235,6 +1435,22 @@
     "message": "Profil utilisateur",
     "description": "Runtime interface message agent_profile.setting.memory.user_profile_enabled"
   },
+  "runtime_agent_profile_setting_moa_default_preset": {
+    "message": "Mélange par défaut",
+    "description": "Runtime interface message agent_profile.setting.moa.default_preset"
+  },
+  "runtime_agent_profile_setting_moa_presets": {
+    "message": "Mélanges de modèles",
+    "description": "Runtime interface message agent_profile.setting.moa.presets"
+  },
+  "runtime_agent_profile_setting_model_context_length": {
+    "message": "Fenêtre de contexte (jetons)",
+    "description": "Runtime interface message agent_profile.setting.model.context_length"
+  },
+  "runtime_agent_profile_setting_sandbox_image": {
+    "message": "Image du bac à sable",
+    "description": "Runtime interface message agent_profile.setting.sandbox_image"
+  },
   "runtime_agent_profile_setting_security_allow_private_urls": {
     "message": "Autoriser les adresses de réseau privé",
     "description": "Runtime interface message agent_profile.setting.security.allow_private_urls"
@@ -1243,21 +1459,45 @@
     "message": "Masquer les secrets",
     "description": "Runtime interface message agent_profile.setting.security.redact_secrets"
   },
+  "runtime_agent_profile_setting_stt_language": {
+    "message": "Langue parlée",
+    "description": "Runtime interface message agent_profile.setting.stt.language"
+  },
   "runtime_agent_profile_setting_stt_model": {
     "message": "Modèle de reconnaissance vocale",
     "description": "Runtime interface message agent_profile.setting.stt_model"
+  },
+  "runtime_agent_profile_setting_stt_echo_transcripts": {
+    "message": "Renvoyer ce qui a été compris",
+    "description": "Runtime interface message agent_profile.setting.stt.echo_transcripts"
+  },
+  "runtime_agent_profile_setting_stt_elevenlabs_diarize": {
+    "message": "Distinguer les personnes qui parlent",
+    "description": "Runtime interface message agent_profile.setting.stt.elevenlabs.diarize"
+  },
+  "runtime_agent_profile_setting_stt_elevenlabs_tag_audio_events": {
+    "message": "Noter les sons comme les rires",
+    "description": "Runtime interface message agent_profile.setting.stt.elevenlabs.tag_audio_events"
   },
   "runtime_agent_profile_setting_stt_enabled": {
     "message": "Reconnaissance vocale",
     "description": "Runtime interface message agent_profile.setting.stt.enabled"
   },
-  "runtime_agent_profile_setting_stt_language": {
-    "message": "Langue parlée",
-    "description": "Runtime interface message agent_profile.setting.stt.language"
+  "runtime_agent_profile_setting_stt_gemini_mode": {
+    "message": "Comment la parole est écrite",
+    "description": "Runtime interface message agent_profile.setting.stt.gemini.mode"
+  },
+  "runtime_agent_profile_setting_stt_openai_streaming_model": {
+    "message": "Modèle de transcription en direct",
+    "description": "Runtime interface message agent_profile.setting.stt.openai.streaming_model"
   },
   "runtime_agent_profile_setting_stt_provider": {
     "message": "Fournisseur de reconnaissance vocale",
     "description": "Runtime interface message agent_profile.setting.stt.provider"
+  },
+  "runtime_agent_profile_setting_stt_streaming": {
+    "message": "Afficher les mots pendant que vous parlez",
+    "description": "Runtime interface message agent_profile.setting.stt.streaming"
   },
   "runtime_agent_profile_setting_terminal_backend": {
     "message": "Environnement d’exécution",
@@ -1266,6 +1506,10 @@
   "runtime_agent_profile_setting_terminal_cwd": {
     "message": "Dossier de travail",
     "description": "Runtime interface message agent_profile.setting.terminal.cwd"
+  },
+  "runtime_agent_profile_setting_terminal_env_passthrough": {
+    "message": "Variables visibles dans le bac à sable",
+    "description": "Runtime interface message agent_profile.setting.terminal.env_passthrough"
   },
   "runtime_agent_profile_setting_terminal_persistent_shell": {
     "message": "Garder le terminal ouvert",
@@ -1283,6 +1527,10 @@
     "message": "Limite de sortie des outils (octets)",
     "description": "Runtime interface message agent_profile.setting.tool_output.max_bytes"
   },
+  "runtime_agent_profile_setting_tool_output_max_line_length": {
+    "message": "Ligne la plus longue lue dans un fichier (caractères)",
+    "description": "Runtime interface message agent_profile.setting.tool_output.max_line_length"
+  },
   "runtime_agent_profile_setting_tool_output_max_lines": {
     "message": "Limite de sortie des outils (lignes)",
     "description": "Runtime interface message agent_profile.setting.tool_output.max_lines"
@@ -1295,9 +1543,41 @@
     "message": "Voix",
     "description": "Runtime interface message agent_profile.setting.tts_voice"
   },
+  "runtime_agent_profile_setting_tts_neutts_device": {
+    "message": "Où tourne la voix",
+    "description": "Runtime interface message agent_profile.setting.tts.neutts.device"
+  },
   "runtime_agent_profile_setting_tts_provider": {
     "message": "Fournisseur de synthèse vocale",
     "description": "Runtime interface message agent_profile.setting.tts.provider"
+  },
+  "runtime_agent_profile_setting_tts_xai_auto_speech_tags": {
+    "message": "Rendre la voix plus expressive",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.auto_speech_tags"
+  },
+  "runtime_agent_profile_setting_tts_xai_bit_rate": {
+    "message": "Débit (bits par seconde)",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.bit_rate"
+  },
+  "runtime_agent_profile_setting_tts_xai_language": {
+    "message": "Langue de la voix",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.language"
+  },
+  "runtime_agent_profile_setting_tts_xai_optimize_streaming_latency": {
+    "message": "Commencer à parler plus tôt (0 à 2)",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.optimize_streaming_latency"
+  },
+  "runtime_agent_profile_setting_tts_xai_sample_rate": {
+    "message": "Fréquence d'échantillonnage (Hz)",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.sample_rate"
+  },
+  "runtime_agent_profile_setting_tts_xai_speed": {
+    "message": "Vitesse de la voix (jusqu'à 1,5)",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.speed"
+  },
+  "runtime_agent_profile_setting_updates_non_interactive_local_changes": {
+    "message": "Vos propres changements de code quand Hermes se met à jour",
+    "description": "Runtime interface message agent_profile.setting.updates.non_interactive_local_changes"
   },
   "runtime_agent_profile_setting_voice_auto_tts": {
     "message": "Lire les réponses à voix haute",
@@ -1306,6 +1586,14 @@
   "runtime_agent_profile_setting_voice_concise_responses": {
     "message": "Réponses vocales courtes",
     "description": "Runtime interface message agent_profile.setting.voice.concise_responses"
+  },
+  "runtime_agent_profile_setting_voice_gemini_live_google_search": {
+    "message": "Recherche Google pendant les appels",
+    "description": "Runtime interface message agent_profile.setting.voice.gemini_live.google_search"
+  },
+  "runtime_agent_profile_setting_voice_gemini_live_turn_detection": {
+    "message": "Quand la voix répond",
+    "description": "Runtime interface message agent_profile.setting.voice.gemini_live.turn_detection"
   },
   "runtime_agent_profile_setting_voice_greeting": {
     "message": "Saluer au début d'un appel",
@@ -1335,6 +1623,14 @@
     "message": "La personnalité et les instructions de base avec lesquelles cet agent commence chaque discussion.",
     "description": "Runtime interface message agent_profile.soul_hint"
   },
+  "runtime_agent_profile_speed_auto": {
+    "message": "Au début de chaque réponse",
+    "description": "Runtime interface message agent_profile.speed_auto"
+  },
+  "runtime_agent_profile_speed_cold": {
+    "message": "Première réponse seulement",
+    "description": "Runtime interface message agent_profile.speed_cold"
+  },
   "runtime_agent_profile_tab_instructions": {
     "message": "Instructions",
     "description": "Runtime interface message agent_profile.tab_instructions"
@@ -1342,6 +1638,26 @@
   "runtime_agent_profile_tab_profile": {
     "message": "Profil",
     "description": "Runtime interface message agent_profile.tab_profile"
+  },
+  "runtime_agent_profile_transcript_smart": {
+    "message": "Texte nettoyé",
+    "description": "Runtime interface message agent_profile.transcript_smart"
+  },
+  "runtime_agent_profile_transcript_verbatim": {
+    "message": "Mot à mot",
+    "description": "Runtime interface message agent_profile.transcript_verbatim"
+  },
+  "runtime_agent_profile_turn_balanced": {
+    "message": "Après une pause normale",
+    "description": "Runtime interface message agent_profile.turn_balanced"
+  },
+  "runtime_agent_profile_turn_patient": {
+    "message": "Après une longue pause",
+    "description": "Runtime interface message agent_profile.turn_patient"
+  },
+  "runtime_agent_profile_turn_snappy": {
+    "message": "Tout de suite",
+    "description": "Runtime interface message agent_profile.turn_snappy"
   },
   "runtime_agent_profile_working": {
     "message": "En cours…",

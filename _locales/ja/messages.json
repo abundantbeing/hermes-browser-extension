@@ -631,6 +631,14 @@
     "message": "接続済みのアプリはありません。",
     "description": "Runtime interface message agent_profile.apps_empty"
   },
+  "runtime_agent_profile_custom_model": {
+    "message": "別のモデル…",
+    "description": "Runtime interface message agent_profile.custom_model"
+  },
+  "runtime_agent_profile_custom_model_hint": {
+    "message": "モデルの ID を入力",
+    "description": "Runtime interface message agent_profile.custom_model_hint"
+  },
   "runtime_agent_profile_delete": {
     "message": "エージェントを削除",
     "description": "Runtime interface message agent_profile.delete"
@@ -655,6 +663,14 @@
     "message": "このエージェントのコピーから始まる新しいエージェントです。",
     "description": "Runtime interface message agent_profile.duplicate_hint"
   },
+  "runtime_agent_profile_fallback_add": {
+    "message": "予備のモデルを追加",
+    "description": "Runtime interface message agent_profile.fallback_add"
+  },
+  "runtime_agent_profile_fallback_empty": {
+    "message": "予備のモデルはまだありません。",
+    "description": "Runtime interface message agent_profile.fallback_empty"
+  },
   "runtime_agent_profile_folder": {
     "message": "プロフィールのフォルダー",
     "description": "Runtime interface message agent_profile.folder"
@@ -675,6 +691,14 @@
     "message": "実行",
     "description": "Runtime interface message agent_profile.group_execution"
   },
+  "runtime_agent_profile_group_fallback": {
+    "message": "予備のモデル",
+    "description": "Runtime interface message agent_profile.group_fallback"
+  },
+  "runtime_agent_profile_group_helpers": {
+    "message": "補助モデル",
+    "description": "Runtime interface message agent_profile.group_helpers"
+  },
   "runtime_agent_profile_group_hint_browser": {
     "message": "このエージェントのウェブサイトの使い方",
     "description": "Runtime interface message agent_profile.group_hint_browser"
@@ -682,6 +706,14 @@
   "runtime_agent_profile_group_hint_execution": {
     "message": "コマンドの実行場所と上限",
     "description": "Runtime interface message agent_profile.group_hint_execution"
+  },
+  "runtime_agent_profile_group_hint_fallback": {
+    "message": "メインモデルが使えないとき、この順に使います",
+    "description": "Runtime interface message agent_profile.group_hint_fallback"
+  },
+  "runtime_agent_profile_group_hint_helpers": {
+    "message": "小さな作業をどのモデルがするか",
+    "description": "Runtime interface message agent_profile.group_hint_helpers"
   },
   "runtime_agent_profile_group_hint_long_chats": {
     "message": "チャットが長くなったときの動き",
@@ -694,6 +726,10 @@
   "runtime_agent_profile_group_hint_messaging": {
     "message": "このエージェントに連絡できる場所",
     "description": "Runtime interface message agent_profile.group_hint_messaging"
+  },
+  "runtime_agent_profile_group_hint_mixes": {
+    "message": "複数のモデルが助言し、1つがまとめます",
+    "description": "Runtime interface message agent_profile.group_hint_mixes"
   },
   "runtime_agent_profile_group_hint_providers": {
     "message": "すぐに使えるプロバイダー",
@@ -735,6 +771,10 @@
     "message": "チャットアプリ",
     "description": "Runtime interface message agent_profile.group_messaging"
   },
+  "runtime_agent_profile_group_mixes": {
+    "message": "モデルの組み合わせ",
+    "description": "Runtime interface message agent_profile.group_mixes"
+  },
   "runtime_agent_profile_group_plugins": {
     "message": "プラグイン",
     "description": "Runtime interface message agent_profile.group_plugins"
@@ -767,6 +807,54 @@
     "message": "ワークスペース",
     "description": "Runtime interface message agent_profile.group_workspace"
   },
+  "runtime_agent_profile_helper_main": {
+    "message": "メインモデル",
+    "description": "Runtime interface message agent_profile.helper_main"
+  },
+  "runtime_agent_profile_helper_approval": {
+    "message": "危険なコマンドを確認する",
+    "description": "Runtime interface message agent_profile.helper.approval"
+  },
+  "runtime_agent_profile_helper_compression": {
+    "message": "長いチャットを短くする",
+    "description": "Runtime interface message agent_profile.helper.compression"
+  },
+  "runtime_agent_profile_helper_curator": {
+    "message": "スキルを整理する",
+    "description": "Runtime interface message agent_profile.helper.curator"
+  },
+  "runtime_agent_profile_helper_kanban_decomposer": {
+    "message": "大きなタスクを分ける",
+    "description": "Runtime interface message agent_profile.helper.kanban_decomposer"
+  },
+  "runtime_agent_profile_helper_mcp": {
+    "message": "適切な MCP ツールを選ぶ",
+    "description": "Runtime interface message agent_profile.helper.mcp"
+  },
+  "runtime_agent_profile_helper_profile_describer": {
+    "message": "エージェントを説明する",
+    "description": "Runtime interface message agent_profile.helper.profile_describer"
+  },
+  "runtime_agent_profile_helper_review": {
+    "message": "コードの変更を確認する",
+    "description": "Runtime interface message agent_profile.helper.review"
+  },
+  "runtime_agent_profile_helper_title_generation": {
+    "message": "チャットに名前を付ける",
+    "description": "Runtime interface message agent_profile.helper.title_generation"
+  },
+  "runtime_agent_profile_helper_triage_specifier": {
+    "message": "新しいタスクを書き起こす",
+    "description": "Runtime interface message agent_profile.helper.triage_specifier"
+  },
+  "runtime_agent_profile_helper_vision": {
+    "message": "画像を見る",
+    "description": "Runtime interface message agent_profile.helper.vision"
+  },
+  "runtime_agent_profile_helper_voice_chat": {
+    "message": "音声チャットで答える",
+    "description": "Runtime interface message agent_profile.helper.voice_chat"
+  },
   "runtime_agent_profile_image_native": {
     "message": "画像をそのまま送る",
     "description": "Runtime interface message agent_profile.image_native"
@@ -782,6 +870,14 @@
   "runtime_agent_profile_invalid_settings": {
     "message": "先にこの値を確認してください: {items}。",
     "description": "Runtime interface message agent_profile.invalid_settings"
+  },
+  "runtime_agent_profile_local_discard": {
+    "message": "捨てる",
+    "description": "Runtime interface message agent_profile.local_discard"
+  },
+  "runtime_agent_profile_local_stash": {
+    "message": "残す",
+    "description": "Runtime interface message agent_profile.local_stash"
   },
   "runtime_agent_profile_logins": {
     "message": "保存済みのウェブサイトのログイン",
@@ -823,6 +919,30 @@
     "message": "このエージェントはこの Hermes 接続にもうありません。エージェントメニューを開き直してもう一度お試しください。",
     "description": "Runtime interface message agent_profile.missing_profile"
   },
+  "runtime_agent_profile_mix_add_model": {
+    "message": "モデルを追加",
+    "description": "Runtime interface message agent_profile.mix_add_model"
+  },
+  "runtime_agent_profile_mix_aggregator": {
+    "message": "まとめるモデル",
+    "description": "Runtime interface message agent_profile.mix_aggregator"
+  },
+  "runtime_agent_profile_mix_name": {
+    "message": "名前 (空白なし)",
+    "description": "Runtime interface message agent_profile.mix_name"
+  },
+  "runtime_agent_profile_mix_new": {
+    "message": "新しい組み合わせ",
+    "description": "Runtime interface message agent_profile.mix_new"
+  },
+  "runtime_agent_profile_mix_no_models": {
+    "message": "モデルはまだありません。",
+    "description": "Runtime interface message agent_profile.mix_no_models"
+  },
+  "runtime_agent_profile_mix_references": {
+    "message": "助言するモデル",
+    "description": "Runtime interface message agent_profile.mix_references"
+  },
   "runtime_agent_profile_mode_project": {
     "message": "プロジェクト",
     "description": "Runtime interface message agent_profile.mode_project"
@@ -850,6 +970,14 @@
   "runtime_agent_profile_more_settings": {
     "message": "その他の設定",
     "description": "Runtime interface message agent_profile.more_settings"
+  },
+  "runtime_agent_profile_move_down": {
+    "message": "{name} を下へ",
+    "description": "Runtime interface message agent_profile.move_down"
+  },
+  "runtime_agent_profile_move_up": {
+    "message": "{name} を上へ",
+    "description": "Runtime interface message agent_profile.move_up"
   },
   "runtime_agent_profile_new_chats_hint": {
     "message": "変更は次の新しいチャットから有効です。",
@@ -883,9 +1011,17 @@
     "message": "デフォルト",
     "description": "Runtime interface message agent_profile.option_default"
   },
+  "runtime_agent_profile_option_never": {
+    "message": "しない",
+    "description": "Runtime interface message agent_profile.option_never"
+  },
   "runtime_agent_profile_option_none": {
     "message": "なし",
     "description": "Runtime interface message agent_profile.option_none"
+  },
+  "runtime_agent_profile_own_route": {
+    "message": "独自のアドレスやキー、またはここに表示されない設定を使っているため、変更は Hermes でのみできます。",
+    "description": "Runtime interface message agent_profile.own_route"
   },
   "runtime_agent_profile_partly_saved": {
     "message": "保存しました（{items} を除く）。もう一度お試しください。",
@@ -894,6 +1030,10 @@
   "runtime_agent_profile_pick_model": {
     "message": "モデルを選択",
     "description": "Runtime interface message agent_profile.pick_model"
+  },
+  "runtime_agent_profile_pick_provider": {
+    "message": "プロバイダーを選択",
+    "description": "Runtime interface message agent_profile.pick_provider"
   },
   "runtime_agent_profile_plugins_empty": {
     "message": "追加したプラグインはありません。",
@@ -995,6 +1135,10 @@
     "message": "答える前にモデルが考える長さ。",
     "description": "Runtime interface message agent_profile.setting_hint.agent.reasoning_effort"
   },
+  "runtime_agent_profile_setting_hint_agent_service_tier": {
+    "message": "プロバイダーが対応していれば速く答えます。料金が高くなることがあります。",
+    "description": "Runtime interface message agent_profile.setting_hint.agent.service_tier"
+  },
   "runtime_agent_profile_setting_hint_approvals_mode": {
     "message": "害になりうるコマンドを誰が判断するか。",
     "description": "Runtime interface message agent_profile.setting_hint.approvals.mode"
@@ -1051,6 +1195,14 @@
     "message": "あなたの好みを簡潔なプロフィールに保ちます。",
     "description": "Runtime interface message agent_profile.setting_hint.memory.user_profile_enabled"
   },
+  "runtime_agent_profile_setting_hint_model_context_length": {
+    "message": "空欄なら Hermes がモデルに合う大きさを見つけます。",
+    "description": "Runtime interface message agent_profile.setting_hint.model.context_length"
+  },
+  "runtime_agent_profile_setting_hint_sandbox_image": {
+    "message": "コマンドを実行するイメージ。空欄なら Hermes のものを使います。",
+    "description": "Runtime interface message agent_profile.setting_hint.sandbox_image"
+  },
   "runtime_agent_profile_setting_hint_security_allow_private_urls": {
     "message": "ツールが自分のネットワーク内のアドレスを開けるようにします。",
     "description": "Runtime interface message agent_profile.setting_hint.security.allow_private_urls"
@@ -1078,6 +1230,10 @@
   "runtime_agent_profile_setting_hint_terminal_cwd": {
     "message": "このエージェントのツールとターミナルの既定フォルダーです。",
     "description": "Runtime interface message agent_profile.setting_hint.terminal.cwd"
+  },
+  "runtime_agent_profile_setting_hint_terminal_env_passthrough": {
+    "message": "1行に1つの名前。名前だけで、値は書きません。",
+    "description": "Runtime interface message agent_profile.setting_hint.terminal.env_passthrough"
   },
   "runtime_agent_profile_setting_hint_terminal_persistent_shell": {
     "message": "フォルダーと変数がコマンド間で保たれます。",
@@ -1119,6 +1275,14 @@
     "message": "推論の深さ",
     "description": "Runtime interface message agent_profile.setting.agent.reasoning_effort"
   },
+  "runtime_agent_profile_setting_agent_service_tier": {
+    "message": "高速モード",
+    "description": "Runtime interface message agent_profile.setting.agent.service_tier"
+  },
+  "runtime_agent_profile_setting_agent_tool_use_enforcement": {
+    "message": "ツールを使うようモデルに促す",
+    "description": "Runtime interface message agent_profile.setting.agent.tool_use_enforcement"
+  },
   "runtime_agent_profile_setting_approvals_mcp_reload_confirm": {
     "message": "MCP サーバーを再読み込みする前に確認する",
     "description": "Runtime interface message agent_profile.setting.approvals.mcp_reload_confirm"
@@ -1130,6 +1294,10 @@
   "runtime_agent_profile_setting_approvals_timeout": {
     "message": "返答を待つ時間 (秒)",
     "description": "Runtime interface message agent_profile.setting.approvals.timeout"
+  },
+  "runtime_agent_profile_setting_auxiliary_compression_timeout": {
+    "message": "圧縮の制限時間 (秒)",
+    "description": "Runtime interface message agent_profile.setting.auxiliary.compression.timeout"
   },
   "runtime_agent_profile_setting_browser_allow_private_urls": {
     "message": "プライベートネットワークのページを開く",
@@ -1158,6 +1326,10 @@
   "runtime_agent_profile_setting_command_allowlist": {
     "message": "常に許可するコマンド",
     "description": "Runtime interface message agent_profile.setting.command_allowlist"
+  },
+  "runtime_agent_profile_setting_compression_codex_gpt55_autoraise": {
+    "message": "ChatGPT ログイン時は圧縮を遅らせる",
+    "description": "Runtime interface message agent_profile.setting.compression.codex_gpt55_autoraise"
   },
   "runtime_agent_profile_setting_compression_enabled": {
     "message": "自動圧縮",
@@ -1211,9 +1383,37 @@
     "message": "思考を表示",
     "description": "Runtime interface message agent_profile.setting.display.show_reasoning"
   },
+  "runtime_agent_profile_setting_fallback_providers": {
+    "message": "予備のモデル",
+    "description": "Runtime interface message agent_profile.setting.fallback_providers"
+  },
   "runtime_agent_profile_setting_file_read_max_chars": {
     "message": "ファイル読み取りの上限 (文字数)",
     "description": "Runtime interface message agent_profile.setting.file_read_max_chars"
+  },
+  "runtime_agent_profile_setting_helper_effort": {
+    "message": "推論の深さ",
+    "description": "Runtime interface message agent_profile.setting.helper_effort"
+  },
+  "runtime_agent_profile_setting_helper_model": {
+    "message": "モデル",
+    "description": "Runtime interface message agent_profile.setting.helper_model"
+  },
+  "runtime_agent_profile_setting_helper_provider": {
+    "message": "プロバイダー",
+    "description": "Runtime interface message agent_profile.setting.helper_provider"
+  },
+  "runtime_agent_profile_setting_live_instructions": {
+    "message": "ライブ音声への指示",
+    "description": "Runtime interface message agent_profile.setting.live_instructions"
+  },
+  "runtime_agent_profile_setting_live_model": {
+    "message": "ライブ音声モデル",
+    "description": "Runtime interface message agent_profile.setting.live_model"
+  },
+  "runtime_agent_profile_setting_live_voice": {
+    "message": "ライブ音声",
+    "description": "Runtime interface message agent_profile.setting.live_voice"
   },
   "runtime_agent_profile_setting_memory_memory_char_limit": {
     "message": "メモリの大きさ (文字数)",
@@ -1235,6 +1435,22 @@
     "message": "ユーザープロフィール",
     "description": "Runtime interface message agent_profile.setting.memory.user_profile_enabled"
   },
+  "runtime_agent_profile_setting_moa_default_preset": {
+    "message": "標準の組み合わせ",
+    "description": "Runtime interface message agent_profile.setting.moa.default_preset"
+  },
+  "runtime_agent_profile_setting_moa_presets": {
+    "message": "モデルの組み合わせ",
+    "description": "Runtime interface message agent_profile.setting.moa.presets"
+  },
+  "runtime_agent_profile_setting_model_context_length": {
+    "message": "コンテキストウィンドウ (トークン)",
+    "description": "Runtime interface message agent_profile.setting.model.context_length"
+  },
+  "runtime_agent_profile_setting_sandbox_image": {
+    "message": "サンドボックスのイメージ",
+    "description": "Runtime interface message agent_profile.setting.sandbox_image"
+  },
   "runtime_agent_profile_setting_security_allow_private_urls": {
     "message": "プライベートネットワークのアドレスを許可",
     "description": "Runtime interface message agent_profile.setting.security.allow_private_urls"
@@ -1243,21 +1459,45 @@
     "message": "秘密情報を隠す",
     "description": "Runtime interface message agent_profile.setting.security.redact_secrets"
   },
+  "runtime_agent_profile_setting_stt_language": {
+    "message": "話す言語",
+    "description": "Runtime interface message agent_profile.setting.stt.language"
+  },
   "runtime_agent_profile_setting_stt_model": {
     "message": "音声認識モデル",
     "description": "Runtime interface message agent_profile.setting.stt_model"
+  },
+  "runtime_agent_profile_setting_stt_echo_transcripts": {
+    "message": "聞き取った内容を送り返す",
+    "description": "Runtime interface message agent_profile.setting.stt.echo_transcripts"
+  },
+  "runtime_agent_profile_setting_stt_elevenlabs_diarize": {
+    "message": "話者を区別する",
+    "description": "Runtime interface message agent_profile.setting.stt.elevenlabs.diarize"
+  },
+  "runtime_agent_profile_setting_stt_elevenlabs_tag_audio_events": {
+    "message": "笑い声などの音も記録する",
+    "description": "Runtime interface message agent_profile.setting.stt.elevenlabs.tag_audio_events"
   },
   "runtime_agent_profile_setting_stt_enabled": {
     "message": "音声入力",
     "description": "Runtime interface message agent_profile.setting.stt.enabled"
   },
-  "runtime_agent_profile_setting_stt_language": {
-    "message": "話す言語",
-    "description": "Runtime interface message agent_profile.setting.stt.language"
+  "runtime_agent_profile_setting_stt_gemini_mode": {
+    "message": "話した内容の書き方",
+    "description": "Runtime interface message agent_profile.setting.stt.gemini.mode"
+  },
+  "runtime_agent_profile_setting_stt_openai_streaming_model": {
+    "message": "ライブ文字起こしモデル",
+    "description": "Runtime interface message agent_profile.setting.stt.openai.streaming_model"
   },
   "runtime_agent_profile_setting_stt_provider": {
     "message": "音声認識プロバイダー",
     "description": "Runtime interface message agent_profile.setting.stt.provider"
+  },
+  "runtime_agent_profile_setting_stt_streaming": {
+    "message": "話している間に言葉を表示",
+    "description": "Runtime interface message agent_profile.setting.stt.streaming"
   },
   "runtime_agent_profile_setting_terminal_backend": {
     "message": "実行環境",
@@ -1266,6 +1506,10 @@
   "runtime_agent_profile_setting_terminal_cwd": {
     "message": "作業ディレクトリ",
     "description": "Runtime interface message agent_profile.setting.terminal.cwd"
+  },
+  "runtime_agent_profile_setting_terminal_env_passthrough": {
+    "message": "サンドボックスに見せる変数",
+    "description": "Runtime interface message agent_profile.setting.terminal.env_passthrough"
   },
   "runtime_agent_profile_setting_terminal_persistent_shell": {
     "message": "シェルを開いたままにする",
@@ -1283,6 +1527,10 @@
     "message": "ツール出力の上限 (バイト)",
     "description": "Runtime interface message agent_profile.setting.tool_output.max_bytes"
   },
+  "runtime_agent_profile_setting_tool_output_max_line_length": {
+    "message": "ファイルから読む最長の行 (文字)",
+    "description": "Runtime interface message agent_profile.setting.tool_output.max_line_length"
+  },
   "runtime_agent_profile_setting_tool_output_max_lines": {
     "message": "ツール出力の上限 (行)",
     "description": "Runtime interface message agent_profile.setting.tool_output.max_lines"
@@ -1295,9 +1543,41 @@
     "message": "声",
     "description": "Runtime interface message agent_profile.setting.tts_voice"
   },
+  "runtime_agent_profile_setting_tts_neutts_device": {
+    "message": "音声を動かす場所",
+    "description": "Runtime interface message agent_profile.setting.tts.neutts.device"
+  },
   "runtime_agent_profile_setting_tts_provider": {
     "message": "音声合成プロバイダー",
     "description": "Runtime interface message agent_profile.setting.tts.provider"
+  },
+  "runtime_agent_profile_setting_tts_xai_auto_speech_tags": {
+    "message": "声に表情を付ける",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.auto_speech_tags"
+  },
+  "runtime_agent_profile_setting_tts_xai_bit_rate": {
+    "message": "ビットレート (ビット/秒)",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.bit_rate"
+  },
+  "runtime_agent_profile_setting_tts_xai_language": {
+    "message": "声の言語",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.language"
+  },
+  "runtime_agent_profile_setting_tts_xai_optimize_streaming_latency": {
+    "message": "早めに話し始める (0～2)",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.optimize_streaming_latency"
+  },
+  "runtime_agent_profile_setting_tts_xai_sample_rate": {
+    "message": "サンプルレート (Hz)",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.sample_rate"
+  },
+  "runtime_agent_profile_setting_tts_xai_speed": {
+    "message": "話す速さ (最大 1.5)",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.speed"
+  },
+  "runtime_agent_profile_setting_updates_non_interactive_local_changes": {
+    "message": "Hermes 更新時の自分のコード変更",
+    "description": "Runtime interface message agent_profile.setting.updates.non_interactive_local_changes"
   },
   "runtime_agent_profile_setting_voice_auto_tts": {
     "message": "応答を読み上げる",
@@ -1306,6 +1586,14 @@
   "runtime_agent_profile_setting_voice_concise_responses": {
     "message": "短く話して答える",
     "description": "Runtime interface message agent_profile.setting.voice.concise_responses"
+  },
+  "runtime_agent_profile_setting_voice_gemini_live_google_search": {
+    "message": "通話中の Google 検索",
+    "description": "Runtime interface message agent_profile.setting.voice.gemini_live.google_search"
+  },
+  "runtime_agent_profile_setting_voice_gemini_live_turn_detection": {
+    "message": "声が答えるタイミング",
+    "description": "Runtime interface message agent_profile.setting.voice.gemini_live.turn_detection"
   },
   "runtime_agent_profile_setting_voice_greeting": {
     "message": "通話の開始時にあいさつする",
@@ -1335,6 +1623,14 @@
     "message": "このエージェントがすべてのチャットの最初に使う基本の人格と指示です。",
     "description": "Runtime interface message agent_profile.soul_hint"
   },
+  "runtime_agent_profile_speed_auto": {
+    "message": "毎回の返答の初め",
+    "description": "Runtime interface message agent_profile.speed_auto"
+  },
+  "runtime_agent_profile_speed_cold": {
+    "message": "最初の返答だけ",
+    "description": "Runtime interface message agent_profile.speed_cold"
+  },
   "runtime_agent_profile_tab_instructions": {
     "message": "指示",
     "description": "Runtime interface message agent_profile.tab_instructions"
@@ -1342,6 +1638,26 @@
   "runtime_agent_profile_tab_profile": {
     "message": "プロフィール",
     "description": "Runtime interface message agent_profile.tab_profile"
+  },
+  "runtime_agent_profile_transcript_smart": {
+    "message": "整えた文章",
+    "description": "Runtime interface message agent_profile.transcript_smart"
+  },
+  "runtime_agent_profile_transcript_verbatim": {
+    "message": "一字一句そのまま",
+    "description": "Runtime interface message agent_profile.transcript_verbatim"
+  },
+  "runtime_agent_profile_turn_balanced": {
+    "message": "普通の間のあと",
+    "description": "Runtime interface message agent_profile.turn_balanced"
+  },
+  "runtime_agent_profile_turn_patient": {
+    "message": "長い間のあと",
+    "description": "Runtime interface message agent_profile.turn_patient"
+  },
+  "runtime_agent_profile_turn_snappy": {
+    "message": "すぐに",
+    "description": "Runtime interface message agent_profile.turn_snappy"
   },
   "runtime_agent_profile_working": {
     "message": "処理中…",
