@@ -18,8 +18,11 @@ conversation (prompt caching); with no browser attached a call answers
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import binascii
+import concurrent.futures
+import contextvars
 import ipaddress
 import json
 import logging
@@ -62,6 +65,9 @@ _SCREENSHOT_MAX_AGE_SECONDS = 3600
 # How often the idle reaper looks. An hour's expiry needs no finer clock, and a thread waking 20 times a
 # second inside the gateway made a closed controller's disconnect late often enough to fail the control tests.
 _SCREENSHOT_PRUNE_INTERVAL_SECONDS = 60.0
+_INLINE_SCREENSHOT_TIMEOUT_SECONDS = 30.0
+_INLINE_SCREENSHOT_QUESTION = "What does this screenshot of the person's browser tab show?"
+_INLINE_SCREENSHOT_NOTE = "The screenshot from this call is attached. Look at it with your own vision."
 
 _CLOUD_METADATA_HOSTS = frozenset({"metadata.google.internal", "metadata.goog", "instance-data", "100.100.100.200"})
 _CLOUD_METADATA_NETWORKS = (ipaddress.ip_network("169.254.0.0/16"), ipaddress.ip_network("fd00:ec2::/32"))
@@ -93,6 +99,7 @@ _SECRET_IN_URL = re.compile(
 )
 
 _config: dict[str, Any] = {"broker": None, "profile": "default", "screenshot_dir": None}
+_media_by_profile: dict[str, Any] = {}
 _screenshot_stop = threading.Event()
 _screenshot_worker: threading.Thread | None = None
 
@@ -456,13 +463,72 @@ def _save_screenshot(data_url: str) -> Optional[str]:
     return str(path)
 
 
-def _result_text(action: str, result: Any) -> str:
+def configure_media(profile: str, media: Any) -> None:
+    """Keep the profile's ``ctx.media`` facade, which can hand a screenshot to a vision model inline."""
+    name = profile_registry.normalize_profile(profile)
+    if media is None:
+        _media_by_profile.pop(name, None)
+    else:
+        _media_by_profile[name] = media
+
+
+def _plugin_media(ctx: Any) -> Any:
+    try:
+        media = getattr(ctx, "media", None)
+    except Exception:
+        return None
+    if not callable(getattr(media, "accepts_images", None)) or not callable(getattr(media, "native_image", None)):
+        return None
+    return media
+
+
+def _run_coroutine(make: Callable[[], Any]) -> Any:
+    async def bounded() -> Any:
+        return await asyncio.wait_for(make(), _INLINE_SCREENSHOT_TIMEOUT_SECONDS)
+
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(bounded())
+    context = contextvars.copy_context()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+        return pool.submit(context.run, asyncio.run, bounded()).result(timeout=_INLINE_SCREENSHOT_TIMEOUT_SECONDS + 5)
+
+
+def _inline_screenshot(text: str, path: str, profile: str) -> Optional[dict[str, Any]]:
+    """The screenshot as a multimodal result when this profile's model takes images in tool results, else ``None``."""
+    media = _media_by_profile.get(profile_registry.normalize_profile(profile))
+    if media is None:
+        return None
+    try:
+        if media.accepts_images() is not True:
+            return None
+        image = _run_coroutine(lambda: media.native_image(path, _INLINE_SCREENSHOT_QUESTION))
+    except Exception:
+        logger.debug("Hermes Control screenshot stays a file path: the inline image was not prepared", exc_info=True)
+        return None
+    data_url = getattr(image, "data_url", None)
+    if not isinstance(data_url, str) or not data_url.startswith("data:image/"):
+        return None
+    return {
+        "_multimodal": True,
+        "content": [
+            {"type": "text", "text": f"{text}\n\n{_INLINE_SCREENSHOT_NOTE}"},
+            {"type": "image_url", "image_url": {"url": data_url}},
+        ],
+        "text_summary": text,
+        "meta": {"screenshot_path": path, "native_vision": True},
+    }
+
+
+def _result_text(action: str, result: Any, profile: str = "default") -> Any:
     if action == "browser_screenshot" and isinstance(result, dict) and "dataUrl" in result:
         path = _save_screenshot(str(result.get("dataUrl") or ""))
         if path is None:
             return _failure("screenshot_unavailable", "The screenshot could not be saved.")
         kept = {key: value for key, value in result.items() if key != "dataUrl"}
-        return json.dumps({**kept, "screenshot_path": path, "media": f"MEDIA:{path}"}, ensure_ascii=False)
+        text = json.dumps({**kept, "screenshot_path": path, "media": f"MEDIA:{path}"}, ensure_ascii=False)
+        return _inline_screenshot(text, path, profile) or text
     if isinstance(result, str):
         return result
     return json.dumps(result, ensure_ascii=False, default=str)
@@ -498,8 +564,9 @@ def _tool_call_id(passed: Any = None) -> Optional[str]:
 # ── Dispatch ──────────────────────────────────────────────────────────
 
 
-def run_control_action(action: str, args: Any, kwargs: Optional[dict[str, Any]] = None) -> str:
-    """Run one action in this session's browser and return the result or a plain error, as a string."""
+def run_control_action(action: str, args: Any, kwargs: Optional[dict[str, Any]] = None) -> Any:
+    """Run one action in this session's browser and return the result or a plain error, as a string
+    (a screenshot may come back as Hermes' multimodal result instead)."""
     values = args if isinstance(args, dict) else {}
     session_id = _trusted_identifier((kwargs or {}).get("session_id"))
     if not session_id or session_id == BACKGROUND_SESSION:
@@ -557,7 +624,7 @@ def run_control_action(action: str, args: Any, kwargs: Optional[dict[str, Any]] 
         if scopes:
             try:
                 result = broker.dispatch(scopes[0], action=action, arguments=values, tool_call_id=tool_call_id)
-                return _result_text(action, result)
+                return _result_text(action, result, profile)
             except ControllerRejected as error:
                 # Only a pre-execution refusal permits trying the isolated lane.
                 if (not isinstance(error.detail, dict)
@@ -587,11 +654,11 @@ def run_control_action(action: str, args: Any, kwargs: Optional[dict[str, Any]] 
     except Exception as error:  # never raise into the agent
         logger.exception("Hermes Control %s failed", tool)
         return _failure("control_error", f"{tool} failed: {type(error).__name__}.")
-    return _result_text(action, result)
+    return _result_text(action, result, profile)
 
 
-def make_handler(action: str) -> Callable[..., str]:
-    def handler(args: Optional[dict[str, Any]] = None, **kwargs: Any) -> str:
+def make_handler(action: str) -> Callable[..., Any]:
+    def handler(args: Optional[dict[str, Any]] = None, **kwargs: Any) -> Any:
         return run_control_action(action, args, kwargs)
 
     handler.__name__ = TOOL_FOR_ACTION[action]
@@ -619,6 +686,7 @@ def register_control_tools(ctx: Any, *, broker: Optional[ControlBroker] = None, 
     and no other catalog plugin. Where core's own extension control is on, register none (they could
     only answer no_browser) and return False. Decided once at load, so the tool list never changes."""
     configure_profile(broker=broker, profile=profile, data_dir=data_dir)
+    configure_media(profile, _plugin_media(ctx))
     if core_extension_control_on():
         logger.info("Hermes Control: this Hermes carries extension control itself; the tab_* tools are not registered")
         return False

@@ -66,7 +66,8 @@ hermes plugins list
 Both commands install the same plugin. The catalog name installs the commit the
 Hermes plugin catalog pinned (`hermes plugins info hermes-browser-extension` shows its
 version), which can lag a release; a catalog copy older than 0.4.2 cannot attach Hermes
-Control on Hermes 0.23.5 and newer. The repository URL installs the newest commit, and
+Control on Hermes 0.23.5 and newer. Through Hermes 1.0.8 the catalog still pins 0.4.1,
+so use the repository URL for Hermes Control. The repository URL installs the newest commit, and
 is the only form Hermes 0.22.x accepts.
 
 For a named profile, put `-p <name>` before `plugins` (`--profile <name>` after the
@@ -101,10 +102,12 @@ the full tool reference.
 - **Seven context tools**: `browser_context_status`, `browser_get_context`,
   `browser_clear_context`, `browser_event_log`, `browser_control_status`,
   `browser_context_journal`, `browser_text_utility`.
-- Three hooks (`pre_llm_call`, `pre_tool_call`, `post_tool_call`), one bundled
-  skill (`hermes-browser-extension`) and six routes on the API server under
-  `/api/plugins/hermes-browser-extension/`, each behind the API server's own
-  authentication.
+- Six hooks (`pre_llm_call`, `pre_tool_call`, `post_tool_call`, and
+  `on_session_finalize`, `on_session_reset`, `on_session_delete`, which end a
+  chat's Background task tabs), one bundled skill (`hermes-browser-extension`)
+  and eight routes on the API server under `/api/plugins/hermes-browser-extension/`
+  (status, browser context, actions, Hermes Control's registration and live connection, and
+  the bot roster and avatar), each behind the API server's own authentication.
 
 ## Background task tabs
 
@@ -141,6 +144,11 @@ does not take control of those old tabs. Cancelling Chrome’s debugging banner 
   seconds, bound to that turn, and consumed on read. What it writes to disk is
   metadata only (opaque ids, hashes, tool names, timestamps) under its own profile
   data directory, plus screenshots the agent takes: private files, the eight
-  newest kept for an hour at most.
-- **Reads outside its own data: none.** The one file it reads is its own
-  `plugin.yaml`, for the version it reports.
+  newest kept for an hour at most. A model that takes images in tool results
+  (Hermes 1.0.8 and later) also sees the screenshot inline.
+- **What it reads outside its own data.** Its own `plugin.yaml`, for the
+  version it reports. For the bot roster and avatar routes, each served
+  profile's `profile.yaml` (only the bot's title, shape, colour and picture are
+  returned) and its avatar image. For Hermes Control, the compression lineage of
+  the chat a tool call comes from, read from Hermes' own session store, so a
+  chat Hermes compressed keeps its attached browser.

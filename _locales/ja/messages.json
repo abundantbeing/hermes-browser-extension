@@ -1491,6 +1491,14 @@
     "message": "一時停止",
     "description": "Runtime interface message browser_control.pause"
   },
+  "runtime_browser_control_plugin_store_detail": {
+    "message": "Hermes プラグインがこの Hermes のセッションストアを開けなかったため、Hermes Control を接続できません。考えられる原因の一つ: Hermes 0.23.5 以降で、プラグイン 0.4.1 以前（Hermes のプラグインカタログがインストールするコピー）を使っています。Hermes のマシンで hermes plugins list を実行し、0.4.1 と表示された場合は、まず hermes plugins remove hermes-browser-extension でカタログのコピーを削除し、次に hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable でこの拡張機能のリポジトリからインストールして、ゲートウェイを再起動してください。それ以外の場合はゲートウェイのログを確認してください。",
+    "description": "Runtime interface message browser_control.plugin_store_detail"
+  },
+  "runtime_browser_control_plugin_store_profile_detail": {
+    "message": "Hermes プラグインがこの Hermes のセッションストアを開けなかったため、Hermes Control を接続できません。考えられる原因の一つ: Hermes 0.23.5 以降で、プラグイン 0.4.1 以前（Hermes のプラグインカタログがインストールするコピー）を使っています。Hermes のマシンで hermes plugins list --profile {profile} を実行し、0.4.1 と表示された場合は、まず hermes plugins remove hermes-browser-extension --profile {profile} でカタログのコピーを削除し、次に hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile} でこの拡張機能のリポジトリからインストールして、ゲートウェイを再起動してください。それ以外の場合はゲートウェイのログを確認してください。",
+    "description": "Runtime interface message browser_control.plugin_store_profile_detail"
+  },
   "runtime_browser_control_reject": {
     "message": "拒否",
     "description": "Runtime interface message browser_control.reject"
