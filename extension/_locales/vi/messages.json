@@ -4083,6 +4083,14 @@
     "message": "Tab đính kèm",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_api_key": {
+    "message": "Con số này là ước tính, vì kết nối này chỉ có khóa API.",
+    "description": "Runtime interface message context.card.api_key"
+  },
+  "runtime_context_card_api_key_sign_in": {
+    "message": "Con số này là ước tính, vì kết nối này chỉ có khóa API. Đăng nhập Hermes để xem con số thật và có thể nén.",
+    "description": "Runtime interface message context.card.api_key_sign_in"
+  },
   "runtime_context_card_estimate": {
     "message": "Ước tính",
     "description": "Runtime interface message context.card.estimate"
@@ -4096,7 +4104,7 @@
     "description": "Runtime interface message context.card.estimate_without"
   },
   "runtime_context_card_no_socket": {
-    "message": "Kết nối này không có socket phiên Hermes, nên không thể đọc phân tích theo danh mục.",
+    "message": "Kết nối này chỉ có khóa API, nên Hermes không thể cho biết những gì đang chiếm ngữ cảnh.",
     "description": "Runtime interface message context.card.no_socket"
   },
   "runtime_context_card_not_held": {
@@ -4108,7 +4116,7 @@
     "description": "Runtime interface message context.card.not_reported"
   },
   "runtime_context_card_sign_in": {
-    "message": "Đăng nhập bằng tài khoản Hermes của bạn tại Cài đặt > Kết nối để đọc phân tích theo danh mục của phiên này.",
+    "message": "Đăng nhập Hermes để xem những gì đang chiếm ngữ cảnh của phiên này.",
     "description": "Runtime interface message context.card.sign_in"
   },
   "runtime_context_follow_active_tab": {

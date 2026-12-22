@@ -4083,6 +4083,14 @@
     "message": "Bijgevoegd tabblad",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_api_key": {
+    "message": "Dit getal is een schatting, omdat deze verbinding alleen een API-sleutel heeft.",
+    "description": "Runtime interface message context.card.api_key"
+  },
+  "runtime_context_card_api_key_sign_in": {
+    "message": "Dit getal is een schatting, omdat deze verbinding alleen een API-sleutel heeft. Meld je aan bij Hermes om het echte getal te zien en te kunnen comprimeren.",
+    "description": "Runtime interface message context.card.api_key_sign_in"
+  },
   "runtime_context_card_estimate": {
     "message": "Schatting",
     "description": "Runtime interface message context.card.estimate"
@@ -4096,7 +4104,7 @@
     "description": "Runtime interface message context.card.estimate_without"
   },
   "runtime_context_card_no_socket": {
-    "message": "Deze verbinding heeft geen Hermes-sessieverbinding, dus de verdeling per categorie kan niet worden gelezen.",
+    "message": "Deze verbinding heeft alleen een API-sleutel, dus Hermes kan niet laten zien wat de context vult.",
     "description": "Runtime interface message context.card.no_socket"
   },
   "runtime_context_card_not_held": {
@@ -4108,7 +4116,7 @@
     "description": "Runtime interface message context.card.not_reported"
   },
   "runtime_context_card_sign_in": {
-    "message": "Meld je aan met je Hermes-account via Instellingen > Verbindingen om de verdeling per categorie van deze sessie te lezen.",
+    "message": "Meld je aan bij Hermes om te zien wat de context van deze sessie vult.",
     "description": "Runtime interface message context.card.sign_in"
   },
   "runtime_context_follow_active_tab": {

@@ -4083,6 +4083,14 @@
     "message": "Aba anexada",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_api_key": {
+    "message": "Este número é uma estimativa, porque esta conexão só tem uma chave de API.",
+    "description": "Runtime interface message context.card.api_key"
+  },
+  "runtime_context_card_api_key_sign_in": {
+    "message": "Este número é uma estimativa, porque esta conexão só tem uma chave de API. Entre no Hermes para ver o número real e poder compactar.",
+    "description": "Runtime interface message context.card.api_key_sign_in"
+  },
   "runtime_context_card_estimate": {
     "message": "Estimativa",
     "description": "Runtime interface message context.card.estimate"
@@ -4096,7 +4104,7 @@
     "description": "Runtime interface message context.card.estimate_without"
   },
   "runtime_context_card_no_socket": {
-    "message": "Esta conexão não tem um socket de sessão do Hermes, então a divisão por categorias não pode ser lida.",
+    "message": "Esta conexão só tem uma chave de API, então o Hermes não consegue mostrar o que ocupa o contexto.",
     "description": "Runtime interface message context.card.no_socket"
   },
   "runtime_context_card_not_held": {
@@ -4108,7 +4116,7 @@
     "description": "Runtime interface message context.card.not_reported"
   },
   "runtime_context_card_sign_in": {
-    "message": "Entre com sua conta Hermes em Configurações > Conexões para ler a divisão por categorias desta sessão.",
+    "message": "Entre no Hermes para ver o que ocupa o contexto desta sessão.",
     "description": "Runtime interface message context.card.sign_in"
   },
   "runtime_context_follow_active_tab": {

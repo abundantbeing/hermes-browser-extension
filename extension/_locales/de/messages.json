@@ -4083,6 +4083,14 @@
     "message": "Angehängte Registerkarte",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_api_key": {
+    "message": "Diese Zahl ist geschätzt, weil diese Verbindung nur einen API-Schlüssel hat.",
+    "description": "Runtime interface message context.card.api_key"
+  },
+  "runtime_context_card_api_key_sign_in": {
+    "message": "Diese Zahl ist geschätzt, weil diese Verbindung nur einen API-Schlüssel hat. Melde dich bei Hermes an, um die echte Zahl zu sehen und verdichten zu können.",
+    "description": "Runtime interface message context.card.api_key_sign_in"
+  },
   "runtime_context_card_estimate": {
     "message": "Schätzung",
     "description": "Runtime interface message context.card.estimate"
@@ -4096,7 +4104,7 @@
     "description": "Runtime interface message context.card.estimate_without"
   },
   "runtime_context_card_no_socket": {
-    "message": "Diese Verbindung hat keinen Hermes-Sitzungs-Socket, daher lässt sich die Kategorieaufschlüsselung nicht lesen.",
+    "message": "Diese Verbindung hat nur einen API-Schlüssel, daher kann Hermes nicht zeigen, was den Kontext füllt.",
     "description": "Runtime interface message context.card.no_socket"
   },
   "runtime_context_card_not_held": {
@@ -4108,7 +4116,7 @@
     "description": "Runtime interface message context.card.not_reported"
   },
   "runtime_context_card_sign_in": {
-    "message": "Melden Sie sich unter Einstellungen > Verbindungen mit Ihrem Hermes-Konto an, um die Kategorieaufschlüsselung dieser Sitzung zu lesen.",
+    "message": "Melde dich bei Hermes an, um zu sehen, was den Kontext dieser Sitzung füllt.",
     "description": "Runtime interface message context.card.sign_in"
   },
   "runtime_context_follow_active_tab": {

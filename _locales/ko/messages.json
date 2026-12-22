@@ -4083,6 +4083,14 @@
     "message": "첨부 탭",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_api_key": {
+    "message": "이 연결에는 API 키만 있어서 이 수치는 추정치입니다.",
+    "description": "Runtime interface message context.card.api_key"
+  },
+  "runtime_context_card_api_key_sign_in": {
+    "message": "이 연결에는 API 키만 있어서 이 수치는 추정치입니다. Hermes에 로그인하면 실제 수치를 보고 압축할 수 있습니다.",
+    "description": "Runtime interface message context.card.api_key_sign_in"
+  },
   "runtime_context_card_estimate": {
     "message": "추정치",
     "description": "Runtime interface message context.card.estimate"
@@ -4096,7 +4104,7 @@
     "description": "Runtime interface message context.card.estimate_without"
   },
   "runtime_context_card_no_socket": {
-    "message": "이 연결에는 Hermes 세션 소켓이 없어 카테고리별 내역을 읽을 수 없습니다.",
+    "message": "이 연결에는 API 키만 있어서 Hermes가 컨텍스트를 무엇이 채우는지 보여 줄 수 없습니다.",
     "description": "Runtime interface message context.card.no_socket"
   },
   "runtime_context_card_not_held": {
@@ -4108,7 +4116,7 @@
     "description": "Runtime interface message context.card.not_reported"
   },
   "runtime_context_card_sign_in": {
-    "message": "이 세션의 카테고리별 내역을 읽으려면 설정 > 연결에서 Hermes 계정으로 로그인하세요.",
+    "message": "이 세션의 컨텍스트를 무엇이 채우는지 보려면 Hermes에 로그인하세요.",
     "description": "Runtime interface message context.card.sign_in"
   },
   "runtime_context_follow_active_tab": {

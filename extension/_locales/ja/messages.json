@@ -4083,6 +4083,14 @@
     "message": "付属タブ",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_api_key": {
+    "message": "この接続には API キーしかないため、この数値は推定です。",
+    "description": "Runtime interface message context.card.api_key"
+  },
+  "runtime_context_card_api_key_sign_in": {
+    "message": "この接続には API キーしかないため、この数値は推定です。Hermes にサインインすると実際の数値が表示され、圧縮もできます。",
+    "description": "Runtime interface message context.card.api_key_sign_in"
+  },
   "runtime_context_card_estimate": {
     "message": "推定値",
     "description": "Runtime interface message context.card.estimate"
@@ -4096,7 +4104,7 @@
     "description": "Runtime interface message context.card.estimate_without"
   },
   "runtime_context_card_no_socket": {
-    "message": "この接続には Hermes のセッションソケットがないため、カテゴリ別の内訳を読み取れません。",
+    "message": "この接続には API キーしかないため、Hermes はコンテキストの中身を表示できません。",
     "description": "Runtime interface message context.card.no_socket"
   },
   "runtime_context_card_not_held": {
@@ -4108,7 +4116,7 @@
     "description": "Runtime interface message context.card.not_reported"
   },
   "runtime_context_card_sign_in": {
-    "message": "このセッションのカテゴリ別の内訳を読み取るには、設定 > 接続 で Hermes アカウントにサインインしてください。",
+    "message": "このセッションのコンテキストの中身を見るには、Hermes にサインインしてください。",
     "description": "Runtime interface message context.card.sign_in"
   },
   "runtime_context_follow_active_tab": {

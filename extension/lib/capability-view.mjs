@@ -115,6 +115,7 @@ export function compactControlState({
   recommended = false,
   verdict = null,
   record = null,
+  explained = '',
 } = {}, { t, locale = 'en' } = {}) {
   const label = working
     ? t('compact.working')
@@ -131,8 +132,8 @@ export function compactControlState({
     return {
       label,
       disabled: true,
-      status: t('compact.status.unavailable', { reason }),
-      title: t('compact.status.unavailable', { reason }),
+      status: explained ? '' : t('compact.status.unavailable', { reason }),
+      title: explained || t('compact.status.unavailable', { reason }),
       allowed: false,
       reasonCode: verdict?.reasonCode || record?.reasonCode || 'no-record',
     };

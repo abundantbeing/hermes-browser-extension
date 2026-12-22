@@ -4083,6 +4083,14 @@
     "message": "Tab terlampir",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_api_key": {
+    "message": "Angka ini perkiraan, karena koneksi ini hanya punya kunci API.",
+    "description": "Runtime interface message context.card.api_key"
+  },
+  "runtime_context_card_api_key_sign_in": {
+    "message": "Angka ini perkiraan, karena koneksi ini hanya punya kunci API. Masuk ke Hermes untuk melihat angka sebenarnya dan bisa memadatkan.",
+    "description": "Runtime interface message context.card.api_key_sign_in"
+  },
   "runtime_context_card_estimate": {
     "message": "Perkiraan",
     "description": "Runtime interface message context.card.estimate"
@@ -4096,7 +4104,7 @@
     "description": "Runtime interface message context.card.estimate_without"
   },
   "runtime_context_card_no_socket": {
-    "message": "Koneksi ini tidak memiliki soket sesi Hermes, jadi rincian kategori tidak bisa dibaca.",
+    "message": "Koneksi ini hanya punya kunci API, jadi Hermes tidak bisa menunjukkan apa yang mengisi konteks.",
     "description": "Runtime interface message context.card.no_socket"
   },
   "runtime_context_card_not_held": {
@@ -4108,7 +4116,7 @@
     "description": "Runtime interface message context.card.not_reported"
   },
   "runtime_context_card_sign_in": {
-    "message": "Masuk dengan akun Hermes Anda di Pengaturan > Koneksi untuk membaca rincian kategori sesi ini.",
+    "message": "Masuk ke Hermes untuk melihat apa yang mengisi konteks sesi ini.",
     "description": "Runtime interface message context.card.sign_in"
   },
   "runtime_context_follow_active_tab": {

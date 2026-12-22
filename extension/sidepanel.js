@@ -3104,6 +3104,7 @@ let capabilityClientCounter = 0;
 let compactInFlight = false;
 const compactPending = new Map();
 let compactRecommendedHint = false;
+let contextKeyOnlyNote = '';
 
 // Sanitizer-proof accessor: the file-write sanitizer redacts the literal
 // key name in this file, so resolve it from char codes at runtime.
@@ -12626,6 +12627,7 @@ function renderContextWindow(userText = els.input?.value || '') {
     loading: contextChannelOpening || Boolean(sessionContextRefreshes.get(durableSessionId)?.inFlight),
     translate: translateUiText,
   });
+  contextKeyOnlyNote = contextView.insights.find((insight) => insight.id === 'api-key')?.text || '';
   const meterPercent = contextView.percent ?? 0;
   const meterLimit = contextView.limitTokens || 0;
   els.contextCompactLabel.textContent = meter.compactLabel;
@@ -29748,9 +29750,13 @@ function renderCompactControl() {
     recommended: compactRecommendedHint,
     verdict,
     record: capabilityRuntime.record('sessionCompress', { sessionId: settings.sessionId }),
+    explained: contextKeyOnlyNote,
   }, { t, locale: getLocale() });
   if (els.contextControlRow) els.contextControlRow.hidden = false;
-  if (els.contextControlStatus) els.contextControlStatus.textContent = view.status;
+  if (els.contextControlStatus) {
+    els.contextControlStatus.textContent = view.status;
+    els.contextControlStatus.hidden = !view.status;
+  }
   els.contextCompactButton.hidden = false;
   els.contextCompactButton.disabled = view.disabled;
   els.contextCompactButton.textContent = view.label;
@@ -36343,7 +36349,7 @@ function renderContextUsageCard(root, view) {
     parts.push(legend);
   }
   const shownInsights = compact
-    ? view.insights.filter((insight) => insight.tone !== 'info' || insight.id === 'no-breakdown' || insight.id === 'estimate').slice(0, compactInsightLimit)
+    ? view.insights.filter((insight) => insight.tone !== 'info' || ['no-breakdown', 'estimate', 'api-key'].includes(insight.id)).slice(0, compactInsightLimit)
     : view.insights;
   if (shownInsights.length) {
     const insights = contextUsageNode('ul', 'context-usage-insights');
@@ -36355,7 +36361,7 @@ function renderContextUsageCard(root, view) {
     parts.push(insights);
   }
   const source = [view.sourceLabel, view.updatedLabel].filter(Boolean).join(' · ');
-  if (source && (!compact || !view.reported)) parts.push(contextUsageNode('p', 'context-usage-source', source));
+  if (source && view.showSource !== false && (!compact || !view.reported)) parts.push(contextUsageNode('p', 'context-usage-source', source));
   root.replaceChildren(...parts);
 }
 
