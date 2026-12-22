@@ -22142,11 +22142,14 @@ function makeBrowserSessionTitle(date = new Date()) {
 
 async function beginDraftWithLoader(options = {}) {
   renderNewSessionLoading();
+  const loader = activeSessionLoader;
   try {
     return await beginHermesBrowserDraft(options);
   } finally {
-    stopSessionLoader();
-    if (els.messages?.querySelector(':scope > .new-session-loading')) renderMessagesFromStorage();
+    if (activeSessionLoader === loader) {
+      stopSessionLoader();
+      if (els.messages?.querySelector(':scope > .new-session-loading')) renderMessagesFromStorage();
+    }
   }
 }
 
