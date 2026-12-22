@@ -368,13 +368,15 @@ export function highlightBoxForRect(rect) {
   return { left: normalized.x, top: normalized.y, width: normalized.width, height: normalized.height };
 }
 
-export function hudPlacement(rect, viewport = {}) {
+export function hudPlacement(rect, viewport = {}, size = {}) {
   const viewWidth = Number(viewport.width) || 0;
   const viewHeight = Number(viewport.height) || 0;
-  const left = Math.max(8, Math.min(viewWidth - 368, Number(rect?.left) || 0));
-  const top = (Number(rect?.top) || 0) > 88
-    ? (Number(rect.top) || 0) - 46
-    : Math.min(viewHeight - 52, (Number(rect?.top) || 0) + (Number(rect?.height) || 0) + 6);
+  const width = Number(size.width) || 368;
+  const height = Number(size.height) || 40;
+  const left = Math.max(8, Math.min(viewWidth - width - 8, Number(rect?.left) || 0));
+  const top = (Number(rect?.top) || 0) > height + 48
+    ? (Number(rect.top) || 0) - height - 6
+    : Math.min(viewHeight - height - 12, (Number(rect?.top) || 0) + (Number(rect?.height) || 0) + 6);
   return { left: Math.round(Math.max(8, left)), top: Math.round(Math.max(8, top)) };
 }
 
@@ -492,7 +494,7 @@ function overlayStyles() {
     '.dither{background-color:color-mix(in srgb,var(--accent) 10%,transparent);background-image:conic-gradient(color-mix(in srgb,var(--accent) 34%,transparent) 25%,transparent 0 50%,color-mix(in srgb,var(--accent) 34%,transparent) 0 75%,transparent 0);background-size:4px 4px;}',
     '.box,.drag{position:fixed;left:0;top:0;box-sizing:border-box;border:2px solid var(--accent);box-shadow:0 0 0 2px var(--bg);pointer-events:none;display:none;}',
     '.drag{border-style:dashed}',
-    '.hud{position:fixed;display:none;max-width:360px;padding:4px 8px;border:2px solid var(--line);background:var(--bg);color:var(--fg);pointer-events:none;font:11px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}',
+    '.hud{position:fixed;display:none;max-width:min(420px,calc(100vw - 16px));padding:4px 8px;border:2px solid var(--line);background:var(--bg);color:var(--fg);pointer-events:none;font:11px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}',
     '.hud span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
     '.hud small{display:block;margin-top:1px;color:var(--muted);font-size:10px;white-space:normal;overflow-wrap:anywhere}',
     '.bar{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px;max-width:calc(100vw - 24px);border:2px solid var(--line);background:var(--bg);pointer-events:auto;animation:pop 120ms steps(3,end);}',
@@ -910,8 +912,8 @@ export function createPageAnnotationController({ document, sendMessage, isTruste
       make('span', '', `${prefix}: ${clip(buildCssSelector(hovered), 48)} (${box.width}×${box.height})`),
       make('small', '', str('keysHint')),
     );
-    const place = hudPlacement(box, viewport());
     ui.hud.style.display = 'block';
+    const place = hudPlacement(box, viewport(), { width: ui.hud.offsetWidth, height: ui.hud.offsetHeight });
     ui.hud.style.left = `${place.left}px`;
     ui.hud.style.top = `${place.top}px`;
   }
