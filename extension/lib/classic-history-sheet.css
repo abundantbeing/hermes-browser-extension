@@ -20,7 +20,7 @@ html[data-panel-style="classic"] .history-close {
   width: 34px;
   height: 34px;
   border: 1px solid rgba(var(--hermes-fg-rgb), 0.25);
-  border-radius: 7px;
+  border-radius: 0;
   background: rgba(var(--hermes-fg-rgb), 0.04);
 }
 html[data-panel-style="classic"] .history-close:is(:hover, :focus-visible) {
@@ -63,7 +63,7 @@ html[data-panel-style="classic"] .history-day { padding-inline: 2px; }
 html[data-panel-style="classic"] :is(.history-row-wrap, .history-room, .history-bot-row) { border-bottom: 1px solid rgba(var(--hermes-fg-rgb), 0.12); }
 html[data-panel-style="classic"] :is(.history-row, .history-room, .history-bot-row) { padding-inline: 4px; }
 html[data-panel-style="classic"] :is(.history-bot-chat, .history-new-group) { width: 100%; margin: 6px 0 8px; }
-html[data-panel-style="classic"] :is(.history-source-tag, .history-room-tag, .history-agent-tag) { border-radius: 3px; }
+html[data-panel-style="classic"] :is(.history-source-tag, .history-room-tag, .history-agent-tag) { border-radius: 0; }
 html[data-panel-style="classic"] .history-row-menu { border-color: var(--hermes-line-strong, rgba(var(--hermes-fg-rgb), 0.34)); }
 
 html[data-panel-style="classic"]:is(:lang(ar), :lang(zh), :lang(ja), :lang(ko), :lang(hi), :lang(th)) :is(.history-eyebrow, .history-tab) {
