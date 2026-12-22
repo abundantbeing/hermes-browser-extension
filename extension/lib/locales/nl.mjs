@@ -2532,6 +2532,8 @@ export default Object.freeze({
   "new_look.keep": "Nieuwe look houden",
   "new_look.classic": "Terug naar Klassiek",
   "attach_tools.chat_only_hint": "Hermes leest je tabbladen en deze pagina niet",
+  "attach_menu.page_tools": "Pagina & tools",
+  "attach_menu.comment_hint": "Notities vastzetten of elementen kiezen",
   "attach_tools.chat_only_on": "Alleen chatten staat aan",
   "agent_menu.no_matches": "Geen agents komen overeen met je zoekopdracht.",
   "agent_menu.not_found": "Agent niet gevonden",

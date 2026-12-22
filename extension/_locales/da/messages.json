@@ -1119,6 +1119,14 @@
     "message": "{site} er på listen",
     "description": "Runtime interface message assist.sites.listed"
   },
+  "runtime_attach_menu_comment_hint": {
+    "message": "Fastgør noter eller vælg elementer",
+    "description": "Runtime interface message attach_menu.comment_hint"
+  },
+  "runtime_attach_menu_page_tools": {
+    "message": "Side og værktøjer",
+    "description": "Runtime interface message attach_menu.page_tools"
+  },
   "runtime_attach_tools_chat_only_hint": {
     "message": "Hermes læser ikke dine faner eller denne side",
     "description": "Runtime interface message attach_tools.chat_only_hint"

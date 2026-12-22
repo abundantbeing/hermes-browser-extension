@@ -2532,6 +2532,8 @@ export default Object.freeze({
   "new_look.keep": "保留新外觀",
   "new_look.classic": "切回經典",
   "attach_tools.chat_only_hint": "Hermes 不會讀取你的分頁或此頁面",
+  "attach_menu.page_tools": "頁面與工具",
+  "attach_menu.comment_hint": "釘選筆記或選取元素",
   "attach_tools.chat_only_on": "僅交談已開啟",
   "agent_menu.no_matches": "沒有符合搜尋的代理程式。",
   "agent_menu.not_found": "找不到代理程式",

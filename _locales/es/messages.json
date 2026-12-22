@@ -1119,6 +1119,14 @@
     "message": "{site} ya está en la lista",
     "description": "Runtime interface message assist.sites.listed"
   },
+  "runtime_attach_menu_comment_hint": {
+    "message": "Fija notas o elige elementos",
+    "description": "Runtime interface message attach_menu.comment_hint"
+  },
+  "runtime_attach_menu_page_tools": {
+    "message": "Página y herramientas",
+    "description": "Runtime interface message attach_menu.page_tools"
+  },
   "runtime_attach_tools_chat_only_hint": {
     "message": "Hermes no leerá tus pestañas ni esta página",
     "description": "Runtime interface message attach_tools.chat_only_hint"

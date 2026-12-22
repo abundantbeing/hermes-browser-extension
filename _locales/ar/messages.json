@@ -1119,6 +1119,14 @@
     "message": "{site} موجود في القائمة",
     "description": "Runtime interface message assist.sites.listed"
   },
+  "runtime_attach_menu_comment_hint": {
+    "message": "ثبّت ملاحظات أو اختر عناصر",
+    "description": "Runtime interface message attach_menu.comment_hint"
+  },
+  "runtime_attach_menu_page_tools": {
+    "message": "الصفحة والأدوات",
+    "description": "Runtime interface message attach_menu.page_tools"
+  },
   "runtime_attach_tools_chat_only_hint": {
     "message": "لن يقرأ Hermes علاماتك أو هذه الصفحة",
     "description": "Runtime interface message attach_tools.chat_only_hint"

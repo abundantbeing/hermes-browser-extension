@@ -2532,6 +2532,8 @@ export default Object.freeze({
   "new_look.keep": "新しいデザインを使う",
   "new_look.classic": "クラシックに戻す",
   "attach_tools.chat_only_hint": "Hermes はタブやこのページを読み取りません",
+  "attach_menu.page_tools": "ページとツール",
+  "attach_menu.comment_hint": "メモをピン留め、または要素を選択",
   "attach_tools.chat_only_on": "チャットのみがオンです",
   "agent_menu.no_matches": "検索に一致するエージェントはありません。",
   "agent_menu.not_found": "エージェントが見つかりません",

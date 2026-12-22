@@ -2532,6 +2532,8 @@ export default Object.freeze({
   "new_look.keep": "नया रूप रखें",
   "new_look.classic": "क्लासिक पर वापस जाएं",
   "attach_tools.chat_only_hint": "Hermes आपके टैब या यह पेज नहीं पढ़ेगा",
+  "attach_menu.page_tools": "पेज और टूल",
+  "attach_menu.comment_hint": "नोट पिन करें या एलिमेंट चुनें",
   "attach_tools.chat_only_on": "केवल वार्तालाप चालू है",
   "agent_menu.no_matches": "आपकी खोज से कोई एजेंट मेल नहीं खाता।",
   "agent_menu.not_found": "एजेंट नहीं मिला",

@@ -1119,6 +1119,14 @@
     "message": "{site} 已在列表中",
     "description": "Runtime interface message assist.sites.listed"
   },
+  "runtime_attach_menu_comment_hint": {
+    "message": "固定笔记或选取元素",
+    "description": "Runtime interface message attach_menu.comment_hint"
+  },
+  "runtime_attach_menu_page_tools": {
+    "message": "页面与工具",
+    "description": "Runtime interface message attach_menu.page_tools"
+  },
   "runtime_attach_tools_chat_only_hint": {
     "message": "Hermes 不会读取你的标签页或此页面",
     "description": "Runtime interface message attach_tools.chat_only_hint"

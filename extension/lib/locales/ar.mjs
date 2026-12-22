@@ -2540,6 +2540,8 @@ export default Object.freeze({
   "new_look.keep": "الإبقاء على المظهر الجديد",
   "new_look.classic": "العودة إلى الكلاسيكي",
   "attach_tools.chat_only_hint": "لن يقرأ Hermes علاماتك أو هذه الصفحة",
+  "attach_menu.page_tools": "الصفحة والأدوات",
+  "attach_menu.comment_hint": "ثبّت ملاحظات أو اختر عناصر",
   "attach_tools.chat_only_on": "وضع الدردشة فقط مفعّل",
   "agent_menu.no_matches": "لا يوجد وكلاء يطابقون بحثك.",
   "agent_menu.not_found": "لم يتم العثور على الوكيل",

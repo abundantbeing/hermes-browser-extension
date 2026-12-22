@@ -2531,6 +2531,8 @@ export default Object.freeze({
   "new_look.keep": "保留新外观",
   "new_look.classic": "切回经典",
   "attach_tools.chat_only_hint": "Hermes 不会读取你的标签页或此页面",
+  "attach_menu.page_tools": "页面与工具",
+  "attach_menu.comment_hint": "固定笔记或选取元素",
   "attach_tools.chat_only_on": "仅聊天已开启",
   "agent_menu.no_matches": "没有与搜索匹配的智能体。",
   "agent_menu.not_found": "未找到智能体",

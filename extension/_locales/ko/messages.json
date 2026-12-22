@@ -1119,6 +1119,14 @@
     "message": "{site}이(가) 목록에 있습니다",
     "description": "Runtime interface message assist.sites.listed"
   },
+  "runtime_attach_menu_comment_hint": {
+    "message": "메모를 고정하거나 요소 선택",
+    "description": "Runtime interface message attach_menu.comment_hint"
+  },
+  "runtime_attach_menu_page_tools": {
+    "message": "페이지 및 도구",
+    "description": "Runtime interface message attach_menu.page_tools"
+  },
   "runtime_attach_tools_chat_only_hint": {
     "message": "Hermes가 탭이나 이 페이지를 읽지 않습니다",
     "description": "Runtime interface message attach_tools.chat_only_hint"

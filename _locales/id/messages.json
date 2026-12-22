@@ -1119,6 +1119,14 @@
     "message": "{site} sudah ada di daftar",
     "description": "Runtime interface message assist.sites.listed"
   },
+  "runtime_attach_menu_comment_hint": {
+    "message": "Sematkan catatan atau pilih elemen",
+    "description": "Runtime interface message attach_menu.comment_hint"
+  },
+  "runtime_attach_menu_page_tools": {
+    "message": "Halaman & alat",
+    "description": "Runtime interface message attach_menu.page_tools"
+  },
   "runtime_attach_tools_chat_only_hint": {
     "message": "Hermes tidak akan membaca tab Anda atau halaman ini",
     "description": "Runtime interface message attach_tools.chat_only_hint"

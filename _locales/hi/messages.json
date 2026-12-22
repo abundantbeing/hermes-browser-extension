@@ -1119,6 +1119,14 @@
     "message": "{site} सूची में है",
     "description": "Runtime interface message assist.sites.listed"
   },
+  "runtime_attach_menu_comment_hint": {
+    "message": "नोट पिन करें या एलिमेंट चुनें",
+    "description": "Runtime interface message attach_menu.comment_hint"
+  },
+  "runtime_attach_menu_page_tools": {
+    "message": "पेज और टूल",
+    "description": "Runtime interface message attach_menu.page_tools"
+  },
   "runtime_attach_tools_chat_only_hint": {
     "message": "Hermes आपके टैब या यह पेज नहीं पढ़ेगा",
     "description": "Runtime interface message attach_tools.chat_only_hint"

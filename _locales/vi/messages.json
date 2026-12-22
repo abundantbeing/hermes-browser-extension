@@ -1119,6 +1119,14 @@
     "message": "{site} đã có trong danh sách",
     "description": "Runtime interface message assist.sites.listed"
   },
+  "runtime_attach_menu_comment_hint": {
+    "message": "Ghim ghi chú hoặc chọn phần tử",
+    "description": "Runtime interface message attach_menu.comment_hint"
+  },
+  "runtime_attach_menu_page_tools": {
+    "message": "Trang & công cụ",
+    "description": "Runtime interface message attach_menu.page_tools"
+  },
   "runtime_attach_tools_chat_only_hint": {
     "message": "Hermes sẽ không đọc các tab hoặc trang này của bạn",
     "description": "Runtime interface message attach_tools.chat_only_hint"

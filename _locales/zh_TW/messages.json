@@ -1119,6 +1119,14 @@
     "message": "{site} 已在清單中",
     "description": "Runtime interface message assist.sites.listed"
   },
+  "runtime_attach_menu_comment_hint": {
+    "message": "釘選筆記或選取元素",
+    "description": "Runtime interface message attach_menu.comment_hint"
+  },
+  "runtime_attach_menu_page_tools": {
+    "message": "頁面與工具",
+    "description": "Runtime interface message attach_menu.page_tools"
+  },
   "runtime_attach_tools_chat_only_hint": {
     "message": "Hermes 不會讀取你的分頁或此頁面",
     "description": "Runtime interface message attach_tools.chat_only_hint"

@@ -2532,6 +2532,8 @@ export default Object.freeze({
   "new_look.keep": "새 디자인 유지",
   "new_look.classic": "클래식으로 돌아가기",
   "attach_tools.chat_only_hint": "Hermes가 탭이나 이 페이지를 읽지 않습니다",
+  "attach_menu.page_tools": "페이지 및 도구",
+  "attach_menu.comment_hint": "메모를 고정하거나 요소 선택",
   "attach_tools.chat_only_on": "채팅 전용이 켜져 있습니다",
   "agent_menu.no_matches": "검색과 일치하는 에이전트가 없습니다.",
   "agent_menu.not_found": "에이전트를 찾을 수 없습니다",
