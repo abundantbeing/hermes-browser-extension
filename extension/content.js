@@ -573,6 +573,7 @@
           detail: snapshot.selector || '',
           rect: snapshot.boundingBox,
           theme,
+          translate: globalThis.HermesI18nContent?.translateText,
           onQueue: (note) => {
             browserApi.runtime.sendMessage({
               type: HermesPageAnnotation?.PAGE_ANNOTATION_MESSAGES?.CARD_SUBMIT || 'HERMES_PAGE_COMMENT_CARD_SUBMIT',
