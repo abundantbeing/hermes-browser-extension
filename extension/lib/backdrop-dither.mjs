@@ -250,8 +250,10 @@ export function paletteCss(palette) {
 export function readThemePalette(root) {
   const view = root?.ownerDocument?.defaultView || globalThis;
   const computed = view.getComputedStyle?.(root);
-  const ink = parseRgbTriplet(computed?.getPropertyValue('--hermes-ink-rgb'), [235, 235, 235]);
-  const accent = parseRgbTriplet(computed?.getPropertyValue('--hermes-accent-rgb'), ink);
+  const themeInk = parseRgbTriplet(computed?.getPropertyValue('--hermes-ink-rgb'), [235, 235, 235]);
+  const themeAccent = parseRgbTriplet(computed?.getPropertyValue('--hermes-accent-rgb'), themeInk);
+  const ink = parseRgbTriplet(computed?.getPropertyValue('--hermes-dither-ink-rgb'), themeInk);
+  const accent = parseRgbTriplet(computed?.getPropertyValue('--hermes-dither-accent-rgb'), themeAccent);
   return ditherPalette(ink, accent);
 }
 
