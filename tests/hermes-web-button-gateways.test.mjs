@@ -189,3 +189,32 @@ test('a remote gateway is never asked for its Hermes Web through a tab', async (
     p.close();
   }
 });
+
+test('Hermes Cloud: an address the agent tab names off the Cloud site or over plain http is not opened', async () => {
+  for (const webappUrl of ['http://web.agent.cloud.example', 'https://elsewhere.example', 'https://cloud.example.evil.test', 'http://127.0.0.1:9120']) {
+    const p = await panel({ settings: CLOUD, dashboardTab: CLOUD_TAB, scripting: () => ({ ok: true, state: 'ready', webappUrl }) });
+    try {
+      await p.open();
+      assert.equal(p.calls.scripts.length, 1, webappUrl);
+      assert.deepEqual(p.calls.create, [], webappUrl);
+      assert.deepEqual(p.calls.update, [], webappUrl);
+      assert.deepEqual(p.visibleReasons(), ['needs-address'], webappUrl);
+    } finally {
+      p.close();
+    }
+  }
+});
+
+test('Hermes Cloud: a sibling address on the same Cloud site opens', async () => {
+  const p = await panel({
+    settings: { connectionMode: 'cloud', gatewayUrl: 'https://atlas.agents.cloud.example' },
+    dashboardTab: { id: 7, url: 'https://atlas.agents.cloud.example/chat', status: 'complete' },
+    scripting: () => ({ ok: true, state: 'ready', webappUrl: 'https://atlas--app.agents.cloud.example' }),
+  });
+  try {
+    await p.open();
+    assert.deepEqual(p.calls.create, [{ url: `https://atlas--app.agents.cloud.example/#/${CHAT}`, active: true }]);
+  } finally {
+    p.close();
+  }
+});
