@@ -3,13 +3,12 @@
 .agent-prompt-card {
   margin: 2px 0 8px;
   padding: 10px;
-  border: 1px solid color-mix(in srgb, var(--hermes-accent, currentColor) 55%, transparent);
+  border: 1px solid rgba(var(--hermes-fg-rgb), 0.44);
   border-left: 3px solid var(--hermes-accent, currentColor);
   background:
     linear-gradient(135deg, color-mix(in srgb, var(--hermes-accent, currentColor) 14%, transparent), transparent 58%),
     var(--hermes-paper, Canvas);
   color: var(--hermes-ink, CanvasText);
-  box-shadow: 0 8px 24px color-mix(in srgb, currentColor 10%, transparent);
   min-width: 0;
 }
 .agent-prompt-card[hidden] { display: none; }

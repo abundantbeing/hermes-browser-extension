@@ -517,7 +517,7 @@ html[data-panel-style="new"] .chat-context-folder {
 }
 
 html[data-panel-style="new"] .room-member-popover {
-  border-color: rgba(var(--hermes-fg-rgb), 0.24);
+  border-color: rgba(var(--hermes-fg-rgb), 0.44);
   border-radius: var(--look-radius);
   box-shadow: none;
 }
@@ -625,7 +625,8 @@ html[data-panel-style="new"] .settings-dialog :is(.settings-section-head.compact
     linear-gradient(rgba(var(--hermes-ink-rgb), 0.22), rgba(var(--hermes-ink-rgb), 0.22)) 14px center / 46% 6px no-repeat;
 }
 .panel-style-grid .panel-style-swatch-new i:nth-child(1) { border-radius: 6px 6px 2px 6px; }
-.panel-style-grid .panel-style-swatch-new i:nth-child(2) { height: 4px; align-self: center; border-radius: 999px; background: rgba(var(--hermes-ink-rgb), 0.3); box-shadow: 0 6px 0 rgba(var(--hermes-ink-rgb), 0.2); }
+.panel-style-grid .panel-style-swatch-new i:nth-child(2) { position: relative; height: 4px; align-self: center; border-radius: 999px; background: rgba(var(--hermes-ink-rgb), 0.3); box-shadow: none; }
+.panel-style-grid .panel-style-swatch-new i:nth-child(2)::after { content: ""; position: absolute; inset-inline: 0; top: 6px; height: 4px; border-radius: 999px; background: rgba(var(--hermes-ink-rgb), 0.2); }
 .panel-style-grid .panel-style-swatch-new i:nth-child(3) { border-radius: 7px; }
 .panel-style-grid .panel-style-swatch-classic { border-radius: 0; }
 .panel-style-grid .panel-style-swatch-classic i { border-radius: 0; }
