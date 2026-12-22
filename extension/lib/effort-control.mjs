@@ -1,4 +1,4 @@
-import { MODEL_REASONING_EFFORTS } from './model-runtime-options.mjs';
+import { MODEL_REASONING_EFFORTS, clampReasoningEffort } from './model-runtime-options.mjs';
 
 export const EFFORT_PRESENTATION_STORAGE_KEY = 'hermesBrowserEffortPresentation';
 const preferenceStores = new WeakMap();
@@ -76,7 +76,8 @@ export function createEffortControl({
   surface = 'panel',
 } = {}) {
   const doc = documentRef;
-  const levels = Array.isArray(options) && options.length > 1 ? options : MODEL_REASONING_EFFORTS;
+  const levels = Array.isArray(options) && options.length ? options : MODEL_REASONING_EFFORTS;
+  const span = Math.max(1, levels.length - 1);
   const make = (tag, className, text) => {
     const element = doc.createElement(tag);
     if (className) element.className = className;
@@ -113,7 +114,7 @@ export function createEffortControl({
   lane.append(make('span', 'effort-control-fill'));
   for (const [index] of levels.entries()) {
     const stop = make('i', 'effort-control-stop');
-    stop.style.setProperty('--effort-stop', `${index / (levels.length - 1) * 100}%`);
+    stop.style.setProperty('--effort-stop', `${index / span * 100}%`);
     lane.append(stop);
   }
   const range = make('input', 'effort-control-range');
@@ -144,9 +145,8 @@ export function createEffortControl({
   status.hidden = true;
   root.append(header, slider, legacyButtons, status);
 
-  const shown = value === 'persistent' && !levels.some((option) => option.value === value) ? 'ultra' : value;
-  const initial = levels.findIndex((option) => option.value === shown);
-  let committedIndex = initial >= 0 ? initial : 2;
+  const initial = levels.findIndex((option) => option.value === clampReasoningEffort(value, levels));
+  let committedIndex = initial >= 0 ? initial : Math.min(2, levels.length - 1);
   let cancelled = false;
   let pointerActive = false;
   const preview = (index) => {
@@ -156,7 +156,7 @@ export function createEffortControl({
     const label = effortLabel(option);
     selected.textContent = label;
     range.setAttribute('aria-valuetext', label);
-    root.style.setProperty('--effort-progress', String(bounded / (levels.length - 1)));
+    root.style.setProperty('--effort-progress', String(bounded / span));
     root.dataset.effortValue = option.value;
     root.dataset.effortCharge = option.value === 'persistent' ? 'ultra' : (option.value === 'ultra' || option.value === 'max' ? option.value : 'standard');
     for (const [position, stop] of lane.querySelectorAll('.effort-control-stop').entries()) {
@@ -231,4 +231,18 @@ export function createEffortControl({
   applyPresentation(store.value);
   store.attach(root, applyPresentation);
   return root;
+}
+
+export function syncEffortCards(cards, options, value) {
+  const offered = new Set((Array.isArray(options) ? options : []).map((option) => option.value));
+  let lastVisible = null;
+  for (const card of cards) {
+    const level = card.dataset.runtimeEffort;
+    card.hidden = !offered.has(level);
+    card.setAttribute('aria-checked', String(level === value));
+    card.classList.remove('models-effort-last');
+    if (!card.hidden) lastVisible = card;
+  }
+  lastVisible?.classList.add('models-effort-last');
+  return lastVisible;
 }
