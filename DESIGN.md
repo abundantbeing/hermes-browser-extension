@@ -237,15 +237,17 @@ Any setting that changes how something looks is a row of visual cards, so people
 - **Do:** check every view at 320, 420 and 700 pixels wide, in English, German and Russian.
 - **Do:** let a label wrap or shrink before it is cut. When a title is too long, end it with an ellipsis and give the full text in the tooltip.
 - **Don't:** cut a word in the middle, let a button cover text, or let two controls touch.
+- **Do:** let Settings text wrap evenly (`text-wrap-style: pretty`), so a hint never ends with one word alone on its last line.
 - **Don't:** keep an empty strip for a scrollbar. The thumb floats over the content, see `extension/lib/overlay-scrollbar.mjs`.
-- **Guard:** `npm run check:layout-guards`, `npm run test:e2e:layout`, and the lint rule against `scrollbar-gutter`.
+- **Guard:** `npm run check:layout-guards`, `npm run test:e2e:layout`, the lint rule against `scrollbar-gutter`, and `tests/settings-text-wrap.test.mjs`.
 
 ### Languages and right to left
 
 - **Do:** put every word people see in all 21 languages.
 - **Do:** use logical properties, such as `margin-inline-start` and `inset-inline-end`, so Arabic mirrors by itself.
 - **Don't:** space letters apart or force capitals in Arabic.
-- **Guard:** `npm run check:i18n` and `tests/rtl-typography.test.mjs`.
+- **Do:** give general examples in hints, such as "daily digest, reminders". Never the names of someone's own agents, jobs or chats.
+- **Guard:** `npm run check:i18n`, `tests/rtl-typography.test.mjs` and `tests/private-example-names.test.mjs`.
 
 ### What we draw on a web page
 
