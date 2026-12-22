@@ -316,3 +316,12 @@ test('the Screenshot sub-view switches the drawer view at once, so the height ea
   assert.equal(window.document.activeElement, $('attachScreenshotRow'));
   assert.equal($('attachScreenshotRow').getAttribute('aria-expanded'), 'false');
 });
+
+test('Screenshot, its three choices and Comment on page put their labels where Files and Images put theirs', () => {
+  const snapCss = readFileSync(new URL('../extension/lib/page-snap.css', import.meta.url), 'utf8');
+  const drawerCss = readFileSync(new URL('../extension/lib/composer-drawer.css', import.meta.url), 'utf8');
+  const rows = snapCss.match(/\.attach-menu \.attach-screenshot-row,\s*\.attach-menu \.attach-comment-row,\s*\.attach-menu \.attach-snap-option \{[^}]*\}/)[0];
+  assert.match(rows, /gap: 8px;/);
+  assert.match(drawerCss, /\.composer-drawer button:not\([^)]*\) > \.attach-menu-icon \{ margin-inline-end: 8px; \}/);
+  assert.match(snapCss, /html\[data-panel-style\] \.composer-drawer button:is\(\.attach-screenshot-row, \.attach-snap-option\) > \.attach-menu-icon \{ margin-inline-end: 0; \}/);
+});
