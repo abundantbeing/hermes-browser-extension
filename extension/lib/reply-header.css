@@ -17,12 +17,12 @@ html[data-panel-style="new"] .message.assistant .message-role .reply-head-time:n
   display: inline;
   flex: 0 0 auto;
   color: rgba(var(--hermes-fg-rgb), 0.5);
-  font: 500 calc(10.5px * var(--hermes-text-zoom, 1))/1.2 var(--hermes-font-mono);
+  font: 600 calc(11.5px * var(--hermes-text-zoom, 1))/1.2 var(--hermes-font-mono);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 html[data-panel-style="new"] .message.assistant .message-role .reply-head-time[data-state="live"] {
-  color: color-mix(in srgb, var(--hermes-accent, var(--hermes-fg)) 70%, var(--hermes-fg) 30%);
+  color: color-mix(in srgb, var(--hermes-accent, var(--hermes-fg)) 78%, var(--hermes-fg) 22%);
 }
 html[data-panel-style="new"] .message-row:has(> .message.assistant > .message-role > .reply-head-time:not([hidden])) > .message-rail :is(.message-timer, .message-duration) { display: none; }
 
