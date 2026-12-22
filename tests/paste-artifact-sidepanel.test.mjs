@@ -53,7 +53,7 @@ test('handlePasteText warns honestly in group rooms instead of returning silentl
   const fn = sidepanel.match(/function handlePasteText\(event\)[\s\S]*?\n\}/)?.[0] || '';
   const groupBlock = fn.match(/if \(activeGroupProjection\) \{[\s\S]*?return false;\s*\}/)?.[0] || '';
   assert.match(groupBlock, /setStatus\('warn'/);
-  assert.match(groupBlock, /Group rooms/);
+  assert.match(groupBlock, /Group chats/);
 });
 
 test('handlePasteText rejects pastes past the local preservation limit before preventDefault', () => {
