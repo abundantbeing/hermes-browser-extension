@@ -4408,10 +4408,10 @@ html:not([data-panel-style="new"]) .composer.status-stack-collapsed #contextScop
   color: var(--hermes-muted);
 }
 .context-chip {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  container: context-chip / inline-size;
   width: 100%;
   min-height: 30px;
   margin-bottom: 7px;
@@ -4425,7 +4425,19 @@ html:not([data-panel-style="new"]) .composer.status-stack-collapsed #contextScop
   font-size: calc(11px * var(--hermes-text-zoom, 1));
 }
 .context-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.context-chip strong { color: var(--hermes-muted); font-size: calc(9px * var(--hermes-text-zoom, 1)); font-weight: 400; text-transform: uppercase; letter-spacing: 0.12em; }
+.context-chip .context-chip-icon { flex: 0 0 auto; overflow: visible; margin-inline-end: 0; }
+.context-chip .context-chip-title { flex: 0 1 auto; }
+.context-chip .context-chip-stats { flex: 0 0 auto; color: var(--hermes-muted); }
+.context-chip .context-chip-title[hidden] + .context-chip-stats { flex-shrink: 1; color: inherit; }
+.context-chip.is-restricted .context-chip-stats { color: inherit; }
+@container context-chip (max-width: 359px) {
+  .context-chip:not(.is-restricted) .context-chip-title:not([hidden]) + .context-chip-stats { display: none; }
+}
+@container context-chip (max-width: 200px) {
+  .context-chip strong,
+  .context-chip.is-restricted .context-chip-title { display: none; }
+}
+.context-chip strong { flex: 0 0 auto; margin-inline-start: auto; padding-inline-start: 4px; color: var(--hermes-muted); font-size: calc(9px * var(--hermes-text-zoom, 1)); font-weight: 400; text-transform: uppercase; letter-spacing: 0.12em; }
 .context-preview {
   max-height: 110px;
   overflow: auto;

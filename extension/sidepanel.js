@@ -35,7 +35,7 @@ import {
   shouldFetchRemoteRoster,
 } from './lib/agent-menu.mjs';
 import { chatOnlyToggleState, renderChatOnlyToggle } from './lib/chat-only-toggle.mjs';
-import { attachPageRowState, attachTabsRowState, placeContextControls } from './lib/attach-page-controls.mjs';
+import { attachPageRowState, attachTabsRowState, contextChipRowState, placeContextControls } from './lib/attach-page-controls.mjs';
 import {
   INLINE_ASSIST_AUTO_REPLACE_STORAGE_KEY,
   INLINE_ASSIST_HIDDEN_SITES_STORAGE_KEY,
@@ -1269,6 +1269,7 @@ const els = {
   contextChip: $('#contextChip'),
   statusStackToggle: $('#statusStackToggle'),
   contextChipLabel: $('#contextChipLabel'),
+  contextChipTitle: $('#contextChipTitle'),
   contextPreview: $('#contextPreview'),
   explicitSiteCaptureWrap: $('#explicitSiteCaptureWrap'),
   explicitSiteCaptureButton: $('#explicitSiteCaptureButton'),
@@ -12375,7 +12376,17 @@ function renderContextWindow(userText = els.input?.value || '') {
       chip.label = translateUiText('Thread context off');
       chip.title = translateUiText('Page text is not shared. Enable Gmail thread context once in Settings.');
     }
-    els.contextChipLabel.textContent = withoutChipGlyph(translateUiText(chip.label));
+    const chipRow = contextChipRowState({
+      pageTitle: currentContext.activeTab?.title || pc?.title || '',
+      chipLabel: withoutChipGlyph(translateUiText(chip.label)),
+      restricted: Boolean(pc && (pc.restricted || pc.skipped === true || pc.ok === false || pc.meta?.siteAdapter?.suppressed)),
+    });
+    els.contextChipLabel.textContent = chipRow.stats;
+    els.contextChip?.classList.toggle('is-restricted', chipRow.restricted);
+    if (els.contextChipTitle) {
+      els.contextChipTitle.textContent = chipRow.title;
+      els.contextChipTitle.hidden = !chipRow.title;
+    }
     // DOM means the page's structure and text; explain it rather than echo the URL the user is already on.
     els.contextChip.title = (pc && !pc.restricted && pc.ok !== false && !pc.meta?.siteAdapter?.suppressed)
       ? translateUiText('DOM is the page content Hermes reads: the text and structure of the tab you are on. Click to preview exactly what gets sent with your message.')
