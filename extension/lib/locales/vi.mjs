@@ -1653,6 +1653,8 @@ export default Object.freeze({
   "ui.steer.sent.to.active.run": "Chỉ đạo được gửi đến hoạt động chạy",
   "ui.steer.the.current.run": "Chỉ đạo hoạt động hiện tại",
   "ui.steered.label": "Đã điều hướng",
+  "steer.pending_label": "Điều hướng đang chờ · sẽ đến sau lần gọi công cụ tiếp theo",
+  "queue.remove": "Xóa khỏi hàng đợi",
   "ui.stop": "Dừng lại",
   "ui.stop.hermes": "Dừng Hermes",
   "ui.stop.the.active.run.before.switching.sessions": "Dừng lượt chạy đang hoạt động trước khi chuyển phiên.",

@@ -5103,6 +5103,10 @@
     "message": "โปรเจกต์ต้องใช้การลงชื่อเข้าใช้ของ Hermes Web เปิด Hermes Web หนึ่งครั้ง (รัน hermes webapp) แล้วลองอีกครั้ง",
     "description": "Runtime interface message projects.unavailable.webapp_sign_in"
   },
+  "runtime_queue_remove": {
+    "message": "นำออกจากคิว",
+    "description": "Runtime interface message queue.remove"
+  },
   "runtime_read_aloud_failed": {
     "message": "ไม่สามารถอ่านคำตอบนี้ออกเสียงได้",
     "description": "Runtime interface message read_aloud.failed"
@@ -5850,6 +5854,10 @@
   "runtime_status_profile_switch_unavailable": {
     "message": "{error} ส่วนขยายจะใช้โปรไฟล์ Hermes ที่กำลังทำงานอยู่",
     "description": "Runtime interface message status.profile_switch_unavailable"
+  },
+  "runtime_steer_pending_label": {
+    "message": "การปรับทิศทางอยู่ในคิว · จะถึงหลังการเรียกใช้เครื่องมือครั้งถัดไป",
+    "description": "Runtime interface message steer.pending_label"
   },
   "runtime_tasks_summary": {
     "message": "{complete} เสร็จสมบูรณ์ · {active} ทำงานอยู่",

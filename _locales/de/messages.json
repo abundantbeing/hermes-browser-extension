@@ -5103,6 +5103,10 @@
     "message": "Projekte brauchen die Anmeldung von Hermes Web. Öffnen Sie Hermes Web einmal (führen Sie hermes webapp aus) und versuchen Sie es erneut.",
     "description": "Runtime interface message projects.unavailable.webapp_sign_in"
   },
+  "runtime_queue_remove": {
+    "message": "Aus der Warteschlange entfernen",
+    "description": "Runtime interface message queue.remove"
+  },
   "runtime_read_aloud_failed": {
     "message": "Diese Antwort konnte nicht vorgelesen werden",
     "description": "Runtime interface message read_aloud.failed"
@@ -5850,6 +5854,10 @@
   "runtime_status_profile_switch_unavailable": {
     "message": "{error}. Die Erweiterung verwendet das aktuell laufende Hermes-Profil.",
     "description": "Runtime interface message status.profile_switch_unavailable"
+  },
+  "runtime_steer_pending_label": {
+    "message": "Lenkung vorgemerkt · kommt nach dem nächsten Werkzeugaufruf",
+    "description": "Runtime interface message steer.pending_label"
   },
   "runtime_tasks_summary": {
     "message": "{complete} abgeschlossen · {active} aktiv",

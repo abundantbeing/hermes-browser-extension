@@ -1657,6 +1657,8 @@ export default Object.freeze({
   "ui.steer.sent.to.active.run": "Руль відправлений на активний біг",
   "ui.steer.the.current.run": "Керуйте поточним бігом",
   "ui.steered.label": "Корекція",
+  "steer.pending_label": "Корекція в черзі · надійде після наступного виклику інструмента",
+  "queue.remove": "Прибрати з черги",
   "ui.stop": "Зупинити",
   "ui.stop.hermes": "Зупинити Hermes",
   "ui.stop.the.active.run.before.switching.sessions": "Зупиніть активний запуск перед перемиканням сеансу.",

@@ -1661,6 +1661,8 @@ export default Object.freeze({
   "ui.steer.sent.to.active.run": "تم إرسال التوجيه إلى التشغيل النشط",
   "ui.steer.the.current.run": "توجيه المدى الحالي",
   "ui.steered.label": "تم التوجيه",
+  "steer.pending_label": "التوجيه في الانتظار · يصل بعد استدعاء الأداة التالي",
+  "queue.remove": "إزالة من قائمة الانتظار",
   "ui.stop": "قف",
   "ui.stop.hermes": "وقف Hermes",
   "ui.stop.the.active.run.before.switching.sessions": "أوقف التشغيل النشط قبل تبديل الجلسات.",

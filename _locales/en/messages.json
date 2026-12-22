@@ -5103,6 +5103,10 @@
     "message": "Projects needs Hermes Web's sign-in. Open Hermes Web once (run hermes webapp), then try again.",
     "description": "Runtime interface message projects.unavailable.webapp_sign_in"
   },
+  "runtime_queue_remove": {
+    "message": "Remove from queue",
+    "description": "Runtime interface message queue.remove"
+  },
   "runtime_read_aloud_failed": {
     "message": "Could not read this reply aloud",
     "description": "Runtime interface message read_aloud.failed"
@@ -5850,6 +5854,10 @@
   "runtime_status_profile_switch_unavailable": {
     "message": "{error}. The extension will use the currently running Hermes profile.",
     "description": "Runtime interface message status.profile_switch_unavailable"
+  },
+  "runtime_steer_pending_label": {
+    "message": "Steer queued · arrives after the next tool call",
+    "description": "Runtime interface message steer.pending_label"
   },
   "runtime_tasks_summary": {
     "message": "{complete} complete · {active} active",

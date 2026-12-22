@@ -5103,6 +5103,10 @@
     "message": "Proyek memerlukan sesi masuk Hermes Web. Buka Hermes Web sekali (jalankan hermes webapp), lalu coba lagi.",
     "description": "Runtime interface message projects.unavailable.webapp_sign_in"
   },
+  "runtime_queue_remove": {
+    "message": "Hapus dari antrean",
+    "description": "Runtime interface message queue.remove"
+  },
   "runtime_read_aloud_failed": {
     "message": "Balasan ini tidak dapat dibacakan",
     "description": "Runtime interface message read_aloud.failed"
@@ -5850,6 +5854,10 @@
   "runtime_status_profile_switch_unavailable": {
     "message": "{error}. Ekstensi akan menggunakan profil Hermes yang sedang berjalan.",
     "description": "Runtime interface message status.profile_switch_unavailable"
+  },
+  "runtime_steer_pending_label": {
+    "message": "Arahan diantrekan · tiba setelah panggilan alat berikutnya",
+    "description": "Runtime interface message steer.pending_label"
   },
   "runtime_tasks_summary": {
     "message": "{complete} selesai · {active} aktif",

@@ -1653,6 +1653,8 @@ export default Object.freeze({
   "ui.steer.sent.to.active.run": "Dirección enviada a carrera activa",
   "ui.steer.the.current.run": "Dirigir la carrera actual",
   "ui.steered.label": "Dirigido",
+  "steer.pending_label": "Dirección en cola · llega tras la siguiente llamada a una herramienta",
+  "queue.remove": "Quitar de la cola",
   "ui.stop": "Detener",
   "ui.stop.hermes": "Detener Hermes",
   "ui.stop.the.active.run.before.switching.sessions": "Detén la ejecución activa antes de cambiar de sesión.",

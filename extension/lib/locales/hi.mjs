@@ -1653,6 +1653,8 @@ export default Object.freeze({
   "ui.steer.sent.to.active.run": "स्टीयर को सक्रिय रन के लिए भेजा गया",
   "ui.steer.the.current.run": "वर्तमान रन को संचालित करें",
   "ui.steered.label": "निर्देशित",
+  "steer.pending_label": "निर्देश कतार में · अगले टूल कॉल के बाद पहुँचेगा",
+  "queue.remove": "कतार से हटाएँ",
   "ui.stop": "रुकना",
   "ui.stop.hermes": "Hermes रोकें",
   "ui.stop.the.active.run.before.switching.sessions": "सत्र बदलने से पहले सक्रिय रन को रोकें।",

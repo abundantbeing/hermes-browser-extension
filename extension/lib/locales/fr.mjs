@@ -1653,6 +1653,8 @@ export default Object.freeze({
   "ui.steer.sent.to.active.run": "Bœuf envoyé en course active",
   "ui.steer.the.current.run": "Piloter la course en cours",
   "ui.steered.label": "Réorienté",
+  "steer.pending_label": "Réorientation en attente · arrive après le prochain appel d'outil",
+  "queue.remove": "Retirer de la file d'attente",
   "ui.stop": "Arrêt",
   "ui.stop.hermes": "Arrêtez Hermes",
   "ui.stop.the.active.run.before.switching.sessions": "Arrêtez l’exécution active avant de changer de session.",

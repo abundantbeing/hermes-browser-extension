@@ -1657,6 +1657,8 @@ export default Object.freeze({
   "ui.steer.sent.to.active.run": "Sterowanie wysłane do aktywnego biegu",
   "ui.steer.the.current.run": "Steruj bieżącym biegiem",
   "ui.steered.label": "Skorygowano",
+  "steer.pending_label": "Korekta w kolejce · dotrze po następnym wywołaniu narzędzia",
+  "queue.remove": "Usuń z kolejki",
   "ui.stop": "Zatrzymaj się",
   "ui.stop.hermes": "Zatrzymaj Hermes",
   "ui.stop.the.active.run.before.switching.sessions": "Zatrzymaj aktywne uruchomienie przed przełączeniem sesji.",

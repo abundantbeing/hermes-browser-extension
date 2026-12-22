@@ -1653,6 +1653,8 @@ export default Object.freeze({
   "ui.steer.sent.to.active.run": "Styr sendt til aktiv kørsel",
   "ui.steer.the.current.run": "Styr den aktuelle kørsel",
   "ui.steered.label": "Styret",
+  "steer.pending_label": "Styring i kø · kommer efter næste værktøjskald",
+  "queue.remove": "Fjern fra køen",
   "ui.stop": "Stop",
   "ui.stop.hermes": "Stop Hermes",
   "ui.stop.the.active.run.before.switching.sessions": "Stop den aktive kørsel, før du skifter session.",

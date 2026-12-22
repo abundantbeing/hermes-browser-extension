@@ -1653,6 +1653,8 @@ export default Object.freeze({
   "ui.steer.sent.to.active.run": "引導已傳送到活動執行",
   "ui.steer.the.current.run": "引導目前執行",
   "ui.steered.label": "已轉向",
+  "steer.pending_label": "轉向已排入佇列 · 將在下一次工具呼叫後送達",
+  "queue.remove": "從佇列中移除",
   "ui.stop": "停止",
   "ui.stop.hermes": "停止 Hermes",
   "ui.stop.the.active.run.before.switching.sessions": "切換工作階段前，請先停止目前的執行。",
