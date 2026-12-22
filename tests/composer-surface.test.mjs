@@ -307,6 +307,18 @@ test('the tool row is in the flow, so no two composer buttons can ever sit on ea
   }
 });
 
+test('the + button stays the anchor for its Chat only dot, now that it sits in the flow', () => {
+  for (const look of LOOKS) {
+    const { document } = panel({ look });
+    const plus = document.getElementById('attachMenuButton');
+    plus.classList.add('chat-only-on');
+    const dot = winner(plus, ['position'], 'after');
+    assert.equal(dot?.value, 'absolute', `${look} the dot is drawn on the + button`);
+    assert.equal(winner(plus, ['position'])?.value, 'relative', `${look} the + button positions its dot`);
+    plus.classList.remove('chat-only-on');
+  }
+});
+
 test('the stop button is the same size as the mic and the other composer buttons, in both looks', () => {
   for (const look of LOOKS) {
     for (const state of STATES) {
