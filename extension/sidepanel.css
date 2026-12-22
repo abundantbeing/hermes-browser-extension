@@ -6837,7 +6837,9 @@ html[data-hermes-mode="light"] .model-menu .model-effort-option:focus-visible st
   /* Stays on one line in a normal panel; wraps instead of overflowing a narrow one. */
   white-space: normal;
 }
-.context-compact-button[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none; }
+.context-compact-button[aria-disabled="true"],
+.context-compact-button[aria-disabled="true"]:is(:hover, :focus-visible, :active) { background: var(--hermes-paper); color: var(--hermes-ink); border-color: currentColor; opacity: 0.55; cursor: not-allowed; transform: none; }
+.context-compact-button[aria-disabled="true"]:focus-visible { outline: 2px solid var(--hermes-accent); outline-offset: 1px; }
 
 /* Context window card: the popover and Settings > Sessions & Context render the
    same model (lib/context-usage-view.mjs). Categories are told apart by pixel
