@@ -5001,9 +5001,6 @@ textarea::-webkit-scrollbar-track { background: transparent; }
 }
 .drop-overlay[hidden] { display: none; }
 .attach-menu-button.composer-plus {
-  position: absolute;
-  left: 9px;
-  bottom: 9px;
   z-index: 2;
   width: 22px;
   min-width: 22px;
@@ -5020,8 +5017,6 @@ textarea::-webkit-scrollbar-track { background: transparent; }
 }
 .attach-menu-button.composer-plus svg { display: block; width: 16px; height: 16px; }
 .composer-icon {
-  position: absolute;
-  bottom: 9px;
   z-index: 3;
   display: inline-flex;
   align-items: center;
@@ -5049,13 +5044,9 @@ textarea::-webkit-scrollbar-track { background: transparent; }
 .composer-icon[hidden] { display: none; }
 /* The model picker is a chip in the field's bottom row, where /commands used to sit. */
 .composer-input-wrap .composer-model-chip {
-  position: absolute;
-  left: 37px;
-  bottom: 9px;
   z-index: 2;
   width: auto;
   min-width: 0;
-  max-width: calc(100% - 150px);
   height: 22px;
   min-height: 22px;
   padding: 0 6px 0 8px;
@@ -5100,9 +5091,6 @@ textarea::-webkit-scrollbar-track { background: transparent; }
 .composer-model-chip:focus-visible { outline: 2px solid var(--hermes-accent); outline-offset: 2px; }
 /* The context ring sits in the field, left of the mic. Its readout is the tooltip and Settings. */
 .composer-input-wrap .composer-context-ring {
-  position: absolute;
-  right: 67px;
-  bottom: 9px;
   z-index: 2;
   height: 22px;
   min-width: 0;
@@ -5136,18 +5124,7 @@ textarea::-webkit-scrollbar-track { background: transparent; }
 .composer-context-ring:hover,
 .composer-context-ring[aria-expanded="true"] { color: var(--hermes-ink); }
 .composer-context-ring:focus-visible { outline: 2px solid var(--hermes-accent); outline-offset: 2px; }
-/* Wake and live-voice take the slots left of the mic; a busy draft takes the stop/queue/steer slots. */
-.composer-input-wrap:not(.busy-draft):has(#wakeButton:not([hidden])) .composer-context-ring,
-.composer-input-wrap:not(.busy-draft):has(#liveVoiceButton:not([hidden])) .composer-context-ring { right: 96px; }
-.composer-input-wrap:not(.busy-draft):has(#wakeButton:not([hidden])):has(#liveVoiceButton:not([hidden])) .composer-context-ring { right: 125px; }
-.composer-input-wrap.busy-draft.can-steer .composer-context-ring { right: 96px; }
 .composer-icon:disabled { cursor: not-allowed; opacity: 0.42; }
-.composer-wake { right: 67px; }
-.composer-mic { right: 38px; }
-.composer-live { right: 67px; }
-.composer-wake:not([hidden]) ~ .composer-live { right: 96px; }
-/* While a turn runs with a draft, Stop/Queue/Steer take 9-67px: keep End reachable. */
-.composer-input-wrap.busy-draft .composer-live { right: 96px; }
 /* A live session uses the themed .active fill/text pair; no colour override, so
    the icon keeps its verified contrast in every theme. */
 .composer-input-wrap.busy-draft .composer-wake,
@@ -5213,15 +5190,9 @@ textarea::-webkit-scrollbar-track { background: transparent; }
   50% { opacity: 1; }
   100% { opacity: 0.3; }
 }
-.composer-send { right: 9px; }
-.composer-stop { right: 9px; color: var(--danger); border-color: var(--danger); font-size: calc(11px * var(--hermes-text-zoom, 1)); }
-.composer-input-wrap.busy-draft .composer-stop { right: 38px; }
+.composer-stop { color: var(--danger); border-color: var(--danger); font-size: calc(11px * var(--hermes-text-zoom, 1)); }
 .composer-stop:not([hidden]) { display: inline-flex; }
-.composer-queue { right: 38px; }
-.composer-input-wrap.busy-draft .composer-queue { right: 9px; }
-.composer-input-wrap.busy-draft.can-steer .composer-stop { right: 67px; }
-.composer-input-wrap.busy-draft.can-steer .composer-queue { right: 38px; }
-.composer-steer { right: 9px; color: var(--hermes-accent); border-color: rgba(var(--hermes-accent-rgb),0.48); }
+.composer-steer { color: var(--hermes-accent); border-color: rgba(var(--hermes-accent-rgb),0.48); }
 .attach-menu-button.composer-plus:hover,
 .attach-menu-button.composer-plus[aria-expanded="true"],
 .attach-menu-button.composer-plus:focus-visible {
@@ -8193,19 +8164,6 @@ html[dir="rtl"] .settings-control-group-head small,
 html[dir="rtl"] .context-popover header strong,
 html[dir="rtl"] .context-popover dd,
 html[dir="rtl"] .context-receipt dd { text-align: start; }
-html[dir="rtl"] .composer-wake { right: auto; left: 67px; }
-html[dir="rtl"] .composer-live { right: auto; left: 67px; }
-html[dir="rtl"] .composer-wake:not([hidden]) ~ .composer-live { right: auto; left: 96px; }
-html[dir="rtl"] .composer-input-wrap.busy-draft .composer-live { right: auto; left: 96px; }
-html[dir="rtl"] .composer-mic { right: auto; left: 38px; }
-html[dir="rtl"] .composer-send,
-html[dir="rtl"] .composer-stop,
-html[dir="rtl"] .composer-steer { right: auto; left: 9px; }
-html[dir="rtl"] .composer-input-wrap.busy-draft .composer-stop,
-html[dir="rtl"] .composer-queue { right: auto; left: 38px; }
-html[dir="rtl"] .composer-input-wrap.busy-draft .composer-queue { right: auto; left: 9px; }
-html[dir="rtl"] .composer-input-wrap.busy-draft.can-steer .composer-stop { right: auto; left: 67px; }
-html[dir="rtl"] .composer-input-wrap.busy-draft.can-steer .composer-queue { right: auto; left: 38px; }
 html[dir="rtl"] .composer-input-wrap.busy-draft.can-steer textarea { padding-right: 12px; padding-left: 98px; }
 .conn-mode-desc { font-size: calc(9.5px * var(--hermes-text-zoom, 1)); line-height: 1.3; color: var(--hermes-muted); }
 #gatewayHelp { overflow-wrap: anywhere; }

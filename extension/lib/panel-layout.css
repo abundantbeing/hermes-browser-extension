@@ -93,7 +93,20 @@ html[dir="rtl"] .attach-chat-only[aria-checked="true"] .attach-switch i { transf
 /* A compact composer: one line of text sits just above the tool row, and the
    chip row above the field folds away when it has nothing to show. */
 .composer #promptInput { min-height: 30px; padding: 8px 12px 4px; }
-.composer-input-wrap { padding-bottom: 34px; }
+.composer-input-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0 7px; padding: 0 9px 9px; }
+.composer-input-wrap > #promptInput { flex: 0 0 calc(100% + 18px); min-width: 0; margin: 0 -9px 3px; }
+.composer-input-wrap > :is(.composer-plus, .composer-icon, .composer-context-ring) { flex: none; }
+.composer-input-wrap > .composer-model-chip { flex: 1 1 0; max-width: max-content; margin-inline-end: auto; }
+.composer-input-wrap > .composer-plus { order: 1; }
+.composer-input-wrap > .composer-model-chip { order: 2; }
+.composer-input-wrap > .composer-context-ring { order: 3; }
+.composer-input-wrap > .composer-live { order: 4; }
+.composer-input-wrap > .composer-wake { order: 5; }
+.composer-input-wrap > .composer-mic { order: 6; }
+.composer-input-wrap > .composer-stop { order: 7; }
+.composer-input-wrap > .composer-queue { order: 8; }
+.composer-input-wrap > .composer-steer { order: 9; }
+.composer-input-wrap > .composer-send { order: 10; }
 .composer-header:not(:has(> button:not([hidden]))) { margin-bottom: 0; }
 
 /* The wing: still at rest, a small lift and a note on hover, a flap on click. */
