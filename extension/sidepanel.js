@@ -1505,6 +1505,7 @@ const els = {
   attachMenuButton: $('#attachMenuButton'),
   chatOnlyToggle: $('#chatOnlyToggle'),
   agentMenuButton: $('#agentMenuButton'),
+  agentMenuHint: $('#agentMenuHint'),
   agentMenuAvatar: $('#agentMenuAvatar'),
   agentPresenceDot: $('#agentPresenceDot'),
   agentMenuNewAgentButton: $('#agentMenuNewAgentButton'),
