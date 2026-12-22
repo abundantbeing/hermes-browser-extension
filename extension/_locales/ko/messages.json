@@ -9319,6 +9319,30 @@
     "message": "마우스 오른쪽 버튼 클릭 작업이 실패했습니다.",
     "description": "Runtime interface message ui.right.click.task.failed"
   },
+  "runtime_ui_room_agent_change_model": {
+    "message": "이 채팅의 모델 변경",
+    "description": "Runtime interface message ui.room.agent.change.model"
+  },
+  "runtime_ui_room_agent_chat_model": {
+    "message": "이 채팅만",
+    "description": "Runtime interface message ui.room.agent.chat.model"
+  },
+  "runtime_ui_room_agent_mention": {
+    "message": "{name} 멘션",
+    "description": "Runtime interface message ui.room.agent.mention"
+  },
+  "runtime_ui_room_agent_model_hosted": {
+    "message": "Hermes는 그룹 채팅 에이전트를 각자의 프로필 모델로 실행합니다.",
+    "description": "Runtime interface message ui.room.agent.model.hosted"
+  },
+  "runtime_ui_room_agent_model_offline": {
+    "message": "모델을 바꾸려면 연결된 Hermes에서 이 그룹 채팅을 여세요.",
+    "description": "Runtime interface message ui.room.agent.model.offline"
+  },
+  "runtime_ui_room_agent_options": {
+    "message": "{name}: 모델 변경 또는 멘션",
+    "description": "Runtime interface message ui.room.agent.options"
+  },
   "runtime_ui_room_bots_title": {
     "message": "이 방의 봇",
     "description": "Runtime interface message ui.room.bots.title"

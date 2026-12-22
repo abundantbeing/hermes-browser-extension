@@ -45,7 +45,6 @@ html[data-panel-style="new"] .message.assistant {
   box-shadow: none;
   color: var(--hermes-fg);
 }
-html[data-panel-style="new"] .message-row.room-message > .message.assistant { padding: 9px 14px 10px 16px; }
 html[data-panel-style="new"] .message.assistant .message-content { font-size: calc(13px * var(--hermes-text-zoom, 1)); }
 html[data-panel-style="new"] .message.assistant .message-role { opacity: 0.8; }
 html[data-panel-style="new"] .message.system { border-radius: var(--look-radius); }
@@ -216,7 +215,6 @@ html[data-panel-style="new"] .reply-agent-mark {
   -webkit-mask: url("../assets/img/hermes-wing-mark.svg") center / 78% no-repeat;
   mask: url("../assets/img/hermes-wing-mark.svg") center / 78% no-repeat;
 }
-html[data-panel-style="new"] .message-row.room-message .message-role .room-name { color: var(--bot-ink, var(--hermes-fg)); }
 
 html[data-panel-style="new"] :is(.message-reasoning, .tool-call-group) {
   margin: 0 0 6px;

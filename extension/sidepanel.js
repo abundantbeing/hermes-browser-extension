@@ -926,6 +926,7 @@ import {
   transcriptViewKey,
 } from './lib/scroll-latest.mjs';
 import { highlightMentions, insertMention } from './lib/room-mentions.mjs';
+import { buildRoomAgentMenu, placeRoomAgentMenu, roomAgentModelState } from './lib/room-agent-menu.mjs';
 import {
   truncateSubmitParams,
   resolveRowIdByDisplayText,
@@ -13503,10 +13504,19 @@ function renderSkillSuggestions() {
     button.dataset.command = mention.token;
     const name = document.createElement('span');
     name.className = 'skill-option-name';
-    name.textContent = mention.token;
+    name.textContent = mention.member ? `@${mention.detail}` : mention.token;
     const detail = document.createElement('span');
     detail.className = 'skill-option-command';
-    detail.textContent = mention.detail;
+    detail.textContent = mention.member ? mention.token : mention.detail;
+    if (mention.member) {
+      const avatar = document.createElement('span');
+      avatar.className = 'mention-option-avatar';
+      avatar.setAttribute('aria-hidden', 'true');
+      renderRoomMemberAvatar(avatar, { name: mention.member, title: mention.detail });
+      const ink = roomIdentityForMember(mention.member)?.ink;
+      if (ink) button.style.setProperty('--mention-ink', ink);
+      button.append(avatar);
+    }
     button.append(name, detail);
     button.addEventListener('click', () => {
       replaceGroupMentionToken(mention.token);
@@ -13567,7 +13577,8 @@ function groupMentionSuggestionsForInput(value = '') {
   const members = groupRuntimeMembers();
   const options = members.map((member) => ({
     token: `@${member.name}`,
-    detail: member.title || 'bot',
+    member: member.name,
+    detail: member.title || member.name,
     needle: [member.name, member.title].filter(Boolean),
   }));
   options.push({ token: '@everyone', detail: 'all bots', needle: ['everyone', 'all'] });
@@ -14903,18 +14914,24 @@ function applyRoomMessageIdentity(node, record) {
   const identity = member ? roomIdentityForMember(member.name) : null;
   if (!member || !identity) return;
   node.closest('.message-row')?.classList.add('room-message');
-  node.style.setProperty('--bot-ink', identity.ink);
-  node.style.setProperty('--bot-bar', identity.bar);
-  node.style.setProperty('--bot-tint', identity.tint);
+  node.dataset.roomSpeaker = member.name;
   const header = node.querySelector('.message-role');
   header.replaceChildren();
-  const avatar = document.createElement('span');
-  avatar.className = 'room-avatar';
-  avatar.setAttribute('aria-hidden', 'true');
+  const title = member.title || member.name;
+  const avatar = document.createElement('button');
+  avatar.type = 'button';
+  avatar.className = 'room-avatar room-avatar-button pixel-icon-button';
+  avatar.setAttribute('aria-haspopup', 'menu');
+  avatar.setAttribute('aria-expanded', 'false');
+  setPixelIconLabel(avatar, t('ui.room.agent.options', { name: title }));
   renderRoomMemberAvatar(avatar, { name: member.name, title: member.title });
+  avatar.addEventListener('click', (event) => {
+    event.stopPropagation();
+    toggleRoomAgentMenu(member, avatar);
+  });
   const name = document.createElement('span');
   name.className = 'room-name';
-  name.textContent = member.title || member.name;
+  name.textContent = title;
   header.append(avatar, name);
 }
 
@@ -15115,6 +15132,10 @@ function roomMemberRow(roomId, member) {
   change.className = 'room-member-change';
   change.textContent = translateUiText('Change');
   change.setAttribute('aria-label', `${change.textContent} · ${name.textContent}`);
+  if (activeGroupRuntime?.hosted === true) {
+    change.disabled = true;
+    change.setAttribute('aria-describedby', 'roomMemberHostedNote');
+  }
   change.addEventListener('click', (event) => {
     event.stopPropagation();
     openRoomMemberModelMenu(roomId, member);
@@ -15123,6 +15144,90 @@ function roomMemberRow(roomId, member) {
 
   row.append(avatar, name, model, actions);
   return { row, model, change, binding };
+}
+
+let roomAgentMenuState = null;
+
+function roomAgentProfileModel(name) {
+  return botModeRoster.find((entry) => entry.profileName === name)?.model || '';
+}
+
+function closeRoomAgentMenu({ restoreFocus = false } = {}) {
+  const state = roomAgentMenuState;
+  if (!state) return;
+  roomAgentMenuState = null;
+  document.removeEventListener('pointerdown', state.onPointer, true);
+  document.removeEventListener('keydown', state.onKey, true);
+  state.menu.remove();
+  state.anchor?.setAttribute('aria-expanded', 'false');
+  if (restoreFocus) state.anchor?.focus?.();
+}
+
+function mentionRoomAgent(member) {
+  const field = els.input;
+  if (!field) return;
+  const result = insertMention(field.value, field.selectionStart, field.selectionEnd, member.name);
+  field.value = result.value;
+  field.focus();
+  field.setSelectionRange?.(result.caret, result.caret);
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+  renderSkillSuggestions();
+  renderContextWindow(result.value);
+}
+
+function toggleRoomAgentMenu(member, anchor) {
+  if (roomAgentMenuState?.anchor === anchor) {
+    closeRoomAgentMenu({ restoreFocus: true });
+    return;
+  }
+  closeRoomAgentMenu();
+  if (!activeGroupProjection || !member?.name) return;
+  const roomId = activeRoomId();
+  const state = roomAgentModelState({
+    runtime: activeGroupRuntime,
+    binding: readRoomModelBinding(roomMemberBindings(), roomId, member.name),
+    profileModel: roomAgentProfileModel(member.name),
+    busy: roomMemberBusyNow(member.name),
+  });
+  const menu = buildRoomAgentMenu(document, {
+    member,
+    state,
+    t,
+    modelLabel: (id) => friendlyModelName(id),
+    renderAvatar: (slot, who) => renderRoomMemberAvatar(slot, { name: who.name, title: who.title }),
+    onChangeModel: (who) => {
+      closeRoomAgentMenu();
+      openRoomMemberModelMenu(roomId, who);
+    },
+    onReset: (who) => {
+      closeRoomAgentMenu();
+      void resetRoomMemberModel(roomId, who);
+    },
+    onMention: (who) => {
+      closeRoomAgentMenu();
+      mentionRoomAgent(who);
+    },
+  });
+  document.body.append(menu);
+  placeRoomAgentMenu(menu, anchor.getBoundingClientRect(), window);
+  anchor.setAttribute('aria-expanded', 'true');
+  const next = {
+    menu,
+    anchor,
+    onPointer: (event) => {
+      if (!menu.contains(event.target) && !anchor.contains(event.target)) closeRoomAgentMenu();
+    },
+    onKey: (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeRoomAgentMenu({ restoreFocus: true });
+      }
+    },
+  };
+  roomAgentMenuState = next;
+  document.addEventListener('pointerdown', next.onPointer, true);
+  document.addEventListener('keydown', next.onKey, true);
+  menu.querySelector('.room-agent-item:not(:disabled)')?.focus?.();
 }
 
 function renderRoomPopover() {
@@ -15145,6 +15250,16 @@ function renderRoomPopover() {
   roomPopoverMemberReads = generation;
   const rows = members.map((member) => roomMemberRow(roomId, member));
   for (const entry of rows) list.append(entry.row);
+  document.getElementById('roomMemberHostedNote')?.remove();
+  const roomOnlyNote = popover.querySelector('.room-member-popover-note[data-i18n="ui.room.model.note"]');
+  if (roomOnlyNote) roomOnlyNote.hidden = activeGroupRuntime?.hosted === true;
+  if (activeGroupRuntime?.hosted === true) {
+    const note = document.createElement('p');
+    note.id = 'roomMemberHostedNote';
+    note.className = 'room-member-popover-note';
+    note.textContent = t('ui.room.agent.model.hosted');
+    list.after(note);
+  }
   // Independent per-member status reads: never block the popover from opening.
   const reads = Promise.all(rows.map(async (entry, index) => {
     const member = members[index];
@@ -23268,6 +23383,7 @@ function renderMessageContentElement(element, content = '') {
     highlightMentions(element, {
       document, members: groupRuntimeMembers(),
       inkFor: (owner) => roomIdentityForMember(owner)?.ink || '',
+      labelFor: (owner) => groupRuntimeMembers().find((member) => member.name === owner)?.title || '',
     });
   }
   markVideoCardCopies(element?.closest?.('.message'));
@@ -33511,6 +33627,7 @@ function bindAgentMenuAndPanelStyle() {
 
 function closeFloatingPanels() {
   closeAgentMenu();
+  closeRoomAgentMenu();
   els.modelMenu.hidden = true;
   els.modelMenuButton.setAttribute('aria-expanded', 'false');
   els.inlineAssistModelButton?.setAttribute('aria-expanded', 'false');

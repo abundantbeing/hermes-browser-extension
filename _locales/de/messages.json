@@ -9319,6 +9319,30 @@
     "message": "Die Aufgabe mit der rechten Maustaste ist fehlgeschlagen",
     "description": "Runtime interface message ui.right.click.task.failed"
   },
+  "runtime_ui_room_agent_change_model": {
+    "message": "Modell für diesen Chat ändern",
+    "description": "Runtime interface message ui.room.agent.change.model"
+  },
+  "runtime_ui_room_agent_chat_model": {
+    "message": "Nur dieser Chat",
+    "description": "Runtime interface message ui.room.agent.chat.model"
+  },
+  "runtime_ui_room_agent_mention": {
+    "message": "{name} erwähnen",
+    "description": "Runtime interface message ui.room.agent.mention"
+  },
+  "runtime_ui_room_agent_model_hosted": {
+    "message": "Hermes führt Gruppenchat-Agenten mit ihrem eigenen Profilmodell aus.",
+    "description": "Runtime interface message ui.room.agent.model.hosted"
+  },
+  "runtime_ui_room_agent_model_offline": {
+    "message": "Öffne diesen Gruppenchat auf einem verbundenen Hermes, um seine Modelle zu ändern.",
+    "description": "Runtime interface message ui.room.agent.model.offline"
+  },
+  "runtime_ui_room_agent_options": {
+    "message": "{name}: Modell ändern oder erwähnen",
+    "description": "Runtime interface message ui.room.agent.options"
+  },
   "runtime_ui_room_bots_title": {
     "message": "Bots in diesem Raum",
     "description": "Runtime interface message ui.room.bots.title"

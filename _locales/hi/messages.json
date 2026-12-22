@@ -9319,6 +9319,30 @@
     "message": "राइट-क्लिक कार्य विफल रहा",
     "description": "Runtime interface message ui.right.click.task.failed"
   },
+  "runtime_ui_room_agent_change_model": {
+    "message": "इस चैट का मॉडल बदलें",
+    "description": "Runtime interface message ui.room.agent.change.model"
+  },
+  "runtime_ui_room_agent_chat_model": {
+    "message": "सिर्फ़ यह चैट",
+    "description": "Runtime interface message ui.room.agent.chat.model"
+  },
+  "runtime_ui_room_agent_mention": {
+    "message": "{name} का ज़िक्र करें",
+    "description": "Runtime interface message ui.room.agent.mention"
+  },
+  "runtime_ui_room_agent_model_hosted": {
+    "message": "Hermes ग्रुप चैट के एजेंट को उनके अपने प्रोफ़ाइल मॉडल पर चलाता है।",
+    "description": "Runtime interface message ui.room.agent.model.hosted"
+  },
+  "runtime_ui_room_agent_model_offline": {
+    "message": "इसके मॉडल बदलने के लिए इस ग्रुप चैट को जुड़े हुए Hermes पर खोलें।",
+    "description": "Runtime interface message ui.room.agent.model.offline"
+  },
+  "runtime_ui_room_agent_options": {
+    "message": "{name}: मॉडल बदलें या ज़िक्र करें",
+    "description": "Runtime interface message ui.room.agent.options"
+  },
   "runtime_ui_room_bots_title": {
     "message": "इस रूम में बॉट",
     "description": "Runtime interface message ui.room.bots.title"
