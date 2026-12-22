@@ -6057,7 +6057,26 @@ function warnSnap(reason, values = {}) {
   setStatus('warn', t('screenshot.failed'), t(snapReasonMessageKey(reason), values), { translateTitle: false, translateDetail: false });
 }
 
+let pageSnapRunning = false;
+
+function setPageSnapRunning(running) {
+  pageSnapRunning = running;
+  els.attachScreenshotView?.querySelectorAll('[data-snap]').forEach((option) => {
+    option.disabled = running;
+  });
+}
+
 async function snapToComposer(area = SNAP_AREAS.VISIBLE) {
+  if (pageSnapRunning) return false;
+  setPageSnapRunning(true);
+  try {
+    return await snapToComposerNow(area);
+  } finally {
+    setPageSnapRunning(false);
+  }
+}
+
+async function snapToComposerNow(area) {
   const gate = effectiveContextGate(contextScope);
   const chatOnly = gate.scope.mode === CONTEXT_SCOPE_MODES.CHAT_ONLY;
   const tab = await snapTargetTab(gate);
