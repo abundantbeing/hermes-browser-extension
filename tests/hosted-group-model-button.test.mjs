@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const source = await readFile(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
@@ -51,4 +52,9 @@ test('the model button stays where a model change works', () => {
 test('the button is synced whenever the composer or the group trigger renders', () => {
   assert.match(functionSource('updateComposerBusyState'), /syncComposerModelButton\(\)/);
   assert.match(functionSource('renderAgentMenuGroupTrigger'), /syncComposerModelButton\(\)/);
+});
+
+test('without the model button the voice and send buttons stay at the end of the row', () => {
+  const css = readFileSync(new URL('../extension/lib/panel-layout.css', import.meta.url), 'utf8');
+  assert.match(css, /\.composer-input-wrap:has\(> \.composer-model-chip\[hidden\]\) > \.composer-plus \{ margin-inline-end: auto; \}/);
 });
