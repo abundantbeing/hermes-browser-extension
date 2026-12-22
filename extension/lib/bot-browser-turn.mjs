@@ -1,6 +1,5 @@
 import { isLoopbackGatewayUrl } from './connection-modes.mjs';
 import { prepareTabScreenshotAttachment, resolveBotBrowserContext } from './bot-browser-bridge.mjs';
-import { MAX_TURN_SCREENSHOTS, MAX_TURN_SCREENSHOT_CHARS } from './screenshot-limits.mjs';
 
 // The single rule for whether a group turn may carry browser context: a scope that
 // asks for it AND a loopback gateway. Nothing cached (consent ledger, capability
@@ -33,12 +32,6 @@ export async function prepareBotBrowserTurn({ scope = { mode: 'chat-only' }, set
   if (!allowed) {
     if (shots.length) throw new Error('Browser context is disabled. Remove the tab screenshot or enable approved context.');
     return { browserContext: resolveBotBrowserContext({ scopeMode: 'chat-only' }), screenshotAttachments: [] };
-  }
-  if (shots.length > MAX_TURN_SCREENSHOTS) {
-    throw new Error(`A turn carries at most ${MAX_TURN_SCREENSHOTS} tab screenshots. Remove some and send again.`);
-  }
-  if (shots.reduce((sum, item) => sum + String(item.dataUrl || '').length, 0) > MAX_TURN_SCREENSHOT_CHARS) {
-    throw new Error('The tab screenshots are too large together. Remove one and send again.');
   }
   const context = await getContext();
   if (!isCurrent()) throw new Error('The browser context or chat changed before this turn could be sent.');

@@ -287,7 +287,6 @@ import {
 } from './lib/assist-model-contract.mjs';
 import { serializeBrowserTurnEnvelope } from './lib/browser-context-protocol.mjs';
 import {
-  PASTE_ARTIFACT_MAX_ATTACHMENTS,
   PASTE_ARTIFACT_MAX_CHARS,
   buildPasteArtifact,
   classifyPastedText,
@@ -384,7 +383,9 @@ import { appendUserImageAttachments, extractHistoryMediaAttachments, normalizeUs
 import { createRestFollowState, messageCountFromSessionPayload, restFollowDue, restFollowStep } from './lib/session-follow.mjs';
 import { collectSessionPages, DASHBOARD_SESSION_MAX_PAGES, DASHBOARD_SESSION_PAGE_LIMIT } from './lib/session-paging.mjs';
 import { CORS_ORIGINS_SETTING, materializeSessionRoute, restSessionCreateSource, sessionRouteError, sessionRouteOriginRefusal } from './lib/session-materialization.mjs';
-import { createUserFileAttachment, createPageContextAttachment, appendUserFileAttachments, stageUserFiles, attachmentFileContext, attachmentSourceKey, rememberUserFileAttachments, restoreUserFileAttachments, readUserFileAttachment, downloadUserFileAttachment } from './lib/user-file-attachments.mjs';
+import { createUserFileAttachment, blobDataUrl, dataUrlBlob, saveDraftImage, readDraftImage, forgetDraftImage, sweepDraftImages, createPageContextAttachment, appendUserFileAttachments, stageUserFiles, attachmentFileContext, attachmentSourceKey, rememberUserFileAttachments, restoreUserFileAttachments, readUserFileAttachment, downloadUserFileAttachment } from './lib/user-file-attachments.mjs';
+import { ATTACHMENT_HOLD_REASONS, ATTACHMENT_ROUTES, HERMES_FILE_MAX_BYTES, attachmentKindForFile, imageTypeFromBytes, imageUploadName, inlineImages, planAttachments } from './lib/attachment-limits.mjs';
+import { attachmentThumbnail } from './lib/attachment-thumbnail.mjs';
 import { mediaDisplayName, mediaSourcePlan, probeArtifactFileSource, resolveArtifactDownloadSource, resolveArtifactFileSource } from './lib/media-source.mjs';
 import { createGatewayMediaReader } from './lib/media-data-cache.mjs';
 import { isFinishedImageStatus, pickImageGenerationCard, planImageReveals } from './lib/image-reveal-plan.mjs';
@@ -392,7 +393,6 @@ import { classifyMediaKind, resolveMediaFetchPlan } from './lib/media-persistenc
 import { artifactActionPlan, artifactFailureNotice, artifactPreviewMode } from './lib/artifact-actions.mjs';
 import { revealArtifactOnComputer } from './lib/artifact-folder.mjs';
 import { captureBotTabScreenshot, collectBotPageContext, queryPanelActiveTab } from './lib/bot-browser-capture.mjs';
-import { MAX_TURN_SCREENSHOTS } from './lib/screenshot-limits.mjs';
 import { settleGroupComposer } from './lib/group-composer-settle.mjs';
 import { describeGroupContextOutcome, groupBrowserContextAllowed, prepareBotBrowserTurn } from './lib/bot-browser-turn.mjs';
 import { hydrateArtifactCards, setArtifactCardBusy, setArtifactCardNote } from './lib/artifact-card.mjs';
@@ -451,6 +451,10 @@ import {
   sessionRuntimeFromSnapshot,
   WS_EVENTS,
   WS_METHODS,
+  gatewayRefusalText,
+  isGatewayRefusal,
+  sendUpload,
+  useExplicitAttachments,
 } from './lib/gateway-ws.mjs';
 import { createDashboardStreamWatchdog, dashboardWatchdogTimeoutAction, isDashboardIdleTimeout, matchesDashboardSessionEvent, shouldReattachDashboardStream } from './lib/dashboard-stream-watchdog.mjs';
 import { clearComposerDraft, loadComposerDraft, persistComposerDraft } from './lib/composer-draft.mjs';
@@ -1925,6 +1929,8 @@ let botHistoryVisibleCount = BOT_HISTORY_PAGE_SIZE;
 // The bot's earlier messages from a Bot Chat Hermes moved aside (refreshBotChatEarlier).
 let botChatEarlier = { profile: '', session: null, loaded: false };
 let attachments = [];
+let heldAttachmentIds = new Set();
+let draftImagesReady = Promise.resolve();
 let selectedModelProvider = '';
 let modelSelectionTarget = 'chat';
 let favoriteModels = [];
@@ -4951,6 +4957,17 @@ function forgetComposerDraft() {
   clearComposerDraft(composerDraftStorage(), { instanceId: connectionLocalStorageKey(ensureSidepanelInstanceId()) });
 }
 
+async function restoreDraftImages(items = []) {
+  const waiting = items.filter((item) => item.kind === 'image' && item.blobId && !item.dataUrl);
+  if (!waiting.length) return;
+  for (const item of waiting) {
+    const blob = await readDraftImage(item.blobId).catch(() => null);
+    if (!blob) continue;
+    [item.dataUrl, item.thumbUrl] = await Promise.all([blobDataUrl(blob), attachmentThumbnail(blob, { toDataUrl: blobDataUrl })]);
+  }
+  renderAttachments();
+}
+
 function restoreComposerDraft() {
   const draft = loadComposerDraft(composerDraftStorage(), { instanceId: connectionLocalStorageKey(ensureSidepanelInstanceId()) });
   if (!draft) return false;
@@ -4963,6 +4980,7 @@ function restoreComposerDraft() {
     if (!attachments.length && draft.attachments.length) {
       attachments = draft.attachments;
       renderAttachments();
+      draftImagesReady = restoreDraftImages(attachments);
     } else {
       renderContextWindow();
       updateComposerBusyState();
@@ -10749,13 +10767,49 @@ function isLikelyTextFile(file) {
 }
 
 function addAttachment(attachment) {
-  attachments = [...attachments.filter((item) => item.id !== attachment.id), attachment];
+  addAttachments([attachment]);
+}
+
+async function keepDraftImage(item, blob) {
+  const blobId = globalThis.crypto.randomUUID();
+  const [thumbUrl, saved] = await Promise.all([
+    attachmentThumbnail(blob, { toDataUrl: blobDataUrl }),
+    saveDraftImage(blobId, blob, { name: item.label }).then(() => true, () => false),
+  ]);
+  item.thumbUrl = thumbUrl;
+  if (saved) item.blobId = blobId;
+}
+
+async function keepLooseDraftImages(items) {
+  for (const item of items) {
+    const blob = dataUrlBlob(item.dataUrl);
+    if (!blob) continue;
+    await keepDraftImage(item, blob);
+    const live = attachments.find((entry) => entry.id === item.id);
+    if (live && live !== item) Object.assign(live, { thumbUrl: item.thumbUrl, ...(item.blobId ? { blobId: item.blobId } : {}) });
+  }
+  const ids = new Set(items.map((item) => item.id));
+  if (attachments.some((item) => ids.has(item.id))) {
+    renderAttachments();
+    persistCurrentComposerDraft();
+  }
+}
+
+function addAttachments(items = []) {
+  const added = items.filter(Boolean);
+  if (!added.length) return;
+  const loose = added.filter((item) => item.kind === 'image' && item.dataUrl && !item.blobId);
+  if (loose.length) void keepLooseDraftImages(loose);
+  const ids = new Set(added.map((item) => item.id));
+  attachments = [...attachments.filter((item) => !ids.has(item.id)), ...added];
   renderAttachments();
   renderContextWindow();
   persistCurrentComposerDraft();
 }
 
 function removeAttachment(id) {
+  const removed = attachments.find((item) => item.id === id);
+  if (removed?.kind === 'image' && removed.blobId) void forgetDraftImage(removed.blobId).catch(() => {});
   attachments = attachments.filter((item) => item.id !== id);
   renderAttachments();
   renderContextWindow();
@@ -10767,6 +10821,90 @@ function clearAttachments() {
   renderAttachments();
   renderContextWindow();
   persistCurrentComposerDraft({ immediate: true });
+}
+
+function currentAttachmentRoute() {
+  if (activeGroupProjection) return activeGroupRuntime?.hosted ? ATTACHMENT_ROUTES.HOSTED_GROUP : ATTACHMENT_ROUTES.MEMBER_GROUP;
+  if (!usesDashboardWsChatTransport()) return ATTACHMENT_ROUTES.API;
+  const ready = activeDashboardWsConnection?.client?.readyPayload;
+  return ready && ready.session_authority !== true ? ATTACHMENT_ROUTES.LEGACY_SOCKET : ATTACHMENT_ROUTES.SOCKET;
+}
+
+function currentAttachmentPlan(items = []) {
+  return planAttachments(items, { route: currentAttachmentRoute() });
+}
+
+function pendingCommentPictures() {
+  if (activeGroupProjection) return [];
+  return pendingPageAnnotations(pageAnnotationStack, pageCommentSendIds)
+    .filter((pin) => pin.imageDataUrl)
+    .map((pin) => ({ id: `comment:${pin.id}`, pinId: pin.id, kind: 'image', label: `Comment_${pin.number}.png`, dataUrl: pin.imageDataUrl }));
+}
+
+function commentPinsThatFit(pins = []) {
+  const pictures = pendingCommentPictures();
+  if (!pictures.length) return pins;
+  const plan = currentAttachmentPlan(pictures);
+  const waiting = new Set(pictures.filter((_, index) => !plan.rows[index].goes).map((picture) => picture.pinId));
+  return pins.filter((pin) => !waiting.has(pin.id));
+}
+
+function limitSizeLabel(bytes) {
+  const value = Number(bytes) || 0;
+  return value % 1_000_000 === 0 ? `${value / 1_000_000} MB` : `${Math.round((value / 1_048_576) * 10) / 10} MB`;
+}
+
+function attachmentHoldText({ reason = '', values = {} } = {}) {
+  if (!reason) return '';
+  if (reason === ATTACHMENT_HOLD_REASONS.COUNT) return t(values.kind === 'image' ? 'attachments.limit.count_images' : 'attachments.limit.count_items', { max: values.max });
+  if (reason === ATTACHMENT_HOLD_REASONS.SIZE) return t(values.kind === 'image' ? 'attachments.limit.size_image' : 'attachments.limit.size_file', { size: formatBytes(values.bytes), max: limitSizeLabel(values.max) });
+  if (reason === ATTACHMENT_HOLD_REASONS.TOTAL) return t('attachments.limit.total', { max: limitSizeLabel(values.max) });
+  if (reason === ATTACHMENT_HOLD_REASONS.TYPE) return t('attachments.limit.type');
+  if (reason === ATTACHMENT_HOLD_REASONS.ROUTE) {
+    if (values.kind !== 'file') return t('attachments.limit.route_note');
+    return t(values.route === ATTACHMENT_ROUTES.MEMBER_GROUP ? 'attachments.limit.route_group' : 'attachments.limit.route_file');
+  }
+  if (reason === ATTACHMENT_HOLD_REASONS.LIST) return t('attachments.limit.list');
+  if (reason === ATTACHMENT_HOLD_REASONS.REFUSED) return t('attachments.limit.refused', { reason: values.reason });
+  return t('attachments.file_unavailable');
+}
+
+function attachmentSendPlan(items = attachments) {
+  const comments = pendingCommentPictures();
+  const list = (Array.isArray(items) ? items : []).filter(Boolean);
+  const rows = currentAttachmentPlan([...comments, ...list]).rows.slice(comments.length)
+    .map((row) => ({ id: row.id, goes: row.goes, reason: row.reason, text: attachmentHoldText(row) }));
+  const going = rows.filter((row) => row.goes).length;
+  const held = rows.length - going;
+  return { rows, going, held, summary: held ? t('attachments.limit.summary', { going, total: rows.length, held }) : '' };
+}
+
+function splitTurnAttachments(items = []) {
+  const comments = items.filter((item) => item?.source === 'page-annotations');
+  const plan = currentAttachmentPlan([...comments, ...items.filter((item) => item?.source !== 'page-annotations')]);
+  const waiting = new Map(plan.rows.filter((row) => !row.goes).map((row) => [row.id, row]));
+  const held = items.filter((item) => waiting.has(item.id));
+  return { going: items.filter((item) => !waiting.has(item.id)), held, firstReason: held.length ? attachmentHoldText(waiting.get(held[0].id)) : '' };
+}
+
+function composerIsFree() {
+  return !els.input.value.trim() && attachments.every((item) => heldAttachmentIds.has(item.id));
+}
+
+function withHeldAttachments(items = []) {
+  const ids = new Set(items.map((item) => item.id));
+  return [...items, ...attachments.filter((item) => heldAttachmentIds.has(item.id) && !ids.has(item.id))];
+}
+
+function keepInComposer(items = []) {
+  const kept = items.filter(Boolean);
+  if (!kept.length) return;
+  heldAttachmentIds = new Set([...heldAttachmentIds, ...kept.map((item) => item.id)]);
+  addAttachments(kept);
+}
+
+function takeRefusedAttachments(items = []) {
+  return { accepted: items.filter((item) => !item?.refusal), refused: items.filter((item) => item?.refusal) };
 }
 
 function renderAttachments() {
@@ -10782,7 +10920,7 @@ function renderAttachments() {
       : document.createElement('strong');
     if (icon.tagName === 'IMG') {
       icon.className = 'attachment-thumb';
-      icon.src = attachment.dataUrl;
+      icon.src = attachment.thumbUrl || attachment.dataUrl;
       icon.alt = '';
     } else {
       icon.className = 'attachment-pixel-icon';
@@ -10804,6 +10942,7 @@ function renderAttachments() {
     pill.append(icon, label, close);
     els.attachmentList.appendChild(pill);
   }
+  renderAttachmentHolds();
   // Issue #94: a long paste is sent as a head and tail excerpt. Say so in the
   // composer for as long as the paste is attached, not only in a status line
   // that disappears, so the user knows what Hermes will receive.
@@ -10822,6 +10961,27 @@ function renderAttachments() {
     els.attachmentList.appendChild(note);
   }
   updateComposerBusyState();
+}
+
+function renderAttachmentHolds() {
+  const plan = attachmentSendPlan();
+  const groups = new Map();
+  plan.rows.forEach((row, index) => {
+    if (row.goes) return;
+    const pill = els.attachmentList.children[index];
+    if (pill) {
+      pill.dataset.held = row.reason;
+      pill.title = row.text;
+    }
+    groups.set(row.text, [...(groups.get(row.text) || []), attachments[index].label]);
+  });
+  for (const [reason, labels] of groups) {
+    const note = document.createElement('p');
+    note.className = 'attachment-excerpt-notice';
+    note.setAttribute('role', 'note');
+    note.textContent = `${labels.length > 3 ? `${labels.slice(0, 2).join(', ')} +${labels.length - 2}` : labels.join(', ')}: ${reason}`;
+    els.attachmentList.appendChild(note);
+  }
 }
 
 async function uploadImageAttachment(attachment) {
@@ -10883,8 +11043,8 @@ async function uploadImageAttachment(attachment) {
 async function ensureImageAttachmentsSaved() {
   if (!attachments.some((attachment) => attachment.kind === 'image' && attachment.dataUrl && !attachment.localPath)) return;
   if (!settings.apiKey) return;
-  const next = await saveImageAttachmentsForTurn(attachments);
-  attachments = next;
+  const saved = new Map((await saveImageAttachmentsForTurn(attachments)).map((item) => [item.id, item]));
+  attachments = attachments.map((item) => saved.get(item.id) || item);
   renderAttachments();
   renderContextWindow();
 }
@@ -10955,6 +11115,12 @@ async function stageImageViaGatewaySocket(attachment) {
   }
 }
 
+function stagedTurnImages(items = [], sessionId = '') {
+  return items
+    .filter((item) => item?.stagedImage?.sessionId === sessionId && item.stagedImage.path && item.stagedImage.mime)
+    .map((item) => ({ path: item.stagedImage.path, mime: item.stagedImage.mime }));
+}
+
 // Local dashboard turns carry no pixels through `prompt.submit`, so pasted
 // images must ride the gateway's session-scoped `image.attach_bytes` RPC (the
 // same contract Hermes Desktop uses) before the prompt submits. The gateway
@@ -10965,29 +11131,33 @@ async function attachDashboardTurnImages(client, sessionId, items = []) {
     && attachment.dataUrl
     && attachment.dashboardAttachedSessionId !== sessionId);
   if (!pending.length || !client || !sessionId) return items;
+  await useExplicitAttachments(client);
   let attached = 0;
   let failed = 0;
   for (const attachment of pending) {
     try {
-      const result = await client.request(WS_METHODS.imageAttachBytes, {
+      const result = await sendUpload(client, WS_METHODS.imageAttachBytes, {
         session_id: sessionId,
         content_base64: attachment.dataUrl,
-        filename: attachment.label || 'image.png',
-      });
-      if (result?.attached !== true) throw new Error(result?.message || 'Hermes did not confirm the image attach.');
+        filename: imageUploadName(attachment.label, attachment.dataUrl),
+      }, attachment.dataUrl.length);
+      if (result?.attached !== true) throw Object.assign(new Error(result?.message || 'Hermes did not confirm the image attach.'), { data: { reason: result?.message || 'not attached' } });
       attachment.dashboardAttachedSessionId = sessionId;
+      attachment.stagedImage = { sessionId, path: String(result.path || ''), mime: String(result.mime || '') };
       if (result.path) {
         attachment.localPath = result.path;
         attachment.detail = `${attachment.detail || 'image'} · attached for Hermes vision`;
       }
       attached += 1;
     } catch (error) {
+      if (!isGatewayRefusal(error)) throw Object.assign(new Error('attachments.upload_unavailable'), { attachmentFailure: true, uiKey: 'attachments.upload_unavailable', cause: error });
       failed += 1;
       attachment.uploadError = error?.message || String(error);
+      attachment.refusal = gatewayRefusalText(error);
     }
   }
   if (attached) setStatus('ok', 'Image ready for Hermes vision', `${attached} pasted image${attached === 1 ? '' : 's'} attached to this session`);
-  if (failed) setStatus('warn', 'Image stayed inline only', `${failed} image${failed === 1 ? '' : 's'} could not be attached to the live session`);
+  if (failed) setStatus('warn', t('ui.attachment'), t('attachments.limit.refused', { reason: pending.find((attachment) => attachment.refusal)?.refusal || '' }), { translateTitle: false, translateDetail: false });
   return items;
 }
 
@@ -11005,29 +11175,35 @@ function noteDashboardImageAttach(items = [], sessionId = '') {
   renderCompatibilityPanel();
 }
 
+async function createImageAttachment(file, label = file?.name || 'image') {
+  const dataUrl = await readFileAsDataUrl(file);
+  if (!imageTypeFromBytes(dataUrl)) return null;
+  const item = {
+    id: attachmentId('image', label),
+    kind: 'image',
+    label,
+    detail: `${file.type || 'image'} · ${formatBytes(file.size)}`,
+    size: file.size,
+    dataUrl,
+  };
+  await keepDraftImage(item, file);
+  return item;
+}
+
 async function attachFiles(fileList, { imagesOnly = false } = {}) {
   const files = Array.from(fileList || []);
+  const added = [];
   for (const file of files) {
     if (!file) continue;
-    const isImage = String(file.type || '').startsWith('image/');
-    if (imagesOnly && !isImage) continue;
-    if (isImage) {
-      const dataUrl = await readFileAsDataUrl(file);
-      addAttachment({
-        id: attachmentId('image', file.name),
-        kind: 'image',
-        label: file.name || 'image',
-        detail: `${file.type || 'image'} · ${formatBytes(file.size)}`,
-        dataUrl,
-      });
-      continue;
-    }
+    if (imagesOnly && !String(file.type || '').startsWith('image/')) continue;
     try {
-      addAttachment(await createUserFileAttachment(file));
+      const image = attachmentKindForFile(file) === 'image' ? await createImageAttachment(file) : null;
+      added.push(image || await createUserFileAttachment(file));
     } catch (error) {
-      setStatus('warn', t('ui.attachment'), t(error.uiKey || 'attachments.file_unavailable'), { translateTitle: false, translateDetail: false });
+      setStatus('warn', t('ui.attachment'), t(error.uiKey || 'attachments.file_unavailable', { max: limitSizeLabel(HERMES_FILE_MAX_BYTES) }), { translateTitle: false, translateDetail: false });
     }
   }
+  addAttachments(added);
   await ensureImageAttachmentsSaved();
   persistCurrentComposerDraft({ immediate: true });
 }
@@ -11101,7 +11277,7 @@ function imageDataUrlsFromPasteEvent(event) {
       if (!urls.includes(match[0])) urls.push(match[0]);
     }
   }
-  return urls.slice(0, 6);
+  return urls;
 }
 
 async function handlePasteImages(event) {
@@ -11110,15 +11286,13 @@ async function handlePasteImages(event) {
   if (!imageFiles.length && !dataUrls.length) return false;
   event.preventDefault();
   if (imageFiles.length) await attachFiles(imageFiles, { imagesOnly: true });
-  for (const dataUrl of dataUrls) {
-    addAttachment({
-      id: attachmentId('image', 'pasted-image'),
-      kind: 'image',
-      label: `pasted-image-${Date.now()}.png`,
-      detail: 'image data pasted from clipboard',
-      dataUrl,
-    });
-  }
+  addAttachments(dataUrls.map((dataUrl, index) => ({
+    id: attachmentId('image', `pasted-image-${index}`),
+    kind: 'image',
+    label: `pasted-image-${Date.now()}${dataUrls.length > 1 ? `-${index + 1}` : ''}.png`,
+    detail: 'image data pasted from clipboard',
+    dataUrl,
+  })));
   const total = imageFiles.length + dataUrls.length;
   setStatus('ok', 'Image pasted into Hermes', `${total} image${total === 1 ? '' : 's'} attached`);
   els.input.focus();
@@ -11152,14 +11326,10 @@ function addPasteArtifact(text) {
 function handlePasteText(event) {
   const text = String(event?.clipboardData?.getData?.('text/plain') || '');
   if (!classifyPastedText(text).large) return false;
-  // Group rooms cannot carry attachments today. Warn honestly instead of a
+  // Group rooms take images and files, not a long paste. Warn honestly instead of a
   // silent no-op that leaves the user thinking the paste was preserved.
   if (activeGroupProjection) {
-    setStatus('warn', 'Large paste not attached', `Group chats cannot carry attachments yet, so this ${text.length.toLocaleString()}-character paste was not attached. Only the first 6,000 characters are sent inline; the full text stays on this device.`);
-    return false;
-  }
-  if (attachments.length >= PASTE_ARTIFACT_MAX_ATTACHMENTS) {
-    setStatus('warn', 'Paste kept as plain text', `Hermes turns carry at most ${PASTE_ARTIFACT_MAX_ATTACHMENTS} attachments; remove one to paste this as a file instead. Only the first 6,000 characters of an inline message are sent; the rest stays on this device.`);
+    setStatus('warn', 'Large paste not attached', `Group chats take images and files, not long pastes, so this ${text.length.toLocaleString()}-character paste was not attached. Only the first 6,000 characters are sent inline; the full text stays on this device.`);
     return false;
   }
   // Reject over the local preservation ceiling before preventDefault so the
@@ -11258,11 +11428,11 @@ function userTextWithAttachments(userText = '', items = attachments) {
 }
 
 function outboundContent(prompt = '', items = attachments) {
-  const images = items.filter((attachment) => attachment.kind === 'image' && attachment.dataUrl);
+  const images = inlineImages(items);
   if (!images.length) return prompt;
   return [
     { type: 'text', text: prompt },
-    ...images.slice(0, 6).map((image) => ({ type: 'image_url', image_url: { url: image.dataUrl, detail: 'auto' } })),
+    ...images.map((image) => ({ type: 'image_url', image_url: { url: image.dataUrl, detail: 'auto' } })),
   ];
 }
 
@@ -16064,24 +16234,22 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
     setStatus('warn', 'Group chat unavailable', 'This group chat has no verified Dashboard transport on the current Hermes runtime.', { translateDetail: false });
     return false;
   }
-  if (Array.isArray(turnAttachments) && turnAttachments.some((item) => item?.browserTabScreenshot !== true)) {
-    setStatus('warn', 'Group attachments unavailable', 'Only explicitly captured tab screenshots are supported here. Remove other attachments or open an agent chat.', { translateDetail: false });
-    return false;
-  }
-  if (activeGroupRuntime.hosted && Array.isArray(turnAttachments) && turnAttachments.length) {
-    setStatus('warn', 'Group attachments unavailable', 'Tab screenshots are not sent to a group chat Hermes runs itself yet. Remove the screenshot to send the message.', { translateDetail: false });
-    return false;
-  }
   if (sending) {
     setStatus('warn', 'Group chat is working', 'Wait for the current group turn to finish before sending another message.', { translateDetail: false });
     return false;
   }
   const value = String(text || '').trim();
+  const split = splitTurnAttachments(turnAttachments);
   if (!value) {
-    if (Array.isArray(turnAttachments) && turnAttachments.length) {
-      setStatus('warn', 'Add a message', 'A tab screenshot is sent together with a message to the group chat.', { translateDetail: false });
+    if (!turnAttachments.length) return false;
+    if (!split.going.length) {
+      setStatus('warn', t('ui.attachment'), split.firstReason, { translateTitle: false, translateDetail: false });
+      return false;
     }
-    return false;
+    if (!activeGroupRuntime.hosted) {
+      setStatus('warn', 'Add a message', 'Images are sent together with a message to the group chat.', { translateDetail: false });
+      return false;
+    }
   }
   const groupProjection = activeGroupProjection;
   const groupRuntime = activeGroupRuntime;
@@ -16113,12 +16281,15 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
     const browserScopeKey = JSON.stringify(browserScope);
     const turnGatewayUrl = settings.gatewayUrl;
     // A hosted room shows everything sent to it to every bot and in its log, so no page rides along.
-    const browserTurn = groupRuntime.hosted ? { browserContext: null, screenshotAttachments: [] } : await prepareBotBrowserTurn({
+    if (groupRuntime.hosted && split.going.some((item) => item.browserTabScreenshot === true) && !groupBrowserContextAllowed({ scope: browserScope, gatewayUrl: turnGatewayUrl })) {
+      throw new Error('Browser context is disabled. Remove the tab screenshot or enable approved context.');
+    }
+    const browserTurn = groupRuntime.hosted ? { attachments: split.going } : await prepareBotBrowserTurn({
       group: true,
       scope: browserScope,
       settings,
       gatewayUrl: turnGatewayUrl,
-      attachments: turnAttachments,
+      attachments: split.going,
       getContext: () => collectBotPageContext({ browserApi, scope: browserScope, settings }),
       isCurrent: () => !abortController.signal.aborted
         && groupGeneration === activeGroupGeneration
@@ -16126,6 +16297,11 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
         && settings.gatewayUrl === turnGatewayUrl
         && JSON.stringify(effectiveContextGate(contextScope).scope) === browserScopeKey,
     });
+    if (!groupRuntime.hosted) {
+      browserTurn.screenshotAttachments.push(...split.going
+        .filter((item) => item.browserTabScreenshot !== true)
+        .map((item) => ({ type: 'image', mime: imageTypeFromBytes(item.dataUrl), name: item.label || item.name, title: item.label || item.name, data: item.dataUrl })));
+    }
     contextNote = groupRuntime.hosted
       ? (groupBrowserContextAllowed({ scope: browserScope, gatewayUrl: turnGatewayUrl })
         ? 'This page was not shared: a group room Hermes runs itself shows everything sent to it to every bot and in the room log.'
@@ -16133,8 +16309,12 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
       : describeGroupContextOutcome({ scope: browserScope, gatewayUrl: turnGatewayUrl, browserContext: browserTurn.browserContext }).note;
     // From here the turn is dispatched: the draft, its attachments and a pending new-thread intent are spent.
     activeGroupPendingNewThread = false;
-    settleGroupComposerUi(value, turnAttachments);
+    heldAttachmentIds = new Set(split.held.map((item) => item.id));
+    settleGroupComposerUi(value, split.going);
     draftSettled = true;
+    if (split.held.length) {
+      showOperationToast({ kind: 'warn', title: t('ui.attachment'), detail: t('attachments.limit.summary', { going: split.going.length, total: turnAttachments.length, held: split.held.length }), duration: 9_000 });
+    }
     const result = await groupRuntime.send({
       roomId: groupProjection.roomId || groupProjection.id,
       groupName: groupProjection.displayName,
@@ -16145,6 +16325,11 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
       signal: abortController.signal,
       thread: targetThreadId,
     });
+    const refusedItems = Array.isArray(result.refused) ? result.refused : [];
+    if (refusedItems.length) {
+      keepInComposer(refusedItems.map(({ item, reason }) => Object.assign(item, { refusal: reason })));
+      setStatus('warn', t('ui.attachment'), t('attachments.limit.refused', { reason: refusedItems[0].reason }), { translateTitle: false, translateDetail: false });
+    }
     // Staleness is the generation/runtime token only. An in-place roster sync
     // replaces the projection object for the SAME open room, so identity here
     // would silently discard a legitimate completed turn mid-send.
@@ -16197,8 +16382,11 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
       // back it may be in the room, but the room keeps its event id, so the same text sent again is not posted twice.
       const deliveryUnknown = error?.deliveryUnknown === true;
       const draftRestored = draftSettled && (error?.notSent === true || deliveryUnknown) && !els.input.value.trim();
+      for (const { item, reason } of Array.isArray(error?.refused) ? error.refused : []) item.refusal = reason;
       if (draftRestored) {
         els.input.value = value;
+        attachments = withHeldAttachments(split.going);
+        renderAttachments();
         persistCurrentComposerDraft({ immediate: true });
       }
       const draftNote = !draftSettled
@@ -16821,6 +17009,7 @@ async function openBotGroupChat(row) {
         client: connection.client,
         profile: groupMode.profile,
         bindings: createHostedRoomBindings({ storage: browserApi.storage.local, gatewayKey: normalizeGatewayUrl(settings.gatewayUrl) }),
+        readDataUrl: async (item) => (item.kind === 'image' ? String(item.dataUrl || '') : blobDataUrl((await readUserFileAttachment(item)).blob)),
         onMessage: runtimeHooks.onMessage,
         onActivity: runtimeHooks.onActivity,
       })
@@ -25789,7 +25978,7 @@ async function offerLegacySessionRecovery({ sessionId, resendText, resendAttachm
             // The draft restored after the refusal is now the message in the copy.
             if (sent !== false && String(els.input?.value || '').trim() === String(resendText || '').trim()) {
               els.input.value = '';
-              attachments = [];
+              attachments = attachments.filter((item) => heldAttachmentIds.has(item.id));
               renderAttachments();
               persistCurrentComposerDraft({ immediate: true });
             }
@@ -26091,6 +26280,7 @@ async function loadSettings({ restoreMessages = false } = {}) {
   hbeBootEmit('panel:messages-painted', { startMark: 'panel:body-start' });
   renderTaskStack();
   restoreComposerDraft();
+  void sweepDraftImages().catch(() => {});
 }
 
 function renderMessagesFromStorage() {
@@ -30937,8 +31127,10 @@ async function streamDashboardWsChatAttempt(connection, sessionId, prompt, onDel
         try {
           await attachDashboardTurnImages(client, sessionId, turnAttachments);
           noteDashboardImageAttach(turnAttachments, sessionId);
+          keepInComposer(takeRefusedAttachments(turnAttachments).refused);
         } catch (error) {
-          console.warn('[Hermes Browser] Dashboard image attach failed:', error);
+          finish(reject, error);
+          return;
         }
         const quirkGatewayUrl = connection.baseUrl || settings.gatewayUrl;
         await gatewayQuirks.load();
@@ -30950,6 +31142,7 @@ async function streamDashboardWsChatAttempt(connection, sessionId, prompt, onDel
           ...browserTurnDisplayParam(prompt, quirkGatewayUrl),
           ...truncateSubmitParams({ rowId: truncate?.rowId }),
           ...voiceParams,
+          attachments: stagedTurnImages(turnAttachments, sessionId),
         }, submissionId);
         const firstSubmit = submitParams();
         client.request(WS_METHODS.promptSubmit, firstSubmit).catch(async (error) => {
@@ -31639,7 +31832,7 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
     return false;
   }
   let commentPack = { displayUserText: '', consumed: false, ids: [] };
-  const commentPins = pendingPageAnnotations(pageAnnotationStack, pageCommentSendIds);
+  const commentPins = commentPinsThatFit(pendingPageAnnotations(pageAnnotationStack, pageCommentSendIds));
   if (commentPins.length) {
     const bundle = buildPageAnnotationComposerBundle({
       ...pageAnnotationStack,
@@ -31726,6 +31919,19 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
       updateComposerBusyState();
       return false;
     }
+  await draftImagesReady;
+  const split = splitTurnAttachments(turnAttachments);
+  if (split.held.length && !split.going.length && !String(userText || '').trim()) {
+    activeRunControl = markRunTerminal(activeRunControl, 'failed');
+    updateComposerBusyState();
+    setStatus('warn', t('ui.attachment'), split.firstReason, { translateTitle: false, translateDetail: false });
+    return false;
+  }
+  turnAttachments = split.going;
+  let returnAfterSend = turnOptions.preserveComposer ? split.held : [];
+  if (split.held.length) {
+    showOperationToast({ kind: 'warn', title: t('ui.attachment'), detail: t('attachments.limit.summary', { going: split.going.length, total: split.going.length + split.held.length, held: split.held.length }), duration: 9_000 });
+  }
     activeAbortController = new AbortController();
   sending = true;
   // Bind this run to the session it started in. Once set, the run's reply is
@@ -31738,11 +31944,13 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
   updateComposerBusyState();
   if (!turnOptions.preserveComposer) {
     els.input.value = '';
-    attachments = [];
+    attachments = [...split.held];
+    heldAttachmentIds = new Set(split.held.map((item) => item.id));
     renderAttachments();
     renderSkillSuggestions();
     renderContextWindow('');
-    forgetComposerDraft();
+    if (attachments.length) persistCurrentComposerDraft({ immediate: true });
+    else forgetComposerDraft();
   }
 
   let didSend = false;
@@ -31782,12 +31990,13 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
   try {
     let preparedAttachments = await saveImageAttachmentsForTurn(turnAttachments);
     if (!runIsViewed()) throw new Error('Session changed before submission. The original draft is held and was not sent.');
+    const onRefused = (item, reason) => { item.refusal = reason; };
     if (preparedAttachments.some((item) => item.kind === 'file')) {
       if (!dashboardTransport) throw Object.assign(new Error('attachments.upload_unavailable'), { attachmentFailure: true, uiKey: 'attachments.upload_unavailable' });
       const fileConnection = await ensureActiveDashboardWsConnection();
       const fileSessionId = await ensureRemoteWsSession(fileConnection);
       if (!runIsViewed()) throw new Error('Session changed before upload. The original draft is held.');
-      await stageUserFiles(fileConnection.client, fileSessionId, preparedAttachments, { sourceKey: attachmentSourceKey(settings) });
+      await stageUserFiles(fileConnection.client, fileSessionId, preparedAttachments, { sourceKey: attachmentSourceKey(settings), onRefused });
     }
     if (dashboardTransport && preparedAttachments.some((attachment) => attachment.kind === 'image' && attachment.dataUrl)) {
       try {
@@ -31797,8 +32006,21 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
         preparedAttachments = await attachDashboardTurnImages(attachConnection.client, attachSessionId, preparedAttachments);
         noteDashboardImageAttach(preparedAttachments, attachSessionId);
       } catch (error) {
+        if (error?.attachmentFailure) throw error;
         console.warn('[Hermes Browser] Dashboard image attach failed:', error);
       }
+    }
+    const { accepted, refused } = takeRefusedAttachments(preparedAttachments);
+    if (refused.length) {
+      if (!accepted.length && !String(userText || '').trim() && typeof turnOptions.resolveUserText !== 'function') {
+        turnAttachments = refused;
+        throw Object.assign(new Error('attachments.limit.refused'), { attachmentFailure: true, uiKey: 'attachments.limit.refused', uiValues: { reason: refused[0].refusal } });
+      }
+      const refusedIds = new Set(refused.map((item) => item.id));
+      preparedAttachments = accepted;
+      turnAttachments = turnAttachments.filter((item) => !refusedIds.has(item.id));
+      if (turnOptions.preserveComposer) returnAfterSend = [...returnAfterSend, ...refused];
+      else keepInComposer(refused);
     }
     if (typeof turnOptions.resolveUserText === 'function' && dashboardTransport) {
       const consentConnection = await ensureActiveDashboardWsConnection();
@@ -32241,6 +32463,7 @@ ${streamError.message}`);
       activeRunControl = markRunTerminal(activeRunControl, streamTerminalStatus || 'completed');
     }
     didSend = true;
+    keepInComposer(returnAfterSend);
     if (commentPack.consumed) {
       pageAnnotationStack = markPageAnnotationsSent(pageAnnotationStack, commentPack.ids);
       pageAnnotationDraft = null;
@@ -32258,14 +32481,14 @@ ${streamError.message}`);
     if (error?.requestAccepted !== true) holdPostTurnRefresh = true;
     if (turnRefusedBeforeStart(error, { started: turnRunStarted })) turnOptions.onNotAccepted?.(error);
     if (error?.attachmentFailure) {
-      if (!turnOptions.preserveComposer && !els.input.value.trim() && !attachments.length) {
+      if (!turnOptions.preserveComposer && composerIsFree()) {
         els.input.value = userText;
-        attachments = [...turnAttachments];
+        attachments = withHeldAttachments(turnAttachments);
         renderAttachments();
         persistCurrentComposerDraft({ immediate: true });
       }
       activeRunControl = markRunTerminal(activeRunControl, 'failed');
-      setStatus('warn', t('ui.attachment'), t(error.uiKey || 'attachments.upload_unavailable'), { translateTitle: false, translateDetail: false });
+      setStatus('warn', t('ui.attachment'), t(error.uiKey || 'attachments.upload_unavailable', error.uiValues || { max: limitSizeLabel(HERMES_FILE_MAX_BYTES) }), { translateTitle: false, translateDetail: false });
       return false;
     }
     // Terminal stream errors leave the image-generation placeholder (and its
@@ -32277,11 +32500,11 @@ ${streamError.message}`);
       streamView?.dispose?.();
     }
     if (error?.requestAccepted === true) {
-      if (!turnOptions.preserveComposer && !els.input.value.trim() && !attachments.length) {
+      if (!turnOptions.preserveComposer && composerIsFree()) {
         els.input.value = commentPack.consumed ? (commentPack.displayUserText || '') : userText;
-        attachments = commentPack.consumed
-          ? [...turnAttachments].filter((item) => item?.source !== 'page-annotations')
-          : [...turnAttachments];
+        attachments = withHeldAttachments(commentPack.consumed
+          ? turnAttachments.filter((item) => item?.source !== 'page-annotations')
+          : turnAttachments);
         renderAttachments();
         renderSkillSuggestions();
       }
@@ -32300,11 +32523,11 @@ ${streamError.message}`);
         streamView?.dispose?.();
         markGatewayDegraded(error);
         if (!turnOptions.preserveComposer) {
-          if (!els.input.value.trim() && !attachments.length) {
+          if (composerIsFree()) {
             els.input.value = commentPack.consumed ? (commentPack.displayUserText || '') : userText;
-            attachments = commentPack.consumed
-              ? [...turnAttachments].filter((item) => item?.source !== 'page-annotations')
-              : [...turnAttachments];
+            attachments = withHeldAttachments(commentPack.consumed
+              ? turnAttachments.filter((item) => item?.source !== 'page-annotations')
+              : turnAttachments);
             renderAttachments();
             renderSkillSuggestions();
           } else if (!queuedTurn) {
@@ -32330,9 +32553,9 @@ ${streamError.message}`);
           ? [...turnAttachments].filter((item) => item?.source !== 'page-annotations')
           : [...turnAttachments];
         if (await offerLegacySessionRecovery({ sessionId: runSessionId, resendText, resendAttachments, streamView })) {
-          if (!turnOptions.preserveComposer && !els.input.value.trim() && !attachments.length) {
+          if (!turnOptions.preserveComposer && composerIsFree()) {
             els.input.value = resendText;
-            attachments = [...resendAttachments];
+            attachments = withHeldAttachments(resendAttachments);
             renderAttachments();
             renderSkillSuggestions();
             persistCurrentComposerDraft({ immediate: true });
@@ -32343,11 +32566,11 @@ ${streamError.message}`);
       if (error?.originRefused) {
         // The session route was refused before the chat request, so the turn
         // was not delivered: restore the draft and leave the connection alone.
-        if (!turnOptions.preserveComposer && !els.input.value.trim() && !attachments.length) {
+        if (!turnOptions.preserveComposer && composerIsFree()) {
           els.input.value = commentPack.consumed ? (commentPack.displayUserText || '') : userText;
-          attachments = commentPack.consumed
-            ? [...turnAttachments].filter((item) => item?.source !== 'page-annotations')
-            : [...turnAttachments];
+          attachments = withHeldAttachments(commentPack.consumed
+            ? turnAttachments.filter((item) => item?.source !== 'page-annotations')
+            : turnAttachments);
           renderAttachments();
           renderSkillSuggestions();
           renderContextWindow('');
@@ -32364,11 +32587,11 @@ ${streamError.message}`);
         || botChatRefusalState(error?.botChatDelivery, botChatRefusalNames())
         || turnRequestFailureState(error);
       if (requestFailure?.gatewayStatus === 'connected') {
-        if (!turnOptions.preserveComposer && !els.input.value.trim() && !attachments.length) {
+        if (!turnOptions.preserveComposer && composerIsFree()) {
           els.input.value = commentPack.consumed ? (commentPack.displayUserText || '') : userText;
-          attachments = commentPack.consumed
-            ? [...turnAttachments].filter((item) => item?.source !== 'page-annotations')
-            : [...turnAttachments];
+          attachments = withHeldAttachments(commentPack.consumed
+            ? turnAttachments.filter((item) => item?.source !== 'page-annotations')
+            : turnAttachments);
           renderAttachments();
           renderSkillSuggestions();
         }
@@ -32383,16 +32606,16 @@ ${streamError.message}`);
       }
       const diagnostic = classifyGatewayError(error, { url: normalizeGatewayUrl(settings.gatewayUrl) });
       const recoveryPlan = gatewayFailureRecoveryPlan({ error, diagnostic });
-      if (recoveryPlan.preserveDraft && !turnOptions.preserveComposer && !els.input.value.trim() && !attachments.length) {
+      if (recoveryPlan.preserveDraft && !turnOptions.preserveComposer && composerIsFree()) {
         // Either the turn provably never reached Hermes, or its delivery is
         // unconfirmed because the connection dropped mid-flight. Either way the
         // composer text belongs to the user, so restore it and keep it
         // persisted across panel reloads; the recovery plan never resends it on
         // its own.
         els.input.value = commentPack.consumed ? (commentPack.displayUserText || '') : userText;
-        attachments = commentPack.consumed
-          ? [...turnAttachments].filter((item) => item?.source !== 'page-annotations')
-          : [...turnAttachments];
+        attachments = withHeldAttachments(commentPack.consumed
+          ? turnAttachments.filter((item) => item?.source !== 'page-annotations')
+          : turnAttachments);
         renderAttachments();
         renderSkillSuggestions();
         renderContextWindow('');
@@ -34850,9 +35073,6 @@ function bindEvents() {
       if (kind === 'url') attachUrl();
       if (kind === 'tab-screenshot') {
         const gate = effectiveContextGate(contextScope);
-        if (attachments.filter((item) => item.browserTabScreenshot === true).length >= MAX_TURN_SCREENSHOTS) {
-          throw new Error(`A turn carries at most ${MAX_TURN_SCREENSHOTS} tab screenshots. Remove one first.`);
-        }
         const target = gate.scope.mode === 'pinned-tab'
           ? await browserApi.tabs.get(Number(gate.scope.pinnedTabId))
           : await queryPanelActiveTab(browserApi);

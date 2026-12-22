@@ -20,8 +20,6 @@ export const PASTE_ARTIFACT_MAX_CHARS = 400_000;
 // `attachmentTextChars` (4,000) so the envelope builder records no truncation.
 export const PASTE_ARTIFACT_EXCERPT_HEAD_CHARS = 2_400;
 export const PASTE_ARTIFACT_EXCERPT_TAIL_CHARS = 1_200;
-// Mirrors BROWSER_CONTEXT_TURN_BUDGETS.maxAttachments.
-export const PASTE_ARTIFACT_MAX_ATTACHMENTS = 12;
 
 function lineCountOf(value) {
   const text = String(value || '');

@@ -20,6 +20,7 @@ import {
   privacySafeTabForPrompt,
   redactSensitiveText,
 } from './browser-context-protocol.mjs';
+import { imageUploadName } from './attachment-limits.mjs';
 import { MAX_INLINE_SCREENSHOT_CHARS } from './screenshot-limits.mjs';
 import {
   CONTEXT_SCOPE_MODES,
@@ -190,6 +191,6 @@ export function screenshotAttachParams(attachment, sessionId = '') {
   return {
     session_id: sessionId,
     content_base64: attachment.data,
-    filename: attachment.name || DEFAULT_SCREENSHOT_NAME,
+    filename: imageUploadName(attachment.name || DEFAULT_SCREENSHOT_NAME, attachment.data),
   };
 }

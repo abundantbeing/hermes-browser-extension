@@ -568,11 +568,10 @@ test('a hosted room shows its own log after the panel rows from before it took o
   assert.match(functionSource('syncActiveGroupRoomFromGateway'), /!activeGroupRuntime\?\.hosted/);
 });
 
-test('a hosted send carries no page or screenshot, skips the projection sync, and hands back a refused draft', () => {
+test('a hosted send carries no page, skips the projection sync, and hands back a refused draft', () => {
   const send = functionSource('sendActiveGroupMessage');
-  assert.match(send, /activeGroupRuntime\.hosted && Array\.isArray\(turnAttachments\) && turnAttachments\.length/);
   assert.match(send, /!groupRuntime\.hosted && \(groupProjection\.syncState === 'local-only'/);
-  assert.match(send, /groupRuntime\.hosted \? \{ browserContext: null, screenshotAttachments: \[\] \} : await prepareBotBrowserTurn/);
+  assert.match(send, /groupRuntime\.hosted \? \{ attachments: split\.going \} : await prepareBotBrowserTurn/);
   assert.match(send, /error\?\.notSent === true/);
   assert.match(send, /Your message is back in the composer\./);
   // a send with no answer is handed back too: the same text sent again keeps its event id
