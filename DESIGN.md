@@ -125,7 +125,8 @@ The menu stays short, so Tools can be reached without scrolling at the usual pan
 
 - **Don't:** add an entry for something that already works another way. A picture is pasted with the keyboard, so there is no Paste image. Comment on page also picks an element, so there is no separate picker.
 - **Don't:** show the Chat only switch anywhere else in the panel.
-- **Guard:** by eye.
+- **Do:** give every row icon one color, the normal text color, in both looks. Blue (the accent) is only for a row that is switched on. This holds for rows added later too, because the rule styles every `.attach-menu-icon` in the menu.
+- **Guard:** `tests/plus-drawer-icon-colors.test.mjs`, and by eye.
 
 ### Drawers grow out of the chat box
 
