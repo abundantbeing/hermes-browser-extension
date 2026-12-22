@@ -148,7 +148,7 @@ function keyboardHarness(style = 'new') {
     attachTabsRow: $('attachTabsRow'),
   };
   document.body.append(els.attachMenuButton);
-  els.attachMenu.append(els.contextScopeMenu);
+  if (style === 'new') els.attachMenu.append(els.contextScopeMenu);
   els.attachMenu.hidden = false;
   for (const node of document.querySelectorAll('button, input')) node.getClientRects = () => [1];
   const context = vm.createContext({ els, document, currentPanelStyle: style, renderContextScopeControls: () => {} });
@@ -190,12 +190,16 @@ test('the arrow keys move through the menu rows in the new look', () => {
   assert.ok(els.attachMenu.contains(document.activeElement), 'moving up from the first row wraps inside the menu');
 });
 
-test('Classic keeps its own Escape and arrow behaviour', () => {
-  const { els, press } = keyboardHarness('classic');
+test('the Classic drawer takes Escape and the arrow keys too, and leaves its own tab menu alone', () => {
+  const { document, els, press } = keyboardHarness('classic');
   els.contextScopeMenu.hidden = false;
+  press('ArrowDown');
+  assert.ok(els.attachMenu.contains(document.activeElement), 'the arrow keys move inside the drawer');
   const result = press('Escape');
-  assert.equal(result.stopped, false);
-  assert.equal(els.contextScopeMenu.hidden, false);
+  assert.equal(result.stopped, true);
+  assert.equal(els.contextScopeMenu.hidden, false, 'the tab menu above the chat box is not the drawer\'s');
+  assert.equal(els.attachMenu.hidden, true);
+  assert.equal(document.activeElement, els.attachMenuButton);
 });
 
 test('opening the + menu starts on the main view with the preview shut', () => {

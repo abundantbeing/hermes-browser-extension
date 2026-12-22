@@ -41,11 +41,13 @@ test('the drawer lines up with the box it grows out of', () => {
 });
 
 test('opening marks the box as joined and closing slides back before it lets go', async () => {
-  const { $, drawer } = setup();
+  const { window, $, drawer } = setup();
   drawer.open();
   await tick();
   assert.equal($('box').hasAttribute('data-drawer-open'), true);
   assert.equal($('drawer').getAttribute('data-drawer-state'), 'opening');
+  $('drawer').dispatchEvent(new window.Event('animationend'));
+  assert.equal($('drawer').getAttribute('data-drawer-state'), 'open');
   assert.equal($('drawer').classList.contains('composer-drawer'), true);
   drawer.close();
   await tick();
@@ -53,13 +55,13 @@ test('opening marks the box as joined and closing slides back before it lets go'
   assert.equal($('drawer').getAttribute('data-drawer-state'), 'closing', 'still drawn while it slides back');
   assert.equal($('drawer').inert, true, 'nothing in a closing drawer takes focus');
   assert.equal($('box').hasAttribute('data-drawer-open'), true);
-  await wait(260);
-  assert.equal($('drawer').hasAttribute('data-drawer-state'), false);
+  $('drawer').dispatchEvent(new window.Event('animationend'));
+  assert.equal($('drawer').hasAttribute('data-drawer-state'), false, 'the end of the slide lets go');
   assert.equal($('box').hasAttribute('data-drawer-open'), false);
   assert.equal($('drawer').inert, false);
 });
 
-test('code that only flips hidden gets the same motion', async () => {
+test('code that only flips hidden gets the same motion, and a lost animation end still lets go', async () => {
   const { $ } = setup();
   $('drawer').hidden = false;
   await tick();
@@ -67,6 +69,9 @@ test('code that only flips hidden gets the same motion', async () => {
   $('drawer').hidden = true;
   await tick();
   assert.equal($('drawer').getAttribute('data-drawer-state'), 'closing');
+  await wait(650);
+  assert.equal($('drawer').hasAttribute('data-drawer-state'), false);
+  assert.equal($('box').hasAttribute('data-drawer-open'), false);
 });
 
 test('with reduced motion the drawer opens and closes at once', async () => {
@@ -126,4 +131,7 @@ test('the + menu is the drawer of the chat box in both looks', () => {
   assert.match(js, /createComposerDrawer\(\{ drawer: els\.attachMenu, host: els\.composer \}\)/);
   assert.match(js, /attachDrawer\.followView\('tabs', els\.contextScopeMenu\)/);
   assert.doesNotMatch(layout, /\.attach-menu:has\(#contextScopeMenu/);
+  assert.match(js, /if \(!nextHidden && event\.detail === 0\) requestAnimationFrame\(\(\) => visibleAttachMenuItems\(\)\[0\]\?\.focus/);
+  assert.match(js, /els\.attachMenuButton\.addEventListener\('keydown', \(event\) => \{\n {4}if \(els\.attachMenu\.hidden \|\| \(event\.key !== 'ArrowDown' && event\.key !== 'ArrowUp'\)\) return;/);
+  assert.match(css, /html\[data-panel-style="new"\] body \.composer\[data-drawer-open\]::before \{ opacity: 0; animation: none; \}/);
 });
