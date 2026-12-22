@@ -90,7 +90,7 @@ export function packReviewFiles(files, { maxChars = 150000 } = {}) {
     for (const line of lines) {
       if (line.length + header.length + 1 > maxChars) { coverage.omitted.push(file.filename); continue; }
       if (fragment.length + line.length + 1 > maxChars) {
-        flush(); packets.push(fragment); fragment = header + '[continued, line numbers preserved]\n';
+        flush(); packets.push(fragment); fragment = `${header}[continued, line numbers preserved]\n`;
       }
       fragment += `${line}\n`;
     }

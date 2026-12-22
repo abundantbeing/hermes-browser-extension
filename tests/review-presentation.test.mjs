@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { generatePullReview, renderPullReview, validateSuggestions, publishPullReview, REVIEW_REPO } from '../scripts/hermes-review-pipeline.mjs';
+import { generatePullReview, renderPullReview, publishPullReview, REVIEW_REPO } from '../scripts/hermes-review-pipeline.mjs';
 import { validateFindings } from '../scripts/hermes-review-context.mjs';
 import { acquireReviewLock } from '../scripts/hermes-review-queue.mjs';
 
@@ -182,7 +182,7 @@ test('a finding with no fix gets a dedicated remediation pass before publication
     body: 'The ownership helper no longer matches the id prefix that retained Assist chats use, so the first follow-up is blocked behind a warning.',
     evidence: 'danger(input);' };
   let seen = 0;
-  const result = await generatePullReview(fixture(), {}, { writer: async (prompt) => {
+  const result = await generatePullReview(fixture(), {}, { writer: async () => {
     seen += 1;
     if (seen === 1) return reply({ findings: [bare] });
     if (seen === 2) return reply({ findings: [bare] });

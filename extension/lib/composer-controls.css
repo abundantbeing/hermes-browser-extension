@@ -1,0 +1,58 @@
+.composer-input-wrap > .composer-plus svg { width: 14px; height: 14px; }
+
+html[data-panel-style] .composer-input-wrap > :is(.composer-plus, .composer-icon:not(.active)),
+html[data-panel-style] .composer-input-wrap > :is(.composer-plus, .composer-icon:not(.active)):focus-visible {
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+html[data-panel-style] .composer-input-wrap > :is(.composer-plus, .composer-icon:not(.active)):focus-visible {
+  outline: 2px solid var(--hermes-accent);
+  outline-offset: 2px;
+}
+html[data-panel-style] .composer-input-wrap > :is(.composer-plus, .composer-icon:not(.active)):focus:not(:focus-visible) { outline: 0; }
+
+html[data-panel-style="new"] .composer-input-wrap > :is(.composer-plus, .composer-icon:not(.active)),
+html[data-panel-style="new"] .composer-input-wrap > :is(.composer-plus, .composer-icon:not(.active)):focus-visible {
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: rgba(var(--hermes-fg-rgb),0.72);
+}
+html[data-panel-style="new"] .composer-input-wrap > :is(.composer-plus, .composer-icon:not(.active)):hover {
+  border-color: transparent;
+  background: rgba(var(--hermes-fg-rgb),0.09);
+  color: var(--hermes-fg);
+}
+html[data-panel-style="new"] .composer-input-wrap > .composer-plus[aria-expanded="true"],
+html[data-panel-style="new"] .composer-input-wrap > .composer-plus[aria-expanded="true"]:is(:hover, :focus-visible) {
+  border-color: transparent;
+  background: rgba(var(--hermes-accent-rgb),0.18);
+  color: var(--hermes-accent);
+}
+
+html[data-panel-style="classic"] .composer-input-wrap > :is(.composer-plus, .composer-icon:not(.active)),
+html[data-panel-style="classic"] .composer-input-wrap > :is(.composer-plus, .composer-icon:not(.active)):focus-visible {
+  border: 1px solid rgba(var(--hermes-ink-rgb),0.28);
+  background: var(--hermes-paper);
+  color: rgba(var(--hermes-ink-rgb),0.72);
+}
+html[data-panel-style="classic"] .composer-input-wrap > :is(.composer-plus, .composer-icon:not(.active)):hover {
+  border-color: rgba(var(--hermes-ink-rgb),0.5);
+  background: rgba(var(--hermes-ink-rgb),0.08);
+  color: var(--hermes-ink);
+}
+html[data-panel-style="classic"] .composer-input-wrap > .composer-plus[aria-expanded="true"],
+html[data-panel-style="classic"] .composer-input-wrap > .composer-plus[aria-expanded="true"]:is(:hover, :focus-visible) {
+  border-color: rgba(var(--hermes-accent-rgb),0.72);
+  background: rgba(var(--hermes-accent-rgb),0.16);
+  color: var(--hermes-accent);
+}
+
+html[data-panel-style] .composer-input-wrap > .composer-stop:is(:not(:hover), :hover) { color: var(--danger); }
+html[data-panel-style="classic"] .composer-input-wrap > .composer-stop:is(:not(:hover), :hover) { border-color: var(--danger); }
+html[data-panel-style] .composer-input-wrap > .composer-stop:hover { background: color-mix(in srgb, var(--danger) 14%, transparent); }
+html[data-panel-style] .composer-input-wrap > .composer-steer:not(:hover) { color: var(--hermes-accent); }
+html[data-panel-style] .composer-input-wrap > .composer-wake.listening { color: var(--hermes-accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-panel-style] .composer-input-wrap > :is(.composer-plus, .composer-icon:not(.active)) { transition: none; }
+}

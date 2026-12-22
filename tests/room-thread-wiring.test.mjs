@@ -24,11 +24,14 @@ test('production activity uses the shared reducer for ordered queue and terminal
   assert.match(source, /activeGroupPresence\s*=\s*reducePresence\(activeGroupPresence, activity\)/);
   assert.match(source, /updateActiveGroupActivity\(\{ kind: 'reply'/);
 });
-test('room identity headers use stable speaker keys and per-room colors', () => {
+test('room identity headers use stable speaker keys; colour stays on mentions, not on the reply', () => {
   assert.match(source, /assignRoomIdentities\(/);
   assert.match(source, /function applyRoomMessageIdentity/);
   assert.match(source, /record\.speaker/);
-  for (const name of ['--bot-ink', '--bot-bar', '--bot-tint']) assert.ok(source.includes(name));
+  const body = source.slice(source.indexOf('function applyRoomMessageIdentity'), source.indexOf('function clearActiveGroupLiveMessage'));
+  assert.doesNotMatch(body, /--bot-(ink|bar|tint)/, 'a room reply is not painted in its agent colour');
+  assert.ok(!source.includes('--bot-tint'), 'nothing sets a per-agent tint any more');
+  assert.match(source, /inkFor: \(owner\) => roomIdentityForMember\(owner\)\?\.ink/, 'mentions take the agent colour');
   assert.match(source, /applyRoomMessageIdentity\(node, record\)/);
 });
 test('room live bubble is streaming and local events cannot enter the projection', () => {

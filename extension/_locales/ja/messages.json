@@ -135,6 +135,182 @@
     "message": "サインインを確認するためにこのゲートウェイへ接続できませんでした。",
     "description": "Runtime interface message account.unavailable.unreachable"
   },
+  "runtime_activity_kind_analyzing": {
+    "message": "分析中",
+    "description": "Runtime interface message activity.kind.analyzing"
+  },
+  "runtime_activity_kind_asking": {
+    "message": "あなたの返答待ち",
+    "description": "Runtime interface message activity.kind.asking"
+  },
+  "runtime_activity_kind_brainstorming": {
+    "message": "アイデア出し中",
+    "description": "Runtime interface message activity.kind.brainstorming"
+  },
+  "runtime_activity_kind_browsing": {
+    "message": "閲覧中",
+    "description": "Runtime interface message activity.kind.browsing"
+  },
+  "runtime_activity_kind_building": {
+    "message": "ビルド中",
+    "description": "Runtime interface message activity.kind.building"
+  },
+  "runtime_activity_kind_calling": {
+    "message": "ツール呼び出し中",
+    "description": "Runtime interface message activity.kind.calling"
+  },
+  "runtime_activity_kind_coding": {
+    "message": "コード実行中",
+    "description": "Runtime interface message activity.kind.coding"
+  },
+  "runtime_activity_kind_compacting": {
+    "message": "圧縮中",
+    "description": "Runtime interface message activity.kind.compacting"
+  },
+  "runtime_activity_kind_comparing": {
+    "message": "比較中",
+    "description": "Runtime interface message activity.kind.comparing"
+  },
+  "runtime_activity_kind_delegating": {
+    "message": "委任中",
+    "description": "Runtime interface message activity.kind.delegating"
+  },
+  "runtime_activity_kind_failed": {
+    "message": "失敗",
+    "description": "Runtime interface message activity.kind.failed"
+  },
+  "runtime_activity_kind_generating": {
+    "message": "生成中",
+    "description": "Runtime interface message activity.kind.generating"
+  },
+  "runtime_activity_kind_loading": {
+    "message": "読み込み中",
+    "description": "Runtime interface message activity.kind.loading"
+  },
+  "runtime_activity_kind_merging": {
+    "message": "統合中",
+    "description": "Runtime interface message activity.kind.merging"
+  },
+  "runtime_activity_kind_retrying": {
+    "message": "再試行中",
+    "description": "Runtime interface message activity.kind.retrying"
+  },
+  "runtime_activity_kind_searching": {
+    "message": "検索中",
+    "description": "Runtime interface message activity.kind.searching"
+  },
+  "runtime_activity_kind_thinking": {
+    "message": "考え中",
+    "description": "Runtime interface message activity.kind.thinking"
+  },
+  "runtime_activity_kind_writing": {
+    "message": "執筆中",
+    "description": "Runtime interface message activity.kind.writing"
+  },
+  "runtime_activity_opening_agent": {
+    "message": "{name} を開いています",
+    "description": "Runtime interface message activity.opening_agent"
+  },
+  "runtime_activity_opening_agent_detail": {
+    "message": "プロフィール、モデル、ボットチャットを読み込んでいます…",
+    "description": "Runtime interface message activity.opening_agent_detail"
+  },
+  "runtime_activity_opening_group": {
+    "message": "グループチャットを開いています",
+    "description": "Runtime interface message activity.opening_group"
+  },
+  "runtime_activity_opening_session": {
+    "message": "セッションを開いています",
+    "description": "Runtime interface message activity.opening_session"
+  },
+  "runtime_activity_pack_detail": {
+    "message": "すべての読み込み画面で表示され、アクティビティパックを選ぶと Hermes の考え中にも表示されます。",
+    "description": "Runtime interface message activity.pack_detail"
+  },
+  "runtime_activity_pack_title": {
+    "message": "アクティビティパック",
+    "description": "Runtime interface message activity.pack_title"
+  },
+  "runtime_activity_pack_cobalt_matrix": {
+    "message": "Cobalt Matrix",
+    "description": "Runtime interface message activity.pack.cobalt-matrix"
+  },
+  "runtime_activity_pack_cobalt_matrix_hint": {
+    "message": "テーマのアクセント色で描くディザ処理のピクセルマシン。",
+    "description": "Runtime interface message activity.pack.cobalt-matrix_hint"
+  },
+  "runtime_activity_pack_pixel_pulse": {
+    "message": "Pixel Pulse",
+    "description": "Runtime interface message activity.pack.pixel-pulse"
+  },
+  "runtime_activity_pack_pixel_pulse_hint": {
+    "message": "手描きの多階調ピクセルスプライト。作業の種類ごとに色が変わります。",
+    "description": "Runtime interface message activity.pack.pixel-pulse_hint"
+  },
+  "runtime_activity_pack_signal_minimal": {
+    "message": "Signal Minimal",
+    "description": "Runtime interface message activity.pack.signal-minimal"
+  },
+  "runtime_activity_pack_signal_minimal_hint": {
+    "message": "くっきりした小さなバーとパルス。作業の種類ごとに色が変わります。",
+    "description": "Runtime interface message activity.pack.signal-minimal_hint"
+  },
+  "runtime_activity_phrase_connecting": {
+    "message": "点と点をつなぎ中..",
+    "description": "Runtime interface message activity.phrase.connecting"
+  },
+  "runtime_activity_phrase_mulling": {
+    "message": "じっくり検討中..",
+    "description": "Runtime interface message activity.phrase.mulling"
+  },
+  "runtime_activity_phrase_pondering": {
+    "message": "思案中..",
+    "description": "Runtime interface message activity.phrase.pondering"
+  },
+  "runtime_activity_phrase_wondering": {
+    "message": "考え中..",
+    "description": "Runtime interface message activity.phrase.wondering"
+  },
+  "runtime_activity_restoring_sessions": {
+    "message": "セッション一覧に戻る",
+    "description": "Runtime interface message activity.restoring_sessions"
+  },
+  "runtime_activity_restoring_sessions_detail": {
+    "message": "セッションとモデルを読み込んでいます…",
+    "description": "Runtime interface message activity.restoring_sessions_detail"
+  },
+  "runtime_activity_setting_detail": {
+    "message": "読み込み画面では常にアクティビティパックが表示されます。考え中の吹き出しとツール行の表示を選べます。",
+    "description": "Runtime interface message activity.setting_detail"
+  },
+  "runtime_activity_setting_title": {
+    "message": "読み込みとアクティビティ",
+    "description": "Runtime interface message activity.setting_title"
+  },
+  "runtime_activity_starting_session": {
+    "message": "新しいセッションを開始しています",
+    "description": "Runtime interface message activity.starting_session"
+  },
+  "runtime_activity_style_kaomoji": {
+    "message": "顔文字",
+    "description": "Runtime interface message activity.style.kaomoji"
+  },
+  "runtime_activity_style_kaomoji_hint": {
+    "message": "Hermes が考えている間は顔文字を表示。読み込み画面はパックのままです。",
+    "description": "Runtime interface message activity.style.kaomoji_hint"
+  },
+  "runtime_activity_style_packs": {
+    "message": "アクティビティパック",
+    "description": "Runtime interface message activity.style.packs"
+  },
+  "runtime_activity_style_packs_hint": {
+    "message": "パックのピクセルアニメーション。作業の種類ごとに1つ。",
+    "description": "Runtime interface message activity.style.packs_hint"
+  },
+  "runtime_activity_thinking_title": {
+    "message": "考え中の吹き出し",
+    "description": "Runtime interface message activity.thinking_title"
+  },
   "runtime_addconn_add": {
     "message": "接続を追加",
     "description": "Runtime interface message addconn.add"
@@ -327,56 +503,1260 @@
     "message": "もう一度試す",
     "description": "Runtime interface message addconn.try_again"
   },
+  "runtime_agent_menu_back": {
+    "message": "エージェント一覧に戻る",
+    "description": "Runtime interface message agent_menu.back"
+  },
+  "runtime_agent_menu_bot_chat": {
+    "message": "ボットチャット",
+    "description": "Runtime interface message agent_menu.bot_chat"
+  },
+  "runtime_agent_menu_bot_chat_hint": {
+    "message": "このエージェント専用のチャット",
+    "description": "Runtime interface message agent_menu.bot_chat_hint"
+  },
+  "runtime_agent_menu_close": {
+    "message": "閉じる",
+    "description": "Runtime interface message agent_menu.close"
+  },
+  "runtime_agent_menu_connected": {
+    "message": "接続中",
+    "description": "Runtime interface message agent_menu.connected"
+  },
+  "runtime_agent_menu_edit_profile": {
+    "message": "プロフィールを編集",
+    "description": "Runtime interface message agent_menu.edit_profile"
+  },
+  "runtime_agent_menu_edit_profile_for": {
+    "message": "{name} のプロフィールを編集",
+    "description": "Runtime interface message agent_menu.edit_profile_for"
+  },
+  "runtime_agent_menu_group_trigger": {
+    "message": "グループチャット {name}: チャットとグループを開く",
+    "description": "Runtime interface message agent_menu.group_trigger"
+  },
+  "runtime_agent_menu_hint": {
+    "message": "Hermes のどの接続からでもエージェントを選べます",
+    "description": "Runtime interface message agent_menu.hint"
+  },
+  "runtime_agent_menu_loading": {
+    "message": "エージェントを読み込み中…",
+    "description": "Runtime interface message agent_menu.loading"
+  },
+  "runtime_agent_menu_manage_connections": {
+    "message": "接続を管理",
+    "description": "Runtime interface message agent_menu.manage_connections"
+  },
+  "runtime_agent_menu_new_agent": {
+    "message": "新しいエージェント",
+    "description": "Runtime interface message agent_menu.new_agent"
+  },
+  "runtime_agent_menu_no_matches": {
+    "message": "検索に一致するエージェントはありません。",
+    "description": "Runtime interface message agent_menu.no_matches"
+  },
+  "runtime_agent_menu_none": {
+    "message": "エージェントはまだいません。",
+    "description": "Runtime interface message agent_menu.none"
+  },
+  "runtime_agent_menu_not_found": {
+    "message": "エージェントが見つかりません",
+    "description": "Runtime interface message agent_menu.not_found"
+  },
+  "runtime_agent_menu_not_found_detail": {
+    "message": "{name} はこの Hermes 接続にありません。",
+    "description": "Runtime interface message agent_menu.not_found_detail"
+  },
+  "runtime_agent_menu_open_failed": {
+    "message": "そのエージェントを開けませんでした",
+    "description": "Runtime interface message agent_menu.open_failed"
+  },
+  "runtime_agent_menu_refresh": {
+    "message": "エージェントを更新",
+    "description": "Runtime interface message agent_menu.refresh"
+  },
+  "runtime_agent_menu_regular": {
+    "message": "通常のセッション",
+    "description": "Runtime interface message agent_menu.regular"
+  },
+  "runtime_agent_menu_regular_hint": {
+    "message": "このエージェントとの新しいチャット",
+    "description": "Runtime interface message agent_menu.regular_hint"
+  },
+  "runtime_agent_menu_search": {
+    "message": "エージェントを検索",
+    "description": "Runtime interface message agent_menu.search"
+  },
+  "runtime_agent_menu_switch": {
+    "message": "接続を切り替え",
+    "description": "Runtime interface message agent_menu.switch"
+  },
+  "runtime_agent_menu_switch_failed": {
+    "message": "接続を切り替えられませんでした",
+    "description": "Runtime interface message agent_menu.switch_failed"
+  },
+  "runtime_agent_menu_switch_failed_detail": {
+    "message": "{name} を開けませんでした。少し待ってからもう一度お試しください。",
+    "description": "Runtime interface message agent_menu.switch_failed_detail"
+  },
+  "runtime_agent_menu_switch_to_see": {
+    "message": "この接続に切り替えるとエージェントが表示されます。",
+    "description": "Runtime interface message agent_menu.switch_to_see"
+  },
+  "runtime_agent_menu_title": {
+    "message": "エージェント",
+    "description": "Runtime interface message agent_menu.title"
+  },
+  "runtime_agent_menu_trigger": {
+    "message": "エージェントを選択",
+    "description": "Runtime interface message agent_menu.trigger"
+  },
+  "runtime_agent_menu_unreachable": {
+    "message": "この Hermes に接続できません。",
+    "description": "Runtime interface message agent_menu.unreachable"
+  },
+  "runtime_agent_profile_approvals_manual": {
+    "message": "自分に確認",
+    "description": "Runtime interface message agent_profile.approvals_manual"
+  },
+  "runtime_agent_profile_approvals_manual_hint": {
+    "message": "リスクのあるコマンドはすべて自分で承認します。",
+    "description": "Runtime interface message agent_profile.approvals_manual_hint"
+  },
+  "runtime_agent_profile_approvals_off": {
+    "message": "確認しない",
+    "description": "Runtime interface message agent_profile.approvals_off"
+  },
+  "runtime_agent_profile_approvals_off_hint": {
+    "message": "すべてのコマンドをすぐに実行します。",
+    "description": "Runtime interface message agent_profile.approvals_off_hint"
+  },
+  "runtime_agent_profile_approvals_smart": {
+    "message": "スマート",
+    "description": "Runtime interface message agent_profile.approvals_smart"
+  },
+  "runtime_agent_profile_approvals_smart_hint": {
+    "message": "安全なものは Hermes が許可し、残りは確認します。",
+    "description": "Runtime interface message agent_profile.approvals_smart_hint"
+  },
+  "runtime_agent_profile_apps_empty": {
+    "message": "接続済みのアプリはありません。",
+    "description": "Runtime interface message agent_profile.apps_empty"
+  },
+  "runtime_agent_profile_context_compressor": {
+    "message": "古いメッセージを短くする",
+    "description": "Runtime interface message agent_profile.context_compressor"
+  },
+  "runtime_agent_profile_count_on": {
+    "message": "{total} 件中 {on} 件オン",
+    "description": "Runtime interface message agent_profile.count_on"
+  },
+  "runtime_agent_profile_custom_model": {
+    "message": "別のモデル…",
+    "description": "Runtime interface message agent_profile.custom_model"
+  },
+  "runtime_agent_profile_custom_model_hint": {
+    "message": "モデルの ID を入力",
+    "description": "Runtime interface message agent_profile.custom_model_hint"
+  },
+  "runtime_agent_profile_delete": {
+    "message": "エージェントを削除",
+    "description": "Runtime interface message agent_profile.delete"
+  },
+  "runtime_agent_profile_delete_confirm": {
+    "message": "もう一度クリックして削除",
+    "description": "Runtime interface message agent_profile.delete_confirm"
+  },
+  "runtime_agent_profile_delete_hint": {
+    "message": "このエージェントのフォルダー、メモリー、チャットを Hermes から削除します。",
+    "description": "Runtime interface message agent_profile.delete_hint"
+  },
+  "runtime_agent_profile_deleted": {
+    "message": "エージェントを削除しました",
+    "description": "Runtime interface message agent_profile.deleted"
+  },
+  "runtime_agent_profile_duplicate": {
+    "message": "複製",
+    "description": "Runtime interface message agent_profile.duplicate"
+  },
+  "runtime_agent_profile_duplicate_hint": {
+    "message": "このエージェントのコピーから始まる新しいエージェントです。",
+    "description": "Runtime interface message agent_profile.duplicate_hint"
+  },
+  "runtime_agent_profile_fallback_add": {
+    "message": "予備のモデルを追加",
+    "description": "Runtime interface message agent_profile.fallback_add"
+  },
+  "runtime_agent_profile_fallback_empty": {
+    "message": "予備のモデルはまだありません。",
+    "description": "Runtime interface message agent_profile.fallback_empty"
+  },
+  "runtime_agent_profile_folder": {
+    "message": "プロフィールのフォルダー",
+    "description": "Runtime interface message agent_profile.folder"
+  },
+  "runtime_agent_profile_fresh_profile": {
+    "message": "新しいプロフィール",
+    "description": "Runtime interface message agent_profile.fresh_profile"
+  },
+  "runtime_agent_profile_group_apps": {
+    "message": "接続済みアプリ",
+    "description": "Runtime interface message agent_profile.group_apps"
+  },
+  "runtime_agent_profile_group_browser": {
+    "message": "ブラウザーとログイン",
+    "description": "Runtime interface message agent_profile.group_browser"
+  },
+  "runtime_agent_profile_group_execution": {
+    "message": "実行",
+    "description": "Runtime interface message agent_profile.group_execution"
+  },
+  "runtime_agent_profile_group_fallback": {
+    "message": "予備のモデル",
+    "description": "Runtime interface message agent_profile.group_fallback"
+  },
+  "runtime_agent_profile_group_helpers": {
+    "message": "補助モデル",
+    "description": "Runtime interface message agent_profile.group_helpers"
+  },
+  "runtime_agent_profile_group_hint_browser": {
+    "message": "このエージェントのウェブサイトの使い方",
+    "description": "Runtime interface message agent_profile.group_hint_browser"
+  },
+  "runtime_agent_profile_group_hint_execution": {
+    "message": "コマンドの実行場所と上限",
+    "description": "Runtime interface message agent_profile.group_hint_execution"
+  },
+  "runtime_agent_profile_group_hint_fallback": {
+    "message": "メインモデルが使えないとき、この順に使います",
+    "description": "Runtime interface message agent_profile.group_hint_fallback"
+  },
+  "runtime_agent_profile_group_hint_helpers": {
+    "message": "小さな作業をどのモデルがするか",
+    "description": "Runtime interface message agent_profile.group_hint_helpers"
+  },
+  "runtime_agent_profile_group_hint_long_chats": {
+    "message": "チャットが長くなったときの動き",
+    "description": "Runtime interface message agent_profile.group_hint_long_chats"
+  },
+  "runtime_agent_profile_group_hint_memory": {
+    "message": "このエージェントが覚えること",
+    "description": "Runtime interface message agent_profile.group_hint_memory"
+  },
+  "runtime_agent_profile_group_hint_messaging": {
+    "message": "このエージェントに連絡できる場所",
+    "description": "Runtime interface message agent_profile.group_hint_messaging"
+  },
+  "runtime_agent_profile_group_hint_mixes": {
+    "message": "複数のモデルが助言し、1つがまとめます",
+    "description": "Runtime interface message agent_profile.group_hint_mixes"
+  },
+  "runtime_agent_profile_group_hint_providers": {
+    "message": "すぐに使えるプロバイダー",
+    "description": "Runtime interface message agent_profile.group_hint_providers"
+  },
+  "runtime_agent_profile_group_hint_responses": {
+    "message": "性格、推論、画像",
+    "description": "Runtime interface message agent_profile.group_hint_responses"
+  },
+  "runtime_agent_profile_group_hint_safety": {
+    "message": "先にあなたの承認が必要なもの",
+    "description": "Runtime interface message agent_profile.group_hint_safety"
+  },
+  "runtime_agent_profile_group_hint_schedules": {
+    "message": "自動で実行されるタスク",
+    "description": "Runtime interface message agent_profile.group_hint_schedules"
+  },
+  "runtime_agent_profile_group_hint_subagents": {
+    "message": "このエージェントが起動できる補助役",
+    "description": "Runtime interface message agent_profile.group_hint_subagents"
+  },
+  "runtime_agent_profile_group_hint_voice": {
+    "message": "話すことと聞くこと",
+    "description": "Runtime interface message agent_profile.group_hint_voice"
+  },
+  "runtime_agent_profile_group_hint_workspace": {
+    "message": "フォルダーとファイル",
+    "description": "Runtime interface message agent_profile.group_hint_workspace"
+  },
+  "runtime_agent_profile_group_long_chats": {
+    "message": "長いチャット",
+    "description": "Runtime interface message agent_profile.group_long_chats"
+  },
+  "runtime_agent_profile_group_memory": {
+    "message": "メモリー",
+    "description": "Runtime interface message agent_profile.group_memory"
+  },
+  "runtime_agent_profile_group_messaging": {
+    "message": "チャットアプリ",
+    "description": "Runtime interface message agent_profile.group_messaging"
+  },
+  "runtime_agent_profile_group_mixes": {
+    "message": "モデルの組み合わせ",
+    "description": "Runtime interface message agent_profile.group_mixes"
+  },
+  "runtime_agent_profile_group_plugins": {
+    "message": "プラグイン",
+    "description": "Runtime interface message agent_profile.group_plugins"
+  },
+  "runtime_agent_profile_group_providers": {
+    "message": "モデルプロバイダー",
+    "description": "Runtime interface message agent_profile.group_providers"
+  },
+  "runtime_agent_profile_group_responses": {
+    "message": "応答",
+    "description": "Runtime interface message agent_profile.group_responses"
+  },
+  "runtime_agent_profile_group_safety": {
+    "message": "安全と承認",
+    "description": "Runtime interface message agent_profile.group_safety"
+  },
+  "runtime_agent_profile_group_schedules": {
+    "message": "スケジュール",
+    "description": "Runtime interface message agent_profile.group_schedules"
+  },
+  "runtime_agent_profile_group_subagents": {
+    "message": "サブエージェント",
+    "description": "Runtime interface message agent_profile.group_subagents"
+  },
+  "runtime_agent_profile_group_voice": {
+    "message": "音声",
+    "description": "Runtime interface message agent_profile.group_voice"
+  },
+  "runtime_agent_profile_group_workspace": {
+    "message": "ワークスペース",
+    "description": "Runtime interface message agent_profile.group_workspace"
+  },
+  "runtime_agent_profile_helper_main": {
+    "message": "メインモデル",
+    "description": "Runtime interface message agent_profile.helper_main"
+  },
+  "runtime_agent_profile_helper_approval": {
+    "message": "危険なコマンドを確認する",
+    "description": "Runtime interface message agent_profile.helper.approval"
+  },
+  "runtime_agent_profile_helper_compression": {
+    "message": "長いチャットを短くする",
+    "description": "Runtime interface message agent_profile.helper.compression"
+  },
+  "runtime_agent_profile_helper_curator": {
+    "message": "スキルを整理する",
+    "description": "Runtime interface message agent_profile.helper.curator"
+  },
+  "runtime_agent_profile_helper_kanban_decomposer": {
+    "message": "大きなタスクを分ける",
+    "description": "Runtime interface message agent_profile.helper.kanban_decomposer"
+  },
+  "runtime_agent_profile_helper_mcp": {
+    "message": "適切な MCP ツールを選ぶ",
+    "description": "Runtime interface message agent_profile.helper.mcp"
+  },
+  "runtime_agent_profile_helper_profile_describer": {
+    "message": "エージェントを説明する",
+    "description": "Runtime interface message agent_profile.helper.profile_describer"
+  },
+  "runtime_agent_profile_helper_review": {
+    "message": "コードの変更を確認する",
+    "description": "Runtime interface message agent_profile.helper.review"
+  },
+  "runtime_agent_profile_helper_title_generation": {
+    "message": "チャットに名前を付ける",
+    "description": "Runtime interface message agent_profile.helper.title_generation"
+  },
+  "runtime_agent_profile_helper_triage_specifier": {
+    "message": "新しいタスクを書き起こす",
+    "description": "Runtime interface message agent_profile.helper.triage_specifier"
+  },
+  "runtime_agent_profile_helper_vision": {
+    "message": "画像を見る",
+    "description": "Runtime interface message agent_profile.helper.vision"
+  },
+  "runtime_agent_profile_helper_voice_chat": {
+    "message": "音声チャットで答える",
+    "description": "Runtime interface message agent_profile.helper.voice_chat"
+  },
+  "runtime_agent_profile_image_native": {
+    "message": "画像をそのまま送る",
+    "description": "Runtime interface message agent_profile.image_native"
+  },
+  "runtime_agent_profile_image_text": {
+    "message": "言葉で説明する",
+    "description": "Runtime interface message agent_profile.image_text"
+  },
+  "runtime_agent_profile_inherited": {
+    "message": "継承",
+    "description": "Runtime interface message agent_profile.inherited"
+  },
+  "runtime_agent_profile_invalid_settings": {
+    "message": "先にこの値を確認してください: {items}。",
+    "description": "Runtime interface message agent_profile.invalid_settings"
+  },
+  "runtime_agent_profile_list_no_match": {
+    "message": "この検索に一致するものはありません。",
+    "description": "Runtime interface message agent_profile.list_no_match"
+  },
+  "runtime_agent_profile_list_unavailable": {
+    "message": "この接続ではこの一覧を表示できません。",
+    "description": "Runtime interface message agent_profile.list_unavailable"
+  },
+  "runtime_agent_profile_local_discard": {
+    "message": "捨てる",
+    "description": "Runtime interface message agent_profile.local_discard"
+  },
+  "runtime_agent_profile_local_stash": {
+    "message": "残す",
+    "description": "Runtime interface message agent_profile.local_stash"
+  },
+  "runtime_agent_profile_logins": {
+    "message": "保存済みのウェブサイトのログイン",
+    "description": "Runtime interface message agent_profile.logins"
+  },
+  "runtime_agent_profile_logins_empty": {
+    "message": "保存済みのログインはありません。",
+    "description": "Runtime interface message agent_profile.logins_empty"
+  },
+  "runtime_agent_profile_logins_hint": {
+    "message": "名前だけです。ログインの追加と削除は Hermes で行います。",
+    "description": "Runtime interface message agent_profile.logins_hint"
+  },
+  "runtime_agent_profile_manage": {
+    "message": "管理",
+    "description": "Runtime interface message agent_profile.manage"
+  },
+  "runtime_agent_profile_manage_active_blocked": {
+    "message": "名前の変更や削除の前に、別のエージェントに切り替えてください。",
+    "description": "Runtime interface message agent_profile.manage_active_blocked"
+  },
+  "runtime_agent_profile_manage_default_blocked": {
+    "message": "メインの Hermes プロフィールはここでは名前の変更も削除もできません。",
+    "description": "Runtime interface message agent_profile.manage_default_blocked"
+  },
+  "runtime_agent_profile_manage_failed": {
+    "message": "Hermes はその変更を行いませんでした。接続を確認してもう一度お試しください。",
+    "description": "Runtime interface message agent_profile.manage_failed"
+  },
+  "runtime_agent_profile_mcp_none": {
+    "message": "このエージェントには MCP サーバーが設定されていません。",
+    "description": "Runtime interface message agent_profile.mcp_none"
+  },
+  "runtime_agent_profile_messaging_empty": {
+    "message": "接続済みのチャットアプリはありません。",
+    "description": "Runtime interface message agent_profile.messaging_empty"
+  },
+  "runtime_agent_profile_messaging_hint": {
+    "message": "チャットアプリは専用のキーが必要なため、Hermes で設定します。",
+    "description": "Runtime interface message agent_profile.messaging_hint"
+  },
+  "runtime_agent_profile_missing_profile": {
+    "message": "このエージェントはこの Hermes 接続にもうありません。エージェントメニューを開き直してもう一度お試しください。",
+    "description": "Runtime interface message agent_profile.missing_profile"
+  },
+  "runtime_agent_profile_mix_add_model": {
+    "message": "モデルを追加",
+    "description": "Runtime interface message agent_profile.mix_add_model"
+  },
+  "runtime_agent_profile_mix_aggregator": {
+    "message": "まとめるモデル",
+    "description": "Runtime interface message agent_profile.mix_aggregator"
+  },
+  "runtime_agent_profile_mix_name": {
+    "message": "名前 (空白なし)",
+    "description": "Runtime interface message agent_profile.mix_name"
+  },
+  "runtime_agent_profile_mix_new": {
+    "message": "新しい組み合わせ",
+    "description": "Runtime interface message agent_profile.mix_new"
+  },
+  "runtime_agent_profile_mix_no_models": {
+    "message": "モデルはまだありません。",
+    "description": "Runtime interface message agent_profile.mix_no_models"
+  },
+  "runtime_agent_profile_mix_references": {
+    "message": "助言するモデル",
+    "description": "Runtime interface message agent_profile.mix_references"
+  },
+  "runtime_agent_profile_mode_project": {
+    "message": "プロジェクト",
+    "description": "Runtime interface message agent_profile.mode_project"
+  },
+  "runtime_agent_profile_mode_strict": {
+    "message": "厳格",
+    "description": "Runtime interface message agent_profile.mode_strict"
+  },
+  "runtime_agent_profile_model_confirm": {
+    "message": "Hermes がこのモデルの確認を求めています。",
+    "description": "Runtime interface message agent_profile.model_confirm"
+  },
+  "runtime_agent_profile_model_confirm_again": {
+    "message": "もう一度保存するとモデルを確定します。",
+    "description": "Runtime interface message agent_profile.model_confirm_again"
+  },
+  "runtime_agent_profile_model_hint": {
+    "message": "両方を「継承」のままにするとメインのモデルを使います。このエージェントに固定するにはプロバイダーとモデルを選びます。",
+    "description": "Runtime interface message agent_profile.model_hint"
+  },
+  "runtime_agent_profile_model_incomplete": {
+    "message": "プロバイダーとモデルの両方を選ぶか、両方を「継承」のままにしてください。",
+    "description": "Runtime interface message agent_profile.model_incomplete"
+  },
+  "runtime_agent_profile_more_settings": {
+    "message": "その他の設定",
+    "description": "Runtime interface message agent_profile.more_settings"
+  },
+  "runtime_agent_profile_move_down": {
+    "message": "{name} を下へ",
+    "description": "Runtime interface message agent_profile.move_down"
+  },
+  "runtime_agent_profile_move_up": {
+    "message": "{name} を上へ",
+    "description": "Runtime interface message agent_profile.move_up"
+  },
+  "runtime_agent_profile_new_chats_hint": {
+    "message": "変更は次の新しいチャットから有効です。",
+    "description": "Runtime interface message agent_profile.new_chats_hint"
+  },
+  "runtime_agent_profile_not_in_this_hermes": {
+    "message": "この Hermes のバージョンにはこれらの設定がありません。使うには Hermes を更新してください。",
+    "description": "Runtime interface message agent_profile.not_in_this_hermes"
+  },
+  "runtime_agent_profile_note_api_key": {
+    "message": "この接続には API キーしかないため、ここではこのエージェントを見ることはできますが、変更はできません。編集するには、設定 > 接続 で Hermes アカウントにサインインしてください。",
+    "description": "Runtime interface message agent_profile.note_api_key"
+  },
+  "runtime_agent_profile_note_no_plugin": {
+    "message": "この接続には API キーしかなく、Hermes がエージェントの設定を共有するには Hermes Browser Extension プラグインが必要です。Hermes を動かすコンピューターにプラグインを入れるか、設定 > 接続 で Hermes アカウントにサインインしてください。",
+    "description": "Runtime interface message agent_profile.note_no_plugin"
+  },
+  "runtime_agent_profile_note_not_served": {
+    "message": "この接続はこのエージェントを動かしていません。プロフィールを編集するには、動かしているゲートウェイに接続してください。",
+    "description": "Runtime interface message agent_profile.note_not_served"
+  },
+  "runtime_agent_profile_note_plugin_old": {
+    "message": "このゲートウェイの Hermes Browser Extension プラグインは古く、エージェントを編集できません。Hermes を動かすコンピューターでプラグインを更新し、ゲートウェイを再起動してください。",
+    "description": "Runtime interface message agent_profile.note_plugin_old"
+  },
+  "runtime_agent_profile_option_auto": {
+    "message": "自動",
+    "description": "Runtime interface message agent_profile.option_auto"
+  },
+  "runtime_agent_profile_option_default": {
+    "message": "デフォルト",
+    "description": "Runtime interface message agent_profile.option_default"
+  },
+  "runtime_agent_profile_option_never": {
+    "message": "しない",
+    "description": "Runtime interface message agent_profile.option_never"
+  },
+  "runtime_agent_profile_option_none": {
+    "message": "なし",
+    "description": "Runtime interface message agent_profile.option_none"
+  },
+  "runtime_agent_profile_option_this_computer": {
+    "message": "Hermes のコンピューター上",
+    "description": "Runtime interface message agent_profile.option_this_computer"
+  },
+  "runtime_agent_profile_own_route": {
+    "message": "独自のアドレスやキー、またはここに表示されない設定を使っているため、変更は Hermes でのみできます。",
+    "description": "Runtime interface message agent_profile.own_route"
+  },
+  "runtime_agent_profile_partly_saved": {
+    "message": "保存しました（{items} を除く）。もう一度お試しください。",
+    "description": "Runtime interface message agent_profile.partly_saved"
+  },
+  "runtime_agent_profile_pick_model": {
+    "message": "モデルを選択",
+    "description": "Runtime interface message agent_profile.pick_model"
+  },
+  "runtime_agent_profile_pick_provider": {
+    "message": "プロバイダーを選択",
+    "description": "Runtime interface message agent_profile.pick_provider"
+  },
+  "runtime_agent_profile_plugins_empty": {
+    "message": "追加したプラグインはありません。",
+    "description": "Runtime interface message agent_profile.plugins_empty"
+  },
+  "runtime_agent_profile_providers_empty": {
+    "message": "使えるプロバイダーはまだありません。",
+    "description": "Runtime interface message agent_profile.providers_empty"
+  },
+  "runtime_agent_profile_providers_hint": {
+    "message": "キーは Hermes で追加します。Hermes Browser Extension がキーを見たり保存したりすることはありません。",
+    "description": "Runtime interface message agent_profile.providers_hint"
+  },
+  "runtime_agent_profile_rename": {
+    "message": "プロフィール名を変更",
+    "description": "Runtime interface message agent_profile.rename"
+  },
+  "runtime_agent_profile_rename_invalid": {
+    "message": "英数字、ドット、ハイフン、アンダースコアで新しい名前を入力してください。",
+    "description": "Runtime interface message agent_profile.rename_invalid"
+  },
+  "runtime_agent_profile_renamed": {
+    "message": "プロフィール名を変更しました",
+    "description": "Runtime interface message agent_profile.renamed"
+  },
+  "runtime_agent_profile_schedule_done": {
+    "message": "完了",
+    "description": "Runtime interface message agent_profile.schedule_done"
+  },
+  "runtime_agent_profile_schedule_incomplete": {
+    "message": "名前、時刻、タスクを入力してください。",
+    "description": "Runtime interface message agent_profile.schedule_incomplete"
+  },
+  "runtime_agent_profile_schedule_new": {
+    "message": "新しいスケジュール",
+    "description": "Runtime interface message agent_profile.schedule_new"
+  },
+  "runtime_agent_profile_schedule_next": {
+    "message": "次回: {time}",
+    "description": "Runtime interface message agent_profile.schedule_next"
+  },
+  "runtime_agent_profile_schedule_pause": {
+    "message": "一時停止",
+    "description": "Runtime interface message agent_profile.schedule_pause"
+  },
+  "runtime_agent_profile_schedule_paused": {
+    "message": "一時停止中",
+    "description": "Runtime interface message agent_profile.schedule_paused"
+  },
+  "runtime_agent_profile_schedule_prompt": {
+    "message": "エージェントに何をさせますか?",
+    "description": "Runtime interface message agent_profile.schedule_prompt"
+  },
+  "runtime_agent_profile_schedule_refused": {
+    "message": "Hermes はこのスケジュールを受け付けませんでした。時刻を確認してもう一度お試しください。",
+    "description": "Runtime interface message agent_profile.schedule_refused"
+  },
+  "runtime_agent_profile_schedule_remove": {
+    "message": "{name} を削除",
+    "description": "Runtime interface message agent_profile.schedule_remove"
+  },
+  "runtime_agent_profile_schedule_remove_confirm": {
+    "message": "{name} を削除するには、もう一度削除をクリックしてください。",
+    "description": "Runtime interface message agent_profile.schedule_remove_confirm"
+  },
+  "runtime_agent_profile_schedule_resume": {
+    "message": "再開",
+    "description": "Runtime interface message agent_profile.schedule_resume"
+  },
+  "runtime_agent_profile_schedule_run": {
+    "message": "今すぐ実行",
+    "description": "Runtime interface message agent_profile.schedule_run"
+  },
+  "runtime_agent_profile_schedule_started": {
+    "message": "{name} を実行しています。",
+    "description": "Runtime interface message agent_profile.schedule_started"
+  },
+  "runtime_agent_profile_schedule_when": {
+    "message": "いつ",
+    "description": "Runtime interface message agent_profile.schedule_when"
+  },
+  "runtime_agent_profile_schedule_when_example": {
+    "message": "every 2h または 0 9 * * *",
+    "description": "Runtime interface message agent_profile.schedule_when_example"
+  },
+  "runtime_agent_profile_schedules_empty": {
+    "message": "スケジュールはまだありません。",
+    "description": "Runtime interface message agent_profile.schedules_empty"
+  },
+  "runtime_agent_profile_setting_hint_agent_image_input_mode": {
+    "message": "画像をモデルに渡す方法。",
+    "description": "Runtime interface message agent_profile.setting_hint.agent.image_input_mode"
+  },
+  "runtime_agent_profile_setting_hint_agent_max_turns": {
+    "message": "実行を止めるまでのツール呼び出しの最大回数です。",
+    "description": "Runtime interface message agent_profile.setting_hint.agent.max_turns"
+  },
+  "runtime_agent_profile_setting_hint_agent_reasoning_effort": {
+    "message": "答える前にモデルが考える長さ。",
+    "description": "Runtime interface message agent_profile.setting_hint.agent.reasoning_effort"
+  },
+  "runtime_agent_profile_setting_hint_agent_service_tier": {
+    "message": "プロバイダーが対応していれば速く答えます。料金が高くなることがあります。",
+    "description": "Runtime interface message agent_profile.setting_hint.agent.service_tier"
+  },
+  "runtime_agent_profile_setting_hint_approvals_mode": {
+    "message": "害になりうるコマンドを誰が判断するか。",
+    "description": "Runtime interface message agent_profile.setting_hint.approvals.mode"
+  },
+  "runtime_agent_profile_setting_hint_browser_allow_private_urls": {
+    "message": "ブラウザーが自分のネットワーク内のページを開けるようにします。",
+    "description": "Runtime interface message agent_profile.setting_hint.browser.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_hint_browser_auto_local_for_private_urls": {
+    "message": "プライベートページはクラウドブラウザーではなく、Hermes を動かすコンピューターで開きます。",
+    "description": "Runtime interface message agent_profile.setting_hint.browser.auto_local_for_private_urls"
+  },
+  "runtime_agent_profile_setting_hint_browser_use_real_profile": {
+    "message": "自分のサインインと Cookie で閲覧します。",
+    "description": "Runtime interface message agent_profile.setting_hint.browser.use_real_profile"
+  },
+  "runtime_agent_profile_setting_hint_checkpoints_enabled": {
+    "message": "変更前にファイルを保存し、元に戻せるようにします。",
+    "description": "Runtime interface message agent_profile.setting_hint.checkpoints.enabled"
+  },
+  "runtime_agent_profile_setting_hint_code_execution_mode": {
+    "message": "コードを現在のプロジェクト内にどれだけ厳しく留めるかです。",
+    "description": "Runtime interface message agent_profile.setting_hint.code_execution.mode"
+  },
+  "runtime_agent_profile_setting_hint_command_allowlist": {
+    "message": "1 行に 1 つ。確認なしで実行されます。",
+    "description": "Runtime interface message agent_profile.setting_hint.command_allowlist"
+  },
+  "runtime_agent_profile_setting_hint_compression_enabled": {
+    "message": "チャットが長くなったら古い文脈を要約します。",
+    "description": "Runtime interface message agent_profile.setting_hint.compression.enabled"
+  },
+  "runtime_agent_profile_setting_hint_context_engine": {
+    "message": "長いチャットをモデルのコンテキスト内に収めます。",
+    "description": "Runtime interface message agent_profile.setting_hint.context.engine"
+  },
+  "runtime_agent_profile_setting_hint_display_personality": {
+    "message": "新しいチャットの既定の話し方です。チャットごとに調整もできます。",
+    "description": "Runtime interface message agent_profile.setting_hint.display.personality"
+  },
+  "runtime_agent_profile_setting_hint_display_show_reasoning": {
+    "message": "モデルが共有したときの思考の表示方法です。",
+    "description": "Runtime interface message agent_profile.setting_hint.display.show_reasoning"
+  },
+  "runtime_agent_profile_setting_hint_memory_memory_enabled": {
+    "message": "今後のチャットに役立つ記憶を保存します。",
+    "description": "Runtime interface message agent_profile.setting_hint.memory.memory_enabled"
+  },
+  "runtime_agent_profile_setting_hint_memory_provider": {
+    "message": "記憶の保存先です。",
+    "description": "Runtime interface message agent_profile.setting_hint.memory.provider"
+  },
+  "runtime_agent_profile_setting_hint_memory_user_profile_enabled": {
+    "message": "あなたの好みを簡潔なプロフィールに保ちます。",
+    "description": "Runtime interface message agent_profile.setting_hint.memory.user_profile_enabled"
+  },
+  "runtime_agent_profile_setting_hint_model_context_length": {
+    "message": "空欄なら Hermes がモデルに合う大きさを見つけます。",
+    "description": "Runtime interface message agent_profile.setting_hint.model.context_length"
+  },
+  "runtime_agent_profile_setting_hint_sandbox_image": {
+    "message": "コマンドを実行するイメージ。空欄なら Hermes のものを使います。",
+    "description": "Runtime interface message agent_profile.setting_hint.sandbox_image"
+  },
+  "runtime_agent_profile_setting_hint_security_allow_private_urls": {
+    "message": "ツールが自分のネットワーク内のアドレスを開けるようにします。",
+    "description": "Runtime interface message agent_profile.setting_hint.security.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_hint_security_redact_secrets": {
+    "message": "ツールの出力でキーとパスワードを伏せます。",
+    "description": "Runtime interface message agent_profile.setting_hint.security.redact_secrets"
+  },
+  "runtime_agent_profile_setting_hint_stt_enabled": {
+    "message": "音声メッセージをテキストにします。",
+    "description": "Runtime interface message agent_profile.setting_hint.stt.enabled"
+  },
+  "runtime_agent_profile_setting_hint_stt_language": {
+    "message": "ja などの言語コード。空欄なら自動で判別します。",
+    "description": "Runtime interface message agent_profile.setting_hint.stt.language"
+  },
+  "runtime_agent_profile_setting_hint_stt_provider": {
+    "message": "話した内容を文字起こしします。",
+    "description": "Runtime interface message agent_profile.setting_hint.stt.provider"
+  },
+  "runtime_agent_profile_setting_hint_terminal_backend": {
+    "message": "ターミナルのコマンドを実行する場所です。",
+    "description": "Runtime interface message agent_profile.setting_hint.terminal.backend"
+  },
+  "runtime_agent_profile_setting_hint_terminal_cwd": {
+    "message": "このエージェントのツールとターミナルの既定フォルダーです。",
+    "description": "Runtime interface message agent_profile.setting_hint.terminal.cwd"
+  },
+  "runtime_agent_profile_setting_hint_terminal_env_passthrough": {
+    "message": "1行に1つの名前。名前だけで、値は書きません。",
+    "description": "Runtime interface message agent_profile.setting_hint.terminal.env_passthrough"
+  },
+  "runtime_agent_profile_setting_hint_terminal_persistent_shell": {
+    "message": "フォルダーと変数がコマンド間で保たれます。",
+    "description": "Runtime interface message agent_profile.setting_hint.terminal.persistent_shell"
+  },
+  "runtime_agent_profile_setting_hint_timezone": {
+    "message": "例: Europe/Copenhagen。空欄ならサーバーの時刻を使います。",
+    "description": "Runtime interface message agent_profile.setting_hint.timezone"
+  },
+  "runtime_agent_profile_setting_hint_tts_provider": {
+    "message": "返信を音声にします。",
+    "description": "Runtime interface message agent_profile.setting_hint.tts.provider"
+  },
+  "runtime_agent_profile_setting_hint_voice_auto_tts": {
+    "message": "このエージェントの返信を自動で読み上げます。",
+    "description": "Runtime interface message agent_profile.setting_hint.voice.auto_tts"
+  },
+  "runtime_agent_profile_setting_hint_voice_instructions": {
+    "message": "このエージェントの声の雰囲気と話し方。",
+    "description": "Runtime interface message agent_profile.setting_hint.voice.instructions"
+  },
+  "runtime_agent_profile_setting_hint_voice_voice_chat_mode": {
+    "message": "このエージェントとの音声会話のつなぎ方です。",
+    "description": "Runtime interface message agent_profile.setting_hint.voice.voice_chat_mode"
+  },
+  "runtime_agent_profile_setting_agent_api_max_retries": {
+    "message": "モデル失敗時の再試行回数",
+    "description": "Runtime interface message agent_profile.setting.agent.api_max_retries"
+  },
+  "runtime_agent_profile_setting_agent_image_input_mode": {
+    "message": "送信する画像",
+    "description": "Runtime interface message agent_profile.setting.agent.image_input_mode"
+  },
+  "runtime_agent_profile_setting_agent_max_turns": {
+    "message": "最大ステップ数",
+    "description": "Runtime interface message agent_profile.setting.agent.max_turns"
+  },
+  "runtime_agent_profile_setting_agent_reasoning_effort": {
+    "message": "推論の深さ",
+    "description": "Runtime interface message agent_profile.setting.agent.reasoning_effort"
+  },
+  "runtime_agent_profile_setting_agent_service_tier": {
+    "message": "高速モード",
+    "description": "Runtime interface message agent_profile.setting.agent.service_tier"
+  },
+  "runtime_agent_profile_setting_agent_tool_use_enforcement": {
+    "message": "ツールを使うようモデルに促す",
+    "description": "Runtime interface message agent_profile.setting.agent.tool_use_enforcement"
+  },
+  "runtime_agent_profile_setting_approvals_mcp_reload_confirm": {
+    "message": "MCP サーバーを再読み込みする前に確認する",
+    "description": "Runtime interface message agent_profile.setting.approvals.mcp_reload_confirm"
+  },
+  "runtime_agent_profile_setting_approvals_mode": {
+    "message": "コマンドの承認",
+    "description": "Runtime interface message agent_profile.setting.approvals.mode"
+  },
+  "runtime_agent_profile_setting_approvals_timeout": {
+    "message": "返答を待つ時間 (秒)",
+    "description": "Runtime interface message agent_profile.setting.approvals.timeout"
+  },
+  "runtime_agent_profile_setting_auxiliary_compression_timeout": {
+    "message": "圧縮の制限時間 (秒)",
+    "description": "Runtime interface message agent_profile.setting.auxiliary.compression.timeout"
+  },
+  "runtime_agent_profile_setting_browser_allow_private_urls": {
+    "message": "プライベートネットワークのページを開く",
+    "description": "Runtime interface message agent_profile.setting.browser.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_browser_auto_local_for_private_urls": {
+    "message": "プライベートページはローカルブラウザーで開く",
+    "description": "Runtime interface message agent_profile.setting.browser.auto_local_for_private_urls"
+  },
+  "runtime_agent_profile_setting_browser_use_real_profile": {
+    "message": "自分の実際のブラウザープロファイルを使う",
+    "description": "Runtime interface message agent_profile.setting.browser.use_real_profile"
+  },
+  "runtime_agent_profile_setting_checkpoints_enabled": {
+    "message": "ファイルのスナップショット",
+    "description": "Runtime interface message agent_profile.setting.checkpoints.enabled"
+  },
+  "runtime_agent_profile_setting_checkpoints_max_snapshots": {
+    "message": "残すスナップショット数",
+    "description": "Runtime interface message agent_profile.setting.checkpoints.max_snapshots"
+  },
+  "runtime_agent_profile_setting_code_execution_mode": {
+    "message": "コード実行モード",
+    "description": "Runtime interface message agent_profile.setting.code_execution.mode"
+  },
+  "runtime_agent_profile_setting_command_allowlist": {
+    "message": "常に許可するコマンド",
+    "description": "Runtime interface message agent_profile.setting.command_allowlist"
+  },
+  "runtime_agent_profile_setting_compression_codex_gpt55_autoraise": {
+    "message": "ChatGPT ログイン時は圧縮を遅らせる",
+    "description": "Runtime interface message agent_profile.setting.compression.codex_gpt55_autoraise"
+  },
+  "runtime_agent_profile_setting_compression_enabled": {
+    "message": "自動圧縮",
+    "description": "Runtime interface message agent_profile.setting.compression.enabled"
+  },
+  "runtime_agent_profile_setting_compression_protect_last_n": {
+    "message": "そのまま残す最新メッセージ数",
+    "description": "Runtime interface message agent_profile.setting.compression.protect_last_n"
+  },
+  "runtime_agent_profile_setting_compression_target_ratio": {
+    "message": "残す割合 (0～1)",
+    "description": "Runtime interface message agent_profile.setting.compression.target_ratio"
+  },
+  "runtime_agent_profile_setting_compression_threshold": {
+    "message": "圧縮を始める割合 (0～1)",
+    "description": "Runtime interface message agent_profile.setting.compression.threshold"
+  },
+  "runtime_agent_profile_setting_context_engine": {
+    "message": "コンテキストエンジン",
+    "description": "Runtime interface message agent_profile.setting.context.engine"
+  },
+  "runtime_agent_profile_setting_delegation_child_timeout_seconds": {
+    "message": "サブエージェントの制限時間 (秒)",
+    "description": "Runtime interface message agent_profile.setting.delegation.child_timeout_seconds"
+  },
+  "runtime_agent_profile_setting_delegation_max_concurrent_children": {
+    "message": "同時に動くサブエージェント数",
+    "description": "Runtime interface message agent_profile.setting.delegation.max_concurrent_children"
+  },
+  "runtime_agent_profile_setting_delegation_max_iterations": {
+    "message": "サブエージェントごとの最大ステップ数",
+    "description": "Runtime interface message agent_profile.setting.delegation.max_iterations"
+  },
+  "runtime_agent_profile_setting_delegation_model": {
+    "message": "サブエージェントのモデル",
+    "description": "Runtime interface message agent_profile.setting.delegation.model"
+  },
+  "runtime_agent_profile_setting_delegation_provider": {
+    "message": "サブエージェントのプロバイダー",
+    "description": "Runtime interface message agent_profile.setting.delegation.provider"
+  },
+  "runtime_agent_profile_setting_delegation_reasoning_effort": {
+    "message": "サブエージェントの推論の深さ",
+    "description": "Runtime interface message agent_profile.setting.delegation.reasoning_effort"
+  },
+  "runtime_agent_profile_setting_display_personality": {
+    "message": "パーソナリティ",
+    "description": "Runtime interface message agent_profile.setting.display.personality"
+  },
+  "runtime_agent_profile_setting_display_show_reasoning": {
+    "message": "思考を表示",
+    "description": "Runtime interface message agent_profile.setting.display.show_reasoning"
+  },
+  "runtime_agent_profile_setting_fallback_providers": {
+    "message": "予備のモデル",
+    "description": "Runtime interface message agent_profile.setting.fallback_providers"
+  },
+  "runtime_agent_profile_setting_file_read_max_chars": {
+    "message": "ファイル読み取りの上限 (文字数)",
+    "description": "Runtime interface message agent_profile.setting.file_read_max_chars"
+  },
+  "runtime_agent_profile_setting_helper_effort": {
+    "message": "推論の深さ",
+    "description": "Runtime interface message agent_profile.setting.helper_effort"
+  },
+  "runtime_agent_profile_setting_helper_model": {
+    "message": "モデル",
+    "description": "Runtime interface message agent_profile.setting.helper_model"
+  },
+  "runtime_agent_profile_setting_helper_provider": {
+    "message": "プロバイダー",
+    "description": "Runtime interface message agent_profile.setting.helper_provider"
+  },
+  "runtime_agent_profile_setting_live_instructions": {
+    "message": "ライブ音声への指示",
+    "description": "Runtime interface message agent_profile.setting.live_instructions"
+  },
+  "runtime_agent_profile_setting_live_model": {
+    "message": "ライブ音声モデル",
+    "description": "Runtime interface message agent_profile.setting.live_model"
+  },
+  "runtime_agent_profile_setting_live_voice": {
+    "message": "ライブ音声",
+    "description": "Runtime interface message agent_profile.setting.live_voice"
+  },
+  "runtime_agent_profile_setting_memory_memory_char_limit": {
+    "message": "メモリの大きさ (文字数)",
+    "description": "Runtime interface message agent_profile.setting.memory.memory_char_limit"
+  },
+  "runtime_agent_profile_setting_memory_memory_enabled": {
+    "message": "永続メモリー",
+    "description": "Runtime interface message agent_profile.setting.memory.memory_enabled"
+  },
+  "runtime_agent_profile_setting_memory_provider": {
+    "message": "メモリープロバイダー",
+    "description": "Runtime interface message agent_profile.setting.memory.provider"
+  },
+  "runtime_agent_profile_setting_memory_user_char_limit": {
+    "message": "ユーザープロフィールの大きさ (文字数)",
+    "description": "Runtime interface message agent_profile.setting.memory.user_char_limit"
+  },
+  "runtime_agent_profile_setting_memory_user_profile_enabled": {
+    "message": "ユーザープロフィール",
+    "description": "Runtime interface message agent_profile.setting.memory.user_profile_enabled"
+  },
+  "runtime_agent_profile_setting_moa_default_preset": {
+    "message": "標準の組み合わせ",
+    "description": "Runtime interface message agent_profile.setting.moa.default_preset"
+  },
+  "runtime_agent_profile_setting_moa_presets": {
+    "message": "モデルの組み合わせ",
+    "description": "Runtime interface message agent_profile.setting.moa.presets"
+  },
+  "runtime_agent_profile_setting_model_context_length": {
+    "message": "コンテキストウィンドウ (トークン)",
+    "description": "Runtime interface message agent_profile.setting.model.context_length"
+  },
+  "runtime_agent_profile_setting_sandbox_image": {
+    "message": "サンドボックスのイメージ",
+    "description": "Runtime interface message agent_profile.setting.sandbox_image"
+  },
+  "runtime_agent_profile_setting_security_allow_private_urls": {
+    "message": "プライベートネットワークのアドレスを許可",
+    "description": "Runtime interface message agent_profile.setting.security.allow_private_urls"
+  },
+  "runtime_agent_profile_setting_security_redact_secrets": {
+    "message": "秘密情報を隠す",
+    "description": "Runtime interface message agent_profile.setting.security.redact_secrets"
+  },
+  "runtime_agent_profile_setting_stt_language": {
+    "message": "話す言語",
+    "description": "Runtime interface message agent_profile.setting.stt.language"
+  },
+  "runtime_agent_profile_setting_stt_model": {
+    "message": "音声認識モデル",
+    "description": "Runtime interface message agent_profile.setting.stt_model"
+  },
+  "runtime_agent_profile_setting_stt_echo_transcripts": {
+    "message": "聞き取った内容を送り返す",
+    "description": "Runtime interface message agent_profile.setting.stt.echo_transcripts"
+  },
+  "runtime_agent_profile_setting_stt_elevenlabs_diarize": {
+    "message": "話者を区別する",
+    "description": "Runtime interface message agent_profile.setting.stt.elevenlabs.diarize"
+  },
+  "runtime_agent_profile_setting_stt_elevenlabs_tag_audio_events": {
+    "message": "笑い声などの音も記録する",
+    "description": "Runtime interface message agent_profile.setting.stt.elevenlabs.tag_audio_events"
+  },
+  "runtime_agent_profile_setting_stt_enabled": {
+    "message": "音声入力",
+    "description": "Runtime interface message agent_profile.setting.stt.enabled"
+  },
+  "runtime_agent_profile_setting_stt_gemini_mode": {
+    "message": "話した内容の書き方",
+    "description": "Runtime interface message agent_profile.setting.stt.gemini.mode"
+  },
+  "runtime_agent_profile_setting_stt_openai_streaming_model": {
+    "message": "ライブ文字起こしモデル",
+    "description": "Runtime interface message agent_profile.setting.stt.openai.streaming_model"
+  },
+  "runtime_agent_profile_setting_stt_provider": {
+    "message": "音声認識プロバイダー",
+    "description": "Runtime interface message agent_profile.setting.stt.provider"
+  },
+  "runtime_agent_profile_setting_stt_streaming": {
+    "message": "話している間に言葉を表示",
+    "description": "Runtime interface message agent_profile.setting.stt.streaming"
+  },
+  "runtime_agent_profile_setting_terminal_backend": {
+    "message": "実行環境",
+    "description": "Runtime interface message agent_profile.setting.terminal.backend"
+  },
+  "runtime_agent_profile_setting_terminal_cwd": {
+    "message": "作業ディレクトリ",
+    "description": "Runtime interface message agent_profile.setting.terminal.cwd"
+  },
+  "runtime_agent_profile_setting_terminal_env_passthrough": {
+    "message": "サンドボックスに見せる変数",
+    "description": "Runtime interface message agent_profile.setting.terminal.env_passthrough"
+  },
+  "runtime_agent_profile_setting_terminal_persistent_shell": {
+    "message": "シェルを開いたままにする",
+    "description": "Runtime interface message agent_profile.setting.terminal.persistent_shell"
+  },
+  "runtime_agent_profile_setting_terminal_timeout": {
+    "message": "コマンドの制限時間 (秒)",
+    "description": "Runtime interface message agent_profile.setting.terminal.timeout"
+  },
+  "runtime_agent_profile_setting_timezone": {
+    "message": "タイムゾーン",
+    "description": "Runtime interface message agent_profile.setting.timezone"
+  },
+  "runtime_agent_profile_setting_tool_output_max_bytes": {
+    "message": "ツール出力の上限 (バイト)",
+    "description": "Runtime interface message agent_profile.setting.tool_output.max_bytes"
+  },
+  "runtime_agent_profile_setting_tool_output_max_line_length": {
+    "message": "ファイルから読む最長の行 (文字)",
+    "description": "Runtime interface message agent_profile.setting.tool_output.max_line_length"
+  },
+  "runtime_agent_profile_setting_tool_output_max_lines": {
+    "message": "ツール出力の上限 (行)",
+    "description": "Runtime interface message agent_profile.setting.tool_output.max_lines"
+  },
+  "runtime_agent_profile_setting_tts_model": {
+    "message": "音声合成モデル",
+    "description": "Runtime interface message agent_profile.setting.tts_model"
+  },
+  "runtime_agent_profile_setting_tts_voice": {
+    "message": "声",
+    "description": "Runtime interface message agent_profile.setting.tts_voice"
+  },
+  "runtime_agent_profile_setting_tts_neutts_device": {
+    "message": "音声を動かす場所",
+    "description": "Runtime interface message agent_profile.setting.tts.neutts.device"
+  },
+  "runtime_agent_profile_setting_tts_provider": {
+    "message": "音声合成プロバイダー",
+    "description": "Runtime interface message agent_profile.setting.tts.provider"
+  },
+  "runtime_agent_profile_setting_tts_xai_auto_speech_tags": {
+    "message": "声に表情を付ける",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.auto_speech_tags"
+  },
+  "runtime_agent_profile_setting_tts_xai_bit_rate": {
+    "message": "ビットレート (ビット/秒)",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.bit_rate"
+  },
+  "runtime_agent_profile_setting_tts_xai_language": {
+    "message": "声の言語",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.language"
+  },
+  "runtime_agent_profile_setting_tts_xai_optimize_streaming_latency": {
+    "message": "早めに話し始める (0～2)",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.optimize_streaming_latency"
+  },
+  "runtime_agent_profile_setting_tts_xai_sample_rate": {
+    "message": "サンプルレート (Hz)",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.sample_rate"
+  },
+  "runtime_agent_profile_setting_tts_xai_speed": {
+    "message": "話す速さ (最大 1.5)",
+    "description": "Runtime interface message agent_profile.setting.tts.xai.speed"
+  },
+  "runtime_agent_profile_setting_updates_non_interactive_local_changes": {
+    "message": "Hermes 更新時の自分のコード変更",
+    "description": "Runtime interface message agent_profile.setting.updates.non_interactive_local_changes"
+  },
+  "runtime_agent_profile_setting_voice_auto_tts": {
+    "message": "応答を読み上げる",
+    "description": "Runtime interface message agent_profile.setting.voice.auto_tts"
+  },
+  "runtime_agent_profile_setting_voice_concise_responses": {
+    "message": "短く話して答える",
+    "description": "Runtime interface message agent_profile.setting.voice.concise_responses"
+  },
+  "runtime_agent_profile_setting_voice_gemini_live_google_search": {
+    "message": "通話中の Google 検索",
+    "description": "Runtime interface message agent_profile.setting.voice.gemini_live.google_search"
+  },
+  "runtime_agent_profile_setting_voice_gemini_live_turn_detection": {
+    "message": "声が答えるタイミング",
+    "description": "Runtime interface message agent_profile.setting.voice.gemini_live.turn_detection"
+  },
+  "runtime_agent_profile_setting_voice_greeting": {
+    "message": "通話の開始時にあいさつする",
+    "description": "Runtime interface message agent_profile.setting.voice.greeting"
+  },
+  "runtime_agent_profile_setting_voice_instructions": {
+    "message": "声の指示",
+    "description": "Runtime interface message agent_profile.setting.voice.instructions"
+  },
+  "runtime_agent_profile_setting_voice_max_recording_seconds": {
+    "message": "録音の最長時間 (秒)",
+    "description": "Runtime interface message agent_profile.setting.voice.max_recording_seconds"
+  },
+  "runtime_agent_profile_setting_voice_voice_chat_mode": {
+    "message": "音声会話",
+    "description": "Runtime interface message agent_profile.setting.voice.voice_chat_mode"
+  },
+  "runtime_agent_profile_settings_loading": {
+    "message": "Hermes からこのエージェントの設定を読み込んでいます…",
+    "description": "Runtime interface message agent_profile.settings_loading"
+  },
+  "runtime_agent_profile_settings_unavailable": {
+    "message": "この Hermes 接続はこのエージェントの設定を返しませんでした。",
+    "description": "Runtime interface message agent_profile.settings_unavailable"
+  },
+  "runtime_agent_profile_skills_none": {
+    "message": "このエージェントにはスキルがインストールされていません。",
+    "description": "Runtime interface message agent_profile.skills_none"
+  },
+  "runtime_agent_profile_soul_hint": {
+    "message": "このエージェントがすべてのチャットの最初に使う基本の人格と指示です。",
+    "description": "Runtime interface message agent_profile.soul_hint"
+  },
+  "runtime_agent_profile_speed_auto": {
+    "message": "毎回の返答の初め",
+    "description": "Runtime interface message agent_profile.speed_auto"
+  },
+  "runtime_agent_profile_speed_cold": {
+    "message": "最初の返答だけ",
+    "description": "Runtime interface message agent_profile.speed_cold"
+  },
+  "runtime_agent_profile_tab_instructions": {
+    "message": "指示",
+    "description": "Runtime interface message agent_profile.tab_instructions"
+  },
+  "runtime_agent_profile_tab_profile": {
+    "message": "プロフィール",
+    "description": "Runtime interface message agent_profile.tab_profile"
+  },
+  "runtime_agent_profile_transcript_smart": {
+    "message": "整えた文章",
+    "description": "Runtime interface message agent_profile.transcript_smart"
+  },
+  "runtime_agent_profile_transcript_verbatim": {
+    "message": "一字一句そのまま",
+    "description": "Runtime interface message agent_profile.transcript_verbatim"
+  },
+  "runtime_agent_profile_turn_balanced": {
+    "message": "普通の間のあと",
+    "description": "Runtime interface message agent_profile.turn_balanced"
+  },
+  "runtime_agent_profile_turn_patient": {
+    "message": "長い間のあと",
+    "description": "Runtime interface message agent_profile.turn_patient"
+  },
+  "runtime_agent_profile_turn_snappy": {
+    "message": "すぐに",
+    "description": "Runtime interface message agent_profile.turn_snappy"
+  },
+  "runtime_agent_profile_voice_chained": {
+    "message": "聞いて、考えて、話す",
+    "description": "Runtime interface message agent_profile.voice_chained"
+  },
+  "runtime_agent_profile_working": {
+    "message": "処理中…",
+    "description": "Runtime interface message agent_profile.working"
+  },
   "runtime_agent_theme_applied": {
-    "message": "Theme created, validated, and applied",
+    "message": "テーマを作成、確認、適用しました",
     "description": "Runtime interface message agent_theme.applied"
   },
   "runtime_agent_theme_ask_hermes": {
-    "message": "Ask Hermes",
+    "message": "Hermes に質問",
     "description": "Runtime interface message agent_theme.ask_hermes"
   },
   "runtime_agent_theme_connect_first": {
-    "message": "Connect to Hermes before creating a theme",
+    "message": "テーマを作る前に Hermes に接続してください",
     "description": "Runtime interface message agent_theme.connect_first"
   },
   "runtime_agent_theme_create_with_hermes": {
-    "message": "Create with Hermes",
+    "message": "Hermes で作る",
     "description": "Runtime interface message agent_theme.create_with_hermes"
   },
   "runtime_agent_theme_create_your_own": {
-    "message": "Create your own",
+    "message": "自分で作る",
     "description": "Runtime interface message agent_theme.create_your_own"
   },
   "runtime_agent_theme_describe": {
-    "message": "Describe your theme",
+    "message": "テーマを説明してください",
     "description": "Runtime interface message agent_theme.describe"
   },
   "runtime_agent_theme_description": {
-    "message": "Hermes generates and applies a validated theme using the same appearance contract as the built-in themes.",
+    "message": "Hermes が、内蔵テーマと同じ外観ルールで確認済みのテーマを作成して適用します。",
     "description": "Runtime interface message agent_theme.description"
   },
   "runtime_agent_theme_designing": {
-    "message": "Hermes is designing and validating your theme…",
+    "message": "Hermes がテーマをデザインして確認しています…",
     "description": "Runtime interface message agent_theme.designing"
   },
   "runtime_agent_theme_failed": {
-    "message": "Hermes could not create a valid theme",
+    "message": "Hermes は有効なテーマを作成できませんでした",
     "description": "Runtime interface message agent_theme.failed"
   },
   "runtime_agent_theme_invalid_description": {
-    "message": "Describe the theme you want Hermes to create",
+    "message": "Hermes に作ってほしいテーマを説明してください",
     "description": "Runtime interface message agent_theme.invalid_description"
   },
   "runtime_agent_theme_placeholder": {
-    "message": "Matrix terminal, Spider-Man, retro Windows…",
+    "message": "マトリックス風ターミナル、スパイダーマン、レトロな Windows…",
     "description": "Runtime interface message agent_theme.placeholder"
   },
   "runtime_agent_theme_safe_semantic_tokens": {
-    "message": "Safe semantic tokens",
+    "message": "安全なセマンティックトークン",
     "description": "Runtime interface message agent_theme.safe_semantic_tokens"
   },
   "runtime_agent_scan": {
-    "message": "↻ エージェントをスキャン",
+    "message": "エージェントをスキャン",
     "description": "Runtime interface message agent.scan"
   },
   "runtime_appearance_change_not_saved": {
@@ -528,7 +1908,7 @@
     "description": "Runtime interface message appearance.text_zoom"
   },
   "runtime_appearance_theme_font_overlay": {
-    "message": "This theme is using its own font. Your saved font comes back when you leave it.",
+    "message": "このテーマは独自のフォントを使っています。テーマを変えると、保存したフォントに戻ります。",
     "description": "Runtime interface message appearance.theme_font_overlay"
   },
   "runtime_assist_options_heading": {
@@ -559,89 +1939,313 @@
     "message": "{site} は一覧にあります",
     "description": "Runtime interface message assist.sites.listed"
   },
-  "runtime_attachments_attachment_too_large": {
-    "message": "25 MiBまでのファイルを添付できます。",
-    "description": "Runtime interface message attachments.attachment_too_large"
+  "runtime_attach_menu_comment_hint": {
+    "message": "メモをピン留め、または要素を選択",
+    "description": "Runtime interface message attach_menu.comment_hint"
   },
-  "runtime_attachments_download_to_open": {
-    "message": "対応するアプリで開くには、このファイルをダウンロードしてください。",
-    "description": "Runtime interface message attachments.download_to_open"
+  "runtime_attach_tools_chat_only_hint": {
+    "message": "Hermes はタブやこのページを読み取りません",
+    "description": "Runtime interface message attach_tools.chat_only_hint"
+  },
+  "runtime_attach_tools_chat_only_on": {
+    "message": "チャットのみがオンです",
+    "description": "Runtime interface message attach_tools.chat_only_on"
+  },
+  "runtime_attach_tools_commands": {
+    "message": "コマンド",
+    "description": "Runtime interface message attach_tools.commands"
+  },
+  "runtime_attach_tools_heading": {
+    "message": "ツール",
+    "description": "Runtime interface message attach_tools.heading"
+  },
+  "runtime_attach_tools_hermes_control": {
+    "message": "Hermes Control",
+    "description": "Runtime interface message attach_tools.hermes_control"
+  },
+  "runtime_attach_tools_new_thread": {
+    "message": "新しいスレッド",
+    "description": "Runtime interface message attach_tools.new_thread"
+  },
+  "runtime_attach_tools_threads": {
+    "message": "スレッド",
+    "description": "Runtime interface message attach_tools.threads"
+  },
+  "runtime_attachments_attachment_too_large": {
+    "message": "{max}までのファイルを添付できます。",
+    "description": "Runtime interface message attachments.attachment_too_large"
   },
   "runtime_attachments_file_unavailable": {
     "message": "元のファイルを利用できません。もう一度添付してください。",
     "description": "Runtime interface message attachments.file_unavailable"
   },
-  "runtime_attachments_paste_excerpt_notice": {
-    "message": "Only the first {head} and last {tail} characters of this {total}-character paste are sent to Hermes. The {omitted} characters in the middle stay on this device and are never uploaded.",
-    "description": "Runtime interface message attachments.paste_excerpt_notice"
+  "runtime_attachments_kept": {
+    "message": "前回のメッセージで残ったもの: {count}。次のメッセージと一緒に送られます。",
+    "description": "Runtime interface message attachments.kept"
   },
-  "runtime_attachments_preview_limited": {
-    "message": "プレビューは一部のみです。完全なファイルをダウンロードしてください。",
-    "description": "Runtime interface message attachments.preview_limited"
+  "runtime_attachments_limit_count_images": {
+    "message": "Hermesが1通のメッセージで受け取れる画像は{max}枚までです。",
+    "description": "Runtime interface message attachments.limit.count_images"
+  },
+  "runtime_attachments_limit_count_items": {
+    "message": "グループチャットが1通のメッセージで受け取れる画像とファイルは合計{max}個までです。",
+    "description": "Runtime interface message attachments.limit.count_items"
+  },
+  "runtime_attachments_limit_list": {
+    "message": "添付の一覧が1通のメッセージには長すぎます。",
+    "description": "Runtime interface message attachments.limit.list"
+  },
+  "runtime_attachments_limit_refused": {
+    "message": "Hermesが拒否しました: {reason}",
+    "description": "Runtime interface message attachments.limit.refused"
+  },
+  "runtime_attachments_limit_route_file": {
+    "message": "この接続で送れるのは画像だけです。ファイルを送るにはダッシュボード接続を使ってください。",
+    "description": "Runtime interface message attachments.limit.route_file"
+  },
+  "runtime_attachments_limit_route_group": {
+    "message": "このグループチャットで送れるのは画像だけです。",
+    "description": "Runtime interface message attachments.limit.route_group"
+  },
+  "runtime_attachments_limit_route_note": {
+    "message": "グループチャットで送れるのは画像とファイルだけです。",
+    "description": "Runtime interface message attachments.limit.route_note"
+  },
+  "runtime_attachments_limit_size_file": {
+    "message": "このファイルは{size}です。Hermesが受け取れるファイルは{max}までです。",
+    "description": "Runtime interface message attachments.limit.size_file"
+  },
+  "runtime_attachments_limit_size_image": {
+    "message": "この画像は{size}です。Hermesが受け取れる画像は{max}までです。",
+    "description": "Runtime interface message attachments.limit.size_image"
+  },
+  "runtime_attachments_limit_summary": {
+    "message": "{total}個のうち{going}個を送信します。チャット欄に残る数: {held}",
+    "description": "Runtime interface message attachments.limit.summary"
+  },
+  "runtime_attachments_limit_total": {
+    "message": "合計サイズが大きすぎます。Hermesが1通で受け取れるのは{max}までです。",
+    "description": "Runtime interface message attachments.limit.total"
+  },
+  "runtime_attachments_limit_type": {
+    "message": "Hermesが受け取れる画像はPNG、JPEG、GIF、WebPです。",
+    "description": "Runtime interface message attachments.limit.type"
+  },
+  "runtime_attachments_more": {
+    "message": "ほか {count} 件",
+    "description": "Runtime interface message attachments.more"
+  },
+  "runtime_attachments_paste_excerpt_notice": {
+    "message": "貼り付けた {total} 文字のうち、最初の {head} 文字と最後の {tail} 文字だけが Hermes に送られます。途中の {omitted} 文字はこのデバイスに残り、アップロードされることはありません。",
+    "description": "Runtime interface message attachments.paste_excerpt_notice"
   },
   "runtime_attachments_upload_unavailable": {
     "message": "ファイル全体のアップロードを確認できませんでした。接続を確認するか、ダッシュボードのWebSocket接続を使用して再試行してください。",
     "description": "Runtime interface message attachments.upload_unavailable"
   },
-  "runtime_bot_mode_active_now": {
-    "message": "Active now",
-    "description": "Runtime interface message bot_mode.active_now"
+  "runtime_backdrop_art_item": {
+    "message": "アート {n}",
+    "description": "Runtime interface message backdrop.art_item"
   },
-  "runtime_bot_mode_advanced": {
-    "message": "詳細設定",
-    "description": "Runtime interface message bot_mode.advanced"
+  "runtime_backdrop_detail": {
+    "message": "パネルの背後のアートに、テーマの色でピクセルのディザを重ねます。",
+    "description": "Runtime interface message backdrop.detail"
   },
-  "runtime_bot_mode_advanced_sections": {
-    "message": "詳細設定のセクション",
-    "description": "Runtime interface message bot_mode.advanced_sections"
+  "runtime_backdrop_dither": {
+    "message": "ディザのオーバーレイ",
+    "description": "Runtime interface message backdrop.dither"
   },
-  "runtime_bot_mode_agents": {
-    "message": "エージェント",
-    "description": "Runtime interface message bot_mode.agents"
+  "runtime_backdrop_dither_hint": {
+    "message": "画像の上に重なるピクセル模様。テーマの色で描かれます。",
+    "description": "Runtime interface message backdrop.dither_hint"
   },
-  "runtime_bot_mode_animate_avatars": {
-    "message": "アバターをアニメーション",
-    "description": "Runtime interface message bot_mode.animate_avatars"
+  "runtime_backdrop_enabled_off": {
+    "message": "背景なし",
+    "description": "Runtime interface message backdrop.enabled_off"
+  },
+  "runtime_backdrop_enabled_off_hint": {
+    "message": "テーマの色だけのシンプルなパネル。",
+    "description": "Runtime interface message backdrop.enabled_off_hint"
+  },
+  "runtime_backdrop_enabled_on": {
+    "message": "背景あり",
+    "description": "Runtime interface message backdrop.enabled_on"
+  },
+  "runtime_backdrop_enabled_on_hint": {
+    "message": "チャットの背後にアートワークとディザ。",
+    "description": "Runtime interface message backdrop.enabled_on_hint"
+  },
+  "runtime_backdrop_image": {
+    "message": "背景画像",
+    "description": "Runtime interface message backdrop.image"
+  },
+  "runtime_backdrop_image_hint": {
+    "message": "チャットの背後にアートを表示します。",
+    "description": "Runtime interface message backdrop.image_hint"
+  },
+  "runtime_backdrop_motion": {
+    "message": "動き",
+    "description": "Runtime interface message backdrop.motion"
+  },
+  "runtime_backdrop_motion_hint": {
+    "message": "ディザを動かすか、1 枚の静止画にします。パネルが隠れている間は止まります。",
+    "description": "Runtime interface message backdrop.motion_hint"
+  },
+  "runtime_backdrop_preview": {
+    "message": "ライブプレビュー",
+    "description": "Runtime interface message backdrop.preview"
+  },
+  "runtime_backdrop_reduced_motion": {
+    "message": "システムが動きを減らすよう求めているため、ディザは静止します。",
+    "description": "Runtime interface message backdrop.reduced_motion"
+  },
+  "runtime_backdrop_remove_upload": {
+    "message": "あなたの画像を削除",
+    "description": "Runtime interface message backdrop.remove_upload"
+  },
+  "runtime_backdrop_shuffle": {
+    "message": "シャッフル",
+    "description": "Runtime interface message backdrop.shuffle"
+  },
+  "runtime_backdrop_shuffle_hint": {
+    "message": "パネルを開くたびに新しい画像になります。",
+    "description": "Runtime interface message backdrop.shuffle_hint"
+  },
+  "runtime_backdrop_still": {
+    "message": "静止",
+    "description": "Runtime interface message backdrop.still"
+  },
+  "runtime_backdrop_style": {
+    "message": "ディザのスタイル",
+    "description": "Runtime interface message backdrop.style"
+  },
+  "runtime_backdrop_style_aurora": {
+    "message": "オーロラ",
+    "description": "Runtime interface message backdrop.style_aurora"
+  },
+  "runtime_backdrop_style_aurora_hint": {
+    "message": "ゆらめく光の帯。",
+    "description": "Runtime interface message backdrop.style_aurora_hint"
+  },
+  "runtime_backdrop_style_bayer": {
+    "message": "Bayer",
+    "description": "Runtime interface message backdrop.style_bayer"
+  },
+  "runtime_backdrop_style_bayer_hint": {
+    "message": "やわらかな波で現れる規則的な格子。",
+    "description": "Runtime interface message backdrop.style_bayer_hint"
+  },
+  "runtime_backdrop_style_grain": {
+    "message": "グレイン",
+    "description": "Runtime interface message backdrop.style_grain"
+  },
+  "runtime_backdrop_style_grain_hint": {
+    "message": "きらめく細かなフィルムの粒子。",
+    "description": "Runtime interface message backdrop.style_grain_hint"
+  },
+  "runtime_backdrop_style_halftone": {
+    "message": "ハーフトーン",
+    "description": "Runtime interface message backdrop.style_halftone"
+  },
+  "runtime_backdrop_style_halftone_hint": {
+    "message": "大きくなったり小さくなったりする網点。",
+    "description": "Runtime interface message backdrop.style_halftone_hint"
+  },
+  "runtime_backdrop_style_rain": {
+    "message": "雨",
+    "description": "Runtime interface message backdrop.style_rain"
+  },
+  "runtime_backdrop_style_rain_hint": {
+    "message": "列になって落ちるピクセルのしずく。",
+    "description": "Runtime interface message backdrop.style_rain_hint"
+  },
+  "runtime_backdrop_style_ripple": {
+    "message": "波紋",
+    "description": "Runtime interface message backdrop.style_ripple"
+  },
+  "runtime_backdrop_style_ripple_hint": {
+    "message": "角から広がる輪。",
+    "description": "Runtime interface message backdrop.style_ripple_hint"
+  },
+  "runtime_backdrop_style_scanline": {
+    "message": "走査線",
+    "description": "Runtime interface message backdrop.style_scanline"
+  },
+  "runtime_backdrop_style_scanline_hint": {
+    "message": "ゆっくり流れる細い線。",
+    "description": "Runtime interface message backdrop.style_scanline_hint"
+  },
+  "runtime_backdrop_style_stars": {
+    "message": "星空",
+    "description": "Runtime interface message backdrop.style_stars"
+  },
+  "runtime_backdrop_style_stars_hint": {
+    "message": "静かにまたたくピクセルの星。",
+    "description": "Runtime interface message backdrop.style_stars_hint"
+  },
+  "runtime_backdrop_title": {
+    "message": "背景",
+    "description": "Runtime interface message backdrop.title"
+  },
+  "runtime_backdrop_upload": {
+    "message": "アップロード",
+    "description": "Runtime interface message backdrop.upload"
+  },
+  "runtime_backdrop_upload_failed": {
+    "message": "その画像を保存できませんでした。",
+    "description": "Runtime interface message backdrop.upload_failed"
+  },
+  "runtime_backdrop_upload_hint": {
+    "message": "PNG、JPG、WebP、GIF（8 MB まで）。この端末にのみ保存されます。",
+    "description": "Runtime interface message backdrop.upload_hint"
+  },
+  "runtime_backdrop_upload_removed": {
+    "message": "あなたの画像を削除しました。",
+    "description": "Runtime interface message backdrop.upload_removed"
+  },
+  "runtime_backdrop_upload_saved": {
+    "message": "あなたの画像が背景になりました。",
+    "description": "Runtime interface message backdrop.upload_saved"
+  },
+  "runtime_backdrop_upload_size_error": {
+    "message": "その画像は 8 MB を超えています。",
+    "description": "Runtime interface message backdrop.upload_size_error"
+  },
+  "runtime_backdrop_upload_type_error": {
+    "message": "PNG、JPG、WebP、GIF の画像を選んでください。",
+    "description": "Runtime interface message backdrop.upload_type_error"
+  },
+  "runtime_backdrop_yours": {
+    "message": "あなたの画像",
+    "description": "Runtime interface message backdrop.yours"
   },
   "runtime_bot_mode_avatar_preview": {
-    "message": "Avatar preview",
+    "message": "アバターのプレビュー",
     "description": "Runtime interface message bot_mode.avatar_preview"
   },
   "runtime_bot_mode_blobatar_title": {
-    "message": "Official blobatar face",
+    "message": "公式の blobatar の顔",
     "description": "Runtime interface message bot_mode.blobatar_title"
   },
-  "runtime_bot_mode_caps_gate_hint": {
-    "message": "先にボットに名前を付けます。機能はボットと一緒に保存されます。",
-    "description": "Runtime interface message bot_mode.caps_gate_hint"
-  },
   "runtime_bot_mode_chat_empty": {
-    "message": "Say something to get started.",
+    "message": "何か書いて始めましょう。",
     "description": "Runtime interface message bot_mode.chat_empty"
   },
+  "runtime_bot_mode_choose_image": {
+    "message": "画像を選択…",
+    "description": "Runtime interface message bot_mode.choose_image"
+  },
   "runtime_bot_mode_clear_avatar": {
-    "message": "Clear avatar",
+    "message": "アバターを消去",
     "description": "Runtime interface message bot_mode.clear_avatar"
   },
   "runtime_bot_mode_clone_from_profile": {
     "message": "プロフィールから複製",
     "description": "Runtime interface message bot_mode.clone_from_profile"
   },
-  "runtime_bot_mode_clone_hint": {
-    "message": "複製したプロフィールを使うには両方とも「継承」のままにします。このボットを固定するにはプロバイダーとモデルを選びます。",
-    "description": "Runtime interface message bot_mode.clone_hint"
-  },
-  "runtime_bot_mode_close": {
-    "message": "ボットモードを閉じる",
-    "description": "Runtime interface message bot_mode.close"
-  },
   "runtime_bot_mode_color_picker_label": {
     "message": "シェイプの色",
     "description": "Runtime interface message bot_mode.color_picker_label"
-  },
-  "runtime_bot_mode_connected_instance": {
-    "message": "現在接続中の Hermes インスタンス",
-    "description": "Runtime interface message bot_mode.connected_instance"
   },
   "runtime_bot_mode_create_empty": {
     "message": "空で作成（同梱スキルをスキップ）",
@@ -652,7 +2256,7 @@
     "description": "Runtime interface message bot_mode.create_empty_hint"
   },
   "runtime_bot_mode_cron_copy": {
-    "message": "このエージェントのプロファイルで実行される予定タスク(review-watch、scouts、digests)。",
+    "message": "このエージェントのプロファイルで実行される予定タスク(毎日のまとめ、リマインダー)。",
     "description": "Runtime interface message bot_mode.cron_copy"
   },
   "runtime_bot_mode_cron_refresh": {
@@ -664,7 +2268,7 @@
     "description": "Runtime interface message bot_mode.cron_title"
   },
   "runtime_bot_mode_custom_image": {
-    "message": "Custom image",
+    "message": "自分の画像",
     "description": "Runtime interface message bot_mode.custom_image"
   },
   "runtime_bot_mode_density": {
@@ -678,10 +2282,6 @@
   "runtime_bot_mode_density_compact": {
     "message": "コンパクト",
     "description": "Runtime interface message bot_mode.density_compact"
-  },
-  "runtime_bot_mode_dialog_label": {
-    "message": "ボットモード",
-    "description": "Runtime interface message bot_mode.dialog_label"
   },
   "runtime_bot_mode_earlier_messages": {
     "message": "{name} との以前のメッセージ（{count}）",
@@ -698,14 +2298,6 @@
   "runtime_bot_mode_earlier_messages_note": {
     "message": "Hermes は {name} との以前のチャットを「{title}」として別に移し、このチャットを始めました。そのため {name} はここでこれらのメッセージを参照しません。",
     "description": "Runtime interface message bot_mode.earlier_messages_note"
-  },
-  "runtime_bot_mode_edit_profile": {
-    "message": "Edit Profile",
-    "description": "Runtime interface message bot_mode.edit_profile"
-  },
-  "runtime_bot_mode_enable_label": {
-    "message": "ボットモードを有効化",
-    "description": "Runtime interface message bot_mode.enable_label"
   },
   "runtime_bot_mode_face_blobatar": {
     "message": "ブロブ顔",
@@ -736,27 +2328,27 @@
     "description": "Runtime interface message bot_mode.face_style"
   },
   "runtime_bot_mode_field_description": {
-    "message": "Description",
+    "message": "説明",
     "description": "Runtime interface message bot_mode.field_description"
   },
   "runtime_bot_mode_field_name": {
-    "message": "Profile name",
+    "message": "プロフィール名",
     "description": "Runtime interface message bot_mode.field_name"
   },
   "runtime_bot_mode_field_title": {
-    "message": "Display title",
+    "message": "表示名",
     "description": "Runtime interface message bot_mode.field_title"
   },
   "runtime_bot_mode_group_cancel": {
-    "message": "グループチャットを作成",
+    "message": "キャンセル",
     "description": "Runtime interface message bot_mode.group_cancel"
   },
   "runtime_bot_mode_group_create": {
-    "message": "このグループチャットには少なくとも1人のエージェントを選択してください。",
+    "message": "グループチャットを作成",
     "description": "Runtime interface message bot_mode.group_create"
   },
   "runtime_bot_mode_group_delivery_unknown": {
-    "message": "Hermes から応答がなかったため、このメッセージはすでに届いている可能性があります。もう一度送る前にルームを確認してください。",
+    "message": "Hermes から応答がなかったため、このメッセージはすでに届いている可能性があります。もう一度送る前にグループチャットを確認してください。",
     "description": "Runtime interface message bot_mode.group_delivery_unknown"
   },
   "runtime_bot_mode_group_delivery_unknown_draft": {
@@ -764,11 +2356,11 @@
     "description": "Runtime interface message bot_mode.group_delivery_unknown_draft"
   },
   "runtime_bot_mode_group_field_members": {
-    "message": "このグループチャットに参加するエージェントを選択してください。",
+    "message": "メンバー",
     "description": "Runtime interface message bot_mode.group_field_members"
   },
   "runtime_bot_mode_group_field_name": {
-    "message": "ブラウザ・ローンチルーム",
+    "message": "グループチャット名",
     "description": "Runtime interface message bot_mode.group_field_name"
   },
   "runtime_bot_mode_group_generate": {
@@ -776,19 +2368,19 @@
     "description": "Runtime interface message bot_mode.group_generate"
   },
   "runtime_bot_mode_group_members_hint": {
-    "message": "キャンセル",
+    "message": "このグループチャットに参加するエージェントを選択してください。",
     "description": "Runtime interface message bot_mode.group_members_hint"
   },
   "runtime_bot_mode_group_members_label": {
-    "message": "メンバー",
+    "message": "グループチャットのメンバー",
     "description": "Runtime interface message bot_mode.group_members_label"
   },
   "runtime_bot_mode_group_members_required": {
-    "message": "このグループチャットに名前を付けてください。",
+    "message": "このグループチャットには少なくとも1人のエージェントを選択してください。",
     "description": "Runtime interface message bot_mode.group_members_required"
   },
   "runtime_bot_mode_group_name_placeholder": {
-    "message": "グループチャットのメンバー",
+    "message": "ブラウザ・ローンチルーム",
     "description": "Runtime interface message bot_mode.group_name_placeholder"
   },
   "runtime_bot_mode_group_roster_label": {
@@ -800,28 +2392,24 @@
     "description": "Runtime interface message bot_mode.group_sheet_label"
   },
   "runtime_bot_mode_group_sheet_meta": {
-    "message": "グループチャット名",
+    "message": "このデバイスにボットのグループチャットを作成します",
     "description": "Runtime interface message bot_mode.group_sheet_meta"
   },
   "runtime_bot_mode_group_sheet_title": {
-    "message": "このデバイスにボットのグループチャットを作成します",
+    "message": "新規グループチャット",
     "description": "Runtime interface message bot_mode.group_sheet_title"
   },
   "runtime_bot_mode_group_threads": {
-    "message": "Group Chat Threads",
+    "message": "グループチャットのスレッド",
     "description": "Runtime interface message bot_mode.group_threads"
   },
   "runtime_bot_mode_group_title_required": {
-    "message": "プロフィールを更新",
+    "message": "このグループチャットに名前を付けてください。",
     "description": "Runtime interface message bot_mode.group_title_required"
   },
   "runtime_bot_mode_installed_skills": {
-    "message": "Installed skills",
+    "message": "インストール済みのスキル",
     "description": "Runtime interface message bot_mode.installed_skills"
-  },
-  "runtime_bot_mode_installed_skills_hint": {
-    "message": "Active skills configured on this agent profile.",
-    "description": "Runtime interface message bot_mode.installed_skills_hint"
   },
   "runtime_bot_mode_leave_confirm": {
     "message": "通常のセッションに戻る",
@@ -840,7 +2428,7 @@
     "description": "Runtime interface message bot_mode.leave_title"
   },
   "runtime_bot_mode_main_thread": {
-    "message": "Main room",
+    "message": "メインルーム",
     "description": "Runtime interface message bot_mode.main_thread"
   },
   "runtime_bot_mode_match_the_name": {
@@ -848,12 +2436,8 @@
     "description": "Runtime interface message bot_mode.match_the_name"
   },
   "runtime_bot_mode_mcp_servers": {
-    "message": "MCP servers",
+    "message": "MCP サーバー",
     "description": "Runtime interface message bot_mode.mcp_servers"
-  },
-  "runtime_bot_mode_mcp_servers_hint": {
-    "message": "Capability-gated MCP integrations for this connected runtime.",
-    "description": "Runtime interface message bot_mode.mcp_servers_hint"
   },
   "runtime_bot_mode_model_switch_confirm": {
     "message": "それでも切り替える",
@@ -871,40 +2455,24 @@
     "message": "{model} に切り替えますか？",
     "description": "Runtime interface message bot_mode.model_switch_title"
   },
-  "runtime_bot_mode_new_agent": {
-    "message": "New Agent",
-    "description": "Runtime interface message bot_mode.new_agent"
-  },
   "runtime_bot_mode_new_group": {
-    "message": "＋ 新規グループチャット",
+    "message": "新規グループチャット",
     "description": "Runtime interface message bot_mode.new_group"
-  },
-  "runtime_bot_mode_off_hint_sidepanel": {
-    "message": "既定ではオフです。現在接続中の Hermes インスタンスを使用します。",
-    "description": "Runtime interface message bot_mode.off_hint_sidepanel"
-  },
-  "runtime_bot_mode_open_chat": {
-    "message": "Bot Chatを開く",
-    "description": "Runtime interface message bot_mode.open_chat"
   },
   "runtime_bot_mode_open_title": {
     "message": "ボットモードを開く",
     "description": "Runtime interface message bot_mode.open_title"
   },
-  "runtime_bot_mode_pet_apply": {
-    "message": "選択したエージェントに適用",
-    "description": "Runtime interface message bot_mode.pet_apply"
-  },
-  "runtime_bot_mode_pet_clear": {
-    "message": "クリア",
-    "description": "Runtime interface message bot_mode.pet_clear"
+  "runtime_bot_mode_pet_count": {
+    "message": "ペット: {count}",
+    "description": "Runtime interface message bot_mode.pet_count"
   },
   "runtime_bot_mode_pet_gallery_empty": {
     "message": "petdex ギャラリーにはまだペットがいません。",
     "description": "Runtime interface message bot_mode.pet_gallery_empty"
   },
   "runtime_bot_mode_pet_gallery_failed": {
-    "message": "Hermes はペットギャラリーを読み込めませんでした。接続を保ち、もう一度開いてください。",
+    "message": "現在 Petdex にも Hermes にも接続できません。接続を確認して、もう一度お試しください。",
     "description": "Runtime interface message bot_mode.pet_gallery_failed"
   },
   "runtime_bot_mode_pet_grid_label": {
@@ -919,6 +2487,18 @@
     "message": "petdex の残りを読み込み中…",
     "description": "Runtime interface message bot_mode.pet_loading_rest"
   },
+  "runtime_bot_mode_pet_motion": {
+    "message": "ペットのアバター",
+    "description": "Runtime interface message bot_mode.pet_motion"
+  },
+  "runtime_bot_mode_pet_motion_moving": {
+    "message": "動く",
+    "description": "Runtime interface message bot_mode.pet_motion_moving"
+  },
+  "runtime_bot_mode_pet_motion_still": {
+    "message": "静止",
+    "description": "Runtime interface message bot_mode.pet_motion_still"
+  },
   "runtime_bot_mode_pet_no_match": {
     "message": "この検索に一致するペットはありません。",
     "description": "Runtime interface message bot_mode.pet_no_match"
@@ -927,9 +2507,29 @@
     "message": "なし",
     "description": "Runtime interface message bot_mode.pet_none"
   },
+  "runtime_bot_mode_pet_normal_face": {
+    "message": "通常の顔",
+    "description": "Runtime interface message bot_mode.pet_normal_face"
+  },
+  "runtime_bot_mode_pet_offline_installed": {
+    "message": "現在 Petdex に接続できません。お使いの Hermes にインストール済みのペットです。",
+    "description": "Runtime interface message bot_mode.pet_offline_installed"
+  },
+  "runtime_bot_mode_pet_offline_saved": {
+    "message": "現在 Petdex に接続できません。前回のペットを表示しています。",
+    "description": "Runtime interface message bot_mode.pet_offline_saved"
+  },
   "runtime_bot_mode_pet_picker_moved": {
-    "message": "Profile pictures (petdex pets, custom images) are edited per agent in Bot Mode via Edit Profile.",
+    "message": "エージェントのペットや画像は、エージェントメニューの「プロフィールを編集」で選べます。",
     "description": "Runtime interface message bot_mode.pet_picker_moved"
+  },
+  "runtime_bot_mode_pet_saved_here": {
+    "message": "この Hermes はここから変更できないため、ペットはこのブラウザーにだけ表示されます。",
+    "description": "Runtime interface message bot_mode.pet_saved_here"
+  },
+  "runtime_bot_mode_pet_saved_here_title": {
+    "message": "ペットはこのブラウザーに保存されました",
+    "description": "Runtime interface message bot_mode.pet_saved_here_title"
   },
   "runtime_bot_mode_pet_search": {
     "message": "ペットを検索",
@@ -939,8 +2539,28 @@
     "message": "ペットアバター",
     "description": "Runtime interface message bot_mode.pet_title"
   },
+  "runtime_bot_mode_pet_unavailable": {
+    "message": "{name} を読み込めません。別のペットを選ぶか、もう一度お試しください。",
+    "description": "Runtime interface message bot_mode.pet_unavailable"
+  },
+  "runtime_bot_mode_picture_generate": {
+    "message": "画像を生成",
+    "description": "Runtime interface message bot_mode.picture_generate"
+  },
+  "runtime_bot_mode_picture_generating": {
+    "message": "画像を生成中…",
+    "description": "Runtime interface message bot_mode.picture_generating"
+  },
+  "runtime_bot_mode_picture_remove": {
+    "message": "画像を削除",
+    "description": "Runtime interface message bot_mode.picture_remove"
+  },
+  "runtime_bot_mode_picture_upload": {
+    "message": "画像をアップロード",
+    "description": "Runtime interface message bot_mode.picture_upload"
+  },
   "runtime_bot_mode_profiles_title": {
-    "message": "Profiles",
+    "message": "プロファイル",
     "description": "Runtime interface message bot_mode.profiles_title"
   },
   "runtime_bot_mode_refresh_agents": {
@@ -948,7 +2568,7 @@
     "description": "Runtime interface message bot_mode.refresh_agents"
   },
   "runtime_bot_mode_return_to_sessions": {
-    "message": "Regular Sessions",
+    "message": "通常のセッション",
     "description": "Runtime interface message bot_mode.return_to_sessions"
   },
   "runtime_bot_mode_return_to_sessions_title": {
@@ -968,7 +2588,7 @@
     "description": "Runtime interface message bot_mode.roster_names_only_action"
   },
   "runtime_bot_mode_save_profile": {
-    "message": "Save changes",
+    "message": "変更を保存",
     "description": "Runtime interface message bot_mode.save_profile"
   },
   "runtime_bot_mode_search": {
@@ -980,7 +2600,7 @@
     "description": "Runtime interface message bot_mode.search_mcp"
   },
   "runtime_bot_mode_search_skills": {
-    "message": "Search skills",
+    "message": "スキルを検索",
     "description": "Runtime interface message bot_mode.search_skills"
   },
   "runtime_bot_mode_search_tools": {
@@ -988,11 +2608,11 @@
     "description": "Runtime interface message bot_mode.search_tools"
   },
   "runtime_bot_mode_settings_copy_sidepanel": {
-    "message": "このブラウザーで、オプションのプロファイルリストと正規の Bot Chat ナビゲーションを有効にします。",
+    "message": "この Hermes の各エージェントには、通常のセッションとは別に専用の Bot Chat があります。エージェント一覧の表示はここで選べます。",
     "description": "Runtime interface message bot_mode.settings_copy_sidepanel"
   },
   "runtime_bot_mode_settings_title": {
-    "message": "エージェントとボットモード",
+    "message": "エージェントとボットチャット",
     "description": "Runtime interface message bot_mode.settings_title"
   },
   "runtime_bot_mode_share_keys": {
@@ -1003,73 +2623,29 @@
     "message": "サブスクリプション、OAuth ログイン、API キーはコピーされず共有されます。独立したコピーにするにはチェックを外します。",
     "description": "Runtime interface message bot_mode.share_keys_hint"
   },
-  "runtime_bot_mode_sheet_create_failed": {
-    "message": "Hermes could not create the agent: {reason}",
-    "description": "Runtime interface message bot_mode.sheet_create_failed"
-  },
-  "runtime_bot_mode_sheet_create_offline": {
-    "message": "No Hermes desktop dashboard connection. Open Hermes Desktop, then try again.",
-    "description": "Runtime interface message bot_mode.sheet_create_offline"
-  },
-  "runtime_bot_mode_sheet_create_title": {
-    "message": "New Agent",
-    "description": "Runtime interface message bot_mode.sheet_create_title"
-  },
   "runtime_bot_mode_sheet_edit_title": {
-    "message": "Edit profile",
+    "message": "プロフィールを編集",
     "description": "Runtime interface message bot_mode.sheet_edit_title"
   },
-  "runtime_bot_mode_sheet_label": {
-    "message": "Edit agent profile",
-    "description": "Runtime interface message bot_mode.sheet_label"
-  },
   "runtime_bot_mode_sheet_meta_create": {
-    "message": "Creates a verified Hermes agent profile",
+    "message": "確認済みの Hermes エージェントプロフィールを作成します",
     "description": "Runtime interface message bot_mode.sheet_meta_create"
   },
   "runtime_bot_mode_sheet_meta_profile": {
-    "message": "Profile {name}",
+    "message": "プロフィール {name}",
     "description": "Runtime interface message bot_mode.sheet_meta_profile"
   },
-  "runtime_bot_mode_sheet_missing_profile": {
-    "message": "Select an agent in Bot Mode first, then edit its profile.",
-    "description": "Runtime interface message bot_mode.sheet_missing_profile"
-  },
   "runtime_bot_mode_sheet_name_required": {
-    "message": "Give the new agent a profile name.",
+    "message": "新しいエージェントにプロフィール名を付けてください。",
     "description": "Runtime interface message bot_mode.sheet_name_required"
   },
-  "runtime_bot_mode_sheet_remote_conflict": {
-    "message": "Another client updated this profile · your changes were saved on this device · reopen the sheet to load the latest revision",
-    "description": "Runtime interface message bot_mode.sheet_remote_conflict"
-  },
-  "runtime_bot_mode_sheet_remote_failed": {
-    "message": "Saved on this device · Hermes sync failed: {reason}",
-    "description": "Runtime interface message bot_mode.sheet_remote_failed"
-  },
-  "runtime_bot_mode_sheet_saved_local": {
-    "message": "Saved on this device",
-    "description": "Runtime interface message bot_mode.sheet_saved_local"
-  },
-  "runtime_bot_mode_sheet_saved_remote": {
-    "message": "Saved on this device · synced to Hermes",
-    "description": "Runtime interface message bot_mode.sheet_saved_remote"
-  },
   "runtime_bot_mode_sheet_tabs_label": {
-    "message": "Profile editor sections",
+    "message": "プロフィール編集のセクション",
     "description": "Runtime interface message bot_mode.sheet_tabs_label"
   },
   "runtime_bot_mode_soul_auto_placeholder": {
     "message": "名前・タイトル・説明から自動生成する場合は空欄のままにします。",
     "description": "Runtime interface message bot_mode.soul_auto_placeholder"
-  },
-  "runtime_bot_mode_soul_hint": {
-    "message": "The core personality and architectural directive for this agent.",
-    "description": "Runtime interface message bot_mode.soul_hint"
-  },
-  "runtime_bot_mode_soul_instruction": {
-    "message": "SOUL.md instruction",
-    "description": "Runtime interface message bot_mode.soul_instruction"
   },
   "runtime_bot_mode_soul_md": {
     "message": "SOUL.md",
@@ -1079,33 +2655,13 @@
     "message": "任意。生成されたペルソナを置き換えます。名前・タイトル・説明から作成する場合は空欄のままにします。",
     "description": "Runtime interface message bot_mode.soul_optional_hint"
   },
-  "runtime_bot_mode_soul_placeholder": {
-    "message": "Enter custom SOUL prompt...",
-    "description": "Runtime interface message bot_mode.soul_placeholder"
-  },
   "runtime_bot_mode_switch_profile": {
     "message": "プロフィールを切り替え",
     "description": "Runtime interface message bot_mode.switch_profile"
   },
-  "runtime_bot_mode_syncing": {
-    "message": "SYNCING BOT",
-    "description": "Runtime interface message bot_mode.syncing"
-  },
-  "runtime_bot_mode_syncing_detail": {
-    "message": "Loading profile, model, and Bot Chat session…",
-    "description": "Runtime interface message bot_mode.syncing_detail"
-  },
-  "runtime_bot_mode_tab_avatar": {
-    "message": "Avatar",
-    "description": "Runtime interface message bot_mode.tab_avatar"
-  },
   "runtime_bot_mode_tab_bot": {
     "message": "ボット",
     "description": "Runtime interface message bot_mode.tab_bot"
-  },
-  "runtime_bot_mode_tab_general": {
-    "message": "General",
-    "description": "Runtime interface message bot_mode.tab_general"
   },
   "runtime_bot_mode_tab_groups": {
     "message": "グループチャット",
@@ -1119,45 +2675,29 @@
     "message": "スキル",
     "description": "Runtime interface message bot_mode.tab_skills"
   },
-  "runtime_bot_mode_tab_soul": {
-    "message": "SOUL",
-    "description": "Runtime interface message bot_mode.tab_soul"
-  },
   "runtime_bot_mode_tab_tools": {
     "message": "ツール",
     "description": "Runtime interface message bot_mode.tab_tools"
   },
   "runtime_bot_mode_thread_replies": {
-    "message": "{count} replies",
+    "message": "{count} 件の返信",
     "description": "Runtime interface message bot_mode.thread_replies"
   },
   "runtime_bot_mode_thread_reply": {
-    "message": "{count} reply",
+    "message": "{count} 件の返信",
     "description": "Runtime interface message bot_mode.thread_reply"
   },
   "runtime_bot_mode_threads": {
-    "message": "Threads",
+    "message": "スレッド",
     "description": "Runtime interface message bot_mode.threads"
   },
   "runtime_bot_mode_threads_title": {
-    "message": "Open group chat threads",
+    "message": "グループチャットのスレッドを開く",
     "description": "Runtime interface message bot_mode.threads_title"
   },
-  "runtime_bot_mode_title": {
-    "message": "ボットモード",
-    "description": "Runtime interface message bot_mode.title"
-  },
   "runtime_bot_mode_toolsets": {
-    "message": "Toolsets",
+    "message": "ツールセット",
     "description": "Runtime interface message bot_mode.toolsets"
-  },
-  "runtime_bot_mode_toolsets_hint": {
-    "message": "Enabled tool capabilities for this agent profile.",
-    "description": "Runtime interface message bot_mode.toolsets_hint"
-  },
-  "runtime_bot_mode_view_toggle_label": {
-    "message": "リスト表示",
-    "description": "Runtime interface message bot_mode.view_toggle_label"
   },
   "runtime_browser_control_active_tabs_help": {
     "message": "バックグラウンドタブの代替です。指定したタブを承認すると、タスクのタブが前面に開き、Hermes はそれらに切り替えられます。バックグラウンドタスクのタブを背面のままにするには、この設定をオフにしてください。",
@@ -1280,7 +2820,7 @@
     "description": "Runtime interface message browser_control.approve_once"
   },
   "runtime_browser_control_attach_not_ready": {
-    "message": "This tab could not be attached because its page is not ready. Wait for the page to finish loading, then attach it again.",
+    "message": "ページの準備ができていないため、このタブを接続できませんでした。読み込みが終わるのを待ってから、もう一度接続してください。",
     "description": "Runtime interface message browser_control.attach_not_ready"
   },
   "runtime_browser_control_authorize": {
@@ -2216,43 +3756,43 @@
     "description": "Runtime interface message chat.rewind_unsent"
   },
   "runtime_clarify_expired": {
-    "message": "This question was already answered or expired.",
+    "message": "この質問はすでに回答済みか、期限切れです。",
     "description": "Runtime interface message clarify.expired"
   },
   "runtime_clarify_kicker": {
-    "message": "QUESTION FROM HERMES",
+    "message": "HERMES からの質問",
     "description": "Runtime interface message clarify.kicker"
   },
   "runtime_clarify_multi_hint": {
-    "message": "Select every option that applies.",
+    "message": "当てはまるものをすべて選んでください。",
     "description": "Runtime interface message clarify.multi_hint"
   },
   "runtime_clarify_placeholder": {
-    "message": "Type your answer",
+    "message": "回答を入力",
     "description": "Runtime interface message clarify.placeholder"
   },
   "runtime_clarify_send": {
-    "message": "Send answer",
+    "message": "回答を送信",
     "description": "Runtime interface message clarify.send"
   },
   "runtime_clarify_send_failed": {
-    "message": "Could not send your answer: {error}",
+    "message": "回答を送信できませんでした: {error}",
     "description": "Runtime interface message clarify.send_failed"
   },
   "runtime_clarify_sent": {
-    "message": "Answer sent",
+    "message": "回答を送信しました",
     "description": "Runtime interface message clarify.sent"
   },
   "runtime_clarify_title": {
-    "message": "Hermes needs an answer",
+    "message": "Hermes が回答を求めています",
     "description": "Runtime interface message clarify.title"
   },
   "runtime_clarify_waiting": {
-    "message": "Waiting for your answer",
+    "message": "回答を待っています",
     "description": "Runtime interface message clarify.waiting"
   },
   "runtime_clarify_waiting_detail": {
-    "message": "Hermes paused this turn until you answer the question card.",
+    "message": "質問カードに答えるまで、Hermes はこのターンを一時停止しています。",
     "description": "Runtime interface message clarify.waiting_detail"
   },
   "runtime_commands_click_or_enter": {
@@ -2531,6 +4071,10 @@
     "message": "オプション",
     "description": "Runtime interface message connections.options"
   },
+  "runtime_connections_rename_title": {
+    "message": "接続の名前を変更",
+    "description": "Runtime interface message connections.rename_title"
+  },
   "runtime_connections_saved_label": {
     "message": "保存済みの接続",
     "description": "Runtime interface message connections.saved_label"
@@ -2547,8 +4091,36 @@
     "message": "付属タブ",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_api_key": {
+    "message": "この接続には API キーしかないため、この数値は推定です。",
+    "description": "Runtime interface message context.card.api_key"
+  },
+  "runtime_context_card_api_key_sign_in": {
+    "message": "この接続には API キーしかないため、この数値は推定です。Hermes にサインインすると実際の数値が表示され、圧縮もできます。",
+    "description": "Runtime interface message context.card.api_key_sign_in"
+  },
+  "runtime_context_card_compact_key_only": {
+    "message": "この接続には API キーしかないため、Hermes はこの接続でセッションを圧縮できません。",
+    "description": "Runtime interface message context.card.compact_key_only"
+  },
+  "runtime_context_card_compact_needs_sign_in": {
+    "message": "圧縮するには Hermes にサインインしてください。API キーだけではセッションを圧縮できません。",
+    "description": "Runtime interface message context.card.compact_needs_sign_in"
+  },
+  "runtime_context_card_estimate": {
+    "message": "推定値",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "これは推定値です。この接続では Hermes が実際の数値を報告しません。約 {tokens} は Hermes 自身の指示とツールの分です。",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "これは推定値です。この接続では Hermes が実際の数値を報告しません。Hermes 自身の指示とツールは含まれていないため、実際の数値はこれより大きくなります。",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
-    "message": "この接続には Hermes のセッションソケットがないため、カテゴリ別の内訳を読み取れません。",
+    "message": "この接続には API キーしかないため、Hermes はコンテキストの中身を表示できません。",
     "description": "Runtime interface message context.card.no_socket"
   },
   "runtime_context_card_not_held": {
@@ -2560,7 +4132,7 @@
     "description": "Runtime interface message context.card.not_reported"
   },
   "runtime_context_card_sign_in": {
-    "message": "このセッションのカテゴリ別の内訳を読み取るには、設定 > 接続 で Hermes アカウントにサインインしてください。",
+    "message": "このセッションのコンテキストの中身を見るには、Hermes にサインインしてください。",
     "description": "Runtime interface message context.card.sign_in"
   },
   "runtime_context_follow_active_tab": {
@@ -2848,27 +4420,27 @@
     "description": "Runtime interface message diagnostics.surface"
   },
   "runtime_exec_approval_cancelled": {
-    "message": "Hermes withdrew this request.",
+    "message": "Hermes がこのリクエストを取り下げました。",
     "description": "Runtime interface message exec_approval.cancelled"
   },
   "runtime_exec_approval_choice_help": {
-    "message": "Approve once runs this command a single time. Session allows matching commands until this session ends. Always saves a permanent rule for matching commands.",
+    "message": "「1回だけ承認」はこのコマンドを1度だけ実行します。「セッション」はこのセッションが終わるまで一致するコマンドを許可します。「常に」は一致するコマンドの恒久的なルールを保存します。",
     "description": "Runtime interface message exec_approval.choice_help"
   },
   "runtime_exec_approval_command_truncated": {
-    "message": "Only the first part of this command is shown. Deny it unless you trust the rest.",
+    "message": "このコマンドの最初の部分だけが表示されています。残りを信頼できない場合は拒否してください。",
     "description": "Runtime interface message exec_approval.command_truncated"
   },
   "runtime_exec_approval_countdown": {
-    "message": "{time} left to answer",
+    "message": "回答まで残り {time}",
     "description": "Runtime interface message exec_approval.countdown"
   },
   "runtime_exec_approval_edit_title": {
-    "message": "Proposed file change",
+    "message": "提案されたファイルの変更",
     "description": "Runtime interface message exec_approval.edit_title"
   },
   "runtime_exec_approval_edit_truncated": {
-    "message": "Showing the first part of the change.",
+    "message": "変更の最初の部分を表示しています。",
     "description": "Runtime interface message exec_approval.edit_truncated"
   },
   "runtime_exec_approval_expired": {
@@ -2880,7 +4452,7 @@
     "description": "Runtime interface message exec_approval.hint"
   },
   "runtime_exec_approval_info_only": {
-    "message": "This gateway does not accept answers from the browser. Answer in Hermes, or the request will expire and the command will not run.",
+    "message": "このゲートウェイはブラウザーからの回答を受け付けません。Hermes で答えてください。答えないとリクエストは期限切れになり、コマンドは実行されません。",
     "description": "Runtime interface message exec_approval.info_only"
   },
   "runtime_exec_approval_kicker": {
@@ -2888,11 +4460,11 @@
     "description": "Runtime interface message exec_approval.kicker"
   },
   "runtime_exec_approval_other_session": {
-    "message": "A request in another session is waiting for your answer. Switch to that session to respond.",
+    "message": "別のセッションのリクエストが回答を待っています。そのセッションに切り替えて答えてください。",
     "description": "Runtime interface message exec_approval.other_session"
   },
   "runtime_exec_approval_queue_more": {
-    "message": "{count} more waiting",
+    "message": "ほかに {count} 件が待機中",
     "description": "Runtime interface message exec_approval.queue_more"
   },
   "runtime_exec_approval_send_failed": {
@@ -2900,11 +4472,11 @@
     "description": "Runtime interface message exec_approval.send_failed"
   },
   "runtime_exec_approval_sent": {
-    "message": "Decision sent",
+    "message": "決定を送信しました",
     "description": "Runtime interface message exec_approval.sent"
   },
   "runtime_exec_approval_sent_detail": {
-    "message": "Hermes received your decision and is continuing.",
+    "message": "Hermes が決定を受け取り、続行しています。",
     "description": "Runtime interface message exec_approval.sent_detail"
   },
   "runtime_exec_approval_title": {
@@ -2912,11 +4484,11 @@
     "description": "Runtime interface message exec_approval.title"
   },
   "runtime_exec_approval_waiting": {
-    "message": "Waiting for your approval",
+    "message": "承認を待っています",
     "description": "Runtime interface message exec_approval.waiting"
   },
   "runtime_exec_approval_waiting_detail": {
-    "message": "Hermes paused this turn until you answer the approval card. If it expires unanswered, the command will not run.",
+    "message": "承認カードに答えるまで、Hermes はこのターンを一時停止しています。答えないまま期限が切れると、コマンドは実行されません。",
     "description": "Runtime interface message exec_approval.waiting_detail"
   },
   "runtime_firefox_screenshots_allow": {
@@ -3007,6 +4579,26 @@
     "message": "この Hermes では、このターンに対してその操作は提供されていません。",
     "description": "Runtime interface message gateway_queue.unsupported"
   },
+  "runtime_group_dialog_create": {
+    "message": "グループチャットを作成",
+    "description": "Runtime interface message group_dialog.create"
+  },
+  "runtime_group_dialog_create_failed": {
+    "message": "グループチャットを作成できませんでした。",
+    "description": "Runtime interface message group_dialog.create_failed"
+  },
+  "runtime_group_dialog_name_placeholder": {
+    "message": "リサーチチーム",
+    "description": "Runtime interface message group_dialog.name_placeholder"
+  },
+  "runtime_group_dialog_pick_range": {
+    "message": "エージェントを{min}〜{max}人選んでください",
+    "description": "Runtime interface message group_dialog.pick_range"
+  },
+  "runtime_group_dialog_picture_failed": {
+    "message": "その画像は使えませんでした。別の画像を試してください。",
+    "description": "Runtime interface message group_dialog.picture_failed"
+  },
   "runtime_haui_ask_hint": {
     "message": "この質問をメッセージ欄に入れます",
     "description": "Runtime interface message haui.ask_hint"
@@ -3042,6 +4634,210 @@
   "runtime_haui_view_table": {
     "message": "表",
     "description": "Runtime interface message haui.view_table"
+  },
+  "runtime_history_archive": {
+    "message": "アーカイブ",
+    "description": "Runtime interface message history.archive"
+  },
+  "runtime_history_archived": {
+    "message": "アーカイブ済み",
+    "description": "Runtime interface message history.archived"
+  },
+  "runtime_history_archived_here": {
+    "message": "この接続では Hermes がアーカイブ済みセッションを一覧にできません。ここにはこのブラウザーからアーカイブしたものを表示します。",
+    "description": "Runtime interface message history.archived_here"
+  },
+  "runtime_history_back_to_sessions": {
+    "message": "セッションに戻る",
+    "description": "Runtime interface message history.back_to_sessions"
+  },
+  "runtime_history_bot_chat_meta": {
+    "message": "エージェントとの直接チャット",
+    "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_cancel": {
+    "message": "キャンセル",
+    "description": "Runtime interface message history.cancel"
+  },
+  "runtime_history_change_failed": {
+    "message": "Hermes が変更を保存できませんでした。接続を確認して、もう一度お試しください。",
+    "description": "Runtime interface message history.change_failed"
+  },
+  "runtime_history_close": {
+    "message": "チャットとグループを閉じる",
+    "description": "Runtime interface message history.close"
+  },
+  "runtime_history_delete": {
+    "message": "削除",
+    "description": "Runtime interface message history.delete"
+  },
+  "runtime_history_delete_body": {
+    "message": "「{title}」とそのすべてのメッセージが Hermes から削除されます。この操作は元に戻せません。",
+    "description": "Runtime interface message history.delete_body"
+  },
+  "runtime_history_delete_busy": {
+    "message": "削除中…",
+    "description": "Runtime interface message history.delete_busy"
+  },
+  "runtime_history_delete_title": {
+    "message": "このセッションを削除しますか？",
+    "description": "Runtime interface message history.delete_title"
+  },
+  "runtime_history_earlier": {
+    "message": "それ以前",
+    "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_export": {
+    "message": "エクスポート",
+    "description": "Runtime interface message history.export"
+  },
+  "runtime_history_export_failed": {
+    "message": "セッションをエクスポートできませんでした。接続を確認して、もう一度お試しください。",
+    "description": "Runtime interface message history.export_failed"
+  },
+  "runtime_history_eyebrow_groups": {
+    "message": "グループチャット",
+    "description": "Runtime interface message history.eyebrow_groups"
+  },
+  "runtime_history_eyebrow_sessions": {
+    "message": "チャットとグループ",
+    "description": "Runtime interface message history.eyebrow_sessions"
+  },
+  "runtime_history_mark_read": {
+    "message": "既読にする",
+    "description": "Runtime interface message history.mark_read"
+  },
+  "runtime_history_mark_unread": {
+    "message": "未読にする",
+    "description": "Runtime interface message history.mark_unread"
+  },
+  "runtime_history_message_count": {
+    "message": "{count} 件のメッセージ",
+    "description": "Runtime interface message history.message_count"
+  },
+  "runtime_history_new_group": {
+    "message": "新しいグループチャット",
+    "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_archived": {
+    "message": "アーカイブしたセッションはありません。",
+    "description": "Runtime interface message history.no_archived"
+  },
+  "runtime_history_no_groups": {
+    "message": "まだグループチャットはありません。",
+    "description": "Runtime interface message history.no_groups"
+  },
+  "runtime_history_no_match": {
+    "message": "この検索に一致するものはありません。",
+    "description": "Runtime interface message history.no_match"
+  },
+  "runtime_history_no_sessions": {
+    "message": "まだセッションはありません。",
+    "description": "Runtime interface message history.no_sessions"
+  },
+  "runtime_history_now": {
+    "message": "たった今",
+    "description": "Runtime interface message history.now"
+  },
+  "runtime_history_open": {
+    "message": "チャットとグループ",
+    "description": "Runtime interface message history.open"
+  },
+  "runtime_history_open_failed": {
+    "message": "そこではセッションを開けませんでした。",
+    "description": "Runtime interface message history.open_failed"
+  },
+  "runtime_history_open_tab": {
+    "message": "新しいタブで開く",
+    "description": "Runtime interface message history.open_tab"
+  },
+  "runtime_history_open_window": {
+    "message": "新しいウィンドウ",
+    "description": "Runtime interface message history.open_window"
+  },
+  "runtime_history_pin": {
+    "message": "ピン留め",
+    "description": "Runtime interface message history.pin"
+  },
+  "runtime_history_pinned": {
+    "message": "ピン留め中",
+    "description": "Runtime interface message history.pinned"
+  },
+  "runtime_history_room_members": {
+    "message": "{count} 人のエージェント",
+    "description": "Runtime interface message history.room_members"
+  },
+  "runtime_history_row_options": {
+    "message": "{title} のオプション",
+    "description": "Runtime interface message history.row_options"
+  },
+  "runtime_history_running": {
+    "message": "Hermes はまだこのセッションで作業中です。停止してから、もう一度お試しください。",
+    "description": "Runtime interface message history.running"
+  },
+  "runtime_history_search_groups": {
+    "message": "グループとエージェントを検索",
+    "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_sign_in_tab": {
+    "message": "Hermes ダッシュボードをタブで開いてサインインし、もう一度お試しください。",
+    "description": "Runtime interface message history.sign_in_tab"
+  },
+  "runtime_history_tab_bots": {
+    "message": "ボットチャット",
+    "description": "Runtime interface message history.tab_bots"
+  },
+  "runtime_history_tab_groups": {
+    "message": "グループチャット",
+    "description": "Runtime interface message history.tab_groups"
+  },
+  "runtime_history_tab_sessions": {
+    "message": "セッション",
+    "description": "Runtime interface message history.tab_sessions"
+  },
+  "runtime_history_tag_failed": {
+    "message": "同期に失敗しました",
+    "description": "Runtime interface message history.tag_failed"
+  },
+  "runtime_history_tag_hosted": {
+    "message": "ホスト済み",
+    "description": "Runtime interface message history.tag_hosted"
+  },
+  "runtime_history_tag_local": {
+    "message": "このデバイス",
+    "description": "Runtime interface message history.tag_local"
+  },
+  "runtime_history_tag_pending": {
+    "message": "同期待ち",
+    "description": "Runtime interface message history.tag_pending"
+  },
+  "runtime_history_today": {
+    "message": "今日",
+    "description": "Runtime interface message history.today"
+  },
+  "runtime_history_unarchive": {
+    "message": "アーカイブから戻す",
+    "description": "Runtime interface message history.unarchive"
+  },
+  "runtime_history_unpin": {
+    "message": "ピン留めを外す",
+    "description": "Runtime interface message history.unpin"
+  },
+  "runtime_history_unread": {
+    "message": "未読",
+    "description": "Runtime interface message history.unread"
+  },
+  "runtime_history_unsupported": {
+    "message": "この Hermes では、この接続でその操作はできません。",
+    "description": "Runtime interface message history.unsupported"
+  },
+  "runtime_history_untitled": {
+    "message": "無題のセッション",
+    "description": "Runtime interface message history.untitled"
+  },
+  "runtime_history_yesterday": {
+    "message": "昨日",
+    "description": "Runtime interface message history.yesterday"
   },
   "runtime_image_generated": {
     "message": "生成された画像",
@@ -3195,6 +4991,54 @@
     "message": "サポートされていないアーカイブ形式です",
     "description": "Runtime interface message marketplace.unsupported_archive"
   },
+  "runtime_model_menu_count": {
+    "message": "{count} 個のモデル",
+    "description": "Runtime interface message model_menu.count"
+  },
+  "runtime_model_menu_esc": {
+    "message": "Esc",
+    "description": "Runtime interface message model_menu.esc"
+  },
+  "runtime_model_menu_favorite_add": {
+    "message": "{model} をお気に入りに追加",
+    "description": "Runtime interface message model_menu.favorite_add"
+  },
+  "runtime_model_menu_favorite_remove": {
+    "message": "{model} をお気に入りから削除",
+    "description": "Runtime interface message model_menu.favorite_remove"
+  },
+  "runtime_model_menu_favorites": {
+    "message": "お気に入り",
+    "description": "Runtime interface message model_menu.favorites"
+  },
+  "runtime_model_menu_result": {
+    "message": "{count} 件",
+    "description": "Runtime interface message model_menu.result"
+  },
+  "runtime_model_menu_results": {
+    "message": "{count} 件",
+    "description": "Runtime interface message model_menu.results"
+  },
+  "runtime_model_menu_thinks": {
+    "message": "思考",
+    "description": "Runtime interface message model_menu.thinks"
+  },
+  "runtime_new_look_body": {
+    "message": "ツールは + メニューに移り、左上のボタンでエージェントを選べます。クラシックは設定からいつでも戻せます。",
+    "description": "Runtime interface message new_look.body"
+  },
+  "runtime_new_look_classic": {
+    "message": "クラシックに戻す",
+    "description": "Runtime interface message new_look.classic"
+  },
+  "runtime_new_look_keep": {
+    "message": "新しいデザインを使う",
+    "description": "Runtime interface message new_look.keep"
+  },
+  "runtime_new_look_title": {
+    "message": "Hermes のデザインが新しくなりました",
+    "description": "Runtime interface message new_look.title"
+  },
   "runtime_onboarding_aria": {
     "message": "Hermesをセットアップ",
     "description": "Runtime interface message onboarding.aria"
@@ -3258,6 +5102,22 @@
   "runtime_onboarding_layout_title": {
     "message": "チャットレイアウトを選択",
     "description": "Runtime interface message onboarding.layout.title"
+  },
+  "runtime_onboarding_look_body": {
+    "message": "新しいデザインは丸みのある落ち着いた見た目で、エージェントが上部に表示されます。クラシックは元の四角いパネルのままです。設定からいつでも切り替えられます。",
+    "description": "Runtime interface message onboarding.look.body"
+  },
+  "runtime_onboarding_look_classic_detail": {
+    "message": "Hermes の翼がある元の四角いパネル。",
+    "description": "Runtime interface message onboarding.look.classic_detail"
+  },
+  "runtime_onboarding_look_new_detail": {
+    "message": "丸いカード、上部にエージェントの顔、ツールは + メニューに。",
+    "description": "Runtime interface message onboarding.look.new_detail"
+  },
+  "runtime_onboarding_look_title": {
+    "message": "デザインを選択",
+    "description": "Runtime interface message onboarding.look.title"
   },
   "runtime_onboarding_next": {
     "message": "次へ",
@@ -3335,6 +5195,246 @@
     "message": "Hermes Browser へようこそ",
     "description": "Runtime interface message onboarding.welcome.title"
   },
+  "runtime_page_comments_add_more": {
+    "message": "ページの別の場所にコメント",
+    "description": "Runtime interface message page_comments.add_more"
+  },
+  "runtime_page_comments_announce_attached": {
+    "message": "コメント {n} を添付しました",
+    "description": "Runtime interface message page_comments.announce_attached"
+  },
+  "runtime_page_comments_announce_removed": {
+    "message": "コメント {n} を削除しました",
+    "description": "Runtime interface message page_comments.announce_removed"
+  },
+  "runtime_page_comments_announce_sent": {
+    "message": "コメントを Hermes に送信しました",
+    "description": "Runtime interface message page_comments.announce_sent"
+  },
+  "runtime_page_comments_area_target": {
+    "message": "範囲 {w} × {h}",
+    "description": "Runtime interface message page_comments.area_target"
+  },
+  "runtime_page_comments_attached": {
+    "message": "添付済み",
+    "description": "Runtime interface message page_comments.attached"
+  },
+  "runtime_page_comments_card": {
+    "message": "コメント {n}",
+    "description": "Runtime interface message page_comments.card"
+  },
+  "runtime_page_comments_card_hint": {
+    "message": "Enter で添付。Shift+Enter で改行。Esc でキャンセル。",
+    "description": "Runtime interface message page_comments.card_hint"
+  },
+  "runtime_page_comments_cleared": {
+    "message": "ページのコメントをすべて消去しました。",
+    "description": "Runtime interface message page_comments.cleared"
+  },
+  "runtime_page_comments_count": {
+    "message": "ページコメント {count} 件",
+    "description": "Runtime interface message page_comments.count"
+  },
+  "runtime_page_comments_done_title": {
+    "message": "コメントモードを閉じる (Esc)",
+    "description": "Runtime interface message page_comments.done_title"
+  },
+  "runtime_page_comments_edit_comment": {
+    "message": "コメント {n} を編集",
+    "description": "Runtime interface message page_comments.edit_comment"
+  },
+  "runtime_page_comments_element_only": {
+    "message": "添付した要素",
+    "description": "Runtime interface message page_comments.element_only"
+  },
+  "runtime_page_comments_empty_note": {
+    "message": "メモはまだありません。編集して追加します。",
+    "description": "Runtime interface message page_comments.empty_note"
+  },
+  "runtime_page_comments_footer": {
+    "message": "このページに {count} 件、送信待ち {ready} 件",
+    "description": "Runtime interface message page_comments.footer"
+  },
+  "runtime_page_comments_hide_list": {
+    "message": "コメントを隠す",
+    "description": "Runtime interface message page_comments.hide_list"
+  },
+  "runtime_page_comments_hint_comment": {
+    "message": "ページをクリックまたはドラッグしてコメント",
+    "description": "Runtime interface message page_comments.hint_comment"
+  },
+  "runtime_page_comments_hint_pick": {
+    "message": "要素をクリックして添付",
+    "description": "Runtime interface message page_comments.hint_pick"
+  },
+  "runtime_page_comments_hud_area": {
+    "message": "範囲 {w} × {h}: 離すとコメント",
+    "description": "Runtime interface message page_comments.hud_area"
+  },
+  "runtime_page_comments_hud_comment": {
+    "message": "コメント {n}",
+    "description": "Runtime interface message page_comments.hud_comment"
+  },
+  "runtime_page_comments_hud_pick": {
+    "message": "選択 {n}",
+    "description": "Runtime interface message page_comments.hud_pick"
+  },
+  "runtime_page_comments_keys_hint": {
+    "message": "↑: 親要素。↓: 子要素。Enter: 選択。Esc: 完了。",
+    "description": "Runtime interface message page_comments.keys_hint"
+  },
+  "runtime_page_comments_mode_comment": {
+    "message": "コメント",
+    "description": "Runtime interface message page_comments.mode_comment"
+  },
+  "runtime_page_comments_mode_comment_title": {
+    "message": "コメントモード: ページをクリックまたはドラッグして番号付きコメントを残します",
+    "description": "Runtime interface message page_comments.mode_comment_title"
+  },
+  "runtime_page_comments_mode_pick_title": {
+    "message": "選択モード: 要素をクリックするとメモなしで添付します",
+    "description": "Runtime interface message page_comments.mode_pick_title"
+  },
+  "runtime_page_comments_note_label": {
+    "message": "コメントのメモ",
+    "description": "Runtime interface message page_comments.note_label"
+  },
+  "runtime_page_comments_note_placeholder": {
+    "message": "Hermes へのメモを入力するか、空欄のままこの要素を添付します",
+    "description": "Runtime interface message page_comments.note_placeholder"
+  },
+  "runtime_page_comments_pick_menu": {
+    "message": "ページ要素を選択",
+    "description": "Runtime interface message page_comments.pick_menu"
+  },
+  "runtime_page_comments_pill": {
+    "message": "コメント {count} 件",
+    "description": "Runtime interface message page_comments.pill"
+  },
+  "runtime_page_comments_pin_label": {
+    "message": "コメント {n}: {note}",
+    "description": "Runtime interface message page_comments.pin_label"
+  },
+  "runtime_page_comments_protected_field": {
+    "message": "パスワード欄と支払い欄は選択できません。",
+    "description": "Runtime interface message page_comments.protected_field"
+  },
+  "runtime_page_comments_remove_comment": {
+    "message": "コメント {n} を削除",
+    "description": "Runtime interface message page_comments.remove_comment"
+  },
+  "runtime_page_comments_send_all": {
+    "message": "すべて送信 ({count})",
+    "description": "Runtime interface message page_comments.send_all"
+  },
+  "runtime_page_comments_send_all_title": {
+    "message": "まだ送信していないコメントをすべて送信",
+    "description": "Runtime interface message page_comments.send_all_title"
+  },
+  "runtime_page_comments_sent": {
+    "message": "送信済み",
+    "description": "Runtime interface message page_comments.sent"
+  },
+  "runtime_page_comments_show_list": {
+    "message": "コメントを表示",
+    "description": "Runtime interface message page_comments.show_list"
+  },
+  "runtime_page_comments_show_on_page": {
+    "message": "コメント {n} をページで表示",
+    "description": "Runtime interface message page_comments.show_on_page"
+  },
+  "runtime_page_comments_status_attached_next": {
+    "message": "次のメッセージのコンテキストに添付しました。",
+    "description": "Runtime interface message page_comments.status_attached_next"
+  },
+  "runtime_page_comments_status_cancelled": {
+    "message": "キャンセルしました。",
+    "description": "Runtime interface message page_comments.status_cancelled"
+  },
+  "runtime_page_comments_status_cancelled_title": {
+    "message": "ページコメントをキャンセルしました",
+    "description": "Runtime interface message page_comments.status_cancelled_title"
+  },
+  "runtime_page_comments_status_click_again": {
+    "message": "別の要素を選ぶには、もう一度「ページにコメント」をクリックしてください。",
+    "description": "Runtime interface message page_comments.status_click_again"
+  },
+  "runtime_page_comments_status_click_another": {
+    "message": "別の要素をクリックするか、入力欄からコメントを送信してください。",
+    "description": "Runtime interface message page_comments.status_click_another"
+  },
+  "runtime_page_comments_status_click_element": {
+    "message": "要素をクリックしてからコメントを書いてください。",
+    "description": "Runtime interface message page_comments.status_click_element"
+  },
+  "runtime_page_comments_status_click_element_esc": {
+    "message": "要素をクリックしてからコメントを書いてください。Esc でキャンセルします。",
+    "description": "Runtime interface message page_comments.status_click_element_esc"
+  },
+  "runtime_page_comments_status_closed": {
+    "message": "ページコメントを閉じました",
+    "description": "Runtime interface message page_comments.status_closed"
+  },
+  "runtime_page_comments_status_comment_queued": {
+    "message": "コメントをキューに入れました",
+    "description": "Runtime interface message page_comments.status_comment_queued"
+  },
+  "runtime_page_comments_status_comments_added": {
+    "message": "コメントを追加しました",
+    "description": "Runtime interface message page_comments.status_comments_added"
+  },
+  "runtime_page_comments_status_comments_queued": {
+    "message": "コメントをキューに入れました",
+    "description": "Runtime interface message page_comments.status_comments_queued"
+  },
+  "runtime_page_comments_status_drag_region": {
+    "message": "範囲をドラッグしてからコメントを書いてください。",
+    "description": "Runtime interface message page_comments.status_drag_region"
+  },
+  "runtime_page_comments_status_enable_context": {
+    "message": "ページにコメントする前にブラウザーコンテキストを有効にしてください。",
+    "description": "Runtime interface message page_comments.status_enable_context"
+  },
+  "runtime_page_comments_status_failed": {
+    "message": "ページコメントに失敗しました",
+    "description": "Runtime interface message page_comments.status_failed"
+  },
+  "runtime_page_comments_status_not_available": {
+    "message": "この URL ではページコメントを利用できません。",
+    "description": "Runtime interface message page_comments.status_not_available"
+  },
+  "runtime_page_comments_status_picker_failed": {
+    "message": "要素ピッカーを開始できませんでした",
+    "description": "Runtime interface message page_comments.status_picker_failed"
+  },
+  "runtime_page_comments_status_queued_in_composer": {
+    "message": "キューのコメントは入力欄に残っています。",
+    "description": "Runtime interface message page_comments.status_queued_in_composer"
+  },
+  "runtime_page_comments_status_review_composer": {
+    "message": "入力欄を確認し、準備ができたら送信してください。",
+    "description": "Runtime interface message page_comments.status_review_composer"
+  },
+  "runtime_page_comments_status_saved_in_queue": {
+    "message": "保存したコメントはキューに残っています。",
+    "description": "Runtime interface message page_comments.status_saved_in_queue"
+  },
+  "runtime_page_comments_status_selection_cancelled": {
+    "message": "選択をキャンセルしました。",
+    "description": "Runtime interface message page_comments.status_selection_cancelled"
+  },
+  "runtime_page_comments_status_send_after_turn": {
+    "message": "現在のターンが終わったら Hermes が送信します。",
+    "description": "Runtime interface message page_comments.status_send_after_turn"
+  },
+  "runtime_page_comments_status_start_failed": {
+    "message": "ページコメントを開始できませんでした",
+    "description": "Runtime interface message page_comments.status_start_failed"
+  },
+  "runtime_page_comments_tray_button": {
+    "message": "コメント · {count}",
+    "description": "Runtime interface message page_comments.tray_button"
+  },
   "runtime_pairing_approve_below": {
     "message": "下の接続を承認してください。",
     "description": "Runtime interface message pairing.approve_below"
@@ -3350,6 +5450,342 @@
   "runtime_pairing_open_tab": {
     "message": "タブで開く",
     "description": "Runtime interface message pairing.open_tab"
+  },
+  "runtime_panel_style_classic": {
+    "message": "クラシック",
+    "description": "Runtime interface message panel_style.classic"
+  },
+  "runtime_panel_style_detail": {
+    "message": "新しいデザインまたはクラシックパネル。",
+    "description": "Runtime interface message panel_style.detail"
+  },
+  "runtime_panel_style_label": {
+    "message": "パネルのスタイル",
+    "description": "Runtime interface message panel_style.label"
+  },
+  "runtime_panel_style_new": {
+    "message": "新しいデザイン",
+    "description": "Runtime interface message panel_style.new"
+  },
+  "runtime_panel_active_agent": {
+    "message": "使用中のエージェント: {name}",
+    "description": "Runtime interface message panel.active_agent"
+  },
+  "runtime_panel_agents_none": {
+    "message": "同期済みの確認済みエージェントはありません。",
+    "description": "Runtime interface message panel.agents_none"
+  },
+  "runtime_panel_agents_verified": {
+    "message": "確認済みエージェント: {count}",
+    "description": "Runtime interface message panel.agents_verified"
+  },
+  "runtime_panel_approval_needed": {
+    "message": "ページコンテキストの承認が必要です",
+    "description": "Runtime interface message panel.approval_needed"
+  },
+  "runtime_panel_ask_agent": {
+    "message": "{name} に質問...",
+    "description": "Runtime interface message panel.ask_agent"
+  },
+  "runtime_panel_bot_chat_hint": {
+    "message": "このエージェントを専用のプロファイル、スキル、ツールとともに Bot Chat で開きます。",
+    "description": "Runtime interface message panel.bot_chat_hint"
+  },
+  "runtime_panel_browser_chat": {
+    "message": "ブラウザチャット",
+    "description": "Runtime interface message panel.browser_chat"
+  },
+  "runtime_panel_browser_chat_hint": {
+    "message": "このプロファイルをブラウザチャットで使います。次のメッセージから新しいセッションが始まります。",
+    "description": "Runtime interface message panel.browser_chat_hint"
+  },
+  "runtime_panel_comment_placeholder": {
+    "message": "この要素についてコメントを書く",
+    "description": "Runtime interface message panel.comment_placeholder"
+  },
+  "runtime_panel_comment_send": {
+    "message": "今すぐ送信",
+    "description": "Runtime interface message panel.comment_send"
+  },
+  "runtime_panel_connected": {
+    "message": "{url} に接続しました。",
+    "description": "Runtime interface message panel.connected"
+  },
+  "runtime_panel_connected_cloud": {
+    "message": "サインイン済みの Hermes Cloud エージェントに接続しました（{url}）。",
+    "description": "Runtime interface message panel.connected_cloud"
+  },
+  "runtime_panel_consent_account": {
+    "message": "確認済みのダッシュボードアカウント",
+    "description": "Runtime interface message panel.consent_account"
+  },
+  "runtime_panel_consent_chat_only": {
+    "message": "この接続が承認されるまではチャットのみです。",
+    "description": "Runtime interface message panel.consent_chat_only"
+  },
+  "runtime_panel_consent_key": {
+    "message": "確認済みの API キー",
+    "description": "Runtime interface message panel.consent_key"
+  },
+  "runtime_panel_consent_none": {
+    "message": "ページのコンテキストを共有する前に、再接続するか接続をテストしてアカウントを確認してください。",
+    "description": "Runtime interface message panel.consent_none"
+  },
+  "runtime_panel_copy_code": {
+    "message": "コードをコピー",
+    "description": "Runtime interface message panel.copy_code"
+  },
+  "runtime_panel_cron_active": {
+    "message": "有効",
+    "description": "Runtime interface message panel.cron_active"
+  },
+  "runtime_panel_cron_count": {
+    "message": "このプロファイルの予定されたジョブ: {count}",
+    "description": "Runtime interface message panel.cron_count"
+  },
+  "runtime_panel_cron_error": {
+    "message": "エラー",
+    "description": "Runtime interface message panel.cron_error"
+  },
+  "runtime_panel_cron_last": {
+    "message": "前回の実行: {when}",
+    "description": "Runtime interface message panel.cron_last"
+  },
+  "runtime_panel_cron_never": {
+    "message": "まだ実行されていません",
+    "description": "Runtime interface message panel.cron_never"
+  },
+  "runtime_panel_cron_next": {
+    "message": "次回の実行: {when}",
+    "description": "Runtime interface message panel.cron_next"
+  },
+  "runtime_panel_cron_none": {
+    "message": "このプロファイルに予定されたジョブはありません。",
+    "description": "Runtime interface message panel.cron_none"
+  },
+  "runtime_panel_cron_paused": {
+    "message": "一時停止中",
+    "description": "Runtime interface message panel.cron_paused"
+  },
+  "runtime_panel_cron_reading": {
+    "message": "スケジュールを読み込み中…",
+    "description": "Runtime interface message panel.cron_reading"
+  },
+  "runtime_panel_cron_run": {
+    "message": "{name} を今すぐ実行",
+    "description": "Runtime interface message panel.cron_run"
+  },
+  "runtime_panel_cron_running": {
+    "message": "実行中…",
+    "description": "Runtime interface message panel.cron_running"
+  },
+  "runtime_panel_cron_schedule": {
+    "message": "スケジュール: {when}",
+    "description": "Runtime interface message panel.cron_schedule"
+  },
+  "runtime_panel_group_name": {
+    "message": "{name} · グループチャット",
+    "description": "Runtime interface message panel.group_name"
+  },
+  "runtime_panel_live_end": {
+    "message": "ライブ音声チャットを終了",
+    "description": "Runtime interface message panel.live_end"
+  },
+  "runtime_panel_live_needs_key": {
+    "message": "GPT-Live には Hermes のコンピューターに OpenAI の API キーが必要です。",
+    "description": "Runtime interface message panel.live_needs_key"
+  },
+  "runtime_panel_live_start": {
+    "message": "ライブ音声チャットを開始（GPT-Live）",
+    "description": "Runtime interface message panel.live_start"
+  },
+  "runtime_panel_live_unavailable": {
+    "message": "ライブ音声チャットは利用できません: {reason}",
+    "description": "Runtime interface message panel.live_unavailable"
+  },
+  "runtime_panel_local_document": {
+    "message": "ローカル文書 · {name}",
+    "description": "Runtime interface message panel.local_document"
+  },
+  "runtime_panel_model_seen": {
+    "message": "以前に使用",
+    "description": "Runtime interface message panel.model_seen"
+  },
+  "runtime_panel_open_image": {
+    "message": "添付画像 {name} を開く",
+    "description": "Runtime interface message panel.open_image"
+  },
+  "runtime_panel_port": {
+    "message": "ポート {port}",
+    "description": "Runtime interface message panel.port"
+  },
+  "runtime_panel_profile_sign_in": {
+    "message": "ここではまだプロファイルを使えません。Hermes ダッシュボードを開いてサインインし、選択してください。",
+    "description": "Runtime interface message panel.profile_sign_in"
+  },
+  "runtime_panel_receipt_adapter": {
+    "message": "サイトアダプター",
+    "description": "Runtime interface message panel.receipt_adapter"
+  },
+  "runtime_panel_receipt_chat_only": {
+    "message": "チャットのみ、ブラウザのコンテキストなし",
+    "description": "Runtime interface message panel.receipt_chat_only"
+  },
+  "runtime_panel_receipt_delivery": {
+    "message": "受け渡し",
+    "description": "Runtime interface message panel.receipt_delivery"
+  },
+  "runtime_panel_receipt_disabled": {
+    "message": "無効",
+    "description": "Runtime interface message panel.receipt_disabled"
+  },
+  "runtime_panel_receipt_extractor": {
+    "message": "抽出方法",
+    "description": "Runtime interface message panel.receipt_extractor"
+  },
+  "runtime_panel_receipt_full": {
+    "message": "完全なスナップショット",
+    "description": "Runtime interface message panel.receipt_full"
+  },
+  "runtime_panel_receipt_hash": {
+    "message": "コンテキストのハッシュ",
+    "description": "Runtime interface message panel.receipt_hash"
+  },
+  "runtime_panel_receipt_no": {
+    "message": "いいえ",
+    "description": "Runtime interface message panel.receipt_no"
+  },
+  "runtime_panel_receipt_open_tabs": {
+    "message": "ウィンドウで開いているタブ",
+    "description": "Runtime interface message panel.receipt_open_tabs"
+  },
+  "runtime_panel_receipt_picked": {
+    "message": "選択した要素",
+    "description": "Runtime interface message panel.receipt_picked"
+  },
+  "runtime_panel_receipt_redactions": {
+    "message": "伏せた情報",
+    "description": "Runtime interface message panel.receipt_redactions"
+  },
+  "runtime_panel_receipt_scope": {
+    "message": "コンテキストの範囲",
+    "description": "Runtime interface message panel.receipt_scope"
+  },
+  "runtime_panel_receipt_selected": {
+    "message": "選択したテキスト",
+    "description": "Runtime interface message panel.receipt_selected"
+  },
+  "runtime_panel_receipt_sent_tabs": {
+    "message": "Hermes に送信したタブ",
+    "description": "Runtime interface message panel.receipt_sent_tabs"
+  },
+  "runtime_panel_receipt_transcript": {
+    "message": "YouTube の文字起こし",
+    "description": "Runtime interface message panel.receipt_transcript"
+  },
+  "runtime_panel_receipt_unchanged": {
+    "message": "変更のないコンテキストへの参照",
+    "description": "Runtime interface message panel.receipt_unchanged"
+  },
+  "runtime_panel_receipt_yes": {
+    "message": "はい",
+    "description": "Runtime interface message panel.receipt_yes"
+  },
+  "runtime_panel_run_retry": {
+    "message": "次のターンを始める前に、もう一度状態を確認してください。",
+    "description": "Runtime interface message panel.run_retry"
+  },
+  "runtime_panel_run_unconfirmed": {
+    "message": "Hermes はこの実行の終了をまだ確認していません。",
+    "description": "Runtime interface message panel.run_unconfirmed"
+  },
+  "runtime_panel_saved": {
+    "message": "保存済み",
+    "description": "Runtime interface message panel.saved"
+  },
+  "runtime_panel_scan_found": {
+    "message": "{host} でオンラインのエージェント: {count}",
+    "description": "Runtime interface message panel.scan_found"
+  },
+  "runtime_panel_scan_no_ports": {
+    "message": "エージェントのポートが設定されていません。下の欄に追加してください。",
+    "description": "Runtime interface message panel.scan_no_ports"
+  },
+  "runtime_panel_scan_none": {
+    "message": "{host} でオンラインの Hermes エージェントはありません。",
+    "description": "Runtime interface message panel.scan_none"
+  },
+  "runtime_panel_scan_running": {
+    "message": "{host} をスキャン中…",
+    "description": "Runtime interface message panel.scan_running"
+  },
+  "runtime_panel_scan_skipped": {
+    "message": "リモートダッシュボードモードではスキャンしません。状態は接続インジケーターに表示されます。",
+    "description": "Runtime interface message panel.scan_skipped"
+  },
+  "runtime_panel_scope_attached": {
+    "message": "Hermes は {page} に接続されています",
+    "description": "Runtime interface message panel.scope_attached"
+  },
+  "runtime_panel_scope_attached_here": {
+    "message": "Hermes はこのブラウザタブに接続されています",
+    "description": "Runtime interface message panel.scope_attached_here"
+  },
+  "runtime_panel_scope_chat_only": {
+    "message": "チャットのみ: Hermes はブラウザを読み取りません",
+    "description": "Runtime interface message panel.scope_chat_only"
+  },
+  "runtime_panel_scope_follows": {
+    "message": "Hermes はアクティブなブラウザタブに追従します",
+    "description": "Runtime interface message panel.scope_follows"
+  },
+  "runtime_panel_scope_pinned": {
+    "message": "Hermes は {page} に固定されています",
+    "description": "Runtime interface message panel.scope_pinned"
+  },
+  "runtime_panel_thread_all": {
+    "message": "すべてのメッセージ（{count}）",
+    "description": "Runtime interface message panel.thread_all"
+  },
+  "runtime_panel_thread_next": {
+    "message": "次のメッセージから新しいスレッドが始まります",
+    "description": "Runtime interface message panel.thread_next"
+  },
+  "runtime_panel_thread_start": {
+    "message": "新しいスレッドを開始",
+    "description": "Runtime interface message panel.thread_start"
+  },
+  "runtime_panel_tool_hermes": {
+    "message": "Hermes ツール",
+    "description": "Runtime interface message panel.tool_hermes"
+  },
+  "runtime_panel_tool_using": {
+    "message": "ツールを使用中",
+    "description": "Runtime interface message panel.tool_using"
+  },
+  "runtime_panel_untitled_tab": {
+    "message": "無題のタブ",
+    "description": "Runtime interface message panel.untitled_tab"
+  },
+  "runtime_panel_verify_first": {
+    "message": "先にこの接続を確認してください",
+    "description": "Runtime interface message panel.verify_first"
+  },
+  "runtime_panel_voice_browser": {
+    "message": "ブラウザの音声認識",
+    "description": "Runtime interface message panel.voice_browser"
+  },
+  "runtime_panel_voice_start": {
+    "message": "音声入力を開始（{mode}）",
+    "description": "Runtime interface message panel.voice_start"
+  },
+  "runtime_panel_voice_stop": {
+    "message": "音声入力を停止（{mode}）",
+    "description": "Runtime interface message panel.voice_stop"
+  },
+  "runtime_panel_voice_unsupported": {
+    "message": "このブラウザまたは接続中の Hermes では音声入力を使えません",
+    "description": "Runtime interface message panel.voice_unsupported"
   },
   "runtime_permissions_not_granted": {
     "message": "マイクの許可が与えられませんでした。\n\n{error}\n\n[マイク設定を開く] をクリックし、マイクを Hermes Browser Extension に対して許可するように設定し、ここに戻って再試行します。",
@@ -3368,27 +5804,27 @@
     "description": "Runtime interface message picker.picking_element"
   },
   "runtime_profile_switch_cancel": {
-    "message": "Cancel",
+    "message": "キャンセル",
     "description": "Runtime interface message profile_switch.cancel"
   },
   "runtime_profile_switch_carry": {
-    "message": "Continue with prior context",
+    "message": "前のコンテキストで続ける",
     "description": "Runtime interface message profile_switch.carry"
   },
   "runtime_profile_switch_clean": {
-    "message": "Start clean session",
+    "message": "まっさらなセッションを始める",
     "description": "Runtime interface message profile_switch.clean"
   },
   "runtime_profile_switch_detail": {
-    "message": "Switching to {profile} requires a new session. Carry context from {previous} or start clean?",
+    "message": "{profile} に切り替えるには新しいセッションが必要です。{previous} のコンテキストを引き継ぎますか、それとも最初から始めますか？",
     "description": "Runtime interface message profile_switch.detail"
   },
   "runtime_profile_switch_kicker": {
-    "message": "PROFILE CHANGE",
+    "message": "プロフィールの切り替え",
     "description": "Runtime interface message profile_switch.kicker"
   },
   "runtime_profile_switch_title": {
-    "message": "Start a new Hermes session?",
+    "message": "新しい Hermes セッションを始めますか？",
     "description": "Runtime interface message profile_switch.title"
   },
   "runtime_profile_available": {
@@ -3400,7 +5836,7 @@
     "description": "Runtime interface message profile.available_suffix"
   },
   "runtime_profile_companion_not_configured": {
-    "message": "Dashboard companion not configured. Remote API mode does not search this computer for a Hermes Dashboard, so profile switching and Bot Mode need a dashboard companion.",
+    "message": "ダッシュボードコンパニオンが設定されていません。リモート API モードはこのコンピューターで Hermes Dashboard を探さないため、プロフィールの切り替えと Bot Mode にはダッシュボードコンパニオンが必要です。",
     "description": "Runtime interface message profile.companion_not_configured"
   },
   "runtime_profile_default": {
@@ -3418,6 +5854,14 @@
   "runtime_profile_using": {
     "message": "使用中: {name}{model}{skills}",
     "description": "Runtime interface message profile.using"
+  },
+  "runtime_project_chip_eyebrow": {
+    "message": "プロジェクト",
+    "description": "Runtime interface message project_chip.eyebrow"
+  },
+  "runtime_project_chip_open": {
+    "message": "プロジェクト {name} を開く",
+    "description": "Runtime interface message project_chip.open"
   },
   "runtime_projects_back": {
     "message": "戻る",
@@ -3634,10 +6078,6 @@
   "runtime_projects_loading_sessions": {
     "message": "このプロジェクトのセッションを読み込み中…",
     "description": "Runtime interface message projects.loading_sessions"
-  },
-  "runtime_projects_move_action": {
-    "message": "移動",
-    "description": "Runtime interface message projects.move.action"
   },
   "runtime_projects_move_action_for": {
     "message": "{title} をプロジェクトへ移動",
@@ -3975,6 +6415,10 @@
     "message": "プロジェクトには Hermes Web のサインインが必要です。Hermes Web を一度開き（hermes webapp を実行）、もう一度お試しください。",
     "description": "Runtime interface message projects.unavailable.webapp_sign_in"
   },
+  "runtime_queue_remove": {
+    "message": "キューから削除",
+    "description": "Runtime interface message queue.remove"
+  },
   "runtime_read_aloud_failed": {
     "message": "この返信を読み上げられませんでした",
     "description": "Runtime interface message read_aloud.failed"
@@ -4031,6 +6475,38 @@
     "message": "なし",
     "description": "Runtime interface message read_aloud.route.none"
   },
+  "runtime_reply_branch_failed": {
+    "message": "このチャットを分岐できませんでした。",
+    "description": "Runtime interface message reply.branch_failed"
+  },
+  "runtime_reply_branch_from_here": {
+    "message": "ここからチャットを分岐",
+    "description": "Runtime interface message reply.branch_from_here"
+  },
+  "runtime_reply_branched": {
+    "message": "このチャットの分岐を開きました。",
+    "description": "Runtime interface message reply.branched"
+  },
+  "runtime_reply_branching": {
+    "message": "チャットを分岐中…",
+    "description": "Runtime interface message reply.branching"
+  },
+  "runtime_reply_ran": {
+    "message": "{time} かかりました",
+    "description": "Runtime interface message reply.ran"
+  },
+  "runtime_reply_thought": {
+    "message": "思考",
+    "description": "Runtime interface message reply.thought"
+  },
+  "runtime_reply_time_so_far": {
+    "message": "経過時間",
+    "description": "Runtime interface message reply.time_so_far"
+  },
+  "runtime_reply_time_taken": {
+    "message": "かかった時間",
+    "description": "Runtime interface message reply.time_taken"
+  },
   "runtime_responses_layout_bubbles": {
     "message": "両側に吹き出し",
     "description": "Runtime interface message responses.layout.bubbles"
@@ -4054,6 +6530,30 @@
   "runtime_responses_layout_user_bubble_hint": {
     "message": "あなたのメッセージは吹き出し、Hermesの回答は通常の文章で表示します。",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
+  },
+  "runtime_responses_receipt_description": {
+    "message": "送信した各メッセージの下に、Hermes が一緒に読んだページ、タブ、テキストの一覧を表示します。",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Hermes が見た内容",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "オフ",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "メッセージには書いた内容だけが表示されます。",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "オン",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "メッセージの下の折りたたみ一覧に Hermes が読んだ内容が表示されます。",
+    "description": "Runtime interface message responses.receipt.on_hint"
   },
   "runtime_responses_setup_again": {
     "message": "初回セットアップをもう一度実行",
@@ -4088,15 +6588,19 @@
     "description": "Runtime interface message responses.style.rich_hint"
   },
   "runtime_responses_style_vivid": {
-    "message": "Vivid UI",
+    "message": "いきいきした UI",
     "description": "Runtime interface message responses.style.vivid"
   },
   "runtime_responses_style_vivid_hint": {
     "message": "必要に応じてカード、表、グラフを表示します。",
     "description": "Runtime interface message responses.style.vivid_hint"
   },
+  "runtime_room_header_members": {
+    "message": "{name} のエージェント",
+    "description": "Runtime interface message room_header.members"
+  },
   "runtime_run_release": {
-    "message": "Release",
+    "message": "解放",
     "description": "Runtime interface message run.release"
   },
   "runtime_run_release_detail": {
@@ -4124,7 +6628,7 @@
     "description": "Runtime interface message run.stop_unconfirmed_no_run_id"
   },
   "runtime_run_stop_unconfirmed_title": {
-    "message": "Stop not confirmed",
+    "message": "停止は未確認です",
     "description": "Runtime interface message run.stop_unconfirmed_title"
   },
   "runtime_session_copy_id_for": {
@@ -4164,19 +6668,19 @@
     "description": "Runtime interface message session.legacy_source_no_fork"
   },
   "runtime_session_long_shared_notice": {
-    "message": "This session has {count} messages. Long shared sessions can fall out of sync with other Hermes clients, such as the desktop app, the CLI, or Hermes Web, that write to the same session, so replies can arrive late or out of order. Start a new chat when you can.",
+    "message": "このセッションには {count} 件のメッセージがあります。長い共有セッションは、同じセッションに書き込むデスクトップアプリ、CLI、Hermes Web などほかの Hermes クライアントと同期がずれ、返信が遅れたり順番が入れ替わったりすることがあります。区切りのよいところで新しいチャットを始めてください。",
     "description": "Runtime interface message session.long_shared_notice"
   },
   "runtime_session_new_extension_session": {
-    "message": "＋ 新しい Hermes Browser Extension セッション",
+    "message": "新しい Hermes Browser Extension セッション",
     "description": "Runtime interface message session.new_extension_session"
   },
   "runtime_session_origin_refused": {
-    "message": "Hermes refused this browser origin, {origin}, on a session request (HTTP 403 with no JSON error body). Add this line to the Hermes .env file, then restart the gateway: {envLine}. Your draft is still in the composer.",
+    "message": "Hermes はセッションのリクエストで、このブラウザーのオリジン {origin} を拒否しました (JSON エラー本文のない HTTP 403)。Hermes の .env ファイルに次の行を追加し、ゲートウェイを再起動してください: {envLine}。下書きは入力欄に残っています。",
     "description": "Runtime interface message session.origin_refused"
   },
   "runtime_session_origin_refused_title": {
-    "message": "Hermes refused this browser origin",
+    "message": "Hermes がこのブラウザーのオリジンを拒否しました",
     "description": "Runtime interface message session.origin_refused_title"
   },
   "runtime_session_read_only_detail": {
@@ -4220,7 +6724,7 @@
     "description": "Runtime interface message settings.categories.agents.summary"
   },
   "runtime_settings_categories_agents_title": {
-    "message": "エージェントと Bot モード",
+    "message": "エージェントとボットチャット",
     "description": "Runtime interface message settings.categories.agents.title"
   },
   "runtime_settings_categories_appearance_summary": {
@@ -4379,6 +6883,66 @@
     "message": "モデルの追加や削除は Hermes Desktop または Hermes のモデルコマンドで行い、ここで更新してください。",
     "description": "Runtime interface message settings.models.desktop_hint"
   },
+  "runtime_settings_models_effort_picker_bars": {
+    "message": "バー",
+    "description": "Runtime interface message settings.models.effort_picker.bars"
+  },
+  "runtime_settings_models_effort_picker_bars_hint": {
+    "message": "光るキャップ付きの伸びるバー。",
+    "description": "Runtime interface message settings.models.effort_picker.bars_hint"
+  },
+  "runtime_settings_models_effort_picker_buttons": {
+    "message": "ボタン",
+    "description": "Runtime interface message settings.models.effort_picker.buttons"
+  },
+  "runtime_settings_models_effort_picker_buttons_hint": {
+    "message": "タップで選ぶレベル一覧。スライダーなし。",
+    "description": "Runtime interface message settings.models.effort_picker.buttons_hint"
+  },
+  "runtime_settings_models_effort_picker_dither": {
+    "message": "ディザ",
+    "description": "Runtime interface message settings.models.effort_picker.dither"
+  },
+  "runtime_settings_models_effort_picker_dither_hint": {
+    "message": "動くスイープ付きのディザバー。",
+    "description": "Runtime interface message settings.models.effort_picker.dither_hint"
+  },
+  "runtime_settings_models_effort_picker_line": {
+    "message": "ライン",
+    "description": "Runtime interface message settings.models.effort_picker.line"
+  },
+  "runtime_settings_models_effort_picker_line_hint": {
+    "message": "段階付きのシンプルなバー。",
+    "description": "Runtime interface message settings.models.effort_picker.line_hint"
+  },
+  "runtime_settings_models_effort_picker_sparks": {
+    "message": "スパーク",
+    "description": "Runtime interface message settings.models.effort_picker.sparks"
+  },
+  "runtime_settings_models_effort_picker_sparks_hint": {
+    "message": "回転するヘッドと火花のピクセルセル。",
+    "description": "Runtime interface message settings.models.effort_picker.sparks_hint"
+  },
+  "runtime_settings_models_effort_picker_stars": {
+    "message": "スター",
+    "description": "Runtime interface message settings.models.effort_picker.stars"
+  },
+  "runtime_settings_models_effort_picker_stars_hint": {
+    "message": "線でつながる星。レベルごとに一つ。",
+    "description": "Runtime interface message settings.models.effort_picker.stars_hint"
+  },
+  "runtime_settings_models_effort_picker_title": {
+    "message": "労力ピッカー",
+    "description": "Runtime interface message settings.models.effort_picker.title"
+  },
+  "runtime_settings_models_effort_picker_wave": {
+    "message": "ウェーブ",
+    "description": "Runtime interface message settings.models.effort_picker.wave"
+  },
+  "runtime_settings_models_effort_picker_wave_hint": {
+    "message": "労力とともに大きくなる二つの波。",
+    "description": "Runtime interface message settings.models.effort_picker.wave_hint"
+  },
   "runtime_settings_models_effort_high": {
     "message": "高",
     "description": "Runtime interface message settings.models.effort.high"
@@ -4398,6 +6962,10 @@
   "runtime_settings_models_effort_minimal": {
     "message": "最小",
     "description": "Runtime interface message settings.models.effort.minimal"
+  },
+  "runtime_settings_models_effort_persistent": {
+    "message": "持続",
+    "description": "Runtime interface message settings.models.effort.persistent"
   },
   "runtime_settings_models_effort_ultra": {
     "message": "Ultra",
@@ -4623,6 +7191,10 @@
     "message": "{error}。拡張機能は現在実行中の Hermes プロファイルを使用します。",
     "description": "Runtime interface message status.profile_switch_unavailable"
   },
+  "runtime_steer_pending_label": {
+    "message": "軌道修正を待機中 · 次のツール呼び出しの後に届きます",
+    "description": "Runtime interface message steer.pending_label"
+  },
   "runtime_tasks_summary": {
     "message": "{complete} 完了 · {active} アクティブ",
     "description": "Runtime interface message tasks.summary"
@@ -4696,15 +7268,19 @@
     "description": "Runtime interface message ui.add.a.site.like.facebook.com"
   },
   "runtime_ui_add_comments_to_message": {
-    "message": "Add comments to message",
+    "message": "コメントをメッセージに追加",
     "description": "Runtime interface message ui.add.comments.to.message"
   },
   "runtime_ui_add_instructions_after_the_slash_command_before_sending": {
     "message": "送信する前に、スラッシュコマンドの後ろに指示を追加してください。",
     "description": "Runtime interface message ui.add.instructions.after.the.slash.command.before.sending"
   },
+  "runtime_ui_add_site": {
+    "message": "サイトを追加",
+    "description": "Runtime interface message ui.add.site"
+  },
   "runtime_ui_add_this_site": {
-    "message": "+ このサイトを追加",
+    "message": "このサイトを追加",
     "description": "Runtime interface message ui.add.this.site"
   },
   "runtime_ui_adjust": {
@@ -4856,15 +7432,19 @@
     "description": "Runtime interface message ui.approve"
   },
   "runtime_ui_approve_document_access": {
-    "message": "Approve document access",
+    "message": "文書へのアクセスを許可",
     "description": "Runtime interface message ui.approve_document_access"
   },
+  "runtime_ui_artifact_open_on_computer": {
+    "message": "コンピューターで開く",
+    "description": "Runtime interface message ui.artifact.open_on_computer"
+  },
   "runtime_ui_artifact_open_on_computer_blocked": {
-    "message": "\"{name}\" is a program or script, so it cannot be opened from here. Save it instead and check it before running it.",
+    "message": "「{name}」はプログラムまたはスクリプトのため、ここからは開けません。保存して、実行する前に確認してください。",
     "description": "Runtime interface message ui.artifact.open_on_computer.blocked"
   },
   "runtime_ui_artifact_open_on_computer_confirm": {
-    "message": "Open \"{name}\" with the app your computer uses for this file type? Hermes returned this file, so only continue if you trust it.",
+    "message": "「{name}」を、この種類のファイルにコンピューターが使うアプリで開きますか？このファイルは Hermes が返したものです。信頼できる場合だけ続けてください。",
     "description": "Runtime interface message ui.artifact.open_on_computer.confirm"
   },
   "runtime_ui_artifacts": {
@@ -4888,7 +7468,7 @@
     "description": "Runtime interface message ui.ask.hermes"
   },
   "runtime_ui_ask_hermes_36d55d5a": {
-    "message": "エルメスに質問してください",
+    "message": "HERMES に質問",
     "description": "Runtime interface message ui.ask.hermes.36d55d5a"
   },
   "runtime_ui_ask_hermes_about_the_active_page_context": {
@@ -5144,7 +7724,7 @@
     "description": "Runtime interface message ui.cancel"
   },
   "runtime_ui_cancel_selection": {
-    "message": "Cancel selection",
+    "message": "選択をキャンセル",
     "description": "Runtime interface message ui.cancel.selection"
   },
   "runtime_ui_canonical_hermes_history_model_selection_tools_and_generated_me_c7aacd25": {
@@ -5316,7 +7896,7 @@
     "description": "Runtime interface message ui.clear"
   },
   "runtime_ui_clear_comments": {
-    "message": "Clear comments",
+    "message": "コメントを消去",
     "description": "Runtime interface message ui.clear.comments"
   },
   "runtime_ui_clear_picked_element": {
@@ -5424,36 +8004,20 @@
     "description": "Runtime interface message ui.commands.760ac2f0"
   },
   "runtime_ui_comment_capture_unavailable": {
-    "message": "Screenshot unavailable",
+    "message": "スクリーンショットを利用できません",
     "description": "Runtime interface message ui.comment.capture.unavailable"
   },
-  "runtime_ui_comment_count": {
-    "message": "{count} comments",
-    "description": "Runtime interface message ui.comment.count"
-  },
   "runtime_ui_comment_iframe_unsupported": {
-    "message": "Comments inside cross-origin iframes are not supported",
+    "message": "クロスオリジンの iframe 内のコメントには対応していません",
     "description": "Runtime interface message ui.comment.iframe.unsupported"
   },
   "runtime_ui_comment_note_placeholder": {
-    "message": "Write a comment about this target",
+    "message": "この対象についてコメントを書く",
     "description": "Runtime interface message ui.comment.note.placeholder"
   },
   "runtime_ui_comment_on_page": {
-    "message": "Comment on page",
+    "message": "ページにコメント",
     "description": "Runtime interface message ui.comment.on.page"
-  },
-  "runtime_ui_comment_page_changed": {
-    "message": "Page changed - comments need review",
-    "description": "Runtime interface message ui.comment.page.changed"
-  },
-  "runtime_ui_comment_persistence_unavailable": {
-    "message": "Could not save comments locally",
-    "description": "Runtime interface message ui.comment.persistence.unavailable"
-  },
-  "runtime_ui_comment_target_changed": {
-    "message": "Target changed",
-    "description": "Runtime interface message ui.comment.target.changed"
   },
   "runtime_ui_commit": {
     "message": "コミット",
@@ -5636,127 +8200,127 @@
     "description": "Runtime interface message ui.context.compaction.unavailable"
   },
   "runtime_ui_context_menu_editor_action": {
-    "message": "Action",
+    "message": "アクション",
     "description": "Runtime interface message ui.context.menu.editor.action"
   },
   "runtime_ui_context_menu_editor_action_inline": {
-    "message": "Improve inline",
+    "message": "その場で改善",
     "description": "Runtime interface message ui.context.menu.editor.action.inline"
   },
   "runtime_ui_context_menu_editor_action_open": {
-    "message": "Open Hermes",
+    "message": "Hermes を開く",
     "description": "Runtime interface message ui.context.menu.editor.action.open"
   },
   "runtime_ui_context_menu_editor_action_prompt": {
-    "message": "Prompt Hermes",
+    "message": "Hermes に頼む",
     "description": "Runtime interface message ui.context.menu.editor.action.prompt"
   },
   "runtime_ui_context_menu_editor_add": {
-    "message": "Add action",
+    "message": "アクションを追加",
     "description": "Runtime interface message ui.context.menu.editor.add"
   },
   "runtime_ui_context_menu_editor_collapse": {
-    "message": "Close action editor",
+    "message": "アクション編集を閉じる",
     "description": "Runtime interface message ui.context.menu.editor.collapse"
   },
   "runtime_ui_context_menu_editor_context_audio": {
-    "message": "Audio",
+    "message": "音声",
     "description": "Runtime interface message ui.context.menu.editor.context.audio"
   },
   "runtime_ui_context_menu_editor_context_editable": {
-    "message": "Editable field",
+    "message": "編集できる欄",
     "description": "Runtime interface message ui.context.menu.editor.context.editable"
   },
   "runtime_ui_context_menu_editor_context_image": {
-    "message": "Image",
+    "message": "画像",
     "description": "Runtime interface message ui.context.menu.editor.context.image"
   },
   "runtime_ui_context_menu_editor_context_link": {
-    "message": "Link",
+    "message": "リンク",
     "description": "Runtime interface message ui.context.menu.editor.context.link"
   },
   "runtime_ui_context_menu_editor_context_page": {
-    "message": "Page",
+    "message": "ページ",
     "description": "Runtime interface message ui.context.menu.editor.context.page"
   },
   "runtime_ui_context_menu_editor_context_selection": {
-    "message": "Selection",
+    "message": "選択",
     "description": "Runtime interface message ui.context.menu.editor.context.selection"
   },
   "runtime_ui_context_menu_editor_context_video": {
-    "message": "Video",
+    "message": "ビデオ",
     "description": "Runtime interface message ui.context.menu.editor.context.video"
   },
   "runtime_ui_context_menu_editor_contexts": {
-    "message": "Show on",
+    "message": "表示する場所",
     "description": "Runtime interface message ui.context.menu.editor.contexts"
   },
   "runtime_ui_context_menu_editor_empty": {
-    "message": "No right-click actions are enabled. Add one or restore the defaults.",
+    "message": "有効な右クリックのアクションがありません。追加するか、初期設定に戻してください。",
     "description": "Runtime interface message ui.context.menu.editor.empty"
   },
   "runtime_ui_context_menu_editor_enabled": {
-    "message": "Enabled",
+    "message": "有効",
     "description": "Runtime interface message ui.context.menu.editor.enabled"
   },
   "runtime_ui_context_menu_editor_error_context": {
-    "message": "Choose at least one context.",
+    "message": "コンテキストを1つ以上選んでください。",
     "description": "Runtime interface message ui.context.menu.editor.error.context"
   },
   "runtime_ui_context_menu_editor_error_prompt": {
-    "message": "Prompt is required.",
+    "message": "指示が必要です。",
     "description": "Runtime interface message ui.context.menu.editor.error.prompt"
   },
   "runtime_ui_context_menu_editor_error_save": {
-    "message": "Right-click actions could not be saved.",
+    "message": "右クリックのアクションを保存できませんでした。",
     "description": "Runtime interface message ui.context.menu.editor.error.save"
   },
   "runtime_ui_context_menu_editor_error_title": {
-    "message": "Title is required.",
+    "message": "タイトルが必要です。",
     "description": "Runtime interface message ui.context.menu.editor.error.title"
   },
   "runtime_ui_context_menu_editor_expand": {
-    "message": "Edit action",
+    "message": "アクションを編集",
     "description": "Runtime interface message ui.context.menu.editor.expand"
   },
   "runtime_ui_context_menu_editor_move_down": {
-    "message": "Move down",
+    "message": "下へ移動",
     "description": "Runtime interface message ui.context.menu.editor.move.down"
   },
   "runtime_ui_context_menu_editor_move_up": {
-    "message": "Move up",
+    "message": "上へ移動",
     "description": "Runtime interface message ui.context.menu.editor.move.up"
   },
   "runtime_ui_context_menu_editor_new_action": {
-    "message": "New action",
+    "message": "新しいアクション",
     "description": "Runtime interface message ui.context.menu.editor.new.action"
   },
   "runtime_ui_context_menu_editor_new_prompt": {
-    "message": "Ask Hermes about this selection.",
+    "message": "この選択範囲について Hermes に質問する。",
     "description": "Runtime interface message ui.context.menu.editor.new.prompt"
   },
   "runtime_ui_context_menu_editor_opening_behavior": {
-    "message": "Actions that open Hermes use the side panel when available and the extension full view as a confirmed fallback.",
+    "message": "Hermes を開くアクションは、使える場合はサイドパネルを、使えない場合は確認のうえ拡張機能の全画面表示を使います。",
     "description": "Runtime interface message ui.context.menu.editor.opening.behavior"
   },
   "runtime_ui_context_menu_editor_prompt": {
-    "message": "Prompt",
+    "message": "指示",
     "description": "Runtime interface message ui.context.menu.editor.prompt"
   },
   "runtime_ui_context_menu_editor_remove": {
-    "message": "Remove action",
+    "message": "アクションを削除",
     "description": "Runtime interface message ui.context.menu.editor.remove"
   },
   "runtime_ui_context_menu_editor_restore": {
-    "message": "Restore defaults",
+    "message": "初期設定に戻す",
     "description": "Runtime interface message ui.context.menu.editor.restore"
   },
   "runtime_ui_context_menu_editor_saved": {
-    "message": "Right-click actions saved.",
+    "message": "右クリックのアクションを保存しました。",
     "description": "Runtime interface message ui.context.menu.editor.saved"
   },
   "runtime_ui_context_menu_editor_title": {
-    "message": "Title",
+    "message": "タイトル",
     "description": "Runtime interface message ui.context.menu.editor.title"
   },
   "runtime_ui_context_refresh_unavailable": {
@@ -6052,7 +8616,7 @@
     "description": "Runtime interface message ui.dialog"
   },
   "runtime_ui_discard_comment": {
-    "message": "Discard",
+    "message": "破棄",
     "description": "Runtime interface message ui.discard.comment"
   },
   "runtime_ui_discovered_hermes_agents": {
@@ -6072,7 +8636,7 @@
     "description": "Runtime interface message ui.dist"
   },
   "runtime_ui_done": {
-    "message": "Done",
+    "message": "完了",
     "description": "Runtime interface message ui.done"
   },
   "runtime_ui_download": {
@@ -6132,7 +8696,7 @@
     "description": "Runtime interface message ui.edit.message"
   },
   "runtime_ui_edit_models": {
-    "message": "⚙ モデルを編集...",
+    "message": "モデルを編集...",
     "description": "Runtime interface message ui.edit.models"
   },
   "runtime_ui_edit_models_in_hermes_desktop": {
@@ -6315,8 +8879,44 @@
     "message": "ファイル",
     "description": "Runtime interface message ui.file"
   },
+  "runtime_ui_file_preview_close": {
+    "message": "プレビューを閉じる",
+    "description": "Runtime interface message ui.file_preview.close"
+  },
+  "runtime_ui_file_preview_failed": {
+    "message": "このファイルを表示できませんでした。",
+    "description": "Runtime interface message ui.file_preview.failed"
+  },
+  "runtime_ui_file_preview_loading": {
+    "message": "プレビューを読み込み中…",
+    "description": "Runtime interface message ui.file_preview.loading"
+  },
+  "runtime_ui_file_preview_no_preview": {
+    "message": "この種類のファイルはパネルでプレビューできません。",
+    "description": "Runtime interface message ui.file_preview.no_preview"
+  },
+  "runtime_ui_file_preview_open_tab": {
+    "message": "新しいタブで開く",
+    "description": "Runtime interface message ui.file_preview.open_tab"
+  },
+  "runtime_ui_file_preview_split": {
+    "message": "分割表示",
+    "description": "Runtime interface message ui.file_preview.split"
+  },
+  "runtime_ui_file_preview_title": {
+    "message": "ファイルのプレビュー",
+    "description": "Runtime interface message ui.file_preview.title"
+  },
+  "runtime_ui_file_preview_too_large": {
+    "message": "このファイルは大きすぎてパネルでプレビューできません。",
+    "description": "Runtime interface message ui.file_preview.too_large"
+  },
+  "runtime_ui_file_preview_truncated": {
+    "message": "最初の {count} 文字を表示しています。",
+    "description": "Runtime interface message ui.file_preview.truncated"
+  },
   "runtime_ui_files": {
-    "message": "▧ ファイル...",
+    "message": "ファイル...",
     "description": "Runtime interface message ui.files"
   },
   "runtime_ui_files_453f0471": {
@@ -6352,7 +8952,7 @@
     "description": "Runtime interface message ui.focused.draft"
   },
   "runtime_ui_folder": {
-    "message": "▰ フォルダー...",
+    "message": "フォルダー...",
     "description": "Runtime interface message ui.folder"
   },
   "runtime_ui_folder_30baa249": {
@@ -6803,10 +9403,6 @@
     "message": "画像",
     "description": "Runtime interface message ui.image"
   },
-  "runtime_ui_image_attached_from_clipboard": {
-    "message": "クリップボードから画像を添付しました",
-    "description": "Runtime interface message ui.image.attached.from.clipboard"
-  },
   "runtime_ui_image_pasted_into_hermes": {
     "message": "Hermes に画像を貼り付けました",
     "description": "Runtime interface message ui.image.pasted.into.hermes"
@@ -6820,7 +9416,7 @@
     "description": "Runtime interface message ui.image.stayed.inline.only"
   },
   "runtime_ui_images": {
-    "message": "▧ 画像...",
+    "message": "画像...",
     "description": "Runtime interface message ui.images"
   },
   "runtime_ui_images_09e871c9": {
@@ -6892,7 +9488,7 @@
     "description": "Runtime interface message ui.keep"
   },
   "runtime_ui_keep_restricted": {
-    "message": "Keep restricted",
+    "message": "制限したままにする",
     "description": "Runtime interface message ui.keep_restricted"
   },
   "runtime_ui_keep_assist_chats": {
@@ -6996,7 +9592,7 @@
     "description": "Runtime interface message ui.local"
   },
   "runtime_ui_local_document_access": {
-    "message": "LOCAL DOCUMENT ACCESS",
+    "message": "ローカル文書へのアクセス",
     "description": "Runtime interface message ui.local_document_access"
   },
   "runtime_ui_local_api_server": {
@@ -7556,7 +10152,7 @@
     "description": "Runtime interface message ui.page_context_skipped"
   },
   "runtime_ui_page_comments": {
-    "message": "Page comments",
+    "message": "ページコメント",
     "description": "Runtime interface message ui.page.comments"
   },
   "runtime_ui_page_context": {
@@ -7590,10 +10186,6 @@
   "runtime_ui_paste_a_gateway_api_key_or_reconnect_when_you_are_ready": {
     "message": "Gateway API キーを貼り付けるか、準備ができたら再接続します。",
     "description": "Runtime interface message ui.paste.a.gateway.api.key.or.reconnect.when.you.are.ready"
-  },
-  "runtime_ui_paste_image": {
-    "message": "▣ 画像を貼り付け",
-    "description": "Runtime interface message ui.paste.image"
   },
   "runtime_ui_paste_this_into_the_hermes_api_server_environment_on_the_remote_machine": {
     "message": "これをリモート マシンの Hermes API サーバー環境に貼り付けます。",
@@ -7724,7 +10316,7 @@
     "description": "Runtime interface message ui.profiles.sync.after.connecting.to.hermes"
   },
   "runtime_ui_prompt": {
-    "message": "プロンプト",
+    "message": "指示",
     "description": "Runtime interface message ui.prompt"
   },
   "runtime_ui_prompt_context": {
@@ -7738,10 +10330,6 @@
   "runtime_ui_prompt_snippet": {
     "message": "▤ プロンプト スニペット…",
     "description": "Runtime interface message ui.prompt.snippet"
-  },
-  "runtime_ui_prompt_snippets": {
-    "message": "▤ プロンプト スニペット...",
-    "description": "Runtime interface message ui.prompt.snippets"
   },
   "runtime_ui_property": {
     "message": "財産",
@@ -7780,7 +10368,7 @@
     "description": "Runtime interface message ui.queue"
   },
   "runtime_ui_queue_comments": {
-    "message": "Queue comments",
+    "message": "コメントをキューに入れる",
     "description": "Runtime interface message ui.queue.comments"
   },
   "runtime_ui_queued": {
@@ -8047,8 +10635,32 @@
     "message": "右クリックタスクが失敗しました",
     "description": "Runtime interface message ui.right.click.task.failed"
   },
+  "runtime_ui_room_agent_change_model": {
+    "message": "このチャットのモデルを変更",
+    "description": "Runtime interface message ui.room.agent.change.model"
+  },
+  "runtime_ui_room_agent_chat_model": {
+    "message": "このチャットのみ",
+    "description": "Runtime interface message ui.room.agent.chat.model"
+  },
+  "runtime_ui_room_agent_mention": {
+    "message": "{name} をメンション",
+    "description": "Runtime interface message ui.room.agent.mention"
+  },
+  "runtime_ui_room_agent_model_hosted": {
+    "message": "Hermes はグループチャットのエージェントを各自のプロファイルのモデルで実行します。",
+    "description": "Runtime interface message ui.room.agent.model.hosted"
+  },
+  "runtime_ui_room_agent_model_offline": {
+    "message": "モデルを変更するには、接続済みの Hermes でこのグループチャットを開いてください。",
+    "description": "Runtime interface message ui.room.agent.model.offline"
+  },
+  "runtime_ui_room_agent_options": {
+    "message": "{name}: モデルを変更またはメンション",
+    "description": "Runtime interface message ui.room.agent.options"
+  },
   "runtime_ui_room_bots_title": {
-    "message": "このルームのボット",
+    "message": "このグループチャットのエージェント",
     "description": "Runtime interface message ui.room.bots.title"
   },
   "runtime_ui_room_busy": {
@@ -8084,7 +10696,7 @@
     "description": "Runtime interface message ui.room.member.failed.short"
   },
   "runtime_ui_room_member_now_uses": {
-    "message": "{name} はこのルームで {model} を使用するようになりました",
+    "message": "{name} はこのグループチャットで {model} を使用するようになりました",
     "description": "Runtime interface message ui.room.member.now.uses"
   },
   "runtime_ui_room_member_passed": {
@@ -8100,8 +10712,20 @@
     "description": "Runtime interface message ui.room.member.retry.aria"
   },
   "runtime_ui_room_model_note": {
-    "message": "モデルの変更はこのルームにのみ適用されます。",
+    "message": "モデルの変更はこのグループチャットにのみ適用されます。",
     "description": "Runtime interface message ui.room.model.note"
+  },
+  "runtime_ui_room_placeholder_all": {
+    "message": "全員に送信、または @ でエージェント",
+    "description": "Runtime interface message ui.room.placeholder.all"
+  },
+  "runtime_ui_room_placeholder_reply": {
+    "message": "スレッドに返信、または @ でエージェント",
+    "description": "Runtime interface message ui.room.placeholder.reply"
+  },
+  "runtime_ui_room_placeholder_start": {
+    "message": "新しいスレッドを開始…",
+    "description": "Runtime interface message ui.room.placeholder.start"
   },
   "runtime_ui_room_profile_default": {
     "message": "プロファイルの既定",
@@ -8160,7 +10784,7 @@
     "description": "Runtime interface message ui.save"
   },
   "runtime_ui_save_comment": {
-    "message": "Save comment",
+    "message": "コメントを保存",
     "description": "Runtime interface message ui.save.comment"
   },
   "runtime_ui_save_settings": {
@@ -8212,7 +10836,7 @@
     "description": "Runtime interface message ui.search.chats"
   },
   "runtime_ui_search_sessions": {
-    "message": "セッションの検索",
+    "message": "セッションを検索",
     "description": "Runtime interface message ui.search.sessions"
   },
   "runtime_ui_search_tabs": {
@@ -8232,11 +10856,11 @@
     "description": "Runtime interface message ui.select"
   },
   "runtime_ui_select_area": {
-    "message": "Area",
+    "message": "範囲",
     "description": "Runtime interface message ui.select.area"
   },
   "runtime_ui_select_element": {
-    "message": "Element",
+    "message": "要素",
     "description": "Runtime interface message ui.select.element"
   },
   "runtime_ui_select_model": {
@@ -8264,7 +10888,7 @@
     "description": "Runtime interface message ui.send"
   },
   "runtime_ui_send_comments": {
-    "message": "Send comments",
+    "message": "コメントを送信",
     "description": "Runtime interface message ui.send.comments"
   },
   "runtime_ui_send_it_when_the_current_hermes_run_finishes": {
@@ -8680,7 +11304,7 @@
     "description": "Runtime interface message ui.tab"
   },
   "runtime_ui_tab_screenshot": {
-    "message": "▣ Tab screenshot",
+    "message": "タブのスクリーンショット",
     "description": "Runtime interface message ui.tab.screenshot"
   },
   "runtime_ui_tabs": {
@@ -8708,7 +11332,7 @@
     "description": "Runtime interface message ui.task"
   },
   "runtime_ui_tasks": {
-    "message": "☑ タスク",
+    "message": "タスク",
     "description": "Runtime interface message ui.tasks"
   },
   "runtime_ui_template": {
@@ -8963,10 +11587,6 @@
     "message": "アップロード",
     "description": "Runtime interface message ui.upload"
   },
-  "runtime_ui_url": {
-    "message": "↗ URL...",
-    "description": "Runtime interface message ui.url"
-  },
   "runtime_ui_url_0e2d9b07": {
     "message": "URL",
     "description": "Runtime interface message ui.url.0e2d9b07"
@@ -9172,7 +11792,7 @@
     "description": "Runtime interface message ui.web.ui.sections"
   },
   "runtime_ui_what_hermes_saw": {
-    "message": "エルメスが見たもの",
+    "message": "HERMES が見たもの",
     "description": "Runtime interface message ui.what.hermes.saw"
   },
   "runtime_ui_what_should_we_work_on": {
@@ -9271,6 +11891,66 @@
     "message": "このマシンにリポジトリのローカルチェックアウトがありませんか?",
     "description": "Runtime interface message update.no_local_checkout"
   },
+  "runtime_video_cannot_play": {
+    "message": "この動画はここでは再生できません。新しいタブで開いて視聴してください。",
+    "description": "Runtime interface message video.cannot_play"
+  },
+  "runtime_video_failed": {
+    "message": "動画を生成できませんでした",
+    "description": "Runtime interface message video.failed"
+  },
+  "runtime_video_failed_detail": {
+    "message": "Hermes はこの動画を作成できませんでした。",
+    "description": "Runtime interface message video.failed_detail"
+  },
+  "runtime_video_generated": {
+    "message": "生成された動画",
+    "description": "Runtime interface message video.generated"
+  },
+  "runtime_video_generating": {
+    "message": "Hermes が動画を生成しています",
+    "description": "Runtime interface message video.generating"
+  },
+  "runtime_video_local_source": {
+    "message": "このコンピューター上",
+    "description": "Runtime interface message video.local_source"
+  },
+  "runtime_video_open_tab": {
+    "message": "新しいタブで開く",
+    "description": "Runtime interface message video.open_tab"
+  },
+  "runtime_video_phase_encoding": {
+    "message": "エンコード",
+    "description": "Runtime interface message video.phase_encoding"
+  },
+  "runtime_video_phase_frames": {
+    "message": "フレーム",
+    "description": "Runtime interface message video.phase_frames"
+  },
+  "runtime_video_phase_motion": {
+    "message": "モーション",
+    "description": "Runtime interface message video.phase_motion"
+  },
+  "runtime_video_phase_storyboard": {
+    "message": "絵コンテ",
+    "description": "Runtime interface message video.phase_storyboard"
+  },
+  "runtime_video_save": {
+    "message": "動画を保存",
+    "description": "Runtime interface message video.save"
+  },
+  "runtime_video_synthesis": {
+    "message": "Hermes 動画合成",
+    "description": "Runtime interface message video.synthesis"
+  },
+  "runtime_video_unknown": {
+    "message": "動画が届きませんでした",
+    "description": "Runtime interface message video.unknown"
+  },
+  "runtime_video_unknown_detail": {
+    "message": "Hermes がこの動画を送る前にターンが終了しました。",
+    "description": "Runtime interface message video.unknown_detail"
+  },
   "runtime_voice_browser_preview": {
     "message": "音声モード: ブラウザ音声フォールバック\n\n{preview}",
     "description": "Runtime interface message voice.browser.preview"
@@ -9316,7 +11996,7 @@
     "description": "Runtime interface message voice.transcription_failed"
   },
   "runtime_wake_native_local_only": {
-    "message": "Native wake needs the local Hermes gateway on this computer. Remote connections can use browser wake instead.",
+    "message": "ネイティブのウェイクには、このコンピューターのローカル Hermes ゲートウェイが必要です。リモート接続ではブラウザーのウェイクを使えます。",
     "description": "Runtime interface message wake.native_local_only"
   },
   "runtime_wake_turn_off": {
@@ -9324,12 +12004,20 @@
     "description": "Runtime interface message wake.turn_off"
   },
   "runtime_wake_turn_on": {
-    "message": "Turn on wake word",
+    "message": "ウェイクワードをオンにする",
     "description": "Runtime interface message wake.turn_on"
+  },
+  "runtime_webapp_already_open_title": {
+    "message": "Hermes Web はすでに開いています",
+    "description": "Runtime interface message webapp.already_open_title"
   },
   "runtime_webapp_assist_detail": {
     "message": "Hermes Web アプリを新しいタブで開きます。",
     "description": "Runtime interface message webapp.assist_detail"
+  },
+  "runtime_webapp_chat_not_moved": {
+    "message": "別のチャットのままです。Hermes Web のチャット一覧からこのチャットを開いてください。",
+    "description": "Runtime interface message webapp.chat_not_moved"
   },
   "runtime_webapp_copy_command": {
     "message": "コマンドをコピー",

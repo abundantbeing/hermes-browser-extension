@@ -27,7 +27,8 @@ test('a save that cannot encrypt is refused instead of storing the key and heade
 
 test('a refused save leaves records that are already encrypted as they were', async () => {
   const kept = { v: 1, iv: 'AAAAAAAAAAAAAAAA', ct: 'BBBBBBBBBBBBBBBB' };
-  const { connectionHeaders: _unread, ...unread } = { ...local, apiKey: '', tokenSource: '' };
+  const unread = { ...local, apiKey: '', tokenSource: '' };
+  delete unread.connectionHeaders;
   const settings = rememberSavedConnection(unread);
   const packed = await packSavedConnectionStorage(settings, { [settings.activeSavedConnectionId]: kept });
   assert.deepEqual(packed[SAVED_CONNECTION_SECRETS_STORAGE_KEY][settings.activeSavedConnectionId], kept);

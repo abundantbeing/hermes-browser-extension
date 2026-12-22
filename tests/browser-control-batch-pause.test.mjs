@@ -3,7 +3,6 @@ import test from 'node:test';
 
 import { createBrowserControlExecutor } from '../extension/lib/browser-control-executor.mjs';
 import { createBrowserControlRefStore } from '../extension/lib/browser-control-refs.mjs';
-import { createBrowserControlApprovalStore } from '../extension/lib/browser-control-safety.mjs';
 import { autoApprovingStore } from './helpers/auto-approving-store.mjs';
 
 const scope = Object.freeze({
@@ -32,7 +31,7 @@ function fixture(onExecute) {
     contract: { enabled: true, actions: ACTIONS },
     inspect: async () => ({ currentUrl: 'https://example.test/start', hasUnsavedContent: false }),
     settle: async () => ({ navigated: false, url: 'https://example.test/start', title: 'Start' }),
-    async execute(action, args) {
+    async execute(action) {
       calls.push(action);
       if (action === 'browser_snapshot') return { title: 'Done', url: 'https://example.test/start', text: 'Final page', nodes: NODES };
       onExecute?.(action);

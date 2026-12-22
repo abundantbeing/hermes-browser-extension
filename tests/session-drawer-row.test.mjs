@@ -40,7 +40,7 @@ async function drawer(sessions, { canMove = true } = {}) {
 
 const rows = (h) => [...h.els.sessionMenuList.querySelectorAll('.session-option-row')];
 
-test('a drawer row has the title and the ID, Rename and Move buttons, and no model column', async () => {
+test('a drawer row has the title and the copy ID, rename and move icon buttons, and no model column', async () => {
   const h = await drawer([
     { id: 'a1', title: 'Fix the login bug', rawModelId: 'claude-haiku-4-5', messageCount: 12, selected: false },
     { id: 'b2', title: 'Plan the launch', model: 'gpt-5', selected: false },
@@ -51,7 +51,10 @@ test('a drawer row has the title and the ID, Rename and Move buttons, and no mod
     assert.equal(button.querySelector('.session-option-name').textContent.length > 0, true);
     assert.equal(button.querySelector('.session-option-meta'), null, 'no model or count in the row');
     assert.equal(button.children.length, 1, 'the title is the only cell, so it gets the room');
-    assert.deepEqual([...row.querySelectorAll('.session-action-button')].map((node) => node.textContent), ['ID', 'Rename', 'projects.move.action']);
+    const actions = [...row.querySelectorAll('.session-action-button')];
+    assert.deepEqual(actions.map((node) => node.querySelector('svg[data-icon]')?.getAttribute('data-icon')), ['copy', 'pencil', 'folder']);
+    assert.deepEqual(actions.map((node) => node.dataset.tip), ['Copy session ID', 'Rename session', 'projects.move.action_title']);
+    assert.ok(actions.every((node) => node.textContent === '' && node.getAttribute('aria-label')), 'icon-only, named for screen readers');
   }
   assert.ok(!first.textContent.includes('friendly('), 'the model name is not drawn in the row');
 });
@@ -66,11 +69,11 @@ test('the model and message count are in the row tooltip instead', async () => {
   assert.equal(second.querySelector('.session-option').title, 'Plan the launch');
 });
 
-test('the selected row still shows its check, and ID, Rename and Move are unchanged', async () => {
+test('the selected row still shows its check, and the copy ID, rename and move icons are unchanged', async () => {
   const h = await drawer([{ id: 'a1', title: 'Fix the login bug', rawModelId: 'claude-haiku-4-5', selected: true }], { canMove: false });
   const [row] = rows(h);
   assert.equal(row.querySelector('.session-option-meta').textContent, '✓');
-  assert.deepEqual([...row.querySelectorAll('.session-action-button')].map((node) => node.textContent), ['ID', 'Rename'], 'Move only where the gateway offers it');
+  assert.deepEqual([...row.querySelectorAll('.session-action-button')].map((node) => node.querySelector('svg[data-icon]')?.getAttribute('data-icon')), ['copy', 'pencil'], 'Move only where the gateway offers it');
 });
 
 test('long titles ellipsize and the buttons keep one line at narrow widths and with text zoom', () => {

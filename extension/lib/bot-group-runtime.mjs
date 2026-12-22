@@ -1,4 +1,4 @@
-import { remoteSessionIdentity, runtimeModelFromSessionStatus, buildSessionModelSwitchRequest, promptSubmitParamsFor, sessionCreateParamsFor } from './gateway-ws.mjs';
+import { remoteSessionIdentity, runtimeModelFromSessionStatus, buildSessionModelSwitchRequest, promptSubmitParamsFor, sendUpload, sessionCreateParamsFor } from './gateway-ws.mjs';
 import { profileDefaultModelFromOptions } from './model-discovery.mjs';
 import { screenshotAttachParams } from './bot-browser-bridge.mjs';
 import { formatGroupTurnWithBrowserContext } from './group-turn-context.mjs';
@@ -72,9 +72,9 @@ function normalizeDisplayMessage(message) {
   if (!content) return null;
   const timestamp = Number(row.ts ?? row.timestamp ?? Date.now());
   const rawLabel = clean(row.roleLabel || (role === 'user' ? 'You' : 'Hermes'));
-  // "default" is never a display identity. Map it to the canonical primary
-  // bot name (Roxas) so group sender labels never leak the raw profile name.
-  const roleLabel = /^default$/i.test(rawLabel) ? 'Roxas' : rawLabel;
+  // "default" is never a display identity. Map it to the primary agent name
+  // (Hermes) so group sender labels never leak the raw profile name.
+  const roleLabel = /^default$/i.test(rawLabel) ? 'Hermes' : rawLabel;
   const roomEvent = isRoomEventRow(row);
   const speaker = clean(row.speaker).slice(0, 128);
   return {
@@ -84,7 +84,17 @@ function normalizeDisplayMessage(message) {
     ts: Number.isFinite(timestamp) && timestamp > 0 ? timestamp : Date.now(),
     ...(roomEvent ? { kind: 'room-event' } : {}),
     ...(speaker ? { speaker } : {}),
+    ...replyRunFields(row),
     ...(Array.isArray(row.attachments) && row.attachments.length ? { attachments: row.attachments } : {}),
+  };
+}
+
+function replyRunFields(row = {}) {
+  const model = clean(row.model).slice(0, 160);
+  const durationMs = Math.round(Number(row.durationMs ?? row.duration_ms));
+  return {
+    ...(model ? { model } : {}),
+    ...(Number.isFinite(durationMs) && durationMs > 0 ? { durationMs } : {}),
   };
 }
 
@@ -116,8 +126,7 @@ export function groupMembersForTurn(text = '', members = []) {
   const matched = roster.filter((member) => {
     const name = clean(member?.name).toLowerCase();
     const title = clean(member?.title).toLowerCase();
-    const isDefaultRoxas = false;
-    return targets.has(name) || (title && targets.has(title)) || isDefaultRoxas;
+    return targets.has(name) || (title && targets.has(title));
   });
   return matched.length ? matched : roster;
 }
@@ -133,7 +142,7 @@ export function groupProjectionEntryFromDisplayMessage(message = {}) {
   const rawLabel = clean(row.roleLabel || (role === 'user' ? 'You' : 'Hermes'));
   // Projection entries are the cross-client record: a "default" label here
   // would sync back into the desktop roster. Normalize to the canonical name.
-  const label = /^default$/i.test(rawLabel) ? 'Roxas' : rawLabel;
+  const label = /^default$/i.test(rawLabel) ? 'Hermes' : rawLabel;
   // Prefer the additive `speaker` (the real profile name) over the display
   // label so the synced projection stores the actual author. `roleLabel` on
   // display records stays untouched (it is model-facing, B0.5).
@@ -148,6 +157,7 @@ export function groupProjectionEntryFromDisplayMessage(message = {}) {
     text: content,
     at: Number.isFinite(timestamp) && timestamp > 0 ? timestamp : Date.now(),
     thread: clean(row.thread).slice(0, 128),
+    ...(role === 'member' ? replyRunFields(row) : {}),
   };
 }
 
@@ -625,9 +635,9 @@ async function stageMemberScreenshots(client, sessionId, attachments = []) {
   try {
     for (const attachment of attachments) {
       const params = screenshotAttachParams(attachment, sessionId);
-      if (!params) throw new Error('A browser tab screenshot attachment was invalid.');
-      const result = await client.request('image.attach_bytes', params);
-      if (result?.attached !== true) throw new Error('Hermes did not attach the browser tab screenshot.');
+      if (!params) throw new Error('An image attachment was invalid.');
+      const result = await sendUpload(client, 'image.attach_bytes', params, params.content_base64.length);
+      if (result?.attached !== true) throw new Error('Hermes did not attach the image.');
       if (result?.path) staged.push(String(result.path));
     }
     return staged;
@@ -643,7 +653,7 @@ async function stageMemberScreenshots(client, sessionId, attachments = []) {
   }
 }
 
-function waitForMemberCompletion(client, liveId, { signal, timeoutMs = GROUP_TURN_TIMEOUT_MS, text = '', onActivity, attachImages } = {}) {
+function waitForMemberCompletion(client, liveId, { signal, timeoutMs = GROUP_TURN_TIMEOUT_MS, text = '', onActivity, onRuntime, attachImages } = {}) {
   if (typeof client?.on !== 'function') return Promise.reject(new Error('The Hermes dashboard transport cannot stream group turns.'));
   return new Promise((resolve, reject) => {
     let finalText = '';
@@ -714,6 +724,8 @@ function waitForMemberCompletion(client, liveId, { signal, timeoutMs = GROUP_TUR
         return;
       }
       const text = textFromPayload(payload.text ?? payload.content ?? payload.output_text) || finalText;
+      const ranModel = clean(asObject(payload.runtime).model || payload.model);
+      if (ranModel) onRuntime?.({ model: ranModel });
       finish(resolve, text);
     }));
     offs.push(client.on('error', (event) => {
@@ -747,7 +759,7 @@ function waitForMemberCompletion(client, liveId, { signal, timeoutMs = GROUP_TUR
   });
 }
 
-async function submitMemberPrompt(client, session, prompt, { signal, timeoutMs, onActivity, onAttempt, screenshotAttachments = [] } = {}) {
+async function submitMemberPrompt(client, session, prompt, { signal, timeoutMs, onActivity, onRuntime, onAttempt, screenshotAttachments = [] } = {}) {
   let current = session;
   for (let attempt = 0; attempt < 2; attempt += 1) {
     // The per-attempt hook runs before EVERY submission attempt — including a
@@ -762,6 +774,7 @@ async function submitMemberPrompt(client, session, prompt, { signal, timeoutMs, 
         timeoutMs,
         text: prompt,
         onActivity,
+        onRuntime,
         // Screenshots attach AFTER the model re-apply hook above and BEFORE
         // prompt.submit, on every attempt. A failed attach rejects the attempt
         // instead of silently downgrading to a text-only prompt.
@@ -925,6 +938,8 @@ export function createBotGroupRuntime({
       if (signal?.aborted) break;
       await onActivity({ kind: 'working', member: member.name, roleLabel: member.title || member.name });
       activeMember = member.name;
+      const turnStartedAt = Number(now()) || Date.now();
+      let ranModel = '';
       try {
         const session = await memberSessionFor(roomId, member);
         const basePrompt = buildGroupMemberPrompt({ roomId, groupName, members: roster, viewer: member, messages: working });
@@ -936,6 +951,7 @@ export function createBotGroupRuntime({
           timeoutMs,
           screenshotAttachments: screenshots,
           onActivity: (act) => onActivity({ ...act, member: member.name, roleLabel: member.title || member.name }),
+          onRuntime: (runtime) => { ranModel = clean(runtime?.model); },
           // Outcome R guard: a per-room model pick is dropped on session.resume,
           // so the surface re-applies it before EVERY submission attempt (the
           // first, and any rebound after a 4001). The resolved session is
@@ -958,6 +974,7 @@ export function createBotGroupRuntime({
             content: clean(reply).slice(0, GROUP_TEXT_MAX),
             ts: Number(now()) || Date.now(),
             thread: turnThread,
+            ...replyRunFields({ model: ranModel, durationMs: (Number(now()) || Date.now()) - turnStartedAt }),
             ...(member.source ? { source: member.source } : {}),
           };
           working.push(message);
@@ -1048,6 +1065,8 @@ export function createBotGroupRuntime({
       await onActivity({ kind: 'retry', member: name, roleLabel: label });
       await onActivity({ kind: 'working', member: name, roleLabel: label });
       activeMember = name;
+      const turnStartedAt = Number(now()) || Date.now();
+      let ranModel = '';
       const session = await memberSessionFor(roomId, found);
       const basePrompt = buildGroupMemberPrompt({ roomId, groupName, members: roster, viewer: found, messages: working });
       // A retry MUST answer on the exact context the failed turn used, so it
@@ -1059,6 +1078,7 @@ export function createBotGroupRuntime({
         timeoutMs,
         screenshotAttachments: screenshots,
         onActivity: (act) => onActivity({ ...act, member: name, roleLabel: label }),
+        onRuntime: (runtime) => { ranModel = clean(runtime?.model); },
         // Same Outcome R guard as a normal turn: the stored room binding is
         // re-applied and verified before EVERY submission attempt, including a
         // rebound after a 4001. A rejected hook fails the retry with the reason.
@@ -1077,6 +1097,7 @@ export function createBotGroupRuntime({
           content: clean(reply).slice(0, GROUP_TEXT_MAX),
           ts: Number(now()) || Date.now(),
           thread: turnThread,
+          ...replyRunFields({ model: ranModel, durationMs: (Number(now()) || Date.now()) - turnStartedAt }),
           ...(found.source ? { source: found.source } : {}),
         };
         working.push(message);

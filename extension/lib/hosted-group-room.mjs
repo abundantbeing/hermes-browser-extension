@@ -13,10 +13,13 @@
 // - Hosted room ids are fresh: a member's hidden session is titled "Group: <room_id>", and the
 //   panel's old rooms already hold that title for their own ids.
 // - The roster is frozen at creation; a panel room whose members changed gets a new hosted room.
-// - groups.send takes exactly {text, thread_id} (attachments aside). Everything in text is shown in
-//   the room log and given to every member, so no page context rides along.
+// - groups.send takes {text, thread_id} plus the manifest of files stored with groups.attachment.upload.
+//   Everything in it is shown in the room log and given to every member, so no page context rides along.
 // - A message's discussion is over at its room.activity marker, a later room.stop_requested, or a
 //   newer user message in the same thread; an idle driver alone races between two members.
+
+import { sendUpload } from './gateway-ws.mjs';
+import { uploadHostedAttachments } from './hosted-group-attachments.mjs';
 
 const IDENTIFIER_RE = /^[A-Za-z0-9][A-Za-z0-9._:-]*$/;
 const ID_MAX = 128;
@@ -31,7 +34,7 @@ export const HOSTED_ROOM_POLL_MS = 1_000;
 // A member turn may run for the gateway's own agent timeout; the room is followed this long.
 export const HOSTED_TURN_TIMEOUT_MS = 30 * 60_000;
 export const HOSTED_ROOMS_STORAGE_KEY = 'hermesBrowserHostedGroupRooms';
-export const HOSTED_MEMBER_SETTINGS_NOTE = 'Hermes runs this room\'s bots on their own profile settings. Change a bot\'s model in its own chat.';
+export const HOSTED_MEMBER_SETTINGS_NOTE = 'Hermes runs this group chat\'s agents on their own profile settings. Change an agent\'s model in its own chat.';
 
 function clean(value) {
   return typeof value === 'string' ? value.trim() : '';
@@ -130,7 +133,7 @@ function normalizeRoster(members = []) {
 }
 
 // The handle a member answers to: its title folded to plain letters when that is a valid, unused
-// handle ("Naminé" -> "Namine"), else its profile name. @all and @everyone are reserved.
+// handle ("Zoë" -> "Zoe"), else its profile name. @all and @everyone are reserved.
 function memberHandles(roster) {
   const taken = new Set(['all', 'everyone']);
   return roster.map((member) => {
@@ -170,7 +173,7 @@ function escapeRegExp(value) {
 }
 
 // The user's text with every @title / @profile mention spelled as that member's room handle, so
-// the gateway routes "@Naminé" to Naminé. Other text is left exactly as typed.
+// the gateway routes "@Zoë" to Zoë. Other text is left exactly as typed.
 export function hostedMentionText(text = '', members = [], seatedHandles = null) {
   let value = String(text ?? '');
   if (!value.includes('@')) return value;
@@ -186,7 +189,7 @@ export function hostedMentionText(text = '', members = [], seatedHandles = null)
   for (const { word, handle } of spellings) {
     value = value.replace(new RegExp(`(^|[^A-Za-z0-9_])@${escapeRegExp(word)}(?![\\p{L}\\p{N}_])`, 'giu'), `$1@${handle}`);
   }
-  // Hermes reads ".", ":" and "-" as part of a handle, so "@Riku: go" or "thanks @Riku." named
+  // Hermes reads ".", ":" and "-" as part of a handle, so "@Scout: go" or "thanks @Scout." named
   // nobody and went to every bot. An invisible word joiner ends the handle before the punctuation.
   const handles = new Set(seated.map((member) => member.handle.toLowerCase()));
   for (const { handle } of seated) {
@@ -231,17 +234,38 @@ function memberLabel(memberId, roster, event) {
   return clean(actor.display_name) || row?.title || memberId;
 }
 
+function hostedReplyRunFields(event, ts, turnStarts) {
+  const payload = asObject(event?.payload);
+  const model = clean(asObject(payload.runtime).model || payload.model);
+  const startedAt = turnStarts.get(clean(payload.turn_id));
+  const durationMs = startedAt && ts > startedAt ? ts - startedAt : 0;
+  return {
+    ...(model ? { model } : {}),
+    ...(durationMs ? { durationMs } : {}),
+  };
+}
+
+function attachmentNames(items) {
+  return asList(items).map((item) => clean(item?.name) || clean(item?.label)).filter(Boolean).join(', ');
+}
+
 // The panel's display rows for a hosted room log: the user's messages and the members' replies.
 export function displayMessagesFromHostedLog(events = [], members = []) {
   const roster = normalizeRoster(members);
   const rows = [];
+  const turnStarts = new Map();
+  for (const event of asList(events)) {
+    const turnId = clean(asObject(event?.payload).turn_id);
+    const at = eventMs(event);
+    if (turnId && at && (!turnStarts.has(turnId) || at < turnStarts.get(turnId))) turnStarts.set(turnId, at);
+  }
   for (const event of asList(events)) {
     const kind = clean(event?.kind);
     const payload = asObject(event?.payload);
     const thread = clean(payload.thread_id) || 'main';
     const ts = eventMs(event);
     if (kind === 'message.user') {
-      rows.push({ role: 'user', roleLabel: 'You', content: eventText(event), ts, thread });
+      rows.push({ role: 'user', roleLabel: 'You', content: eventText(event) || attachmentNames(payload.attachments), ts, thread });
     } else if (kind === 'message.member' || (kind === 'message' && clean(asObject(event?.actor).kind) === 'member')) {
       const memberId = clean(asObject(event?.actor).id) || clean(payload.member_id);
       rows.push({
@@ -251,6 +275,7 @@ export function displayMessagesFromHostedLog(events = [], members = []) {
         content: eventText(event),
         ts,
         thread,
+        ...hostedReplyRunFields(event, ts, turnStarts),
       });
     }
   }
@@ -314,6 +339,7 @@ export function createHostedGroupRuntime({
   bindings,
   onActivity = () => undefined,
   onMessage = () => undefined,
+  readDataUrl = async (item) => clean(item?.dataUrl),
   now = () => Date.now(),
   sleep = (ms) => new Promise((resolve) => globalThis.setTimeout(resolve, ms)),
   randomId = defaultRandomId,
@@ -328,6 +354,11 @@ export function createHostedGroupRuntime({
   function request(method, params = {}, binding = null) {
     const profileName = clean(binding?.profile) || hostProfile;
     return client.request(method, profileName ? { ...params, profile: profileName } : params);
+  }
+
+  function upload(params, chars, binding) {
+    const profileName = clean(binding?.profile) || hostProfile;
+    return sendUpload(client, 'groups.attachment.upload', profileName ? { ...params, profile: profileName } : params, chars);
   }
 
   async function createRoom(roomId, groupName, roster) {
@@ -504,16 +535,20 @@ export function createHostedGroupRuntime({
     } catch { /* see above */ }
   }
 
-  async function send({ roomId = '', groupName = '', members = [], messages = [], text = '', signal, thread = '' } = {}) {
+  async function send({ roomId = '', groupName = '', members = [], messages = [], text = '', attachments = [], signal, thread = '' } = {}) {
     const roster = normalizeRoster(members);
     const baseMessages = asList(messages).filter(Boolean);
     const trimmed = clean(text);
+    const items = asList(attachments).filter(Boolean);
+    const itemKey = items.map((item) => clean(item.id)).join('\n');
     if (roster.length < MEMBER_MIN || roster.length > MEMBER_MAX) return { ok: false, reason: 'member-count', messages: baseMessages, failures: [] };
-    if (!trimmed) return { ok: false, reason: 'empty', messages: baseMessages, failures: [] };
+    if (!trimmed && !items.length) return { ok: false, reason: 'empty', messages: baseMessages, failures: [] };
     if (signal?.aborted) return { ok: false, reason: 'aborted', messages: baseMessages, failures: [] };
     if (turnRunning) throw new Error('The group is still answering. Wait for the current turn to finish.');
     const turnThread = validIdentifier(thread) ? clean(thread) : 'main';
-    const working = [...baseMessages, { role: 'user', roleLabel: 'You', content: trimmed, ts: Number(now()) || Date.now(), thread: turnThread }];
+    const working = [...baseMessages, { role: 'user', roleLabel: 'You', content: trimmed || attachmentNames(items), ts: Number(now()) || Date.now(), thread: turnThread }];
+    let refused = [];
+    let sentItems = items;
     turnRunning = true;
     try {
       let binding;
@@ -530,14 +565,30 @@ export function createHostedGroupRuntime({
         // that send again, so it keeps its event id and Hermes answers it from the room instead of running it twice.
         const pending = asObject(binding.pendingSend);
         const resend = validIdentifier(pending.eventId) && pending.text === outgoing && pending.thread === turnThread
+          && clean(pending.items) === itemKey
           && (Number(now()) || Date.now()) - (Number(pending.at) || 0) < PENDING_SEND_TTL_MS;
         resent = resend;
-        const params = { room_id: binding.roomId, event_id: resend ? clean(pending.eventId) : randomId(), payload: { text: outgoing, thread_id: turnThread } };
+        let manifest = resend ? asList(pending.manifest) : [];
+        if (items.length && !resend) {
+          const uploaded = await uploadHostedAttachments({
+            upload: (params, chars) => {
+              if (signal?.aborted) throw abortError();
+              return upload(params, chars, binding);
+            },
+            roomId: binding.roomId, items, readDataUrl, randomId,
+          });
+          ({ manifest, refused } = uploaded);
+          sentItems = uploaded.sent;
+          if (!trimmed && !manifest.length) throw Object.assign(new Error(refused[0].reason), { refused });
+        }
+        if (sentItems.length) Object.assign(working.at(-1), { content: trimmed || attachmentNames(sentItems), attachments: sentItems });
+        const payload = { text: outgoing, thread_id: turnThread, ...(manifest.length ? { attachments: manifest } : {}) };
+        const params = { room_id: binding.roomId, event_id: resend ? clean(pending.eventId) : randomId(), payload };
         const attempt = async () => {
           try {
             return asObject(await request('groups.send', params, binding));
           } catch (error) {
-            if (sendOutcomeUnknown(error)) unconfirmed = { eventId: params.event_id, text: outgoing, thread: turnThread };
+            if (sendOutcomeUnknown(error)) unconfirmed = { eventId: params.event_id, text: outgoing, thread: turnThread, ...(manifest.length ? { items: sentItems.map((item) => clean(item.id)).join('\n'), manifest } : {}) };
             throw error;
           }
         };
@@ -582,7 +633,7 @@ export function createHostedGroupRuntime({
         working,
       });
       await onActivity({ kind: 'idle' });
-      return { ok: true, messages: working, failures, syncFailures: [] };
+      return { ok: true, messages: working, failures, syncFailures: [], refused };
     } finally {
       turnRunning = false;
     }

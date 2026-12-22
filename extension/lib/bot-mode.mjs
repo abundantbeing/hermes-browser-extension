@@ -85,6 +85,8 @@ function metadataForProfile(profile) {
       // Classic shape selections the desktop picker writes (shape + color).
       shape: clean(botMeta.shape),
       color: clean(botMeta.color),
+      petSlug: clean(botMeta.pet),
+      imageKind: clean(botMeta.imageKind),
       revision: Math.max(0, Math.floor(finiteNumber(revisions['hermes-bots'], 0))),
     };
 }
@@ -167,7 +169,7 @@ export function normalizeBotProfileList(payload = {}, {
       sourceId: source,
       profileName,
       // Desktop Bot Mode display precedence: ui_meta title (the Bot's chosen
-      // name, e.g. "Roxas" for profile "default") first, then the profile's
+      // name, e.g. "Atlas" for profile "default") first, then the profile's
       // display_name, then the canonical persona name if "default".
       displayName: clean(botMetaTitle || profile.display_name || profile.displayName || (profileName === 'default' ? 'Hermes' : profileName.charAt(0).toUpperCase() + profileName.slice(1))),
       title: meta.title || '',
@@ -179,6 +181,8 @@ export function normalizeBotProfileList(payload = {}, {
             avatar: meta.avatar,
             shape: meta.shape,
             color: meta.color,
+            petSlug: meta.petSlug,
+            imageKind: meta.imageKind,
             metadataRevision: meta.revision,
       canonical,
       preview: previewText,
@@ -296,6 +300,7 @@ function normalizeGroupChatMessages(value) {
         text,
         at,
         thread: clean(message.thread).slice(0, 128),
+        ...projectionRunFields(message),
       };
     })
     .filter(Boolean)
@@ -323,10 +328,20 @@ export function groupProjectionMessagesForDisplay(row = {}) {
       // The additive speaker is the real profile name (identity header / B1).
       // User rows carry none.
       ...(message.from.kind === 'user' ? {} : { speaker: message.from.name }),
+      ...(message.from.kind === 'user' ? {} : projectionRunFields(message)),
     }));
 }
 
-// Group reply labels read like desktop: "Roxas", "Naminé", "Riku" — never a
+function projectionRunFields(message = {}) {
+  const model = clean(message.model).slice(0, 160);
+  const durationMs = Math.round(Number(message.durationMs ?? message.duration_ms));
+  return {
+    ...(model ? { model } : {}),
+    ...(Number.isFinite(durationMs) && durationMs > 0 ? { durationMs } : {}),
+  };
+}
+
+// Group reply labels read like desktop: "Atlas", "Zoë", "Scout" — never a
 // raw lowercase profile slug.
 function capitalizeMemberName(name) {
   const value = clean(name);

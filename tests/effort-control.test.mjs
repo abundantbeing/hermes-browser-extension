@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { setImmediate } from 'node:timers';
 import { JSDOM } from 'jsdom';
-import { MODEL_REASONING_EFFORTS } from '../extension/lib/model-runtime-options.mjs';
+import { MODEL_REASONING_EFFORTS, reasoningEffortOptions } from '../extension/lib/model-runtime-options.mjs';
 
 const moduleUrl = new URL('../extension/lib/effort-control.mjs', import.meta.url);
 const control = existsSync(moduleUrl) ? await import(moduleUrl.href) : {};
@@ -70,6 +70,31 @@ test('native slider names all seven canonical effort levels', () => {
     assert.equal(ctx.buttons.hidden, true);
     assert.equal(ctx.root.dataset.effortPresentation, 'slider');
   }
+});
+
+test('a model that offers Persistent gets an eighth stop that commits persistent', () => {
+  const ctx = setup({ value: 'persistent', options: reasoningEffortOptions({ persistentReasoning: true }) });
+  assert.equal(ctx.range.max, '7');
+  assert.equal(ctx.range.value, '7');
+  assert.equal(ctx.root.querySelectorAll('.effort-control-stop').length, 8);
+  assert.equal(ctx.range.getAttribute('aria-valuetext'), 'Persistent');
+  assert.equal(ctx.root.dataset.effortValue, 'persistent');
+  assert.equal(ctx.root.dataset.effortCharge, 'ultra');
+  ctx.range.value = '6';
+  event(ctx, 'input');
+  event(ctx, 'change');
+  ctx.range.value = '7';
+  event(ctx, 'input');
+  event(ctx, 'change');
+  assert.deepEqual(ctx.commits, ['ultra', 'persistent']);
+});
+
+test('a saved Persistent shows as Ultra on a model that does not offer it', () => {
+  const ctx = setup({ value: 'persistent' });
+  assert.equal(ctx.range.max, '6');
+  assert.equal(ctx.range.value, '6');
+  assert.equal(ctx.range.getAttribute('aria-valuetext'), 'Ultra');
+  assert.deepEqual(ctx.commits, []);
 });
 
 test('input previews without committing or writing storage', async () => {
@@ -200,4 +225,30 @@ test('Max and Ultra have continuous bar-charge and particle motion, not only an 
   assert.ok(/animation:\s*effort-ultra-spark[^;]*infinite/.test(css), 'Ultra particles persist');
   const ctx = setup({ value: 'ultra' });
   assert.ok(ctx.root.querySelectorAll('.effort-control-spark').length >= 40, 'Ultra can use a denser particle field');
+});
+
+test('a saved drawn style shows its canvas behind the range, and Line hides it', async () => {
+  const store = storage({ hermesBrowserEffortStyle: 'wave' });
+  const ctx = setup({ storage: store });
+  await settle();
+  const canvas = ctx.root.querySelector('canvas.effort-control-canvas');
+  assert.ok(canvas);
+  assert.equal(canvas.parentElement, ctx.range.parentElement);
+  assert.equal(ctx.root.dataset.effortStyle, 'wave');
+  assert.equal(canvas.hidden, false);
+  await store.local.set({ hermesBrowserEffortStyle: 'line' });
+  assert.equal(ctx.root.dataset.effortStyle, 'line');
+  assert.equal(canvas.hidden, true);
+});
+
+test('Buttons hides the drawn style and the range keeps working underneath it', async () => {
+  const store = storage({ hermesBrowserEffortStyle: 'stars' });
+  const ctx = setup({ storage: store });
+  await settle();
+  ctx.range.value = '4';
+  event(ctx, 'input');
+  event(ctx, 'change');
+  assert.deepEqual(ctx.commits, ['xhigh']);
+  await store.local.set({ hermesBrowserEffortPresentation: 'buttons' });
+  assert.equal(ctx.root.querySelector('canvas.effort-control-canvas').hidden, true);
 });

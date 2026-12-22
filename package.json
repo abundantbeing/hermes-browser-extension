@@ -34,7 +34,10 @@
     "check:display-typography": "node scripts/check-display-typography.mjs",
     "check:escape-hatches": "node scripts/check-escape-hatches.mjs",
     "check:settings-form-field-inset": "node scripts/check-settings-form-field-inset.mjs",
-    "verify": "npm run test && npm run lint && npm run check:escape-hatches && npm run check:js && npm run check:voice && npm run check:manifest && npm run check:display-typography && npm run check:settings-form-field-inset",
+    "check:layout-guards": "node scripts/check-layout-guards.mjs",
+    "check:card-shadows": "node scripts/check-no-card-shadows.mjs",
+    "check:private-names": "node scripts/check-private-names.mjs",
+    "verify": "npm run test && npm run lint && npm run check:escape-hatches && npm run check:js && npm run check:voice && npm run check:manifest && npm run check:display-typography && npm run check:settings-form-field-inset && npm run check:layout-guards && npm run check:card-shadows && npm run check:private-names",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "build:content-runtime": "node scripts/build-content-runtime.mjs",
@@ -70,7 +73,12 @@
     "test:e2e:prompt-cards": "npm run build && node tests/e2e-agent-prompt-cards.mjs",
     "test:e2e:image-reveal": "npm run build && node tests/e2e-generated-image-reveal.mjs",
     "test:e2e:page-annotation": "npm run build:content-runtime && node tests/e2e-page-annotation.mjs",
-    "test:e2e:settings-inset": "npm run build && node tests/e2e-settings-form-field-inset.mjs"
+    "test:e2e:settings-inset": "npm run build && node tests/e2e-settings-form-field-inset.mjs",
+    "test:e2e:layout": "npm run build && node tests/e2e-layout-guard.mjs",
+    "test:e2e:focus-contrast": "npm run build && node tests/e2e-composer-focus-contrast.mjs",
+    "test:e2e:drawer-icons": "npm run build && node tests/e2e-plus-drawer-icons.mjs",
+    "test:e2e:jump-edge": "npm run build && node tests/e2e-jump-latest-edge.mjs",
+    "test:e2e:focus-rings": "npm run build && node tests/e2e-focus-rings.mjs"
   },
   "engines": {
     "node": ">=20"

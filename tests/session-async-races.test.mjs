@@ -6,6 +6,7 @@ import { setImmediate } from 'node:timers';
 import { applyModelOptionPick } from '../extension/lib/session-runtime-pick.mjs';
 import { sessionRuntimeFromSnapshot } from '../extension/lib/gateway-ws.mjs';
 import { modelOptionsRuntimeAckState } from '../extension/lib/common.mjs';
+import { modelOptionsForModel } from '../extension/lib/model-runtime-options.mjs';
 
 const source = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
 function fn(name) {
@@ -87,7 +88,7 @@ test('an option read missing Fast metadata is not called confirmed', async () =>
     settings: { sessionId: 'A', activeProfile: 'p' }, modelOptionSelectionVersion: 1,
     modelOptionWriteQueues: new Map(), sessionRuntimeFromSnapshot, modelOptionsRuntimeAckState,
     sessionLoadRequestId: 1, scopeRevision: { current: () => 1, isCurrent: (n) => n === 1 },
-    authoritySessionConnection: () => ({ wsSessionId: 'A', client }), applyModelOptionPick, setStatus: () => {},
+    authoritySessionConnection: () => ({ wsSessionId: 'A', client }), applyModelOptionPick, modelOptionsForModel, currentSelectedModel: () => null, setStatus: () => {},
   });
   vm.runInContext(fn('syncSessionModelOptions'), c);
   const result = await c.syncSessionModelOptions({ sessionId: 'A', optionVersion: 1, requestedOptions: { thinkingEnabled: true, reasoningEffort: 'low', fastMode: false, serviceTier: null } });
@@ -111,7 +112,7 @@ test('partial option failure does not poison the next complete pick', async () =
     settings: { sessionId: 'A', activeProfile: 'p' }, modelOptionSelectionVersion: 1,
     modelOptionWriteQueues: new Map(), sessionRuntimeFromSnapshot, modelOptionsRuntimeAckState,
     sessionLoadRequestId: 1, scopeRevision: { current: () => 1, isCurrent: (n) => n === 1 },
-    authoritySessionConnection: () => ({ wsSessionId: 'A', client }), applyModelOptionPick,
+    authoritySessionConnection: () => ({ wsSessionId: 'A', client }), applyModelOptionPick, modelOptionsForModel, currentSelectedModel: () => null,
     setStatus: () => {},
   });
   vm.runInContext(fn('syncSessionModelOptions'), c);
@@ -142,7 +143,7 @@ test('authority option writes serialize so the latest choice reaches the gateway
     settings: { sessionId: 'A', activeProfile: 'p' }, modelOptionSelectionVersion: 1,
     modelOptionWriteQueues: new Map(), sessionRuntimeFromSnapshot, modelOptionsRuntimeAckState,
     sessionLoadRequestId: 1, scopeRevision: { current: () => 1, isCurrent: (n) => n === 1 },
-    authoritySessionConnection: () => ({ wsSessionId: 'A', client }),
+    authoritySessionConnection: () => ({ wsSessionId: 'A', client }), modelOptionsForModel, currentSelectedModel: () => null,
     applyModelOptionPick,
     setStatus: () => {}, rollBackModelOptionPick: async () => ({ state: 'failed' }),
   });

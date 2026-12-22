@@ -34,3 +34,12 @@ test('Firefox build truthfully declares built-in data consent categories', () =>
     required: ['websiteContent', 'personalCommunications'],
   });
 });
+
+test('Firefox build keeps the panel security policy, with blob frames for file previews and blob media for video and audio', () => {
+  const source = JSON.parse(readFileSync(new URL('../extension/manifest.json', import.meta.url), 'utf8'));
+  const policy = manifest.content_security_policy?.extension_pages || '';
+  assert.equal(policy, source.content_security_policy.extension_pages);
+  assert.match(policy, /frame-src [^;]*\bblob:/);
+  assert.match(policy, /media-src 'self' blob:/);
+  assert.match(policy, /script-src 'self';/);
+});

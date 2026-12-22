@@ -1,14 +1,15 @@
+import { HERMES_FILE_MAX_BYTES } from './attachment-limits.mjs';
 import { contextCharLimit } from './browser-context-protocol.mjs';
+import { gatewayRefusalText, isGatewayRefusal, sendUpload } from './gateway-ws.mjs';
 import { redactSensitiveText } from './redaction.mjs';
 
 // Original user files live in IndexedDB, never as multi-megabyte transcript
 // strings. Only file.attach acknowledgments authorize agent-visible paths.
-export const FILE_ATTACHMENT_MAX_BYTES = 25 * 1024 * 1024;
+export const FILE_ATTACHMENT_MAX_BYTES = HERMES_FILE_MAX_BYTES;
 const TEXT_PREVIEW_CHARS = 12_000;
-const VIEW_PREVIEW_CHARS = 1_000_000;
+const TEXT_PREVIEW_BYTES = TEXT_PREVIEW_CHARS * 4;
+const DRAFT_IMAGE_MAX_AGE_MS = 2 * 24 * 60 * 60_000;
 const TEXT_EXT = /\.(txt|md|markdown|csv|tsv|json|xml|yaml|yml|toml|html|htm|css|js|jsx|ts|tsx|mjs|py|log|sql|rs|go|java|c|cpp|h|svg)$/i;
-const VIDEO_EXT = /\.(mp4|webm|mov|m4v|mkv|avi)$/i;
-const AUDIO_EXT = /\.(mp3|wav|ogg|opus|m4a|flac)$/i;
 
 function attachmentError(key, cause) {
   return Object.assign(new Error(key), { attachmentFailure: true, uiKey: key, cause });
@@ -50,6 +51,17 @@ export function createUserFileStore({ indexedDB = globalThis.indexedDB } = {}) {
   return {
     putFile: (id, value) => run('files', 'readwrite', table => table.put(value, id)),
     getFile: id => run('files', 'readonly', table => table.get(id)),
+    deleteFile: id => run('files', 'readwrite', table => table.delete(id)),
+    sweepDraftImages: (before = Date.now() - DRAFT_IMAGE_MAX_AGE_MS) => run('files', 'readwrite', table => {
+      const cursors = table.openCursor();
+      cursors.onsuccess = () => {
+        const cursor = cursors.result;
+        if (!cursor) return;
+        if (cursor.value?.draftImage === true && Number(cursor.value.createdAt || 0) < before) cursor.delete();
+        cursor.continue();
+      };
+      return {};
+    }),
     putBinding: value => run('bindings', 'readwrite', table => table.put(value)),
     getBindings: scopeKey => run('bindings', 'readonly', table => table.index('scopeKey').getAll(scopeKey)),
   };
@@ -64,14 +76,42 @@ export async function createUserFileAttachment(file, { store = defaultStore } = 
   const mimeType = String(file.type || 'application/octet-stream');
   const blobId = globalThis.crypto.randomUUID();
   const isText = mimeType.startsWith('text/') || TEXT_EXT.test(name);
-  const fullText = isText ? await file.text() : '';
+  const partial = isText && typeof file.slice === 'function' && file.size > TEXT_PREVIEW_BYTES;
+  const fullText = isText ? await (partial ? file.slice(0, TEXT_PREVIEW_BYTES) : file).text() : '';
   const item = {
     id: blobId, blobId, kind: 'file', name, label: name, size: file.size,
     type: mimeType, mimeType, detail: `${mimeType} · ${file.size} bytes`,
-    isText, text: fullText.slice(0, TEXT_PREVIEW_CHARS), textTruncated: fullText.length > TEXT_PREVIEW_CHARS,
+    isText, text: fullText.slice(0, TEXT_PREVIEW_CHARS), textTruncated: partial || fullText.length > TEXT_PREVIEW_CHARS,
   };
   await store.putFile(blobId, { blob: file, name, mimeType, size: file.size, createdAt: Date.now() });
   return item;
+}
+
+export async function saveDraftImage(id, blob, { store = defaultStore, name = '' } = {}) {
+  await store.putFile(id, { blob, name, mimeType: blob.type, size: blob.size, createdAt: Date.now(), draftImage: true });
+  return id;
+}
+
+export async function readDraftImage(id, { store = defaultStore } = {}) {
+  const retained = id ? await store.getFile(id) : null;
+  return retained?.blob || null;
+}
+
+export function dataUrlBlob(dataUrl = '') {
+  const match = /^data:([^;,]*)(?:;[^,;]*)*;base64,/i.exec(dataUrl.slice(0, 200));
+  if (!match) return null;
+  const binary = globalThis.atob(dataUrl.slice(match[0].length));
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+  return new Blob([bytes], { type: match[1] });
+}
+
+export async function forgetDraftImage(id, { store = defaultStore } = {}) {
+  if (id) await store.deleteFile(id);
+}
+
+export async function sweepDraftImages({ store = defaultStore } = {}) {
+  await store.sweepDraftImages();
 }
 
 export async function createPageContextAttachment(pageContext, settings = {}, options = {}) {
@@ -98,7 +138,17 @@ export function normalizeUserFileAttachments(items = []) {
   }).map(item => ({ ...item, name: String(item.name || item.label || 'attachment'), label: String(item.label || item.name || 'attachment') }));
 }
 
-async function blobDataUrl(blob) {
+export async function blobDataUrl(blob) {
+  if (typeof globalThis.FileReader === 'function' && blob instanceof globalThis.Blob) {
+    const url = await new Promise((resolve, reject) => {
+      const reader = new globalThis.FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(reader.error || attachmentError('attachments.file_unavailable'));
+      reader.readAsDataURL(blob);
+    });
+    const comma = url.indexOf(',');
+    if (comma >= 0) return blob.type ? url : `data:application/octet-stream;base64,${url.slice(comma + 1)}`;
+  }
   const bytes = new Uint8Array(await blob.arrayBuffer());
   let binary = '';
   for (let offset = 0; offset < bytes.length; offset += 32_768) {
@@ -107,7 +157,7 @@ async function blobDataUrl(blob) {
   return `data:${blob.type || 'application/octet-stream'};base64,${globalThis.btoa(binary)}`;
 }
 
-export async function stageUserFiles(client, sessionId, items = [], { store = defaultStore, sourceKey = '' } = {}) {
+export async function stageUserFiles(client, sessionId, items = [], { store = defaultStore, sourceKey = '', onRefused = null } = {}) {
   for (const item of items) {
     if (item?.kind !== 'file') continue;
     if (item.fileAttachedSessionId === sessionId && item.fileAttachSourceKey === sourceKey && item.localPath && item.fileRefText) continue;
@@ -117,8 +167,13 @@ export async function stageUserFiles(client, sessionId, items = [], { store = de
     if (retained.blob.size > FILE_ATTACHMENT_MAX_BYTES) throw attachmentError('attachments.attachment_too_large');
     let result;
     try {
-      result = await client.request('file.attach', { session_id: sessionId, data_url: await blobDataUrl(retained.blob), name: item.name || item.label });
+      const dataUrl = await blobDataUrl(retained.blob);
+      result = await sendUpload(client, 'file.attach', { session_id: sessionId, data_url: dataUrl, name: item.name || item.label }, dataUrl.length);
     } catch (cause) {
+      if (typeof onRefused === 'function' && isGatewayRefusal(cause)) {
+        onRefused(item, gatewayRefusalText(cause));
+        continue;
+      }
       throw attachmentError('attachments.upload_unavailable', cause);
     }
     if (result?.attached !== true || typeof result.path !== 'string' || !result.path
@@ -237,54 +292,8 @@ export async function downloadUserFileAttachment(item, { store = defaultStore, d
   }
 }
 
-export async function openUserFileAttachment(item, { store = defaultStore, document = globalThis.document, translate = key => key } = {}) {
-  const doc = document;
-  const retained = item.blobId ? await store.getFile(item.blobId) : null;
-  const dialog = doc.createElement('dialog');
-  dialog.className = 'user-file-viewer';
-  dialog.setAttribute('aria-label', item.name || item.label);
-  const header = doc.createElement('header');
-  const title = doc.createElement('strong');
-  title.textContent = item.name || item.label;
-  const close = doc.createElement('button');
-  close.type = 'button';
-  close.textContent = translate('ui.close');
-  close.addEventListener('click', () => dialog.close?.());
-  header.append(title, close);
-  const body = doc.createElement('div');
-  body.className = 'user-file-viewer-body';
-  let objectUrl = '';
-  if (retained?.blob && (VIDEO_EXT.test(item.name) || AUDIO_EXT.test(item.name))) {
-    const media = doc.createElement(VIDEO_EXT.test(item.name) ? 'video' : 'audio');
-    media.controls = true;
-    media.preload = 'metadata';
-    objectUrl = globalThis.URL.createObjectURL(retained.blob);
-    media.src = objectUrl;
-    body.append(media);
-  } else if (retained?.blob && (item.isText || TEXT_EXT.test(item.name))) {
-    const text = await retained.blob.text();
-    const preview = doc.createElement('pre');
-    preview.textContent = text.slice(0, VIEW_PREVIEW_CHARS);
-    body.append(preview);
-    if (text.length > VIEW_PREVIEW_CHARS) {
-      const note = doc.createElement('p'); note.textContent = translate('attachments.preview_limited'); body.append(note);
-    }
-  } else {
-    const note = doc.createElement('p');
-    note.textContent = translate(retained?.blob ? 'attachments.download_to_open' : 'attachments.file_unavailable');
-    body.append(note);
-    if (!retained?.blob && item.text) {
-      const excerpt = doc.createElement('pre'); excerpt.textContent = item.text; body.append(excerpt);
-    }
-  }
-  const download = doc.createElement('button');
-  download.type = 'button';
-  download.textContent = translate('ui.download');
-  download.disabled = !retained?.blob;
-  download.addEventListener('click', () => { void downloadUserFileAttachment(item, { store }).catch(() => { download.disabled = true; }); });
-  dialog.append(header, body, download);
-  doc.body.append(dialog);
-  dialog.addEventListener('close', () => { if (objectUrl) globalThis.URL.revokeObjectURL(objectUrl); dialog.remove(); }, { once: true });
-  if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open', '');
-  return dialog;
+export async function readUserFileAttachment(item, { store = defaultStore } = {}) {
+  const retained = item?.blobId ? await store.getFile(item.blobId) : null;
+  if (!retained?.blob) throw attachmentError('attachments.file_unavailable');
+  return { blob: retained.blob };
 }

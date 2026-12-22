@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 import { readFile as read } from 'node:fs/promises';
