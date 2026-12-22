@@ -3531,6 +3531,26 @@
     "message": "Denne Hermes tilbyder ikke det for denne tur.",
     "description": "Runtime interface message gateway_queue.unsupported"
   },
+  "runtime_group_dialog_create": {
+    "message": "Opret gruppechat",
+    "description": "Runtime interface message group_dialog.create"
+  },
+  "runtime_group_dialog_create_failed": {
+    "message": "Gruppechatten kunne ikke oprettes.",
+    "description": "Runtime interface message group_dialog.create_failed"
+  },
+  "runtime_group_dialog_name_placeholder": {
+    "message": "Researchholdet",
+    "description": "Runtime interface message group_dialog.name_placeholder"
+  },
+  "runtime_group_dialog_pick_range": {
+    "message": "Vælg {min} til {max} agenter",
+    "description": "Runtime interface message group_dialog.pick_range"
+  },
+  "runtime_group_dialog_picture_failed": {
+    "message": "Det billede kunne ikke bruges. Prøv et andet.",
+    "description": "Runtime interface message group_dialog.picture_failed"
+  },
   "runtime_haui_ask_hint": {
     "message": "Sætter dette spørgsmål i beskedfeltet",
     "description": "Runtime interface message haui.ask_hint"
@@ -3572,7 +3592,7 @@
     "description": "Runtime interface message history.bot_chat_meta"
   },
   "runtime_history_close": {
-    "message": "Luk chats og gruppechats",
+    "message": "Luk chats og grupper",
     "description": "Runtime interface message history.close"
   },
   "runtime_history_earlier": {
@@ -3584,7 +3604,7 @@
     "description": "Runtime interface message history.eyebrow_groups"
   },
   "runtime_history_eyebrow_sessions": {
-    "message": "Historik",
+    "message": "Chats og grupper",
     "description": "Runtime interface message history.eyebrow_sessions"
   },
   "runtime_history_message_count": {
@@ -3612,7 +3632,7 @@
     "description": "Runtime interface message history.now"
   },
   "runtime_history_open": {
-    "message": "Chats og gruppechats",
+    "message": "Chats og grupper",
     "description": "Runtime interface message history.open"
   },
   "runtime_history_room_members": {

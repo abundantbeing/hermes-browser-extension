@@ -101,9 +101,10 @@ test('Classic keeps its wing and session name, drops the Bot Mode button, and ta
   assert.equal(shown('.brand-mini-mark'), true);
   assert.equal(shown('#sessionMenuButton'), true);
   assert.equal(document.getElementById('botModeButton'), null);
-  for (const selector of ['#agentPresenceDot', '#historyButton', '.agent-menu-avatar']) {
+  for (const selector of ['#agentPresenceDot', '.agent-menu-avatar']) {
     assert.equal(shown(selector), false, `${selector} stays out of Classic`);
   }
+  assert.equal(shown('#historyButton'), true, 'Classic reaches Chats and groups too');
   assert.equal(shown('#agentMenuFoot'), true, 'Classic keeps New agent and Manage connections in the wing menu');
 });
 
@@ -280,6 +281,6 @@ test('with no Bot Mode button, everything it offered is still a click or two awa
   assert.ok(document.querySelector('#agentMenuChoice [data-agent-open="bot"]'), 'Open bot chat is the Bot chat choice');
   assert.equal(shown('#historyButton'), true, 'Chats and groups holds Bot chats and Group chats, with New group chat');
   const wiring = functionSource('getHistorySheet');
-  assert.match(wiring, /newGroup: \(\) => \{\s*closeHistorySheet\(\);\s*openNewGroupModal\(\);/);
+  assert.match(wiring, /newGroup: \(\) => openNewGroupModal\(\{ fromHistorySheet: true \}\),/);
   assert.match(wiring, /openBotChat: \(botChat\) => \{ void openBotChatFromHistory\(botChat\); \}/);
 });

@@ -3531,6 +3531,26 @@
     "message": "Bu Hermes bunu bu tur için sunmuyor.",
     "description": "Runtime interface message gateway_queue.unsupported"
   },
+  "runtime_group_dialog_create": {
+    "message": "Grup sohbeti oluştur",
+    "description": "Runtime interface message group_dialog.create"
+  },
+  "runtime_group_dialog_create_failed": {
+    "message": "Grup sohbeti oluşturulamadı.",
+    "description": "Runtime interface message group_dialog.create_failed"
+  },
+  "runtime_group_dialog_name_placeholder": {
+    "message": "Araştırma ekibi",
+    "description": "Runtime interface message group_dialog.name_placeholder"
+  },
+  "runtime_group_dialog_pick_range": {
+    "message": "{min} ile {max} arasında ajan seçin",
+    "description": "Runtime interface message group_dialog.pick_range"
+  },
+  "runtime_group_dialog_picture_failed": {
+    "message": "Bu resim işe yaramadı. Başka birini deneyin.",
+    "description": "Runtime interface message group_dialog.picture_failed"
+  },
   "runtime_haui_ask_hint": {
     "message": "Bu soruyu mesaj kutusuna koyar",
     "description": "Runtime interface message haui.ask_hint"
@@ -3572,7 +3592,7 @@
     "description": "Runtime interface message history.bot_chat_meta"
   },
   "runtime_history_close": {
-    "message": "Sohbetleri ve grup sohbetlerini kapat",
+    "message": "Sohbetleri ve grupları kapat",
     "description": "Runtime interface message history.close"
   },
   "runtime_history_earlier": {
@@ -3584,7 +3604,7 @@
     "description": "Runtime interface message history.eyebrow_groups"
   },
   "runtime_history_eyebrow_sessions": {
-    "message": "Geçmiş",
+    "message": "Sohbetler ve gruplar",
     "description": "Runtime interface message history.eyebrow_sessions"
   },
   "runtime_history_message_count": {
@@ -3612,7 +3632,7 @@
     "description": "Runtime interface message history.now"
   },
   "runtime_history_open": {
-    "message": "Sohbetler ve grup sohbetleri",
+    "message": "Sohbetler ve gruplar",
     "description": "Runtime interface message history.open"
   },
   "runtime_history_room_members": {

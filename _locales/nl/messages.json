@@ -3531,6 +3531,26 @@
     "message": "Deze Hermes biedt dat niet aan voor deze beurt.",
     "description": "Runtime interface message gateway_queue.unsupported"
   },
+  "runtime_group_dialog_create": {
+    "message": "Groepschat maken",
+    "description": "Runtime interface message group_dialog.create"
+  },
+  "runtime_group_dialog_create_failed": {
+    "message": "De groepschat kon niet worden gemaakt.",
+    "description": "Runtime interface message group_dialog.create_failed"
+  },
+  "runtime_group_dialog_name_placeholder": {
+    "message": "Onderzoeksteam",
+    "description": "Runtime interface message group_dialog.name_placeholder"
+  },
+  "runtime_group_dialog_pick_range": {
+    "message": "Kies {min} tot {max} agenten",
+    "description": "Runtime interface message group_dialog.pick_range"
+  },
+  "runtime_group_dialog_picture_failed": {
+    "message": "Die afbeelding werkte niet. Probeer een andere.",
+    "description": "Runtime interface message group_dialog.picture_failed"
+  },
   "runtime_haui_ask_hint": {
     "message": "Zet deze vraag in het berichtenveld",
     "description": "Runtime interface message haui.ask_hint"
@@ -3572,7 +3592,7 @@
     "description": "Runtime interface message history.bot_chat_meta"
   },
   "runtime_history_close": {
-    "message": "Chats en groepschats sluiten",
+    "message": "Chats en groepen sluiten",
     "description": "Runtime interface message history.close"
   },
   "runtime_history_earlier": {
@@ -3584,7 +3604,7 @@
     "description": "Runtime interface message history.eyebrow_groups"
   },
   "runtime_history_eyebrow_sessions": {
-    "message": "Geschiedenis",
+    "message": "Chats en groepen",
     "description": "Runtime interface message history.eyebrow_sessions"
   },
   "runtime_history_message_count": {
@@ -3612,7 +3632,7 @@
     "description": "Runtime interface message history.now"
   },
   "runtime_history_open": {
-    "message": "Chats en groepschats",
+    "message": "Chats en groepen",
     "description": "Runtime interface message history.open"
   },
   "runtime_history_room_members": {

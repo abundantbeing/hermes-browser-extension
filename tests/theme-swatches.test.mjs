@@ -32,7 +32,7 @@ function settingsGrid(window, state) {
 
 test('Settings lists the themes as small swatches across the width, like setup does', () => {
   assert.match(css, /\.theme-grid \{\s*display: grid;\s*grid-template-columns: repeat\(auto-fill, minmax\(78px, 1fr\)\);\s*gap: 6px;/);
-  assert.match(css, /\.theme-card \{[^}]*aspect-ratio: 5 \/ 4;[^}]*padding: 5px;/);
+  assert.match(css, /\.theme-card \{[^}]*padding: 5px;/);
   assert.doesNotMatch(css, /\.theme-grid \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
   const render = functionBody('renderAppearanceControls');
   assert.match(render, /themeSwatchHtml\(theme, \{/);
@@ -85,4 +85,26 @@ test('arrow keys, Home and End pick a theme and keep focus on it after the grid 
   await press('Home');
   assert.equal(window.document.activeElement.dataset.theme, APPEARANCE_THEMES[0].value);
   assert.equal(grid.querySelectorAll('[tabindex="0"]').length, 1);
+});
+
+function ruleBody(selector) {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = css.match(new RegExp(`(?:^|\\n)${escaped} \\{([^}]*)\\}`));
+  assert.ok(match, `${selector} has a rule`);
+  return match[1];
+}
+
+test('theme names show their descenders and long names wrap to a second line instead of being cut', () => {
+  const name = ruleBody('.theme-card-copy strong');
+  const lineHeight = Number(name.match(/line-height: ([\d.]+);/)[1]);
+  assert.ok(lineHeight >= 1.2, `line-height ${lineHeight} leaves room for g, y and p`);
+  assert.doesNotMatch(name, /white-space: nowrap/);
+  assert.doesNotMatch(name, /text-overflow: ellipsis/);
+  assert.match(name, /-webkit-line-clamp: 2;/);
+  assert.match(name, /overflow-wrap: anywhere;/);
+  const card = ruleBody('.theme-card');
+  assert.doesNotMatch(card, /aspect-ratio/, 'the card grows with a two-line name instead of squeezing it');
+  assert.match(ruleBody('.theme-card > .theme-preview'), /aspect-ratio: 9 \/ 5;/, 'every preview keeps one size');
+  const longest = APPEARANCE_THEMES.map((theme) => theme.name).sort((a, b) => b.length - a.length)[0];
+  assert.ok(longest.split(' ').every((word) => word.length <= 12), `${longest} breaks between words`);
 });

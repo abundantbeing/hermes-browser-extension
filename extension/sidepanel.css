@@ -8029,9 +8029,9 @@ html[dir="rtl"] .composer-input-wrap.busy-draft.can-steer textarea { padding-rig
 .theme-card {
   position: relative;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-content: start;
   gap: 5px;
-  aspect-ratio: 5 / 4;
   min-width: 0;
   min-height: 0;
   border: 1px solid var(--hermes-line);
@@ -8083,15 +8083,19 @@ html[dir="rtl"] .composer-input-wrap.busy-draft.can-steer textarea { padding-rig
   border: 1px solid var(--preview-accent);
   background: color-mix(in srgb, var(--preview-accent) 24%, transparent);
 }
+.theme-card > .theme-preview { aspect-ratio: 9 / 5; }
 .theme-card-copy { min-width: 0; }
 .theme-card-copy strong {
-  display: block;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  padding-bottom: 1px;
   color: var(--hermes-ink);
   font-size: calc(10.5px * var(--hermes-text-zoom, 1));
-  line-height: 1.05;
+  line-height: 1.25;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 /* Only the chosen theme carries a mark: the square radio mark from the
    response styles, kept small, with a square dot inside. */
@@ -10727,16 +10731,13 @@ html[dir="rtl"] .settings-pane-back svg { transform: scaleX(-1); }
 .runtime-toggle[aria-checked="true"] .settings-switch::after { transform: translateX(14px); background: var(--hermes-primary-fg); }
 .runtime-effort[aria-checked="true"] .settings-choice-mark { border-color: var(--hermes-accent); background: var(--hermes-primary-bg); }
 .runtime-effort[aria-checked="true"] .settings-choice-mark::after { content: ""; inline-size: 7px; block-size: 7px; background: var(--hermes-primary-fg); }
+.models-catalog-settings > .settings-section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .models-refresh-row {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 10px;
-  inline-size: 100%;
-  min-height: 44px;
-  padding: 11px 14px 9px;
-  font-size: calc(10.5px * var(--hermes-text-zoom, 1));
-  letter-spacing: 0.08em;
+  flex: none;
+  inline-size: 34px;
+  block-size: 34px;
+  min-height: 34px;
+  padding: 0;
 }
 .models-refresh-row:hover, .models-refresh-row:focus-visible { background: rgba(var(--hermes-ink-rgb),0.07); color: var(--hermes-ink); border-color: var(--hermes-accent); }
 .models-refresh-row.is-refreshing svg { animation: settingsSpin 0.9s linear infinite; }
@@ -12188,7 +12189,6 @@ html[dir="rtl"] .model-menu[data-selection-target="assist"] .model-menu-head,
 html[dir="rtl"] .model-menu[data-selection-target="room-member"] .model-menu-head,
 html[dir="rtl"] .model-options-heading,
 html[dir="rtl"] .models-legend,
-html[dir="rtl"] .models-refresh-row,
 html[dir="rtl"] .models-select-label,
 html[dir="rtl"] .models-select-meta,
 html[dir="rtl"] .new-group-field-label,

@@ -358,6 +358,7 @@ import { liveStateBadge, mergeLiveSignals } from './lib/session-live-state.mjs';
 import { createProjectsController } from './lib/projects-controller.mjs';
 import { renderProjectsPanel } from './lib/projects-panel.mjs';
 import { createHistorySheet } from './lib/history-sheet.mjs';
+import { createNewGroupDialog } from './lib/new-group-dialog.mjs';
 import { paintAgentPresence } from './lib/agent-presence.mjs';
 import { ATTACHMENT_PIXEL_ICONS, commandPixelIcon, installPixelIconTips, pixelUiIcon, setPixelIconButton, setPixelIconLabel } from './lib/pixel-icon-button.mjs';
 import { chatContextFor, renderChatContextHeader } from './lib/chat-context-header.mjs';
@@ -1352,17 +1353,6 @@ const els = {
   roomMemberPopoverList: $('#roomMemberPopoverList'),
   roomMemberPopoverTitle: $('#roomMemberPopoverTitle'),
   newGroupModal: $('#newGroupModal'),
-  newGroupSearch: $('#newGroupSearch'),
-  newGroupBotList: $('#newGroupBotList'),
-  newGroupIcon: $('#newGroupIcon'),
-  newGroupIconUpload: $('#newGroupIconUpload'),
-  newGroupIconGenerate: $('#newGroupIconGenerate'),
-  newGroupIconRemove: $('#newGroupIconRemove'),
-  newGroupFileInput: $('#newGroupFileInput'),
-  newGroupNameInput: $('#newGroupNameInput'),
-  newGroupCreateButton: $('#newGroupCreateButton'),
-  newGroupCancelButton: $('#newGroupCancelButton'),
-  newGroupCloseButton: $('#newGroupCloseButton'),
   groupSettingsModal: $('#groupSettingsModal'),
   groupSettingsCloseButton: $('#groupSettingsCloseButton'),
   groupSettingsCancelButton: $('#groupSettingsCancelButton'),
@@ -14401,10 +14391,7 @@ function getHistorySheet() {
         closeHistorySheet();
         void openBotGroupChat(room);
       },
-      newGroup: () => {
-        closeHistorySheet();
-        openNewGroupModal();
-      },
+      newGroup: () => openNewGroupModal({ fromHistorySheet: true }),
       newBot: () => {
         closeHistorySheet();
         openBotProfileSheet({ mode: 'create' });
@@ -15636,9 +15623,6 @@ async function retryFailedGroupMember(memberName) {
 // Desktop-parity threads strip: one collapsed row per thread (root text +
 // reply count + relative recency), click to expand into the iMessage stream.
 // Rendered above the message stream while a group room is open.
-// ── New Group Chat modal (desktop parity: pick 2-6 bots, name, create) ──
-const newGroupSelection = new Set();
-let newGroupPendingImage = null;
 
 function renderGroupAvatarCrest(container, row = null, image = null) {
   if (!container) return;
@@ -15678,38 +15662,44 @@ async function generateGroupRoomPicture(seedName, members = []) {
   return image;
   }
 
-  function updateNewGroupIconPreview() {
-    if (!els.newGroupIcon) return;
-  const members = [...newGroupSelection];
-  const selectedMembers = members.length ? members : ['default'];
-  if (newGroupPendingImage) {
-    renderGroupAvatarCrest(els.newGroupIcon, { members: selectedMembers }, newGroupPendingImage);
-    if (els.newGroupIconRemove) els.newGroupIconRemove.hidden = false;
-  } else {
-    renderGroupAvatarCrest(els.newGroupIcon, { members: selectedMembers }, null);
-    if (els.newGroupIconRemove) els.newGroupIconRemove.hidden = true;
+let newGroupDialog = null;
+
+function getNewGroupDialog() {
+  if (!newGroupDialog && els.newGroupModal) {
+    newGroupDialog = createNewGroupDialog({
+      root: els.newGroupModal,
+      t,
+      renderFace: renderHistoryFace,
+      renderCrest: (container, members, image) => renderGroupAvatarCrest(container, { members: members.length ? members : ['default'] }, image),
+      readImage: (file) => normalizeAvatarImageFile(file),
+      generateImage: (name, members) => generateGroupRoomPicture(name || 'a bot team', members),
+      onCreate: (draft) => createNewGroupChat(draft),
+      onClose: ({ created }) => {
+        if (created || !els.historySheet || els.historySheet.hidden) return;
+        historySheetModal().open();
+      },
+    });
   }
+  return newGroupDialog;
 }
 
-function openNewGroupModal() {
-  if (!els.newGroupModal) return;
-  newGroupSelection.clear();
-  newGroupPendingImage = null;
-  updateNewGroupIconPreview();
-  if (els.newGroupFileInput) els.newGroupFileInput.value = '';
-  if (els.newGroupSearch) els.newGroupSearch.value = '';
-  if (els.newGroupNameInput) els.newGroupNameInput.value = '';
-  renderNewGroupBotList('');
-  refreshNewGroupState();
-  els.newGroupModal.hidden = false;
+function newGroupDialogAgents() {
+  return botModeRoster
+    .filter((row) => row && row.type !== 'group' && row.profileName)
+    .map((row) => ({ profileName: row.profileName, name: botProfileDisplayName(row) }));
 }
 
-function closeNewGroupModal() {
-  if (!els.newGroupModal) return;
-  els.newGroupModal.hidden = true;
-  newGroupSelection.clear();
-  newGroupPendingImage = null;
-  if (els.newGroupFileInput) els.newGroupFileInput.value = '';
+function openNewGroupModal({ fromHistorySheet = false } = {}) {
+  const dialog = getNewGroupDialog();
+  if (!dialog) return;
+  const fromSheet = fromHistorySheet && els.historySheet && !els.historySheet.hidden;
+  if (fromSheet) historySheetLayer?.close();
+  const opener = document.activeElement;
+  dialog.open({
+    agents: newGroupDialogAgents(),
+    focusAfter: () => (fromSheet ? els.historySheet.querySelector('[data-history-new-group]') : opener),
+  });
+  if (!botModeRoster.length) void loadProfiles({ quiet: true, allowDashboardTrust: true }).then(() => newGroupDialog?.setAgents(newGroupDialogAgents()), () => undefined);
 }
 
 // ── Group Settings modal (desktop parity: rename group or update room picture) ──
@@ -15803,76 +15793,13 @@ async function saveGroupSettings() {
   }
 }
 
-function renderNewGroupBotList(query = '') {
-  const host = els.newGroupBotList;
-  if (!host) return;
-  const needle = String(query || '').trim().toLowerCase();
-  host.replaceChildren();
-  const rows = botModeRoster.filter((row) => row.type !== 'group'
-    && `${botProfileDisplayName(row)} ${row.profileName}`.toLowerCase().includes(needle));
-  for (const row of rows) {
-    const label = document.createElement('label');
-    label.className = 'new-group-bot-row';
-    const avatar = document.createElement('span');
-    avatar.className = 'bot-mode-avatar bot-mode-avatar-mini';
-        appendBotModeAvatar(avatar, botProfileDisplayName(row), row.profileName, row.avatar);
-        if (row.hasAvatar && !remoteAvatarImageOf(row.avatar)) {
-          void hydrateBotModeRemoteAvatar(row, avatar);
-        }
-        const copy = document.createElement('span');
-        copy.className = 'new-group-bot-copy';
-    const name = document.createElement('strong');
-    name.textContent = botProfileDisplayName(row);
-    const meta = document.createElement('span');
-    meta.textContent = `@${row.profileName}`;
-    copy.append(name, meta);
-    const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
-    checkbox.checked = newGroupSelection.has(row.profileName);
-    checkbox.addEventListener('change', () => {
-      if (checkbox.checked) {
-        if (newGroupSelection.size >= 6) {
-          checkbox.checked = false;
-          setStatus('warn', 'Group limit reached', 'A group chat supports 2 to 6 bots.');
-          return;
-        }
-        newGroupSelection.add(row.profileName);
-      } else {
-        newGroupSelection.delete(row.profileName);
-      }
-      refreshNewGroupState();
-    });
-    label.append(avatar, copy, checkbox);
-    host.append(label);
-  }
-  if (!rows.length) {
-    const empty = document.createElement('p');
-    empty.className = 'bot-mode-empty';
-    empty.textContent = 'No bots match this search.';
-    host.append(empty);
-  }
-}
-
-function refreshNewGroupState() {
-  if (els.newGroupCreateButton) {
-    const size = newGroupSelection.size;
-    els.newGroupCreateButton.disabled = !(size >= 2 && size <= 6);
-    const name = String(els.newGroupNameInput?.value || '').trim();
-    els.newGroupCreateButton.textContent = size >= 2
-      ? (name ? `Create Group` : 'Create Group')
-      : `Select ${size >= 2 ? '' : (2 - size) + ' more bot' + (2 - size === 1 ? '' : 's')}`;
-  }
-}
-
-async function createNewGroupChat() {
-  const members = [...newGroupSelection];
-  if (members.length < 2) return;
-  const customName = String(els.newGroupNameInput?.value || '').trim();
-  const displayNames = members.map((profileName) => {
-    const row = botModeRoster.find((entry) => entry.profileName === profileName);
-    return botProfileDisplayName(row || { profileName });
-  });
-  const roomName = customName || displayNames.join(', ');
+async function createNewGroupChat({ name = '', members: picked = [], image = null } = {}) {
+  const members = [...picked];
+  if (members.length < 2) return null;
+  const roomName = String(name || '').trim() || members.map((profileName) => {
+    const rosterRow = botModeRoster.find((entry) => entry.profileName === profileName);
+    return botProfileDisplayName(rosterRow || { profileName });
+  }).join(', ');
   const roomId = `browser-room-${Date.now().toString(36)}`;
   const row = {
     id: roomId,
@@ -15881,23 +15808,23 @@ async function createNewGroupChat() {
     type: 'group',
     displayName: roomName,
     title: `${members.length} members · new room`,
-    description: 'Created from Bot Mode in the Hermes Browser Extension.',
+    description: 'Created in the Hermes Browser Extension.',
     members,
-    image: newGroupPendingImage || null,
+    image: image || null,
     canonical: { durableId: '', resolvedRuntimeId: '', status: 'missing', preview: '' },
     activity: { activeNow: false, lastActive: Date.now(), unread: 0, attention: false },
     messages: [],
     syncState: 'local-only',
   };
-  if (els.newGroupCreateButton) els.newGroupCreateButton.disabled = true;
   await syncLocalGroupRoom(row);
   botModeGroupChats = mergeGroupChatLists([row], botModeGroupChats);
   renderRosterSurfaces();
-  closeNewGroupModal();
+  closeHistorySheet();
   await openBotGroupChat(row);
   if (row.syncState !== 'synced') {
     setStatus('warn', 'Group room not synced', `Bots can still reply, but this room is only on this device until it syncs. ${row.syncError || ''}`.trim(), { translateDetail: false });
   }
+  return row;
 }
 
 // Writes a browser-created room to the synced group projection so members,
@@ -32316,7 +32243,6 @@ function renderPanelStyleControls() {
 async function setPanelStyle(style, { persist = true } = {}) {
   currentPanelStyle = applyPanelStyle(document.documentElement, style);
   writePanelStyleHint(currentPanelStyle);
-  if (currentPanelStyle !== 'new') closeHistorySheet();
   renderPanelStyleControls();
   backdropController.setLook(currentPanelStyle);
   renderAgentMenuTrigger();
@@ -32578,47 +32504,6 @@ function bindEvents() {
   els.botChatEarlier?.addEventListener('toggle', () => {
     if (els.botChatEarlier.open) void loadBotChatEarlierMessages();
   });
-  els.newGroupCloseButton?.addEventListener('click', closeNewGroupModal);
-  els.newGroupCancelButton?.addEventListener('click', closeNewGroupModal);
-  els.newGroupSearch?.addEventListener('input', () => renderNewGroupBotList(els.newGroupSearch.value));
-  els.newGroupNameInput?.addEventListener('input', refreshNewGroupState);
-  els.newGroupCreateButton?.addEventListener('click', () => { void createNewGroupChat(); });
-  els.newGroupIconUpload?.addEventListener('click', () => {
-    els.newGroupFileInput?.click();
-  });
-  els.newGroupFileInput?.addEventListener('change', async () => {
-    const file = els.newGroupFileInput?.files?.[0];
-    if (!file) return;
-    try {
-      newGroupPendingImage = await normalizeAvatarImageFile(file);
-      updateNewGroupIconPreview();
-    } catch {
-      setStatus('warn', 'Image upload failed', 'Could not read that image. Please try another file.');
-    }
-  });
-  els.newGroupIconRemove?.addEventListener('click', () => {
-    newGroupPendingImage = null;
-    updateNewGroupIconPreview();
-  });
-  els.newGroupIconGenerate?.addEventListener('click', () => {
-      const name = String(els.newGroupNameInput?.value || 'a bot team').trim();
-      const members = [...newGroupSelection];
-      els.newGroupIconGenerate.disabled = true;
-    setPixelIconLabel(els.newGroupIconGenerate, t('bot_mode.picture_generating'));
-    els.newGroupIconGenerate.classList.add('is-generating');
-      void generateGroupRoomPicture(name, members).then((image) => {
-        newGroupPendingImage = image;
-        updateNewGroupIconPreview();
-      }).catch((error) => {
-        setStatus('warn', 'Room picture failed', error?.message || 'Hermes image generation is not available on this connection.');
-      }).finally(() => {
-        if (els.newGroupIconGenerate) {
-        els.newGroupIconGenerate.disabled = false;
-        setPixelIconLabel(els.newGroupIconGenerate, t('bot_mode.picture_generate'));
-        els.newGroupIconGenerate.classList.remove('is-generating');
-      }
-      });
-    });
   els.groupSettingsCloseButton?.addEventListener('click', closeGroupSettingsModal);
   els.groupSettingsCancelButton?.addEventListener('click', closeGroupSettingsModal);
   els.groupSettingsSaveButton?.addEventListener('click', () => { void saveGroupSettings(); });
@@ -32924,6 +32809,7 @@ function bindEvents() {
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       if (historySheetLayer?.isOpen || pageCommentTrayLayer?.isOpen) return;
+      if (newGroupDialog?.isOpen) return;
       if (document.querySelector('.generated-image-lightbox')) {
         closeGeneratedImageLightbox();
         return;

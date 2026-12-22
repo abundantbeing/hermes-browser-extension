@@ -93,5 +93,4 @@ test('Tab stays in the history sheet and Escape from anywhere closes it and goes
 test('the panel-wide Escape handler leaves an open history sheet or comment tray to its own layer', () => {
   assert.match(js, /if \(event\.key === 'Escape'\) \{\n\s+if \(historySheetLayer\?\.isOpen \|\| pageCommentTrayLayer\?\.isOpen\) return;/);
   assert.doesNotMatch(js, /els\.historySheet\?\.addEventListener\('keydown'/, 'Escape is no longer bound only on the sheet itself');
-  assert.match(functionSource('setPanelStyle'), /if \(currentPanelStyle !== 'new'\) closeHistorySheet\(\);/, 'Classic, which has no history sheet, never keeps one open');
 });
