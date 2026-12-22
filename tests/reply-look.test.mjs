@@ -370,3 +370,32 @@ test('reasoning shows bold, code and headings as formatting, never as raw marks 
   assert.equal(box.querySelector('img'), null);
   assert.doesNotMatch(box.textContent, /\*\*|`/);
 });
+
+test('a reply wears the same picture as the agent button in the top bar', () => {
+  const { document } = page();
+  const header = reply(document).querySelector('.message-role');
+  const painted = [];
+  const identity = replyAgentIdentity({ profileName: 'default', row: null, face: { profileName: 'default', name: 'default' } });
+  assert.equal(identity.name, 'Hermes');
+  assert.equal(identity.mark, false);
+  renderReplyAgentHeader(header, {
+    document,
+    identity,
+    renderAvatar: (container, who) => { painted.push([who.avatarProfile, who.avatarName]); container.append(document.createElement('img')); },
+  });
+  assert.deepEqual(painted, [['default', 'default']]);
+  assert.equal(header.querySelector('.reply-agent-mark'), null);
+  assert.ok(header.querySelector('.reply-agent-avatar img'));
+  renderReplyAgentHeader(header, {
+    document,
+    identity: replyAgentIdentity({ profileName: 'atlas', row: { profileName: 'atlas' }, displayName: 'Atlas', face: { profileName: 'atlas', name: 'Atlas' } }),
+    renderAvatar: (container, who) => { painted.push([who.avatarProfile, who.avatarName]); },
+  });
+  assert.deepEqual(painted.at(-1), ['atlas', 'Atlas']);
+  const source = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
+  const now = source.slice(source.indexOf('function replyAgentIdentityNow'), source.indexOf('function replyModelId'));
+  assert.match(now, /const face = agentFaceNow\(\);/);
+  assert.match(now, /face \}\);/);
+  const trigger = source.slice(source.indexOf('function renderAgentMenuTrigger'), source.indexOf('function renderPanelStyleControls'));
+  assert.match(trigger, /agentFaceNow\(\)/, 'the top bar and the reply read the same agent');
+});

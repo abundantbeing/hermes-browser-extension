@@ -291,7 +291,7 @@ function triggerHarness() {
     JSON,
     String,
   });
-  vm.runInContext(`let agentMenuTriggerSignature = '';\n${functionSource('agentAvatarSignature')}\n${functionSource('renderAgentMenuTrigger')}\nthis.render = renderAgentMenuTrigger;`, context);
+  vm.runInContext(`let agentMenuTriggerSignature = '';\n${functionSource('agentAvatarSignature')}\n${functionSource('agentFaceNow')}\n${functionSource('renderAgentMenuTrigger')}\nthis.render = renderAgentMenuTrigger;`, context);
   return { render: () => context.render(), paints: () => paints, overrides, pets, roster: context.botModeRoster };
 }
 
