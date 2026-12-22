@@ -249,6 +249,7 @@ import {
   lockAssistantResponseStyles,
   preserveAssistantResponseStyles,
   resolveMessageResponseStyle,
+  contextReceiptShown,
   responsePresentationFromSettings,
   responseStyleInstructions,
   responseStyleTurnContract,
@@ -1237,6 +1238,7 @@ const els = {
   firstPromptChip: $('#firstPromptChip'),
   responseStyleChoices: $('#responseStyleChoices'),
   messageLayoutChoices: $('#messageLayoutChoices'),
+  contextReceiptChoices: $('#contextReceiptChoices'),
   rerunOnboardingButton: $('#rerunOnboardingButton'),
   sessionMenuButton: $('#sessionMenuButton'),
   currentSessionName: $('#currentSessionName'),
@@ -20350,12 +20352,23 @@ function renderResponsePresentationControls() {
   const translate = (key) => t(key);
   syncPresentationCards(els.responseStyleChoices, 'style', { selected: responseStyle, attribute: 'data-response-style', translate, sanitize: sanitizeHtml });
   syncPresentationCards(els.messageLayoutChoices, 'layout', { selected: messageLayout, attribute: 'data-message-layout', translate, sanitize: sanitizeHtml });
+  syncPresentationCards(els.contextReceiptChoices, 'receipt', { selected: responsePresentationFromSettings(settings).contextReceipt, attribute: 'data-context-receipt', translate, sanitize: sanitizeHtml });
 }
 
 function applyResponsePresentation() {
   const { responseStyle, messageLayout } = responsePresentationFromSettings(settings);
   document.documentElement.dataset.responseStyle = responseStyle;
   document.documentElement.dataset.messageLayout = messageLayout;
+  syncContextReceipts();
+}
+
+function syncContextReceipts() {
+  const shown = contextReceiptShown(settings);
+  document.documentElement.dataset.contextReceipt = shown ? 'on' : 'off';
+  for (const node of els.messages?.querySelectorAll?.('.message') || []) {
+    if (shown && node.hermesContextReceipt) appendContextReceipt(node, node.hermesContextReceipt);
+    else node.querySelector(':scope > .context-receipt')?.remove();
+  }
 }
 
 // Lock the style each existing reply was created with before changing the
@@ -20385,10 +20398,10 @@ function lockExistingMessageResponseStyles(previousStyle) {
 // panel's next full settings write can't put the old style back. A setup
 // preselection that was never saved is left alone.
 function adoptStoredResponsePresentation(stored = {}) {
-  if (!Object.hasOwn(stored, 'responseStyle') && !Object.hasOwn(stored, 'messageLayout')) return;
+  if (!Object.hasOwn(stored, 'responseStyle') && !Object.hasOwn(stored, 'messageLayout') && !Object.hasOwn(stored, 'contextReceipt')) return;
   const before = responsePresentationFromSettings(settings);
   const after = responsePresentationFromSettings({ ...settings, ...stored });
-  if (before.responseStyle === after.responseStyle && before.messageLayout === after.messageLayout) return;
+  if (before.responseStyle === after.responseStyle && before.messageLayout === after.messageLayout && before.contextReceipt === after.contextReceipt) return;
   if (before.responseStyle !== after.responseStyle) lockExistingMessageResponseStyles(before.responseStyle);
   settings = withResponsePresentationUpdate(settings, after);
   applyResponsePresentation();
@@ -25343,7 +25356,10 @@ function addMessage(role, content, {
     ? t('ui.steered.label')
     : (roleLabel || (role === 'assistant' ? assistantMessageRoleLabel() : role));
   renderMessageContentElement(node.querySelector('.message-content'), messageDisplayText(role, content || ''));
-  if (contextReceipt && contextReceipt?.items?.length) appendContextReceipt(node, contextReceipt);
+  if (contextReceipt && contextReceipt?.items?.length) {
+    node.hermesContextReceipt = contextReceipt;
+    if (contextReceiptShown(settings)) appendContextReceipt(node, contextReceipt);
+  }
   if (role === 'user') {
     appendUserImageAttachments(node.querySelector('.message-content'), attachments, {
       onOpen: (image) => openGeneratedImageLightbox(image),
@@ -35062,6 +35078,11 @@ function bindEvents() {
   });
   els.responseStyleChoices?.addEventListener('keydown', (event) => handleRadioCardKeydown(event, els.responseStyleChoices));
   els.messageLayoutChoices?.addEventListener('keydown', (event) => handleRadioCardKeydown(event, els.messageLayoutChoices));
+  els.contextReceiptChoices?.addEventListener('click', (event) => {
+    const choice = event.target.closest('[data-context-receipt]');
+    if (choice) void setResponsePresentation({ contextReceipt: choice.dataset.contextReceipt });
+  });
+  els.contextReceiptChoices?.addEventListener('keydown', (event) => handleRadioCardKeydown(event, els.contextReceiptChoices));
   els.messages?.addEventListener('click', handleAdaptiveUiClick);
   els.rerunOnboardingButton?.addEventListener('click', () => {
     closeSettingsDialog();
