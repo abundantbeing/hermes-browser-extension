@@ -20,6 +20,7 @@ export function serializeComposerAttachment(attachment = {}, { allowDataUrl = tr
   const label = String(attachment.label || attachment.name || '').trim();
   const name = String(attachment.name || attachment.label || '').trim();
   const localPath = String(attachment.localPath || '').trim();
+  const blobId = String(attachment.blobId || '');
   const next = {
     id: String(attachment.id || ''),
     kind,
@@ -36,7 +37,9 @@ export function serializeComposerAttachment(attachment = {}, { allowDataUrl = tr
     savedSize: Number(attachment.savedSize || 0) || 0,
     size: Number(attachment.size || attachment.savedSize || 0) || 0,
     text: String(attachment.text || ''),
-    blobId: String(attachment.blobId || ''),
+    blobId,
+    browserTabScreenshot: attachment.browserTabScreenshot === true,
+    ...(attachment.browserTabScreenshot === true ? { tabId: attachment.tabId, tabUrl: String(attachment.tabUrl || '') } : {}),
     isText: attachment.isText === true,
     textTruncated: attachment.textTruncated === true,
     fileRefText: String(attachment.fileRefText || ''),
@@ -45,6 +48,7 @@ export function serializeComposerAttachment(attachment = {}, { allowDataUrl = tr
   if (
     allowDataUrl
     && !localPath
+    && !(kind === 'image' && blobId)
     && dataUrl.startsWith('data:image/')
     && dataUrl.length <= COMPOSER_DRAFT_DATA_URL_MAX_CHARS
   ) {
