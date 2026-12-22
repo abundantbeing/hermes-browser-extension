@@ -31,11 +31,13 @@ function recorder(answers = {}) {
 
 test('the settings cover every group of the desktop agent page', () => {
   assert.deepEqual(AGENT_SETTING_GROUPS.map((group) => group.id), [
-    'responses', 'memory', 'long_chats', 'voice', 'safety', 'browser', 'workspace', 'execution', 'subagents',
+    'fallback', 'helpers', 'mixes', 'responses', 'memory', 'long_chats', 'voice', 'safety', 'browser', 'workspace', 'execution', 'subagents',
   ]);
   for (const key of [
     'approvals.mode', 'command_allowlist', 'checkpoints.enabled', 'browser.use_real_profile', 'delegation.model',
     'terminal.timeout', 'agent.reasoning_effort', 'voice.instructions', 'tts.openai.voice', 'compression.threshold',
+    'fallback_providers', 'auxiliary.vision.model', 'moa.presets', 'terminal.docker_image', 'terminal.modal_image',
+    'model.context_length', 'agent.service_tier', 'voice.gemini_live.turn_detection', 'tts.xai.speed', 'terminal.env_passthrough',
   ]) assert.ok(AGENT_SETTING_KEYS.includes(key), key);
   assert.equal(new Set(AGENT_SETTING_KEYS).size, AGENT_SETTING_KEYS.length);
 });
@@ -101,7 +103,7 @@ test('settings load through cli.exec config get per section and save through con
   });
   const loaded = await loadAgentSettings(request, 'scout');
   assert.deepEqual(calls.map(([, params]) => params.argv[4]), AGENT_SETTING_SECTIONS);
-  assert.deepEqual(calls[0], ['cli.exec', { argv: ['--profile', 'scout', 'config', 'get', 'display', '--json'] }]);
+  assert.deepEqual(calls.find(([, params]) => params.argv[4] === 'display'), ['cli.exec', { argv: ['--profile', 'scout', 'config', 'get', 'display', '--json'] }]);
   assert.equal(loaded.values['display.personality'], 'concise');
   assert.equal(loaded.values['voice.auto_tts'], true);
   assert.equal(loaded.values['agent.max_turns'], 33);

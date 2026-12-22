@@ -1,3 +1,5 @@
+import { createModelPicker, createRouteList } from './agent-model-picker.mjs';
+import { HELPER_TASKS, helperOfKey, mixNameValid, routeWithProvider } from './agent-model-routes.mjs';
 import {
   AGENT_SETTING_FIELDS,
   AGENT_SETTING_GROUPS,
@@ -6,11 +8,14 @@ import {
   agentSettingChoices,
   agentSettingHasHint,
   agentSettingLabel,
+  agentSettingLock,
   agentSettingSections,
   agentSettingShown,
+  agentSettingValid,
   agentSettingValues,
 } from './agent-profile-editor.mjs';
 import { readyProviders } from './agent-profile-source.mjs';
+import { shownModelName } from './model-friendly-name.mjs';
 import { pixelUiIcon, setPixelIconButton } from './pixel-icon-button.mjs';
 import { mountSelectCards } from './select-cards.mjs';
 
@@ -33,16 +38,60 @@ export function agentSourceNote(source, reason = '') {
   return REASON_NOTES[reason] || (reason ? 'agent_profile.settings_unavailable' : '');
 }
 
+const COMPANY_NAMES = Object.freeze({
+  deepinfra: 'DeepInfra', edge: 'Microsoft Edge', elevenlabs: 'ElevenLabs', gemini: 'Gemini', groq: 'Groq', kittentts: 'KittenTTS',
+  minimax: 'MiniMax', mistral: 'Mistral', neutts: 'NeuTTS', nous: 'Nous', openai: 'OpenAI', piper: 'Piper', xai: 'xAI',
+});
+const OPTION_NAMES = Object.freeze({
+  'stt.provider': COMPANY_NAMES,
+  'tts.provider': COMPANY_NAMES,
+  'terminal.backend': Object.freeze({ daytona: 'Daytona', docker: 'Docker', modal: 'Modal', ssh: 'SSH', vercel_sandbox: 'Vercel Sandbox' }),
+  'voice.voice_chat_mode': Object.freeze({ 'elevenlabs-live': 'ElevenLabs Live', 'gemini-live': 'Gemini Live', 'gpt-live': 'GPT Live', 'grok-live': 'Grok Live' }),
+  'tts.neutts.device': Object.freeze({ cpu: 'CPU', cuda: 'NVIDIA GPU', mps: 'Apple GPU' }),
+});
+const PLAIN_WORD_KEYS = Object.freeze([...Object.keys(OPTION_NAMES), 'context.engine', 'display.personality', 'memory.provider']);
+
+function plainWords(value) {
+  if (!/^[a-z][a-z0-9_-]*$/.test(value)) return value;
+  const words = value.replace(/[_-]+/g, ' ').trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+const OPTION_TEXTS = Object.freeze({
+  'context.engine': Object.freeze({ compressor: 'agent_profile.context_compressor' }),
+  'stt.provider': Object.freeze({ local: 'agent_profile.option_this_computer' }),
+  'terminal.backend': Object.freeze({ local: 'agent_profile.option_this_computer' }),
+  'voice.voice_chat_mode': Object.freeze({ chained: 'agent_profile.voice_chained' }),
+  'agent.service_tier': Object.freeze({ normal: 'ui.off', fast: 'ui.always', auto: 'agent_profile.speed_auto', cold: 'agent_profile.speed_cold' }),
+  'agent.tool_use_enforcement': Object.freeze({ true: 'ui.always', false: 'agent_profile.option_never' }),
+  'updates.non_interactive_local_changes': Object.freeze({ stash: 'agent_profile.local_stash', discard: 'agent_profile.local_discard' }),
+  'stt.gemini.mode': Object.freeze({ verbatim: 'agent_profile.transcript_verbatim', smart: 'agent_profile.transcript_smart' }),
+  'voice.gemini_live.turn_detection': Object.freeze({ patient: 'agent_profile.turn_patient', balanced: 'agent_profile.turn_balanced', snappy: 'agent_profile.turn_snappy' }),
+});
+
+export function agentSettingName(key, t) {
+  const helper = helperOfKey(key);
+  const label = t(`agent_profile.setting.${agentSettingLabel(key)}`);
+  return helper ? `${t(`agent_profile.helper.${helper.task}`)}: ${label}` : label;
+}
+
 export function agentSettingOptionLabel(key, value, t, providers = []) {
+  const own = OPTION_TEXTS[key]?.[value];
+  if (own) return t(own);
+  const name = OPTION_NAMES[key]?.[value];
+  if (name) return name;
+  if (helperOfKey(key)?.leaf === 'provider' && value === 'auto') return t('agent_profile.helper_main');
   if (value === '') {
     if (key === 'display.personality') return t('agent_profile.option_none');
     return t(key.startsWith('delegation.') ? 'agent_profile.inherited' : 'agent_profile.option_default');
   }
   if (key === 'code_execution.mode') return ['strict', 'project'].includes(value) ? t(`agent_profile.mode_${value}`) : value;
+  if (key.endsWith('reasoning_effort') && value === 'none') return t('ui.off');
   if (key.endsWith('reasoning_effort')) return AGENT_SETTING_FIELDS[key].options.includes(value) ? t(`settings.models.effort.${value}`) : value;
   if (key === 'agent.image_input_mode') return ['native', 'text'].includes(value) ? t(`agent_profile.image_${value}`) : value === 'auto' ? t('agent_profile.option_auto') : value;
-  if (key === 'delegation.provider') return providers.find((entry) => entry.slug === value)?.name || value;
-  return value === 'auto' ? t('agent_profile.option_auto') : value;
+  if (key === 'delegation.provider' || helperOfKey(key)?.leaf === 'provider') return providers.find((entry) => entry.slug === value)?.name || value;
+  if (value === 'auto') return t('agent_profile.option_auto');
+  return PLAIN_WORD_KEYS.includes(key) ? plainWords(value) : value;
 }
 
 function freshSession(name = '') {
@@ -51,6 +100,7 @@ function freshSession(name = '') {
     source: null,
     opening: null,
     reason: '',
+    locks: new Set(),
     config: {},
     values: {},
     draft: {},
@@ -151,9 +201,37 @@ export function createAgentProfileSections({
     select.value = value;
   }
 
+  function modelControl(current, key, id) {
+    const select = make('select');
+    select.id = id;
+    select.setAttribute('aria-label', agentSettingName(key, t));
+    const picker = createModelPicker({ select, t, mountSelect: (node) => { if (node.isConnected) mountSelect(node); }, onChange: (next) => {
+      updateSetting(current, key, next);
+      syncSummary(select);
+    } });
+    select.fillModels = () => {
+      const values = { ...current.values, ...current.draft };
+      const provider = values[key.replace(/model$/, 'provider')];
+      picker.fill({
+        models: agentSettingChoices(key, current.config, '', { providers: current.providers, values }).filter(Boolean),
+        value: values[key] || '',
+        emptyLabel: agentSettingOptionLabel(key, '', t),
+        custom: Boolean(provider) && provider !== 'auto',
+      });
+    };
+    select.fillModels();
+    select.customModel = picker.input;
+    return select;
+  }
+
+  function syncSummary(node) {
+    node.closest?.('.agent-profile-helper')?.dispatchEvent(new doc.defaultView.Event('helper-change'));
+  }
+
   function control(current, key, id) {
     const field = AGENT_SETTING_FIELDS[key];
     const value = settingValue(current, key);
+    if (field.kind === 'model') return modelControl(current, key, id);
     if (field.kind === 'toggle') {
       const input = make('input', 'agent-profile-switch');
       input.type = 'checkbox';
@@ -166,12 +244,14 @@ export function createAgentProfileSections({
     if (field.kind === 'select' || field.kind === 'cards') {
       const select = make('select');
       select.id = id;
-      select.setAttribute('aria-label', t(`agent_profile.setting.${key}`));
+      select.setAttribute('aria-label', agentSettingName(key, t));
       fillChoices(select, current, key);
       select.addEventListener('change', () => {
         updateSetting(current, key, select.value);
-        if (key === 'delegation.provider') updateSetting(current, 'delegation.model', '');
+        const model = key.replace(/provider$/, 'model');
+        if (model !== key && AGENT_SETTING_FIELDS[model]?.kind === 'model') updateSetting(current, model, '');
         syncDependents(current, select.closest('.agent-profile-section'), key);
+        syncSummary(select);
       });
       return select;
     }
@@ -217,7 +297,9 @@ export function createAgentProfileSections({
       if (APPROVAL_ICONS[value]) card.querySelector('.agent-profile-choice-name').after(make('small', '', t(`agent_profile.approvals_${value}_hint`)));
       card.disabled = select.disabled;
     }
-    return cards;
+    const area = make('div', 'agent-profile-cards-area');
+    area.append(cards);
+    return area;
   }
 
   function settingRow(current, key, locked) {
@@ -234,6 +316,7 @@ export function createAgentProfileSections({
     copy.append(make('strong', '', t(`agent_profile.setting.${label}`)));
     if (agentSettingHasHint(key)) copy.append(make('small', '', t(`agent_profile.setting_hint.${label}`)));
     row.append(copy, input);
+    if (input.customModel) row.append(input.customModel);
     if (field.kind === 'cards') row.append(approvalCards(input));
     return row;
   }
@@ -246,11 +329,7 @@ export function createAgentProfileSections({
     if (!root) return;
     const values = { ...current.values, ...current.draft };
     for (const row of root.querySelectorAll('[data-setting-key]')) row.hidden = !agentSettingShown(row.dataset.settingKey, values);
-    if (key !== 'delegation.provider') return;
-    const model = root.querySelector('[data-setting-key="delegation.model"] select');
-    if (!model) return;
-    fillChoices(model, current, 'delegation.model');
-    mountSelect(model);
+    if (key.endsWith('.provider')) root.querySelector(`[data-setting-key="${key.replace(/provider$/, 'model')}"] select`)?.fillModels?.();
   }
 
   async function loadProviders(opened, current) {
@@ -268,27 +347,205 @@ export function createAgentProfileSections({
   async function loadGroup(group, opened, body, current) {
     const [{ config }] = await Promise.all([
       opened.readSettings(current.name, agentSettingSections(group.id)),
-      group.id === 'subagents' ? loadProviders(opened, current) : null,
+      group.id === 'subagents' || group.tab === 'model' ? loadProviders(opened, current) : null,
     ]);
     if (session !== current) return;
     Object.assign(current.config, config);
+    for (const lock of config.locks || []) current.locks.add(lock);
     const known = (key) => Object.hasOwn(config, key.split('.')[0]);
     const values = agentSettingValues(config);
     for (const key of [...group.keys, ...group.more]) if (known(key)) current.values[key] = values[key];
+    if (MODEL_GROUPS[group.id]) {
+      const readable = group.keys.some(known);
+      body.replaceChildren(...(readable ? MODEL_GROUPS[group.id](current, opened.readOnly) : [hint(t('agent_profile.not_in_this_hermes'))]));
+      mountSelects(body);
+      return;
+    }
     const rows = (keys) => keys.filter(known).map((key) => settingRow(current, key, opened.readOnly));
     const main = rows(group.keys);
     const more = rows(group.more);
     body.replaceChildren();
     body.append(...main);
     if (more.length) {
-      const extra = make('details', 'agent-profile-more');
-      extra.append(make('summary', '', t('agent_profile.more_settings')), ...more);
+      const extra = foldRow('agent-profile-extra', t('agent_profile.more_settings'));
+      extra.append(...more);
       body.append(extra);
     }
     if (!main.length && !more.length) body.append(hint(t('agent_profile.not_in_this_hermes')));
     if (group.id === 'browser' && opened.can.logins) void appendLogins(opened, body, current);
     mountSelects(body);
   }
+
+  function foldRow(className, name, detail = null) {
+    const root = make('details', `agent-profile-more agent-profile-fold ${className}`);
+    const head = make('summary');
+    const copy = make('span', 'agent-profile-fold-copy');
+    const arrow = pixelUiIcon(doc, 'chevron-down');
+    arrow.classList.add('agent-profile-section-arrow');
+    copy.append(make('span', '', name), ...(detail ? [detail] : []));
+    head.append(copy, arrow);
+    root.append(head);
+    return root;
+  }
+
+  const lockNote = () => hint(t('agent_profile.own_route'));
+
+  function routeList(current, options) {
+    return createRouteList({ doc, t, mountSelect: (node) => { if (node.isConnected) mountSelect(node); }, providers: current.providers, ...options });
+  }
+
+  function fallbackGroup(current, readOnly) {
+    const key = 'fallback_providers';
+    const locked = current.locks.has(key);
+    const list = routeList(current, {
+      id: 'agentFallback',
+      value: settingValue(current, key),
+      disabled: readOnly || locked,
+      addLabel: t('agent_profile.fallback_add'),
+      emptyText: t('agent_profile.fallback_empty'),
+      onChange: (next) => updateSetting(current, key, next),
+    });
+    return locked ? [lockNote(), list] : [list];
+  }
+
+  function helpersGroup(current, readOnly) {
+    return HELPER_TASKS.map((task) => {
+      const keys = ['provider', 'model', 'reasoning_effort'].map((leaf) => `auxiliary.${task}.${leaf}`);
+      const locked = current.locks.has(agentSettingLock(keys[0]));
+      const route = make('small');
+      const root = foldRow('agent-profile-helper', t(`agent_profile.helper.${task}`), route);
+      const describe = () => {
+        const [provider, model] = keys.map((key) => settingValue(current, key));
+        route.textContent = [agentSettingOptionLabel(keys[0], provider, t, current.providers), provider === 'auto' ? '' : shownModelName(model)].filter(Boolean).join(' · ');
+      };
+      root.dataset.helper = task;
+      root.append(...(locked ? [lockNote()] : []), ...keys.map((key) => settingRow(current, key, readOnly || locked)));
+      root.addEventListener('helper-change', describe);
+      describe();
+      return root;
+    });
+  }
+
+  function mixesGroup(current, readOnly) {
+    const key = 'moa.presets';
+    const locked = readOnly || current.locks.has(key);
+    const root = make('div', 'agent-profile-mixes');
+    const mixes = () => settingValue(current, key);
+    const change = (name, patch) => updateSetting(current, key, { ...mixes(), [name]: { ...mixes()[name], ...patch } });
+    const field = (label, node) => {
+      const wrap = make('div', 'agent-profile-field');
+      wrap.append(make('span', 'agent-profile-label', label), node);
+      return wrap;
+    };
+
+    function mixRow(name, open) {
+      const mix = mixes()[name];
+      const id = `agentMix_${name.replace(/[^a-z0-9]/gi, '_')}`;
+      const part = foldRow('agent-profile-mix', name);
+      part.dataset.mix = name;
+      part.open = open;
+      part.append(field(t('agent_profile.mix_references'), routeList(current, {
+        id: `${id}_references`,
+        value: mix.reference_models,
+        ordered: false,
+        disabled: locked,
+        addLabel: t('agent_profile.mix_add_model'),
+        emptyText: t('agent_profile.mix_no_models'),
+        onChange: (next) => change(name, { reference_models: next }),
+      })));
+      const provider = make('select');
+      const model = make('select');
+      provider.id = `${id}_provider`;
+      model.id = `${id}_model`;
+      provider.setAttribute('aria-label', `${t('agent_profile.mix_aggregator')}: ${t('ui.provider')}`);
+      model.setAttribute('aria-label', `${t('agent_profile.mix_aggregator')}: ${t('ui.model.68c2cc7f')}`);
+      const slugs = [...new Set([...current.providers.map((entry) => entry.slug), mix.aggregator.provider].filter(Boolean))];
+      provider.replaceChildren(...['', ...slugs].map((slug) => {
+        const option = make('option', '', slug ? current.providers.find((entry) => entry.slug === slug)?.name || slug : t('agent_profile.pick_provider'));
+        option.value = slug;
+        return option;
+      }));
+      provider.value = mix.aggregator.provider;
+      const picker = createModelPicker({
+        select: model, t, mountSelect: (node) => { if (node.isConnected) mountSelect(node); },
+        onChange: (next) => change(name, { aggregator: { ...mixes()[name].aggregator, model: next } }),
+      });
+      const models = () => {
+        const { provider: slug, model: value } = mixes()[name].aggregator;
+        picker.fill({ models: current.providers.find((entry) => entry.slug === slug)?.models || [], value, emptyLabel: t('agent_profile.pick_model') });
+      };
+      provider.addEventListener('change', () => {
+        change(name, { aggregator: routeWithProvider(mixes()[name].aggregator, provider.value) });
+        models();
+      });
+      provider.disabled = locked;
+      model.disabled = locked;
+      models();
+      const fields = make('div', 'agent-profile-route-fields');
+      fields.append(provider, model, picker.input);
+      part.append(field(t('agent_profile.mix_aggregator'), fields));
+      if (!locked && Object.keys(mixes()).length > 1) {
+        const remove = textButton(t('agent_profile.schedule_remove', { name }), 'agent-profile-secondary agent-profile-mix-remove');
+        remove.addEventListener('click', () => {
+          const rest = Object.fromEntries(Object.entries(mixes()).filter(([entry]) => entry !== name));
+          updateSetting(current, key, rest);
+          if (settingValue(current, 'moa.default_preset') === name) updateSetting(current, 'moa.default_preset', Object.keys(rest)[0]);
+          paint();
+          root.querySelector('.agent-profile-mix > summary')?.focus();
+        });
+        part.append(remove);
+      }
+      return part;
+    }
+
+    function addMix() {
+      const form = make('div', 'agent-profile-mix-new');
+      const name = make('input');
+      name.type = 'text';
+      name.id = 'agentMixName';
+      name.maxLength = 40;
+      name.autocomplete = 'off';
+      name.spellcheck = false;
+      name.placeholder = t('agent_profile.mix_name');
+      name.setAttribute('aria-label', t('agent_profile.mix_name'));
+      const add = textButton(t('agent_profile.mix_new'));
+      const run = () => {
+        const chosen = name.value.trim();
+        const ok = mixNameValid(chosen, Object.keys(mixes()));
+        name.setAttribute('aria-invalid', String(!ok));
+        if (!ok) {
+          name.focus();
+          return;
+        }
+        updateSetting(current, key, { ...mixes(), [chosen]: { enabled: true, reference_models: [], aggregator: { provider: '', model: '' } } });
+        paint(chosen);
+        root.querySelector(`[data-mix="${chosen}"] .agent-profile-route-add`)?.focus();
+      };
+      add.addEventListener('click', run);
+      name.addEventListener('input', () => name.setAttribute('aria-invalid', 'false'));
+      name.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' || event.isComposing) return;
+        event.preventDefault();
+        run();
+      });
+      form.append(name, add);
+      return form;
+    }
+
+    function paint(open = '') {
+      const names = Object.keys(mixes());
+      const standard = settingRow(current, 'moa.default_preset', locked);
+      root.replaceChildren(
+        ...(current.locks.has(key) ? [lockNote()] : []), standard, ...names.map((name) => mixRow(name, name === open)), ...(locked ? [] : [addMix()]),
+      );
+      if (root.isConnected) mountSelects(root);
+    }
+
+    paint();
+    return [root];
+  }
+
+  const MODEL_GROUPS = Object.freeze({ fallback: fallbackGroup, helpers: helpersGroup, mixes: mixesGroup });
 
   async function appendLogins(opened, body, current) {
     const names = await opened.logins(current.name).catch(() => null);
@@ -468,7 +725,10 @@ export function createAgentProfileSections({
     body.replaceChildren(...(nodes.length ? nodes : [hint(t(`agent_profile.${kind}_empty`))]), ...(nodes.length ? [hint(t('agent_profile.new_chats_hint'))] : []));
   }
 
-  async function renderSettings(host) {
+  const renderSettings = (host) => renderGroups(host, 'settings');
+  const renderModels = (host) => renderGroups(host, 'model');
+
+  async function renderGroups(host, tab) {
     if (!host) return;
     const current = session;
     if (!current.source) {
@@ -482,7 +742,7 @@ export function createAgentProfileSections({
     } catch {
       if (session !== current) return;
       const retry = textButton(t('ui.retry'));
-      retry.addEventListener('click', () => { void renderSettings(host); });
+      retry.addEventListener('click', () => { void renderGroups(host, tab); });
       host.replaceChildren(retry);
       return;
     }
@@ -494,10 +754,11 @@ export function createAgentProfileSections({
       loadOnOpen(parts, load);
       host.append(parts.root);
     };
-    for (const group of AGENT_SETTING_GROUPS) {
+    for (const group of AGENT_SETTING_GROUPS.filter((entry) => (entry.tab || 'settings') === tab)) {
       add(group.id, (from, body) => loadGroup(group, from, body, current));
       if (group.id === 'safety' && opened.can.schedules) add('schedules', (from, body) => loadSchedules(from, body, current));
     }
+    if (tab !== 'settings') return;
     if (opened.can.messaging) add('messaging', (from, body) => loadMessaging(from, body, current));
     if (opened.can.providers) add('providers', (from, body) => loadProviderNames(from, body, current));
   }
@@ -518,7 +779,7 @@ export function createAgentProfileSections({
   }
 
   function invalidSettings() {
-    return Object.keys(session.draft).filter((key) => !agentNumberValid(key, session.draft[key]));
+    return Object.keys(session.draft).filter((key) => !agentSettingValid(key, session.draft[key]));
   }
 
   async function save() {
@@ -531,7 +792,7 @@ export function createAgentProfileSections({
     if (changes.length) {
       const saved = await opened.saveSettings(current.name, changes);
       for (const { key, value } of changes) {
-        if (saved.failed.includes(key)) problems.push(t(`agent_profile.setting.${agentSettingLabel(key)}`));
+        if (saved.failed.includes(key)) problems.push(agentSettingName(key, t));
         else {
           current.values[key] = value;
           delete current.draft[key];
@@ -559,5 +820,5 @@ export function createAgentProfileSections({
     }
   }
 
-  return Object.freeze({ reset, source: () => source(), renderSettings, renderExtras, invalidSettings, save });
+  return Object.freeze({ reset, source: () => source(), renderSettings, renderModels, renderExtras, invalidSettings, save });
 }

@@ -12,6 +12,7 @@ import {
   agentSettingLabel,
   pickAgentSettings,
 } from '../extension/lib/agent-profile-editor.mjs';
+import { HELPER_TASKS, helperOfKey } from '../extension/lib/agent-model-routes.mjs';
 import { agentSettingOptionLabel, createAgentProfileSections } from '../extension/lib/agent-profile-sections.mjs';
 
 const t = (key, values = {}) => {
@@ -108,6 +109,32 @@ test('every setting, option and section has its text', () => {
   }
 });
 
+test('no dropdown shows a raw value from the config file', () => {
+  for (const key of AGENT_SETTING_KEYS) {
+    const field = AGENT_SETTING_FIELDS[key];
+    if (!['select', 'cards'].includes(field.kind) || key === 'approvals.mode') continue;
+    for (const option of field.options) assert.match(agentSettingOptionLabel(key, option, t), /^(?:[A-Z]|xAI$)/, `${key} ${option}`);
+  }
+  assert.equal(agentSettingOptionLabel('terminal.backend', 'local', t), 'On the Hermes computer');
+  assert.equal(agentSettingOptionLabel('terminal.backend', 'vercel_sandbox', t), 'Vercel Sandbox');
+  assert.equal(agentSettingOptionLabel('tts.provider', 'edge', t), 'Microsoft Edge');
+  assert.equal(agentSettingOptionLabel('memory.provider', 'team_notes', t), 'Team notes');
+  assert.equal(agentSettingOptionLabel('display.personality', 'My Own Voice', t), 'My Own Voice');
+});
+
+test('More settings carries the pixel chevron and the approval cards share one area', async () => {
+  const { source } = fakeSource();
+  const view = panel(async () => source);
+  await view.sections.renderSettings(view.settings);
+  const safety = await view.open(view.settings, 'safety');
+  const more = safety.querySelector('.agent-profile-extra');
+  assert.equal(more.querySelector('summary').textContent, english['agent_profile.more_settings']);
+  assert.ok(more.querySelector('summary svg.agent-profile-section-arrow'));
+  assert.equal(safety.querySelectorAll('.agent-profile-cards-area > .agent-profile-cards > .agent-profile-choice').length, 3);
+  const plain = [...view.settings.querySelectorAll('details > summary')].filter((summary) => !summary.querySelector('svg'));
+  assert.deepEqual(plain, [], 'every fold uses the pixel chevron');
+});
+
 test('Settings opens as closed sections and reads a section only when it is opened', async () => {
   const { source, log } = fakeSource();
   const view = panel(async () => source);
@@ -199,7 +226,8 @@ test('a new subagent provider offers its own models', async () => {
   assert.deepEqual([...provider.options].map((option) => option.textContent), ['Inherited', 'Stand-in', 'Other']);
   provider.value = 'stand-in';
   view.fire(provider, 'change');
-  assert.deepEqual([...model.options].map((option) => option.value), ['', 'small', 'large']);
+  assert.deepEqual([...model.options].map((option) => option.value), ['', 'small', 'large', model.lastElementChild.value]);
+  assert.equal(model.lastElementChild.textContent, 'Another model…');
 });
 
 test('an API key connection shows the settings and lets none of them change', async () => {
@@ -292,9 +320,11 @@ test('nothing outside the listed settings is kept from a config section', () => 
 
 test('the companion plugin answers exactly the listed settings', () => {
   const python = readFileSync(new URL('../companion-plugin/agent_routes.py', import.meta.url), 'utf8');
-  const listed = new Set([...python.slice(python.indexOf('SETTINGS = ('), python.indexOf('def _error')).matchAll(/"([a-z_.]+)"/g)].map(([, key]) => key));
+  const listed = new Set([...python.matchAll(/"([a-z0-9_.]+)"/g)].map(([, key]) => key));
   for (const key of AGENT_SETTING_KEYS) {
-    if (!AGENT_SETTING_FIELDS[key].when) assert.ok(listed.has(key), key);
+    if (!AGENT_SETTING_FIELDS[key].when && !helperOfKey(key)) assert.ok(listed.has(key), key);
   }
+  const tasks = python.slice(python.indexOf('HELPER_TASKS = ('), python.indexOf('SETTINGS = ('));
+  assert.deepEqual([...tasks.matchAll(/"([a-z_]+)"/g)].map(([, task]) => task), [...HELPER_TASKS]);
   assert.doesNotMatch(python, /api_key"|token"|secret"/);
 });
