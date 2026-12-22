@@ -3755,17 +3755,65 @@
     "message": "表格",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_archive": {
+    "message": "归档",
+    "description": "Runtime interface message history.archive"
+  },
+  "runtime_history_archived": {
+    "message": "已归档",
+    "description": "Runtime interface message history.archived"
+  },
+  "runtime_history_archived_here": {
+    "message": "Hermes 无法通过此连接列出已归档的会话。这里显示的是从此浏览器归档的会话。",
+    "description": "Runtime interface message history.archived_here"
+  },
+  "runtime_history_back_to_sessions": {
+    "message": "返回会话",
+    "description": "Runtime interface message history.back_to_sessions"
+  },
   "runtime_history_bot_chat_meta": {
     "message": "与智能体直接聊天",
     "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_cancel": {
+    "message": "取消",
+    "description": "Runtime interface message history.cancel"
+  },
+  "runtime_history_change_failed": {
+    "message": "Hermes 未保存此更改。请检查连接后重试。",
+    "description": "Runtime interface message history.change_failed"
   },
   "runtime_history_close": {
     "message": "关闭聊天和群组",
     "description": "Runtime interface message history.close"
   },
+  "runtime_history_delete": {
+    "message": "删除",
+    "description": "Runtime interface message history.delete"
+  },
+  "runtime_history_delete_body": {
+    "message": "“{title}”及其所有消息将从 Hermes 中删除。此操作无法撤销。",
+    "description": "Runtime interface message history.delete_body"
+  },
+  "runtime_history_delete_busy": {
+    "message": "正在删除…",
+    "description": "Runtime interface message history.delete_busy"
+  },
+  "runtime_history_delete_title": {
+    "message": "删除此会话？",
+    "description": "Runtime interface message history.delete_title"
+  },
   "runtime_history_earlier": {
     "message": "更早",
     "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_export": {
+    "message": "导出",
+    "description": "Runtime interface message history.export"
+  },
+  "runtime_history_export_failed": {
+    "message": "无法导出会话。请检查连接后重试。",
+    "description": "Runtime interface message history.export_failed"
   },
   "runtime_history_eyebrow_groups": {
     "message": "群聊",
@@ -3775,6 +3823,14 @@
     "message": "聊天和群组",
     "description": "Runtime interface message history.eyebrow_sessions"
   },
+  "runtime_history_mark_read": {
+    "message": "标为已读",
+    "description": "Runtime interface message history.mark_read"
+  },
+  "runtime_history_mark_unread": {
+    "message": "标为未读",
+    "description": "Runtime interface message history.mark_unread"
+  },
   "runtime_history_message_count": {
     "message": "{count} 条消息",
     "description": "Runtime interface message history.message_count"
@@ -3782,6 +3838,10 @@
   "runtime_history_new_group": {
     "message": "新建群聊",
     "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_archived": {
+    "message": "没有已归档的会话。",
+    "description": "Runtime interface message history.no_archived"
   },
   "runtime_history_no_groups": {
     "message": "还没有群聊。",
@@ -3803,6 +3863,26 @@
     "message": "聊天和群组",
     "description": "Runtime interface message history.open"
   },
+  "runtime_history_open_failed": {
+    "message": "无法在那里打开会话。",
+    "description": "Runtime interface message history.open_failed"
+  },
+  "runtime_history_open_tab": {
+    "message": "在新标签页中打开",
+    "description": "Runtime interface message history.open_tab"
+  },
+  "runtime_history_open_window": {
+    "message": "新窗口",
+    "description": "Runtime interface message history.open_window"
+  },
+  "runtime_history_pin": {
+    "message": "置顶",
+    "description": "Runtime interface message history.pin"
+  },
+  "runtime_history_pinned": {
+    "message": "已置顶",
+    "description": "Runtime interface message history.pinned"
+  },
   "runtime_history_room_members": {
     "message": "{count} 个智能体",
     "description": "Runtime interface message history.room_members"
@@ -3811,9 +3891,17 @@
     "message": "{title} 的选项",
     "description": "Runtime interface message history.row_options"
   },
+  "runtime_history_running": {
+    "message": "Hermes 仍在此会话中工作。请先停止，然后重试。",
+    "description": "Runtime interface message history.running"
+  },
   "runtime_history_search_groups": {
     "message": "搜索群聊和智能体",
     "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_sign_in_tab": {
+    "message": "请在标签页中打开 Hermes 仪表板并登录，然后重试。",
+    "description": "Runtime interface message history.sign_in_tab"
   },
   "runtime_history_tab_bots": {
     "message": "机器人聊天",
@@ -3846,6 +3934,22 @@
   "runtime_history_today": {
     "message": "今天",
     "description": "Runtime interface message history.today"
+  },
+  "runtime_history_unarchive": {
+    "message": "取消归档",
+    "description": "Runtime interface message history.unarchive"
+  },
+  "runtime_history_unpin": {
+    "message": "取消置顶",
+    "description": "Runtime interface message history.unpin"
+  },
+  "runtime_history_unread": {
+    "message": "未读",
+    "description": "Runtime interface message history.unread"
+  },
+  "runtime_history_unsupported": {
+    "message": "此 Hermes 无法通过此连接执行该操作。",
+    "description": "Runtime interface message history.unsupported"
   },
   "runtime_history_untitled": {
     "message": "未命名会话",

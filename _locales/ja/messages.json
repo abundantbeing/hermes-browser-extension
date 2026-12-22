@@ -3755,17 +3755,65 @@
     "message": "表",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_archive": {
+    "message": "アーカイブ",
+    "description": "Runtime interface message history.archive"
+  },
+  "runtime_history_archived": {
+    "message": "アーカイブ済み",
+    "description": "Runtime interface message history.archived"
+  },
+  "runtime_history_archived_here": {
+    "message": "この接続では Hermes がアーカイブ済みセッションを一覧にできません。ここにはこのブラウザーからアーカイブしたものを表示します。",
+    "description": "Runtime interface message history.archived_here"
+  },
+  "runtime_history_back_to_sessions": {
+    "message": "セッションに戻る",
+    "description": "Runtime interface message history.back_to_sessions"
+  },
   "runtime_history_bot_chat_meta": {
     "message": "エージェントとの直接チャット",
     "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_cancel": {
+    "message": "キャンセル",
+    "description": "Runtime interface message history.cancel"
+  },
+  "runtime_history_change_failed": {
+    "message": "Hermes が変更を保存できませんでした。接続を確認して、もう一度お試しください。",
+    "description": "Runtime interface message history.change_failed"
   },
   "runtime_history_close": {
     "message": "チャットとグループを閉じる",
     "description": "Runtime interface message history.close"
   },
+  "runtime_history_delete": {
+    "message": "削除",
+    "description": "Runtime interface message history.delete"
+  },
+  "runtime_history_delete_body": {
+    "message": "「{title}」とそのすべてのメッセージが Hermes から削除されます。この操作は元に戻せません。",
+    "description": "Runtime interface message history.delete_body"
+  },
+  "runtime_history_delete_busy": {
+    "message": "削除中…",
+    "description": "Runtime interface message history.delete_busy"
+  },
+  "runtime_history_delete_title": {
+    "message": "このセッションを削除しますか？",
+    "description": "Runtime interface message history.delete_title"
+  },
   "runtime_history_earlier": {
     "message": "それ以前",
     "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_export": {
+    "message": "エクスポート",
+    "description": "Runtime interface message history.export"
+  },
+  "runtime_history_export_failed": {
+    "message": "セッションをエクスポートできませんでした。接続を確認して、もう一度お試しください。",
+    "description": "Runtime interface message history.export_failed"
   },
   "runtime_history_eyebrow_groups": {
     "message": "グループチャット",
@@ -3775,6 +3823,14 @@
     "message": "チャットとグループ",
     "description": "Runtime interface message history.eyebrow_sessions"
   },
+  "runtime_history_mark_read": {
+    "message": "既読にする",
+    "description": "Runtime interface message history.mark_read"
+  },
+  "runtime_history_mark_unread": {
+    "message": "未読にする",
+    "description": "Runtime interface message history.mark_unread"
+  },
   "runtime_history_message_count": {
     "message": "{count} 件のメッセージ",
     "description": "Runtime interface message history.message_count"
@@ -3782,6 +3838,10 @@
   "runtime_history_new_group": {
     "message": "新しいグループチャット",
     "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_archived": {
+    "message": "アーカイブしたセッションはありません。",
+    "description": "Runtime interface message history.no_archived"
   },
   "runtime_history_no_groups": {
     "message": "まだグループチャットはありません。",
@@ -3803,6 +3863,26 @@
     "message": "チャットとグループ",
     "description": "Runtime interface message history.open"
   },
+  "runtime_history_open_failed": {
+    "message": "そこではセッションを開けませんでした。",
+    "description": "Runtime interface message history.open_failed"
+  },
+  "runtime_history_open_tab": {
+    "message": "新しいタブで開く",
+    "description": "Runtime interface message history.open_tab"
+  },
+  "runtime_history_open_window": {
+    "message": "新しいウィンドウ",
+    "description": "Runtime interface message history.open_window"
+  },
+  "runtime_history_pin": {
+    "message": "ピン留め",
+    "description": "Runtime interface message history.pin"
+  },
+  "runtime_history_pinned": {
+    "message": "ピン留め中",
+    "description": "Runtime interface message history.pinned"
+  },
   "runtime_history_room_members": {
     "message": "{count} 人のエージェント",
     "description": "Runtime interface message history.room_members"
@@ -3811,9 +3891,17 @@
     "message": "{title} のオプション",
     "description": "Runtime interface message history.row_options"
   },
+  "runtime_history_running": {
+    "message": "Hermes はまだこのセッションで作業中です。停止してから、もう一度お試しください。",
+    "description": "Runtime interface message history.running"
+  },
   "runtime_history_search_groups": {
     "message": "グループチャットとエージェントを検索",
     "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_sign_in_tab": {
+    "message": "Hermes ダッシュボードをタブで開いてサインインし、もう一度お試しください。",
+    "description": "Runtime interface message history.sign_in_tab"
   },
   "runtime_history_tab_bots": {
     "message": "ボットチャット",
@@ -3846,6 +3934,22 @@
   "runtime_history_today": {
     "message": "今日",
     "description": "Runtime interface message history.today"
+  },
+  "runtime_history_unarchive": {
+    "message": "アーカイブから戻す",
+    "description": "Runtime interface message history.unarchive"
+  },
+  "runtime_history_unpin": {
+    "message": "ピン留めを外す",
+    "description": "Runtime interface message history.unpin"
+  },
+  "runtime_history_unread": {
+    "message": "未読",
+    "description": "Runtime interface message history.unread"
+  },
+  "runtime_history_unsupported": {
+    "message": "この Hermes では、この接続でその操作はできません。",
+    "description": "Runtime interface message history.unsupported"
   },
   "runtime_history_untitled": {
     "message": "無題のセッション",
@@ -9532,7 +9636,7 @@
     "description": "Runtime interface message ui.search.chats"
   },
   "runtime_ui_search_sessions": {
-    "message": "セッションの検索",
+    "message": "セッションを検索",
     "description": "Runtime interface message ui.search.sessions"
   },
   "runtime_ui_search_tabs": {

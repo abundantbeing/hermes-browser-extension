@@ -3755,17 +3755,65 @@
     "message": "Tabel",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_archive": {
+    "message": "Arsipkan",
+    "description": "Runtime interface message history.archive"
+  },
+  "runtime_history_archived": {
+    "message": "Diarsipkan",
+    "description": "Runtime interface message history.archived"
+  },
+  "runtime_history_archived_here": {
+    "message": "Hermes tidak bisa menampilkan sesi yang diarsipkan lewat koneksi ini. Ini sesi yang diarsipkan dari browser ini.",
+    "description": "Runtime interface message history.archived_here"
+  },
+  "runtime_history_back_to_sessions": {
+    "message": "Kembali ke sesi",
+    "description": "Runtime interface message history.back_to_sessions"
+  },
   "runtime_history_bot_chat_meta": {
     "message": "Obrolan langsung dengan agen",
     "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_cancel": {
+    "message": "Batal",
+    "description": "Runtime interface message history.cancel"
+  },
+  "runtime_history_change_failed": {
+    "message": "Hermes tidak menyimpan perubahan itu. Periksa koneksi lalu coba lagi.",
+    "description": "Runtime interface message history.change_failed"
   },
   "runtime_history_close": {
     "message": "Tutup obrolan dan grup",
     "description": "Runtime interface message history.close"
   },
+  "runtime_history_delete": {
+    "message": "Hapus",
+    "description": "Runtime interface message history.delete"
+  },
+  "runtime_history_delete_body": {
+    "message": "“{title}” dan semua pesannya akan dihapus dari Hermes. Tindakan ini tidak bisa dibatalkan.",
+    "description": "Runtime interface message history.delete_body"
+  },
+  "runtime_history_delete_busy": {
+    "message": "Menghapus…",
+    "description": "Runtime interface message history.delete_busy"
+  },
+  "runtime_history_delete_title": {
+    "message": "Hapus sesi ini?",
+    "description": "Runtime interface message history.delete_title"
+  },
   "runtime_history_earlier": {
     "message": "Sebelumnya",
     "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_export": {
+    "message": "Ekspor",
+    "description": "Runtime interface message history.export"
+  },
+  "runtime_history_export_failed": {
+    "message": "Sesi tidak bisa diekspor. Periksa koneksi lalu coba lagi.",
+    "description": "Runtime interface message history.export_failed"
   },
   "runtime_history_eyebrow_groups": {
     "message": "Obrolan grup",
@@ -3775,6 +3823,14 @@
     "message": "Obrolan dan grup",
     "description": "Runtime interface message history.eyebrow_sessions"
   },
+  "runtime_history_mark_read": {
+    "message": "Tandai sudah dibaca",
+    "description": "Runtime interface message history.mark_read"
+  },
+  "runtime_history_mark_unread": {
+    "message": "Tandai belum dibaca",
+    "description": "Runtime interface message history.mark_unread"
+  },
   "runtime_history_message_count": {
     "message": "{count} pesan",
     "description": "Runtime interface message history.message_count"
@@ -3782,6 +3838,10 @@
   "runtime_history_new_group": {
     "message": "Obrolan grup baru",
     "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_archived": {
+    "message": "Tidak ada sesi yang diarsipkan.",
+    "description": "Runtime interface message history.no_archived"
   },
   "runtime_history_no_groups": {
     "message": "Belum ada obrolan grup.",
@@ -3803,6 +3863,26 @@
     "message": "Obrolan dan grup",
     "description": "Runtime interface message history.open"
   },
+  "runtime_history_open_failed": {
+    "message": "Sesi tidak bisa dibuka di sana.",
+    "description": "Runtime interface message history.open_failed"
+  },
+  "runtime_history_open_tab": {
+    "message": "Buka di tab baru",
+    "description": "Runtime interface message history.open_tab"
+  },
+  "runtime_history_open_window": {
+    "message": "Jendela baru",
+    "description": "Runtime interface message history.open_window"
+  },
+  "runtime_history_pin": {
+    "message": "Sematkan",
+    "description": "Runtime interface message history.pin"
+  },
+  "runtime_history_pinned": {
+    "message": "Disematkan",
+    "description": "Runtime interface message history.pinned"
+  },
   "runtime_history_room_members": {
     "message": "{count} agen",
     "description": "Runtime interface message history.room_members"
@@ -3811,9 +3891,17 @@
     "message": "Opsi untuk {title}",
     "description": "Runtime interface message history.row_options"
   },
+  "runtime_history_running": {
+    "message": "Hermes masih bekerja di sesi ini. Hentikan dulu, lalu coba lagi.",
+    "description": "Runtime interface message history.running"
+  },
   "runtime_history_search_groups": {
     "message": "Cari obrolan grup dan agen",
     "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_sign_in_tab": {
+    "message": "Buka dasbor Hermes di sebuah tab dan masuk, lalu coba lagi.",
+    "description": "Runtime interface message history.sign_in_tab"
   },
   "runtime_history_tab_bots": {
     "message": "Chat bot",
@@ -3846,6 +3934,22 @@
   "runtime_history_today": {
     "message": "Hari ini",
     "description": "Runtime interface message history.today"
+  },
+  "runtime_history_unarchive": {
+    "message": "Keluarkan dari arsip",
+    "description": "Runtime interface message history.unarchive"
+  },
+  "runtime_history_unpin": {
+    "message": "Lepas sematan",
+    "description": "Runtime interface message history.unpin"
+  },
+  "runtime_history_unread": {
+    "message": "Belum dibaca",
+    "description": "Runtime interface message history.unread"
+  },
+  "runtime_history_unsupported": {
+    "message": "Hermes ini tidak bisa melakukannya lewat koneksi ini.",
+    "description": "Runtime interface message history.unsupported"
   },
   "runtime_history_untitled": {
     "message": "Sesi tanpa judul",
@@ -9532,7 +9636,7 @@
     "description": "Runtime interface message ui.search.chats"
   },
   "runtime_ui_search_sessions": {
-    "message": "Sesi pencarian",
+    "message": "Cari sesi",
     "description": "Runtime interface message ui.search.sessions"
   },
   "runtime_ui_search_tabs": {

@@ -3755,17 +3755,65 @@
     "message": "Tabela",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_archive": {
+    "message": "Archiwizuj",
+    "description": "Runtime interface message history.archive"
+  },
+  "runtime_history_archived": {
+    "message": "Zarchiwizowane",
+    "description": "Runtime interface message history.archived"
+  },
+  "runtime_history_archived_here": {
+    "message": "Hermes nie może wyświetlić zarchiwizowanych sesji przez to połączenie. Tu są te, które zarchiwizowano w tej przeglądarce.",
+    "description": "Runtime interface message history.archived_here"
+  },
+  "runtime_history_back_to_sessions": {
+    "message": "Wróć do sesji",
+    "description": "Runtime interface message history.back_to_sessions"
+  },
   "runtime_history_bot_chat_meta": {
     "message": "Bezpośredni czat z agentem",
     "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_cancel": {
+    "message": "Anuluj",
+    "description": "Runtime interface message history.cancel"
+  },
+  "runtime_history_change_failed": {
+    "message": "Hermes nie zapisał zmiany. Sprawdź połączenie i spróbuj ponownie.",
+    "description": "Runtime interface message history.change_failed"
   },
   "runtime_history_close": {
     "message": "Zamknij czaty i grupy",
     "description": "Runtime interface message history.close"
   },
+  "runtime_history_delete": {
+    "message": "Usuń",
+    "description": "Runtime interface message history.delete"
+  },
+  "runtime_history_delete_body": {
+    "message": "Sesja „{title}” i wszystkie jej wiadomości zostaną usunięte z Hermes. Tego nie można cofnąć.",
+    "description": "Runtime interface message history.delete_body"
+  },
+  "runtime_history_delete_busy": {
+    "message": "Usuwanie…",
+    "description": "Runtime interface message history.delete_busy"
+  },
+  "runtime_history_delete_title": {
+    "message": "Usunąć tę sesję?",
+    "description": "Runtime interface message history.delete_title"
+  },
   "runtime_history_earlier": {
     "message": "Wcześniej",
     "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_export": {
+    "message": "Eksportuj",
+    "description": "Runtime interface message history.export"
+  },
+  "runtime_history_export_failed": {
+    "message": "Nie udało się wyeksportować sesji. Sprawdź połączenie i spróbuj ponownie.",
+    "description": "Runtime interface message history.export_failed"
   },
   "runtime_history_eyebrow_groups": {
     "message": "Czaty grupowe",
@@ -3775,6 +3823,14 @@
     "message": "Czaty i grupy",
     "description": "Runtime interface message history.eyebrow_sessions"
   },
+  "runtime_history_mark_read": {
+    "message": "Oznacz jako przeczytaną",
+    "description": "Runtime interface message history.mark_read"
+  },
+  "runtime_history_mark_unread": {
+    "message": "Oznacz jako nieprzeczytaną",
+    "description": "Runtime interface message history.mark_unread"
+  },
   "runtime_history_message_count": {
     "message": "{count} wiadomości",
     "description": "Runtime interface message history.message_count"
@@ -3782,6 +3838,10 @@
   "runtime_history_new_group": {
     "message": "Nowy czat grupowy",
     "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_archived": {
+    "message": "Brak zarchiwizowanych sesji.",
+    "description": "Runtime interface message history.no_archived"
   },
   "runtime_history_no_groups": {
     "message": "Nie ma jeszcze czatów grupowych.",
@@ -3803,6 +3863,26 @@
     "message": "Czaty i grupy",
     "description": "Runtime interface message history.open"
   },
+  "runtime_history_open_failed": {
+    "message": "Nie udało się tam otworzyć sesji.",
+    "description": "Runtime interface message history.open_failed"
+  },
+  "runtime_history_open_tab": {
+    "message": "Otwórz w nowej karcie",
+    "description": "Runtime interface message history.open_tab"
+  },
+  "runtime_history_open_window": {
+    "message": "Nowe okno",
+    "description": "Runtime interface message history.open_window"
+  },
+  "runtime_history_pin": {
+    "message": "Przypnij",
+    "description": "Runtime interface message history.pin"
+  },
+  "runtime_history_pinned": {
+    "message": "Przypięte",
+    "description": "Runtime interface message history.pinned"
+  },
   "runtime_history_room_members": {
     "message": "{count} agentów",
     "description": "Runtime interface message history.room_members"
@@ -3811,9 +3891,17 @@
     "message": "Opcje dla {title}",
     "description": "Runtime interface message history.row_options"
   },
+  "runtime_history_running": {
+    "message": "Hermes nadal pracuje w tej sesji. Zatrzymaj ją i spróbuj ponownie.",
+    "description": "Runtime interface message history.running"
+  },
   "runtime_history_search_groups": {
     "message": "Szukaj czatów grupowych i agentów",
     "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_sign_in_tab": {
+    "message": "Otwórz panel Hermes w karcie, zaloguj się i spróbuj ponownie.",
+    "description": "Runtime interface message history.sign_in_tab"
   },
   "runtime_history_tab_bots": {
     "message": "Czaty botów",
@@ -3846,6 +3934,22 @@
   "runtime_history_today": {
     "message": "Dzisiaj",
     "description": "Runtime interface message history.today"
+  },
+  "runtime_history_unarchive": {
+    "message": "Przywróć z archiwum",
+    "description": "Runtime interface message history.unarchive"
+  },
+  "runtime_history_unpin": {
+    "message": "Odepnij",
+    "description": "Runtime interface message history.unpin"
+  },
+  "runtime_history_unread": {
+    "message": "Nieprzeczytana",
+    "description": "Runtime interface message history.unread"
+  },
+  "runtime_history_unsupported": {
+    "message": "Ten Hermes nie może tego zrobić przez to połączenie.",
+    "description": "Runtime interface message history.unsupported"
   },
   "runtime_history_untitled": {
     "message": "Sesja bez tytułu",

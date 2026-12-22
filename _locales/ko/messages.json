@@ -3755,17 +3755,65 @@
     "message": "표",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_archive": {
+    "message": "보관",
+    "description": "Runtime interface message history.archive"
+  },
+  "runtime_history_archived": {
+    "message": "보관됨",
+    "description": "Runtime interface message history.archived"
+  },
+  "runtime_history_archived_here": {
+    "message": "이 연결에서는 Hermes가 보관된 세션을 나열할 수 없습니다. 이 브라우저에서 보관한 세션만 표시합니다.",
+    "description": "Runtime interface message history.archived_here"
+  },
+  "runtime_history_back_to_sessions": {
+    "message": "세션으로 돌아가기",
+    "description": "Runtime interface message history.back_to_sessions"
+  },
   "runtime_history_bot_chat_meta": {
     "message": "에이전트와 직접 채팅",
     "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_cancel": {
+    "message": "취소",
+    "description": "Runtime interface message history.cancel"
+  },
+  "runtime_history_change_failed": {
+    "message": "Hermes가 변경 사항을 저장하지 못했습니다. 연결을 확인하고 다시 시도하세요.",
+    "description": "Runtime interface message history.change_failed"
   },
   "runtime_history_close": {
     "message": "채팅 및 그룹 닫기",
     "description": "Runtime interface message history.close"
   },
+  "runtime_history_delete": {
+    "message": "삭제",
+    "description": "Runtime interface message history.delete"
+  },
+  "runtime_history_delete_body": {
+    "message": "“{title}” 세션과 모든 메시지가 Hermes에서 삭제됩니다. 되돌릴 수 없습니다.",
+    "description": "Runtime interface message history.delete_body"
+  },
+  "runtime_history_delete_busy": {
+    "message": "삭제 중…",
+    "description": "Runtime interface message history.delete_busy"
+  },
+  "runtime_history_delete_title": {
+    "message": "이 세션을 삭제할까요?",
+    "description": "Runtime interface message history.delete_title"
+  },
   "runtime_history_earlier": {
     "message": "이전",
     "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_export": {
+    "message": "내보내기",
+    "description": "Runtime interface message history.export"
+  },
+  "runtime_history_export_failed": {
+    "message": "세션을 내보낼 수 없습니다. 연결을 확인하고 다시 시도하세요.",
+    "description": "Runtime interface message history.export_failed"
   },
   "runtime_history_eyebrow_groups": {
     "message": "그룹 채팅",
@@ -3775,6 +3823,14 @@
     "message": "채팅 및 그룹",
     "description": "Runtime interface message history.eyebrow_sessions"
   },
+  "runtime_history_mark_read": {
+    "message": "읽음으로 표시",
+    "description": "Runtime interface message history.mark_read"
+  },
+  "runtime_history_mark_unread": {
+    "message": "읽지 않음으로 표시",
+    "description": "Runtime interface message history.mark_unread"
+  },
   "runtime_history_message_count": {
     "message": "메시지 {count}개",
     "description": "Runtime interface message history.message_count"
@@ -3782,6 +3838,10 @@
   "runtime_history_new_group": {
     "message": "새 그룹 채팅",
     "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_archived": {
+    "message": "보관된 세션이 없습니다.",
+    "description": "Runtime interface message history.no_archived"
   },
   "runtime_history_no_groups": {
     "message": "아직 그룹 채팅이 없습니다.",
@@ -3803,6 +3863,26 @@
     "message": "채팅 및 그룹",
     "description": "Runtime interface message history.open"
   },
+  "runtime_history_open_failed": {
+    "message": "그곳에서 세션을 열 수 없습니다.",
+    "description": "Runtime interface message history.open_failed"
+  },
+  "runtime_history_open_tab": {
+    "message": "새 탭에서 열기",
+    "description": "Runtime interface message history.open_tab"
+  },
+  "runtime_history_open_window": {
+    "message": "새 창",
+    "description": "Runtime interface message history.open_window"
+  },
+  "runtime_history_pin": {
+    "message": "고정",
+    "description": "Runtime interface message history.pin"
+  },
+  "runtime_history_pinned": {
+    "message": "고정됨",
+    "description": "Runtime interface message history.pinned"
+  },
   "runtime_history_room_members": {
     "message": "에이전트 {count}명",
     "description": "Runtime interface message history.room_members"
@@ -3811,9 +3891,17 @@
     "message": "{title} 옵션",
     "description": "Runtime interface message history.row_options"
   },
+  "runtime_history_running": {
+    "message": "Hermes가 이 세션에서 아직 작업 중입니다. 중지한 다음 다시 시도하세요.",
+    "description": "Runtime interface message history.running"
+  },
   "runtime_history_search_groups": {
     "message": "그룹 채팅과 에이전트 검색",
     "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_sign_in_tab": {
+    "message": "Hermes 대시보드를 탭에서 열어 로그인한 다음 다시 시도하세요.",
+    "description": "Runtime interface message history.sign_in_tab"
   },
   "runtime_history_tab_bots": {
     "message": "봇 채팅",
@@ -3846,6 +3934,22 @@
   "runtime_history_today": {
     "message": "오늘",
     "description": "Runtime interface message history.today"
+  },
+  "runtime_history_unarchive": {
+    "message": "보관 해제",
+    "description": "Runtime interface message history.unarchive"
+  },
+  "runtime_history_unpin": {
+    "message": "고정 해제",
+    "description": "Runtime interface message history.unpin"
+  },
+  "runtime_history_unread": {
+    "message": "읽지 않음",
+    "description": "Runtime interface message history.unread"
+  },
+  "runtime_history_unsupported": {
+    "message": "이 Hermes는 이 연결에서 그 작업을 할 수 없습니다.",
+    "description": "Runtime interface message history.unsupported"
   },
   "runtime_history_untitled": {
     "message": "제목 없는 세션",
