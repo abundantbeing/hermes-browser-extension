@@ -91,6 +91,7 @@ test('the thinking indicator announces itself in the panel language', async () =
     scheduleClassicThinkingFaces: () => {},
     THINKING_STATUSES: ['thinking'],
     classicThinkingFace: () => '(•‿•)',
+    placeThinkingActivityIcon: () => {},
     thinkingFaceStep: 0,
     escapeHtml,
     t: runtime.t,
@@ -201,6 +202,7 @@ test('controls built before a language change are relabelled by the panel pass',
     scheduleClassicThinkingFaces: () => {},
     THINKING_STATUSES: ['thinking'],
     classicThinkingFace: () => '(•‿•)',
+    placeThinkingActivityIcon: () => {},
     thinkingFaceStep: 0,
   });
   vm.runInContext(`${functionSource('wrapGeneratedImagesForInspection')}\n${functionSource('renderThinkingIndicator')}\nthis.wrapGeneratedImagesForInspection = wrapGeneratedImagesForInspection;\nthis.renderThinkingIndicator = renderThinkingIndicator;`, context);

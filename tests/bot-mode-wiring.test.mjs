@@ -181,7 +181,7 @@ test('regular profile changes show a context choice and panel boot does not resu
     sidepanelSource.indexOf('els.newSessionButton.addEventListener'),
     sidepanelSource.indexOf('els.createSessionButton.addEventListener'),
   );
-  assert.match(newSessionHandler, /beginHermesBrowserDraft\(/);
+  assert.match(newSessionHandler, /beginDraftWithLoader\(/);
 });
 
 test('named-profile drafts and reopened sessions stay on the profile-aware dashboard transport', () => {

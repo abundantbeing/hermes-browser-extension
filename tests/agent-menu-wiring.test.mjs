@@ -55,7 +55,7 @@ test('a regular session leaves Bot Mode, switches the profile when needed and st
   const body = functionBody('openAgentRegularSession');
   const leave = body.indexOf('await leaveBotModeForRegularSession()');
   const profile = body.indexOf('await handleRegularProfileSelection(profileName)');
-  const draft = body.indexOf('await beginHermesBrowserDraft()');
+  const draft = body.indexOf('await beginDraftWithLoader()');
   assert.ok(leave >= 0 && leave < profile && profile < draft);
 });
 
