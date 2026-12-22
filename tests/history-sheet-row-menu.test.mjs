@@ -89,7 +89,7 @@ test('the sheet has Sessions, Bot chats and Group chats tabs, and arrow keys mov
   assert.equal(normalizeHistoryTab('elsewhere'), 'sessions');
 });
 
-test('the Bot chats tab lists each agent once, newest first, with New Bot on top, and opens the picked one', () => {
+test('the Bot chats tab lists each agent once, newest first, with New agent on top, and opens the picked one', () => {
   const { container, sheet, calls } = mount();
   sheet.setTab('bots');
   assert.equal(container.querySelector('.history-eyebrow').textContent, 'Bot chats');
@@ -97,7 +97,7 @@ test('the Bot chats tab lists each agent once, newest first, with New Bot on top
   assert.equal(container.querySelector('.history-search-input').placeholder, 'Search agents');
   const list = container.querySelector('.history-list');
   assert.ok(list.firstElementChild.matches('[data-history-new-bot]'));
-  assert.equal(list.firstElementChild.textContent, 'New Bot');
+  assert.equal(list.firstElementChild.textContent, 'New agent');
   const rows = [...container.querySelectorAll('.history-bot-row')];
   assert.deepEqual(rows.map((row) => row.dataset.historyBotChat), ['default', 'scout', 'muse']);
   assert.equal(rows[0].getAttribute('aria-current'), 'true');
