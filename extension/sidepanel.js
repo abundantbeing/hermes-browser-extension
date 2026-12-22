@@ -5896,8 +5896,23 @@ function closeAttachScopeView({ focusRow = true } = {}) {
   if (focusRow) els.attachTabsRow?.focus({ preventScroll: true });
 }
 
+function visibleAttachMenuItems() {
+  return [...els.attachMenu.querySelectorAll('button, input')].filter((item) => !item.disabled && item.getClientRects().length > 0);
+}
+
 function handleAttachMenuKeydown(event) {
-  if (event.key !== 'Escape' || currentPanelStyle !== 'new' || els.attachMenu.hidden) return;
+  if (currentPanelStyle !== 'new' || els.attachMenu.hidden) return;
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    const items = visibleAttachMenuItems();
+    if (!items.length) return;
+    event.preventDefault();
+    const at = items.indexOf(document.activeElement);
+    const step = event.key === 'ArrowDown' ? 1 : -1;
+    const next = at < 0 ? (step > 0 ? 0 : items.length - 1) : (at + step + items.length) % items.length;
+    items[next].focus({ preventScroll: false });
+    return;
+  }
+  if (event.key !== 'Escape') return;
   event.stopPropagation();
   if (event.target?.matches?.('.context-scope-search') && event.defaultPrevented) {
     if (els.contextScopeMenu?.hidden) closeAttachScopeView();
