@@ -276,3 +276,12 @@ test('the page overlays are told which look the panel uses', async () => {
   assert.equal(themeFor('new').look, 'new');
   assert.equal(themeFor('classic').look, 'classic');
 });
+
+test('the one-line hints under Snap choices and Comment on page wrap instead of being cut', () => {
+  const css = read('extension/lib/page-snap.css');
+  const rule = css.slice(css.indexOf('.attach-comment-row .attach-row-copy > .attach-row-detail,'));
+  const body = rule.slice(rule.indexOf('{') + 1, rule.indexOf('}'));
+  assert.match(rule.slice(0, rule.indexOf('{')), /\.attach-snap-option \.attach-row-copy > \.attach-row-detail/);
+  assert.match(body, /white-space: normal/);
+  assert.match(body, /overflow: visible/);
+});
