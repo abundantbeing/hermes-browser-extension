@@ -5,7 +5,10 @@ import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
 
 import {
+  attachmentPreviewSrc,
   fitTwoRows,
+  fitWholeItems,
+  heldLast,
   focusAfterRemoval,
   galleryStep,
   hiddenPastEdge,
@@ -241,6 +244,9 @@ async function panelHarness(look, plan = null) {
     planAttachments,
     formatBytes: (bytes) => `${bytes} B`,
     planRows,
+    heldLast,
+    attachmentPreviewSrc,
+    fitWholeItems,
     imageGallery,
     renderAttachmentPill,
     revealItem,
@@ -257,11 +263,12 @@ async function panelHarness(look, plan = null) {
     updateComposerBusyState: () => {},
     globalThis: {},
   });
-  const names = ['currentAttachmentPlan', 'limitSizeLabel', 'attachmentHoldText', 'attachmentSendPlan', 'openAttachment', 'removeAttachmentFromPill', 'attachmentNotes', 'renderClassicAttachmentRow', 'refreshAttachmentOverflow', 'renderFloatingAttachments', 'updateComposerFloatRow', 'renderAttachments'];
+  const names = ['currentAttachmentPlan', 'limitSizeLabel', 'attachmentHoldText', 'attachmentSendPlan', 'openAttachment', 'removeAttachmentFromPill', 'keptAttachmentIds', 'attachmentNotes', 'renderClassicAttachmentRow', 'refreshAttachmentOverflow', 'fitAttachmentTrack', 'onAttachmentTrackScroll', 'renderFloatingAttachments', 'updateComposerFloatRow', 'renderAttachments'];
   vm.runInContext([
     'let attachments = [];',
     'let floatAttachmentIds = new Set();',
     'let floatOverflowObserver = null;',
+    'let floatSettleTimer = 0;',
     'let heldAttachmentIds = new Set();',
     'const pendingCommentPictures = () => [];',
     'const currentAttachmentRoute = () => route;',
@@ -288,7 +295,7 @@ test('new look: attachments leave the chat box for the pill above it, and the lo
   assert.ok(notice, 'the shortened-paste sentence (issue #94) shows above the chat box');
   assert.equal(els.attachmentFloatNotes.hidden, false);
   els.attachmentFloatTrack.querySelectorAll('.attachment-float-open')[3].click();
-  els.attachmentFloatTrack.querySelectorAll('.attachment-float-open')[12].click();
+  [...els.attachmentFloatTrack.querySelectorAll('.attachment-float-open')].find((open) => open.getAttribute('aria-label').startsWith('notes.txt')).click();
   assert.deepEqual(opened[0], ['image', images(12).map((item) => item.label), 3]);
   assert.deepEqual(opened[1], ['file', 'notes.txt']);
   api.set([]);
@@ -317,7 +324,7 @@ test('the pill reads its rows from attachmentSendPlan and says which items will 
     api.set(images(2));
     api.renderAttachments();
     const scope = look === 'new' ? els.composerFloatRow : els.attachmentList;
-    assert.equal(scope.querySelector('.attachment-held-notice').textContent, plan.summary, `${look}: the summary shows`);
+    assert.equal(scope.querySelector('.attachment-held-notice').textContent, `${plan.summary} Bigger than Hermes takes.`, `${look}: the summary and the reason show`);
     assert.equal(scope.querySelector('.attachment-held-notice').getAttribute('role'), 'status');
     assert.equal(scope.querySelectorAll('.is-held').length, 1, `${look}: the held item is marked and still listed`);
   }
@@ -389,4 +396,111 @@ test('a single picture opens without previous and next, and pictures in a sent m
   assert.equal(document.querySelector('.generated-image-lightbox-count').textContent, '2 / 2');
   assert.equal(document.querySelector('.generated-image-lightbox-name').textContent, 'b.png');
   assert.ok(js.includes("appendUserImageAttachments(node.querySelector('.message-content'), attachments, {\n      onOpen: (image) => openSentImage(image),"));
+});
+
+function scroller(window, track, widths, { width, scroll = 0, gap = 4 }) {
+  let left = scroll;
+  const starts = [];
+  let at = 0;
+  for (const w of widths) { starts.push(at); at += w + gap; }
+  const total = at - gap;
+  Object.defineProperty(track, 'clientWidth', { configurable: true, get: () => parseFloat(track.style.maxWidth) || width });
+  Object.defineProperty(track, 'scrollWidth', { configurable: true, get: () => total });
+  Object.defineProperty(track, 'scrollLeft', { configurable: true, get: () => left, set: (value) => { left = Math.max(0, Math.min(value, total - track.clientWidth)); } });
+  track.getBoundingClientRect = () => ({ left: 0, right: track.clientWidth, width: track.clientWidth, top: 0, bottom: 24, height: 24 });
+  [...track.children].forEach((child, index) => {
+    child.getBoundingClientRect = () => ({ left: starts[index] - left, right: starts[index] - left + widths[index], width: widths[index], top: 0, bottom: 24, height: 24 });
+  });
+}
+
+test('the line ends on whole items before each count, from the end when it shows the last items', () => {
+  const window = dom();
+  const track = window.document.getElementById('track');
+  renderAttachmentPill({ track, items: [...images(3), ...files] });
+  const widths = [24, 24, 24, 90, 70, 100, 80];
+  scroller(window, track, widths, { width: 200, scroll: 9999 });
+  const fitted = fitWholeItems(track);
+  assert.equal(track.dataset.fitEnd, 'true');
+  assert.equal(fitted, 184, 'the url and text chips fit; the folder chip that would be cut goes past the edge');
+  assert.equal(track.style.maxWidth, '184px');
+  assert.equal(track.scrollLeft, 252, 'the line starts on the first whole item');
+  for (const child of track.children) {
+    const rect = child.getBoundingClientRect();
+    const inside = rect.left >= 0 && rect.right <= fitted;
+    const outside = rect.right <= 0 || rect.left >= fitted;
+    assert.ok(inside || outside, `${child.dataset.attachmentId} is either fully shown or fully hidden`);
+  }
+  fitWholeItems(track, { anchor: 'auto' });
+  assert.equal(track.dataset.fitEnd, 'true', 'a later fit keeps the end in view');
+});
+
+test('from the start the line also stops on a whole item, and a short line is left alone', () => {
+  const window = dom();
+  const track = window.document.getElementById('track');
+  renderAttachmentPill({ track, items: [...images(3), ...files] });
+  scroller(window, track, [24, 24, 24, 90, 70, 100, 80], { width: 200, scroll: 0 });
+  assert.equal(fitWholeItems(track, { anchor: 'start' }), 174);
+  assert.equal(track.scrollLeft, 0);
+  assert.equal(track.dataset.fitEnd, 'false');
+  const short = dom().document.getElementById('track');
+  renderAttachmentPill({ track: short, items: images(2) });
+  scroller(window, short, [24, 24], { width: 200 });
+  assert.equal(fitWholeItems(short), 0);
+  assert.equal(short.style.maxWidth, '');
+  assert.match(css, /\.attachment-float-track\[data-fitted\] \{ -webkit-mask-image: none; mask-image: none; \}/, 'no fade eats into a whole item');
+});
+
+test('held items move to the end of the pill behind a divider, and kept items are marked', () => {
+  const window = dom();
+  const track = window.document.getElementById('track');
+  const items = [...images(3), files[0]];
+  const plan = { rows: [{ id: 'image-0', goes: true }, { id: 'image-1', goes: false, reason: 'count', text: 'x' }, { id: 'image-2', goes: false, reason: 'count', text: 'x' }, { id: 'file-a', goes: true }], going: 2, held: 2, summary: 's' };
+  const ordered = heldLast(items, plan);
+  assert.deepEqual(ordered.map((item) => item.id), ['image-0', 'file-a', 'image-1', 'image-2']);
+  renderAttachmentPill({ track, items: ordered, plan, keptIds: new Set(['image-0']) });
+  assert.deepEqual([...track.querySelectorAll('.is-first-held')].map((el) => el.dataset.attachmentId), ['image-1']);
+  assert.deepEqual([...track.querySelectorAll('.is-kept')].map((el) => el.dataset.attachmentId), ['image-0']);
+  assert.match(css, /\.attachment-float-item\.is-first-held \{[^}]*border-inline-start: 1px solid/);
+});
+
+test('the tiny picture uses the small thumbnail when there is one, and the viewer keeps the original', () => {
+  const window = dom();
+  const track = window.document.getElementById('track');
+  const item = { id: 'pic', kind: 'image', label: 'pic.png', dataUrl: 'data:image/png;base64,ORIGINAL', thumbUrl: 'data:image/png;base64,THUMB' };
+  renderAttachmentPill({ track, items: [item] });
+  assert.equal(track.querySelector('img').getAttribute('src'), item.thumbUrl);
+  assert.equal(attachmentPreviewSrc({ ...item, thumbUrl: '' }), item.dataUrl);
+  assert.equal(attachmentPreviewSrc({ kind: 'file', dataUrl: 'x' }), '');
+  assert.equal(imageGallery([item])[0].src, item.dataUrl);
+});
+
+test('with 12 images and 4 files on a dashboard chat, 2 pictures wait: the pill shows them and says why before sending', async () => {
+  const { els, api } = await panelHarness('new');
+  const four = [{ id: 'f1', kind: 'file', label: 'notes.txt' }, { id: 'f2', kind: 'file', label: 'budget.csv' }, { id: 'f3', kind: 'file', label: 'launch-plan.md' }, { id: 'f4', kind: 'file', label: 'store-listing-draft.txt' }];
+  api.set([...images(12), ...four]);
+  const plan = api.attachmentSendPlan();
+  assert.equal(plan.going, 14);
+  assert.equal(plan.held, 2);
+  api.renderAttachments();
+  const held = [...els.attachmentFloatTrack.querySelectorAll('.is-held')].map((el) => el.dataset.attachmentId);
+  assert.deepEqual(held, ['image-10', 'image-11']);
+  assert.equal(els.attachmentFloatTrack.lastElementChild.dataset.attachmentId, 'image-11', 'the waiting pictures sit at the end of the line');
+  const notice = els.attachmentFloatNotes.querySelector('.attachment-held-notice');
+  assert.match(notice.textContent, /Sending 14 of 16\. Staying in the chat box: 2\./);
+  assert.match(notice.textContent, /Hermes takes up to 10 images in one message\./);
+  api.set(images(12).slice(10));
+  api.keep(['image-10', 'image-11']);
+  api.renderAttachments();
+  assert.equal(els.attachmentFloatTrack.querySelectorAll('.is-kept').length, 2, 'after sending, the two that waited stay in the pill');
+  assert.match(els.attachmentFloatNotes.querySelector('.attachment-kept-notice').textContent, /Left from your last message: 2\./);
+});
+
+test('Classic lists the waiting items last, under a reason that stays in view', async () => {
+  const { els, api } = await panelHarness('classic');
+  api.set([...images(12), files[0]]);
+  api.renderAttachments();
+  const pills = [...els.attachmentList.querySelectorAll('.attachment-pill')];
+  assert.deepEqual(pills.slice(-2).map((pill) => pill.classList.contains('is-held')), [true, true]);
+  assert.match(els.attachmentList.querySelector('.attachment-held-notice').textContent, /Hermes takes up to 10 images/);
+  assert.match(css, /html\[data-panel-style="classic"\] \.attachment-list > :is\(\.attachment-held-notice, \.attachment-kept-notice\) \{[^}]*position: sticky;/);
 });
