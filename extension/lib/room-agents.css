@@ -79,6 +79,7 @@ html[data-panel-style="new"] .room-agent-item { border-radius: var(--look-radius
 
 .room-member-change:disabled,
 .room-member-change:disabled:hover {
+  opacity: 0.8;
   border-color: rgba(var(--hermes-fg-rgb), 0.22);
   background: transparent;
   color: color-mix(in srgb, var(--hermes-ink) 70%, transparent);
@@ -89,3 +90,5 @@ html[data-panel-style="new"] .room-agent-item { border-radius: var(--look-radius
   .message-role .room-avatar-button { transition: none; }
   .message-role .room-avatar-button:hover { transform: none; }
 }
+#promptInput[data-room-placeholder]::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html[data-panel-style="new"] .room-member-change { padding: 0 12px; border-radius: 999px; }
