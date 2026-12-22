@@ -8,6 +8,7 @@ import { WS_METHODS } from '../extension/lib/gateway-ws.mjs';
 import { agentSettingLabel, applyProfileModel, profileModelChange } from '../extension/lib/agent-profile-editor.mjs';
 import { agentSourceNote, createAgentProfileSections } from '../extension/lib/agent-profile-sections.mjs';
 import { createSocketAgentSource } from '../extension/lib/agent-profile-source.mjs';
+import { faceMeta } from '../extension/lib/agent-face.mjs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const html = read('extension/sidepanel.html');
@@ -141,6 +142,7 @@ function harness(server, openSource = async () => createSocketAgentSource(server
       botModeSheetNameInput: document.getElementById('botModeSheetNameInput'),
     },
     WS_METHODS,
+    faceMeta,
     applyProfileModel,
     profileModelChange,
     ensureActiveDashboardWsConnection: async () => ({ client: { request: server.request } }),

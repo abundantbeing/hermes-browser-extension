@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
 import { createMemoryPetBackend, createPetCache } from '../extension/lib/pet-cache.mjs';
+import { chosenFaceShape, faceMeta } from '../extension/lib/agent-face.mjs';
 import { WS_METHODS } from '../extension/lib/gateway-ws.mjs';
 import { createPets, petAgentKey } from '../extension/lib/pets.mjs';
 import { profileModelChange } from '../extension/lib/agent-profile-editor.mjs';
@@ -42,6 +43,7 @@ async function sheetRoom({ meta = {}, picture = '', online = true } = {}) {
   await pets.load({ gateways: [HOME] });
   const context = vm.createContext({
     WS_METHODS,
+    faceMeta,
     agentProfileSections: { invalidSettings: () => [], source: async () => ({}) },
     agentSettingLabel: (key) => key,
     profileModelChange,
@@ -85,10 +87,11 @@ let botSheetAvatarChoice = null;
 let botSheetClassicColor = null;
 function botSheetEntryForSave() { return { icon: botSheetAvatarChoice?.icon || '' }; }
 ${FUNCTIONS.map(functionSource).join('\n')}
+this.setColor = (value) => { botSheetClassicColor = value; };
 this.api = { ${FUNCTIONS.join(', ')} };`, context);
   const writes = (method) => server.calls.filter(([name]) => name === method).map(([, params]) => params);
   const pickEmber = (picture = PICTURE) => context.api.stageBotSheetPet({ pet: EMBER, ready: Promise.resolve({ picture }) });
-  return { api: context.api, server, state, fields, row, log, pets, writes, pickEmber };
+  return { api: context.api, setColor: context.setColor, server, state, fields, row, log, pets, writes, pickEmber };
 }
 
 test('saving a pet writes its name and picture to Hermes and keeps it for this agent and gateway', async () => {
@@ -126,6 +129,25 @@ test('the normal face takes the pet off in Hermes and here', async () => {
   assert.equal(room.server.profile.ui_meta['hermes-bots'].pet, null);
   assert.equal(room.pets.savedFor(HOME, 'writer'), null);
   assert.deepEqual([room.row.hasAvatar, room.row.petSlug], [false, '']);
+});
+
+test('a picked shape is saved, shows at once, and the normal face clears it again', async () => {
+  const room = await sheetRoom({ meta: { pet: 'ember', imageKind: 'photo' }, picture: PICTURE });
+  room.setColor('hsl(30 68% 58%)');
+  room.api.stageBotSheetAvatar({ kind: 'classic', shape: 'hexagon', color: 'hsl(30 68% 58%)' });
+  await room.api.saveBotProfileSheet();
+  assert.equal(room.server.picture, '');
+  const saved = () => room.server.profile.ui_meta['hermes-bots'];
+  assert.deepEqual([saved().shape, saved().color, saved().pet, saved().custom], ['hexagon', 'hsl(30 68% 58%)', null, true]);
+  assert.deepEqual(plain(chosenFaceShape(room.row)), { kind: 'classic', shape: 'hexagon' });
+  assert.equal(room.row.color, 'hsl(30 68% 58%)');
+  room.api.stageBotSheetAvatar({ kind: 'blobatar', seed: 'Writer', body: 'sun' });
+  await room.api.saveBotProfileSheet();
+  assert.deepEqual([saved().shape, saved().color, room.row.shape, room.row.color], ['blobatar:Writer:sun', null, 'blobatar:Writer:sun', '']);
+  room.api.stageBotSheetAvatar({ kind: 'clear' });
+  await room.api.saveBotProfileSheet();
+  assert.deepEqual([saved().shape, saved().custom, room.row.shape], [null, null, '']);
+  assert.equal(chosenFaceShape(room.row), null);
 });
 
 test('where Hermes cannot be changed the pet stays in this browser and the user is told', async () => {
