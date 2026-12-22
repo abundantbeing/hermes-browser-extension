@@ -133,7 +133,7 @@
 .agent-profile-dialog textarea { resize: vertical; }
 #botModeSheetSoulInput { min-height: 260px; font-family: var(--hermes-font-mono, var(--hermes-font-ui)); font-size: calc(12px * var(--hermes-text-zoom, 1)); }
 .agent-profile-avatar-stage { display: flex; align-items: center; gap: 14px; }
-.agent-profile-avatar-stage .bot-mode-avatar-sheet { flex: 0 0 auto; width: 88px; height: 88px; border-radius: 0; }
+.agent-profile-avatar-stage .bot-mode-avatar-sheet { flex: 0 0 auto; width: 88px; height: 88px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .agent-profile-avatar-copy { display: grid; flex: 1 1 auto; gap: 6px; justify-items: start; }
 .agent-profile-avatar-copy .hint { margin: 0; }
 .agent-profile-dialog .bot-mode-face-grid { justify-content: flex-start; }
@@ -253,7 +253,6 @@ html[data-panel-style="new"] .agent-profile-tab[aria-selected="true"] { backgrou
 html[data-panel-style="new"] .agent-profile-label,
 html[data-panel-style="new"] .agent-profile-group-title { letter-spacing: 0.04em; text-transform: none; font-weight: 600; }
 html[data-panel-style="new"] .agent-profile-dialog :is(input[type="text"], input[type="search"], input[type="number"], textarea, select) { border-radius: var(--look-radius-sm, 10px); }
-html[data-panel-style="new"] .agent-profile-avatar-stage .bot-mode-avatar-sheet { border-radius: 50%; }
 html[data-panel-style="new"] .agent-profile-dialog .bot-mode-pet-picker { border-radius: var(--look-radius-sm, 10px); }
 html[data-panel-style="new"] .agent-profile-switch { border-radius: 999px; }
 html[data-panel-style="new"] .agent-profile-switch::after { border-radius: 50%; }
