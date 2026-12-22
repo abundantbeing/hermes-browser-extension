@@ -102,9 +102,26 @@ test('a folded Classic row cannot hide the new look menu contents', () => {
 });
 
 test('the tab view replaces the menu while it is open and only in the new look', () => {
-  assert.match(layout, /html\[data-panel-style="classic"\] :is\(\.attach-page-section, \.attach-scope-view\) \{ display: none; \}/);
-  assert.match(layout, /\.attach-menu:has\(#contextScopeMenu:not\(\[hidden\]\)\) > :not\(\.attach-scope-view\) \{ display: none; \}/);
-  assert.match(layout, /\.attach-menu:has\(#contextScopeMenu:not\(\[hidden\]\)\) > \.attach-scope-view \{ display: block; \}/);
+  assert.match(layout, /html\[data-panel-style="classic"\] :is\(\.attach-page-row, \.attach-preview-slot, \.attach-tabs-row, \.attach-scope-view\) \{ display: none; \}/);
+  assert.match(html, /id="attachScopeView" class="attach-scope-view" data-drawer-panel="tabs"/);
+});
+
+test('Page and tools sits on top with Comment on page and its hint, in both looks', () => {
+  const { document } = composerDom();
+  const section = document.getElementById('attachPageSection');
+  assert.equal(section.querySelector('.attach-menu-heading').dataset.i18n, 'attach_menu.page_tools');
+  const rows = [...section.querySelectorAll('button')].map((button) => button.id);
+  assert.deepEqual(rows, ['attachPageRow', 'attachTabsRow', 'commentPageAttachButton']);
+  const comment = document.getElementById('commentPageAttachButton');
+  assert.equal(comment.dataset.attach, 'comment-page');
+  assert.equal(comment.querySelector('.attach-tool-label').dataset.i18n, 'ui.comment.on.page');
+  assert.equal(comment.querySelector('.attach-row-detail').dataset.i18n, 'attach_menu.comment_hint');
+  assert.equal(document.querySelectorAll('[data-attach="comment-page"]').length, 1);
+  assert.match(layout, /html\[data-panel-style="classic"\] \.attach-page-section:not\(:has\(\.attach-comment-row:not\(\[hidden\]\)\)\) \{ display: none; \}/);
+  for (const dir of readdirSync(new URL('../extension/_locales/', import.meta.url))) {
+    const messages = JSON.parse(readFileSync(new URL(`../extension/_locales/${dir}/messages.json`, import.meta.url), 'utf8'));
+    for (const key of ['runtime_attach_menu_page_tools', 'runtime_attach_menu_comment_hint']) assert.ok(messages[key]?.message, `${dir} ${key}`);
+  }
 });
 
 test('the page row shows the page title, a restricted state or Chat only', () => {
