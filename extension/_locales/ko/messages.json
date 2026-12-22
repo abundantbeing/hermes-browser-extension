@@ -1468,7 +1468,7 @@
     "description": "Runtime interface message bot_mode.group_create"
   },
   "runtime_bot_mode_group_delivery_unknown": {
-    "message": "Hermes가 응답하지 않아 이 메시지를 이미 받았을 수 있습니다. 다시 보내기 전에 방을 확인하세요.",
+    "message": "Hermes가 응답하지 않아 이 메시지를 이미 받았을 수 있습니다. 다시 보내기 전에 그룹 채팅을 확인하세요.",
     "description": "Runtime interface message bot_mode.group_delivery_unknown"
   },
   "runtime_bot_mode_group_delivery_unknown_draft": {
@@ -9344,7 +9344,7 @@
     "description": "Runtime interface message ui.room.agent.options"
   },
   "runtime_ui_room_bots_title": {
-    "message": "이 방의 봇",
+    "message": "이 그룹 채팅의 에이전트",
     "description": "Runtime interface message ui.room.bots.title"
   },
   "runtime_ui_room_busy": {
@@ -9380,7 +9380,7 @@
     "description": "Runtime interface message ui.room.member.failed.short"
   },
   "runtime_ui_room_member_now_uses": {
-    "message": "{name} 님이 이 방에서 이제 {model} 사용",
+    "message": "{name} 님이 이 그룹 채팅에서 이제 {model} 사용",
     "description": "Runtime interface message ui.room.member.now.uses"
   },
   "runtime_ui_room_member_passed": {
@@ -9396,8 +9396,20 @@
     "description": "Runtime interface message ui.room.member.retry.aria"
   },
   "runtime_ui_room_model_note": {
-    "message": "모델 변경은 이 방에만 적용됩니다.",
+    "message": "모델 변경은 이 그룹 채팅에만 적용됩니다.",
     "description": "Runtime interface message ui.room.model.note"
+  },
+  "runtime_ui_room_placeholder_all": {
+    "message": "모두에게 보내기, 또는 @ 에이전트",
+    "description": "Runtime interface message ui.room.placeholder.all"
+  },
+  "runtime_ui_room_placeholder_reply": {
+    "message": "스레드에 답장, 또는 @ 에이전트",
+    "description": "Runtime interface message ui.room.placeholder.reply"
+  },
+  "runtime_ui_room_placeholder_start": {
+    "message": "새 스레드 시작…",
+    "description": "Runtime interface message ui.room.placeholder.start"
   },
   "runtime_ui_room_profile_default": {
     "message": "프로필 기본값",

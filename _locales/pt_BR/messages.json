@@ -1468,7 +1468,7 @@
     "description": "Runtime interface message bot_mode.group_create"
   },
   "runtime_bot_mode_group_delivery_unknown": {
-    "message": "O Hermes não respondeu, então talvez já tenha esta mensagem. Confira a sala antes de enviá-la de novo.",
+    "message": "O Hermes não respondeu, então talvez já tenha esta mensagem. Confira o chat em grupo antes de enviá-la de novo.",
     "description": "Runtime interface message bot_mode.group_delivery_unknown"
   },
   "runtime_bot_mode_group_delivery_unknown_draft": {
@@ -9344,7 +9344,7 @@
     "description": "Runtime interface message ui.room.agent.options"
   },
   "runtime_ui_room_bots_title": {
-    "message": "Bots nesta sala",
+    "message": "Agentes neste chat em grupo",
     "description": "Runtime interface message ui.room.bots.title"
   },
   "runtime_ui_room_busy": {
@@ -9380,7 +9380,7 @@
     "description": "Runtime interface message ui.room.member.failed.short"
   },
   "runtime_ui_room_member_now_uses": {
-    "message": "{name} agora usa {model} nesta sala",
+    "message": "{name} agora usa {model} neste chat em grupo",
     "description": "Runtime interface message ui.room.member.now.uses"
   },
   "runtime_ui_room_member_passed": {
@@ -9396,8 +9396,20 @@
     "description": "Runtime interface message ui.room.member.retry.aria"
   },
   "runtime_ui_room_model_note": {
-    "message": "As alterações de modelo valem apenas para esta sala.",
+    "message": "As alterações de modelo valem apenas para este chat em grupo.",
     "description": "Runtime interface message ui.room.model.note"
+  },
+  "runtime_ui_room_placeholder_all": {
+    "message": "Fale com todos ou @ um agente",
+    "description": "Runtime interface message ui.room.placeholder.all"
+  },
+  "runtime_ui_room_placeholder_reply": {
+    "message": "Responda no tópico ou @ um agente",
+    "description": "Runtime interface message ui.room.placeholder.reply"
+  },
+  "runtime_ui_room_placeholder_start": {
+    "message": "Comece um novo tópico…",
+    "description": "Runtime interface message ui.room.placeholder.start"
   },
   "runtime_ui_room_profile_default": {
     "message": "Padrão do perfil",

@@ -1468,7 +1468,7 @@
     "description": "Runtime interface message bot_mode.group_create"
   },
   "runtime_bot_mode_group_delivery_unknown": {
-    "message": "Hermes không trả lời, nên có thể đã nhận được tin nhắn này. Hãy kiểm tra phòng trước khi gửi lại.",
+    "message": "Hermes không trả lời, nên có thể đã nhận được tin nhắn này. Hãy kiểm tra trò chuyện nhóm trước khi gửi lại.",
     "description": "Runtime interface message bot_mode.group_delivery_unknown"
   },
   "runtime_bot_mode_group_delivery_unknown_draft": {
@@ -9344,7 +9344,7 @@
     "description": "Runtime interface message ui.room.agent.options"
   },
   "runtime_ui_room_bots_title": {
-    "message": "Bot trong phòng này",
+    "message": "Tác tử trong trò chuyện nhóm này",
     "description": "Runtime interface message ui.room.bots.title"
   },
   "runtime_ui_room_busy": {
@@ -9380,7 +9380,7 @@
     "description": "Runtime interface message ui.room.member.failed.short"
   },
   "runtime_ui_room_member_now_uses": {
-    "message": "{name} giờ dùng {model} trong phòng này",
+    "message": "{name} giờ dùng {model} trong trò chuyện nhóm này",
     "description": "Runtime interface message ui.room.member.now.uses"
   },
   "runtime_ui_room_member_passed": {
@@ -9396,8 +9396,20 @@
     "description": "Runtime interface message ui.room.member.retry.aria"
   },
   "runtime_ui_room_model_note": {
-    "message": "Thay đổi mô hình chỉ áp dụng cho phòng này.",
+    "message": "Thay đổi mô hình chỉ áp dụng cho trò chuyện nhóm này.",
     "description": "Runtime interface message ui.room.model.note"
+  },
+  "runtime_ui_room_placeholder_all": {
+    "message": "Nhắn cho tất cả, hoặc @ tác tử",
+    "description": "Runtime interface message ui.room.placeholder.all"
+  },
+  "runtime_ui_room_placeholder_reply": {
+    "message": "Trả lời trong chuỗi, hoặc @ tác tử",
+    "description": "Runtime interface message ui.room.placeholder.reply"
+  },
+  "runtime_ui_room_placeholder_start": {
+    "message": "Bắt đầu chuỗi mới…",
+    "description": "Runtime interface message ui.room.placeholder.start"
   },
   "runtime_ui_room_profile_default": {
     "message": "Mặc định hồ sơ",

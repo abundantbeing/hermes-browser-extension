@@ -1468,7 +1468,7 @@
     "description": "Runtime interface message bot_mode.group_create"
   },
   "runtime_bot_mode_group_delivery_unknown": {
-    "message": "لم يردّ Hermes، لذا ربما وصلته هذه الرسالة بالفعل. تحقّق من الغرفة قبل إرسالها مرة أخرى.",
+    "message": "لم يردّ Hermes، لذا ربما وصلته هذه الرسالة بالفعل. تحقّق من محادثة المجموعة قبل إرسالها مرة أخرى.",
     "description": "Runtime interface message bot_mode.group_delivery_unknown"
   },
   "runtime_bot_mode_group_delivery_unknown_draft": {
@@ -9344,7 +9344,7 @@
     "description": "Runtime interface message ui.room.agent.options"
   },
   "runtime_ui_room_bots_title": {
-    "message": "الروبوتات في هذه الغرفة",
+    "message": "الوكلاء في محادثة المجموعة هذه",
     "description": "Runtime interface message ui.room.bots.title"
   },
   "runtime_ui_room_busy": {
@@ -9380,7 +9380,7 @@
     "description": "Runtime interface message ui.room.member.failed.short"
   },
   "runtime_ui_room_member_now_uses": {
-    "message": "{name} يستخدم الآن {model} في هذه الغرفة",
+    "message": "{name} يستخدم الآن {model} في محادثة المجموعة هذه",
     "description": "Runtime interface message ui.room.member.now.uses"
   },
   "runtime_ui_room_member_passed": {
@@ -9396,8 +9396,20 @@
     "description": "Runtime interface message ui.room.member.retry.aria"
   },
   "runtime_ui_room_model_note": {
-    "message": "تنطبق تغييرات الطراز على هذه الغرفة فقط.",
+    "message": "تنطبق تغييرات الطراز على محادثة المجموعة هذه فقط.",
     "description": "Runtime interface message ui.room.model.note"
+  },
+  "runtime_ui_room_placeholder_all": {
+    "message": "راسل الجميع، أو @ وكيلًا",
+    "description": "Runtime interface message ui.room.placeholder.all"
+  },
+  "runtime_ui_room_placeholder_reply": {
+    "message": "ردّ في السلسلة، أو @ وكيلًا",
+    "description": "Runtime interface message ui.room.placeholder.reply"
+  },
+  "runtime_ui_room_placeholder_start": {
+    "message": "ابدأ سلسلة جديدة…",
+    "description": "Runtime interface message ui.room.placeholder.start"
   },
   "runtime_ui_room_profile_default": {
     "message": "افتراضي الملف الشخصي",

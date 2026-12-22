@@ -11014,7 +11014,7 @@ function handlePasteText(event) {
   // Group rooms cannot carry attachments today. Warn honestly instead of a
   // silent no-op that leaves the user thinking the paste was preserved.
   if (activeGroupProjection) {
-    setStatus('warn', 'Large paste not attached', `Group rooms cannot carry attachments yet, so this ${text.length.toLocaleString()}-character paste was not attached. Only the first 6,000 characters are sent inline; the full text stays on this device.`);
+    setStatus('warn', 'Large paste not attached', `Group chats cannot carry attachments yet, so this ${text.length.toLocaleString()}-character paste was not attached. Only the first 6,000 characters are sent inline; the full text stays on this device.`);
     return false;
   }
   if (attachments.length >= PASTE_ARTIFACT_MAX_ATTACHMENTS) {
@@ -11779,7 +11779,7 @@ function renderModelRuntimeOptions() {
   const showSelectedEffort = !roomTarget || (memberReady && memberEffortListed && thinkingEnabled);
   const roomStatusText = !roomTarget ? ''
     : !memberOptions ? translateUiText('Reading this bot’s settings…')
-      : memberOptions.state === 'no-session' ? translateUiText('This bot has no active session in this room yet. Its settings apply once it has replied.')
+      : memberOptions.state === 'no-session' ? translateUiText('This agent has no active session in this group chat yet. Its settings apply once it has replied.')
         : memberOptions.state !== 'ok' ? translateUiText('Could not read this bot’s settings.')
           : (!memberEffortListed && thinkingEnabled ? `${translateUiText('Effort')}: ${memberOptions.reasoningEffort}` : '');
   const effortRows = modelEffortRowsHtml(effortOptions, { selected: showSelectedEffort ? effort : '', locked: roomLocked });
@@ -15007,7 +15007,7 @@ async function setRoomMemberRuntimeOption(option) {
     roomMemberRuntimeOptions.set(key, result);
   } else {
     if (previous) roomMemberRuntimeOptions.set(key, previous);
-    setStatus('warn', t('ui.room.unknown'), result?.error || 'The bot did not confirm that setting.', { translateDetail: false });
+    setStatus('warn', t('ui.room.unknown'), result?.error || 'The agent did not confirm that setting.', { translateDetail: false });
     await refreshRoomMemberRuntimeOptions(roomId, member);
   }
   if (!els.modelMenu.hidden && modelSelectionTarget === 'room-member') renderModelRuntimeOptions();
@@ -15329,7 +15329,7 @@ function toggleRoomPopover() {
 function openRoomMemberModelMenu(roomId, member) {
   if (!activeGroupRuntime) {
     // Never fail silently: a Change click with no live room runtime used to do nothing.
-    setStatus('warn', t('ui.room.unknown'), 'This room is not connected to a live Hermes session yet. Reopen the group chat and try again.', { translateDetail: false });
+    setStatus('warn', t('ui.room.unknown'), 'This group chat is not connected to a live Hermes session yet. Reopen it and try again.', { translateDetail: false });
     return;
   }
   if (roomMemberBusyNow(member.name)) {
@@ -15882,7 +15882,7 @@ async function persistActiveGroupProjection(client, displayMessages) {
 async function sendActiveGroupMessage(text = '', turnAttachments = []) {
   if (!activeGroupProjection) return false;
   if (!activeGroupRuntime) {
-    setStatus('warn', 'Group chat unavailable', 'This room has no verified Dashboard transport on the current Hermes runtime.', { translateDetail: false });
+    setStatus('warn', 'Group chat unavailable', 'This group chat has no verified Dashboard transport on the current Hermes runtime.', { translateDetail: false });
     return false;
   }
   if (Array.isArray(turnAttachments) && turnAttachments.some((item) => item?.browserTabScreenshot !== true)) {
@@ -15890,7 +15890,7 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
     return false;
   }
   if (activeGroupRuntime.hosted && Array.isArray(turnAttachments) && turnAttachments.length) {
-    setStatus('warn', 'Group attachments unavailable', 'Tab screenshots are not sent to a group room Hermes runs itself yet. Remove the screenshot to send the message.', { translateDetail: false });
+    setStatus('warn', 'Group attachments unavailable', 'Tab screenshots are not sent to a group chat Hermes runs itself yet. Remove the screenshot to send the message.', { translateDetail: false });
     return false;
   }
   if (sending) {
@@ -15900,7 +15900,7 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
   const value = String(text || '').trim();
   if (!value) {
     if (Array.isArray(turnAttachments) && turnAttachments.length) {
-      setStatus('warn', 'Add a message', 'A tab screenshot is sent together with a message to the room.', { translateDetail: false });
+      setStatus('warn', 'Add a message', 'A tab screenshot is sent together with a message to the group chat.', { translateDetail: false });
     }
     return false;
   }
@@ -16002,9 +16002,9 @@ async function sendActiveGroupMessage(text = '', turnAttachments = []) {
     if (result.failures.length) {
       setStatus('warn', 'Group message partially delivered', `${result.failures.length} member${result.failures.length === 1 ? '' : 's'} did not complete a reply.${contextNote ? ` ${contextNote}` : ''}`, { translateDetail: false });
     } else if (syncFailures.length) {
-      setStatus('warn', 'Group room not synced', `Members replied, but ${syncFailures.length} message${syncFailures.length === 1 ? '' : 's'} could not be saved to the synced room. ${syncFailures.at(-1)?.error || ''}${contextNote ? ` ${contextNote}` : ''}`.trim(), { translateDetail: false });
+      setStatus('warn', 'Group chat not synced', `Agents replied, but ${syncFailures.length} message${syncFailures.length === 1 ? '' : 's'} could not be saved to the synced group chat. ${syncFailures.at(-1)?.error || ''}${contextNote ? ` ${contextNote}` : ''}`.trim(), { translateDetail: false });
     } else {
-      setStatus(contextNote ? 'warn' : 'ok', 'Group message sent', `${groupProjection.displayName} · ${result.messages.length} messages in the current room view.${contextNote ? ` ${contextNote}` : ''}`, { translateDetail: false });
+      setStatus(contextNote ? 'warn' : 'ok', 'Group message sent', `${groupProjection.displayName} · ${result.messages.length} messages in the current group chat view.${contextNote ? ` ${contextNote}` : ''}`, { translateDetail: false });
     }
     return result.ok;
   } catch (error) {
@@ -16113,7 +16113,7 @@ async function retryFailedGroupMember(memberName) {
     if (result.failures.length) {
       setStatus('warn', 'Retry did not complete', `${name} still could not complete a reply.`, { translateDetail: false });
     } else {
-      setStatus('ok', 'Member retried', `${name} replied again in the room.`, { translateDetail: false });
+      setStatus('ok', 'Agent retried', `${name} replied again in the group chat.`, { translateDetail: false });
     }
     return true;
   } catch (error) {
@@ -16335,7 +16335,7 @@ async function createNewGroupChat({ name = '', members: picked = [], image = nul
   closeHistorySheet();
   await openBotGroupChat(row);
   if (row.syncState !== 'synced') {
-    setStatus('warn', 'Group room not synced', `Bots can still reply, but this room is only on this device until it syncs. ${row.syncError || ''}`.trim(), { translateDetail: false });
+    setStatus('warn', 'Group chat not synced', `Agents can still reply, but this group chat is only on this device until it syncs. ${row.syncError || ''}`.trim(), { translateDetail: false });
   }
   return row;
 }
@@ -16497,11 +16497,11 @@ async function syncActiveGroupRoomFromGateway() {
 async function openBotGroupChat(row) {
   if (!row) return false;
   if (isRemoteMode() && !isRemoteWsMode()) {
-    setStatus('warn', 'Group chat unavailable', 'Group chats require the connected Hermes Dashboard. Switch to Dashboard mode to open this room.', { translateDetail: false });
+    setStatus('warn', 'Group chat unavailable', 'Group chats require the connected Hermes Dashboard. Switch to Dashboard mode to open this group chat.', { translateDetail: false });
     return false;
   }
   if (!sending && reattachBackgroundGroupTurn(row)) {
-    setStatus('ok', 'Group chat still running', `${row.displayName || 'This room'} kept replying in the background.`, { translateDetail: false });
+    setStatus('ok', 'Group chat still running', `${row.displayName || 'This group chat'} kept replying in the background.`, { translateDetail: false });
     return true;
   }
   releaseBackgroundLocalRun();
@@ -16556,7 +16556,7 @@ async function openBotGroupChat(row) {
     const groupMode = await probeHostedGroups(connection.client, settings.activeProfile || 'default');
     if (!isCurrentOpen()) return false;
     if (groupMode.mode === 'unavailable' && connection.client?.readyPayload?.session_authority === true) {
-      setStatus('warn', 'Group chat unavailable', `This Hermes runs group rooms itself, and its room service is not answering right now${groupMode.error?.message ? ` (${groupMode.error.message})` : ''}. Reopen the room in a moment.`, { translateDetail: false });
+      setStatus('warn', 'Group chat unavailable', `This Hermes runs group chats itself, and its group chat service is not answering right now${groupMode.error?.message ? ` (${groupMode.error.message})` : ''}. Reopen the group chat in a moment.`, { translateDetail: false });
       els.input.focus();
       return false;
     }
@@ -16604,7 +16604,7 @@ async function openBotGroupChat(row) {
         updateActiveGroupActivity(activity);
         const projection = liveProjection();
         if (activity.kind === 'working') {
-          setStatus('ok', 'Group member responding', `${activity.roleLabel || activity.member} is working on the room message.`, { translateDetail: false });
+          setStatus('ok', 'Agent responding', `${activity.roleLabel || activity.member} is working on the group chat message.`, { translateDetail: false });
         } else if (activity.kind === 'approval') {
           setStatus('warn', 'Group member needs approval', `${activity.roleLabel || activity.member} is waiting for approval to run${activity.command ? `: ${activity.command}` : ' a command'}. Approve it in Hermes Desktop, or press Stop.`, { translateDetail: false });
         } else if (activity.kind === 'tool_start') {
@@ -16664,7 +16664,7 @@ async function openBotGroupChat(row) {
   } catch {
     if (groupRuntime ? !isCurrentRuntime() : !isCurrentOpen()) return false;
     activeGroupRuntime = null;
-    setStatus('warn', 'Group chat transport unavailable', 'The connected Hermes runtime could not open the existing member sessions for this room.', { translateDetail: false });
+    setStatus('warn', 'Group chat transport unavailable', 'The connected Hermes runtime could not open the existing agent sessions for this group chat.', { translateDetail: false });
     els.input.focus();
     return false;
   }
@@ -16704,7 +16704,7 @@ async function finishHostedGroupOpen(row, runtime, prepared, isCurrentRuntime) {
     updateSessionLabel();
   }
   if (!historyFailed) {
-    setStatus('ok', 'Group chat opened', `${row.displayName} · Hermes runs this room, and the bots answer one at a time.`, { translateDetail: false });
+    setStatus('ok', 'Group chat opened', `${row.displayName} · Hermes runs this group chat, and the agents answer one at a time.`, { translateDetail: false });
   }
   els.input.focus();
   return true;
@@ -20257,13 +20257,9 @@ function updateSessionLabel() {
     // Desktop-parity composer hint: the room composer is thread-based with
     // @mention routing, not a page-context prompt.
     if (els.input) {
-      if (activeGroupPendingNewThread) {
-        els.input.placeholder = `Type your message to start a new thread in ${activeGroupProjection.displayName}...`;
-      } else if (activeGroupThreadId) {
-        els.input.placeholder = `Reply to this thread in ${activeGroupProjection.displayName}... (@name to direct, @everyone for all)`;
-      } else {
-        els.input.placeholder = `New thread in ${activeGroupProjection.displayName}... (@name to direct, @everyone for all)`;
-      }
+      els.input.placeholder = t(activeGroupPendingNewThread ? 'ui.room.placeholder.start'
+        : activeGroupThreadId ? 'ui.room.placeholder.reply' : 'ui.room.placeholder.all');
+      els.input.dataset.roomPlaceholder = 'true';
     }
     updateComposerActionLabels();
     renderTaskStack();
@@ -20278,6 +20274,7 @@ function updateSessionLabel() {
     const activeProfile = settings.botModeSelectedProfile || settings.activeProfile;
     const activeRow = isBotChat ? botModeRoster.find((entry) => entry.profileName === activeProfile) : null;
     const botName = activeRow ? botProfileDisplayName(activeRow) : '';
+    delete els.input.dataset.roomPlaceholder;
     els.input.placeholder = botName
       ? `Ask ${botName}...`
       : translateUiText('Ask Hermes about this page...');

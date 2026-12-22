@@ -1468,7 +1468,7 @@
     "description": "Runtime interface message bot_mode.group_create"
   },
   "runtime_bot_mode_group_delivery_unknown": {
-    "message": "Hermes yanıt vermedi, bu yüzden bu mesaj ona zaten ulaşmış olabilir. Yeniden göndermeden önce odayı kontrol edin.",
+    "message": "Hermes yanıt vermedi, bu yüzden bu mesaj ona zaten ulaşmış olabilir. Yeniden göndermeden önce grup sohbetini kontrol edin.",
     "description": "Runtime interface message bot_mode.group_delivery_unknown"
   },
   "runtime_bot_mode_group_delivery_unknown_draft": {
@@ -9344,7 +9344,7 @@
     "description": "Runtime interface message ui.room.agent.options"
   },
   "runtime_ui_room_bots_title": {
-    "message": "Bu odadaki botlar",
+    "message": "Bu grup sohbetindeki ajanlar",
     "description": "Runtime interface message ui.room.bots.title"
   },
   "runtime_ui_room_busy": {
@@ -9380,7 +9380,7 @@
     "description": "Runtime interface message ui.room.member.failed.short"
   },
   "runtime_ui_room_member_now_uses": {
-    "message": "{name} artık bu odada {model} kullanıyor",
+    "message": "{name} artık bu grup sohbetinde {model} kullanıyor",
     "description": "Runtime interface message ui.room.member.now.uses"
   },
   "runtime_ui_room_member_passed": {
@@ -9396,8 +9396,20 @@
     "description": "Runtime interface message ui.room.member.retry.aria"
   },
   "runtime_ui_room_model_note": {
-    "message": "Model değişiklikleri yalnızca bu oda için geçerlidir.",
+    "message": "Model değişiklikleri yalnızca bu grup sohbeti için geçerlidir.",
     "description": "Runtime interface message ui.room.model.note"
+  },
+  "runtime_ui_room_placeholder_all": {
+    "message": "Herkese yaz veya @ ile ajan seç",
+    "description": "Runtime interface message ui.room.placeholder.all"
+  },
+  "runtime_ui_room_placeholder_reply": {
+    "message": "Konuda yanıtla veya @ ile ajan seç",
+    "description": "Runtime interface message ui.room.placeholder.reply"
+  },
+  "runtime_ui_room_placeholder_start": {
+    "message": "Yeni konu başlat…",
+    "description": "Runtime interface message ui.room.placeholder.start"
   },
   "runtime_ui_room_profile_default": {
     "message": "Profil varsayılanı",

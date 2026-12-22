@@ -31,7 +31,7 @@ export const HOSTED_ROOM_POLL_MS = 1_000;
 // A member turn may run for the gateway's own agent timeout; the room is followed this long.
 export const HOSTED_TURN_TIMEOUT_MS = 30 * 60_000;
 export const HOSTED_ROOMS_STORAGE_KEY = 'hermesBrowserHostedGroupRooms';
-export const HOSTED_MEMBER_SETTINGS_NOTE = 'Hermes runs this room\'s bots on their own profile settings. Change a bot\'s model in its own chat.';
+export const HOSTED_MEMBER_SETTINGS_NOTE = 'Hermes runs this group chat\'s agents on their own profile settings. Change an agent\'s model in its own chat.';
 
 function clean(value) {
   return typeof value === 'string' ? value.trim() : '';
