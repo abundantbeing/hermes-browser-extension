@@ -82,6 +82,20 @@ test('the panel can cancel an open region from outside', async () => {
   assert.deepEqual(snap.cancelRegion(), { ok: true, active: false });
 });
 
+test('a cancel that reaches the page before its region opens still cancels that region', async () => {
+  const { window, document } = page();
+  const snap = createPageSnapController({ document, window });
+  assert.deepEqual(snap.cancelRegion('snap-2'), { ok: true, active: false });
+  assert.deepEqual(await snap.selectRegion({ token: 'snap-2' }), { ok: false, cancelled: true });
+  assert.equal(host(document), null, 'no overlay is left on the page');
+  const next = snap.selectRegion({ token: 'snap-3' });
+  assert.ok(host(document), 'the next snap opens as usual');
+  assert.deepEqual(snap.cancelRegion('snap-1'), { ok: true, active: false }, 'a cancel left over from an older snap does not close it');
+  assert.ok(host(document));
+  assert.deepEqual(snap.cancelRegion('snap-3'), { ok: true, active: true });
+  assert.deepEqual(await next, { ok: false, cancelled: true });
+});
+
 test('full page scrolling hides fixed and sticky bars after the first screen and puts everything back', async () => {
   const { window, document, setScroll } = page('<header id="bar" style="position:fixed;top:0">Bar</header><nav id="side" style="position:sticky;visibility:visible">Side</nav><main id="body" style="height:3000px">Notes</main>');
   setScroll(420);

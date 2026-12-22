@@ -185,8 +185,9 @@ test('a tab that is not on screen is refused before anything runs', async () => 
 
 test('a region is captured after the page answers, cropped to the box at device pixels', async () => {
   const h = harness({ region: { ok: true, rect: { x: 10, y: 20, width: 300, height: 100 }, viewport: { width: 1000, height: 1000 } } });
-  const result = await runPageSnap({ area: SNAP_AREAS.REGION, tab: h.tab, deps: h.deps, options: { strings: { hint: 'Drag' }, theme: { accent: '#4d7dff' } } });
+  const result = await runPageSnap({ area: SNAP_AREAS.REGION, tab: h.tab, deps: h.deps, options: { strings: { hint: 'Drag' }, theme: { accent: '#4d7dff' }, token: 'snap-1' } });
   assert.equal(result.shots[0].type, 'image/png');
+  assert.equal(h.sent[0].token, 'snap-1', 'the page learns which snap a later cancel belongs to');
   assert.equal(h.sent[0].type, PAGE_SNAP_MESSAGES.REGION);
   assert.deepEqual(h.sent[0].strings, { hint: 'Drag' });
   assert.deepEqual(h.draws[0].box, [20, 40, 600, 200, 0, 0, 600, 200]);
@@ -262,7 +263,7 @@ test('Firefox asks for its permission inside the click, before anything waits', 
   const js = read('extension/sidepanel.js');
   const handler = js.slice(js.indexOf('function handleSnapOptionClick('), js.indexOf('async function loadSnapImage('));
   assert.doesNotMatch(handler, /\bawait\b[\s\S]*requestScreenshotPermission/);
-  assert.match(handler, /SCREENSHOT_PERMISSION_STATES\.MISSING\) \{\s*requestScreenshotPermission\(browserApi\)/);
+  assert.match(handler, /if \(firefoxNeedsGrant\) \{\s*requestScreenshotPermission\(browserApi\)/);
 });
 
 test('the page script for snapping ships in the content runtime', () => {
