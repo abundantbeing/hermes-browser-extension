@@ -365,7 +365,7 @@ import { chatContextFor, renderChatContextHeader } from './lib/chat-context-head
 import { gatewayLabel } from './lib/agent-menu.mjs';
 import { SESSION_MENU_TABS, SESSION_MENU_TAB_KEY, normalizeSessionMenuTab } from './lib/projects-view.mjs';
 import { friendlyModelName } from './lib/model-friendly-name.mjs';
-import { classicThinkingFace, createToolCallGroup, updateToolCallGroup, groupToolHistoryMessages, mergeToolCallActivity, refreshToolCallDurations, setToolCallGroupTime } from './lib/tool-call-group.mjs';
+import { classicThinkingFace, createToolCallGroup, refreshToolCallActivities, updateToolCallGroup, groupToolHistoryMessages, mergeToolCallActivity, refreshToolCallDurations, setToolCallGroupTime } from './lib/tool-call-group.mjs';
 import { messageReasoningBox, renderReasoningBox, renderReplyAgentHeader, replyAgentIdentity } from './lib/reply-activity.mjs';
 import { branchChatFromReply, canBranchFromReply } from './lib/message-branch.mjs';
 import { emptyTurnReasoning, formatTurnDuration, liveTurnStartedAt, reduceTurnReasoning, replyTextAfterCommentary, storedTurnSummaries, turnReasoningFromRestEvent } from './lib/turn-activity.mjs';
@@ -392,6 +392,8 @@ import { pickSidecarArt, sidecarArtCssValue } from './lib/sidecar-art.mjs';
 import { createBackgroundArtRotation, isFirstRunStorage } from './lib/background-art.mjs';
 import { createBackdropUploadStore, indexedDbBackdropBackend, readBackdropChoices } from './lib/backdrop.mjs';
 import { createBackdropController } from './lib/backdrop-panel.mjs';
+import { createActivityPackPicker } from './lib/activity-pack-settings.mjs';
+import { activeActivityPack, createActivityIcon, createSessionLoader, watchActivityVisibility } from './lib/activity-icon.mjs';
 import { createStartupScreen } from './lib/startup-screen.mjs';
 import { applyStartupComposerLock, startupComposerLocked } from './lib/startup-composer-lock.mjs';
 import {
@@ -8368,7 +8370,7 @@ async function executeNativeBrowserCommand(parsedCommand) {
       openBotModeLeaveDialog();
     } else {
       await persistBrowserIntroSeen();
-      await beginHermesBrowserDraft();
+      await beginDraftWithLoader();
       await loadSessions({ quiet: true });
       setStatus('ok', 'New Hermes Browser Extension draft', 'Saved when you send the first message.');
     }
@@ -11747,6 +11749,16 @@ const backdropController = createBackdropController({
 });
 void backdropController.init().catch(() => undefined);
 subscribeLocale(() => backdropController.renderText());
+watchActivityVisibility(document);
+const activityPackPicker = createActivityPackPicker({
+  doc: document,
+  container: document.getElementById('activityPackGrid'),
+  storage: browserApi?.storage?.local,
+  t,
+  onChange: () => refreshThinkingActivityIcons(),
+});
+void activityPackPicker.init().then(() => refreshThinkingActivityIcons()).catch(() => undefined);
+subscribeLocale(() => activityPackPicker.renderText());
 
 function renderContextWindow(userText = els.input?.value || '') {
   const stats = estimateContextWindow({
@@ -17013,8 +17025,9 @@ async function openBotProfile(row) {
   }
   if (els.botModeLoadingOverlay) {
     const name = botProfileDisplayName(row);
-    if (els.botModeLoadingAgentTitle) els.botModeLoadingAgentTitle.textContent = `OPENING ${name.toUpperCase()}…`;
-    if (els.botModeLoadingAgentSubtitle) els.botModeLoadingAgentSubtitle.textContent = `Loading profile, model, and Bot Chat session…`;
+    if (els.botModeLoadingAgentTitle) els.botModeLoadingAgentTitle.textContent = t('activity.opening_agent', { name });
+    if (els.botModeLoadingAgentSubtitle) els.botModeLoadingAgentSubtitle.textContent = t('activity.opening_agent_detail');
+    mountBotChatLoader();
     if (els.botModeLoadingAvatar) {
           let avatar = row?.avatar;
           if (row?.hasAvatar && !remoteAvatarImageOf(avatar)) {
@@ -17175,8 +17188,9 @@ async function leaveBotModeForRegularSession() {
   }
 
   if (els.botModeLoadingOverlay) {
-    if (els.botModeLoadingAgentTitle) els.botModeLoadingAgentTitle.textContent = 'RESTORING REGULAR SESSIONS…';
-    if (els.botModeLoadingAgentSubtitle) els.botModeLoadingAgentSubtitle.textContent = 'Loading extension session and model state…';
+    if (els.botModeLoadingAgentTitle) els.botModeLoadingAgentTitle.textContent = t('activity.restoring_sessions');
+    if (els.botModeLoadingAgentSubtitle) els.botModeLoadingAgentSubtitle.textContent = t('activity.restoring_sessions_detail');
+    mountBotChatLoader();
     if (els.botModeLoadingAvatar) {
       els.botModeLoadingAvatar.replaceChildren();
       const img = document.createElement('img');
@@ -21189,6 +21203,16 @@ function makeBrowserSessionTitle(date = new Date()) {
   return `Hermes Browser Extension · ${stamp}`;
 }
 
+async function beginDraftWithLoader(options = {}) {
+  renderNewSessionLoading();
+  try {
+    return await beginHermesBrowserDraft(options);
+  } finally {
+    stopSessionLoader();
+    if (els.messages?.querySelector(':scope > .new-session-loading')) renderMessagesFromStorage();
+  }
+}
+
 async function beginHermesBrowserDraft({ title = makeBrowserSessionTitle(), focus = true, scopeRevisionId = scopeRevision.current() } = {}) {
   panelNavigationGeneration += 1;
   if (!scopeRevision.isCurrent(scopeRevisionId)) return false;
@@ -21418,34 +21442,49 @@ async function createHermesBrowserSession({ title = makeBrowserSessionTitle(), f
 }
 
 function renderSessionHistoryLoading(session = {}) {
+  stopSessionLoader();
   const loading = document.createElement('section');
   loading.className = 'bot-mode-loading-overlay';
   loading.setAttribute('role', 'status');
   loading.setAttribute('aria-live', 'polite');
-
-  const rail = document.createElement('span');
-  rail.className = 'session-history-loading-rail';
-  rail.setAttribute('aria-hidden', 'true');
+  loading.setAttribute('aria-label', t('activity.opening_session'));
 
   const card = document.createElement('div');
   card.className = 'bot-mode-loading-card';
-  const avatar = document.createElement('span');
-  avatar.className = 'bot-mode-avatar bot-mode-avatar-loading';
-  avatar.setAttribute('aria-hidden', 'true');
-  const icon = document.createElement('img');
-  icon.src = 'assets/icons/icon-48.png';
-  icon.alt = '';
-  avatar.append(icon);
-
-  const title = document.createElement('strong');
-  title.textContent = translateUiText('OPENING SESSION');
-
-  const detail = document.createElement('span');
-  detail.className = 'hint';
-  detail.textContent = sessionDisplayName(session);
-
-  card.append(avatar, rail, title, detail);
+  activeSessionLoader = createSessionLoader(document, { title: t('activity.opening_session'), detail: sessionDisplayName(session), t });
+  const rail = document.createElement('span');
+  rail.className = 'session-history-loading-rail';
+  rail.setAttribute('aria-hidden', 'true');
+  card.append(activeSessionLoader.node, rail);
   loading.append(card);
+  els.messages.replaceChildren(loading);
+}
+
+let activeSessionLoader = null;
+let botChatLoader = null;
+
+function mountBotChatLoader() {
+  const slot = document.getElementById('botModeLoadingActivity');
+  if (!slot) return;
+  botChatLoader?.stop();
+  botChatLoader = createSessionLoader(document, { compact: true, t });
+  slot.replaceChildren(botChatLoader.node);
+}
+
+function stopSessionLoader() {
+  activeSessionLoader?.stop();
+  activeSessionLoader = null;
+}
+
+function renderNewSessionLoading() {
+  stopSessionLoader();
+  const loading = document.createElement('section');
+  loading.className = 'new-session-loading';
+  loading.setAttribute('role', 'status');
+  loading.setAttribute('aria-live', 'polite');
+  loading.setAttribute('aria-label', t('activity.starting_session'));
+  activeSessionLoader = createSessionLoader(document, { title: t('activity.starting_session'), t });
+  loading.append(activeSessionLoader.node);
   els.messages.replaceChildren(loading);
 }
 
@@ -22552,6 +22591,27 @@ function renderThinkingIndicator(element) {
       <span class="thinking-words" aria-hidden="true">${phrases}</span>
     </span>
   `;
+  placeThinkingActivityIcon(element.querySelector('.thinking-indicator'));
+}
+
+function placeThinkingActivityIcon(indicator, kind = 'thinking') {
+  if (!indicator) return;
+  const current = indicator.querySelector(':scope > .activity-icon');
+  const icon = createActivityIcon(document, { kind, pack: activeActivityPack(document), size: 18 });
+  if (!icon) {
+    current?.remove();
+    return;
+  }
+  if (current && current.dataset.pack === icon.dataset.pack && current.dataset.activity === icon.dataset.activity) return;
+  if (current) current.replaceWith(icon);
+  else indicator.prepend(icon);
+}
+
+function refreshThinkingActivityIcons() {
+  document.querySelectorAll('.thinking-indicator').forEach((indicator) => {
+    placeThinkingActivityIcon(indicator, indicator.querySelector(':scope > .activity-icon')?.dataset.activity || 'thinking');
+  });
+  refreshToolCallActivities(document, t);
 }
 
 // Zero-jitter streaming: the incoming markdown HTML is diffed against the live
@@ -24360,7 +24420,7 @@ async function startFreshBrowserDraft() {
     return false;
   }
   try {
-    await beginHermesBrowserDraft();
+    await beginDraftWithLoader();
     await loadSessions({ quiet: true });
     els.input?.focus?.({ preventScroll: true });
     setStatus('ok', 'New Hermes Browser Extension draft', 'Saved when you send the first message.');
@@ -32144,7 +32204,7 @@ async function openAgentRegularSession(profileName) {
     if (!switched) return false;
   }
   await persistBrowserIntroSeen();
-  await beginHermesBrowserDraft();
+  await beginDraftWithLoader();
   await loadSessions({ quiet: true });
   return true;
 }
@@ -32342,6 +32402,7 @@ function bindAgentMenuAndPanelStyle() {
     void setPanelStyle(changes[PANEL_STYLE_STORAGE_KEY].newValue, { persist: false });
   });
   browserApi.storage?.onChanged?.addListener?.((changes, area) => backdropController.storageChanged(changes, area));
+  browserApi.storage?.onChanged?.addListener?.((changes, area) => { if (activityPackPicker.storageChanged(changes, area)) refreshThinkingActivityIcons(); });
 }
 
 function closeFloatingPanels() {
@@ -32751,7 +32812,7 @@ function bindEvents() {
     }
     try {
       await persistBrowserIntroSeen();
-      await beginHermesBrowserDraft();
+      await beginDraftWithLoader();
       await loadSessions({ quiet: true });
       setStatus('ok', 'New Hermes Browser Extension draft', 'Saved when you send the first message.');
     } catch (error) {
@@ -32766,7 +32827,7 @@ function bindEvents() {
     }
     try {
       await persistBrowserIntroSeen();
-      await beginHermesBrowserDraft();
+      await beginDraftWithLoader();
       els.sessionMenu.hidden = true;
       els.sessionMenuButton.setAttribute('aria-expanded', 'false');
       await loadSessions({ quiet: true });

@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="lib/group-dialog.css" />
     <link rel="stylesheet" href="lib/classic-history-sheet.css" />
     <link rel="stylesheet" href="lib/backdrop.css" />
+    <link rel="stylesheet" href="lib/activity-icon.css" />
     <link rel="stylesheet" href="lib/new-look-startup.css" />
     <link rel="stylesheet" href="lib/new-look-onboarding.css" />
     <link rel="stylesheet" href="lib/new-look-topbar.css" />
@@ -317,6 +318,7 @@
       <div id="botModeLoadingOverlay" class="bot-mode-loading-overlay" hidden aria-live="polite">
         <div class="bot-mode-loading-card">
           <span id="botModeLoadingAvatar" class="bot-mode-avatar bot-mode-avatar-loading" aria-hidden="true"></span>
+          <span id="botModeLoadingActivity" class="bot-mode-loading-activity"></span>
           <span class="session-history-loading-rail" aria-hidden="true"></span>
           <strong id="botModeLoadingAgentTitle">OPENING BOT CHAT…</strong>
           <span id="botModeLoadingAgentSubtitle" class="hint">Connecting profile session…</span>
@@ -829,6 +831,14 @@
               <button type="button" data-panel-style-choice="new" role="radio" aria-checked="true"><span class="panel-style-swatch panel-style-swatch-new" aria-hidden="true"><i></i><i></i><i></i></span><strong data-i18n="panel_style.new">New look</strong></button>
               <button type="button" data-panel-style-choice="classic" role="radio" aria-checked="false"><span class="panel-style-swatch panel-style-swatch-classic" aria-hidden="true"><i></i><i></i><i></i></span><strong data-i18n="panel_style.classic">Classic</strong></button>
             </div>
+          </div>
+
+          <div id="activityPackSetting" class="appearance-control-stack activity-pack-setting">
+            <div>
+              <strong data-i18n="activity.setting_title">Loading and activity</strong>
+              <span data-i18n="activity.setting_detail">Pixel animations for loading a chat, thinking and each tool call, beside the kaomoji faces.</span>
+            </div>
+            <div id="activityPackGrid" class="activity-pack-grid" role="radiogroup" aria-label="Loading and activity" data-i18n-aria-label="activity.setting_title"></div>
           </div>
 
           <div id="backdropSetting" class="appearance-control-stack backdrop-setting">
