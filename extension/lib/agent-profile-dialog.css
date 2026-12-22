@@ -143,7 +143,6 @@
 .agent-profile-inline .bot-mode-upload-card { flex: 1 1 160px; width: auto; min-width: 0; }
 .agent-profile-inline > button:not(.bot-mode-upload-card) { flex: 0 0 auto; }
 .agent-profile-dialog .bot-mode-pet-picker { margin: 0; padding: 8px 10px; border: 1px solid rgba(var(--hermes-fg-rgb), 0.2); }
-.agent-profile-dialog .bot-mode-pet-grid { max-height: 220px; overflow: auto; }
 .agent-profile-dialog .bot-mode-check-grid { max-height: 220px; overflow-y: auto; }
 .agent-profile-model { display: grid; gap: 12px; }
 .agent-profile-group { display: grid; gap: 2px; padding-top: 4px; }

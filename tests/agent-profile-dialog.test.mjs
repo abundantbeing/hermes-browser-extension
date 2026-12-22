@@ -103,7 +103,7 @@ function harness(server) {
   const { document } = dom.window;
   const sheet = document.getElementById('botModeSheet');
   sheet.hidden = false;
-  const log = { warnings: [], statuses: [], closed: 0, tabs: [] };
+  const log = { warnings: [], statuses: [], closed: 0, tabs: [], pets: [] };
   const select = (id, value) => {
     const node = document.getElementById(id);
     node.replaceChildren();
@@ -132,11 +132,10 @@ function harness(server) {
     botSheetRosterRow: (name) => (name === 'ledger' ? { profileName: 'ledger', displayName: 'Ledger' } : null),
     botSheetEntryForSave: (profileName, title) => ({ profileName, title }),
     writeBotProfileOverride: async () => {},
-    writePetAvatar: async () => {},
-    petAvatarsByProfile: new Map(),
-    botModeRemoteAvatarCache: new Map(),
-    botModeRemoteAvatarFetchedAt: new Map(),
-    botModeAvatarCacheKey: (name) => name,
+    botSheetPetReady: async () => true,
+    keepBotSheetPet: async (...args) => { log.pets.push(args); },
+    keepPetInThisBrowser: async () => false,
+    botSheetTextUnchanged: () => false,
     closeBotModeSheet: () => { log.closed += 1; sheet.hidden = true; },
     setStatus: (tone, title) => log.statuses.push([tone, title]),
     loadProfiles: async () => {},

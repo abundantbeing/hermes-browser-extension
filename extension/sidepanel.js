@@ -223,19 +223,11 @@ import {
   fetchGatewayProfileAvatar,
 } from './lib/desktop-roster.mjs';
 import { createBackgroundLoopbackFetch } from './lib/loopback-cors.mjs';
-import {
-  fetchPetGallery,
-  petFrameIcon,
-  readAllPetAvatars,
-  readPetAvatar,
-  writePetAvatar,
-} from './lib/pet-avatar.mjs';
-import {
-  createPetStripCache,
-  loadPetIdleStrip,
-  petAnimationAllowed,
-  petStripCssVars,
-} from './lib/pet-animation.mjs';
+import { PET_FACE_CLASS } from './lib/pet-stage.mjs';
+import { PET_STORE_KEY } from './lib/pet-store.mjs';
+import { createPetPicker } from './lib/pet-picker.mjs';
+import { petMotionPreview } from './lib/pet-sample.mjs';
+import { createPets, petAgentKey } from './lib/pets.mjs';
 import { blobatar as blobatarSvg } from './lib/vendor/blobatar-2.0.0.js';
 import { renderMarkdownSafe, renderResponseSafe, sanitizeHtml } from './lib/sanitizer.mjs';
 import { containsAdaptiveBlocks, dispatchAdaptiveAction, readAdaptiveAction } from './lib/adaptive-ui.mjs';
@@ -1413,7 +1405,7 @@ const els = {
   botModeSheetHeadFace: $('#botModeSheetHeadFace'),
   botModeSheetWarning: $('#botModeSheetWarning'),
   botModeDisplayDensity: $('#botModeDisplayDensity'),
-  botModeAnimateAvatars: $('#botModeAnimateAvatars'),
+  petMotion: $('#petMotion'),
   botModeCronCard: $('#botModeCronCard'),
   botModeCronList: $('#botModeCronList'),
   botModeCronStatus: $('#botModeCronStatus'),
@@ -1423,8 +1415,6 @@ const els = {
   scanAgentRosterButton: $('#scanAgentRosterButton'),
   botModePetSearch: $('#botModePetSearch'),
   botModePetGrid: $('#botModePetGrid'),
-  botModePetApply: $('#botModePetApply'),
-  botModePetClear: $('#botModePetClear'),
   botModePetHint: $('#botModePetHint'),
   startupActions: $('#startupActions'),
   startupTestConnectionButton: $('#startupTestConnectionButton'),
@@ -7568,6 +7558,7 @@ function updateComposerBusyState() {
   if (turnRunning && !readAloudTurnWasRunning) readAloudPlayer.turnStarted();
   readAloudTurnWasRunning = turnRunning;
   document.body.classList.toggle('turn-running', turnRunning);
+  syncPetPrompts();
   panelMessageThread?.refreshActions();
   renderRunControlRecovery();
   const state = currentComposerDraftState();
@@ -12268,6 +12259,13 @@ const densityCards = mountSelectCards({
   },
 });
 subscribeLocale(() => queueMicrotask(() => densityCards?.rebuild()));
+const petMotionCards = mountSelectCards({
+  select: els.petMotion,
+  container: document.getElementById('petMotionCards'),
+  cardClass: 'density-card',
+  preview: (value) => petMotionPreview(document, value),
+});
+subscribeLocale(() => queueMicrotask(() => petMotionCards?.rebuild()));
 
 function renderContextWindow(userText = els.input?.value || '') {
   const stats = estimateContextWindow({
@@ -14447,12 +14445,6 @@ async function activateLocalDashboardTransport({ timeoutMs = 5_000 } = {}) {
   }
 }
 
-// Bot Mode avatar: custom image or petdex pet override (hermesBotProfileOverrides),
-// legacy pet store, then the same deterministic blobatar the desktop Bot Mode
-// renders (vendored, identical SVG). Remote ui_meta avatars (normalizeBotProfileList
-// row.avatar) win over everything when they carry a usable image.
-const petAvatarsByProfile = new Map();
-
 // Legacy local cache retained only for draft migration/cleanup. It is never
 // roster authority; server profile metadata/assets win on every render.
 const BOT_PROFILE_OVERRIDES_KEY = 'hermesBotProfileOverrides';
@@ -14505,157 +14497,204 @@ function botProfileDisplayName(row) {
 // remoteAvatarImageOf is imported from ./lib/room-avatar.mjs so the same pure
 // rule is unit tested and shared with the resolver.
 
-async function refreshPetAvatarCache() {
+const PET_LINK_REST_MS = 60_000;
+const PET_CONNECT_MS = 30_000;
+const FACE_REPAINT_MS = 10_000;
+const FACE_LIMIT = 300;
+let petLinkJob = null;
+let petLinkRestUntil = 0;
+let petsConnectedAt = 0;
+
+function petGateway() {
+  return normalizeGatewayUrl(settings.gatewayUrl);
+}
+
+function activePetKey() {
+  const chosen = isBotModeEngaged() ? settings.botModeSelectedProfile : '';
+  return petAgentKey(petGateway(), chosen || safeActiveProfile() || 'default');
+}
+
+function petLink() {
+  if (activeDashboardWsConnection?.client?.readyState === 1) return Promise.resolve(activeDashboardWsConnection.client);
+  if (petLinkJob) return petLinkJob;
+  if (Date.now() < petLinkRestUntil) return Promise.reject(new Error('pets-offline'));
+  petLinkJob = ensureProfileWsConnection({ readyTimeoutMs: 5_000 })
+    .then((connection) => connection.client)
+    .catch((error) => {
+      petLinkRestUntil = Date.now() + PET_LINK_REST_MS;
+      throw error;
+    })
+    .finally(() => { petLinkJob = null; });
+  return petLinkJob;
+}
+
+async function requestPet(gateway, method, params = {}) {
+  if (gateway !== petGateway()) throw new Error('pets-other-gateway');
+  const client = await petLink();
+  if (gateway !== petGateway()) throw new Error('pets-other-gateway');
+  return client.request(method, params, { timeoutMs: 20_000 });
+}
+
+const agentFaces = new Map();
+const elsewherePictures = new Map();
+const pets = createPets({
+  doc: document,
+  storage: browserApi?.storage?.local,
+  request: requestPet,
+  animate: () => settings.petMotion !== 'still',
+  onChange: (key) => {
+    repaintAgentFaces(key);
+    if (els.botModeSheet && !els.botModeSheet.hidden) syncPetPickerState();
+  },
+});
+
+function rememberAgentFace(container, key, paint) {
+  if (agentFaces.size >= FACE_LIMIT) {
+    for (const [held] of agentFaces) if (!held.isConnected) agentFaces.delete(held);
+  }
+  agentFaces.set(container, { key, paint, node: container.firstChild, at: Date.now() });
+}
+
+function repaintAgentFaces(key = '') {
+  for (const [container, face] of [...agentFaces]) {
+    if ((!container.isConnected && Date.now() - face.at > FACE_REPAINT_MS) || container.firstChild !== face.node) agentFaces.delete(container);
+    else if (!key || face.key === key) face.paint();
+  }
+}
+
+async function loadPets() {
+  const gateways = [settings.gatewayUrl, ...agentMenuConnections().map((entry) => entry.connection?.gatewayUrl)]
+    .filter(Boolean)
+    .map((url) => normalizeGatewayUrl(url));
+  await pets.load({ gateways }).catch(() => undefined);
+  repaintAgentFaces();
+}
+
+function refreshPets() {
+  petLinkRestUntil = 0;
+  pets.refresh();
+  repaintAgentFaces();
+}
+
+function refreshPetsOnConnect() {
+  if (Date.now() - petsConnectedAt < PET_CONNECT_MS) return;
+  petsConnectedAt = Date.now();
+  refreshPets();
+}
+
+const PET_TOOL_OVER = /^(completed|failed|done|error|cancelled|canceled)$/i;
+
+function startPetTurn(key = activePetKey()) {
+  const tools = new Set();
+  let open = true;
+  const show = (flags) => { if (open) pets.stage.setActivity(key, flags); };
+  show({ busy: true, tool: false, reasoning: false });
+  return {
+    tool(activity) {
+      if (!activity) return;
+      const id = String(activity.activityId || activity.tool_call_id || activity.rawName || 'tool');
+      if (PET_TOOL_OVER.test(String(activity.status || ''))) tools.delete(id);
+      else tools.add(id);
+      show({ tool: tools.size > 0 });
+    },
+    reasoning: () => show({ reasoning: true }),
+    writing: () => show({ reasoning: false }),
+    end(reaction = '') {
+      if (!open) return;
+      show({ busy: false });
+      open = false;
+      if (reaction) pets.stage.react(key, reaction);
+    },
+    failed: () => pets.stage.react(key, 'failed'),
+  };
+}
+
+let petPromptKey = '';
+
+function syncPetPrompts() {
+  const key = activePetKey();
+  if (petPromptKey && petPromptKey !== key) pets.stage.setActivity(petPromptKey, { awaiting: false });
+  petPromptKey = key;
+  pets.stage.setActivity(key, { awaiting: !activeGroupProjection && promptController.hasPending(promptViewedSessionIds()) });
+}
+
+function syncGroupPets(activity = {}) {
+  const over = activity.kind === 'idle';
+  for (const entry of activeGroupPresence.members) {
+    pets.stage.setActivity(petAgentKey(petGateway(), entry.member), {
+      busy: !over && ['working', 'typing', 'tool'].includes(entry.state),
+      tool: !over && entry.state === 'tool',
+    });
+  }
+  const reaction = { reply: 'waving', failed: 'failed' }[activity.kind];
+  if (reaction && activity.member) pets.stage.react(petAgentKey(petGateway(), activity.member), reaction);
+}
+
+function petFollowsAgent(container) {
+  const message = container.closest?.('.message');
+  if (!message || message.hermesStreaming) return true;
+  let next = (message.closest('.message-row') || message).nextElementSibling;
+  while (next) {
+    if (next.matches('.message-row, .message')) return false;
+    next = next.nextElementSibling;
+  }
+  return true;
+}
+
+function paintFacePicture(container, picture) {
+  const shown = container.firstElementChild;
+  if (container.childElementCount === 1 && shown.localName === 'img' && shown.getAttribute('src') === picture) return;
+  const img = document.createElement('img');
+  img.src = picture;
+  img.alt = '';
+  img.className = 'bot-mode-avatar-pet';
+  container.replaceChildren(img);
+}
+
+function paintNormalFace(container, displayName, profileName = '', seed = '') {
+  let face = null;
   try {
-    const all = await readAllPetAvatars();
-    petAvatarsByProfile.clear();
-    for (const [profileName, entry] of Object.entries(all || {})) {
-      if (entry && typeof entry.icon === 'string') petAvatarsByProfile.set(profileName, entry);
-    }
-  } catch {
-    /* storage unavailable — blobatar fallback */
-  }
-}
-
-// Same gate as the desktop avatars: the setting must be on and the OS must not
-// have asked for reduced motion. Otherwise the static frame-0 icon renders.
-function petAvatarMotionAllowed() {
-  return petAnimationAllowed({
-    animateAvatars: settings.botModeAnimateAvatars === true,
-    reducedMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true,
-  });
-}
-
-function animatedPetFor(profileName) {
-  if (!profileName || !petAvatarMotionAllowed()) return null;
-  const pet = petAvatarsByProfile.get(profileName);
-  if (!pet) return null;
-  const sheet = pet.spritesheetUrl
-    || petGalleryCache.find((entry) => entry.slug === pet.slug || entry.displayName === pet.displayName)?.spritesheetUrl
-    || '';
-  if (!sheet) void ensurePetSheets();
-  return sheet ? { ...pet, spritesheetUrl: sheet } : null;
-}
-
-// A pet saved before its sheet address was stored carries only its slug and
-// frame icon, so it could not animate until the pet picker happened to load the
-// gallery. With Animate avatars on, the missing sheets are looked up once (the
-// gateway's pet gallery, then the public Petdex manifest), kept on the saved
-// pets, and the roster repaints.
-let petSheetLookup = null;
-function ensurePetSheets() {
-  if (petSheetLookup || !petAvatarMotionAllowed()) return petSheetLookup;
-  const missing = [...petAvatarsByProfile].filter(([, pet]) => !pet?.spritesheetUrl);
-  if (!missing.length) return null;
-  petSheetLookup = (async () => {
-    const sheetIn = (list, pet) => list.find((entry) => entry.slug === pet.slug || entry.displayName === pet.displayName)?.spritesheetUrl || '';
-    let gallery = petGalleryCache;
-    if (!gallery.length) gallery = await loadPetGalleryFromGateway().catch(() => []);
-    const manifest = missing.some(([, pet]) => !sheetIn(gallery, pet)) ? await fetchPetGallery().catch(() => []) : [];
-    let found = 0;
-    for (const [profileName, pet] of missing) {
-      const spritesheetUrl = sheetIn(gallery, pet) || sheetIn(manifest, pet);
-      if (!spritesheetUrl || petAvatarsByProfile.get(profileName) !== pet) continue;
-      const entry = { ...pet, spritesheetUrl };
-      petAvatarsByProfile.set(profileName, entry);
-      found += 1;
-      await writePetAvatar(profileName, entry).catch(() => undefined);
-    }
-    if (found) renderRosterSurfaces();
-  })().catch(() => undefined);
-  return petSheetLookup;
-}
-
-// The remote sheet cannot be a CSS background here (the extension CSP only
-// allows self/data/blob images), so each pet's idle row is baked once into a
-// small strip data URL and stepped by CSS. Until it is ready the span shows the
-// static frame 0.
-const petIdleStrip = createPetStripCache(loadPetIdleStrip);
-let petAvatarVisibility = null;
-
-// Park the CSS loop for avatars scrolled out of view, like the desktop pauses
-// its offscreen faces.
-function watchPetAvatarVisibility(node) {
-  if (typeof IntersectionObserver !== 'function') return;
-  petAvatarVisibility ||= new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      entry.target.classList.toggle('is-paused', !entry.isIntersecting);
-      if (!entry.target.isConnected) petAvatarVisibility.unobserve(entry.target);
-    }
-  });
-  petAvatarVisibility.observe(node);
-}
-
-function appendAnimatedPetAvatar(container, pet) {
-  const live = document.createElement('span');
-  live.className = 'bot-mode-pet-live';
-  if (typeof pet.icon === 'string' && pet.icon.startsWith('data:image/')) live.style.backgroundImage = `url("${pet.icon}")`;
-  live.title = pet.displayName || pet.slug || '';
-  container.replaceChildren(live);
-  void petIdleStrip(pet.spritesheetUrl).then((strip) => {
-    const vars = strip && petStripCssVars(strip.frames);
-    if (!vars) return;
-    live.style.backgroundImage = `url("${strip.url}")`;
-    for (const [name, value] of Object.entries(vars)) live.style.setProperty(name, value);
-    live.classList.add('is-animated');
-    watchPetAvatarVisibility(live);
-  });
-}
-
-function appendBotModeAvatar(container, displayName, profileName = '', remoteAvatar = null) {
-  const livePet = animatedPetFor(profileName);
-  if (livePet) {
-    appendAnimatedPetAvatar(container, livePet);
-    return;
-  }
-  const override = botProfileOverrideFor(profileName);
-  const overrideImage = typeof override?.icon === 'string' && override.icon.startsWith('data:image/')
-    ? override.icon
-    : '';
-  const remoteImage = remoteAvatarImageOf(remoteAvatar);
-  if (remoteImage) {
-    const img = document.createElement('img');
-    img.src = remoteImage;
-    img.alt = '';
-    img.className = 'bot-mode-avatar-pet';
-    container.replaceChildren(img);
-    return;
-  }
-  if (overrideImage) {
-    const img = document.createElement('img');
-    img.src = overrideImage;
-    img.alt = '';
-    img.className = 'bot-mode-avatar-pet';
-    container.replaceChildren(img);
-    return;
-  }
-  const pet = profileName ? petAvatarsByProfile.get(profileName) : null;
-    if (pet) {
-    const img = document.createElement('img');
-    img.src = pet.icon;
-    img.alt = '';
-    img.className = 'bot-mode-avatar-pet';
-    img.title = pet.displayName || pet.slug;
-    container.replaceChildren(img);
-    return;
-  }
-  const seed = override?.blobatarSeed || displayName || profileName || 'agent';
-  let svgMarkup = '';
-  try {
-    svgMarkup = blobatarSvg(seed, { size: 40 });
-  } catch {
-    svgMarkup = '';
-  }
-  if (svgMarkup) {
     const template = document.createElement('template');
-    template.innerHTML = svgMarkup.trim();
-    const svgNode = template.content.firstElementChild;
-    if (svgNode) {
-      container.replaceChildren(svgNode);
-      return;
-    }
+    template.innerHTML = blobatarSvg(seed || displayName || profileName || 'agent', { size: 40 }).trim();
+    face = template.content.firstElementChild;
+  } catch {
+    face = null;
   }
-  container.textContent = (displayName || profileName || '?').charAt(0).toUpperCase();
+  if (face) container.replaceChildren(face);
+  else container.textContent = (displayName || profileName || '?').charAt(0).toUpperCase();
+}
+
+function agentFaceOf(profileName = '', remoteAvatar = null, scope = {}) {
+  const gateway = scope.gateway || petGateway();
+  const here = gateway === petGateway();
+  const key = petAgentKey(gateway, profileName);
+  const row = scope.row || (here && profileName ? botModeRoster.find((entry) => entry.profileName === profileName) : null) || null;
+  const fetched = here ? botModeRemoteAvatarCache.get(botModeAvatarCacheKey(profileName)) : elsewherePictures.get(key)?.picture;
+  const picture = remoteAvatarImageOf(row?.avatar) || (row?.hasAvatar === false ? '' : fetched) || remoteAvatarImageOf(remoteAvatar) || '';
+  const face = pets.resolve({
+    gateway,
+    profile: profileName,
+    picture,
+    hasPicture: Boolean(picture) || row?.hasAvatar === true,
+    chosenShape: row?.imageKind === 'shape',
+    petSlug: row?.petSlug || '',
+    listed: here && Boolean(row) && row.namesOnly !== true,
+  });
+  return { face, key };
+}
+
+function appendBotModeAvatar(container, displayName, profileName = '', remoteAvatar = null, scope = {}) {
+  const { face, key } = agentFaceOf(profileName, remoteAvatar, scope);
+  if (face.kind === 'pet') {
+    pets.stage.mount(container, face.pet, { agent: key, follows: () => petFollowsAgent(container) });
+  } else {
+    container.classList.remove(PET_FACE_CLASS);
+    const override = botProfileOverrideFor(profileName);
+    const custom = typeof override?.icon === 'string' && override.icon.startsWith('data:image/') ? override.icon : '';
+    if (face.picture || custom) paintFacePicture(container, face.picture || custom);
+    else paintNormalFace(container, displayName, profileName, override?.blobatarSeed);
+  }
+  rememberAgentFace(container, key, () => appendBotModeAvatar(container, displayName, profileName, remoteAvatar, scope));
 }
 
 // Server avatar hydration for has_avatar roster rows. The canonical avatar is
@@ -14773,12 +14812,21 @@ async function hydrateBotModeRemoteAvatar(row, container) {
   if (!row?.profileName || !container) return;
   const dataUrl = await fetchBotModeRemoteAvatar(row);
   if (!dataUrl || !container.isConnected) return;
-  const img = document.createElement('img');
-  img.src = dataUrl;
-  img.alt = '';
-  img.className = 'bot-mode-avatar-pet';
-  img.title = botProfileDisplayName(row);
-  container.replaceChildren(img);
+  const face = agentFaces.get(container);
+  if (face && face.key !== petAgentKey(petGateway(), row.profileName)) return;
+  appendBotModeAvatar(container, botProfileDisplayName(row), row.profileName, { image: dataUrl });
+}
+
+async function hydrateElsewhereFace(connectionId, agent, gateway) {
+  const key = petAgentKey(gateway, agent.profileName);
+  const known = elsewherePictures.get(key);
+  if (known && isAvatarCacheFresh(known.at)) return;
+  const entry = agentMenuConnections().find((item) => item.id === connectionId);
+  elsewherePictures.set(key, { picture: known?.picture || '', at: Date.now() });
+  const picture = await fetchGatewayProfileAvatar({ gatewayUrl: gateway, apiKey: entry?.connection?.apiKey || '', profileName: agent.profileName });
+  if (!picture || picture === known?.picture) return;
+  elsewherePictures.set(key, { picture, at: Date.now() });
+  repaintAgentFaces(key);
 }
 
 // Single resolver for every Bot Mode room avatar surface: the room message
@@ -15878,6 +15926,7 @@ function showGroupWorkingFrame(frame) {
 function updateActiveGroupActivity(activity = {}) {
   if (!activeGroupProjection) return;
   activeGroupPresence = reducePresence(activeGroupPresence, activity);
+  syncGroupPets(activity);
   if (activity.kind === 'turn_start') {
     clearTimeout(activeGroupPresenceTimer);
     activeGroupPresenceThread = activity.thread || 'main';
@@ -15939,6 +15988,7 @@ function updateActiveGroupActivity(activity = {}) {
 
 function resetActiveGroupTypingIndicator({ clearPresence = true } = {}) {
   clearActiveGroupLiveMessage();
+  syncGroupPets({ kind: 'idle' });
   if (clearPresence) {
     clearTimeout(activeGroupPresenceTimer);
     activeGroupPresenceTimer = 0;
@@ -18474,58 +18524,100 @@ function botSheetBaseName() {
 }
 
 function renderBotModeSheetAvatarPreview() {
-  paintBotSheetAvatarPreview();
-  const head = els.botModeSheetHeadFace;
-  if (head && els.botModeSheetAvatarPreview) head.replaceChildren(...[...els.botModeSheetAvatarPreview.childNodes].map((node) => node.cloneNode(true)));
+  paintBotSheetAvatar(els.botModeSheetAvatarPreview);
+  paintBotSheetAvatar(els.botModeSheetHeadFace);
 }
 
-function paintBotSheetAvatarPreview() {
-  const host = els.botModeSheetAvatarPreview;
+function paintBotSheetAvatar(host) {
   if (!host) return;
   const choice = botSheetAvatarChoice;
-  if (choice?.kind === 'classic') {
-      host.innerHTML = classicShapeSvg(choice.shape, choice.color || botSheetClassicColorValue());
-      return;
-    }
-  const icon = choice?.kind === 'image' || choice?.kind === 'pet' ? choice.icon : '';
-  if (icon) {
-    const img = document.createElement('img');
-    img.src = icon;
-    img.alt = '';
-    img.className = 'bot-mode-avatar-pet';
-    host.replaceChildren(img);
+  if (choice?.kind === 'pet') {
+    const pet = { ...choice.pet, icon: choice.icon || choice.thumb };
+    pets.stage.mount(host, pets.descriptor(pet, { gateway: petGateway(), profile: botSheetProfileName }));
     return;
   }
   const row = botSheetRosterRow();
-  const seed = choice?.kind === 'blobatar'
-    ? choice.seed
-    : choice?.kind === 'clear' || botSheetMode === 'create'
-      ? botSheetBaseName()
-      : '';
-  if (seed) {
-    let svgMarkup = '';
-    try {
-      svgMarkup = blobatarSvg(seed, { size: 40 });
-    } catch {
-      svgMarkup = '';
-    }
-    if (svgMarkup) {
-      const template = document.createElement('template');
-      template.innerHTML = svgMarkup.trim();
-      const svg = template.content.firstElementChild;
-      if (svg) {
-        svg.setAttribute('aria-hidden', 'true');
-        host.replaceChildren(svg);
-        return;
-      }
-    }
+  if (!choice && row) {
+    appendBotModeAvatar(host, botProfileDisplayName(row) || botSheetBaseName(), botSheetProfileName, row.avatar);
+    if (row.hasAvatar && !remoteAvatarImageOf(row.avatar)) void hydrateBotModeRemoteAvatar(row, host);
+    return;
   }
-  // No pending avatar choice: show what the roster renders today.
-  appendBotModeAvatar(host, botProfileDisplayName(row) || botSheetBaseName(), botSheetProfileName, row?.avatar);
-    if (!choice && row && !host.querySelector('img, .bot-mode-pet-live')) {
-      void hydrateBotModeRemoteAvatar(row, host);
-    }
+  host.classList.remove(PET_FACE_CLASS);
+  if (choice?.kind === 'classic') host.innerHTML = classicShapeSvg(choice.shape, choice.color || botSheetClassicColorValue());
+  else if (choice?.kind === 'image') paintFacePicture(host, choice.icon);
+  else paintNormalFace(host, botSheetBaseName(), '', choice?.kind === 'blobatar' ? choice.seed : '');
+}
+
+function botSheetPet() {
+  const choice = botSheetAvatarChoice;
+  if (choice) return choice.kind === 'pet' ? { slug: choice.petSlug, displayName: choice.petDisplayName } : null;
+  if (botSheetMode === 'create' || !botSheetProfileName) return null;
+  const { face } = agentFaceOf(botSheetProfileName);
+  return face.kind === 'pet' ? face.pet : null;
+}
+
+function stageBotSheetAvatar(choice) {
+  botSheetAvatarChoice = choice;
+  renderBotModeFaceGrid();
+  renderBotModeSheetAvatarPreview();
+  refreshBotModeSheetDirtyState();
+}
+
+function stageBotSheetPet({ pet, thumb = '', ready }) {
+  const choice = { kind: 'pet', pet, petSlug: pet.slug, petDisplayName: pet.displayName, thumb, icon: '', before: botSheetAvatarChoice };
+  choice.ready = ready.then(({ picture }) => {
+    choice.icon = picture;
+    return Boolean(picture);
+  });
+  stageBotSheetAvatar(choice);
+}
+
+const petPicker = createPetPicker({
+  root: document.getElementById('botModePetPicker'),
+  search: els.botModePetSearch,
+  grid: els.botModePetGrid,
+  hint: els.botModePetHint,
+  retry: document.getElementById('botModePetRetry'),
+  summary: document.getElementById('botModePetSummaryValue'),
+  pets,
+  t,
+  formatCount: (count) => count.toLocaleString(getLocale()),
+  scope: () => ({ gateway: petGateway(), profile: botSheetProfileName }),
+  chosen: botSheetPet,
+  normalFace: (host) => paintNormalFace(host, botSheetBaseName()),
+  onPick: stageBotSheetPet,
+  onRemove: ({ failed = false } = {}) => stageBotSheetAvatar(failed ? botSheetAvatarChoice?.before || null : { kind: 'clear' }),
+});
+subscribeLocale(() => { if (els.botModeSheet && !els.botModeSheet.hidden) petPicker.render(); });
+
+function syncPetPickerState() {
+  petPicker.sync();
+}
+
+async function botSheetPetReady() {
+  const choice = botSheetAvatarChoice;
+  if (choice?.kind !== 'pet' || choice.icon) return true;
+  return (await choice.ready) && botSheetAvatarChoice === choice;
+}
+
+async function keepBotSheetPet(profileName, choice, { local = false } = {}) {
+  if (!choice || !profileName) return;
+  const gateway = petGateway();
+  const cacheKey = botModeAvatarCacheKey(profileName);
+  if (choice.kind === 'pet') {
+    await pets.keep(gateway, profileName, { ...choice.pet, icon: choice.icon }, { local, over: botModeRemoteAvatarCache.get(cacheKey) || '' });
+  } else {
+    await pets.forget(gateway, profileName);
   }
+  if (local) return;
+  const picture = choice.kind === 'pet' || choice.kind === 'image' ? choice.icon : '';
+  botModeRemoteAvatarFetchedAt.delete(cacheKey);
+  if (picture) botModeRemoteAvatarCache.set(cacheKey, picture);
+  else botModeRemoteAvatarCache.delete(cacheKey);
+  const row = botSheetRosterRow(profileName);
+  if (row) Object.assign(row, { avatar: null, hasAvatar: Boolean(picture), petSlug: choice.kind === 'pet' ? choice.petSlug : '', imageKind: picture ? 'photo' : 'shape' });
+  repaintAgentFaces(petAgentKey(gateway, profileName));
+}
 
 function botSheetCurrentBlobatarSeed() {
   const choice = botSheetAvatarChoice;
@@ -18533,7 +18625,7 @@ function botSheetCurrentBlobatarSeed() {
   const override = botProfileOverrideFor(botSheetProfileName);
   if (!choice && !override?.icon && !override?.petSlug && !override?.blobatarSeed) {
     const row = botSheetRosterRow();
-    if (!remoteAvatarImageOf(row?.avatar)) return botSheetBaseName();
+    if (!remoteAvatarImageOf(row?.avatar) && !row?.hasAvatar && !botSheetPet()) return botSheetBaseName();
   }
   if (!choice && override?.blobatarSeed) return override.blobatarSeed;
   return '';
@@ -19014,6 +19106,8 @@ async function runBotSheetManage(action, nextName = '') {
     return false;
   }
   showBotSheetManageNote('');
+  if (action === 'delete') void pets.forget(petGateway(), profileName).catch(() => undefined);
+  else if (action === 'rename') void pets.rename(petGateway(), profileName, nextName).catch(() => undefined);
   closeBotModeSheet();
   setStatus('ok', action === 'delete' ? t('agent_profile.deleted') : t('agent_profile.renamed'), action === 'delete' ? profileName : `${profileName} → ${nextName}`, { translateTitle: false, translateDetail: false });
   try {
@@ -19082,7 +19176,7 @@ function openBotProfileSheet({ mode = 'edit', profileName = '', cloneFrom = '' }
   botSheetSettings = { state: 'idle', config: {}, values: {}, draft: {} };
   botSheetDeleteArmedUntil = 0;
   botSheetProfilePath = '';
-  petSelection = null;
+  petPicker.reset();
   botSheetSaving = false;
   els.botModeSheet.dataset.mode = mode;
   if (els.botModeSheetTitle) {
@@ -19174,11 +19268,6 @@ function openBotProfileSheet({ mode = 'edit', profileName = '', cloneFrom = '' }
   els.botModeSheet.querySelector('.agent-profile-body')?.scrollTo(0, 0);
   syncPetPickerState();
   if (mode === 'edit') {
-    void refreshPetAvatarCache().then(() => {
-      if (botSheetMode === 'edit' && botSheetProfileName === profileName && !botSheetAvatarChoice) {
-        renderBotModeSheetAvatarPreview();
-      }
-    });
     void loadBotProfileDescribe(profileName);
     void loadBotSheetProfilePath(profileName);
   } else {
@@ -19196,7 +19285,7 @@ function closeBotModeSheet({ restoreFocus = true } = {}) {
   els.botModeSheet.hidden = true;
   botSheetModal?.close();
   botSheetAvatarChoice = null;
-  petSelection = null;
+  petPicker.reset();
   botSheetSaving = false;
   const target = botSheetReturnFocus;
   botSheetReturnFocus = null;
@@ -19390,13 +19479,14 @@ async function writeBotProfileToServer({
     if (field !== undefined && configureResult?.applied?.[key] !== true) throw new Error(`Hermes rejected the profile ${key} update.`);
   }
 
-  const wantsAvatarWrite = choice?.kind === 'clear' || choice?.kind === 'blobatar' || choice?.kind === 'image' || choice?.kind === 'pet';
+  const wantsAvatarWrite = ['clear', 'blobatar', 'classic', 'image', 'pet'].includes(choice?.kind);
+  const wantsPicture = choice?.kind === 'image' || choice?.kind === 'pet';
   if (wantsAvatarWrite) {
-    const icon = typeof entry?.icon === 'string' && entry.icon.startsWith('data:image/') ? entry.icon : '';
+    const icon = wantsPicture && typeof entry?.icon === 'string' && entry.icon.startsWith('data:image/') ? entry.icon : '';
     const assetResult = await client.request(WS_METHODS.profilesSetAsset, {
       name: profileName,
       asset: 'avatar',
-      clear: choice.kind === 'clear' || choice.kind === 'blobatar',
+      clear: !wantsPicture,
       data: icon,
     });
     if (assetResult?.ok !== true) throw new Error('Hermes rejected the profile avatar update.');
@@ -19434,7 +19524,7 @@ async function writeBotProfileToServer({
   if (wantsAvatarWrite) {
     const asset = await client.request(WS_METHODS.profilesGetAsset, { name: profileName, asset: 'avatar' });
     const found = asset?.found === true;
-    if (found === (choice.kind === 'clear' || choice.kind === 'blobatar')) {
+    if (found !== wantsPicture) {
       throw new Error('Profile avatar write verification did not match the requested state.');
     }
   }
@@ -19475,8 +19565,25 @@ async function saveBotSheetModelAndSettings(profileName) {
   return { problems };
 }
 
+function botSheetTextUnchanged(profileName, title, description) {
+  const row = botSheetRosterRow(profileName);
+  return title === String(row?.displayName || '').trim().slice(0, 120) && description === String(row?.description || '').trim().slice(0, 500);
+}
+
+async function keepPetInThisBrowser(profileName, choice) {
+  const removesLocal = choice && choice.kind !== 'pet' && pets.savedFor(petGateway(), profileName)?.local;
+  if ((choice?.kind !== 'pet' && !removesLocal) || activeDashboardWsConnection?.client?.readyState === 1) return false;
+  try {
+    await keepBotSheetPet(profileName, choice, { local: true });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function saveBotProfileSheet() {
   if (botSheetSaving || !els.botModeSheet || els.botModeSheet.hidden) return;
+  if (!(await botSheetPetReady())) return;
   const title = String(els.botModeSheetTitleInput?.value || '').trim().slice(0, 120);
   const description = String(els.botModeSheetDescriptionInput?.value || '').trim().slice(0, 500);
   const soulText = String(document.getElementById('botModeSheetSoulInput')?.value || '');
@@ -19507,6 +19614,7 @@ async function saveBotProfileSheet() {
         soul: soulText.trim() ? soulText : undefined,
         ...botSheetCapabilityEdits(),
       });
+      await keepBotSheetPet(profileName, botSheetAvatarChoice).catch(() => undefined);
       closeBotModeSheet();
       setStatus('ok', 'Agent created', `${profileName} was created; refreshing the roster.`);
       await loadProfiles();
@@ -19540,21 +19648,19 @@ async function saveBotProfileSheet() {
     });
     for (const section of ['skills', 'toolsets', 'mcp', 'soul']) botSheetDirty.delete(section);
     await writeBotProfileOverride(profileName, null);
-    if (choice?.kind === 'pet' && choice.spritesheetUrl) {
-      const petEntry = { slug: choice.petSlug, displayName: choice.petDisplayName, icon: entry.icon, spritesheetUrl: choice.spritesheetUrl };
-      petAvatarsByProfile.set(profileName, petEntry);
-      void writePetAvatar(profileName, petEntry);
-    } else {
-      petAvatarsByProfile.delete(profileName);
-      void writePetAvatar(profileName, null);
-    }
-    botModeRemoteAvatarCache.delete(botModeAvatarCacheKey(profileName));
-    botModeRemoteAvatarFetchedAt.delete(botModeAvatarCacheKey(profileName));
+    await keepBotSheetPet(profileName, choice).catch(() => undefined);
     followUp = await saveBotSheetModelAndSettings(profileName);
   } catch {
-    showBotModeSheetWarning(translateUiText('Hermes could not save this profile. Reload the profile and try again.'));
+    const keptHere = await keepPetInThisBrowser(profileName, choice);
     botSheetSaving = false;
     refreshBotModeSheetDirtyState();
+    if (keptHere && !botSheetDirty.size && botSheetTextUnchanged(profileName, title, description)) {
+      closeBotModeSheet();
+      setStatus('warn', t('bot_mode.pet_saved_here_title'), t('bot_mode.pet_saved_here'), { translateTitle: false, translateDetail: false });
+      return;
+    }
+    const problem = translateUiText('Hermes could not save this profile. Reload the profile and try again.');
+    showBotModeSheetWarning(keptHere ? `${t('bot_mode.pet_saved_here')} ${problem}` : problem);
     return;
   }
   botSheetSaving = false;
@@ -19577,331 +19683,6 @@ async function saveBotProfileSheet() {
     setStatus('warn', 'Profile saved', 'Hermes accepted the change, but the roster refresh is still pending.');
   }
   renderBotChatIntro();
-}
-
-// ── Petdex pet picker (Bot Mode profile sheet): frame-0 icons, per-profile assignment ──
-let petGalleryCache = [];
-let petGalleryLoading = false;
-let petGalleryLoaded = false;
-let petSelection = null; // { slug, displayName, spritesheetUrl, icon }
-const petIconJobs = new Map();
-let petThumbObserver = null;
-
-// One gateway thumb per pet, cached per slug. The RPC can stall on a cold
-// server-side crop (the desktop caps it at 15s for the same reason), so this
-// races a timeout and never caches a failure: a stalled request must not wedge
-// the tile, the picker, or the avatar apply that awaits it.
-const PET_THUMB_TIMEOUT_MS = 12_000;
-async function petIconFor(spriteUrl, slug = '') {
-  const key = slug || spriteUrl;
-  if (!key) return null;
-  const cached = petIconJobs.get(key);
-  if (cached) {
-    const icon = await cached;
-    if (icon) return icon;
-    petIconJobs.delete(key);
-  }
-  const job = Promise.race([
-    requestPetGateway('pet.thumb', { slug, url: spriteUrl || '' })
-      .then((result) => (result?.ok && result.dataUri ? result.dataUri : null))
-      .catch(() => null),
-    new Promise((resolve) => setTimeout(() => resolve(null), PET_THUMB_TIMEOUT_MS)),
-  ]);
-  petIconJobs.set(key, job);
-  const icon = await job;
-  if (!icon) petIconJobs.delete(key);
-  return icon;
-}
-
-const petSheetBlobJobs = new Map();
-
-async function petSheetBlob(spriteUrl) {
-  if (!spriteUrl) return null;
-  const cached = petSheetBlobJobs.get(spriteUrl);
-  if (cached) {
-    const url = await cached;
-    if (url) return url;
-    petSheetBlobJobs.delete(spriteUrl);
-  }
-  const job = (async () => {
-    try {
-      const response = await fetch(spriteUrl, { signal: AbortSignal.timeout(20000) });
-      if (!response.ok) return null;
-      return URL.createObjectURL(await response.blob());
-    } catch {
-      return null;
-    }
-  })();
-  petSheetBlobJobs.set(spriteUrl, job);
-  const url = await job;
-  if (!url) petSheetBlobJobs.delete(spriteUrl);
-  return url;
-}
-
-function paintPetThumb(thumb, pet, { eager = false } = {}) {
-  const slug = pet?.slug || '';
-  const spriteUrl = pet?.spritesheetUrl || '';
-  if (!thumb || !slug) return;
-  thumb.dataset.sprite = spriteUrl;
-  thumb.dataset.slug = slug;
-  // The first screenful paints immediately: the picker lives inside a details
-  // element that is closed at render time, and a lazy observer alone leaves the
-  // gallery blank until it happens to fire. Everything below the fold still
-  // rides the observer so a 4800-pet catalog stays cheap.
-  if (eager) {
-    enqueuePetThumb(thumb, spriteUrl, slug);
-    return;
-  }
-  if (!petThumbObserver) {
-    petThumbObserver = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        petThumbObserver.unobserve(entry.target);
-        enqueuePetThumb(entry.target, entry.target.dataset.sprite, entry.target.dataset.slug);
-      }
-    }, { root: null, rootMargin: '240px' });
-  }
-  petThumbObserver.observe(thumb);
-}
-
-// Paint whatever the open picker shows but never got a thumb for (observer
-// missed it, or the panel was resized after render).
-function primePetThumbs(limit = 12) {
-  const grid = els.botModePetGrid;
-  if (!grid) return;
-  let queued = 0;
-  for (const thumb of grid.querySelectorAll('.bot-mode-pet-thumb')) {
-    if (queued >= limit) break;
-    if (thumb.querySelector('img')) continue;
-    const slug = thumb.dataset.slug || '';
-    if (!slug || petIconJobs.has(slug)) continue;
-    enqueuePetThumb(thumb, thumb.dataset.sprite || '', slug);
-    queued += 1;
-  }
-}
-
-const petDecodeQueue = [];
-let petDecodeActive = 0;
-
-function enqueuePetThumb(thumb, spriteUrl, slug = '') {
-  const run = () => {
-    petDecodeActive += 1;
-    petIconFor(spriteUrl, slug).then((icon) => {
-      if (!icon || !thumb.isConnected) return;
-      const img = document.createElement('img');
-      img.src = icon;
-      img.alt = '';
-      img.width = 52;
-      img.height = 56;
-      thumb.replaceChildren(img);
-    }).finally(() => {
-      petDecodeActive -= 1;
-      const next = petDecodeQueue.shift();
-      if (next) next();
-    });
-  };
-  if (petDecodeActive < 3) run();
-  else petDecodeQueue.push(run);
-}
-
-async function renderPetGrid() {
-  const grid = els.botModePetGrid;
-  if (!grid) return;
-  petThumbObserver?.disconnect();
-  petDecodeQueue.length = 0;
-  const needle = String(els.botModePetSearch?.value || '').trim().toLowerCase();
-  const seen = new Set();
-  const pets = [];
-  for (const pet of petGalleryCache) {
-    if (!pet?.slug || seen.has(pet.slug)) continue;
-    if (needle && !`${pet.slug} ${pet.displayName}`.toLowerCase().includes(needle)) continue;
-    seen.add(pet.slug);
-    pets.push(pet);
-  }
-  const visible = pets.slice(0, petGridLimit);
-  grid.replaceChildren();
-  for (const [index, pet] of visible.entries()) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'bot-mode-pet-tile';
-    button.setAttribute('role', 'option');
-    button.setAttribute('aria-selected', String(petSelection?.slug === pet.slug));
-    button.title = pet.displayName;
-    const thumb = document.createElement('span');
-    thumb.className = 'bot-mode-pet-thumb';
-    button.append(thumb);
-    const label = document.createElement('span');
-    label.className = 'bot-mode-pet-name';
-    label.textContent = pet.displayName;
-    button.append(label);
-    paintPetThumb(thumb, pet, { eager: index < 12 });
-    button.addEventListener('click', async () => {
-      petSelection = { ...pet };
-      grid.querySelectorAll('[aria-selected]').forEach((el) => el.setAttribute('aria-selected', 'false'));
-      button.setAttribute('aria-selected', 'true');
-      if (!pet.icon) pet.icon = await petIconFor(pet.spritesheetUrl, pet.slug);
-      petSelection = { ...pet, icon: pet.icon };
-      void applyPetSelection();
-    });
-    grid.append(button);
-  }
-  if (!pets.length && petGalleryLoaded) {
-    const empty = document.createElement('p');
-    empty.className = 'hint';
-    empty.textContent = needle
-          ? t('bot_mode.pet_no_match')
-          : (petGalleryFailed ? t('bot_mode.pet_gallery_failed') : t('bot_mode.pet_gallery_empty'));
-    grid.append(empty);
-  }
-  if (pets.length > visible.length) {
-    const more = document.createElement('button');
-    more.type = 'button';
-    more.className = 'bot-mode-action';
-    more.textContent = `Show more (${pets.length - visible.length} left)`;
-    more.addEventListener('click', () => {
-      petGridLimit += 48;
-      renderPetGrid();
-    });
-    grid.append(more);
-  }
-}
-
-async function requestPetGateway(method, params = {}) {
-  const connection = await ensureActiveDashboardWsConnection();
-  return connection.client.request(method, params);
-}
-
-function normalizePetGallery(payload) {
-  const pets = Array.isArray(payload?.pets) ? payload.pets : [];
-  const seen = new Set();
-  const normalized = [];
-  for (const pet of pets) {
-    if (!pet?.slug || seen.has(pet.slug)) continue;
-    seen.add(pet.slug);
-    normalized.push({
-      slug: String(pet.slug),
-      displayName: String(pet.displayName || pet.slug),
-      spritesheetUrl: String(pet.spritesheetUrl || ''),
-      curated: pet.curated === true,
-      installed: pet.installed === true,
-    });
-  }
-  normalized.sort((left, right) => {
-    const rank = (pet) => (pet.installed ? 0 : pet.curated ? 1 : 2);
-    return rank(left) - rank(right) || left.displayName.localeCompare(right.displayName);
-  });
-  return normalized;
-}
-
-async function loadPetGalleryFromGateway() {
-  const local = await requestPetGateway('pet.gallery', { localOnly: true });
-  return normalizePetGallery(local);
-}
-
-let petGalleryFullLoading = false;
-let petGalleryFullLoaded = false;
-let petGridLimit = 48;
-
-async function loadFullPetGallery() {
-  if (petGalleryFullLoading || petGalleryFullLoaded) return;
-  petGalleryFullLoading = true;
-  if (els.botModePetHint) els.botModePetHint.textContent = t('bot_mode.pet_loading_rest');
-  try {
-    const full = await requestPetGateway('pet.gallery', {});
-    const pets = normalizePetGallery(full);
-    if (pets.length) {
-          petGalleryCache = pets;
-          petGalleryFailed = false;
-          petGalleryFullLoaded = true;
-          renderPetGrid();
-        }
-  } catch {
-    /* Keep the installed pets if the full catalog is slow. */
-  } finally {
-    petGalleryFullLoading = false;
-    if (els.botModePetHint && !petGalleryFailed) els.botModePetHint.textContent = '';
-  }
-}
-
-let petGalleryFailed = false;
-
-async function ensurePetGallery() {
-  if (petGalleryLoading) return;
-  if (petGalleryLoaded && petGalleryCache.length) {
-    renderPetGrid();
-    void loadFullPetGallery();
-    return;
-  }
-  petGalleryLoading = true;
-  if (els.botModePetGrid && !petGalleryLoaded) {
-      if (els.botModePetHint) els.botModePetHint.textContent = t('bot_mode.pet_loading_installed');
-    }
-  try {
-    petGalleryCache = await loadPetGalleryFromGateway();
-        petGalleryFailed = false;
-        petGalleryLoaded = true;
-        renderPetGrid();
-        void loadFullPetGallery();
-  } catch {
-    petGalleryCache = [];
-    petGalleryFailed = true;
-    petGalleryLoaded = true;
-  } finally {
-    petGalleryLoading = false;
-  }
-  renderPetGrid();
-}
-
-function syncPetPickerState() {
-  const profile = botSheetProfileName;
-  const pet = profile ? petAvatarsByProfile.get(profile) : null;
-  const override = botProfileOverrideFor(profile);
-  if (els.botModePetClear) els.botModePetClear.hidden = !pet && !override?.icon;
-  const summary = document.getElementById('botModePetSummaryValue');
-    if (summary) {
-      summary.textContent = (botSheetAvatarChoice?.kind === 'pet' && botSheetAvatarChoice.petDisplayName)
-      || pet?.displayName
-      || override?.petDisplayName
-      || (override?.icon ? t('bot_mode.custom_image') : t('bot_mode.pet_none'));
-    }
-    if (els.botModePetHint) {
-      els.botModePetHint.textContent = petGalleryFullLoading ? t('bot_mode.pet_loading_rest') : '';
-    }
-  if (els.botModePetApply) els.botModePetApply.disabled = !(profile && petSelection);
-}
-
-async function applyPetSelection() {
-  // No profile name required: a brand-new bot has none until it is created, and
-  // the pet is staged in botSheetAvatarChoice exactly like a classic face is.
-  if (!petSelection) return;
-  const icon = petSelection.icon || await petIconFor(petSelection.spritesheetUrl, petSelection.slug);
-  if (!icon) {
-    // Never leave a phantom selection: the tile reads as picked while the
-    // avatar never changes. Reset it and say why.
-    petSelection = null;
-    els.botModePetGrid?.querySelectorAll('[aria-selected="true"]').forEach((el) => el.setAttribute('aria-selected', 'false'));
-    syncPetPickerState();
-    showBotModeSheetWarning(translateUiText('Pet unavailable'));
-    return;
-  }
-  // Stage the pet as this agent's avatar; Save commits it to the override store.
-  botSheetAvatarChoice = { kind: 'pet', petSlug: petSelection.slug, petDisplayName: petSelection.displayName, icon, spritesheetUrl: petSelection.spritesheetUrl || '' };
-  petSelection = null;
-  if (els.botModePetApply) els.botModePetApply.disabled = true;
-  renderBotModeSheetAvatarPreview();
-  syncPetPickerState();
-  refreshBotModeSheetDirtyState();
-}
-
-async function clearPetSelection() {
-  if (!botSheetAvatarChoice && !petSelection && !botSheetProfileName) return;
-  // Same as "Clear avatar": revert to the deterministic blobatar face on Save.
-  botSheetAvatarChoice = { kind: 'clear' };
-  petSelection = null;
-  if (els.botModePetApply) els.botModePetApply.disabled = true;
-  renderBotModeSheetAvatarPreview();
-  syncPetPickerState();
-  refreshBotModeSheetDirtyState();
 }
 
 // ---------------------------------------------------------------------------
@@ -22390,6 +22171,7 @@ async function attachLiveSessionIfRunning(sessionId, { scopeRevisionId = scopeRe
     // Paint the final text before tearing down the updater.
     const paint = status && finalText ? view.flush(finalText) : Promise.resolve();
     Promise.resolve(paint).finally(() => {
+      if (status === 'failed') view.failed();
       // Always release this attach's listeners; a view change may have bumped
       // the generation already, in which case this is a no-op.
       if (liveAttach?.generation === generation) detachLiveSession();
@@ -25428,6 +25210,7 @@ function noteLiveReplyModel(model = '') {
 function createStreamingMessageUpdater(node, record = {role:'assistant',content:''}, { startedAt = Date.now(), liveHead = true } = {}) {
   node.hermesStreamRecord = record;
   node.hermesStreaming = true;
+  const petTurn = liveHead ? startPetTurn() : null;
   let headClock = null;
   if (liveHead && replyHeaderOf(node)) {
     if (record && typeof record === 'object' && !record.model) record.model = String(currentModelRequestId() || '').trim();
@@ -25475,6 +25258,7 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
     pending = content || '';
     activity = null;
     running = false;
+    petTurn?.end('waving');
     stopClock();
     turnDurationByRecord.set(record, elapsed());
     headClock?.finish(elapsed());
@@ -25506,6 +25290,7 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
   };
   const updateText = (content = '') => {
     pending = content || '';
+    if (pending) petTurn?.writing();
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
@@ -25580,6 +25365,7 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
       return;
     }
     reasoning = next;
+    petTurn?.reasoning();
     if (!reasoningFrame) reasoningFrame = requestAnimationFrame(paintReasoning);
   }
   function rememberImageActivity(tool) {
@@ -25590,6 +25376,7 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
   }
   function updateTool(tool = null) {
     activity = tool;
+    petTurn?.tool(tool);
     // A new tool starts a new paragraph of reasoning.
     if (tool && !/^(completed|failed|done|error)$/i.test(String(tool.status || ''))) reasoning = reduceTurnReasoning(reasoning, { kind: 'boundary' });
     if (tool) calls = mergeToolCallActivity(calls, tool);
@@ -25626,6 +25413,7 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
     // tool-activity slot so the placeholder cannot keep animating after the turn.
     activity = null;
     running = false;
+    petTurn?.end();
     stopClock();
     headClock?.finish(elapsed());
     renderCalls();
@@ -25655,6 +25443,7 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
     get reasoningText() { return reasoning.text; },
     flush,
     dispose,
+    failed: () => petTurn?.failed(),
   };
 }
 
@@ -26907,7 +26696,11 @@ function syncSettingsForm() {
   renderProfiles();
   if (els.botModeDisplayDensity) els.botModeDisplayDensity.value = settings.botModeDisplayDensity === 'compact' ? 'compact' : 'comfortable';
   densityCards?.sync();
-  if (els.botModeAnimateAvatars) els.botModeAnimateAvatars.value = settings.botModeAnimateAvatars === true ? 'on' : 'off';
+  if (els.petMotion) {
+    els.petMotion.value = settings.petMotion === 'still' ? 'still' : 'moving';
+    petMotionCards?.sync();
+    pets.stage.refresh();
+  }
   renderRosterSurfaces();
   renderModelOptions(availableModels);
   if (els.connectionModeInput) els.connectionModeInput.value = normalizeConnectionMode(settings.connectionMode);
@@ -27052,7 +26845,7 @@ async function saveSettingsFromForm({ lockHeld = false } = {}) {
     }),
     activeProfile: settings.activeProfile || DEFAULT_SETTINGS.activeProfile,
     botModeDisplayDensity: els.botModeDisplayDensity?.value === 'compact' ? 'compact' : 'comfortable',
-    botModeAnimateAvatars: els.botModeAnimateAvatars?.value === 'on',
+    petMotion: els.petMotion?.value === 'still' ? 'still' : 'moving',
     contextDepth: els.contextDepthInputs.find((input) => input.checked)?.value || settings.contextDepth || DEFAULT_SETTINGS.contextDepth,
     includeTabs: els.includeTabsInput.checked,
     includePageText: els.includePageTextInput.checked,
@@ -29816,6 +29609,7 @@ async function respondRestPrompt(entry, body) {
 }
 
 function handlePromptNotice({ type, entry, detail = '', reason = '', viewed = true }) {
+  queueMicrotask(syncPetPrompts);
   const clarify = entry?.kind === 'clarify';
   const plain = { translateTitle: false, translateDetail: false };
   const kicker = t(clarify ? 'clarify.kicker' : 'exec_approval.kicker');
@@ -29868,9 +29662,11 @@ function createChatGatewayClient({ replayEndpoint = '', ...options } = {}) {
   gatewayClient.on('close', () => promptController.dropClient(gatewayClient));
   // The capability ledger follows the socket: a handshake turns every positive
   // record current, a close turns it into a cached one.
+  gatewayClient.on('pet.changed', () => refreshPets());
   gatewayClient.on('gateway.ready', () => {
     refreshCapabilityViews();
     void refreshCompanionPluginStatus({ force: true }).catch(() => undefined);
+    refreshPetsOnConnect();
   });
   gatewayClient.on('close', () => refreshCapabilityViews());
   return gatewayClient;
@@ -32276,6 +32072,10 @@ ${streamError.message}`);
       streamPacer?.flush?.();
       streamView?.dispose?.();
     }
+    if (error?.requestAccepted !== true && !isAbortError(error)) {
+      if (streamView) streamView.failed();
+      else pets.stage.react(activePetKey(), 'failed');
+    }
     if (error?.requestAccepted === true) {
       if (!turnOptions.preserveComposer && !els.input.value.trim() && !attachments.length) {
         els.input.value = commentPack.consumed ? (commentPack.displayUserText || '') : userText;
@@ -32286,6 +32086,7 @@ ${streamError.message}`);
         renderSkillSuggestions();
       }
       await streamView?.flush('Hermes accepted the turn, but the extension could not recover the response in time. The turn was not retried.');
+      streamView?.failed();
       addMessage('system', 'The accepted turn could not be recovered. Refresh this session later to check for a late image or response; no duplicate request was sent.');
       setStatus('warn', 'Response recovery timed out', 'The accepted turn was not retried, and the draft was preserved.', { translateDetail: false });
       return didSend;
@@ -33376,9 +33177,17 @@ function agentMenuStateText(state, { filtered = false } = {}) {
   return t('agent_menu.none');
 }
 
-function agentMenuFace(container, agent) {
-  container.replaceChildren();
-  appendBotModeAvatar(container, agent.displayName, agent.profileName, agent.row?.avatar || null);
+function agentMenuGateway(connectionId) {
+  const entry = connectionId === agentMenuActiveConnectionId() ? null : agentMenuConnections().find((item) => item.id === connectionId);
+  return entry?.connection?.gatewayUrl ? normalizeGatewayUrl(entry.connection.gatewayUrl) : petGateway();
+}
+
+function agentMenuFace(container, agent, connectionId = agentMenuActiveConnectionId()) {
+  const gateway = agentMenuGateway(connectionId);
+  appendBotModeAvatar(container, agent.displayName, agent.profileName, agent.row?.avatar || null, { gateway, row: agent.row });
+  if (!agent.row?.hasAvatar || remoteAvatarImageOf(agent.row.avatar)) return;
+  if (gateway === petGateway()) void hydrateBotModeRemoteAvatar(agent.row, container);
+  else void hydrateElsewhereFace(connectionId, agent, gateway);
 }
 
 function renderAgentMenu() {
@@ -33468,8 +33277,7 @@ function buildAgentMenuRow(group, agent, activeProfile = '') {
   const face = document.createElement('span');
   face.className = 'agent-menu-face';
   face.setAttribute('aria-hidden', 'true');
-  agentMenuFace(face, agent);
-  if (group.active && agent.row?.hasAvatar && !remoteAvatarImageOf(agent.row?.avatar)) void hydrateBotModeRemoteAvatar(agent.row, face);
+  agentMenuFace(face, agent, group.id);
   const label = document.createElement('span');
   label.className = 'agent-menu-row-name';
   label.textContent = agent.displayName;
@@ -33502,7 +33310,7 @@ function scheduleAgentMenuRender(delayMs = 120) {
 
 function showAgentMenuChoice(selection) {
   agentMenuSelection = selection;
-  agentMenuFace(els.agentMenuChoiceFace, selection.agent);
+  agentMenuFace(els.agentMenuChoiceFace, selection.agent, selection.connectionId);
   els.agentMenuChoiceName.textContent = selection.agent.displayName;
   els.agentMenuChoiceGateway.textContent = selection.gateway;
   els.agentMenuList.hidden = true;
@@ -33683,14 +33491,15 @@ async function consumePendingAgentPick({ waitMs = 15_000 } = {}) {
 
 function agentAvatarSignature(profileName, name, avatar) {
   const override = botProfileOverrideFor(profileName);
-  const pet = profileName ? petAvatarsByProfile.get(profileName) : null;
+  const pet = pets.savedFor(petGateway(), profileName);
   return JSON.stringify([
+    petGateway(),
     name,
     remoteAvatarImageOf(avatar) || '',
     typeof override?.icon === 'string' ? override.icon : '',
     override?.blobatarSeed || '',
+    pet?.slug || '',
     pet?.icon || '',
-    animatedPetFor(profileName)?.spritesheetUrl || '',
   ]);
 }
 
@@ -33754,7 +33563,6 @@ function renderAgentMenuTrigger() {
   if (face.dataset.profile === profileName && agentMenuTriggerSignature === signature) return;
   face.dataset.profile = profileName;
   agentMenuTriggerSignature = signature;
-  face.replaceChildren();
   appendBotModeAvatar(face, name, profileName, row?.avatar || null);
   if (row?.hasAvatar && !remoteAvatarImageOf(row?.avatar)) void hydrateBotModeRemoteAvatar(row, face);
 }
@@ -34162,28 +33970,6 @@ function bindEvents() {
   });
   els.botModeSheetSaveButton?.addEventListener('click', () => { void saveBotProfileSheet(); });
   els.scanAgentRosterButton?.addEventListener('click', () => { void loadProfiles(); });
-  els.botModePetSearch?.addEventListener('input', () => renderPetGrid());
-  document.getElementById('botModePetPicker')?.addEventListener('toggle', (event) => {
-    if (event.currentTarget.open) {
-      void ensurePetGallery();
-      // Thumbs are painted eagerly on render, but a gallery rendered while the
-      // picker was closed can predate the open: top it up on toggle.
-      primePetThumbs();
-    }
-  });
-  els.botModePetApply?.addEventListener('click', () => { void applyPetSelection(); });
-  els.botModePetClear?.addEventListener('click', () => { void clearPetSelection(); });
-  els.botModePetSearch?.addEventListener('focus', () => { void ensurePetGallery(); });
-  // Observer-independent top-up: whatever the picker shows but has no thumb yet
-  // is painted on scroll, so a closed-then-opened grid never stays blank.
-  let petPrimeTimer = 0;
-  els.botModePetGrid?.addEventListener('scroll', () => {
-    if (petPrimeTimer) return;
-    petPrimeTimer = setTimeout(() => {
-      petPrimeTimer = 0;
-      primePetThumbs(6);
-    }, 250);
-  }, { passive: true });
   els.botModeDisplayDensity?.addEventListener('change', () => {
       const density = els.botModeDisplayDensity?.value === 'compact' ? 'compact' : 'comfortable';
       settings = { ...settings, botModeDisplayDensity: density };
@@ -34191,14 +33977,11 @@ function bindEvents() {
         renderRosterSurfaces();
       });
     });
-    els.botModeAnimateAvatars?.addEventListener('change', () => {
-      settings = { ...settings, botModeAnimateAvatars: els.botModeAnimateAvatars.value === 'on' };
-          void trackInstantSave('agents', setPackedBrowserSettings(settings)).catch(() => undefined).then(async () => {
-            if (settings.botModeAnimateAvatars) await ensurePetGallery().catch(() => undefined);
-            renderRosterSurfaces();
-            renderActiveProfileIndicator();
-          });
-    });
+  els.petMotion?.addEventListener('change', () => {
+    settings = { ...settings, petMotion: els.petMotion.value === 'still' ? 'still' : 'moving' };
+    pets.stage.refresh();
+    void trackInstantSave('agents', setPackedBrowserSettings(settings)).catch(() => undefined);
+  });
   els.botModeCronRefreshButton?.addEventListener('click', () => {
     els.botModeCronRefreshButton.classList.add('is-refreshing');
     setTimeout(() => els.botModeCronRefreshButton?.classList.remove('is-refreshing'), 600);
@@ -35236,6 +35019,7 @@ function bindEvents() {
     if (Object.hasOwn(changes, INLINE_SITE_CONTEXT_STORAGE_KEY)) adoptInlineAssistSitesChange({ contextPrefs: changes[INLINE_SITE_CONTEXT_STORAGE_KEY]?.newValue });
     if (Object.hasOwn(changes, ONBOARDING_COMPLETED_STORAGE_KEY)) adoptOnboardingCompletedChange(changes);
     if (Object.hasOwn(changes, CUSTOM_THEME_STORAGE_KEY)) void handleCustomThemeStoreChange();
+    if (Object.hasOwn(changes, PET_STORE_KEY)) pets.adopt(changes[PET_STORE_KEY]?.newValue);
     if (Object.hasOwn(changes, CONTEXT_CONSENT_STORAGE_KEY)) {
       settings = {
         ...settings,
@@ -35594,6 +35378,7 @@ async function runPanelConnectionReadiness({ restoreSettings = false } = {}) {
       restoreSettings: async () => {
         if (restoreSettings) {
           await loadSettings({ restoreMessages: false });
+          void loadPets();
           await loadElementPickState();
           await loadPageAnnotationState();
           await loadSessionContextStore();
@@ -35748,7 +35533,7 @@ hbeBootEmit('panel:i18n-ready');
 bindEvents();
 bindAgentMenuAndPanelStyle();
 void loadBotProfileOverrides().then(renderAgentMenuTrigger);
-void refreshPetAvatarCache().then(renderAgentMenuTrigger);
+void pets.load().then(() => repaintAgentFaces()).catch(() => undefined);
 await runStartupReadiness();
 await initializePanelStyle();
 void consumePendingAgentPick();

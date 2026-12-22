@@ -616,7 +616,7 @@ textarea::-webkit-scrollbar,
 .bot-mode-member-list::-webkit-scrollbar,
 .new-group-bot-list::-webkit-scrollbar,
 .profile-switch-options::-webkit-scrollbar,
-.bot-mode-pet-grid::-webkit-scrollbar,
+.pet-grid::-webkit-scrollbar,
 .bot-mode-cron-list::-webkit-scrollbar,
 .group-thread-strip::-webkit-scrollbar,
 .group-thread-row::-webkit-scrollbar,
@@ -653,7 +653,7 @@ textarea::-webkit-scrollbar-thumb,
 .bot-mode-member-list::-webkit-scrollbar-thumb,
 .new-group-bot-list::-webkit-scrollbar-thumb,
 .profile-switch-options::-webkit-scrollbar-thumb,
-.bot-mode-pet-grid::-webkit-scrollbar-thumb,
+.pet-grid::-webkit-scrollbar-thumb,
 .bot-mode-cron-list::-webkit-scrollbar-thumb,
 .group-thread-strip::-webkit-scrollbar-thumb,
 .group-thread-row::-webkit-scrollbar-thumb,
@@ -942,8 +942,7 @@ html[data-hermes-theme="cyberpunk"] .empty-state strong {
   place-items: center;
   margin-bottom: 6px;
 }
-.bot-chat-intro-avatar svg,
-.bot-chat-intro-avatar .bot-mode-pet-live {
+.bot-chat-intro-avatar svg {
   width: 100%;
   height: 100%;
   display: block;
@@ -8916,29 +8915,6 @@ select,
 .bot-mode-pet-summary #botModePetSummaryValue { font: 500 calc(13px * var(--hermes-text-zoom, 1))/1.3 var(--hermes-font-ui); letter-spacing: 0; text-transform: none; color: var(--hermes-muted); }
 .bot-mode-pet-body { display: grid; gap: 8px; padding: 0 12px 12px; }
 .bot-mode-pet-body > input { width: 100%; min-height: 34px; padding: 0 10px; border: 1px solid var(--hermes-line-strong); background: var(--hermes-paper); color: var(--hermes-ink); box-sizing: border-box; }
-.bot-mode-pet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; max-height: 220px; overflow: auto; padding: 2px; }
-.bot-mode-pet-grid > .hint,
-.bot-mode-pet-grid > .bot-mode-action { grid-column: 1 / -1; }
-.bot-mode-pet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; max-height: none; overflow: visible; padding: 2px; }
-.bot-mode-pet-tile { display: grid; justify-items: center; gap: 4px; padding: 6px 4px; border: 1px solid var(--hermes-line); background: var(--hermes-paper); cursor: pointer; }
-.bot-mode-pet-tile:hover { border-color: var(--hermes-line-strong); }
-.bot-mode-pet-tile[aria-selected="true"] { border-color: var(--hermes-ink); box-shadow: inset 0 0 0 1px var(--hermes-ink); }
-.bot-mode-pet-thumb {
-  width: 52px;
-  height: 56px;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  background: rgba(0, 0, 0, 0.16);
-}
-.bot-mode-pet-thumb img {
-  width: 52px;
-  height: 56px;
-  display: block;
-  object-fit: contain;
-  image-rendering: pixelated;
-}
-.bot-mode-pet-name { width: 100%; font: 500 calc(11px * var(--hermes-text-zoom, 1))/1.2 var(--hermes-font-ui); color: var(--hermes-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
 .settings-dialog label.bot-mode-density-row {
   display: grid;
   gap: 12px;
@@ -9521,30 +9497,6 @@ body.bot-mode-compact .message.assistant .message-role .room-avatar { width: 16p
   object-fit: contain;
 }
 
-.bot-mode-pet-live {
-  width: 100%;
-  height: 100%;
-  display: block;
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: contain;
-}
-/* The strip is the pet's idle row baked to 6 square cells (lib/pet-animation.mjs).
-   --pet-steps/--pet-end are set per pet so a short row never lands on a blank cell;
-   jump-none puts the first and last step exactly on frame 0 and the last real frame. */
-.bot-mode-pet-live.is-animated {
-  background-position: 0 0;
-  background-size: 600% 100%;
-  animation: petdex-idle 1.1s steps(var(--pet-steps, 6), jump-none) infinite;
-}
-.bot-mode-pet-live.is-paused { animation-play-state: paused; }
-@keyframes petdex-idle {
-  from { background-position: 0 0; }
-  to { background-position: var(--pet-end, 100%) 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .bot-mode-pet-live.is-animated { animation: none; }
-}
 #botModeSheetSoulInput { min-height: 160px; }
 .bot-mode-upload-card { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 100%; min-height: 40px; padding: 10px 12px; border: 1px dashed var(--hermes-line-strong); background: var(--hermes-paper); color: var(--hermes-ink); font: 500 calc(13px * var(--hermes-text-zoom, 1))/1.4 var(--hermes-font-ui); cursor: pointer; box-sizing: border-box; }
 .bot-mode-upload-card:hover, .bot-mode-upload-card:focus-within { border-color: var(--hermes-ink); }
@@ -9831,9 +9783,6 @@ body.bot-mode-compact .message.assistant .message-role .room-avatar { width: 16p
 .bot-mode-face-tile:hover { border-color: var(--hermes-line-strong); }
 .bot-mode-face-tile[aria-selected="true"] { border-color: var(--hermes-ink); box-shadow: inset 0 0 0 1px var(--hermes-ink); }
 .bot-mode-face-tile svg { width: 100%; height: 100%; display: block; }
-#botModePetClear { height: 26px; padding: 0 8px; border: 1px solid var(--hermes-line); background: transparent; color: var(--hermes-ink); font: 650 calc(12px * var(--hermes-text-zoom, 1))/1.2 var(--hermes-font-ui); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; display: inline-flex; align-items: center; }
-#botModePetClear:hover { border-color: var(--hermes-ink); }
-.bot-mode-pet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; max-height: none; overflow: visible; padding: 2px; }
 .bot-mode-action,
 .new-group-secondary,
 .new-group-primary {
@@ -11012,7 +10961,7 @@ html[dir="rtl"] .settings-pane-back svg { transform: scaleX(-1); }
    made bot rows, pet tiles, settings cards and model options unreadable on
    light themes. These surfaces keep a neutral fill and ink text instead; their
    child labels inherit the foreground so nothing vanishes. */
-button.bot-mode-pet-tile:hover, button.bot-mode-pet-tile:focus-visible,
+button.pet-tile:hover, button.pet-tile:focus-visible,
 button.bot-mode-face-tile:hover, button.bot-mode-face-tile:focus-visible,
 button.bot-mode-swatch:hover, button.bot-mode-swatch:focus-visible,
 .room-member-row:hover, .room-member-row:focus-visible,
@@ -11024,7 +10973,7 @@ button.bot-mode-swatch:hover, button.bot-mode-swatch:focus-visible,
   color: var(--hermes-fg, inherit) !important;
   border-color: rgba(var(--hermes-fg-rgb), 0.45) !important;
 }
-button.bot-mode-pet-tile:hover *:not(button, button *), button.bot-mode-pet-tile:focus-visible *:not(button, button *),
+button.pet-tile:hover *:not(button, button *), button.pet-tile:focus-visible *:not(button, button *),
 .room-member-row:hover *:not(button, button *), .room-member-row:focus-visible *:not(button, button *),
 .settings-category-card:hover *:not(button, button *), .settings-category-card:focus-visible *:not(button, button *),
 .model-option:hover *:not(button, button *), .model-option:focus-visible *:not(button, button *),
@@ -12243,7 +12192,6 @@ html[dir="rtl"] .projects-picker-glyph { transform: scaleX(-1); }
 /* RTL-TRACKING-START: generated by tests/helpers/rtl-tracking.mjs; do not edit by hand. */
 /* Right-to-left (and so Arabic): letters are never spaced apart (it breaks the joining) and nothing is forced to capitals (they mean nothing in the script). Every rule above that tracks or capitalises text has its right-to-left twin here. */
 html[dir="rtl"] #agentThemeCreateButton,
-html[dir="rtl"] #botModePetClear,
 html[dir="rtl"] #connectStatus,
 html[dir="rtl"] #customThemeInstallButton,
 html[dir="rtl"] #customThemePreviewButton,

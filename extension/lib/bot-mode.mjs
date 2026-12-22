@@ -85,6 +85,8 @@ function metadataForProfile(profile) {
       // Classic shape selections the desktop picker writes (shape + color).
       shape: clean(botMeta.shape),
       color: clean(botMeta.color),
+      petSlug: clean(botMeta.pet),
+      imageKind: clean(botMeta.imageKind),
       revision: Math.max(0, Math.floor(finiteNumber(revisions['hermes-bots'], 0))),
     };
 }
@@ -179,6 +181,8 @@ export function normalizeBotProfileList(payload = {}, {
             avatar: meta.avatar,
             shape: meta.shape,
             color: meta.color,
+            petSlug: meta.petSlug,
+            imageKind: meta.imageKind,
             metadataRevision: meta.revision,
       canonical,
       preview: previewText,
