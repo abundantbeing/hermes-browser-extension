@@ -105,6 +105,15 @@ export function testSheet(slug, { version = 1, scale = 8, legacy = false } = {})
   return { width, height, data };
 }
 
+export function testFace(slug, { scale = 4 } = {}) {
+  const sheet = testSheet(slug, { scale });
+  const width = GRID_W * scale;
+  const height = GRID_H * scale;
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y += 1) data.set(sheet.data.subarray(y * sheet.width * 4, (y * sheet.width + width) * 4), y * width * 4);
+  return { width, height, data };
+}
+
 function chunk(type, body) {
   const head = Buffer.alloc(8);
   head.writeUInt32BE(body.length, 0);
