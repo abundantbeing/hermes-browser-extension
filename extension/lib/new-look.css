@@ -77,13 +77,6 @@ html[data-panel-style="new"] .composer {
   backdrop-filter: blur(14px) saturate(1.2);
   box-shadow: none;
 }
-html[data-panel-style="new"] .status-stack-toggle::after {
-  border-color: rgba(var(--hermes-fg-rgb),0.30);
-  border-radius: 9px 9px 0 0;
-  background: color-mix(in srgb, var(--hermes-paper) 88%, transparent);
-}
-html[data-panel-style="new"] .status-stack-toggle:hover::after,
-html[data-panel-style="new"] .status-stack-toggle:focus-visible::after { border-color: rgba(var(--hermes-fg-rgb),0.55); }
 html[data-panel-style="new"] .composer #promptInput {
   border: 0;
   border-radius: var(--look-radius);

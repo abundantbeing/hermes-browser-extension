@@ -4282,7 +4282,7 @@ html[data-hermes-theme^="custom:"] .message.user .message-content pre code.hljs 
   min-width: 0;
   max-width: 100%;
   padding: 8px;
-  border-top: 1px solid rgba(var(--hermes-fg-rgb),0.45);
+  border-top: 0;
   background: rgba(var(--hermes-panel-rgb),0.97);
   backdrop-filter: blur(8px);
 }
@@ -4350,61 +4350,57 @@ html[data-hermes-theme^="custom:"] .message.user .message-content pre code.hljs 
 .status-stack-toggle {
   position: absolute;
   z-index: 5;
-  top: -11px;
+  top: -9px;
   left: 50%;
-  width: 52px;
-  height: 12px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 16px;
   min-height: 0;
   margin: 0;
   padding: 0;
   transform: translateX(-50%);
   border: 0;
+  border-radius: 999px;
   background: transparent;
+  color: var(--hermes-ink);
+  opacity: 0.35;
   cursor: pointer;
+  transition: opacity 120ms ease-out;
 }
-.status-stack-toggle::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 -1px;
-  z-index: -1;
-  border: 1px solid var(--hermes-line-strong);
-  border-bottom: 0;
-  border-radius: var(--radius) var(--radius) 0 0;
-  background: var(--hermes-paper);
-  transition: border-color 120ms ease;
-}
-.status-stack-toggle:hover::after,
-.status-stack-toggle:focus-visible::after { border-color: color-mix(in srgb, var(--hermes-ink) 55%, transparent); }
 .status-stack-toggle::before {
   content: "";
-  position: absolute;
-  left: 50%;
-  top: 60%;
-  width: 30px;
+  width: 28px;
   height: 3px;
   border-radius: 999px;
-  transform: translate(-50%, -50%);
-  background: rgba(var(--hermes-ink-rgb),0.42);
-  transition: background 120ms ease, width 120ms ease, height 120ms ease;
+  background: currentColor;
 }
 .status-stack-toggle:hover,
 .status-stack-toggle:focus-visible,
-.status-stack-toggle:active { background: transparent; border-color: transparent; color: inherit; transform: translateX(-50%); }
-.status-stack-toggle:hover::before,
-.status-stack-toggle:focus-visible::before { width: 38px; height: 4px; background: color-mix(in srgb, var(--hermes-ink) 72%, transparent); }
-.status-stack-toggle:active::before { width: 34px; }
-@keyframes statusStackPop {
-  0% { opacity: 0; transform: scale(0.92) translateY(6px); }
-  60% { opacity: 1; transform: scale(1.015) translateY(-1px); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
-}
-.composer:not(.status-stack-collapsed) #composerStatusStack { animation: statusStackPop 220ms cubic-bezier(0.34, 1.4, 0.64, 1) both; transform-origin: bottom center; }
-@media (prefers-reduced-motion: reduce) { .composer:not(.status-stack-collapsed) #composerStatusStack { animation: none; } }
-.status-stack-toggle:focus-visible { outline: 2px solid var(--hermes-accent, var(--hermes-ink)); outline-offset: -2px; border-radius: 4px; }
+.status-stack-toggle:active { opacity: 1; background: transparent; border-color: transparent; color: var(--hermes-ink); transform: translateX(-50%); }
+.status-stack-toggle:focus-visible { outline: 2px solid var(--hermes-accent, var(--hermes-ink)); outline-offset: 0; }
 .status-stack-toggle svg { display: none; }
-.composer.status-stack-collapsed #composerStatusStack,
-.composer.status-stack-collapsed #contextPreview,
-.composer.status-stack-collapsed #contextScopeMenu { display: none !important; }
+#composerStatusStack {
+  max-height: 64px;
+  opacity: 1;
+  transform: translateY(0);
+  transition: max-height 260ms cubic-bezier(0.16, 1, 0.3, 1), margin-bottom 260ms cubic-bezier(0.16, 1, 0.3, 1), opacity 90ms ease-out, transform 260ms cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
+}
+.composer.status-stack-collapsed #composerStatusStack {
+  max-height: 0;
+  margin-bottom: 0;
+  opacity: 0;
+  transform: translateY(0.5rem);
+  visibility: hidden;
+  transition: max-height 200ms cubic-bezier(0.4, 0, 0.2, 1) 70ms, margin-bottom 200ms cubic-bezier(0.4, 0, 0.2, 1) 70ms, opacity 90ms ease-out, transform 150ms ease-in, visibility 0s 270ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .status-stack-toggle,
+  #composerStatusStack,
+  .composer.status-stack-collapsed #composerStatusStack { transition: none; }
+}
+html:not([data-panel-style="new"]) .composer.status-stack-collapsed #contextPreview,
+html:not([data-panel-style="new"]) .composer.status-stack-collapsed #contextScopeMenu { display: none !important; }
 .composer-label {
   flex: 0 0 auto;
   display: block;
