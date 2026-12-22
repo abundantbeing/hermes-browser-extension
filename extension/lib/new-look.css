@@ -12,7 +12,6 @@ html[data-panel-style="new"] .topbar .settings-button,
 html[data-panel-style="new"] .topbar .startup-test-connection { border-radius: var(--look-radius-sm); }
 html[data-panel-style="new"] .topbar .session-menu-button { border-radius: 999px; padding-inline: 14px; }
 
-/* Settings carries the Hermes wing. */
 html[data-panel-style="new"] .settings-wing {
   display: inline-block;
   width: 44px;

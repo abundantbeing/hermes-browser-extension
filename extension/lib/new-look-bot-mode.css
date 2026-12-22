@@ -482,8 +482,6 @@ html[data-panel-style="new"] .bot-mode-action.primary { border-radius: 999px; }
 html[data-panel-style="new"] .bot-mode-action.primary:hover:not(:disabled),
 html[data-panel-style="new"] .bot-mode-action.primary:focus-visible { box-shadow: none; transform: none; }
 
-/* Inside a project chat: a header at the top of the thread names the
-   project. Tapping it opens the project. */
 html:not([data-panel-style="new"]) .chat-context-header { display: none !important; }
 html[data-panel-style="new"] .chat-context-header {
   position: sticky;

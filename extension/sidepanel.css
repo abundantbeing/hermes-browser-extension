@@ -9395,8 +9395,6 @@ details.bot-mode-cron-card summary::-webkit-details-marker { display: none; }
   cursor: pointer;
 }
 .side-question-actions button:hover, .side-question-actions button:focus-visible { background: var(--hermes-primary-bg, var(--hermes-ink)); color: var(--hermes-primary-fg, var(--hermes-paper)); border-color: var(--hermes-primary-fg, var(--hermes-paper)); }
-/* Real agent identity on the assistant header (ATLAS / SCOUT / QUILL):
-   compact tracked mono caps, subtle tint, no layout shift vs. the old label. */
 .message.assistant .message-role { font: 700 calc(9px * var(--hermes-text-zoom, 1))/1 var(--hermes-font-mono); letter-spacing: .14em; text-transform: uppercase; margin-bottom: 6px; color: color-mix(in srgb, var(--hermes-ink, #ffffff) 82%, transparent); }
 .message.assistant .message-role::before { content: ''; display: inline-block; width: 5px; height: 5px; margin-right: 6px; border-radius: 50%; background: var(--hermes-accent, var(--hermes-ink, #0505e8)); vertical-align: 1px; }
 /* Solo bot chats: avatar + name in the UI font, no dot, no per-bot color. */
@@ -10056,8 +10054,6 @@ body.hide-message-times .message-time { display: none; }
 }
 .message-day-divider-label { white-space: nowrap; }
 
-/* Polish: run grouping, tail corner only on the last bubble of a run, and an
-   entrance for freshly appended bubbles. */
 .message-row.is-run-continuation { margin-top: -6px; }
 .message-row.has-run-next > .message.user,
 .message-row.has-run-next > .message.assistant { border-radius: 18px; }

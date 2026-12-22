@@ -611,7 +611,6 @@ async function queueOpenSessionRequest(message, sender) {
   if (!/^[A-Za-z0-9_.:-]{8,200}$/.test(sessionId)) return { ok: false, reason: 'Invalid session binding.' };
   const surface = message?.surface === 'web' ? 'web' : 'sidepanel';
   if (surface === 'web') {
-    // Hermes Web is the Webapp the user's own gateway serves.
     const stored = await browserApi.storage.local.get('hermesBrowserSettings');
     const webSettings = stored?.hermesBrowserSettings || {};
     const result = await openHermesWebapp({

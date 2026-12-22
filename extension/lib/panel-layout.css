@@ -108,7 +108,6 @@ html[dir="rtl"] .attach-chat-only[aria-checked="true"] .attach-switch i { transf
 .composer-input-wrap > .composer-send { order: 10; }
 .composer-header:not(:has(> button:not([hidden]))) { margin-bottom: 0; }
 
-/* The wing: still at rest, a small lift and a note on hover, a flap on click. */
 .agent-menu-button {
   position: relative;
   height: 32px;
@@ -490,8 +489,6 @@ html[dir="rtl"] .attach-chat-only[aria-checked="true"] .attach-switch i { transf
 .new-look-intro-actions .new-look-keep { background: var(--hermes-fg); color: var(--hermes-menu-bg); border-color: var(--hermes-fg); font-weight: 700; }
 .agent-menu-button:is(:hover, :focus, :active) { background: transparent; color: inherit; border-color: transparent; }
 
-/* New look: the page Hermes reads and the tab choice sit at the top of the +
-   menu. Classic keeps them in the row above the chat box. */
 html[data-panel-style="classic"] :is(.attach-page-row, .attach-preview-slot, .attach-tabs-row, .attach-scope-view) { display: none; }
 html[data-panel-style="classic"] .attach-page-section { display: none; }
 html[data-panel-style="new"] .status-stack-toggle,

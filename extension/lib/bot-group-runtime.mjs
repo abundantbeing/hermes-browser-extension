@@ -72,8 +72,6 @@ function normalizeDisplayMessage(message) {
   if (!content) return null;
   const timestamp = Number(row.ts ?? row.timestamp ?? Date.now());
   const rawLabel = clean(row.roleLabel || (role === 'user' ? 'You' : 'Hermes'));
-  // "default" is never a display identity. Map it to the primary agent name
-  // (Hermes) so group sender labels never leak the raw profile name.
   const roleLabel = /^default$/i.test(rawLabel) ? 'Hermes' : rawLabel;
   const roomEvent = isRoomEventRow(row);
   const speaker = clean(row.speaker).slice(0, 128);
