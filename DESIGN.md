@@ -390,7 +390,8 @@ Classic stays what it was. People who choose it want the look they know, so a ch
 - **Do:** let the handle sit on the top line of that border, in the middle. It has the color of the border in every theme, light and dark, also while someone is typing. It is only a line: no box, tab, frame or grip around it. At rest it is a 3px line, a little thicker than the 1px border. While someone types it grows to 7px, taller than the 3px focused border, so it still stands out above and below it.
 - **Do:** let the page row, the plus drawer and the comments drawer all grow up out of that one border.
 - **Don't:** put an outer frame around the chat box, or a second line above it.
-- **Guard:** `tests/classic-handle-shape.test.mjs`, and by eye in every theme, at rest and while typing.
+- **Do:** make the border and handle read stronger while someone types than at rest. In light mode they take a darker shade of the theme color (mostly the theme's ink), never the paler accent.
+- **Guard:** `tests/classic-handle-shape.test.mjs`, `npm run test:e2e:focus-contrast` (every theme, light and dark, rest against typing, at least 3:1), and by eye in every theme, at rest and while typing.
 
 ### Page row
 

@@ -7,10 +7,16 @@ html[data-panel-style="classic"] .composer {
   outline-offset: 0;
   transition: border-color 120ms ease, outline-color 120ms ease;
 }
+html[data-panel-style="classic"] .composer {
+  --composer-focus-edge: var(--hermes-accent);
+}
+html[data-panel-style="classic"][data-hermes-effective-mode="light"] .composer {
+  --composer-focus-edge: color-mix(in srgb, var(--hermes-accent) 20%, color-mix(in srgb, var(--hermes-ink) 85%, #000));
+}
 html[data-panel-style="classic"] .composer:is(:has(#promptInput:focus), :has(.composer-input-wrap.dragging)) {
-  --composer-edge: var(--hermes-accent);
-  --composer-edge-top: var(--hermes-accent);
-  outline: 2px solid var(--hermes-accent);
+  --composer-edge: var(--composer-focus-edge);
+  --composer-edge-top: var(--composer-focus-edge);
+  outline: 2px solid var(--composer-focus-edge);
 }
 html[data-panel-style="classic"] .composer[data-drawer-open] { outline: 0 solid transparent; }
 html[data-panel-style="classic"] .composer > .composer-input-wrap,
