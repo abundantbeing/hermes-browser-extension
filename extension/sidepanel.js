@@ -14,12 +14,13 @@ import {
 import { holdFocusInside } from './lib/dialog-focus.mjs';
 import { createWingFlap } from './lib/wing-dust.mjs';
 import {
-  agentSettingLabel,
+  agentSettingTab,
   applyProfileModel,
   profileModelChange,
   runProfileManage,
 } from './lib/agent-profile-editor.mjs';
-import { createAgentProfileSections, agentSourceNote } from './lib/agent-profile-sections.mjs';
+import { createModelPicker } from './lib/agent-model-picker.mjs';
+import { agentSettingName, agentSourceNote, createAgentProfileSections } from './lib/agent-profile-sections.mjs';
 import { createSocketAgentSource, openCompanionAgentSource } from './lib/agent-profile-source.mjs';
 import { createModalLayer, createPopoverLayer, makeOutsideInert } from './lib/modal-layer.mjs';
 import {
@@ -18192,6 +18193,7 @@ const CLASSIC_AVATAR_SWATCHES = Array.from({ length: 12 }, (_, index) => `hsl(${
 let botSheetModelProviders = [];
 let botSheetModelOriginal = { provider: '', model: '' };
 let botSheetModelConfirm = false;
+let botSheetModelPicker = null;
 const botSheetDirty = new Set();
 const agentProfileClient = createHermesClient({ getConnection: () => ({ ...settings, activeProfile: '' }) });
 const agentProfileSections = createAgentProfileSections({
@@ -18245,20 +18247,23 @@ function fillBotCreateModelSelects({ provider = '', model = '' } = {}) {
   for (const entry of providers) providerSelect.append(option(entry.slug, entry.name || entry.slug));
   if (provider && !providers.some((entry) => entry.slug === provider)) providerSelect.append(option(provider, provider));
   providerSelect.value = provider;
+  if (!botSheetModelPicker) {
+    botSheetModelPicker = createModelPicker({ select: modelSelect, t, mountSelect: mountBrandedSelect, onChange: () => markBotSheetDirty('model') });
+    modelSelect.parentElement.append(botSheetModelPicker.input);
+  }
   const paintModels = (selected = '') => {
     const current = providerSelect.value;
-    modelSelect.replaceChildren(option('', current ? t('agent_profile.pick_model') : t('agent_profile.inherited')));
-    const entry = providers.find((item) => item.slug === current);
-    for (const id of entry?.models || []) modelSelect.append(option(id, id));
-    if (selected && ![...modelSelect.options].some((node) => node.value === selected)) modelSelect.append(option(selected, selected));
-    modelSelect.value = selected;
-    mountBrandedSelect(modelSelect);
+    botSheetModelPicker.fill({
+      models: providers.find((item) => item.slug === current)?.models || [],
+      value: selected,
+      emptyLabel: current ? t('agent_profile.pick_model') : t('agent_profile.inherited'),
+      custom: Boolean(current),
+    });
   };
   providerSelect.onchange = () => {
     paintModels('');
     markBotSheetDirty('model');
   };
-  modelSelect.onchange = () => markBotSheetDirty('model');
   paintModels(model);
   mountBrandedSelect(providerSelect);
 }
@@ -18800,6 +18805,8 @@ function switchBotModeSheetTab(tab = 'avatar') {
     renderBotModeSheetTools();
     renderBotModeSheetMcp();
     if (botSheetMode === 'edit') void agentProfileSections.renderExtras(document.getElementById('agentProfileExtras'));
+  } else if (tab === 'model') {
+    if (botSheetMode === 'edit') void agentProfileSections.renderModels(document.getElementById('agentProfileModels'));
   } else if (tab === 'settings') {
     void agentProfileSections.renderSettings(document.getElementById('agentProfileSettings'));
   }
@@ -19014,7 +19021,7 @@ function openBotProfileSheet({ mode = 'edit', profileName = '', cloneFrom = '' }
   botSheetDirty.clear();
   botSheetModelOriginal = { provider: '', model: '' };
   botSheetModelConfirm = false;
-  agentProfileSections.reset(botSheetProfileName, [document.getElementById('agentProfileSettings'), document.getElementById('agentProfileExtras')]);
+  agentProfileSections.reset(botSheetProfileName, ['agentProfileSettings', 'agentProfileExtras', 'agentProfileModels'].map((id) => document.getElementById(id)));
   delete els.botModeSheet.dataset.source;
   setAgentProfileFieldsReadOnly(false);
   const sourceNote = document.getElementById('agentProfileSourceNote');
@@ -19044,6 +19051,7 @@ function openBotProfileSheet({ mode = 'edit', profileName = '', cloneFrom = '' }
     ['agentProfileTabSettings', mode === 'edit'],
     ['agentProfileTabCapabilities', true],
     ['agentProfileExtras', mode === 'edit'],
+    ['agentProfileModels', mode === 'edit'],
     ['botModeSheetSkillsField', mode === 'edit'],
     ['botModeCloneField', mode === 'create'],
     ['botModeCreateFlags', mode === 'create'],
@@ -19460,9 +19468,9 @@ async function saveBotProfileSheet() {
     return;
   }
   if (agentProfileSections.invalidSettings().length) {
-    switchBotModeSheetTab('settings');
+    switchBotModeSheetTab(agentSettingTab(agentProfileSections.invalidSettings()[0]));
     showBotModeSheetWarning(t('agent_profile.invalid_settings', {
-      items: agentProfileSections.invalidSettings().map((key) => t(`agent_profile.setting.${agentSettingLabel(key)}`)).join(', '),
+      items: agentProfileSections.invalidSettings().map((key) => agentSettingName(key, t)).join(', '),
     }));
     return;
   }
