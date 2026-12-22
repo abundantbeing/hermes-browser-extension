@@ -50,9 +50,9 @@ function memoryArea(initial = {}) {
   };
 }
 
-test('only packs drawn for this project ship, each with every activity as eight 9x9 frames', () => {
-  assert.deepEqual(Object.keys(ACTIVITY_PACK_SPRITES), ['cobalt-matrix', 'signal-minimal']);
-  assert.deepEqual(ACTIVITY_PACKS, ['cobalt-matrix', 'signal-minimal']);
+test('exactly three packs ship, each with every activity as eight 9x9 frames', () => {
+  assert.deepEqual(Object.keys(ACTIVITY_PACK_SPRITES), ['cobalt-matrix', 'signal-minimal', 'pixel-pulse']);
+  assert.deepEqual(ACTIVITY_PACKS, ['cobalt-matrix', 'signal-minimal', 'pixel-pulse']);
   assert.equal(DEFAULT_ACTIVITY_PACK, 'cobalt-matrix');
   for (const [pack, sprites] of Object.entries(ACTIVITY_PACK_SPRITES)) {
     assert.deepEqual(Object.keys(sprites).sort(), [...ACTIVITY_KINDS].sort(), pack);
@@ -297,9 +297,19 @@ test('every activity string is translated in all 21 locales', async () => {
   }
 });
 
-test('only the two original packs and the faces choice are named in the shipped files', () => {
+test('no other pack ships: no feather pack in any activity file', () => {
   for (const path of ['extension/lib/activity-sprites.mjs', 'extension/lib/activity-packs.mjs', 'extension/lib/activity-icon.mjs', 'extension/lib/activity-pack-settings.mjs', 'extension/lib/activity-icon.css']) {
-    const source = read(path);
-    assert.doesNotMatch(source, /feather|pixel-pulse/i, path);
+    assert.doesNotMatch(read(path), /feather/i, path);
   }
+});
+
+test('Pixel Pulse draws each kind of work in its own four tones', () => {
+  const css = read('extension/lib/activity-icon.css');
+  for (const kind of ACTIVITY_KINDS.filter((kind) => kind !== 'loading')) {
+    assert.match(css, new RegExp(`\\.activity-icon\\[data-pack="pixel-pulse"\\]\\[data-activity="${kind}"\\] \\{[^}]*--activity-c1: #[0-9a-f]{6};[^}]*--activity-c4: #[0-9a-f]{6};`), kind);
+  }
+  const window = dom();
+  const icon = createActivityIcon(window.document, { kind: 'browsing', pack: 'pixel-pulse' });
+  assert.equal(icon.dataset.pack, 'pixel-pulse');
+  assert.equal(icon.querySelectorAll('svg > g.activity-frame').length, 8);
 });
