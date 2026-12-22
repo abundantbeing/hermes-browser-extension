@@ -368,7 +368,7 @@ import { chatContextFor, renderChatContextHeader } from './lib/chat-context-head
 import { applyGroupTrigger, groupTriggerFor, groupTriggerSignature, groupTriggerText } from './lib/group-trigger.mjs';
 import { gatewayLabel } from './lib/agent-menu.mjs';
 import { SESSION_MENU_TABS, SESSION_MENU_TAB_KEY, normalizeSessionMenuTab } from './lib/projects-view.mjs';
-import { friendlyModelName } from './lib/model-friendly-name.mjs';
+import { friendlyModelName, shownModelName } from './lib/model-friendly-name.mjs';
 import { modelLogoElement } from './lib/model-logos.mjs';
 import { FAVORITE_MODELS_STORAGE_KEY, loadFavoriteModels, modelMenuSections, moveModelMenuCursor, normalizeFavoriteModels, renderModelMenuSections, saveFavoriteModels, toggleFavoriteModel } from './lib/model-menu-list.mjs';
 import { classicThinkingFace, createToolCallGroup, refreshToolCallActivities, updateToolCallGroup, groupToolHistoryMessages, mergeToolCallActivity, refreshToolCallDurations, setToolCallGroupTime } from './lib/tool-call-group.mjs';
@@ -3594,7 +3594,7 @@ function renderSettingsModelSummary() {
   const nameEl = document.getElementById('settingsCurrentModel');
   if (!nameEl) return;
   const selected = availableModels.find((model) => model.id === settings.model || model.rawModelId === settings.model) || null;
-  const label = selected ? modelDisplayName(selected) : String(settings.model || '').trim();
+  const label = selected ? modelDisplayName(selected) : shownModelName(settings.model);
   nameEl.textContent = label || t('settings.models.none');
   const meta = [];
   const provider = selected ? modelProviderLabel(selected) : '';
@@ -11436,7 +11436,7 @@ function renderInlineAssistModelOptions(models = availableModels) {
     || (!selectedId ? models.find(isModelRuntimeSelectable) : null)
     || null;
   els.inlineAssistModel.value = selected?.id || selectedId;
-  if (els.inlineAssistModelLabel) els.inlineAssistModelLabel.textContent = selected ? modelDisplayName(selected) : (selectedId || translateUiText('Choose model'));
+  if (els.inlineAssistModelLabel) els.inlineAssistModelLabel.textContent = selected ? modelDisplayName(selected) : (shownModelName(selectedId) || translateUiText('Choose model'));
   if (els.inlineAssistModelButton) {
     els.inlineAssistModelButton.disabled = false;
     els.inlineAssistModelButton.title = selected
@@ -13917,7 +13917,7 @@ function renderProfileRosterPreview() {
     const name = document.createElement('strong');
     name.textContent = profile.name;
     const meta = document.createElement('span');
-    meta.textContent = [profile.model, profile.provider, profile.skillCount ? `${profile.skillCount} ${translateUiText('skills')}` : ''].filter(Boolean).join(' · ') || translateUiText('profile');
+    meta.textContent = [shownModelName(profile.model), profile.provider, profile.skillCount ? `${profile.skillCount} ${translateUiText('skills')}` : ''].filter(Boolean).join(' · ') || translateUiText('profile');
     copy.append(name, meta);
     if (profile.name === settings.activeProfile) {
       const activeTag = document.createElement('em');
@@ -13948,7 +13948,7 @@ function renderProfiles() {
   for (const profile of availableProfiles) {
     const option = document.createElement('option');
     option.value = profile.name;
-    option.textContent = `${profile.name}${profile.active ? ` · ${translateUiText('active')}` : ''}${profile.model ? ` · ${profile.model}` : ''}`;
+    option.textContent = `${profile.name}${profile.active ? ` · ${translateUiText('active')}` : ''}${profile.model ? ` · ${shownModelName(profile.model)}` : ''}`;
     option.selected = profile.name === selected;
     els.profileSelect.appendChild(option);
   }
@@ -13965,7 +13965,7 @@ function renderProfiles() {
     els.profileStatus.textContent = active
       ? t('profile.using', {
         name: active.name,
-        model: active.model ? ` · ${active.model}` : '',
+        model: active.model ? ` · ${shownModelName(active.model)}` : '',
         skills: active.skillCount ? ` · ${active.skillCount} ${translateUiText('skills')}` : '',
       })
       : t('profile.available', { count: availableProfiles.length });
@@ -15441,7 +15441,7 @@ function renderRoomPopover() {
     // Show the confirmed provider beside the model, matching the standing
     // model/provider disclosure convention; never an assumed value.
     const label = read?.state === 'ok' && read.model
-      ? `${read.model}${read.provider ? ` · ${read.provider}` : ''}`
+      ? `${shownModelName(read.model)}${read.provider ? ` · ${read.provider}` : ''}`
       : t(read?.state === 'no-session' ? 'ui.room.profile.default' : 'ui.room.unknown');
     entry.model.textContent = label;
     if (read?.state === 'ok') roomMemberModelReads.set(roomMemberReadKey(roomId, member.name), { model: read.model, provider: read.provider });
@@ -15587,7 +15587,7 @@ function openRoomModelConfirm({ member, model, provider, message, onConfirm }) {
   title.textContent = name;
   const detail = document.createElement('p');
   detail.className = 'room-model-confirm-detail';
-  detail.textContent = `${model}${providerLabel} — ${message || ''}`.trim();
+  detail.textContent = `${shownModelName(model)}${providerLabel} — ${message || ''}`.trim();
   const actions = document.createElement('div');
   actions.className = 'profile-switch-actions';
   const confirmButton = document.createElement('button');
@@ -15666,7 +15666,7 @@ async function setRoomMemberModel(model, { confirm = false } = {}) {
     provider: result.provider || '',
     setAt: Date.now(),
   }));
-  const content = t('ui.room.member.now.uses', { name: member.title || member.name, model: result.model || modelId });
+  const content = t('ui.room.member.now.uses', { name: member.title || member.name, model: shownModelName(result.model || modelId) });
   appendRoomEventLine(content);
   setStatus('ok', content, '', { translateDetail: false });
   roomModelPickTarget = { roomId, member, model: result.model || modelId, hasBinding: true };
@@ -18244,8 +18244,8 @@ function fillBotCreateModelSelects({ provider = '', model = '' } = {}) {
     const current = providerSelect.value;
     modelSelect.replaceChildren(option('', current ? t('agent_profile.pick_model') : t('agent_profile.inherited')));
     const entry = providers.find((item) => item.slug === current);
-    for (const id of entry?.models || []) modelSelect.append(option(id, id));
-    if (selected && ![...modelSelect.options].some((node) => node.value === selected)) modelSelect.append(option(selected, selected));
+    for (const id of entry?.models || []) modelSelect.append(option(id, shownModelName(id)));
+    if (selected && ![...modelSelect.options].some((node) => node.value === selected)) modelSelect.append(option(selected, shownModelName(selected)));
     modelSelect.value = selected;
     mountBrandedSelect(modelSelect);
   };
