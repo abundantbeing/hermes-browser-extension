@@ -1,0 +1,11 @@
+:where(button, a[href], input, select, textarea, summary, [tabindex], [contenteditable="true"]):focus-visible {
+  outline: 2px solid var(--hermes-accent);
+  outline-offset: 2px;
+}
+:where(input[type="text"], input[type="search"], input[type="url"], input[type="email"], input[type="password"], input[type="number"], input:not([type]), textarea, select):focus-visible {
+  outline-offset: 0;
+}
+html[data-panel-style] .attach-menu :is(button, input, label, summary, a[href]):focus-visible {
+  outline: 2px solid var(--hermes-accent);
+  outline-offset: -2px;
+}

@@ -75,6 +75,14 @@ Nous is the default theme and dark is the default mode. Its dark mode is a deep 
 - **Don't:** show a tooltip on a button that already shows its name.
 - **Guard:** `npm run check:layout-guards` and `tests/pixel-icon-buttons.test.mjs`.
 
+### Focus ring
+
+- **Do:** show the theme's ring when someone reaches a control with the keyboard: `2px solid var(--hermes-accent)`. It follows the control's corners, so it is square in Classic. `extension/lib/focus-ring.css` gives every button, link, field, summary and tabbable element this ring unless its own rule draws a different focus look.
+- **Do:** draw it inside a row that sits in a drawer or a menu that scrolls, so the edge never clips it.
+- **Do:** move focus into the plus drawer only when it was opened from the keyboard. A mouse click leaves focus on the plus, with no ring.
+- **Don't:** let the browser's own ring show (`outline: auto`), or remove a ring without another visible change.
+- **Guard:** `tests/focus-ring.test.mjs` and `npm run test:e2e:focus-rings` (every control in the chat, the plus drawer, the model menu, Chats and groups, the agent menu and every Settings page, both looks, light and dark).
+
 ### Agent pictures have no circle
 
 - **Do:** show the agent's picture as it is, in the top bar, replies, group chats, lists and menus.

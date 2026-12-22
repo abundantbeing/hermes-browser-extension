@@ -35224,8 +35224,15 @@ function bindEvents() {
   attachDrawer = createComposerDrawer({ drawer: els.attachMenu, host: els.composer });
   attachDrawer.followView('tabs', els.contextScopeMenu);
   if (els.pageCommentTray) pageCommentDrawer = createComposerDrawer({ drawer: els.pageCommentTray, host: els.composer });
+  let attachMenuKeyboardOpen = false;
+  els.attachMenuButton.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') attachMenuKeyboardOpen = true;
+  });
+  els.attachMenuButton.addEventListener('pointerdown', () => { attachMenuKeyboardOpen = false; });
   els.attachMenuButton.addEventListener('click', (event) => {
     event.stopPropagation();
+    const fromKeyboard = attachMenuKeyboardOpen && event.detail === 0;
+    attachMenuKeyboardOpen = false;
     const nextHidden = !els.attachMenu.hidden;
     closeFloatingPanels();
     if (!nextHidden) closePageCommentTray();
@@ -35236,7 +35243,7 @@ function bindEvents() {
     }
     els.attachMenu.hidden = nextHidden;
     els.attachMenuButton.setAttribute('aria-expanded', String(!nextHidden));
-    if (!nextHidden && event.detail === 0) requestAnimationFrame(() => visibleAttachMenuItems()[0]?.focus({ preventScroll: true }));
+    if (!nextHidden && fromKeyboard) requestAnimationFrame(() => visibleAttachMenuItems()[0]?.focus({ preventScroll: true, focusVisible: true }));
   });
   els.attachMenuButton.addEventListener('keydown', (event) => {
     if (els.attachMenu.hidden || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return;

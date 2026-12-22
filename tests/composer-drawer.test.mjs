@@ -131,7 +131,7 @@ test('the + menu is the drawer of the chat box in both looks', () => {
   assert.match(js, /createComposerDrawer\(\{ drawer: els\.attachMenu, host: els\.composer \}\)/);
   assert.match(js, /attachDrawer\.followView\('tabs', els\.contextScopeMenu\)/);
   assert.doesNotMatch(layout, /\.attach-menu:has\(#contextScopeMenu/);
-  assert.match(js, /if \(!nextHidden && event\.detail === 0\) requestAnimationFrame\(\(\) => visibleAttachMenuItems\(\)\[0\]\?\.focus/);
+  assert.match(js, /if \(!nextHidden && fromKeyboard\) requestAnimationFrame\(\(\) => visibleAttachMenuItems\(\)\[0\]\?\.focus/);
   assert.match(js, /els\.attachMenuButton\.addEventListener\('keydown', \(event\) => \{\n {4}if \(els\.attachMenu\.hidden \|\| \(event\.key !== 'ArrowDown' && event\.key !== 'ArrowUp'\)\) return;/);
   assert.match(css, /html\[data-panel-style="new"\] body \.composer\[data-drawer-open\]::before \{ opacity: 0; animation: none; \}/);
 });
