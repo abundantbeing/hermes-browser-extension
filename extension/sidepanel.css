@@ -625,6 +625,7 @@ textarea::-webkit-scrollbar,
 .subagent-stack-stream::-webkit-scrollbar,
 .onboarding-stage::-webkit-scrollbar,
 .connect-panel-card::-webkit-scrollbar,
+.agent-profile-body::-webkit-scrollbar,
 .side-question-answer::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -662,6 +663,7 @@ textarea::-webkit-scrollbar-thumb,
 .subagent-stack-stream::-webkit-scrollbar-thumb,
 .onboarding-stage::-webkit-scrollbar-thumb,
 .connect-panel-card::-webkit-scrollbar-thumb,
+.agent-profile-body::-webkit-scrollbar-thumb,
 .side-question-answer::-webkit-scrollbar-thumb {
   background: rgba(var(--hermes-fg-rgb),0.45);
   border: 1px solid var(--hermes-line-strong);

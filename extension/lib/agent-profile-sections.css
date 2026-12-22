@@ -1,4 +1,5 @@
 .agent-profile-source-note {
+  border-radius: 0;
   margin: 0 0 14px;
   padding: 9px 11px;
   border: 1px solid rgba(var(--hermes-fg-rgb), 0.28);
@@ -21,20 +22,19 @@
 .agent-profile-primary:is(:hover, :focus-visible):not(:disabled) { border-color: var(--hermes-accent); background: var(--hermes-accent); color: var(--hermes-app-bg); }
 .agent-profile-danger-button:is(:hover, :focus-visible):not(:disabled) { border-color: var(--hermes-danger, #d4534b); color: var(--hermes-danger, #d4534b); }
 
-.agent-profile-dialog [data-sheet-pane="skills"] { gap: 6px; }
-.agent-profile-settings { gap: 6px; }
+.agent-profile-dialog [data-sheet-pane="skills"] { gap: 0; }
+.agent-profile-settings { gap: 0; }
 .agent-profile-settings > .agent-profile-secondary { justify-self: start; }
-.agent-profile-section {
-  border: 1px solid rgba(var(--hermes-fg-rgb), 0.2);
-  background: transparent;
-}
+.agent-profile-section { border-bottom: 1px solid rgba(var(--hermes-fg-rgb), 0.14); }
+.agent-profile-pane:not([data-sheet-pane="skills"]) .agent-profile-section:last-child { border-bottom: 0; }
 .agent-profile-section[hidden] { display: none; }
 .agent-profile-section-head {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 44px;
-  padding: 7px 12px;
+  min-height: 48px;
+  margin-inline: -8px;
+  padding: 8px;
   color: var(--hermes-fg);
   cursor: pointer;
   list-style: none;
@@ -59,8 +59,7 @@
 }
 .agent-profile-section-arrow { flex: 0 0 auto; color: rgba(var(--hermes-fg-rgb), 0.7); }
 .agent-profile-section[open] > .agent-profile-section-head .agent-profile-section-arrow { transform: rotate(180deg); }
-.agent-profile-section > :not(.agent-profile-section-head) { margin-inline: 12px; }
-.agent-profile-section > :last-child:not(.agent-profile-section-head) { margin-bottom: 12px; }
+.agent-profile-section > :last-child:not(.agent-profile-section-head) { margin-bottom: 14px; }
 .agent-profile-section-body { display: grid; justify-items: stretch; }
 .agent-profile-section-body > .agent-profile-secondary { justify-self: start; }
 .agent-profile-section-hint { margin: 4px 0; overflow-wrap: anywhere; }
@@ -81,6 +80,7 @@
 
 .agent-profile-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 6px; }
 .agent-profile-choice {
+  border-radius: 0;
   position: relative;
   display: grid;
   align-content: start;
@@ -110,6 +110,7 @@
 .agent-profile-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
 .agent-profile-schedule { grid-template-columns: minmax(0, 1fr); }
 .agent-profile-icon-button {
+  border-radius: 0;
   display: inline-grid;
   place-items: center;
   width: 32px;
@@ -133,9 +134,9 @@
   overflow-wrap: anywhere;
 }
 
-html[data-panel-style="new"] :is(.agent-profile-section, .agent-profile-source-note) { border-color: rgba(var(--hermes-fg-rgb), 0.14); border-radius: var(--look-radius, 12px); }
+html[data-panel-style="new"] .agent-profile-source-note { border-color: rgba(var(--hermes-fg-rgb), 0.16); border-radius: var(--look-radius-sm, 8px); }
 html[data-panel-style="new"] .agent-profile-tab[aria-selected="true"]:is(:hover, :focus-visible) { background: rgba(var(--hermes-fg-rgb), 0.16); }
-html[data-panel-style="new"] .agent-profile-section-head { border-radius: calc(var(--look-radius, 12px) - 1px); }
+html[data-panel-style="new"] .agent-profile-section-head { border-radius: var(--look-radius-sm, 8px); }
 html[data-panel-style="new"] .agent-profile-choice { border-radius: var(--look-radius-sm, 8px); }
 html[data-panel-style="new"] .agent-profile-icon-button { border-radius: 50%; }
 html[data-panel-style="new"] .agent-profile-names li { border-radius: 999px; }
