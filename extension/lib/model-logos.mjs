@@ -22,7 +22,7 @@ const LOGO_PATHS = Object.freeze({
 const MODEL_PATTERNS = Object.freeze([
   ['claude', /claude/],
   ['anthropic', /anthropic/],
-  ['openai', /openai|chatgpt|\bgpt[- .]?\d|\bgpt\b|^o[134](?:[- ]|$)|codex/],
+  ['openai', /openai|chatgpt|\bgpt[- .]?\d|\bgpt\b|^o[134](?:[- ]|$)|codex|^(?:luna|terra|sol|astra) \d+(?:\.\d+)?(?: |$)/],
   ['gemini', /gemini|gemma|google/],
   ['grok', /grok/],
   ['xai', /\bxai\b|x\.ai|x-ai/],

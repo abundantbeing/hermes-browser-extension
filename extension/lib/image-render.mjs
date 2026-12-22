@@ -170,7 +170,6 @@ export function normalizeUserImageAttachments(attachments = []) {
       name: String(attachment.name || 'Attached image').trim().slice(0, 180) || 'Attached image',
       source,
     });
-    if (previews.length >= 8) break;
   }
   return previews;
 }
@@ -297,7 +296,7 @@ export function extractHistoryMediaAttachments(message = {}) {
       visitHistoryMedia(envelope.human_input?.attachments, found, seen);
     }
   }
-  return found.slice(0, 8);
+  return found;
 }
 
 function userMessageMatchText(content = '') {

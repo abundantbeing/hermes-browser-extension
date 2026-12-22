@@ -1,10 +1,14 @@
+import { HERMES_FILE_MAX_BYTES } from './attachment-limits.mjs';
 import { contextCharLimit } from './browser-context-protocol.mjs';
+import { gatewayRefusalText, isGatewayRefusal, sendUpload } from './gateway-ws.mjs';
 import { redactSensitiveText } from './redaction.mjs';
 
 // Original user files live in IndexedDB, never as multi-megabyte transcript
 // strings. Only file.attach acknowledgments authorize agent-visible paths.
-export const FILE_ATTACHMENT_MAX_BYTES = 25 * 1024 * 1024;
+export const FILE_ATTACHMENT_MAX_BYTES = HERMES_FILE_MAX_BYTES;
 const TEXT_PREVIEW_CHARS = 12_000;
+const TEXT_PREVIEW_BYTES = TEXT_PREVIEW_CHARS * 4;
+const DRAFT_IMAGE_MAX_AGE_MS = 2 * 24 * 60 * 60_000;
 const TEXT_EXT = /\.(txt|md|markdown|csv|tsv|json|xml|yaml|yml|toml|html|htm|css|js|jsx|ts|tsx|mjs|py|log|sql|rs|go|java|c|cpp|h|svg)$/i;
 
 function attachmentError(key, cause) {
@@ -47,6 +51,17 @@ export function createUserFileStore({ indexedDB = globalThis.indexedDB } = {}) {
   return {
     putFile: (id, value) => run('files', 'readwrite', table => table.put(value, id)),
     getFile: id => run('files', 'readonly', table => table.get(id)),
+    deleteFile: id => run('files', 'readwrite', table => table.delete(id)),
+    sweepDraftImages: (before = Date.now() - DRAFT_IMAGE_MAX_AGE_MS) => run('files', 'readwrite', table => {
+      const cursors = table.openCursor();
+      cursors.onsuccess = () => {
+        const cursor = cursors.result;
+        if (!cursor) return;
+        if (cursor.value?.draftImage === true && Number(cursor.value.createdAt || 0) < before) cursor.delete();
+        cursor.continue();
+      };
+      return {};
+    }),
     putBinding: value => run('bindings', 'readwrite', table => table.put(value)),
     getBindings: scopeKey => run('bindings', 'readonly', table => table.index('scopeKey').getAll(scopeKey)),
   };
@@ -61,14 +76,42 @@ export async function createUserFileAttachment(file, { store = defaultStore } = 
   const mimeType = String(file.type || 'application/octet-stream');
   const blobId = globalThis.crypto.randomUUID();
   const isText = mimeType.startsWith('text/') || TEXT_EXT.test(name);
-  const fullText = isText ? await file.text() : '';
+  const partial = isText && typeof file.slice === 'function' && file.size > TEXT_PREVIEW_BYTES;
+  const fullText = isText ? await (partial ? file.slice(0, TEXT_PREVIEW_BYTES) : file).text() : '';
   const item = {
     id: blobId, blobId, kind: 'file', name, label: name, size: file.size,
     type: mimeType, mimeType, detail: `${mimeType} · ${file.size} bytes`,
-    isText, text: fullText.slice(0, TEXT_PREVIEW_CHARS), textTruncated: fullText.length > TEXT_PREVIEW_CHARS,
+    isText, text: fullText.slice(0, TEXT_PREVIEW_CHARS), textTruncated: partial || fullText.length > TEXT_PREVIEW_CHARS,
   };
   await store.putFile(blobId, { blob: file, name, mimeType, size: file.size, createdAt: Date.now() });
   return item;
+}
+
+export async function saveDraftImage(id, blob, { store = defaultStore, name = '' } = {}) {
+  await store.putFile(id, { blob, name, mimeType: blob.type, size: blob.size, createdAt: Date.now(), draftImage: true });
+  return id;
+}
+
+export async function readDraftImage(id, { store = defaultStore } = {}) {
+  const retained = id ? await store.getFile(id) : null;
+  return retained?.blob || null;
+}
+
+export function dataUrlBlob(dataUrl = '') {
+  const match = /^data:([^;,]*)(?:;[^,;]*)*;base64,/i.exec(dataUrl.slice(0, 200));
+  if (!match) return null;
+  const binary = globalThis.atob(dataUrl.slice(match[0].length));
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+  return new Blob([bytes], { type: match[1] });
+}
+
+export async function forgetDraftImage(id, { store = defaultStore } = {}) {
+  if (id) await store.deleteFile(id);
+}
+
+export async function sweepDraftImages({ store = defaultStore } = {}) {
+  await store.sweepDraftImages();
 }
 
 export async function createPageContextAttachment(pageContext, settings = {}, options = {}) {
@@ -95,7 +138,17 @@ export function normalizeUserFileAttachments(items = []) {
   }).map(item => ({ ...item, name: String(item.name || item.label || 'attachment'), label: String(item.label || item.name || 'attachment') }));
 }
 
-async function blobDataUrl(blob) {
+export async function blobDataUrl(blob) {
+  if (typeof globalThis.FileReader === 'function' && blob instanceof globalThis.Blob) {
+    const url = await new Promise((resolve, reject) => {
+      const reader = new globalThis.FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(reader.error || attachmentError('attachments.file_unavailable'));
+      reader.readAsDataURL(blob);
+    });
+    const comma = url.indexOf(',');
+    if (comma >= 0) return blob.type ? url : `data:application/octet-stream;base64,${url.slice(comma + 1)}`;
+  }
   const bytes = new Uint8Array(await blob.arrayBuffer());
   let binary = '';
   for (let offset = 0; offset < bytes.length; offset += 32_768) {
@@ -104,7 +157,7 @@ async function blobDataUrl(blob) {
   return `data:${blob.type || 'application/octet-stream'};base64,${globalThis.btoa(binary)}`;
 }
 
-export async function stageUserFiles(client, sessionId, items = [], { store = defaultStore, sourceKey = '' } = {}) {
+export async function stageUserFiles(client, sessionId, items = [], { store = defaultStore, sourceKey = '', onRefused = null } = {}) {
   for (const item of items) {
     if (item?.kind !== 'file') continue;
     if (item.fileAttachedSessionId === sessionId && item.fileAttachSourceKey === sourceKey && item.localPath && item.fileRefText) continue;
@@ -114,8 +167,13 @@ export async function stageUserFiles(client, sessionId, items = [], { store = de
     if (retained.blob.size > FILE_ATTACHMENT_MAX_BYTES) throw attachmentError('attachments.attachment_too_large');
     let result;
     try {
-      result = await client.request('file.attach', { session_id: sessionId, data_url: await blobDataUrl(retained.blob), name: item.name || item.label });
+      const dataUrl = await blobDataUrl(retained.blob);
+      result = await sendUpload(client, 'file.attach', { session_id: sessionId, data_url: dataUrl, name: item.name || item.label }, dataUrl.length);
     } catch (cause) {
+      if (typeof onRefused === 'function' && isGatewayRefusal(cause)) {
+        onRefused(item, gatewayRefusalText(cause));
+        continue;
+      }
       throw attachmentError('attachments.upload_unavailable', cause);
     }
     if (result?.attached !== true || typeof result.path !== 'string' || !result.path

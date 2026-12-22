@@ -215,9 +215,17 @@
     "message": "正在載入設定檔、模型與機器人聊天…",
     "description": "Runtime interface message activity.opening_agent_detail"
   },
+  "runtime_activity_opening_group": {
+    "message": "正在開啟群組聊天",
+    "description": "Runtime interface message activity.opening_group"
+  },
   "runtime_activity_opening_session": {
     "message": "正在開啟工作階段",
     "description": "Runtime interface message activity.opening_session"
+  },
+  "runtime_activity_pack_detail": {
+    "message": "在每個載入畫面播放；選擇活動包時，Hermes 思考時也會播放。",
+    "description": "Runtime interface message activity.pack_detail"
   },
   "runtime_activity_pack_title": {
     "message": "活動包",
@@ -272,7 +280,7 @@
     "description": "Runtime interface message activity.restoring_sessions_detail"
   },
   "runtime_activity_setting_detail": {
-    "message": "Hermes 載入對話、思考和執行每個工具時顯示的內容：像素活動包或顏文字表情。",
+    "message": "載入畫面一律播放你的活動包。選擇思考泡泡和工具列顯示的內容。",
     "description": "Runtime interface message activity.setting_detail"
   },
   "runtime_activity_setting_title": {
@@ -288,7 +296,7 @@
     "description": "Runtime interface message activity.style.kaomoji"
   },
   "runtime_activity_style_kaomoji_hint": {
-    "message": "會動的顏文字表情，沒有像素動畫。",
+    "message": "Hermes 思考時顯示顏文字。載入畫面仍使用活動包。",
     "description": "Runtime interface message activity.style.kaomoji_hint"
   },
   "runtime_activity_style_packs": {
@@ -296,8 +304,12 @@
     "description": "Runtime interface message activity.style.packs"
   },
   "runtime_activity_style_packs_hint": {
-    "message": "像素動畫，每種工作各有一個。",
+    "message": "活動包的像素動畫，每種工作各一種。",
     "description": "Runtime interface message activity.style.packs_hint"
+  },
+  "runtime_activity_thinking_title": {
+    "message": "思考泡泡",
+    "description": "Runtime interface message activity.thinking_title"
   },
   "runtime_addconn_add": {
     "message": "新增連線",
@@ -1895,6 +1907,14 @@
     "message": "{site} 已在清單中",
     "description": "Runtime interface message assist.sites.listed"
   },
+  "runtime_attach_menu_comment_hint": {
+    "message": "釘選筆記或選取元素",
+    "description": "Runtime interface message attach_menu.comment_hint"
+  },
+  "runtime_attach_menu_page_tools": {
+    "message": "頁面與工具",
+    "description": "Runtime interface message attach_menu.page_tools"
+  },
   "runtime_attach_tools_chat_only_hint": {
     "message": "Hermes 不會讀取你的分頁或此頁面",
     "description": "Runtime interface message attach_tools.chat_only_hint"
@@ -1924,12 +1944,60 @@
     "description": "Runtime interface message attach_tools.threads"
   },
   "runtime_attachments_attachment_too_large": {
-    "message": "可附加最大25 MiB的檔案。",
+    "message": "可附加最大 {max} 的檔案。",
     "description": "Runtime interface message attachments.attachment_too_large"
   },
   "runtime_attachments_file_unavailable": {
     "message": "原始檔案無法使用。請重新附加以恢復存取。",
     "description": "Runtime interface message attachments.file_unavailable"
+  },
+  "runtime_attachments_limit_count_images": {
+    "message": "Hermes 每則訊息最多接收 {max} 張圖片。",
+    "description": "Runtime interface message attachments.limit.count_images"
+  },
+  "runtime_attachments_limit_count_items": {
+    "message": "群組聊天每則訊息最多接收 {max} 個圖片和檔案。",
+    "description": "Runtime interface message attachments.limit.count_items"
+  },
+  "runtime_attachments_limit_list": {
+    "message": "附件清單太長，無法放進一則訊息。",
+    "description": "Runtime interface message attachments.limit.list"
+  },
+  "runtime_attachments_limit_refused": {
+    "message": "Hermes 拒絕了此項：{reason}",
+    "description": "Runtime interface message attachments.limit.refused"
+  },
+  "runtime_attachments_limit_route_file": {
+    "message": "此連線只接收圖片，不接收檔案。請使用儀表板連線傳送檔案。",
+    "description": "Runtime interface message attachments.limit.route_file"
+  },
+  "runtime_attachments_limit_route_group": {
+    "message": "此群組聊天只接收圖片，不接收檔案。",
+    "description": "Runtime interface message attachments.limit.route_group"
+  },
+  "runtime_attachments_limit_route_note": {
+    "message": "群組聊天只接收圖片和檔案。",
+    "description": "Runtime interface message attachments.limit.route_note"
+  },
+  "runtime_attachments_limit_size_file": {
+    "message": "此檔案為 {size}。Hermes 接收的檔案最大為 {max}。",
+    "description": "Runtime interface message attachments.limit.size_file"
+  },
+  "runtime_attachments_limit_size_image": {
+    "message": "此圖片為 {size}。Hermes 接收的圖片最大為 {max}。",
+    "description": "Runtime interface message attachments.limit.size_image"
+  },
+  "runtime_attachments_limit_summary": {
+    "message": "正在傳送 {total} 個中的 {going} 個。留在聊天框中：{held} 個。",
+    "description": "Runtime interface message attachments.limit.summary"
+  },
+  "runtime_attachments_limit_total": {
+    "message": "總大小過大。Hermes 每則訊息最多接收 {max}。",
+    "description": "Runtime interface message attachments.limit.total"
+  },
+  "runtime_attachments_limit_type": {
+    "message": "Hermes 接收 PNG、JPEG、GIF 和 WebP 圖片。",
+    "description": "Runtime interface message attachments.limit.type"
   },
   "runtime_attachments_paste_excerpt_notice": {
     "message": "Only the first {head} and last {tail} characters of this {total}-character paste are sent to Hermes. The {omitted} characters in the middle stay on this device and are never uploaded.",
@@ -2119,21 +2187,21 @@
     "message": "Active now",
     "description": "Runtime interface message bot_mode.active_now"
   },
-  "runtime_bot_mode_animate_avatars": {
-    "message": "動畫頭像",
-    "description": "Runtime interface message bot_mode.animate_avatars"
-  },
   "runtime_bot_mode_avatar_preview": {
-    "message": "Avatar preview",
+    "message": "頭像預覽",
     "description": "Runtime interface message bot_mode.avatar_preview"
   },
   "runtime_bot_mode_blobatar_title": {
-    "message": "Official blobatar face",
+    "message": "官方 blobatar 臉孔",
     "description": "Runtime interface message bot_mode.blobatar_title"
   },
   "runtime_bot_mode_chat_empty": {
     "message": "Say something to get started.",
     "description": "Runtime interface message bot_mode.chat_empty"
+  },
+  "runtime_bot_mode_choose_image": {
+    "message": "選擇圖片…",
+    "description": "Runtime interface message bot_mode.choose_image"
   },
   "runtime_bot_mode_clear_avatar": {
     "message": "Clear avatar",
@@ -2371,20 +2439,16 @@
     "message": "開啟 Bot 模式",
     "description": "Runtime interface message bot_mode.open_title"
   },
-  "runtime_bot_mode_pet_apply": {
-    "message": "套用至所選代理程式",
-    "description": "Runtime interface message bot_mode.pet_apply"
-  },
-  "runtime_bot_mode_pet_clear": {
-    "message": "清除",
-    "description": "Runtime interface message bot_mode.pet_clear"
+  "runtime_bot_mode_pet_count": {
+    "message": "寵物：{count}",
+    "description": "Runtime interface message bot_mode.pet_count"
   },
   "runtime_bot_mode_pet_gallery_empty": {
     "message": "petdex 藝廊中還沒有寵物。",
     "description": "Runtime interface message bot_mode.pet_gallery_empty"
   },
   "runtime_bot_mode_pet_gallery_failed": {
-    "message": "Hermes 無法載入寵物藝廊。請保持連線並重新開啟。",
+    "message": "目前無法連線到 Petdex 和你的 Hermes。請檢查連線後再試一次。",
     "description": "Runtime interface message bot_mode.pet_gallery_failed"
   },
   "runtime_bot_mode_pet_grid_label": {
@@ -2399,6 +2463,18 @@
     "message": "正在載入 petdex 的其餘部分…",
     "description": "Runtime interface message bot_mode.pet_loading_rest"
   },
+  "runtime_bot_mode_pet_motion": {
+    "message": "寵物頭像",
+    "description": "Runtime interface message bot_mode.pet_motion"
+  },
+  "runtime_bot_mode_pet_motion_moving": {
+    "message": "動態",
+    "description": "Runtime interface message bot_mode.pet_motion_moving"
+  },
+  "runtime_bot_mode_pet_motion_still": {
+    "message": "靜止",
+    "description": "Runtime interface message bot_mode.pet_motion_still"
+  },
   "runtime_bot_mode_pet_no_match": {
     "message": "沒有符合此搜尋的寵物。",
     "description": "Runtime interface message bot_mode.pet_no_match"
@@ -2407,9 +2483,29 @@
     "message": "無",
     "description": "Runtime interface message bot_mode.pet_none"
   },
+  "runtime_bot_mode_pet_normal_face": {
+    "message": "一般頭像",
+    "description": "Runtime interface message bot_mode.pet_normal_face"
+  },
+  "runtime_bot_mode_pet_offline_installed": {
+    "message": "目前無法連線到 Petdex。這些寵物已安裝在你的 Hermes 中。",
+    "description": "Runtime interface message bot_mode.pet_offline_installed"
+  },
+  "runtime_bot_mode_pet_offline_saved": {
+    "message": "目前無法連線到 Petdex。這些是上次的寵物。",
+    "description": "Runtime interface message bot_mode.pet_offline_saved"
+  },
   "runtime_bot_mode_pet_picker_moved": {
-    "message": "Profile pictures (petdex pets, custom images) are edited per agent in Bot Mode via Edit Profile.",
+    "message": "在代理程式選單的「編輯個人檔案」中為代理程式選擇寵物或圖片。",
     "description": "Runtime interface message bot_mode.pet_picker_moved"
+  },
+  "runtime_bot_mode_pet_saved_here": {
+    "message": "無法從這裡變更此 Hermes，因此寵物只會顯示在此瀏覽器中。",
+    "description": "Runtime interface message bot_mode.pet_saved_here"
+  },
+  "runtime_bot_mode_pet_saved_here_title": {
+    "message": "寵物已保存在此瀏覽器中",
+    "description": "Runtime interface message bot_mode.pet_saved_here_title"
   },
   "runtime_bot_mode_pet_search": {
     "message": "搜尋寵物",
@@ -2418,6 +2514,10 @@
   "runtime_bot_mode_pet_title": {
     "message": "寵物頭像",
     "description": "Runtime interface message bot_mode.pet_title"
+  },
+  "runtime_bot_mode_pet_unavailable": {
+    "message": "目前無法載入 {name}。請選擇其他寵物或再試一次。",
+    "description": "Runtime interface message bot_mode.pet_unavailable"
   },
   "runtime_bot_mode_picture_generate": {
     "message": "產生圖片",
@@ -4015,6 +4115,18 @@
     "message": "已附加的分頁",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "估計值",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "這是估計值：Hermes 不會透過此連線回報實際數字。其中約 {tokens} 用於它自身的指示和工具。",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "這是估計值：Hermes 不會透過此連線回報實際數字。它自身的指示和工具未計入，因此實際數字更高。",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "此連線沒有 Hermes 工作階段通訊端，因此無法讀取分類明細。",
     "description": "Runtime interface message context.card.no_socket"
@@ -4531,17 +4643,65 @@
     "message": "表格",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_archive": {
+    "message": "封存",
+    "description": "Runtime interface message history.archive"
+  },
+  "runtime_history_archived": {
+    "message": "已封存",
+    "description": "Runtime interface message history.archived"
+  },
+  "runtime_history_archived_here": {
+    "message": "Hermes 無法透過此連線列出已封存的工作階段。這裡顯示的是從此瀏覽器封存的工作階段。",
+    "description": "Runtime interface message history.archived_here"
+  },
+  "runtime_history_back_to_sessions": {
+    "message": "返回工作階段",
+    "description": "Runtime interface message history.back_to_sessions"
+  },
   "runtime_history_bot_chat_meta": {
     "message": "與代理直接聊天",
     "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_cancel": {
+    "message": "取消",
+    "description": "Runtime interface message history.cancel"
+  },
+  "runtime_history_change_failed": {
+    "message": "Hermes 未儲存此變更。請檢查連線後再試一次。",
+    "description": "Runtime interface message history.change_failed"
   },
   "runtime_history_close": {
     "message": "關閉聊天與群組",
     "description": "Runtime interface message history.close"
   },
+  "runtime_history_delete": {
+    "message": "刪除",
+    "description": "Runtime interface message history.delete"
+  },
+  "runtime_history_delete_body": {
+    "message": "「{title}」及其所有訊息都會從 Hermes 刪除。此操作無法復原。",
+    "description": "Runtime interface message history.delete_body"
+  },
+  "runtime_history_delete_busy": {
+    "message": "正在刪除…",
+    "description": "Runtime interface message history.delete_busy"
+  },
+  "runtime_history_delete_title": {
+    "message": "要刪除此工作階段嗎？",
+    "description": "Runtime interface message history.delete_title"
+  },
   "runtime_history_earlier": {
     "message": "更早",
     "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_export": {
+    "message": "匯出",
+    "description": "Runtime interface message history.export"
+  },
+  "runtime_history_export_failed": {
+    "message": "無法匯出工作階段。請檢查連線後再試一次。",
+    "description": "Runtime interface message history.export_failed"
   },
   "runtime_history_eyebrow_groups": {
     "message": "群組聊天",
@@ -4551,6 +4711,14 @@
     "message": "聊天與群組",
     "description": "Runtime interface message history.eyebrow_sessions"
   },
+  "runtime_history_mark_read": {
+    "message": "標示為已讀",
+    "description": "Runtime interface message history.mark_read"
+  },
+  "runtime_history_mark_unread": {
+    "message": "標示為未讀",
+    "description": "Runtime interface message history.mark_unread"
+  },
   "runtime_history_message_count": {
     "message": "{count} 則訊息",
     "description": "Runtime interface message history.message_count"
@@ -4558,6 +4726,10 @@
   "runtime_history_new_group": {
     "message": "新增群組聊天",
     "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_archived": {
+    "message": "沒有已封存的工作階段。",
+    "description": "Runtime interface message history.no_archived"
   },
   "runtime_history_no_groups": {
     "message": "還沒有群組聊天。",
@@ -4579,6 +4751,26 @@
     "message": "聊天與群組",
     "description": "Runtime interface message history.open"
   },
+  "runtime_history_open_failed": {
+    "message": "無法在那裡開啟工作階段。",
+    "description": "Runtime interface message history.open_failed"
+  },
+  "runtime_history_open_tab": {
+    "message": "在新分頁中開啟",
+    "description": "Runtime interface message history.open_tab"
+  },
+  "runtime_history_open_window": {
+    "message": "新視窗",
+    "description": "Runtime interface message history.open_window"
+  },
+  "runtime_history_pin": {
+    "message": "釘選",
+    "description": "Runtime interface message history.pin"
+  },
+  "runtime_history_pinned": {
+    "message": "已釘選",
+    "description": "Runtime interface message history.pinned"
+  },
   "runtime_history_room_members": {
     "message": "{count} 個代理",
     "description": "Runtime interface message history.room_members"
@@ -4587,9 +4779,17 @@
     "message": "{title} 的選項",
     "description": "Runtime interface message history.row_options"
   },
+  "runtime_history_running": {
+    "message": "Hermes 仍在此工作階段中執行。請先停止，然後再試一次。",
+    "description": "Runtime interface message history.running"
+  },
   "runtime_history_search_groups": {
     "message": "搜尋群組聊天與代理",
     "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_sign_in_tab": {
+    "message": "請在分頁中開啟 Hermes 儀表板並登入，然後再試一次。",
+    "description": "Runtime interface message history.sign_in_tab"
   },
   "runtime_history_tab_bots": {
     "message": "機器人聊天",
@@ -4622,6 +4822,22 @@
   "runtime_history_today": {
     "message": "今天",
     "description": "Runtime interface message history.today"
+  },
+  "runtime_history_unarchive": {
+    "message": "取消封存",
+    "description": "Runtime interface message history.unarchive"
+  },
+  "runtime_history_unpin": {
+    "message": "取消釘選",
+    "description": "Runtime interface message history.unpin"
+  },
+  "runtime_history_unread": {
+    "message": "未讀",
+    "description": "Runtime interface message history.unread"
+  },
+  "runtime_history_unsupported": {
+    "message": "此 Hermes 無法透過此連線執行該操作。",
+    "description": "Runtime interface message history.unsupported"
   },
   "runtime_history_untitled": {
     "message": "未命名工作階段",
@@ -5998,6 +6214,30 @@
   "runtime_responses_layout_user_bubble_hint": {
     "message": "你的訊息放在泡泡中，Hermes 的回覆以連續文字顯示。",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
+  },
+  "runtime_responses_receipt_description": {
+    "message": "在你送出的每則訊息下方列出 Hermes 一併讀取的頁面、分頁和文字。",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Hermes 看到的內容",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "關閉",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "你的訊息只顯示你寫的內容。",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "開啟",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "訊息下方的摺疊清單會顯示 Hermes 讀取的內容。",
+    "description": "Runtime interface message responses.receipt.on_hint"
   },
   "runtime_responses_setup_again": {
     "message": "重新執行首次設定",

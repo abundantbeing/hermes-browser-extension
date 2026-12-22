@@ -143,7 +143,7 @@
       : 'display:none;';
     root.innerHTML = `<style>
       :host { all: initial; }
-      .badge { position: fixed; top: 14px; right: 14px; z-index: 2147483646; display: flex; align-items: center; gap: 8px; box-sizing: border-box; max-width: min(250px, calc(100vw - 28px)); padding: 8px 10px; border: 1px solid #0505e8; border-radius: 0; background: #f4f2eb; color: #111; box-shadow: 0 8px 24px rgba(0,0,0,.18); font: 700 10px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; pointer-events: none; }
+      .badge { position: fixed; top: 14px; right: 14px; z-index: 2147483646; display: flex; align-items: center; gap: 8px; box-sizing: border-box; max-width: min(250px, calc(100vw - 28px)); padding: 8px 10px; border: 1px solid #0505e8; border-radius: 0; background: #f4f2eb; color: #111; font: 700 10px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; pointer-events: none; }
       .target { position: fixed; z-index: 2147483645; box-sizing: border-box; border: 2px solid #0505e8; background: rgba(5,5,232,.08); box-shadow: 0 0 0 2px rgba(255,255,255,.75); pointer-events: none; ${targetStyle} }
       i { display: block; width: 7px; height: 7px; border-radius: 999px; background: #36ff7a; box-shadow: 0 0 0 1px #111; }
       span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -484,13 +484,13 @@
         left: 50%;
         transform: translateX(-50%);
         z-index: 2147483646;
-        background: rgba(15, 23, 42, 0.92);
+        border: 1px solid rgba(248, 250, 252, 0.46);
+        background: #0f172a;
         color: #f8fafc;
         padding: 8px 14px;
         border-radius: 8px;
         font: 13px/1.4 system-ui, sans-serif;
         pointer-events: none;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.35);
       }
       html.hermes-element-pick-mode[data-hermes-pick-purpose="comment"]::before {
         content: 'Hermes: click an element to comment (Esc to cancel)';

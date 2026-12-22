@@ -47,8 +47,12 @@ function menuHarness({ connections = [home, studio, laptop], roster = [], remote
     agentMenuGroups,
     t: (key) => key,
     appendBotModeAvatar: () => {},
+    createCompactLoader: (doc, { label = '' } = {}) => { const node = doc.createElement('div'); node.className = 'compact-loading'; node.setAttribute('aria-label', label); return node; },
     remoteAvatarImageOf: () => '',
     hydrateBotModeRemoteAvatar: async () => {},
+    hydrateElsewhereFace: async () => {},
+    petGateway: () => 'http://127.0.0.1:8642',
+    normalizeGatewayUrl: (value) => value,
     updateSavedConnection: async () => true,
     closeFloatingPanels: () => {},
     loadAgentMenuRemoteRosters: async () => {},
@@ -57,7 +61,7 @@ function menuHarness({ connections = [home, studio, laptop], roster = [], remote
     String,
     Boolean,
   });
-  const names = ['agentMenuConnections', 'agentMenuActiveConnectionId', 'agentMenuStateText', 'agentMenuFace', 'renderAgentMenu', 'buildAgentMenuRow',
+  const names = ['agentMenuConnections', 'agentMenuActiveConnectionId', 'agentMenuStateText', 'agentMenuGateway', 'agentMenuFace', 'renderAgentMenu', 'buildAgentMenuRow',
     'scheduleAgentMenuRender', 'showAgentMenuChoice', 'agentMenuRowFor', 'hideAgentMenuChoice', 'openAgentMenu', 'closeAgentMenu', 'handleAgentMenuKeydown'];
   vm.runInContext(`let agentMenuSelection = null;\nlet agentMenuSearchTimer = 0;\nconst AGENT_MENU_MORE_ICON = '';\n${names.map(functionSource).join('\n')}\nthis.api = { ${names.join(', ')}, selection: () => agentMenuSelection };`, context);
   return { document, els, api: context.api, window: dom.window };
@@ -174,6 +178,9 @@ function pickHarness({ switched }) {
     globalThis: { sessionStorage: { setItem: (key, value) => stored.push([key, value]), removeItem: (key) => removed.push(key) } },
     agentPickRecord: (value) => value,
     closeAgentMenu: () => {},
+    hydrateElsewhereFace: async () => {},
+    petGateway: () => 'http://127.0.0.1:8642',
+    normalizeGatewayUrl: (value) => value,
     updateSavedConnection: async () => switched,
     setStatus: (...args) => statuses.push(args),
     t: (key, params) => (params ? `${key}:${JSON.stringify(params)}` : key),
@@ -282,8 +289,8 @@ function triggerHarness() {
     isBotModeEngaged: () => false,
     botProfileDisplayName: (row) => row.displayName,
     botProfileOverrideFor: (name) => overrides[name] || null,
-    petAvatarsByProfile: pets,
-    animatedPetFor: () => null,
+    pets: { savedFor: (gateway, name) => pets.get(name) || null },
+    petGateway: () => 'http://127.0.0.1:8642',
     remoteAvatarImageOf: (avatar) => avatar?.image || '',
     appendBotModeAvatar: () => { paints += 1; },
     hydrateBotModeRemoteAvatar: async () => {},
@@ -291,7 +298,7 @@ function triggerHarness() {
     JSON,
     String,
   });
-  vm.runInContext(`let agentMenuTriggerSignature = '';\n${functionSource('agentAvatarSignature')}\n${functionSource('renderAgentMenuTrigger')}\nthis.render = renderAgentMenuTrigger;`, context);
+  vm.runInContext(`let agentMenuTriggerSignature = '';\n${functionSource('agentAvatarSignature')}\n${functionSource('agentFaceNow')}\n${functionSource('renderAgentMenuTrigger')}\nthis.render = renderAgentMenuTrigger;`, context);
   return { render: () => context.render(), paints: () => paints, overrides, pets, roster: context.botModeRoster };
 }
 

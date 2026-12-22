@@ -67,8 +67,8 @@ html[data-panel-style="new"] .agent-menu-button[data-trigger="group"] {
 html[data-panel-style="new"] .agent-menu-button[data-trigger="group"]:is(:hover, :focus-visible, [aria-expanded="true"]) { background: rgba(var(--hermes-fg-rgb), 0.09); }
 html[data-panel-style="new"] .agent-menu-button[data-trigger="group"]:focus-visible { outline: 2px solid var(--hermes-accent); outline-offset: -2px; }
 html[data-panel-style="new"] .agent-menu-button[data-trigger="group"] :is(.agent-menu-avatar, .agent-presence-dot) { display: none; }
-html:not([data-panel-style="new"]) .agent-menu-group { display: none; }
-html[data-panel-style="new"] .agent-menu-group { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+html:not([data-panel-style="new"]) .agent-menu-button .agent-menu-group { display: none; }
+html[data-panel-style="new"] .agent-menu-button .agent-menu-group { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 html[data-panel-style="new"] .agent-menu-group-faces { display: inline-flex; align-items: center; flex: none; }
 html[data-panel-style="new"] .agent-menu-group-face {
   display: grid;

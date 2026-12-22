@@ -493,7 +493,8 @@ html[dir="rtl"] .attach-chat-only[aria-checked="true"] .attach-switch i { transf
 
 /* New look: the page Hermes reads and the tab choice sit at the top of the +
    menu. Classic keeps them in the row above the chat box. */
-html[data-panel-style="classic"] :is(.attach-page-section, .attach-scope-view) { display: none; }
+html[data-panel-style="classic"] :is(.attach-page-row, .attach-preview-slot, .attach-tabs-row, .attach-scope-view) { display: none; }
+html[data-panel-style="classic"] .attach-page-section:not(:has(.attach-comment-row:not([hidden]))) { display: none; }
 html[data-panel-style="new"] .status-stack-toggle,
 html[data-panel-style="new"] #composerStatusStack { display: none !important; }
 html[data-panel-style="new"] .attach-menu {
@@ -504,19 +505,22 @@ html[data-panel-style="new"] .attach-menu {
 }
 .attach-page-section { display: block; }
 .attach-menu .attach-page-row,
-.attach-menu .attach-tabs-row {
+.attach-menu .attach-tabs-row,
+.attach-menu .attach-comment-row {
   display: flex;
   align-items: center;
   gap: 8px;
   min-height: 40px;
   padding: 6px 10px;
 }
-.attach-menu .attach-tabs-row[hidden] { display: none; }
+.attach-menu :is(.attach-tabs-row, .attach-comment-row)[hidden] { display: none; }
 .attach-page-row > svg,
+.attach-comment-row > svg.attach-menu-icon,
 .attach-tabs-row > svg.attach-menu-icon { flex: 0 0 16px; margin: 0; vertical-align: 0; color: var(--hermes-accent); }
 .attach-page-row.is-restricted > svg { color: rgba(var(--hermes-fg-rgb),0.6); }
 .attach-row-copy { display: grid; gap: 1px; flex: 1 1 auto; min-width: 0; }
 .attach-row-copy > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attach-row-copy > .attach-tool-label { white-space: normal; text-overflow: clip; overflow-wrap: anywhere; }
 .attach-row-detail {
   color: rgba(var(--hermes-fg-rgb),0.6);
   font-size: calc(10px * var(--hermes-text-zoom, 1));
@@ -544,9 +548,6 @@ html[data-panel-style="new"] .attach-menu {
 .attach-row-chevron { flex: 0 0 14px; width: 14px; height: 14px; color: rgba(var(--hermes-fg-rgb),0.5); transform: rotate(-90deg); }
 html[dir="rtl"] .attach-row-chevron { transform: rotate(90deg); }
 .attach-preview-slot .context-preview { margin: 2px 10px 6px; border-radius: 8px; }
-.attach-scope-view { display: none; }
-.attach-menu:has(#contextScopeMenu:not([hidden])) > :not(.attach-scope-view) { display: none; }
-.attach-menu:has(#contextScopeMenu:not([hidden])) > .attach-scope-view { display: block; }
 .attach-view-head {
   display: flex;
   align-items: center;
@@ -636,3 +637,7 @@ html[dir="rtl"] .attach-menu .attach-scope-view .context-scope-menu .context-sco
   .attach-menu .attach-scope-view .context-scope-menu .context-scope-include-toggle::after { transition: none; }
 }
 .attach-scope-view .context-scope-pin-action.selected small { border-color: transparent; }
+
+@media (max-width: 380px) {
+  .panel-style-grid strong { font-size: calc(11px * var(--hermes-text-zoom, 1)); letter-spacing: 0; text-transform: none; overflow-wrap: anywhere; }
+}

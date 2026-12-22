@@ -215,9 +215,17 @@
     "message": "Indlæser profil, model og botchat…",
     "description": "Runtime interface message activity.opening_agent_detail"
   },
+  "runtime_activity_opening_group": {
+    "message": "Åbner gruppechat",
+    "description": "Runtime interface message activity.opening_group"
+  },
   "runtime_activity_opening_session": {
     "message": "Åbner session",
     "description": "Runtime interface message activity.opening_session"
+  },
+  "runtime_activity_pack_detail": {
+    "message": "Vises på alle indlæsningsskærme og, når Aktivitetspakker er valgt, mens Hermes tænker.",
+    "description": "Runtime interface message activity.pack_detail"
   },
   "runtime_activity_pack_title": {
     "message": "Aktivitetspakke",
@@ -272,7 +280,7 @@
     "description": "Runtime interface message activity.restoring_sessions_detail"
   },
   "runtime_activity_setting_detail": {
-    "message": "Det, der vises, mens Hermes indlæser en chat, tænker og kører hvert værktøj: pixel-aktivitetspakker eller kaomoji-ansigter.",
+    "message": "Indlæsningsskærme viser altid din aktivitetspakke. Vælg, hvad tænkeboblen og værktøjsrækkerne viser.",
     "description": "Runtime interface message activity.setting_detail"
   },
   "runtime_activity_setting_title": {
@@ -288,7 +296,7 @@
     "description": "Runtime interface message activity.style.kaomoji"
   },
   "runtime_activity_style_kaomoji_hint": {
-    "message": "Animerede kaomoji-ansigter uden pixelanimation.",
+    "message": "Kaomoji-ansigter, mens Hermes tænker. Indlæsningsskærme beholder pakken.",
     "description": "Runtime interface message activity.style.kaomoji_hint"
   },
   "runtime_activity_style_packs": {
@@ -296,8 +304,12 @@
     "description": "Runtime interface message activity.style.packs"
   },
   "runtime_activity_style_packs_hint": {
-    "message": "Pixelanimationer, én for hver slags arbejde.",
+    "message": "Pakkens pixelanimation, én for hver slags arbejde.",
     "description": "Runtime interface message activity.style.packs_hint"
+  },
+  "runtime_activity_thinking_title": {
+    "message": "Tænkeboble",
+    "description": "Runtime interface message activity.thinking_title"
   },
   "runtime_addconn_add": {
     "message": "Tilføj forbindelse",
@@ -1895,6 +1907,14 @@
     "message": "{site} er på listen",
     "description": "Runtime interface message assist.sites.listed"
   },
+  "runtime_attach_menu_comment_hint": {
+    "message": "Fastgør noter eller vælg elementer",
+    "description": "Runtime interface message attach_menu.comment_hint"
+  },
+  "runtime_attach_menu_page_tools": {
+    "message": "Side og værktøjer",
+    "description": "Runtime interface message attach_menu.page_tools"
+  },
   "runtime_attach_tools_chat_only_hint": {
     "message": "Hermes læser ikke dine faner eller denne side",
     "description": "Runtime interface message attach_tools.chat_only_hint"
@@ -1924,12 +1944,60 @@
     "description": "Runtime interface message attach_tools.threads"
   },
   "runtime_attachments_attachment_too_large": {
-    "message": "Filer på op til 25 MiB kan vedhæftes.",
+    "message": "Filer på op til {max} kan vedhæftes.",
     "description": "Runtime interface message attachments.attachment_too_large"
   },
   "runtime_attachments_file_unavailable": {
     "message": "Originalfilen er ikke tilgængelig. Vedhæft den igen.",
     "description": "Runtime interface message attachments.file_unavailable"
+  },
+  "runtime_attachments_limit_count_images": {
+    "message": "Hermes tager imod op til {max} billeder i én besked.",
+    "description": "Runtime interface message attachments.limit.count_images"
+  },
+  "runtime_attachments_limit_count_items": {
+    "message": "Gruppechats tager imod op til {max} billeder og filer i én besked.",
+    "description": "Runtime interface message attachments.limit.count_items"
+  },
+  "runtime_attachments_limit_list": {
+    "message": "Listen over vedhæftninger er for lang til én besked.",
+    "description": "Runtime interface message attachments.limit.list"
+  },
+  "runtime_attachments_limit_refused": {
+    "message": "Hermes afviste dette: {reason}",
+    "description": "Runtime interface message attachments.limit.refused"
+  },
+  "runtime_attachments_limit_route_file": {
+    "message": "Denne forbindelse tager imod billeder, ikke filer. Brug en dashboard-forbindelse for at sende filer.",
+    "description": "Runtime interface message attachments.limit.route_file"
+  },
+  "runtime_attachments_limit_route_group": {
+    "message": "Denne gruppechat tager imod billeder, ikke filer.",
+    "description": "Runtime interface message attachments.limit.route_group"
+  },
+  "runtime_attachments_limit_route_note": {
+    "message": "Gruppechats tager kun imod billeder og filer.",
+    "description": "Runtime interface message attachments.limit.route_note"
+  },
+  "runtime_attachments_limit_size_file": {
+    "message": "Denne fil fylder {size}. Hermes tager imod filer på op til {max}.",
+    "description": "Runtime interface message attachments.limit.size_file"
+  },
+  "runtime_attachments_limit_size_image": {
+    "message": "Dette billede fylder {size}. Hermes tager imod billeder på op til {max}.",
+    "description": "Runtime interface message attachments.limit.size_image"
+  },
+  "runtime_attachments_limit_summary": {
+    "message": "Sender {going} af {total}. Bliver i chatfeltet: {held}.",
+    "description": "Runtime interface message attachments.limit.summary"
+  },
+  "runtime_attachments_limit_total": {
+    "message": "For stort tilsammen. Hermes tager imod op til {max} i én besked.",
+    "description": "Runtime interface message attachments.limit.total"
+  },
+  "runtime_attachments_limit_type": {
+    "message": "Hermes tager imod PNG-, JPEG-, GIF- og WebP-billeder.",
+    "description": "Runtime interface message attachments.limit.type"
   },
   "runtime_attachments_paste_excerpt_notice": {
     "message": "Only the first {head} and last {tail} characters of this {total}-character paste are sent to Hermes. The {omitted} characters in the middle stay on this device and are never uploaded.",
@@ -2119,21 +2187,21 @@
     "message": "Active now",
     "description": "Runtime interface message bot_mode.active_now"
   },
-  "runtime_bot_mode_animate_avatars": {
-    "message": "Animér avatars",
-    "description": "Runtime interface message bot_mode.animate_avatars"
-  },
   "runtime_bot_mode_avatar_preview": {
-    "message": "Avatar preview",
+    "message": "Forhåndsvisning af avatar",
     "description": "Runtime interface message bot_mode.avatar_preview"
   },
   "runtime_bot_mode_blobatar_title": {
-    "message": "Official blobatar face",
+    "message": "Officielt blobatar-ansigt",
     "description": "Runtime interface message bot_mode.blobatar_title"
   },
   "runtime_bot_mode_chat_empty": {
     "message": "Say something to get started.",
     "description": "Runtime interface message bot_mode.chat_empty"
+  },
+  "runtime_bot_mode_choose_image": {
+    "message": "Vælg et billede…",
+    "description": "Runtime interface message bot_mode.choose_image"
   },
   "runtime_bot_mode_clear_avatar": {
     "message": "Clear avatar",
@@ -2371,20 +2439,16 @@
     "message": "Åbn bot-tilstand",
     "description": "Runtime interface message bot_mode.open_title"
   },
-  "runtime_bot_mode_pet_apply": {
-    "message": "Anvend på valgt agent",
-    "description": "Runtime interface message bot_mode.pet_apply"
-  },
-  "runtime_bot_mode_pet_clear": {
-    "message": "Ryd",
-    "description": "Runtime interface message bot_mode.pet_clear"
+  "runtime_bot_mode_pet_count": {
+    "message": "Kæledyr: {count}",
+    "description": "Runtime interface message bot_mode.pet_count"
   },
   "runtime_bot_mode_pet_gallery_empty": {
     "message": "Der er endnu ingen kæledyr i petdex-galleriet.",
     "description": "Runtime interface message bot_mode.pet_gallery_empty"
   },
   "runtime_bot_mode_pet_gallery_failed": {
-    "message": "Hermes kunne ikke indlæse kæledyrsgalleriet. Forbliv forbundet, og åbn dette igen.",
+    "message": "Hverken Petdex eller din Hermes kan nås lige nu. Tjek forbindelsen, og prøv igen.",
     "description": "Runtime interface message bot_mode.pet_gallery_failed"
   },
   "runtime_bot_mode_pet_grid_label": {
@@ -2399,6 +2463,18 @@
     "message": "Indlæser resten af petdex…",
     "description": "Runtime interface message bot_mode.pet_loading_rest"
   },
+  "runtime_bot_mode_pet_motion": {
+    "message": "Kæledyrsavatarer",
+    "description": "Runtime interface message bot_mode.pet_motion"
+  },
+  "runtime_bot_mode_pet_motion_moving": {
+    "message": "I bevægelse",
+    "description": "Runtime interface message bot_mode.pet_motion_moving"
+  },
+  "runtime_bot_mode_pet_motion_still": {
+    "message": "Stille",
+    "description": "Runtime interface message bot_mode.pet_motion_still"
+  },
   "runtime_bot_mode_pet_no_match": {
     "message": "Ingen kæledyr matcher denne søgning.",
     "description": "Runtime interface message bot_mode.pet_no_match"
@@ -2407,9 +2483,29 @@
     "message": "Ingen",
     "description": "Runtime interface message bot_mode.pet_none"
   },
+  "runtime_bot_mode_pet_normal_face": {
+    "message": "Almindeligt ansigt",
+    "description": "Runtime interface message bot_mode.pet_normal_face"
+  },
+  "runtime_bot_mode_pet_offline_installed": {
+    "message": "Petdex kan ikke nås lige nu. Disse kæledyr er installeret i din Hermes.",
+    "description": "Runtime interface message bot_mode.pet_offline_installed"
+  },
+  "runtime_bot_mode_pet_offline_saved": {
+    "message": "Petdex kan ikke nås lige nu. Her er kæledyrene fra sidst.",
+    "description": "Runtime interface message bot_mode.pet_offline_saved"
+  },
   "runtime_bot_mode_pet_picker_moved": {
-    "message": "Profile pictures (petdex pets, custom images) are edited per agent in Bot Mode via Edit Profile.",
+    "message": "Vælg et kæledyr eller et billede til en agent med Rediger profil i agentmenuen.",
     "description": "Runtime interface message bot_mode.pet_picker_moved"
+  },
+  "runtime_bot_mode_pet_saved_here": {
+    "message": "Denne Hermes kan ikke ændres herfra, så kæledyret vises kun i denne browser.",
+    "description": "Runtime interface message bot_mode.pet_saved_here"
+  },
+  "runtime_bot_mode_pet_saved_here_title": {
+    "message": "Kæledyret er gemt i denne browser",
+    "description": "Runtime interface message bot_mode.pet_saved_here_title"
   },
   "runtime_bot_mode_pet_search": {
     "message": "Søg kæledyr",
@@ -2418,6 +2514,10 @@
   "runtime_bot_mode_pet_title": {
     "message": "Kæledyr-avatar",
     "description": "Runtime interface message bot_mode.pet_title"
+  },
+  "runtime_bot_mode_pet_unavailable": {
+    "message": "{name} kan ikke indlæses lige nu. Vælg et andet kæledyr, eller prøv igen.",
+    "description": "Runtime interface message bot_mode.pet_unavailable"
   },
   "runtime_bot_mode_picture_generate": {
     "message": "Generér billede",
@@ -4015,6 +4115,18 @@
     "message": "Vedhæftet fane",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "Skøn",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "Dette er et skøn: Hermes oplyser ikke det rigtige tal over denne forbindelse. Omkring {tokens} er til dens egne instruktioner og værktøjer.",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "Dette er et skøn: Hermes oplyser ikke det rigtige tal over denne forbindelse. Dens egne instruktioner og værktøjer er ikke talt med, så det rigtige tal er højere.",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "Denne forbindelse har ingen Hermes-sessionssocket, så kategorifordelingen kan ikke læses.",
     "description": "Runtime interface message context.card.no_socket"
@@ -4531,17 +4643,65 @@
     "message": "Tabel",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_archive": {
+    "message": "Arkivér",
+    "description": "Runtime interface message history.archive"
+  },
+  "runtime_history_archived": {
+    "message": "Arkiveret",
+    "description": "Runtime interface message history.archived"
+  },
+  "runtime_history_archived_here": {
+    "message": "Hermes kan ikke vise arkiverede sessioner over denne forbindelse. Her er dem, der er arkiveret fra denne browser.",
+    "description": "Runtime interface message history.archived_here"
+  },
+  "runtime_history_back_to_sessions": {
+    "message": "Tilbage til sessioner",
+    "description": "Runtime interface message history.back_to_sessions"
+  },
   "runtime_history_bot_chat_meta": {
     "message": "Direkte chat med agenten",
     "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_cancel": {
+    "message": "Annuller",
+    "description": "Runtime interface message history.cancel"
+  },
+  "runtime_history_change_failed": {
+    "message": "Hermes gemte ikke ændringen. Tjek forbindelsen, og prøv igen.",
+    "description": "Runtime interface message history.change_failed"
   },
   "runtime_history_close": {
     "message": "Luk chats og grupper",
     "description": "Runtime interface message history.close"
   },
+  "runtime_history_delete": {
+    "message": "Slet",
+    "description": "Runtime interface message history.delete"
+  },
+  "runtime_history_delete_body": {
+    "message": "“{title}” og alle beskeder i den bliver slettet fra Hermes. Det kan ikke fortrydes.",
+    "description": "Runtime interface message history.delete_body"
+  },
+  "runtime_history_delete_busy": {
+    "message": "Sletter…",
+    "description": "Runtime interface message history.delete_busy"
+  },
+  "runtime_history_delete_title": {
+    "message": "Vil du slette denne session?",
+    "description": "Runtime interface message history.delete_title"
+  },
   "runtime_history_earlier": {
     "message": "Tidligere",
     "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_export": {
+    "message": "Eksportér",
+    "description": "Runtime interface message history.export"
+  },
+  "runtime_history_export_failed": {
+    "message": "Sessionen kunne ikke eksporteres. Tjek forbindelsen, og prøv igen.",
+    "description": "Runtime interface message history.export_failed"
   },
   "runtime_history_eyebrow_groups": {
     "message": "Gruppechats",
@@ -4551,6 +4711,14 @@
     "message": "Chats og grupper",
     "description": "Runtime interface message history.eyebrow_sessions"
   },
+  "runtime_history_mark_read": {
+    "message": "Markér som læst",
+    "description": "Runtime interface message history.mark_read"
+  },
+  "runtime_history_mark_unread": {
+    "message": "Markér som ulæst",
+    "description": "Runtime interface message history.mark_unread"
+  },
   "runtime_history_message_count": {
     "message": "{count} beskeder",
     "description": "Runtime interface message history.message_count"
@@ -4558,6 +4726,10 @@
   "runtime_history_new_group": {
     "message": "Ny gruppechat",
     "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_archived": {
+    "message": "Ingen arkiverede sessioner.",
+    "description": "Runtime interface message history.no_archived"
   },
   "runtime_history_no_groups": {
     "message": "Ingen gruppechats endnu.",
@@ -4579,6 +4751,26 @@
     "message": "Chats og grupper",
     "description": "Runtime interface message history.open"
   },
+  "runtime_history_open_failed": {
+    "message": "Sessionen kunne ikke åbnes der.",
+    "description": "Runtime interface message history.open_failed"
+  },
+  "runtime_history_open_tab": {
+    "message": "Åbn i ny fane",
+    "description": "Runtime interface message history.open_tab"
+  },
+  "runtime_history_open_window": {
+    "message": "Nyt vindue",
+    "description": "Runtime interface message history.open_window"
+  },
+  "runtime_history_pin": {
+    "message": "Fastgør",
+    "description": "Runtime interface message history.pin"
+  },
+  "runtime_history_pinned": {
+    "message": "Fastgjort",
+    "description": "Runtime interface message history.pinned"
+  },
   "runtime_history_room_members": {
     "message": "{count} agenter",
     "description": "Runtime interface message history.room_members"
@@ -4587,9 +4779,17 @@
     "message": "Indstillinger for {title}",
     "description": "Runtime interface message history.row_options"
   },
+  "runtime_history_running": {
+    "message": "Hermes arbejder stadig i denne session. Stop den, og prøv igen.",
+    "description": "Runtime interface message history.running"
+  },
   "runtime_history_search_groups": {
-    "message": "Søg i gruppechats og agenter",
+    "message": "Søg i grupper og agenter",
     "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_sign_in_tab": {
+    "message": "Åbn dit Hermes-dashboard i en fane, log ind, og prøv igen.",
+    "description": "Runtime interface message history.sign_in_tab"
   },
   "runtime_history_tab_bots": {
     "message": "Botchats",
@@ -4622,6 +4822,22 @@
   "runtime_history_today": {
     "message": "I dag",
     "description": "Runtime interface message history.today"
+  },
+  "runtime_history_unarchive": {
+    "message": "Hent fra arkiv",
+    "description": "Runtime interface message history.unarchive"
+  },
+  "runtime_history_unpin": {
+    "message": "Frigør",
+    "description": "Runtime interface message history.unpin"
+  },
+  "runtime_history_unread": {
+    "message": "Ulæst",
+    "description": "Runtime interface message history.unread"
+  },
+  "runtime_history_unsupported": {
+    "message": "Denne Hermes kan ikke gøre det over denne forbindelse.",
+    "description": "Runtime interface message history.unsupported"
   },
   "runtime_history_untitled": {
     "message": "Session uden titel",
@@ -5998,6 +6214,30 @@
   "runtime_responses_layout_user_bubble_hint": {
     "message": "Dine beskeder i en boble, Hermes svarer som flydende tekst.",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
+  },
+  "runtime_responses_receipt_description": {
+    "message": "En liste under hver besked, du sender, med siden, fanerne og teksten, Hermes læste med den.",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Hvad Hermes så",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "Fra",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "Dine beskeder viser kun det, du skrev.",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "Til",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "En udfoldelig liste under din besked viser, hvad Hermes læste.",
+    "description": "Runtime interface message responses.receipt.on_hint"
   },
   "runtime_responses_setup_again": {
     "message": "Kør førstegangsopsætningen igen",

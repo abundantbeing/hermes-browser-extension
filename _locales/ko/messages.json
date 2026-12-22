@@ -215,9 +215,17 @@
     "message": "프로필, 모델, 봇 채팅을 불러오는 중…",
     "description": "Runtime interface message activity.opening_agent_detail"
   },
+  "runtime_activity_opening_group": {
+    "message": "그룹 채팅 여는 중",
+    "description": "Runtime interface message activity.opening_group"
+  },
   "runtime_activity_opening_session": {
     "message": "세션 여는 중",
     "description": "Runtime interface message activity.opening_session"
+  },
+  "runtime_activity_pack_detail": {
+    "message": "모든 로딩 화면에서 재생되고, 활동 팩을 고르면 Hermes가 생각하는 동안에도 재생됩니다.",
+    "description": "Runtime interface message activity.pack_detail"
   },
   "runtime_activity_pack_title": {
     "message": "활동 팩",
@@ -272,7 +280,7 @@
     "description": "Runtime interface message activity.restoring_sessions_detail"
   },
   "runtime_activity_setting_detail": {
-    "message": "Hermes가 채팅을 불러오고, 생각하고, 각 도구를 실행하는 동안 보여 줄 것: 픽셀 활동 팩 또는 카오모지 얼굴.",
+    "message": "로딩 화면에는 항상 활동 팩이 재생됩니다. 생각 말풍선과 도구 행에 표시할 것을 고르세요.",
     "description": "Runtime interface message activity.setting_detail"
   },
   "runtime_activity_setting_title": {
@@ -288,7 +296,7 @@
     "description": "Runtime interface message activity.style.kaomoji"
   },
   "runtime_activity_style_kaomoji_hint": {
-    "message": "움직이는 카오모지 얼굴, 픽셀 애니메이션 없음.",
+    "message": "Hermes가 생각하는 동안 카오모지 얼굴. 로딩 화면은 팩을 그대로 씁니다.",
     "description": "Runtime interface message activity.style.kaomoji_hint"
   },
   "runtime_activity_style_packs": {
@@ -296,8 +304,12 @@
     "description": "Runtime interface message activity.style.packs"
   },
   "runtime_activity_style_packs_hint": {
-    "message": "작업 종류마다 하나씩 있는 픽셀 애니메이션.",
+    "message": "팩의 픽셀 애니메이션, 작업 종류마다 하나씩.",
     "description": "Runtime interface message activity.style.packs_hint"
+  },
+  "runtime_activity_thinking_title": {
+    "message": "생각 말풍선",
+    "description": "Runtime interface message activity.thinking_title"
   },
   "runtime_addconn_add": {
     "message": "연결 추가",
@@ -1895,6 +1907,14 @@
     "message": "{site}이(가) 목록에 있습니다",
     "description": "Runtime interface message assist.sites.listed"
   },
+  "runtime_attach_menu_comment_hint": {
+    "message": "메모를 고정하거나 요소 선택",
+    "description": "Runtime interface message attach_menu.comment_hint"
+  },
+  "runtime_attach_menu_page_tools": {
+    "message": "페이지 및 도구",
+    "description": "Runtime interface message attach_menu.page_tools"
+  },
   "runtime_attach_tools_chat_only_hint": {
     "message": "Hermes가 탭이나 이 페이지를 읽지 않습니다",
     "description": "Runtime interface message attach_tools.chat_only_hint"
@@ -1924,12 +1944,60 @@
     "description": "Runtime interface message attach_tools.threads"
   },
   "runtime_attachments_attachment_too_large": {
-    "message": "최대 25 MiB의 파일을 첨부할 수 있습니다.",
+    "message": "최대 {max}의 파일을 첨부할 수 있습니다.",
     "description": "Runtime interface message attachments.attachment_too_large"
   },
   "runtime_attachments_file_unavailable": {
     "message": "원본 파일을 사용할 수 없습니다. 다시 첨부하세요.",
     "description": "Runtime interface message attachments.file_unavailable"
+  },
+  "runtime_attachments_limit_count_images": {
+    "message": "Hermes는 메시지 하나에 이미지를 최대 {max}개까지 받습니다.",
+    "description": "Runtime interface message attachments.limit.count_images"
+  },
+  "runtime_attachments_limit_count_items": {
+    "message": "그룹 채팅은 메시지 하나에 이미지와 파일을 최대 {max}개까지 받습니다.",
+    "description": "Runtime interface message attachments.limit.count_items"
+  },
+  "runtime_attachments_limit_list": {
+    "message": "첨부 목록이 메시지 하나에 담기에는 너무 깁니다.",
+    "description": "Runtime interface message attachments.limit.list"
+  },
+  "runtime_attachments_limit_refused": {
+    "message": "Hermes가 거부했습니다: {reason}",
+    "description": "Runtime interface message attachments.limit.refused"
+  },
+  "runtime_attachments_limit_route_file": {
+    "message": "이 연결은 이미지만 받고 파일은 받지 않습니다. 파일을 보내려면 대시보드 연결을 사용하세요.",
+    "description": "Runtime interface message attachments.limit.route_file"
+  },
+  "runtime_attachments_limit_route_group": {
+    "message": "이 그룹 채팅은 이미지만 받고 파일은 받지 않습니다.",
+    "description": "Runtime interface message attachments.limit.route_group"
+  },
+  "runtime_attachments_limit_route_note": {
+    "message": "그룹 채팅은 이미지와 파일만 받습니다.",
+    "description": "Runtime interface message attachments.limit.route_note"
+  },
+  "runtime_attachments_limit_size_file": {
+    "message": "이 파일은 {size}입니다. Hermes는 최대 {max}의 파일을 받습니다.",
+    "description": "Runtime interface message attachments.limit.size_file"
+  },
+  "runtime_attachments_limit_size_image": {
+    "message": "이 이미지는 {size}입니다. Hermes는 최대 {max}의 이미지를 받습니다.",
+    "description": "Runtime interface message attachments.limit.size_image"
+  },
+  "runtime_attachments_limit_summary": {
+    "message": "{total}개 중 {going}개를 보냅니다. 채팅 상자에 남는 개수: {held}.",
+    "description": "Runtime interface message attachments.limit.summary"
+  },
+  "runtime_attachments_limit_total": {
+    "message": "합친 크기가 너무 큽니다. Hermes는 메시지 하나에 최대 {max}까지 받습니다.",
+    "description": "Runtime interface message attachments.limit.total"
+  },
+  "runtime_attachments_limit_type": {
+    "message": "Hermes는 PNG, JPEG, GIF, WebP 이미지를 받습니다.",
+    "description": "Runtime interface message attachments.limit.type"
   },
   "runtime_attachments_paste_excerpt_notice": {
     "message": "Only the first {head} and last {tail} characters of this {total}-character paste are sent to Hermes. The {omitted} characters in the middle stay on this device and are never uploaded.",
@@ -2119,21 +2187,21 @@
     "message": "Active now",
     "description": "Runtime interface message bot_mode.active_now"
   },
-  "runtime_bot_mode_animate_avatars": {
-    "message": "아바타 애니메이션",
-    "description": "Runtime interface message bot_mode.animate_avatars"
-  },
   "runtime_bot_mode_avatar_preview": {
-    "message": "Avatar preview",
+    "message": "아바타 미리보기",
     "description": "Runtime interface message bot_mode.avatar_preview"
   },
   "runtime_bot_mode_blobatar_title": {
-    "message": "Official blobatar face",
+    "message": "공식 blobatar 얼굴",
     "description": "Runtime interface message bot_mode.blobatar_title"
   },
   "runtime_bot_mode_chat_empty": {
     "message": "Say something to get started.",
     "description": "Runtime interface message bot_mode.chat_empty"
+  },
+  "runtime_bot_mode_choose_image": {
+    "message": "이미지 선택…",
+    "description": "Runtime interface message bot_mode.choose_image"
   },
   "runtime_bot_mode_clear_avatar": {
     "message": "Clear avatar",
@@ -2371,20 +2439,16 @@
     "message": "봇 모드 열기",
     "description": "Runtime interface message bot_mode.open_title"
   },
-  "runtime_bot_mode_pet_apply": {
-    "message": "선택한 에이전트에 적용",
-    "description": "Runtime interface message bot_mode.pet_apply"
-  },
-  "runtime_bot_mode_pet_clear": {
-    "message": "지우기",
-    "description": "Runtime interface message bot_mode.pet_clear"
+  "runtime_bot_mode_pet_count": {
+    "message": "펫: {count}",
+    "description": "Runtime interface message bot_mode.pet_count"
   },
   "runtime_bot_mode_pet_gallery_empty": {
     "message": "petdex 갤러리에 아직 펫이 없습니다.",
     "description": "Runtime interface message bot_mode.pet_gallery_empty"
   },
   "runtime_bot_mode_pet_gallery_failed": {
-    "message": "Hermes가 펫 갤러리를 불러오지 못했습니다. 연결을 유지하고 다시 여세요.",
+    "message": "지금은 Petdex와 Hermes에 모두 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.",
     "description": "Runtime interface message bot_mode.pet_gallery_failed"
   },
   "runtime_bot_mode_pet_grid_label": {
@@ -2399,6 +2463,18 @@
     "message": "petdex의 나머지 불러오는 중…",
     "description": "Runtime interface message bot_mode.pet_loading_rest"
   },
+  "runtime_bot_mode_pet_motion": {
+    "message": "펫 아바타",
+    "description": "Runtime interface message bot_mode.pet_motion"
+  },
+  "runtime_bot_mode_pet_motion_moving": {
+    "message": "움직임",
+    "description": "Runtime interface message bot_mode.pet_motion_moving"
+  },
+  "runtime_bot_mode_pet_motion_still": {
+    "message": "정지",
+    "description": "Runtime interface message bot_mode.pet_motion_still"
+  },
   "runtime_bot_mode_pet_no_match": {
     "message": "이 검색과 일치하는 펫이 없습니다.",
     "description": "Runtime interface message bot_mode.pet_no_match"
@@ -2407,9 +2483,29 @@
     "message": "없음",
     "description": "Runtime interface message bot_mode.pet_none"
   },
+  "runtime_bot_mode_pet_normal_face": {
+    "message": "기본 얼굴",
+    "description": "Runtime interface message bot_mode.pet_normal_face"
+  },
+  "runtime_bot_mode_pet_offline_installed": {
+    "message": "지금은 Petdex에 연결할 수 없습니다. 사용 중인 Hermes에 설치된 펫입니다.",
+    "description": "Runtime interface message bot_mode.pet_offline_installed"
+  },
+  "runtime_bot_mode_pet_offline_saved": {
+    "message": "지금은 Petdex에 연결할 수 없습니다. 지난번에 불러온 펫입니다.",
+    "description": "Runtime interface message bot_mode.pet_offline_saved"
+  },
   "runtime_bot_mode_pet_picker_moved": {
-    "message": "Profile pictures (petdex pets, custom images) are edited per agent in Bot Mode via Edit Profile.",
+    "message": "에이전트 메뉴의 프로필 편집에서 에이전트의 펫이나 사진을 고르세요.",
     "description": "Runtime interface message bot_mode.pet_picker_moved"
+  },
+  "runtime_bot_mode_pet_saved_here": {
+    "message": "이 Hermes는 여기서 바꿀 수 없어 펫이 이 브라우저에만 표시됩니다.",
+    "description": "Runtime interface message bot_mode.pet_saved_here"
+  },
+  "runtime_bot_mode_pet_saved_here_title": {
+    "message": "펫을 이 브라우저에 저장했습니다",
+    "description": "Runtime interface message bot_mode.pet_saved_here_title"
   },
   "runtime_bot_mode_pet_search": {
     "message": "펫 검색",
@@ -2418,6 +2514,10 @@
   "runtime_bot_mode_pet_title": {
     "message": "펫 아바타",
     "description": "Runtime interface message bot_mode.pet_title"
+  },
+  "runtime_bot_mode_pet_unavailable": {
+    "message": "지금은 {name}을(를) 불러올 수 없습니다. 다른 펫을 고르거나 다시 시도하세요.",
+    "description": "Runtime interface message bot_mode.pet_unavailable"
   },
   "runtime_bot_mode_picture_generate": {
     "message": "사진 생성",
@@ -4015,6 +4115,18 @@
     "message": "첨부 탭",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "추정치",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "추정치입니다. 이 연결에서는 Hermes가 실제 수치를 알려 주지 않습니다. 약 {tokens}은 Hermes 자체 지침과 도구에 쓰입니다.",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "추정치입니다. 이 연결에서는 Hermes가 실제 수치를 알려 주지 않습니다. Hermes 자체 지침과 도구는 포함되지 않아 실제 수치는 더 높습니다.",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "이 연결에는 Hermes 세션 소켓이 없어 카테고리별 내역을 읽을 수 없습니다.",
     "description": "Runtime interface message context.card.no_socket"
@@ -4531,17 +4643,65 @@
     "message": "표",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_archive": {
+    "message": "보관",
+    "description": "Runtime interface message history.archive"
+  },
+  "runtime_history_archived": {
+    "message": "보관됨",
+    "description": "Runtime interface message history.archived"
+  },
+  "runtime_history_archived_here": {
+    "message": "이 연결에서는 Hermes가 보관된 세션을 나열할 수 없습니다. 이 브라우저에서 보관한 세션만 표시합니다.",
+    "description": "Runtime interface message history.archived_here"
+  },
+  "runtime_history_back_to_sessions": {
+    "message": "세션으로 돌아가기",
+    "description": "Runtime interface message history.back_to_sessions"
+  },
   "runtime_history_bot_chat_meta": {
     "message": "에이전트와 직접 채팅",
     "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_cancel": {
+    "message": "취소",
+    "description": "Runtime interface message history.cancel"
+  },
+  "runtime_history_change_failed": {
+    "message": "Hermes가 변경 사항을 저장하지 못했습니다. 연결을 확인하고 다시 시도하세요.",
+    "description": "Runtime interface message history.change_failed"
   },
   "runtime_history_close": {
     "message": "채팅 및 그룹 닫기",
     "description": "Runtime interface message history.close"
   },
+  "runtime_history_delete": {
+    "message": "삭제",
+    "description": "Runtime interface message history.delete"
+  },
+  "runtime_history_delete_body": {
+    "message": "“{title}” 세션과 모든 메시지가 Hermes에서 삭제됩니다. 되돌릴 수 없습니다.",
+    "description": "Runtime interface message history.delete_body"
+  },
+  "runtime_history_delete_busy": {
+    "message": "삭제 중…",
+    "description": "Runtime interface message history.delete_busy"
+  },
+  "runtime_history_delete_title": {
+    "message": "이 세션을 삭제할까요?",
+    "description": "Runtime interface message history.delete_title"
+  },
   "runtime_history_earlier": {
     "message": "이전",
     "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_export": {
+    "message": "내보내기",
+    "description": "Runtime interface message history.export"
+  },
+  "runtime_history_export_failed": {
+    "message": "세션을 내보낼 수 없습니다. 연결을 확인하고 다시 시도하세요.",
+    "description": "Runtime interface message history.export_failed"
   },
   "runtime_history_eyebrow_groups": {
     "message": "그룹 채팅",
@@ -4551,6 +4711,14 @@
     "message": "채팅 및 그룹",
     "description": "Runtime interface message history.eyebrow_sessions"
   },
+  "runtime_history_mark_read": {
+    "message": "읽음으로 표시",
+    "description": "Runtime interface message history.mark_read"
+  },
+  "runtime_history_mark_unread": {
+    "message": "읽지 않음으로 표시",
+    "description": "Runtime interface message history.mark_unread"
+  },
   "runtime_history_message_count": {
     "message": "메시지 {count}개",
     "description": "Runtime interface message history.message_count"
@@ -4558,6 +4726,10 @@
   "runtime_history_new_group": {
     "message": "새 그룹 채팅",
     "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_archived": {
+    "message": "보관된 세션이 없습니다.",
+    "description": "Runtime interface message history.no_archived"
   },
   "runtime_history_no_groups": {
     "message": "아직 그룹 채팅이 없습니다.",
@@ -4579,6 +4751,26 @@
     "message": "채팅 및 그룹",
     "description": "Runtime interface message history.open"
   },
+  "runtime_history_open_failed": {
+    "message": "그곳에서 세션을 열 수 없습니다.",
+    "description": "Runtime interface message history.open_failed"
+  },
+  "runtime_history_open_tab": {
+    "message": "새 탭에서 열기",
+    "description": "Runtime interface message history.open_tab"
+  },
+  "runtime_history_open_window": {
+    "message": "새 창",
+    "description": "Runtime interface message history.open_window"
+  },
+  "runtime_history_pin": {
+    "message": "고정",
+    "description": "Runtime interface message history.pin"
+  },
+  "runtime_history_pinned": {
+    "message": "고정됨",
+    "description": "Runtime interface message history.pinned"
+  },
   "runtime_history_room_members": {
     "message": "에이전트 {count}명",
     "description": "Runtime interface message history.room_members"
@@ -4587,9 +4779,17 @@
     "message": "{title} 옵션",
     "description": "Runtime interface message history.row_options"
   },
+  "runtime_history_running": {
+    "message": "Hermes가 이 세션에서 아직 작업 중입니다. 중지한 다음 다시 시도하세요.",
+    "description": "Runtime interface message history.running"
+  },
   "runtime_history_search_groups": {
-    "message": "그룹 채팅과 에이전트 검색",
+    "message": "그룹과 에이전트 검색",
     "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_sign_in_tab": {
+    "message": "Hermes 대시보드를 탭에서 열어 로그인한 다음 다시 시도하세요.",
+    "description": "Runtime interface message history.sign_in_tab"
   },
   "runtime_history_tab_bots": {
     "message": "봇 채팅",
@@ -4622,6 +4822,22 @@
   "runtime_history_today": {
     "message": "오늘",
     "description": "Runtime interface message history.today"
+  },
+  "runtime_history_unarchive": {
+    "message": "보관 해제",
+    "description": "Runtime interface message history.unarchive"
+  },
+  "runtime_history_unpin": {
+    "message": "고정 해제",
+    "description": "Runtime interface message history.unpin"
+  },
+  "runtime_history_unread": {
+    "message": "읽지 않음",
+    "description": "Runtime interface message history.unread"
+  },
+  "runtime_history_unsupported": {
+    "message": "이 Hermes는 이 연결에서 그 작업을 할 수 없습니다.",
+    "description": "Runtime interface message history.unsupported"
   },
   "runtime_history_untitled": {
     "message": "제목 없는 세션",
@@ -5998,6 +6214,30 @@
   "runtime_responses_layout_user_bubble_hint": {
     "message": "내 메시지는 말풍선에, Hermes 답변은 일반 글로 표시됩니다.",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
+  },
+  "runtime_responses_receipt_description": {
+    "message": "보낸 메시지마다 아래에 Hermes가 함께 읽은 페이지, 탭, 텍스트 목록을 표시합니다.",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Hermes가 본 내용",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "끄기",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "메시지에는 작성한 내용만 표시됩니다.",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "켜기",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "메시지 아래 펼침 목록에 Hermes가 읽은 내용이 표시됩니다.",
+    "description": "Runtime interface message responses.receipt.on_hint"
   },
   "runtime_responses_setup_again": {
     "message": "처음 설정 다시 실행",

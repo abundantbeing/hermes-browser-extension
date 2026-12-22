@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="lib/group-dialog.css" />
     <link rel="stylesheet" href="lib/room-agents.css" />
     <link rel="stylesheet" href="lib/classic-history-sheet.css" />
+    <link rel="stylesheet" href="lib/session-options.css" />
     <link rel="stylesheet" href="lib/backdrop.css" />
     <link rel="stylesheet" href="lib/activity-icon.css" />
     <link rel="stylesheet" href="lib/reply-header.css" />
@@ -35,6 +36,8 @@
     <link rel="stylesheet" href="lib/new-look-topbar.css" />
     <link rel="stylesheet" href="lib/agent-profile-dialog.css" />
     <link rel="stylesheet" href="lib/agent-profile-sections.css" />
+    <link rel="stylesheet" href="lib/composer-drawer.css" />
+    <link rel="stylesheet" href="lib/pets.css" />
   </head>
   <body>
     <span id="testConnectionAnnouncement" class="sr-only" role="status" aria-live="polite"></span>
@@ -153,10 +156,11 @@
                 </summary>
                 <div class="bot-mode-pet-body">
                   <input id="botModePetSearch" type="search" placeholder="Search pets" autocomplete="off" data-i18n-placeholder="bot_mode.pet_search" data-i18n-aria-label="bot_mode.pet_search" aria-label="Search pets" />
-                  <p class="hint" id="botModePetHint" data-i18n-runtime></p>
-                  <div id="botModePetGrid" class="bot-mode-pet-grid" role="listbox" data-i18n-aria-label="bot_mode.pet_grid_label" aria-label="Petdex pets"></div>
-                  <button id="botModePetApply" class="secondary" type="button" data-i18n="ui.apply" hidden>Apply</button>
-                  <button id="botModePetClear" class="agent-profile-secondary" type="button" data-i18n="bot_mode.pet_clear" hidden>Clear pet</button>
+                  <div class="pet-status">
+                    <p class="hint" id="botModePetHint" role="status" data-i18n-runtime></p>
+                    <button id="botModePetRetry" class="agent-profile-secondary" type="button" data-i18n="addconn.try_again" hidden>Try again</button>
+                  </div>
+                  <div id="botModePetGrid" class="pet-grid" role="listbox" data-i18n-aria-label="bot_mode.pet_grid_label" aria-label="Petdex pets"></div>
                 </div>
               </details>
               <label class="agent-profile-field" id="botModeSheetNameField" hidden>
@@ -536,13 +540,14 @@
             </button>
             <section id="attachMenu" class="attach-menu" role="dialog" aria-label="Attach context" hidden data-i18n-aria-label="ui.attach.context">
               <div id="attachPageSection" class="attach-page-section" role="group" aria-labelledby="attachPageHeading">
-              <p id="attachPageHeading" class="attach-menu-heading" data-i18n="ui.page">Page</p>
+              <p id="attachPageHeading" class="attach-menu-heading" data-i18n="attach_menu.page_tools">Page &amp; tools</p>
               <button id="attachPageRow" class="attach-page-row" type="button" aria-expanded="false" aria-controls="contextPreview"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="globe"><path d="M6 2h12v2H6zm0 18h12v2H6zM4 4h2v2H4zm5 0h2v2H9zm0 14h2v2H9zm4 0h2v2h-2zM7 6h2v12H7zm8 0h2v12h-2zm-2-2h2v2h-2zm7 0h-2v2h2zM2 6h2v12H2zm20 0h-2v12h2zM4 18h2v2H4zm16 0h-2v2h2z"/><path d="M3 11h18v2H3z"/></svg><span class="attach-row-copy"><span class="attach-tool-label" data-i18n="ui.page.context">Page context</span><small id="attachPageDetail" class="attach-row-detail"></small></span><span class="attach-row-meta" data-i18n="ui.preview">Preview</span></button>
               <div id="attachPreviewSlot" class="attach-preview-slot"></div>
               <button id="attachTabsRow" class="attach-tabs-row" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="contextScopeMenu"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="tab"><path d="M2 6h2v12H2zm2 12h16v2H4zM20 6h2v12h-2zM4 4h16v2H4zm8 2h8v4h-8z"/></svg><span class="attach-row-copy"><span id="attachTabsLabel" class="attach-tool-label">Follow active tab</span><small id="attachTabsDetail" class="attach-row-detail"></small></span><span id="attachTabsCount" class="attach-row-pill" hidden></span><svg class="attach-row-chevron" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-down"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></svg></button>
+              <button type="button" data-attach="comment-page" id="commentPageAttachButton" class="attach-comment-row"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="comment-text"><path d="M4 2h16v2H4zm0 14h14v2H4zm2-6h6v2H6zm0-4h12v2H6zM2 4h2v12H2zm18 0h2v18h-2zm-2 14h2v2h-2z"/></svg><span class="attach-row-copy"><span class="attach-tool-label" data-i18n="ui.comment.on.page">Comment on page</span><small class="attach-row-detail" data-i18n="attach_menu.comment_hint">Pin notes or pick elements</small></span></button>
               <hr />
               </div>
-              <div id="attachScopeView" class="attach-scope-view" role="group" aria-labelledby="attachScopeTitle">
+              <div id="attachScopeView" class="attach-scope-view" data-drawer-panel="tabs" role="group" aria-labelledby="attachScopeTitle">
                 <div class="attach-view-head"><button id="attachScopeBack" class="attach-view-back pixel-icon-button" type="button" aria-label="Back" data-tip="Back" data-i18n-aria-label="projects.back" data-i18n-tip="projects.back"><svg class="attach-row-chevron" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="chevron-down"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></svg></button><span id="attachScopeTitle" data-i18n="ui.tabs">Tabs</span></div>
               </div>
               <p class="attach-menu-heading" data-i18n="ui.attach">Attach</p>
@@ -553,7 +558,6 @@
               <button type="button" data-attach="url"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="link"><path d="M4 6h7v2H4zm0 10h7v2H4zM2 8h2v8H2zm18-2h-7v2h7zm0 10h-7v2h7zm2-8h-2v8h2zM7 11h10v2H7z"/></svg><span data-i18n="ui.url">URL...</span></button>
               <button type="button" data-attach="tab-screenshot"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="camera"><path d="M4 5h4v2H4zm4-2h8v2H8zm8 2h4v2h-4zM2 7h2v12H2zm2 12h16v2H4zM20 7h2v12h-2zM10 8h4v2h-4zm0 6h4v2h-4zm-2-4h2v4H8zm6 0h2v4h-2z"/></svg><span data-i18n="ui.tab.screenshot">Tab screenshot</span></button>
               <button type="button" data-attach="pick-element"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="pointer"><path d="M17 9h2v3h-2zm-4-2h2v4h-2zM9 3h2v8H9zM5 3h2v10H5zm14 6h2v2h-2zm-4-2h2v2h-2zm-4 0h2v2h-2zM7 1h2v2H7zM3 11h2v2H3zm-2 2h2v2H1zm0 2h2v2H1zm2 2h2v2H3zm2 2h2v2H5zm2 2h12v2H7zm12-2h2v2h-2zm2-8h2v8h-2zM5 13h2v2H5zm2 2h2v2H7z"/></svg><span data-i18n="page_comments.pick_menu">Pick page element</span></button>
-              <button type="button" data-attach="comment-page" id="commentPageAttachButton"><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="comment-text"><path d="M4 2h16v2H4zm0 14h14v2H4zm2-6h6v2H6zm0-4h12v2H6zM2 4h2v12H2zm18 0h2v18h-2zm-2 14h2v2h-2z"/></svg><span data-i18n="ui.comment.on.page">Comment on page</span></button>
               <button type="button" data-attach="clear-pick" id="clearPickAttachButton" hidden data-i18n="ui.clear.picked.element">✕ Clear picked element</button>
               <hr />
               <button type="button" data-snippet="Summarize the attached context and call out the important takeaways." ><svg class="attach-menu-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="notes"><path d="M6 8h2v12H6zM2 4h2v12H2zm18 4h2v8h-2zM8 6h12v2H8zM4 2h12v2H4zm14 14h2v2h-2zm-2 2h2v2h-2zm-8 2h8v2H8zm6-6h6v2h-6z"/><path d="M14 14h2v6h-2zm2-10h2v2h-2zM4 16h2v2H4z"/></svg><span data-i18n="ui.prompt.snippets">Prompt snippets...</span></button>
@@ -858,11 +862,15 @@
           <div id="activityPackSetting" class="appearance-control-stack activity-pack-setting">
             <div>
               <strong data-i18n="activity.setting_title">Loading and activity</strong>
-              <span data-i18n="activity.setting_detail">What shows while Hermes loads a chat, thinks and runs each tool: pixel activity packs or kaomoji faces.</span>
+              <span data-i18n="activity.setting_detail">Loading screens always play your activity pack. Pick what the thinking bubble and tool rows show.</span>
             </div>
-            <div id="activityStyleGrid" class="activity-pack-grid activity-style-grid" role="radiogroup" aria-label="Loading and activity" data-i18n-aria-label="activity.setting_title"></div>
+            <div class="activity-pack-choices activity-style-choices">
+              <strong class="activity-pack-choices-title" data-i18n="activity.thinking_title">Thinking bubble</strong>
+              <div id="activityStyleGrid" class="activity-pack-grid activity-style-grid" role="radiogroup" aria-label="Thinking bubble" data-i18n-aria-label="activity.thinking_title"></div>
+            </div>
             <div id="activityPackChoices" class="activity-pack-choices">
               <strong class="activity-pack-choices-title" data-i18n="activity.pack_title">Activity pack</strong>
+              <span class="activity-pack-choices-detail" data-i18n="activity.pack_detail">Plays on every loading screen, and while Hermes thinks when Activity packs is picked.</span>
               <div id="activityPackGrid" class="activity-pack-grid" role="radiogroup" aria-label="Activity pack" data-i18n-aria-label="activity.pack_title"></div>
             </div>
           </div>
@@ -1056,6 +1064,12 @@
             <strong data-i18n="responses.layout.label">Chat layout</strong>
             <span data-i18n="responses.layout.description">Where messages sit in the chat.</span>
             <div id="messageLayoutChoices" class="presentation-choices" role="radiogroup" aria-label="Chat layout" data-i18n-aria-label="responses.layout.label"></div>
+          </div>
+
+          <div class="presentation-setting context-receipt-setting">
+            <strong data-i18n="responses.receipt.label">What Hermes saw</strong>
+            <span data-i18n="responses.receipt.description">A list under each message you send, naming the page, tabs and text Hermes read with it.</span>
+            <div id="contextReceiptChoices" class="presentation-choices" role="radiogroup" aria-label="What Hermes saw" data-i18n-aria-label="responses.receipt.label"></div>
           </div>
 
           <button id="rerunOnboardingButton" class="settings-setup-row" type="button">
@@ -1260,8 +1274,8 @@
         <section class="settings-section bot-mode-settings" aria-labelledby="botModeSettingsTitle">
           <div class="settings-section-head"><div><h3 id="botModeSettingsTitle" data-i18n="bot_mode.settings_title">Agents &amp; Bot Mode</h3><p data-i18n="bot_mode.settings_copy_sidepanel">Each agent on this Hermes has its own Bot Chat beside its regular sessions. Choose how the agent roster looks here.</p></div></div>
           <label class="bot-mode-density-row" for="botModeDisplayDensity"><span data-i18n="bot_mode.density">Roster density</span><select id="botModeDisplayDensity" aria-label="Roster density" data-i18n-aria-label="bot_mode.density"><option value="comfortable" data-i18n="bot_mode.density_comfortable">Comfortable</option><option value="compact" data-i18n="bot_mode.density_compact">Compact</option></select><span id="botModeDensityCards" class="density-cards"></span></label>
-          <label class="bot-mode-density-row" for="botModeAnimateAvatars"><span data-i18n="bot_mode.animate_avatars">Animate avatars</span><select id="botModeAnimateAvatars"><option value="off">Off</option><option value="on">On</option></select></label>
-          <p class="hint" data-i18n="bot_mode.pet_picker_moved">Profile pictures (petdex pets, custom images) are edited per agent in Bot Mode via Edit Profile.</p>
+          <label class="bot-mode-density-row" for="petMotion"><span data-i18n="bot_mode.pet_motion">Pet avatars</span><select id="petMotion" aria-label="Pet avatars" data-i18n-aria-label="bot_mode.pet_motion"><option value="moving" data-i18n="bot_mode.pet_motion_moving">Moving</option><option value="still" data-i18n="bot_mode.pet_motion_still">Still</option></select><span id="petMotionCards" class="density-cards"></span></label>
+          <p class="hint" data-i18n="bot_mode.pet_picker_moved">Pick a pet or a picture for an agent with Edit profile in the agent menu.</p>
           <details class="bot-mode-cron-card" id="botModeCronCard">
             <summary class="bot-mode-cron-head">
               <div class="bot-mode-cron-title">

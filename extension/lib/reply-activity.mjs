@@ -104,12 +104,19 @@ export function renderReasoningBox(node, text = '', { document = node?.ownerDocu
   return box;
 }
 
-export function replyAgentIdentity({ profileName = '', row = null, displayName = '' } = {}) {
+function namedIdentity({ profileName = '', row = null, displayName = '' } = {}) {
   const profile = String(profileName || '').trim();
   if (!profile || !row) return { name: 'Hermes', profileName: '', mark: true };
   const shown = String(displayName || '').trim();
   const plainDefault = profile.toLowerCase() === 'default' && (!shown || shown.toLowerCase() === 'default');
   return { name: plainDefault ? 'Hermes' : (shown || profile), profileName: profile, mark: false };
+}
+
+export function replyAgentIdentity({ profileName = '', row = null, displayName = '', face = null } = {}) {
+  const identity = namedIdentity({ profileName, row, displayName });
+  const faceProfile = String(face?.profileName || '').trim();
+  if (!faceProfile) return identity;
+  return { ...identity, mark: false, avatarProfile: faceProfile, avatarName: String(face?.name || '').trim() || faceProfile };
 }
 
 export function renderReplyAgentHeader(header, options = {}) {

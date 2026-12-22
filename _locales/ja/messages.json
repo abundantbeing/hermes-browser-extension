@@ -215,9 +215,17 @@
     "message": "プロフィール、モデル、ボットチャットを読み込んでいます…",
     "description": "Runtime interface message activity.opening_agent_detail"
   },
+  "runtime_activity_opening_group": {
+    "message": "グループチャットを開いています",
+    "description": "Runtime interface message activity.opening_group"
+  },
   "runtime_activity_opening_session": {
     "message": "セッションを開いています",
     "description": "Runtime interface message activity.opening_session"
+  },
+  "runtime_activity_pack_detail": {
+    "message": "すべての読み込み画面で表示され、アクティビティパックを選ぶと Hermes の考え中にも表示されます。",
+    "description": "Runtime interface message activity.pack_detail"
   },
   "runtime_activity_pack_title": {
     "message": "アクティビティパック",
@@ -272,7 +280,7 @@
     "description": "Runtime interface message activity.restoring_sessions_detail"
   },
   "runtime_activity_setting_detail": {
-    "message": "Hermes がチャットを読み込み、考え、各ツールを実行している間に表示するもの：ピクセルのアクティビティパック、または顔文字。",
+    "message": "読み込み画面では常にアクティビティパックが表示されます。考え中の吹き出しとツール行の表示を選べます。",
     "description": "Runtime interface message activity.setting_detail"
   },
   "runtime_activity_setting_title": {
@@ -288,7 +296,7 @@
     "description": "Runtime interface message activity.style.kaomoji"
   },
   "runtime_activity_style_kaomoji_hint": {
-    "message": "動く顔文字。ピクセルアニメーションなし。",
+    "message": "Hermes が考えている間は顔文字を表示。読み込み画面はパックのままです。",
     "description": "Runtime interface message activity.style.kaomoji_hint"
   },
   "runtime_activity_style_packs": {
@@ -296,8 +304,12 @@
     "description": "Runtime interface message activity.style.packs"
   },
   "runtime_activity_style_packs_hint": {
-    "message": "作業の種類ごとのピクセルアニメーション。",
+    "message": "パックのピクセルアニメーション。作業の種類ごとに1つ。",
     "description": "Runtime interface message activity.style.packs_hint"
+  },
+  "runtime_activity_thinking_title": {
+    "message": "考え中の吹き出し",
+    "description": "Runtime interface message activity.thinking_title"
   },
   "runtime_addconn_add": {
     "message": "接続を追加",
@@ -1895,6 +1907,14 @@
     "message": "{site} は一覧にあります",
     "description": "Runtime interface message assist.sites.listed"
   },
+  "runtime_attach_menu_comment_hint": {
+    "message": "メモをピン留め、または要素を選択",
+    "description": "Runtime interface message attach_menu.comment_hint"
+  },
+  "runtime_attach_menu_page_tools": {
+    "message": "ページとツール",
+    "description": "Runtime interface message attach_menu.page_tools"
+  },
   "runtime_attach_tools_chat_only_hint": {
     "message": "Hermes はタブやこのページを読み取りません",
     "description": "Runtime interface message attach_tools.chat_only_hint"
@@ -1924,12 +1944,60 @@
     "description": "Runtime interface message attach_tools.threads"
   },
   "runtime_attachments_attachment_too_large": {
-    "message": "25 MiBまでのファイルを添付できます。",
+    "message": "{max}までのファイルを添付できます。",
     "description": "Runtime interface message attachments.attachment_too_large"
   },
   "runtime_attachments_file_unavailable": {
     "message": "元のファイルを利用できません。もう一度添付してください。",
     "description": "Runtime interface message attachments.file_unavailable"
+  },
+  "runtime_attachments_limit_count_images": {
+    "message": "Hermesが1通のメッセージで受け取れる画像は{max}枚までです。",
+    "description": "Runtime interface message attachments.limit.count_images"
+  },
+  "runtime_attachments_limit_count_items": {
+    "message": "グループチャットが1通のメッセージで受け取れる画像とファイルは合計{max}個までです。",
+    "description": "Runtime interface message attachments.limit.count_items"
+  },
+  "runtime_attachments_limit_list": {
+    "message": "添付の一覧が1通のメッセージには長すぎます。",
+    "description": "Runtime interface message attachments.limit.list"
+  },
+  "runtime_attachments_limit_refused": {
+    "message": "Hermesが拒否しました: {reason}",
+    "description": "Runtime interface message attachments.limit.refused"
+  },
+  "runtime_attachments_limit_route_file": {
+    "message": "この接続で送れるのは画像だけです。ファイルを送るにはダッシュボード接続を使ってください。",
+    "description": "Runtime interface message attachments.limit.route_file"
+  },
+  "runtime_attachments_limit_route_group": {
+    "message": "このグループチャットで送れるのは画像だけです。",
+    "description": "Runtime interface message attachments.limit.route_group"
+  },
+  "runtime_attachments_limit_route_note": {
+    "message": "グループチャットで送れるのは画像とファイルだけです。",
+    "description": "Runtime interface message attachments.limit.route_note"
+  },
+  "runtime_attachments_limit_size_file": {
+    "message": "このファイルは{size}です。Hermesが受け取れるファイルは{max}までです。",
+    "description": "Runtime interface message attachments.limit.size_file"
+  },
+  "runtime_attachments_limit_size_image": {
+    "message": "この画像は{size}です。Hermesが受け取れる画像は{max}までです。",
+    "description": "Runtime interface message attachments.limit.size_image"
+  },
+  "runtime_attachments_limit_summary": {
+    "message": "{total}個のうち{going}個を送信します。チャット欄に残る数: {held}",
+    "description": "Runtime interface message attachments.limit.summary"
+  },
+  "runtime_attachments_limit_total": {
+    "message": "合計サイズが大きすぎます。Hermesが1通で受け取れるのは{max}までです。",
+    "description": "Runtime interface message attachments.limit.total"
+  },
+  "runtime_attachments_limit_type": {
+    "message": "Hermesが受け取れる画像はPNG、JPEG、GIF、WebPです。",
+    "description": "Runtime interface message attachments.limit.type"
   },
   "runtime_attachments_paste_excerpt_notice": {
     "message": "Only the first {head} and last {tail} characters of this {total}-character paste are sent to Hermes. The {omitted} characters in the middle stay on this device and are never uploaded.",
@@ -2119,21 +2187,21 @@
     "message": "Active now",
     "description": "Runtime interface message bot_mode.active_now"
   },
-  "runtime_bot_mode_animate_avatars": {
-    "message": "アバターをアニメーション",
-    "description": "Runtime interface message bot_mode.animate_avatars"
-  },
   "runtime_bot_mode_avatar_preview": {
-    "message": "Avatar preview",
+    "message": "アバターのプレビュー",
     "description": "Runtime interface message bot_mode.avatar_preview"
   },
   "runtime_bot_mode_blobatar_title": {
-    "message": "Official blobatar face",
+    "message": "公式の blobatar の顔",
     "description": "Runtime interface message bot_mode.blobatar_title"
   },
   "runtime_bot_mode_chat_empty": {
     "message": "Say something to get started.",
     "description": "Runtime interface message bot_mode.chat_empty"
+  },
+  "runtime_bot_mode_choose_image": {
+    "message": "画像を選択…",
+    "description": "Runtime interface message bot_mode.choose_image"
   },
   "runtime_bot_mode_clear_avatar": {
     "message": "Clear avatar",
@@ -2371,20 +2439,16 @@
     "message": "ボットモードを開く",
     "description": "Runtime interface message bot_mode.open_title"
   },
-  "runtime_bot_mode_pet_apply": {
-    "message": "選択したエージェントに適用",
-    "description": "Runtime interface message bot_mode.pet_apply"
-  },
-  "runtime_bot_mode_pet_clear": {
-    "message": "クリア",
-    "description": "Runtime interface message bot_mode.pet_clear"
+  "runtime_bot_mode_pet_count": {
+    "message": "ペット: {count}",
+    "description": "Runtime interface message bot_mode.pet_count"
   },
   "runtime_bot_mode_pet_gallery_empty": {
     "message": "petdex ギャラリーにはまだペットがいません。",
     "description": "Runtime interface message bot_mode.pet_gallery_empty"
   },
   "runtime_bot_mode_pet_gallery_failed": {
-    "message": "Hermes はペットギャラリーを読み込めませんでした。接続を保ち、もう一度開いてください。",
+    "message": "現在 Petdex にも Hermes にも接続できません。接続を確認して、もう一度お試しください。",
     "description": "Runtime interface message bot_mode.pet_gallery_failed"
   },
   "runtime_bot_mode_pet_grid_label": {
@@ -2399,6 +2463,18 @@
     "message": "petdex の残りを読み込み中…",
     "description": "Runtime interface message bot_mode.pet_loading_rest"
   },
+  "runtime_bot_mode_pet_motion": {
+    "message": "ペットのアバター",
+    "description": "Runtime interface message bot_mode.pet_motion"
+  },
+  "runtime_bot_mode_pet_motion_moving": {
+    "message": "動く",
+    "description": "Runtime interface message bot_mode.pet_motion_moving"
+  },
+  "runtime_bot_mode_pet_motion_still": {
+    "message": "静止",
+    "description": "Runtime interface message bot_mode.pet_motion_still"
+  },
   "runtime_bot_mode_pet_no_match": {
     "message": "この検索に一致するペットはありません。",
     "description": "Runtime interface message bot_mode.pet_no_match"
@@ -2407,9 +2483,29 @@
     "message": "なし",
     "description": "Runtime interface message bot_mode.pet_none"
   },
+  "runtime_bot_mode_pet_normal_face": {
+    "message": "通常の顔",
+    "description": "Runtime interface message bot_mode.pet_normal_face"
+  },
+  "runtime_bot_mode_pet_offline_installed": {
+    "message": "現在 Petdex に接続できません。お使いの Hermes にインストール済みのペットです。",
+    "description": "Runtime interface message bot_mode.pet_offline_installed"
+  },
+  "runtime_bot_mode_pet_offline_saved": {
+    "message": "現在 Petdex に接続できません。前回のペットを表示しています。",
+    "description": "Runtime interface message bot_mode.pet_offline_saved"
+  },
   "runtime_bot_mode_pet_picker_moved": {
-    "message": "Profile pictures (petdex pets, custom images) are edited per agent in Bot Mode via Edit Profile.",
+    "message": "エージェントのペットや画像は、エージェントメニューの「プロフィールを編集」で選べます。",
     "description": "Runtime interface message bot_mode.pet_picker_moved"
+  },
+  "runtime_bot_mode_pet_saved_here": {
+    "message": "この Hermes はここから変更できないため、ペットはこのブラウザーにだけ表示されます。",
+    "description": "Runtime interface message bot_mode.pet_saved_here"
+  },
+  "runtime_bot_mode_pet_saved_here_title": {
+    "message": "ペットはこのブラウザーに保存されました",
+    "description": "Runtime interface message bot_mode.pet_saved_here_title"
   },
   "runtime_bot_mode_pet_search": {
     "message": "ペットを検索",
@@ -2418,6 +2514,10 @@
   "runtime_bot_mode_pet_title": {
     "message": "ペットアバター",
     "description": "Runtime interface message bot_mode.pet_title"
+  },
+  "runtime_bot_mode_pet_unavailable": {
+    "message": "{name} を読み込めません。別のペットを選ぶか、もう一度お試しください。",
+    "description": "Runtime interface message bot_mode.pet_unavailable"
   },
   "runtime_bot_mode_picture_generate": {
     "message": "画像を生成",
@@ -4015,6 +4115,18 @@
     "message": "付属タブ",
     "description": "Runtime interface message context.attached_tab"
   },
+  "runtime_context_card_estimate": {
+    "message": "推定値",
+    "description": "Runtime interface message context.card.estimate"
+  },
+  "runtime_context_card_estimate_fixed": {
+    "message": "これは推定値です。この接続では Hermes が実際の数値を報告しません。約 {tokens} は Hermes 自身の指示とツールの分です。",
+    "description": "Runtime interface message context.card.estimate_fixed"
+  },
+  "runtime_context_card_estimate_without": {
+    "message": "これは推定値です。この接続では Hermes が実際の数値を報告しません。Hermes 自身の指示とツールは含まれていないため、実際の数値はこれより大きくなります。",
+    "description": "Runtime interface message context.card.estimate_without"
+  },
   "runtime_context_card_no_socket": {
     "message": "この接続には Hermes のセッションソケットがないため、カテゴリ別の内訳を読み取れません。",
     "description": "Runtime interface message context.card.no_socket"
@@ -4531,17 +4643,65 @@
     "message": "表",
     "description": "Runtime interface message haui.view_table"
   },
+  "runtime_history_archive": {
+    "message": "アーカイブ",
+    "description": "Runtime interface message history.archive"
+  },
+  "runtime_history_archived": {
+    "message": "アーカイブ済み",
+    "description": "Runtime interface message history.archived"
+  },
+  "runtime_history_archived_here": {
+    "message": "この接続では Hermes がアーカイブ済みセッションを一覧にできません。ここにはこのブラウザーからアーカイブしたものを表示します。",
+    "description": "Runtime interface message history.archived_here"
+  },
+  "runtime_history_back_to_sessions": {
+    "message": "セッションに戻る",
+    "description": "Runtime interface message history.back_to_sessions"
+  },
   "runtime_history_bot_chat_meta": {
     "message": "エージェントとの直接チャット",
     "description": "Runtime interface message history.bot_chat_meta"
+  },
+  "runtime_history_cancel": {
+    "message": "キャンセル",
+    "description": "Runtime interface message history.cancel"
+  },
+  "runtime_history_change_failed": {
+    "message": "Hermes が変更を保存できませんでした。接続を確認して、もう一度お試しください。",
+    "description": "Runtime interface message history.change_failed"
   },
   "runtime_history_close": {
     "message": "チャットとグループを閉じる",
     "description": "Runtime interface message history.close"
   },
+  "runtime_history_delete": {
+    "message": "削除",
+    "description": "Runtime interface message history.delete"
+  },
+  "runtime_history_delete_body": {
+    "message": "「{title}」とそのすべてのメッセージが Hermes から削除されます。この操作は元に戻せません。",
+    "description": "Runtime interface message history.delete_body"
+  },
+  "runtime_history_delete_busy": {
+    "message": "削除中…",
+    "description": "Runtime interface message history.delete_busy"
+  },
+  "runtime_history_delete_title": {
+    "message": "このセッションを削除しますか？",
+    "description": "Runtime interface message history.delete_title"
+  },
   "runtime_history_earlier": {
     "message": "それ以前",
     "description": "Runtime interface message history.earlier"
+  },
+  "runtime_history_export": {
+    "message": "エクスポート",
+    "description": "Runtime interface message history.export"
+  },
+  "runtime_history_export_failed": {
+    "message": "セッションをエクスポートできませんでした。接続を確認して、もう一度お試しください。",
+    "description": "Runtime interface message history.export_failed"
   },
   "runtime_history_eyebrow_groups": {
     "message": "グループチャット",
@@ -4551,6 +4711,14 @@
     "message": "チャットとグループ",
     "description": "Runtime interface message history.eyebrow_sessions"
   },
+  "runtime_history_mark_read": {
+    "message": "既読にする",
+    "description": "Runtime interface message history.mark_read"
+  },
+  "runtime_history_mark_unread": {
+    "message": "未読にする",
+    "description": "Runtime interface message history.mark_unread"
+  },
   "runtime_history_message_count": {
     "message": "{count} 件のメッセージ",
     "description": "Runtime interface message history.message_count"
@@ -4558,6 +4726,10 @@
   "runtime_history_new_group": {
     "message": "新しいグループチャット",
     "description": "Runtime interface message history.new_group"
+  },
+  "runtime_history_no_archived": {
+    "message": "アーカイブしたセッションはありません。",
+    "description": "Runtime interface message history.no_archived"
   },
   "runtime_history_no_groups": {
     "message": "まだグループチャットはありません。",
@@ -4579,6 +4751,26 @@
     "message": "チャットとグループ",
     "description": "Runtime interface message history.open"
   },
+  "runtime_history_open_failed": {
+    "message": "そこではセッションを開けませんでした。",
+    "description": "Runtime interface message history.open_failed"
+  },
+  "runtime_history_open_tab": {
+    "message": "新しいタブで開く",
+    "description": "Runtime interface message history.open_tab"
+  },
+  "runtime_history_open_window": {
+    "message": "新しいウィンドウ",
+    "description": "Runtime interface message history.open_window"
+  },
+  "runtime_history_pin": {
+    "message": "ピン留め",
+    "description": "Runtime interface message history.pin"
+  },
+  "runtime_history_pinned": {
+    "message": "ピン留め中",
+    "description": "Runtime interface message history.pinned"
+  },
   "runtime_history_room_members": {
     "message": "{count} 人のエージェント",
     "description": "Runtime interface message history.room_members"
@@ -4587,9 +4779,17 @@
     "message": "{title} のオプション",
     "description": "Runtime interface message history.row_options"
   },
+  "runtime_history_running": {
+    "message": "Hermes はまだこのセッションで作業中です。停止してから、もう一度お試しください。",
+    "description": "Runtime interface message history.running"
+  },
   "runtime_history_search_groups": {
-    "message": "グループチャットとエージェントを検索",
+    "message": "グループとエージェントを検索",
     "description": "Runtime interface message history.search_groups"
+  },
+  "runtime_history_sign_in_tab": {
+    "message": "Hermes ダッシュボードをタブで開いてサインインし、もう一度お試しください。",
+    "description": "Runtime interface message history.sign_in_tab"
   },
   "runtime_history_tab_bots": {
     "message": "ボットチャット",
@@ -4622,6 +4822,22 @@
   "runtime_history_today": {
     "message": "今日",
     "description": "Runtime interface message history.today"
+  },
+  "runtime_history_unarchive": {
+    "message": "アーカイブから戻す",
+    "description": "Runtime interface message history.unarchive"
+  },
+  "runtime_history_unpin": {
+    "message": "ピン留めを外す",
+    "description": "Runtime interface message history.unpin"
+  },
+  "runtime_history_unread": {
+    "message": "未読",
+    "description": "Runtime interface message history.unread"
+  },
+  "runtime_history_unsupported": {
+    "message": "この Hermes では、この接続でその操作はできません。",
+    "description": "Runtime interface message history.unsupported"
   },
   "runtime_history_untitled": {
     "message": "無題のセッション",
@@ -5998,6 +6214,30 @@
   "runtime_responses_layout_user_bubble_hint": {
     "message": "あなたのメッセージは吹き出し、Hermesの回答は通常の文章で表示します。",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
+  },
+  "runtime_responses_receipt_description": {
+    "message": "送信した各メッセージの下に、Hermes が一緒に読んだページ、タブ、テキストの一覧を表示します。",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Hermes が見た内容",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "オフ",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "メッセージには書いた内容だけが表示されます。",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "オン",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "メッセージの下の折りたたみ一覧に Hermes が読んだ内容が表示されます。",
+    "description": "Runtime interface message responses.receipt.on_hint"
   },
   "runtime_responses_setup_again": {
     "message": "初回セットアップをもう一度実行",
@@ -10308,7 +10548,7 @@
     "description": "Runtime interface message ui.search.chats"
   },
   "runtime_ui_search_sessions": {
-    "message": "セッションの検索",
+    "message": "セッションを検索",
     "description": "Runtime interface message ui.search.sessions"
   },
   "runtime_ui_search_tabs": {

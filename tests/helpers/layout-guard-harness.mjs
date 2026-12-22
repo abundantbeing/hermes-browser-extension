@@ -118,6 +118,11 @@ export async function startMockGateway(data) {
       json(res, 200, { object: 'hermes.session', session: row, ...row });
       return;
     }
+    if (one && !one[2] && (req.method === 'PATCH' || req.method === 'DELETE')) {
+      req.resume();
+      json(res, 200, { object: 'hermes.session', id: decodeURIComponent(one[1]), deleted: req.method === 'DELETE' });
+      return;
+    }
     req.resume();
     json(res, 404, { error: { message: `mock: ${req.method} ${url.pathname}` } });
   });
@@ -211,6 +216,16 @@ export function chromeStubSource(messages, initial) {
       permissions: fill({ contains: async () => true, getAll: async () => ({ permissions: [], origins: [] }) }, 'permissions'),
     };
     try { localStorage.setItem('hermesBrowserPanelStyle', start.look); } catch { return; }
+    if (start.web) {
+      const load = window.fetch.bind(window);
+      window.fetch = async (input, options) => {
+        const url = typeof input === 'string' ? input : input?.url || String(input);
+        if (!/^https:\/\/([a-z]+\.)?petdex\.dev\//.test(url)) return load(input, options);
+        const file = start.web[url];
+        if (!file) return new Response('', { status: 404 });
+        return new Response(Uint8Array.from(atob(file.body), (char) => char.charCodeAt(0)), { status: 200, headers: { 'content-type': file.type } });
+      };
+    }
     window.chrome = fill(api, 'chrome');
     window.browser = undefined;
   };

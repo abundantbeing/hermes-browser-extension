@@ -1,4 +1,5 @@
 import { readRouteList, routeWithProvider } from './agent-model-routes.mjs';
+import { shownModelName } from './model-friendly-name.mjs';
 import { setPixelIconButton, setPixelIconLabel } from './pixel-icon-button.mjs';
 
 const CUSTOM = ':another-model';
@@ -33,7 +34,7 @@ export function createModelPicker({ select, t, mountSelect = () => {}, onChange 
     input.hidden = true;
     input.value = '';
     const ids = [...new Set([...models, value].filter(Boolean))];
-    select.replaceChildren(option('', empty), ...ids.map((id) => option(id, id)), ...(custom ? [option(CUSTOM, t('agent_profile.custom_model'))] : []));
+    select.replaceChildren(option('', empty), ...ids.map((id) => option(id, shownModelName(id))), ...(custom ? [option(CUSTOM, t('agent_profile.custom_model'))] : []));
     select.value = value;
     mountSelect(select);
   }

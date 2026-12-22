@@ -15,6 +15,7 @@ import {
   agentSettingValues,
 } from './agent-profile-editor.mjs';
 import { readyProviders } from './agent-profile-source.mjs';
+import { shownModelName } from './model-friendly-name.mjs';
 import { pixelUiIcon, setPixelIconButton } from './pixel-icon-button.mjs';
 import { mountSelectCards } from './select-cards.mjs';
 
@@ -387,7 +388,7 @@ export function createAgentProfileSections({
       const root = foldRow('agent-profile-helper', t(`agent_profile.helper.${task}`), route);
       const describe = () => {
         const [provider, model] = keys.map((key) => settingValue(current, key));
-        route.textContent = [agentSettingOptionLabel(keys[0], provider, t, current.providers), provider === 'auto' ? '' : model].filter(Boolean).join(' · ');
+        route.textContent = [agentSettingOptionLabel(keys[0], provider, t, current.providers), provider === 'auto' ? '' : shownModelName(model)].filter(Boolean).join(' · ');
       };
       root.dataset.helper = task;
       root.append(...(locked ? [lockNote()] : []), ...keys.map((key) => settingRow(current, key, readOnly || locked)));

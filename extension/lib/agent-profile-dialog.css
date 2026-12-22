@@ -21,7 +21,6 @@
   border: 1px solid rgba(var(--hermes-fg-rgb), 0.44);
   background: var(--hermes-menu-bg, var(--hermes-app-bg));
   color: var(--hermes-fg);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
   font-family: var(--hermes-font-ui);
 }
 .agent-profile-head {
@@ -143,7 +142,6 @@
 .agent-profile-inline .bot-mode-upload-card { flex: 1 1 160px; width: auto; min-width: 0; }
 .agent-profile-inline > button:not(.bot-mode-upload-card) { flex: 0 0 auto; }
 .agent-profile-dialog .bot-mode-pet-picker { margin: 0; padding: 8px 10px; border: 1px solid rgba(var(--hermes-fg-rgb), 0.2); }
-.agent-profile-dialog .bot-mode-pet-grid { max-height: 220px; overflow: auto; }
 .agent-profile-dialog .bot-mode-check-grid { max-height: 220px; overflow-y: auto; }
 .agent-profile-model { display: grid; gap: 12px; }
 .agent-profile-group { display: grid; gap: 2px; padding-top: 4px; }
@@ -237,7 +235,7 @@
 .agent-profile-settings { display: grid; gap: 4px; }
 
 html[data-panel-style="new"] .agent-profile-dialog { background: rgba(0, 0, 0, 0.44); }
-html[data-panel-style="new"] .agent-profile-card { border-color: rgba(var(--hermes-fg-rgb), 0.16); border-radius: var(--look-radius, 18px); }
+html[data-panel-style="new"] .agent-profile-card { border-radius: var(--look-radius, 18px); }
 html[data-panel-style="new"] .agent-profile-head h2 { font: 600 calc(16px * var(--hermes-text-zoom, 1))/1.25 var(--hermes-font-ui); letter-spacing: 0; text-transform: none; }
 html[data-panel-style="new"] .agent-profile-head-face { border-radius: 50%; }
 html[data-panel-style="new"] .agent-profile-close { border: 0; border-radius: 50%; }

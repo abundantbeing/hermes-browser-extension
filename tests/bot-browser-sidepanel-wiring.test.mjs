@@ -9,7 +9,8 @@ const source = readFileSync(new URL('../extension/sidepanel.js', import.meta.url
 const start = source.indexOf('async function sendActiveGroupMessage(');
 const sendSource = source.slice(start, source.indexOf('\n// Desktop-parity threads strip', start));
 const tab = { id: 7, url: 'https://example.com/docs', title: 'Documentation' };
-const screenshot = { browserTabScreenshot: true, tabId: 7, tabUrl: tab.url, dataUrl: 'data:image/png;base64,aGVsbG8=' };
+const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+const screenshot = { id: 'shot', kind: 'image', browserTabScreenshot: true, tabId: 7, tabUrl: tab.url, dataUrl: PNG };
 
 function harness({ collect } = {}) {
   const sent = [];
@@ -44,10 +45,47 @@ test('the actual side-panel group handler forwards explicit tab screenshots', as
   assert.equal(sent[0].screenshotAttachments[0].data, screenshot.dataUrl);
 });
 
-test('ordinary group file attachments remain unsupported', async () => {
+test('a client-driven group takes ordinary images beside tab screenshots, and holds files with the reason', async () => {
   const { context, sent } = harness();
-  assert.equal(await context.send('Review this file', [{ kind: 'file' }]), false);
+  const items = [screenshot, ...Array.from({ length: 12 }, (_, index) => ({ id: `i${index}`, kind: 'image', label: `photo-${index}.png`, dataUrl: PNG })), { id: 'f', kind: 'file', label: 'notes.txt', size: 5 }];
+  context.attachments = items;
+  const toasts = [];
+  context.showOperationToast = (toast) => toasts.push(toast);
+  assert.equal(await context.send('Review these', [...items]), true);
+  assert.equal(sent[0].screenshotAttachments.length, 13);
+  assert.equal(sent[0].screenshotAttachments[1].name, 'photo-0.png');
+  assert.equal(context.attachments.map((item) => item.id).join(), 'f');
+  assert.equal(toasts[0].detail, 'Sending 13 of 14. Staying in the chat box: 1.');
+});
+
+test('a file alone in a client-driven group is not sent and says why', async () => {
+  const { context, sent, statuses } = harness();
+  assert.equal(await context.send('', [{ id: 'f', kind: 'file', label: 'notes.txt', size: 5 }]), false);
   assert.equal(sent.length, 0);
+  assert.equal(statuses.at(-1)[2], 'This group chat takes images, not files.');
+});
+
+test('a hosted group gets its images and files as attachments, and a refused one comes back with the reason', async () => {
+  const { context, sent } = harness();
+  const file = { id: 'f', kind: 'file', label: 'notes.txt', size: 5 };
+  const image = { id: 'i', kind: 'image', label: 'photo.png', dataUrl: PNG };
+  context.attachments = [image, file];
+  context.activeGroupRuntime = { hosted: true, send: async (turn) => { sent.push(turn); return { ok: true, failures: [], messages: [], refused: [{ item: file, reason: 'invalid_params' }] }; } };
+  assert.equal(await context.send('', [image, file]), true);
+  assert.equal(sent[0].attachments.map((item) => item.id).join(), 'i,f');
+  assert.equal('screenshotAttachments' in sent[0], false);
+  assert.equal(context.attachments.length, 1);
+  assert.equal(context.attachments[0], file);
+  assert.equal(file.refusal, 'invalid_params');
+});
+
+test('a hosted group refuses a tab screenshot while browser context is off', async () => {
+  const { context, sent, statuses } = harness();
+  context.activeGroupRuntime = { hosted: true, send: async (turn) => { sent.push(turn); return { ok: true, failures: [], messages: [] }; } };
+  context.contextScope = { mode: 'chat-only' };
+  assert.equal(await context.send('Look', [screenshot]), false);
+  assert.equal(sent.length, 0);
+  assert.match(statuses.at(-1)[2], /disabled/i);
 });
 
 test('revoking context consent during collection prevents the group send', async () => {
@@ -102,7 +140,7 @@ test('an attachment typed in while the turn was preparing is not swallowed', asy
   let release;
   const { context } = composerHarness({ collect: () => new Promise((resolve) => { release = resolve; }) });
   const pending = context.send('Review this page', [...context.attachments]);
-  context.attachments = [...context.attachments, { id: 'late', browserTabScreenshot: true }];
+  context.attachments = [...context.attachments, { id: 'late', kind: 'image', browserTabScreenshot: true, dataUrl: PNG }];
   release({ activeTab: tab, tabs: [tab], pageContext: { text: 'Approved page' } });
   await pending;
   assert.deepEqual(context.attachments.map((item) => item.id), ['late']);

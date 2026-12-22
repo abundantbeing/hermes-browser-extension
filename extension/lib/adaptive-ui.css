@@ -13,6 +13,8 @@
   max-width: 100%;
   color: inherit;
 }
+html:not([data-panel-style="new"]) .haui-block { --haui-radius: 0px; }
+html:not([data-panel-style="new"]) .haui-block :is(.haui-view-toggle, .haui-action, .haui-pending) { border-radius: 0; }
 .haui-block:first-child { margin-top: 0; }
 .haui-block:last-child { margin-bottom: 0; }
 .haui-title {
