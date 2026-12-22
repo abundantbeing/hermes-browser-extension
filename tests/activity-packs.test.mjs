@@ -140,6 +140,8 @@ test('icons pause while the panel is hidden', () => {
   assert.match(css, /html\[data-activity-paused\] \.activity-icon \.activity-frame \{ animation-play-state: paused; \}/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.activity-icon \.activity-frame \{ animation: none; opacity: 0; \}\s*\.activity-icon \.rest \{ opacity: 1; \}/);
   assert.match(css, /\.activity-icon\[data-still\] \.rest \{ opacity: 1; \}/);
+  assert.match(css, /html\[data-hermes-mode="light"\] \.activity-icon \{[^}]*--activity-c1: color-mix\(in srgb, var\(--activity-hue\) 62%, var\(--hermes-ink, #000\) 38%\);/, 'light themes draw every tone with some ink so a pale accent stays readable');
+  assert.match(css, /\.session-loader-activity \{\s*color: color-mix\(in srgb, var\(--hermes-accent, var\(--hermes-ink\)\) 58%, var\(--hermes-ink\) 42%\);/);
 });
 
 test('the session loader steps through loading, thinking, searching, writing and coding with a kaomoji face', () => {
