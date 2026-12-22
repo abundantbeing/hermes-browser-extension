@@ -45,6 +45,7 @@ function harness({ results }) {
     sessionLoadRequestId: 0,
     scopeRevision: { current: () => 0, isCurrent: (v) => v === 0 },
     compactRecommendedHint: false,
+    contextKeyOnlyNote: '',
     sending: false,
     activeRunControl: null,
     els: { contextCompactButton: control, contextControlStatus: status, contextControlRow: { hidden: true } },
