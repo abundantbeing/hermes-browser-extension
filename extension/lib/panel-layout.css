@@ -591,3 +591,48 @@ html[dir="rtl"] .attach-view-back svg { transform: rotate(-90deg); }
   border-radius: 6px;
 }
 .attach-menu .attach-scope-view .context-scope-menu .context-scope-include-toggle { width: auto; justify-content: center; }
+.attach-scope-view .context-scope-prompt-actions { grid-template-columns: minmax(0, 1fr); }
+.attach-scope-view .context-scope-section-head { padding-inline: 8px; }
+.attach-scope-view .context-scope-search { width: calc(100% - 8px); margin: 6px 4px; border-radius: 8px; }
+.attach-scope-view .context-scope-tab-row { grid-template-columns: minmax(0, 1fr) 30px; align-items: center; }
+.attach-scope-view .context-scope-pin-action small {
+  padding: 1px 6px;
+  border: 1px solid rgba(var(--hermes-fg-rgb),0.3);
+  border-radius: 999px;
+  font-size: calc(9px * var(--hermes-text-zoom, 1));
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.attach-scope-view .context-scope-pin-action small:empty { display: none; }
+.attach-menu .attach-scope-view .context-scope-menu .context-scope-include-toggle {
+  position: relative;
+  width: 28px;
+  min-width: 28px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid rgba(var(--hermes-fg-rgb),0.5);
+  border-radius: 999px;
+  background: transparent;
+  color: transparent;
+  font-size: 0;
+  opacity: 1;
+}
+.attach-menu .attach-scope-view .context-scope-menu .context-scope-include-toggle::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(var(--hermes-fg-rgb),0.62);
+  transition: transform 120ms ease, background 120ms ease;
+}
+.attach-menu .attach-scope-view .context-scope-menu .context-scope-include-toggle.selected { border-color: var(--hermes-accent); background: var(--hermes-accent); }
+.attach-menu .attach-scope-view .context-scope-menu .context-scope-include-toggle.selected::after { transform: translateX(12px); background: var(--hermes-menu-bg); }
+html[dir="rtl"] .attach-menu .attach-scope-view .context-scope-menu .context-scope-include-toggle::after { left: auto; right: 2px; }
+html[dir="rtl"] .attach-menu .attach-scope-view .context-scope-menu .context-scope-include-toggle.selected::after { transform: translateX(-12px); }
+@media (prefers-reduced-motion: reduce) {
+  .attach-menu .attach-scope-view .context-scope-menu .context-scope-include-toggle::after { transition: none; }
+}
+.attach-scope-view .context-scope-pin-action.selected small { border-color: transparent; }
