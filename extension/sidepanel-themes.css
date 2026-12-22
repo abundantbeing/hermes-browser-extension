@@ -683,6 +683,7 @@ html[data-hermes-theme="anti-nous"][data-hermes-mode="dark"] .brand-mini-mark {
   background-color: #ffffff;
 }
 html[data-hermes-theme="anti-nous"] .composer {
+  --composer-edge-top: var(--hermes-trim);
   border-top-color: var(--hermes-trim);
 }
 html[data-hermes-theme="anti-nous"][data-hermes-mode="dark"] .message.user {

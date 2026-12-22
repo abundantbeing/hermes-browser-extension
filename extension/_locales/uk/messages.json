@@ -1595,10 +1595,6 @@
     "message": "Закріпіть нотатки або виберіть елементи",
     "description": "Runtime interface message attach_menu.comment_hint"
   },
-  "runtime_attach_menu_page_tools": {
-    "message": "Сторінка й інструменти",
-    "description": "Runtime interface message attach_menu.page_tools"
-  },
   "runtime_attach_tools_chat_only_hint": {
     "message": "Hermes не читатиме ваші вкладки й цю сторінку",
     "description": "Runtime interface message attach_tools.chat_only_hint"
@@ -8795,10 +8791,6 @@
     "message": "Зображення",
     "description": "Runtime interface message ui.image"
   },
-  "runtime_ui_image_attached_from_clipboard": {
-    "message": "Зображення, прикріплене з буфера обміну",
-    "description": "Runtime interface message ui.image.attached.from.clipboard"
-  },
   "runtime_ui_image_pasted_into_hermes": {
     "message": "Зображення вставлено в Hermes",
     "description": "Runtime interface message ui.image.pasted.into.hermes"
@@ -9583,10 +9575,6 @@
     "message": "Вставте ключ шлюзу API або повторно підключіться, коли будете готові.",
     "description": "Runtime interface message ui.paste.a.gateway.api.key.or.reconnect.when.you.are.ready"
   },
-  "runtime_ui_paste_image": {
-    "message": "Вставити зображення",
-    "description": "Runtime interface message ui.paste.image"
-  },
   "runtime_ui_paste_this_into_the_hermes_api_server_environment_on_the_remote_machine": {
     "message": "Вставте це в середовище Hermes API-сервера на віддаленій машині.",
     "description": "Runtime interface message ui.paste.this.into.the.hermes.api.server.environment.on.the.remote.machine"
@@ -9730,10 +9718,6 @@
   "runtime_ui_prompt_snippet": {
     "message": "▤ Підказка...",
     "description": "Runtime interface message ui.prompt.snippet"
-  },
-  "runtime_ui_prompt_snippets": {
-    "message": "Оперативні фрагменти...",
-    "description": "Runtime interface message ui.prompt.snippets"
   },
   "runtime_ui_property": {
     "message": "Власність",
@@ -10990,10 +10974,6 @@
   "runtime_ui_upload": {
     "message": "Завантажити",
     "description": "Runtime interface message ui.upload"
-  },
-  "runtime_ui_url": {
-    "message": "URL...",
-    "description": "Runtime interface message ui.url"
   },
   "runtime_ui_url_0e2d9b07": {
     "message": "URL",

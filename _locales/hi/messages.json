@@ -1595,10 +1595,6 @@
     "message": "नोट पिन करें या एलिमेंट चुनें",
     "description": "Runtime interface message attach_menu.comment_hint"
   },
-  "runtime_attach_menu_page_tools": {
-    "message": "पेज और टूल",
-    "description": "Runtime interface message attach_menu.page_tools"
-  },
   "runtime_attach_tools_chat_only_hint": {
     "message": "Hermes आपके टैब या यह पेज नहीं पढ़ेगा",
     "description": "Runtime interface message attach_tools.chat_only_hint"
@@ -8795,10 +8791,6 @@
     "message": "छवि",
     "description": "Runtime interface message ui.image"
   },
-  "runtime_ui_image_attached_from_clipboard": {
-    "message": "छवि क्लिपबोर्ड से संलग्न है",
-    "description": "Runtime interface message ui.image.attached.from.clipboard"
-  },
   "runtime_ui_image_pasted_into_hermes": {
     "message": "छवि को Hermes में चिपकाया गया",
     "description": "Runtime interface message ui.image.pasted.into.hermes"
@@ -9583,10 +9575,6 @@
     "message": "गेटवे API कुंजी चिपकाएँ या जब आप तैयार हों तो पुनः कनेक्ट करें।",
     "description": "Runtime interface message ui.paste.a.gateway.api.key.or.reconnect.when.you.are.ready"
   },
-  "runtime_ui_paste_image": {
-    "message": "छवि चिपकाएँ",
-    "description": "Runtime interface message ui.paste.image"
-  },
   "runtime_ui_paste_this_into_the_hermes_api_server_environment_on_the_remote_machine": {
     "message": "इसे रिमोट मशीन पर Hermes API-सर्वर वातावरण में पेस्ट करें।",
     "description": "Runtime interface message ui.paste.this.into.the.hermes.api.server.environment.on.the.remote.machine"
@@ -9730,10 +9718,6 @@
   "runtime_ui_prompt_snippet": {
     "message": "▤ शीघ्र स्निपेट...",
     "description": "Runtime interface message ui.prompt.snippet"
-  },
-  "runtime_ui_prompt_snippets": {
-    "message": "शीघ्र स्निपेट...",
-    "description": "Runtime interface message ui.prompt.snippets"
   },
   "runtime_ui_property": {
     "message": "संपत्ति",
@@ -10990,10 +10974,6 @@
   "runtime_ui_upload": {
     "message": "अपलोड करें",
     "description": "Runtime interface message ui.upload"
-  },
-  "runtime_ui_url": {
-    "message": "URL...",
-    "description": "Runtime interface message ui.url"
   },
   "runtime_ui_url_0e2d9b07": {
     "message": "URL",

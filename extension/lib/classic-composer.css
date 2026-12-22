@@ -1,0 +1,50 @@
+html[data-panel-style="classic"] .composer {
+  --composer-edge: var(--hermes-line-strong);
+  padding: 0 9px;
+  border-color: var(--composer-edge);
+  border-top-color: var(--composer-edge-top, var(--composer-edge));
+  outline: 0 solid transparent;
+  outline-offset: 0;
+  transition: border-color 120ms ease, outline-color 120ms ease;
+}
+html[data-panel-style="classic"] .composer:is(:has(#promptInput:focus), :has(.composer-input-wrap.dragging)) {
+  --composer-edge: var(--hermes-accent);
+  --composer-edge-top: var(--hermes-accent);
+  outline: 2px solid var(--hermes-accent);
+}
+html[data-panel-style="classic"] .composer[data-drawer-open] { outline: 0 solid transparent; }
+html[data-panel-style="classic"] .composer > .composer-input-wrap,
+html[data-panel-style="classic"] .composer > .composer-input-wrap:has(#promptInput:focus),
+html[data-panel-style="classic"] .composer > .composer-input-wrap.dragging {
+  margin: -1px -9px;
+  border: 0;
+  border-top: 1px solid var(--composer-edge);
+  border-bottom: 1px solid var(--composer-edge);
+  border-radius: 0;
+  box-shadow: none;
+}
+html[data-panel-style="classic"] .composer.status-stack-collapsed > .composer-input-wrap { border-top-color: var(--composer-edge-top, var(--composer-edge)); }
+html[data-panel-style="classic"] .composer > #composerStatusStack {
+  margin: 8px 0;
+  transition: max-height 260ms cubic-bezier(0.16, 1, 0.3, 1), margin 260ms cubic-bezier(0.16, 1, 0.3, 1), opacity 90ms ease-out, transform 260ms cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
+}
+html[data-panel-style="classic"] .composer.status-stack-collapsed > #composerStatusStack {
+  margin: 0;
+  transition: max-height 200ms cubic-bezier(0.4, 0, 0.2, 1) 70ms, margin 200ms cubic-bezier(0.4, 0, 0.2, 1) 70ms, opacity 90ms ease-out, transform 150ms ease-in, visibility 0s 270ms;
+}
+html[data-panel-style="classic"] .composer > .composer-input-wrap ~ :is(.attachment-list, .page-annotation-panel, .run-control-recovery):not([hidden]) { margin-bottom: 8px; }
+html[data-panel-style="classic"] .composer > .status-stack-toggle,
+html[data-panel-style="classic"] .composer > .status-stack-toggle:is(:hover, :focus-visible, :active) {
+  color: var(--composer-edge-top, var(--composer-edge));
+  opacity: 1;
+}
+html[data-panel-style="classic"] .composer > .status-stack-toggle::before { transition: width 140ms ease-out; }
+html[data-panel-style="classic"] .composer > .status-stack-toggle:is(:hover, :focus-visible)::before { width: 40px; }
+html[data-panel-style="classic"] .composer > .status-stack-toggle:focus-visible { outline: 2px solid var(--hermes-accent); outline-offset: 1px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-panel-style="classic"] .composer,
+  html[data-panel-style="classic"] .composer > #composerStatusStack,
+  html[data-panel-style="classic"] .composer.status-stack-collapsed > #composerStatusStack,
+  html[data-panel-style="classic"] .composer > .status-stack-toggle::before { transition: none; }
+}

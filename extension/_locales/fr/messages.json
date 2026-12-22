@@ -1595,10 +1595,6 @@
     "message": "Épinglez des notes ou choisissez des éléments",
     "description": "Runtime interface message attach_menu.comment_hint"
   },
-  "runtime_attach_menu_page_tools": {
-    "message": "Page et outils",
-    "description": "Runtime interface message attach_menu.page_tools"
-  },
   "runtime_attach_tools_chat_only_hint": {
     "message": "Hermes ne lira ni vos onglets ni cette page",
     "description": "Runtime interface message attach_tools.chat_only_hint"
@@ -8795,10 +8791,6 @@
     "message": "Image",
     "description": "Runtime interface message ui.image"
   },
-  "runtime_ui_image_attached_from_clipboard": {
-    "message": "Image jointe depuis le presse-papiers",
-    "description": "Runtime interface message ui.image.attached.from.clipboard"
-  },
   "runtime_ui_image_pasted_into_hermes": {
     "message": "Image collée dans Hermes",
     "description": "Runtime interface message ui.image.pasted.into.hermes"
@@ -9583,10 +9575,6 @@
     "message": "Collez une clé Gateway API ou reconnectez-vous lorsque vous êtes prêt.",
     "description": "Runtime interface message ui.paste.a.gateway.api.key.or.reconnect.when.you.are.ready"
   },
-  "runtime_ui_paste_image": {
-    "message": "Coller une image",
-    "description": "Runtime interface message ui.paste.image"
-  },
   "runtime_ui_paste_this_into_the_hermes_api_server_environment_on_the_remote_machine": {
     "message": "Collez-le dans l'environnement Hermes API-server sur la machine distante.",
     "description": "Runtime interface message ui.paste.this.into.the.hermes.api.server.environment.on.the.remote.machine"
@@ -9730,10 +9718,6 @@
   "runtime_ui_prompt_snippet": {
     "message": "▤ Extrait d’invite…",
     "description": "Runtime interface message ui.prompt.snippet"
-  },
-  "runtime_ui_prompt_snippets": {
-    "message": "Extraits d’invite...",
-    "description": "Runtime interface message ui.prompt.snippets"
   },
   "runtime_ui_property": {
     "message": "Propriété",
@@ -10990,10 +10974,6 @@
   "runtime_ui_upload": {
     "message": "Télécharger",
     "description": "Runtime interface message ui.upload"
-  },
-  "runtime_ui_url": {
-    "message": "URL...",
-    "description": "Runtime interface message ui.url"
   },
   "runtime_ui_url_0e2d9b07": {
     "message": "URL",

@@ -1595,10 +1595,6 @@
     "message": "メモをピン留め、または要素を選択",
     "description": "Runtime interface message attach_menu.comment_hint"
   },
-  "runtime_attach_menu_page_tools": {
-    "message": "ページとツール",
-    "description": "Runtime interface message attach_menu.page_tools"
-  },
   "runtime_attach_tools_chat_only_hint": {
     "message": "Hermes はタブやこのページを読み取りません",
     "description": "Runtime interface message attach_tools.chat_only_hint"
@@ -8795,10 +8791,6 @@
     "message": "画像",
     "description": "Runtime interface message ui.image"
   },
-  "runtime_ui_image_attached_from_clipboard": {
-    "message": "クリップボードから画像を添付しました",
-    "description": "Runtime interface message ui.image.attached.from.clipboard"
-  },
   "runtime_ui_image_pasted_into_hermes": {
     "message": "Hermes に画像を貼り付けました",
     "description": "Runtime interface message ui.image.pasted.into.hermes"
@@ -9583,10 +9575,6 @@
     "message": "Gateway API キーを貼り付けるか、準備ができたら再接続します。",
     "description": "Runtime interface message ui.paste.a.gateway.api.key.or.reconnect.when.you.are.ready"
   },
-  "runtime_ui_paste_image": {
-    "message": "画像を貼り付け",
-    "description": "Runtime interface message ui.paste.image"
-  },
   "runtime_ui_paste_this_into_the_hermes_api_server_environment_on_the_remote_machine": {
     "message": "これをリモート マシンの Hermes API サーバー環境に貼り付けます。",
     "description": "Runtime interface message ui.paste.this.into.the.hermes.api.server.environment.on.the.remote.machine"
@@ -9730,10 +9718,6 @@
   "runtime_ui_prompt_snippet": {
     "message": "▤ プロンプト スニペット…",
     "description": "Runtime interface message ui.prompt.snippet"
-  },
-  "runtime_ui_prompt_snippets": {
-    "message": "プロンプト スニペット...",
-    "description": "Runtime interface message ui.prompt.snippets"
   },
   "runtime_ui_property": {
     "message": "財産",
@@ -10990,10 +10974,6 @@
   "runtime_ui_upload": {
     "message": "アップロード",
     "description": "Runtime interface message ui.upload"
-  },
-  "runtime_ui_url": {
-    "message": "URL...",
-    "description": "Runtime interface message ui.url"
   },
   "runtime_ui_url_0e2d9b07": {
     "message": "URL",

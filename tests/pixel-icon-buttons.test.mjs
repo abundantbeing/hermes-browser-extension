@@ -116,12 +116,12 @@ test('no button in the panel draws a text glyph as its icon', () => {
 test('menu rows keep their words and lead with a vendored pixel icon', () => {
   const document = panel();
   const rows = {
-    'files': 'file', 'folder': 'folder', 'images': 'image', 'paste-image': 'clipboard', 'url': 'link', 'tab-screenshot': 'camera',
+    'files': 'file', 'folder': 'folder', 'images': 'image', 'comment-page': 'comment-text',
   };
   for (const [attach, icon] of Object.entries(rows)) {
     const row = document.querySelector(`[data-attach="${attach}"]`);
     assert.equal(row.querySelector('svg[data-icon]')?.getAttribute('data-icon'), icon);
-    assert.ok(row.querySelector('span[data-i18n]').textContent.trim(), `${attach} keeps its words`);
+    assert.ok(row.querySelector('[data-i18n]').textContent.trim(), `${attach} keeps its words`);
   }
   const labelled = { refreshAgentsButton: 'reload', scanAgentRosterButton: 'reload', agentMenuNewAgentButton: 'plus', agentMenuConnectionsButton: 'plug', inlineAssistAddSite: 'plus' };
   for (const [id, icon] of Object.entries(labelled)) {
@@ -136,7 +136,7 @@ test('menu rows keep their words and lead with a vendored pixel icon', () => {
 });
 
 test('labels that now sit beside a pixel icon carry no text glyph in any language', () => {
-  const keys = ['session.new_extension_session', 'ui.edit.models', 'agent.scan', 'bot_mode.refresh_agents', 'bot_mode.new_group', 'ui.add.this.site', 'ui.files', 'ui.folder', 'ui.images', 'ui.paste.image', 'ui.url', 'ui.tab.screenshot', 'ui.prompt.snippets', 'ui.tasks'];
+  const keys = ['session.new_extension_session', 'ui.edit.models', 'agent.scan', 'bot_mode.refresh_agents', 'bot_mode.new_group', 'ui.add.this.site', 'ui.files', 'ui.folder', 'ui.images', 'ui.tab.screenshot', 'ui.tasks'];
   for (const [locale, messages] of locales) {
     for (const key of keys) {
       assert.ok(messages[key], `${locale} has ${key}`);
