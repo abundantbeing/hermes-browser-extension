@@ -23,7 +23,7 @@ test('a live updater restores accumulated text and tool activity after its DOM n
   const { document } = parseHTML('<html><body><div class=message-row><article id=old></article></div><div class=message-row><article id=new></article></div></body></html>');
   const painted = new Map();
   const tools = new Map();
-  const context = vm.createContext({resolveMessageResponseStyle,responsePresentationFromSettings,settings:{},emptyTurnReasoning,reduceTurnReasoning,formatTurnDuration,setToolCallGroupTime,refreshToolCallDurations,renderReasoningBox,messageReasoningBox,currentPanelStyle:"classic",getLocale:()=>"en",setInterval,clearInterval,
+  const context = vm.createContext({replyHeaderOf:()=>null,resolveMessageResponseStyle,responsePresentationFromSettings,settings:{},emptyTurnReasoning,reduceTurnReasoning,formatTurnDuration,setToolCallGroupTime,refreshToolCallDurations,renderReasoningBox,messageReasoningBox,currentPanelStyle:"classic",getLocale:()=>"en",setInterval,clearInterval,
     document, createToolCallGroup, updateToolCallGroup, mergeToolCallActivity, translateUiText: value => value, t: (_key, {count}) => `${count} tools`,
     renderThinkingIndicator: element => { element.textContent = 'Thinking'; },
     THINKING_PLACEHOLDER: 'Thinking',
@@ -64,7 +64,7 @@ test('disposing a live updater paints text that was still waiting for its frame'
   const painted = [];
   const frames = new Map();
   let nextFrame = 0;
-  const context = vm.createContext({resolveMessageResponseStyle,responsePresentationFromSettings,settings:{},emptyTurnReasoning,reduceTurnReasoning,formatTurnDuration,setToolCallGroupTime,refreshToolCallDurations,renderReasoningBox,messageReasoningBox,currentPanelStyle:"classic",getLocale:()=>"en",setInterval,clearInterval,
+  const context = vm.createContext({replyHeaderOf:()=>null,resolveMessageResponseStyle,responsePresentationFromSettings,settings:{},emptyTurnReasoning,reduceTurnReasoning,formatTurnDuration,setToolCallGroupTime,refreshToolCallDurations,renderReasoningBox,messageReasoningBox,currentPanelStyle:"classic",getLocale:()=>"en",setInterval,clearInterval,
     document, createToolCallGroup, updateToolCallGroup, mergeToolCallActivity, translateUiText: value => value, t: (_key, {count}) => `${count} tools`,
     renderThinkingIndicator: () => {},
     THINKING_PLACEHOLDER: 'Hermes is thinking...',
@@ -99,7 +99,7 @@ test('disposing a live updater paints text that was still waiting for its frame'
 test('a rebind replays a video generation with the ratio its first event carried', () => {
   const { document } = parseHTML('<html><body><div class=message-row><article id=old></article></div><div class=message-row><article id=new></article></div></body></html>');
   const tools = [];
-  const context = vm.createContext({resolveMessageResponseStyle,responsePresentationFromSettings,settings:{},emptyTurnReasoning,reduceTurnReasoning,formatTurnDuration,setToolCallGroupTime,refreshToolCallDurations,renderReasoningBox,messageReasoningBox,currentPanelStyle:"classic",getLocale:()=>"en",setInterval,clearInterval,
+  const context = vm.createContext({replyHeaderOf:()=>null,resolveMessageResponseStyle,responsePresentationFromSettings,settings:{},emptyTurnReasoning,reduceTurnReasoning,formatTurnDuration,setToolCallGroupTime,refreshToolCallDurations,renderReasoningBox,messageReasoningBox,currentPanelStyle:"classic",getLocale:()=>"en",setInterval,clearInterval,
     document, createToolCallGroup, updateToolCallGroup, mergeToolCallActivity, translateUiText: value => value, t: (_key, {count}) => `${count} tools`,
     renderThinkingIndicator: () => {},
     THINKING_PLACEHOLDER: 'Thinking',
