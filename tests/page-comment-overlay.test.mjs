@@ -12,6 +12,8 @@ import {
   pageCommentTargetSnapshot,
   pageSectionPath,
   pinAnchorPoint,
+  pinCornerPoint,
+  overlayLook,
   placePageCommentCard,
   relativePinAnchor,
 } from '../extension/lib/page-annotation-content.mjs';
@@ -143,7 +145,7 @@ test('a click opens a comment card and Enter attaches a numbered comment', () =>
   const pin = ctx.qa('.pin')[0];
   assert.equal(pin.textContent, '1');
   assert.equal(pin.getAttribute('aria-label'), 'Comment 1: Make the starter plan stand out');
-  assert.equal(pin.style.transform, 'translate(120px, 310px)');
+  assert.equal(pin.style.transform, 'translate(193px, 287px)');
 });
 
 test('several comments get their own numbers, list rows and pins', () => {
@@ -327,7 +329,7 @@ test('arrow keys walk the highlight and Enter selects it', () => {
   ctx.key(ctx.document.body, 'Enter');
   const [attach] = ctx.pinEvents();
   assert.equal(attach.pin.target.selector, 'section#pricing > div > button:nth-of-type(1)');
-  assert.deepEqual([ctx.controller.pins()[0].x, ctx.controller.pins()[0].y], [140, 315]);
+  assert.deepEqual([ctx.controller.pins()[0].x, ctx.controller.pins()[0].y], [193, 287]);
 });
 
 test('Ctrl+Enter attaches and sends in one step', () => {
@@ -351,7 +353,7 @@ test('pins follow their element on scroll and hide when it leaves the viewport',
   ctx.click(starter, 120, 310);
   ctx.place(starter, { left: 100, top: 150, width: 80, height: 30 });
   ctx.controller.reposition();
-  assert.deepEqual([ctx.controller.pins()[0].x, ctx.controller.pins()[0].y], [120, 160]);
+  assert.deepEqual([ctx.controller.pins()[0].x, ctx.controller.pins()[0].y], [193, 137]);
   ctx.place(starter, { left: 100, top: -400, width: 80, height: 30 });
   ctx.controller.reposition();
   assert.equal(ctx.controller.pins()[0].hidden, true);
@@ -419,4 +421,76 @@ test('selectors start below body so they stay short', () => {
   assert.equal(pageCommentTargetSnapshot(document.querySelector('.fine')).selector, 'section#pricing > p');
   const { document: plain } = parseHTML('<!doctype html><html><body><main><p>One</p><p>Two</p></main></body></html>');
   assert.equal(pageCommentTargetSnapshot(plain.querySelectorAll('p')[1]).selector, 'main > p:nth-of-type(2)');
+});
+
+function overlayRule(ctx, selector) {
+  const css = ctx.controller.root.querySelector('style').textContent;
+  return css.split('\n').filter((line) => line.startsWith(`${selector}{`)).join('\n');
+}
+
+test('a pin sits just outside its element\'s top right corner, clear of the text', () => {
+  const view = { width: 1200, height: 800 };
+  assert.deepEqual(pinCornerPoint({ left: 100, top: 300, width: 80, height: 30 }, view), { x: 193, y: 287 });
+  const pin = pinCornerPoint({ left: 100, top: 300, width: 80, height: 30 }, view);
+  assert.ok(pin.x - 12 >= 180 && pin.y + 12 <= 300, 'the 24px pin does not overlap the element');
+  assert.deepEqual(pinCornerPoint({ left: 100, top: 4, width: 80, height: 30 }, view), { x: 193, y: 47 });
+  assert.deepEqual(pinCornerPoint({ left: 1100, top: 300, width: 95, height: 30 }, view), { x: 1087, y: 287 });
+  assert.deepEqual(pinCornerPoint({ left: 0, top: 0, width: 1200, height: 800 }, view), { x: -13, y: 12 });
+});
+
+test('a clicked comment and a picked element both pin to the element corner, not the click point', () => {
+  const ctx = setup();
+  const [starter, pro] = ctx.document.querySelectorAll('.buy');
+  ctx.place(starter, { left: 100, top: 300, width: 80, height: 30 });
+  ctx.place(pro, { left: 300, top: 300, width: 80, height: 30 });
+  ctx.controller.start({ sessionId: 's1', mode: PAGE_COMMENT_MODES.COMMENT });
+  ctx.click(starter, 140, 315);
+  assert.equal(ctx.q('.pins .pin').style.transform, 'translate(193px, 287px)', 'the ghost pin waits at the corner');
+  writeNote(ctx, 'note');
+  ctx.controller.start({ sessionId: 's1', mode: PAGE_COMMENT_MODES.PICK });
+  ctx.click(pro, 330, 312);
+  assert.deepEqual(ctx.controller.pins().map((pin) => [pin.x, pin.y]), [[193, 287], [393, 287]]);
+});
+
+test('the hover label keeps both lines inside its padding', () => {
+  const ctx = setup();
+  ctx.controller.start({ sessionId: 's1' });
+  const hud = overlayRule(ctx, '.hud');
+  assert.doesNotMatch(hud, /white-space:nowrap/, 'the label box itself does not force one long line');
+  assert.match(overlayRule(ctx, '.hud span'), /display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap/);
+  assert.match(overlayRule(ctx, '.hud small'), /white-space:normal/);
+});
+
+test('the note hint in the comment card uses the full row instead of half of it', () => {
+  const ctx = setup();
+  ctx.controller.start({ sessionId: 's1' });
+  const rule = overlayRule(ctx, '.card-ft .hint');
+  assert.match(rule, /flex:1 1 180px/);
+  assert.match(rule, /max-width:none/);
+  assert.doesNotMatch(rule, /max-width:150px/);
+});
+
+test('nothing on the page overlay casts a drop shadow', () => {
+  const ctx = setup();
+  ctx.controller.start({ sessionId: 's1' });
+  const css = ctx.controller.root.querySelector('style').textContent;
+  assert.doesNotMatch(css, /box-shadow:\s*-?\d+px\s+-?[1-9]\d*px/, 'no offset shadows');
+  assert.doesNotMatch(css, /box-shadow:\s*-?[1-9]\d*px\s+-?\d+px/, 'no offset shadows');
+  assert.doesNotMatch(css, /var\(--shadow\)/);
+});
+
+test('the overlay follows the panel look: rounded for the new look, square for Classic', () => {
+  assert.equal(overlayLook({ look: 'new' }), 'new');
+  assert.equal(overlayLook({ look: 'classic' }), 'classic');
+  assert.equal(overlayLook({}), 'classic');
+  assert.equal(overlayLook(null), 'classic');
+  const ctx = setup();
+  ctx.controller.start({ sessionId: 's1', theme: { look: 'new' } });
+  assert.equal(ctx.q('.layer').dataset.look, 'new');
+  ctx.controller.start({ sessionId: 's1', theme: { look: 'classic' } });
+  assert.equal(ctx.q('.layer').dataset.look, 'classic');
+  const css = ctx.controller.root.querySelector('style').textContent;
+  assert.match(css, /\.layer\[data-look="new"\] :is\(\.bar,\.drawer,\.card\)\{border-width:1px;border-radius:12px\}/);
+  assert.match(css, /\.layer\[data-look="new"\] \.pin\{border-radius:50%/);
+  assert.doesNotMatch(overlayRule(ctx, '.bar'), /border-radius/, 'Classic keeps square corners');
 });
