@@ -1,4 +1,5 @@
 import { pixelGlyph } from './message-glyphs.mjs';
+import { renderReplyHead } from './reply-header.mjs';
 
 const PREVIEW_MAX = 140;
 
@@ -111,27 +112,6 @@ export function replyAgentIdentity({ profileName = '', row = null, displayName =
   return { name: plainDefault ? 'Hermes' : (shown || profile), profileName: profile, mark: false };
 }
 
-export function renderReplyAgentHeader(header, { document = header?.ownerDocument, identity, classicText = 'Hermes', renderAvatar = null } = {}) {
-  if (!header || !document || !identity) return null;
-  const key = `${identity.profileName}|${identity.name}|${classicText}`;
-  if (header.dataset.agentKey === key && header.querySelector('.reply-agent-avatar')) return header;
-  header.dataset.agentKey = key;
-  const text = document.createElement('span');
-  text.className = 'message-role-text';
-  text.textContent = classicText;
-  const avatar = document.createElement('span');
-  avatar.className = 'reply-agent-avatar';
-  avatar.setAttribute('aria-hidden', 'true');
-  if (identity.mark || typeof renderAvatar !== 'function') {
-    const mark = document.createElement('span');
-    mark.className = 'reply-agent-mark';
-    avatar.append(mark);
-  } else {
-    renderAvatar(avatar, identity);
-  }
-  const name = document.createElement('span');
-  name.className = 'reply-agent-name';
-  name.textContent = identity.name;
-  header.replaceChildren(text, avatar, name);
-  return header;
+export function renderReplyAgentHeader(header, options = {}) {
+  return renderReplyHead(header, options);
 }
