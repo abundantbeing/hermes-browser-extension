@@ -4363,6 +4363,66 @@
     "message": "Добавляйте или удаляйте модели в Hermes Desktop или командой модели Hermes, затем обновите здесь.",
     "description": "Runtime interface message settings.models.desktop_hint"
   },
+  "runtime_settings_models_effort_picker_bars": {
+    "message": "Столбцы",
+    "description": "Runtime interface message settings.models.effort_picker.bars"
+  },
+  "runtime_settings_models_effort_picker_bars_hint": {
+    "message": "Растущие столбцы со светящимися верхушками.",
+    "description": "Runtime interface message settings.models.effort_picker.bars_hint"
+  },
+  "runtime_settings_models_effort_picker_buttons": {
+    "message": "Кнопки",
+    "description": "Runtime interface message settings.models.effort_picker.buttons"
+  },
+  "runtime_settings_models_effort_picker_buttons_hint": {
+    "message": "Список уровней для нажатия, без ползунка.",
+    "description": "Runtime interface message settings.models.effort_picker.buttons_hint"
+  },
+  "runtime_settings_models_effort_picker_dither": {
+    "message": "Дизеринг",
+    "description": "Runtime interface message settings.models.effort_picker.dither"
+  },
+  "runtime_settings_models_effort_picker_dither_hint": {
+    "message": "Полоса с дизерингом и бегущим бликом.",
+    "description": "Runtime interface message settings.models.effort_picker.dither_hint"
+  },
+  "runtime_settings_models_effort_picker_line": {
+    "message": "Линия",
+    "description": "Runtime interface message settings.models.effort_picker.line"
+  },
+  "runtime_settings_models_effort_picker_line_hint": {
+    "message": "Простая полоса с делениями.",
+    "description": "Runtime interface message settings.models.effort_picker.line_hint"
+  },
+  "runtime_settings_models_effort_picker_sparks": {
+    "message": "Искры",
+    "description": "Runtime interface message settings.models.effort_picker.sparks"
+  },
+  "runtime_settings_models_effort_picker_sparks_hint": {
+    "message": "Пиксельные клетки с вращающейся головкой и искрами.",
+    "description": "Runtime interface message settings.models.effort_picker.sparks_hint"
+  },
+  "runtime_settings_models_effort_picker_stars": {
+    "message": "Звёзды",
+    "description": "Runtime interface message settings.models.effort_picker.stars"
+  },
+  "runtime_settings_models_effort_picker_stars_hint": {
+    "message": "Звёзды, соединённые линиями, по одной на уровень.",
+    "description": "Runtime interface message settings.models.effort_picker.stars_hint"
+  },
+  "runtime_settings_models_effort_picker_title": {
+    "message": "Выбор усилия",
+    "description": "Runtime interface message settings.models.effort_picker.title"
+  },
+  "runtime_settings_models_effort_picker_wave": {
+    "message": "Волна",
+    "description": "Runtime interface message settings.models.effort_picker.wave"
+  },
+  "runtime_settings_models_effort_picker_wave_hint": {
+    "message": "Две волны, растущие с усилием.",
+    "description": "Runtime interface message settings.models.effort_picker.wave_hint"
+  },
   "runtime_settings_models_effort_high": {
     "message": "Высокий",
     "description": "Runtime interface message settings.models.effort.high"

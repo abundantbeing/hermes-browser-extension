@@ -279,7 +279,8 @@ import {
 } from './lib/appearance-preferences.mjs';
 import { mountBrandedSelect } from './lib/branded-select.mjs';
 import { OVERLAY_SCROLLBAR_CSS, installOverlayScrollbars } from './lib/overlay-scrollbar.mjs';
-import { createEffortControl, syncEffortCards } from './lib/effort-control.mjs';
+import { EFFORT_PRESENTATION_STORAGE_KEY, EFFORT_STYLE_STORAGE_KEY, createEffortControl, effortPickerChoice, effortPickerPreferences, syncEffortCards } from './lib/effort-control.mjs';
+import { mountEffortPickerPreviews } from './lib/effort-picker-preview.mjs';
 import { modelOptionsForModel, reasoningEffortForModel, reasoningEffortMovesWithModel, reasoningEffortOptions } from './lib/model-runtime-options.mjs';
 import { probeSignatureFonts } from './lib/font-availability.mjs';
 import { refreshHermesContextRegistry } from './lib/hermes-context-sync.mjs';
@@ -3518,11 +3519,104 @@ function renderSettingsModelSummary() {
   syncEffortCards(runtimeCards.efforts, reasoningEffortOptions(runtimeModel), effort);
   const countEl = document.getElementById('settingsModelCatalogCount');
   if (countEl) countEl.textContent = t('settings.models.catalog_count', { count: availableModels.filter(isModelRuntimeSelectable).length });
+  void renderSettingsEffortPicker();
+}
+
+let settingsEffortPickerSaved = null;
+let settingsEffortPickerRead = null;
+
+function settingsEffortPickerSavedValues(saved = {}) {
+  return {
+    [EFFORT_PRESENTATION_STORAGE_KEY]: saved?.[EFFORT_PRESENTATION_STORAGE_KEY],
+    [EFFORT_STYLE_STORAGE_KEY]: saved?.[EFFORT_STYLE_STORAGE_KEY],
+  };
+}
+
+function applySettingsEffortPickerChoice() {
+  if (!settingsEffortPickerSaved) return;
+  const choice = effortPickerChoice({
+    presentation: settingsEffortPickerSaved[EFFORT_PRESENTATION_STORAGE_KEY],
+    style: settingsEffortPickerSaved[EFFORT_STYLE_STORAGE_KEY],
+  });
+  for (const card of document.querySelectorAll('[data-effort-picker]')) {
+    const chosen = card.dataset.effortPicker === choice;
+    card.setAttribute('aria-checked', String(chosen));
+    card.tabIndex = chosen ? 0 : -1;
+  }
+  syncSettingsEffortPreviews(choice);
+}
+
+function syncSettingsEffortPreviews(choice) {
+  const grid = document.querySelector('.models-effort-picker-grid');
+  mountEffortPickerPreviews(grid, { effortLabel: (option) => t(`settings.models.effort.${option.value}`) })?.sync(choice);
+}
+
+function bindSettingsModelsPane() {
+  const pane = document.getElementById('settingsPane-models');
+  pane?.addEventListener('click', handleSettingsRuntimeClick);
+  pane?.addEventListener('keydown', handleSettingsModelsKeydown);
+  browserApi.storage.onChanged?.addListener((changes, area) => {
+    if (area === 'local' && (Object.hasOwn(changes, EFFORT_PRESENTATION_STORAGE_KEY) || Object.hasOwn(changes, EFFORT_STYLE_STORAGE_KEY))) adoptSettingsEffortPickerChange(changes);
+  });
+  return renderSettingsEffortPicker();
+}
+
+function handleSettingsModelsKeydown(event) {
+  if (event.target.closest?.('[data-effort-picker]')) handleRadioCardKeydown(event);
+}
+
+async function renderSettingsEffortPicker() {
+  if (!document.querySelector('[data-effort-picker]')) return;
+  if (!settingsEffortPickerSaved) {
+    settingsEffortPickerRead ||= Promise.resolve()
+      .then(() => browserApi.storage.local.get([EFFORT_PRESENTATION_STORAGE_KEY, EFFORT_STYLE_STORAGE_KEY]))
+      .then((saved) => saved || {}, () => ({}));
+    const read = settingsEffortPickerRead;
+    const saved = await read;
+    if (settingsEffortPickerRead === read) settingsEffortPickerRead = null;
+    if (!settingsEffortPickerSaved) settingsEffortPickerSaved = settingsEffortPickerSavedValues(saved);
+  }
+  applySettingsEffortPickerChoice();
+}
+
+function adoptSettingsEffortPickerChange(changes) {
+  if (settingsEffortPickerSaved) {
+    const next = { ...settingsEffortPickerSaved };
+    for (const key of [EFFORT_PRESENTATION_STORAGE_KEY, EFFORT_STYLE_STORAGE_KEY]) {
+      if (Object.hasOwn(changes, key)) next[key] = changes[key]?.newValue;
+    }
+    settingsEffortPickerSaved = next;
+  }
+  void renderSettingsEffortPicker();
+}
+
+async function selectSettingsEffortPicker(choice) {
+  const status = document.getElementById('settingsEffortPickerStatus');
+  if (status) status.hidden = true;
+  const preferences = effortPickerPreferences(choice);
+  settingsEffortPickerSaved = { ...settingsEffortPickerSavedValues(settingsEffortPickerSaved), ...preferences };
+  applySettingsEffortPickerChoice();
+  try {
+    await browserApi.storage.local.set(preferences);
+  } catch {
+    settingsEffortPickerSaved = null;
+    settingsEffortPickerRead = null;
+    if (status) {
+      status.textContent = translateUiText('Could not save the effort display.');
+      status.hidden = false;
+    }
+    await renderSettingsEffortPicker();
+  }
 }
 
 function handleSettingsRuntimeClick(event) {
   const toggle = event.target.closest?.('[data-runtime-toggle]');
   const effort = event.target.closest?.('[data-runtime-effort]');
+  const picker = event.target.closest?.('[data-effort-picker]');
+  if (picker) {
+    void selectSettingsEffortPicker(picker.dataset.effortPicker);
+    return;
+  }
   if (toggle) {
     if (toggle.dataset.runtimeToggle === 'fast') setModelRuntimeOption('fastMode', !normalizeFastMode(settings.fastMode));
     else setModelRuntimeOption('thinkingEnabled', settings.thinkingEnabled === false);
@@ -31885,7 +31979,7 @@ function bindEvents() {
       renderSettingsModelSummary();
     }, 900);
   });
-  document.getElementById('settingsPane-models')?.addEventListener('click', handleSettingsRuntimeClick);
+  void bindSettingsModelsPane();
   const settingsRefreshStatus = document.getElementById('settingsModelRefreshStatus');
   if (els.modelRefreshStatus && settingsRefreshStatus) {
     new MutationObserver(() => {

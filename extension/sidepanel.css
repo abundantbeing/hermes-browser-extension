@@ -11195,6 +11195,9 @@ html[dir="rtl"] .settings-pane-back svg { transform: scaleX(-1); }
 .models-effort-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .models-effort-grid > .runtime-effort.models-effort-last { grid-column: 1 / -1; }
 @media (max-width: 280px) { .models-effort-grid { grid-template-columns: minmax(0, 1fr); } }
+.models-effort-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.models-effort-picker-grid > .effort-picker-choice:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (max-width: 280px) { .models-effort-picker-grid { grid-template-columns: minmax(0, 1fr); } }
 .settings-dialog .runtime-toggle,
 .settings-dialog .runtime-effort { text-align: start; text-transform: none; letter-spacing: 0; color: var(--hermes-ink); }
 .settings-dialog .runtime-effort { align-items: center; }
@@ -11216,6 +11219,21 @@ html[dir="rtl"] .settings-pane-back svg { transform: scaleX(-1); }
 .runtime-toggle[aria-checked="true"] .settings-switch::after { transform: translateX(14px); background: var(--hermes-primary-fg); }
 .runtime-effort[aria-checked="true"] .settings-choice-mark { border-color: var(--hermes-accent); background: var(--hermes-primary-bg); }
 .runtime-effort[aria-checked="true"] .settings-choice-mark::after { content: ""; inline-size: 7px; block-size: 7px; background: var(--hermes-primary-fg); }
+.settings-dialog .effort-picker-choice { text-align: start; }
+.settings-dialog .effort-picker-choice .settings-choice-copy { align-items: flex-start; text-align: start; }
+.settings-dialog .effort-picker-choice:hover,
+.settings-dialog .effort-picker-choice:focus-visible {
+  background: rgba(var(--hermes-ink-rgb),0.05);
+  color: var(--hermes-ink);
+  border-color: rgba(var(--hermes-accent-rgb),0.62);
+}
+.settings-dialog .effort-picker-choice[aria-checked="true"] {
+  border-color: rgba(var(--hermes-accent-rgb),0.62);
+  box-shadow: inset 0 0 0 1px rgba(var(--hermes-accent-rgb),0.42);
+  background: rgba(var(--hermes-accent-rgb),0.08);
+}
+.effort-picker-choice[aria-checked="true"] .settings-choice-mark { border-color: var(--hermes-accent); background: var(--hermes-primary-bg); }
+.effort-picker-choice[aria-checked="true"] .settings-choice-mark::after { content: ""; inline-size: 7px; block-size: 7px; background: var(--hermes-primary-fg); }
 .models-refresh-row {
   display: flex;
   align-items: center;
@@ -12657,6 +12675,7 @@ html[dir="rtl"] .custom-theme-local-divider,
 html[dir="rtl"] .custom-theme-summary,
 html[dir="rtl"] .drop-overlay,
 html[dir="rtl"] .effort-control-title,
+html[dir="rtl"] .effort-picker-preview-level,
 html[dir="rtl"] .empty-state span,
 html[dir="rtl"] .empty-state strong,
 html[dir="rtl"] .eyebrow,
