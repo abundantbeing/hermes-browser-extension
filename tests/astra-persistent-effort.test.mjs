@@ -15,7 +15,7 @@ test('every chat create and options write sends an effort the selected model acc
 });
 
 test('the model menu offers Persistent only for the main chat on a model that offers it', () => {
-  assert.match(sidepanel, /const effortOptions = roomTarget \|\| assistTarget \? MODEL_EFFORTS : reasoningEffortOptions\(currentSelectedModel\(\)\);/);
+  assert.match(sidepanel, /const effortOptions = roomTarget \? MODEL_EFFORTS : reasoningEffortOptions\(assistTarget \? assistModel : currentSelectedModel\(\)\);/);
   assert.match(sidepanel, /const effortRows = modelEffortRowsHtml\(effortOptions, /);
   assert.match(sidepanel, /options: effortOptions,/);
 });

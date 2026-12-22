@@ -197,3 +197,13 @@ test('options built for a declared model send the level its picker shows', async
   assert.deepEqual(built.reasoning, { enabled: true, effort: 'high' });
   assert.equal(built.reasoning_effort, reasoningEffortForModel('max', ledger));
 });
+
+test('a model marked with persistent reasoning keeps Persistent when its declared levels leave it out', () => {
+  const model = { rawModelId: 'gpt-6.3-astra', persistentReasoning: true, reasoningEfforts: ['low', 'high', 'ultra'] };
+  assert.deepEqual(reasoningEffortOptions(model).map((option) => option.value), ['low', 'high', 'ultra', 'persistent']);
+  assert.equal(reasoningEffortForModel('persistent', model), 'persistent');
+  assert.equal(reasoningEffortForModel('max', model), 'high');
+  const unmarked = { rawModelId: 'orbit', reasoningEfforts: ['low', 'high', 'persistent'] };
+  assert.deepEqual(reasoningEffortOptions(unmarked).map((option) => option.value), ['low', 'high']);
+  assert.equal(reasoningEffortForModel('persistent', unmarked), 'high');
+});
