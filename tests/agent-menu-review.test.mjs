@@ -47,6 +47,7 @@ function menuHarness({ connections = [home, studio, laptop], roster = [], remote
     agentMenuGroups,
     t: (key) => key,
     appendBotModeAvatar: () => {},
+    createCompactLoader: (doc, { label = '' } = {}) => { const node = doc.createElement('div'); node.className = 'compact-loading'; node.setAttribute('aria-label', label); return node; },
     remoteAvatarImageOf: () => '',
     hydrateBotModeRemoteAvatar: async () => {},
     updateSavedConnection: async () => true,

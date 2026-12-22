@@ -5,7 +5,8 @@ import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
 
 import { escapeHtml } from '../extension/lib/common.mjs';
-import { activeActivityPack, applyActivityDisplayToRoot, applyActivityPackToRoot, createActivityIcon, createSessionLoader } from '../extension/lib/activity-icon.mjs';
+import { activeActivityPack, applyActivityDisplayToRoot, applyActivityPackToRoot, createActivityIcon, createCompactLoader, createSessionLoader, handOffFromLoader, holdLoaderReveal } from '../extension/lib/activity-icon.mjs';
+import { createActivityPackPicker } from '../extension/lib/activity-pack-settings.mjs';
 import { thinkingPhraseKey } from '../extension/lib/thinking-phrases.mjs';
 import { createToolCallGroup, refreshToolCallActivities, updateToolCallGroup } from '../extension/lib/tool-call-group.mjs';
 import { classicThinkingFace } from '../extension/lib/thinking-faces.mjs';
@@ -140,6 +141,7 @@ function loadingContext(doc, overrides = {}) {
     t: label,
     els: { messages: doc.getElementById('messages') },
     createSessionLoader,
+    holdLoaderReveal,
     sessionDisplayName: (session) => session.title || 'Untitled',
     renderMessagesFromStorage: () => calls.push('render'),
     beginHermesBrowserDraft: async () => ({ id: 'draft' }),
@@ -195,4 +197,112 @@ test('every new session entry point goes through the loader', () => {
   const direct = [...source.matchAll(/await beginHermesBrowserDraft\(\);/g)];
   assert.equal(direct.length, 0, 'user-started new sessions use beginDraftWithLoader');
   assert.ok([...source.matchAll(/await beginDraftWithLoader\(\);/g)].length >= 5);
+});
+
+function motionWindow(reduce = false) {
+  const win = new JSDOM('<!doctype html><html><body><section id="messages" class="messages"></section></body></html>', { pretendToBeVisual: true }).window;
+  win.matchMedia = (query) => ({ matches: reduce && query.includes('reduce'), media: query, addEventListener() {}, removeEventListener() {} });
+  return win;
+}
+
+test('loading screens always play the activity pack, even when the thinking bubble uses kaomoji', () => {
+  const doc = motionWindow().document;
+  applyActivityDisplayToRoot(doc.documentElement, { style: 'kaomoji', pack: 'pixel-pulse' });
+  const loader = createSessionLoader(doc, { title: 'Opening', t: label });
+  assert.equal(loader.node.querySelector('.activity-icon')?.dataset.pack, 'pixel-pulse');
+  assert.equal(loader.node.querySelector('.session-loader-face'), null, 'never a face on a loader');
+  loader.stop();
+  assert.equal(createActivityIcon(doc, { kind: 'thinking' }), null, 'the thinking icons still follow the kaomoji choice');
+  const compact = createCompactLoader(doc, { label: 'Loading agents', t: label });
+  assert.ok(compact.querySelector('.activity-icon'));
+  assert.equal(compact.getAttribute('role'), 'status');
+  assert.equal(compact.getAttribute('aria-label'), 'Loading agents');
+  compact.hermesLoader.stop();
+});
+
+test('a loader that is replaced at once never shows, and a shown loader hands over with a short fade', async () => {
+  const win = motionWindow();
+  const doc = win.document;
+  const host = doc.getElementById('messages');
+  const quick = doc.createElement('section');
+  quick.append(createSessionLoader(doc, { t: label }).node);
+  holdLoaderReveal(quick, { delayMs: 30 });
+  host.replaceChildren(quick);
+  assert.equal(quick.dataset.loaderPending, 'true', 'hidden while it may still be replaced');
+  assert.equal(handOffFromLoader(host), false, 'a load that finished at once does not flash or fade');
+  assert.equal(host.dataset.loaderHandoff, undefined);
+  const slow = doc.createElement('section');
+  slow.append(createSessionLoader(doc, { t: label }).node);
+  holdLoaderReveal(slow, { delayMs: 10 });
+  host.replaceChildren(slow);
+  await new Promise((resolve) => setTimeout(resolve, 40));
+  assert.equal(slow.dataset.loaderPending, undefined);
+  assert.equal(slow.dataset.loaderShown, 'true');
+  assert.equal(handOffFromLoader(host, { durationMs: 20 }), true);
+  assert.equal(host.dataset.loaderHandoff, 'true');
+  await new Promise((resolve) => setTimeout(resolve, 40));
+  assert.equal(host.dataset.loaderHandoff, undefined, 'the fade marker clears itself');
+  host.replaceChildren();
+});
+
+test('reduced motion skips the hand-over fade', async () => {
+  const doc = motionWindow(true).document;
+  const host = doc.getElementById('messages');
+  const shown = doc.createElement('section');
+  shown.append(createSessionLoader(doc, { t: label }).node);
+  holdLoaderReveal(shown, { delayMs: 0 });
+  host.replaceChildren(shown);
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.equal(handOffFromLoader(host), false);
+  assert.equal(host.dataset.loaderHandoff, undefined);
+  host.replaceChildren();
+  const css = await readFile(new URL('../extension/lib/activity-icon.css', import.meta.url), 'utf8');
+  assert.match(css, /prefers-reduced-motion: reduce\)[\s\S]*\.messages\[data-loader-handoff\] > \* \{ animation: none; \}/);
+});
+
+test('Settings keeps the pack cards when kaomoji is picked and says what each choice changes', async () => {
+  const win = motionWindow();
+  const doc = win.document;
+  doc.body.innerHTML = '<div id="style"></div><div id="packs"><div id="grid"></div></div>';
+  const data = {};
+  const storage = { async get(keys) { return Object.fromEntries([].concat(keys).filter((k) => k in data).map((k) => [k, data[k]])); }, async set(v) { Object.assign(data, v); } };
+  const picker = createActivityPackPicker({ doc, container: doc.getElementById('grid'), styleContainer: doc.getElementById('style'), packSection: doc.getElementById('packs'), storage, t: label });
+  await picker.init();
+  await picker.chooseStyle('kaomoji');
+  assert.equal(doc.getElementById('packs').hidden, false, 'the pack cards stay visible');
+  assert.equal(doc.querySelectorAll('[data-activity-pack-choice]').length, 3);
+  await picker.choose('signal-minimal');
+  assert.equal(picker.pack, 'signal-minimal');
+  assert.equal(picker.style, 'kaomoji');
+  picker.stop();
+  const html = await readFile(new URL('../extension/sidepanel.html', import.meta.url), 'utf8');
+  const block = html.slice(html.indexOf('id="activityPackSetting"'), html.indexOf('id="activityPackGrid"'));
+  assert.match(block, /data-i18n="activity\.thinking_title"/);
+  assert.match(block, /data-i18n="activity\.pack_detail"/);
+  const english = (await import('../extension/lib/locales/en.mjs')).default;
+  assert.match(english['activity.setting_detail'], /Loading screens always/);
+  assert.match(english['activity.style.kaomoji_hint'], /Loading screens keep the pack/);
+});
+
+test('every wait shows the pack loader: group chat, agent list, model menu, earlier messages and projects', async () => {
+  assert.match(functionSource('openBotGroupChat'), /renderMessagesFromStorage\(\);\n\s*if \(!activeGroupMessages\.length\) renderGroupOpeningLoading\(row\);/);
+  const group = functionSource('renderGroupOpeningLoading');
+  assert.match(group, /t\('activity\.opening_group'\)/);
+  assert.match(group, /holdLoaderReveal\(loading\)/);
+  assert.match(functionSource('renderMessagesFromStorage'), /handOffFromLoader\(els\.messages\);\n\s*els\.messages\.innerHTML = '';/);
+  assert.match(functionSource('renderAgentMenu'), /createCompactLoader\(document, \{ label: agentMenuStateText\('loading'\)/);
+  assert.match(source, /!availableModels\.length && modelsRefreshing\) \{\s*els\.modelMenuList\.querySelector\('\.model-menu-empty'\)\?\.replaceWith\(createCompactLoader/);
+  assert.match(functionSource('loadBotChatEarlierMessages'), /createCompactLoader\(document, \{ label: t\('bot_mode\.earlier_messages_loading'\)/);
+  assert.equal((source.match(/holdLoaderReveal\(els\.botModeLoadingOverlay\);/g) || []).length, 2);
+  const projects = await readFile(new URL('../extension/lib/projects-panel.mjs', import.meta.url), 'utf8');
+  assert.match(projects, /createCompactLoader\(doc, \{ label: text \|\| t\('projects\.loading'\)/);
+  const doc = motionWindow().document;
+  const context = vm.createContext({ document: doc, t: label, els: { messages: doc.getElementById('messages') }, createSessionLoader, holdLoaderReveal, activeSessionLoader: null });
+  vm.runInContext(`${functionSource('stopSessionLoader')}\n${group}\nthis.run = renderGroupOpeningLoading;`, context);
+  context.run({ displayName: 'Launch crew' });
+  const shown = doc.querySelector('#messages > .group-opening-loading');
+  assert.equal(shown.querySelector('.session-loader-detail').textContent, 'Launch crew');
+  assert.ok(shown.querySelector('.activity-icon'));
+  context.activeSessionLoader?.stop();
+  shown.remove();
 });
