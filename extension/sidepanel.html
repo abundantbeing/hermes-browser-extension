@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="lib/classic-history-sheet.css" />
     <link rel="stylesheet" href="lib/backdrop.css" />
     <link rel="stylesheet" href="lib/activity-icon.css" />
+    <link rel="stylesheet" href="lib/settings-visual-cards.css" />
     <link rel="stylesheet" href="lib/new-look-startup.css" />
     <link rel="stylesheet" href="lib/new-look-onboarding.css" />
     <link rel="stylesheet" href="lib/new-look-topbar.css" />
@@ -881,8 +882,8 @@
                 <span data-i18n="backdrop.motion_hint">Animate the dither or keep one still frame. It pauses while the panel is hidden.</span>
               </div>
               <div id="backdropMotionChoices" class="segmented-control backdrop-motion-choices" role="radiogroup" aria-label="Motion" data-i18n-aria-label="backdrop.motion">
-                <button class="mode-choice" type="button" role="radio" aria-checked="true" data-backdrop-motion="motion"><span data-i18n="backdrop.motion">Motion</span></button>
-                <button class="mode-choice" type="button" role="radio" aria-checked="false" data-backdrop-motion="still"><span data-i18n="backdrop.still">Still</span></button>
+                <button class="mode-choice backdrop-motion-card" type="button" role="radio" aria-checked="true" data-backdrop-motion="motion"><canvas class="backdrop-motion-canvas" aria-hidden="true"></canvas><span data-i18n="backdrop.motion">Motion</span></button>
+                <button class="mode-choice backdrop-motion-card" type="button" role="radio" aria-checked="false" data-backdrop-motion="still"><canvas class="backdrop-motion-canvas" aria-hidden="true"></canvas><span data-i18n="backdrop.still">Still</span></button>
               </div>
               <span id="backdropReducedMotionNote" class="backdrop-reduced-note" data-i18n="backdrop.reduced_motion" hidden>Your system asks for less motion, so the dither stays still.</span>
             </div>
@@ -894,12 +895,12 @@
               <span data-i18n="ui.adjust.extension.text.without.changing.browser.zoom">Adjust text across the extension without changing browser zoom.</span>
             </div>
             <div id="textZoomPresetGrid" class="text-zoom-preset-grid" role="radiogroup" aria-label="Text zoom" data-i18n-aria-label="appearance.text_zoom">
-              <button type="button" data-text-zoom-percent="90" role="radio" aria-checked="false">90%</button>
-              <button type="button" data-text-zoom-percent="100" role="radio" aria-checked="true">100%</button>
-              <button type="button" data-text-zoom-percent="110" role="radio" aria-checked="false">110%</button>
-              <button type="button" data-text-zoom-percent="125" role="radio" aria-checked="false">125%</button>
-              <button type="button" data-text-zoom-percent="150" role="radio" aria-checked="false">150%</button>
-              <button type="button" data-text-zoom-percent="175" role="radio" aria-checked="false">175%</button>
+              <button type="button" data-text-zoom-percent="90" role="radio" aria-checked="false"><span class="text-zoom-sample" aria-hidden="true" data-i18n-invariant>Aa</span><span class="text-zoom-value">90%</span></button>
+              <button type="button" data-text-zoom-percent="100" role="radio" aria-checked="true"><span class="text-zoom-sample" aria-hidden="true" data-i18n-invariant>Aa</span><span class="text-zoom-value">100%</span></button>
+              <button type="button" data-text-zoom-percent="110" role="radio" aria-checked="false"><span class="text-zoom-sample" aria-hidden="true" data-i18n-invariant>Aa</span><span class="text-zoom-value">110%</span></button>
+              <button type="button" data-text-zoom-percent="125" role="radio" aria-checked="false"><span class="text-zoom-sample" aria-hidden="true" data-i18n-invariant>Aa</span><span class="text-zoom-value">125%</span></button>
+              <button type="button" data-text-zoom-percent="150" role="radio" aria-checked="false"><span class="text-zoom-sample" aria-hidden="true" data-i18n-invariant>Aa</span><span class="text-zoom-value">150%</span></button>
+              <button type="button" data-text-zoom-percent="175" role="radio" aria-checked="false"><span class="text-zoom-sample" aria-hidden="true" data-i18n-invariant>Aa</span><span class="text-zoom-value">175%</span></button>
             </div>
             <div class="text-zoom-stepper">
               <button id="textZoomDecreaseButton" type="button" aria-label="Decrease text zoom" data-i18n-aria-label="appearance.decrease_text_zoom">−</button>
@@ -963,10 +964,10 @@
           <div class="theme-setting">
             <strong data-i18n="ui.theme">Theme</strong>
             <span data-i18n="ui.same.desktop.palettes.minus.window.transparency">Choose a color palette for your workspace.</span>
-            <div class="segmented-control mode-switch" role="radiogroup" aria-label="Color mode" data-i18n-aria-label="ui.color.mode.588a2981">
-              <button class="mode-choice" type="button" data-color-mode="light" role="radio" aria-checked="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="sun"><path d="M13 22h-2v-3h2v3Zm-6-3H5v-2h2v2Zm12 0h-2v-2h2v2Zm-4-2H9v-2h6v2Zm-6-2H7V9h2v6Zm8 0h-2V9h2v6ZM5 13H2v-2h3v2Zm17 0h-3v-2h3v2Zm-7-4H9V7h6v2ZM7 7H5V5h2v2Zm12 0h-2V5h2v2Zm-6-2h-2V2h2v3Z"/></svg><span data-i18n="settings.mode.light">Light</span></button>
-              <button class="mode-choice" type="button" data-color-mode="dark" role="radio" aria-checked="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="moon"><path d="M18 22H8v-2h10v2ZM8 20H6v-2h2v2Zm12 0h-2v-2h2v2ZM6 18H4v-2h2v2Zm16 0h-2v-4h-2v-2h2v-2h2v8ZM4 16H2V6h2v10Zm14 0h-6v-2h6v2Zm-6-2h-2v-2h2v2Zm-2-2H8V6h2v6ZM6 6H4V4h2v2Zm8-2h-2v2h-2V4H6V2h8v2Z"/></svg><span data-i18n="settings.mode.dark">Dark</span></button>
-              <button class="mode-choice" type="button" data-color-mode="system" role="radio" aria-checked="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="monitor"><path d="M4 2h16v2H4zm0 14h16v2H4zM2 4h2v12H2zm18 0h2v12h-2zm-9 14h2v2h-2zm-3 2h8v2H8z"/></svg><span data-i18n="settings.mode.system">System</span></button>
+            <div class="segmented-control mode-switch mode-switch-cards" role="radiogroup" aria-label="Color mode" data-i18n-aria-label="ui.color.mode.588a2981">
+              <button class="mode-choice" type="button" data-color-mode="light" role="radio" aria-checked="false"><span class="mode-choice-swatch mode-choice-swatch-light" aria-hidden="true"><i></i><i></i><i></i></span><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="sun"><path d="M13 22h-2v-3h2v3Zm-6-3H5v-2h2v2Zm12 0h-2v-2h2v2Zm-4-2H9v-2h6v2Zm-6-2H7V9h2v6Zm8 0h-2V9h2v6ZM5 13H2v-2h3v2Zm17 0h-3v-2h3v2Zm-7-4H9V7h6v2ZM7 7H5V5h2v2Zm12 0h-2V5h2v2Zm-6-2h-2V2h2v3Z"/></svg><span data-i18n="settings.mode.light">Light</span></button>
+              <button class="mode-choice" type="button" data-color-mode="dark" role="radio" aria-checked="false"><span class="mode-choice-swatch mode-choice-swatch-dark" aria-hidden="true"><i></i><i></i><i></i></span><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="moon"><path d="M18 22H8v-2h10v2ZM8 20H6v-2h2v2Zm12 0h-2v-2h2v2ZM6 18H4v-2h2v2Zm16 0h-2v-4h-2v-2h2v-2h2v8ZM4 16H2V6h2v10Zm14 0h-6v-2h6v2Zm-6-2h-2v-2h2v2Zm-2-2H8V6h2v6ZM6 6H4V4h2v2Zm8-2h-2v2h-2V4H6V2h8v2Z"/></svg><span data-i18n="settings.mode.dark">Dark</span></button>
+              <button class="mode-choice" type="button" data-color-mode="system" role="radio" aria-checked="false"><span class="mode-choice-swatch mode-choice-swatch-system" aria-hidden="true"><i></i><i></i><i></i></span><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" data-icon="monitor"><path d="M4 2h16v2H4zm0 14h16v2H4zM2 4h2v12H2zm18 0h2v12h-2zm-9 14h2v2h-2zm-3 2h8v2H8z"/></svg><span data-i18n="settings.mode.system">System</span></button>
             </div>
             <div id="themeGrid" class="theme-grid" role="radiogroup" aria-label="Theme" data-i18n-aria-label="ui.theme"></div>
 
@@ -1241,7 +1242,7 @@
             </span>
             <span class="settings-switch" aria-hidden="true"></span>
           </label>
-          <label class="bot-mode-density-row" for="botModeDisplayDensity"><span data-i18n="bot_mode.density">Roster density</span><select id="botModeDisplayDensity"><option value="comfortable" data-i18n="bot_mode.density_comfortable">Comfortable</option><option value="compact" data-i18n="bot_mode.density_compact">Compact</option></select></label>
+          <label class="bot-mode-density-row" for="botModeDisplayDensity"><span data-i18n="bot_mode.density">Roster density</span><select id="botModeDisplayDensity" aria-label="Roster density" data-i18n-aria-label="bot_mode.density"><option value="comfortable" data-i18n="bot_mode.density_comfortable">Comfortable</option><option value="compact" data-i18n="bot_mode.density_compact">Compact</option></select><span id="botModeDensityCards" class="density-cards"></span></label>
           <label class="bot-mode-density-row" for="botModeAnimateAvatars"><span data-i18n="bot_mode.animate_avatars">Animate avatars</span><select id="botModeAnimateAvatars"><option value="off">Off</option><option value="on">On</option></select></label>
           <p class="hint" data-i18n="bot_mode.pet_picker_moved">Profile pictures (petdex pets, custom images) are edited per agent in Bot Mode via Edit Profile.</p>
           <details class="bot-mode-cron-card" id="botModeCronCard">

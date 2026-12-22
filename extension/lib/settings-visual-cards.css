@@ -1,0 +1,127 @@
+.mode-switch-cards .mode-choice { gap: 5px; min-height: 0; padding: 6px 6px 8px; }
+.mode-choice-swatch {
+  display: grid;
+  align-content: end;
+  gap: 3px;
+  inline-size: 100%;
+  block-size: 34px;
+  padding: 5px;
+  border: 1px solid rgba(var(--hermes-ink-rgb), 0.22);
+  box-sizing: border-box;
+}
+.mode-choice-swatch i { display: block; height: 4px; border-radius: 2px; }
+.mode-choice-swatch i:nth-child(1) { width: 64%; }
+.mode-choice-swatch i:nth-child(2) { width: 42%; justify-self: end; }
+.mode-choice-swatch i:nth-child(3) { width: 78%; }
+.mode-choice-swatch-light { background: #f6f5f1; }
+.mode-choice-swatch-light i { background: #2a2c33; }
+.mode-choice-swatch-light i:nth-child(2) { background: #3b5bdb; }
+.mode-choice-swatch-dark { background: #14161c; }
+.mode-choice-swatch-dark i { background: #d9dbe2; }
+.mode-choice-swatch-dark i:nth-child(2) { background: #7c95ff; }
+.mode-choice-swatch-system { background: linear-gradient(115deg, #f6f5f1 0 50%, #14161c 50% 100%); }
+.mode-choice-swatch-system i { background: #8a8d96; }
+.mode-choice-swatch-system i:nth-child(2) { background: #5c78f0; }
+.mode-switch-cards .mode-choice.selected .mode-choice-swatch { border-color: currentColor; }
+html[data-panel-style="new"] .mode-choice-swatch { border-radius: 5px; }
+
+#textZoomPresetGrid [data-text-zoom-percent] {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: 52px;
+}
+#textZoomPresetGrid .text-zoom-sample {
+  display: block;
+  margin: 0;
+  color: inherit;
+  font-family: var(--hermes-font-ui);
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#textZoomPresetGrid [data-text-zoom-percent="90"] .text-zoom-sample { font-size: 11.7px; }
+#textZoomPresetGrid [data-text-zoom-percent="110"] .text-zoom-sample { font-size: 14.3px; }
+#textZoomPresetGrid [data-text-zoom-percent="125"] .text-zoom-sample { font-size: 16.25px; }
+#textZoomPresetGrid [data-text-zoom-percent="150"] .text-zoom-sample { font-size: 19.5px; }
+#textZoomPresetGrid [data-text-zoom-percent="175"] .text-zoom-sample { font-size: 22.75px; }
+#textZoomPresetGrid .text-zoom-value { display: block; margin: 0; color: inherit; font-size: inherit; line-height: 1; }
+
+.backdrop-motion-choices .backdrop-motion-card {
+  display: grid;
+  gap: 5px;
+  min-height: 0;
+  padding: 5px 5px 7px;
+}
+.backdrop-motion-canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 34px;
+  image-rendering: pixelated;
+  background: rgba(var(--hermes-ink-rgb), 0.05);
+}
+html[data-panel-style="new"] .backdrop-motion-canvas { border-radius: 5px; }
+
+.bot-mode-density-row > .density-cards {
+  display: grid;
+  font: inherit;
+  font-weight: 400;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.density-card {
+  position: relative;
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid var(--hermes-line);
+  background: transparent;
+  color: var(--hermes-ink);
+  text-align: start;
+  text-transform: none;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+.density-card:hover { border-color: rgba(var(--hermes-ink-rgb), 0.5); }
+.density-card.selected { border-color: var(--hermes-accent); box-shadow: inset 0 0 0 1px var(--hermes-accent); }
+.density-card .density-card-name {
+  color: var(--hermes-ink);
+  font-size: calc(9.5px * var(--hermes-text-zoom, 1));
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.density-card .presentation-card-check { display: none; }
+.density-card .density-preview {
+  display: grid;
+  align-content: start;
+  gap: var(--density-gap, 6px);
+  block-size: 56px;
+  padding: 6px;
+  overflow: hidden;
+  background: rgba(var(--hermes-ink-rgb), 0.06);
+}
+.density-card .density-preview[data-density="compact"] { --density-gap: 3px; --density-face: 8px; }
+.density-preview b {
+  display: grid;
+  grid-template-columns: var(--density-face, 12px) minmax(0, 1fr);
+  align-items: center;
+  gap: 5px;
+}
+.density-preview b::before {
+  content: "";
+  inline-size: var(--density-face, 12px);
+  block-size: var(--density-face, 12px);
+  border-radius: 50%;
+  background: rgba(var(--hermes-accent-rgb), 0.85);
+}
+.density-preview b::after {
+  content: "";
+  block-size: 4px;
+  border-radius: 2px;
+  background: rgba(var(--hermes-ink-rgb), 0.5);
+}
+html[data-panel-style="new"] :is(.density-card) { border-radius: var(--look-radius-sm, 8px); }
+html[data-panel-style="new"] .density-preview { border-radius: 5px; }

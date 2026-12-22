@@ -93,6 +93,7 @@ export function createBackdropController({
   let shellLayer = null;
   let previewLayer = null;
   const styleLayers = new Map();
+  const motionLayers = new Map();
   let built = false;
   let ready = false;
   let statusKey = '';
@@ -174,6 +175,12 @@ export function createBackdropController({
     built = true;
     buildArtGrid();
     buildStyleGrid();
+    for (const button of els.motionChoices?.querySelectorAll('[data-backdrop-motion]') || []) {
+      const canvas = button.querySelector('canvas');
+      if (!canvas) continue;
+      const moving = button.dataset.backdropMotion !== 'still';
+      motionLayers.set(button.dataset.backdropMotion, createLayer({ canvas, root, pixel: PREVIEW_DITHER_PIXEL, style: settings.style, motion: moving, enabled: true, watchVisibility: true }));
+    }
     if (els.previewCanvas) previewLayer = createLayer({ canvas: els.previewCanvas, root, pixel: PREVIEW_DITHER_PIXEL, style: settings.style, motion: settings.motion, enabled: settings.dither, watchVisibility: true });
     if (els.uploadInput) els.uploadInput.accept = 'image/png,image/jpeg,image/webp,image/gif';
     bind();
@@ -235,6 +242,7 @@ export function createBackdropController({
     }
     if (els.reducedNote) els.reducedNote.hidden = !reducedMotion;
     for (const layer of styleLayers.values()) layer.update({ motion: settings.motion });
+    for (const [kind, layer] of motionLayers) layer.update({ style: settings.style, motion: kind !== 'still' });
     previewLayer?.update({ style: settings.style, motion: settings.motion, enabled: Boolean(settings.dither) });
     if (els.previewArt) {
       els.previewArt.hidden = !settings.image;

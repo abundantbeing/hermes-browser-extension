@@ -393,6 +393,7 @@ import { createBackgroundArtRotation, isFirstRunStorage } from './lib/background
 import { createBackdropUploadStore, indexedDbBackdropBackend, readBackdropChoices } from './lib/backdrop.mjs';
 import { createBackdropController } from './lib/backdrop-panel.mjs';
 import { createActivityPackPicker } from './lib/activity-pack-settings.mjs';
+import { mountSelectCards } from './lib/select-cards.mjs';
 import { activeActivityPack, createActivityIcon, createSessionLoader, watchActivityVisibility } from './lib/activity-icon.mjs';
 import { createStartupScreen } from './lib/startup-screen.mjs';
 import { applyStartupComposerLock, startupComposerLocked } from './lib/startup-composer-lock.mjs';
@@ -11759,6 +11760,20 @@ const activityPackPicker = createActivityPackPicker({
 });
 void activityPackPicker.init().then(() => refreshThinkingActivityIcons()).catch(() => undefined);
 subscribeLocale(() => activityPackPicker.renderText());
+const densityCards = mountSelectCards({
+  select: els.botModeDisplayDensity,
+  container: document.getElementById('botModeDensityCards'),
+  cardClass: 'density-card',
+  preview: (value) => {
+    const preview = document.createElement('span');
+    preview.className = 'density-preview';
+    preview.dataset.density = value;
+    preview.setAttribute('aria-hidden', 'true');
+    preview.append(...[0, 1, 2, 3].map(() => document.createElement('b')));
+    return preview;
+  },
+});
+subscribeLocale(() => queueMicrotask(() => densityCards?.rebuild()));
 
 function renderContextWindow(userText = els.input?.value || '') {
   const stats = estimateContextWindow({
@@ -25490,6 +25505,7 @@ function syncSettingsForm() {
   renderProfiles();
   if (els.botModeEnabledInput) els.botModeEnabledInput.checked = settings.botModeEnabled === true;
   if (els.botModeDisplayDensity) els.botModeDisplayDensity.value = settings.botModeDisplayDensity === 'compact' ? 'compact' : 'comfortable';
+  densityCards?.sync();
   if (els.botModeAnimateAvatars) els.botModeAnimateAvatars.value = settings.botModeAnimateAvatars === true ? 'on' : 'off';
   renderRosterSurfaces();
   renderModelOptions(availableModels);
