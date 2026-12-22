@@ -28,6 +28,7 @@ import {
   paintHalftone,
   paletteCss,
   parseRgbTriplet,
+  readThemePalette,
 } from '../extension/lib/backdrop-dither.mjs';
 import { createBackdropController } from '../extension/lib/backdrop-panel.mjs';
 import { BACKGROUND_ART, createBackgroundArtRotation } from '../extension/lib/background-art.mjs';
@@ -61,7 +62,7 @@ function memoryBackend() {
 
 const PALETTE = ditherPalette([230, 230, 230], [255, 120, 40]);
 
-function fakeCanvasWorld({ reduce = false, width = 90, height = 60 } = {}) {
+function fakeCanvasWorld({ reduce = false, width = 90, height = 60, props = { '--hermes-ink-rgb': '230,230,230', '--hermes-accent-rgb': '255, 120, 40' } } = {}) {
   const docListeners = new Map();
   const frames = [];
   const doc = {
@@ -73,7 +74,7 @@ function fakeCanvasWorld({ reduce = false, width = 90, height = 60 } = {}) {
     matchMedia: () => ({ matches: reduce, addEventListener() {}, removeEventListener() {} }),
     requestAnimationFrame(fn) { frames.push(fn); return frames.length; },
     cancelAnimationFrame() {},
-    getComputedStyle: () => ({ getPropertyValue: (name) => (name === '--hermes-accent-rgb' ? '255, 120, 40' : '230,230,230') }),
+    getComputedStyle: () => ({ getPropertyValue: (name) => props[name] ?? '' }),
     performance: { now: () => 0 },
   };
   doc.defaultView = view;
@@ -232,6 +233,20 @@ test('motion changes the frame over time; the palette follows the theme tokens',
   assert.deepEqual(parseRgbTriplet('', [1, 2, 3]), [1, 2, 3]);
   const light = ditherPalette([20, 20, 20], [0, 90, 200]);
   assert.notDeepEqual(light, PALETTE);
+});
+
+test('a theme can give the dither its own colours, and themes that do not keep their ink and accent', () => {
+  const rootWith = (props) => ({ ownerDocument: { defaultView: { getComputedStyle: () => ({ getPropertyValue: (name) => props[name] ?? '' }) } } });
+  const plain = { '--hermes-ink-rgb': '230,230,230', '--hermes-accent-rgb': '255, 120, 40' };
+  assert.deepEqual(readThemePalette(rootWith(plain)), PALETTE);
+  const own = { ...plain, '--hermes-dither-ink-rgb': '9, 36, 150', '--hermes-dither-accent-rgb': '79, 164, 251' };
+  assert.deepEqual(readThemePalette(rootWith(own)), ditherPalette([9, 36, 150], [79, 164, 251]));
+  const inkOnly = { ...plain, '--hermes-dither-ink-rgb': '9, 36, 150' };
+  assert.deepEqual(readThemePalette(rootWith(inkOnly)), ditherPalette([9, 36, 150], [255, 120, 40]));
+  const world = fakeCanvasWorld({ props: own });
+  createDitherLayer({ canvas: world.canvas, root: world.root, pixel: 3, style: 'scanline', motion: false }).destroy();
+  const expected = paintDither(new Uint32Array(30 * 20), 30, 20, STILL_TIME, 'scanline', ditherPalette([9, 36, 150], [79, 164, 251]));
+  assert.deepEqual([...world.puts.at(-1)], [...expected]);
 });
 
 test('the layer paints the chosen style at the canvas resolution divided by the pixel size', () => {
