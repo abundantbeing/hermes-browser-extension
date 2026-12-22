@@ -137,7 +137,10 @@ export function createActivityPackPicker({
     const lead = packsPreview?.querySelector(':scope > .activity-icon');
     if (lead && lead.dataset.pack !== display.pack) lead.replaceWith(...showcaseIcons(doc, display.pack).slice(0, 1));
     const section = packSection || container;
-    if (section) section.hidden = display.style !== 'packs';
+    if (section) {
+      section.hidden = false;
+      section.dataset.thinkingStyle = display.style;
+    }
   }
 
   function tickFaces() {

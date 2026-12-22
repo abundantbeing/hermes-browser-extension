@@ -855,11 +855,15 @@
           <div id="activityPackSetting" class="appearance-control-stack activity-pack-setting">
             <div>
               <strong data-i18n="activity.setting_title">Loading and activity</strong>
-              <span data-i18n="activity.setting_detail">What shows while Hermes loads a chat, thinks and runs each tool: pixel activity packs or kaomoji faces.</span>
+              <span data-i18n="activity.setting_detail">Loading screens always play your activity pack. Pick what the thinking bubble and tool rows show.</span>
             </div>
-            <div id="activityStyleGrid" class="activity-pack-grid activity-style-grid" role="radiogroup" aria-label="Loading and activity" data-i18n-aria-label="activity.setting_title"></div>
+            <div class="activity-pack-choices activity-style-choices">
+              <strong class="activity-pack-choices-title" data-i18n="activity.thinking_title">Thinking bubble</strong>
+              <div id="activityStyleGrid" class="activity-pack-grid activity-style-grid" role="radiogroup" aria-label="Thinking bubble" data-i18n-aria-label="activity.thinking_title"></div>
+            </div>
             <div id="activityPackChoices" class="activity-pack-choices">
               <strong class="activity-pack-choices-title" data-i18n="activity.pack_title">Activity pack</strong>
+              <span class="activity-pack-choices-detail" data-i18n="activity.pack_detail">Plays on every loading screen, and while Hermes thinks when Activity packs is picked.</span>
               <div id="activityPackGrid" class="activity-pack-grid" role="radiogroup" aria-label="Activity pack" data-i18n-aria-label="activity.pack_title"></div>
             </div>
           </div>
