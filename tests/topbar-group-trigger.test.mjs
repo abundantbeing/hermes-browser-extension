@@ -154,6 +154,7 @@ test('the side panel routes the group button to Chats and groups and adds no gro
   assert.match(header, /^function renderChatContextHeaderNow\(\) \{\n {2}renderAgentMenuGroupTrigger\(\);/);
   assert.doesNotMatch(header, /room:/);
   assert.match(functionSource('renderAgentMenuTrigger'), /^function renderAgentMenuTrigger\(\) \{\n {2}renderAgentMenuGroupTrigger\(\);/);
+  assert.match(js, /\n {2}agentMenuHint: \$\('#agentMenuHint'\),\n/, 'the hint the trigger rewrites is wired into els');
 });
 
 function roomHarness() {
