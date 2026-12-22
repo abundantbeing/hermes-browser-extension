@@ -33,6 +33,7 @@ function panel(initialSettings = {}) {
   const saved = [];
   const context = vm.createContext({
     document: doc,
+    translateUiText: (text) => text,
     Node: win.Node,
     Date,
     Number,

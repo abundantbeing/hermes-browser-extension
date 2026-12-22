@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+
+import english from '../extension/lib/locales/en.mjs';
 import vm from 'node:vm';
 import * as live from '../extension/lib/voice-live.mjs';
 import { fetchVoiceLiveStatus, normalizeVoiceLiveStatus, VOICE_LIVE_SESSION_PATH, VOICE_LIVE_STATUS_PATH } from '../extension/lib/model-discovery.mjs';
@@ -342,6 +344,7 @@ function buttonHarness({ status = null, liveVoice = null, dictating = false, con
     voiceLiveStatus: status && { ...status, scopeKey: 'local|x|' },
     voiceLiveScopeKey: () => 'local|x|',
     isConnected: () => connected,
+    t: (key, values = {}) => english[key].replace(/\{(\w+)\}/g, (_, name) => values[name]),
   });
   vm.runInContext([
     between('function currentVoiceLiveStatus(', 'function refreshVoiceLiveStatus('),

@@ -25681,8 +25681,8 @@ function addMessage(role, content, {
   }
   if (role === 'user') {
     appendUserImageAttachments(node.querySelector('.message-content'), attachments, {
-      openLabel: (name) => t('panel.open_image', { name }),
       onOpen: (image) => openSentImage(image),
+      openLabel: (name) => t('panel.open_image', { name }),
     });
     appendUserFileAttachments(node.querySelector('.message-content'), attachments, {
       translate: t,

@@ -194,6 +194,7 @@ test('the group Settings button speaks the panel language', async () => {
     openSessionRenameEditor: () => {},
     activeGroupProjection: { id: 'group-1', displayName: 'Room' },
     setPixelIconButton,
+    escapeHtml: (text) => text,
     t: runtime.t,
     translateUiText: runtime.translateText,
   }, document);
@@ -294,6 +295,7 @@ test('subagent and group controls are relabelled when the language changes', asy
     openSessionRenameEditor: () => {},
     activeGroupProjection: { id: 'group-1', displayName: 'Room' },
     setPixelIconButton,
+    escapeHtml: (text) => text,
     t: runtime.t,
     translateUiText: runtime.translateText,
   });
