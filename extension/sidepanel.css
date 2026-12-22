@@ -11133,16 +11133,13 @@ html[dir="rtl"] .settings-pane-back svg { transform: scaleX(-1); }
 .runtime-toggle[aria-checked="true"] .settings-switch::after { transform: translateX(14px); background: var(--hermes-primary-fg); }
 .runtime-effort[aria-checked="true"] .settings-choice-mark { border-color: var(--hermes-accent); background: var(--hermes-primary-bg); }
 .runtime-effort[aria-checked="true"] .settings-choice-mark::after { content: ""; inline-size: 7px; block-size: 7px; background: var(--hermes-primary-fg); }
+.models-catalog-settings > .settings-section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .models-refresh-row {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 10px;
-  inline-size: 100%;
-  min-height: 44px;
-  padding: 11px 14px 9px;
-  font-size: calc(10.5px * var(--hermes-text-zoom, 1));
-  letter-spacing: 0.08em;
+  flex: none;
+  inline-size: 34px;
+  block-size: 34px;
+  min-height: 34px;
+  padding: 0;
 }
 .models-refresh-row:hover, .models-refresh-row:focus-visible { background: rgba(var(--hermes-ink-rgb),0.07); color: var(--hermes-ink); border-color: var(--hermes-accent); }
 .models-refresh-row.is-refreshing svg { animation: settingsSpin 0.9s linear infinite; }
