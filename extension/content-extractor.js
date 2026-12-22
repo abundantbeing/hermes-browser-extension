@@ -1318,7 +1318,7 @@ const CONTENT_EXTRACTION_API = Object.freeze({
   hermesGlobal.HermesContentExtractor = CONTENT_EXTRACTION_API;
 })(globalThis);
 
-/* extension/lib/appearance-themes.mjs · SHA-256 668c0366c68e7abe */
+/* extension/lib/appearance-themes.mjs · SHA-256 9411a9f0e3c6218c */
 (function hermesAppearanceRuntime(hermesGlobal) {
   'use strict';
 
@@ -1327,7 +1327,7 @@ const APPEARANCE_THEMES = Object.freeze([
     value: 'nous',
     name: 'Nous',
     description: 'Ink blue with soft-white Desktop accents',
-    preview: { bg: '#0505e8', panel: '#0505e8', text: '#f8faff', muted: '#dbe6ff', accent: '#f8faff' },
+    preview: { bg: '#020418', panel: '#0a0f2e', text: '#eef1ff', muted: '#aab4e4', accent: '#2773fb' },
     previewLight: { bg: '#ffffff', panel: '#eef0ff', text: '#0000f2', muted: '#7a7af7', accent: '#0000f2' },
   },
   {
@@ -1411,7 +1411,7 @@ const APPEARANCE_THEMES = Object.freeze([
 
 const INLINE_ASSIST_THEME_TOKENS = Object.freeze({
   nous: Object.freeze({
-    dark: Object.freeze({ surface: '#082f67', panel: '#0a3572', ink: '#edf4ff', fg: '#f4f8ff', accent: '#8bb7ff', primary: '#0505e8' }),
+    dark: Object.freeze({ surface: '#020418', panel: '#0a0f2e', ink: '#e2e8ff', fg: '#eef1ff', accent: '#4fa4fb', primary: '#0505e8' }),
     light: Object.freeze({ surface: '#0505e8', panel: '#ffffff', ink: '#0505e8', fg: '#f8faff', accent: '#dbe6ff', primary: '#0505e8' }),
   }),
   midnight: Object.freeze({
@@ -4601,7 +4601,7 @@ const OVERLAY_SCROLLBAR_API = Object.freeze({
   hermesGlobal.HermesOverlayScrollbar = OVERLAY_SCROLLBAR_API;
 })(globalThis);
 
-/* extension/lib/page-annotation-content.mjs · SHA-256 2901ab5cf98b0b43 */
+/* extension/lib/page-annotation-content.mjs · SHA-256 cc1ce8d481fcc593 */
 (function hermesPageAnnotationRuntime(hermesGlobal) {
   'use strict';
 
@@ -6286,6 +6286,9 @@ function resolvePageCommentCardTheme(settings = {}) {
   }
   if (theme === 'cyberpunk' && mode === 'dark') {
     return { bg: '#001b08', field: '#001004', fg: '#36ff7a', muted: 'rgba(54,255,122,0.62)', border: 'rgba(0,255,95,0.46)', primary: '#00ff5f', primaryFg: '#001004', font: 'ui-monospace, SFMono-Regular, Menlo, monospace' };
+  }
+  if (theme === 'nous' && mode === 'dark') {
+    return { bg: '#0a0f2e', field: '#060a26', fg: '#eef1ff', muted: 'rgba(238,241,255,0.66)', border: 'rgba(79,164,251,0.42)', primary: '#0e42fb', primaryFg: '#ffffff', font: 'ui-sans-serif, system-ui, sans-serif' };
   }
   if (mode === 'light') {
     return { bg: '#fbfcff', field: '#ffffff', fg: '#0505e8', muted: 'rgba(5,5,232,0.58)', border: 'rgba(5,5,232,0.34)', primary: '#0505e8', primaryFg: '#ffffff', font: 'ui-sans-serif, system-ui, sans-serif' };

@@ -1680,6 +1680,9 @@ export function resolvePageCommentCardTheme(settings = {}) {
   if (theme === 'cyberpunk' && mode === 'dark') {
     return { bg: '#001b08', field: '#001004', fg: '#36ff7a', muted: 'rgba(54,255,122,0.62)', border: 'rgba(0,255,95,0.46)', primary: '#00ff5f', primaryFg: '#001004', font: 'ui-monospace, SFMono-Regular, Menlo, monospace' };
   }
+  if (theme === 'nous' && mode === 'dark') {
+    return { bg: '#0a0f2e', field: '#060a26', fg: '#eef1ff', muted: 'rgba(238,241,255,0.66)', border: 'rgba(79,164,251,0.42)', primary: '#0e42fb', primaryFg: '#ffffff', font: 'ui-sans-serif, system-ui, sans-serif' };
+  }
   if (mode === 'light') {
     return { bg: '#fbfcff', field: '#ffffff', fg: '#0505e8', muted: 'rgba(5,5,232,0.58)', border: 'rgba(5,5,232,0.34)', primary: '#0505e8', primaryFg: '#ffffff', font: 'ui-sans-serif, system-ui, sans-serif' };
   }
