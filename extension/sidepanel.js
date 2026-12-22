@@ -32102,7 +32102,6 @@ function renderPanelStyleControls() {
 async function setPanelStyle(style, { persist = true } = {}) {
   currentPanelStyle = applyPanelStyle(document.documentElement, style);
   writePanelStyleHint(currentPanelStyle);
-  if (currentPanelStyle !== 'new') closeHistorySheet();
   renderPanelStyleControls();
   backdropController.setLook(currentPanelStyle);
   renderAgentMenuTrigger();
