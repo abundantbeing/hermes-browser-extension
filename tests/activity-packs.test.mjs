@@ -307,3 +307,51 @@ test('Pixel Pulse draws each kind of work in its own four tones', () => {
   assert.equal(icon.dataset.pack, 'pixel-pulse');
   assert.equal(icon.querySelectorAll('svg > g.activity-frame').length, 8);
 });
+
+test('the Settings preview faces only tick while the cards are on screen', async (t) => {
+  const window = dom();
+  const doc = window.document;
+  const observers = [];
+  window.IntersectionObserver = class {
+    constructor(callback) { this.callback = callback; this.targets = []; observers.push(this); }
+    observe(target) { this.targets.push(target); }
+    disconnect() { this.targets = []; }
+  };
+  const timers = new Set();
+  const setInterval = window.setInterval.bind(window);
+  const clearInterval = window.clearInterval.bind(window);
+  window.setInterval = (fn, ms) => { const id = setInterval(fn, ms); timers.add(id); return id; };
+  window.clearInterval = (id) => { timers.delete(id); clearInterval(id); };
+  const styleContainer = doc.createElement('div');
+  const container = doc.createElement('div');
+  doc.body.append(styleContainer, container);
+  const picker = createActivityPackPicker({ doc, container, styleContainer, storage: memoryArea() });
+  t.after(() => picker.stop());
+  await picker.init();
+  assert.equal(timers.size, 0, 'nothing ticks before the cards are seen');
+  assert.equal(observers.length, 1);
+  assert.equal(observers[0].targets[0], styleContainer);
+  observers[0].callback([{ isIntersecting: true }]);
+  assert.equal(timers.size, 1, 'the faces tick once the cards show');
+  observers[0].callback([{ isIntersecting: true }]);
+  assert.equal(timers.size, 1, 'showing again does not start a second timer');
+  observers[0].callback([{ isIntersecting: false }]);
+  assert.equal(timers.size, 0, 'hidden cards stop the timer');
+  observers[0].callback([{ isIntersecting: true }]);
+  picker.stop();
+  assert.equal(timers.size, 0);
+  assert.deepEqual(observers[0].targets, [], 'stop lets go of the cards');
+});
+
+test('the pack picker keeps no unread state on its section', async (t) => {
+  const window = dom();
+  const doc = window.document;
+  const section = doc.createElement('div');
+  const container = doc.createElement('div');
+  section.append(container);
+  doc.body.append(section);
+  const picker = createActivityPackPicker({ doc, container, packSection: section, storage: memoryArea() });
+  t.after(() => picker.stop());
+  await picker.init();
+  assert.deepEqual(Object.keys(section.dataset), []);
+});

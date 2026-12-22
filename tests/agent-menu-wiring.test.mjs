@@ -42,7 +42,8 @@ test('the agent menu asks for Bot chat or a regular session before opening an ag
 
 test('an agent on another connection waits in this tab until that connection has loaded', () => {
   const open = functionBody('openPickedAgent');
-  const store = open.indexOf('sessionStorage?.setItem(AGENT_PICK_STORAGE_KEY');
+  const store = open.indexOf('writeAgentPick(record);');
+  assert.match(functionBody('writeAgentPick'), /sessionStorage\?\.setItem\(AGENT_PICK_STORAGE_KEY, JSON\.stringify\(record\)\)/);
   const switchAt = open.indexOf("await updateSavedConnection('select', { id: selection.connectionId });");
   assert.ok(store > 0 && switchAt > store, 'the pick is stored before the connection switch reloads the panel');
   const consume = functionBody('consumePendingAgentPick');

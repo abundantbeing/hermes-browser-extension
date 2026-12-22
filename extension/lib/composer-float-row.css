@@ -63,7 +63,8 @@ html body .attachment-float-open {
   min-height: 24px;
   height: auto;
   margin: 0;
-  padding: 2px 8px 2px 5px;
+  padding-block: 2px;
+  padding-inline: 5px 8px;
   border: 1px solid rgba(var(--hermes-fg-rgb),0.18);
   border-radius: 999px;
   background: rgba(var(--hermes-fg-rgb),0.06);
@@ -129,6 +130,7 @@ html body .attachment-float-remove svg { width: 10px; height: 10px; shape-render
 html body .attachment-float-remove:focus-visible { opacity: 1; outline: 2px solid var(--look-rim, var(--hermes-accent)); outline-offset: 0; }
 @media (hover: none) and (pointer: coarse) {
   html body .attachment-float-remove { opacity: 1; }
+  html body .attachment-float-remove::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; }
 }
 .attachment-float-item.is-held .attachment-float-open {
   border-style: dashed;
@@ -206,7 +208,8 @@ html body .page-comment-pill {
   height: auto;
   margin: 0 0 0 auto;
   margin-inline: auto 0;
-  padding: 4px 12px 4px 10px;
+  padding-block: 4px;
+  padding-inline: 10px 12px;
   border: 1px solid rgba(var(--hermes-fg-rgb),0.30);
   border-radius: 999px;
   background: color-mix(in srgb, var(--hermes-paper) 88%, transparent);

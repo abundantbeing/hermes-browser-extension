@@ -187,7 +187,7 @@ function pickHarness({ switched }) {
     JSON,
     String,
   });
-  vm.runInContext(`${functionSource('openPickedAgent')}\nthis.openPickedAgent = openPickedAgent;`, context);
+  vm.runInContext(`${functionSource('writeAgentPick')}\n${functionSource('openPickedAgent')}\nthis.openPickedAgent = openPickedAgent;`, context);
   return { removed, statuses, stored, run: (mode) => context.openPickedAgent(mode) };
 }
 

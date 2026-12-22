@@ -274,6 +274,7 @@ import {
   assertAssistModelSelectionAcknowledged,
   assistChatTurnOverride,
   assistModelFallbackNotice,
+  assistModelFromCatalog,
   assistModelRoutingSupported,
   buildAssistModelRouteRequest,
   resolveAssistModelBindingFromCatalog,
@@ -11706,8 +11707,6 @@ function addPasteArtifact(text) {
 function handlePasteText(event) {
   const text = String(event?.clipboardData?.getData?.('text/plain') || '');
   if (!classifyPastedText(text).large) return false;
-  // Group rooms take images and files, not a long paste. Warn honestly instead of a
-  // silent no-op that leaves the user thinking the paste was preserved.
   if (activeGroupProjection) {
     setStatus('warn', 'Large paste not attached', `Group chats take images and files, not long pastes, so this ${text.length.toLocaleString()}-character paste was not attached. Only the first 6,000 characters are sent inline; the full text stays on this device.`);
     return false;
@@ -12071,6 +12070,7 @@ async function applyAssistSelectedModel(model) {
     inlineAssistProvider: model.provider || '',
   };
   renderInlineAssistModelOptions();
+  renderModelRuntimeOptions();
   await setPackedBrowserSettings(settings);
   els.modelMenu.hidden = true;
   els.modelMenuButton.setAttribute('aria-expanded', 'false');
@@ -12440,6 +12440,7 @@ function renderModelRuntimeOptions() {
   const assistTarget = modelSelectionTarget === 'assist';
   const roomTarget = modelSelectionTarget === 'room-member';
   const assistOptions = inlineAssistRuntimeOptions();
+  const assistModel = assistTarget ? (assistModelFromCatalog({ settings, models: availableModels }) || {}) : null;
   // A room member shows its OWN session options. Until they are read they are
   // shown as unavailable, never borrowed from the 1:1 chat.
   const memberOptions = roomTarget ? currentRoomMemberRuntimeOptions() : null;
@@ -12453,8 +12454,8 @@ function renderModelRuntimeOptions() {
   const memberEffortListed = memberReady && MODEL_EFFORTS.some((item) => item.value === memberOptions.reasoningEffort);
   const effort = roomTarget
     ? (memberEffortListed ? memberOptions.reasoningEffort : 'medium')
-    : assistTarget ? assistOptions.reasoningEffort : reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), currentSelectedModel());
-  const effortOptions = roomTarget || assistTarget ? MODEL_EFFORTS : reasoningEffortOptions(currentSelectedModel());
+    : assistTarget ? reasoningEffortForModel(assistOptions.reasoningEffort, assistModel) : reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), currentSelectedModel());
+  const effortOptions = roomTarget ? MODEL_EFFORTS : reasoningEffortOptions(assistTarget ? assistModel : currentSelectedModel());
   const roomLocked = roomTarget && !memberReady;
   const showSelectedEffort = !roomTarget || (memberReady && memberEffortListed && thinkingEnabled);
   const roomStatusText = !roomTarget ? ''
@@ -18552,6 +18553,24 @@ async function listCanonicalBotChatViaGateway(profileName) {
   return rows.find((entry) => String(entry?.title || '') === BOT_CHAT_TITLE) || rows[0] || null;
 }
 
+async function showBotProfileLoading(row) {
+  if (!els.botModeLoadingOverlay) return;
+  const name = botProfileDisplayName(row);
+  if (els.botModeLoadingAgentTitle) els.botModeLoadingAgentTitle.textContent = t('activity.opening_agent', { name });
+  if (els.botModeLoadingAgentSubtitle) els.botModeLoadingAgentSubtitle.textContent = t('activity.opening_agent_detail');
+  if (els.botModeLoadingAvatar) {
+    let avatar = row?.avatar;
+    if (row?.hasAvatar && !remoteAvatarImageOf(avatar)) {
+      const dataUrl = await fetchBotModeRemoteAvatar(row);
+      if (dataUrl) avatar = { ...(avatar || {}), image: dataUrl, data_url: dataUrl };
+    }
+    appendBotModeAvatar(els.botModeLoadingAvatar, name, row?.profileName, avatar);
+  }
+  holdLoaderReveal(els.botModeLoadingOverlay);
+  els.botModeLoadingOverlay.hidden = false;
+  mountBotChatLoader();
+}
+
 async function openBotProfile(row) {
   panelNavigationGeneration += 1;
   // Bot Mode deck navigation is panel-owned: a stale UNCONFIRMED run-control
@@ -18565,22 +18584,7 @@ async function openBotProfile(row) {
     setStatus('warn', 'Profile switch blocked', 'Stop the active Hermes turn before opening another agent.');
     return false;
   }
-  if (els.botModeLoadingOverlay) {
-    const name = botProfileDisplayName(row);
-    if (els.botModeLoadingAgentTitle) els.botModeLoadingAgentTitle.textContent = t('activity.opening_agent', { name });
-    if (els.botModeLoadingAgentSubtitle) els.botModeLoadingAgentSubtitle.textContent = t('activity.opening_agent_detail');
-    mountBotChatLoader();
-    if (els.botModeLoadingAvatar) {
-          let avatar = row?.avatar;
-          if (row?.hasAvatar && !remoteAvatarImageOf(avatar)) {
-            const dataUrl = await fetchBotModeRemoteAvatar(row);
-            if (dataUrl) avatar = { ...(avatar || {}), image: dataUrl, data_url: dataUrl };
-          }
-          appendBotModeAvatar(els.botModeLoadingAvatar, name, row?.profileName, avatar);
-        }
-    holdLoaderReveal(els.botModeLoadingOverlay);
-    els.botModeLoadingOverlay.hidden = false;
-  }
+  await showBotProfileLoading(row);
   activeGroupGeneration += 1;
   abortAttachedGroupTurn();
   activeGroupProjection = null;
@@ -18622,10 +18626,6 @@ async function openBotProfile(row) {
     profileWsConnection.wsStoredSessionId = '';
   }
 
-  // Pin the profile's own default model. /api/model/options?profile=<name>
-  // returns what `hermes <profile>` runs (verified against the live gateway:
-  // default→gemini-3.7-flash-high, scout→z-ai/glm-5.3-flash, quill→deepseek-v4).
-  // Falls back to the roster row's model when the dashboard route is offline.
   await syncProfileModelSelection(row.profileName, { row });
 
   await setPackedBrowserSettings(settings);
@@ -19803,11 +19803,7 @@ async function runBotSheetManage(action, nextName = '') {
   else if (action === 'rename') void pets.rename(petGateway(), profileName, nextName).catch(() => undefined);
   closeBotModeSheet();
   setStatus('ok', action === 'delete' ? t('agent_profile.deleted') : t('agent_profile.renamed'), action === 'delete' ? profileName : `${profileName} → ${nextName}`, { translateTitle: false, translateDetail: false });
-  try {
-    await loadProfiles({ quiet: true });
-  } catch {
-    /* the roster catches up on its next read */
-  }
+  await loadProfiles({ quiet: true }).catch(() => undefined);
   return true;
 }
 
@@ -22381,11 +22377,14 @@ function makeBrowserSessionTitle(date = new Date()) {
 
 async function beginDraftWithLoader(options = {}) {
   renderNewSessionLoading();
+  const loader = activeSessionLoader;
   try {
     return await beginHermesBrowserDraft(options);
   } finally {
-    stopSessionLoader();
-    if (els.messages?.querySelector(':scope > .new-session-loading')) renderMessagesFromStorage();
+    if (activeSessionLoader === loader) {
+      stopSessionLoader();
+      if (els.messages?.querySelector(':scope > .new-session-loading')) renderMessagesFromStorage();
+    }
   }
 }
 
@@ -24131,7 +24130,30 @@ function wrapGeneratedImagesForInspection(root) {
 }
 
 function closeGeneratedImageLightbox() {
-  document.querySelector('.generated-image-lightbox')?.remove();
+  const dialog = document.querySelector('.generated-image-lightbox');
+  if (!dialog) return;
+  const opener = dialog.hermesOpener;
+  dialog.remove();
+  if (opener?.isConnected && typeof opener.focus === 'function') opener.focus({ preventScroll: true });
+}
+
+function trapLightboxFocus(dialog, event) {
+  const focusable = [...dialog.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])')]
+    .filter((node) => !node.disabled && !node.hidden);
+  if (!focusable.length) {
+    event.preventDefault();
+    return;
+  }
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  const active = document.activeElement;
+  if (event.shiftKey && (active === first || !dialog.contains(active))) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (active === last || !dialog.contains(active))) {
+    event.preventDefault();
+    first.focus();
+  }
 }
 
 function generatedImageDownloadName(source = '') {
@@ -24160,7 +24182,9 @@ function openImageGallery(gallery = [], index = 0) {
 function openGeneratedImageLightbox(image, { gallery = null, index = 0 } = {}) {
   const source = String(image?.currentSrc || image?.src || '').trim();
   if (!source) return;
-  closeGeneratedImageLightbox();
+  const existing = document.querySelector('.generated-image-lightbox');
+  const opener = existing?.hermesOpener || document.activeElement;
+  existing?.remove();
   const entries = Array.isArray(gallery) && gallery.length ? gallery : null;
   let current = entries ? Math.min(Math.max(0, index), entries.length - 1) : 0;
   let viewerState = createImageViewerState();
@@ -24171,6 +24195,7 @@ function openGeneratedImageLightbox(image, { gallery = null, index = 0 } = {}) {
   dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-modal', 'true');
   dialog.setAttribute('aria-label', image.alt || translateUiText('Generated image preview'));
+  dialog.hermesOpener = opener && opener !== document.body ? opener : null;
 
   const frame = document.createElement('div');
   frame.className = 'generated-image-lightbox-frame';
@@ -24289,6 +24314,16 @@ function openGeneratedImageLightbox(image, { gallery = null, index = 0 } = {}) {
     if (event.target === dialog) closeGeneratedImageLightbox();
   });
   dialog.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      closeGeneratedImageLightbox();
+      return;
+    }
+    if (event.key === 'Tab') {
+      trapLightboxFocus(dialog, event);
+      return;
+    }
     if (!entries || entries.length < 2 || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
     const rtl = window.getComputedStyle(dialog).direction === 'rtl';
     event.preventDefault();
@@ -25343,8 +25378,6 @@ function bindJumpToLatest() {
   scheduleJumpToLatestUpdate();
 }
 
-// Assistant bubble header: inside an engaged Bot Mode chat the label is the
-// real agent identity (ATLAS / SCOUT / QUILL); everywhere else it stays Hermes.
 function assistantMessageRoleLabel() {
   if (!document.body.classList.contains('bot-mode-engaged')) return 'Hermes';
   const selectedProfile = settings.botModeSelectedProfile || settings.activeProfile || '';
@@ -26194,8 +26227,6 @@ function createStreamingMessageUpdater(node, record = {role:'assistant',content:
     if (tool && !/^(completed|failed|done|error)$/i.test(String(tool.status || ''))) reasoning = reduceTurnReasoning(reasoning, { kind: 'boundary' });
     if (tool) calls = mergeToolCallActivity(calls, tool);
     renderCalls();
-    // Only a generated picture or video keeps a place in the bubble. Ordinary tool calls belong
-    // in the disclosure outside it and must not disturb the cards already waiting there.
     if (/image_generate/i.test(tool?.rawName || '') || isVideoGenerationTool(tool?.rawName)) {
       rememberImageActivity(tool);
       setToolActivity(node, tool);
@@ -26303,11 +26334,6 @@ async function readCurrentTurnRows({ sessionId, node, replyText, earlierReply, r
   return null;
 }
 
-// The REST stream carries the notes a model writes beside its tool calls, but
-// never its reasoning, which Hermes stores with the turn's rows. Once the reply
-// is in, the newest history page is read and the turn's stored reasoning
-// is shown on the reply and kept with it. A video card still waiting for its
-// result takes it from the same rows. Best effort: nothing else changes.
 async function showStoredTurnReasoning({ sessionId, reply, node, replyText = reply?.content, earlierReply = '' }) {
   if (!node || !reply) return;
   const turnRows = await readCurrentTurnRows({
@@ -33192,7 +33218,7 @@ async function processInlineDraftRequest(rawRequest, { queued = false } = {}) {
     const assistSettings = await savedInlineAssistSettings();
     const inlineAssistRoute = buildAssistModelRouteRequest(assistSettings, gatewayCapabilities).policy;
     const dashboardTurn = usesDashboardWsChatTransport();
-    const modelRoute = dashboardTurn ? null : assistChatTurnOverride(assistSettings, gatewayCapabilities);
+    const modelRoute = dashboardTurn ? null : assistChatTurnOverride(assistSettings, gatewayCapabilities, availableModels);
     let inlineAssistModelNotice = '';
     if (inlineAssistRoute.mode === 'gateway-default-fallback') {
       inlineAssistModelNotice = assistModelFallbackNotice(
@@ -34060,16 +34086,26 @@ async function refreshAgentMenu() {
   }
 }
 
+function writeAgentPick(record) {
+  try {
+    if (record) globalThis.sessionStorage?.setItem(AGENT_PICK_STORAGE_KEY, JSON.stringify(record));
+    else globalThis.sessionStorage?.removeItem(AGENT_PICK_STORAGE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function editProfileFromAgentMenu(selection = agentMenuSelection) {
   const profileName = selection?.agent?.profileName || '';
   if (!profileName) return false;
   closeAgentMenu();
   if (selection.active) return openBotProfileSheet({ mode: 'edit', profileName });
   const record = agentPickRecord({ connectionId: selection.connectionId, profileName, mode: 'edit' });
-  try { globalThis.sessionStorage?.setItem(AGENT_PICK_STORAGE_KEY, JSON.stringify(record)); } catch { /* the switch still happens */ }
+  writeAgentPick(record);
   const switched = await updateSavedConnection('select', { id: selection.connectionId });
   if (!switched) {
-    try { globalThis.sessionStorage?.removeItem(AGENT_PICK_STORAGE_KEY); } catch { /* nothing waits */ }
+    writeAgentPick(null);
     setStatus('warn', t('agent_menu.switch_failed'), t('agent_menu.switch_failed_detail', { name: selection.agent.displayName }), { translateTitle: false, translateDetail: false });
   }
   return false;
@@ -34102,10 +34138,10 @@ async function openPickedAgent(mode) {
   const profileName = selection.agent.profileName;
   if (!selection.active) {
     const record = agentPickRecord({ connectionId: selection.connectionId, profileName, mode });
-    try { globalThis.sessionStorage?.setItem(AGENT_PICK_STORAGE_KEY, JSON.stringify(record)); } catch { /* the switch still happens */ }
+    writeAgentPick(record);
     const switched = await updateSavedConnection('select', { id: selection.connectionId });
     if (!switched) {
-      try { globalThis.sessionStorage?.removeItem(AGENT_PICK_STORAGE_KEY); } catch { /* nothing waits */ }
+      writeAgentPick(null);
       setStatus('warn', t('agent_menu.switch_failed'), t('agent_menu.switch_failed_detail', { name: selection.agent.displayName }), { translateTitle: false, translateDetail: false });
     }
     return;

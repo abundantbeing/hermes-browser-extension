@@ -27,6 +27,26 @@ test('the shipped panel, its strings and its locales carry no private agent or j
   assert.deepEqual(found, []);
 });
 
+const scan = (files, words) => {
+  const names = pattern(words);
+  return files.flatMap((file) => readFileSync(file, 'utf8').split('\n').flatMap((line, index) => (names.test(line) ? [`${path.relative(ROOT, file)}:${index + 1}`] : [])));
+};
+const filesIn = (dir, extension) => readdirSync(path.join(ROOT, dir), { recursive: true })
+  .filter((name) => name.endsWith(extension) && statSync(path.join(ROOT, dir, name)).isFile())
+  .map((name) => path.join(ROOT, dir, name));
+
+test('the changelog and the Hermes plugin carry no private agent or job names', () => {
+  const files = [path.join(ROOT, 'CHANGELOG.md'), ...filesIn('companion-plugin', '.py')];
+  assert.ok(files.length > 5);
+  assert.deepEqual(scan(files, [...OWNER_NAMES, ...OWNER_JOBS]), []);
+});
+
+test('the build scripts and package.json carry no private agent names', () => {
+  const files = [path.join(ROOT, 'package.json'), ...filesIn('scripts', '.mjs')];
+  assert.ok(files.length > 5);
+  assert.deepEqual(scan(files, OWNER_NAMES), []);
+});
+
 test('the cron jobs hint uses general examples, translated in every language', async () => {
   const english = (await loadLocaleMessages('en'))['bot_mode.cron_copy'];
   assert.match(english, /daily digest, reminders/);

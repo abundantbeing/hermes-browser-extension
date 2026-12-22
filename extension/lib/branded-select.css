@@ -101,7 +101,7 @@ html[data-hermes-font-profile] .settings-dialog .browser-control-action,
 html[data-hermes-font-profile] .settings-dialog .browser-control-field > span,
 html[data-hermes-font-profile] .settings-dialog .browser-control-card h5,
 html[data-hermes-font-profile] .settings-dialog .bot-mode-cron-title h4,
-html[data-hermes-font-profile] .settings-dialog .bot-mode-density-row > span {
+html[data-hermes-font-profile] .settings-dialog .bot-mode-density-row > :is(span, label) {
   font-family: var(--hermes-font-ui);
   font-synthesis: none;
 }

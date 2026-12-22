@@ -80,7 +80,7 @@ test('every choice in Appearance that changes how the panel looks shows a pictur
 });
 
 test('roster density is picked from cards that show the spacing', () => {
-  assert.match(html, /<select id="botModeDisplayDensity"[^>]*>[\s\S]*?<\/select><span id="botModeDensityCards" class="density-cards"><\/span><\/label>/);
+  assert.match(html, /<div class="bot-mode-density-row"><label id="botModeDensityLabel" for="botModeDisplayDensity"[^>]*>[^<]*<\/label><select id="botModeDisplayDensity"[^>]*>[\s\S]*?<\/select><span id="botModeDensityCards" class="density-cards" aria-labelledby="botModeDensityLabel"><\/span><\/div>/);
   const source = read('extension/sidepanel.js');
   assert.match(source, /mountSelectCards\(\{\s*select: els\.botModeDisplayDensity,\s*container: document\.getElementById\('botModeDensityCards'\)/);
   assert.match(source, /els\.botModeDisplayDensity\.value = [^\n]+\n\s*densityCards\?\.sync\(\);/);
@@ -89,4 +89,20 @@ test('roster density is picked from cards that show the spacing', () => {
 test('the design rules ask for visual cards on any setting that changes how things look, and the contributor guide links them', () => {
   assert.match(read('DESIGN.md'), /Any setting that changes how something looks is a row of visual cards/);
   assert.match(read('CONTRIBUTING.md'), /\[DESIGN\.md\]\(DESIGN\.md\)/);
+});
+
+test('card rows sit beside their label, never inside it, and are named by it', () => {
+  const doc = new JSDOM(html).window.document;
+  for (const id of ['botModeDensityCards', 'petMotionCards']) {
+    const cards = doc.getElementById(id);
+    assert.equal(cards.closest('label'), null, `${id} is not inside a label`);
+    const name = doc.getElementById(cards.getAttribute('aria-labelledby'));
+    assert.equal(name?.tagName, 'LABEL', `${id} is named by its row label`);
+  }
+  for (const label of doc.querySelectorAll('.bot-mode-settings label')) {
+    assert.equal(label.querySelector('.density-cards, [data-select-card], button'), null, `label ${label.id || label.htmlFor} holds no buttons`);
+  }
+  const select = doc.getElementById('botModeDisplayDensity');
+  mountSelectCards({ select, container: doc.getElementById('botModeDensityCards') });
+  assert.equal(doc.getElementById('botModeDensityCards').hasAttribute('aria-label'), false, 'the label names the cards, not a copy of it');
 });

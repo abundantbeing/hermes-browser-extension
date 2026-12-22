@@ -12,6 +12,7 @@ import {
   validateBackdropUpload,
 } from './backdrop.mjs';
 import { createDitherLayer } from './backdrop-dither.mjs';
+import { arrowStep } from './arrow-step.mjs';
 
 export const SHELL_DITHER_PIXEL = 3;
 export const PREVIEW_DITHER_PIXEL = 2;
@@ -305,12 +306,13 @@ export function createBackdropController({
       if (button) void choose({ enabled: button.dataset.backdropEnabled === 'on' });
     });
     els.masterGrid?.addEventListener('keydown', (event) => {
-      if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(event.key)) return;
+      const step = arrowStep(event.key, doc);
+      if (!step) return;
       const buttons = [...els.masterGrid.querySelectorAll('[data-backdrop-enabled]')];
       const index = buttons.indexOf(doc.activeElement);
       if (index < 0) return;
       event.preventDefault();
-      const next = buttons[(index + 1) % buttons.length];
+      const next = buttons[(index + step + buttons.length) % buttons.length];
       next.focus();
       void choose({ enabled: next.dataset.backdropEnabled === 'on' });
     });
