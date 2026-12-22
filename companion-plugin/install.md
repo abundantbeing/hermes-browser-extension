@@ -115,9 +115,10 @@ capabilities. Those may still require a Dashboard and separate authorization.
 
 ## Edit profile with only an API key
 
-**Edit profile** saves through the gateway's session socket, which the extension
-opens by itself on a local gateway and after a Hermes account sign-in elsewhere.
-A connection with only an API key has no socket. There the extension reads
+**Edit profile** saves through the gateway's own signed-in session, which the
+extension opens by itself on a local gateway and after a Hermes account sign-in
+elsewhere. A connection with only an API key has no such session. There the
+extension reads
 `GET /api/plugins/hermes-browser-extension/profiles/{name}/settings` and shows the
 agent without letting you change it. The route uses the listener's API key, answers
 only for profiles the listener serves, and returns the description, SOUL.md, the
