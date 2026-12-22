@@ -106,21 +106,27 @@ test('the tab view replaces the menu while it is open and only in the new look',
   assert.match(html, /id="attachScopeView" class="attach-scope-view" data-drawer-panel="tabs"/);
 });
 
-test('Page and tools sits on top with Comment on page and its hint, in both looks', () => {
+test('the + menu holds Page, then Files, Folder, Images and Comment on page, then Tools, in both looks', () => {
   const { document } = composerDom();
   const section = document.getElementById('attachPageSection');
-  assert.equal(section.querySelector('.attach-menu-heading').dataset.i18n, 'attach_menu.page_tools');
-  const rows = [...section.querySelectorAll('button')].map((button) => button.id);
-  assert.deepEqual(rows, ['attachPageRow', 'attachTabsRow', 'commentPageAttachButton']);
+  assert.equal(section.querySelector('.attach-menu-heading').dataset.i18n, 'ui.page');
+  assert.deepEqual([...section.querySelectorAll('button')].map((button) => button.id), ['attachPageRow', 'attachTabsRow']);
+  const menu = document.getElementById('attachMenu');
+  const shown = [...menu.querySelectorAll('[data-attach]')].filter((button) => button.dataset.attach !== 'clear-pick').map((button) => button.dataset.attach);
+  assert.deepEqual(shown, ['files', 'folder', 'images', 'comment-page']);
+  for (const gone of ['paste-image', 'url', 'pick-element', 'tab-screenshot']) assert.equal(menu.querySelector(`[data-attach="${gone}"]`), null, gone);
+  assert.equal(menu.querySelector('[data-snippet]'), null);
   const comment = document.getElementById('commentPageAttachButton');
-  assert.equal(comment.dataset.attach, 'comment-page');
   assert.equal(comment.querySelector('.attach-tool-label').dataset.i18n, 'ui.comment.on.page');
   assert.equal(comment.querySelector('.attach-row-detail').dataset.i18n, 'attach_menu.comment_hint');
-  assert.equal(document.querySelectorAll('[data-attach="comment-page"]').length, 1);
-  assert.match(layout, /html\[data-panel-style="classic"\] \.attach-page-section:not\(:has\(\.attach-comment-row:not\(\[hidden\]\)\)\) \{ display: none; \}/);
+  const order = [...menu.querySelectorAll('#attachPageSection, [data-attach="images"], #commentPageAttachButton, .attach-tools, #chatOnlyToggle')].map((el) => el.id || el.dataset.attach || el.className);
+  assert.deepEqual(order, ['attachPageSection', 'images', 'commentPageAttachButton', 'attach-tools', 'chatOnlyToggle']);
+  assert.match(layout, /html\[data-panel-style="classic"\] \.attach-page-section \{ display: none; \}/);
+  assert.doesNotMatch(js, /pasteClipboardImage|function attachUrl|data-snippet/);
   for (const dir of readdirSync(new URL('../extension/_locales/', import.meta.url))) {
     const messages = JSON.parse(readFileSync(new URL(`../extension/_locales/${dir}/messages.json`, import.meta.url), 'utf8'));
-    for (const key of ['runtime_attach_menu_page_tools', 'runtime_attach_menu_comment_hint']) assert.ok(messages[key]?.message, `${dir} ${key}`);
+    assert.ok(messages.runtime_attach_menu_comment_hint?.message, `${dir} comment hint`);
+    for (const key of ['runtime_attach_menu_page_tools', 'runtime_ui_paste_image', 'runtime_ui_url', 'runtime_ui_prompt_snippets']) assert.equal(messages[key], undefined, `${dir} ${key}`);
   }
 });
 
