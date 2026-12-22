@@ -8,7 +8,7 @@ export function mountSelectCards({ select, container, cardClass = 'select-card',
   select.setAttribute('aria-hidden', 'true');
   container.setAttribute('role', 'radiogroup');
   const ariaLabel = select.getAttribute('aria-label');
-  if (ariaLabel && !container.hasAttribute('aria-label')) container.setAttribute('aria-label', ariaLabel);
+  if (ariaLabel && !container.hasAttribute('aria-label') && !container.hasAttribute('aria-labelledby')) container.setAttribute('aria-label', ariaLabel);
 
   function build() {
     const cards = [...select.options].map((option) => {
