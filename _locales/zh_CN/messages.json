@@ -9247,6 +9247,30 @@
     "message": "右键任务失败",
     "description": "Runtime interface message ui.right.click.task.failed"
   },
+  "runtime_ui_room_agent_change_model": {
+    "message": "更换此聊天的模型",
+    "description": "Runtime interface message ui.room.agent.change.model"
+  },
+  "runtime_ui_room_agent_chat_model": {
+    "message": "仅此聊天",
+    "description": "Runtime interface message ui.room.agent.chat.model"
+  },
+  "runtime_ui_room_agent_mention": {
+    "message": "提及 {name}",
+    "description": "Runtime interface message ui.room.agent.mention"
+  },
+  "runtime_ui_room_agent_model_hosted": {
+    "message": "Hermes 让群聊中的代理使用各自配置文件的模型。",
+    "description": "Runtime interface message ui.room.agent.model.hosted"
+  },
+  "runtime_ui_room_agent_model_offline": {
+    "message": "在已连接的 Hermes 上打开此群聊即可更换模型。",
+    "description": "Runtime interface message ui.room.agent.model.offline"
+  },
+  "runtime_ui_room_agent_options": {
+    "message": "{name}：更换模型或提及",
+    "description": "Runtime interface message ui.room.agent.options"
+  },
   "runtime_ui_room_bots_title": {
     "message": "此房间中的机器人",
     "description": "Runtime interface message ui.room.bots.title"

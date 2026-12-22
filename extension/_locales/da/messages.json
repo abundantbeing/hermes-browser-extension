@@ -9247,6 +9247,30 @@
     "message": "Højreklik-opgave mislykkedes",
     "description": "Runtime interface message ui.right.click.task.failed"
   },
+  "runtime_ui_room_agent_change_model": {
+    "message": "Skift model for denne chat",
+    "description": "Runtime interface message ui.room.agent.change.model"
+  },
+  "runtime_ui_room_agent_chat_model": {
+    "message": "Kun denne chat",
+    "description": "Runtime interface message ui.room.agent.chat.model"
+  },
+  "runtime_ui_room_agent_mention": {
+    "message": "Nævn {name}",
+    "description": "Runtime interface message ui.room.agent.mention"
+  },
+  "runtime_ui_room_agent_model_hosted": {
+    "message": "Hermes kører gruppechattens agenter på deres egen profilmodel.",
+    "description": "Runtime interface message ui.room.agent.model.hosted"
+  },
+  "runtime_ui_room_agent_model_offline": {
+    "message": "Åbn denne gruppechat på en forbundet Hermes for at skifte dens modeller.",
+    "description": "Runtime interface message ui.room.agent.model.offline"
+  },
+  "runtime_ui_room_agent_options": {
+    "message": "{name}: skift model eller nævn",
+    "description": "Runtime interface message ui.room.agent.options"
+  },
   "runtime_ui_room_bots_title": {
     "message": "Bots i dette rum",
     "description": "Runtime interface message ui.room.bots.title"

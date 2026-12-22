@@ -9247,6 +9247,30 @@
     "message": "Tác vụ nhấp chuột phải không thành công",
     "description": "Runtime interface message ui.right.click.task.failed"
   },
+  "runtime_ui_room_agent_change_model": {
+    "message": "Đổi mô hình cho cuộc trò chuyện này",
+    "description": "Runtime interface message ui.room.agent.change.model"
+  },
+  "runtime_ui_room_agent_chat_model": {
+    "message": "Chỉ cuộc trò chuyện này",
+    "description": "Runtime interface message ui.room.agent.chat.model"
+  },
+  "runtime_ui_room_agent_mention": {
+    "message": "Nhắc đến {name}",
+    "description": "Runtime interface message ui.room.agent.mention"
+  },
+  "runtime_ui_room_agent_model_hosted": {
+    "message": "Hermes chạy các tác tử trò chuyện nhóm trên mô hình hồ sơ của chính họ.",
+    "description": "Runtime interface message ui.room.agent.model.hosted"
+  },
+  "runtime_ui_room_agent_model_offline": {
+    "message": "Mở cuộc trò chuyện nhóm này trên một Hermes đã kết nối để đổi mô hình.",
+    "description": "Runtime interface message ui.room.agent.model.offline"
+  },
+  "runtime_ui_room_agent_options": {
+    "message": "{name}: đổi mô hình hoặc nhắc đến",
+    "description": "Runtime interface message ui.room.agent.options"
+  },
   "runtime_ui_room_bots_title": {
     "message": "Bot trong phòng này",
     "description": "Runtime interface message ui.room.bots.title"

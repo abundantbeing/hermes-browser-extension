@@ -9247,6 +9247,30 @@
     "message": "فشلت مهمة النقر بزر الماوس الأيمن",
     "description": "Runtime interface message ui.right.click.task.failed"
   },
+  "runtime_ui_room_agent_change_model": {
+    "message": "تغيير الطراز لهذه الدردشة",
+    "description": "Runtime interface message ui.room.agent.change.model"
+  },
+  "runtime_ui_room_agent_chat_model": {
+    "message": "هذه الدردشة فقط",
+    "description": "Runtime interface message ui.room.agent.chat.model"
+  },
+  "runtime_ui_room_agent_mention": {
+    "message": "الإشارة إلى {name}",
+    "description": "Runtime interface message ui.room.agent.mention"
+  },
+  "runtime_ui_room_agent_model_hosted": {
+    "message": "يشغّل Hermes وكلاء الدردشة الجماعية على طراز ملفهم الشخصي.",
+    "description": "Runtime interface message ui.room.agent.model.hosted"
+  },
+  "runtime_ui_room_agent_model_offline": {
+    "message": "افتح هذه الدردشة الجماعية على Hermes متصل لتغيير طرزها.",
+    "description": "Runtime interface message ui.room.agent.model.offline"
+  },
+  "runtime_ui_room_agent_options": {
+    "message": "{name}: تغيير الطراز أو الإشارة",
+    "description": "Runtime interface message ui.room.agent.options"
+  },
   "runtime_ui_room_bots_title": {
     "message": "الروبوتات في هذه الغرفة",
     "description": "Runtime interface message ui.room.bots.title"

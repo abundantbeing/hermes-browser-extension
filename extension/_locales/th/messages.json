@@ -9247,6 +9247,30 @@
     "message": "งานคลิกขวาล้มเหลว",
     "description": "Runtime interface message ui.right.click.task.failed"
   },
+  "runtime_ui_room_agent_change_model": {
+    "message": "เปลี่ยนโมเดลสำหรับแชทนี้",
+    "description": "Runtime interface message ui.room.agent.change.model"
+  },
+  "runtime_ui_room_agent_chat_model": {
+    "message": "เฉพาะแชทนี้",
+    "description": "Runtime interface message ui.room.agent.chat.model"
+  },
+  "runtime_ui_room_agent_mention": {
+    "message": "กล่าวถึง {name}",
+    "description": "Runtime interface message ui.room.agent.mention"
+  },
+  "runtime_ui_room_agent_model_hosted": {
+    "message": "Hermes เรียกใช้เอเจนต์ในแชทกลุ่มด้วยโมเดลของโปรไฟล์ตัวเอง",
+    "description": "Runtime interface message ui.room.agent.model.hosted"
+  },
+  "runtime_ui_room_agent_model_offline": {
+    "message": "เปิดแชทกลุ่มนี้บน Hermes ที่เชื่อมต่ออยู่เพื่อเปลี่ยนโมเดล",
+    "description": "Runtime interface message ui.room.agent.model.offline"
+  },
+  "runtime_ui_room_agent_options": {
+    "message": "{name}: เปลี่ยนโมเดลหรือกล่าวถึง",
+    "description": "Runtime interface message ui.room.agent.options"
+  },
   "runtime_ui_room_bots_title": {
     "message": "บอตในห้องนี้",
     "description": "Runtime interface message ui.room.bots.title"
