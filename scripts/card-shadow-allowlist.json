@@ -38,12 +38,12 @@
     },
     {
       "file": "extension/lib/new-look-bot-mode.css",
-      "selector": "html[data-panel-style] .history-room-face>:is(img,svg)",
+      "selector": "html[data-panel-style] .history-room-face>:is(img,svg,canvas)",
       "reason": "Outline in the page colour that keeps overlapping group faces apart."
     },
     {
       "file": "extension/lib/new-look-bot-mode.css",
-      "selector": "html[data-panel-style=\"new\"] .face-stack>span>:is(img,svg)",
+      "selector": "html[data-panel-style=\"new\"] .face-stack>span>:is(img,svg,canvas)",
       "reason": "Outline in the page colour that keeps overlapping group faces apart."
     },
     {
