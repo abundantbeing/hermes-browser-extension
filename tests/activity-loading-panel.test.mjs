@@ -85,8 +85,8 @@ function thinkingContext(doc) {
     activeActivityPack,
     refreshToolCallActivities: () => {},
   });
-  vm.runInContext(['renderThinkingIndicator', 'placeThinkingActivityIcon', 'refreshThinkingActivityIcons']
-    .map(functionSource).join('\n') + '\nthis.renderThinkingIndicator = renderThinkingIndicator; this.refreshThinkingActivityIcons = refreshThinkingActivityIcons;', context);
+  vm.runInContext(`${['renderThinkingIndicator', 'placeThinkingActivityIcon', 'refreshThinkingActivityIcons']
+    .map(functionSource).join('\n')}\nthis.renderThinkingIndicator = renderThinkingIndicator; this.refreshThinkingActivityIcons = refreshThinkingActivityIcons;`, context);
   return context;
 }
 
@@ -127,8 +127,8 @@ function loadingContext(doc, overrides = {}) {
     activeSessionLoader: null,
     ...overrides,
   });
-  vm.runInContext(['renderSessionHistoryLoading', 'stopSessionLoader', 'renderNewSessionLoading', 'beginDraftWithLoader']
-    .map(functionSource).join('\n') + '\nlet activeSessionLoader = null;\nthis.renderSessionHistoryLoading = renderSessionHistoryLoading; this.renderNewSessionLoading = renderNewSessionLoading; this.beginDraftWithLoader = beginDraftWithLoader;', context);
+  vm.runInContext(`${['renderSessionHistoryLoading', 'stopSessionLoader', 'renderNewSessionLoading', 'beginDraftWithLoader']
+    .map(functionSource).join('\n')}\nlet activeSessionLoader = null;\nthis.renderSessionHistoryLoading = renderSessionHistoryLoading; this.renderNewSessionLoading = renderNewSessionLoading; this.beginDraftWithLoader = beginDraftWithLoader;`, context);
   return { context, calls };
 }
 
