@@ -97,7 +97,7 @@ Screenshots use the Nous theme in Dark mode, with mock agents and files. The fil
 ## Requirements
 
 - Hermes Agent installed and working, with its API server key set (`API_SERVER_KEY`, 16 or more characters). Hermes Cloud instead needs a signed-in HTTPS agent tab.
-- Hermes Agent 0.22 or later. The extension and its plugin were checked against the routes and plugin API of Hermes 1.0.6, 1.0.7 (the newest release) and `main`, and the tests run them against simulated Hermes 0.22.5, 0.23.5, 1.0.6 and 1.0.7 gateways. Persistent effort for GPT-6.3 Astra needs Hermes 1.0.6 or later. [guides/agent-setup.md](./guides/agent-setup.md#1-find-out-where-hermes-runs-which-version-and-which-browser) has the table of what each version needs.
+- Hermes Agent 0.22 or later. The extension and its plugin were checked against the routes and plugin API of Hermes 1.0.6, 1.0.7, 1.0.8 (the newest release) and `main`, and the tests run them against simulated Hermes 0.22.5, 0.23.5, 1.0.6, 1.0.7 and 1.0.8 gateways. Persistent effort for GPT-6.3 Astra needs Hermes 1.0.6 or later. [guides/agent-setup.md](./guides/agent-setup.md#1-find-out-where-hermes-runs-which-version-and-which-browser) has the table of what each version needs.
 - Chrome, Edge, Brave, Comet, or another Chromium browser with Side Panel API support (Chrome 116+), or Firefox 142+ from [AMO](https://addons.mozilla.org/firefox/addon/hermes-browser-extension/), the Mozilla Add-ons listing.
 - Node.js 20+ to build the Chromium extension from source. `npm run build:firefox` is for local/dev Firefox builds only.
 - For Hermes Control on current Hermes: the extension's Hermes plugin (one command, below).
