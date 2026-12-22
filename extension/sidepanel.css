@@ -9594,6 +9594,7 @@ body.bot-mode-compact .message.assistant .message-role .room-avatar { width: 16p
   padding: 22px 20px;
   box-sizing: border-box;
 }
+html:not([data-panel-style="new"]) .group-settings-card :is(button, input, .group-picture-section) { border-radius: 0; }
 .group-settings-head {
   display: flex;
   flex-direction: column;
