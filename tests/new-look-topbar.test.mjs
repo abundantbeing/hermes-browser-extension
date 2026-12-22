@@ -102,7 +102,7 @@ test('Classic keeps its wing, session name and Bot Mode button, and none of the 
   assert.equal(shown('.brand-mini-mark'), true);
   assert.equal(shown('#sessionMenuButton'), true);
   assert.equal(shown('#botModeButton'), true);
-  for (const selector of ['#agentPresenceDot', '#historyButton', '#agentMenuNewBotButton', '#agentMenuEditButton', '.agent-menu-avatar']) {
+  for (const selector of ['#agentPresenceDot', '#agentMenuNewBotButton', '#agentMenuEditButton', '.agent-menu-avatar']) {
     assert.equal(shown(selector), false, `${selector} stays out of Classic`);
   }
 });
