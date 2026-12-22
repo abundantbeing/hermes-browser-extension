@@ -77,6 +77,14 @@ html[data-panel-style="new"] .room-agent-item { border-radius: var(--look-radius
 .mention-option .mention-option-avatar > * { width: 100%; height: 100%; }
 .mention-option .skill-option-name { color: var(--mention-ink, inherit); font-weight: 600; }
 
+.room-member-change:disabled,
+.room-member-change:disabled:hover {
+  border-color: rgba(var(--hermes-fg-rgb), 0.22);
+  background: transparent;
+  color: color-mix(in srgb, var(--hermes-ink) 70%, transparent);
+}
+.room-member-popover-note[hidden] { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
   .message-role .room-avatar-button { transition: none; }
   .message-role .room-avatar-button:hover { transform: none; }

@@ -15086,6 +15086,8 @@ function renderRoomPopover() {
   const rows = members.map((member) => roomMemberRow(roomId, member));
   for (const entry of rows) list.append(entry.row);
   document.getElementById('roomMemberHostedNote')?.remove();
+  const roomOnlyNote = popover.querySelector('.room-member-popover-note[data-i18n="ui.room.model.note"]');
+  if (roomOnlyNote) roomOnlyNote.hidden = activeGroupRuntime?.hosted === true;
   if (activeGroupRuntime?.hosted === true) {
     const note = document.createElement('p');
     note.id = 'roomMemberHostedNote';
