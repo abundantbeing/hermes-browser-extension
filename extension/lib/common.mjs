@@ -3336,8 +3336,12 @@ export function normalizeHermesSessions(payload = {}) {
         compressionCount: Number(session.compression_count || session.compressionCount || 0),
         compressionCountKnown: (session.compression_count ?? session.compressionCount) !== undefined
           && (session.compression_count ?? session.compressionCount) !== null,
-        lastActive: Number(session.last_active || session.started_at || session.updated_at || 0),
-        parentSessionId: session.parent_session_id || null,
+        apiCallCount: Number(session.api_call_count || session.apiCallCount || 0),
+        pinned: typeof session.pinned === 'boolean' ? session.pinned : null,
+        unread: typeof session.unread === 'boolean' ? session.unread : null,
+        archived: session.archived === true,
+        lastActive: Number(session.last_active || session.lastActive || session.started_at || session.updated_at || 0),
+        parentSessionId: session.parent_session_id || session.parentSessionId || null,
       };
     })
     .sort((a, b) => (b.lastActive || 0) - (a.lastActive || 0));
