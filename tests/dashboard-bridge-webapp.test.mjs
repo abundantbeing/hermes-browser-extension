@@ -89,3 +89,12 @@ test('only a Hermes Cloud connection gets a locator, and it answers an address o
   });
   assert.equal(await starting(), '');
 });
+
+test('a Hermes Cloud address saved with an upper-case scheme still gets a locator', async () => {
+  const scriptingApi = { executeScript: async () => [{ result: { ok: true, state: 'ready', webappUrl: 'https://web.agent.cloud.example' } }] };
+  const tabsApi = { get: async () => ({ id: 7, url: 'https://agent.cloud.example/', status: 'complete' }) };
+  const locate = cloudWebappLocator({ settings: { connectionMode: 'cloud', gatewayUrl: 'HTTPS://agent.cloud.example' }, tabsApi, scriptingApi, tabId: 7 });
+  assert.equal(typeof locate, 'function');
+  assert.equal(await locate(), 'https://web.agent.cloud.example');
+  assert.equal(cloudWebappLocator({ settings: { connectionMode: 'cloud', gatewayUrl: 'HTTP://localhost:8642' }, tabsApi, scriptingApi, tabId: 7 }), null);
+});
