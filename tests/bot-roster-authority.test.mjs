@@ -69,7 +69,7 @@ function harness({ fail = false, profiles = [{ name: 'default' }], previous = []
     },
     writeLastKnownRoster: async (value) => { writes.push(value); },
     readLastKnownRoster: async () => ({ agents: [], groupChats: [] }),
-    renderProfiles() {}, renderBotModeRoster() {}, renderBotModeGroupChats() {},
+    renderProfiles() {}, renderRosterSurfaces() {},
     renderGroupThreadStrip() { uiRenders.groupThreads += 1; },
     renderMessagesFromStorage() { uiRenders.messages += 1; },
     updateSessionLabel() { uiRenders.sessionLabel += 1; },
@@ -205,9 +205,7 @@ test('Remote API-only mode clears a previously active Dashboard group runtime wi
   assert.ok(uiRenders.groupThreads > 0);
   assert.ok(uiRenders.messages > 0);
   assert.ok(uiRenders.sessionLabel > 0);
-  assert.equal(uiRenders.botModeView, 'agents');
-  assert.equal(context.els.botModePanel.hidden, false);
-  assert.equal(context.els.botModeButton['aria-expanded'], 'true');
+  assert.equal(uiRenders.botModeView, '', 'no Bot Mode screen opens in its place');
   assert.equal(context.els.botChatIntro.hidden, true);
   assert.equal(context.document.body.classList.removed, 'bot-mode-engaged');
 });

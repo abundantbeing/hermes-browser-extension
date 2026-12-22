@@ -53,7 +53,7 @@ test('the history sheet is modal: the panel it covers is out of reach, its own b
   assert.equal(els.historySheet.hidden, false);
   assert.equal(els.historySheet.getAttribute('aria-modal'), 'true');
   assert.equal(document.activeElement.id, 'historySearchProbe');
-  for (const id of ['promptInput', 'newSessionButton', 'agentMenuButton', 'botModePanel', 'settingsDialog']) {
+  for (const id of ['promptInput', 'newSessionButton', 'agentMenuButton', 'settingsDialog']) {
     const element = document.getElementById(id);
     assert.ok(element, `${id} exists`);
     assert.equal(reachable(element), false, `${id} is out of reach while the sheet is open`);

@@ -26,6 +26,7 @@ const pageIcons = PAGES
   .flatMap((path) => svgsIn(read(path)).filter((svg) => !/^<svg[^>]*\brole="img"/.test(svg)).map((svg) => [path, svg]));
 const scriptIcons = [
   ...[...read('extension/sidepanel.js').matchAll(/innerHTML = '(<svg[^']*<\/svg>)'/g)].map((match) => ['extension/sidepanel.js', match[1]]),
+  ['AGENT_MENU_MORE_ICON', read('extension/sidepanel.js').match(/const AGENT_MENU_MORE_ICON = '(<svg[^']*<\/svg>)'/)[1]],
   ['SUBAGENT_STEER_ICON', SUBAGENT_STEER_ICON],
   ['CODE_COPY_ICON', CODE_COPY_ICON],
   ['CODE_COPIED_ICON', CODE_COPIED_ICON],
@@ -47,7 +48,7 @@ test('pixelarticons ship vendored with their MIT license', () => {
 
 test('every UI icon is an unmodified 16px fill-based pixelarticons glyph named by data-icon', () => {
   assert.ok(pageIcons.length >= 50, `expected the panel, web and voice icons, found ${pageIcons.length}`);
-  assert.equal(scriptIcons.length, 5, 'group settings, presence warning, steer, copy and copied icons');
+  assert.equal(scriptIcons.length, 5, 'group settings, agent menu more, steer, copy and copied icons');
   for (const [where, svg] of allIcons) {
     const head = svg.match(/^<svg[^>]*>/)[0];
     for (const attribute of ['viewBox="0 0 24 24"', 'width="16"', 'height="16"', 'fill="currentColor"', 'aria-hidden="true"']) {

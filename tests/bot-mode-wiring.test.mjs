@@ -19,13 +19,13 @@ test('Bot Mode is off by default and has no visible Agent Deck product wording',
   }
 });
 
-test('Profiles always load; cron and PetDex stay Bot-Mode-gated', () => {
+test('Profiles always load; cron stays Bot-Mode-gated and pets load for any profile edit', () => {
   // Profiles are a shared Hermes runtime surface: the Settings Active-profile
   // selector and regular (non-Bot) sessions need the verified roster even
   // with Bot Mode off. Only the Bot Mode deck UI is gated behind the toggle.
   assert.match(sidepanelSource, /async function loadProfiles\(\{ quiet = false, allowDashboardTrust = !quiet \} = \{\}\) \{\s*\/\/ Profiles load regardless of Bot Mode/);
   assert.match(sidepanelSource, /async function loadCronJobs\(\{ quiet = false \} = \{\}\) \{\s*if \(settings\.botModeEnabled !== true\) return/);
-  assert.match(sidepanelSource, /async function ensurePetGallery\(\) \{\s*if \(settings\.botModeEnabled !== true\) return/);
+  assert.doesNotMatch(sidepanelSource, /async function ensurePetGallery\(\) \{\s*if \(settings\.botModeEnabled !== true\) return/);
 
 });
 
@@ -58,12 +58,13 @@ test('profile avatars hydrate from overrides and pet cache even when Bot Mode is
   assert.match(sidepanelSource, /scheduleRosterRetry/);
 });
 
-test('side panel exposes an opt-in Bot Mode settings control and roster overlay', () => {
-  for (const id of ['botModeButton', 'botModePanel', 'botModeSearch', 'botModeRoster', 'botModeStatus', 'botModeEnabledInput']) {
-    assert.match(sidepanelHtml, new RegExp(`id=["']${id}["']`));
+test('side panel keeps the opt-in Bot Mode setting but no Bot Mode button or roster screen', () => {
+  assert.match(sidepanelHtml, /id=["']botModeEnabledInput["']/);
+  for (const id of ['botModeButton', 'botModePanel', 'botModeSearch', 'botModeRoster', 'botModeStatus']) {
+    assert.doesNotMatch(sidepanelHtml, new RegExp(`id=["']${id}["']`));
   }
-  assert.match(sidepanelCss, /\.bot-mode-panel/);
-  assert.match(sidepanelCss, /\.bot-mode-row/);
+  assert.doesNotMatch(sidepanelCss, /\.bot-mode-panel/);
+  assert.doesNotMatch(sidepanelCss, /\.bot-mode-row\b/);
   assert.match(sidepanelSource, /normalizeBotProfileList/);
   assert.match(sidepanelSource, /WS_METHODS\.profilesList/);
   assert.doesNotMatch(sidepanelSource, /apiFetch\(['"]\/v1\/profiles/);
@@ -76,10 +77,11 @@ test('the side panel passes explicit profiles on list, history, create, and resu
   assert.match(sidepanelSource, /establishGatewaySession\(\{[^}]*profile:/s);
 });
 
-test('Bot Mode deck footer carries Edit Profile and New Agent beside the primary open action', () => {
-  assert.match(sidepanelHtml, /id="botModeEditButton"[^>]*data-i18n-tip="bot_mode\.edit_profile"[^>]*><svg [^>]*data-icon="pencil"/s);
-  assert.match(sidepanelHtml, /id="botModeNewAgentButton"[^>]*data-i18n-tip="bot_mode\.new_agent"[^>]*><svg [^>]*data-icon="plus"/s);
-  assert.match(sidepanelHtml, /id="botModeOpenButton"[^>]*class="[^"]*bot-mode-action primary/s);
+test('Edit profile and New agent moved from the Bot Mode deck footer to the agent menu', () => {
+  for (const id of ['botModeEditButton', 'botModeNewAgentButton', 'botModeOpenButton', 'botModeNewGroupButton']) {
+    assert.doesNotMatch(sidepanelHtml, new RegExp(`id=["']${id}["']`));
+  }
+  assert.match(sidepanelHtml, /id="agentMenuNewAgentButton"[^>]*>[\s\S]*?data-i18n="agent_menu\.new_agent"/);
   assert.match(sidepanelSource, /openBotProfileSheet\(\{ mode: 'edit'/);
   assert.match(sidepanelSource, /openBotProfileSheet\(\{ mode: 'create' \}\)/);
 });
@@ -104,7 +106,7 @@ test('Bot Mode profile sheet owns the editor surface with avatar/general tabs an
     assert.match(sidepanelHtml, new RegExp(`id=["']${id}["']`));
   }
   assert.match(sidepanelHtml, /id="botModeSheet"[^>]*role="dialog"/s);
-  assert.match(sidepanelCss, /\.bot-mode-sheet/);
+  assert.match(sidepanelHtml, /id="botModeSheet" class="agent-profile-dialog"/);
   assert.match(sidepanelSource, /hermesBotProfileOverrides/);
   assert.match(sidepanelSource, /ui_meta_expected_revisions/);
   assert.doesNotMatch(sidepanelSource, /\/api\/profiles\/\$\{encodeURIComponent\(profileName\)\}\/ui-meta/);
@@ -248,8 +250,7 @@ test('the roster carries no active-now chip strip', () => {
   assert.doesNotMatch(sidepanelSource, /renderBotModeActiveStrip/);
   assert.doesNotMatch(sidepanelCss, /\.bot-mode-chip/);
   assert.doesNotMatch(sidepanelCss, /bot-mode-active-strip/);
-  // The row-level presence dot stays.
-  assert.match(sidepanelSource, /activity\.activeNow/);
+  assert.doesNotMatch(sidepanelHtml, /id="botModePanel"/);
 });
 
 test('Bot Mode settings expose an Active Cron Jobs viewer card', () => {
@@ -358,10 +359,10 @@ test('group chats are separated from agent profiles in the side panel', () => {
     assert.doesNotMatch(source, /persist(?:Web)?GroupChats/);
   }
   for (const id of ['botModeViewAgents', 'botModeViewGroups', 'botModeGroupList']) {
-    assert.match(sidepanelHtml, new RegExp(`id=["']${id}["']`));
+    assert.doesNotMatch(sidepanelHtml, new RegExp(`id=["']${id}["']`));
   }
-  assert.match(sidepanelSource, /function setBotModeView/);
-  assert.match(sidepanelSource, /function renderBotModeGroupChats/);
+  assert.doesNotMatch(sidepanelSource, /function setBotModeView/);
+  assert.match(sidepanelSource, /function renderRosterSurfaces/);
   assert.match(sidepanelSource, /activeGroupProjection/);
   assert.match(sidepanelSource, /function sendActiveGroupMessage/);
   assert.match(sidepanelSource, /createBotGroupRuntime/);
@@ -414,7 +415,6 @@ test('Bot Mode renders agent welcome intro with Collapse font and avatar', () =>
   assert.match(sidepanelCss, /\.bot-chat-intro/);
   assert.match(sidepanelCss, /"Collapse"/);
   assert.match(sidepanelSource, /function renderBotChatIntro/);
-  assert.match(sidepanelHtml, /id=["']botModeNewGroupButton["']/);
 });
 
 test('opening a bot resumes the confirmed canonical Bot Chat and never forks on lookup failure', () => {

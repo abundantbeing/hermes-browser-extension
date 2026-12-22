@@ -34,12 +34,15 @@ function menuHarness({ connections = [home, studio, laptop], roster = [], remote
     agentMenuChoiceFace: $('#agentMenuChoiceFace'),
     agentMenuChoiceName: $('#agentMenuChoiceName'),
     agentMenuChoiceGateway: $('#agentMenuChoiceGateway'),
+    agentMenuFoot: $('#agentMenuFoot'),
   };
   const context = vm.createContext({
     document,
     els,
     settings: { savedConnections: connections, activeSavedConnectionId: 'default', activeProfile: 'default' },
     botModeRoster: roster,
+    botModeRosterNote: '',
+    rosterHasNamesOnlyRows: () => false,
     agentMenuRemoteRosters: remote,
     agentMenuGroups,
     t: (key) => key,
@@ -54,9 +57,9 @@ function menuHarness({ connections = [home, studio, laptop], roster = [], remote
     String,
     Boolean,
   });
-  const names = ['agentMenuConnections', 'agentMenuActiveConnectionId', 'agentMenuStateText', 'agentMenuFace', 'renderAgentMenu',
+  const names = ['agentMenuConnections', 'agentMenuActiveConnectionId', 'agentMenuStateText', 'agentMenuFace', 'renderAgentMenu', 'buildAgentMenuRow',
     'scheduleAgentMenuRender', 'showAgentMenuChoice', 'agentMenuRowFor', 'hideAgentMenuChoice', 'openAgentMenu', 'closeAgentMenu', 'handleAgentMenuKeydown'];
-  vm.runInContext(`let agentMenuSelection = null;\nlet agentMenuSearchTimer = 0;\n${names.map(functionSource).join('\n')}\nthis.api = { ${names.join(', ')}, selection: () => agentMenuSelection };`, context);
+  vm.runInContext(`let agentMenuSelection = null;\nlet agentMenuSearchTimer = 0;\nconst AGENT_MENU_MORE_ICON = '';\n${names.map(functionSource).join('\n')}\nthis.api = { ${names.join(', ')}, selection: () => agentMenuSelection };`, context);
   return { document, els, api: context.api, window: dom.window };
 }
 

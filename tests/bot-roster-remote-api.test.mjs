@@ -60,7 +60,7 @@ function rosterHarness({ mode = 'remote-api', key = 'remote-key', roster = null,
     adoptSyncedGroupChats: () => {},
     writeLastKnownRoster: async (value) => { seen.writes.push(value); },
     readLastKnownRoster: async () => ({ agents: [] }),
-    renderProfiles() {}, renderBotModeRoster() {}, renderBotModeGroupChats() {}, renderActiveProfileIndicator() {},
+    renderProfiles() {}, renderRosterSurfaces() {}, renderActiveProfileIndicator() {},
     renderGroupThreadStrip() {}, renderMessagesFromStorage() {}, updateSessionLabel() {},
     abortAttachedGroupTurn() {}, abortBackgroundGroupTurn() {}, resetActiveGroupTypingIndicator() {},
     setBotModeView() {}, loadSessions: async () => {}, scheduleRosterRetry() {},
@@ -270,7 +270,7 @@ test('the source is recorded where each roster is loaded and cleared where it is
   const loader = loadSource.slice(loadSource.indexOf('async function loadProfiles('));
   assert.match(loader, /botModeRosterSource = 'dashboard';/);
   assert.match(loader, /botModeRosterSource = '';/);
-  assert.match(source, /botModeRoster = \[\];\s*botModeRosterSource = '';\s*renderBotModeRoster\(\);/);
+  assert.match(source, /botModeRoster = \[\];\s*botModeRosterSource = '';\s*renderRosterSurfaces\(\);/);
   // The Remote API branch runs before any dashboard code and never discovers one.
   const remoteBranch = loader.slice(loader.indexOf('if (isRemoteMode() && !isRemoteWsMode() && !viaAccountRemote) {'), loader.indexOf('try {\n    // The unified gateway'));
   assert.match(remoteBranch, /if \(hermesGatewayKey\(\)\) \{\s*const served = await loadProfilesFromGatewayRoutes\(/);

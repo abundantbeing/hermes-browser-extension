@@ -6,10 +6,10 @@ import { parseHTML } from 'linkedom';
 import english from '../extension/lib/locales/en.mjs';
 import { BOT_CHAT_TITLE, botProfileRowsToHermesProfiles } from '../extension/lib/bot-mode.mjs';
 import { buildNamesOnlyRoster, rosterHasNamesOnlyRows } from '../extension/lib/bot-roster-names.mjs';
+import { agentMenuGroups } from '../extension/lib/agent-menu.mjs';
 
 const source = await readFile(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
 const loadSource = source.slice(source.indexOf('async function loadProfilesFromGatewayRoutes('), source.indexOf('\nasync function loadProfiles('));
-const renderSource = source.slice(source.indexOf('function renderBotModeRoster('), source.indexOf('// Bot Mode → Group Chats: dedicated roster'));
 
 const NOTE = english['bot_mode.roster_names_only'];
 
@@ -73,7 +73,7 @@ function loadHarness({ names = ['default', 'riku'], rosterStatus = 404, sessionR
       readJson: async (response) => ({ data: sessionRows[response.name] || [] }),
     },
     renderProfiles() { renders.profiles += 1; },
-    renderBotModeRoster() { renders.roster += 1; },
+    renderRosterSurfaces() { renders.roster += 1; },
     renderActiveProfileIndicator() {},
     setStatus: (...args) => statuses.push(args),
     t: (key) => english[key] || key,
@@ -95,7 +95,7 @@ test('stock gateway with only an API key lists profiles by name, degraded, with 
   assert.equal(context.availableProfiles.length, 2);
   assert.equal(context.botModeRosterNote, NOTE);
   assert.equal(context.rosterRetryCount, 0);
-  assert.ok(renders.roster > 0, 'the Bot Mode roster is repainted with the listed bots');
+  assert.ok(renders.roster > 0, 'the agent menu and Chats and groups repaint with the listed bots');
   assert.equal(context.botModeRoster[1].preview, 'Last words');
   assert.equal(context.botModeRoster[1].canonical.durableId, 'riku-bot-chat');
   assert.equal(statuses.at(-1)[0], 'warn');
@@ -120,65 +120,62 @@ test('a superseded sync leaves the roster alone', async () => {
   assert.equal(context.botModeRoster.length, 0);
 });
 
+function functionSource(name) {
+  const start = source.indexOf(`function ${name}(`);
+  assert.ok(start >= 0, `${name} exists`);
+  return source.slice(start, source.indexOf('\n}\n', start) + 2);
+}
+
 function renderHarness({ roster, note }) {
-  const { document } = parseHTML('<div id="botModeRoster"></div><button id="botModeButton"></button><div id="botModePanel"></div>');
-  const calls = { settings: [], opened: [] };
+  const { document } = parseHTML('<section id="agentMenu"><div id="agentMenuList"></div></section>');
+  const calls = { settings: [], closed: 0 };
   const context = {
     document,
-    settings: { botModeEnabled: true, botModeDisplayDensity: 'comfortable' },
+    settings: { savedConnections: [], activeSavedConnectionId: 'default', activeProfile: 'default' },
     botModeRoster: roster,
     botModeRosterNote: note,
-    els: {
-      botModeRoster: document.getElementById('botModeRoster'),
-      botModeButton: document.getElementById('botModeButton'),
-      botModePanel: document.getElementById('botModePanel'),
-      botModeSettingsStatus: null,
-      botModeStatus: document.createElement('span'),
-    },
-    botProfileDisplayName: (row) => row.displayName,
+    agentMenuRemoteRosters: new Map(),
+    els: { agentMenu: document.getElementById('agentMenu'), agentMenuList: document.getElementById('agentMenuList'), agentMenuSearch: { value: '' } },
+    agentMenuGroups,
     appendBotModeAvatar() {},
     remoteAvatarImageOf: () => '',
     hydrateBotModeRemoteAvatar() {},
-    openBotProfile: async (row) => { calls.opened.push(row.profileName); },
-    syncBotModeFooterState() {},
-    renderHistorySheetIfOpen() {},
     rosterHasNamesOnlyRows,
+    closeAgentMenu: () => { calls.closed += 1; },
     openSettingsDialog: (arg) => calls.settings.push(arg),
     t: (key) => english[key] || key,
+    String,
   };
   vm.createContext(context);
-  vm.runInContext(`${renderSource}\nthis.render = renderBotModeRoster;`, context);
-  return { context, calls, host: context.els.botModeRoster };
+  const names = ['agentMenuConnections', 'agentMenuActiveConnectionId', 'agentMenuStateText', 'agentMenuFace', 'renderAgentMenu', 'buildAgentMenuRow', 'manageConnectionsFromAgentMenu'];
+  vm.runInContext(`const AGENT_MENU_MORE_ICON = '';\n${names.map(functionSource).join('\n')}\nthis.render = renderAgentMenu;`, context);
+  return { context, calls, host: context.els.agentMenuList };
 }
 
-test('Bot Mode shows names-only bots with the note and a way to fix it', () => {
+test('the agent menu lists names-only bots with the note and a way to fix it', () => {
   const roster = buildNamesOnlyRoster({ names: ['default', 'riku'] }).rows;
   const { context, host, calls } = renderHarness({ roster, note: NOTE });
-  context.render('');
-  assert.equal(host.querySelectorAll('.bot-mode-row').length, 2, 'the bots are listed, not "No verified Hermes profiles"');
-  assert.equal(host.textContent.includes('No verified Hermes profiles'), false);
-  assert.equal(host.querySelector('.bot-mode-empty-note').textContent, NOTE);
-  const action = host.querySelector('.bot-mode-roster-note-action');
-  assert.equal(action.textContent, 'Open connection settings');
+  context.render();
+  assert.equal(host.querySelectorAll('.agent-menu-row').length, 2, 'the bots are listed');
+  const notes = [...host.querySelectorAll('.agent-menu-note')].map((node) => node.textContent);
+  assert.ok(notes.includes(NOTE));
+  const action = [...host.querySelectorAll('.agent-menu-switch')].find((node) => node.textContent === 'Open connection settings');
+  assert.ok(action, 'the note comes with Open connection settings');
   action.dispatchEvent(new context.document.defaultView.Event('click'));
   assert.equal(JSON.stringify(calls.settings), JSON.stringify([{ pane: 'connections' }]));
-  host.querySelector('.bot-mode-row').dispatchEvent(new context.document.defaultView.Event('click'));
-  assert.equal(calls.opened.join(), 'default', 'a name-only row still opens its Bot Chat');
-  assert.equal(context.els.botModeStatus.textContent, '2 agents · current connected Hermes instance');
+  assert.equal(calls.closed, 1);
 });
 
-test('an empty roster keeps its empty state and its reason, with no settings button', () => {
+test('an empty roster says it has no agents and shows no settings button', () => {
   const { context, host } = renderHarness({ roster: [], note: 'Reason it is empty.' });
-  context.render('');
-  assert.equal(host.querySelector('.bot-mode-empty').textContent, 'No verified Hermes profiles are available.');
-  assert.equal(host.querySelector('.bot-mode-empty-note').textContent, 'Reason it is empty.');
-  assert.equal(host.querySelector('.bot-mode-roster-note-action'), null);
+  context.render();
+  assert.equal(host.querySelector('.agent-menu-row'), null);
+  assert.equal([...host.querySelectorAll('.agent-menu-switch')].some((node) => node.textContent === 'Open connection settings'), false);
 });
 
 test('a full roster shows no names-only note', () => {
   const rows = buildNamesOnlyRoster({ names: ['default'] }).rows.map((row) => ({ ...row, namesOnly: undefined }));
-  const { context, host } = renderHarness({ roster: rows, note: '' });
-  context.render('');
-  assert.equal(host.querySelector('.bot-mode-empty-note'), null);
-  assert.equal(host.querySelector('.bot-mode-roster-note-action'), null);
+  const { context, host } = renderHarness({ roster: rows, note: NOTE });
+  context.render();
+  assert.equal([...host.querySelectorAll('.agent-menu-note')].some((node) => node.textContent === NOTE), false);
 });
