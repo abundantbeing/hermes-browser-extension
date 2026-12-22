@@ -18395,7 +18395,7 @@ async function openBotProfile(row) {
 
   // Pin the profile's own default model. /api/model/options?profile=<name>
   // returns what `hermes <profile>` runs (verified against the live gateway:
-  // default→gemini-3.7-flash-high, namine→z-ai/glm-5.3-flash, riku→deepseek-v4).
+  // default→gemini-3.7-flash-high, scout→z-ai/glm-5.3-flash, quill→deepseek-v4).
   // Falls back to the roster row's model when the dashboard route is offline.
   await syncProfileModelSelection(row.profileName, { row });
 
@@ -25115,7 +25115,7 @@ function bindJumpToLatest() {
 }
 
 // Assistant bubble header: inside an engaged Bot Mode chat the label is the
-// real agent identity (ROXAS / NAMINÉ / RIKU); everywhere else it stays Hermes.
+// real agent identity (ATLAS / SCOUT / QUILL); everywhere else it stays Hermes.
 function assistantMessageRoleLabel() {
   if (!document.body.classList.contains('bot-mode-engaged')) return 'Hermes';
   const selectedProfile = settings.botModeSelectedProfile || settings.activeProfile || '';

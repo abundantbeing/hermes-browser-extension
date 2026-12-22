@@ -28,7 +28,7 @@ export function buildMentionPattern(handles = []) {
   const list = handles.map((entry) => entry.handle).sort((a, b) => b.length - a.length);
   if (!list.length) return null;
   // Not preceded by a word char, dot, @ or dash (keeps emails and a@b@c inert);
-  // not followed by more handle characters (@Lux must not match @Luxord).
+  // not followed by more handle characters (@Lux must not match @Luxor).
   return new RegExp(`(^|[^A-Za-z0-9_.@-])@(${list.map(escapeRegExp).join('|')})(?![A-Za-z0-9_-])`, 'gi');
 }
 

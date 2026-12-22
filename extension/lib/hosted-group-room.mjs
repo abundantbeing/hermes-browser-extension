@@ -133,7 +133,7 @@ function normalizeRoster(members = []) {
 }
 
 // The handle a member answers to: its title folded to plain letters when that is a valid, unused
-// handle ("Naminé" -> "Namine"), else its profile name. @all and @everyone are reserved.
+// handle ("Zoë" -> "Zoe"), else its profile name. @all and @everyone are reserved.
 function memberHandles(roster) {
   const taken = new Set(['all', 'everyone']);
   return roster.map((member) => {
@@ -173,7 +173,7 @@ function escapeRegExp(value) {
 }
 
 // The user's text with every @title / @profile mention spelled as that member's room handle, so
-// the gateway routes "@Naminé" to Naminé. Other text is left exactly as typed.
+// the gateway routes "@Zoë" to Zoë. Other text is left exactly as typed.
 export function hostedMentionText(text = '', members = [], seatedHandles = null) {
   let value = String(text ?? '');
   if (!value.includes('@')) return value;
@@ -189,7 +189,7 @@ export function hostedMentionText(text = '', members = [], seatedHandles = null)
   for (const { word, handle } of spellings) {
     value = value.replace(new RegExp(`(^|[^A-Za-z0-9_])@${escapeRegExp(word)}(?![\\p{L}\\p{N}_])`, 'giu'), `$1@${handle}`);
   }
-  // Hermes reads ".", ":" and "-" as part of a handle, so "@Riku: go" or "thanks @Riku." named
+  // Hermes reads ".", ":" and "-" as part of a handle, so "@Scout: go" or "thanks @Scout." named
   // nobody and went to every bot. An invisible word joiner ends the handle before the punctuation.
   const handles = new Set(seated.map((member) => member.handle.toLowerCase()));
   for (const { handle } of seated) {
