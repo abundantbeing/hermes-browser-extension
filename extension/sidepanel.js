@@ -5984,7 +5984,10 @@ function handleSnapOptionClick(event) {
   if (!option) return;
   const area = option.dataset.snap;
   closeAttachMenuForSnap();
-  if (isFirefoxProduct(browserProduct) && firefoxScreenshotState === SCREENSHOT_PERMISSION_STATES.MISSING) {
+  const firefoxNeedsGrant = isFirefoxProduct(browserProduct)
+    && firefoxScreenshotState !== SCREENSHOT_PERMISSION_STATES.GRANTED
+    && typeof browserApi?.permissions?.request === 'function';
+  if (firefoxNeedsGrant) {
     requestScreenshotPermission(browserApi)
       .catch(() => false)
       .then(async (granted) => {
