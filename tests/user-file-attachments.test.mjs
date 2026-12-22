@@ -4,7 +4,7 @@ import { parseHTML } from 'linkedom';
 import {
   createUserFileAttachment, normalizeUserFileAttachments, appendUserFileAttachments,
   stageUserFiles, attachmentFileContext, rememberUserFileAttachments,
-  restoreUserFileAttachments, openUserFileAttachment, FILE_ATTACHMENT_MAX_BYTES,
+  restoreUserFileAttachments, readUserFileAttachment, FILE_ATTACHMENT_MAX_BYTES,
 } from '../extension/lib/user-file-attachments.mjs';
 import { preserveUserImageAttachments } from '../extension/lib/image-render.mjs';
 import { serializeComposerAttachment } from '../extension/lib/composer-draft.mjs';
@@ -142,16 +142,15 @@ test('file cards expose Open and Download and never inject a filename as HTML', 
   assert.equal(opened, 1); assert.equal(downloaded, 1);
 });
 
-test('Markdown/HTML preview uses textContent rather than executing attachment markup', async () => {
-  const store = memoryStore();
-  const item = await createUserFileAttachment(new File(['<script>evil()</script>'], 'page.html', { type: 'text/html' }), { store });
-  const { document } = parseHTML('<html><body></body></html>');
-  await openUserFileAttachment(item, { store, document, translate: key => key });
-  assert.equal(document.querySelector('pre').textContent, '<script>evil()</script>');
-  assert.equal(document.querySelectorAll('script').length, 0);
-});
-
 test('normalization ignores unrelated attachments and preserves generic file names', () => {
   const files = normalizeUserFileAttachments([{ kind: 'image', name: 'image.png' }, { kind: 'url', name: 'url' }, { kind: 'file', name: 'data.csv', blobId: 'blob-1' }]);
   assert.deepEqual(files.map(f => f.name), ['data.csv']);
+});
+
+test('the preview reads a sent file from the panel store, and says when it is gone', async () => {
+  const blob = new Blob(['# Notes']);
+  const store = { getFile: async (id) => (id === 'kept' ? { blob } : null) };
+  assert.equal((await readUserFileAttachment({ blobId: 'kept' }, { store })).blob, blob);
+  await assert.rejects(readUserFileAttachment({ blobId: 'gone' }, { store }), (error) => error.uiKey === 'attachments.file_unavailable');
+  await assert.rejects(readUserFileAttachment({}, { store }), (error) => error.attachmentFailure === true);
 });
