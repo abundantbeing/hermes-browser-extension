@@ -58,12 +58,13 @@ test('labels: cut, spilling and wrapped are flagged; a UI string that only fits 
       text({ target: '#wrap', text: 'Senden', length: 6, whiteSpace: 'normal', lines: 2 }),
       text({ target: '#dots', text: 'Neue Gruppenunterhaltung', length: 24, ownEllipsis: true, textOverflow: 'ellipsis', overflowX: 'hidden', scrollWidth: 140, clientWidth: 90 }),
       text({ target: '#title', text: 'read_file, terminal, web_search', length: 31, ownEllipsis: true, textOverflow: 'ellipsis', overflowX: 'hidden', scrollWidth: 217, clientWidth: 205 }),
+      text({ target: '#heading', text: 'Neue Gruppenunterhaltung', length: 24, inControl: false, heading: true, ownEllipsis: true, textOverflow: 'ellipsis', overflowX: 'hidden', scrollWidth: 140, clientWidth: 90 }),
       text({ target: '#fits', text: 'Senden' }),
       text({ target: '#hint', text: 'Hermes reads this tab', length: 21, whiteSpace: 'normal', lines: 2, descriptive: true }),
       text({ target: '#sentence', text: 'Hermes will not read your tabs or this page', length: 43, whiteSpace: 'normal', lines: 2 }),
     ],
   }), { uiStrings });
-  assert.deepEqual(kinds(findings), ['clipped-label #cut', 'label-spills #spill', 'wrapped-label #wrap', 'truncated-label #dots']);
+  assert.deepEqual(kinds(findings), ['clipped-label #cut', 'label-spills #spill', 'wrapped-label #wrap', 'truncated-label #dots', 'truncated-label #heading']);
 });
 
 test('long mock texts may end in "…" but may not be cut without one', () => {

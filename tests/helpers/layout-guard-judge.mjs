@@ -207,6 +207,7 @@ export function collectLayoutSnapshot() {
       clientWidth: blockish ? el.clientWidth : 0,
       lines: tops.length,
       inControl: Boolean(control),
+      heading: el.matches('h1, h2, h3, h4, h5, h6, [role="heading"], legend'),
       descriptive: el.matches('small, p, [class*="hint"], [class*="desc"], [class*="detail"], [class*="note"], [class*="help"], [class*="meta"], [class*="sub"]'),
       textBox,
       ownerBox,
@@ -302,7 +303,7 @@ export function judgeLayout(snapshot, { longTexts = [], uiStrings = null, tolera
     const long = isLongText(item.text, longTexts);
     const overflows = item.blockish && item.scrollWidth > item.clientWidth + tolerance;
     if (overflows && item.ownEllipsis) {
-      if (item.inControl && !long && isUi(item.text)) {
+      if ((item.inControl || item.heading) && !long && isUi(item.text)) {
         add('truncated-label', item.target, `"${item.text}" is cut to "…" (${item.scrollWidth}px of text in ${item.clientWidth}px)`);
       }
     } else if (overflows && item.overflowX !== 'visible' && !item.inSidewaysScroller) {

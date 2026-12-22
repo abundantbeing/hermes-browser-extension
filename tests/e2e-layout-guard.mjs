@@ -18,6 +18,7 @@ const WIDTHS = list('LAYOUT_GUARD_WIDTHS', '320,420,700').map(Number);
 const HEIGHT = Number(process.env.LAYOUT_GUARD_HEIGHT || 760);
 const JOBS = Math.max(1, Number(process.env.LAYOUT_GUARD_JOBS || 2));
 const SHOTS = process.env.LAYOUT_GUARD_SHOTS ? path.resolve(process.env.LAYOUT_GUARD_SHOTS) : '';
+const SHOTS_ALL = process.env.LAYOUT_GUARD_SHOTS_ALL === '1';
 const REPORT = process.env.LAYOUT_GUARD_REPORT ? path.resolve(process.env.LAYOUT_GUARD_REPORT) : '';
 
 async function ready(page) {
@@ -260,7 +261,7 @@ async function runCase(browser, ctx, job) {
     await settle(page, 500);
     const snapshot = await page.evaluate(collectLayoutSnapshot);
     const findings = judgeLayout(snapshot, { longTexts: LONG_TEXTS, uiStrings: ctx.uiStrings.get(locale) }).map((finding) => ({ ...job, ...finding }));
-    if (SHOTS && findings.some((finding) => !allowed(finding, ctx.allowlist))) {
+    if (SHOTS && (SHOTS_ALL || findings.some((finding) => !allowed(finding, ctx.allowlist)))) {
       mkdirSync(SHOTS, { recursive: true });
       await page.screenshot(path.join(SHOTS, `${view}-${look}-${locale}-${width}.png`));
     }
