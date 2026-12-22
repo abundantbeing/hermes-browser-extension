@@ -1,3 +1,5 @@
+import { createSessionDeleteDialog } from './session-delete-dialog.mjs';
+
 export const HISTORY_TABS = Object.freeze(['sessions', 'bots', 'groups']);
 
 const ICON_PATHS = Object.freeze({
@@ -13,12 +15,28 @@ const ICON_PATHS = Object.freeze({
   'settings-cog': ['M4 20h3v-2h4v4h2v-4h4v2h-2v4H9v-4H7v2H2v-5h2v3Zm18 2h-5v-2h3v-3h2v5ZM6 11H2v2h4v4H4v-2H0V9h4V7h2v4Zm14-2h4v6h-4v2h-2v-4h4v-2h-4V7h2v2Zm-6 7h-4v-2h4v2Zm-4-2H8v-4h2v4Zm6 0h-2v-4h2v4Zm-2-4h-4V8h4v2ZM7 4H4v3H2V2h5v2Zm8 0h2V2h5v5h-2V4h-3v2h-4V2h-2v4H7V4h2V0h6v4Z'],
   copy: ['M8 6h12v2H8zM4 2h12v2H4zm2 6h2v12H6zM2 4h2v12H2zm6 16h12v2H8zM20 8h2v12h-2zm-4-4h2v2h-2zM4 16h2v2H4z'],
   folder: ['M2 4h8v2h-8zM2 6h2v2h-2zM8 6h14v2h-14zM2 8h2v2h-2zM20 8h2v2h-2zM2 10h2v2h-2zM20 10h2v2h-2zM2 12h2v2h-2zM20 12h2v2h-2zM2 14h2v2h-2zM20 14h2v2h-2zM2 16h2v2h-2zM20 16h2v2h-2zM2 18h2v2h-2zM20 18h2v2h-2zM2 20h20v2h-20z'],
+  'open-tab': ['M12 2h10v2H12zm8 2h2v8h-2zm-2 0h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zM2 4h8v2H2zm0 2h2v14H2zm0 14h20v2H2zm18-6h2v6h-2z'],
+  'app-windows': ['M4 3h16v2H4zm0 16h16v2H4zM2 5h2v14H2zm18 0h2v14h-2zM4 7h16v2H4zm8-2h2v2h-2zm4 0h2v2h-2z'],
+  pin: ['M6 2h10v2h-10zM8 4h2v2h-2zM12 4h2v2h-2zM8 6h2v2h-2zM12 6h2v2h-2zM8 8h2v2h-2zM12 8h2v2h-2zM6 10h2v2h-2zM14 10h2v2h-2zM4 12h14v2h-14zM10 14h2v2h-2zM10 16h2v2h-2zM10 18h2v2h-2zM10 20h2v2h-2z'],
+  mail: ['M6 8h2v2H6zm2 2h2v2H8zm10-2h-2v2h2zm-2 2h-2v2h2zm-6 2h4v2h-4zM2 6h2v12H2zm18 0h2v12h-2zM4 4h16v2H4zm0 14h16v2H4z'],
+  'mail-open': ['M4 8h2V6H4zm2 4h2v2H6zm-2-2h2v2H4zm14 0h2v2h-2zM6 6h2V4H6zm2 8h8v2H8zm12-6h-2V6h2zm-2 4h-2v2h2zm0-6h-2V4h2zM8 4h8V2H8zM2 8h2v12H2zm18 0h2v12h-2zM4 20h16v2H4z'],
+  download: ['M11 3h2v14h-2zM7 11h2v2H7zm8 0h2v2h-2zm-6 2h2v2H9zm4 0h2v2h-2zM3 15h2v4H3zm16 0h2v4h-2zM3 19h18v2H3z'],
+  archive: ['M3 2h18v2H3zm0 5h18v2H3zM1 4h2v3H1zm20 0h2v3h-2zm-2 5h2v11h-2zM3 9h2v11H3zm2 11h14v2H5zm4-9h6v2H9z'],
+  trash: ['M18 22H6V20H18V22ZM9 6H15V4H17V6H22V8H20V20H18V8H6V20H4V8H2V6H7V4H9V6ZM15 4H9V2H15V4Z'],
+  'arrow-left': ['M20 11v2H4v-2zM8 13v2H6v-2zm2 2v2H8v-2zm2 2v2h-2v-2zm-4-6V9H6v2z', 'M10 15V7H8v8zm2 2V5h-2v12z'],
 });
 
 export const HISTORY_SESSION_ACTIONS = Object.freeze([
-  Object.freeze({ id: 'rename', icon: 'pencil', label: 'ui.rename', handler: 'renameSession' }),
-  Object.freeze({ id: 'copy-id', icon: 'copy', label: 'ui.copy.session.id', handler: 'copySessionId' }),
-  Object.freeze({ id: 'move', icon: 'folder', label: 'projects.move.action_title', handler: 'moveSession', when: 'canMoveSession' }),
+  Object.freeze({ id: 'open-tab', group: 1, icon: 'open-tab', label: 'history.open_tab', handler: 'openSessionInTab' }),
+  Object.freeze({ id: 'open-window', group: 1, icon: 'app-windows', label: 'history.open_window', handler: 'openSessionInWindow' }),
+  Object.freeze({ id: 'rename', group: 2, icon: 'pencil', label: 'ui.rename', handler: 'renameSession' }),
+  Object.freeze({ id: 'pin', group: 2, icon: 'pin', label: 'history.pin', handler: 'changeSession', live: true, flag: 'pinned', onLabel: 'history.unpin' }),
+  Object.freeze({ id: 'unread', group: 2, icon: 'mail', label: 'history.mark_unread', handler: 'changeSession', live: true, flag: 'unread', onLabel: 'history.mark_read', onIcon: 'mail-open' }),
+  Object.freeze({ id: 'copy-id', group: 2, icon: 'copy', label: 'ui.copy.session.id', handler: 'copySessionId' }),
+  Object.freeze({ id: 'move', group: 2, icon: 'folder', label: 'projects.move.action_title', handler: 'moveSession', when: 'canMoveSession', live: true }),
+  Object.freeze({ id: 'export', group: 3, icon: 'download', label: 'history.export', handler: 'exportSession' }),
+  Object.freeze({ id: 'archive', group: 4, icon: 'archive', label: 'history.archive', handler: 'changeSession', flag: 'archived', onLabel: 'history.unarchive' }),
+  Object.freeze({ id: 'delete', group: 4, icon: 'trash', label: 'history.delete', handler: 'deleteSession', danger: true }),
 ]);
 
 export const HISTORY_ROOM_ACTIONS = Object.freeze([
@@ -31,8 +49,9 @@ export function historyRoomActions(handlers = {}) {
   return HISTORY_ROOM_ACTIONS.filter((action) => typeof handlers[action.handler] === 'function');
 }
 
-export function historySessionActions(handlers = {}) {
+export function historySessionActions(handlers = {}, session = {}) {
   return HISTORY_SESSION_ACTIONS.filter((action) => typeof handlers[action.handler] === 'function'
+    && !(action.live && session.archived === true)
     && (!action.when || (typeof handlers[action.when] === 'function' && handlers[action.when]() === true)));
 }
 
@@ -273,18 +292,27 @@ export function createHistorySheet({
   copySessionId = null,
   moveSession = null,
   canMoveSession = null,
+  openSessionInTab = null,
+  openSessionInWindow = null,
+  changeSession = null,
+  exportSession = null,
+  deleteSession = null,
   openRoomAgents = null,
   openRoomSettings = null,
   canRoomActions = null,
 } = {}) {
   if (!container) throw new Error('A container is required.');
   const doc = container.ownerDocument;
-  const handlers = { renameSession, copySessionId, moveSession, canMoveSession, openRoomAgents, openRoomSettings, canRoomActions };
+  const handlers = {
+    renameSession, copySessionId, moveSession, canMoveSession, openSessionInTab, openSessionInWindow, changeSession, exportSession, deleteSession, openRoomAgents, openRoomSettings, canRoomActions,
+  };
   let tab = 'sessions';
   let query = '';
   let data = {};
   let rowMenu = null;
   let renaming = null;
+  let archivedOpen = false;
+  let noticeTimer = 0;
   const titleOverrides = new Map();
 
   const eyebrow = h(doc, 'span', { class: 'history-eyebrow' });
@@ -322,6 +350,8 @@ export function createHistorySheet({
     renderList();
   });
   const list = h(doc, 'div', { class: 'history-list' });
+  const noticeLine = h(doc, 'p', { class: 'history-notice', role: 'status', hidden: true });
+  const deleteDialog = createSessionDeleteDialog({ container, t, deleteSession });
   list.addEventListener('scroll', () => closeRowMenu());
   container.addEventListener('pointerdown', (event) => {
     if (!rowMenu) return;
@@ -335,6 +365,7 @@ export function createHistorySheet({
     tabList,
     h(doc, 'label', { class: 'history-search' }, svgIcon(doc, 'search'), searchInput),
     list,
+    noticeLine,
   );
 
   function locale() {
@@ -372,7 +403,8 @@ export function createHistorySheet({
     const height = node.offsetHeight || 0;
     const below = box.bottom - host.top + 4;
     const above = box.top - host.top - height - 4;
-    node.style.top = `${below + height > host.height && above > 0 ? above : below}px`;
+    const fitsBelow = below + height + 8 <= host.height;
+    node.style.top = `${fitsBelow || !host.height ? below : above >= 8 ? above : Math.max(8, host.height - height - 8)}px`;
     node.style.insetInlineEnd = `${Math.max(8, host.right - box.right)}px`;
   }
 
@@ -409,7 +441,61 @@ export function createHistorySheet({
     moreButtonFor(state.id)?.focus();
   }
 
+  function notice(text = '', { kind = 'ok', duration = 6000 } = {}) {
+    clearTimeout(noticeTimer);
+    noticeLine.textContent = text;
+    noticeLine.dataset.kind = kind;
+    noticeLine.hidden = !text;
+    if (text && duration > 0) {
+      noticeTimer = setTimeout(() => notice(), duration);
+      noticeTimer?.unref?.();
+    }
+  }
+
+  function rowAfter(sessionId) {
+    const ids = [...list.querySelectorAll('.history-row-more')].map((button) => button.dataset.sessionId);
+    const index = ids.indexOf(sessionId);
+    return ids[index + 1] || ids[index - 1] || '';
+  }
+
+  function focusRow(...sessionIds) {
+    const button = sessionIds.map(moreButtonFor).find(Boolean) || list.querySelector('.history-archived-back') || searchInput;
+    button.focus();
+  }
+
+  function changeFlag(action, session) {
+    const id = clean(session.id);
+    const next = rowAfter(id);
+    notice();
+    closeRowMenu();
+    changeSession(session, { [action.flag]: session[action.flag] !== true });
+    focusRow(id, next);
+  }
+
+  function askDelete(session) {
+    const id = clean(session.id);
+    const next = rowAfter(id);
+    notice();
+    closeRowMenu();
+    deleteDialog.open(session, { title: sessionTitle(session), onClose: (deleted) => focusRow(...(deleted ? [next] : [id, next])) });
+  }
+
   function runSessionAction(id, session) {
+    const action = HISTORY_SESSION_ACTIONS.find((item) => item.id === id);
+    if (action?.flag) {
+      changeFlag(action, session);
+      return;
+    }
+    if (id === 'delete') {
+      askDelete(session);
+      return;
+    }
+    if (['open-tab', 'open-window', 'export'].includes(id)) {
+      notice();
+      closeRowMenu({ restoreFocus: true });
+      handlers[action.handler](session);
+      return;
+    }
     if (id === 'rename') {
       startRename(session);
       return;
@@ -454,25 +540,32 @@ export function createHistorySheet({
     const same = rowMenu?.sessionId === sessionId;
     closeRowMenu();
     if (same) return;
-    const actions = historySessionActions(handlers);
+    const actions = historySessionActions(handlers, session);
     if (!actions.length) return;
+    const actionLabel = (action) => {
+      const label = t(action.flag && session[action.flag] === true ? action.onLabel : action.label);
+      return action.id === 'rename' ? `${label}…` : label;
+    };
     const items = actions.map((action) => h(doc, 'button', {
       type: 'button',
       role: 'menuitem',
       tabindex: '-1',
-      class: 'history-menu-item',
+      class: action.danger ? 'history-menu-item is-danger' : 'history-menu-item',
       'data-history-action': action.id,
       onClick: (event) => {
         event.stopPropagation();
         runSessionAction(action.id, session);
       },
-    }, svgIcon(doc, action.icon), h(doc, 'span', { text: action.id === 'rename' ? `${t(action.label)}…` : t(action.label) })));
+    }, svgIcon(doc, action.flag && action.onIcon && session[action.flag] === true ? action.onIcon : action.icon), h(doc, 'span', { text: actionLabel(action) })));
+    const entries = items.flatMap((item, index) => (index && actions[index].group !== actions[index - 1].group
+      ? [h(doc, 'div', { class: 'history-menu-line', role: 'separator' }), item]
+      : [item]));
     const node = h(doc, 'div', {
       class: 'history-row-menu',
       role: 'menu',
       'aria-label': t('history.row_options', { title: sessionTitle(session) }),
       'data-menu-session': sessionId,
-    }, ...items);
+    }, ...entries);
     node.addEventListener('keydown', menuKeydown);
     container.append(node);
     placeRowMenu(node, anchor);
@@ -546,9 +639,10 @@ export function createHistorySheet({
     const count = Number(session.messageCount || 0);
     const tag = sessionSourceTag(session) || clean(data.connectionName);
     const title = sessionTitle(session);
+    const unread = session.unread === true;
     const button = h(doc, 'button', {
       type: 'button',
-      class: 'history-row',
+      class: unread ? 'history-row is-unread' : 'history-row',
       'data-session-id': session.id,
       'aria-current': session.id === currentId ? 'true' : undefined,
       onClick: () => openSession(session),
@@ -556,10 +650,11 @@ export function createHistorySheet({
     h(doc, 'span', { class: 'history-row-title', text: title }),
     h(doc, 'span', { class: 'history-row-time', text: clockTime(ms, locale()) }),
     h(doc, 'span', { class: 'history-row-meta' },
+      unread ? h(doc, 'span', { class: 'history-unread', text: t('history.unread') }) : null,
       tag ? h(doc, 'span', { class: 'history-source-tag', text: tag }) : null,
       count ? h(doc, 'span', { class: 'history-row-count', text: t('history.message_count', { count }) }) : null));
     button.title = title;
-    if (!historySessionActions(handlers).length) return h(doc, 'div', { class: 'history-row-wrap', 'data-session-row': session.id }, button);
+    if (!historySessionActions(handlers, session).length) return h(doc, 'div', { class: 'history-row-wrap', 'data-session-row': session.id }, button);
     const label = t('history.row_options', { title });
     const more = h(doc, 'button', {
       type: 'button',
@@ -633,23 +728,65 @@ export function createHistorySheet({
     return h(doc, 'p', { class: 'history-empty', text: t(key) });
   }
 
-  function renderSessions() {
-    const sessions = historySessions(data.sessions, { excludeIds: data.botChat?.sessionId ? [data.botChat.sessionId] : [] });
-    const shown = filterHistorySessions(sessions, query);
-    const nodes = [];
-    if (data.botChat && botChatMatches(data.botChat, query)) nodes.push(botChatCard(data.botChat));
-    const groups = groupSessionsByDay(shown, {
+  function dayRows(sessions) {
+    const groups = groupSessionsByDay(sessions, {
       now: now(),
       locale: locale(),
       today: t('history.today'),
       yesterday: t('history.yesterday'),
       undated: t('history.earlier'),
     });
-    for (const group of groups) {
-      nodes.push(h(doc, 'div', { class: 'history-day', role: 'presentation', text: group.label }));
-      for (const session of group.sessions) nodes.push(sessionRow(session, data.currentSessionId));
+    return groups.flatMap((group) => [
+      h(doc, 'div', { class: 'history-day', role: 'presentation', text: group.label }),
+      ...group.sessions.map((session) => sessionRow(session, data.currentSessionId)),
+    ]);
+  }
+
+  function setArchivedOpen(open) {
+    archivedOpen = open;
+    closeRowMenu();
+    notice();
+    renderList();
+    list.scrollTop = 0;
+    (open ? list.querySelector('.history-archived-back') : list.querySelector('.history-archived-open') || searchInput)?.focus();
+  }
+
+  function renderArchived(archived) {
+    const shown = filterHistorySessions(archived, query);
+    return [
+      h(doc, 'button', { type: 'button', class: 'history-archived-back', onClick: () => setArchivedOpen(false) },
+        svgIcon(doc, 'arrow-left'), h(doc, 'span', { text: t('history.back_to_sessions') })),
+      data.archivedPartial ? h(doc, 'p', { class: 'history-archived-note', text: t('history.archived_here') }) : null,
+      ...dayRows(shown),
+      shown.length ? null : emptyLine(query ? 'history.no_match' : 'history.no_archived'),
+    ].filter(Boolean);
+  }
+
+  function renderSessions() {
+    const excludeIds = data.botChat?.sessionId ? [data.botChat.sessionId] : [];
+    const archived = historySessions(data.archived, { excludeIds });
+    const sessions = historySessions(data.sessions, { excludeIds: [...excludeIds, ...archived.map((session) => session.id)] });
+    if (archivedOpen) return { nodes: renderArchived(archived), count: sessions.length };
+    const shown = filterHistorySessions(sessions, query);
+    const nodes = [];
+    if (data.botChat && botChatMatches(data.botChat, query)) nodes.push(botChatCard(data.botChat));
+    const pinned = shown.filter((session) => session.pinned === true);
+    if (pinned.length) {
+      nodes.push(
+        h(doc, 'div', { class: 'history-day history-pinned', role: 'presentation' }, svgIcon(doc, 'pin'), h(doc, 'span', { text: t('history.pinned') })),
+        ...pinned.map((session) => sessionRow(session, data.currentSessionId)),
+      );
     }
-    if (!groups.length) nodes.push(emptyLine(query ? 'history.no_match' : 'history.no_sessions'));
+    nodes.push(...dayRows(shown.filter((session) => session.pinned !== true)));
+    if (!shown.length) nodes.push(emptyLine(query ? 'history.no_match' : 'history.no_sessions'));
+    const archivedShown = filterHistorySessions(archived, query);
+    if (archivedShown.length) {
+      nodes.push(h(doc, 'button', { type: 'button', class: 'history-archived-open', onClick: () => setArchivedOpen(true) },
+        svgIcon(doc, 'archive'),
+        h(doc, 'span', { class: 'history-archived-label', text: t('history.archived') }),
+        h(doc, 'span', { class: 'history-archived-count', text: String(archivedShown.length) }),
+        svgIcon(doc, 'arrow-right')));
+    }
     return { nodes, count: sessions.length };
   }
 
@@ -799,7 +936,9 @@ export function createHistorySheet({
     const value = normalizeHistoryTab(next);
     if (value === tab) return;
     closeRowMenu();
+    notice();
     renaming = null;
+    archivedOpen = false;
     tab = value;
     query = '';
     searchInput.value = '';
@@ -818,6 +957,14 @@ export function createHistorySheet({
       renderList();
     },
     closeMenu() { closeRowMenu(); },
+    notice,
+    reset() {
+      deleteDialog.close();
+      closeRowMenu();
+      notice();
+      renaming = null;
+      archivedOpen = false;
+    },
     focusSearch() { searchInput.focus(); },
   };
 }
