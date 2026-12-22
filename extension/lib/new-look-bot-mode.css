@@ -431,7 +431,8 @@ html[data-panel-style="new"] .bot-mode-avatar {
   background: rgba(var(--hermes-fg-rgb), 0.08);
   box-shadow: none;
 }
-html[data-panel-style="new"] .face-stack > span { border-radius: 50%; }
+html[data-panel-style="new"] .face-stack > span { border-radius: 0; box-shadow: none; overflow: visible; }
+html[data-panel-style="new"] .face-stack > span > :is(img, svg) { filter: drop-shadow(0 0 1.5px var(--hermes-app-bg)) drop-shadow(0 0 1px var(--hermes-app-bg)); }
 html[data-panel-style="new"] .group-settings-btn { border-radius: 50%; }
 html[data-panel-style="new"] .bot-mode-action {
   border-color: rgba(var(--hermes-fg-rgb), 0.4);
@@ -495,8 +496,15 @@ html[data-panel-style="new"] .chat-context-more {
   border-radius: 50%;
   background: rgba(var(--hermes-fg-rgb), 0.14);
 }
+html[data-panel-style="new"] .chat-context-face {
+  margin-inline-start: -2px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
 html[data-panel-style="new"] .chat-context-face svg,
-html[data-panel-style="new"] .chat-context-face img { display: block; width: 100%; height: 100%; }
+html[data-panel-style="new"] .chat-context-face img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 1.5px var(--hermes-app-bg)); }
 html[data-panel-style="new"] .chat-context-more {
   font: 600 calc(9.5px * var(--hermes-text-zoom, 1))/1 var(--hermes-font-mono);
   color: rgba(var(--hermes-fg-rgb), 0.8);
