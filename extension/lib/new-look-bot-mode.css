@@ -378,6 +378,7 @@ html[data-panel-style] .history-room {
   letter-spacing: 0;
   color: var(--hermes-fg);
 }
+html[data-panel-style] .history-room-wrap .history-room { flex: 1; min-width: 0; }
 html[data-panel-style] .history-room:hover:not(:disabled),
 html[data-panel-style] .history-room:focus-visible { background: rgba(var(--hermes-fg-rgb), 0.08); outline: none; }
 html[data-panel-style] .history-room[aria-current="true"] { background: rgba(var(--hermes-accent-rgb, var(--hermes-fg-rgb)), 0.18); }

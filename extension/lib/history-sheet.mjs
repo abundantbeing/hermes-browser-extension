@@ -10,6 +10,7 @@ const ICON_PATHS = Object.freeze({
   robot: ['M5 7h14v2H5zm0 12h14v2H5zM3 9h2v10H3zm16 0h2v10h-2zM1 13h2v2H1zm20 0h2v2h-2zM11 5h2v2h-2zM7 3h4v2H7zm1 9h2v4H8zm6 0h2v4h-2z'],
   more: ['M2 10h4v2h-4zM10 10h4v2h-4zM18 10h4v2h-4zM2 12h4v2h-4zM10 12h4v2h-4zM18 12h4v2h-4z'],
   pencil: ['M4 16H6V18H8V20H10V22H2V14H4V16ZM12 20H10V18H12V20ZM14 18H12V16H14V18ZM10 16H8V14H10V16ZM16 16H14V14H16V16ZM6 14H4V12H6V14ZM12 14H10V12H12V14ZM18 14H16V12H18V14ZM8 12H6V10H8V12ZM14 12H12V10H14V12ZM20 12H18V10H20V12ZM10 10H8V8H10V10ZM18 10H16V8H18V10ZM22 10H20V8H22V10ZM12 8H10V6H12V8ZM16 8H14V6H16V8ZM20 8H18V6H20V8ZM14 6H12V4H14V6ZM18 6H16V4H18V6ZM16 4H14V2H16V4Z'],
+  'settings-cog': ['M4 20h3v-2h4v4h2v-4h4v2h-2v4H9v-4H7v2H2v-5h2v3Zm18 2h-5v-2h3v-3h2v5ZM6 11H2v2h4v4H4v-2H0V9h4V7h2v4Zm14-2h4v6h-4v2h-2v-4h4v-2h-4V7h2v2Zm-6 7h-4v-2h4v2Zm-4-2H8v-4h2v4Zm6 0h-2v-4h2v4Zm-2-4h-4V8h4v2ZM7 4H4v3H2V2h5v2Zm8 0h2V2h5v5h-2V4h-3v2h-4V2h-2v4H7V4h2V0h6v4Z'],
   copy: ['M8 6h12v2H8zM4 2h12v2H4zm2 6h2v12H6zM2 4h2v12H2zm6 16h12v2H8zM20 8h2v12h-2zm-4-4h2v2h-2zM4 16h2v2H4z'],
   folder: ['M2 4h8v2h-8zM2 6h2v2h-2zM8 6h14v2h-14zM2 8h2v2h-2zM20 8h2v2h-2zM2 10h2v2h-2zM20 10h2v2h-2zM2 12h2v2h-2zM20 12h2v2h-2zM2 14h2v2h-2zM20 14h2v2h-2zM2 16h2v2h-2zM20 16h2v2h-2zM2 18h2v2h-2zM20 18h2v2h-2zM2 20h20v2h-20z'],
 });
@@ -19,6 +20,16 @@ export const HISTORY_SESSION_ACTIONS = Object.freeze([
   Object.freeze({ id: 'copy-id', icon: 'copy', label: 'ui.copy.session.id', handler: 'copySessionId' }),
   Object.freeze({ id: 'move', icon: 'folder', label: 'projects.move.action_title', handler: 'moveSession', when: 'canMoveSession' }),
 ]);
+
+export const HISTORY_ROOM_ACTIONS = Object.freeze([
+  Object.freeze({ id: 'agents', icon: 'users', label: 'ui.room.bots.title', handler: 'openRoomAgents' }),
+  Object.freeze({ id: 'settings', icon: 'settings-cog', label: 'ui.group.settings', handler: 'openRoomSettings' }),
+]);
+
+export function historyRoomActions(handlers = {}) {
+  if (typeof handlers.canRoomActions === 'function' && handlers.canRoomActions() !== true) return [];
+  return HISTORY_ROOM_ACTIONS.filter((action) => typeof handlers[action.handler] === 'function');
+}
 
 export function historySessionActions(handlers = {}) {
   return HISTORY_SESSION_ACTIONS.filter((action) => typeof handlers[action.handler] === 'function'
@@ -262,10 +273,13 @@ export function createHistorySheet({
   copySessionId = null,
   moveSession = null,
   canMoveSession = null,
+  openRoomAgents = null,
+  openRoomSettings = null,
+  canRoomActions = null,
 } = {}) {
   if (!container) throw new Error('A container is required.');
   const doc = container.ownerDocument;
-  const handlers = { renameSession, copySessionId, moveSession, canMoveSession };
+  const handlers = { renameSession, copySessionId, moveSession, canMoveSession, openRoomAgents, openRoomSettings, canRoomActions };
   let tab = 'sessions';
   let query = '';
   let data = {};
@@ -346,6 +360,10 @@ export function createHistorySheet({
 
   function moreButtonFor(sessionId) {
     return [...list.querySelectorAll('.history-row-more')].find((button) => button.dataset.sessionId === sessionId) || null;
+  }
+
+  function roomMoreButtonFor(roomId) {
+    return [...list.querySelectorAll('.history-room-more')].find((button) => button.dataset.roomId === roomId) || null;
   }
 
   function placeRowMenu(node, anchor) {
@@ -460,6 +478,39 @@ export function createHistorySheet({
     placeRowMenu(node, anchor);
     anchor.setAttribute('aria-expanded', 'true');
     rowMenu = { node, anchor, sessionId, session };
+    items[0].focus();
+  }
+
+  function openRoomMenu(room, anchor) {
+    const roomId = clean(room.id);
+    const same = rowMenu?.roomId === roomId;
+    closeRowMenu();
+    if (same) return;
+    const actions = historyRoomActions(handlers);
+    if (!actions.length) return;
+    const items = actions.map((action) => h(doc, 'button', {
+      type: 'button',
+      role: 'menuitem',
+      tabindex: '-1',
+      class: 'history-menu-item',
+      'data-history-room-action': action.id,
+      onClick: (event) => {
+        event.stopPropagation();
+        closeRowMenu();
+        handlers[action.handler](room);
+      },
+    }, svgIcon(doc, action.icon), h(doc, 'span', { text: t(action.label) })));
+    const node = h(doc, 'div', {
+      class: 'history-row-menu',
+      role: 'menu',
+      'aria-label': t('history.row_options', { title: room.displayName || room.id }),
+      'data-menu-room': roomId,
+    }, ...items);
+    node.addEventListener('keydown', menuKeydown);
+    container.append(node);
+    placeRowMenu(node, anchor);
+    anchor.setAttribute('aria-expanded', 'true');
+    rowMenu = { node, anchor, roomId, room };
     items[0].focus();
   }
 
@@ -652,7 +703,27 @@ export function createHistorySheet({
       h(doc, 'span', { class: 'history-room-time', text: compactAge(roomLastActive(room), { now: now(), locale: locale(), nowLabel: t('history.now') }) }),
       h(doc, 'span', { class: 'history-room-tag', text: t(roomTagKey(room)) })));
     button.title = room.displayName || room.id;
-    return button;
+    if (pending || !historyRoomActions(handlers).length) return button;
+    const label = t('history.row_options', { title: room.displayName || room.id });
+    const more = h(doc, 'button', {
+      type: 'button',
+      class: 'history-row-more history-room-more',
+      'data-room-id': room.id,
+      'aria-haspopup': 'menu',
+      'aria-expanded': 'false',
+      'aria-label': label,
+      title: label,
+    }, svgIcon(doc, 'more'));
+    more.addEventListener('click', (event) => {
+      event.stopPropagation();
+      openRoomMenu(room, more);
+    });
+    const wrap = h(doc, 'div', { class: 'history-row-wrap history-room-wrap', 'data-room-row': room.id }, button, more);
+    wrap.addEventListener('contextmenu', (event) => {
+      event.preventDefault();
+      openRoomMenu(room, more);
+    });
+    return wrap;
   }
 
   function renderGroups() {
@@ -680,7 +751,9 @@ export function createHistorySheet({
     list.dataset.tab = tab;
     for (const name of HISTORY_TABS) tabs[name].count.textContent = String(rendered[name].count);
     if (!openMenu) return;
-    const anchor = tab === 'sessions' ? moreButtonFor(openMenu.sessionId) : null;
+    const anchor = openMenu.roomId
+      ? (tab === 'groups' ? roomMoreButtonFor(openMenu.roomId) : null)
+      : (tab === 'sessions' ? moreButtonFor(openMenu.sessionId) : null);
     if (!anchor) {
       if (openMenu.anchor.isConnected) openMenu.anchor.setAttribute('aria-expanded', 'false');
       return;
@@ -690,7 +763,9 @@ export function createHistorySheet({
     placeRowMenu(openMenu.node, anchor);
     anchor.setAttribute('aria-expanded', 'true');
     rowMenu = { ...openMenu, anchor };
+    const focusedRoom = openMenu.node.contains(doc.activeElement) ? doc.activeElement?.dataset?.historyRoomAction : '';
     if (focused) openMenu.node.querySelector(`[data-history-action="${focused}"]`)?.focus();
+    if (focusedRoom) openMenu.node.querySelector(`[data-history-room-action="${focusedRoom}"]`)?.focus();
   }
 
   function renderChrome() {
