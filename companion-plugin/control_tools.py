@@ -491,8 +491,11 @@ def _run_coroutine(make: Callable[[], Any]) -> Any:
     except RuntimeError:
         return asyncio.run(bounded())
     context = contextvars.copy_context()
-    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+    pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+    try:
         return pool.submit(context.run, asyncio.run, bounded()).result(timeout=_INLINE_SCREENSHOT_TIMEOUT_SECONDS + 5)
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
 
 
 def _inline_screenshot(text: str, path: str, profile: str) -> Optional[dict[str, Any]]:
