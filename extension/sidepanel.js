@@ -24823,10 +24823,16 @@ function applySoloBotIdentity(node, record) {
   header.append(avatar, name);
 }
 
+function agentFaceNow() {
+  const profileName = String(settings.botModeSelectedProfile && isBotModeEngaged() ? settings.botModeSelectedProfile : settings.activeProfile || 'default');
+  const row = botModeRoster.find((entry) => entry.profileName === profileName) || null;
+  return { profileName, row, name: row ? botProfileDisplayName(row) : profileName };
+}
+
 function replyAgentIdentityNow() {
-  const profileName = safeActiveProfile();
-  const row = botModeRoster.find((entry) => entry.type !== 'group' && entry.profileName === profileName) || null;
-  return replyAgentIdentity({ profileName, row, displayName: row ? botProfileDisplayName(row) : '' });
+  const face = agentFaceNow();
+  const row = face.row?.type !== 'group' ? face.row : null;
+  return replyAgentIdentity({ profileName: face.profileName, row, displayName: row ? botProfileDisplayName(row) : '', face });
 }
 
 function replyModelId(record) {
@@ -24850,8 +24856,9 @@ function applyReplyAgentIdentity(node, record, identity = replyAgentIdentityNow(
     ...(meta && !streaming ? { time: replyHeadTime(record) } : {}),
     classicText: assistantMessageRoleLabel(),
     renderAvatar: (container, who) => {
-      const row = botModeRoster.find((entry) => entry.profileName === who.profileName) || null;
-      appendBotModeAvatar(container, who.name, who.profileName, row?.avatar || null);
+      const profileName = who.avatarProfile || who.profileName;
+      const row = botModeRoster.find((entry) => entry.profileName === profileName) || null;
+      appendBotModeAvatar(container, who.avatarName || who.name, profileName, row?.avatar || null);
       if (row?.hasAvatar && !remoteAvatarImageOf(row?.avatar)) void hydrateBotModeRemoteAvatar(row, container);
     },
   });
@@ -33776,9 +33783,7 @@ function renderAgentMenuTrigger() {
   renderAgentMenuGroupTrigger();
   const face = els.agentMenuAvatar;
   if (!face) return;
-  const profileName = String(settings.botModeSelectedProfile && isBotModeEngaged() ? settings.botModeSelectedProfile : settings.activeProfile || 'default');
-  const row = botModeRoster.find((entry) => entry.profileName === profileName) || null;
-  const name = row ? botProfileDisplayName(row) : profileName;
+  const { profileName, row, name } = agentFaceNow();
   const signature = agentAvatarSignature(profileName, name, row?.avatar || null);
   if (face.dataset.profile === profileName && agentMenuTriggerSignature === signature) return;
   face.dataset.profile = profileName;
