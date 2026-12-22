@@ -192,6 +192,7 @@ export default Object.freeze({
   "bot_mode.tab_soul": "SOUL",
   "bot_mode.avatar_preview": "Avatar preview",
   "bot_mode.blobatar_title": "Official blobatar face",
+  "bot_mode.choose_image": "Choose an image…",
   "bot_mode.custom_image": "Custom image",
   "bot_mode.installed_skills": "Installed skills",
   "bot_mode.search_skills": "Search skills",

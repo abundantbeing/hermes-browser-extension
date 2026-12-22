@@ -1348,16 +1348,20 @@
     "description": "Runtime interface message bot_mode.animate_avatars"
   },
   "runtime_bot_mode_avatar_preview": {
-    "message": "Avatar preview",
+    "message": "Anteprima dell'avatar",
     "description": "Runtime interface message bot_mode.avatar_preview"
   },
   "runtime_bot_mode_blobatar_title": {
-    "message": "Official blobatar face",
+    "message": "Volto blobatar ufficiale",
     "description": "Runtime interface message bot_mode.blobatar_title"
   },
   "runtime_bot_mode_chat_empty": {
     "message": "Say something to get started.",
     "description": "Runtime interface message bot_mode.chat_empty"
+  },
+  "runtime_bot_mode_choose_image": {
+    "message": "Scegli un'immagine…",
+    "description": "Runtime interface message bot_mode.choose_image"
   },
   "runtime_bot_mode_clear_avatar": {
     "message": "Clear avatar",
@@ -3896,7 +3900,7 @@
     "description": "Runtime interface message history.running"
   },
   "runtime_history_search_groups": {
-    "message": "Cerca chat di gruppo e agenti",
+    "message": "Cerca gruppi e agenti",
     "description": "Runtime interface message history.search_groups"
   },
   "runtime_history_sign_in_tab": {

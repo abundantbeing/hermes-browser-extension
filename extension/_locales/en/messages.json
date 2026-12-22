@@ -1359,6 +1359,10 @@
     "message": "Say something to get started.",
     "description": "Runtime interface message bot_mode.chat_empty"
   },
+  "runtime_bot_mode_choose_image": {
+    "message": "Choose an image…",
+    "description": "Runtime interface message bot_mode.choose_image"
+  },
   "runtime_bot_mode_clear_avatar": {
     "message": "Clear avatar",
     "description": "Runtime interface message bot_mode.clear_avatar"
