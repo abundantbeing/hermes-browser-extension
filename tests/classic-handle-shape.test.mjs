@@ -38,5 +38,5 @@ test('while typing the line grows taller than the thick focused border and stays
 test('the handle keeps the border colour of the theme at rest and while typing', () => {
   const colour = block(css, `${TOGGLE},\n${TOGGLE}:is(:hover, :focus-visible, :active)`);
   assert.match(colour, /color:\s*var\(--composer-edge-top, var\(--composer-edge\)\)/);
-  assert.match(css, /:has\(#promptInput:focus\)[^{]*\{[^}]*--composer-edge-top:\s*var\(--hermes-accent\)/);
+  assert.match(css, /:has\(#promptInput:focus\)[^{]*\{[^}]*--composer-edge-top:\s*var\(--composer-focus-edge\)/);
 });
