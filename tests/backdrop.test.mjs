@@ -104,7 +104,7 @@ function fakeCanvasWorld({ reduce = false, width = 90, height = 60 } = {}) {
 }
 
 test('the new look defaults to the image on shuffle with a moving Bayer dither; Classic keeps the dither off', () => {
-  assert.deepEqual(resolveBackdrop({}, 'new'), { image: true, source: 'shuffle', art: '', dither: true, style: 'bayer', motion: true });
+  assert.deepEqual(resolveBackdrop({}, 'new'), { enabled: true, image: true, source: 'shuffle', art: '', dither: true, style: 'bayer', motion: true });
   assert.equal(resolveBackdrop({}, 'classic').dither, false);
   assert.equal(resolveBackdrop({}, 'classic').image, true);
   assert.equal(resolveBackdrop({}, 'classic').source, 'shuffle');
