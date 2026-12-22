@@ -534,3 +534,17 @@ test('Classic lists the waiting items last, under a reason that stays in view', 
   assert.match(els.attachmentList.querySelector('.attachment-held-notice').textContent, /Hermes takes up to 10 images/);
   assert.match(css, /html\[data-panel-style="classic"\] \.attachment-list > :is\(\.attachment-held-notice, \.attachment-kept-notice\) \{[^}]*position: sticky;/);
 });
+
+test('the float pills pad by reading direction, and touch screens get a larger remove target', () => {
+  const rule = (selector) => {
+    const start = css.indexOf(`${selector} {`);
+    assert.ok(start >= 0, selector);
+    return css.slice(start, css.indexOf('}', start));
+  };
+  assert.match(rule('html body .attachment-float-open'), /padding-inline: 5px 8px;/);
+  assert.doesNotMatch(css, /padding: \d+px \d+px \d+px \d+px;/, 'no asymmetric physical padding in the float row');
+  const touch = css.slice(css.indexOf('@media (hover: none) and (pointer: coarse) {'));
+  const inset = Number(/html body \.attachment-float-remove::before \{[^}]*inset: -(\d+)px;/.exec(touch)?.[1]);
+  const size = Number(/min-width: (\d+)px;/.exec(rule('html body .attachment-float-remove'))?.[1]);
+  assert.ok(size + inset * 2 >= 30, `the touch target is ${size + inset * 2}px`);
+});
