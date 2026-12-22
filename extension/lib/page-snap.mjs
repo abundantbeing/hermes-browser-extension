@@ -104,11 +104,11 @@ export function nextScrollTarget(covered = 0, { height = 0, viewportHeight = 0 }
   return Math.max(0, Math.min(covered, height - vh));
 }
 
-export function stitchSlice(covered = 0, actualScrollY = 0, { height = 0, viewportHeight = 0, headerOffset = 0 } = {}) {
+export function stitchSlice(covered = 0, actualScrollY = 0, { height = 0, viewportHeight = 0 } = {}) {
   const vh = Math.max(1, Number(viewportHeight) || 0);
   const top = Math.max(0, Number(actualScrollY) || 0);
-  const skip = covered > 0 ? Math.max(0, Number(headerOffset) || 0) : 0;
-  const start = Math.max(covered, top + skip);
+  if (top > covered) return null;
+  const start = covered;
   const end = Math.min(height, top + vh);
   if (end <= start) return null;
   return { srcY: start - top, destY: start, height: end - start };
@@ -202,10 +202,12 @@ async function ensureCurrent(deps, tab) {
   if (!snapTabStillCurrent(tab, latest, visible)) throw new PageSnapError('tab-changed');
 }
 
-async function captureFrame(deps, tab, state) {
+const captureClock = { lastCapture: null };
+
+async function captureFrame(deps, tab, state = captureClock) {
   if (state.lastCapture !== null) {
-    const wait = SNAP_CAPTURE_INTERVAL_MS - (deps.now() - state.lastCapture);
-    if (wait > 0) await deps.sleep(wait);
+    const elapsed = deps.now() - state.lastCapture;
+    if (elapsed >= 0 && elapsed < SNAP_CAPTURE_INTERVAL_MS) await deps.sleep(SNAP_CAPTURE_INTERVAL_MS - elapsed);
   }
   await ensureCurrent(deps, tab);
   const dataUrl = await deps.captureVisible(tab.windowId);
@@ -243,7 +245,7 @@ async function snapRegion(deps, tab, options) {
   if (!response) throw new PageSnapError('no-page-script');
   if (response.cancelled) throw new PageSnapError('cancelled');
   if (!response.ok || !response.rect || !response.viewport) throw new PageSnapError(response.reason || 'capture-failed');
-  const image = await captureFrame(deps, tab, { lastCapture: null });
+  const image = await captureFrame(deps, tab);
   const crop = cropRectForCapture(response.rect, {
     viewportWidth: response.viewport.width,
     viewportHeight: response.viewport.height,
@@ -257,7 +259,7 @@ async function snapRegion(deps, tab, options) {
 }
 
 async function snapVisible(deps, tab, options) {
-  const image = await captureFrame(deps, tab, { lastCapture: null });
+  const image = await captureFrame(deps, tab);
   const crop = { x: 0, y: 0, width: image.width, height: image.height };
   const encoded = await encodeCrop(deps, image, crop, { maxChars: options.maxChars, preferPng: true });
   if (!encoded) throw new PageSnapError('too-large');
@@ -280,7 +282,6 @@ async function snapFull(deps, tab, options) {
   const viewportWidth = Math.max(clientWidth, Number(metrics.viewportWidth) || clientWidth);
   const { height, truncated } = fullPageHeight(metrics, options.maxHeight || SNAP_FULL_PAGE_MAX_CSS_HEIGHT);
   const strips = [];
-  const state = { lastCapture: null };
   let covered = 0;
   let imageScale = 0;
   let stripScale = 0;
@@ -290,9 +291,15 @@ async function snapFull(deps, tab, options) {
       for (let step = 0; step < maxSteps; step += 1) {
         const target = nextScrollTarget(covered, { height, viewportHeight });
         if (target === null) break;
-        const scrolled = await Promise.resolve(deps.sendToTab({ type: PAGE_SNAP_MESSAGES.SCROLL, y: target, hideFixed: covered > 0 })).catch(() => null);
+        const scrollTo = () => Promise.resolve(deps.sendToTab({ type: PAGE_SNAP_MESSAGES.SCROLL, y: target, hideFixed: covered > 0 })).catch(() => null);
+        let scrolled = await scrollTo();
         if (!scrolled?.ok) throw new PageSnapError('no-page-script');
-        const image = await captureFrame(deps, tab, state);
+        let image = await captureFrame(deps, tab);
+        if ((Number(scrolled.scrollY) || 0) > target) {
+          scrolled = await scrollTo();
+          if (!scrolled?.ok) throw new PageSnapError('no-page-script');
+          image = await captureFrame(deps, tab);
+        }
         const slice = stitchSlice(covered, Number(scrolled.scrollY) || 0, { height, viewportHeight });
         if (!slice) break;
         if (!stripScale) {
@@ -338,10 +345,17 @@ async function snapFull(deps, tab, options) {
       if (!encoded) throw new PageSnapError('too-large');
       chars -= encoded.dataUrl.length;
       shots.push({ dataUrl: encoded.dataUrl, type: encoded.type });
+      const partEnd = part.cssTop + part.cssHeight;
+      for (const strip of strips) {
+        if (!strip.released && strip.slice.destY + strip.slice.height <= partEnd) {
+          releaseSurface(strip.surface);
+          strip.released = true;
+        }
+      }
     }
     return { shots, truncated: truncated || covered < height, scaledDown: plan.scaledDown || stripScale < imageScale, cssHeight: covered };
   } finally {
-    strips.forEach((strip) => releaseSurface(strip.surface));
+    strips.forEach((strip) => { if (!strip.released) releaseSurface(strip.surface); });
   }
 }
 
