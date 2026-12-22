@@ -5141,7 +5141,6 @@ textarea::-webkit-scrollbar-track { background: transparent; }
   0%, 100% { box-shadow: 0 0 0 2px rgba(var(--hermes-accent-rgb),0.08); }
   50% { box-shadow: 0 0 0 5px rgba(var(--hermes-accent-rgb),0.18); }
 }
-.composer-mic.recording { color: var(--ok); border-color: var(--ok); }
 .voice-activity {
   display: none;
   align-items: center;
@@ -5158,6 +5157,8 @@ textarea::-webkit-scrollbar-track { background: transparent; }
 .voice-activity:not([hidden]) { display: flex; }
 .voice-activity.recording { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--hermes-line, rgba(255,255,255,0.12))); }
 .voice-activity.transcribing { color: var(--hermes-accent, var(--accent)); }
+html[data-hermes-effective-mode="light"] .voice-activity:is(.recording, .transcribing) { color: color-mix(in srgb, var(--hermes-accent) 40%, var(--hermes-ink)); }
+html[data-hermes-effective-mode="light"] .voice-activity:is(.recording, .transcribing) :is(strong, .voice-activity-timer) { color: var(--hermes-ink); }
 .voice-activity-dot {
   width: 7px;
   height: 7px;
