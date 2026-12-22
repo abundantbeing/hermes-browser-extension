@@ -1,6 +1,8 @@
 import { sanitizeToolPreview } from './common.mjs';
 import { isReasoningPseudoTool } from './turn-activity.mjs';
 import { pixelGlyph } from './message-glyphs.mjs';
+import { activeActivityPack, createActivityIcon, setActivityIcon } from './activity-icon.mjs';
+import { activityKindLabelKey, packHasSprites, toolCallActivityKind } from './activity-packs.mjs';
 
 function glyphSpan(document, name, className) {
   const span = document.createElement('span');
@@ -26,6 +28,27 @@ export function toolCallDurationMs(call = {}, { running = false, now = Date.now(
 }
 
 export { CLASSIC_THINKING_FACES, classicThinkingFace } from './thinking-faces.mjs';
+
+export function syncToolCallActivity(slot, { kind = 'calling', running = false, label = '' } = {}) {
+  if (!slot) return null;
+  const document = slot.ownerDocument;
+  const pack = activeActivityPack(document);
+  if (!packHasSprites(pack)) {
+    slot.replaceChildren();
+    slot.hidden = true;
+    return null;
+  }
+  let icon = slot.querySelector('.activity-icon');
+  if (icon) {
+    setActivityIcon(icon, { kind, pack, still: !running, label });
+    return icon;
+  }
+  icon = createActivityIcon(document, { kind, pack, size: 14, still: !running, label });
+  if (!icon) return null;
+  slot.replaceChildren(icon);
+  slot.hidden = false;
+  return icon;
+}
 
 export function mergeToolCallActivity(calls = [], activity = {}) {
   const id = activity.activityId || activity.tool_call_id || '';
@@ -71,12 +94,41 @@ export function createToolCallGroup({ document, calls = [], running = false, ope
   title.className = 'tool-call-group-title';
   const state = document.createElement('span');
   state.className = 'tool-call-group-state';
-  summary.append(glyphSpan(document, 'chevron-right', 'tool-call-chevron'), glyphSpan(document, 'terminal', 'tool-call-glyph'), title, state);
+  const activity = document.createElement('span');
+  activity.className = 'tool-call-activity';
+  activity.hidden = true;
+  summary.append(glyphSpan(document, 'chevron-right', 'tool-call-chevron'), glyphSpan(document, 'terminal', 'tool-call-glyph'), activity, title, state);
   const list = document.createElement('ol');
   list.className = 'tool-call-list';
   root.append(summary, list);
   updateToolCallGroup(root, { calls, running, translate, formatCountLabel, formatDuration, now });
   return root;
+}
+
+export function refreshToolCallActivities(document, translateKey = null) {
+  for (const item of document.querySelectorAll('.tool-call-list > li[data-activity]')) {
+    const kind = item.dataset.activity;
+    syncToolCallActivity(item.querySelector('.tool-call-activity'), { kind, running: item.dataset.status === 'running', label: typeof translateKey === 'function' ? translateKey(activityKindLabelKey(kind), {}) : '' });
+  }
+  for (const root of document.querySelectorAll('.tool-call-group[data-activity]')) {
+    const kind = root.dataset.activity;
+    if (!kind) continue;
+    const icon = syncToolCallActivity(root.querySelector(':scope > summary > .tool-call-activity'), { kind, running: true, label: typeof translateKey === 'function' ? translateKey(activityKindLabelKey(kind), {}) : '' });
+    const glyph = root.querySelector(':scope > summary > .tool-call-glyph');
+    if (glyph) glyph.hidden = Boolean(icon);
+  }
+}
+
+function syncGroupActivity(root, calls, running, formatCountLabel) {
+  const slot = root.querySelector(':scope > summary > .tool-call-activity');
+  const glyph = root.querySelector(':scope > summary > .tool-call-glyph');
+  if (!slot) return;
+  const live = running ? [...calls].reverse().find((call) => toolCallState(call, running) === 'running') : null;
+  const kind = live ? toolCallActivityKind(live, 'running') : '';
+  const icon = kind ? syncToolCallActivity(slot, { kind, running: true, label: typeof formatCountLabel === 'function' ? formatCountLabel(activityKindLabelKey(kind), {}) : '' }) : null;
+  slot.hidden = !icon;
+  if (glyph) glyph.hidden = Boolean(icon);
+  root.dataset.activity = kind;
 }
 
 export function refreshToolCallDurations(root, calls = [], { running = false, now = Date.now, formatDuration = null } = {}) {
@@ -140,7 +192,10 @@ export function updateToolCallGroup(root, { calls = [], running = false, transla
       duration.setAttribute('hidden', '');
       const status = document.createElement('span');
       status.className = 'tool-call-status';
-      header.append(glyphSpan(document, 'chevron-right', 'tool-call-chevron'), name, target, duration, status);
+      const activity = document.createElement('span');
+      activity.className = 'tool-call-activity';
+      activity.hidden = true;
+      header.append(glyphSpan(document, 'chevron-right', 'tool-call-chevron'), activity, name, target, duration, status);
       detail.append(header);
       item.append(detail);
       list.append(item);
@@ -154,6 +209,9 @@ export function updateToolCallGroup(root, { calls = [], running = false, transla
     if (statusNode.textContent !== label) statusNode.textContent = label;
     if (statusNode.dataset.status !== callState) statusNode.dataset.status = callState;
     item.dataset.status = callState;
+    const kind = toolCallActivityKind(call, callState);
+    item.dataset.activity = kind;
+    syncToolCallActivity(item.querySelector('.tool-call-activity'), { kind, running: callState === 'running', label: typeof formatCountLabel === 'function' ? formatCountLabel(activityKindLabelKey(kind), {}) : '' });
     const short = sanitizeToolPreview(call.preview || '', 80);
     const targetNode = item.querySelector('.tool-call-preview');
     if (targetNode && targetNode.textContent !== short) targetNode.textContent = short;
@@ -165,6 +223,7 @@ export function updateToolCallGroup(root, { calls = [], running = false, transla
     }
   });
   entries.slice(calls.length).forEach(item => item.remove());
+  syncGroupActivity(root, calls, running, formatCountLabel);
   refreshToolCallDurations(root, calls, { running, now, formatDuration });
   list.scrollTop = previousScroll;
 }
