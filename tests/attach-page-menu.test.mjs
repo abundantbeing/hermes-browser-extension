@@ -50,15 +50,15 @@ test('the + menu opens with the page Hermes reads and the tab choice', () => {
   assert.ok(tabs.querySelector('svg[data-icon="tab"]'), 'the tab row uses the pixel tab icon');
   const back = attachMenu.querySelector('#attachScopeBack');
   assert.equal(back.dataset.i18nAriaLabel, 'projects.back');
-  assert.equal(back.dataset.i18nTitle, 'projects.back');
+  assert.equal(back.dataset.i18nTip, 'projects.back');
   assert.ok(attachMenu.querySelector('#chatOnlyToggle'), 'Chat only stays in the same menu');
 });
 
 test('every label in the new rows is translated in all locales', () => {
   const { attachMenu } = composerDom();
   const keys = new Set();
-  for (const node of attachMenu.querySelectorAll('#attachPageSection [data-i18n], #attachScopeView [data-i18n], #attachScopeView [data-i18n-aria-label], #attachScopeView [data-i18n-title]')) {
-    for (const attr of ['i18n', 'i18nAriaLabel', 'i18nTitle']) if (node.dataset[attr]) keys.add(node.dataset[attr]);
+  for (const node of attachMenu.querySelectorAll('#attachPageSection [data-i18n], #attachScopeView [data-i18n], #attachScopeView [data-i18n-aria-label], #attachScopeView [data-i18n-tip]')) {
+    for (const attr of ['i18n', 'i18nAriaLabel', 'i18nTip']) if (node.dataset[attr]) keys.add(node.dataset[attr]);
   }
   assert.ok(keys.size >= 5);
   const dir = new URL('../extension/lib/locales/', import.meta.url);
