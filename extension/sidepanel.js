@@ -18321,6 +18321,24 @@ async function listCanonicalBotChatViaGateway(profileName) {
   return rows.find((entry) => String(entry?.title || '') === BOT_CHAT_TITLE) || rows[0] || null;
 }
 
+async function showBotProfileLoading(row) {
+  if (!els.botModeLoadingOverlay) return;
+  const name = botProfileDisplayName(row);
+  if (els.botModeLoadingAgentTitle) els.botModeLoadingAgentTitle.textContent = t('activity.opening_agent', { name });
+  if (els.botModeLoadingAgentSubtitle) els.botModeLoadingAgentSubtitle.textContent = t('activity.opening_agent_detail');
+  if (els.botModeLoadingAvatar) {
+    let avatar = row?.avatar;
+    if (row?.hasAvatar && !remoteAvatarImageOf(avatar)) {
+      const dataUrl = await fetchBotModeRemoteAvatar(row);
+      if (dataUrl) avatar = { ...(avatar || {}), image: dataUrl, data_url: dataUrl };
+    }
+    appendBotModeAvatar(els.botModeLoadingAvatar, name, row?.profileName, avatar);
+  }
+  holdLoaderReveal(els.botModeLoadingOverlay);
+  els.botModeLoadingOverlay.hidden = false;
+  mountBotChatLoader();
+}
+
 async function openBotProfile(row) {
   panelNavigationGeneration += 1;
   // Bot Mode deck navigation is panel-owned: a stale UNCONFIRMED run-control
@@ -18334,22 +18352,7 @@ async function openBotProfile(row) {
     setStatus('warn', 'Profile switch blocked', 'Stop the active Hermes turn before opening another agent.');
     return false;
   }
-  if (els.botModeLoadingOverlay) {
-    const name = botProfileDisplayName(row);
-    if (els.botModeLoadingAgentTitle) els.botModeLoadingAgentTitle.textContent = t('activity.opening_agent', { name });
-    if (els.botModeLoadingAgentSubtitle) els.botModeLoadingAgentSubtitle.textContent = t('activity.opening_agent_detail');
-    mountBotChatLoader();
-    if (els.botModeLoadingAvatar) {
-          let avatar = row?.avatar;
-          if (row?.hasAvatar && !remoteAvatarImageOf(avatar)) {
-            const dataUrl = await fetchBotModeRemoteAvatar(row);
-            if (dataUrl) avatar = { ...(avatar || {}), image: dataUrl, data_url: dataUrl };
-          }
-          appendBotModeAvatar(els.botModeLoadingAvatar, name, row?.profileName, avatar);
-        }
-    holdLoaderReveal(els.botModeLoadingOverlay);
-    els.botModeLoadingOverlay.hidden = false;
-  }
+  await showBotProfileLoading(row);
   activeGroupGeneration += 1;
   abortAttachedGroupTurn();
   activeGroupProjection = null;
