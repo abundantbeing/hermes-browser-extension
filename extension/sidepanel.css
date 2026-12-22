@@ -9430,7 +9430,7 @@ details.bot-mode-cron-card summary::-webkit-details-marker { display: none; }
   letter-spacing: 0; text-transform: none;
 }
 .message.assistant .message-role:has(.room-avatar)::before { content: none; }
-.message.assistant .message-role .room-avatar { width: 20px; height: 20px; flex: 0 0 20px; border-radius: 6px; overflow: hidden; display: inline-grid; place-items: center; }
+.message.assistant .message-role .room-avatar { width: 20px; height: 20px; flex: 0 0 20px; border-radius: 0; overflow: visible; display: inline-grid; place-items: center; }
 .message.assistant .message-role .room-avatar > * { width: 100%; height: 100%; }
 .message.assistant .message-role .room-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body.bot-mode-compact .message.assistant .message-role .room-avatar { width: 16px; height: 16px; flex-basis: 16px; }
@@ -10182,7 +10182,7 @@ body.turn-running .message-action-restore { display: none; }
   color: var(--bot-ink, var(--hermes-ink, #fff));
 }
 .message-row.room-message .message-role::before { content: none; }
-.message-row.room-message .room-avatar { width: 20px; height: 20px; flex: 0 0 20px; border-radius: 6px; overflow: hidden; display: inline-grid; place-items: center; }
+.message-row.room-message .room-avatar { width: 20px; height: 20px; flex: 0 0 20px; border-radius: 0; overflow: visible; display: inline-grid; place-items: center; }
 .message-row.room-message .room-avatar > * { width: 100%; height: 100%; }
 .message-row.room-message .room-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .message-row.room-message.is-run-continuation .message-role { display: none; }
