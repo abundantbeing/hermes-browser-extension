@@ -5223,6 +5223,30 @@
     "message": "내 메시지는 말풍선에, Hermes 답변은 일반 글로 표시됩니다.",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
   },
+  "runtime_responses_receipt_description": {
+    "message": "보낸 메시지마다 아래에 Hermes가 함께 읽은 페이지, 탭, 텍스트 목록을 표시합니다.",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Hermes가 본 내용",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "끄기",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "메시지에는 작성한 내용만 표시됩니다.",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "켜기",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "메시지 아래 펼침 목록에 Hermes가 읽은 내용이 표시됩니다.",
+    "description": "Runtime interface message responses.receipt.on_hint"
+  },
   "runtime_responses_setup_again": {
     "message": "처음 설정 다시 실행",
     "description": "Runtime interface message responses.setup_again"

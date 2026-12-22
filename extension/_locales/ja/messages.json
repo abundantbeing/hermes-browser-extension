@@ -5223,6 +5223,30 @@
     "message": "あなたのメッセージは吹き出し、Hermesの回答は通常の文章で表示します。",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
   },
+  "runtime_responses_receipt_description": {
+    "message": "送信した各メッセージの下に、Hermes が一緒に読んだページ、タブ、テキストの一覧を表示します。",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Hermes が見た内容",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "オフ",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "メッセージには書いた内容だけが表示されます。",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "オン",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "メッセージの下の折りたたみ一覧に Hermes が読んだ内容が表示されます。",
+    "description": "Runtime interface message responses.receipt.on_hint"
+  },
   "runtime_responses_setup_again": {
     "message": "初回セットアップをもう一度実行",
     "description": "Runtime interface message responses.setup_again"

@@ -5223,6 +5223,30 @@
     "message": "رسائلك داخل فقاعة، وردود Hermes نص متدفق.",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
   },
+  "runtime_responses_receipt_description": {
+    "message": "قائمة تحت كل رسالة ترسلها، تذكر الصفحة وعلامات التبويب والنص الذي قرأه Hermes معها.",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "ما رآه Hermes",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "إيقاف",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "تعرض رسائلك ما كتبته فقط.",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "تشغيل",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "قائمة قابلة للطي تحت رسالتك تعرض ما قرأه Hermes.",
+    "description": "Runtime interface message responses.receipt.on_hint"
+  },
   "runtime_responses_setup_again": {
     "message": "تشغيل الإعداد الأولي مرة أخرى",
     "description": "Runtime interface message responses.setup_again"

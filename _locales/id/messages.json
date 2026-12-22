@@ -5223,6 +5223,30 @@
     "message": "Pesan Anda dalam balon, balasan Hermes berupa teks mengalir.",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
   },
+  "runtime_responses_receipt_description": {
+    "message": "Daftar di bawah setiap pesan yang kamu kirim, berisi halaman, tab, dan teks yang dibaca Hermes bersamanya.",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Yang dilihat Hermes",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "Mati",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "Pesanmu hanya menampilkan apa yang kamu tulis.",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "Nyala",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "Daftar lipat di bawah pesanmu menunjukkan apa yang dibaca Hermes.",
+    "description": "Runtime interface message responses.receipt.on_hint"
+  },
   "runtime_responses_setup_again": {
     "message": "Jalankan lagi penyiapan awal",
     "description": "Runtime interface message responses.setup_again"

@@ -5223,6 +5223,30 @@
     "message": "你的訊息放在泡泡中，Hermes 的回覆以連續文字顯示。",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
   },
+  "runtime_responses_receipt_description": {
+    "message": "在你送出的每則訊息下方列出 Hermes 一併讀取的頁面、分頁和文字。",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Hermes 看到的內容",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "關閉",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "你的訊息只顯示你寫的內容。",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "開啟",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "訊息下方的摺疊清單會顯示 Hermes 讀取的內容。",
+    "description": "Runtime interface message responses.receipt.on_hint"
+  },
   "runtime_responses_setup_again": {
     "message": "重新執行首次設定",
     "description": "Runtime interface message responses.setup_again"

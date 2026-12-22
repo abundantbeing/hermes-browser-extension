@@ -5223,6 +5223,30 @@
     "message": "Twoje wiadomości w dymku, a odpowiedzi Hermesa jako zwykły tekst.",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
   },
+  "runtime_responses_receipt_description": {
+    "message": "Lista pod każdą wysłaną wiadomością ze stroną, kartami i tekstem, które Hermes przy niej przeczytał.",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Co widział Hermes",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "Wyłączone",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "Twoje wiadomości pokazują tylko to, co napisałeś.",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "Włączone",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "Rozwijana lista pod wiadomością pokazuje, co przeczytał Hermes.",
+    "description": "Runtime interface message responses.receipt.on_hint"
+  },
   "runtime_responses_setup_again": {
     "message": "Uruchom ponownie konfigurację początkową",
     "description": "Runtime interface message responses.setup_again"

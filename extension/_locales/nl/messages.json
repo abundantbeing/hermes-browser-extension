@@ -5223,6 +5223,30 @@
     "message": "Jouw berichten in een bubbel, Hermes antwoordt als lopende tekst.",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
   },
+  "runtime_responses_receipt_description": {
+    "message": "Een lijst onder elk bericht dat je stuurt, met de pagina, tabbladen en tekst die Hermes erbij las.",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Wat Hermes zag",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "Uit",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "Je berichten tonen alleen wat je schreef.",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "Aan",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "Een uitklaplijst onder je bericht toont wat Hermes las.",
+    "description": "Runtime interface message responses.receipt.on_hint"
+  },
   "runtime_responses_setup_again": {
     "message": "Eerste installatie opnieuw doorlopen",
     "description": "Runtime interface message responses.setup_again"

@@ -5223,6 +5223,30 @@
     "message": "Tin nhắn của bạn trong bong bóng, Hermes trả lời dạng văn bản liền mạch.",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
   },
+  "runtime_responses_receipt_description": {
+    "message": "Một danh sách dưới mỗi tin nhắn bạn gửi, nêu trang, các thẻ và văn bản Hermes đã đọc cùng.",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Những gì Hermes đã thấy",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "Tắt",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "Tin nhắn của bạn chỉ hiện những gì bạn viết.",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "Bật",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "Danh sách thu gọn dưới tin nhắn cho thấy Hermes đã đọc gì.",
+    "description": "Runtime interface message responses.receipt.on_hint"
+  },
   "runtime_responses_setup_again": {
     "message": "Chạy lại thiết lập lần đầu",
     "description": "Runtime interface message responses.setup_again"

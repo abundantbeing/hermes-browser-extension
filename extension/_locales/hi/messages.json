@@ -5223,6 +5223,30 @@
     "message": "आपके संदेश बबल में, Hermes के जवाब सामान्य टेक्स्ट में।",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
   },
+  "runtime_responses_receipt_description": {
+    "message": "आपके हर भेजे गए संदेश के नीचे एक सूची, जिसमें वह पेज, टैब और टेक्स्ट है जो Hermes ने साथ में पढ़ा।",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Hermes ने क्या देखा",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "बंद",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "आपके संदेशों में सिर्फ़ वही दिखता है जो आपने लिखा।",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "चालू",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "आपके संदेश के नीचे खुलने वाली सूची दिखाती है कि Hermes ने क्या पढ़ा।",
+    "description": "Runtime interface message responses.receipt.on_hint"
+  },
   "runtime_responses_setup_again": {
     "message": "पहली बार वाला सेटअप फिर से चलाएँ",
     "description": "Runtime interface message responses.setup_again"

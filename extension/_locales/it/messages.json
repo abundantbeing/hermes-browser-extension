@@ -5223,6 +5223,30 @@
     "message": "I tuoi messaggi in una bolla, Hermes risponde come testo continuo.",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
   },
+  "runtime_responses_receipt_description": {
+    "message": "Un elenco sotto ogni messaggio inviato, con la pagina, le schede e il testo che Hermes ha letto.",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Cosa ha visto Hermes",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "Disattivato",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "I tuoi messaggi mostrano solo ciò che hai scritto.",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "Attivo",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "Un elenco espandibile sotto il messaggio mostra cosa ha letto Hermes.",
+    "description": "Runtime interface message responses.receipt.on_hint"
+  },
   "runtime_responses_setup_again": {
     "message": "Ripeti la configurazione iniziale",
     "description": "Runtime interface message responses.setup_again"

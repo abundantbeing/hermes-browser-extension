@@ -5223,6 +5223,30 @@
     "message": "Ваші повідомлення в бульбашці, відповіді Hermes — звичайним текстом.",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
   },
+  "runtime_responses_receipt_description": {
+    "message": "Список під кожним надісланим повідомленням: сторінка, вкладки й текст, які Hermes прочитав разом із ним.",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Що побачив Hermes",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "Вимк.",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "У повідомленнях видно лише те, що ви написали.",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "Увімк.",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "Розгортний список під повідомленням показує, що прочитав Hermes.",
+    "description": "Runtime interface message responses.receipt.on_hint"
+  },
   "runtime_responses_setup_again": {
     "message": "Пройти початкове налаштування знову",
     "description": "Runtime interface message responses.setup_again"

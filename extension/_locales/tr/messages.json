@@ -5223,6 +5223,30 @@
     "message": "Mesajların baloncukta, Hermes'in yanıtları akan metin olarak.",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
   },
+  "runtime_responses_receipt_description": {
+    "message": "Gönderdiğin her mesajın altında, Hermes'in onunla okuduğu sayfa, sekmeler ve metnin listesi.",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Hermes'in gördükleri",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "Kapalı",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "Mesajların yalnızca yazdıklarını gösterir.",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "Açık",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "Mesajının altındaki açılır liste Hermes'in neyi okuduğunu gösterir.",
+    "description": "Runtime interface message responses.receipt.on_hint"
+  },
   "runtime_responses_setup_again": {
     "message": "İlk kurulumu yeniden çalıştır",
     "description": "Runtime interface message responses.setup_again"

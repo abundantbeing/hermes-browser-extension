@@ -5223,6 +5223,30 @@
     "message": "Dine beskeder i en boble, Hermes svarer som flydende tekst.",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
   },
+  "runtime_responses_receipt_description": {
+    "message": "En liste under hver besked, du sender, med siden, fanerne og teksten, Hermes læste med den.",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Hvad Hermes så",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "Fra",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "Dine beskeder viser kun det, du skrev.",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "Til",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "En udfoldelig liste under din besked viser, hvad Hermes læste.",
+    "description": "Runtime interface message responses.receipt.on_hint"
+  },
   "runtime_responses_setup_again": {
     "message": "Kør førstegangsopsætningen igen",
     "description": "Runtime interface message responses.setup_again"

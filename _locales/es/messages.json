@@ -5223,6 +5223,30 @@
     "message": "Tus mensajes en una burbuja; Hermes responde como texto corrido.",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
   },
+  "runtime_responses_receipt_description": {
+    "message": "Una lista bajo cada mensaje que envías, con la página, las pestañas y el texto que Hermes leyó con él.",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Lo que vio Hermes",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "Desactivado",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "Tus mensajes muestran solo lo que escribiste.",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "Activado",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "Una lista desplegable bajo tu mensaje muestra lo que leyó Hermes.",
+    "description": "Runtime interface message responses.receipt.on_hint"
+  },
   "runtime_responses_setup_again": {
     "message": "Volver a ejecutar la configuración inicial",
     "description": "Runtime interface message responses.setup_again"

@@ -5223,6 +5223,30 @@
     "message": "Ваши сообщения в пузыре, ответы Hermes — обычным текстом.",
     "description": "Runtime interface message responses.layout.user_bubble_hint"
   },
+  "runtime_responses_receipt_description": {
+    "message": "Список под каждым отправленным сообщением: страница, вкладки и текст, которые Hermes прочитал вместе с ним.",
+    "description": "Runtime interface message responses.receipt.description"
+  },
+  "runtime_responses_receipt_label": {
+    "message": "Что увидел Hermes",
+    "description": "Runtime interface message responses.receipt.label"
+  },
+  "runtime_responses_receipt_off": {
+    "message": "Выкл.",
+    "description": "Runtime interface message responses.receipt.off"
+  },
+  "runtime_responses_receipt_off_hint": {
+    "message": "В сообщениях видно только то, что вы написали.",
+    "description": "Runtime interface message responses.receipt.off_hint"
+  },
+  "runtime_responses_receipt_on": {
+    "message": "Вкл.",
+    "description": "Runtime interface message responses.receipt.on"
+  },
+  "runtime_responses_receipt_on_hint": {
+    "message": "Раскрывающийся список под сообщением показывает, что прочитал Hermes.",
+    "description": "Runtime interface message responses.receipt.on_hint"
+  },
   "runtime_responses_setup_again": {
     "message": "Пройти первоначальную настройку снова",
     "description": "Runtime interface message responses.setup_again"
