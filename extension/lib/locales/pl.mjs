@@ -2692,6 +2692,8 @@ export default Object.freeze({
   "activity.pack.cobalt-matrix_hint": "Rastrowane pikselowe maszyny w kolorze akcentu Twojego motywu.",
   "activity.pack.signal-minimal": "Signal Minimal",
   "activity.pack.signal-minimal_hint": "Wyraźne mikropaski i impulsy, osobny kolor dla każdego rodzaju pracy.",
+  "activity.pack.pixel-pulse": "Pixel Pulse",
+  "activity.pack.pixel-pulse_hint": "Ręcznie rysowane, wielotonowe pikselowe sprite'y, kolor dla każdego rodzaju pracy.",
   "activity.opening_session": "Otwieranie sesji",
   "activity.starting_session": "Uruchamianie nowej sesji",
   "activity.kind.thinking": "Myśli",

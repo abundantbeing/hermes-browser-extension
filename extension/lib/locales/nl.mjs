@@ -2686,6 +2686,8 @@ export default Object.freeze({
   "activity.pack.cobalt-matrix_hint": "Gerasterde pixelmachines in de accentkleur van je thema.",
   "activity.pack.signal-minimal": "Signal Minimal",
   "activity.pack.signal-minimal_hint": "Strakke minibalkjes en pulsen, een kleur per soort werk.",
+  "activity.pack.pixel-pulse": "Pixel Pulse",
+  "activity.pack.pixel-pulse_hint": "Handgetekende pixelsprites in meerdere tinten, een kleur voor elk soort werk.",
   "activity.opening_session": "Sessie openen",
   "activity.starting_session": "Nieuwe sessie starten",
   "activity.kind.thinking": "Denkt na",

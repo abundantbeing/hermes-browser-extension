@@ -2686,6 +2686,8 @@ export default Object.freeze({
   "activity.pack.cobalt-matrix_hint": "テーマのアクセント色で描くディザ処理のピクセルマシン。",
   "activity.pack.signal-minimal": "Signal Minimal",
   "activity.pack.signal-minimal_hint": "くっきりした小さなバーとパルス。作業の種類ごとに色が変わります。",
+  "activity.pack.pixel-pulse": "Pixel Pulse",
+  "activity.pack.pixel-pulse_hint": "手描きの多階調ピクセルスプライト。作業の種類ごとに色が変わります。",
   "activity.opening_session": "セッションを開いています",
   "activity.starting_session": "新しいセッションを開始しています",
   "activity.kind.thinking": "考え中",

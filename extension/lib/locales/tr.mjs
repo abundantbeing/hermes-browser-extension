@@ -2686,6 +2686,8 @@ export default Object.freeze({
   "activity.pack.cobalt-matrix_hint": "Temanın vurgu renginde titreşimli piksel makineleri.",
   "activity.pack.signal-minimal": "Signal Minimal",
   "activity.pack.signal-minimal_hint": "Net mikro çubuklar ve atımlar, her iş türü için bir renk.",
+  "activity.pack.pixel-pulse": "Pixel Pulse",
+  "activity.pack.pixel-pulse_hint": "Elle çizilmiş çok tonlu piksel sprite'lar, her iş türü için bir renk.",
   "activity.opening_session": "Oturum açılıyor",
   "activity.starting_session": "Yeni oturum başlatılıyor",
   "activity.kind.thinking": "Düşünüyor",

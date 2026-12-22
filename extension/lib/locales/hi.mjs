@@ -2686,6 +2686,8 @@ export default Object.freeze({
   "activity.pack.cobalt-matrix_hint": "आपकी थीम के एक्सेंट रंग में डिदर की गई पिक्सेल मशीनें।",
   "activity.pack.signal-minimal": "Signal Minimal",
   "activity.pack.signal-minimal_hint": "साफ़ छोटी पट्टियाँ और पल्स, हर तरह के काम के लिए एक रंग।",
+  "activity.pack.pixel-pulse": "Pixel Pulse",
+  "activity.pack.pixel-pulse_hint": "हाथ से बने कई रंगतों वाले पिक्सेल स्प्राइट, हर तरह के काम के लिए एक रंग।",
   "activity.opening_session": "सत्र खुल रहा है",
   "activity.starting_session": "नया सत्र शुरू हो रहा है",
   "activity.kind.thinking": "सोच रहा है",

@@ -2686,6 +2686,8 @@ export default Object.freeze({
   "activity.pack.cobalt-matrix_hint": "เครื่องจักรพิกเซลแบบดิทเทอร์ในสีเน้นของธีมคุณ",
   "activity.pack.signal-minimal": "Signal Minimal",
   "activity.pack.signal-minimal_hint": "แท่งเล็กและจังหวะคมชัด สีหนึ่งสำหรับงานแต่ละประเภท",
+  "activity.pack.pixel-pulse": "Pixel Pulse",
+  "activity.pack.pixel-pulse_hint": "สไปรต์พิกเซลวาดมือหลายโทนสี หนึ่งสีต่องานแต่ละประเภท",
   "activity.opening_session": "กำลังเปิดเซสชัน",
   "activity.starting_session": "กำลังเริ่มเซสชันใหม่",
   "activity.kind.thinking": "กำลังคิด",

@@ -2686,6 +2686,8 @@ export default Object.freeze({
   "activity.pack.cobalt-matrix_hint": "Macchine in pixel retinate nel colore d'accento del tuo tema.",
   "activity.pack.signal-minimal": "Signal Minimal",
   "activity.pack.signal-minimal_hint": "Microbarre e impulsi netti, un colore per ogni tipo di lavoro.",
+  "activity.pack.pixel-pulse": "Pixel Pulse",
+  "activity.pack.pixel-pulse_hint": "Sprite in pixel disegnati a mano in più toni, un colore per ogni tipo di lavoro.",
   "activity.opening_session": "Apertura della sessione",
   "activity.starting_session": "Avvio di una nuova sessione",
   "activity.kind.thinking": "Sta pensando",

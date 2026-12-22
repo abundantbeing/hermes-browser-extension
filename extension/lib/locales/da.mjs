@@ -2686,6 +2686,8 @@ export default Object.freeze({
   "activity.pack.cobalt-matrix_hint": "Ditherede pixelmaskiner i dit temas accentfarve.",
   "activity.pack.signal-minimal": "Signal Minimal",
   "activity.pack.signal-minimal_hint": "Skarpe mikrosøjler og pulser, en farve for hver slags arbejde.",
+  "activity.pack.pixel-pulse": "Pixel Pulse",
+  "activity.pack.pixel-pulse_hint": "Håndtegnede pixelfigurer i flere toner, en farve for hver slags arbejde.",
   "activity.opening_session": "Åbner session",
   "activity.starting_session": "Starter en ny session",
   "activity.kind.thinking": "Tænker",

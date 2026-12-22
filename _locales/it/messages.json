@@ -231,6 +231,14 @@
     "message": "Macchine in pixel retinate nel colore d'accento del tuo tema.",
     "description": "Runtime interface message activity.pack.cobalt-matrix_hint"
   },
+  "runtime_activity_pack_pixel_pulse": {
+    "message": "Pixel Pulse",
+    "description": "Runtime interface message activity.pack.pixel-pulse"
+  },
+  "runtime_activity_pack_pixel_pulse_hint": {
+    "message": "Sprite in pixel disegnati a mano in più toni, un colore per ogni tipo di lavoro.",
+    "description": "Runtime interface message activity.pack.pixel-pulse_hint"
+  },
   "runtime_activity_pack_signal_minimal": {
     "message": "Signal Minimal",
     "description": "Runtime interface message activity.pack.signal-minimal"

@@ -231,6 +231,14 @@
     "message": "테마의 강조 색으로 그린 디더링 픽셀 기계.",
     "description": "Runtime interface message activity.pack.cobalt-matrix_hint"
   },
+  "runtime_activity_pack_pixel_pulse": {
+    "message": "Pixel Pulse",
+    "description": "Runtime interface message activity.pack.pixel-pulse"
+  },
+  "runtime_activity_pack_pixel_pulse_hint": {
+    "message": "손으로 그린 여러 톤의 픽셀 스프라이트, 작업 종류마다 다른 색.",
+    "description": "Runtime interface message activity.pack.pixel-pulse_hint"
+  },
   "runtime_activity_pack_signal_minimal": {
     "message": "Signal Minimal",
     "description": "Runtime interface message activity.pack.signal-minimal"

@@ -231,6 +231,14 @@
     "message": "Máquinas de píxeles con tramado en el color de acento de tu tema.",
     "description": "Runtime interface message activity.pack.cobalt-matrix_hint"
   },
+  "runtime_activity_pack_pixel_pulse": {
+    "message": "Pixel Pulse",
+    "description": "Runtime interface message activity.pack.pixel-pulse"
+  },
+  "runtime_activity_pack_pixel_pulse_hint": {
+    "message": "Sprites en píxeles dibujados a mano en varios tonos, un color para cada tipo de trabajo.",
+    "description": "Runtime interface message activity.pack.pixel-pulse_hint"
+  },
   "runtime_activity_pack_signal_minimal": {
     "message": "Signal Minimal",
     "description": "Runtime interface message activity.pack.signal-minimal"

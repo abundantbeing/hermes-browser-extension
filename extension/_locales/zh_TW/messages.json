@@ -231,6 +231,14 @@
     "message": "以主題強調色呈現的抖動像素機械。",
     "description": "Runtime interface message activity.pack.cobalt-matrix_hint"
   },
+  "runtime_activity_pack_pixel_pulse": {
+    "message": "Pixel Pulse",
+    "description": "Runtime interface message activity.pack.pixel-pulse"
+  },
+  "runtime_activity_pack_pixel_pulse_hint": {
+    "message": "手繪多色階像素精靈，每種工作一種顏色。",
+    "description": "Runtime interface message activity.pack.pixel-pulse_hint"
+  },
   "runtime_activity_pack_signal_minimal": {
     "message": "Signal Minimal",
     "description": "Runtime interface message activity.pack.signal-minimal"

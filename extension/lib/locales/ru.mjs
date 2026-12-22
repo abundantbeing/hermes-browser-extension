@@ -2692,6 +2692,8 @@ export default Object.freeze({
   "activity.pack.cobalt-matrix_hint": "Пиксельные механизмы с дизерингом в акцентном цвете вашей темы.",
   "activity.pack.signal-minimal": "Signal Minimal",
   "activity.pack.signal-minimal_hint": "Чёткие микрополоски и импульсы, свой цвет для каждого вида работы.",
+  "activity.pack.pixel-pulse": "Pixel Pulse",
+  "activity.pack.pixel-pulse_hint": "Нарисованные вручную многотоновые пиксельные спрайты, свой цвет для каждого вида работы.",
   "activity.opening_session": "Открытие сеанса",
   "activity.starting_session": "Запуск нового сеанса",
   "activity.kind.thinking": "Думает",

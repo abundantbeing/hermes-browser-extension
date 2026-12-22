@@ -2686,6 +2686,8 @@ export default Object.freeze({
   "activity.pack.cobalt-matrix_hint": "Mesin piksel ber-dither dalam warna aksen tema Anda.",
   "activity.pack.signal-minimal": "Signal Minimal",
   "activity.pack.signal-minimal_hint": "Batang mikro dan denyut yang tajam, satu warna untuk tiap jenis pekerjaan.",
+  "activity.pack.pixel-pulse": "Pixel Pulse",
+  "activity.pack.pixel-pulse_hint": "Sprite piksel gambar tangan dengan beberapa nada, satu warna untuk tiap jenis pekerjaan.",
   "activity.opening_session": "Membuka sesi",
   "activity.starting_session": "Memulai sesi baru",
   "activity.kind.thinking": "Berpikir",

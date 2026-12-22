@@ -2698,6 +2698,8 @@ export default Object.freeze({
   "activity.pack.cobalt-matrix_hint": "آلات بكسل منقّطة بلون التمييز في سمتك.",
   "activity.pack.signal-minimal": "Signal Minimal",
   "activity.pack.signal-minimal_hint": "أشرطة صغيرة ونبضات واضحة، بلون لكل نوع من العمل.",
+  "activity.pack.pixel-pulse": "Pixel Pulse",
+  "activity.pack.pixel-pulse_hint": "رسوم بكسلية مرسومة يدويًا بعدة درجات، ولون لكل نوع من العمل.",
   "activity.opening_session": "جارٍ فتح الجلسة",
   "activity.starting_session": "جارٍ بدء جلسة جديدة",
   "activity.kind.thinking": "يفكر",

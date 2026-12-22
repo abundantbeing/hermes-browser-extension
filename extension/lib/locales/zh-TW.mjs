@@ -2686,6 +2686,8 @@ export default Object.freeze({
   "activity.pack.cobalt-matrix_hint": "以主題強調色呈現的抖動像素機械。",
   "activity.pack.signal-minimal": "Signal Minimal",
   "activity.pack.signal-minimal_hint": "清晰的微型長條與脈衝，每種工作一種顏色。",
+  "activity.pack.pixel-pulse": "Pixel Pulse",
+  "activity.pack.pixel-pulse_hint": "手繪多色階像素精靈，每種工作一種顏色。",
   "activity.opening_session": "正在開啟工作階段",
   "activity.starting_session": "正在開始新的工作階段",
   "activity.kind.thinking": "思考中",

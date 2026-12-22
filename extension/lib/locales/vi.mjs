@@ -2686,6 +2686,8 @@ export default Object.freeze({
   "activity.pack.cobalt-matrix_hint": "Những cỗ máy pixel tạo hạt theo màu nhấn của chủ đề.",
   "activity.pack.signal-minimal": "Signal Minimal",
   "activity.pack.signal-minimal_hint": "Thanh nhỏ và nhịp xung sắc nét, mỗi loại việc một màu.",
+  "activity.pack.pixel-pulse": "Pixel Pulse",
+  "activity.pack.pixel-pulse_hint": "Sprite pixel vẽ tay nhiều sắc độ, mỗi loại công việc một màu.",
   "activity.opening_session": "Đang mở phiên",
   "activity.starting_session": "Đang bắt đầu phiên mới",
   "activity.kind.thinking": "Đang suy nghĩ",

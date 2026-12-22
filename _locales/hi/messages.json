@@ -231,6 +231,14 @@
     "message": "आपकी थीम के एक्सेंट रंग में डिदर की गई पिक्सेल मशीनें।",
     "description": "Runtime interface message activity.pack.cobalt-matrix_hint"
   },
+  "runtime_activity_pack_pixel_pulse": {
+    "message": "Pixel Pulse",
+    "description": "Runtime interface message activity.pack.pixel-pulse"
+  },
+  "runtime_activity_pack_pixel_pulse_hint": {
+    "message": "हाथ से बने कई रंगतों वाले पिक्सेल स्प्राइट, हर तरह के काम के लिए एक रंग।",
+    "description": "Runtime interface message activity.pack.pixel-pulse_hint"
+  },
   "runtime_activity_pack_signal_minimal": {
     "message": "Signal Minimal",
     "description": "Runtime interface message activity.pack.signal-minimal"

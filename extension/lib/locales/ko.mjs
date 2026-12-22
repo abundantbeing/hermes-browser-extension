@@ -2686,6 +2686,8 @@ export default Object.freeze({
   "activity.pack.cobalt-matrix_hint": "테마의 강조 색으로 그린 디더링 픽셀 기계.",
   "activity.pack.signal-minimal": "Signal Minimal",
   "activity.pack.signal-minimal_hint": "선명한 작은 막대와 펄스, 작업 종류마다 다른 색.",
+  "activity.pack.pixel-pulse": "Pixel Pulse",
+  "activity.pack.pixel-pulse_hint": "손으로 그린 여러 톤의 픽셀 스프라이트, 작업 종류마다 다른 색.",
   "activity.opening_session": "세션 여는 중",
   "activity.starting_session": "새 세션 시작 중",
   "activity.kind.thinking": "생각 중",
