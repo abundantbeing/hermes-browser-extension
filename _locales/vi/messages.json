@@ -3295,6 +3295,26 @@
     "message": "Hermes này không cung cấp thao tác đó cho lượt này.",
     "description": "Runtime interface message gateway_queue.unsupported"
   },
+  "runtime_group_dialog_create": {
+    "message": "Tạo trò chuyện nhóm",
+    "description": "Runtime interface message group_dialog.create"
+  },
+  "runtime_group_dialog_create_failed": {
+    "message": "Không thể tạo trò chuyện nhóm.",
+    "description": "Runtime interface message group_dialog.create_failed"
+  },
+  "runtime_group_dialog_name_placeholder": {
+    "message": "Nhóm nghiên cứu",
+    "description": "Runtime interface message group_dialog.name_placeholder"
+  },
+  "runtime_group_dialog_pick_range": {
+    "message": "Chọn từ {min} đến {max} tác nhân",
+    "description": "Runtime interface message group_dialog.pick_range"
+  },
+  "runtime_group_dialog_picture_failed": {
+    "message": "Không dùng được ảnh đó. Hãy thử ảnh khác.",
+    "description": "Runtime interface message group_dialog.picture_failed"
+  },
   "runtime_haui_ask_hint": {
     "message": "Đưa câu hỏi này vào ô tin nhắn",
     "description": "Runtime interface message haui.ask_hint"

@@ -3295,6 +3295,26 @@
     "message": "Цей Hermes не пропонує цього для даного ходу.",
     "description": "Runtime interface message gateway_queue.unsupported"
   },
+  "runtime_group_dialog_create": {
+    "message": "Створити груповий чат",
+    "description": "Runtime interface message group_dialog.create"
+  },
+  "runtime_group_dialog_create_failed": {
+    "message": "Не вдалося створити груповий чат.",
+    "description": "Runtime interface message group_dialog.create_failed"
+  },
+  "runtime_group_dialog_name_placeholder": {
+    "message": "Дослідницька група",
+    "description": "Runtime interface message group_dialog.name_placeholder"
+  },
+  "runtime_group_dialog_pick_range": {
+    "message": "Виберіть від {min} до {max} агентів",
+    "description": "Runtime interface message group_dialog.pick_range"
+  },
+  "runtime_group_dialog_picture_failed": {
+    "message": "Це зображення не підійшло. Спробуйте інше.",
+    "description": "Runtime interface message group_dialog.picture_failed"
+  },
   "runtime_haui_ask_hint": {
     "message": "Вставляє це запитання в поле повідомлення",
     "description": "Runtime interface message haui.ask_hint"

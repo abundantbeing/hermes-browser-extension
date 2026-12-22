@@ -3295,6 +3295,26 @@
     "message": "Dieses Hermes bietet das für diesen Zug nicht an.",
     "description": "Runtime interface message gateway_queue.unsupported"
   },
+  "runtime_group_dialog_create": {
+    "message": "Gruppenchat erstellen",
+    "description": "Runtime interface message group_dialog.create"
+  },
+  "runtime_group_dialog_create_failed": {
+    "message": "Der Gruppenchat konnte nicht erstellt werden.",
+    "description": "Runtime interface message group_dialog.create_failed"
+  },
+  "runtime_group_dialog_name_placeholder": {
+    "message": "Rechercheteam",
+    "description": "Runtime interface message group_dialog.name_placeholder"
+  },
+  "runtime_group_dialog_pick_range": {
+    "message": "Wähle {min} bis {max} Agenten",
+    "description": "Runtime interface message group_dialog.pick_range"
+  },
+  "runtime_group_dialog_picture_failed": {
+    "message": "Dieses Bild ließ sich nicht verwenden. Versuche ein anderes.",
+    "description": "Runtime interface message group_dialog.picture_failed"
+  },
   "runtime_haui_ask_hint": {
     "message": "Fügt diese Frage in das Nachrichtenfeld ein",
     "description": "Runtime interface message haui.ask_hint"

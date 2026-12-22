@@ -3295,6 +3295,26 @@
     "message": "यह Hermes इस टर्न के लिए यह सुविधा नहीं देता।",
     "description": "Runtime interface message gateway_queue.unsupported"
   },
+  "runtime_group_dialog_create": {
+    "message": "समूह चैट बनाएँ",
+    "description": "Runtime interface message group_dialog.create"
+  },
+  "runtime_group_dialog_create_failed": {
+    "message": "समूह चैट नहीं बन सका।",
+    "description": "Runtime interface message group_dialog.create_failed"
+  },
+  "runtime_group_dialog_name_placeholder": {
+    "message": "शोध दल",
+    "description": "Runtime interface message group_dialog.name_placeholder"
+  },
+  "runtime_group_dialog_pick_range": {
+    "message": "{min} से {max} एजेंट चुनें",
+    "description": "Runtime interface message group_dialog.pick_range"
+  },
+  "runtime_group_dialog_picture_failed": {
+    "message": "वह चित्र काम नहीं आया। कोई दूसरा आज़माएँ।",
+    "description": "Runtime interface message group_dialog.picture_failed"
+  },
   "runtime_haui_ask_hint": {
     "message": "यह सवाल संदेश बॉक्स में डालता है",
     "description": "Runtime interface message haui.ask_hint"

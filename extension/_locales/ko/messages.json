@@ -3295,6 +3295,26 @@
     "message": "이 Hermes는 이 턴에 대해 해당 기능을 제공하지 않습니다.",
     "description": "Runtime interface message gateway_queue.unsupported"
   },
+  "runtime_group_dialog_create": {
+    "message": "그룹 채팅 만들기",
+    "description": "Runtime interface message group_dialog.create"
+  },
+  "runtime_group_dialog_create_failed": {
+    "message": "그룹 채팅을 만들 수 없습니다.",
+    "description": "Runtime interface message group_dialog.create_failed"
+  },
+  "runtime_group_dialog_name_placeholder": {
+    "message": "리서치 팀",
+    "description": "Runtime interface message group_dialog.name_placeholder"
+  },
+  "runtime_group_dialog_pick_range": {
+    "message": "에이전트를 {min}~{max}명 고르세요",
+    "description": "Runtime interface message group_dialog.pick_range"
+  },
+  "runtime_group_dialog_picture_failed": {
+    "message": "그 이미지는 사용할 수 없습니다. 다른 이미지를 시도하세요.",
+    "description": "Runtime interface message group_dialog.picture_failed"
+  },
   "runtime_haui_ask_hint": {
     "message": "이 질문을 메시지 입력창에 넣습니다",
     "description": "Runtime interface message haui.ask_hint"

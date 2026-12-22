@@ -3295,6 +3295,26 @@
     "message": "Bu Hermes bunu bu tur için sunmuyor.",
     "description": "Runtime interface message gateway_queue.unsupported"
   },
+  "runtime_group_dialog_create": {
+    "message": "Grup sohbeti oluştur",
+    "description": "Runtime interface message group_dialog.create"
+  },
+  "runtime_group_dialog_create_failed": {
+    "message": "Grup sohbeti oluşturulamadı.",
+    "description": "Runtime interface message group_dialog.create_failed"
+  },
+  "runtime_group_dialog_name_placeholder": {
+    "message": "Araştırma ekibi",
+    "description": "Runtime interface message group_dialog.name_placeholder"
+  },
+  "runtime_group_dialog_pick_range": {
+    "message": "{min} ile {max} arasında ajan seçin",
+    "description": "Runtime interface message group_dialog.pick_range"
+  },
+  "runtime_group_dialog_picture_failed": {
+    "message": "Bu resim işe yaramadı. Başka birini deneyin.",
+    "description": "Runtime interface message group_dialog.picture_failed"
+  },
   "runtime_haui_ask_hint": {
     "message": "Bu soruyu mesaj kutusuna koyar",
     "description": "Runtime interface message haui.ask_hint"

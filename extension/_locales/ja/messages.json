@@ -3295,6 +3295,26 @@
     "message": "この Hermes では、このターンに対してその操作は提供されていません。",
     "description": "Runtime interface message gateway_queue.unsupported"
   },
+  "runtime_group_dialog_create": {
+    "message": "グループチャットを作成",
+    "description": "Runtime interface message group_dialog.create"
+  },
+  "runtime_group_dialog_create_failed": {
+    "message": "グループチャットを作成できませんでした。",
+    "description": "Runtime interface message group_dialog.create_failed"
+  },
+  "runtime_group_dialog_name_placeholder": {
+    "message": "リサーチチーム",
+    "description": "Runtime interface message group_dialog.name_placeholder"
+  },
+  "runtime_group_dialog_pick_range": {
+    "message": "エージェントを{min}〜{max}人選んでください",
+    "description": "Runtime interface message group_dialog.pick_range"
+  },
+  "runtime_group_dialog_picture_failed": {
+    "message": "その画像は使えませんでした。別の画像を試してください。",
+    "description": "Runtime interface message group_dialog.picture_failed"
+  },
   "runtime_haui_ask_hint": {
     "message": "この質問をメッセージ欄に入れます",
     "description": "Runtime interface message haui.ask_hint"

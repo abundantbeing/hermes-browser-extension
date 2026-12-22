@@ -3295,6 +3295,26 @@
     "message": "Questo Hermes non lo offre per questo turno.",
     "description": "Runtime interface message gateway_queue.unsupported"
   },
+  "runtime_group_dialog_create": {
+    "message": "Crea chat di gruppo",
+    "description": "Runtime interface message group_dialog.create"
+  },
+  "runtime_group_dialog_create_failed": {
+    "message": "Impossibile creare la chat di gruppo.",
+    "description": "Runtime interface message group_dialog.create_failed"
+  },
+  "runtime_group_dialog_name_placeholder": {
+    "message": "Squadra di ricerca",
+    "description": "Runtime interface message group_dialog.name_placeholder"
+  },
+  "runtime_group_dialog_pick_range": {
+    "message": "Scegli da {min} a {max} agenti",
+    "description": "Runtime interface message group_dialog.pick_range"
+  },
+  "runtime_group_dialog_picture_failed": {
+    "message": "Quell’immagine non ha funzionato. Provane un’altra.",
+    "description": "Runtime interface message group_dialog.picture_failed"
+  },
   "runtime_haui_ask_hint": {
     "message": "Inserisce questa domanda nella casella del messaggio",
     "description": "Runtime interface message haui.ask_hint"

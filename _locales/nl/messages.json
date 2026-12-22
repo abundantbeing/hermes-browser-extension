@@ -3295,6 +3295,26 @@
     "message": "Deze Hermes biedt dat niet aan voor deze beurt.",
     "description": "Runtime interface message gateway_queue.unsupported"
   },
+  "runtime_group_dialog_create": {
+    "message": "Groepschat maken",
+    "description": "Runtime interface message group_dialog.create"
+  },
+  "runtime_group_dialog_create_failed": {
+    "message": "De groepschat kon niet worden gemaakt.",
+    "description": "Runtime interface message group_dialog.create_failed"
+  },
+  "runtime_group_dialog_name_placeholder": {
+    "message": "Onderzoeksteam",
+    "description": "Runtime interface message group_dialog.name_placeholder"
+  },
+  "runtime_group_dialog_pick_range": {
+    "message": "Kies {min} tot {max} agenten",
+    "description": "Runtime interface message group_dialog.pick_range"
+  },
+  "runtime_group_dialog_picture_failed": {
+    "message": "Die afbeelding werkte niet. Probeer een andere.",
+    "description": "Runtime interface message group_dialog.picture_failed"
+  },
   "runtime_haui_ask_hint": {
     "message": "Zet deze vraag in het berichtenveld",
     "description": "Runtime interface message haui.ask_hint"

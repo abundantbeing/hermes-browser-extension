@@ -3295,6 +3295,26 @@
     "message": "Ten Hermes nie oferuje tego dla tej tury.",
     "description": "Runtime interface message gateway_queue.unsupported"
   },
+  "runtime_group_dialog_create": {
+    "message": "Utwórz czat grupowy",
+    "description": "Runtime interface message group_dialog.create"
+  },
+  "runtime_group_dialog_create_failed": {
+    "message": "Nie udało się utworzyć czatu grupowego.",
+    "description": "Runtime interface message group_dialog.create_failed"
+  },
+  "runtime_group_dialog_name_placeholder": {
+    "message": "Zespół badawczy",
+    "description": "Runtime interface message group_dialog.name_placeholder"
+  },
+  "runtime_group_dialog_pick_range": {
+    "message": "Wybierz od {min} do {max} agentów",
+    "description": "Runtime interface message group_dialog.pick_range"
+  },
+  "runtime_group_dialog_picture_failed": {
+    "message": "Ten obraz nie zadziałał. Spróbuj innego.",
+    "description": "Runtime interface message group_dialog.picture_failed"
+  },
   "runtime_haui_ask_hint": {
     "message": "Wstawia to pytanie do pola wiadomości",
     "description": "Runtime interface message haui.ask_hint"

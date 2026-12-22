@@ -3295,6 +3295,26 @@
     "message": "Hermes นี้ไม่มีตัวเลือกนั้นสำหรับเทิร์นนี้",
     "description": "Runtime interface message gateway_queue.unsupported"
   },
+  "runtime_group_dialog_create": {
+    "message": "สร้างแชทกลุ่ม",
+    "description": "Runtime interface message group_dialog.create"
+  },
+  "runtime_group_dialog_create_failed": {
+    "message": "สร้างแชทกลุ่มไม่ได้",
+    "description": "Runtime interface message group_dialog.create_failed"
+  },
+  "runtime_group_dialog_name_placeholder": {
+    "message": "ทีมค้นคว้า",
+    "description": "Runtime interface message group_dialog.name_placeholder"
+  },
+  "runtime_group_dialog_pick_range": {
+    "message": "เลือกเอเจนต์ {min} ถึง {max} ตัว",
+    "description": "Runtime interface message group_dialog.pick_range"
+  },
+  "runtime_group_dialog_picture_failed": {
+    "message": "ใช้รูปนั้นไม่ได้ ลองรูปอื่น",
+    "description": "Runtime interface message group_dialog.picture_failed"
+  },
   "runtime_haui_ask_hint": {
     "message": "ใส่คำถามนี้ในช่องข้อความ",
     "description": "Runtime interface message haui.ask_hint"

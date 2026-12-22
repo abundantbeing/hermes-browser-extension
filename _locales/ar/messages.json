@@ -3295,6 +3295,26 @@
     "message": "لا يوفر Hermes هذا الخيار لهذا الدور.",
     "description": "Runtime interface message gateway_queue.unsupported"
   },
+  "runtime_group_dialog_create": {
+    "message": "إنشاء محادثة المجموعة",
+    "description": "Runtime interface message group_dialog.create"
+  },
+  "runtime_group_dialog_create_failed": {
+    "message": "تعذّر إنشاء محادثة المجموعة.",
+    "description": "Runtime interface message group_dialog.create_failed"
+  },
+  "runtime_group_dialog_name_placeholder": {
+    "message": "فريق البحث",
+    "description": "Runtime interface message group_dialog.name_placeholder"
+  },
+  "runtime_group_dialog_pick_range": {
+    "message": "اختر من {min} إلى {max} وكلاء",
+    "description": "Runtime interface message group_dialog.pick_range"
+  },
+  "runtime_group_dialog_picture_failed": {
+    "message": "تعذّر استخدام هذه الصورة. جرّب صورة أخرى.",
+    "description": "Runtime interface message group_dialog.picture_failed"
+  },
   "runtime_haui_ask_hint": {
     "message": "يضع هذا السؤال في مربع الرسالة",
     "description": "Runtime interface message haui.ask_hint"
