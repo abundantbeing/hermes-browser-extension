@@ -930,7 +930,7 @@ import {
   transcriptViewKey,
 } from './lib/scroll-latest.mjs';
 import { highlightMentions, insertMention } from './lib/room-mentions.mjs';
-import { buildRoomAgentMenu, placeRoomAgentMenu, roomAgentModelState } from './lib/room-agent-menu.mjs';
+import { buildRoomAgentMenu, placeRoomAgentMenu, roomAgentModelState, roomMemberModelText } from './lib/room-agent-menu.mjs';
 import {
   truncateSubmitParams,
   resolveRowIdByDisplayText,
@@ -15296,23 +15296,33 @@ function roomMemberRow(roomId, member) {
     });
     actions.append(reset);
   }
-  const change = document.createElement('button');
-  change.type = 'button';
-  change.className = 'room-member-change';
-  change.textContent = translateUiText('Change');
-  change.setAttribute('aria-label', `${change.textContent} · ${name.textContent}`);
-  if (activeGroupRuntime?.hosted === true) {
-    change.disabled = true;
-    change.setAttribute('aria-describedby', 'roomMemberHostedNote');
+  let change = null;
+  if (activeGroupRuntime?.hosted !== true) {
+    change = document.createElement('button');
+    change.type = 'button';
+    change.className = 'room-member-change';
+    change.textContent = translateUiText('Change');
+    change.setAttribute('aria-label', `${change.textContent} · ${name.textContent}`);
+    change.addEventListener('click', (event) => {
+      event.stopPropagation();
+      openRoomMemberModelMenu(roomId, member);
+    });
+    actions.append(change);
   }
-  change.addEventListener('click', (event) => {
-    event.stopPropagation();
-    openRoomMemberModelMenu(roomId, member);
-  });
-  actions.append(change);
 
   row.append(avatar, name, model, actions);
   return { row, model, change, binding };
+}
+
+function roomMemberReplyModel(memberName) {
+  const members = groupRuntimeMembers();
+  for (const record of [...(activeGroupMessages || [])].reverse()) {
+    if (record?.role !== 'assistant') continue;
+    if (resolveRoomSpeaker(record, members)?.name !== memberName) continue;
+    const model = String(record.model || record.runtime?.model || '').trim();
+    if (model) return model;
+  }
+  return '';
 }
 
 let roomAgentMenuState = null;
@@ -15442,10 +15452,13 @@ function renderRoomPopover() {
     if (!list.contains(entry.row)) return;
     // Show the confirmed provider beside the model, matching the standing
     // model/provider disclosure convention; never an assumed value.
-    const label = read?.state === 'ok' && read.model
-      ? `${shownModelName(read.model)}${read.provider ? ` · ${read.provider}` : ''}`
-      : t(read?.state === 'no-session' ? 'ui.room.profile.default' : 'ui.room.unknown');
-    entry.model.textContent = label;
+    entry.model.textContent = roomMemberModelText(read, {
+      boundModel: activeGroupRuntime?.hosted === true ? '' : entry.binding?.model,
+      replyModel: roomMemberReplyModel(member.name),
+      profileModel: roomAgentProfileModel(member.name),
+      modelLabel: friendlyModelName,
+      t,
+    });
     if (read?.state === 'ok') roomMemberModelReads.set(roomMemberReadKey(roomId, member.name), { model: read.model, provider: read.provider });
     if (read?.state === 'ok' && entry.binding?.model === read.model) {
       entry.row.title = t('ui.room.model.note');

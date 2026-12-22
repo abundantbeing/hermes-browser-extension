@@ -13,6 +13,15 @@ export function roomAgentModelState({ runtime = null, binding = null, profileMod
   return { ...base, enabled: true, reason: '', canReset: Boolean(chatModel) };
 }
 
+export function roomMemberModelText(read = null, { boundModel = '', profileModel = '', replyModel = '', modelLabel = (id) => id, t = (key) => key } = {}) {
+  if (read?.state === 'ok' && clean(read.model)) {
+    return `${modelLabel(clean(read.model))}${clean(read.provider) ? ` · ${clean(read.provider)}` : ''}`;
+  }
+  const known = clean(boundModel) || clean(replyModel) || clean(profileModel);
+  if (known) return modelLabel(known);
+  return t(read?.state === 'no-session' ? 'ui.room.profile.default' : 'ui.room.unknown');
+}
+
 const REASON_KEYS = Object.freeze({
   hosted: 'ui.room.agent.model.hosted',
   offline: 'ui.room.agent.model.offline',
@@ -81,16 +90,18 @@ export function buildRoomAgentMenu(doc, {
   head.append(avatar, copy);
   menu.append(head);
 
-  const reason = state.reason ? t(REASON_KEYS[state.reason] || 'ui.room.unknown') : '';
-  const [change, note] = item(doc, {
-    action: 'model', icon: 'cpu', label: t('ui.room.agent.change.model'), disabled: !state.enabled, note: reason,
-  });
-  change.addEventListener('click', (event) => {
-    event.stopPropagation();
-    if (!change.disabled) onChangeModel(member);
-  });
-  menu.append(change);
-  if (note) menu.append(note);
+  if (state.reason !== 'hosted') {
+    const reason = state.reason ? t(REASON_KEYS[state.reason] || 'ui.room.unknown') : '';
+    const [change, note] = item(doc, {
+      action: 'model', icon: 'cpu', label: t('ui.room.agent.change.model'), disabled: !state.enabled, note: reason,
+    });
+    change.addEventListener('click', (event) => {
+      event.stopPropagation();
+      if (!change.disabled) onChangeModel(member);
+    });
+    menu.append(change);
+    if (note) menu.append(note);
+  }
   if (state.canReset) {
     const [reset] = item(doc, { action: 'reset', icon: 'undo', label: t('ui.room.reset.default') });
     reset.addEventListener('click', (event) => {
