@@ -5910,7 +5910,7 @@ function visibleAttachMenuItems() {
 }
 
 function handleAttachMenuKeydown(event) {
-  if (currentPanelStyle !== 'new' || els.attachMenu.hidden) return;
+  if (els.attachMenu.hidden) return;
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     const items = visibleAttachMenuItems();
     if (!items.length) return;
@@ -5928,7 +5928,7 @@ function handleAttachMenuKeydown(event) {
     return;
   }
   event.preventDefault();
-  if (els.contextScopeMenu && !els.contextScopeMenu.hidden) {
+  if (els.contextScopeMenu && !els.contextScopeMenu.hidden && els.attachMenu.contains(els.contextScopeMenu)) {
     closeAttachScopeView();
     return;
   }
@@ -34798,6 +34798,14 @@ function bindEvents() {
     }
     els.attachMenu.hidden = nextHidden;
     els.attachMenuButton.setAttribute('aria-expanded', String(!nextHidden));
+    if (!nextHidden && event.detail === 0) requestAnimationFrame(() => visibleAttachMenuItems()[0]?.focus({ preventScroll: true }));
+  });
+  els.attachMenuButton.addEventListener('keydown', (event) => {
+    if (els.attachMenu.hidden || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return;
+    const items = visibleAttachMenuItems();
+    if (!items.length) return;
+    event.preventDefault();
+    items[event.key === 'ArrowDown' ? 0 : items.length - 1].focus({ preventScroll: false });
   });
   els.attachMenu.addEventListener('keydown', handleAttachMenuKeydown);
   els.attachPageRow?.addEventListener('click', () => {
