@@ -39,7 +39,8 @@ test('only a PDF the panel itself holds is framed, and only media the panel itse
 
 test('a file you sent opens in the same preview, from the chat and from the composer', () => {
   assert.match(sidepanel, /onOpen: \(item\) => \{ void openUserFilePreview\(item\)/);
-  assert.match(sidepanel, /label\.addEventListener\('click', \(\) => \{ void openUserFilePreview\(attachment\)/);
+  assert.match(sidepanel, /label\.addEventListener\('click', \(\) => openAttachment\(attachment, items\)\);/);
+  assert.match(sidepanel, /function openAttachment\(attachment, items = attachments\) \{[\s\S]*?void openUserFilePreview\(attachment\)/);
   assert.match(sidepanel, /openTab: \(\) => openBlob\(openArtifactUrlInTab\),\s*split: \(\) => openBlob\(openUrlInSplitView\),\s*save: \(\) => saveUserFileFromPreview\(item\),/);
   assert.doesNotMatch(sidepanel, /openUserFileAttachment\(/);
 });

@@ -137,11 +137,12 @@ function attach(harness, id, number, note) {
   });
 }
 
-test('the + menu starts the page overlay in comment or pick mode', () => {
+test('the + menu starts the page overlay in comment mode, and pick mode stays reachable from the overlay', () => {
   assert.match(js, /if \(kind === 'pick-element'\) \{[\s\S]*?await startPageCommentOverlay\(PAGE_COMMENT_MODES\.PICK\);/);
   assert.match(js, /if \(kind === 'comment-page'\) \{[\s\S]*?await startPageCommentOverlay\(PAGE_COMMENT_MODES\.COMMENT\);/);
   assert.match(js, /message\?\.type === PAGE_ANNOTATION_MESSAGES\.PIN_EVENT\) \{\s*void enqueuePageCommentPinEvent\(message, sender\);/);
-  assert.match(html, /data-attach="pick-element"><svg class="attach-menu-icon"[^>]*data-icon="pointer"/);
+  assert.match(html, /data-attach="comment-page"/);
+  assert.doesNotMatch(html, /data-attach="pick-element"/, 'Pick page element left the + menu; Comment on page does both');
 });
 
 test('starting sends localized strings, the theme and saved pins to the page', async () => {
