@@ -4,6 +4,7 @@ import { parseHTML } from 'linkedom';
 
 import english from '../extension/lib/locales/en.mjs';
 import { loadLocaleMessages, SUPPORTED_LOCALES } from '../extension/lib/i18n-registry.mjs';
+import { codeTextErrors } from './i18n-code-texts.mjs';
 import { comparableText, findUntranslated, readSameAsEnglishList } from './i18n-translated.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -206,6 +207,8 @@ for (const relativePath of ['extension/sidepanel.html']) {
   if (!select.includes('<option value="zh-CN">简体中文</option>')) errors.push(`${relativePath} is missing the Simplified Chinese endonym`);
   if (/<option[^>]+data-i18n/.test(select)) errors.push(`${relativePath} must keep language endonyms invariant`);
 }
+
+errors.push(...codeTextErrors(root));
 
 if (errors.length) {
   console.error(`i18n validation failed (${errors.length}):`);
