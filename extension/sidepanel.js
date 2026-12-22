@@ -278,8 +278,8 @@ import {
 } from './lib/appearance-preferences.mjs';
 import { mountBrandedSelect } from './lib/branded-select.mjs';
 import { OVERLAY_SCROLLBAR_CSS, installOverlayScrollbars } from './lib/overlay-scrollbar.mjs';
-import { createEffortControl } from './lib/effort-control.mjs';
-import { modelOffersPersistentReasoning, modelOptionsForModel, reasoningEffortForModel, reasoningEffortMovesWithModel, reasoningEffortOptions } from './lib/model-runtime-options.mjs';
+import { createEffortControl, syncEffortCards } from './lib/effort-control.mjs';
+import { modelOptionsForModel, reasoningEffortForModel, reasoningEffortMovesWithModel, reasoningEffortOptions } from './lib/model-runtime-options.mjs';
 import { probeSignatureFonts } from './lib/font-availability.mjs';
 import { refreshHermesContextRegistry } from './lib/hermes-context-sync.mjs';
 import { GATEWAY_MODEL_CONTEXT_STORAGE_KEY, gatewayModelContext } from './lib/gateway-model-context.mjs';
@@ -3507,19 +3507,11 @@ function renderSettingsModelSummary() {
   const fast = normalizeFastMode(settings.fastMode);
   const runtimeModel = currentSelectedModel();
   const effort = reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), runtimeModel);
-  const offersPersistent = modelOffersPersistentReasoning(runtimeModel);
   const runtimeCards = settingsRuntimeCards();
   for (const toggle of runtimeCards.toggles) {
     toggle.setAttribute('aria-checked', String(toggle.dataset.runtimeToggle === 'fast' ? fast : thinking));
   }
-  let lastVisibleEffortCard = null;
-  for (const card of runtimeCards.efforts) {
-    if (card.dataset.runtimeEffort === 'persistent') card.hidden = !offersPersistent;
-    card.setAttribute('aria-checked', String(card.dataset.runtimeEffort === effort));
-    card.classList.remove('models-effort-last');
-    if (!card.hidden) lastVisibleEffortCard = card;
-  }
-  lastVisibleEffortCard?.classList.add('models-effort-last');
+  syncEffortCards(runtimeCards.efforts, reasoningEffortOptions(runtimeModel), effort);
   const countEl = document.getElementById('settingsModelCatalogCount');
   if (countEl) countEl.textContent = t('settings.models.catalog_count', { count: availableModels.filter(isModelRuntimeSelectable).length });
 }
@@ -11357,6 +11349,14 @@ function renderModelMenu(query = els.modelSearchInput?.value || '') {
   }
 }
 
+function modelEffortRowsHtml(effortOptions, { selected = '', locked = false } = {}) {
+  return effortOptions.map((item) => `
+    <button class="model-effort-option ${item.value === selected ? 'selected' : ''}" type="button" data-effort="${item.value}"${locked ? ' disabled' : ''}>
+      <span>${escapeHtml(t(`settings.models.effort.${item.value}`))}</span><strong>${item.value === selected ? '✓' : ''}</strong>
+    </button>
+  `).join('');
+}
+
 function renderModelRuntimeOptions() {
   if (!els.modelOptionsList) return;
   const restoreRangeFocus = els.modelOptionsList.contains(document.activeElement)
@@ -11388,11 +11388,7 @@ function renderModelRuntimeOptions() {
       : memberOptions.state === 'no-session' ? translateUiText('This bot has no active session in this room yet. Its settings apply once it has replied.')
         : memberOptions.state !== 'ok' ? translateUiText('Could not read this bot’s settings.')
           : (!memberEffortListed && thinkingEnabled ? `${translateUiText('Effort')}: ${memberOptions.reasoningEffort}` : '');
-  const effortRows = effortOptions.map((item) => `
-    <button class="model-effort-option ${showSelectedEffort && item.value === effort ? 'selected' : ''}" type="button" data-effort="${item.value}"${roomLocked ? ' disabled' : ''}>
-      <span>${escapeHtml(t(`settings.models.effort.${item.value}`))}</span><strong>${showSelectedEffort && item.value === effort ? '✓' : ''}</strong>
-    </button>
-  `).join('');
+  const effortRows = modelEffortRowsHtml(effortOptions, { selected: showSelectedEffort ? effort : '', locked: roomLocked });
   const heading = t(assistTarget ? 'assist.options_heading' : roomTarget ? 'ui.bot.options' : 'ui.options');
   els.modelOptionsList.innerHTML = `
     <div class="model-options-heading">${escapeHtml(heading)}</div>
