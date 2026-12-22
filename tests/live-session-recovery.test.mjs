@@ -99,7 +99,7 @@ test('disposing a live updater paints text that was still waiting for its frame'
 test('a rebind replays a video generation with the ratio its first event carried', () => {
   const { document } = parseHTML('<html><body><div class=message-row><article id=old></article></div><div class=message-row><article id=new></article></div></body></html>');
   const tools = [];
-  const context = vm.createContext({resolveMessageResponseStyle,responsePresentationFromSettings,settings:{},emptyTurnReasoning,reduceTurnReasoning,formatTurnDuration,setToolCallGroupTime,getLocale:()=>"en",setInterval,clearInterval,
+  const context = vm.createContext({resolveMessageResponseStyle,responsePresentationFromSettings,settings:{},emptyTurnReasoning,reduceTurnReasoning,formatTurnDuration,setToolCallGroupTime,refreshToolCallDurations,renderReasoningBox,messageReasoningBox,currentPanelStyle:"classic",getLocale:()=>"en",setInterval,clearInterval,
     document, createToolCallGroup, updateToolCallGroup, mergeToolCallActivity, translateUiText: value => value, t: (_key, {count}) => `${count} tools`,
     renderThinkingIndicator: () => {},
     THINKING_PLACEHOLDER: 'Thinking',
