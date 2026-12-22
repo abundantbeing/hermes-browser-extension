@@ -304,8 +304,13 @@ export function validateAllowlist(allowlist) {
 
 export function runCardShadowCheck({ rootDir = root, allowlist = readAllowlist() } = {}) {
   const files = listFiles(rootDir);
-  const declarations = files.flatMap((file) => collectDeclarations(fs.readFileSync(path.join(rootDir, file), 'utf8'), path.extname(file))
-    .map((declaration) => ({ ...declaration, file })));
+  const declarations = files.flatMap((file) => {
+    try {
+      return collectDeclarations(fs.readFileSync(path.join(rootDir, file), 'utf8'), path.extname(file)).map((declaration) => ({ ...declaration, file }));
+    } catch (error) {
+      throw new Error(`${file}: cannot be read (${error.message})`, { cause: error });
+    }
+  });
   const findings = auditDeclarations(declarations);
   const { left, stale } = applyAllowlist(findings, allowlist);
   return { files, findings: left, stale, problems: validateAllowlist(allowlist) };
