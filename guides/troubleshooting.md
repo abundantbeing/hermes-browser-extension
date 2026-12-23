@@ -85,7 +85,7 @@ hermes plugins install https://github.com/abundantbeing/hermes-browser-extension
 hermes gateway restart
 ```
 
-Use `--profile <name>` on both commands for a named bot. Press **Test connection** afterwards and attach a tab again. If the plugin is already 0.4.2 or later, the gateway log (`logs/gateway.log` under the Hermes home) says why the store could not be opened.
+Use `--profile <name>` on both commands for a named bot. Press **Test connection** afterwards and attach a tab again. If the plugin is already 0.4.2 or later (0.5.0 adds inline screenshots on Hermes 1.0.8, but 0.4.2 is enough to attach), the gateway log (`logs/gateway.log` under the Hermes home) says why the store could not be opened.
 
 ### The plugin is reported as an older copy under its old name
 
