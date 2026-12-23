@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-23
+
 ### Added
 
 - **A new look, with Classic one click away.** Rounded surfaces, your messages as bubbles on the right, flat replies from the agent, and a glass composer whose dithered rim lights up as you type and circles while Hermes works. Settings keeps its square layout and now carries the Hermes wing. **Settings > Appearance > Panel style** switches between the new look and Classic at any time, and a one-time notice offers the switch back the first time the panel opens after the update.
