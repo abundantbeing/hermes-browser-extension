@@ -75,6 +75,33 @@ function classify(fixture) {
   return classifyBrowserControlAction(input);
 }
 
+test('YOLO keeps approval for common Serbian consequential labels in either script', () => {
+  for (const name of ['Plati', 'Плати', 'Kupi', 'Купи', 'Pošalji', 'Пошаљи', 'Obriši', 'Обриши', 'Potvrdi', 'Потврди', 'Naruči', 'Наручи', 'Posalji', 'Obrisi', 'Naruci']) {
+    for (const fixture of [
+      { action: 'browser_click', target: { role: 'button', name } },
+      { action: 'browser_type', target: { role: 'textbox', name }, arguments: { text: 'blue' } },
+      { action: 'browser_fill', target: { role: 'textbox', name }, arguments: { value: 'blue' } },
+      { action: 'browser_select', target: { role: 'combobox', name }, arguments: { value: 'blue' } },
+    ]) {
+      assert.equal(yolo(fixture, true).risk, BROWSER_CONTROL_RISKS.APPROVAL, `${fixture.action}: ${name}`);
+    }
+    assert.equal(yoloPressStillOrdinary({ role: 'button', name }), false, name);
+  }
+});
+
+test('YOLO distinguishes ordinary Serbian selection from an ambiguous Cyrillic click', () => {
+  for (const name of ['Изаберите подврсту непокретности', 'Izaberite podvrstu nepokretnosti']) {
+    const select = { action: 'browser_select', target: { role: 'combobox', name }, arguments: { value: 'blue' } };
+    assert.equal(yolo(select, true).risk, BROWSER_CONTROL_RISKS.SAFE);
+    const target = { role: 'button', name };
+    const click = { action: 'browser_click', target };
+    const live = { target: { ...target, name: 'Plati' } };
+    assert.equal(applyYoloMode(classify(click), { ...click, live, enabled: true }).risk, BROWSER_CONTROL_RISKS.APPROVAL);
+  }
+  const button = { role: 'button', name: 'Изаберите подврсту непокретности' };
+  assert.equal(yolo({ action: 'browser_click', target: button }, true).risk, BROWSER_CONTROL_RISKS.APPROVAL);
+});
+
 function yolo(fixture, enabled) {
   return applyYoloMode(classify(fixture), {
     action: fixture.action,

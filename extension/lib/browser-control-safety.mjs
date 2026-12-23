@@ -338,6 +338,8 @@ const YOLO_PRICE_RE = new RegExp(
 );
 const YOLO_LOCAL_CONSEQUENTIAL_RE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${[
   'kauf\\p{L}*', 'bestell\\p{L}*', 'bezahl\\p{L}*', 'zahlung\\p{L}*', 'lösch\\p{L}*', 'absend\\p{L}*', 'bestätig\\p{L}*',
+  'plati', 'kupi', 'pošalji', 'posalji', 'obriši', 'obrisi', 'potvrdi', 'naruči', 'naruci',
+  'плати', 'купи', 'пошаљи', 'обриши', 'потврди', 'наручи',
   'buchen', 'abmeld\\p{L}*', 'abonnier\\p{L}*', 'kündig\\p{L}*', 'entfern\\p{L}*', 'veröffentlich\\p{L}*',
   'achet\\p{L}*', 'commander', 'commande', 'payer', 'paiement', 'supprim\\p{L}*', 'envoy\\p{L}*', 'valider',
   'réserv\\p{L}*', 'déconnect\\p{L}*', 'abonn\\p{L}*', 'publier',
