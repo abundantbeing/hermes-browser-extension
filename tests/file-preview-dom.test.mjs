@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { artifactActionPlan } from '../extension/lib/artifact-actions.mjs';
 import { FILE_PREVIEW_MEDIA_LIMIT, FILE_PREVIEW_TEXT_LIMIT, createFilePreview } from '../extension/lib/file-preview.mjs';
@@ -442,4 +443,27 @@ test('closing the sheet during the size check stops that check too', async () =>
   preview.close();
   assert.equal(signal.aborted, true);
   assert.equal(await preview.ready, 'closed');
+});
+
+test('an HTML file cannot draw outside its preview: its own styles only reach the host inside a contained box', async () => {
+  const ctx = setup('/tmp/page.html', { content: '<style>:host{position:fixed!important;inset:0!important}</style><p>Hi</p>' });
+  assert.equal(await ctx.preview.ready, 'ready');
+  const host = ctx.preview.element.querySelector('.file-preview-page');
+  assert.equal(host.parentElement.className, 'file-preview-page-frame');
+  const css = readFileSync(new URL('../extension/sidepanel.css', import.meta.url), 'utf8');
+  assert.match(css, /\.file-preview-page-frame \{[^}]*contain: layout paint;/);
+  // A wide table must stay scrollable inside the box.
+  assert.match(css, /\.file-preview-page-frame \{[^}]*overflow: auto;/);
+});
+
+test('an HTML file gets no way into the browser top layer, which no containing box can hold', async () => {
+  const content = '<button popovertarget="a">one</button><button command="show-modal" commandfor="b">two</button>'
+    + '<div id="a" popover popovertargetaction="show">more</div><dialog id="b">dialog</dialog>'
+    + '<select><option> First </option><option>Second</option></select>';
+  const ctx = setup('/tmp/page.html', { content });
+  assert.equal(await ctx.preview.ready, 'ready');
+  const root = ctx.preview.element.querySelector('.file-preview-page').shadowRoot;
+  assert.equal(root.querySelector('[popover], [popovertarget], [popovertargetaction], [command], [commandfor]'), null);
+  assert.equal(root.querySelector('select'), null);
+  assert.match(root.textContent, /First \/ Second/);
 });

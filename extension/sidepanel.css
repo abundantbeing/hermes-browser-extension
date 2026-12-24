@@ -12826,6 +12826,7 @@ audio.file-preview-media { background: transparent; }
 .file-preview-markdown { font-size: calc(13px * var(--hermes-text-zoom, 1)); line-height: 1.55; overflow-wrap: anywhere; }
 .file-preview-markdown pre { overflow: auto; }
 .file-preview-markdown img { max-width: 100%; }
+.file-preview-page-frame { position: relative; min-height: 100%; overflow: auto; contain: layout paint; isolation: isolate; }
 .file-preview-page { display: block; }
 .file-preview[data-preview-state="details"] .file-preview-body { display: grid; place-items: start center; padding: clamp(20px, 12vh, 96px) 16px 20px; }
 .file-preview[data-preview-state="details"] .file-preview-head .file-preview-kind,
