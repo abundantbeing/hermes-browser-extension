@@ -503,6 +503,47 @@ function describedAxNode(rawNodes = [], backendNodeId = 0) {
   };
 }
 
+// What a control shows on screen.
+const SHOWN_TEXT_FUNCTION = `function() {
+  if (this.tagName === 'INPUT') return ['button', 'submit', 'reset'].includes(this.type) ? this.value : '';
+  return String(this.innerText || this.textContent || '').slice(0, 300);
+}`;
+
+// The text of the option browser_select would pick, matched the way the select itself is set.
+const PICKED_OPTION_FUNCTION = `function(value, index) {
+  if (this.tagName !== 'SELECT') return '';
+  const picked = this.options[index ?? -1] || Array.from(this.options).find((option) => option.value === value || option.text === value);
+  return picked ? picked.text : '';
+}`;
+
+// How browser_select names the option to pick.
+function selectChoice(args = {}) {
+  return {
+    value: String(args.value ?? args.option ?? ''),
+    index: Number.isInteger(Number(args.index)) ? Number(args.index) : null,
+  };
+}
+
+// Text read from a node in the page: '' when the browser gives none, null when the page throws while being read.
+async function textFromNode(send, backendNodeId, functionDeclaration, args = []) {
+  const objectId = String((await send('DOM.resolveNode', { backendNodeId }))?.object?.objectId || '');
+  if (!objectId) return '';
+  const read = await send('Runtime.callFunctionOn', { objectId, functionDeclaration, arguments: args, returnByValue: true });
+  if (read?.exceptionDetails) return null;
+  return typeof read?.result?.value === 'string' ? read.result.value : '';
+}
+
+// The live control as the YOLO check judges it, or null when it cannot be read. aria-label replaces a button's
+// on-screen text in its name, so that text is read too; never a field's, which is what was typed.
+async function describeControl(send, rawNodes, backendNodeId) {
+  const node = describedAxNode(Array.isArray(rawNodes) ? rawNodes : [], backendNodeId);
+  if (!node || VALUE_HOLDER_AX_ROLES.has(node.role) || node.role === 'listbox') return node;
+  const shown = await textFromNode(send, backendNodeId, SHOWN_TEXT_FUNCTION);
+  if (shown === null) return null;
+  const visibleText = compact(shown, 300);
+  return visibleText && visibleText !== node.name ? { ...node, visibleText } : node;
+}
+
 // Chrome exposes what is typed into a field as StaticText children of the field
 // itself. Those nodes are the field's value, so the page text skips everything
 // below a text field, an editable region, or a protected (password) field.
@@ -1367,7 +1408,7 @@ function createChromiumCdpAdapter({
     if (await hitInsideTarget(send, signal, backendNodeId, hitNodeId)) {
       try {
         const tree = await send('Accessibility.getPartialAXTree', { backendNodeId, fetchRelatives: false });
-        ordinary = yoloPressStillOrdinary(describedAxNode(Array.isArray(tree?.nodes) ? tree.nodes : [], backendNodeId));
+        ordinary = yoloPressStillOrdinary(await describeControl(send, tree?.nodes, backendNodeId));
       } catch (error) {
         if (abortError(signal)) throw error;
       }
@@ -2211,8 +2252,7 @@ function createChromiumCdpAdapter({
       if (action === 'browser_select') {
         const backendNodeId = Number(target?.backendDOMNodeId);
         if (!Number.isInteger(backendNodeId) || backendNodeId <= 0) throw new Error('The target ref has no DOM node.');
-        const selectValue = String(args.value ?? args.option ?? '');
-        const selectIndex = Number.isInteger(Number(args.index)) ? Number(args.index) : null;
+        const { value: selectValue, index: selectIndex } = selectChoice(args);
         await enable('DOM');
         await send('DOM.focus', { backendNodeId });
         const resolved = await send('DOM.resolveNode', { backendNodeId });
@@ -2501,13 +2541,17 @@ function createChromiumCdpAdapter({
         return quadRect(await send('DOM.getBoxModel', { backendNodeId }));
       });
     },
-    async describeTarget({ scope = {}, signal, target = null } = {}) {
+    async describeTarget({ scope = {}, signal, target = null, choice = null } = {}) {
       const backendNodeId = Number(target?.backendDOMNodeId);
       if (!Number.isInteger(backendNodeId) || backendNodeId <= 0) return null;
       return withSession(scope, signal, async ({ send, enable }) => {
         await enable('Accessibility');
         const tree = await send('Accessibility.getPartialAXTree', { backendNodeId, fetchRelatives: false });
-        return describedAxNode(Array.isArray(tree?.nodes) ? tree.nodes : [], backendNodeId);
+        const node = await describeControl(send, tree?.nodes, backendNodeId);
+        if (!node || !choice) return node;
+        const { value, index } = selectChoice(choice);
+        const picked = await textFromNode(send, backendNodeId, PICKED_OPTION_FUNCTION, [{ value }, { value: index }]);
+        return picked === null ? null : { ...node, choice: picked };
       });
     },
     execute,

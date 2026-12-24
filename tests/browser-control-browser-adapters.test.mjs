@@ -3190,3 +3190,43 @@ function chromiumBoxFails(chromium) {
     return original(params);
   };
 }
+
+test('Chromium adapter describeTarget reports the option browser_select would pick', async () => {
+  const { createChromiumCdpAdapter } = await adaptersModule();
+  const { api, calls, handlers } = chromiumApis();
+  handlers['Accessibility.getPartialAXTree'] = () => ({
+    nodes: [{ nodeId: '1', backendDOMNodeId: 44, role: { value: 'combobox' }, name: { value: 'Action:' }, ignored: false }],
+  });
+  handlers['DOM.resolveNode'] = () => ({ object: { objectId: 'select-1' } });
+  handlers['Runtime.callFunctionOn'] = () => ({ result: { value: 'Delete selected users' } });
+  const adapter = createChromiumCdpAdapter({ browserApi: api });
+  const read = await adapter.describeTarget({
+    scope, signal: openSignal(), target: { backendDOMNodeId: 44 }, choice: { value: 'delete_selected' },
+  });
+  assert.equal(read.choice, 'Delete selected users');
+  const call = calls.find((entry) => entry[0] === 'command' && entry[2] === 'Runtime.callFunctionOn');
+  assert.deepEqual(call[3].arguments, [{ value: 'delete_selected' }, { value: null }]);
+  handlers['Runtime.callFunctionOn'] = () => ({ exceptionDetails: { text: 'Uncaught' } });
+  assert.equal(await adapter.describeTarget({
+    scope, signal: openSignal(), target: { backendDOMNodeId: 44 }, choice: { value: 'x' },
+  }), null, 'an option that cannot be read brings the card back');
+});
+
+test('Chromium adapter describeTarget reports what a control shows, and nothing typed into a field', async () => {
+  const { createChromiumCdpAdapter } = await adaptersModule();
+  const { api, handlers } = chromiumApis();
+  let role = 'button';
+  handlers['Accessibility.getPartialAXTree'] = () => ({
+    nodes: [{ nodeId: '1', backendDOMNodeId: 44, role: { value: role }, name: { value: 'Options' }, ignored: false }],
+  });
+  handlers['DOM.resolveNode'] = () => ({ object: { objectId: 'node-1' } });
+  handlers['Runtime.callFunctionOn'] = () => ({ result: { value: 'Delete account' } });
+  const adapter = createChromiumCdpAdapter({ browserApi: api });
+  const read = () => adapter.describeTarget({ scope, signal: openSignal(), target: { backendDOMNodeId: 44 } });
+  assert.equal((await read()).visibleText, 'Delete account');
+  role = 'textbox';
+  assert.equal((await read()).visibleText, undefined);
+  role = 'button';
+  handlers['Runtime.callFunctionOn'] = () => { throw new Error('gone'); };
+  await assert.rejects(read(), /gone/, 'a control whose text cannot be read brings the card back');
+});
