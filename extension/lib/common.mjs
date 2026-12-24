@@ -71,6 +71,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   // Keep this browser's Hermes Web sign-in for the panel until the browser closes (lib/webapp-credential.mjs).
   webappKeepSignedIn: true,
   apiKey: '',
+  profileApiKeys: {},
   tokenSource: '',
   lastConnectionTestedAt: 0,
   sessionId: 'hermes-browser-extension',
