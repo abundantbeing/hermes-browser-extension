@@ -27,3 +27,9 @@ test('YOLO mode reads a label the way a person does, not byte for byte', () => {
     BROWSER_CONTROL_RISKS.BLOCKED,
   );
 });
+
+test('a zero-width space used between words still separates them', () => {
+  for (const name of ['Delete\u200Baccount', 'Konto\u200Bl\u00F6schen', 'Pay\u200Bnow', 'Del\u00ADete\u200Baccount']) {
+    assert.equal(yoloPressStillOrdinary({ role: 'button', name }), false, JSON.stringify(name));
+  }
+});
