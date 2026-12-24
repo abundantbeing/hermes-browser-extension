@@ -11124,15 +11124,17 @@ function commentPinsThatFit(pins = []) {
   return pins.filter((pin) => !waiting.has(pin.id));
 }
 
-function limitSizeLabel(bytes) {
-  const value = Number(bytes) || 0;
-  return value % 1_000_000 === 0 ? `${value / 1_000_000} MB` : `${Math.round((value / 1_048_576) * 10) / 10} MB`;
+function limitSizeLabel(max, heldBytes = 0) {
+  const value = Number(max) || 0;
+  const unit = value % 1_000_000 === 0 ? 1_000_000 : 1_048_576;
+  const tenths = heldBytes > value ? Math.ceil((heldBytes * 10) / unit) : Math.round((value * 10) / unit);
+  return `${tenths / 10} MB`;
 }
 
 function attachmentHoldText({ reason = '', values = {} } = {}) {
   if (!reason) return '';
   if (reason === ATTACHMENT_HOLD_REASONS.COUNT) return t(values.kind === 'image' ? 'attachments.limit.count_images' : 'attachments.limit.count_items', { max: values.max });
-  if (reason === ATTACHMENT_HOLD_REASONS.SIZE) return t(values.kind === 'image' ? 'attachments.limit.size_image' : 'attachments.limit.size_file', { size: formatBytes(values.bytes), max: limitSizeLabel(values.max) });
+  if (reason === ATTACHMENT_HOLD_REASONS.SIZE) return t(values.kind === 'image' ? 'attachments.limit.size_image' : 'attachments.limit.size_file', { size: limitSizeLabel(values.max, values.bytes), max: limitSizeLabel(values.max) });
   if (reason === ATTACHMENT_HOLD_REASONS.TOTAL) return t('attachments.limit.total', { max: limitSizeLabel(values.max) });
   if (reason === ATTACHMENT_HOLD_REASONS.TYPE) return t('attachments.limit.type');
   if (reason === ATTACHMENT_HOLD_REASONS.ROUTE) {
