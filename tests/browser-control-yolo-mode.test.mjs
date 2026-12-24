@@ -75,6 +75,61 @@ function classify(fixture) {
   return classifyBrowserControlAction(input);
 }
 
+test('YOLO distinguishes Serbian payment forms from English words starting with plati', () => {
+  for (const name of ['Platinum', 'Plating']) {
+    assert.equal(yoloPressStillOrdinary({ role: 'button', name }), true, name);
+  }
+  for (const name of [
+    'Platiti', 'Platim', 'Platimo', 'Platiš', 'Platis',
+    'Platiću', 'Platicu', 'Platićemo', 'Platicemo', 'Platićete', 'Platićeš', 'Platiće',
+  ]) {
+    assert.equal(yoloPressStillOrdinary({ role: 'button', name }), false, name);
+  }
+});
+
+test('YOLO keeps approval for common Serbian consequential labels in either script', () => {
+  const verbs = [
+    'Plati', 'Kupi', 'Pošalji', 'Obriši', 'Potvrdi', 'Naruči', 'Posalji', 'Obrisi', 'Naruci',
+    'Izbriši', 'Izbrisi', 'Poruči', 'Poruci', 'Otkaži', 'Otkazi', 'Prijavi', 'Podeli', 'Podijeli', 'Uplati',
+    'Prihvati', 'Rezerviši', 'Rezervisi', 'Ukloni', 'Odjavi',
+    'Прихвати', 'Резервиши', 'Уклони', 'Одјави',
+    'Плати', 'Купи', 'Пошаљи', 'Обриши', 'Потврди', 'Наручи', 'Избриши', 'Поручи', 'Откажи',
+    'Пријави', 'Подели', 'Подијели', 'Уплати',
+  ];
+  const labels = verbs.flatMap(verb => [verb, verb + (verb.endsWith('и') ? 'те' : 'te')]);
+  for (const name of labels) {
+    for (const fixture of [
+      { action: 'browser_click', target: { role: 'button', name } },
+      { action: 'browser_type', target: { role: 'textbox', name }, arguments: { text: 'blue' } },
+      { action: 'browser_fill', target: { role: 'textbox', name }, arguments: { value: 'blue' } },
+      { action: 'browser_select', target: { role: 'combobox', name }, arguments: { value: 'blue' } },
+    ]) {
+      assert.equal(yolo(fixture, true).risk, BROWSER_CONTROL_RISKS.APPROVAL, `${fixture.action}: ${name}`);
+    }
+    assert.equal(yoloPressStillOrdinary({ role: 'button', name }), false, name);
+  }
+});
+
+test('YOLO keeps approval for decomposed Serbian diacritics', () => {
+  const name = 'Pošaljite poruku'.normalize('NFD');
+  const target = { role: 'button', name };
+  assert.equal(yolo({ action: 'browser_click', target }, true).risk, BROWSER_CONTROL_RISKS.APPROVAL);
+  assert.equal(yoloPressStillOrdinary(target), false);
+});
+
+test('YOLO distinguishes ordinary Serbian selection from an ambiguous Cyrillic click', () => {
+  for (const name of ['Изаберите подврсту непокретности', 'Izaberite podvrstu nepokretnosti']) {
+    const select = { action: 'browser_select', target: { role: 'combobox', name }, arguments: { value: 'blue' } };
+    assert.equal(yolo(select, true).risk, BROWSER_CONTROL_RISKS.SAFE);
+    const target = { role: 'button', name };
+    const click = { action: 'browser_click', target };
+    const live = { target: { ...target, name: 'Plati' } };
+    assert.equal(applyYoloMode(classify(click), { ...click, live, enabled: true }).risk, BROWSER_CONTROL_RISKS.APPROVAL);
+  }
+  const button = { role: 'button', name: 'Изаберите подврсту непокретности' };
+  assert.equal(yolo({ action: 'browser_click', target: button }, true).risk, BROWSER_CONTROL_RISKS.APPROVAL);
+});
+
 function yolo(fixture, enabled) {
   return applyYoloMode(classify(fixture), {
     action: fixture.action,
