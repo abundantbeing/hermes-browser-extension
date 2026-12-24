@@ -372,7 +372,9 @@ export function createFilePreview({
         const shadow = typeof host.attachShadow === 'function' ? host.attachShadow({ mode: 'open' }) : host;
         shadow.innerHTML = sanitizeHtml(shown);
         containPreviewLinks(host, shadow);
-        body.append(host);
+        const frame = make('div', 'file-preview-page-frame');
+        frame.append(host);
+        body.append(frame);
       } else {
         const pre = make('pre', 'file-preview-text');
         pre.append(make('code', '', shown));

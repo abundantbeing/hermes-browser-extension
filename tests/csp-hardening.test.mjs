@@ -28,3 +28,11 @@ test('the extension pages really do not use frames or plugin elements', () => {
     assert.doesNotMatch(html, /<(?:iframe|object|embed)\b/i, page);
   }
 });
+
+test('extension pages load stylesheets and fonts only from the extension, so a previewed file cannot phone home', () => {
+  for (const [name, manifest] of Object.entries(manifests)) {
+    const csp = manifest.content_security_policy.extension_pages;
+    assert.match(csp, /style-src 'self' 'unsafe-inline';/, name);
+    assert.match(csp, /font-src 'self' data:;/, name);
+  }
+});
