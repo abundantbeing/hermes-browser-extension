@@ -75,10 +75,24 @@ function classify(fixture) {
   return classifyBrowserControlAction(input);
 }
 
+test('YOLO distinguishes Serbian payment forms from English words starting with plati', () => {
+  for (const name of ['Platinum', 'Plating']) {
+    assert.equal(yoloPressStillOrdinary({ role: 'button', name }), true, name);
+  }
+  for (const name of [
+    'Platiti', 'Platim', 'Platimo', 'Platiš', 'Platis',
+    'Platiću', 'Platicu', 'Platićemo', 'Platicemo', 'Platićete', 'Platićeš', 'Platiće',
+  ]) {
+    assert.equal(yoloPressStillOrdinary({ role: 'button', name }), false, name);
+  }
+});
+
 test('YOLO keeps approval for common Serbian consequential labels in either script', () => {
   const verbs = [
     'Plati', 'Kupi', 'Pošalji', 'Obriši', 'Potvrdi', 'Naruči', 'Posalji', 'Obrisi', 'Naruci',
     'Izbriši', 'Izbrisi', 'Poruči', 'Poruci', 'Otkaži', 'Otkazi', 'Prijavi', 'Podeli', 'Podijeli', 'Uplati',
+    'Prihvati', 'Rezerviši', 'Rezervisi', 'Ukloni', 'Odjavi',
+    'Прихвати', 'Резервиши', 'Уклони', 'Одјави',
     'Плати', 'Купи', 'Пошаљи', 'Обриши', 'Потврди', 'Наручи', 'Избриши', 'Поручи', 'Откажи',
     'Пријави', 'Подели', 'Подијели', 'Уплати',
   ];
