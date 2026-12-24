@@ -102,8 +102,16 @@ function compact(value) {
   return String(value || '').replace(/\s+/g, ' ').trim();
 }
 
+// What a person reads, for matching: soft hyphens, zero-width characters and other invisible code points
+// removed, and compatibility forms such as fullwidth letters folded to the plain ones.
+function readableLabel(value) {
+  return String(value || '').normalize('NFKC').replace(/\p{Default_Ignorable_Code_Point}/gu, '');
+}
+
+// An invisible character can split a word or stand in for a space, so a label is matched as written, with
+// invisibles removed, and with a zero-width space read as a space. Nothing that matched before stops matching.
 function targetDescriptor(target = {}) {
-  return [
+  const written = [
     target.role,
     target.name,
     target.label,
@@ -112,6 +120,7 @@ function targetDescriptor(target = {}) {
     target.autocomplete,
     target.placeholder,
   ].map(compact).filter(Boolean).join(' ');
+  return [...new Set([written, readableLabel(written), readableLabel(written.replace(/\u200B/g, ' '))])].join(' ');
 }
 
 // The name a person could use to recognise the control. Role and input type
