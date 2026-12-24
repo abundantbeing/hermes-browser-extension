@@ -102,6 +102,12 @@ function compact(value) {
   return String(value || '').replace(/\s+/g, ' ').trim();
 }
 
+// What a person reads, for matching: soft hyphens, zero-width characters and other invisible code points
+// removed, and compatibility forms such as fullwidth letters folded to the plain ones.
+function readableLabel(value) {
+  return String(value || '').normalize('NFKC').replace(/\p{Default_Ignorable_Code_Point}/gu, '');
+}
+
 function targetDescriptor(target = {}) {
   return [
     target.role,
@@ -111,7 +117,7 @@ function targetDescriptor(target = {}) {
     target.type,
     target.autocomplete,
     target.placeholder,
-  ].map(compact).filter(Boolean).join(' ');
+  ].map((value) => compact(readableLabel(value))).filter(Boolean).join(' ');
 }
 
 // The name a person could use to recognise the control. Role and input type
