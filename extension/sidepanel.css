@@ -12918,3 +12918,10 @@ html[dir="rtl"] .file-preview-details .file-action-icon[data-tip]::after { left:
   background: rgba(var(--hermes-fg-rgb),0.45);
   border: 1px solid var(--hermes-line-strong);
 }
+
+/* Declared here, not in lib/backdrop.css: --background-art holds a path relative to this folder, and a
+   relative url() in a custom property resolves against the stylesheet that uses it. */
+.backdrop-master-swatch-on::before {
+  -webkit-mask-image: var(--background-art, url("assets/img/hermes-browser-enter-gate-ink.png"));
+  mask-image: var(--background-art, url("assets/img/hermes-browser-enter-gate-ink.png"));
+}
