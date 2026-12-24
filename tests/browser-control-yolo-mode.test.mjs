@@ -76,7 +76,14 @@ function classify(fixture) {
 }
 
 test('YOLO keeps approval for common Serbian consequential labels in either script', () => {
-  for (const name of ['Plati', 'Плати', 'Kupi', 'Купи', 'Pošalji', 'Пошаљи', 'Obriši', 'Обриши', 'Potvrdi', 'Потврди', 'Naruči', 'Наручи', 'Posalji', 'Obrisi', 'Naruci']) {
+  const verbs = [
+    'Plati', 'Kupi', 'Pošalji', 'Obriši', 'Potvrdi', 'Naruči', 'Posalji', 'Obrisi', 'Naruci',
+    'Izbriši', 'Izbrisi', 'Poruči', 'Poruci', 'Otkaži', 'Otkazi', 'Prijavi', 'Podeli', 'Podijeli', 'Uplati',
+    'Плати', 'Купи', 'Пошаљи', 'Обриши', 'Потврди', 'Наручи', 'Избриши', 'Поручи', 'Откажи',
+    'Пријави', 'Подели', 'Подијели', 'Уплати',
+  ];
+  const labels = verbs.flatMap(verb => [verb, verb + (verb.endsWith('и') ? 'те' : 'te')]);
+  for (const name of labels) {
     for (const fixture of [
       { action: 'browser_click', target: { role: 'button', name } },
       { action: 'browser_type', target: { role: 'textbox', name }, arguments: { text: 'blue' } },
@@ -87,6 +94,13 @@ test('YOLO keeps approval for common Serbian consequential labels in either scri
     }
     assert.equal(yoloPressStillOrdinary({ role: 'button', name }), false, name);
   }
+});
+
+test('YOLO keeps approval for decomposed Serbian diacritics', () => {
+  const name = 'Pošaljite poruku'.normalize('NFD');
+  const target = { role: 'button', name };
+  assert.equal(yolo({ action: 'browser_click', target }, true).risk, BROWSER_CONTROL_RISKS.APPROVAL);
+  assert.equal(yoloPressStillOrdinary(target), false);
 });
 
 test('YOLO distinguishes ordinary Serbian selection from an ambiguous Cyrillic click', () => {
