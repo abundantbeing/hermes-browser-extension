@@ -455,3 +455,15 @@ test('an HTML file cannot draw outside its preview: its own styles only reach th
   // A wide table must stay scrollable inside the box.
   assert.match(css, /\.file-preview-page-frame \{[^}]*overflow: auto;/);
 });
+
+test('an HTML file gets no way into the browser top layer, which no containing box can hold', async () => {
+  const content = '<button popovertarget="a">one</button><button command="show-modal" commandfor="b">two</button>'
+    + '<div id="a" popover popovertargetaction="show">more</div><dialog id="b">dialog</dialog>'
+    + '<select><option> First </option><option>Second</option></select>';
+  const ctx = setup('/tmp/page.html', { content });
+  assert.equal(await ctx.preview.ready, 'ready');
+  const root = ctx.preview.element.querySelector('.file-preview-page').shadowRoot;
+  assert.equal(root.querySelector('[popover], [popovertarget], [popovertargetaction], [command], [commandfor]'), null);
+  assert.equal(root.querySelector('select'), null);
+  assert.match(root.textContent, /First \/ Second/);
+});

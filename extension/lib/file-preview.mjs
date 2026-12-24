@@ -111,6 +111,18 @@ function fragmentTarget(root, link) {
   return [...root.querySelectorAll('[id], a[name]')].find((node) => node.id === id || (node.localName === 'a' && node.getAttribute('name') === id)) || null;
 }
 
+const TOP_LAYER_ATTRIBUTES = ['popover', 'popovertarget', 'popovertargetaction', 'command', 'commandfor'];
+
+function keepOutOfTopLayer(root) {
+  for (const node of root.querySelectorAll(TOP_LAYER_ATTRIBUTES.map((name) => `[${name}]`).join())) {
+    TOP_LAYER_ATTRIBUTES.forEach((name) => node.removeAttribute(name));
+  }
+  for (const select of root.querySelectorAll('select')) {
+    const options = [...select.querySelectorAll('option')].map((option) => option.textContent.trim());
+    select.replaceWith(options.filter(Boolean).join(' / '));
+  }
+}
+
 export function containPreviewLinks(host, root = host) {
   for (const link of root.querySelectorAll('a[href], area[href]')) {
     if (isExternalLink(link)) {
@@ -371,6 +383,7 @@ export function createFilePreview({
         const host = make('div', 'file-preview-page');
         const shadow = typeof host.attachShadow === 'function' ? host.attachShadow({ mode: 'open' }) : host;
         shadow.innerHTML = sanitizeHtml(shown);
+        keepOutOfTopLayer(shadow);
         containPreviewLinks(host, shadow);
         const frame = make('div', 'file-preview-page-frame');
         frame.append(host);
