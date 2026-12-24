@@ -257,7 +257,10 @@ CONTROL_SCHEMAS: dict[str, dict[str, Any]] = {
             "browser_tabs",
             "List the tabs you can act in: the ones the person attached to Hermes and the ones you opened (with "
             "tab_create, or by a click that opened a new tab). Each has its id, window, title, URL and whether it is the "
-            "active tab of its window. Pass an id as tab_id to any action, or to tab_activate, tab_close and tab_group.",
+            "active tab of its window. Pass an id as tab_id to any action, or to tab_activate, tab_close and tab_group. "
+            "In authorized Background task mode the result also has other_tabs: only the tabs a task tab of this "
+            "session opened (an OAuth popup, for example), redacted like the task tabs (restricted pages and "
+            "credential-bearing URLs are hidden), which tab_close can close once the person approves."
         ),
         _schema(
             "browser_tab_activate",
@@ -281,7 +284,9 @@ CONTROL_SCHEMAS: dict[str, dict[str, Any]] = {
         _schema(
             "browser_tab_close",
             "Close one of your tabs. The extension asks the person to approve, naming the tab, and the call waits for "
-            "their answer, so do not repeat it. A tab id you cannot act in is refused with lease_not_owned.",
+            "their answer, so do not repeat it. A tab id you cannot act in is refused with lease_not_owned. In authorized "
+            "Background task mode a task tab of the session closes without asking; any other tab asks first, and an "
+            "incognito tab is refused with tab_incognito.",
             {"tab_id": {**_TAB_ID, "description": "The tab's id from tab_list"}},
             ["tab_id"],
         ),

@@ -62,9 +62,29 @@ const PAGE_ACTIONS = new Set([
   'browser_back', 'browser_click', 'browser_fill', 'browser_navigate', 'browser_press',
   'browser_scroll', 'browser_scroll_to', 'browser_select', 'browser_snapshot', 'browser_type',
 ]);
+const TAB_GONE_RE = /no tab with id/i;
+
+function tabGone(error) {
+  return TAB_GONE_RE.test(String(error?.message || error));
+}
+
+function tabsReachableFrom(tabs, roots) {
+  const reached = new Set(roots);
+  let growing = true;
+  while (growing) {
+    growing = false;
+    for (const tab of tabs) {
+      if (!reached.has(tab.id) && reached.has(tab.openerTabId)) {
+        reached.add(tab.id);
+        growing = true;
+      }
+    }
+  }
+  return reached;
+}
 
 export const BACKGROUND_BROWSER_ACTIONS = [
-  ...PAGE_ACTIONS, 'browser_tabs', 'browser_tab_create', 'browser_tab_group',
+  ...PAGE_ACTIONS, 'browser_tabs', 'browser_tab_close', 'browser_tab_create', 'browser_tab_group',
 ];
 
 export function createBackgroundTaskBrowser({ browserApi, connector, runtime, product, approvalSurface = null }) {
@@ -89,6 +109,7 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
   let grantOwnerSaved = false;
   let revokedOwner = null;
   const pendingSessions = new Map();
+  const pendingCloses = new Map();
 
   async function claimGrant(sessionId) {
     if (!grant) return false;
@@ -128,6 +149,32 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
       }
       await runtime.releaseTab?.(id);
     }
+  }
+
+  function releaseLease(id) {
+    for (const [session, state] of sessions) {
+      state.tabs.get(id)?.abort?.();
+      for (const request of runtime.approvals?.pending?.() || []) {
+        if (request.controllerId === controllerId && request.tabId === id) {
+          runtime.approvals.cancelRequest(request.approvalId, 'approval_cancelled');
+        }
+      }
+      if (state.tabs.delete(id) && !state.tabs.size) sessions.delete(session);
+    }
+  }
+
+  function forgetTab(id) {
+    for (const state of sessions.values()) {
+      if (state.lastTab === id) state.lastTab = null;
+    }
+    releaseLease(id);
+  }
+
+  function heldLease(tabId, leaseId) {
+    const lease = [...sessions.values()].map((state) => state.tabs.get(tabId)).find((item) => item?.leaseId === leaseId);
+    if (lease) return lease;
+    const closing = pendingCloses.get(tabId);
+    return closing?.leaseId === leaseId ? closing : null;
   }
 
   async function sessionEnded(sessionId) {
@@ -287,6 +334,51 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     }
   }
 
+  async function removeTab(id) {
+    try {
+      await tabs.remove(id);
+    } catch (error) {
+      if (!tabGone(error)) throw error;
+    }
+  }
+
+  async function closeUnownedTab(tab, params, signal) {
+    const id = tab.id;
+    const lease = { document: 1, leaseId: crypto.randomUUID(), url: tab.url };
+    pendingCloses.set(id, lease);
+    try {
+      const closed = await runtime.execute({
+        action: 'browser_tab_close',
+        arguments: { tab_id: id },
+        command_id: params.command_id,
+        tab_id: id,
+        frame_id: 0,
+        document_generation: lease.document,
+      }, {
+        scope: {
+          controllerId, leaseOwnerId: controllerId, leaseId: lease.leaseId, leaseGeneration: 1,
+          tabId: id, frameId: 0, documentGeneration: lease.document,
+        },
+        signal,
+        backgroundTask: true,
+        onApprovalRequest: announceApproval,
+        leasedTabIds: [],
+        ownedTabIds: [],
+        currentWindowId: tab.windowId,
+        controlHalted: () => signal.aborted,
+      }, { browserControlEnabled: true });
+      if (!closed?.ok) {
+        if (closed?.error?.code !== 'command_error') return closed;
+        if (!tabGone(closed.error)) return failure('tab_close_failed', 'The tab could not be closed.');
+      }
+      forgetTab(id);
+      await runtime.releaseTab?.(id)?.catch?.(() => {});
+      return { ok: true, result: { status: 'tab-closed', tab_id: id } };
+    } finally {
+      pendingCloses.delete(id);
+    }
+  }
+
   async function groupTab(state, tab, signal) {
     const members = state.groupId === null ? [] : await tabs.query({ groupId: state.groupId });
     signal.throwIfAborted();
@@ -390,7 +482,11 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     signal.throwIfAborted();
     if (action === 'browser_tabs') {
       const owned = await Promise.all([...state.tabs.keys()].map(getTab));
-      return { ok: true, result: { tabs: owned.filter(Boolean).map(tabView) } };
+      const open = (await tabs.query({})).filter((tab) => !tab.incognito);
+      const reached = tabsReachableFrom(open, state.tabs.keys());
+      const leased = new Set([...sessions.values()].flatMap((other) => [...other.tabs.keys()]));
+      const otherTabs = open.filter((tab) => reached.has(tab.id) && !state.tabs.has(tab.id) && !leased.has(tab.id));
+      return { ok: true, result: { tabs: owned.filter(Boolean).map(tabView), other_tabs: otherTabs.map(tabView) } };
     }
     if (action === 'browser_tab_group') {
       const ids = args.tab_ids;
@@ -447,6 +543,26 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
         }
       }
       return result;
+    }
+    if (action === 'browser_tab_close') {
+      const id = Number(args.tab_id);
+      if (!Number.isInteger(id) || id <= 0) {
+        return failure('invalid_arguments', 'tab_id is required.');
+      }
+      const tab = await getTab(id);
+      if (!tab) return failure('tab_not_found', 'No tab with that id.');
+      if (tab.incognito) return failure('tab_incognito', 'Incognito tabs cannot be closed.');
+      if (state.tabs.has(id)) {
+        try {
+          forgetTab(id);
+          await runtime.releaseTab?.(id);
+          await removeTab(id);
+        } catch {
+          return failure('tab_close_failed', 'The tab could not be closed.');
+        }
+        return { ok: true, result: { status: 'tab-closed', tab_id: id } };
+      }
+      return closeUnownedTab(tab, params, signal);
     }
     if (action === 'browser_tab_activate') {
       if (!activeTaskTabs) {
@@ -683,7 +799,7 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
         runtime.approvals.cancelRequest(request.approvalId, 'approval_cancelled');
         return { ok: false, error: 'approval_missing' };
       }
-      const lease = [...sessions.values()].map((state) => state.tabs.get(request.tabId)).find((item) => item?.leaseId === request.leaseId);
+      const lease = heldLease(request.tabId, request.leaseId);
       const tab = await getTab(request.tabId);
       // Chrome can commit the opening address before the lease sees the event. Accept that
       // one missed first navigation. A page that has already moved on is not that commit.
@@ -768,15 +884,7 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
       }
     },
     releaseTab(id) {
-      for (const [session, state] of sessions) {
-        state.tabs.get(id)?.abort?.();
-        for (const request of runtime.approvals?.pending?.() || []) {
-          if (request.controllerId === controllerId && request.tabId === id) {
-            runtime.approvals.cancelRequest(request.approvalId, 'approval_cancelled');
-          }
-        }
-        if (state.tabs.delete(id) && !state.tabs.size) sessions.delete(session);
-      }
+      releaseLease(id);
     },
   };
 }
