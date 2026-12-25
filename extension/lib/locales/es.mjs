@@ -2374,4 +2374,10 @@ export default Object.freeze({
   "yolo.chip_title": "El modo YOLO está activado. Haz clic para desactivarlo.",
   "yolo.badge_title": "El modo YOLO de Hermes está activado: los pasos comunes se ejecutan sin preguntar.",
   "yolo.save_error": "No se pudo cambiar el modo YOLO.",
+  "bot_mode.profile_key_configured": "Clave",
+  "bot_mode.profile_key_add": "+Clave",
+  "bot_mode.profile_key_aria": "Clave API para {name}",
+  "bot_mode.profile_key_title_configured": "Clave API por perfil configurada (clic para editar o borrar)",
+  "bot_mode.profile_key_title_default": "Usando clave API de la conexión (clic para definir una por perfil)",
+  "bot_mode.profile_key_placeholder": "API_SERVER_KEY del perfil (dejar vacío para usar la clave de conexión)",
 });

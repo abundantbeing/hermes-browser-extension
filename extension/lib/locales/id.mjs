@@ -2374,4 +2374,10 @@ export default Object.freeze({
   "yolo.chip_title": "Mode YOLO aktif. Klik untuk mematikannya.",
   "yolo.badge_title": "Mode YOLO Hermes aktif: langkah biasa berjalan tanpa bertanya.",
   "yolo.save_error": "Tidak dapat mengubah mode YOLO.",
+  "bot_mode.profile_key_configured": "Kunci",
+  "bot_mode.profile_key_add": "+Kunci",
+  "bot_mode.profile_key_aria": "Kunci API untuk {name}",
+  "bot_mode.profile_key_title_configured": "Kunci API per profil dikonfigurasi (klik untuk edit atau hapus)",
+  "bot_mode.profile_key_title_default": "Menggunakan kunci API koneksi (klik untuk atur per profil)",
+  "bot_mode.profile_key_placeholder": "API_SERVER_KEY profil (kosongkan untuk menggunakan kunci koneksi)",
 });

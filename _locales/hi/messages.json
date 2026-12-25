@@ -939,6 +939,30 @@
     "message": "पालतू अवतार",
     "description": "Runtime interface message bot_mode.pet_title"
   },
+  "runtime_bot_mode_profile_key_add": {
+    "message": "+कुंजी",
+    "description": "Runtime interface message bot_mode.profile_key_add"
+  },
+  "runtime_bot_mode_profile_key_aria": {
+    "message": "{name} के लिए API कुंजी",
+    "description": "Runtime interface message bot_mode.profile_key_aria"
+  },
+  "runtime_bot_mode_profile_key_configured": {
+    "message": "कुंजी",
+    "description": "Runtime interface message bot_mode.profile_key_configured"
+  },
+  "runtime_bot_mode_profile_key_placeholder": {
+    "message": "प्रोफ़ाइल API_SERVER_KEY (कनेक्शन कुंजी उपयोग करने के लिए खाली छोड़ें)",
+    "description": "Runtime interface message bot_mode.profile_key_placeholder"
+  },
+  "runtime_bot_mode_profile_key_title_configured": {
+    "message": "प्रति-प्रोफ़ाइल API कुंजी कॉन्फ़िगर की गई (संपादित करने या साफ़ करने के लिए क्लिक करें)",
+    "description": "Runtime interface message bot_mode.profile_key_title_configured"
+  },
+  "runtime_bot_mode_profile_key_title_default": {
+    "message": "कनेक्शन API कुंजी उपयोग हो रही है (प्रति-प्रोफ़ाइल कुंजी सेट करने के लिए क्लिक करें)",
+    "description": "Runtime interface message bot_mode.profile_key_title_default"
+  },
   "runtime_bot_mode_profiles_title": {
     "message": "Profiles",
     "description": "Runtime interface message bot_mode.profiles_title"

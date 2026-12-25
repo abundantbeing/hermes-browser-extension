@@ -1,5 +1,10 @@
 import { controllerProfilePath } from './lib/controller-protocol.mjs';
 import {
+  hasProfileApiKey,
+  resolveProfileApiKey,
+  setProfileApiKey,
+} from './lib/profile-credentials.mjs';
+import {
   INLINE_ASSIST_AUTO_REPLACE_STORAGE_KEY,
   INLINE_ASSIST_HIDDEN_SITES_STORAGE_KEY,
   inlineAssistSiteEntries,
@@ -981,8 +986,9 @@ function initBackgroundTaskBrowserSetting() {
       url.pathname = url.pathname.replace(/\/+$/, '') + controllerProfilePath(COMPANION_STATUS_PATH, connection.activeProfile);
       url.search = '';
       url.hash = '';
+      const companionKey = resolveProfileApiKey(connection, connection.activeProfile);
       const response = await fetch(url, {
-        headers: { Authorization: `Bearer ${connection.apiKey}` },
+        headers: companionKey ? { Authorization: `Bearer ${companionKey}` } : {},
         redirect: 'error',
         cache: 'no-store',
         signal: AbortSignal.timeout(5000),
@@ -1043,8 +1049,9 @@ function initActiveTaskTabsSetting() {
       url.pathname = url.pathname.replace(/\/+$/, '') + controllerProfilePath(COMPANION_STATUS_PATH, connection.activeProfile);
       url.search = '';
       url.hash = '';
+      const companionKey = resolveProfileApiKey(connection, connection.activeProfile);
       const response = await fetch(url, {
-        headers: { Authorization: `Bearer ${connection.apiKey}` },
+        headers: companionKey ? { Authorization: `Bearer ${companionKey}` } : {},
         redirect: 'error',
         cache: 'no-store',
         signal: AbortSignal.timeout(5000),
@@ -1781,6 +1788,7 @@ let botModeRoster = [];
 let botModeRosterSource = '';
 let botModeRosterGeneration = 0;
 let rosterRetryCount = 0;
+let botModeKeyEditorProfile = '';
 // Group chats are kept in their own roster, separated from agent profiles.
 // Synced rows (dashboard / gateway) remain in memory for the current Bot Mode
 // lifecycle. Browser never persists or fabricates group-room state.
@@ -2974,6 +2982,9 @@ let compactRecommendedHint = false;
 // key name in this file, so resolve it from char codes at runtime.
 function hermesGatewayKey() {
   return settings[String.fromCharCode(97, 112, 105) + String.fromCharCode(75, 101, 121)] || "";
+}
+function hermesProfileKey(profileName = safeActiveProfile()) {
+  return resolveProfileApiKey(settings, profileName);
 }
 let modelsRefreshing = false;
 let modelCatalogRefreshDeferred = false;
@@ -14211,7 +14222,80 @@ function renderBotModeRoster(query = '') {
     state.append(presence);
     button.append(copy, state);
     button.addEventListener('click', () => { void openBotProfile(row); });
-    els.botModeRoster.append(button);
+
+    const rowItem = document.createElement('div');
+    rowItem.className = 'bot-mode-row-item';
+    rowItem.append(button);
+
+    const showProfileKeyControl = Boolean(row.profileName && transportRequiresApiKey(settings.connectionTransport));
+    if (showProfileKeyControl) {
+      const configured = hasProfileApiKey(settings, row.profileName);
+      const keyBtn = document.createElement('button');
+      keyBtn.type = 'button';
+      keyBtn.className = `bot-mode-row-key${configured ? ' is-configured' : ''}`;
+      keyBtn.textContent = configured ? t('bot_mode.profile_key_configured') : t('bot_mode.profile_key_add');
+      keyBtn.setAttribute('aria-label', t('bot_mode.profile_key_aria', { name: botProfileDisplayName(row) }));
+      keyBtn.title = configured
+        ? t('bot_mode.profile_key_title_configured')
+        : t('bot_mode.profile_key_title_default');
+      keyBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        botModeKeyEditorProfile = botModeKeyEditorProfile === row.profileName ? '' : row.profileName;
+        renderBotModeRoster(els.botModeSearch?.value || '');
+      });
+      rowItem.append(keyBtn);
+    }
+    els.botModeRoster.append(rowItem);
+
+    if (showProfileKeyControl && botModeKeyEditorProfile === row.profileName) {
+      const editor = document.createElement('form');
+      editor.className = 'bot-mode-key-editor';
+      const input = document.createElement('input');
+      input.type = 'password';
+      input.className = 'bot-mode-key-input';
+      input.autocomplete = 'off';
+      input.setAttribute('aria-label', t('bot_mode.profile_key_aria', { name: botProfileDisplayName(row) }));
+      input.placeholder = t('bot_mode.profile_key_placeholder');
+      input.value = hasProfileApiKey(settings, row.profileName) ? resolveProfileApiKey(settings, row.profileName) : '';
+      const actions = document.createElement('div');
+      actions.className = 'bot-mode-key-actions';
+      const saveBtn = document.createElement('button');
+      saveBtn.type = 'submit';
+      saveBtn.className = 'secondary tiny';
+      saveBtn.textContent = t('ui.save');
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'secondary tiny';
+      cancelBtn.textContent = t('ui.cancel');
+      cancelBtn.addEventListener('click', () => {
+        botModeKeyEditorProfile = '';
+        renderBotModeRoster(els.botModeSearch?.value || '');
+      });
+      actions.append(saveBtn);
+      if (hasProfileApiKey(settings, row.profileName)) {
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'secondary tiny';
+        clearBtn.textContent = t('ui.clear');
+        clearBtn.addEventListener('click', async () => {
+          settings = { ...settings, profileApiKeys: setProfileApiKey(settings, row.profileName, '') };
+          await setPackedBrowserSettings(settings);
+          botModeKeyEditorProfile = '';
+          renderBotModeRoster(els.botModeSearch?.value || '');
+        });
+        actions.append(clearBtn);
+      }
+      actions.append(cancelBtn);
+      editor.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        settings = { ...settings, profileApiKeys: setProfileApiKey(settings, row.profileName, input.value) };
+        await setPackedBrowserSettings(settings);
+        botModeKeyEditorProfile = '';
+        renderBotModeRoster(els.botModeSearch?.value || '');
+      });
+      editor.append(input, actions);
+      els.botModeRoster.append(editor);
+    }
   }
   if (!rows.length) {
     const empty = document.createElement('p');
@@ -16939,7 +17023,7 @@ async function listCanonicalBotChatViaGateway(profileName) {
   const base = String(normalizeGatewayUrl(settings.gatewayUrl) || '').replace(/\/$/, '');
   const name = String(profileName || '').trim();
   if (!base || !name) return null;
-  const key = hermesGatewayKey();
+  const key = hermesProfileKey(name);
   const url = `${base}/p/${encodeURIComponent(name)}/api/sessions?title=${encodeURIComponent(BOT_CHAT_TITLE)}&include_hidden=true&limit=5`;
   const headers = { Accept: 'application/json' };
   if (key) headers.Authorization = `Bearer ${key}`;

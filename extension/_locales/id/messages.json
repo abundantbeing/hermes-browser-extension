@@ -939,6 +939,30 @@
     "message": "Avatar hewan peliharaan",
     "description": "Runtime interface message bot_mode.pet_title"
   },
+  "runtime_bot_mode_profile_key_add": {
+    "message": "+Kunci",
+    "description": "Runtime interface message bot_mode.profile_key_add"
+  },
+  "runtime_bot_mode_profile_key_aria": {
+    "message": "Kunci API untuk {name}",
+    "description": "Runtime interface message bot_mode.profile_key_aria"
+  },
+  "runtime_bot_mode_profile_key_configured": {
+    "message": "Kunci",
+    "description": "Runtime interface message bot_mode.profile_key_configured"
+  },
+  "runtime_bot_mode_profile_key_placeholder": {
+    "message": "API_SERVER_KEY profil (kosongkan untuk menggunakan kunci koneksi)",
+    "description": "Runtime interface message bot_mode.profile_key_placeholder"
+  },
+  "runtime_bot_mode_profile_key_title_configured": {
+    "message": "Kunci API per profil dikonfigurasi (klik untuk edit atau hapus)",
+    "description": "Runtime interface message bot_mode.profile_key_title_configured"
+  },
+  "runtime_bot_mode_profile_key_title_default": {
+    "message": "Menggunakan kunci API koneksi (klik untuk atur per profil)",
+    "description": "Runtime interface message bot_mode.profile_key_title_default"
+  },
   "runtime_bot_mode_profiles_title": {
     "message": "Profiles",
     "description": "Runtime interface message bot_mode.profiles_title"

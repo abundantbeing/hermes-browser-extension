@@ -2374,4 +2374,10 @@ export default Object.freeze({
   "yolo.chip_title": "YOLO-tilstand er slået til. Klik for at slå den fra.",
   "yolo.badge_title": "Hermes YOLO-tilstand er slået til: almindelige trin kører uden at spørge.",
   "yolo.save_error": "YOLO-tilstand kunne ikke ændres.",
+  "bot_mode.profile_key_configured": "Nøgle",
+  "bot_mode.profile_key_add": "+Nøgle",
+  "bot_mode.profile_key_aria": "API-nøgle til {name}",
+  "bot_mode.profile_key_title_configured": "API-nøgle pr. profil konfigureret (klik for at redigere eller rydde)",
+  "bot_mode.profile_key_title_default": "Bruger forbindelses-API-nøgle (klik for at angive pr. profil)",
+  "bot_mode.profile_key_placeholder": "Profil API_SERVER_KEY (lad være tom for at bruge forbindelsesnøgle)",
 });

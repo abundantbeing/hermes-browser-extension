@@ -1,6 +1,7 @@
 import { DEFAULT_SETTINGS } from './common.mjs';
 import { migrateConnectionSettings } from './connection-modes.mjs';
 import { DEFAULT_AGENT_PORTS } from './agent-discovery.mjs';
+import { normalizeProfileApiKeys } from './profile-credentials.mjs';
 import {
   decryptSavedConnectionSecretBag,
   encryptSavedConnectionSecretBag,
@@ -13,7 +14,7 @@ import {
 // account tokens and single-use socket tickets never enter a saved connection.
 const CONNECTION_FIELDS = [
   'connectionSchemaVersion', 'connectionMode', 'connectionTransport', 'gatewayMode',
-  'gatewayUrl', 'apiKey', 'tokenSource', 'hermesWebAddress', 'webappKeepSignedIn',
+  'gatewayUrl', 'apiKey', 'profileApiKeys', 'tokenSource', 'hermesWebAddress', 'webappKeepSignedIn',
   'trustedDashboardOrigin', 'trustedDashboardTabId',
   'agentDiscoveryHost', 'agentDiscoveryScheme', 'agentPorts', 'customModelSources',
   'connectionTrustSelfSigned', 'connectionHeaders',
@@ -26,7 +27,10 @@ function connectionConfig(settings = {}) {
     .filter(([key, value]) => CONNECTION_FIELDS.includes(key) && value !== undefined));
   if (source.connectionMode === 'cloud') {
     config.apiKey = '';
+    config.profileApiKeys = {};
     config.tokenSource = '';
+  } else {
+    config.profileApiKeys = normalizeProfileApiKeys(source.profileApiKeys);
   }
   return structuredClone(config);
 }
@@ -76,13 +80,14 @@ async function plaintextSecretBagFromStored(value) {
   if (!value || typeof value !== 'object') return null;
   if (isEncryptedSecretRecord(value)) {
     const decrypted = await decryptSavedConnectionSecretBag(value);
-    return decrypted || { apiKey: '', tokenSource: '', headers: [] };
+    return decrypted || { apiKey: '', tokenSource: '', headers: [], profileApiKeys: {} };
   }
   if (isPlainSecretBag(value)) {
     return {
       apiKey: String(value.apiKey ?? ''),
       tokenSource: String(value.tokenSource ?? ''),
       headers: secretBagHeaders(value.headers),
+      profileApiKeys: normalizeProfileApiKeys(value.profileApiKeys),
     };
   }
   return null;
@@ -97,16 +102,26 @@ export function mergeSavedConnectionSecrets(settings = {}, secrets = {}) {
     const conn = entry.connection && typeof entry.connection === 'object' ? entry.connection : {};
     // A list means the writer has the headers in hand; null or nothing means it never read them, so the stored ones stay.
     const headersInHand = Array.isArray(conn.connectionHeaders);
-    if (conn.apiKey || conn.tokenSource || headersInHand) {
+    const profileKeysInHand = Boolean(conn.profileApiKeys && typeof conn.profileApiKeys === 'object' && !Array.isArray(conn.profileApiKeys));
+    if (conn.apiKey || conn.tokenSource || headersInHand || (profileKeysInHand && Object.keys(normalizeProfileApiKeys(conn.profileApiKeys)).length)) {
       nextSecrets[entry.id] = {
         apiKey: String(conn.apiKey || ''),
         tokenSource: String(conn.tokenSource || ''),
         ...(headersInHand ? { headers: secretBagHeaders(conn.connectionHeaders) } : {}),
+        ...(profileKeysInHand ? { profileApiKeys: normalizeProfileApiKeys(conn.profileApiKeys) } : {}),
       };
+    } else if (profileKeysInHand && nextSecrets[entry.id] && typeof nextSecrets[entry.id] === 'object' && !isEncryptedSecretRecord(nextSecrets[entry.id])) {
+      nextSecrets[entry.id] = { ...nextSecrets[entry.id], profileApiKeys: {} };
     }
     return {
       ...entry,
-      connection: { ...conn, apiKey: '', tokenSource: '', ...(conn.connectionHeaders === undefined ? {} : { connectionHeaders: null }) },
+      connection: {
+        ...conn,
+        apiKey: '',
+        tokenSource: '',
+        ...(conn.connectionHeaders === undefined ? {} : { connectionHeaders: null }),
+        ...(conn.profileApiKeys === undefined ? {} : { profileApiKeys: null }),
+      },
     };
   });
   const liveIds = new Set(savedConnections.map((e) => e?.id).filter((id) => typeof id === 'string'));
@@ -133,6 +148,7 @@ export async function hydrateSavedConnectionSecrets(settings = {}, secrets = {})
         apiKey: bag.apiKey ?? '',
         tokenSource: bag.tokenSource ?? '',
         connectionHeaders: bag.headers ?? [],
+        profileApiKeys: bag.profileApiKeys ?? {},
       },
     };
   }));
@@ -147,6 +163,7 @@ export async function hydrateSavedConnectionSecrets(settings = {}, secrets = {})
       apiKey: activeConn.apiKey ?? merged.settings.apiKey ?? '',
       tokenSource: activeConn.tokenSource ?? merged.settings.tokenSource ?? '',
       connectionHeaders: activeConn.connectionHeaders ?? merged.settings.connectionHeaders ?? null,
+      profileApiKeys: activeConn.profileApiKeys ?? merged.settings.profileApiKeys ?? {},
     } : {}),
   };
 }
@@ -157,17 +174,28 @@ export async function packSavedConnectionStorage(settings = {}, existingSecrets 
   const topApiKey = String(merged.settings.apiKey ?? '');
   const topTokenSource = String(merged.settings.tokenSource ?? '');
   const topHeaders = Array.isArray(merged.settings.connectionHeaders) ? secretBagHeaders(merged.settings.connectionHeaders) : null;
-  if (typeof activeId === 'string' && activeId && (topApiKey || topTokenSource || topHeaders)) {
+  const topProfileKeys = merged.settings.profileApiKeys && typeof merged.settings.profileApiKeys === 'object' && !Array.isArray(merged.settings.profileApiKeys)
+    ? normalizeProfileApiKeys(merged.settings.profileApiKeys)
+    : null;
+  const cloudActive = merged.settings.connectionMode === 'cloud';
+  if (cloudActive && topProfileKeys && Object.keys(topProfileKeys).length) {
+    merged = {
+      ...merged,
+      settings: { ...merged.settings, profileApiKeys: null },
+    };
+  }
+  if (typeof activeId === 'string' && activeId && (topApiKey || topTokenSource || topHeaders || (!cloudActive && topProfileKeys && Object.keys(topProfileKeys).length))) {
     const existing = merged.secrets[activeId];
     const existingPlain = existing ? await plaintextSecretBagFromStored(existing) : null;
     merged = {
-      settings: { ...merged.settings, apiKey: '', tokenSource: '', connectionHeaders: null },
+      settings: { ...merged.settings, apiKey: '', tokenSource: '', connectionHeaders: null, profileApiKeys: null },
       secrets: {
         ...merged.secrets,
         [activeId]: {
           apiKey: topApiKey || existingPlain?.apiKey || '',
           tokenSource: topTokenSource || existingPlain?.tokenSource || '',
           headers: topHeaders ?? existingPlain?.headers ?? [],
+          profileApiKeys: cloudActive ? {} : (topProfileKeys ?? existingPlain?.profileApiKeys ?? {}),
         },
       },
     };
@@ -177,10 +205,16 @@ export async function packSavedConnectionStorage(settings = {}, existingSecrets 
     // A record that is already encrypted is unchanged: keep it as it is, so a browser that cannot reach its key never loses it.
     if (isEncryptedSecretRecord(bag)) { storedSecrets[id] = bag; continue; }
     let plain = isPlainSecretBag(bag) ? bag : (await plaintextSecretBagFromStored(bag));
-    if (plain && isPlainSecretBag(bag) && bag.headers === undefined && existingSecrets?.[id]) {
-      plain = { ...plain, headers: (await plaintextSecretBagFromStored(existingSecrets[id]))?.headers ?? [] };
+    if (plain && isPlainSecretBag(bag) && (bag.headers === undefined || bag.profileApiKeys === undefined) && existingSecrets?.[id]) {
+      const existingPlain = await plaintextSecretBagFromStored(existingSecrets[id]);
+      plain = {
+        ...plain,
+        headers: bag.headers === undefined ? (existingPlain?.headers ?? []) : plain.headers,
+        profileApiKeys: bag.profileApiKeys === undefined ? (existingPlain?.profileApiKeys ?? {}) : plain.profileApiKeys,
+      };
     }
-    if (!plain || (!plain.apiKey && !plain.tokenSource && !secretBagHeaders(plain.headers).length)) continue;
+    const normalizedProfileKeys = normalizeProfileApiKeys(plain?.profileApiKeys);
+    if (!plain || (!plain.apiKey && !plain.tokenSource && !secretBagHeaders(plain.headers).length && !Object.keys(normalizedProfileKeys).length)) continue;
     const encrypted = await encryptSavedConnectionSecretBag(plain);
     // Never fall back to plaintext: refuse the save and leave every stored record as it was.
     if (!encrypted) throw new Error('Saved keys cannot be encrypted in this browser, so nothing was saved.');
@@ -207,6 +241,7 @@ export function selectSavedConnection(settings, id) {
     ...current,
     // Options a connection never set are off for it, not carried over from the one being left.
     connectionHeaders: [],
+    profileApiKeys: {},
     connectionTrustSelfSigned: false,
     ...connectionConfig(target.connection),
     activeSavedConnectionId: id,

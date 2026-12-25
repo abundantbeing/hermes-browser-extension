@@ -1,4 +1,5 @@
 import { connectionHeadersAsObject } from './connection-headers.mjs';
+import { resolveRequestApiKey } from './profile-credentials.mjs';
 
 export const SESSION_LIST_TIMEOUT_MS = 15_000;
 // Ordinary calls (status, session CRUD, run control) answer in seconds. A
@@ -94,10 +95,11 @@ export function createHermesClient({
     const base = normalizeBaseUrl(connection.gatewayUrl);
     if (!base) throw new Error('Hermes gateway URL is not configured.');
     const hasBody = typeof options.body !== 'undefined';
+    const requestApiKey = resolveRequestApiKey(connection, path) || String(connection.apiKey || '').trim();
     const headers = {
       ...connectionHeadersAsObject(connection.connectionHeaders),
       ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
-      ...(connection.apiKey ? { Authorization: `${AUTH_SCHEME} ${connection.apiKey}` } : {}),
+      ...(requestApiKey ? { Authorization: `${AUTH_SCHEME} ${requestApiKey}` } : {}),
       ...(connection.activeProfile ? { 'X-Hermes-Profile': connection.activeProfile } : {}),
       ...(options.headers || {}),
     };

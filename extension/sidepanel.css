@@ -9103,6 +9103,24 @@ details.bot-mode-cron-card summary::-webkit-details-marker { display: none; }
 .bot-mode-row-copy span, .bot-mode-row-copy small { font: 500 calc(12px * var(--hermes-text-zoom, 1))/1.35 var(--hermes-font-ui); letter-spacing: 0.01em; text-transform: none; opacity: .8; }
 .bot-mode-row-state { font: 700 calc(8px * var(--hermes-text-zoom, 1))/1.35 var(--hermes-font-mono); letter-spacing: .06em; text-transform: uppercase; color: rgba(var(--hermes-fg-rgb), .7); text-align: right; }
 .bot-mode-row-state.active { color: #25e6a2; }
+.bot-mode-row-item { display: flex; align-items: stretch; gap: 4px; }
+.bot-mode-row-item > .bot-mode-row { flex: 1 1 auto; min-width: 0; }
+.bot-mode-row-key {
+  flex: 0 0 auto;
+  padding: 0 8px;
+  border: 1px solid var(--hermes-border);
+  background: transparent;
+  color: var(--hermes-muted);
+  font: 600 calc(9px * var(--hermes-text-zoom, 1))/1 var(--hermes-font-mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.bot-mode-row-key:hover, .bot-mode-row-key:focus-visible { border-color: rgba(var(--hermes-fg-rgb), .45); color: var(--hermes-fg); }
+.bot-mode-row-key.is-configured { border-color: var(--hermes-accent, rgba(var(--hermes-fg-rgb), .55)); color: var(--hermes-fg); }
+.bot-mode-key-editor { display: grid; gap: 6px; padding: 8px; border: 1px solid var(--hermes-border); background: rgba(var(--hermes-fg-rgb), .03); }
+.bot-mode-key-input { width: 100%; box-sizing: border-box; font: 400 calc(11px * var(--hermes-text-zoom, 1))/1.3 var(--hermes-font-mono); padding: 5px 7px; }
+.bot-mode-key-actions { display: flex; gap: 6px; justify-content: flex-end; }
 /* Online/offline presence dot: filled green = online, hollow ring = offline. */
 .presence-dot {
   display: inline-block;
@@ -12428,6 +12446,7 @@ html[dir="rtl"] .bot-mode-return-button,
 html[dir="rtl"] .bot-mode-row-copy small,
 html[dir="rtl"] .bot-mode-row-copy span,
 html[dir="rtl"] .bot-mode-row-copy strong,
+html[dir="rtl"] .bot-mode-row-key,
 html[dir="rtl"] .bot-mode-row-stamp,
 html[dir="rtl"] .bot-mode-row-state,
 html[dir="rtl"] .bot-mode-sheet-body .bot-mode-sheet-warning,

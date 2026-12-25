@@ -2373,4 +2373,10 @@ export default Object.freeze({
   "yolo.chip_title": "YOLO 模式已开启。点击即可关闭。",
   "yolo.badge_title": "Hermes YOLO 模式已开启：普通步骤无需询问即可运行。",
   "yolo.save_error": "无法更改 YOLO 模式。",
+  "bot_mode.profile_key_configured": "密钥",
+  "bot_mode.profile_key_add": "+密钥",
+  "bot_mode.profile_key_aria": "{name} 的 API 密钥",
+  "bot_mode.profile_key_title_configured": "已配置配置文件级 API 密钥（点击编辑或清除）",
+  "bot_mode.profile_key_title_default": "正在使用连接 API 密钥（点击设置配置文件级密钥）",
+  "bot_mode.profile_key_placeholder": "配置文件 API_SERVER_KEY（留空则使用连接密钥）",
 });
