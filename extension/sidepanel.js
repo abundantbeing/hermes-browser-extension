@@ -14227,7 +14227,8 @@ function renderBotModeRoster(query = '') {
     rowItem.className = 'bot-mode-row-item';
     rowItem.append(button);
 
-    if (row.profileName) {
+    const showProfileKeyControl = Boolean(row.profileName && transportRequiresApiKey(settings.connectionTransport));
+    if (showProfileKeyControl) {
       const configured = hasProfileApiKey(settings, row.profileName);
       const keyBtn = document.createElement('button');
       keyBtn.type = 'button';
@@ -14246,7 +14247,7 @@ function renderBotModeRoster(query = '') {
     }
     els.botModeRoster.append(rowItem);
 
-    if (row.profileName && botModeKeyEditorProfile === row.profileName) {
+    if (showProfileKeyControl && botModeKeyEditorProfile === row.profileName) {
       const editor = document.createElement('form');
       editor.className = 'bot-mode-key-editor';
       const input = document.createElement('input');

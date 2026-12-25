@@ -121,3 +121,46 @@ test('packSavedConnectionStorage and hydrateSavedConnectionSecrets encrypt and i
   assert.equal(switched.apiKey, 'listener-2');
   assert.deepEqual(switched.profileApiKeys, { beta: 'beta-2' });
 });
+
+test('packSavedConnectionStorage clears profileApiKeys on Hermes Cloud connections', async () => {
+  const cloudSettings = {
+    ...DEFAULT_SETTINGS,
+    activeSavedConnectionId: 'cloud-1',
+    connectionMode: 'cloud',
+    apiKey: '',
+    profileApiKeys: { alpha: 'stale-alpha-key' },
+    savedConnections: [
+      { id: 'cloud-1', name: 'Hermes Cloud', connection: { connectionMode: 'cloud', gatewayUrl: 'https://cloud.example.com' } },
+    ],
+  };
+
+  const packed = await packSavedConnectionStorage(cloudSettings, {});
+  const hydrated = await hydrateSavedConnectionSecrets(
+    packed.hermesBrowserSettings,
+    packed.hermesBrowserSavedConnectionSecrets,
+  );
+  assert.deepEqual(hydrated.profileApiKeys, {});
+  assert.equal(resolveRequestApiKey(hydrated, '/p/alpha/v1/toolsets'), '');
+});
+
+test('createHermesClient scopes /api/plugins/hermes-browser-extension/profiles to activeProfile when set', async () => {
+  const calls = [];
+  const fetchImpl = async (url, init) => {
+    calls.push({ url, auth: init.headers.Authorization });
+    return new Response(JSON.stringify({ ok: true }), { status: 200 });
+  };
+  const client = createHermesClient({
+    fetchImpl,
+    getConnection: () => ({
+      gatewayUrl: 'http://127.0.0.1:8642',
+      apiKey: 'listener-key',
+      activeProfile: 'beta',
+      profileApiKeys: { alpha: 'alpha-key', beta: 'beta-key' },
+    }),
+  });
+
+  await client.fetch('/api/plugins/hermes-browser-extension/profiles');
+  assert.deepEqual(calls, [
+    { url: 'http://127.0.0.1:8642/p/beta/api/plugins/hermes-browser-extension/profiles', auth: 'Bearer beta-key' },
+  ]);
+});
