@@ -2374,4 +2374,10 @@ export default Object.freeze({
   "yolo.chip_title": "YOLO モードはオンです。クリックするとオフになります。",
   "yolo.badge_title": "Hermes の YOLO モードがオンです：通常の操作は確認なしで実行されます。",
   "yolo.save_error": "YOLO モードを変更できませんでした。",
+  "bot_mode.profile_key_configured": "キー",
+  "bot_mode.profile_key_add": "+キー",
+  "bot_mode.profile_key_aria": "{name} の API キー",
+  "bot_mode.profile_key_title_configured": "プロファイル別 API キー設定済み（クリックして編集またはクリア）",
+  "bot_mode.profile_key_title_default": "接続 API キーを使用中（クリックしてプロファイル別に設定）",
+  "bot_mode.profile_key_placeholder": "プロファイル API_SERVER_KEY（空欄で接続キーを使用）",
 });

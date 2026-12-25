@@ -2374,4 +2374,10 @@ export default Object.freeze({
   "yolo.chip_title": "Режим YOLO включён. Нажмите, чтобы выключить.",
   "yolo.badge_title": "Режим YOLO в Hermes включён: обычные шаги выполняются без вопросов.",
   "yolo.save_error": "Не удалось изменить режим YOLO.",
+  "bot_mode.profile_key_configured": "Ключ",
+  "bot_mode.profile_key_add": "+Ключ",
+  "bot_mode.profile_key_aria": "Ключ API для {name}",
+  "bot_mode.profile_key_title_configured": "Настроен ключ API профиля (нажмите для изменения или очистки)",
+  "bot_mode.profile_key_title_default": "Используется ключ API подключения (нажмите, чтобы задать для профиля)",
+  "bot_mode.profile_key_placeholder": "API_SERVER_KEY профиля (оставьте пустым для ключа подключения)",
 });

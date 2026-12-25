@@ -2374,4 +2374,10 @@ export default Object.freeze({
   "yolo.chip_title": "وضع YOLO قيد التشغيل. انقر لإيقافه.",
   "yolo.badge_title": "وضع YOLO في Hermes قيد التشغيل: تعمل الخطوات العادية دون سؤال.",
   "yolo.save_error": "تعذّر تغيير وضع YOLO.",
+  "bot_mode.profile_key_configured": "مفتاح",
+  "bot_mode.profile_key_add": "+مفتاح",
+  "bot_mode.profile_key_aria": "مفتاح API لـ {name}",
+  "bot_mode.profile_key_title_configured": "تم تكوين مفتاح API لكل ملف تعريف (انقر للتعديل أو المسح)",
+  "bot_mode.profile_key_title_default": "يستخدم مفتاح API للاتصال (انقر لتعيين مفتاح لكل ملف تعريف)",
+  "bot_mode.profile_key_placeholder": "API_SERVER_KEY للملف الشخصي (اتركه فارغًا لاستخدام مفتاح الاتصال)",
 });

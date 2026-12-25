@@ -939,6 +939,30 @@
     "message": "อวตารสัตว์เลี้ยง",
     "description": "Runtime interface message bot_mode.pet_title"
   },
+  "runtime_bot_mode_profile_key_add": {
+    "message": "+คีย์",
+    "description": "Runtime interface message bot_mode.profile_key_add"
+  },
+  "runtime_bot_mode_profile_key_aria": {
+    "message": "คีย์ API สำหรับ {name}",
+    "description": "Runtime interface message bot_mode.profile_key_aria"
+  },
+  "runtime_bot_mode_profile_key_configured": {
+    "message": "คีย์",
+    "description": "Runtime interface message bot_mode.profile_key_configured"
+  },
+  "runtime_bot_mode_profile_key_placeholder": {
+    "message": "API_SERVER_KEY ของโปรไฟล์ (เว้นว่างเพื่อใช้คีย์การเชื่อมต่อ)",
+    "description": "Runtime interface message bot_mode.profile_key_placeholder"
+  },
+  "runtime_bot_mode_profile_key_title_configured": {
+    "message": "ตั้งค่าคีย์ API ต่อโปรไฟล์แล้ว (คลิกเพื่อแก้ไขหรือล้าง)",
+    "description": "Runtime interface message bot_mode.profile_key_title_configured"
+  },
+  "runtime_bot_mode_profile_key_title_default": {
+    "message": "กำลังใช้คีย์ API ของการเชื่อมต่อ (คลิกเพื่อตั้งค่าต่อโปรไฟล์)",
+    "description": "Runtime interface message bot_mode.profile_key_title_default"
+  },
   "runtime_bot_mode_profiles_title": {
     "message": "Profiles",
     "description": "Runtime interface message bot_mode.profiles_title"

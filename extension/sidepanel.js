@@ -14233,11 +14233,11 @@ function renderBotModeRoster(query = '') {
       const keyBtn = document.createElement('button');
       keyBtn.type = 'button';
       keyBtn.className = `bot-mode-row-key${configured ? ' is-configured' : ''}`;
-      keyBtn.textContent = configured ? 'Key' : '+Key';
-      keyBtn.setAttribute('aria-label', `API key for ${botProfileDisplayName(row)}`);
+      keyBtn.textContent = configured ? t('bot_mode.profile_key_configured') : t('bot_mode.profile_key_add');
+      keyBtn.setAttribute('aria-label', t('bot_mode.profile_key_aria', { name: botProfileDisplayName(row) }));
       keyBtn.title = configured
-        ? 'Per-profile API key configured (click to edit or clear)'
-        : 'Using connection API key (click to set a per-profile key)';
+        ? t('bot_mode.profile_key_title_configured')
+        : t('bot_mode.profile_key_title_default');
       keyBtn.addEventListener('click', (event) => {
         event.stopPropagation();
         botModeKeyEditorProfile = botModeKeyEditorProfile === row.profileName ? '' : row.profileName;
@@ -14254,18 +14254,19 @@ function renderBotModeRoster(query = '') {
       input.type = 'password';
       input.className = 'bot-mode-key-input';
       input.autocomplete = 'off';
-      input.placeholder = 'Profile API_SERVER_KEY (leave blank to use connection key)';
+      input.setAttribute('aria-label', t('bot_mode.profile_key_aria', { name: botProfileDisplayName(row) }));
+      input.placeholder = t('bot_mode.profile_key_placeholder');
       input.value = hasProfileApiKey(settings, row.profileName) ? resolveProfileApiKey(settings, row.profileName) : '';
       const actions = document.createElement('div');
       actions.className = 'bot-mode-key-actions';
       const saveBtn = document.createElement('button');
       saveBtn.type = 'submit';
       saveBtn.className = 'secondary tiny';
-      saveBtn.textContent = 'Save';
+      saveBtn.textContent = t('ui.save');
       const cancelBtn = document.createElement('button');
       cancelBtn.type = 'button';
       cancelBtn.className = 'secondary tiny';
-      cancelBtn.textContent = 'Cancel';
+      cancelBtn.textContent = t('ui.cancel');
       cancelBtn.addEventListener('click', () => {
         botModeKeyEditorProfile = '';
         renderBotModeRoster(els.botModeSearch?.value || '');
@@ -14275,7 +14276,7 @@ function renderBotModeRoster(query = '') {
         const clearBtn = document.createElement('button');
         clearBtn.type = 'button';
         clearBtn.className = 'secondary tiny';
-        clearBtn.textContent = 'Clear';
+        clearBtn.textContent = t('ui.clear');
         clearBtn.addEventListener('click', async () => {
           settings = { ...settings, profileApiKeys: setProfileApiKey(settings, row.profileName, '') };
           await setPackedBrowserSettings(settings);

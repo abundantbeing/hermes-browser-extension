@@ -939,6 +939,30 @@
     "message": "펫 아바타",
     "description": "Runtime interface message bot_mode.pet_title"
   },
+  "runtime_bot_mode_profile_key_add": {
+    "message": "+키",
+    "description": "Runtime interface message bot_mode.profile_key_add"
+  },
+  "runtime_bot_mode_profile_key_aria": {
+    "message": "{name}의 API 키",
+    "description": "Runtime interface message bot_mode.profile_key_aria"
+  },
+  "runtime_bot_mode_profile_key_configured": {
+    "message": "키",
+    "description": "Runtime interface message bot_mode.profile_key_configured"
+  },
+  "runtime_bot_mode_profile_key_placeholder": {
+    "message": "프로필 API_SERVER_KEY (연결 키를 사용하려면 비워 두세요)",
+    "description": "Runtime interface message bot_mode.profile_key_placeholder"
+  },
+  "runtime_bot_mode_profile_key_title_configured": {
+    "message": "프로필별 API 키 설정됨 (클릭하여 편집 또는 지우기)",
+    "description": "Runtime interface message bot_mode.profile_key_title_configured"
+  },
+  "runtime_bot_mode_profile_key_title_default": {
+    "message": "연결 API 키 사용 중 (클릭하여 프로필별 키 설정)",
+    "description": "Runtime interface message bot_mode.profile_key_title_default"
+  },
   "runtime_bot_mode_profiles_title": {
     "message": "Profiles",
     "description": "Runtime interface message bot_mode.profiles_title"

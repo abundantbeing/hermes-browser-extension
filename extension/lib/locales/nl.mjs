@@ -2374,4 +2374,10 @@ export default Object.freeze({
   "yolo.chip_title": "YOLO-modus staat aan. Klik om hem uit te zetten.",
   "yolo.badge_title": "Hermes YOLO-modus staat aan: gewone stappen lopen zonder te vragen.",
   "yolo.save_error": "Kon de YOLO-modus niet wijzigen.",
+  "bot_mode.profile_key_configured": "Sleutel",
+  "bot_mode.profile_key_add": "+Sleutel",
+  "bot_mode.profile_key_aria": "API-sleutel voor {name}",
+  "bot_mode.profile_key_title_configured": "API-sleutel per profiel ingesteld (klik om te bewerken of wissen)",
+  "bot_mode.profile_key_title_default": "Gebruikt verbindings-API-sleutel (klik om per profiel in te stellen)",
+  "bot_mode.profile_key_placeholder": "Profiel API_SERVER_KEY (leeg laten voor verbindingssleutel)",
 });

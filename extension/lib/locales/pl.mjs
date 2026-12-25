@@ -2374,4 +2374,10 @@ export default Object.freeze({
   "yolo.chip_title": "Tryb YOLO jest włączony. Kliknij, aby go wyłączyć.",
   "yolo.badge_title": "Tryb YOLO w Hermes jest włączony: zwykłe kroki działają bez pytania.",
   "yolo.save_error": "Nie udało się zmienić trybu YOLO.",
+  "bot_mode.profile_key_configured": "Klucz",
+  "bot_mode.profile_key_add": "+Klucz",
+  "bot_mode.profile_key_aria": "Klucz API dla {name}",
+  "bot_mode.profile_key_title_configured": "Skonfigurowano klucz API profilu (kliknij, aby edytować lub wyczyścić)",
+  "bot_mode.profile_key_title_default": "Używa klucza API połączenia (kliknij, aby ustawić dla profilu)",
+  "bot_mode.profile_key_placeholder": "API_SERVER_KEY profilu (zostaw puste, aby użyć klucza połączenia)",
 });

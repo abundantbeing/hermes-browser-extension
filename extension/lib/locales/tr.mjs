@@ -2374,4 +2374,10 @@ export default Object.freeze({
   "yolo.chip_title": "YOLO modu açık. Kapatmak için tıklayın.",
   "yolo.badge_title": "Hermes YOLO modu açık: sıradan adımlar sormadan çalışır.",
   "yolo.save_error": "YOLO modu değiştirilemedi.",
+  "bot_mode.profile_key_configured": "Anahtar",
+  "bot_mode.profile_key_add": "+Anahtar",
+  "bot_mode.profile_key_aria": "{name} için API anahtarı",
+  "bot_mode.profile_key_title_configured": "Profil başına API anahtarı yapılandırıldı (düzenlemek veya temizlemek için tıklayın)",
+  "bot_mode.profile_key_title_default": "Bağlantı API anahtarı kullanılıyor (profil başına ayarlamak için tıklayın)",
+  "bot_mode.profile_key_placeholder": "Profil API_SERVER_KEY (bağlantı anahtarını kullanmak için boş bırakın)",
 });

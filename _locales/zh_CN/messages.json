@@ -939,6 +939,30 @@
     "message": "宠物头像",
     "description": "Runtime interface message bot_mode.pet_title"
   },
+  "runtime_bot_mode_profile_key_add": {
+    "message": "+密钥",
+    "description": "Runtime interface message bot_mode.profile_key_add"
+  },
+  "runtime_bot_mode_profile_key_aria": {
+    "message": "{name} 的 API 密钥",
+    "description": "Runtime interface message bot_mode.profile_key_aria"
+  },
+  "runtime_bot_mode_profile_key_configured": {
+    "message": "密钥",
+    "description": "Runtime interface message bot_mode.profile_key_configured"
+  },
+  "runtime_bot_mode_profile_key_placeholder": {
+    "message": "配置文件 API_SERVER_KEY（留空则使用连接密钥）",
+    "description": "Runtime interface message bot_mode.profile_key_placeholder"
+  },
+  "runtime_bot_mode_profile_key_title_configured": {
+    "message": "已配置配置文件级 API 密钥（点击编辑或清除）",
+    "description": "Runtime interface message bot_mode.profile_key_title_configured"
+  },
+  "runtime_bot_mode_profile_key_title_default": {
+    "message": "正在使用连接 API 密钥（点击设置配置文件级密钥）",
+    "description": "Runtime interface message bot_mode.profile_key_title_default"
+  },
   "runtime_bot_mode_profiles_title": {
     "message": "Profiles",
     "description": "Runtime interface message bot_mode.profiles_title"

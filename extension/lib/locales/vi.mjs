@@ -2374,4 +2374,10 @@ export default Object.freeze({
   "yolo.chip_title": "Chế độ YOLO đang bật. Nhấp để tắt.",
   "yolo.badge_title": "Chế độ YOLO của Hermes đang bật: các bước thông thường chạy mà không hỏi.",
   "yolo.save_error": "Không thể thay đổi chế độ YOLO.",
+  "bot_mode.profile_key_configured": "Khóa",
+  "bot_mode.profile_key_add": "+Khóa",
+  "bot_mode.profile_key_aria": "Khóa API cho {name}",
+  "bot_mode.profile_key_title_configured": "Đã cấu hình khóa API theo hồ sơ (nhấp để sửa hoặc xóa)",
+  "bot_mode.profile_key_title_default": "Đang dùng khóa API kết nối (nhấp để đặt theo hồ sơ)",
+  "bot_mode.profile_key_placeholder": "API_SERVER_KEY hồ sơ (để trống để dùng khóa kết nối)",
 });

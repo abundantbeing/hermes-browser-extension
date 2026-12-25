@@ -2374,4 +2374,10 @@ export default Object.freeze({
   "yolo.chip_title": "YOLO मोड चालू है। बंद करने के लिए क्लिक करें।",
   "yolo.badge_title": "Hermes YOLO मोड चालू है: सामान्य चरण बिना पूछे चलते हैं।",
   "yolo.save_error": "YOLO मोड बदला नहीं जा सका।",
+  "bot_mode.profile_key_configured": "कुंजी",
+  "bot_mode.profile_key_add": "+कुंजी",
+  "bot_mode.profile_key_aria": "{name} के लिए API कुंजी",
+  "bot_mode.profile_key_title_configured": "प्रति-प्रोफ़ाइल API कुंजी कॉन्फ़िगर की गई (संपादित करने या साफ़ करने के लिए क्लिक करें)",
+  "bot_mode.profile_key_title_default": "कनेक्शन API कुंजी उपयोग हो रही है (प्रति-प्रोफ़ाइल कुंजी सेट करने के लिए क्लिक करें)",
+  "bot_mode.profile_key_placeholder": "प्रोफ़ाइल API_SERVER_KEY (कनेक्शन कुंजी उपयोग करने के लिए खाली छोड़ें)",
 });

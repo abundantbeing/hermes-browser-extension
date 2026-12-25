@@ -2374,4 +2374,10 @@ export default Object.freeze({
   "yolo.chip_title": "YOLO mode is on. Click to turn it off.",
   "yolo.badge_title": "Hermes YOLO mode is on: ordinary steps run without asking.",
   "yolo.save_error": "Could not change YOLO mode.",
+  "bot_mode.profile_key_configured": "Key",
+  "bot_mode.profile_key_add": "+Key",
+  "bot_mode.profile_key_aria": "API key for {name}",
+  "bot_mode.profile_key_title_configured": "Per-profile API key configured (click to edit or clear)",
+  "bot_mode.profile_key_title_default": "Using connection API key (click to set a per-profile key)",
+  "bot_mode.profile_key_placeholder": "Profile API_SERVER_KEY (leave blank to use connection key)",
 });
