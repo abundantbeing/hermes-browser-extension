@@ -3241,7 +3241,7 @@ test('the select write refuses an option other than the one that was judged', as
     scope, signal: openSignal(), target: { backendDOMNodeId: 44 }, expectedOption: 'Blue',
   }), { code: 'yolo_target_unverified' });
   const call = calls.find((entry) => entry[0] === 'command' && entry[2] === 'Runtime.callFunctionOn');
-  const write = new Function(`return (${call[3].functionDeclaration});`)();
+  const write = vm.runInNewContext(`(${call[3].functionDeclaration})`, { Event });
   const select = (text) => ({
     tagName: 'SELECT', selectedIndex: 0, options: [{ value: '0', text: 'Red' }, { value: '1', text }], dispatchEvent() {},
   });
@@ -3269,7 +3269,7 @@ test('on-screen text is read whole, and a text too long to judge brings the card
   const read = () => adapter.describeTarget({ scope, signal: openSignal(), target: { backendDOMNodeId: 44 } });
   assert.equal((await read()).visibleText, long);
   const call = calls.find((entry) => entry[0] === 'command' && entry[2] === 'Runtime.callFunctionOn');
-  const shown = new Function(`return (${call[3].functionDeclaration});`)();
+  const shown = vm.runInNewContext(`(${call[3].functionDeclaration})`, {});
   assert.equal(shown.call({ tagName: 'DIV', innerText: long }), long);
   assert.equal(shown.call({ tagName: 'DIV', innerText: 'x'.repeat(5001) }), null);
   handlers['Runtime.callFunctionOn'] = () => ({ result: { value: null } });
