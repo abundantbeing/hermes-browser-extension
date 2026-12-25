@@ -438,7 +438,8 @@ function yoloProtectedTarget(node) {
   const descriptor = targetDescriptor(node);
   return node.sensitive === true
     || Boolean(focusedFieldRefusal(node))
-    || YOLO_BARE_WORD_RE.test(accessibleName(node))
+    // The name, and the on-screen text where the live read provides it (#275).
+    || [accessibleName(node), String(node.visibleText || '')].some((label) => YOLO_BARE_WORD_RE.test(label))
     || APPROVAL_LABEL_RE.test(descriptor)
     || YOLO_CONSEQUENTIAL_RE.test(descriptor)
     || YOLO_PRICE_RE.test(descriptor)

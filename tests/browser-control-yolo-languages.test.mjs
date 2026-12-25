@@ -145,6 +145,10 @@ test('YOLO mode asks about the catalog translation of every action it asks about
   assert.deepEqual([...new Set(failures)], []);
 });
 
+test('a whole-label word counts when it is what the control shows', () => {
+  assert.equal(yoloPressStillOrdinary({ role: 'button', name: 'Options', visibleText: 'Posten' }), false);
+});
+
 test('ordinary labels still run without a card', () => {
   const ordinary = ['Search', 'Next', 'Open menu', 'Show details', 'Sort by date', 'Filter', 'Suchen', 'Weiter',
     'Buscar', 'Rechercher', 'Cerca', 'Zoeken', 'Szukaj', 'Ara', 'Cari', 'Tìm kiếm', 'Delhi', 'Delivery options',
