@@ -379,6 +379,17 @@ function yoloProtectedTarget(node) {
     || YOLO_LOCAL_CONSEQUENTIAL_RE.test(descriptor);
 }
 
+// The words on screen, when they and not the control's name are why YOLO mode holds it back: the card
+// should name what the person sees. A long text starts at its last consequential words, where buttons sit.
+export function yoloShownWords(node) {
+  const text = compact(node?.visibleText);
+  if (!text || yoloProtectedTarget({ ...node, visibleText: '' }) || !yoloProtectedTarget(node)) return '';
+  if (text.length <= 80) return text;
+  const words = text.split(' ');
+  const at = words.findLastIndex((_word, start) => yoloProtectedTarget({ name: words.slice(start, start + 3).join(' ') }));
+  return `\u2026 ${words.slice(Math.max(0, at)).join(' ')}`;
+}
+
 function yoloUnreadablePress(node) {
   if (!node) return false;
   const name = accessibleName(node);

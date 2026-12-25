@@ -3230,3 +3230,48 @@ test('Chromium adapter describeTarget reports what a control shows, and nothing 
   handlers['Runtime.callFunctionOn'] = () => { throw new Error('gone'); };
   await assert.rejects(read(), /gone/, 'a control whose text cannot be read brings the card back');
 });
+
+test('the select write refuses an option other than the one that was judged', async () => {
+  const { createChromiumCdpAdapter } = await adaptersModule();
+  const { api, calls, handlers } = chromiumApis();
+  handlers['DOM.resolveNode'] = () => ({ object: { objectId: 'select-1' } });
+  handlers['Runtime.callFunctionOn'] = () => ({ result: { value: 'changed' } });
+  const adapter = createChromiumCdpAdapter({ browserApi: api });
+  await assert.rejects(adapter.execute('browser_select', { ref: '@e1', value: '1' }, {
+    scope, signal: openSignal(), target: { backendDOMNodeId: 44 }, expectedOption: 'Blue',
+  }), { code: 'yolo_target_unverified' });
+  const call = calls.find((entry) => entry[0] === 'command' && entry[2] === 'Runtime.callFunctionOn');
+  const write = new Function(`return (${call[3].functionDeclaration});`)();
+  const select = (text) => ({
+    tagName: 'SELECT', selectedIndex: 0, options: [{ value: '0', text: 'Red' }, { value: '1', text }], dispatchEvent() {},
+  });
+  const swapped = select('Delete selected users');
+  assert.equal(write.call(swapped, '1', null, 'Blue'), 'changed');
+  assert.equal(swapped.selectedIndex, 0, 'nothing chosen');
+  const same = select('Blue');
+  write.call(same, '1', null, 'Blue');
+  assert.equal(same.selectedIndex, 1);
+  const approved = select('Delete selected users');
+  write.call(approved, '1', null, null);
+  assert.equal(approved.selectedIndex, 1, 'an approved card writes as before');
+});
+
+test('on-screen text is read whole, and a text too long to judge brings the card back', async () => {
+  const { createChromiumCdpAdapter } = await adaptersModule();
+  const { api, calls, handlers } = chromiumApis();
+  handlers['Accessibility.getPartialAXTree'] = () => ({
+    nodes: [{ nodeId: '1', backendDOMNodeId: 44, role: { value: 'button' }, name: { value: 'Options' }, ignored: false }],
+  });
+  handlers['DOM.resolveNode'] = () => ({ object: { objectId: 'node-1' } });
+  const long = `${'x '.repeat(200)}Delete account`;
+  handlers['Runtime.callFunctionOn'] = () => ({ result: { value: long } });
+  const adapter = createChromiumCdpAdapter({ browserApi: api });
+  const read = () => adapter.describeTarget({ scope, signal: openSignal(), target: { backendDOMNodeId: 44 } });
+  assert.equal((await read()).visibleText, long);
+  const call = calls.find((entry) => entry[0] === 'command' && entry[2] === 'Runtime.callFunctionOn');
+  const shown = new Function(`return (${call[3].functionDeclaration});`)();
+  assert.equal(shown.call({ tagName: 'DIV', innerText: long }), long);
+  assert.equal(shown.call({ tagName: 'DIV', innerText: 'x'.repeat(5001) }), null);
+  handlers['Runtime.callFunctionOn'] = () => ({ result: { value: null } });
+  assert.equal(await read(), null);
+});

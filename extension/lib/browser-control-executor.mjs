@@ -1,6 +1,7 @@
 import {
   BROWSER_CONTROL_RISKS,
   applyYoloMode,
+  yoloShownWords,
   yoloModeCandidate,
   classifyBrowserControlAction,
 } from './browser-control-safety.mjs';
@@ -1037,11 +1038,13 @@ export function createBrowserControlExecutor({
           ...approvalBindingFields(action, args, action === 'browser_press' ? focusAsTarget(pageState.focused) : target, destination),
           ...(action === 'browser_press' && pageState.focused?.identity ? { binding: `focus:${pageState.focused.identity}` } : {}),
         };
+        const shownWords = yoloShownWords(yolo.live?.target);
+        const promptTarget = shownWords ? { name: redactSensitiveText(shownWords) } : target;
         const prompt = approvalPrompt({
           reason: policy.reason,
           action,
           arguments: args,
-          target: action === 'browser_press' ? focusAsTarget(pageState.focused) : target,
+          target: action === 'browser_press' ? focusAsTarget(pageState.focused) : promptTarget,
           focused: pageState.focused,
         });
         let approvalReason = prompt.reason || APPROVAL_MESSAGES[policy.reason] || 'This browser action requires approval.';
@@ -1187,6 +1190,8 @@ export function createBrowserControlExecutor({
           ...(action === 'browser_press' && pageState.focused && !isNavigationPress(args) ? { expectedFocus: pageState.focused } : {}),
           ...(artifact ? { artifact } : {}),
           ...(skippedCard ? { exactTarget: true } : {}),
+          // The option that was judged: the adapter writes that one or nothing.
+          ...(skippedCard && typeof yolo.live?.target?.choice === 'string' ? { expectedOption: yolo.live.target.choice } : {}),
         });
       } catch (error) {
         if (!skippedCard || error?.code !== 'yolo_target_unverified' || controller.signal.aborted) throw error;
