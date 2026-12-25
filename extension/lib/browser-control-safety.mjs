@@ -330,7 +330,9 @@ export const YOLO_MODE_ALLOWED_APPROVALS = new Map([
   ['browser_drag', Object.freeze(['drag-action'])],
 ]);
 
-const YOLO_CONSEQUENTIAL_RE = /\b(?:confirm|purchase|order|book|reserve|donate|sign.?out|log.?out|sign.?up|register|cancel|unsubscribe|accept|agree|authori[sz]e|grant|allow|share|archive|leave|block|report|complete|finish|finali[sz]e|proceed|enrol+|claim|redeem|renew|upgrade|downgrade|activate|deactivate|follow|unfollow|like|vote|repl(?:y|ies)|comments?|sign.?in|log.?in|carts?|baskets?|rsvp|discard|empty|erase|wipe|trash|destroy|terminate|withdraw|deposit|bid|bids|join|unlock|tip|pledge|sponsor|rent|hire|top.?up)\b/i;
+const YOLO_CONSEQUENTIAL_RE = /\b(?:confirm|purchase|order|book|reserve|donate|sign.?out|log.?out|sign.?up|register|cancel|unsubscribe|accept|agree|authori[sz]e|grant|allow|share|archive|leave|block|report|complete|finish|finali[sz]e|proceed|enrol+|claim|redeem|renew|upgrade|downgrade|activate|deactivate|follow|unfollow|like|vote|repl(?:y|ies)|comments?|sign.?in|log.?in|carts?|baskets?|rsvp|discard|empty|erase|wipe|trash|destroy|terminate|withdraw|deposit|bid|bids|join|unlock|tip|pledge|sponsor|rent|hire|top.?up|uninstall|purge|shut ?down|disable|turn off|sell|refund|sign|log.?off|disconnect|unlink|unpublish|upvote|downvote|repost|retweet|add friend|connect|free trial|suspend|ban|kick|reject|decline|yes)\b/i;
+// Words harmless on their own (close, clear, stop, drop, format) count only with what they act on.
+const YOLO_ACTS_ON_RE = /\b(?:close (?:a |an |all |my |your |our |the |this |these |existing )?accounts?|end (?:a |an |all |my |your |our |the |this |these |existing )?(?:subscription|membership|plan)s?|drop (?:a |an |all |my |your |our |the |this |these |existing )?(?:database|table|collection|indexe?)s?|format (?:a |an |all |my |your |our |the |this |these |existing )?(?:disk|drive|card)s?|stop (?:a |an |all |my |your |our |the |this |these |existing )?(?:(?:instance|server|service)s?|sharing)|clear (?:data|history|everything)|clear \w+ (?:data|history|everything)|clear \w+ \w+ (?:data|history|everything)|make public|make \w+ public|make \w+ \w+ public)\b/i;
 const YOLO_CURRENCY_CODES = 'usd|eur|gbp|jpy|dkk|sek|nok|chf|cad|aud|pln|try|idr|vnd|brl|inr|rub|uah|krw|cny|thb|kr\\.?|zł|rp';
 const YOLO_PRICE_RE = new RegExp(
   `[$€£¥₹₩₽¢₺₫₴฿]|\\p{N}[\\p{N}.,'\\s]*[-–—.,:]*\\s*(?:${YOLO_CURRENCY_CODES})(?![\\p{L}\\p{N}])|(?<![\\p{L}\\p{N}])(?:${YOLO_CURRENCY_CODES})[.:]?\\s*\\p{N}`,
@@ -374,6 +376,7 @@ function yoloProtectedTarget(node) {
     || Boolean(focusedFieldRefusal(node))
     || APPROVAL_LABEL_RE.test(descriptor)
     || YOLO_CONSEQUENTIAL_RE.test(descriptor)
+    || YOLO_ACTS_ON_RE.test(descriptor)
     || YOLO_PRICE_RE.test(descriptor)
     || YOLO_LOCAL_CONSEQUENTIAL_RE.test(descriptor);
 }
