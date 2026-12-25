@@ -336,6 +336,9 @@ const YOLO_PRICE_RE = new RegExp(
   `[$€£¥₹₩₽¢₺₫₴฿]|\\p{N}[\\p{N}.,'\\s]*[-–—.,:]*\\s*(?:${YOLO_CURRENCY_CODES})(?![\\p{L}\\p{N}])|(?<![\\p{L}\\p{N}])(?:${YOLO_CURRENCY_CODES})[.:]?\\s*\\p{N}`,
   'iu',
 );
+// Words that are also everyday ones (a part, "at", a list, an inbox, places, posts): these count only as
+// the whole label.
+const YOLO_BARE_WORD_RE = /^[^\p{L}\p{N}]*(?:at|del|dele|deel|stem|daftar|masuk|posten|plaatsen|poster|posta|posting|voter|importer|chuyển|đăng|mời)[^\p{L}\p{N}]*$/iu;
 const YOLO_LOCAL_CONSEQUENTIAL_RE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${[
   'kauf\\p{L}*', 'bestell\\p{L}*', 'bezahl\\p{L}*', 'zahlung\\p{L}*', 'lösch\\p{L}*', 'absend\\p{L}*', 'bestätig\\p{L}*',
   'buchen', 'abmeld\\p{L}*', 'abonnier\\p{L}*', 'kündig\\p{L}*', 'entfern\\p{L}*', 'veröffentlich\\p{L}*',
@@ -363,6 +366,69 @@ const YOLO_LOCAL_CONSEQUENTIAL_RE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${[
   'đấu giá', 'tham gia', 'mở khóa', 'mở khoá', 'tiền boa', 'thuê', 'nạp tiền',
   'beli', 'bayar', 'pesan', 'hapus', 'kirim', 'konfirmasi', 'keluar', 'langganan', 'terbitkan',
   'mua', 'thanh toán', 'đặt hàng', 'đặt chỗ', 'đặt phòng', 'xóa', 'xoá', 'gửi', 'xác nhận', 'đăng xuất', 'đăng ký',
+  // The rest of the words guides/security.md lists, plus remove, cancel, discard and reset, per language.
+  // The lookaheads keep everyday "load more" and "keep reading" buttons free of a card.
+  'indsend', 'sende', 'fjern\\p{L}*', 'annull\\p{L}*', 'kass[eé]r', 'nulstil', 'bekræfte', 'accept[eé]r\\p{L}*',
+  'godkend\\p{L}*', 'tillad\\p{L}*', 'del (?:med|dette|på)', 'dele med', 'følg', 'stem på', 'svar', 'komment[eé]r', 'log ind',
+  'tilmeld\\p{L}*', 'kurv', 'don[eé]r', 'deltag', 'arkiv[eé]r',
+  'einreichen', 'senden', 'schicken', 'abbrech\\p{L}*', 'storn\\p{L}*', 'verwerfen', 'zurücksetzen', 'akzeptier\\p{L}*',
+  'annehmen', 'genehmig\\p{L}*', 'erlauben', 'zulassen', 'teilen', '(?<!(?:alle|\\d) )folgen', 'abstimmen', 'antwort\\p{L}*',
+  'kommentier\\p{L}*', 'kommentar', 'anmeld\\p{L}*', 'einloggen', 'ausloggen', 'registrier\\p{L}*', 'warenkorb',
+  'spende\\p{L}*', 'abbestell\\p{L}*', 'hochladen', 'herunterladen', 'archivieren',
+  'quitar', 'cancelar', 'anular', 'descartar', 'restablecer', 'reiniciar', 'aceptar', 'aprobar', 'permitir',
+  'compartir', 'seguir(?!\\s+(?:leyendo|lendo|viendo|vendo|comprando))', 'votar', 'responder', 'comentar', 'iniciar sesión',
+  'acceder', 'registrarse', 'carrito', 'cesta', 'donar', 'darse de baja', 'subir(?!\\s+arriba)',
+  'cargar(?!\\s+m[aá]s)', 'descargar', 'archivar',
+  'soumettre', 'effacer', 'retirer', 'annuler', 'abandonner', "ignorer(?!\\s+(?:l['’]annonce|la publicité))",
+  'réinitialiser', 'confirmer', 'approuver', 'autoriser', 'permettre', 'partager', 'suivre(?!\\s+(?:mon|ma|mes|le|la|les|votre) (?:colis|livraison))', 'voter (?:pour|contre|maintenant|ici)',
+  'répondre', 'commenter', 'se connecter', 'connexion', "s['’]inscrire", 'panier', 'faire un don', 'désabonn\\p{L}*',
+  'importer (?:un|une|des|les|le|la|mes|vos|ces)', 'téléverser', 'télécharger', 'archiver',
+  'ajukan', 'mengirim', 'menghapus', 'batal\\p{L}*', 'buang', 'atur ulang', 'mengatur ulang', 'terima(?!\\s+kasih)',
+  'menerima', 'setujui', 'menyetujui', 'izinkan', 'mengizinkan', 'bagikan', 'membagikan', 'ikuti', 'balas',
+  'membalas', 'komentar', 'masuk (?:ke|akun|sekarang)', 'daftar (?:sekarang|akun|gratis|sebagai)', 'keranjang', 'donasi',
+  'berhenti berlangganan', 'unggah', 'mengunggah', 'unduh', 'arsipkan', 'mengonfirmasi', 'beri suara',
+  'rimuovi', 'cancella', 'scarta', 'ripristina', 'reimposta', 'accetta', 'approva\\p{L}*', 'consenti',
+  'condividi', 'segui', 'vota', 'rispondi', 'commenta', 'accedi', 'registrati', 'iscriviti', 'carrello', 'dona',
+  'disdici', 'carica(?!\\s+(?:altr\\p{L}*|ancora|di più))', 'scarica', 'archivia',
+  'indienen', 'versturen', 'sturen', 'annuleren', 'verwerpen', 'opnieuw instellen', 'accepteer',
+  'goedkeuren', 'toestaan', 'delen', 'deel (?:met|dit|deze)', 'volgen', 'stemmen', 'antwoord\\p{L}*', 'reageren', 'opmerking',
+  'inloggen', 'aanmelden', 'registreren', 'winkelwagen', 'doneren', 'uitschrijven', 'uploaden', 'downloaden',
+  'publiceren', 'archiveren',
+  'anuluj', 'odrzuć', 'zresetuj', 'skasuj', 'akceptuj', 'zaakceptuj', 'zatwierdź', 'zezwól', 'udostępnij',
+  'obserwuj', 'zagłosuj', 'odpowiedz', 'komentarz', 'skomentuj', 'zaloguj', 'zarejestruj', 'koszyka', 'wpłać',
+  'wypisz', 'prześlij', 'pobierz', 'archiwizuj',
+  'apagar', 'deletar', 'remover', 'redefinir', 'aceitar', 'aprovar', 'compartilhar', 'partilhar', 'entrar',
+  'iniciar sessão', 'cadastrar', 'inscrever\\p{L}*', 'carrinho', 'doar', 'carregar(?!\\s+mais)', 'baixar',
+  'arquivar',
+  'kaldır', 'İptal', 'iptal', 'vazgeç', 'sıfırla', 'kabul et', 'İzin ver', 'izin ver', 'paylaş', 'takip et',
+  'oy ver', 'yanıtla', 'cevapla', 'yorum', 'giriş yap', 'oturum aç', 'oturumu kapat', 'kaydol', 'sepet\\p{L}*',
+  'bağış', 'abonelikten çık', '(?<!daha fazla )yükle', 'İndir', 'indir', 'arşivle',
+  'gỡ', 'loại bỏ', 'hủy', 'huỷ', 'bỏ(?!\\s+qua)', 'đặt lại', 'chấp nhận', 'đồng ý', 'phê duyệt', 'cho phép',
+  'chia sẻ', 'theo dõi', 'bình chọn', 'trả lời', 'bình luận', 'đăng nhập', 'thêm vào giỏ', 'quyên góp',
+  'tải lên', 'tải xuống', 'lưu trữ',
+  'ophæv\\p{L}*', 'membatalkan', 'annuleer',
+  // The other verbs on the English list above, per language: tests/browser-control-yolo-languages.test.mjs
+  // lists them verb by verb. da, de, es, fr:
+  'slå op', 'opslå', 'offentliggør', 'publicer', 'tilbagekald\\p{L}*', 'overfør', 'til kassen', 'gå til betaling',
+  'inviter', 'invitér', 'flet', 'sammenflet', 'udrul', 'implementer', 'hent(?!\\s+(?:flere|mere))', 'overskriv',
+  'jetzt posten', 'jetzt zahlen', 'zur kasse', 'widerrufen', 'entziehen', 'überweisen', 'übertragen', 'transferieren',
+  'einladen', 'zusammenführen', 'mergen', 'bereitstellen', 'ausrollen', 'überschreiben',
+  'mandar', 'postear', 'revocar', 'transferir', 'invitar', 'fusionar', 'combinar', 'implementar',
+  'desplegar(?!\\s+(?:menú|todo))', 'sobrescribir', 'reemplazar',
+  'enlever', 'révoqu\\p{L}*', 'passer à la caisse', 'transférer', 'virer', 'virement', 'invitez', 'fusionner',
+  'déployer', 'écraser', 'remplacer',
+  // id, it, nl, pl:
+  'publikasikan', 'cabut', 'berlangganan', '(?<!-)undang(?!-)', 'mengundang', 'gabungkan', 'sebarkan', 'timpa',
+  'revoca', 'alla cassa', 'trasferisci', 'bonifico', 'invita', 'unisci', 'distribuisci', 'sovrascrivi',
+  'bericht plaatsen', 'alles wissen', 'intrekken', 'resetten', 'afrekenen', 'naar de kassa', 'overmaken',
+  'overboeken', 'overdragen', 'uitnodigen', 'samenvoegen', 'uitrollen', 'implementeren', 'overschrijven',
+  'publikuj', 'unieważnij', 'odwołaj', 'cofnij (?:dostęp|uprawnienia|zgodę)', 'resetuj', 'do kasy', 'przelej',
+  'przekaż', 'wykonaj przelew', 'zasubskrybuj', 'zaproś', 'scal', 'połącz(?!\\s+się)', 'wdróż', 'wgraj', 'nadpisz', 'zastąp',
+  // pt-BR, tr, vi:
+  'submeter', 'postar', 'revogar', 'convidar', 'mesclar', 'unir', 'implantar', 'sobrescrever', 'substituir',
+  'yayımla', 'geri çek', 'ödemeye geç', 'havale', 'aktar', 'davet et', 'birleştir', 'dağıt', 'yayına al', 'üzerine yaz',
+  'nộp', 'đăng bài', 'đăng tin', 'xuất bản', 'thu hồi', 'chuyển khoản', 'chuyển tiền', 'mời (?:bạn bè|thành viên)', 'hợp nhất', 'gộp',
+  'triển khai', 'tải về', 'ghi đè',
 ].join('|')})(?![\\p{L}\\p{N}])`, 'iu');
 const YOLO_NON_LATIN_LETTER_RE = /(?=\p{L})\P{Script=Latin}/u;
 const YOLO_LATIN_LETTER_RE = /\p{Script=Latin}/u;
@@ -372,6 +438,8 @@ function yoloProtectedTarget(node) {
   const descriptor = targetDescriptor(node);
   return node.sensitive === true
     || Boolean(focusedFieldRefusal(node))
+    // The name, and the on-screen text where the live read provides it (#275).
+    || [accessibleName(node), String(node.visibleText || '')].some((label) => YOLO_BARE_WORD_RE.test(label))
     || APPROVAL_LABEL_RE.test(descriptor)
     || YOLO_CONSEQUENTIAL_RE.test(descriptor)
     || YOLO_PRICE_RE.test(descriptor)
