@@ -1,6 +1,7 @@
 import {
   BROWSER_CONTROL_RISKS,
   applyYoloMode,
+  yoloShownWords,
   yoloModeCandidate,
   classifyBrowserControlAction,
 } from './browser-control-safety.mjs';
@@ -935,14 +936,17 @@ export function createBrowserControlExecutor({
     // One action under the full rule set: ref resolution, page probe,
     // classification, approval, origin re-check and the adapter call. A batch
     // runs every step through this same path.
-    async function yoloModeReading(policy, { action, target, destination, signal }) {
+    async function yoloModeReading(policy, { action, args, target, destination, signal }) {
       if (typeof readYoloMode !== 'function' || !yoloModeCandidate(policy, action)) return { enabled: false };
       try {
         if ((await readYoloMode()) !== true) return { enabled: false };
         if (!target && !destination) return { enabled: true };
         if (typeof adapter.describeTarget !== 'function') return { enabled: false };
-        const describe = (node) => (node ? adapter.describeTarget({ scope, signal, target: node }) : null);
-        const [liveTarget, liveDestination] = await Promise.all([describe(target), describe(destination)]);
+        const describe = (node, extra = {}) => (node ? adapter.describeTarget({ scope, signal, target: node, ...extra }) : null);
+        const [liveTarget, liveDestination] = await Promise.all([
+          describe(target, action === 'browser_select' ? { choice: args } : {}),
+          describe(destination),
+        ]);
         return { enabled: true, live: { target: liveTarget, destination: liveDestination } };
       } catch {
         return { enabled: false };
@@ -1005,10 +1009,10 @@ export function createBrowserControlExecutor({
         allowLocalDocuments: Boolean(context?.allowLocalDocuments ?? context?.settings?.allowLocalDocuments),
       });
       const yolo = yoloAllowed
-        ? await yoloModeReading(classified, { action, target, destination, signal: controller.signal })
+        ? await yoloModeReading(classified, { action, args, target, destination, signal: controller.signal })
         : { enabled: false };
       if (controller.signal.aborted) return errorOutcome(terminalCode || 'cancelled', terminalMessage || 'The command was cancelled.');
-      const policy = applyYoloMode(classified, { action, target, destination, ...yolo });
+      const policy = applyYoloMode(classified, { action, args, target, destination, ...yolo });
       if (policy.risk === BROWSER_CONTROL_RISKS.BLOCKED) {
         return errorOutcome(
           'sensitive_action_blocked',
@@ -1034,11 +1038,13 @@ export function createBrowserControlExecutor({
           ...approvalBindingFields(action, args, action === 'browser_press' ? focusAsTarget(pageState.focused) : target, destination),
           ...(action === 'browser_press' && pageState.focused?.identity ? { binding: `focus:${pageState.focused.identity}` } : {}),
         };
+        const shownWords = yoloShownWords(yolo.live?.target);
+        const promptTarget = shownWords ? { name: redactSensitiveText(shownWords) } : target;
         const prompt = approvalPrompt({
           reason: policy.reason,
           action,
           arguments: args,
-          target: action === 'browser_press' ? focusAsTarget(pageState.focused) : target,
+          target: action === 'browser_press' ? focusAsTarget(pageState.focused) : promptTarget,
           focused: pageState.focused,
         });
         let approvalReason = prompt.reason || APPROVAL_MESSAGES[policy.reason] || 'This browser action requires approval.';
@@ -1184,6 +1190,8 @@ export function createBrowserControlExecutor({
           ...(action === 'browser_press' && pageState.focused && !isNavigationPress(args) ? { expectedFocus: pageState.focused } : {}),
           ...(artifact ? { artifact } : {}),
           ...(skippedCard ? { exactTarget: true } : {}),
+          // The option that was judged: the adapter writes that one or nothing.
+          ...(skippedCard && typeof yolo.live?.target?.choice === 'string' ? { expectedOption: yolo.live.target.choice } : {}),
         });
       } catch (error) {
         if (!skippedCard || error?.code !== 'yolo_target_unverified' || controller.signal.aborted) throw error;

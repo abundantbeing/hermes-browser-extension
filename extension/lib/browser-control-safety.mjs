@@ -369,7 +369,8 @@ const YOLO_LATIN_LETTER_RE = /\p{Script=Latin}/u;
 
 function yoloProtectedTarget(node) {
   if (!node || typeof node !== 'object') return false;
-  const descriptor = targetDescriptor(node);
+  // visibleText is what the live read found on screen, when the accessible name says something else.
+  const descriptor = `${targetDescriptor(node)} ${targetDescriptor({ name: node.visibleText })}`;
   return node.sensitive === true
     || Boolean(focusedFieldRefusal(node))
     || APPROVAL_LABEL_RE.test(descriptor)
@@ -378,10 +379,23 @@ function yoloProtectedTarget(node) {
     || YOLO_LOCAL_CONSEQUENTIAL_RE.test(descriptor);
 }
 
+// The words on screen, when they and not the control's name are why YOLO mode holds it back: the card
+// should name what the person sees. A long text starts at its last consequential words, where buttons sit.
+export function yoloShownWords(node) {
+  const text = compact(node?.visibleText);
+  if (!text || yoloProtectedTarget({ ...node, visibleText: '' }) || !yoloProtectedTarget(node)) return '';
+  if (text.length <= 80) return text;
+  const words = text.split(' ');
+  const at = words.findLastIndex((_word, start) => yoloProtectedTarget({ name: words.slice(start, start + 3).join(' ') }));
+  return `\u2026 ${words.slice(Math.max(0, at)).join(' ')}`;
+}
+
 function yoloUnreadablePress(node) {
   if (!node) return false;
   const name = accessibleName(node);
-  return YOLO_NON_LATIN_LETTER_RE.test(name) || !YOLO_LATIN_LETTER_RE.test(name);
+  // On-screen text in another script is as unreadable as such a name; a lone symbol like × is not.
+  return YOLO_NON_LATIN_LETTER_RE.test(name) || !YOLO_LATIN_LETTER_RE.test(name)
+    || YOLO_NON_LATIN_LETTER_RE.test(compact(node.visibleText));
 }
 
 export function yoloPressStillOrdinary(node) {
@@ -401,13 +415,17 @@ function liveCounterpart(stored, live) {
 }
 
 export function applyYoloMode(policy, {
-  action = '', target = null, destination = null, live = null, enabled = false,
+  action = '', args = {}, target = null, destination = null, live = null, enabled = false,
 } = {}) {
   if (enabled !== true || !yoloModeCandidate(policy, action)) return policy;
   const liveTarget = liveCounterpart(target, live?.target);
   const liveDestination = liveCounterpart(destination, live?.destination);
   if (!liveTarget.ok || !liveDestination.ok) return policy;
   if ([target, destination, liveTarget.node, liveDestination.node].some(yoloProtectedTarget)) return policy;
+  // Picking an option can be the consequential step, whatever the dropdown is called. Read the option as
+  // asked for and as the page shows it; a value like delete_selected reads as two words.
+  if (compact(action) === 'browser_select' && [args.value ?? args.option, liveTarget.node?.choice]
+    .some((text) => yoloProtectedTarget({ name: String(text ?? '').replace(/_/g, ' ') }))) return policy;
   if (compact(action) === 'browser_click' && liveTarget.node && !accessibleName(liveTarget.node)) return policy;
   if (['browser_click', 'browser_drag'].includes(compact(action))
     && [target, destination, liveTarget.node, liveDestination.node].some(yoloUnreadablePress)) return policy;

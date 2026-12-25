@@ -503,6 +503,49 @@ function describedAxNode(rawNodes = [], backendNodeId = 0) {
   };
 }
 
+// What a control shows on screen. Text too long to judge whole reads as unreadable, never as its first part.
+const SHOWN_TEXT_LIMIT = 5000;
+const SHOWN_TEXT_FUNCTION = `function() {
+  if (this.tagName === 'INPUT') return ['button', 'submit', 'reset'].includes(this.type) ? this.value : '';
+  const text = String(this.innerText || this.textContent || '');
+  return text.length > ${SHOWN_TEXT_LIMIT} ? null : text;
+}`;
+
+// The text of the option browser_select would pick, matched the way the select itself is set.
+const PICKED_OPTION_FUNCTION = `function(value, index) {
+  if (this.tagName !== 'SELECT') return '';
+  const picked = this.options[index ?? -1] || Array.from(this.options).find((option) => option.value === value || option.text === value);
+  return picked ? picked.text : '';
+}`;
+
+// How browser_select names the option to pick.
+function selectChoice(args = {}) {
+  return {
+    value: String(args.value ?? args.option ?? ''),
+    index: Number.isInteger(Number(args.index)) ? Number(args.index) : null,
+  };
+}
+
+// Text read from a node in the page: '' when it has none, null when it cannot be read whole.
+async function textFromNode(send, backendNodeId, functionDeclaration, args = []) {
+  const objectId = String((await send('DOM.resolveNode', { backendNodeId }))?.object?.objectId || '');
+  if (!objectId) return '';
+  const read = await send('Runtime.callFunctionOn', { objectId, functionDeclaration, arguments: args, returnByValue: true });
+  if (read?.exceptionDetails || read?.result?.value === null) return null;
+  return typeof read?.result?.value === 'string' ? read.result.value : '';
+}
+
+// The live control as the YOLO check judges it, or null when it cannot be read. aria-label replaces a button's
+// on-screen text in its name, so that text is read too; never a field's, which is what was typed.
+async function describeControl(send, rawNodes, backendNodeId) {
+  const node = describedAxNode(Array.isArray(rawNodes) ? rawNodes : [], backendNodeId);
+  if (!node || VALUE_HOLDER_AX_ROLES.has(node.role) || node.role === 'listbox') return node;
+  const shown = await textFromNode(send, backendNodeId, SHOWN_TEXT_FUNCTION);
+  if (shown === null) return null;
+  const visibleText = compact(shown, SHOWN_TEXT_LIMIT);
+  return visibleText && visibleText !== node.name ? { ...node, visibleText } : node;
+}
+
 // Chrome exposes what is typed into a field as StaticText children of the field
 // itself. Those nodes are the field's value, so the page text skips everything
 // below a text field, an editable region, or a protected (password) field.
@@ -1367,7 +1410,7 @@ function createChromiumCdpAdapter({
     if (await hitInsideTarget(send, signal, backendNodeId, hitNodeId)) {
       try {
         const tree = await send('Accessibility.getPartialAXTree', { backendNodeId, fetchRelatives: false });
-        ordinary = yoloPressStillOrdinary(describedAxNode(Array.isArray(tree?.nodes) ? tree.nodes : [], backendNodeId));
+        ordinary = yoloPressStillOrdinary(await describeControl(send, tree?.nodes, backendNodeId));
       } catch (error) {
         if (abortError(signal)) throw error;
       }
@@ -2047,7 +2090,7 @@ function createChromiumCdpAdapter({
   }
 
   async function runWithSession(action, args, scope, signal, target, destination, {
-    allowLocalDocuments = false, expectedFocus = null, exactTarget = false,
+    allowLocalDocuments = false, expectedFocus = null, exactTarget = false, expectedOption = null,
   } = {}) {
     return withSession(scope, signal, async (session) => {
       const { send, enable } = session;
@@ -2211,17 +2254,18 @@ function createChromiumCdpAdapter({
       if (action === 'browser_select') {
         const backendNodeId = Number(target?.backendDOMNodeId);
         if (!Number.isInteger(backendNodeId) || backendNodeId <= 0) throw new Error('The target ref has no DOM node.');
-        const selectValue = String(args.value ?? args.option ?? '');
-        const selectIndex = Number.isInteger(Number(args.index)) ? Number(args.index) : null;
+        const { value: selectValue, index: selectIndex } = selectChoice(args);
         await enable('DOM');
         await send('DOM.focus', { backendNodeId });
         const resolved = await send('DOM.resolveNode', { backendNodeId });
         const objectId = String(resolved?.object?.objectId || '');
         if (objectId) {
-          await send('Runtime.callFunctionOn', {
+          const written = await send('Runtime.callFunctionOn', {
             objectId,
-            functionDeclaration: `function(val, idx) {
+            functionDeclaration: `function(val, idx, expected) {
               if (this.tagName === 'SELECT') {
+                const picked = this.options[idx ?? -1] || Array.from(this.options).find((option) => option.value === val || option.text === val);
+                if (typeof expected === 'string' && (picked ? picked.text : '') !== expected) return 'changed';
                 if (idx !== null && idx >= 0 && idx < this.options.length) {
                   this.selectedIndex = idx;
                 } else if (val) {
@@ -2240,9 +2284,12 @@ function createChromiumCdpAdapter({
                 this.dispatchEvent(new Event('blur', { bubbles: true }));
               }
             }`,
-            arguments: [{ value: selectValue }, { value: selectIndex }],
+            arguments: [{ value: selectValue }, { value: selectIndex }, { value: expectedOption }],
             returnByValue: true,
           });
+          if (written?.result?.value === 'changed') {
+            throw codedError('yolo_target_unverified', 'The option changed after it was checked, so nothing was chosen without approval.');
+          }
         }
         return { status: 'selected' };
       }
@@ -2322,7 +2369,7 @@ function createChromiumCdpAdapter({
 
   async function execute(action, args = {}, {
     scope = {}, signal, target = null, destination = null, leasedTabIds = [], ownedTabIds = [], currentWindowId = null,
-    allowLocalDocuments = false, expectedFocus = null, exactTarget = false,
+    allowLocalDocuments = false, expectedFocus = null, exactTarget = false, expectedOption = null,
   } = {}) {
     if (!contract.actions.includes(action)) throw new Error(`Action ${action} is not supported by the Chromium adapter.`);
     assertNotAborted(signal);
@@ -2363,7 +2410,7 @@ function createChromiumCdpAdapter({
     if (action === 'browser_navigate') return navigate(args, scope, signal);
     if (action === 'browser_back') return goBack(scope, signal);
     return runWithSession(action, args, scope, signal, target, destination, {
-      allowLocalDocuments, expectedFocus, exactTarget: exactTarget === true,
+      allowLocalDocuments, expectedFocus, exactTarget: exactTarget === true, expectedOption,
     });
   }
 
@@ -2501,13 +2548,17 @@ function createChromiumCdpAdapter({
         return quadRect(await send('DOM.getBoxModel', { backendNodeId }));
       });
     },
-    async describeTarget({ scope = {}, signal, target = null } = {}) {
+    async describeTarget({ scope = {}, signal, target = null, choice = null } = {}) {
       const backendNodeId = Number(target?.backendDOMNodeId);
       if (!Number.isInteger(backendNodeId) || backendNodeId <= 0) return null;
       return withSession(scope, signal, async ({ send, enable }) => {
         await enable('Accessibility');
         const tree = await send('Accessibility.getPartialAXTree', { backendNodeId, fetchRelatives: false });
-        return describedAxNode(Array.isArray(tree?.nodes) ? tree.nodes : [], backendNodeId);
+        const node = await describeControl(send, tree?.nodes, backendNodeId);
+        if (!node || !choice) return node;
+        const { value, index } = selectChoice(choice);
+        const picked = await textFromNode(send, backendNodeId, PICKED_OPTION_FUNCTION, [{ value }, { value: index }]);
+        return picked === null ? null : { ...node, choice: picked };
       });
     },
     execute,
