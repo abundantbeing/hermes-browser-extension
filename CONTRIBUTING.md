@@ -23,6 +23,7 @@ Hermes Browser Extension is a Manifest V3 web extension designed to bring Hermes
 
 ### Prerequisites
 * Node.js `>=20`
+* Python 3.12 or newer (`python3 --version`) — required by the escape-hatch scan run by `npm test`
 * Chromium-based browser (Comet / Chrome / Brave) or Firefox
 
 ### Installation
