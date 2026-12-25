@@ -34,7 +34,8 @@ export function createSessionOptions({
   let archived = null;
   const seen = new Map();
   const reading = new Set();
-  const note = (redo) => reading.forEach((edits) => edits.add(redo));
+  const pending = new Set();
+  const note = (key, redo) => reading.forEach((read) => { if (read.key === key) read.edits.add(redo); });
 
   function ready() {
     const key = scope();
@@ -107,14 +108,16 @@ export function createSessionOptions({
     const known = { pinned: session?.pinned, unread: session?.unread, archived: session?.archived === true };
     const wanted = values.archived === true ? { ...values, pinned: false } : values;
     const redo = () => apply(session, wanted);
-    note(redo);
+    const waiting = { key, redo };
+    pending.add(waiting);
+    note(key, redo);
     redo();
     saveMarks(markSession(marks, session, wanted, now()));
     if (!quiet) onChange();
-    const result = await changeSessionFlags(routes(), id, values);
+    const result = await changeSessionFlags(routes(), id, values).finally(() => pending.delete(waiting));
+    if (!result.ok) reading.forEach((read) => read.edits.delete(redo));
     if (scopeKey !== key) return result;
     if (!result.ok) {
-      reading.forEach((edits) => edits.delete(redo));
       if (before.flags) flags.set(id, before.flags);
       else flags.delete(id);
       archived = before.archived;
@@ -130,13 +133,14 @@ export function createSessionOptions({
     const key = scopeKey;
     const id = clean(session?.id);
     const result = await deleteSession(routes(), id);
-    if (!result.ok || scopeKey !== key) return result;
+    if (!result.ok) return result;
     const forget = () => {
       flags.delete(id);
       if (Array.isArray(archived)) archived = archived.filter((row) => clean(row.id) !== id);
       dropSession(id);
     };
-    note(forget);
+    note(key, forget);
+    if (scopeKey !== key) return result;
     seen.delete(id);
     forget();
     saveMarks(markSession(marks, { id }, { deleted: true }));
@@ -158,13 +162,13 @@ export function createSessionOptions({
   async function refresh() {
     await ready();
     const key = scopeKey;
-    const edits = new Set();
-    reading.add(edits);
+    const read = { key, edits: new Set([...pending].filter((waiting) => waiting.key === key).map((waiting) => waiting.redo)) };
+    reading.add(read);
     const [rows, archivedRows] = await Promise.all([
       Promise.resolve(readRows({ archived: false })).catch(() => null),
       Promise.resolve(readRows({ archived: true })).catch(() => null),
     ]);
-    reading.delete(edits);
+    reading.delete(read);
     if (scopeKey !== key) return;
     if (Array.isArray(rows)) {
       flags = sessionFlagsFromRows(rows);
@@ -172,7 +176,7 @@ export function createSessionOptions({
       if (read.length) saveMarks(read.reduce((next, id) => markSession(next, { id }, { unread: false }), marks));
     }
     archived = Array.isArray(archivedRows) ? archivedRows.map((row) => ({ ...row, archived: true })) : null;
-    edits.forEach((redo) => redo());
+    read.edits.forEach((redo) => redo());
     if (!archived) await checkArchivedMarks(key);
     if (scopeKey !== key) return;
     onChange();
