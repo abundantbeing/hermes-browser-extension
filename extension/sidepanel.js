@@ -13749,17 +13749,43 @@ async function dialProfileViaGatewayTicket({ readyTimeoutMs = 8_000 } = {}) {
 
 let activeSessionOpenRequestId = 0;
 let lastForeignUpgradeAttempt = null;
-async function maybeUpgradeOpenForeignSessionToSocket(connection) {
+let deferredForeignUpgradeConnection = null;
+
+function isCurrentForeignUpgradeConnection(connection) {
   const client = connection?.client;
   if (!client || client.readyState !== 1 || client.readyPayload?.session_authority !== true) return false;
-  if (sending || activeSessionOpenRequestId || activeConversationTransport !== 'rest' || !readOnlyForeignChat()) return false;
+  if (typeof profileWsConnection !== 'undefined' && profileWsConnection !== connection) return false;
+  return true;
+}
+
+async function maybeUpgradeOpenForeignSessionToSocket(connection) {
+  if (!isCurrentForeignUpgradeConnection(connection)) return false;
+  const client = connection.client;
+  if (activeSessionOpenRequestId) {
+    deferredForeignUpgradeConnection = connection;
+    return false;
+  }
+  if (sending || activeConversationTransport !== 'rest' || !readOnlyForeignChat()) return false;
   const sessionId = String(settings.sessionId || '').trim();
   if (!sessionId) return false;
   if (lastForeignUpgradeAttempt?.client === client && lastForeignUpgradeAttempt?.sessionId === sessionId) return false;
   const current = availableSessions.find((session) => session.id === sessionId);
   if (!current) return false;
+  const desiredProfile = typeof safeActiveProfile === 'function' ? safeActiveProfile() : '';
+  const sessionProfile = String(current.profile || '').trim();
+  if (desiredProfile && sessionProfile && sessionProfile !== desiredProfile) return false;
+  if (deferredForeignUpgradeConnection === connection) deferredForeignUpgradeConnection = null;
   lastForeignUpgradeAttempt = { client, sessionId };
   return openHermesSession({ ...current, transport: '' });
+}
+
+function retryDeferredForeignUpgrade() {
+  const pending = deferredForeignUpgradeConnection;
+  if (!pending || activeSessionOpenRequestId) return false;
+  deferredForeignUpgradeConnection = null;
+  if (!isCurrentForeignUpgradeConnection(pending)) return false;
+  void maybeUpgradeOpenForeignSessionToSocket(pending);
+  return true;
 }
 
 // Opens that socket in the background when the panel connects to a local gateway, so Session authority,
@@ -21152,8 +21178,16 @@ async function openHermesSession(selectedSession) {
   els.sessionMenuButton.setAttribute('aria-expanded', 'false');
   const requestId = ++sessionLoadRequestId;
   activeSessionOpenRequestId = requestId;
-  const finishSessionOpen = () => {
-    if (activeSessionOpenRequestId === requestId) activeSessionOpenRequestId = 0;
+  const finishSessionOpen = ({ retryDeferred = false } = {}) => {
+    if (activeSessionOpenRequestId !== requestId) return;
+    activeSessionOpenRequestId = 0;
+    if (retryDeferred) {
+      if (deferredForeignUpgradeConnection) {
+        void Promise.resolve().then(() => { retryDeferredForeignUpgrade(); });
+      }
+    } else {
+      deferredForeignUpgradeConnection = null;
+    }
   };
   const isCurrentRequest = () => {
     if (requestId !== sessionLoadRequestId) {
@@ -21293,7 +21327,6 @@ async function openHermesSession(selectedSession) {
       ? { ...(settings.sessionModelOptionBindings || {}), [session.id]: inheritedModelOptions }
       : settings.sessionModelOptionBindings,
   };
-  finishSessionOpen();
   applyModelBindingForSession(session);
   applyModelOptionsForSession(session);
   renderModelOptions(availableModels);
@@ -21327,6 +21360,7 @@ async function openHermesSession(selectedSession) {
   void attachLiveSessionIfRunning(liveSessionId, { scopeRevisionId });
   setStatus(loaded ? 'ok' : 'warn', loaded ? 'Session opened' : 'Session opened without history', `${session.sourceLabel || session.source || 'Hermes'} · ${session.id}`, { translateDetail: false });
   void hydrateRestSubagentSnapshot(session.id);
+  finishSessionOpen({ retryDeferred: true });
   restoreBackendQueuedSteerDraft(takeParkedSteer(parkedUnusedSteers, String(settings.sessionId || '').trim()));
   updateComposerBusyState();
   return true;

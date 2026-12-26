@@ -34,27 +34,33 @@ const {
   shouldFallbackForeignOpenToRest,
 } = legacyFork;
 
-// Minimal RFC 6455 WebSocket upgrade server for deterministic local tests (zero external deps).
-function encodeWsTextFrame(text) {
+// Minimal RFC 6455 WebSocket upgrade helpers for deterministic local tests (zero external deps).
+const WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
+
+function encodeWsTextFrame(text, { masked = false } = {}) {
   const payload = Buffer.from(text, 'utf8');
+  let header;
   if (payload.length < 126) {
-    return Buffer.concat([Buffer.from([0x81, payload.length]), payload]);
-  }
-  if (payload.length < 65536) {
-    const header = Buffer.alloc(4);
+    header = Buffer.from([0x81, (masked ? 0x80 : 0) | payload.length]);
+  } else if (payload.length < 65536) {
+    header = Buffer.alloc(4);
     header[0] = 0x81;
-    header[1] = 126;
+    header[1] = (masked ? 0x80 : 0) | 126;
     header.writeUInt16BE(payload.length, 2);
-    return Buffer.concat([header, payload]);
+  } else {
+    header = Buffer.alloc(10);
+    header[0] = 0x81;
+    header[1] = (masked ? 0x80 : 0) | 127;
+    header.writeBigUInt64BE(BigInt(payload.length), 2);
   }
-  const header = Buffer.alloc(10);
-  header[0] = 0x81;
-  header[1] = 127;
-  header.writeBigUInt64BE(BigInt(payload.length), 2);
-  return Buffer.concat([header, payload]);
+  if (!masked) return Buffer.concat([header, payload]);
+  const mask = crypto.randomBytes(4);
+  const maskedPayload = Buffer.allocUnsafe(payload.length);
+  for (let i = 0; i < payload.length; i += 1) maskedPayload[i] = payload[i] ^ mask[i % 4];
+  return Buffer.concat([header, mask, maskedPayload]);
 }
 
-function createWsDecoder(onText) {
+function createWsDecoder(onText, onClose) {
   let buf = Buffer.alloc(0);
   return (chunk) => {
     buf = Buffer.concat([buf, chunk]);
@@ -81,9 +87,128 @@ function createWsDecoder(onText) {
       }
       buf = buf.subarray(offset + maskBytes + len);
       if (opcode === 0x01) onText(data.toString('utf8'));
+      else if (opcode === 0x08) onClose?.();
     }
   };
 }
+
+// Node 20 does not expose globalThis.WebSocket by default; this minimal client
+// keeps the real HTTP upgrade + RFC 6455 test runnable without extra dependencies.
+class NodeHttpWebSocket {
+  constructor(url, protocols) {
+    this.url = url;
+    this.readyState = 0;
+    this.protocol = '';
+    this._listeners = new Map();
+    this._socket = null;
+    this._req = null;
+    this._closed = false;
+
+    const target = new URL(url);
+    const key = crypto.randomBytes(16).toString('base64');
+    const expectedAccept = crypto.createHash('sha1').update(`${key}${WS_GUID}`).digest('base64');
+    const protocolList = Array.isArray(protocols) ? protocols.filter(Boolean) : (protocols ? [protocols] : []);
+    const headers = {
+      Connection: 'Upgrade',
+      Upgrade: 'websocket',
+      'Sec-WebSocket-Version': '13',
+      'Sec-WebSocket-Key': key,
+      ...(protocolList.length ? { 'Sec-WebSocket-Protocol': protocolList.join(', ') } : {}),
+    };
+
+    const req = http.request({
+      hostname: target.hostname,
+      port: target.port || (target.protocol === 'wss:' ? 443 : 80),
+      path: `${target.pathname}${target.search}`,
+      method: 'GET',
+      headers,
+    });
+    this._req = req;
+
+    req.on('upgrade', (res, socket, head) => {
+      if (this._closed) {
+        socket.destroy();
+        return;
+      }
+      if (res.headers['sec-websocket-accept'] !== expectedAccept) {
+        socket.destroy();
+        this._failAndClose(1006, 'Invalid Sec-WebSocket-Accept');
+        return;
+      }
+      this._socket = socket;
+      this.protocol = String(res.headers['sec-websocket-protocol'] || '');
+      this.readyState = 1;
+      const decoder = createWsDecoder(
+        (text) => this._emit('message', { data: text }),
+        () => this.close(),
+      );
+      socket.on('data', decoder);
+      socket.on('error', () => {
+        this._emit('error', {});
+        this._finishClose(1006, '');
+      });
+      socket.on('close', () => {
+        this._finishClose(1006, '');
+      });
+      this._emit('open', {});
+      if (head?.length) decoder(head);
+    });
+
+    req.on('response', (res) => {
+      res.resume();
+      this._failAndClose(1006, `HTTP ${res.statusCode || 0}`);
+    });
+
+    req.on('error', () => {
+      this._failAndClose(1006, '');
+    });
+
+    req.end();
+  }
+
+  addEventListener(type, fn) {
+    if (!this._listeners.has(type)) this._listeners.set(type, []);
+    this._listeners.get(type).push(fn);
+  }
+
+  send(data) {
+    if (this.readyState !== 1 || !this._socket) throw new Error('WebSocket is not open');
+    this._socket.write(encodeWsTextFrame(String(data), { masked: true }));
+  }
+
+  close(code = 1000, reason = '') {
+    if (this._closed) return;
+    this.readyState = 2;
+    const req = this._req;
+    const socket = this._socket;
+    this._req = null;
+    this._socket = null;
+    if (socket) {
+      try { socket.destroy(); } catch { /* already closed */ }
+    } else if (req) {
+      try { req.destroy(); } catch { /* already closed */ }
+    }
+    queueMicrotask(() => this._finishClose(code, reason));
+  }
+
+  _emit(type, event) {
+    for (const fn of this._listeners.get(type) || []) fn(event);
+  }
+
+  _failAndClose(code, reason) {
+    this._emit('error', {});
+    this._finishClose(code, reason);
+  }
+
+  _finishClose(code, reason) {
+    if (this._closed) return;
+    this._closed = true;
+    this.readyState = 3;
+    this._emit('close', { code, reason });
+  }
+}
+
+const TestWebSocket = typeof globalThis.WebSocket === 'function' ? globalThis.WebSocket : NodeHttpWebSocket;
 
 function createMemoryStorage() {
   const data = {};
@@ -380,6 +505,8 @@ function createMockSharedGateway({
     },
     async close() {
       for (const sock of sockets) sock.destroy();
+      server.closeAllConnections?.();
+      if (!server.listening) return;
       await new Promise((resolve) => server.close(resolve));
     },
     expireAuth() {
@@ -580,17 +707,21 @@ test('maybeUpgradeOpenForeignSessionToSocket upgrades the open Desktop session w
   const source = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
   const regionStart = source.indexOf('let activeSessionOpenRequestId = 0;');
   assert.ok(regionStart > 0, 'maybeUpgradeOpenForeignSessionToSocket must exist');
-  const start = source.indexOf('async function maybeUpgradeOpenForeignSessionToSocket(', regionStart);
-  const region = source.slice(regionStart, source.indexOf('\n}\n', start) + 2);
+  const regionEnd = source.indexOf('\n// Opens that socket in the background', regionStart);
+  assert.ok(regionEnd > regionStart, 'upgrade region boundary must exist');
+  const region = source.slice(regionStart, regionEnd);
   const upgraded = [];
+  const client = { readyState: 1, readyPayload: { session_authority: true } };
   const context = {
     sending: false,
     activeConversationTransport: 'rest',
+    profileWsConnection: { client },
     settings: { sessionId: 'local-desktop-1' },
     availableSessions: [
-      { id: 'local-desktop-1', source: 'local', title: 'Desktop session', transport: 'rest' },
-      { id: 'api-1', source: 'api_server', title: 'API Chat' },
+      { id: 'local-desktop-1', source: 'local', title: 'Desktop session', profile: 'default', transport: 'rest' },
+      { id: 'api-1', source: 'api_server', title: 'API Chat', profile: 'default' },
     ],
+    safeActiveProfile: () => 'default',
     readOnlyForeignChat: () => (context.settings.sessionId === 'local-desktop-1' && context.activeConversationTransport === 'rest' ? 'local' : ''),
     openHermesSession: async (session) => {
       upgraded.push({ id: session.id, transport: session.transport });
@@ -601,36 +732,298 @@ test('maybeUpgradeOpenForeignSessionToSocket upgrades the open Desktop session w
   vm.createContext(context);
   vm.runInContext(`${region}\nthis.upgrade = maybeUpgradeOpenForeignSessionToSocket;`, context);
 
-  const client = { readyState: 1, readyPayload: { session_authority: true } };
   // Should skip while a turn is sending.
   context.sending = true;
-  assert.equal(await context.upgrade({ client }), false);
+  assert.equal(await context.upgrade(context.profileWsConnection), false);
   context.sending = false;
   // Should skip while another session navigation is in flight.
   vm.runInContext('activeSessionOpenRequestId = 7;', context);
-  assert.equal(await context.upgrade({ client }), false);
+  assert.equal(await context.upgrade(context.profileWsConnection), false);
   vm.runInContext('activeSessionOpenRequestId = 0;', context);
   // Should upgrade the exact same Desktop session and clear any cached transport: 'rest'.
-  assert.equal(await context.upgrade({ client }), true);
+  assert.equal(await context.upgrade(context.profileWsConnection), true);
   assert.deepEqual(upgraded, [{ id: 'local-desktop-1', transport: '' }]);
   // Should not re-upgrade once already on dashboard-ws or for the same client again.
-  assert.equal(await context.upgrade({ client }), false);
+  assert.equal(await context.upgrade(context.profileWsConnection), false);
   // Should skip non-foreign api_server sessions.
   context.activeConversationTransport = 'rest';
   context.settings.sessionId = 'api-1';
-  assert.equal(await context.upgrade({ client: { readyState: 1, readyPayload: { session_authority: true } } }), false);
+  const otherConn = { client: { readyState: 1, readyPayload: { session_authority: true } } };
+  context.profileWsConnection = otherConn;
+  assert.equal(await context.upgrade(otherConn), false);
   assert.deepEqual(upgraded, [{ id: 'local-desktop-1', transport: '' }]);
+});
+
+function createDeferred() {
+  let resolve;
+  let reject;
+  const promise = new Promise((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
+async function flushMicrotasks(turns = 10) {
+  for (let i = 0; i < turns; i += 1) await Promise.resolve();
+}
+
+function createOpenUpgradeHarness({
+  activeProfile = 'default',
+  sessionProfile = 'default',
+  initialSocketFailOnce = true,
+  onReadRuntime = async () => null,
+} = {}) {
+  const source = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
+  const regionStart = source.indexOf('let activeSessionOpenRequestId = 0;');
+  const regionEnd = source.indexOf('\n// Opens that socket in the background', regionStart);
+  const openStart = source.indexOf('async function openHermesSession(');
+  const openFn = source.slice(openStart, source.indexOf('\n}\n', openStart) + 2);
+  const region = source.slice(regionStart, regionEnd);
+
+  let socketFailRemaining = initialSocketFailOnce ? 1 : 0;
+  let currentProfile = activeProfile;
+  const establishCalls = [];
+  const loadCalls = [];
+  const statusCalls = [];
+
+  const readyConnection = {
+    client: { readyState: 1, readyPayload: { session_authority: true } },
+    baseUrl: 'http://127.0.0.1:9120',
+  };
+
+  const panel = {
+    scopeRevision: { current: () => 1, isCurrent: () => true },
+    chooseOpenSessionTransport,
+    sessionOwnedByAnotherApp,
+    isSidePanelSessionId,
+    shouldFallbackForeignOpenToRest,
+    readOnlyForeignChatSource,
+    gatewayRefusesForeignRestTurns,
+    isRemoteWsMode: () => false,
+    isNamedHermesProfile: () => false,
+    shouldUseBotDashboardTransport: () => false,
+    shouldPreserveDashboardTransport: () => true,
+    safeActiveProfile: () => currentProfile,
+    sessionLineage: { resolve: (id) => id },
+    readLegacyForks: async () => ({}),
+    resolveLegacyFork: () => null,
+    liveSessionRows: new Map(),
+    liveSessionRosterScope: '',
+    liveSessionScopeKey: () => 'scope',
+    normalizeHermesSessions: ({ sessions }) => sessions,
+    sessionFieldsFromRuntime: () => ({}),
+    readSessionRuntimeViaSocket: async (_socket, sessionId) => onReadRuntime(sessionId),
+    takeParkedSteer: () => '',
+    sending: false,
+    sessionLoadRequestId: 0,
+    activeGroupGeneration: 0,
+    activeConversationTransport: 'rest',
+    activeDashboardWsConnection: null,
+    profileWsConnection: null,
+    settings: { sessionId: '', sessionTitle: '' },
+    availableSessions: [
+      { id: 'local-desktop-1', source: 'local', title: 'Desktop session', profile: sessionProfile },
+      { id: 'api-1', source: 'api_server', title: 'API Chat', profile: 'default' },
+    ],
+    readOnlyForeignChat() {
+      const id = String(panel.settings.sessionId || '').trim();
+      if (!id) return '';
+      return readOnlyForeignChatSource(
+        panel.availableSessions.find((session) => session.id === id),
+        { transport: panel.activeConversationTransport, gatewayRefuses: true },
+      );
+    },
+    ensureActiveDashboardWsConnection: async () => {
+      if (!panel.profileWsConnection) throw new Error('desktop-dashboard-not-found');
+      return panel.profileWsConnection;
+    },
+    establishGatewaySession: async ({ storedSessionId, profile }) => {
+      establishCalls.push({ storedSessionId, profile });
+      if (socketFailRemaining > 0) {
+        socketFailRemaining -= 1;
+        throw new Error('WebSocket closed before gateway.ready and open');
+      }
+      return { liveId: `live-${storedSessionId}`, storedId: storedSessionId, profile, runtime: null };
+    },
+    loadSessionMessages: async (id, options) => {
+      loadCalls.push({ id, transport: options.transport });
+      return true;
+    },
+    setStatus: (kind, title, detail) => statusCalls.push({ kind, title, detail }),
+    setPackedBrowserSettings: async () => {},
+    saveSessionBindingForActiveScope: async () => {},
+    activateCurrentDelegationSession: async () => {},
+  };
+
+  const inert = new Proxy(function inert() {}, {
+    get: (_target, key) => (key === 'then' ? undefined : key === Symbol.toPrimitive ? () => '' : inert),
+    set: () => true,
+    apply: () => inert,
+  });
+  const scope = new Proxy(panel, {
+    has: (target, key) => typeof key === 'string' && (key in target || !(key in globalThis)),
+    get: (target, key) => (key in target ? Reflect.get(target, key) : key === Symbol.unscopables ? undefined : inert),
+    set: (target, key, value) => Reflect.set(target, key, value),
+  });
+
+  const api = vm.runInNewContext(
+    `with (scope) {
+      ${region}
+      ${openFn}
+      ({ openHermesSession, maybeUpgradeOpenForeignSessionToSocket });
+    }`,
+    { scope, queueMicrotask, console, Promise },
+  );
+
+  return {
+    panel,
+    api,
+    readyConnection,
+    establishCalls,
+    loadCalls,
+    statusCalls,
+    setActiveProfile(next) { currentProfile = next; },
+  };
+}
+
+test('deferred socket upgrade retries once an opening Desktop session settles on REST', async () => {
+  const runtimeStarted = createDeferred();
+  const runtimeGate = createDeferred();
+  const h = createOpenUpgradeHarness({
+    initialSocketFailOnce: true,
+    onReadRuntime: async (sessionId) => {
+      if (sessionId === 'local-desktop-1') {
+        runtimeStarted.resolve();
+        return runtimeGate.promise;
+      }
+      return null;
+    },
+  });
+
+  // Start opening the Desktop session; initial WS connect fails and falls back to REST.
+  h.panel.profileWsConnection = h.readyConnection;
+  const opening = h.api.openHermesSession({ id: 'local-desktop-1', source: 'local', title: 'Desktop session', profile: 'default' });
+  await runtimeStarted.promise;
+
+  // While navigation is still in flight (activeSessionOpenRequestId !== 0), the socket reports ready.
+  const immediateUpgrade = await h.api.maybeUpgradeOpenForeignSessionToSocket(h.readyConnection);
+  assert.equal(immediateUpgrade, false, 'upgrade must defer while openHermesSession is in flight');
+
+  // Once navigation settles on REST, the deferred upgrade must retry and move the same session to dashboard-ws.
+  runtimeGate.resolve(null);
+  assert.equal(await opening, true);
+  await flushMicrotasks(40);
+
+  assert.equal(h.panel.settings.sessionId, 'local-desktop-1');
+  assert.equal(h.panel.activeConversationTransport, 'dashboard-ws');
+  assert.equal(h.establishCalls.length, 2, 'must retry establishGatewaySession after REST settlement');
+  assert.deepEqual(h.establishCalls[1], { storedSessionId: 'local-desktop-1', profile: 'default' });
+});
+
+test('switching away cancels a deferred socket upgrade without reopening or mutating the previous chat', async () => {
+  const runtimeStarted = createDeferred();
+  const runtimeGate = createDeferred();
+  const h = createOpenUpgradeHarness({
+    initialSocketFailOnce: true,
+    onReadRuntime: async (sessionId) => {
+      if (sessionId === 'local-desktop-1') {
+        runtimeStarted.resolve();
+        return runtimeGate.promise;
+      }
+      return null;
+    },
+  });
+
+  h.panel.profileWsConnection = h.readyConnection;
+  const openingDesktop = h.api.openHermesSession({ id: 'local-desktop-1', source: 'local', title: 'Desktop session', profile: 'default' });
+  await runtimeStarted.promise;
+
+  // Defer upgrade while Desktop session is opening.
+  assert.equal(await h.api.maybeUpgradeOpenForeignSessionToSocket(h.readyConnection), false);
+
+  // User switches away to an API chat before the Desktop open finishes.
+  const openedApi = await h.api.openHermesSession({ id: 'api-1', source: 'api_server', title: 'API Chat', profile: 'default' });
+  assert.equal(openedApi, true);
+  await flushMicrotasks(40);
+
+  // Release the stale Desktop read afterward.
+  runtimeGate.resolve(null);
+  assert.equal(await openingDesktop, false);
+  await flushMicrotasks(40);
+
+  assert.equal(h.panel.settings.sessionId, 'api-1');
+  assert.equal(h.panel.activeConversationTransport, 'rest');
+  assert.equal(h.establishCalls.length, 1, 'must not retry establishGatewaySession for the abandoned Desktop session');
+});
+
+test('deferred socket upgrade respects profile and active-connection guards at retry time', async () => {
+  const firstStarted = createDeferred();
+  const firstGate = createDeferred();
+  const h = createOpenUpgradeHarness({
+    activeProfile: 'default',
+    sessionProfile: 'default',
+    initialSocketFailOnce: true,
+    onReadRuntime: async (sessionId) => {
+      if (sessionId === 'local-desktop-1') {
+        firstStarted.resolve();
+        return firstGate.promise;
+      }
+      return null;
+    },
+  });
+
+  h.panel.profileWsConnection = h.readyConnection;
+  const opening = h.api.openHermesSession({ id: 'local-desktop-1', source: 'local', title: 'Desktop session', profile: 'default' });
+  await firstStarted.promise;
+  assert.equal(await h.api.maybeUpgradeOpenForeignSessionToSocket(h.readyConnection), false);
+
+  // Switch active profile before the deferred upgrade runs.
+  h.setActiveProfile('work');
+  firstGate.resolve(null);
+  assert.equal(await opening, true);
+  await flushMicrotasks(40);
+  assert.equal(h.panel.activeConversationTransport, 'rest', 'profile mismatch must block deferred upgrade');
+  assert.equal(h.establishCalls.length, 1);
+
+  // Clearing profileWsConnection (sign-out) before settlement also blocks the retry.
+  const secondStarted = createDeferred();
+  const secondGate = createDeferred();
+  const h2 = createOpenUpgradeHarness({
+    initialSocketFailOnce: true,
+    onReadRuntime: async (sessionId) => {
+      if (sessionId === 'local-desktop-1') {
+        secondStarted.resolve();
+        return secondGate.promise;
+      }
+      return null;
+    },
+  });
+  h2.panel.profileWsConnection = h2.readyConnection;
+  const opening2 = h2.api.openHermesSession({ id: 'local-desktop-1', source: 'local', title: 'Desktop session', profile: 'default' });
+  await secondStarted.promise;
+  assert.equal(await h2.api.maybeUpgradeOpenForeignSessionToSocket(h2.readyConnection), false);
+  h2.panel.profileWsConnection = null;
+  secondGate.resolve(null);
+  assert.equal(await opening2, true);
+  await flushMicrotasks(40);
+  assert.equal(h2.panel.activeConversationTransport, 'rest', 'cleared connection must block deferred upgrade');
+  assert.equal(h2.establishCalls.length, 1);
 });
 
 // --- End-to-end deterministic local mock Gateway tests ---
 
-test('end-to-end: 404 webapp-socket-ticket falls back to native_pkce ws-ticket, continues 200-msg Desktop chat, syncs Desktop, and supports Chrome-created shared chat', async () => {
+async function runSharedGatewayScenario({ WebSocketImpl }) {
   const gw = createMockSharedGateway({ sessionHistoryCount: 200 });
-  const { baseUrl, wsUrl } = await gw.listen();
-  const chromeClient = createGatewayClient({ WebSocketImpl: WebSocket, requestTimeoutMs: 5_000, readyTimeoutMs: 5_000 });
-  const desktopClient = createGatewayClient({ WebSocketImpl: WebSocket, requestTimeoutMs: 5_000, readyTimeoutMs: 5_000 });
+  let chromeClient = null;
+  let desktopClient = null;
+  let unauthClient = null;
 
   try {
+    const { baseUrl, wsUrl } = await gw.listen();
+    chromeClient = createGatewayClient({ WebSocketImpl, requestTimeoutMs: 5_000, readyTimeoutMs: 5_000 });
+    desktopClient = createGatewayClient({ WebSocketImpl, requestTimeoutMs: 5_000, readyTimeoutMs: 5_000 });
+
     // 1. Capability discovery reports session authority despite /health version: "unknown".
     const health = await (await fetch(`${baseUrl}/health`)).json();
     assert.equal(health.version, 'unknown');
@@ -679,7 +1072,7 @@ test('end-to-end: 404 webapp-socket-ticket falls back to native_pkce ws-ticket, 
     assert.equal(chromeDial.ok, true);
 
     // 4. Unauthorized client (no/bad ticket) is rejected by /api/ws.
-    const unauthClient = createGatewayClient({ WebSocketImpl: WebSocket, requestTimeoutMs: 2_000, readyTimeoutMs: 2_000 });
+    unauthClient = createGatewayClient({ WebSocketImpl, requestTimeoutMs: 2_000, readyTimeoutMs: 2_000 });
     await assert.rejects(() => unauthClient.connect(wsUrl, gatewayWebSocketProtocols('forged-ticket')));
 
     // 5. Foreign profile request is rejected with profile_mismatch.
@@ -743,8 +1136,32 @@ test('end-to-end: 404 webapp-socket-ticket falls back to native_pkce ws-ticket, 
       accountNotice: expiredTicket.reason,
     }), 'session-expired');
   } finally {
-    chromeClient.close();
-    desktopClient.close();
+    unauthClient?.close();
+    chromeClient?.close();
+    desktopClient?.close();
     await gw.close();
   }
+}
+
+test('end-to-end: 404 webapp-socket-ticket falls back to native_pkce ws-ticket, continues 200-msg Desktop chat, syncs Desktop, and supports Chrome-created shared chat', async () => {
+  await runSharedGatewayScenario({ WebSocketImpl: TestWebSocket });
+});
+
+test('NodeHttpWebSocket works end-to-end and closes the mock gateway listener on setup failure', async () => {
+  await runSharedGatewayScenario({ WebSocketImpl: NodeHttpWebSocket });
+
+  const gw = createMockSharedGateway({ sessionHistoryCount: 1 });
+  let client = null;
+  await assert.rejects(async () => {
+    try {
+      await gw.listen();
+      assert.equal(gw.server.listening, true);
+      client = createGatewayClient({ WebSocketImpl: NodeHttpWebSocket });
+      throw new Error('simulated setup failure');
+    } finally {
+      client?.close();
+      await gw.close();
+    }
+  }, /simulated setup failure/);
+  assert.equal(gw.server.listening, false);
 });
