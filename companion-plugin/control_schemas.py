@@ -172,11 +172,29 @@ CONTROL_SCHEMAS: dict[str, dict[str, Any]] = {
         ),
         _schema(
             "browser_select",
-            "Choose an option in a dropdown (a <select> element) by its ref ID. For a custom dropdown that is not a "
-            "<select>, click it and click the option instead. Payment and credential fields are refused. Works in a "
+            "Choose an option in a dropdown (a <select> element) by its ref ID. Never guess a custom option, "
+            "click ambiguous targets or press Enter as a fallback. Payment and credential fields are refused. Works in a "
             f"background tab. {_REFS}",
-            {"ref": _REF, "value": {"type": "string", "description": "The option's visible text or its value"}},
-            ["ref", "value"],
+            {
+                "ref": _REF,
+                "value": {"type": "string", "description": "One option's visible text or value. Omit when using values."},
+                "values": {
+                    "type": "array", "minItems": 2, "maxItems": 20, "uniqueItems": True,
+                    "items": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": r"\S"},
+                    "description": "Chromium RGZ only: RGZ21: is an alternative structured filter plan, not ordinary option labels. "
+                                   "Only at https://registarcena.rgz.gov.rs/RCN/IzdavanjePodatakaProfKorak1 in an authenticated inactive background tab, "
+                                   "with three RGZ MAIN 24 MENU ready markers, initial empty filters except default end date, and fresh closed Улица listbox ref. "
+                                   "Ordered strings: RGZ21:municipality, KO:cadastre, N:settlement, two or more street labels, D:DD.MM.YYYY-DD.MM.YYYY, "
+                                   "M:min-max, T:type, two or more distinct P:subtype entries. Use only user-authorized criteria. Require one fresh explicit approval "
+                                   "showing all criteria before any changes, no submission, no Enter, never in a batch, no value, inspect after and do not retry. "
+                                   "Ordinary mode: For <select multiple> only: replace the selection with 2–20 unique exact visible "
+                                   "labels, not option values. Use instead of value, never in a batch. For Chromium "
+                                   "RGZ professional step 1 only, a verified closed street or subtype picker can open and select together. Otherwise use the named Bootstrap-select listbox ref with the popup already open and empty "
+                                   "Search focused. Include all already selected labels. One explicit approval; "
+                                   "stop on failure, inspect for partial changes and do not retry.",
+                },
+            },
+            ["ref"],
         ),
         _schema(
             "browser_scroll",

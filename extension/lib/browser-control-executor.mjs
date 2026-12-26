@@ -1,10 +1,13 @@
 import {
   BROWSER_CONTROL_RISKS,
   applyYoloMode,
-  yoloModeCandidate,
+  yoloModeCandidate, rgzMenuLabel, rgzProbeTarget,
   classifyBrowserControlAction,
 } from './browser-control-safety.mjs';
 import { isNavigationKey, resolveKeyPress } from './browser-control-keys.mjs';
+import { selectIdentity, sameSelectIdentity } from './browser-control-select-identity.mjs';
+import { locationPlan } from './rgz-location.mjs';
+import { PickerError, pickerIdentity, pickerDiagnostic } from './browser-control-picker.mjs';
 import { redactSensitiveText } from './browser-context-protocol.mjs';
 import { redactSensitiveTextWithCount } from './content-extraction-core.mjs';
 import { hasCredentialBearingUrl } from './redaction.mjs';
@@ -71,11 +74,12 @@ const BATCH_FATAL_CODES = new Set([
 
 // Adapter errors that carry a model-actionable code keep it; everything else
 // is reported as a generic command_error.
-const ADAPTER_ERROR_CODES = new Set(['stale_ref', 'navigation_failed', 'tab_hidden', 'restricted_frame', 'not_active_tab', 'restricted_page', 'page_changed', 'focus_changed', 'unsupported_for_ref', 'capture_region_mismatch', 'screenshot_unavailable']);
+const ADAPTER_ERROR_CODES = new Set(['stale_ref', 'navigation_failed', 'tab_hidden', 'restricted_frame', 'not_active_tab', 'restricted_page', 'page_changed', 'rgz_emulation_failed', 'rgz_visibility_unknown', 'rgz_visible', 'rgz_url_changed', 'rgz_lease_changed', 'focus_changed', 'unsupported_for_ref', 'capture_region_mismatch', 'screenshot_unavailable']);
 
 // What the model is told when a request is refused outright, so it can explain it or ask the person to take over.
 // A reason with no entry here is reported as its own name.
 const BLOCKED_MESSAGES = Object.freeze({
+  'invalid-select-values': 'Use 2–20 distinct nonblank labels of up to 128 characters each, without a scalar option.',
   'sensitive-credential-field': 'Hermes does not type into password or credential fields. Ask the person to enter it themselves.',
   'sensitive-payment-field': 'Hermes does not type into payment or card fields. Ask the person to enter it themselves.',
   'sensitive-mfa-field': 'Hermes does not type into one-time-code or verification fields. Ask the person to enter it themselves.',
@@ -257,6 +261,11 @@ function pageChangingApprovalPrompt(action, args, target) {
 
 // English card text plus a message key so the panel can translate it. Typed values stay off the card.
 export function approvalPrompt({ reason, action, arguments: args = {}, target, focused } = {}) {
+  if (action === 'browser_select' && Array.isArray(args.values)) {
+    const name = approvalTargetName(target);
+    const where = name ? `in "${name}"` : 'in a control Hermes could not name';
+    return { reason: `Choose ${args.values.length} options ${where}? It may change the page.` };
+  }
   if (action === 'browser_press') {
     const text = pressApprovalReason(reason, args, focused);
     const key = pressKeyLabel(args);
@@ -432,6 +441,7 @@ function fingerprint(text) {
 function approvalValueMaterial(action, args = {}) {
   if (action === 'browser_type') return JSON.stringify(['type', args.text ?? null, args.value ?? null, args.clear ?? null]);
   if (action === 'browser_fill') return JSON.stringify(['fill', args.value ?? null, args.text ?? null]);
+  if (action === 'browser_select' && Array.isArray(args.values)) return JSON.stringify(['select-many', args.values]);
   if (action === 'browser_select') return JSON.stringify(['select', args.value ?? null, args.option ?? null, args.index ?? null]);
   if (action === 'browser_press') {
     return JSON.stringify(['press', args.key ?? null, Array.isArray(args.modifiers) ? args.modifiers : null]);
@@ -529,6 +539,39 @@ function safeResultTitle(value = '') {
 
 // Renders the page into the model-facing view. `refResult` is the output of
 // refs.replace for the same nodes, so every ref in the text is actionable.
+// Read-only diagnostics never grant approval.
+export async function rgzMenuDiagnostics(args,signal) {
+  const lines=[];
+  const names=new Set(args.refs.filter(t=>t.role==='button' && rgzMenuLabel(t.name)).map(t=>t.name));
+  for(const menuName of names){
+    if(signal?.aborted) break;
+    const code=await rgzPreflight({...args,menuName});
+    if(code) lines.push(`RGZ MAIN 24 MENU ${menuName}: ${code}`);
+  }
+  return lines;
+}
+export async function rgzPreflight({url,inspected,refs,readMode,describe,probe,menuName}) {
+  const match = /^https:\/\/registarcena\.rgz\.gov\.rs\/RCN\/IzdavanjePodatakaProfKorak([12])(?:\/[0-9]+\/[0-9]+)?$/.exec(url);
+  if (!match) return '';
+  if (inspected !== url) return 'page-changed';
+  try {
+    if (await readMode() !== true) return 'mode-off';
+    if (menuName && (!rgzMenuLabel(menuName) || match[1]!=='1')) return '';
+    const name = menuName || (match[1] === '2' ? 'Претходни корак' : 'Следећи корак');
+    const options = refs.filter(t => t.name === name && t.role === 'button' && !t.frameId);
+    if (options.length !== 1) return 'ambiguous';
+    const target = options[0];
+    const action = 'browser_click';
+    const policy = classifyBrowserControlAction({action,arguments:{ref:target.ref},target,currentUrl:url});
+    if (!yoloModeCandidate(policy,action)) return 'policy';
+    const live = await describe(target);
+    if (!live) return 'no-live';
+    if (target.name !== live.name) return 'label-changed';
+    if (!rgzProbeTarget(target,live,url)) return 'protected';
+    return await probe(target);
+  } catch { return 'probe-error'; }
+}
+
 function safeSnapshotResult(value = {}, refResult = {}, { maxChars, fullText = false } = {}) {
   const view = renderControlSnapshot({
     text: value.text,
@@ -952,10 +995,15 @@ export function createBrowserControlExecutor({
     async function runAction(action, args, {
       approvalId: stepApprovalId = '', approvalNonce: stepApprovalNonce = '', step = null, yolo: yoloAllowed = true,
     } = {}) {
+      if (action === 'browser_select' && Array.isArray(args.value)) {
+        return errorOutcome('sensitive_action_blocked', 'Use values, not value, for multiple options.');
+      }
       let target = null;
+      let snapshotName;
       let destination = null;
       if (['browser_click', 'browser_drag', 'browser_fill', 'browser_hover', 'browser_scroll_to', 'browser_select', 'browser_type'].includes(action) && args.ref) {
-        const resolved = refs.resolve({ ...scope, ref: args.ref });
+        const resolved = refs.resolve({ ...scope, ref: args.ref, multiSelect: action === 'browser_select' && Array.isArray(args.values) });
+        snapshotName = resolved.axName;
         if (!resolved.ok) return errorOutcome(resolved.error, 'The target ref is not valid for this document.');
         target = resolved.target;
       }
@@ -1004,6 +1052,9 @@ export function createBrowserControlExecutor({
         developerMode: boundedDeveloperMode,
         allowLocalDocuments: Boolean(context?.allowLocalDocuments ?? context?.settings?.allowLocalDocuments),
       });
+      // Both direct and batch arguments are shallow copies. Detach the validated
+      // labels before any await so a caller cannot change what the grant releases.
+      if (classified.reason === 'multi-select') args.values = [...args.values];
       const yolo = yoloAllowed
         ? await yoloModeReading(classified, { action, target, destination, signal: controller.signal })
         : { enabled: false };
@@ -1015,7 +1066,71 @@ export function createBrowserControlExecutor({
           policy.message || BLOCKED_MESSAGES[policy.reason] || policy.reason || 'This action is blocked.',
         );
       }
-      if (policy.risk === BROWSER_CONTROL_RISKS.APPROVAL) {
+      let expectedSelect = null;
+      let pickerPlan;
+      function pickerPermitted() {
+        const current = refs.resolve({ ...scope, ref: args.ref, multiSelect: true });
+        return (!groupRequest || context.backgroundTask === true) && !controller.signal.aborted && Number(now()) < deadlineAt && ownedTabs.has(scope.tabId)
+          && typeof controlHalted === 'function' && controlHalted() === false
+          && readDocumentGeneration(null) === scope.documentGeneration && frameMatchesScope(frame, scope)
+          && current.ok && !current.target.disabled
+          && !current.target.sensitive && current.axName === snapshotName && current.target.role === target.role
+          && current.target.backendDOMNodeId === target.backendDOMNodeId;
+      }
+      const staleSelect = reason => errorOutcome('stale_ref',
+        `${pickerDiagnostic(expectedSelect ? 'recheck' : 'preflight', reason)} The select could not be verified. Take a new snapshot.`);
+      async function verifySelect() {
+        if (target.disabled || typeof snapshotName !== 'string' || typeof adapter.describeTarget !== 'function') return staleSelect('ref');
+        let live;
+        try {
+          live = await adapter.describeTarget({ scope, signal: controller.signal, target, multiSelect: true });
+        } catch (error) {
+          return staleSelect(error);
+        }
+        if (controller.signal.aborted) return errorOutcome(terminalCode || 'cancelled', terminalMessage || 'The command was cancelled.');
+        const current = refs.resolve({ ...scope, ref: args.ref, multiSelect: true });
+        if (!current.ok || current.target.disabled || current.target.sensitive || current.axName !== snapshotName
+          || current.target.backendDOMNodeId !== target.backendDOMNodeId || current.target.role !== target.role) return staleSelect('ref');
+        if (!live || live.backendDOMNodeId !== target.backendDOMNodeId || live.role !== target.role || live.name !== snapshotName) return staleSelect('ax');
+        if (classifyBrowserControlAction({ action, arguments: args, target: live }).risk === BROWSER_CONTROL_RISKS.BLOCKED) {
+          return errorOutcome('sensitive_action_blocked', 'The select is not safe to change.');
+        }
+        const identity = selectIdentity(live, args.values);
+        if (!identity || (expectedSelect && !sameSelectIdentity(expectedSelect, identity))) return staleSelect('identity');
+        if (expectedSelect && JSON.stringify(expectedSelect.picker) !== JSON.stringify(live.picker)) return staleSelect('state-drift');
+        if (live.picker) {
+          if (target.frameId || scope.frameId) return staleSelect('scope');
+          if (live.picker.url !== pageState.currentUrl) return staleSelect('document');
+          if (readDocumentGeneration(null) !== scope.documentGeneration) return staleSelect('generation');
+          try {
+            if (!pickerPermitted() || policy.risk !== BROWSER_CONTROL_RISKS.APPROVAL) return staleSelect('permission');
+            pickerPlan ??= pickerIdentity(live, args.values);
+          } catch (error) { return staleSelect(error); }
+          expectedSelect ??= { ...identity, picker: live.picker };
+        } else expectedSelect ??= identity;
+        return null;
+      }
+      let group=null;
+      const groupRequest = classified.reason==='multi-select' && /^RGZ(?:16|21):/.test(args.values[0]);
+      if (groupRequest) {
+        if (step || context.backgroundTask!==true || scope.frameId || target.frameId || snapshotName!=='Улица' || target.role!=='listbox'
+            || target.name!=='Улица' || !pickerPermitted() || policy.risk!==BROWSER_CONTROL_RISKS.APPROVAL || !adapter.inspectLocation)
+          return errorOutcome('stale_ref','RGZ group unavailable.');
+        try {
+          const plan=locationPlan(args.values,pageState.currentUrl);
+          const evidence=await adapter.inspectLocation({scope,signal:controller.signal,target,plan,permitted:pickerPermitted});
+          if(typeof evidence!=='string'||!evidence||!pickerPermitted())throw Error('permission');
+          group={plan,evidence};
+        } catch(error){return errorOutcome('stale_ref','RGZ group preflight: '+(/^[a-z0-9-]{1,42}$/.test(error.message)?error.message:'unverified'));}
+      } else if (classified.reason === 'multi-select') {
+        const refused = await verifySelect();
+        if (refused) return refused;
+      }
+      const rgz = context.backgroundTask === true && action === 'browser_screenshot' && context.rgzCapture;
+      if (rgz && (pageState.currentUrl !== rgz.url || !await rgz.valid())) {
+        return errorOutcome('stale_document', 'RGZ record changed.');
+      }
+      if (rgz || policy.risk === BROWSER_CONTROL_RISKS.APPROVAL) {
         const approval = {
           approvalId: stepApprovalId || compact(frame.approval_id || frame.command_id, 160),
           approvalNonce: stepApprovalNonce || compact(frame.approval_nonce || frame.approval_id || frame.command_id, 160),
@@ -1034,6 +1149,8 @@ export function createBrowserControlExecutor({
           ...approvalBindingFields(action, args, action === 'browser_press' ? focusAsTarget(pageState.focused) : target, destination),
           ...(action === 'browser_press' && pageState.focused?.identity ? { binding: `focus:${pageState.focused.identity}` } : {}),
         };
+        // Bind even a pre-existing grant to the complete private evidence, not just the preview.
+        if (expectedSelect) approval.binding = `ref:${target.ref} select:${fingerprint(JSON.stringify(expectedSelect))}`;
         const prompt = approvalPrompt({
           reason: policy.reason,
           action,
@@ -1042,7 +1159,8 @@ export function createBrowserControlExecutor({
           focused: pageState.focused,
         });
         let approvalReason = prompt.reason || APPROVAL_MESSAGES[policy.reason] || 'This browser action requires approval.';
-        let approvalReasonKey = prompt.reasonKey || '';
+        if (pickerPlan) approvalReason = `${expectedSelect.picker.closed ? 'Open this dropdown and choose' : 'Choose'} ${args.values.length} options in "${approvalTargetName(target)}" using the visible picker? This filters and selects one at a time. A stop may leave partial changes.`;
+        let approvalReasonKey = expectedSelect?.picker?.closed ? '' : (prompt.reasonKey || '');
         let approvalReasonParams = prompt.reasonParams || {};
         if (step) approvalReason = `Step ${step.number} of ${step.total}: ${approvalReason}`;
         let approvalDetail = '';
@@ -1053,7 +1171,15 @@ export function createBrowserControlExecutor({
           approvalReasonKey = '';
           approvalReasonParams = {};
         }
-        let consumed = approvals.consume(approval);
+        if (rgz) {
+          approvalReason = `Odobriti jedan snimak pozadinske RGZ kartice ${scope.tabId}? ${rgz.url}`;
+          approvalReasonKey = '';
+        }
+        if(group){
+          approvalReason=group.plan.reason;approvalDetail=group.plan.detail??group.plan.reason;approvalReasonKey='';approvalReasonParams={};
+          approval.binding=`ref:${target.ref} rgz-location:${fingerprint(group.evidence)}`;
+        }
+        let consumed = (group || pickerPlan || rgz) ? { ok: false } : approvals.consume(approval);
         if (!consumed.ok) {
           if (action === 'browser_tab_activate' || action === 'browser_tab_close') {
             if (action === 'browser_tab_activate') {
@@ -1113,7 +1239,8 @@ export function createBrowserControlExecutor({
 
       // Recheck after a wait, and also for a pre-existing key-press grant. This is
       // not atomic with the later browser input dispatch.
-      if ((waitedForApproval || (action === 'browser_press' && policy.risk === BROWSER_CONTROL_RISKS.APPROVAL))
+      if (group && typeof adapter.inspect !== 'function') return errorOutcome('stale_document','RGZ group unavailable.');
+      if (group || (waitedForApproval || (action === 'browser_press' && policy.risk === BROWSER_CONTROL_RISKS.APPROVAL))
         && typeof adapter.inspect === 'function' && APPROVALS_RECHECK_ACTIONS.has(action)) {
         const current = await adapter.inspect({
           tabId: scope.tabId,
@@ -1126,6 +1253,9 @@ export function createBrowserControlExecutor({
         // A key goes to whatever has focus when it is sent, and the card named what had it when it was asked.
         if (action === 'browser_press' && !sameFocus(pageState.focused, current.focused)) {
           return errorOutcome('focus_changed', 'Focus moved to a different element while waiting for your approval, so the key was not pressed. Ask again if it is still wanted.');
+        }
+        if (group && (!pickerPermitted() || current.currentUrl !== pageState.currentUrl)) {
+          return errorOutcome('stale_document','RGZ group scope changed.');
         }
         const beforeOrigin = pageOrigin(pageState.currentUrl);
         const currentOrigin = pageOrigin(current.currentUrl);
@@ -1168,10 +1298,18 @@ export function createBrowserControlExecutor({
         artifact = downloaded.artifact;
       }
 
+      if (expectedSelect) {
+        const refused = await verifySelect();
+        if (refused) return refused;
+      }
+
       const skippedCard = policy.reason === 'yolo-mode';
       let value;
       try {
+        if (rgz && !await rgz.valid()) return errorOutcome('stale_document', 'RGZ record changed.');
         value = await adapter.execute(action, args, {
+          ...(group ? {expectedSelect:{location:group,pickerPermitted}} : {}),
+          ...(rgz ? { rgzCapture: rgz } : {}),
           signal: controller.signal,
           scope,
           target,
@@ -1183,9 +1321,19 @@ export function createBrowserControlExecutor({
           allowLocalDocuments: Boolean(context?.allowLocalDocuments ?? context?.settings?.allowLocalDocuments),
           ...(action === 'browser_press' && pageState.focused && !isNavigationPress(args) ? { expectedFocus: pageState.focused } : {}),
           ...(artifact ? { artifact } : {}),
-          ...(skippedCard ? { exactTarget: true } : {}),
+          ...(expectedSelect ? { expectedSelect: pickerPlan ? { ...expectedSelect, pickerPlan, pickerPermitted } : expectedSelect } : {}),
+          ...(skippedCard ? { exactTarget: true, expectedPage: pageState.currentUrl } : {}),
         });
       } catch (error) {
+        if (classified.reason === 'multi-select') {
+          if (group) return errorOutcome('command_error',`RGZ group stopped: ${error instanceof PickerError?pickerDiagnostic('dispatch',error):/^[a-z0-9-]{1,42}$/.test(error.message)?error.message:'unverified'}. Partial changes possible. Inspect; do not retry.`);
+          if (pickerPlan) return outcomeFromError({ code: error?.code,
+            message: `${pickerDiagnostic('dispatch', error)} The picker stopped. Partial changes are possible. Inspect the selection; do not retry.` });
+          if (error?.code === 'select_not_visible') {
+            return outcomeFromError({ code: 'unsupported_for_ref', message: 'The native list is not visible. Inspect the visible picker instead. No selection was made.' });
+          }
+          return outcomeFromError({ code: error?.code, message: 'The browser could not select the requested options.' });
+        }
         if (!skippedCard || error?.code !== 'yolo_target_unverified' || controller.signal.aborted) throw error;
         return runAction(action, args, {
           approvalId: stepApprovalId, approvalNonce: stepApprovalNonce, step, yolo: false,
@@ -1305,6 +1453,18 @@ export function createBrowserControlExecutor({
         // The worker's turn-context snapshot is the only caller that sets
         // snapshotBudget (never a model argument); it asks for the small view.
         const turnView = snapshotBudget === 'turn' && !full;
+        if (full && context.backgroundTask === true && adapter.rgzSemanticProbe) {
+          const probeArgs = {url:value.url,inspected:pageState.currentUrl,refs:minted.refs,readMode:readYoloMode,
+            describe:target=>adapter.describeTarget({scope,target,signal:controller.signal}),
+            probe:target=>adapter.rgzSemanticProbe({scope,target,currentUrl:value.url,signal:controller.signal})};
+          const status = await rgzPreflight(probeArgs);
+          if (status && !controller.signal.aborted) {
+            const lines=await rgzMenuDiagnostics(probeArgs,controller.signal);
+            if(lines.length) value={...value,text:[...lines,value.text || ''].join('\n')};
+          }
+          if (controller.signal.aborted) return errorOutcome('cancelled','Snapshot cancelled.');
+          if (status) value = {...value,text:`RGZ MAIN 07 DOM: ${status}\n${value.text || ''}`};
+        }
         return {
           ok: true,
           result: safeSnapshotResult(value, minted, {
@@ -1316,6 +1476,7 @@ export function createBrowserControlExecutor({
         };
       }
       if (action === 'browser_screenshot') {
+        if (rgz && value?.url !== rgz.url) return errorOutcome('stale_document', 'RGZ record changed.');
         // Judged like a snapshot: the address the pixels were taken under decides, and a restricted one drops them.
         if (restrictedPageUrl(value?.url, Boolean(context?.allowLocalDocuments ?? context?.settings?.allowLocalDocuments))) {
           return errorOutcome('restricted_page', 'The page moved to one Hermes will not capture, so the screenshot was discarded.');
@@ -1381,6 +1542,9 @@ export function createBrowserControlExecutor({
         }
         if (!adapter.contract.actions.includes(stepAction)) {
           return { error: 'unsupported_action', message: unsupportedActionMessage(stepAction, adapter.contract, index + 1) };
+        }
+        if (stepAction === 'browser_select' && (Object.hasOwn(raw, 'values') || Array.isArray(raw.value))) {
+          return { error: 'invalid_batch', message: `Step ${index + 1}: select multiple options outside a batch.` };
         }
         const stepArgs = { ...raw };
         delete stepArgs.action;

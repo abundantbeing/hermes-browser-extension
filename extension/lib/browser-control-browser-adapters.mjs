@@ -2,11 +2,18 @@ import {
   controllerAdapterContractFor,
 } from './browser-controller-adapter.mjs';
 import { isRestrictedUrl, privacySafeTabForPrompt } from './browser-context-protocol.mjs';
+import { focusedPopupText } from './browser-control-picker-popup.mjs';
+import { inspectPicker, runPicker, PickerError } from './browser-control-picker.mjs';
 import { resolveKeyPress } from './browser-control-keys.mjs';
 import { controlToolName } from './control-tool-names.mjs';
 import { FRAME_TEXT_SHARE, MAX_FRAME_NODES, frameChainReadable, frameUrlReadable, readableChildFrames } from './browser-control-frames.mjs';
 import { MAX_INLINE_SCREENSHOT_CHARS } from './screenshot-limits.mjs';
-import { yoloPressStillOrdinary } from './browser-control-safety.mjs';
+import { fitRgzPng } from './rgz-png.mjs';
+import { locationSession, locationPlan } from './rgz-location.mjs';
+import { rgzVerified } from './rgz-semantic.mjs';
+export { rgzControl, rgzVerified } from './rgz-semantic.mjs';
+import { rgzMenuLabel, yoloPressStillOrdinary } from './browser-control-safety.mjs';
+import { selectIdentity, sameSelectIdentity } from './browser-control-select-identity.mjs';
 
 const CDP_VERSION = '1.3';
 const DEFAULT_IDLE_DETACH_MS = 60_000;
@@ -58,6 +65,61 @@ const LANDMARK_AX_ROLES = new Set([
 const MAC_EDIT_COMMANDS = Object.freeze({
   a: 'selectAll', c: 'copy', x: 'cut', v: 'paste', z: 'undo',
 });
+// Serialized into both CDP calls. Never read field values or truncate away evidence.
+function multiSelectDescriptor() {
+  if (!(this instanceof globalThis.HTMLSelectElement) || !this.multiple || !this.isConnected
+      || this.disabled || this.matches(':disabled')) return null;
+  const parts = ['autocomplete', 'name', 'id', 'title', 'aria-label', 'aria-description', 'placeholder']
+    .map(key => this.getAttribute(key));
+  const ids = this.getAttribute('aria-labelledby');
+  for (const label of this.labels) parts.push(label.textContent);
+  for (const id of (ids || '').split(/\s+/).filter(Boolean)) {
+    const label = this.getRootNode().getElementById(id);
+    if (!label) return null;
+    parts.push(label.textContent);
+  }
+  // Keep the original evidence contiguous for the sensitive-field checks.
+  parts.push(ids, this.getAttribute('role'));
+  const descriptor = JSON.stringify(parts);
+  if (descriptor.length <= 4096 && this.parentElement?.matches?.('.bootstrap-select')) {
+    const css = window.getComputedStyle(this);
+    if (css.opacity === '0' || css.display === 'none' || css.visibility === 'hidden') return { picker: descriptor };
+  }
+  return descriptor.length <= 4096 ? descriptor : null;
+}
+
+async function inspectMultiSelect(session, backendNodeId, scope, query, label) {
+  const { sendOnce: send, enable } = session;
+  await enable('DOM');
+  await enable('Accessibility');
+  session.objectGroup ??= `hermes-select-${crypto.randomUUID()}`;
+  const resolved = await send('DOM.resolveNode', { backendNodeId, objectGroup: session.objectGroup });
+  const objectId = resolved?.object?.objectId;
+  if (!objectId) throw new PickerError('resolve');
+  const inspected = await send('Runtime.callFunctionOn', {
+    objectId, functionDeclaration: multiSelectDescriptor.toString(), arguments: [], returnByValue: true,
+  });
+  const evidence = inspected?.result?.value;
+  const descriptor = evidence?.picker ?? evidence;
+  if (inspected?.exceptionDetails) throw new PickerError('probe');
+  if (typeof descriptor !== 'string') throw new PickerError('native');
+  // AX is the last asynchronous read. The mutation checks the DOM again synchronously.
+  const tree = await send('Accessibility.getPartialAXTree', { backendNodeId, fetchRelatives: false });
+  const matches = tree?.nodes?.filter(node => node?.backendDOMNodeId === backendNodeId);
+  if (matches?.length !== 1 || matches[0].ignored) throw new PickerError('ax');
+  const node = matches[0];
+  const name = axValue(node.name);
+  const role = axValue(node.role);
+  if (typeof name !== 'string' || typeof role !== 'string' || role.length > 80) throw new PickerError('ax');
+  const properties = node.properties || [];
+  const live = {
+    ...describedAxNode(matches, backendNodeId), backendDOMNodeId: backendNodeId, name, descriptor,
+    autocomplete: axProperty(properties, 'autocomplete'), sensitive: axFlag(axProperty(properties, 'protected')),
+  };
+  const mutate = evidence?.picker ? await inspectPicker(session, scope, live, multiSelectDescriptor, query, label) : null;
+  return { objectId, live, mutate };
+}
+
 const CLEAR_FIELD_FUNCTION = `function() {
   if (typeof this.focus === 'function') this.focus();
   const tag = String(this.tagName || '').toUpperCase();
@@ -603,6 +665,11 @@ function chromiumSnapshot(trees, tab = {}, { full = false } = {}) {
         ...(frameId ? { frameId } : {}),
         ...axStateFlags(node, properties, role),
       });
+      // Keep the exact AX name private; public snapshot and ref budgets stay unchanged.
+      const axName = axValue(node.name);
+      Object.defineProperty(nodes.at(-1), 'axName', {
+        value: typeof axName === 'string' && axName.length <= 4096 ? axName : null,
+      });
     }
   }
   return {
@@ -628,6 +695,41 @@ function quadCenter(model = {}) {
     x: xs.reduce((sum, value) => sum + value, 0) / xs.length,
     y: ys.reduce((sum, value) => sum + value, 0) / ys.length,
   };
+}
+
+export async function rgzInterior({x,y,width,height},id,hit) {
+  if (![x,y,width,height].every(Number.isFinite) || width<20 || height<16 || !Number.isSafeInteger(id) || id<=0) return null;
+  for (const [dx,dy] of [[6,height/2],[width-6,height/2],[width/2,4],[width/2,height-4]]) {
+    const point={x:Math.round(x+dx),y:Math.round(y+dy)};
+    if (point.x>0 && point.y>0 && await hit(point)===id) return point;
+  }
+  return null;
+}
+
+export async function rgzNativePart(send,id,hit,context={}) {
+  const {target,currentUrl,point}=context;
+  if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y) || !Number.isSafeInteger(hit) || hit<=0 ||
+      target?.backendDOMNodeId!==id || !/\p{Script=Cyrillic}/u.test(target.name) || !yoloPressStillOrdinary(target,context)) return false;
+  const {root}=await send('DOM.getDocument',{depth:-1,pierce:true});
+  if (!root || root.documentURL!==currentUrl) return false;
+  const stack=[root]; let host;
+  while(stack.length){ const n=stack.pop(); if(n.backendNodeId===id){host=n;break;} for(const c of n.children||[]) stack.push(c); }
+  if(host?.nodeName!=='INPUT') return false;
+  const attrs=host.attributes||[]; let type='';
+  for(let i=0;i<attrs.length;i+=2) if(attrs[i]==='type')type=String(attrs[i+1]).toLowerCase();
+  if(!['button','submit'].includes(type))return false;
+  if (!host.shadowRoots?.length && !host.children?.length) {
+    const {node}=await send('DOM.describeNode',{backendNodeId:id,depth:-1,pierce:true});
+    if (node?.nodeName!=='INPUT' || node.backendNodeId!==id) return false;
+    host=node;
+  }
+  const parts=(host.shadowRoots||[]).filter(n=>n.shadowRootType==='user-agent');
+  while(parts.length){const n=parts.pop(); if(n.backendNodeId===hit){
+    const at=includeUserAgentShadowDOM=>send('DOM.getNodeForLocation',{x:Math.round(point.x),y:Math.round(point.y),includeUserAgentShadowDOM});
+    const outer=await at(false),inner=await at(true);
+    return Boolean(outer.frameId && outer.frameId===inner.frameId && outer.backendNodeId===id && inner.backendNodeId===hit);
+  } for(const c of n.children||[])parts.push(c);}
+  return false;
 }
 
 function quadRect(model = {}) {
@@ -1214,7 +1316,7 @@ function createChromiumCdpAdapter({
     }
   }
 
-  async function withSession(scope, signal, operation) {
+  async function withSession(scope, signal, operation, quietRgz = false) {
     assertNotAborted(signal);
     requireDebugger();
     const tabId = tabIdFrom(scope);
@@ -1248,8 +1350,43 @@ function createChromiumCdpAdapter({
           await pending;
         }
       };
-      await emulateFocusedPage(send, signal);
-      return await operation({ send, enable, tabId });
+      if (quietRgz) {
+        // A previous snapshot may have enabled focus emulation on this persistent session.
+        try { await send('Emulation.setFocusEmulationEnabled', { enabled: false }); }
+        catch (error) {
+          if (abortError(signal)) throw error;
+          throw codedError('rgz_emulation_failed', 'Could not disable focus emulation for the RGZ tab.');
+        }
+      } else {
+        await emulateFocusedPage(send, signal);
+      }
+      // A lost response may follow an effective option click. Never recover or
+      // replay a picker step, even on a stale debugger attachment.
+      const sendOnce = async (method, params = {}) => {
+        stillAttachedByChoice();
+        assertNotAborted(signal);
+        let result;
+        try { result = await rawSend(tabId, method, params); } catch {
+          assertNotAborted(signal);
+          const reasons = new Map([
+            ['DOM.describeNode', 'cdp-describe'], ['DOM.resolveNode', 'cdp-resolve'],
+            ['Accessibility.getPartialAXTree', 'cdp-ax'], ['Runtime.callFunctionOn', 'cdp-call'],
+            ['Page.getFrameTree', 'cdp-frame'], ['Page.createIsolatedWorld', 'cdp-world'],
+          ]);
+          throw new PickerError(reasons.get(method) || 'transport');
+        }
+        assertNotAborted(signal);
+        stillAttachedByChoice();
+        return result;
+      };
+      const context = { send, sendOnce, enable, tabId };
+      try {
+        return await operation(context);
+      } finally {
+        if (context.objectGroup) {
+          await sendOnce('Runtime.releaseObjectGroup', { objectGroup: context.objectGroup }).catch(() => {});
+        }
+      }
     } finally {
       const remaining = (activeOperations.get(tabId) || 1) - 1;
       if (remaining > 0) activeOperations.set(tabId, remaining);
@@ -1312,6 +1449,44 @@ function createChromiumCdpAdapter({
     return trees.filter((entry, index) => index === 0 || Boolean(stillReadable?.has(entry.frameId)));
   }
 
+  async function leasedLocation(session,scope,target,plan,permitted,evidence) {
+    const {tabId,sendOnce}=session;
+    const binding=JSON.stringify([scope.controllerId,scope.leaseOwnerId,scope.leaseId,scope.leaseGeneration,
+      tabId,scope.frameId,scope.documentGeneration]);
+    async function checkTab() {
+      const tab=await browserApi.tabs.get(tabId);
+      if (!scope.controllerId || scope.controllerId!==scope.leaseOwnerId || !scope.leaseId ||
+          !Number.isSafeInteger(scope.leaseGeneration) || scope.tabId!==tabId || scope.frameId!==0 ||
+          tab?.id!==tabId || tab.active!==false || tab.pendingUrl || tab.status==='loading' ||
+          tab.url!=='https://registarcena.rgz.gov.rs/RCN/IzdavanjePodatakaProfKorak1' || permitted()!==true) {
+        throw Error('inactive-lease');
+      }
+    }
+    await checkTab();
+    // Guard the shared transport, including nested subtype and street picker mutations.
+    // Keep the original session object so withSession still releases its object group.
+    session.sendOnce=async (method,params)=>{
+      if (method==='Runtime.callFunctionOn') await checkTab();
+      return sendOnce(method,params);
+    };
+    try {
+      const result=await locationSession(session,target,plan,permitted,evidence,
+        (id,q,x)=>inspectMultiSelect(session,id,scope,q,x),binding);
+      await checkTab();
+      return result;
+    } finally { session.sendOnce=sendOnce; }
+  }
+
+  async function semanticRgz(session,target,url,press) {
+    await session.enable('DOM','Accessibility');
+    const id=target.backendDOMNodeId;
+    const path=await documentPathOfNode(session.sendOnce,id);
+    if (!path || path.owner!==0 || path.documentURL!==url) return 'document';
+    if (press) await session.sendOnce('DOM.scrollIntoViewIfNeeded',{backendNodeId:id});
+    session.objectGroup ??= `hermes-rgz-${crypto.randomUUID()}`;
+    return rgzVerified(session.sendOnce,target,url,press,describedAxNode,session.objectGroup);
+  }
+
   async function nodeCenter(send, backendNodeId) {
     await send('DOM.scrollIntoViewIfNeeded', { backendNodeId });
     return quadCenter(await send('DOM.getBoxModel', { backendNodeId }));
@@ -1362,12 +1537,18 @@ function createChromiumCdpAdapter({
     }
   }
 
-  async function assertExactHit(send, signal, backendNodeId, hitNodeId) {
+  async function assertExactHit(send, signal, backendNodeId, hitNodeId, context = {}) {
     let ordinary = false;
-    if (await hitInsideTarget(send, signal, backendNodeId, hitNodeId)) {
+    if (await hitInsideTarget(send, signal, backendNodeId, hitNodeId) || (context.point && await rgzNativePart(send,backendNodeId,hitNodeId,context))) {
       try {
         const tree = await send('Accessibility.getPartialAXTree', { backendNodeId, fetchRelatives: false });
-        ordinary = yoloPressStillOrdinary(describedAxNode(Array.isArray(tree?.nodes) ? tree.nodes : [], backendNodeId));
+        const liveNode = describedAxNode(Array.isArray(tree?.nodes) ? tree.nodes : [], backendNodeId);
+        if (/\p{Script=Cyrillic}/u.test(context.target?.name || '')) {
+          const path = await documentPathOfNode(send, backendNodeId);
+          ordinary = path?.owner === 0 && path.documentURL === context.currentUrl && yoloPressStillOrdinary(liveNode,context);
+        } else {
+          ordinary = yoloPressStillOrdinary(liveNode);
+        }
       } catch (error) {
         if (abortError(signal)) throw error;
       }
@@ -1400,7 +1581,7 @@ function createChromiumCdpAdapter({
     const stack = document?.root ? [{ node: document.root, urls: [], owner: 0 }] : [];
     while (stack.length) {
       const { node, urls, owner } = stack.pop();
-      if (Number(node?.backendNodeId) === backendNodeId) return { urls, owner };
+      if (Number(node?.backendNodeId) === backendNodeId) return { urls, owner, documentURL: document.root.documentURL };
       const children = [
         ...(Array.isArray(node?.children) ? node.children : []),
         ...(Array.isArray(node?.shadowRoots) ? node.shadowRoots : []),
@@ -1860,15 +2041,19 @@ function createChromiumCdpAdapter({
     }
   }
 
-  async function pageIsHidden(send, signal) {
+  async function pageIsHidden(send, signal, strict = false) {
     try {
       const evaluated = await send('Runtime.evaluate', {
         expression: "document.visibilityState === 'hidden'",
         returnByValue: true,
       });
+      if (strict && (evaluated?.exceptionDetails || typeof evaluated?.result?.value !== 'boolean')) {
+        throw new Error('Missing visibility result');
+      }
       return evaluated?.result?.value === true;
     } catch (error) {
       if (abortError(signal)) throw error;
+      if (strict) throw codedError('rgz_visibility_unknown', 'Could not read RGZ document visibility.');
       return false;
     }
   }
@@ -2047,7 +2232,7 @@ function createChromiumCdpAdapter({
   }
 
   async function runWithSession(action, args, scope, signal, target, destination, {
-    allowLocalDocuments = false, expectedFocus = null, exactTarget = false,
+    allowLocalDocuments = false, expectedFocus = null, exactTarget = false, expectedPage = '', expectedSelect = null, rgzCapture = null,
   } = {}) {
     return withSession(scope, signal, async (session) => {
       const { send, enable } = session;
@@ -2057,9 +2242,34 @@ function createChromiumCdpAdapter({
         const trees = await collectAxTrees({ send, tabId: session.tabId, signal });
         const tab = await browserApi.tabs.get(session.tabId);
         assertNotAborted(signal);
-        return chromiumSnapshot(trees, tab, { full: args.full === true });
+        const snapshot = chromiumSnapshot(trees, tab, { full: args.full === true });
+        if (!isRestrictedUrl(snapshot.url, { allowLocalDocuments })) {
+          try {
+            const popup = await focusedPopupText(send, snapshot);
+            if (popup) {
+              const current = await browserApi.tabs.get(session.tabId);
+              assertNotAborted(signal);
+              if (current.url !== tab.url) return chromiumSnapshot([], current, { full: snapshot.full });
+              const limit = snapshot.full ? FULL_TEXT_LIMIT : COMPACT_TEXT_LIMIT;
+              const text = [popup, snapshot.text].filter(Boolean).join('\n');
+              snapshot.text = text.slice(0, limit);
+              if (text.length > limit) snapshot.truncated = true;
+            }
+          } catch (error) {
+            if (readEnded(error, signal, session.tabId)) throw error;
+          }
+          assertNotAborted(signal);
+        }
+        return snapshot;
       }
       if (action === 'browser_click') {
+        const clickContext = {target, currentUrl: expectedPage};
+        if (exactTarget && rgzMenuLabel(target?.name) && (framing.target!==0 || !yoloPressStillOrdinary(target,clickContext))) throw codedError('page_changed','RGZ menu changed.');
+        if (exactTarget && framing.target===0 && (rgzMenuLabel(target?.name) || ['Претходни корак','Следећи корак','Изабери све'].includes(target?.name)) && yoloPressStillOrdinary(target,clickContext)) {
+          const status=await semanticRgz(session,target,expectedPage,true);
+          if (status!=='clicked') throw codedError('page_changed',`RGZ control not verified: ${status}. Inspect the page before continuing.`);
+          return {status:'clicked'};
+        }
         let point;
         const backendNodeId = Number(target?.backendDOMNodeId);
         let obscured = false;
@@ -2068,7 +2278,17 @@ function createChromiumCdpAdapter({
           await enable('DOM');
           point = await nodeCenter(send, backendNodeId);
           hitNodeId = await checkedHit(send, enable, signal, point, framing.target);
-          if (exactTarget) await assertExactHit(send, signal, backendNodeId, hitNodeId);
+          if (exactTarget && framing.target===0 && /\p{Script=Cyrillic}/u.test(target.name) &&
+              yoloPressStillOrdinary(target,clickContext) && (!hitNodeId || !await hitInsideTarget(send,signal,backendNodeId,hitNodeId))) {
+            const rect=quadRect(await send('DOM.getBoxModel',{backendNodeId}));
+            const alternative=await rgzInterior(rect,backendNodeId,p=>checkedHit(send,enable,signal,p,0));
+            if (alternative) {
+              point=alternative;
+              hitNodeId=await checkedHit(send,enable,signal,point,0);
+            }
+          }
+          clickContext.point=point;
+          if (exactTarget) await assertExactHit(send, signal, backendNodeId, hitNodeId, clickContext);
           obscured = await pointIsObscured(send, signal, backendNodeId, hitNodeId);
         } else if (exactTarget) {
           await assertExactHit(send, signal, backendNodeId, 0);
@@ -2097,10 +2317,10 @@ function createChromiumCdpAdapter({
         // the last step before the pointer moves, and once more before it presses, with nothing of ours running
         // in the page in between.
         const moveHit = await checkedHit(send, enable, signal, point, backendNodeId > 0 ? framing.target : undefined);
-        if (exactTarget) await assertExactHit(send, signal, backendNodeId, moveHit);
+        if (exactTarget) await assertExactHit(send, signal, backendNodeId, moveHit, clickContext);
         await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point, button: 'none', buttons: 0 });
         const pressHit = await checkedHit(send, enable, signal, point, backendNodeId > 0 ? framing.target : undefined);
-        if (exactTarget) await assertExactHit(send, signal, backendNodeId, pressHit);
+        if (exactTarget) await assertExactHit(send, signal, backendNodeId, pressHit, clickContext);
         await pressAndRelease(session, point, modifierFields, async () => {
           await send('Input.dispatchMouseEvent', { type: 'mousePressed', ...point, button: 'left', buttons: 1, clickCount: 1, ...modifierFields });
         }, async () => {
@@ -2211,6 +2431,96 @@ function createChromiumCdpAdapter({
       if (action === 'browser_select') {
         const backendNodeId = Number(target?.backendDOMNodeId);
         if (!Number.isInteger(backendNodeId) || backendNodeId <= 0) throw new Error('The target ref has no DOM node.');
+        if (Object.hasOwn(args, 'values')) {
+          const { values } = args;
+          if (['value', 'option', 'index', 'label'].some(key => Object.hasOwn(args, key))
+              || !Array.isArray(values) || values.length < 2 || values.length > 20
+              || Array.from(values).some(label => typeof label !== 'string' || label.length > 128 || !label.trim())
+              || new Set(values).size !== values.length) {
+            throw new Error('Use values alone with 2–20 unique nonblank labels of at most 128 characters each.');
+          }
+          const labels = values.slice();
+          const inspect = (query, label) => inspectMultiSelect(session, backendNodeId, scope, query, label);
+          if(expectedSelect?.location){
+            const {plan,evidence}=expectedSelect.location;
+            if(!evidence || target.frameId || scope.frameId || JSON.stringify(locationPlan(labels,'https://registarcena.rgz.gov.rs/RCN/IzdavanjePodatakaProfKorak1'))!==JSON.stringify(plan))throw Error('plan');
+            return leasedLocation(session,scope,target,plan,expectedSelect.pickerPermitted,evidence);
+          }
+          const inspected = expectedSelect && await inspect();
+          if (expectedSelect?.picker || inspected?.live.picker) {
+            if (!expectedSelect?.picker || !inspected?.live.picker || target.frameId
+              || !sameSelectIdentity(expectedSelect, selectIdentity(inspected.live, labels))
+              || JSON.stringify(expectedSelect.picker) !== JSON.stringify(inspected.live.picker)) {
+              throw codedError('stale_ref', 'Could not verify the multi-select picker.');
+            }
+            return runPicker(expectedSelect, labels, inspect);
+          }
+          if (!sameSelectIdentity(expectedSelect, selectIdentity(inspected?.live, labels))) {
+            throw codedError('stale_ref', 'Could not verify the multi-select target.');
+          }
+          const { objectId } = inspected;
+          const response = await send('Runtime.callFunctionOn', {
+            objectId,
+            functionDeclaration: `async function(labels, expectedDescriptor) {
+              if (!(this instanceof HTMLSelectElement) || !this.multiple || !this.isConnected
+                  || this.disabled || this.matches(':disabled')) return false;
+              const visible = node => {
+                const style = getComputedStyle(node);
+                return !node.hidden && style.display !== 'none' && Number(style.opacity) !== 0
+                  && style.visibility !== 'hidden' && style.visibility !== 'collapse';
+              };
+              // A select's computed display can be normal under display:none. Check its
+              // rendered box; native option rows need not have CSS boxes of their own.
+              const unavailable = '[hidden], [inert], [aria-hidden="true" i], [aria-disabled="true" i]';
+              try {
+                if (this.closest(unavailable)) return false;
+                if (!visible(this)
+                    || this.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true, contentVisibilityAuto: true }) !== true) return 'select_not_visible';
+                const rect = this.getBoundingClientRect();
+                if (!(rect.width > 0 && rect.height > 0)) return false;
+              } catch { return false; }
+              const options = Array.from(this.options);
+              const wanted = new Map();
+              for (const label of labels) {
+                const matches = options.filter(option => option.label === label);
+                if (matches.length !== 1) return false;
+                wanted.set(matches[0], label);
+              }
+              // Replacement also deselects old choices. Never write a disabled or hidden row.
+              for (const option of options) {
+                if (!wanted.has(option) && !option.selected) continue;
+                const group = option.closest('optgroup');
+                if (option.disabled || option.matches(':disabled') || option.closest(unavailable) || !visible(option)
+                    || (group && (group.disabled || !visible(group)))) return false;
+              }
+              // The DOM may have changed while the extension classified the field.
+              if ((${multiSelectDescriptor.toString()}).call(this) !== expectedDescriptor) return false;
+              for (const option of options) {
+                if (option.selected !== wanted.has(option)) option.selected = wanted.has(option);
+              }
+              this.dispatchEvent(new Event('input', { bubbles: true }));
+              this.dispatchEvent(new Event('change', { bubbles: true }));
+              // Let event handlers' queued microtasks settle, then read the live options.
+              await Promise.resolve();
+              const selected = Array.from(this.options).filter(option => option.selected);
+              return this.isConnected && this.multiple && selected.length === labels.length
+                && selected.every(option => wanted.get(option) === option.label);
+            }`,
+            arguments: [{ value: labels }, { value: expectedSelect.descriptor }],
+            awaitPromise: true,
+            returnByValue: true,
+          });
+          if (response?.exceptionDetails || response?.result?.value !== true) {
+            if (!response?.exceptionDetails && response?.result?.value === 'select_not_visible') {
+              throw codedError('select_not_visible', 'The native multi-select is not visible.');
+            }
+            throw new Error('Could not verify the multi-select selection.');
+          }
+          return { status: 'selected' };
+        }
+        if (['value', 'option', 'index', 'label'].some(key => Array.isArray(args[key]))) {
+          throw new Error('Only values accepts an array of labels.');
+        }
         const selectValue = String(args.value ?? args.option ?? '');
         const selectIndex = Number.isInteger(Number(args.index)) ? Number(args.index) : null;
         await enable('DOM');
@@ -2218,10 +2528,12 @@ function createChromiumCdpAdapter({
         const resolved = await send('DOM.resolveNode', { backendNodeId });
         const objectId = String(resolved?.object?.objectId || '');
         if (objectId) {
-          await send('Runtime.callFunctionOn', {
+          const response = await send('Runtime.callFunctionOn', {
             objectId,
             functionDeclaration: `function(val, idx) {
               if (this.tagName === 'SELECT') {
+                if (this.parentElement?.matches('.bootstrap-select') &&
+                    !this.checkVisibility?.({ checkOpacity: true, checkVisibilityCSS: true })) return 'select_not_visible';
                 if (idx !== null && idx >= 0 && idx < this.options.length) {
                   this.selectedIndex = idx;
                 } else if (val) {
@@ -2243,6 +2555,9 @@ function createChromiumCdpAdapter({
             arguments: [{ value: selectValue }, { value: selectIndex }],
             returnByValue: true,
           });
+          if (response?.result?.value === 'select_not_visible') {
+            throw codedError('select_not_visible', 'Cannot edit a hidden picker field.');
+          }
         }
         return { status: 'selected' };
       }
@@ -2293,7 +2608,13 @@ function createChromiumCdpAdapter({
         }
         await enable('DOM');
         await assertScreenshotFramesReadable(send, enable, signal, cssRect);
-        const hidden = await pageIsHidden(send, signal);
+        const checkRgz = async (url) => {
+          if (url !== rgzCapture.url) throw codedError('rgz_url_changed', 'The RGZ record address changed.');
+          if (!await pageIsHidden(send, signal, true)) throw codedError('rgz_visible', 'The RGZ document is visible.');
+          if (!await rgzCapture.valid()) throw codedError('rgz_lease_changed', 'The inactive RGZ tab or its authorization changed.');
+          return true;
+        };
+        const hidden = rgzCapture ? await checkRgz(before) : await pageIsHidden(send, signal);
         const capture = send('Page.captureScreenshot', {
           format: 'png',
           fromSurface: true,
@@ -2307,6 +2628,7 @@ function createChromiumCdpAdapter({
         await assertScreenshotFramesReadable(send, enable, signal, cssRect);
         // The page can have moved to a restricted address, or to another page, since: the pixels are dropped.
         const after = await screenshotPageAddress(session.tabId, signal, allowLocalDocuments);
+        if (rgzCapture) await checkRgz(after);
         if (comparableUrl(after) !== comparableUrl(before)) {
           throw codedError('page_changed', 'The page changed while the screenshot was taken, so it was discarded. Try again.');
         }
@@ -2314,15 +2636,21 @@ function createChromiumCdpAdapter({
         if (clip && !captureMatchesClip(pngSize(captured?.data), clip)) {
           throw codedError('capture_region_mismatch', 'The screenshot came back at a different size than the element, so it did not match the region Hermes checked and was discarded. Try again, or take a screenshot without a ref.');
         }
-        return { ...boundedScreenshot(`data:image/png;base64,${String(captured?.data || '')}`), url: after };
+        let png = String(captured?.data || '');
+        if (rgzCapture && png.length + 'data:image/png;base64,'.length > MAX_INLINE_SCREENSHOT_CHARS) {
+          png = await fitRgzPng(png, pngSize(png), signal);
+          assertNotAborted(signal);
+          await checkRgz(await screenshotPageAddress(session.tabId, signal, allowLocalDocuments));
+        }
+        return { ...boundedScreenshot(`data:image/png;base64,${png}`), url: after };
       }
       throw new Error(`Action ${action} is not implemented by the Chromium adapter.`);
-    });
+    }, action === 'browser_screenshot' && Boolean(rgzCapture));
   }
 
   async function execute(action, args = {}, {
     scope = {}, signal, target = null, destination = null, leasedTabIds = [], ownedTabIds = [], currentWindowId = null,
-    allowLocalDocuments = false, expectedFocus = null, exactTarget = false,
+    allowLocalDocuments = false, expectedFocus = null, exactTarget = false, expectedPage = '', expectedSelect = null, rgzCapture = null,
   } = {}) {
     if (!contract.actions.includes(action)) throw new Error(`Action ${action} is not supported by the Chromium adapter.`);
     assertNotAborted(signal);
@@ -2363,7 +2691,7 @@ function createChromiumCdpAdapter({
     if (action === 'browser_navigate') return navigate(args, scope, signal);
     if (action === 'browser_back') return goBack(scope, signal);
     return runWithSession(action, args, scope, signal, target, destination, {
-      allowLocalDocuments, expectedFocus, exactTarget: exactTarget === true,
+      allowLocalDocuments, expectedFocus, exactTarget: exactTarget === true, expectedPage, expectedSelect, rgzCapture,
     });
   }
 
@@ -2501,9 +2829,70 @@ function createChromiumCdpAdapter({
         return quadRect(await send('DOM.getBoxModel', { backendNodeId }));
       });
     },
-    async describeTarget({ scope = {}, signal, target = null } = {}) {
+    async inspectLocation({scope,signal,target,plan,permitted}) {
+      return withSession(scope,signal,session=>leasedLocation(session,scope,target,plan,permitted));
+    },
+    async rgzSemanticProbe({scope,signal,target,currentUrl}) {
+      return withSession(scope,signal,s=>semanticRgz(s,target,currentUrl,false));
+    },
+    async rgzProbe({scope,signal,target,currentUrl}) {
+      const backendNodeId = Number(target.backendDOMNodeId);
+      if (!Number.isSafeInteger(backendNodeId) || backendNodeId <= 0) return 'no-node';
+      return withSession(scope,signal,async ({send,enable}) => {
+        await enable('DOM');
+        await enable('Accessibility');
+        const path = await documentPathOfNode(send,backendNodeId);
+        if (!path) return 'no-document';
+        if (path.owner !== 0) return 'frame';
+        if (path.documentURL !== currentUrl) return 'url-mismatch';
+        const point = quadCenter(await send('DOM.getBoxModel',{backendNodeId}));
+        const hit = await checkedHit(send,enable,signal,point,0);
+        if (!hit || !await hitInsideTarget(send,signal,backendNodeId,hit)) {
+          const rect=quadRect(await send('DOM.getBoxModel',{backendNodeId}));
+          const alt=await rgzInterior(rect,backendNodeId,p=>checkedHit(send,enable,signal,p,0));
+          if (!alt) {
+            const context={target,currentUrl,point};
+            if (hit && await rgzNativePart(send,backendNodeId,hit,context)) {
+              await assertExactHit(send,signal,backendNodeId,hit,context);
+              return 'verified-native';
+            }
+            const tag=async id=>{const {node}=await send('DOM.describeNode',{backendNodeId:id});return ['INPUT','BUTTON','DIV','SPAN','#text','A','BODY','IFRAME','CANVAS'].includes(node?.nodeName)?node.nodeName:'other';};
+            let reason='no-hit';
+            if(hit){
+              const outer=await send('DOM.getNodeForLocation',{x:Math.round(point.x),y:Math.round(point.y),includeUserAgentShadowDOM:false});
+              const {node}=await send('DOM.describeNode',{backendNodeId,depth:-1,pierce:true});
+              const attrs=node.attributes||[];
+              const type=attrs.findIndex((key,i)=>i%2===0 && key==='type');
+              const kind=type>=0?String(attrs[type+1]).toLowerCase():'';
+              const roots=(node.shadowRoots||[]).filter(n=>n.shadowRootType==='user-agent');
+              let relation=roots.length?'unrelated':'no-ua';
+              while(roots.length){const part=roots.pop();if(part.backendNodeId===hit){relation='ua-child';break;}for(const child of part.children||[])roots.push(child);}
+              reason=`not-on-button:${await tag(backendNodeId)}/${await tag(hit)}:${['button','submit','reset'].includes(kind)?kind:'other'}:${relation}:outer=${outer.backendNodeId===backendNodeId?'target':outer.backendNodeId===hit?'same-hit':'other'}`;
+            }
+            const metrics=await send('Page.getLayoutMetrics');
+            const v=metrics.cssVisualViewport;
+            if (!v) return reason;
+            const pair=(a,b,sep)=>[a,b].map(n=>Number.isFinite(n)?Math.round(n):0).join(sep);
+            return `${reason}:${pair(point.x,point.y,',')}:${pair(v.clientWidth,v.clientHeight,'x')}:box=${pair(rect.width,rect.height,'x')}:scroll=${pair(v.pageX,v.pageY,',')}:scale=${pair(v.scale,v.zoom,',')}`;
+          }
+          const confirmed=await checkedHit(send,enable,signal,alt,0);
+          if (confirmed!==backendNodeId) return 'unstable';
+          try { await assertExactHit(send,signal,backendNodeId,confirmed,{target,currentUrl}); }
+          catch { return 'final-check'; }
+          return 'verified-interior';
+        }
+        try { await assertExactHit(send,signal,backendNodeId,hit,{target,currentUrl}); }
+        catch { return 'final-check'; }
+        return 'verified';
+      });
+    },
+    async describeTarget({ scope = {}, signal, target = null, multiSelect = false } = {}) {
       const backendNodeId = Number(target?.backendDOMNodeId);
       if (!Number.isInteger(backendNodeId) || backendNodeId <= 0) return null;
+      if (multiSelect) return withSession(scope, signal, async session => {
+        await assertFramedTargetsReadable(session.send, session.enable, signal, { target });
+        return (await inspectMultiSelect(session, backendNodeId, scope))?.live ?? null;
+      });
       return withSession(scope, signal, async ({ send, enable }) => {
         await enable('Accessibility');
         const tree = await send('Accessibility.getPartialAXTree', { backendNodeId, fetchRelatives: false });

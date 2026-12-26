@@ -163,7 +163,7 @@ print(json.dumps({"actions": list(broker_module.CONTROL_ACTIONS), "schemas": sor
   assert.deepEqual(data.schemas, [...toolNames].sort());
   assert.deepEqual(data.tools, toolNames);
   assert.deepEqual(data.names, toolNames);
-  assert.deepEqual(data.caps, ['controller.noop', ...data.actions].sort());
+  assert.deepEqual(data.caps, ['controller.noop', 'controller.select_values', ...data.actions].sort());
   assert.equal(data.actions.length, 20);
   for (const description of data.descriptions) {
     assert.match(description, /person's own browser through the Hermes Browser Extension/);
@@ -174,6 +174,71 @@ print(json.dumps({"actions": list(broker_module.CONTROL_ACTIONS), "schemas": sor
   for (const name of ['browser_cdp', 'browser_evaluate', 'browser_exec', 'browser_artifact_download', 'browser_artifact_upload']) {
     assert.ok(!data.caps.includes(name), name);
   }
+});
+
+test('tab_select accepts exact multi-select labels without changing the scalar or batch schema', () => {
+  const data = JSON.parse(runPython(`${PRELUDE}
+params = schemas.CONTROL_SCHEMAS["tab_select"]["parameters"]
+for labels in [[" Red ", "red"], ["x" * 128] + list(map(str, range(19)))]:
+    assert tools._missing_argument("browser_select", {"ref": "@e1", "values": labels}) is None
+assert tools._missing_argument("browser_select", {"ref": "@e1", "value": ""}) is None
+assert "values" not in schemas.CONTROL_SCHEMAS["tab_batch"]["parameters"]["properties"]["actions"]["items"]["properties"]
+print(json.dumps(params))
+`));
+  assert.deepEqual(data.required, ['ref']);
+  assert.equal(data.properties.value.type, 'string');
+  const { type, minItems, maxItems, uniqueItems, items } = data.properties.values;
+  assert.match(data.properties.values.description, /Bootstrap-select.*Search.*include.*selected/i);
+  assert.deepEqual([type, minItems, maxItems, uniqueItems, items.type, items.maxLength], ['array', 2, 20, true, 'string', 128]);
+});
+
+test('tab_select rejects malformed, conflicting and batched arrays before dispatch', () => {
+  runPython(`${PRELUDE}
+def invalid(args, action="browser_select"):
+    result = json.loads(tools.run_control_action(action, args, {"session_id": "sess-A"}))
+    assert result["code"] == "invalid_arguments", (args, result)
+
+labels = ["A", "B"]
+invalid({"values": labels})
+invalid({"ref": "@e1"})
+invalid({"ref": "@e1", "value": labels})
+for values in (None, "AB", [], ["A"], ["A", "A"], ["A", " "], ["A", chr(65279)], ["A", {}],
+               ["A", "x" * 129], ["A", "😀" * 65], list(map(str, range(21)))):
+    invalid({"ref": "@e1", "values": values})
+for key in ("value", "option", "index", "label"):
+    invalid({"ref": "@e1", "values": labels, key: None})
+for key in ("value", "values"):
+    invalid({"actions": [{"action": "select", "ref": "@e1", key: labels}]}, "browser_batch")
+`);
+});
+
+test('tab_select negotiates values on both lanes and refuses legacy controllers after reconnect', () => {
+  runPython(`${PRELUDE}
+for session in ("sess-A", broker_module.BACKGROUND_SESSION):
+    broker = broker_module.ControlBroker(command_timeout=0.1)
+    tools._broker = lambda kwargs: broker
+    sent = []
+    def send(frame):
+        params = frame["params"]
+        sent.append(params["arguments"])
+        broker.complete(params["command_id"], ok=True, result="selected")
+    def attach_select(caps):
+        scope = broker_module.ControllerScope(principal_id="p", profile_id="default", session_id=session,
+            controller_id="c", browser_profile_id="b", transport_family="local-api",
+            capabilities=broker_module.filter_capabilities(caps))
+        broker.attach(scope, send)
+    def call(args):
+        return tools.run_control_action("browser_select", args, {"session_id": "sess-A", "profile_name": "default"})
+    multi = {"ref": "@e2", "values": [" Red ", "red"], "tab_id": 3}
+    single = {"ref": "@e2", "value": "id"}
+    attach_select(["browser_select", "controller.select_values"])
+    assert call(multi) == "selected"
+    attach_select(["browser_select"])
+    result = call(multi)
+    assert result != "selected" and json.loads(result)["code"] == "browser_unavailable", result
+    assert call(single) == "selected"
+    assert sent == [multi, single]
+`);
 });
 
 test('register() lists the tools with no attach-dependent check, and a name another toolset owns is left alone', () => {

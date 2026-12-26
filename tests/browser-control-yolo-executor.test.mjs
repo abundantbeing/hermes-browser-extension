@@ -3,7 +3,7 @@ import test from 'node:test';
 
 import { createBrowserControlApprovalStore } from '../extension/lib/browser-control-safety.mjs';
 import { createBrowserControlRefStore } from '../extension/lib/browser-control-refs.mjs';
-import { createBrowserControlExecutor } from '../extension/lib/browser-control-executor.mjs';
+import { approvalBindingFields, createBrowserControlExecutor } from '../extension/lib/browser-control-executor.mjs';
 import { createBrowserControlRuntime } from '../extension/lib/browser-control-runtime.mjs';
 
 const scope = Object.freeze({
@@ -19,6 +19,7 @@ const NODES = Object.freeze([
   { role: 'button', name: 'Search', backendDOMNodeId: 44 },
   { role: 'button', name: 'Submit order', backendDOMNodeId: 45 },
   { role: 'textbox', name: 'Query', backendDOMNodeId: 46 },
+  { role: 'listbox', name: 'Colors', backendDOMNodeId: 47 },
 ]);
 
 function frame(action, args = {}, overrides = {}) {
@@ -33,17 +34,18 @@ function frame(action, args = {}, overrides = {}) {
   };
 }
 
-function setup({ readYoloMode, live = null, describe = true, covered = false } = {}) {
+function setup({ readYoloMode, live = null, describe = true, covered = false, selectError = null } = {}) {
   const approvals = createBrowserControlApprovalStore({ now: () => 5_000 });
   const refs = createBrowserControlRefStore();
   refs.replace({ ...scope, nodes: NODES });
   const effects = [];
   const described = [];
+  const selections = [];
   const contexts = [];
-  const liveNodes = new Map(NODES.map((node) => [node.backendDOMNodeId, { role: node.role, name: node.name }]));
+  const liveNodes = new Map(NODES.map((node) => [node.backendDOMNodeId, { ...node }]));
   for (const [id, node] of Object.entries(live || {})) liveNodes.set(Number(id), node);
   const adapter = {
-    contract: { enabled: true, actions: ['browser_batch', 'browser_click', 'browser_type', 'browser_navigate', 'browser_press', 'browser_snapshot'] },
+    contract: { enabled: true, actions: ['browser_batch', 'browser_click', 'browser_type', 'browser_select', 'browser_navigate', 'browser_press', 'browser_snapshot'] },
     inspect: async () => ({ currentUrl: 'https://example.test/start', hasUnsavedContent: false, focused: { role: 'textbox', name: 'Query' } }),
     execute: async (action, _args, context = {}) => {
       if (action !== 'browser_snapshot') contexts.push({ action, exactTarget: context.exactTarget === true });
@@ -51,14 +53,19 @@ function setup({ readYoloMode, live = null, describe = true, covered = false } =
         throw Object.assign(new Error('covered'), { code: 'yolo_target_unverified' });
       }
       if (action === 'browser_snapshot') return { title: 'After', url: 'https://example.test/start', text: '', nodes: NODES };
+      if (action === 'browser_select' && selectError) throw selectError;
+      if (action === 'browser_select') selections.push(_args.values);
       effects.push(action);
       return { completed: true };
     },
   };
   if (describe) {
-    adapter.describeTarget = async ({ target }) => {
+    adapter.describeTarget = async ({ target, multiSelect }) => {
       described.push(target?.backendDOMNodeId);
-      return liveNodes.get(Number(target?.backendDOMNodeId)) || null;
+      const node = liveNodes.get(Number(target?.backendDOMNodeId));
+      if (node instanceof Error) throw node;
+      if (!node || !multiSelect) return node || null;
+      return { descriptor: JSON.stringify(Array(9).fill('PrivateDescriptor')), ...node };
     };
   }
   const executor = createBrowserControlExecutor({
@@ -68,7 +75,7 @@ function setup({ readYoloMode, live = null, describe = true, covered = false } =
     now: () => 5_000,
     ...(readYoloMode === undefined ? {} : { readYoloMode }),
   });
-  return { approvals, executor, effects, described, contexts };
+  return { approvals, executor, effects, described, contexts, selections, refs };
 }
 
 const on = async () => true;
@@ -79,6 +86,153 @@ async function settlesWithoutApproval(executor, approvals, command, context = { 
   await new Promise((resolve) => setTimeout(resolve, 0));
   return { settled, running, pending: approvals.pending() };
 }
+
+for (const args of [{ values: ['A', 'B'] }, { values: null }, { value: ['A', 'B'] }]) {
+  test(`batch preflight rejects ${JSON.stringify(args)} before any step`, async () => {
+    const { executor, approvals, effects } = setup({ readYoloMode: on });
+    const command = frame('browser_batch', { stop_on_error: false, actions: [
+      { action: 'click', ref: '@e1' },
+      { action: 'browser_select', ref: '@e4', ...args },
+    ] });
+    const { running, pending } = await settlesWithoutApproval(executor, approvals, command);
+    if (pending.length) approvals.grant(pending[0]);
+    const result = await running;
+    assert.deepEqual(effects, []);
+    assert.deepEqual(pending, []);
+    assert.equal(result.error.code, 'invalid_batch');
+  });
+}
+
+test('direct select rejects arrays in the scalar value slot even in YOLO', async () => {
+  const { executor, approvals, effects } = setup({ readYoloMode: on });
+  const command = frame('browser_select', { ref: '@e4', value: ['Cobalt', 'Ochre'] });
+  const { running, pending } = await settlesWithoutApproval(executor, approvals, command);
+  assert.deepEqual(pending, []);
+  const result = await running;
+  assert.deepEqual(effects, []);
+  assert.equal(result.error.code, 'sensitive_action_blocked');
+  assert.doesNotMatch(JSON.stringify(result), /Cobalt|Ochre/);
+});
+
+for (const [reason, change] of Object.entries({
+  unavailable: undefined,
+  missing: null,
+  thrown: new Error('private diagnostics'),
+  identity: { backendDOMNodeId: 99 },
+  role: { role: 'combobox' },
+  name: { name: 'Other' },
+  renamed: { descriptor: JSON.stringify(Array(9).fill('NewDescriptor')) },
+  incomplete: { descriptor: null },
+  noId: { backendDOMNodeId: undefined },
+  disabled: { disabled: true },
+  sensitive: { sensitive: true },
+  payment: { autocomplete: 'cc-number' },
+})) {
+  test(`multi-select rechecks after approval and refuses ${reason}`, async () => {
+    const node = { ...NODES[3] };
+    const { executor, approvals, described, contexts } = setup({
+      readYoloMode: on, describe: change !== undefined, live: { 47: change instanceof Error || change === null ? change : node },
+    });
+    const command = frame('browser_select', { ref: '@e4', values: ['Cobalt', 'Ochre'] });
+    const { running, pending: [card] } = await settlesWithoutApproval(executor, approvals, command);
+    assert.deepEqual(described, change === undefined ? [] : [47]);
+    if (change == null || change instanceof Error) {
+      assert.equal(card, undefined);
+      assert.equal((await running).error.code, 'stale_ref');
+      return;
+    }
+    Object.assign(node, change);
+    assert.equal(approvals.grant(card).ok, true);
+    const result = await running;
+    assert.deepEqual(contexts, []);
+    assert.deepEqual(described, [47, 47]);
+    assert.equal(result.ok, false);
+    assert.equal(approvals.consume(card).ok, false);
+    assert.doesNotMatch(JSON.stringify(result), /Cobalt|Ochre|private diagnostics/);
+  });
+}
+
+test('multi-select compares full AX names, not display prefixes, and hides private evidence', async () => {
+  for (const length of [350, 550]) {
+    const node = { ...NODES[3], name: 'A'.repeat(length) + 'PrivateSuffix' };
+    const { executor, approvals, refs, selections } = setup({ live: { 47: node } });
+    const minted = refs.replace({ ...scope, nodes: [node] });
+    assert.equal(minted.refs[0].name.length, 300);
+    const command = frame('browser_select', { ref: '@e4', values: ['Cobalt', 'Ochre'] });
+    const { running, pending: [card] } = await settlesWithoutApproval(executor, approvals, command);
+    assert.doesNotMatch(JSON.stringify([card, minted]), /PrivateSuffix|PrivateDescriptor|Cobalt|Ochre/);
+    assert.match(card.binding, /select:[a-f0-9]{32}/);
+    assert.equal(approvals.grant(card).ok, true);
+    assert.equal((await running).ok, true);
+    refs.replace({ ...scope, nodes: [node] });
+    node.name += 'Changed';
+    const next = await settlesWithoutApproval(executor, approvals, { ...command, command_id: 'changed' });
+    assert.deepEqual(next.pending, []);
+    assert.equal((await next.running).error.code, 'stale_ref');
+    assert.equal(selections.length, 1);
+  }
+});
+
+test('multi-select refuses a same-name replacement ref even if the old node still describes cleanly', async () => {
+  const { executor, approvals, refs, contexts } = setup();
+  const command = frame('browser_select', { ref: '@e4', values: ['Cobalt', 'Ochre'] });
+  const { running, pending: [card] } = await settlesWithoutApproval(executor, approvals, command);
+  refs.invalidateScope(scope);
+  refs.replace({ ...scope, nodes: [...NODES.slice(0, 3), { ...NODES[3], backendDOMNodeId: 99 }] });
+  assert.equal(refs.resolve({ ...scope, ref: '@e4' }).target.backendDOMNodeId, 99);
+  assert.equal(approvals.grant(card).ok, true);
+  assert.equal((await running).error.code, 'stale_ref');
+  assert.deepEqual(contexts, []);
+});
+
+test('multi-select needs one explicit approval even in YOLO, with a count-only preview', async () => {
+  const { executor, approvals, effects } = setup({ readYoloMode: on });
+  const command = frame('browser_select', { ref: '@e4', values: ['Cobalt', 'Ochre'] });
+  const { running, pending } = await settlesWithoutApproval(executor, approvals, command);
+  assert.deepEqual(effects, []);
+  assert.equal(pending.length, 1);
+  assert.equal(approvals.grant(pending[0]).ok, true);
+  assert.equal((await running).ok, true);
+  assert.deepEqual(effects, ['browser_select']);
+  assert.match(pending[0].reason, /2 options.*Colors/);
+  assert.doesNotMatch(JSON.stringify(pending), /Cobalt|Ochre/);
+  assert.equal(approvals.consume(pending[0]).ok, false);
+  const scalar = frame('browser_select', { ref: '@e4', value: 'Cobalt' });
+  assert.equal((await executor.execute(scalar, { scope })).ok, true);
+});
+
+test('multi-select binds the complete ordered list and dispatches only the approved snapshot', async () => {
+  const { executor, approvals, selections } = setup();
+  const values = Array.from({ length: 20 }, (_, i) => String(i).padStart(128, 'x'));
+  const original = [...values];
+  const command = frame('browser_select', { ref: '@e4', values });
+  const { running, pending: [card] } = await settlesWithoutApproval(executor, approvals, command);
+  values[19] = 'password=private';
+  const hash = (args) => approvalBindingFields('browser_select', args).valueHash;
+  const mismatch = approvals.grant({ ...card, valueHash: hash({ values: [...original.slice(0, 19), 'Other'] }) });
+  if (!mismatch.ok) assert.equal(approvals.grant(card).ok, true);
+  assert.equal((await running).ok, true);
+  assert.equal(mismatch.error, 'approval_mismatch');
+  assert.equal(card.valueHash, hash({ values: original }));
+  assert.notEqual(card.valueHash, hash({ values: [...original].reverse() }));
+  assert.notEqual(card.valueHash, hash({ value: JSON.stringify(original) }));
+  assert.deepEqual(selections, [original]);
+});
+
+test('multi-select errors never echo rejected labels or adapter diagnostics', async () => {
+  const selectError = Object.assign(new Error('Cobalt: password=private'), { code: 'stale_ref' });
+  const { executor, approvals } = setup({ readYoloMode: on, selectError });
+  for (const values of [['Cobalt', 'password=private'], ['Cobalt', 'Cobalt'], ['Cobalt', 'Ochre']]) {
+    const command = frame('browser_select', { ref: '@e4', values });
+    const { running, pending } = await settlesWithoutApproval(executor, approvals, command);
+    const valid = values[1] === 'Ochre';
+    assert.equal(pending.length, valid ? 1 : 0);
+    if (valid) approvals.grant(pending[0]);
+    const result = await running;
+    assert.equal(result.error.code, valid ? 'stale_ref' : 'sensitive_action_blocked');
+    assert.doesNotMatch(JSON.stringify(result), /Cobalt|private/);
+  }
+});
 
 test('YOLO mode on runs ordinary clicks, typing and navigation with no approval card', async () => {
   const { approvals, executor, effects } = setup({ readYoloMode: on });

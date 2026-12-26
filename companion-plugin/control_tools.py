@@ -411,6 +411,25 @@ def _missing_argument(action: str, args: dict[str, Any]) -> Optional[str]:
         if "ref" in args or ("x" in args and "y" in args):
             return None
         return f"{tool} needs a ref, or both x and y."
+    if action == "browser_select":
+        if "values" not in args:
+            if not isinstance(args.get("value"), str):
+                return f"{tool} needs a string value or a list of labels in values."
+        else:
+            if any(key in args for key in ("value", "option", "index", "label")):
+                return f"{tool}: do not combine values with value, option, index or label."
+            labels = args["values"]
+            # Mirror JS String.length and trim (including BOM), without changing the labels.
+            if (not isinstance(labels, list) or not 2 <= len(labels) <= 20
+                    or any(not isinstance(label, str) or len(label) > 128
+                           or not label.replace("\ufeff", "").strip()
+                           or len(label.encode("utf-16-le", "surrogatepass")) > 256 for label in labels)
+                    or len(set(labels)) != len(labels)):
+                return f"{tool}: values must be 2–20 unique nonblank visible labels of at most 128 characters each."
+    if action == "browser_batch" and isinstance(args.get("actions"), list):
+        for step in args["actions"]:
+            if isinstance(step, dict) and ("values" in step or isinstance(step.get("value"), list)):
+                return f"{tool}: use tab_select separately for multiple labels."
     missing = [name for name in CONTROL_SCHEMAS[tool]["parameters"]["required"] if args.get(name) is None]
     return f"{tool} needs: {', '.join(missing)}." if missing else None
 

@@ -1,4 +1,4 @@
-import { formatBrowserControlApprovalReason } from './browser-control-ui.mjs';
+import { formatBrowserControlApprovalReason, renderRgzPlan } from './browser-control-ui.mjs';
 
 // A background task tab can ask for approval while no Hermes panel is visibly
 // showing that request. The side panel cannot be opened without a user gesture,
@@ -211,13 +211,28 @@ export function createBackgroundApprovalSurface({
   }
 
   return {
-    show(approval, settled) {
+    show(approval, settled, { panelOnly = false } = {}) {
       const approvalId = String(approval?.approvalId || '');
       if (!approvalId || waiting.has(approvalId)) return;
       const entry = { windowId: null, done: false, recheck: null };
       waiting.set(approvalId, entry);
       void signal();
       Promise.resolve(settled).catch(() => {}).finally(() => finish(approvalId));
+      if (panelOnly) {
+        // Retry only the status notification, never the action or the decision.
+        const notify = async () => {
+          try { await browserApi.runtime.sendMessage({ type: 'HERMES_BACKGROUND_APPROVAL_CHANGED' }); }
+          catch { /* The panel may not be listening yet. */ }
+        };
+        const check = () => {
+          if (entry.done) return;
+          if (!isFresh(approvalId)) void notify();
+          entry.recheck = setTimer(check, PANEL_RECHECK_MS);
+        };
+        check();
+        void Promise.resolve(settled).then(notify, notify);
+        return;
+      }
       askWhereVisible(approvalId, entry, false);
     },
     noteVisible(approvalId) {
@@ -283,6 +298,7 @@ export function createBackgroundApprovalPage({
   function showGone() {
     stopRecheck();
     request = null;
+    renderRgzPlan(approve,null);
     reason.textContent = t('browser_control.approval_window_gone');
     approve.hidden = true;
     reject.hidden = true;
@@ -291,6 +307,7 @@ export function createBackgroundApprovalPage({
 
   async function decide(kind) {
     if (!request || deciding) return;
+    if(kind==='approve' && !renderRgzPlan(approve,request,true))return;
     deciding = true;
     approve.disabled = true;
     reject.disabled = true;
@@ -324,7 +341,7 @@ export function createBackgroundApprovalPage({
     }
     request = next;
     reason.textContent = formatBrowserControlApprovalReason(next, { t, translateText });
-    approve.hidden = false;
+    approve.hidden = !renderRgzPlan(approve,next);
     reject.hidden = false;
     if (close) close.hidden = true;
     scheduleRecheck();

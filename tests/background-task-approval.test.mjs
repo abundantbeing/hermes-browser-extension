@@ -133,7 +133,7 @@ test('a background password field stays blocked without an approval card', async
   assert.equal(approvals.pending().length, 0);
 });
 
-async function backgroundHarness() {
+async function backgroundHarness(snapshotNodes = [], url = 'https://example.test/files') {
   const settings = { connectionTransport: 'local-api', gatewayUrl: 'http://127.0.0.1:8642', apiKey: 'test-key' };
   const tabsById = new Map();
   let nextTabId = 21;
@@ -145,6 +145,7 @@ async function backgroundHarness() {
   const replies = new Map();
   let receive;
   let clicks = 0;
+  const selections = [];
   const notifications = [];
   const windowsOpened = [];
   const windowsClosed = [];
@@ -152,9 +153,21 @@ async function backgroundHarness() {
   const approvals = createBrowserControlApprovalStore();
   const refs = createBrowserControlRefStore();
   const adapter = {
-    contract: { enabled: true, actions: ['browser_click', 'browser_snapshot'] },
-    inspect: async () => ({ currentUrl: 'https://example.test/files' }),
-    execute: async (action) => (action === 'browser_snapshot' ? { nodes: [], url: 'https://example.test/files' } : { clicks: ++clicks }),
+    contract: { enabled: true, actions: ['browser_click', 'browser_select', 'browser_snapshot'] },
+    describeTarget: async ({ target }) => ({
+      descriptor: JSON.stringify(Array(9).fill('PrivateDescriptor')),
+      ...snapshotNodes.find(node => node.backendDOMNodeId === target.backendDOMNodeId),
+    }),
+    inspect: async () => ({ currentUrl: url }),
+    inspectLocation: async () => 'verified',
+    execute: async (action, args) => {
+      if (action === 'browser_snapshot') return { nodes: snapshotNodes, url };
+      if (action === 'browser_select') {
+        selections.push(structuredClone(args.values));
+        return { completed: true };
+      }
+      return { clicks: ++clicks };
+    },
   };
   const executor = createBrowserControlExecutor({ adapter, refs, approvals });
   const runtime = {
@@ -244,11 +257,12 @@ async function backgroundHarness() {
   assert.equal(worker.status().paused, true, 'manual Control is paused');
   await browser.sync();
 
-  function sessionCommand(sessionId, id, action, args) {
+  function sessionCommand(sessionId, id, action, args, deadline_at) {
     const reply = deferred();
     replies.set(id, reply);
     receive({ method: 'browser.controller.command', params: {
       command_id: id, background_session: sessionId, action, arguments: args,
+      ...(deadline_at === undefined ? {} : { deadline_at }),
     } });
     return reply.promise;
   }
@@ -257,8 +271,93 @@ async function backgroundHarness() {
   }
   return {
     approvals, worker, browser, notifications, windowsOpened, windowsClosed, badge, sessionCommand, cancel,
-    clicks: () => clicks,
+    clicks: () => clicks, selections,
   };
+}
+
+test('background RGZ21 shares the bounded wire deadline with the executor, not the approval wait', async (t) => {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const url = 'https://registarcena.rgz.gov.rs/RCN/IzdavanjePodatakaProfKorak1';
+  const { sessionCommand, cancel, approvals, browser } = await backgroundHarness([
+    { role: 'listbox', name: 'Улица', backendDOMNodeId: 47 },
+  ], url);
+  t.after(() => browser.stopCommands());
+  const command = (...args) => sessionCommand('rgz', ...args);
+  const tab_id = (await command('create', 'browser_tab_create', { url })).result.tab.id;
+  assert.ok((await command('snapshot', 'browser_snapshot', { tab_id })).ok);
+  const full = ['RGZ21:НОВИ САД', 'KO:НОВИ САД II', 'N:НОВИ САД', 'АВАЛСКА', 'АВИЈАТИЧАРСКА',
+    'D:01.01.2026-31.10.2026', 'M:100-500', 'T:објекти', 'P:магацини', 'P:складишта'];
+  const max = [...full, ...Array.from({ length: 10 }, (_, i) => `P:тип ${i}`)];
+  const timers = t.mock.method(globalThis, 'setTimeout');
+  for (const [id, values, wire, expected, queued = 0] of [
+    ['full', full, 75_000, 75_000], ['cap', max, 95_000, 75_000], ['short', full, 12_000, 12_000],
+    ['queued', full, 90_000, 75_000, 4_000], ['remaining', full, 54_000, 54_000],
+    ['ordinary', ['Blue', 'Red'], 75_000, 33_000], ['missing', full, undefined, 33_000],
+    ['single', full.toSpliced(5, 0, 'ТРЕЋА').slice(0, -1), 75_000, 33_000],
+    ['one-street', full.toSpliced(4, 1).concat('P:тип'), 75_000, 33_000],
+    ['invalid', full.with(6, 'M:500-100'), 75_000, 33_000], ['oversize', [...max, 'P:тип'], 75_000, 33_000],
+  ]) {
+    timers.mock.resetCalls();
+    const result = command(id, 'browser_select', { tab_id, ref: '@e1', values }, wire && now + wire);
+    now += queued; // The executor starts on the next turn, after the outer timer is armed.
+    await waitFor(() => timers.mock.callCount() >= 2);
+    const delays = () => timers.mock.calls.map(call => call.arguments[1]);
+    assert.deepEqual(delays().slice(0, 2), [expected, wire ? expected - queued : 30_000], id);
+    if (id === 'full') {
+      assert.ok(await waitFor(() => approvals.pending().length));
+      assert.ok(delays().includes(28_000));
+    }
+    cancel(id);
+    await result;
+  }
+});
+
+for (const mode of ['grant', 'reject', 'rename']) {
+  test(`background multi-select: one count-only popup, ${mode}`, async (t) => {
+    const approve = mode !== 'reject';
+    const node = { role: 'listbox', name: 'Colors', backendDOMNodeId: 47 };
+    const { browser, worker, approvals, notifications, windowsOpened, windowsClosed, sessionCommand, selections, clicks } =
+      await backgroundHarness([node]);
+    t.after(() => { browser.stopCommands(); });
+    const command = (id, action, args) => sessionCommand('session-select', id, action, args);
+    const created = await command('create', 'browser_tab_create', { url: 'https://example.test/files' });
+    assert.equal(created.ok, true);
+    const tab_id = created.result.tab.id;
+    const snapshot = await command('snapshot', 'browser_snapshot', { tab_id });
+    assert.equal(snapshot.ok, true);
+    const values = ['PrivateCobalt', 'PrivateOchre'];
+    const outcome = command('choose', 'browser_select', { tab_id, ref: '@e1', values: [...values] });
+    await waitFor(() => windowsOpened.length);
+    assert.equal(windowsOpened.length, 1);
+    const approvalId = new URL(windowsOpened[0].url).searchParams.get('approval');
+    const request = browser.backgroundApproval(approvalId);
+    assert.equal(request.commandId, 'choose');
+    assert.equal(request.action, 'browser_select');
+    assert.match(request.reason, /2 options.*Colors/);
+    assert.match(request.binding, /select:[a-f0-9]{32}/);
+    if (mode === 'rename') node.descriptor = JSON.stringify(Array(9).fill('DifferentDescriptor'));
+    assert.deepEqual(approvals.pending(), [request]);
+    assert.deepEqual(selections, []);
+    assert.equal(clicks(), 0);
+
+    const type = approve ? CONTROLLER_WORKER_MESSAGES.approvalGrant : CONTROLLER_WORKER_MESSAGES.approvalReject;
+    const decision = await worker.handleMessage({ type, ...request }, TRUSTED);
+    assert.equal(decision.ok, true);
+    const result = await outcome;
+    assert.equal(result.ok, mode === 'grant');
+    if (mode === 'rename') assert.equal(result.error.code, 'stale_ref');
+    if (!approve) assert.equal(result.error.code, 'approval_denied');
+    assert.equal(browser.backgroundApproval(approvalId), null);
+    const replay = await worker.handleMessage({ type: CONTROLLER_WORKER_MESSAGES.approvalGrant, ...request }, TRUSTED);
+    assert.equal(replay.ok, false);
+    assert.deepEqual(selections, mode === 'grant' ? [values] : []);
+    assert.equal(clicks(), 0);
+    await waitFor(() => windowsClosed.length);
+    assert.equal(windowsOpened.length, 1);
+    assert.deepEqual(windowsClosed, [windowsOpened[0].id]);
+    assert.doesNotMatch(JSON.stringify({ request, windowsOpened, notifications, decision, result, replay }), /PrivateCobalt|PrivateOchre|PrivateDescriptor|DifferentDescriptor/);
+  });
 }
 
 test('a background click waits on the card, runs only after handleMessage grant, and stays blocked when rejected', async () => {

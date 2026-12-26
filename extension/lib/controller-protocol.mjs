@@ -36,6 +36,7 @@ export const CONTROLLER_HEARTBEAT_METHOD = 'browser.controller.heartbeat';
 export const CONTROLLER_HEARTBEAT_INTERVAL_MS = 60_000;
 
 export const CONTROLLER_NOOP_CAPABILITY = 'controller.noop';
+export const SELECT_VALUES_CAPABILITY = 'controller.select_values';
 
 /**
  * Terminal registration result: the gateway has no browser-extension control
@@ -157,15 +158,20 @@ export function controllerSocketPath(route, wsPath) {
 }
 
 /**
- * Registration payload shared verbatim by every transport.
+ * Registration payload shared by every transport, with plugin-only feature negotiation.
  * The controller identity plus its negotiated capability set.
  */
-function registrationPayload(identity = {}) {
+function registrationPayload(identity = {}, route = CONTROLLER_ROUTES.core) {
   const controllerId = String(identity.controllerId || '').trim();
   const browserProfileId = String(identity.browserProfileId || '').trim();
   const sessionId = String(identity.hermesSessionId || '').trim();
   if (!controllerId || !browserProfileId || !sessionId) {
     throw new Error('Controller id, browser profile id, and session id are required.');
+  }
+  const capabilities = registrationCapabilities(identity);
+  // Feature marker, not a new action. Older plugins filter unknown capabilities.
+  if (route === CONTROLLER_ROUTES.plugin && capabilities.includes('browser_select')) {
+    capabilities.push(SELECT_VALUES_CAPABILITY);
   }
   const sourceProduct = identity.product && typeof identity.product === 'object' ? identity.product : {};
   const product = {
@@ -180,7 +186,7 @@ function registrationPayload(identity = {}) {
     controller_id: controllerId,
     browser_profile_id: browserProfileId,
     session_id: sessionId,
-    capabilities: registrationCapabilities(identity),
+    capabilities,
     protocol_version: CONTROLLER_PROTOCOL_VERSION,
     product,
   };
@@ -245,7 +251,7 @@ export function controllerRegistrationFor({ family, baseUrl, identity, route = C
     return {
       transport: TRANSPORT_API_TICKET_WS,
       registrationUrl: joinUrlPath(baseUrl, controllerProfilePath(routePaths(route).register, profile), { family }),
-      payload: registrationPayload(identity),
+      payload: registrationPayload(identity, route),
     };
   }
   if (family === CONTROLLER_TRANSPORT_FAMILIES.CLOUD_TICKET_WS) {

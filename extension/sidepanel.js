@@ -875,7 +875,7 @@ import { INLINE_SITE_CONTEXT_STORAGE_KEY, explicitSiteCaptureAction, inlineSiteF
 import { SURFACE_KINDS } from './lib/surface-protocol.mjs';
 import { resolveBrowserApi } from './lib/browser-api.mjs';
 import {
-  BACKGROUND_BROWSER_CONSENT, BACKGROUND_BROWSER_GRANT_OWNER, ACTIVE_TASK_TABS, backgroundBrowserConsentIdentity,
+  BACKGROUND_BROWSER_CONSENT, BACKGROUND_BROWSER_GRANT_OWNER, ACTIVE_TASK_TABS, RGZ_TASK_SCREENSHOTS, backgroundBrowserConsentIdentity,
 } from './lib/background-task-browser.mjs';
 import { createBackgroundApprovalVisibleHeartbeat } from './lib/background-approval-surface.mjs';
 import { detectBrowserProduct, probeBrowserCapabilities, browserSpeechCloudFallbackAllowed } from './lib/browser-runtime.mjs';
@@ -887,7 +887,7 @@ import {
   browserControlView,
   controlLeaseRequest,
   currentTabLeaseReplacement,
-  formatBrowserControlApprovalReason,
+  formatBrowserControlApprovalReason, renderRgzPlan,
   showTabTargetId,
 } from './lib/browser-control-ui.mjs';
 import { browserControlScopeHelpKey, createBrowserControlDialog } from './lib/browser-control-dialog.mjs';
@@ -1034,6 +1034,10 @@ function initActiveTaskTabsSetting() {
   const row = document.getElementById('activeTaskTabsSetting');
   const input = document.getElementById('activeTaskTabsInput');
   const status = document.getElementById('activeTaskTabsStatus');
+  const rgzRow = document.getElementById('rgzTaskScreenshotsSetting');
+  const rgzInput = document.getElementById('rgzTaskScreenshotsInput');
+  const rgzStatus = document.getElementById('rgzTaskScreenshotsStatus');
+  let eligibleGrant = '';
   const storage = browserApi.storage?.local;
   if (!row || !input || !status || !storage || !browserApi.tabGroups || !browserApi.debugger) return;
 
@@ -1059,13 +1063,20 @@ function initActiveTaskTabsSetting() {
   async function render() {
     const revision = ++renderRevision;
     const stored = await storage.get([
-      'hermesBrowserSettings', SAVED_CONNECTION_SECRETS_STORAGE_KEY, BACKGROUND_BROWSER_CONSENT, ACTIVE_TASK_TABS,
+      'hermesBrowserSettings', SAVED_CONNECTION_SECRETS_STORAGE_KEY, BACKGROUND_BROWSER_CONSENT, ACTIVE_TASK_TABS, RGZ_TASK_SCREENSHOTS,
     ]);
     const connection = await hydrateHermesBrowserSettingsFromStorage(stored);
     const consentIdentity = await backgroundBrowserConsentIdentity(connection);
     if (revision !== renderRevision) return;
     const available = Boolean(consentIdentity) && await gatewaySupportsTasks(connection);
     if (revision !== renderRevision) return;
+    const consented = available && stored[BACKGROUND_BROWSER_CONSENT] === consentIdentity;
+    eligibleGrant = consented && stored[ACTIVE_TASK_TABS] !== true ? consentIdentity : '';
+    rgzInput.checked = Boolean(consentIdentity && stored[RGZ_TASK_SCREENSHOTS] === consentIdentity);
+    rgzInput.disabled = !eligibleGrant && !rgzInput.checked;
+    rgzRow.hidden = !available && !rgzInput.checked;
+    rgzStatus.textContent = !consented ? 'Potrebna je saglasnost za Background task tabs.'
+      : !eligibleGrant ? 'Neaktivno: Active task tabs ima prednost.' : '';
     row.hidden = !available && stored[ACTIVE_TASK_TABS] !== true;
     input.checked = stored[ACTIVE_TASK_TABS] === true;
     input.disabled = !available && stored[ACTIVE_TASK_TABS] !== true;
@@ -1073,6 +1084,20 @@ function initActiveTaskTabsSetting() {
     else if (!row.hidden) status.textContent = t('browser_control.background_unavailable');
   }
 
+  rgzInput.addEventListener('change', async () => {
+    const checked = rgzInput.checked;
+    rgzInput.disabled = true;
+    try {
+      if (!checked) await storage.remove(RGZ_TASK_SCREENSHOTS);
+      else if (eligibleGrant) await storage.set({ [RGZ_TASK_SCREENSHOTS]: eligibleGrant });
+    } catch {
+      rgzStatus.textContent = 'Promena nije sačuvana.';
+      rgzInput.checked = !checked;
+      rgzInput.disabled = false;
+      return;
+    }
+    await render().catch(() => {});
+  });
   input.addEventListener('change', async () => {
     const checked = input.checked;
     input.disabled = true;
@@ -1091,7 +1116,7 @@ function initActiveTaskTabsSetting() {
   browserApi.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && (
       changes.hermesBrowserSettings || changes[SAVED_CONNECTION_SECRETS_STORAGE_KEY]
-      || changes[BACKGROUND_BROWSER_CONSENT] || changes[ACTIVE_TASK_TABS]
+      || changes[BACKGROUND_BROWSER_CONSENT] || changes[ACTIVE_TASK_TABS] || changes[RGZ_TASK_SCREENSHOTS]
     )) {
       void render().catch(() => {});
     }
@@ -3973,7 +3998,8 @@ function renderBrowserControl() {
   els.browserControlPauseButton.setAttribute('aria-label', t(pauseLabelKey));
   els.browserControlPauseButton.disabled = !view.canPause;
   els.browserControlStopButton.hidden = !view.canStop;
-  els.browserControlApproveButton.hidden = !pendingApproval;
+  const planVisible=renderRgzPlan(els.browserControlApproveButton,pendingApproval);
+  els.browserControlApproveButton.hidden = !pendingApproval || !planVisible;
   els.browserControlRejectButton.hidden = !pendingApproval;
   backgroundApprovalVisible.pulse();
 }
@@ -3982,6 +4008,12 @@ async function refreshBrowserControlStatus() {
   if (document.visibilityState === 'hidden') return browserControlStatus;
   try {
     browserControlStatus = await browserControlMessage('HERMES_CONTROLLER_STATUS');
+    // The pending request is bound to its leased tab, not the foreground tab.
+    if (String(browserControlStatus?.pendingApproval?.controllerId || '').startsWith('background-')) {
+      browserControlCurrentTarget = null;
+      renderBrowserControl();
+      return browserControlStatus;
+    }
     refreshCapabilityViews();
     browserControlActiveTab = await activeTab();
     browserControlCurrentTarget = null;
@@ -4213,6 +4245,7 @@ async function toggleBrowserControlPause() {
 async function decideBrowserControlApproval(approved) {
   const pendingApproval = browserControlStatus?.pendingApproval;
   if (!pendingApproval) return;
+  if (approved && !renderRgzPlan(els.browserControlApproveButton,pendingApproval,true)) return;
   const type = approved ? 'HERMES_CONTROLLER_APPROVAL_GRANT' : 'HERMES_CONTROLLER_APPROVAL_REJECT';
   const result = await browserControlMessage(type, {
     approvalId: pendingApproval.approvalId,
