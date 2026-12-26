@@ -7143,6 +7143,7 @@ function releaseBackgroundLocalRun() {
   activeRunId = '';
   sending = false;
   updateComposerBusyState();
+  if (typeof retryDeferredForeignUpgrade === 'function') retryDeferredForeignUpgrade();
   return true;
 }
 
@@ -7961,6 +7962,7 @@ async function settleActiveRunTerminal() {
   pendingSteerText = '';
   sending = false;
   updateComposerBusyState();
+  if (typeof retryDeferredForeignUpgrade === 'function') retryDeferredForeignUpgrade();
   renderContextWindow();
   recheckBuildIdentityAfterUpdateTurn();
   const shouldFlushQueue = shouldAutoFlushQueuedTurn(queuedTurn, settledRunControl);
@@ -13758,14 +13760,19 @@ function isCurrentForeignUpgradeConnection(connection) {
   return true;
 }
 
+function foreignUpgradeBlockedByActiveTurn() {
+  if (!sending) return false;
+  return typeof localTurnBlocksNavigation === 'function' ? localTurnBlocksNavigation() : true;
+}
+
 async function maybeUpgradeOpenForeignSessionToSocket(connection) {
   if (!isCurrentForeignUpgradeConnection(connection)) return false;
   const client = connection.client;
-  if (activeSessionOpenRequestId) {
+  if (activeSessionOpenRequestId || foreignUpgradeBlockedByActiveTurn()) {
     deferredForeignUpgradeConnection = connection;
     return false;
   }
-  if (sending || activeConversationTransport !== 'rest' || !readOnlyForeignChat()) return false;
+  if (activeConversationTransport !== 'rest' || !readOnlyForeignChat()) return false;
   const sessionId = String(settings.sessionId || '').trim();
   if (!sessionId) return false;
   if (lastForeignUpgradeAttempt?.client === client && lastForeignUpgradeAttempt?.sessionId === sessionId) return false;
@@ -13776,12 +13783,12 @@ async function maybeUpgradeOpenForeignSessionToSocket(connection) {
   if (desiredProfile && sessionProfile && sessionProfile !== desiredProfile) return false;
   if (deferredForeignUpgradeConnection === connection) deferredForeignUpgradeConnection = null;
   lastForeignUpgradeAttempt = { client, sessionId };
-  return openHermesSession({ ...current, transport: '' });
+  return openHermesSession({ ...current, transport: '' }, { backgroundUpgrade: true });
 }
 
 function retryDeferredForeignUpgrade() {
   const pending = deferredForeignUpgradeConnection;
-  if (!pending || activeSessionOpenRequestId) return false;
+  if (!pending || activeSessionOpenRequestId || foreignUpgradeBlockedByActiveTurn()) return false;
   deferredForeignUpgradeConnection = null;
   if (!isCurrentForeignUpgradeConnection(pending)) return false;
   void maybeUpgradeOpenForeignSessionToSocket(pending);
@@ -21164,7 +21171,7 @@ function renderSessionHistoryLoading(session = {}) {
 }
 
 async function openHermesSession(selectedSession) {
-  const { scopeRevisionId = scopeRevision.current() } = arguments[1] || {};
+  const { scopeRevisionId = scopeRevision.current(), backgroundUpgrade = false } = arguments[1] || {};
   if (!scopeRevision.isCurrent(scopeRevisionId)) return false;
   // Leaving a live run is allowed: the gateway keeps running it and its reply
   // is saved to its own session (see sendPrompt).
@@ -21204,7 +21211,7 @@ async function openHermesSession(selectedSession) {
   // A chat this browser already continued in a copy opens the copy.
   const forkedCopy = resolveLegacyFork(await readLegacyForks(browserApi.storage.local), session.id);
   if (forkedCopy) session = { ...session, id: forkedCopy.id, title: forkedCopy.title || session.title, source: 'api_server', transport: 'rest' };
-  renderSessionHistoryLoading(session);
+  if (!backgroundUpgrade) renderSessionHistoryLoading(session);
   const requestedSessionId = session.id;
   let liveSessionId = session.id;
   const sessionTransport = session.transport || (isNamedHermesProfile(session.profile) ? 'dashboard-ws' : '');
@@ -21243,12 +21250,19 @@ async function openHermesSession(selectedSession) {
       const desiredProfile = safeActiveProfile();
       if (desiredProfile && reportedProfile && reportedProfile !== desiredProfile) {
         finishSessionOpen();
-        setStatus(
-          'error',
-          'Session profile mismatch',
-          `This session belongs to the "${reportedProfile}" profile. Switch to that profile before resuming it.`,
-          { translateDetail: false },
-        );
+        activeConversationTransport = previousTransport;
+        activeDashboardWsConnection = previousDashboardWsConnection;
+        if (backgroundUpgrade) {
+          renderMessagesFromStorage();
+          updateComposerBusyState();
+        } else {
+          setStatus(
+            'error',
+            'Session profile mismatch',
+            `This session belongs to the "${reportedProfile}" profile. Switch to that profile before resuming it.`,
+            { translateDetail: false },
+          );
+        }
         return false;
       }
       connection.wsSessionId = liveId;
@@ -21270,12 +21284,21 @@ async function openHermesSession(selectedSession) {
     } catch (error) {
       if (!isCurrentRequest()) return false;
       if (openTransport.restFallback) {
-        if (!shouldFallbackForeignOpenToRest(error)) {
+        const readOnlyFallback = sessionOwnedByAnotherApp(session) && gatewayRefusesForeignRestTurns({
+          capabilities: gatewayCapabilities,
+          version: connectedHermesVersion(),
+          quirkUnsupported: gatewayQuirks.isUnsupported(settings.gatewayUrl, GATEWAY_QUIRK.FOREIGN_CHAT_REST_TURN),
+        });
+        if (backgroundUpgrade || !shouldFallbackForeignOpenToRest(error, { session, readOnlyFallback })) {
           finishSessionOpen();
           activeConversationTransport = previousTransport;
           activeDashboardWsConnection = previousDashboardWsConnection;
           renderMessagesFromStorage();
-          setStatus('error', 'Could not open session', error?.message || String(error), { translateDetail: false });
+          if (backgroundUpgrade) {
+            updateComposerBusyState();
+          } else {
+            setStatus('error', 'Could not open session', error?.message || String(error), { translateDetail: false });
+          }
           return false;
         }
         // Only the live roster chose the socket, and the socket could not open the session: open it
@@ -21286,6 +21309,13 @@ async function openHermesSession(selectedSession) {
         dashboardTransport = false;
       } else {
         finishSessionOpen();
+        if (backgroundUpgrade) {
+          activeConversationTransport = previousTransport;
+          activeDashboardWsConnection = previousDashboardWsConnection;
+          renderMessagesFromStorage();
+          updateComposerBusyState();
+          return false;
+        }
         if (!shouldPreserveDashboardTransport({
           requestedTransport: 'dashboard-ws',
           connectionReadyState: activeDashboardWsConnection?.client?.readyState,

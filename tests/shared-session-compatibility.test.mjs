@@ -621,22 +621,45 @@ test('sidepanel wires foreignChatSignInButton and updates notice on account chan
 
 // --- Gap 3: Do not silently fall back to REST on explicit WS auth/profile refusals ---
 
-test('shouldFallbackForeignOpenToRest refuses fallback on explicit auth/profile refusals', () => {
-  assert.equal(shouldFallbackForeignOpenToRest(Object.assign(new Error('permission_denied'), { code: 'permission_denied' })), false);
+test('shouldFallbackForeignOpenToRest preserves profile refusals and gates auth refusals by session and read-only mode', () => {
+  const desktop = { id: 'local-desktop-1', source: 'local' };
+  const apiChat = { id: 'api-1', source: 'api_server' };
+  const jsonRpcProfileMismatch = Object.assign(new Error('profile mismatch'), { code: -32003, data: { reason: 'profile_mismatch' } });
+  const jsonRpcPermDenied = Object.assign(new Error('denied'), { code: -32003, data: { reason: 'permission_denied' } });
+
+  // profile_mismatch is always refused, including JSON-RPC error.data.reason and read-only mode.
   assert.equal(shouldFallbackForeignOpenToRest(Object.assign(new Error('profile_mismatch'), { code: 'profile_mismatch' })), false);
+  assert.equal(shouldFallbackForeignOpenToRest(jsonRpcProfileMismatch, { session: desktop, readOnlyFallback: true }), false);
+  assert.equal(shouldFallbackForeignOpenToRest(jsonRpcProfileMismatch, { session: apiChat, readOnlyFallback: true }), false);
+
+  // Without read-only fallback, explicit auth/permission refusals do not silently fall back to writable REST.
+  assert.equal(shouldFallbackForeignOpenToRest(Object.assign(new Error('permission_denied'), { code: 'permission_denied' })), false);
   assert.equal(shouldFallbackForeignOpenToRest(Object.assign(new Error('unauthorized'), { code: 'unauthorized' })), false);
   assert.equal(shouldFallbackForeignOpenToRest(Object.assign(new Error('auth-failed'), { code: 'auth-failed' })), false);
   assert.equal(shouldFallbackForeignOpenToRest(new Error('permission_denied')), false);
+  assert.equal(shouldFallbackForeignOpenToRest(jsonRpcPermDenied, { session: desktop, readOnlyFallback: false }), false);
+
+  // With read-only fallback enabled on a foreign chat, REST read-only view stays reachable.
+  assert.equal(shouldFallbackForeignOpenToRest(Object.assign(new Error('permission_denied'), { code: 'permission_denied' }), { session: desktop, readOnlyFallback: true }), true);
+  assert.equal(shouldFallbackForeignOpenToRest(Object.assign(new Error('unauthorized'), { code: 'unauthorized' }), { session: desktop, readOnlyFallback: true }), true);
+  assert.equal(shouldFallbackForeignOpenToRest(Object.assign(new Error('auth-failed'), { code: 'auth-failed' }), { session: desktop, readOnlyFallback: true }), true);
+  assert.equal(shouldFallbackForeignOpenToRest(jsonRpcPermDenied, { session: desktop, readOnlyFallback: true }), true);
+
+  // Non-foreign api_server / bot_room chats keep REST fallback on auth refusal.
+  assert.equal(shouldFallbackForeignOpenToRest(Object.assign(new Error('unauthorized'), { code: 'unauthorized' }), { session: apiChat, readOnlyFallback: false }), true);
+  assert.equal(shouldFallbackForeignOpenToRest(Object.assign(new Error('auth-failed'), { code: 'auth-failed' }), { session: { id: 'room-1', source: 'bot_room' }, readOnlyFallback: false }), true);
+
+  // Transport disconnects remain eligible for fallback.
   assert.equal(shouldFallbackForeignOpenToRest(new Error('desktop-dashboard-not-found')), true);
   assert.equal(shouldFallbackForeignOpenToRest(new Error('WebSocket closed before gateway.ready and open')), true);
 });
 
-test('openHermesSession does not fall back to REST when the socket rejects with permission_denied or profile_mismatch', async () => {
+test('openHermesSession preserves read-only view on foreign auth refusal while rejecting profile_mismatch and writable fallback', async () => {
   const source = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
   const start = source.indexOf('async function openHermesSession(');
   const openFn = source.slice(start, source.indexOf('\n}\n', start) + 2);
 
-  for (const code of ['permission_denied', 'profile_mismatch']) {
+  async function runOpenCase({ error, apiSessionAuthority, session = { id: 'local-desktop-1', source: 'local', title: 'Desktop session' } }) {
     const calls = [];
     const statuses = [];
     const panel = {
@@ -645,6 +668,12 @@ test('openHermesSession does not fall back to REST when the socket rejects with 
       sessionOwnedByAnotherApp,
       isSidePanelSessionId,
       shouldFallbackForeignOpenToRest,
+      gatewayRefusesForeignRestTurns,
+      readOnlyForeignChatSource,
+      gatewayCapabilities: { apiSessionAuthority, sessionAuthority: false },
+      connectedHermesVersion: () => 'unknown',
+      gatewayQuirks: { isUnsupported: () => false },
+      GATEWAY_QUIRK: { FOREIGN_CHAT_REST_TURN: 'foreign-chat-rest-turn' },
       isRemoteWsMode: () => false,
       isNamedHermesProfile: () => false,
       shouldUseBotDashboardTransport: () => false,
@@ -666,13 +695,16 @@ test('openHermesSession does not fall back to REST when the socket rejects with 
       },
       establishGatewaySession: async () => {
         calls.push('resume');
-        throw Object.assign(new Error(code), { code });
+        throw error;
       },
       loadSessionMessages: async (_id, { transport }) => {
         calls.push(['history', transport]);
         return true;
       },
       setStatus: (kind, title, detail) => statuses.push({ kind, title, detail }),
+      setPackedBrowserSettings: async () => {},
+      saveSessionBindingForActiveScope: async () => {},
+      activateCurrentDelegationSession: async () => {},
       settings: {},
       availableSessions: [],
       sessionLoadRequestId: 0,
@@ -690,14 +722,58 @@ test('openHermesSession does not fall back to REST when the socket rejects with 
       get: (target, key) => (key in target ? Reflect.get(target, key) : key === Symbol.unscopables ? undefined : inert),
       set: (target, key, value) => Reflect.set(target, key, value),
     });
-    const openHermesSession = vm.runInNewContext(`with (scope) { (${openFn}); }`, { scope });
-    const opened = await openHermesSession({ id: 'local-desktop-1', source: 'local', title: 'Desktop session' });
-    assert.equal(opened, false, `${code} must not silently fall back to REST`);
-    assert.deepEqual(calls, ['socket', 'resume']);
-    assert.equal(statuses[0]?.kind, 'error');
-    assert.equal(panel.activeConversationTransport, 'rest', `${code} must restore previous REST transport`);
-    assert.equal(panel.activeDashboardWsConnection, null, `${code} must not retain an uncommitted socket connection`);
-    assert.equal(panel.activeSessionOpenRequestId, 0, `${code} must clear in-flight session open guard`);
+    const openHermesSession = vm.runInNewContext(`with (scope) { (${openFn}); }`, { scope, console });
+    const opened = await openHermesSession(session);
+    const readOnlySource = readOnlyForeignChatSource(
+      panel.availableSessions.find((s) => s.id === panel.settings.sessionId),
+      {
+        transport: panel.activeConversationTransport,
+        gatewayRefuses: gatewayRefusesForeignRestTurns({ capabilities: panel.gatewayCapabilities, version: 'unknown' }),
+      },
+    );
+    return { opened, calls, statuses, panel, readOnlySource };
+  }
+
+  // On a session-authority gateway, permission_denied and unauthorized open read-only with sign-in offered.
+  for (const code of ['permission_denied', 'unauthorized']) {
+    const res = await runOpenCase({
+      error: Object.assign(new Error(code), { code }),
+      apiSessionAuthority: true,
+    });
+    assert.equal(res.opened, true, `${code} on authority gateway must keep read-only REST view`);
+    assert.deepEqual(res.calls, ['socket', 'resume', ['history', 'rest']]);
+    assert.equal(res.panel.activeConversationTransport, 'rest');
+    assert.equal(res.panel.activeDashboardWsConnection, null);
+    assert.equal(res.readOnlySource, 'local');
+    assert.equal(foreignChatNoticeMode({
+      accountOffer: { available: true, signedIn: false },
+      accountNotice: '',
+    }), 'sign-in-available');
+    assert.equal(res.panel.activeSessionOpenRequestId, 0);
+  }
+
+  // Without session-authority (writable REST), permission_denied must still refuse hard.
+  const writableRefused = await runOpenCase({
+    error: Object.assign(new Error('permission_denied'), { code: 'permission_denied' }),
+    apiSessionAuthority: false,
+  });
+  assert.equal(writableRefused.opened, false);
+  assert.deepEqual(writableRefused.calls, ['socket', 'resume']);
+  assert.equal(writableRefused.statuses[0]?.kind, 'error');
+  assert.equal(writableRefused.panel.activeSessionOpenRequestId, 0);
+
+  // profile_mismatch (including JSON-RPC error.data.reason) must always refuse hard.
+  for (const err of [
+    Object.assign(new Error('profile_mismatch'), { code: 'profile_mismatch' }),
+    Object.assign(new Error('profile mismatch'), { code: -32003, data: { reason: 'profile_mismatch' } }),
+  ]) {
+    const res = await runOpenCase({ error: err, apiSessionAuthority: true });
+    assert.equal(res.opened, false, 'profile_mismatch must never fall back to REST');
+    assert.deepEqual(res.calls, ['socket', 'resume']);
+    assert.equal(res.statuses[0]?.kind, 'error');
+    assert.equal(res.panel.activeConversationTransport, 'rest');
+    assert.equal(res.panel.activeDashboardWsConnection, null);
+    assert.equal(res.panel.activeSessionOpenRequestId, 0);
   }
 });
 
@@ -1009,6 +1085,134 @@ test('deferred socket upgrade respects profile and active-connection guards at r
   await flushMicrotasks(40);
   assert.equal(h2.panel.activeConversationTransport, 'rest', 'cleared connection must block deferred upgrade');
   assert.equal(h2.establishCalls.length, 1);
+});
+
+test('deferred socket upgrade handles background and viewed active turns and keeps failed upgrades quiet', async () => {
+  const source = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
+  const regionStart = source.indexOf('let activeSessionOpenRequestId = 0;');
+  const regionEnd = source.indexOf('\n// Opens that socket in the background', regionStart);
+  const openStart = source.indexOf('async function openHermesSession(');
+  const openFn = source.slice(openStart, source.indexOf('\n}\n', openStart) + 2);
+  const settleStart = source.indexOf('async function settleActiveRunTerminal()');
+  const settleFn = source.slice(settleStart, source.indexOf('\n}\n', settleStart) + 2);
+  const region = source.slice(regionStart, regionEnd);
+
+  function createTurnHarness({ blocksNavigation = false, upgradeError = null } = {}) {
+    const establishCalls = [];
+    const statusCalls = [];
+    const readyConnection = {
+      client: { readyState: 1, readyPayload: { session_authority: true } },
+      baseUrl: 'http://127.0.0.1:9120',
+    };
+    const panel = {
+      scopeRevision: { current: () => 1, isCurrent: () => true },
+      chooseOpenSessionTransport,
+      sessionOwnedByAnotherApp,
+      isSidePanelSessionId,
+      shouldFallbackForeignOpenToRest,
+      readOnlyForeignChatSource,
+      gatewayRefusesForeignRestTurns,
+      gatewayCapabilities: { apiSessionAuthority: true, sessionAuthority: false },
+      connectedHermesVersion: () => 'unknown',
+      gatewayQuirks: { isUnsupported: () => false },
+      GATEWAY_QUIRK: { FOREIGN_CHAT_REST_TURN: 'foreign-chat-rest-turn' },
+      isRemoteWsMode: () => false,
+      isNamedHermesProfile: () => false,
+      shouldUseBotDashboardTransport: () => false,
+      shouldPreserveDashboardTransport: () => true,
+      safeActiveProfile: () => 'default',
+      sessionLineage: { resolve: (id) => id },
+      readLegacyForks: async () => ({}),
+      resolveLegacyFork: () => null,
+      liveSessionRows: new Map(),
+      liveSessionRosterScope: '',
+      liveSessionScopeKey: () => 'scope',
+      normalizeHermesSessions: ({ sessions }) => sessions,
+      sessionFieldsFromRuntime: () => ({}),
+      readSessionRuntimeViaSocket: async () => null,
+      takeParkedSteer: () => '',
+      sending: true,
+      localTurnBlocksNavigation: () => panel.sending && blocksNavigation,
+      RUN_CONTROL_PHASES: { TERMINAL: 'terminal' },
+      activeRunControl: { phase: 'terminal', writerLease: 'released', sessionId: 'local-desktop-1', scopeRevisionId: 1 },
+      liveIdForRunSettle: () => '',
+      shouldAutoFlushQueuedTurn: () => false,
+      sessionLoadRequestId: 0,
+      activeGroupGeneration: 0,
+      activeConversationTransport: 'rest',
+      activeDashboardWsConnection: null,
+      profileWsConnection: readyConnection,
+      settings: { sessionId: 'local-desktop-1', sessionTitle: 'Desktop session' },
+      availableSessions: [
+        { id: 'local-desktop-1', source: 'local', title: 'Desktop session', profile: 'default' },
+      ],
+      readOnlyForeignChat() {
+        const id = String(panel.settings.sessionId || '').trim();
+        return readOnlyForeignChatSource(
+          panel.availableSessions.find((s) => s.id === id),
+          { transport: panel.activeConversationTransport, gatewayRefuses: true },
+        );
+      },
+      ensureActiveDashboardWsConnection: async () => panel.profileWsConnection,
+      establishGatewaySession: async ({ storedSessionId, profile }) => {
+        establishCalls.push({ storedSessionId, profile });
+        if (upgradeError) throw upgradeError;
+        return { liveId: `live-${storedSessionId}`, storedId: storedSessionId, profile, runtime: null };
+      },
+      loadSessionMessages: async () => true,
+      setStatus: (kind, title, detail) => statusCalls.push({ kind, title, detail }),
+      setPackedBrowserSettings: async () => {},
+      saveSessionBindingForActiveScope: async () => {},
+      activateCurrentDelegationSession: async () => {},
+    };
+    const inert = new Proxy(function inert() {}, {
+      get: (_target, key) => (key === 'then' ? undefined : key === Symbol.toPrimitive ? () => '' : inert),
+      set: () => true,
+      apply: () => inert,
+    });
+    const scope = new Proxy(panel, {
+      has: (target, key) => typeof key === 'string' && (key in target || !(key in globalThis)),
+      get: (target, key) => (key in target ? Reflect.get(target, key) : key === Symbol.unscopables ? undefined : inert),
+      set: (target, key, value) => Reflect.set(target, key, value),
+    });
+    const api = vm.runInNewContext(
+      `with (scope) {
+        ${region}
+        ${openFn}
+        ${settleFn}
+        ({ maybeUpgradeOpenForeignSessionToSocket, settleActiveRunTerminal });
+      }`,
+      { scope, console, Promise },
+    );
+    return { panel, api, readyConnection, establishCalls, statusCalls };
+  }
+
+  // Case 1: Background turn streaming in another chat (sending=true, localTurnBlocksNavigation=false)
+  // must NOT discard or block upgrading the viewed read-only Desktop chat.
+  const bg = createTurnHarness({ blocksNavigation: false });
+  assert.equal(await bg.api.maybeUpgradeOpenForeignSessionToSocket(bg.readyConnection), true);
+  assert.equal(bg.panel.activeConversationTransport, 'dashboard-ws');
+  assert.equal(bg.establishCalls.length, 1);
+
+  // Case 2: Viewed turn blocking navigation defers the upgrade and retries on settleActiveRunTerminal().
+  const viewed = createTurnHarness({ blocksNavigation: true });
+  assert.equal(await viewed.api.maybeUpgradeOpenForeignSessionToSocket(viewed.readyConnection), false);
+  assert.equal(viewed.panel.activeConversationTransport, 'rest');
+  assert.equal(viewed.establishCalls.length, 0);
+  await viewed.api.settleActiveRunTerminal();
+  await flushMicrotasks(40);
+  assert.equal(viewed.panel.activeConversationTransport, 'dashboard-ws');
+  assert.equal(viewed.establishCalls.length, 1);
+
+  // Case 3: Background upgrade refused with permission_denied stays read-only on REST without error status.
+  const quiet = createTurnHarness({
+    blocksNavigation: false,
+    upgradeError: Object.assign(new Error('permission_denied'), { code: 'permission_denied' }),
+  });
+  assert.equal(await quiet.api.maybeUpgradeOpenForeignSessionToSocket(quiet.readyConnection), false);
+  assert.equal(quiet.panel.activeConversationTransport, 'rest');
+  assert.equal(quiet.panel.activeDashboardWsConnection, null);
+  assert.equal(quiet.statusCalls.length, 0, 'background upgrade refusal must not show unrequested error status');
 });
 
 // --- End-to-end deterministic local mock Gateway tests ---

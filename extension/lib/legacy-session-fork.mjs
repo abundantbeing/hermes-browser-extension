@@ -88,20 +88,39 @@ export function gatewayRefusesForeignRestTurns({ capabilities = null, version = 
   );
 }
 
-const NON_FALLBACK_OPEN_REFUSAL_CODES = new Set([
+const PROFILE_MISMATCH_CODE = 'profile_mismatch';
+const AUTH_OR_PERMISSION_REFUSAL_CODES = new Set([
   'permission_denied',
-  'profile_mismatch',
   'unauthorized',
   'auth-failed',
 ]);
 
-export function shouldFallbackForeignOpenToRest(error) {
+function openRefusalTokens(error) {
+  if (!error) return [];
+  return [
+    error.code,
+    error.errorCode,
+    error.data?.reason,
+    error.data?.code,
+    error.payload?.error?.code,
+    error.payload?.error?.data?.reason,
+    error.payload?.code,
+    error.errorSurface?.code,
+    error.message,
+  ]
+    .map((value) => String(value ?? '').trim().toLowerCase())
+    .filter(Boolean);
+}
+
+export function shouldFallbackForeignOpenToRest(error, { session = null, readOnlyFallback = false } = {}) {
   if (!error) return true;
-  if (isSessionSourceRefusal(error)) return false;
-  const code = String(error.code || error.errorCode || error.payload?.error?.code || error.payload?.code || '').trim().toLowerCase();
-  if (NON_FALLBACK_OPEN_REFUSAL_CODES.has(code)) return false;
-  const message = String(error.message || '').trim().toLowerCase();
-  return !NON_FALLBACK_OPEN_REFUSAL_CODES.has(message);
+  const tokens = openRefusalTokens(error);
+  if (tokens.includes(PROFILE_MISMATCH_CODE)) return false;
+  const isAuthOrPermissionRefusal = isSessionSourceRefusal(error)
+    || tokens.some((token) => AUTH_OR_PERMISSION_REFUSAL_CODES.has(token));
+  if (!isAuthOrPermissionRefusal) return true;
+  if (session && !foreignAppSessionSource(session)) return true;
+  return Boolean(readOnlyFallback);
 }
 
 export function foreignChatNoticeMode({ accountOffer = null, accountNotice = '', hasActiveSocket = false } = {}) {
