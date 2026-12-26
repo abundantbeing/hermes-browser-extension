@@ -12,3 +12,6 @@ html[data-panel-style] .attach-menu :is(button, input, label, summary, a[href]):
 html[data-panel-style="classic"] .attach-menu :is(button, input, label, summary, a[href]):focus-visible {
   outline-offset: -4px;
 }
+.composer #promptInput:focus-visible {
+  outline: none;
+}
