@@ -79,6 +79,57 @@ export function hermesRefusesForeignRestTurns(version = '') {
   return parts[0] > FIRST_REFUSING_HERMES[0] || (parts[0] === FIRST_REFUSING_HERMES[0] && parts[1] >= FIRST_REFUSING_HERMES[1]);
 }
 
+export function gatewayRefusesForeignRestTurns({ capabilities = null, version = '', quirkUnsupported = false } = {}) {
+  return Boolean(
+    quirkUnsupported
+    || capabilities?.apiSessionAuthority === true
+    || capabilities?.sessionAuthority === true
+    || hermesRefusesForeignRestTurns(version),
+  );
+}
+
+const PROFILE_MISMATCH_CODE = 'profile_mismatch';
+const AUTH_OR_PERMISSION_REFUSAL_CODES = new Set([
+  'permission_denied',
+  'unauthorized',
+  'auth-failed',
+]);
+
+function openRefusalTokens(error) {
+  if (!error) return [];
+  return [
+    error.code,
+    error.errorCode,
+    error.data?.reason,
+    error.data?.code,
+    error.payload?.error?.code,
+    error.payload?.error?.data?.reason,
+    error.payload?.code,
+    error.errorSurface?.code,
+    error.message,
+  ]
+    .map((value) => String(value ?? '').trim().toLowerCase())
+    .filter(Boolean);
+}
+
+export function shouldFallbackForeignOpenToRest(error, { session = null, readOnlyFallback = false } = {}) {
+  if (!error) return true;
+  const tokens = openRefusalTokens(error);
+  if (tokens.includes(PROFILE_MISMATCH_CODE)) return false;
+  const isAuthOrPermissionRefusal = isSessionSourceRefusal(error)
+    || tokens.some((token) => AUTH_OR_PERMISSION_REFUSAL_CODES.has(token));
+  if (!isAuthOrPermissionRefusal) return true;
+  if (session && !foreignAppSessionSource(session)) return true;
+  return Boolean(readOnlyFallback);
+}
+
+export function foreignChatNoticeMode({ accountOffer = null, accountNotice = '', hasActiveSocket = false } = {}) {
+  if (hasActiveSocket) return 'socket-unavailable';
+  if (accountNotice === 'session-expired' && accountOffer?.available === true) return 'session-expired';
+  if (accountOffer?.available === true && accountOffer?.signedIn !== true) return 'sign-in-available';
+  return 'socket-unavailable';
+}
+
 export function readOnlyForeignChatSource(session, { transport = '', gatewayRefuses = false } = {}) {
   if (transport !== 'rest' || !gatewayRefuses) return '';
   const row = sessionRowOf(session);

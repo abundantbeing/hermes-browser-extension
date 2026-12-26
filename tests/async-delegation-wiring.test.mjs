@@ -72,7 +72,10 @@ test('background dashboard history resumes reaped runtimes before fetching', () 
 });
 
 test('session identity is guarded before stale dashboard requests can mutate the side panel', () => {
-  assert.match(sidepanelSource, /if \(requestId !== sessionLoadRequestId\) return;[\s\S]*?connection\.wsSessionId = liveId/);
+  const openSession = sidepanelSource.match(/^async function openHermesSession\(selectedSession\) \{[\s\S]*?^\}/m)?.[0];
+  assert.ok(openSession);
+  assert.match(openSession, /const isCurrentRequest = \(\) => \{\s*if \(requestId !== sessionLoadRequestId\) \{\s*finishSessionOpen\(\);\s*return;/);
+  assert.match(openSession, /await establishGatewaySession\([\s\S]*?if \(!isCurrentRequest\(\)\) return false;[\s\S]*?connection\.wsSessionId = liveId/);
 });
 
 test('the side panel hydrates persisted watches and activate the current session', () => {
