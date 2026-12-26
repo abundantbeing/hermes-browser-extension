@@ -263,10 +263,12 @@ export async function locationSession(session,target,plan,permitted,approved,ins
   if(!guard)return {functionDeclaration:fn.toString(),arguments:args};
   for(let k=0;k<3;k++){
    const backendNodeId=nodes[2*k+1];
-   const ax=(await send('Accessibility.getPartialAXTree',{backendNodeId,fetchRelatives:false})).nodes;
+   const ax=(await send('Accessibility.getPartialAXTree',{backendNodeId,fetchRelatives:false})).nodes?.filter(n=>n.backendDOMNodeId===backendNodeId);
+   const rawName=ax?.[0]?.name?.value;
+   const menuLabel=typeof rawName==='string'?rawName.replace(/\s+/g,' ').trim():'';
    check(ax?.length===1 && ax[0].backendDOMNodeId===backendNodeId && !ax[0].ignored &&
-     ax[0].role?.value==='button' && ax[0].name?.value===prompts[k] &&
-     !ax[0].properties?.some(p=>p.name==='disabled'&&p.value?.value),'menu-ax-'+k);
+     ax[0].role?.value==='button' && menuLabel===prompts[k] &&
+     !ax[0].properties?.some(p=>p.name==='disabled'&&p.value?.value),'menu-ax-'+k+'-'+(ax?.length!==1?'count':ax[0].ignored?'ignored':ax[0].role?.value!=='button'?'role':menuLabel!==prompts[k]?(menuLabel?'label':'empty-label'):'disabled'));
   }
   return {functionDeclaration:guardedDeclaration(fn),arguments:[...args,{value:prompts},...handles.slice(0,6)]};
  }

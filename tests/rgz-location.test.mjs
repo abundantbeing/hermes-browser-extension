@@ -53,7 +53,7 @@ function fixture(realWindow, urlFragment = '', mode = '') {
       if (method === 'Page.createIsolatedWorld') return { executionContextId: 9 };
       if (method.startsWith('Accessibility.get') && p.backendNodeId!==1){
         const node=objects[p.backendNodeId];
-        if(node.tagName==='BUTTON')return {nodes:[{backendDOMNodeId:p.backendNodeId,role:{value:'button'},name:{value:mode==='full-ax-button'?'Друго':node.textContent.trim()}}]};
+        if(node.tagName==='BUTTON')return {nodes:[...(mode==='full-down'?[{backendDOMNodeId:90001,ignored:true}]:mode==='full-ax-duplicate'?[{backendDOMNodeId:p.backendNodeId,ignored:true}]:[]),{backendDOMNodeId:p.backendNodeId,role:{value:'button'},name:{value:mode==='full-ax-button'?'Друго':mode==='full-up'?' '+node.textContent.trim().replace(' ', '\u00a0 ')+' ':node.textContent.trim()}}]};
         return {nodes:[{backendDOMNodeId:p.backendNodeId,role:{value:node.multiple?'listbox':'combobox'},name:{value:mode==='wrong-ax'||(node.multiple&&mode==='street20-ax')?'Друго':node.labels[0].textContent}}]};
       }
       if (method.startsWith('Accessibility.get')) return { nodes: [ax] };
@@ -108,7 +108,7 @@ import { readFileSync } from 'node:fs';
 const req=process.env.LEGACY_PICKER_FIXTURE ? createRequire(process.env.LEGACY_PICKER_FIXTURE) : null;
 if (!req) test('RGZ integration requires LEGACY_PICKER_FIXTURE', {skip:true}, () => {});
 const tags=['RGZ16:НОВИ САД','KO:НОВИ САД II','N:НОВИ САД',...streets];
-const refusedBefore = ['full-single-subtype','active','unknown-active','wrong-tab','full-active','full-edited-end','full-no-default','full-bad-attribute','covered-town','disabled-ko','full-outside-place','full-ax-button'];
+const refusedBefore = ['full-ax-duplicate','full-single-subtype','active','unknown-active','wrong-tab','full-active','full-edited-end','full-no-default','full-bad-attribute','covered-town','disabled-ko','full-outside-place','full-ax-button'];
 const refusedAfter = ['active-grant','full-active-grant','covered-grant','full-covered-fill','full-default-grant'];
 if (req) for(const mode of [...refusedBefore,...refusedAfter,'full-active-mid','full-up','full-down','full-edge-header','full-edge-fade','full-edge-fixed','full-edge','full-edge-blocked','full-outside','full-stuck','full-focus','full-cover','full-lost','full-short','full-both','full-name','full-approval-drift','full','full-deny','full-date','full-price','full-missing','full-drift','full-doc','full-late','street20','street20-late','street20-name','street20-doc','street20-parent','street20-extra','street20-dup','street20-ax','street20-form','street20-stop','ok','large','redraw','redraw-late','redraw-late-drift','redraw-late-halt','redraw-late-doc','redraw-doc','redraw-ax','redraw-payment','redraw-street','redraw-selection','redraw-mid','redraw-extra','wrong-ax','bad-url','bad-option','wrong-control','clone','bad-plan','deny','halt','replace','wrong-origin','duplicate','missing','selected','submit','unsafe','changed','lease','foreign','missing-street','cancel-mid','tamper','mismatch','wrong-role'])test('location '+mode,async t=>{
  const parts=['Opstina','KatastarskaOpstina','Naselje','Ulica'];
