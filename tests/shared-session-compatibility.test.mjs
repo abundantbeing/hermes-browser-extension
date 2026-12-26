@@ -1097,7 +1097,7 @@ test('deferred socket upgrade handles background and viewed active turns and kee
   const settleFn = source.slice(settleStart, source.indexOf('\n}\n', settleStart) + 2);
   const region = source.slice(regionStart, regionEnd);
 
-  function createTurnHarness({ blocksNavigation = false, upgradeError = null } = {}) {
+  function createTurnHarness({ blocksNavigation = false, upgradeError = null, sending = true, onEstablish = null } = {}) {
     const establishCalls = [];
     const statusCalls = [];
     const readyConnection = {
@@ -1131,7 +1131,7 @@ test('deferred socket upgrade handles background and viewed active turns and kee
       sessionFieldsFromRuntime: () => ({}),
       readSessionRuntimeViaSocket: async () => null,
       takeParkedSteer: () => '',
-      sending: true,
+      sending,
       localTurnBlocksNavigation: () => panel.sending && blocksNavigation,
       RUN_CONTROL_PHASES: { TERMINAL: 'terminal' },
       activeRunControl: { phase: 'terminal', writerLease: 'released', sessionId: 'local-desktop-1', scopeRevisionId: 1 },
@@ -1156,6 +1156,7 @@ test('deferred socket upgrade handles background and viewed active turns and kee
       ensureActiveDashboardWsConnection: async () => panel.profileWsConnection,
       establishGatewaySession: async ({ storedSessionId, profile }) => {
         establishCalls.push({ storedSessionId, profile });
+        if (onEstablish) await onEstablish(storedSessionId);
         if (upgradeError) throw upgradeError;
         return { liveId: `live-${storedSessionId}`, storedId: storedSessionId, profile, runtime: null };
       },
@@ -1187,15 +1188,19 @@ test('deferred socket upgrade handles background and viewed active turns and kee
     return { panel, api, readyConnection, establishCalls, statusCalls };
   }
 
-  // Case 1: Background turn streaming in another chat (sending=true, localTurnBlocksNavigation=false)
-  // must NOT discard or block upgrading the viewed read-only Desktop chat.
-  const bg = createTurnHarness({ blocksNavigation: false });
-  assert.equal(await bg.api.maybeUpgradeOpenForeignSessionToSocket(bg.readyConnection), true);
+  // Case 1: Background REST turn (sending=true, even when localTurnBlocksNavigation=false)
+  // must defer the upgrade so REST reconciliation stays intact, then retry on settleActiveRunTerminal().
+  const bg = createTurnHarness({ blocksNavigation: false, sending: true });
+  assert.equal(await bg.api.maybeUpgradeOpenForeignSessionToSocket(bg.readyConnection), false);
+  assert.equal(bg.panel.activeConversationTransport, 'rest');
+  assert.equal(bg.establishCalls.length, 0);
+  await bg.api.settleActiveRunTerminal();
+  await flushMicrotasks(40);
   assert.equal(bg.panel.activeConversationTransport, 'dashboard-ws');
   assert.equal(bg.establishCalls.length, 1);
 
-  // Case 2: Viewed turn blocking navigation defers the upgrade and retries on settleActiveRunTerminal().
-  const viewed = createTurnHarness({ blocksNavigation: true });
+  // Case 2: Viewed turn blocking navigation also defers and retries on settleActiveRunTerminal().
+  const viewed = createTurnHarness({ blocksNavigation: true, sending: true });
   assert.equal(await viewed.api.maybeUpgradeOpenForeignSessionToSocket(viewed.readyConnection), false);
   assert.equal(viewed.panel.activeConversationTransport, 'rest');
   assert.equal(viewed.establishCalls.length, 0);
@@ -1204,9 +1209,30 @@ test('deferred socket upgrade handles background and viewed active turns and kee
   assert.equal(viewed.panel.activeConversationTransport, 'dashboard-ws');
   assert.equal(viewed.establishCalls.length, 1);
 
-  // Case 3: Background upgrade refused with permission_denied stays read-only on REST without error status.
+  // Case 3: During an automatic background upgrade, REST/read-only state stays active until
+  // establishGatewaySession() binds the target Desktop session.
+  const resumeStarted = createDeferred();
+  const resumeGate = createDeferred();
+  const binding = createTurnHarness({
+    sending: false,
+    onEstablish: async () => {
+      resumeStarted.resolve();
+      return resumeGate.promise;
+    },
+  });
+  const upgrading = binding.api.maybeUpgradeOpenForeignSessionToSocket(binding.readyConnection);
+  await resumeStarted.promise;
+  assert.equal(binding.panel.activeConversationTransport, 'rest', 'must stay on REST while session.resume is in flight');
+  assert.equal(binding.panel.readOnlyForeignChat(), 'local', 'read-only submission guard must stay active until bound');
+  resumeGate.resolve();
+  assert.equal(await upgrading, true);
+  assert.equal(binding.panel.activeConversationTransport, 'dashboard-ws');
+  assert.equal(binding.panel.readOnlyForeignChat(), '');
+  assert.equal(binding.readyConnection.wsStoredSessionId, 'local-desktop-1');
+
+  // Case 4: Background upgrade refused with permission_denied stays read-only on REST without error status.
   const quiet = createTurnHarness({
-    blocksNavigation: false,
+    sending: false,
     upgradeError: Object.assign(new Error('permission_denied'), { code: 'permission_denied' }),
   });
   assert.equal(await quiet.api.maybeUpgradeOpenForeignSessionToSocket(quiet.readyConnection), false);

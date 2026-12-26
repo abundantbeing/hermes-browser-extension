@@ -13760,15 +13760,10 @@ function isCurrentForeignUpgradeConnection(connection) {
   return true;
 }
 
-function foreignUpgradeBlockedByActiveTurn() {
-  if (!sending) return false;
-  return typeof localTurnBlocksNavigation === 'function' ? localTurnBlocksNavigation() : true;
-}
-
 async function maybeUpgradeOpenForeignSessionToSocket(connection) {
   if (!isCurrentForeignUpgradeConnection(connection)) return false;
   const client = connection.client;
-  if (activeSessionOpenRequestId || foreignUpgradeBlockedByActiveTurn()) {
+  if (activeSessionOpenRequestId || sending) {
     deferredForeignUpgradeConnection = connection;
     return false;
   }
@@ -13788,7 +13783,7 @@ async function maybeUpgradeOpenForeignSessionToSocket(connection) {
 
 function retryDeferredForeignUpgrade() {
   const pending = deferredForeignUpgradeConnection;
-  if (!pending || activeSessionOpenRequestId || foreignUpgradeBlockedByActiveTurn()) return false;
+  if (!pending || activeSessionOpenRequestId || sending) return false;
   deferredForeignUpgradeConnection = null;
   if (!isCurrentForeignUpgradeConnection(pending)) return false;
   void maybeUpgradeOpenForeignSessionToSocket(pending);
@@ -15244,6 +15239,7 @@ function releaseGroupComposer(lease) {
   activeComposerLease = null;
   sending = false;
   updateComposerBusyState();
+  if (typeof retryDeferredForeignUpgrade === 'function') retryDeferredForeignUpgrade();
   return true;
 }
 
@@ -21233,8 +21229,10 @@ async function openHermesSession(selectedSession) {
   const previousTransport = activeConversationTransport;
   const previousDashboardWsConnection = activeDashboardWsConnection;
   let dashboardTransport = openTransport.dashboard;
-  activeConversationTransport = dashboardTransport ? 'dashboard-ws' : 'rest';
-  if (!dashboardTransport) activeDashboardWsConnection = null;
+  if (!backgroundUpgrade) {
+    activeConversationTransport = dashboardTransport ? 'dashboard-ws' : 'rest';
+    if (!dashboardTransport) activeDashboardWsConnection = null;
+  }
   if (dashboardTransport) {
     try {
       const connection = await ensureActiveDashboardWsConnection();
@@ -21268,6 +21266,7 @@ async function openHermesSession(selectedSession) {
       connection.wsSessionId = liveId;
       connection.wsStoredSessionId = storedId;
       connection.profile = safeActiveProfile();
+      activeConversationTransport = 'dashboard-ws';
       liveSessionId = liveId;
       session = { ...session, id: storedId, ...sessionFieldsFromRuntime(runtime) };
       rememberLiveSessionAlias(liveId, storedId);
