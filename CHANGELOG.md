@@ -38,7 +38,7 @@
 - **The context meter says when it is an estimate.** On a connection with only an API key, the meter's number is an estimate, and the card says so in one plain note, with how to get the real number. Compact context then stays visible, explains on hover and focus why it is not available, and a screen reader gets the same reason.
 - **Assist follows its own model's effort levels.** The Assist options menu lists only the effort levels the Assist model has, and what Assist sends is held to those levels, the same way the chat model's are.
 - **Design rules.** `DESIGN.md` sets the rules both looks follow. Cards, menus, drawers and pills cast no drop shadow, and a check fails the tests if one comes back. Every control shows your theme's focus ring when you use the keyboard.
-- **The plugin hands Hermes 1.0.8 its screenshots inline.** On Hermes 1.0.8 with a model that takes images in tool results, `tab_screenshot` returns the picture itself instead of a file path. Older Hermes and models without images keep the file path.
+- **The plugin hands Hermes 1.0.8 and later its screenshots inline.** On Hermes 1.0.8 and later, with a model that takes images in tool results, `tab_screenshot` returns the picture itself instead of a file path. Older Hermes and models without images keep the file path.
 
 ### Changed
 
