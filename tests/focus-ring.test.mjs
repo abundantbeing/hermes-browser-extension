@@ -21,6 +21,12 @@ test('the plus drawer rows draw the ring inside the row so the drawer never clip
   assert.match(ring, /html\[data-panel-style="classic"\] \.attach-menu [^{]*:focus-visible \{\s*outline-offset:\s*-4px;/, 'Classic rows run edge to edge, so the ring keeps clear of the drawer border');
 });
 
+test('the chat box text field draws no ring inside the chat box, which shows focus itself', () => {
+  assert.match(ring, /\.composer #promptInput:focus-visible \{\s*outline:\s*none;\s*\}/);
+  assert.match(read('lib/classic-composer.css'), /html\[data-panel-style="classic"\] \.composer:is\(:has\(#promptInput:focus\)/, 'Classic lights the chat box border while typing');
+  assert.match(read('lib/new-look.css'), /html\[data-panel-style="new"\] \.composer-input-wrap:has\(#promptInput:focus\)/, 'the new look styles the chat box while typing');
+});
+
 test('no panel style brings back the browser focus ring', () => {
   for (const sheet of sheets) {
     const css = read(sheet);

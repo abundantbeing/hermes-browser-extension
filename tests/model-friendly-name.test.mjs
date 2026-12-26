@@ -71,6 +71,16 @@ test('Hermes labels and provider-prefixed ids come out the same', () => {
   }
 });
 
+test('Bedrock ids drop their region, maker and version marks like any other provider prefix', () => {
+  assert.equal(friendlyModelName('openai.gpt-6-astra'), 'Astra 6');
+  assert.equal(shortGptModelName('openai.gpt-6.1-sol'), 'Sol 6.1');
+  assert.equal(friendlyModelName('us.anthropic.claude-sonnet-5'), 'Sonnet 5');
+  assert.equal(friendlyModelName('us.anthropic.claude-opus-4-6-v1:0'), 'Opus 4.6');
+  assert.equal(friendlyModelName('us.anthropic.claude-haiku-4-5-20251001-v1:0'), 'Haiku 4.5');
+  assert.equal(friendlyModelName('amazon.nova-pro-v1:0'), 'Nova Pro');
+  assert.equal(friendlyModelName('deepseek-v3'), 'DeepSeek V3');
+});
+
 test('variant tags stay at the end of a short name', () => {
   assert.equal(friendlyModelName('gpt-6.1-sol-fast'), 'Sol 6.1 Fast');
   assert.equal(friendlyModelName('GPT-6.1 Sol Fast'), 'Sol 6.1 Fast');

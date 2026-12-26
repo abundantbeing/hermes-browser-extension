@@ -36,10 +36,26 @@ const NAMED_GPT_WORDS = NAMED_GPT_MODELS.map((name) => name.toLowerCase()).join(
 const NAMED_GPT_VERSION_FIRST = new RegExp(`^gpt-?(\\d+(?:\\.\\d+)*)-(${NAMED_GPT_WORDS})(?=[-[]|$)`, 'i');
 const NAMED_GPT_NAME_FIRST = new RegExp(`^gpt-(${NAMED_GPT_WORDS})-(\\d+(?:\\.\\d+)*)(?=[-[]|$)`, 'i');
 
+const BEDROCK_REGIONS = new Set(['us', 'eu', 'apac', 'ap', 'au', 'ca', 'jp', 'global', 'us-gov']);
+const BEDROCK_MAKERS = new Set(['ai21', 'amazon', 'anthropic', 'cohere', 'deepseek', 'google', 'meta', 'minimax', 'mistral', 'moonshot', 'nvidia', 'openai', 'qwen', 'stability', 'twelvelabs', 'writer']);
+
+function withoutBedrockMarks(id) {
+  const parts = id.split('.');
+  const [first = '', second = ''] = parts;
+  const start = parts.length > 2 && BEDROCK_REGIONS.has(first.toLowerCase()) ? 1 : 0;
+  const maker = start ? second : first;
+  if (parts.length - start < 2 || !BEDROCK_MAKERS.has(maker.toLowerCase())) return id;
+  const model = parts.slice(start + 1).join('.');
+  const colon = model.lastIndexOf(':');
+  const unrevised = colon > 0 && /^\d+$/.test(model.slice(colon + 1)) ? model.slice(0, colon) : model;
+  return unrevised.replace(/-v\d+$/i, '');
+}
+
 function baseModelId(id) {
   const text = String(id || '').trim();
   const slash = text.lastIndexOf('/');
-  const tail = slash >= 0 ? text.slice(slash + 1) : text;
+  const bare = slash >= 0 ? text.slice(slash + 1) : text;
+  const tail = withoutBedrockMarks(bare);
   const colon = tail.lastIndexOf(':');
   const base = colon >= 0 && /^gpt/i.test(tail.slice(colon + 1).trim()) ? tail.slice(colon + 1).trim() : tail;
   return /^gpt[\s-]/i.test(base) ? base.replace(/\s+/g, '-') : base;
