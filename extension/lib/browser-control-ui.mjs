@@ -332,6 +332,27 @@ export function browserControlView({ settings = {}, status = {}, activeTab = nul
   });
 }
 
+// Dedicated text-only summary next to the decision buttons, independent of translation.
+export function renderRgzPlan(button,p,verifyOnly=false){
+  const actions=button?.closest?.('.browser-control-strip-actions');
+  const old=actions?.parentElement?.querySelector('.rgz-plan-preview');
+  const grouped=String(p?.binding||'').includes('rgz-location:') || String(p?.reason||'').startsWith('RGZ Korak 1 - samo jednom:');
+  if(!grouped){if(!verifyOnly)old?.remove();return true;}
+  const full=p.reason==='RGZ Korak 1 - svi filteri, jednom. Bez slanja. Prekid može ostaviti deo izbora.';
+  const fields=full && typeof p.detail==='string' ? p.detail.split(' | '):[];
+  const names=['Opština','KO','Naselje','Ulice','Vrsta','Podvrste','Period','Površina (m²)'];
+  const complete=full && fields.length===names.length && names.every((name,i)=>fields[i].startsWith(name+': ') && fields[i].length>name.length+2);
+  const m=/^RGZ Korak 1 - samo jednom: opština ([^,]+), KO ([^,]+), naselje ([^,]+), ulice: (.+)\. Bez slanja\. Prekid može ostaviti deo izbora\. Odobriti\?$/.exec(p.reason);
+  if(!actions||(!complete && (!m||p.detail!==p.reason))||p.action!=='browser_select'||!String(p.binding).includes('rgz-location:')){old?.remove();return false;}
+  const text=complete ? `RGZ - kartica ${p.tabId}\n${fields.join('\n')}\nBez slanja. Prekid može ostaviti deo izbora.` : `RGZ - samo jedan izbor (kartica ${p.tabId})\nOpština: ${m[1]}\nKO: ${m[2]}\nNaselje: ${m[3]}\nUlice: ${m[4]}\nBez slanja. Prekid može ostaviti deo izbora.`;
+  if(verifyOnly)return !!old && old.isConnected && old.textContent===text && old.dataset.request===p.approvalId && old.getClientRects().length>0 && old.checkVisibility({checkOpacity:true,checkVisibilityCSS:true});
+  const card=old||button.ownerDocument.createElement('div');
+  card.className='rgz-plan-preview';card.dataset.request=p.approvalId;
+  if(card.textContent!==text)card.textContent=text;
+  if(!old)actions.before(card);
+  return true;
+}
+
 // Build the visible approval line from a message key when the panel can translate,
 // and prefix a batch step only from the structured step fields so it stays translatable.
 export function formatBrowserControlApprovalReason(pendingApproval, { t, translateText } = {}) {

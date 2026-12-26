@@ -88,8 +88,9 @@ CONTROL_ACTIONS = (
     "browser_tabs",
     "browser_type",
 )
+SELECT_VALUES_CAPABILITY = "controller.select_values"
 #: The exact capability allowlist; raw CDP and page evaluation are not on it.
-CONTROL_CAPABILITIES = frozenset({NOOP_CAPABILITY, *CONTROL_ACTIONS})
+CONTROL_CAPABILITIES = frozenset({NOOP_CAPABILITY, SELECT_VALUES_CAPABILITY, *CONTROL_ACTIONS})
 
 #: Wire method names for the frames the broker sends; the extension answers with
 #: ``browser.controller.result`` and may send ``cancel``, ``heartbeat`` or ``detach``.
@@ -561,6 +562,8 @@ class ControlBroker:
         Raises ``ControllerUnavailable``, ``ControllerCancelled``,
         ``ControllerTimeout`` or ``ControllerRejected``.
         """
+        if action == SELECT_VALUES_CAPABILITY:
+            raise ControllerUnavailable("select_values is a feature, not a command")
         controller = self.select(scope, action)
         if controller is None:
             raise ControllerUnavailable(f"no controller for scope {scope!r} with capability {action!r}")
@@ -578,6 +581,20 @@ class ControlBroker:
                 **({"background_session": background_session} if background_session else {}),
             },
         }
+        # Only the default profile's grouped RGZ plan gets extra execution time, not approval time.
+        wait_seconds = self._command_timeout
+        values = arguments.get("values")
+        if (scope.profile_id == "default" and action == "browser_select" and background_session and scope.session_id == BACKGROUND_SESSION
+                and wait_seconds == DEFAULT_COMMAND_TIMEOUT and isinstance(values, list)
+                and 10 <= len(values) <= 20 and all(isinstance(v, str) for v in values)
+                and values[0].startswith("RGZ21:") and values[1].startswith("KO:")
+                and values[2].startswith("N:")
+                and any(v.startswith("D:") and values[i+1].startswith("M:") and values[i+2].startswith("T:")
+                        and all(p.startswith("P:") and p[2:].strip() for p in values[i+3:])
+                        and len(set(values[i+3:])) == len(values[i+3:])
+                        for i, v in enumerate(values[5:-4], 5))):
+            frame["params"]["deadline_at"] = int(time.time() * 1000) + 75_000
+            wait_seconds = 80.0
         pending = _PendingCommand(scope=controller.scope, command_id=command_id, tool_call_id=tool_call_id)
         with controller.send_lock:
             with self._lock:
@@ -585,6 +602,14 @@ class ControlBroker:
                 # controller, so a disconnect or replacement cannot strand a command.
                 if self._controller_for_identity_locked(scope) is not controller or not controller.connected:
                     raise ControllerUnavailable(f"controller for scope {scope!r} detached before dispatch")
+                # Older controllers ignore values but still fire events and report success.
+                # Check under the send lock: a reconnect can change capabilities in place.
+                if (action == "browser_select" and "values" in arguments
+                        and SELECT_VALUES_CAPABILITY not in controller.scope.capabilities):
+                    raise ControllerRejected("Multi-select unavailable", {
+                        "code": "browser_unavailable",
+                        "message": "Update the browser extension to use tab_select with multiple labels.",
+                    })
                 pending.scope = controller.scope
                 self._pending[command_id] = pending
                 if background_session and scope.session_id == BACKGROUND_SESSION:
@@ -597,7 +622,7 @@ class ControlBroker:
                     self._pending.pop(command_id, None)
                 raise
 
-        if not pending.event.wait(timeout=self._command_timeout):
+        if not pending.event.wait(timeout=wait_seconds):
             with self._lock:
                 # wait() can return False at the exact boundary where a completion
                 # already won and removed the pending command.
@@ -614,7 +639,7 @@ class ControlBroker:
                             active = None
                     if active is not None:
                         self._emit_cancel_frames(active, [pending])
-                raise ControllerTimeout(f"controller did not complete command {command_id!r} within {self._command_timeout}s")
+                raise ControllerTimeout(f"controller did not complete command {command_id!r} within {wait_seconds}s")
         if pending.uncertain:
             raise ControllerTimeout(f"controller was replaced while command {command_id!r} was in flight")
         if pending.cancelled:

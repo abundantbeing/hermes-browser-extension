@@ -2312,6 +2312,13 @@ body.startup-active .startup-actions #startupConnectButton:not([hidden]):focus-v
 }
 
 .browser-control-strip[hidden] { display: none; }
+.browser-control-dialog .browser-control-strip .rgz-plan-preview {
+  display:block; grid-column:1/-1; width:100%; box-sizing:border-box; min-width:0;
+  white-space:pre-wrap; overflow-wrap:anywhere; font:600 14px/1.5 system-ui,sans-serif;
+  color:var(--hermes-ink); background:var(--hermes-paper); padding:10px;
+  border:2px solid currentColor; border-radius:0; margin:6px 0;
+}
+.browser-control-strip:has(.rgz-plan-preview) .browser-control-strip-actions {grid-column:1/-1;}
 /* Attached-tab status inside the Hermes Control dialog. Tone (ok / warn / neutral)
    tints the border; everything reads from theme tokens so it holds in every theme. */
 .browser-control-strip {

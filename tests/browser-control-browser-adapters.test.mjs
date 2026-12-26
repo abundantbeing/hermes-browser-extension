@@ -1388,6 +1388,262 @@ test('an area with an href counts as a link, with its own target or the base tar
   assert.equal(clickTargetOpensNewTab(fakeElement('area', { href: '/next' }, null, { ownerDocument: blankBase })), true, 'an area with no target follows the base');
 });
 
+async function selectFixture(labels = ['Old', 'Blue', 'Green']) {
+  const { createChromiumCdpAdapter } = await adaptersModule();
+  const chromium = chromiumApis();
+  const events = [];
+  class HTMLSelectElement {
+    tagName = 'SELECT';
+    multiple = true;
+    isConnected = true;
+    attributes = { 'aria-label': 'Colours' };
+    labels = [];
+    getAttribute(name) { return this.attributes[name] ?? null; }
+    getRootNode() { return { getElementById: id => this.references?.[id] }; }
+    checkVisibility({ checkOpacity, checkVisibilityCSS, contentVisibilityAuto }) {
+      assert.ok(checkOpacity && checkVisibilityCSS && contentVisibilityAuto);
+      return this.parentElement?.style?.display !== 'none';
+    }
+    closest(selector) {
+      return selector.includes('[hidden]') && this.parentElement?.hidden ? this.parentElement : null;
+    }
+    getBoundingClientRect() { return { width: 100, height: 80 }; }
+    matches(selector) { return selector === ':disabled' && !!this.disabled; }
+    options = labels.map((label, i) => ({
+      label, text: `text-${i}`, value: `id-${i}`, selected: i === 0,
+      matches(selector) { return selector === ':disabled' && !!(this.disabled || this.groupDisabled); },
+      closest() { return null; },
+    }));
+    dispatchEvent(event) { events.push([event.type, event.bubbles, selected()]); }
+  }
+  const control = new HTMLSelectElement();
+  const ax = { backendDOMNodeId: 44, role: { value: 'listbox' }, name: { value: 'Colours' } };
+  chromium.handlers['Accessibility.getPartialAXTree'] = () => ({ nodes: [ax] });
+  const selected = () => control.options.filter((option) => option.selected).map((option) => option.label);
+  chromium.handlers['DOM.resolveNode'] = () => ({ object: { objectId: 'object-44' } });
+  chromium.handlers['Runtime.callFunctionOn'] = async (params) => {
+    const getComputedStyle = (node) => node.style || {};
+    const fn = vm.runInNewContext(`(${params.functionDeclaration})`, { HTMLSelectElement, Event, getComputedStyle });
+    return { result: { value: await fn.apply(control, params.arguments.map((arg) => arg.value)) } };
+  };
+  const adapter = createChromiumCdpAdapter({ browserApi: chromium.api });
+  const context = { scope, signal: openSignal(), target: clickTarget };
+  const approve = () => adapter.describeTarget({ ...context, multiSelect: true });
+  const dispatch = (args, expectedSelect) => adapter.execute('browser_select', { ref: '@e1', ...args }, { ...context, expectedSelect });
+  const select = async args => dispatch(args, args.values ? await approve() : null);
+  return { control, select, events, selected, chromium, adapter, approve, context, ax, dispatch };
+}
+
+test('Chromium snapshot through background approval binds a long private AX suffix and DOM evidence', async () => {
+  const { createBrowserControlExecutor } = await import('../extension/lib/browser-control-executor.mjs');
+  const { createBrowserControlApprovalStore } = await import('../extension/lib/browser-control-safety.mjs');
+  const { createBrowserControlRefStore } = await import('../extension/lib/browser-control-refs.mjs');
+  const { withBrowserControlIndicator } = await import('../extension/lib/browser-control-indicators.mjs');
+  for (const mode of ['stable', 'sensitive', 'sensitive-dom', 'oversize', 'renamed', 'last-moment', 'invisible']) {
+    const { adapter, control, chromium, ax, events } = await selectFixture();
+    ax.name.value = 'A'.repeat(550) + (mode === 'sensitive' ? ' OTP' : 'PrivateSuffix');
+    control.attributes.id = mode === 'sensitive-dom' ? 'PrivateDescriptor OTP' : 'PrivateDescriptor';
+    if (mode === 'invisible') control.style = { opacity: '0' };
+    if (mode === 'oversize') control.attributes.title = 'A'.repeat(4097);
+    chromium.handlers['Accessibility.getFullAXTree'] = () => ({ nodes: [ax] });
+    const messages = [];
+    const wrapped = withBrowserControlIndicator({ adapter, tabsApi: { async sendMessage(_, message) {
+      messages.push(message);
+      if (message.action !== 'browser_select' || message.phase !== 'start') return;
+      if (mode === 'renamed') ax.name.value += 'Changed';
+      if (mode === 'last-moment') chromium.handlers['Accessibility.getPartialAXTree'] = () => {
+        control.attributes.id = 'Changed';
+        return { nodes: [ax] };
+      };
+    } } });
+    const approvals = createBrowserControlApprovalStore();
+    const refs = createBrowserControlRefStore();
+    const executor = createBrowserControlExecutor({ adapter: { ...wrapped, settle: undefined }, approvals, refs });
+    const context = {
+      scope: { ...scope, controllerId: 'c', leaseOwnerId: 'c', leaseId: 'l', documentGeneration: 1 },
+      backgroundTask: true,
+      onApprovalRequest(approval) {
+        messages.push(...approvals.pending());
+        approvals.grant(approval);
+      },
+    };
+    const run = (action, args) => executor.execute({ command_id: action, action, arguments: args,
+      tab_id: scope.tabId, frame_id: 0, document_generation: 1 }, context);
+    const snapshot = await run('browser_snapshot', {});
+    assert.equal(snapshot.ok, true);
+    const result = await run('browser_select', { ref: '@e1', values: ['Blue', 'Green'] });
+    assert.equal(result.ok, mode === 'stable', JSON.stringify(result));
+    if (mode === 'invisible') assert.equal(result.error.code, 'unsupported_for_ref', JSON.stringify(result));
+    assert.equal(messages.filter(m => m.approvalId).length, mode.startsWith('sensitive') || mode === 'oversize' ? 0 : 1);
+    assert.equal(events.length, mode === 'stable' ? 2 : 0);
+    assert.doesNotMatch(JSON.stringify({ messages, result, snapshot }), /PrivateSuffix|PrivateDescriptor|Blue|Green/);
+  }
+});
+
+test('Cyrillic street picker replaces the visible selection and refuses hidden backing fields', async () => {
+  const streets = ['СТАРА', 'ЈЕВРЕЈСКА', 'ПАСТЕРОВА', 'ЈЕВРЕЈСКА 2'];
+  const { control, ax, selected, select, events } = await selectFixture(streets);
+  ax.name.value = control.attributes['aria-label'] = 'Улица';
+  const values = streets.slice(1, 3);
+  await select({ values });
+  assert.deepEqual(selected(), values);
+  assert.deepEqual(events, [['input', true, values], ['change', true, values]]);
+  control.parentElement = { style: { display: 'none' } };
+  await assert.rejects(select({ values: streets.slice(2) }), { code: 'select_not_visible' });
+  assert.deepEqual(selected(), values);
+  assert.equal(events.length, 2);
+});
+
+test('Chromium rejects renamed multi-selects after indicator waits without writing', async () => {
+  const { withBrowserControlIndicator } = await import('../extension/lib/browser-control-indicators.mjs');
+  for (const change of [
+    (control) => { control.attributes.name = 'Different'; },
+    (control) => { control.attributes.name = 'a'; control.attributes.id = 'b c'; },
+    (_, ax) => { ax.name.value += 'Different'; },
+    (_, ax) => { ax.role.value = 'combobox'; },
+    (_, ax) => { ax.backendDOMNodeId = 45; },
+    (_, ax) => { ax.properties = [{ name: 'autocomplete', value: { value: 'cc-number' } }]; },
+  ]) {
+    const { adapter, approve, context, control, ax, events, selected } = await selectFixture();
+    control.attributes.name = 'a b'; control.attributes.id = 'c';
+    ax.name.value = 'A'.repeat(550) + 'Suffix';
+    const expectedSelect = await approve();
+    const wrapped = withBrowserControlIndicator({ adapter, tabsApi: { async sendMessage(_, message) {
+      if (message.phase === 'start') change(control, ax);
+    } } });
+    await assert.rejects(wrapped.execute('browser_select', { values: ['Blue', 'Green'] }, { ...context, expectedSelect }), /multi-select/);
+    assert.deepEqual(events, []);
+    assert.deepEqual(selected(), ['Old']);
+  }
+});
+
+test('Chromium select replaces the set by visible labels before one bubbling event pair', async () => {
+  const { select, events, selected } = await selectFixture();
+  assert.deepEqual(await select({ values: ['Green', 'Blue'] }), { status: 'selected' });
+  assert.deepEqual(selected(), ['Blue', 'Green']);
+  assert.deepEqual(events, [['input', true, ['Blue', 'Green']], ['change', true, ['Blue', 'Green']]]);
+});
+
+test('Chromium select rejects malformed or mixed values before accessing the node', async () => {
+  const { dispatch: select, chromium } = await selectFixture();
+  await assert.rejects(select({ values: ['Blue', 'Green'] }), /multi-select/);
+  for (const values of [null, 'Blue', [], ['Blue'], ['Blue', 'Blue'], ['Blue', '  '], ['Blue', 1],
+    ['Blue', 'x'.repeat(129)], Array.from({ length: 21 }, (_, i) => String(i))]) {
+    await assert.rejects(select({ values }), /values/);
+  }
+  for (const key of ['value', 'option', 'index', 'label']) {
+    await assert.rejects(select({ values: ['Blue', 'Green'], [key]: key === 'index' ? 0 : '' }), /values/);
+    await assert.rejects(select({ [key]: [key === 'index' ? 1 : 'Blue'] }), /values/);
+  }
+  assert.ok(!commandMethods(chromium.calls).includes('DOM.resolveNode'));
+});
+
+test('Chromium select preflights the native control and every exact visible match before writing', async () => {
+  for (const invalidate of [
+    node => Object.setPrototypeOf(node, null),
+    node => { node.parentElement = { style: { display: 'none' } }; },
+    node => { node.parentElement = { hidden: true }; },
+    node => { node.checkVisibility = undefined; },
+    node => { node.checkVisibility = () => { throw new Error('unavailable'); }; },
+    node => { node.getBoundingClientRect = () => ({ width: 0, height: 20 }); },
+    node => { node.options[2].closest = () => ({ disabled: true }); },
+    node => { node.multiple = false; },
+    node => { node.disabled = true; },
+    node => { node.matches = () => true; },
+    node => { node.isConnected = false; },
+    node => { node.options[2].disabled = true; },
+    node => { node.options[2].groupDisabled = true; },
+    node => { node.options[0].disabled = true; },
+    node => { node.options[2].closest = selector => selector.includes('[hidden]') ? { hidden: true } : null; },
+    node => { node.options[2].style = { opacity: '0' }; },
+    node => { node.options[2].hidden = true; },
+    node => { node.options[2].style = { display: 'none' }; },
+    node => { node.options.push({ ...node.options[2] }); },
+    node => { Object.assign(node.options[2], { label: 'green', text: 'Green', value: 'Green' }); },
+    node => { node.options[2].label = 'Green '; },
+  ]) {
+    const { control, select, events } = await selectFixture();
+    invalidate(control);
+    let writes = 0;
+    for (const option of control.options) {
+      const selected = option.selected;
+      Object.defineProperty(option, 'selected', { get: () => selected, set() { writes++; } });
+    }
+    await assert.rejects(select({ values: ['Blue', 'Green'] }), /multi-select/, String(invalidate));
+    assert.equal(writes, 0);
+    assert.deepEqual(events, []);
+  }
+});
+
+test('Chromium select refuses sensitive DOM evidence, including changes after inspection, before any write', async () => {
+  for (const repurpose of [
+    node => { node.attributes.autocomplete = 'cc-exp-month'; },
+    node => { node.attributes.name = 'password'; },
+    node => { node.attributes['aria-label'] = 'Verification code'; },
+    node => { node.labels = [{ textContent: 'Payment' }]; },
+    node => {
+      node.attributes['aria-labelledby'] = 'title';
+      node.references = { title: { textContent: 'API key' } };
+    },
+    node => {
+      let reads = 0;
+      Object.defineProperty(node.attributes, 'title', { get: () => ++reads === 1 ? 'Colours' : 'OTP' });
+    },
+  ]) {
+    const { select, control, events } = await selectFixture();
+    repurpose(control);
+    let writes = 0;
+    for (const option of control.options) Object.defineProperty(option, 'selected', { set() { writes++; } });
+    await assert.rejects(select({ values: ['Blue', 'Green'] }), /multi-select/);
+    assert.equal(writes, 0, String(repurpose));
+    assert.deepEqual(events, []);
+  }
+});
+
+test('Chromium select rejects a changed selection or detached target after events without retrying', async () => {
+  for (const reset of [
+    node => { node.options[1].selected = false; },
+    node => { node.options[0].selected = true; },
+    node => { node.options[1].label = 'Other'; },
+    node => { node.options.pop(); },
+    node => { node.isConnected = false; },
+  ]) {
+    const { control, select, events } = await selectFixture();
+    const dispatch = control.dispatchEvent.bind(control);
+    control.dispatchEvent = (event) => {
+      dispatch(event);
+      if (event.type === 'change') queueMicrotask(() => reset(control));
+    };
+    await assert.rejects(select({ values: ['Blue', 'Green'] }), /multi-select/);
+    assert.deepEqual(events.map(([type]) => type), ['input', 'change']);
+  }
+});
+
+test('Chromium select accepts 20 labels up to 128 characters and requires a positive CDP result', async () => {
+  const values = Array.from({ length: 20 }, (_, i) => String(i).padStart(128, 'x'));
+  const { select, selected, chromium } = await selectFixture(['Old', ...values]);
+  await select({ values });
+  assert.deepEqual(selected(), values);
+  assert.equal(chromium.calls.findLast(call => call[2] === 'Runtime.callFunctionOn')[3].awaitPromise, true);
+  const inspect = chromium.handlers['Runtime.callFunctionOn'];
+  chromium.handlers['Runtime.callFunctionOn'] = params => params.awaitPromise ? {} : inspect(params);
+  await assert.rejects(select({ values }), /multi-select/);
+  chromium.handlers['Runtime.callFunctionOn'] = params => params.awaitPromise ? { exceptionDetails: {}, result: { value: true } } : inspect(params);
+  await assert.rejects(select({ values }), /multi-select/);
+  chromium.handlers['DOM.resolveNode'] = () => ({});
+  await assert.rejects(select({ values }), /multi-select/);
+});
+
+test('Chromium select preserves scalar value, option text, index and blur behavior', async () => {
+  const { control, select, events } = await selectFixture();
+  control.multiple = false;
+  for (const [args, index] of [[{ value: 'id-1' }, 1], [{ option: 'text-2' }, 2], [{ index: 0 }, 0]]) {
+    assert.deepEqual(await select(args), { status: 'selected' });
+    assert.equal(control.selectedIndex, index);
+    assert.deepEqual(events.splice(0).map(([type]) => type), ['input', 'change', 'blur']);
+  }
+});
+
 test('Chromium type clears the field by default and appends only when clear is false', async () => {
   const { createChromiumCdpAdapter } = await adaptersModule();
   const chromium = chromiumApis();

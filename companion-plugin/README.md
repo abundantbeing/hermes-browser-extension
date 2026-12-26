@@ -106,6 +106,24 @@ the full tool reference.
   `/api/plugins/hermes-browser-extension/`, each behind the API server's own
   authentication.
 
+## Selecting multiple options
+
+Use `tab_select` with `value` for a single option. For a native `<select multiple>`
+use `values` instead to **replace** the selection, not append to it. Include every
+option you want to keep. For example, with a fresh reference from `tab_snapshot`:
+
+```json
+{"ref":"@e12","values":["North","South"]}
+```
+
+Supply 2 to 20 distinct, nonblank, exact visible labels (up to 128 UTF-16 code
+units each). Do not mix `values` with a scalar selector or use it in `tab_batch`.
+The companion and extension must both support this feature. It requires explicit
+approval even in YOLO mode. A custom menu alone is not a native multi-select.
+After dependent fields update, take a fresh snapshot and verify the selected
+options. If a selection cannot be verified, inspect the form before retrying:
+page handlers may already have run. Selection does not confirm server results.
+
 ## Background task tabs
 
 For a paired local Chromium gateway with the companion plugin’s tab tools, enable **Background task tabs** once,

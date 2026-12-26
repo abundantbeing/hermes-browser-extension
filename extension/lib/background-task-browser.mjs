@@ -1,9 +1,10 @@
 import { hydrateHermesBrowserSettingsFromStorage, SAVED_CONNECTION_SECRETS_STORAGE_KEY } from './saved-connections.mjs';
-import { BACKGROUND_BROWSER_SESSION, CONTROLLER_METHODS } from './controller-protocol.mjs';
+import { BACKGROUND_BROWSER_SESSION, CONTROLLER_METHODS, SELECT_VALUES_CAPABILITY } from './controller-protocol.mjs';
 import { createLoadWaiter } from './browser-control-browser-adapters.mjs';
 import { sha256Hex } from './browser-control-artifacts.mjs';
 import { validateBrowserControlUrl } from './browser-control-safety.mjs';
 import { safeNetworkUrl } from './browser-control-executor.mjs';
+import { locationPlan } from './rgz-location.mjs';
 import { redactSensitiveText } from './browser-context-protocol.mjs';
 
 export const BACKGROUND_BROWSER_CONSENT = 'hermesBackgroundBrowserConsent';
@@ -13,8 +14,25 @@ export const BACKGROUND_BROWSER_REVOKED_OWNER = 'hermesBackgroundBrowserRevokedO
 export const BACKGROUND_BROWSER_ALARM = 'hermes-background-browser-reconnect';
 // Opt-in. Off keeps Background task tabs in the background and refuses tab switches.
 export const ACTIVE_TASK_TABS = 'hermesActiveTaskTabs';
+export const RGZ_TASK_SCREENSHOTS = 'hermesRgzTaskScreenshots';
+const RGZ_RECORD = /^https:\/\/registarcena\.rgz\.gov\.rs\/RCN\/IzdavanjePodatakaProfKorak2\/[0-9]+\/[0-9]+$/;
 const COMMAND_BUDGET_MS = 33_000;
+const RGZ_PLAN_BUDGET_MS = 75_000;
 const TITLE_GRACE_MS = 1_000;
+
+function fullRgzPlan({ action, background_session, arguments: args }) {
+  const values = args?.values;
+  if (action !== 'browser_select' || typeof background_session !== 'string' || !background_session
+      || background_session.length > 256 || !Array.isArray(values) || values.length < 10 || values.length > 20
+      || !values.every(value => typeof value === 'string') || !values[0].startsWith('RGZ21:')) return false;
+  try {
+    // Validate the wire grammar only. The executor checks the live URL and target before approval.
+    const plan = locationPlan(values, 'https://registarcena.rgz.gov.rs/RCN/IzdavanjePodatakaProfKorak1');
+    return plan.extra.subs.length >= 2;
+  } catch {
+    return false;
+  }
+}
 
 function backgroundBrowserGateway(settings = {}) {
   try {
@@ -65,6 +83,7 @@ const PAGE_ACTIONS = new Set([
 
 export const BACKGROUND_BROWSER_ACTIONS = [
   ...PAGE_ACTIONS, 'browser_tabs', 'browser_tab_create', 'browser_tab_group',
+  SELECT_VALUES_CAPABILITY, // Registration only; never a dispatchable PAGE_ACTION.
 ];
 
 export function createBackgroundTaskBrowser({ browserApi, connector, runtime, product, approvalSurface = null }) {
@@ -84,6 +103,7 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
   const windowLocks = new Map();
   // Read at connect time. Off is the original background-tab behavior.
   let activeTaskTabs = false;
+  let rgzScreenshots = false;
   let grant = null;
   let grantOwner = null;
   let grantOwnerSaved = false;
@@ -172,7 +192,7 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
   function taskCapabilities() {
     return activeTaskTabs
       ? [...BACKGROUND_BROWSER_ACTIONS, 'browser_tab_activate', 'browser_screenshot', 'browser_hover']
-      : BACKGROUND_BROWSER_ACTIONS;
+      : rgzScreenshots ? [...BACKGROUND_BROWSER_ACTIONS, 'browser_screenshot'] : BACKGROUND_BROWSER_ACTIONS;
   }
 
   function needsVisibleTab(action, args = {}) {
@@ -470,7 +490,8 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
         return { ok: true, result: { status: 'tab-activated', tab: tabView(activated) } };
       });
     }
-    if (!PAGE_ACTIONS.has(action) && !(activeTaskTabs && (action === 'browser_screenshot' || action === 'browser_hover'))) {
+    const quiet = !activeTaskTabs && rgzScreenshots && action === 'browser_screenshot';
+    if (!quiet && !PAGE_ACTIONS.has(action) && !(activeTaskTabs && (action === 'browser_screenshot' || action === 'browser_hover'))) {
       return failure('background_action_unavailable', 'This action is unavailable in background task tabs.');
     }
 
@@ -488,6 +509,17 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
       controllerId, leaseOwnerId: controllerId, leaseId: lease.leaseId, leaseGeneration: 1,
       tabId: id, frameId: 0, documentGeneration: lease.document, windowId: tab.windowId,
     };
+    const record = tab.url;
+    const validRecord = async () => {
+      const current = await getTab(id);
+      return !signal.aborted && rgzScreenshots && !activeTaskTabs && grant && grantOwner === sessionId
+        && sessions.get(sessionId) === state && state.tabs.get(id) === lease
+        && lease.document === scope.documentGeneration && lease.url === record
+        && current?.id === id && current.windowId === scope.windowId && current.incognito === false
+        && current.active === false && current.status === 'complete' && !current.pendingUrl && !current.discarded
+        && typeof record === 'string' && RGZ_RECORD.test(record) && current.url === record;
+    };
+    if (quiet && !await validRecord()) return failure('restricted_page', 'Only a loaded, inactive RGZ record is eligible.');
     // Installed before any wait so cancelling the debugger banner aborts the command.
     lease.abort = () => controller.abort();
     const runPageAction = async () => {
@@ -504,11 +536,16 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
         ...params, tab_id: id, frame_id: 0, document_generation: lease.document,
       }, {
         scope, signal, backgroundTask: true, leasedTabIds: [id], ownedTabIds: [id],
-        onApprovalRequest: announceApproval,
+        // The standard popup takes focus. Use only the existing panel card; absent panel => timeout.
+        onApprovalRequest: quiet
+          ? (approval, settled) => approvalSurface.show(approval, settled, { panelOnly: true })
+          : announceApproval,
+        ...(quiet ? { rgzCapture: { url: record, valid: validRecord } } : {}),
         currentWindowId: tab.windowId,
         currentDocumentGeneration: () => lease.document,
         controlHalted: () => signal.aborted || !state.tabs.has(id),
       }, { browserControlEnabled: true });
+      if (quiet && result.ok && !await validRecord()) return failure('stale_document', 'RGZ record changed.');
       if (result.ok) state.lastTab = id;
       return result;
     };
@@ -538,13 +575,18 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     const controller = new AbortController();
     pending.set(id, controller);
     pendingSessions.set(id, params.background_session);
-    const timer = setTimeout(() => controller.abort(), COMMAND_BUDGET_MS);
+    // Charge queue time to the same absolute deadline as the executor. Never invent a longer deadline.
+    const now = Date.now();
+    const hasDeadline = Number.isFinite(params.deadline_at) && params.deadline_at > 0;
+    const cap = hasDeadline && fullRgzPlan(params) ? RGZ_PLAN_BUDGET_MS : COMMAND_BUDGET_MS;
+    const deadline = hasDeadline ? Math.min(params.deadline_at, now + cap) : now + cap;
+    const timer = setTimeout(() => controller.abort(), Math.max(1, deadline - now));
     const sessionId = params.background_session;
     const queue = (sessionQueues.get(sessionId) || Promise.resolve()).then(async () => {
       let outcome;
       try {
         controller.signal.throwIfAborted();
-        outcome = await execute(params, controller);
+        outcome = await execute(hasDeadline ? { ...params, deadline_at: deadline } : params, controller);
       } catch {
         outcome = controller.signal.aborted
           ? failure('cancelled', 'The background command was cancelled.')
@@ -572,7 +614,7 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     const readRevision = revision;
     const saved = await storage.local.get([
       'hermesBrowserSettings', SAVED_CONNECTION_SECRETS_STORAGE_KEY, BACKGROUND_BROWSER_CONSENT,
-      ACTIVE_TASK_TABS, BACKGROUND_BROWSER_GRANT_OWNER,
+      ACTIVE_TASK_TABS, RGZ_TASK_SCREENSHOTS, BACKGROUND_BROWSER_GRANT_OWNER,
     ]);
     const settings = await hydrateHermesBrowserSettingsFromStorage(saved);
     const consentIdentity = await backgroundBrowserConsentIdentity(settings);
@@ -586,6 +628,16 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     if (stillRevoked) await revokeEndedOwner(revoked);
     if (readRevision !== revision) return;
     const enabled = consented && !stillRevoked;
+    let supported = false;
+    if (enabled && !activeTaskTabs && saved[RGZ_TASK_SCREENSHOTS] === consentIdentity
+      && product?.engine === 'chromium' && browserApi.debugger && runtime.approvals?.request) {
+      try {
+        const status = await runtime.status({ browserControlEnabled: true });
+        supported = status.ok === true && status.enabled === true && status.capabilities.includes('browser_screenshot');
+      } catch { /* A missing adapter must never opt the browser in. */ }
+      if (readRevision !== revision) return;
+    }
+    rgzScreenshots = supported;
     const nextRoute = enabled ? consentIdentity : null;
     const nextOwner = enabled && savedOwner?.grant === consentIdentity && typeof savedOwner.session === 'string'
       ? savedOwner.session : null;
@@ -726,7 +778,7 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
         void storage.session?.remove?.(BACKGROUND_BROWSER_REVOKED_OWNER)?.catch?.(() => {});
       }
       const change = changes.hermesBrowserSettings;
-      if (changes[ACTIVE_TASK_TABS] || changes[BACKGROUND_BROWSER_CONSENT] || changes[SAVED_CONNECTION_SECRETS_STORAGE_KEY] || (change && (
+      if (changes[RGZ_TASK_SCREENSHOTS] || changes[ACTIVE_TASK_TABS] || changes[BACKGROUND_BROWSER_CONSENT] || changes[SAVED_CONNECTION_SECRETS_STORAGE_KEY] || (change && (
         backgroundBrowserGateway(change.oldValue) !== backgroundBrowserGateway(change.newValue)
         || backgroundBrowserApiKey(change.oldValue) !== backgroundBrowserApiKey(change.newValue)
       ))) {

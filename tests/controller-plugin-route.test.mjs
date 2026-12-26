@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { BACKGROUND_BROWSER_ACTIONS } from '../extension/lib/background-task-browser.mjs';
 import { createControllerConnector } from '../extension/lib/controller-connector.mjs';
 import {
   CONTROLLER_BROWSER_CAPABILITIES,
@@ -221,6 +222,21 @@ test('a remote HTTPS gateway with a path prefix reaches the plugin routes under 
   const connection = await connect(fake, { ...LOCAL_SETTINGS, connectionTransport: 'remote-api', gatewayUrl: prefixed });
   assert.equal(FakeSocket.instances[0].url, `wss://hermes.example/gateway${PLUGIN_WS_PATH}`);
   connection.close();
+});
+
+test('only select-capable plugin registrations advertise multi-select, including background tasks', () => {
+  const marker = 'controller.select_values';
+  const registration = (capabilities, route) => controllerRegistrationFor({
+    family: CONTROLLER_TRANSPORT_FAMILIES.LOCAL_API, baseUrl: LOCAL_SETTINGS.gatewayUrl,
+    identity: { ...IDENTITY, capabilities }, route,
+  }).payload.capabilities;
+  for (const actions of [CONTROLLER_BROWSER_CAPABILITIES, BACKGROUND_BROWSER_ACTIONS]) {
+    assert.ok(registration(actions, 'plugin').includes(marker));
+    assert.ok(!registration(actions, 'core').includes(marker));
+  }
+  assert.ok(!CONTROLLER_BROWSER_CAPABILITIES.includes(marker));
+  assert.deepEqual(registration(BACKGROUND_BROWSER_ACTIONS, 'plugin'), ['controller.noop', ...[...BACKGROUND_BROWSER_ACTIONS].sort()]);
+  assert.ok(!registration(['browser_click', marker], 'plugin').includes(marker));
 });
 
 test('the protocol exports stay stable and gain the plugin route', () => {

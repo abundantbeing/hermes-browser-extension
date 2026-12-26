@@ -9,6 +9,55 @@ async function phase6() {
   }
 }
 
+test('multi-select accepts only bounded distinct exact labels without scalar arguments', async () => {
+  const { classifyBrowserControlAction, BROWSER_CONTROL_RISKS: risks } = await phase6();
+  const classify = (args) => classifyBrowserControlAction({ action: 'browser_select', arguments: args });
+  for (const values of [null, undefined, 'A', [], ['A'], ['A', 'A'], ['A', '  '], ['A', 1],
+    ['A', {}], ['A'].concat(Array(1), ['B']), ['A', 'x'.repeat(129)], Array.from({ length: 21 }, (_, i) => String(i))]) {
+    assert.equal(classify({ values }).risk, risks.BLOCKED);
+  }
+  for (const key of ['value', 'option', 'index', 'label']) {
+    assert.equal(classify({ values: ['A', 'B'], [key]: null }).risk, risks.BLOCKED);
+  }
+  assert.equal(classify({ values: ['A', 'a'] }).risk, risks.APPROVAL);
+  assert.equal(classify({ values: Array.from({ length: 20 }, (_, i) => String(i).padStart(128, 'x')) }).risk, risks.APPROVAL);
+});
+
+test('multi-select blocks sensitive labels at any position and sensitive targets', async () => {
+  const { classifyBrowserControlAction } = await phase6();
+  const classify = (values, target = {}) => classifyBrowserControlAction({ action: 'browser_select', arguments: { values }, target });
+  for (const secret of ['sk-abcdefghijklmnop', 'password=private', 'Payment', 'OTP', 'Bearer abcdefghijklmnopqrstuvwxyz', '4111 1111 1111 1111']) {
+    for (const values of [[secret, 'A'], ['A', secret, 'B'], ['A', secret]]) {
+      const policy = classify(values);
+      assert.equal(policy.risk, 'blocked', secret);
+      assert.ok(!JSON.stringify(policy).includes(secret));
+    }
+  }
+  for (const target of [{ sensitive: true }, { autocomplete: 'cc-name' }, { name: 'Verification code' },
+    { name: 'Colors sk-abcdefghijklmnop' }]) {
+    assert.equal(classify(['A', 'B'], target).risk, 'blocked');
+  }
+});
+
+test('multi-select checks sensitive identifiers in AX names, DOM descriptors and option labels alike', async () => {
+  const { classifyBrowserControlAction, BROWSER_CONTROL_RISKS: risks } = await phase6();
+  const classify = (target, values = ['Red', 'Blue']) => classifyBrowserControlAction({
+    action: 'browser_select', arguments: { values }, target,
+  });
+  for (const text of ['payment_method', 'otp_codes', 'two-factor', 'two_factor_auth', '2 factor',
+    'multiFactorAuth', 'paymentMethod', 'OTPCodes', 'account_2fa_options', '2FA_codes', '2FACodes', 'saved_cc_number',
+    'user_api_key_id', 'verification_codes', 'security_code', 'one_time_code']) {
+    assert.equal(classify({ role: 'listbox', name: text }).risk, risks.BLOCKED, text);
+    assert.equal(classify({ label: text }).risk, risks.BLOCKED, text);
+    // The adapter joins DOM attributes and associated labels into target.name.
+    assert.equal(classify({ name: `options ${text} Choose colors` }).risk, risks.BLOCKED, text);
+    assert.equal(classify({}, ['Red', text]).risk, risks.BLOCKED, text);
+  }
+  for (const text of ['shipping_method', 'country_codes', 'two-tone', 'hotpot_recipes', 'bankruptcyTypes']) {
+    assert.deepEqual(classify({ name: text }, ['Red', text]), { risk: risks.APPROVAL, reason: 'multi-select' });
+  }
+});
+
 test('Phase 6 classifies ordinary reads and writes without trusting caller-supplied risk', async () => {
   const {
     BROWSER_CONTROL_RISKS,
