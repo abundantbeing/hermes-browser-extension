@@ -64,6 +64,9 @@ export const DEFAULT_GATEWAY_CAPABILITIES = Object.freeze({
   sessionCompactCanonical: false,
   // gateway.ready carried session_authority: true on the dashboard WebSocket.
   sessionAuthority: false,
+  // /v1/capabilities advertised session-authority-backed run features (even when
+  // /health reports version "unknown" on packaged builds).
+  apiSessionAuthority: false,
   audioTranscription: false,
   // GET /api/media: stored IMAGE read only (data URLs). Not video, not upload.
   mediaRead: false,
@@ -257,6 +260,7 @@ export function normalizeGatewayCapabilities(payload = null, { healthOk = false,
         runEvents: advertisedFeature(features, endpoints, ['run_events_sse', 'run_events'], ['run_events']),
         runStop: advertisedFeature(features, endpoints, ['run_stop'], ['run_stop']),
         runSteer: advertisedFeature(features, endpoints, ['run_steer'], ['run_steer']),
+        apiSessionAuthority: Boolean(features?.run_unknown_resolution || features?.run_cancel || features?.run_if_busy),
         runApproval: advertisedFeature(features, endpoints, ['run_approval_response'], ['run_approval']),
         runClarify: advertisedFeature(features, endpoints, ['run_clarify_response'], ['run_clarify']),
         sessionModelLock: inferredFeature(features, endpoints, ['session_model_lock', 'sessionModelLock'], ['session_model_lock', 'session_model']),

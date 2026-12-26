@@ -79,6 +79,38 @@ export function hermesRefusesForeignRestTurns(version = '') {
   return parts[0] > FIRST_REFUSING_HERMES[0] || (parts[0] === FIRST_REFUSING_HERMES[0] && parts[1] >= FIRST_REFUSING_HERMES[1]);
 }
 
+export function gatewayRefusesForeignRestTurns({ capabilities = null, version = '', quirkUnsupported = false } = {}) {
+  return Boolean(
+    quirkUnsupported
+    || capabilities?.apiSessionAuthority === true
+    || capabilities?.sessionAuthority === true
+    || hermesRefusesForeignRestTurns(version),
+  );
+}
+
+const NON_FALLBACK_OPEN_REFUSAL_CODES = new Set([
+  'permission_denied',
+  'profile_mismatch',
+  'unauthorized',
+  'auth-failed',
+]);
+
+export function shouldFallbackForeignOpenToRest(error) {
+  if (!error) return true;
+  if (isSessionSourceRefusal(error)) return false;
+  const code = String(error.code || error.errorCode || error.payload?.error?.code || error.payload?.code || '').trim().toLowerCase();
+  if (NON_FALLBACK_OPEN_REFUSAL_CODES.has(code)) return false;
+  const message = String(error.message || '').trim().toLowerCase();
+  return !NON_FALLBACK_OPEN_REFUSAL_CODES.has(message);
+}
+
+export function foreignChatNoticeMode({ accountOffer = null, accountNotice = '', hasActiveSocket = false } = {}) {
+  if (hasActiveSocket) return 'socket-unavailable';
+  if (accountNotice === 'session-expired' && accountOffer?.available === true) return 'session-expired';
+  if (accountOffer?.available === true && accountOffer?.signedIn !== true) return 'sign-in-available';
+  return 'socket-unavailable';
+}
+
 export function readOnlyForeignChatSource(session, { transport = '', gatewayRefuses = false } = {}) {
   if (transport !== 'rest' || !gatewayRefuses) return '';
   const row = sessionRowOf(session);

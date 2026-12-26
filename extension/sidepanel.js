@@ -820,6 +820,8 @@ import { buildNamesOnlyRoster, rosterHasNamesOnlyRows } from './lib/bot-roster-n
 import {
   continueInSessionCopy,
   createSessionRecoveryActions,
+  foreignChatNoticeMode,
+  gatewayRefusesForeignRestTurns,
   isSessionSourceRefusal,
   hermesRefusesForeignRestTurns,
   planSourceRefusalRecovery,
@@ -827,6 +829,7 @@ import {
   readOnlyForeignChatSource,
   rememberLegacyFork,
   resolveLegacyFork,
+  shouldFallbackForeignOpenToRest,
 } from './lib/legacy-session-fork.mjs';
 import { buildCleanClipboardPayload, writeAssistantClipboardEvent } from './lib/assistant-clipboard.mjs';
 import { normalizeMessageTimestamp } from './lib/message-meta.mjs';
@@ -1206,6 +1209,7 @@ const els = {
   foreignChatNotice: $('#foreignChatNotice'),
   foreignChatNoticeTitle: $('#foreignChatNoticeTitle'),
   foreignChatNoticeDetail: $('#foreignChatNoticeDetail'),
+  foreignChatSignInButton: $('#foreignChatSignInButton'),
   foreignChatNewChatButton: $('#foreignChatNewChatButton'),
   localDocumentApprovalNotice: $('#localDocumentApprovalNotice'),
   agentPromptCard: $('#agentPromptCard'),
@@ -5015,7 +5019,12 @@ async function signOutHermesAccount() {
 async function refreshAfterAccountSignIn() {
   try {
     void refreshGatewaySocket({ force: true })
-      .then((connection) => { if (connection) refreshSessionContextTelemetry({ force: true }); })
+      .then((connection) => {
+        if (connection) {
+          refreshSessionContextTelemetry({ force: true });
+          void maybeUpgradeOpenForeignSessionToSocket(connection);
+        }
+      })
       .catch(() => undefined);
     void loadProfiles({ quiet: true, allowDashboardTrust: true });
     void loadSkills({ quiet: true });
@@ -5077,6 +5086,7 @@ function renderHermesAccountRow() {
     signIn.disabled = accountSigningIn;
   }
   if (signOut) signOut.hidden = !canSignOut;
+  if (els.foreignChatSignInButton) els.foreignChatSignInButton.disabled = accountSigningIn;
 }
 
 // One dial to /api/ws with the account's ticket as the Sec-WebSocket-Protocol only, shared by everything that
@@ -6315,6 +6325,7 @@ function refreshCapabilityViews() {
   if (!syncCapabilityRuntime()) return;
   renderCompatibilityPanel();
   renderCompactControl();
+  updateComposerBusyState();
 }
 
 // Asks the gateway's API server whether the Hermes Browser companion plugin is
@@ -7186,8 +7197,11 @@ function connectedHermesVersion() {
 function readOnlyForeignChat() {
   const id = String(settings.sessionId || '').trim();
   if (!id || activeGroupProjection) return '';
-  const gatewayRefuses = gatewayQuirks.isUnsupported(settings.gatewayUrl, GATEWAY_QUIRK.FOREIGN_CHAT_REST_TURN)
-    || hermesRefusesForeignRestTurns(connectedHermesVersion());
+  const gatewayRefuses = gatewayRefusesForeignRestTurns({
+    capabilities: gatewayCapabilities,
+    version: connectedHermesVersion(),
+    quirkUnsupported: gatewayQuirks.isUnsupported(settings.gatewayUrl, GATEWAY_QUIRK.FOREIGN_CHAT_REST_TURN),
+  });
   return readOnlyForeignChatSource(availableSessions.find((session) => session.id === id), {
     transport: activeConversationTransport,
     gatewayRefuses,
@@ -7199,10 +7213,30 @@ function renderForeignChatNotice(source) {
   els.foreignChatNotice.hidden = !source;
   els.composerDropZone?.classList.toggle('read-only-chat', Boolean(source));
   if (els.input) els.input.readOnly = Boolean(source);
-  if (!source) return;
+  if (!source) {
+    if (els.foreignChatSignInButton) els.foreignChatSignInButton.hidden = true;
+    return;
+  }
   const label = foreignSessionSourceLabel({ source });
+  const mode = foreignChatNoticeMode({
+    accountOffer,
+    accountNotice,
+    hasActiveSocket: profileWsConnection?.client?.readyState === 1,
+  });
+  const canSignIn = mode === 'sign-in-available' || mode === 'session-expired';
+  if (els.foreignChatSignInButton) {
+    const labelKey = accountSignInLabelKey(accountOffer.providers);
+    els.foreignChatSignInButton.dataset.i18n = labelKey;
+    els.foreignChatSignInButton.textContent = t(labelKey);
+    els.foreignChatSignInButton.hidden = !canSignIn;
+    els.foreignChatSignInButton.disabled = accountSigningIn;
+  }
   els.foreignChatNoticeTitle.textContent = t('session.read_only_title', { source: label });
-  els.foreignChatNoticeDetail.textContent = t('session.read_only_detail', { source: label });
+  els.foreignChatNoticeDetail.textContent = mode === 'session-expired'
+    ? t('account.notice.session_expired')
+    : mode === 'sign-in-available'
+      ? t('account.sign_in_needed')
+      : t('session.read_only_detail', { source: label });
 }
 
 function updateComposerBusyState() {
@@ -13713,27 +13747,54 @@ async function dialProfileViaGatewayTicket({ readyTimeoutMs = 8_000 } = {}) {
   return connection;
 }
 
+let activeSessionOpenRequestId = 0;
+let lastForeignUpgradeAttempt = null;
+async function maybeUpgradeOpenForeignSessionToSocket(connection) {
+  const client = connection?.client;
+  if (!client || client.readyState !== 1 || client.readyPayload?.session_authority !== true) return false;
+  if (sending || activeSessionOpenRequestId || activeConversationTransport !== 'rest' || !readOnlyForeignChat()) return false;
+  const sessionId = String(settings.sessionId || '').trim();
+  if (!sessionId) return false;
+  if (lastForeignUpgradeAttempt?.client === client && lastForeignUpgradeAttempt?.sessionId === sessionId) return false;
+  const current = availableSessions.find((session) => session.id === sessionId);
+  if (!current) return false;
+  lastForeignUpgradeAttempt = { client, sessionId };
+  return openHermesSession({ ...current, transport: '' });
+}
+
 // Opens that socket in the background when the panel connects to a local gateway, so Session authority,
 // Projects and compaction in Settings reflect what the gateway can do instead of waiting for Projects or the
 // roster to ask. A gateway without the routes is asked once and then left alone for a while.
 async function refreshGatewaySocket({ force = false } = {}) {
   if (isRemoteWsMode()) return null;
-  if (profileWsConnection?.client?.readyState === 1) return profileWsConnection;
+  if (profileWsConnection?.client?.readyState === 1) {
+    void maybeUpgradeOpenForeignSessionToSocket(profileWsConnection);
+    return profileWsConnection;
+  }
   // The paired gateway's socket (a local gateway with the routes), then a held Hermes account sign-in (a gateway
   // that asks for one, remote or local). A remote API connection has no paired routes and tries only the account.
   if (isLocalApiMode() && hermesGatewayKey() && (force || Date.now() - gatewaySocketFailedAt >= GATEWAY_SOCKET_RETRY_MS)) {
     const viaGatewayTicket = await connectProfileViaGatewayTicket({ readyTimeoutMs: 5_000 });
-    if (viaGatewayTicket) return viaGatewayTicket;
+    if (viaGatewayTicket) {
+      void maybeUpgradeOpenForeignSessionToSocket(viaGatewayTicket);
+      return viaGatewayTicket;
+    }
   }
   const viaAccount = await connectProfileViaAccount({ readyTimeoutMs: 5_000 });
-  if (viaAccount) return viaAccount;
+  if (viaAccount) {
+    void maybeUpgradeOpenForeignSessionToSocket(viaAccount);
+    return viaAccount;
+  }
   // Older local gateways lack automatic tickets. Reuse an already held Web
   // sign-in at the known listener, without discovery, sign-in prompts or chat adoption.
   const baseUrl = isLocalApiMode() ? localDashboardUrl() : '';
   const dialedFor = accountConnectionKeyNow();
   if (!baseUrl || !(await dashboardTokenFor(baseUrl, '')) || accountConnectionKeyNow() !== dialedFor) return null;
   const viaWebapp = await connectProfileViaWebapp(baseUrl, profileConnectionKey(baseUrl), 5_000).catch(() => null);
-  if (viaWebapp) refreshCapabilityViews();
+  if (viaWebapp) {
+    refreshCapabilityViews();
+    void maybeUpgradeOpenForeignSessionToSocket(viaWebapp);
+  }
   return viaWebapp;
 }
 
@@ -21090,9 +21151,18 @@ async function openHermesSession(selectedSession) {
   els.sessionMenu.hidden = true;
   els.sessionMenuButton.setAttribute('aria-expanded', 'false');
   const requestId = ++sessionLoadRequestId;
+  activeSessionOpenRequestId = requestId;
+  const finishSessionOpen = () => {
+    if (activeSessionOpenRequestId === requestId) activeSessionOpenRequestId = 0;
+  };
   const isCurrentRequest = () => {
-    if (requestId !== sessionLoadRequestId) return;
-    return scopeRevision.isCurrent(scopeRevisionId);
+    if (requestId !== sessionLoadRequestId) {
+      finishSessionOpen();
+      return;
+    }
+    const current = scopeRevision.isCurrent(scopeRevisionId);
+    if (!current) finishSessionOpen();
+    return current;
   };
   // A session compressed on a legacy gateway lives on under its successor's id.
   const followedId = sessionLineage.resolve(selectedSession.id);
@@ -21119,6 +21189,8 @@ async function openHermesSession(selectedSession) {
     restMadeChat: isSidePanelSessionId(session.id),
     ownedByAnotherApp: sessionOwnedByAnotherApp(session),
   });
+  const previousTransport = activeConversationTransport;
+  const previousDashboardWsConnection = activeDashboardWsConnection;
   let dashboardTransport = openTransport.dashboard;
   activeConversationTransport = dashboardTransport ? 'dashboard-ws' : 'rest';
   if (!dashboardTransport) activeDashboardWsConnection = null;
@@ -21136,6 +21208,7 @@ async function openHermesSession(selectedSession) {
       // closed and refuse to bind it (issue #60 review).
       const desiredProfile = safeActiveProfile();
       if (desiredProfile && reportedProfile && reportedProfile !== desiredProfile) {
+        finishSessionOpen();
         setStatus(
           'error',
           'Session profile mismatch',
@@ -21163,6 +21236,14 @@ async function openHermesSession(selectedSession) {
     } catch (error) {
       if (!isCurrentRequest()) return false;
       if (openTransport.restFallback) {
+        if (!shouldFallbackForeignOpenToRest(error)) {
+          finishSessionOpen();
+          activeConversationTransport = previousTransport;
+          activeDashboardWsConnection = previousDashboardWsConnection;
+          renderMessagesFromStorage();
+          setStatus('error', 'Could not open session', error?.message || String(error), { translateDetail: false });
+          return false;
+        }
         // Only the live roster chose the socket, and the socket could not open the session: open it
         // over REST rather than leave a running session unopenable.
         console.warn('[Hermes Browser] Opening the running session over REST; the Hermes Web socket could not:', error?.message || error);
@@ -21170,6 +21251,7 @@ async function openHermesSession(selectedSession) {
         activeDashboardWsConnection = null;
         dashboardTransport = false;
       } else {
+        finishSessionOpen();
         if (!shouldPreserveDashboardTransport({
           requestedTransport: 'dashboard-ws',
           connectionReadyState: activeDashboardWsConnection?.client?.readyState,
@@ -21211,6 +21293,7 @@ async function openHermesSession(selectedSession) {
       ? { ...(settings.sessionModelOptionBindings || {}), [session.id]: inheritedModelOptions }
       : settings.sessionModelOptionBindings,
   };
+  finishSessionOpen();
   applyModelBindingForSession(session);
   applyModelOptionsForSession(session);
   renderModelOptions(availableModels);
@@ -32424,6 +32507,9 @@ function bindEvents() {
     } catch (error) {
       showOperationToast({ kind: 'warn', title: t('browser_control.toast_attach_failed'), detail: error?.message || String(error) });
     }
+  });
+  els.foreignChatSignInButton?.addEventListener('click', () => {
+    void signInWithHermesAccount();
   });
   els.foreignChatNewChatButton?.addEventListener('click', () => {
     void startFreshBrowserDraft();
