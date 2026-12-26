@@ -93,6 +93,19 @@ const GATEWAYS = Object.freeze({
     [TOOLSETS]: toolsets([{ name: 'hermes-browser-extension', enabled: true, tools: [...CONTEXT_TOOLS, ...CONTROL_TOOLS] }]),
     [PLUGIN_REGISTER]: json(201, TICKET),
   },
+  'Hermes 1.1.1, no plugin': {
+    [TOOLSETS]: toolsets([{ name: 'web', enabled: true, tools: ['web_search'] }]),
+  },
+  'Hermes 1.1.1, catalog plugin 0.4.1': {
+    [STATUS]: json(200, statusBody('0.4.1')),
+    [TOOLSETS]: toolsets([{ name: 'hermes-browser-extension', enabled: true, tools: [...CONTEXT_TOOLS, ...CONTROL_TOOLS] }]),
+    [PLUGIN_REGISTER]: json(503, { error: { code: 'session_db_unavailable', message: 'Session database unavailable.' } }),
+  },
+  'Hermes 1.1.1, plugin 0.5.0': {
+    [STATUS]: json(200, statusBody('0.5.0')),
+    [TOOLSETS]: toolsets([{ name: 'hermes-browser-extension', enabled: true, tools: [...CONTEXT_TOOLS, ...CONTROL_TOOLS] }]),
+    [PLUGIN_REGISTER]: json(201, TICKET),
+  },
 });
 
 function fakeGateway(routes) {
@@ -195,6 +208,18 @@ const EXPECTED = Object.freeze({
     companion: { state: COMPANION_STATES.ready, reasonCode: 'companion-ready', background: true },
   },
   'Hermes 1.0.8, plugin from this branch': {
+    attach: { ok: true, socket: PLUGIN_WS_PATH },
+    companion: { state: COMPANION_STATES.ready, reasonCode: 'companion-ready', background: true },
+  },
+  'Hermes 1.1.1, no plugin': {
+    attach: { ok: false, code: CONTROLLER_UNSUPPORTED_GATEWAY },
+    companion: { state: COMPANION_STATES.notInstalled, reasonCode: 'companion-not-loaded', background: false },
+  },
+  'Hermes 1.1.1, catalog plugin 0.4.1': {
+    attach: { ok: false, storeRefused: true },
+    companion: { state: COMPANION_STATES.ready, reasonCode: 'companion-ready', background: true },
+  },
+  'Hermes 1.1.1, plugin 0.5.0': {
     attach: { ok: true, socket: PLUGIN_WS_PATH },
     companion: { state: COMPANION_STATES.ready, reasonCode: 'companion-ready', background: true },
   },
