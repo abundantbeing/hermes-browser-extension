@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
 async function uiModule() {
   try {
@@ -277,7 +277,7 @@ test('a chat the gateway does not know yet waits for its first message instead o
   assert.equal(view.tone, 'neutral');
   assert.equal(view.attention, false, 'nothing is wrong, so nothing asks for attention');
   assert.equal(view.canDetach, true);
-  assert.equal(browserControlLightState(view), 'off');
+  assert.equal(browserControlLightState(view), 'blocked');
   // Every string the card shows has a translation key, and the state has a pill label.
   const english = readFileSync(new URL('../extension/lib/locales/en.mjs', import.meta.url), 'utf8');
   for (const text of [view.title, view.detail]) assert.ok(english.includes(JSON.stringify(text)), text);
@@ -352,12 +352,12 @@ test('the status light is on only while Hermes can act on the attached tab, and 
   const ready = { availability: 'available', tabId: 10, leaseOwned: true };
   const cases = [
     ['turned off', browserControlView({ settings: { browserControlEnabled: false }, status: {} }), 'off', false],
-    ['reconnecting', browserControlView({ settings: enabled, status: { connected: false }, activeTab: tab }), 'off', false],
-    ['reconnecting, no session', browserControlView({ settings: enabled, status: { connected: false, lastConnectFailure: { reason: 'missing_session' } }, activeTab: tab }), 'off', true],
-    ['debugger access unavailable', browserControlView({ settings: enabled, status: { connected: true, controlEnabled: false }, activeTab: tab }), 'off', true],
-    ['page cannot be controlled', browserControlView({ settings: enabled, status: { ...leased, leasedTabIds: [] }, activeTab: { id: 11, url: 'chrome://newtab/' } }), 'off', true],
-    ['this tab not attached', browserControlView({ settings: enabled, status: { ...leased, leasedTabIds: [] }, activeTab: tab }), 'off', true],
-    ['preparing', browserControlView({ settings: enabled, status: leased, activeTab: tab, currentTarget: {} }), 'off', false],
+    ['reconnecting', browserControlView({ settings: enabled, status: { connected: false }, activeTab: tab }), 'blocked', false],
+    ['reconnecting, no session', browserControlView({ settings: enabled, status: { connected: false, lastConnectFailure: { reason: 'missing_session' } }, activeTab: tab }), 'blocked', true],
+    ['debugger access unavailable', browserControlView({ settings: enabled, status: { connected: true, controlEnabled: false }, activeTab: tab }), 'blocked', true],
+    ['page cannot be controlled', browserControlView({ settings: enabled, status: { ...leased, leasedTabIds: [] }, activeTab: { id: 11, url: 'chrome://newtab/' } }), 'blocked', true],
+    ['this tab not attached', browserControlView({ settings: enabled, status: { ...leased, leasedTabIds: [] }, activeTab: tab }), 'blocked', true],
+    ['preparing', browserControlView({ settings: enabled, status: leased, activeTab: tab, currentTarget: {} }), 'blocked', false],
     ['paused', browserControlView({ settings: enabled, status: { ...leased, paused: true }, activeTab: tab, currentTarget: ready }), 'off', false],
     ['approval waiting', browserControlView({ settings: enabled, status: { ...leased, pendingApproval: { approvalId: 'a1', reason: 'Press Enter to submit?' } }, activeTab: tab }), 'on', true],
     ['working', browserControlView({ settings: enabled, status: { ...leased, activeAction: { action: 'browser_click', tabId: 10 }, pendingCommands: 1 }, activeTab: tab }), 'on', false],
@@ -391,6 +391,37 @@ test('the status light is on only while Hermes can act on the attached tab, and 
   assert.equal(taskApprovalOff.titleKey, 'browser_control.approval_needed');
   assert.equal(browserControlLightState(taskApprovalOff, { enabled: false }), 'off', 'Control off with a task-tab approval: light');
   assert.equal(browserControlLightState(taskApprovalOff), 'on', 'the same approval is on only when Control is enabled');
+});
+
+test('Control switched on but not connected never reads OFF while its button says Turn off', async () => {
+  const { browserControlView, browserControlLightState, browserControlLightWordKey } = await uiModule();
+  const enabled = { browserControlEnabled: true };
+  const tab = { id: 10, url: 'https://example.test/' };
+  const failed = browserControlView({
+    settings: enabled,
+    status: { connected: false, controlEnabled: true, lastConnectFailure: { reason: 'connect_failed', detail: 'Hermes refused: session_db_unavailable' } },
+    activeTab: tab,
+  });
+  assert.equal(failed.canDetach, true, 'the button still says Turn off');
+  assert.equal(browserControlLightState(failed), 'blocked');
+  assert.equal(browserControlLightWordKey(failed), 'ui.not.connected');
+  assert.equal(browserControlLightWordKey(failed, { enabled: false }), 'browser_control.state_off');
+  assert.equal(browserControlLightWordKey(failed, { paused: true }), 'browser_control.state_off');
+  const unavailable = browserControlView({ settings: enabled, status: { connected: true, controlEnabled: false }, activeTab: tab });
+  assert.equal(browserControlLightWordKey(unavailable), 'ui.unavailable');
+  const preparing = browserControlView({ settings: enabled, status: { connected: true, controlEnabled: true, leasedTabIds: [10] }, activeTab: tab, currentTarget: {} });
+  assert.equal(browserControlLightWordKey(preparing), 'browser_control.state_waiting');
+  const ready = browserControlView({ settings: enabled, status: { connected: true, controlEnabled: true, leasedTabIds: [10] }, activeTab: tab, currentTarget: { availability: 'available', tabId: 10, leaseOwned: true } });
+  assert.equal(browserControlLightWordKey(ready), 'browser_control.status_on');
+  assert.equal(browserControlLightWordKey(browserControlView({ settings: { browserControlEnabled: false } }), { enabled: false }), 'browser_control.state_off');
+  const panel = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
+  assert.match(panel, /t\(browserControlLightWordKey\(view, \{ paused, enabled \}\)\)/);
+  for (const key of ['ui.not.connected', 'ui.unavailable', 'browser_control.state_waiting']) {
+    for (const locale of readdirSync(new URL('../extension/lib/locales/', import.meta.url)).filter((name) => name.endsWith('.mjs'))) {
+      const source = readFileSync(new URL(`../extension/lib/locales/${locale}`, import.meta.url), 'utf8');
+      assert.ok(source.includes(JSON.stringify(key)), `${locale} has ${key}`);
+    }
+  }
 });
 
 test('the status line is the title and detail as one sentence pair, without doubled punctuation', async () => {

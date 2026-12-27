@@ -97,6 +97,7 @@ test('Hermes Control state shows as an ON/OFF light in the title row; the chip, 
   // A surface-coloured ring, then a thin ring in the dot colour, so the dot separates from any background.
   assert.match(dot.body, /box-shadow:\s*0 0 0 2px var\(--hermes-paper\),\s*0 0 0 3px var\(--light-color\)/);
   assert.match(css, /\.browser-control-dialog \.browser-control-light\[data-state="on"\] \.browser-control-light-dot \{ animation: control-heartbeat/);
+  assert.match(css, /\.browser-control-dialog \.browser-control-light\[data-state="blocked"\] \{ --light-color: var\(--control-blocked\); \}/);
   assert.match(css, /@media \(prefers-reduced-motion:\s*reduce\)\s*\{[^@]*?light\[data-state="on"\] \.browser-control-light-dot \{ animation: none; \}/);
 });
 
@@ -106,19 +107,21 @@ test('the status light colours are theme tokens defined per mode, and they hold 
     const block = themes.match(new RegExp(`${selector.replace(/[[\]="]/g, '\\$&')}\\s*\\{([^}]*)\\}`))?.[1] || '';
     return block.match(new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1];
   };
-  const dark = { on: token(':root', '--control-on'), off: token(':root', '--control-off') };
-  const light = { on: token('html[data-hermes-mode="light"]', '--control-on'), off: token('html[data-hermes-mode="light"]', '--control-off') };
-  for (const colour of [dark.on, dark.off, light.on, light.off]) assert.match(colour || '', /^#[0-9a-f]{6}$/i, 'each mode defines both colours');
+  const dark = { on: token(':root', '--control-on'), off: token(':root', '--control-off'), blocked: token(':root', '--control-blocked') };
+  const light = { on: token('html[data-hermes-mode="light"]', '--control-on'), off: token('html[data-hermes-mode="light"]', '--control-off'), blocked: token('html[data-hermes-mode="light"]', '--control-blocked') };
+  for (const colour of [dark.on, dark.off, dark.blocked, light.on, light.off, light.blocked]) assert.match(colour || '', /^#[0-9a-f]{6}$/i, 'each mode defines both colours');
   // The --hermes-paper of each built-in theme and mode (the window sits on this paper), plus the default.
   const darkPapers = ['#0a0f2e', '#121029', '#2a0b02', '#171717', '#001b08', '#0f1a22', '#10221f', '#24111d', '#28231b', '#2d353b', '#232335', '#101b30'];
   const lightPapers = ['#ffffff', '#fffaf6', '#fbfffc', '#fbf8ef', '#fff7fb', '#fffbf3', '#fdf6e3', '#f0f0ef', '#fbfcff'];
   for (const paper of darkPapers) {
     assert.ok(contrast(dark.on, paper) >= 3, `dark ON ${dark.on} on ${paper}`);
     assert.ok(contrast(dark.off, paper) >= 3, `dark OFF ${dark.off} on ${paper}`);
+    assert.ok(contrast(dark.blocked, paper) >= 3, `dark blocked ${dark.blocked} on ${paper}`);
   }
   for (const paper of lightPapers) {
     assert.ok(contrast(light.on, paper) >= 3, `light ON ${light.on} on ${paper}`);
     assert.ok(contrast(light.off, paper) >= 3, `light OFF ${light.off} on ${paper}`);
+    assert.ok(contrast(light.blocked, paper) >= 3, `light blocked ${light.blocked} on ${paper}`);
   }
   // The ON dot pulses down to its floor opacity; the dimmest point must still hold 3:1 on each light paper.
   const floor = Number(css.match(/@keyframes control-heartbeat\s*\{\s*0%,\s*100%\s*\{\s*opacity:\s*([\d.]+)/)?.[1]);

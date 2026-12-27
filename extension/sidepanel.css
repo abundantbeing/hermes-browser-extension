@@ -2441,6 +2441,7 @@ html[data-hermes-mode="light"] .browser-control-dialog { --control-accent: color
   cursor: default;
 }
 .browser-control-dialog .browser-control-light[data-state="on"] { --light-color: var(--control-on); }
+.browser-control-dialog .browser-control-light[data-state="blocked"] { --light-color: var(--control-blocked); }
 .browser-control-dialog .browser-control-light:focus-visible { outline: 2px solid var(--hermes-accent); outline-offset: 3px; }
 .browser-control-dialog .browser-control-light-dot {
   flex: 0 0 auto;
