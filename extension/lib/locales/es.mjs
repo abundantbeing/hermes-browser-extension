@@ -2649,6 +2649,7 @@ export default Object.freeze({
   "bot_mode.picture_generate": "Generar imagen",
   "bot_mode.picture_remove": "Quitar imagen",
   "bot_mode.picture_generating": "Generando imagen…",
+  "bot_mode.profile_key_refused": "Hermes rechazó esta clave para {name}. Hermes solo responde en /p/{name}/ con la API_SERVER_KEY propia de ese perfil. Añade la clave que usa este navegador al .env de ese perfil como API_SERVER_KEY y reinicia el gateway.",
   "agent_menu.refresh": "Actualizar agentes",
   "agent_menu.new_agent": "Nuevo agente",
   "agent_menu.manage_connections": "Gestionar conexiones",

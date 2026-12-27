@@ -2649,6 +2649,7 @@ export default Object.freeze({
   "bot_mode.picture_generate": "चित्र बनाएँ",
   "bot_mode.picture_remove": "चित्र हटाएँ",
   "bot_mode.picture_generating": "चित्र बनाया जा रहा है…",
+  "bot_mode.profile_key_refused": "Hermes ने {name} के लिए यह कुंजी अस्वीकार कर दी। Hermes /p/{name}/ पर केवल उसी प्रोफ़ाइल की अपनी API_SERVER_KEY से जवाब देता है। यह ब्राउज़र जो कुंजी उपयोग करता है, उसे उस प्रोफ़ाइल की .env में API_SERVER_KEY के रूप में जोड़ें, फिर गेटवे को पुनः आरंभ करें।",
   "agent_menu.refresh": "एजेंट रीफ़्रेश करें",
   "agent_menu.new_agent": "नया एजेंट",
   "agent_menu.manage_connections": "कनेक्शन प्रबंधित करें",

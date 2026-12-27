@@ -2661,6 +2661,7 @@ export default Object.freeze({
   "bot_mode.picture_generate": "إنشاء صورة",
   "bot_mode.picture_remove": "إزالة الصورة",
   "bot_mode.picture_generating": "جارٍ إنشاء الصورة…",
+  "bot_mode.profile_key_refused": "رفض Hermes هذا المفتاح للملف الشخصي {name}. لا يجيب Hermes على /p/{name}/ إلا بمفتاح API_SERVER_KEY الخاص بذلك الملف الشخصي. أضف المفتاح الذي يستخدمه هذا المتصفح إلى ملف .env لذلك الملف الشخصي باسم API_SERVER_KEY، ثم أعد تشغيل البوابة.",
   "agent_menu.refresh": "تحديث الوكلاء",
   "agent_menu.new_agent": "وكيل جديد",
   "agent_menu.manage_connections": "إدارة الاتصالات",

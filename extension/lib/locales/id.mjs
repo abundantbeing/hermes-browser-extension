@@ -2649,6 +2649,7 @@ export default Object.freeze({
   "bot_mode.picture_generate": "Buat gambar",
   "bot_mode.picture_remove": "Hapus gambar",
   "bot_mode.picture_generating": "Membuat gambar…",
+  "bot_mode.profile_key_refused": "Hermes menolak kunci ini untuk {name}. Hermes hanya menjawab /p/{name}/ dengan API_SERVER_KEY milik profil itu sendiri. Tambahkan kunci yang dipakai browser ini ke .env profil itu sebagai API_SERVER_KEY, lalu mulai ulang gateway.",
   "agent_menu.refresh": "Muat ulang agen",
   "agent_menu.new_agent": "Agen baru",
   "agent_menu.manage_connections": "Kelola koneksi",

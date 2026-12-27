@@ -17734,7 +17734,7 @@ async function listBotChatRowsViaGateway(profileName, { timeoutMs = 8_000 } = {}
   if (profileKeyRefused({ status: response.status, profile: name })) {
     // Hermes serves /p/<bot>/ only with that profile's own API_SERVER_KEY, and refuses a profile
     // that has none rather than lend it the default one: the key that works here does not reach it.
-    throw new Error(profileKeyRefusalMessage(name));
+    throw new Error(profileKeyRefusalMessage(name, t));
   }
   if (!response.ok) throw new Error(payload?.error?.message || payload?.error || `Bot Chat lookup failed (${response.status})`);
   return Array.isArray(payload?.data) ? payload.data : (Array.isArray(payload?.sessions) ? payload.sessions : []);
@@ -30130,7 +30130,7 @@ function reportSessionOriginRefusal(error) {
 let profileKeyNotice = { row: null, detail: '' };
 
 function reportProfileKeyRefusal(profile) {
-  const detail = profileKeyRefusalMessage(profile);
+  const detail = profileKeyRefusalMessage(profile, t);
   setStatus('warn', 'Could not start Hermes session', detail, { translateDetail: false });
   if (profileKeyNotice.row?.isConnected && profileKeyNotice.row === els.messages.lastElementChild && profileKeyNotice.detail === detail) return;
   profileKeyNotice = { row: addMessage('system', detail, { persist: false })?.row || null, detail };

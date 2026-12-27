@@ -2648,6 +2648,7 @@ export default Object.freeze({
   "bot_mode.picture_generate": "生成图片",
   "bot_mode.picture_remove": "移除图片",
   "bot_mode.picture_generating": "正在生成图片…",
+  "bot_mode.profile_key_refused": "Hermes 拒绝了 {name} 使用此密钥。Hermes 只凭该配置文件自己的 API_SERVER_KEY 响应 /p/{name}/。请将此浏览器使用的密钥作为 API_SERVER_KEY 写入该配置文件的 .env，然后重启网关。",
   "agent_menu.refresh": "刷新智能体",
   "agent_menu.new_agent": "新建智能体",
   "agent_menu.manage_connections": "管理连接",

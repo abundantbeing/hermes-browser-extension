@@ -2559,6 +2559,10 @@
     "message": "Upload billede",
     "description": "Runtime interface message bot_mode.picture_upload"
   },
+  "runtime_bot_mode_profile_key_refused": {
+    "message": "Hermes afviste denne nøgle for {name}. Hermes svarer kun på /p/{name}/ med profilens egen API_SERVER_KEY. Tilføj den nøgle, denne browser bruger, til profilens .env som API_SERVER_KEY, og genstart gatewayen.",
+    "description": "Runtime interface message bot_mode.profile_key_refused"
+  },
   "runtime_bot_mode_profiles_title": {
     "message": "Profiler",
     "description": "Runtime interface message bot_mode.profiles_title"

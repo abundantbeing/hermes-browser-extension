@@ -2649,6 +2649,7 @@ export default Object.freeze({
   "bot_mode.picture_generate": "Tạo ảnh",
   "bot_mode.picture_remove": "Gỡ ảnh",
   "bot_mode.picture_generating": "Đang tạo ảnh…",
+  "bot_mode.profile_key_refused": "Hermes đã từ chối khóa này cho {name}. Hermes chỉ phản hồi /p/{name}/ bằng API_SERVER_KEY riêng của hồ sơ đó. Hãy thêm khóa mà trình duyệt này dùng vào .env của hồ sơ đó dưới dạng API_SERVER_KEY, rồi khởi động lại gateway.",
   "agent_menu.refresh": "Làm mới tác tử",
   "agent_menu.new_agent": "Tác tử mới",
   "agent_menu.manage_connections": "Quản lý kết nối",

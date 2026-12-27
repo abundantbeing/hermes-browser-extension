@@ -2655,6 +2655,7 @@ export default Object.freeze({
   "bot_mode.picture_generate": "Wygeneruj obraz",
   "bot_mode.picture_remove": "Usuń obraz",
   "bot_mode.picture_generating": "Generowanie obrazu…",
+  "bot_mode.profile_key_refused": "Hermes odrzucił ten klucz dla {name}. Hermes odpowiada pod /p/{name}/ tylko z własnym API_SERVER_KEY tego profilu. Dodaj klucz używany przez tę przeglądarkę do pliku .env tego profilu jako API_SERVER_KEY, a potem uruchom bramę ponownie.",
   "agent_menu.refresh": "Odśwież agentów",
   "agent_menu.new_agent": "Nowy agent",
   "agent_menu.manage_connections": "Zarządzaj połączeniami",

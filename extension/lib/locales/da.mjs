@@ -2649,6 +2649,7 @@ export default Object.freeze({
   "bot_mode.picture_generate": "Generér billede",
   "bot_mode.picture_remove": "Fjern billede",
   "bot_mode.picture_generating": "Genererer billede…",
+  "bot_mode.profile_key_refused": "Hermes afviste denne nøgle for {name}. Hermes svarer kun på /p/{name}/ med profilens egen API_SERVER_KEY. Tilføj den nøgle, denne browser bruger, til profilens .env som API_SERVER_KEY, og genstart gatewayen.",
   "agent_menu.refresh": "Opdater agenter",
   "agent_menu.new_agent": "Ny agent",
   "agent_menu.manage_connections": "Administrer forbindelser",

@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
+import { SUPPORTED_LOCALES, loadLocaleMessages } from '../extension/lib/i18n-registry.mjs';
+import { createI18nRuntime } from '../extension/lib/i18n.mjs';
 import { materializeSessionRoute, sessionRouteError } from '../extension/lib/session-materialization.mjs';
-import { profileKeyRefused, profileKeyRefusalMessage } from '../extension/lib/profile-key-refusal.mjs';
+import { PROFILE_KEY_REFUSAL_KEY, profileKeyRefused, profileKeyRefusalMessage } from '../extension/lib/profile-key-refusal.mjs';
 
 const source = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
 
@@ -18,9 +20,38 @@ test('a 401 on a named profile other than default is a profile key refusal', () 
 
 test('the message names the profile, its route and the fix', () => {
   assert.equal(
-    profileKeyRefusalMessage('scout'),
-    "Hermes refused this key for scout: it answers /p/scout/ only with scout's own API_SERVER_KEY. Put the key this browser uses in that profile's .env as API_SERVER_KEY, then restart the gateway.",
+    profileKeyRefusalMessage(' scout '),
+    "Hermes refused this key for scout. Hermes answers /p/scout/ only with that profile's own API_SERVER_KEY. Add the key this browser uses to that profile's .env as API_SERVER_KEY, then restart the gateway.",
   );
+});
+
+test('the message comes from the translate function the panel passes in', () => {
+  const calls = [];
+  const translate = (key, params) => {
+    calls.push([key, params]);
+    return `translated ${params.name}`;
+  };
+  assert.equal(profileKeyRefusalMessage('scout', translate), 'translated scout');
+  assert.deepEqual(calls, [[PROFILE_KEY_REFUSAL_KEY, { name: 'scout' }]]);
+});
+
+test('every locale has the message with the profile name, route, .env and API_SERVER_KEY', async () => {
+  assert.equal(SUPPORTED_LOCALES.length, 21);
+  const english = (await loadLocaleMessages('en'))[PROFILE_KEY_REFUSAL_KEY];
+  for (const locale of SUPPORTED_LOCALES) {
+    const messages = await loadLocaleMessages(locale.id);
+    const text = messages[PROFILE_KEY_REFUSAL_KEY];
+    assert.equal(typeof text, 'string', `${locale.id} has the key`);
+    assert.match(text, /\{name\}/, `${locale.id} keeps the {name} placeholder`);
+    for (const literal of ['/p/{name}/', '.env', 'API_SERVER_KEY', 'Hermes']) {
+      assert.ok(text.includes(literal), `${locale.id} keeps ${literal}`);
+    }
+    if (locale.id !== 'en') assert.notEqual(text, english, `${locale.id} is translated`);
+    const runtime = createI18nRuntime({ documentRef: null, storageArea: null, storageEvents: null });
+    await runtime.setLocale(locale.id);
+    const shown = profileKeyRefusalMessage('scout', runtime.t);
+    assert.equal(shown, text.replaceAll('{name}', 'scout'), `${locale.id} fills the name in`);
+  }
 });
 
 test('a 401 from the profile session route reaches askHermes as a profile key refusal', async () => {
@@ -40,7 +71,7 @@ test('a 401 from the profile session route reaches askHermes as a profile key re
 test('the Bot chat lookup and the send share the same message', () => {
   const lookup = source.match(/async function listBotChatRowsViaGateway\([\s\S]*?\n\}\n/)?.[0] || '';
   assert.match(lookup, /profileKeyRefused\(\{ status: response\.status, profile: name \}\)/);
-  assert.match(lookup, /throw new Error\(profileKeyRefusalMessage\(name\)\)/);
+  assert.match(lookup, /throw new Error\(profileKeyRefusalMessage\(name, t\)\)/);
   assert.doesNotMatch(source, /`Hermes refused this key for/);
 });
 
