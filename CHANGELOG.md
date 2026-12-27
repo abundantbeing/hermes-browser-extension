@@ -94,6 +94,8 @@
 
 - **/new and /reset in a Bot chat ask before leaving it.** Typing `/new` or `/reset` while an agent's Bot chat was open started a regular chat but kept the Bot chat on screen, so the next messages went to a chat the panel did not show. They now ask first, the same way the New chat button does, and then open the regular chat.
 
+- **A Bot chat with an agent that has no API key of its own now says why it cannot send.** On a gateway shared by several agents, Hermes refuses a named profile's session route with 401 unless that profile has its own `API_SERVER_KEY`. Sending into its Bot chat used to stop without a word; the chat now names the profile and the `.env` line to add, keeps what you typed, and speaks in all 21 languages.
+
 - **A steer Hermes did not get to use comes back to the composer.** On a REST connection, a steer sent while Hermes was working could be left unused when the turn ended, and the panel dropped it without a word even though its status line promised the text would return. Hermes hands that text back when the turn ends, and the panel now puts it back in the composer with a note, so you can send it again.
 
 - **Task-tab approval copy is translated, and the Control light stays off when Control is off.** The approval dialog's "Approval needed" and "Switch your view to …" lines, and the Hermes Control card's off-state detail, are in all 21 languages. A waiting task-tab approval no longer lights Hermes Control as On while Control itself is off.
