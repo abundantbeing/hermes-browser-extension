@@ -2658,6 +2658,7 @@ export default Object.freeze({
   "bot_mode.picture_generate": "Afbeelding genereren",
   "bot_mode.picture_remove": "Afbeelding verwijderen",
   "bot_mode.picture_generating": "Afbeelding genereren…",
+  "bot_mode.profile_key_refused": "Hermes heeft deze sleutel voor {name} geweigerd. Hermes beantwoordt /p/{name}/ alleen met de eigen API_SERVER_KEY van dat profiel. Zet de sleutel die deze browser gebruikt als API_SERVER_KEY in de .env van dat profiel en herstart daarna de gateway.",
   "agent_menu.refresh": "Agents vernieuwen",
   "agent_menu.new_agent": "Nieuwe agent",
   "agent_menu.manage_connections": "Verbindingen beheren",

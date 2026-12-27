@@ -2658,6 +2658,7 @@ export default Object.freeze({
   "bot_mode.picture_generate": "สร้างรูปภาพ",
   "bot_mode.picture_remove": "ลบรูปภาพ",
   "bot_mode.picture_generating": "กำลังสร้างรูปภาพ…",
+  "bot_mode.profile_key_refused": "Hermes ปฏิเสธคีย์นี้สำหรับ {name} Hermes จะตอบ /p/{name}/ ด้วย API_SERVER_KEY ของโปรไฟล์นั้นเองเท่านั้น ให้เพิ่มคีย์ที่เบราว์เซอร์นี้ใช้ลงในไฟล์ .env ของโปรไฟล์นั้นเป็น API_SERVER_KEY แล้วรีสตาร์ตเกตเวย์",
   "agent_menu.refresh": "รีเฟรชเอเจนต์",
   "agent_menu.new_agent": "เอเจนต์ใหม่",
   "agent_menu.manage_connections": "จัดการการเชื่อมต่อ",

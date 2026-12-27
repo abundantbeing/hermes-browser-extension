@@ -2658,6 +2658,7 @@ export default Object.freeze({
   "bot_mode.picture_generate": "画像を生成",
   "bot_mode.picture_remove": "画像を削除",
   "bot_mode.picture_generating": "画像を生成中…",
+  "bot_mode.profile_key_refused": "Hermes は {name} に対してこのキーを拒否しました。Hermes は /p/{name}/ に、そのプロファイル自身の API_SERVER_KEY でしか応答しません。このブラウザーが使うキーを、そのプロファイルの .env に API_SERVER_KEY として追加し、ゲートウェイを再起動してください。",
   "agent_menu.refresh": "エージェントを更新",
   "agent_menu.new_agent": "新しいエージェント",
   "agent_menu.manage_connections": "接続を管理",

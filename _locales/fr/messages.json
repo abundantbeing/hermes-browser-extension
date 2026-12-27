@@ -2559,6 +2559,10 @@
     "message": "Importer une image",
     "description": "Runtime interface message bot_mode.picture_upload"
   },
+  "runtime_bot_mode_profile_key_refused": {
+    "message": "Hermes a refusé cette clé pour {name}. Hermes ne répond sur /p/{name}/ qu’avec la propre API_SERVER_KEY de ce profil. Ajoutez la clé qu’utilise ce navigateur au .env de ce profil comme API_SERVER_KEY, puis redémarrez la passerelle.",
+    "description": "Runtime interface message bot_mode.profile_key_refused"
+  },
   "runtime_bot_mode_profiles_title": {
     "message": "Profils",
     "description": "Runtime interface message bot_mode.profiles_title"

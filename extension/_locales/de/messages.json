@@ -2559,6 +2559,10 @@
     "message": "Bild hochladen",
     "description": "Runtime interface message bot_mode.picture_upload"
   },
+  "runtime_bot_mode_profile_key_refused": {
+    "message": "Hermes hat diesen Schlüssel für {name} abgelehnt. Hermes beantwortet /p/{name}/ nur mit dem eigenen API_SERVER_KEY dieses Profils. Trage den Schlüssel, den dieser Browser nutzt, als API_SERVER_KEY in die .env dieses Profils ein und starte das Gateway neu.",
+    "description": "Runtime interface message bot_mode.profile_key_refused"
+  },
   "runtime_bot_mode_profiles_title": {
     "message": "Profile",
     "description": "Runtime interface message bot_mode.profiles_title"
