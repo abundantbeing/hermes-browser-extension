@@ -79,6 +79,7 @@ export const COMMENT_FREE_FILES = Object.freeze([
   'extension/lib/pets.mjs',
   'extension/lib/pixel-icon-button.css',
   'extension/lib/pixel-icon-button.mjs',
+  'extension/lib/profile-key-refusal.mjs',
   'extension/lib/reply-activity.mjs',
   'extension/lib/reply-header.css',
   'extension/lib/reply-header.mjs',
