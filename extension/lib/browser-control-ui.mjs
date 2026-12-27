@@ -130,13 +130,27 @@ function baseView(overrides = {}) {
 }
 
 // The status light is on only while Hermes can act on the attached tab now: ready,
-// working, or waiting for an approval that would let it act. Every other state is off.
+// working, or waiting for an approval that would let it act. Turned on but unable to act, it is blocked.
 // A pause blocks new actions, so the light is off while paused even if an approval waits.
 const LIGHT_ON_STATES = new Set(['ready', 'active', 'approval']);
 
 export function browserControlLightState(view = {}, { paused = false, enabled = true } = {}) {
-  if (paused === true || enabled !== true) return 'off';
-  return LIGHT_ON_STATES.has(String(view?.state || '')) ? 'on' : 'off';
+  if (paused === true || enabled !== true || ['', 'off', 'paused'].includes(String(view?.state || ''))) return 'off';
+  return LIGHT_ON_STATES.has(String(view?.state || '')) ? 'on' : 'blocked';
+}
+
+const BLOCKED_LIGHT_WORDS = {
+  unavailable: 'ui.unavailable',
+  unsupported: 'ui.unavailable',
+  waiting: 'browser_control.state_waiting',
+  preparing: 'browser_control.state_waiting',
+};
+
+export function browserControlLightWordKey(view = {}, options = {}) {
+  const light = browserControlLightState(view, options);
+  if (light === 'on') return 'browser_control.status_on';
+  if (light === 'off') return 'browser_control.state_off';
+  return BLOCKED_LIGHT_WORDS[String(view?.state || '')] || 'ui.not.connected';
 }
 
 // One line for the status light's tooltip and accessible name: the title, then the detail.

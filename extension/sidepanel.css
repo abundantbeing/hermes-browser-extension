@@ -2441,6 +2441,7 @@ html[data-hermes-mode="light"] .browser-control-dialog { --control-accent: color
   cursor: default;
 }
 .browser-control-dialog .browser-control-light[data-state="on"] { --light-color: var(--control-on); }
+.browser-control-dialog .browser-control-light[data-state="blocked"] { --light-color: var(--control-blocked); }
 .browser-control-dialog .browser-control-light:focus-visible { outline: 2px solid var(--hermes-accent); outline-offset: 3px; }
 .browser-control-dialog .browser-control-light-dot {
   flex: 0 0 auto;
@@ -3197,6 +3198,18 @@ html[data-hermes-font-profile] .browser-control-dialog .browser-control-action {
   font-size: calc(9px * var(--hermes-text-zoom, 1));
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.12em;
+}
+.video-gen-placeholder .image-gen-chrome,
+.video-gen-placeholder .image-gen-status { text-shadow: none; }
+.video-gen-placeholder .image-gen-phase-track { height: 17px; }
+.video-gen-placeholder .image-gen-chrome strong,
+.video-gen-placeholder .video-gen-meta,
+.video-gen-placeholder .image-gen-phase-track span,
+.video-gen-placeholder .video-gen-elapsed {
+  padding: 2px 6px;
+  background: var(--hermes-paper);
+  color: var(--hermes-ink);
+  line-height: 1.2;
 }
 .video-gen-card-ready,
 .video-gen-card-failed {
