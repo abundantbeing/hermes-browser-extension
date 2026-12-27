@@ -98,6 +98,7 @@ test('Hermes Control state shows as an ON/OFF light in the title row; the chip, 
   assert.match(dot.body, /box-shadow:\s*0 0 0 2px var\(--hermes-paper\),\s*0 0 0 3px var\(--light-color\)/);
   assert.match(css, /\.browser-control-dialog \.browser-control-light\[data-state="on"\] \.browser-control-light-dot \{ animation: control-heartbeat/);
   assert.match(css, /\.browser-control-dialog \.browser-control-light\[data-state="blocked"\] \{ --light-color: var\(--control-blocked\); \}/);
+  assert.match(css, /\.browser-control-dialog \.browser-control-light\[data-state="paused"\] \{ --light-color: var\(--control-blocked\); \}/);
   assert.match(css, /@media \(prefers-reduced-motion:\s*reduce\)\s*\{[^@]*?light\[data-state="on"\] \.browser-control-light-dot \{ animation: none; \}/);
 });
 
