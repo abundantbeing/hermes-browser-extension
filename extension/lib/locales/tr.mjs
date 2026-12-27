@@ -2658,6 +2658,7 @@ export default Object.freeze({
   "bot_mode.picture_generate": "Resim oluştur",
   "bot_mode.picture_remove": "Resmi kaldır",
   "bot_mode.picture_generating": "Resim oluşturuluyor…",
+  "bot_mode.profile_key_refused": "Hermes bu anahtarı {name} için reddetti. Hermes /p/{name}/ adresine yalnızca o profilin kendi API_SERVER_KEY değeriyle yanıt verir. Bu tarayıcının kullandığı anahtarı o profilin .env dosyasına API_SERVER_KEY olarak ekleyin, ardından ağ geçidini yeniden başlatın.",
   "agent_menu.refresh": "Ajanları yenile",
   "agent_menu.new_agent": "Yeni ajan",
   "agent_menu.manage_connections": "Bağlantıları yönet",

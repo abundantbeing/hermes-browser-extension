@@ -7,6 +7,7 @@ import english from '../extension/lib/locales/en.mjs';
 import { BOT_CHAT_TITLE, botProfileRowsToHermesProfiles } from '../extension/lib/bot-mode.mjs';
 import { buildNamesOnlyRoster, rosterHasNamesOnlyRows } from '../extension/lib/bot-roster-names.mjs';
 import { agentMenuGroups } from '../extension/lib/agent-menu.mjs';
+import { profileKeyRefused, profileKeyRefusalMessage } from '../extension/lib/profile-key-refusal.mjs';
 
 const source = await readFile(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
 const loadSource = source.slice(source.indexOf('async function loadProfilesFromGatewayRoutes('), source.indexOf('\nasync function loadProfiles('));
@@ -64,6 +65,8 @@ function loadHarness({ names = ['default', 'riku'], rosterStatus = 404, sessionR
     splitBotRosterRows: () => ({ agents: [], groupChats: [] }),
     botProfileRowsToHermesProfiles,
     buildNamesOnlyRoster,
+    profileKeyRefused,
+    profileKeyRefusalMessage,
     hermesClient: {
       fetch: async (path) => {
         fetched.push(path);

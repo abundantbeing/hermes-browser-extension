@@ -2664,6 +2664,7 @@ export default Object.freeze({
   "bot_mode.picture_generate": "Створити зображення",
   "bot_mode.picture_remove": "Вилучити зображення",
   "bot_mode.picture_generating": "Створюємо зображення…",
+  "bot_mode.profile_key_refused": "Hermes відхилив цей ключ для {name}. Hermes відповідає на /p/{name}/ лише з власним API_SERVER_KEY цього профілю. Додайте ключ, який використовує цей браузер, у файл .env цього профілю як API_SERVER_KEY і перезапустіть шлюз.",
   "agent_menu.refresh": "Оновити агентів",
   "agent_menu.new_agent": "Новий агент",
   "agent_menu.manage_connections": "Керувати підключеннями",
