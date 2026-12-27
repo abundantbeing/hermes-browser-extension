@@ -32,7 +32,7 @@ through a few tools. The plugin version is the `version` in `plugin.yaml`.
 - Hermes Agent 0.22 or newer (`requires_hermes: ">=0.22"`): plugin manifest v2,
   the `pre_llm_call`, `pre_tool_call` and `post_tool_call` hooks and
   `register_platform_handler("api_server", ...)`. Every Hermes interface it uses
-  was checked against Hermes 1.0.8, by running this plugin on a 1.0.8 gateway, and
+  was checked by running this plugin on Hermes 1.0.8 and 1.1.1 gateways, and
   nothing it relies on changed from 1.0.6 through 1.1.1; the tests simulate gateways
   from 0.22.5 to 1.1.1.
 - The Hermes API server on for the profile: `API_SERVER_KEY` set, 16 or more
@@ -206,7 +206,7 @@ the API server (the listener the extension already pairs with, normally
 ```text
 GET /api/plugins/hermes-browser-extension/status
 { "object": "hermes.browser_companion.status", "plugin": "hermes-browser-extension",
-  "version": "0.5.0", "profile": "default", "tools": [...], "hooks": [...],
+  "version": "0.4.2", "profile": "default", "tools": [...], "hooks": [...],
   "routes": ["/api/plugins/hermes-browser-extension/actions",
              "/api/plugins/hermes-browser-extension/context",
              "/api/plugins/hermes-browser-extension/context/status",
