@@ -969,6 +969,7 @@ import { controllerAdapterContractFor } from './lib/browser-controller-adapter.m
 import { describeBrowserLimits } from './lib/browser-limits-view.mjs';
 import {
   browserControlLightState,
+  browserControlLightWordKey,
   browserControlStatusLine,
   browserControlView,
   controlLeaseRequest,
@@ -4191,7 +4192,7 @@ function renderBrowserControl() {
   els.browserControlStripDetail.textContent = viewDetail;
   if (els.browserControlLight) els.browserControlLight.dataset.state = lightState;
   if (els.browserControlLightWord) {
-    els.browserControlLightWord.textContent = t(lightState === 'on' ? 'browser_control.status_on' : 'browser_control.state_off');
+    els.browserControlLightWord.textContent = t(browserControlLightWordKey(view, { paused, enabled }));
   }
   els.browserControlAttachButton.hidden = !view.canAttach || view.canAuthorize;
   els.browserControlAuthorizeButton.hidden = !view.canAuthorize;
