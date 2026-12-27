@@ -358,7 +358,7 @@ test('the status light is on only while Hermes can act on the attached tab, and 
     ['page cannot be controlled', browserControlView({ settings: enabled, status: { ...leased, leasedTabIds: [] }, activeTab: { id: 11, url: 'chrome://newtab/' } }), 'blocked', true],
     ['this tab not attached', browserControlView({ settings: enabled, status: { ...leased, leasedTabIds: [] }, activeTab: tab }), 'blocked', true],
     ['preparing', browserControlView({ settings: enabled, status: leased, activeTab: tab, currentTarget: {} }), 'blocked', false],
-    ['paused', browserControlView({ settings: enabled, status: { ...leased, paused: true }, activeTab: tab, currentTarget: ready }), 'off', false],
+    ['paused', browserControlView({ settings: enabled, status: { ...leased, paused: true }, activeTab: tab, currentTarget: ready }), 'paused', false],
     ['approval waiting', browserControlView({ settings: enabled, status: { ...leased, pendingApproval: { approvalId: 'a1', reason: 'Press Enter to submit?' } }, activeTab: tab }), 'on', true],
     ['working', browserControlView({ settings: enabled, status: { ...leased, activeAction: { action: 'browser_click', tabId: 10 }, pendingCommands: 1 }, activeTab: tab }), 'on', false],
     ['ready', browserControlView({ settings: enabled, status: leased, activeTab: tab, currentTarget: ready }), 'on', false],
@@ -368,10 +368,10 @@ test('the status light is on only while Hermes can act on the attached tab, and 
     assert.equal(view.attention, attention, `${name}: attention`);
   }
   assert.equal(browserControlLightState(undefined), 'off', 'no view is off');
-  // A pause wins over a waiting approval: the view reads "approval", but the controller is blocked, so the light is off.
+  // A pause wins over a waiting approval: the view reads "approval", but the controller is blocked, so the light reads paused.
   const pausedApproval = browserControlView({ settings: enabled, status: { ...leased, paused: true, pendingApproval: { approvalId: 'a1', reason: 'Press Enter to submit?' } }, activeTab: tab });
   assert.equal(pausedApproval.state, 'approval');
-  assert.equal(browserControlLightState(pausedApproval, { paused: true }), 'off', 'paused with an approval waiting: light');
+  assert.equal(browserControlLightState(pausedApproval, { paused: true }), 'paused', 'paused with an approval waiting: light');
   // A task-tab approval can appear while Hermes Control is off. The light must
   // stay off: Control cannot act on an attached tab until it is turned on.
   const taskApprovalOff = browserControlView({
@@ -406,7 +406,7 @@ test('Control switched on but not connected never reads OFF while its button say
   assert.equal(browserControlLightState(failed), 'blocked');
   assert.equal(browserControlLightWordKey(failed), 'ui.not.connected');
   assert.equal(browserControlLightWordKey(failed, { enabled: false }), 'browser_control.state_off');
-  assert.equal(browserControlLightWordKey(failed, { paused: true }), 'browser_control.state_off');
+  assert.equal(browserControlLightWordKey(failed, { paused: true }), 'browser_control.state_paused');
   const unavailable = browserControlView({ settings: enabled, status: { connected: true, controlEnabled: false }, activeTab: tab });
   assert.equal(browserControlLightWordKey(unavailable), 'ui.unavailable');
   const preparing = browserControlView({ settings: enabled, status: { connected: true, controlEnabled: true, leasedTabIds: [10] }, activeTab: tab, currentTarget: {} });
@@ -489,4 +489,29 @@ test('a background-task approval names its request so the card auto-opens once p
   });
   assert.equal(manual.autoOpen, true);
   assert.equal(manual.autoOpenKey, 'approval-8');
+});
+
+test('paused Control reads Paused in amber, never a red Off, while its button still says Turn off', async () => {
+  const { browserControlView, browserControlLightState, browserControlLightWordKey } = await uiModule();
+  const enabled = { browserControlEnabled: true };
+  const tab = { id: 10, url: 'https://example.test/' };
+  const leased = { connected: true, controlEnabled: true, leasedTabIds: [10], paused: true };
+  const ready = { availability: 'available', tabId: 10, leaseOwned: true };
+  const paused = browserControlView({ settings: enabled, status: leased, activeTab: tab, currentTarget: ready });
+  assert.equal(paused.state, 'paused');
+  assert.equal(paused.canDetach, true, 'the button still says Turn off');
+  assert.equal(paused.canPause, true, 'Resume stays available');
+  assert.equal(browserControlLightState(paused, { paused: true }), 'paused');
+  assert.equal(browserControlLightState(paused), 'paused', 'the paused view alone reads paused');
+  assert.equal(browserControlLightWordKey(paused, { paused: true }), 'browser_control.state_paused');
+  assert.notEqual(browserControlLightWordKey(paused, { paused: true }), 'browser_control.state_off');
+  assert.equal(browserControlLightState(paused, { paused: true, enabled: false }), 'off', 'switched off still reads Off');
+  assert.equal(browserControlLightWordKey(paused, { paused: true, enabled: false }), 'browser_control.state_off');
+  const css = readFileSync(new URL('../extension/sidepanel.css', import.meta.url), 'utf8');
+  assert.match(css, /\.browser-control-dialog \.browser-control-light\[data-state="paused"\] \{ --light-color: var\(--control-blocked\); \}/);
+  assert.doesNotMatch(css, /browser-control-light\[data-state="paused"\][^{]*\{[^}]*--control-off/);
+  for (const locale of readdirSync(new URL('../extension/lib/locales/', import.meta.url)).filter((name) => name.endsWith('.mjs'))) {
+    const text = readFileSync(new URL(`../extension/lib/locales/${locale}`, import.meta.url), 'utf8');
+    assert.match(text, /"browser_control\.state_paused":\s*"[^"]+"/, `${locale} has a Paused word`);
+  }
 });
