@@ -743,6 +743,15 @@ test('a stray full stop after the first path does not hide its card', () => {
   assert.deepEqual(sources, ['~/f.png', '/home/x/a.pdf']);
 });
 
+test('spaces and tabs inside the first of two file names stay as written', () => {
+  const twoSpaces = extractArtifactPaths('/work/alpha  beta.pdf and the next report is over here /work/notes.csv', { limit: 5 }).map((entry) => entry.source);
+  assert.deepEqual(twoSpaces, ['/work/alpha  beta.pdf', '/work/notes.csv']);
+  const tab = extractArtifactPaths('/work/alpha\tbeta.pdf then /work/notes.csv', { limit: 5 }).map((entry) => entry.source);
+  assert.deepEqual(tab, ['/work/alpha\tbeta.pdf', '/work/notes.csv']);
+  const spaceBeforeProse = extractArtifactPaths('/work/q4  report.pdf  is ready, and so is /work/notes.csv', { limit: 5 }).map((entry) => entry.source);
+  assert.deepEqual(spaceBeforeProse, ['/work/q4  report.pdf', '/work/notes.csv']);
+});
+
 function streamedResponse(chunks, { headers = {} } = {}) {
   const log = { reads: 0, cancelled: 0, blobCalls: 0 };
   const pending = chunks.map((chunk) => new Uint8Array(chunk));
