@@ -216,6 +216,7 @@ test('an omitted block still gets the Vivid presentation of what the model wrote
   assert.match(html, /<p>That is all\.<\/p>/);
   const css = read('../extension/lib/adaptive-ui.css');
   assert.match(css, /\.message\.assistant\[data-response-style="vivid"\] \.message-content/, 'every Vivid reply gets the Vivid prose surface');
+  assert.match(css, /\.haui-list-meta \{[^}]*overflow-wrap: anywhere/, 'an unbroken meta label cannot push the list text out');
 });
 
 test('malformed blocks: no raw JSON, the card words kept as text, the rest of the reply intact', () => {

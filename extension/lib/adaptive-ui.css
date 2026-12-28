@@ -321,6 +321,7 @@ ol.haui-list-items > li::before {
   position: relative;
   top: -0.2em;
   margin-inline-end: 1.2em;
+  overflow-wrap: anywhere;
   color: var(--hermes-muted);
   font: 600 0.78em/1.2 var(--hermes-font-mono);
   font-variant-numeric: tabular-nums;
