@@ -158,6 +158,14 @@ test('YouTube with a transcript: timestamped takeaways', () => {
   assert.equal(list.querySelector('.haui-list-meta').textContent, '02:14');
 });
 
+test('list meta: several timestamps stack, any other meta stays as written', () => {
+  const metas = ['2:34 · 6:39 · 9:39 · 1:02:45', '0:32', 'Page 4 · 12:30'];
+  const html = vivid(fence(envelope([{ id: 'm', type: 'list', items: metas.map((meta) => ({ text: 'A point.', meta })) }])));
+  const cells = [...dom(html).querySelectorAll('.haui-list-meta')];
+  assert.deepEqual([...cells[0].children].map((node) => node.textContent), ['2:34', '6:39', '9:39', '1:02:45']);
+  assert.deepEqual(cells.slice(1).map((cell) => cell.innerHTML), ['0:32', 'Page 4 · 12:30']);
+});
+
 test('YouTube without a transcript, and a failed tool: the gap is a visible notice', () => {
   const html = vivid(`I couldn't read this video's words.\n\n${fence(envelope([
     { id: 'n1', type: 'notice', tone: 'warning', title: 'No transcript available', body: 'Captions are off for this video, so only the title and description were read.' },

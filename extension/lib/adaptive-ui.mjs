@@ -255,7 +255,7 @@ function normalizeList(raw) {
   if (!Array.isArray(raw.items)) return { error: 'list needs items' };
   const items = raw.items.slice(0, HAUI_LIMITS.maxItems)
     .map((item) => (isPlainObject(item)
-      ? { text: clampText(item.text ?? item.title ?? item.label, 240), meta: clampText(item.meta ?? item.time ?? item.timestamp, 24) }
+      ? { text: clampText(item.text ?? item.title ?? item.label, 240), meta: clampText(item.meta ?? item.time ?? item.timestamp, 60) }
       : { text: clampText(item, 240), meta: '' }))
     .filter((item) => item.text);
   if (!items.length) return { error: 'list needs text items' };
@@ -637,6 +637,15 @@ function blockAttrs(block, scope, extra = '') {
   return `data-haui-id="${esc(`${scope}:${block.id}`)}" data-haui-type="${esc(block.type)}" data-haui-sig="${signature(block)}"${extra}`;
 }
 
+const LIST_TIMESTAMP = /^\d{1,3}(?::\d{2}){1,2}$/;
+
+// Several timestamps stack in one narrow column; any other meta stays as written.
+function renderListMeta(meta) {
+  const parts = meta.split(/[\s·•,;|/]+/).filter(Boolean);
+  if (parts.length < 2 || !parts.every((part) => LIST_TIMESTAMP.test(part))) return esc(meta);
+  return parts.map((part) => `<span>${part}</span>`).join(' ');
+}
+
 function renderStatCard(block) {
   const trend = block.trend ? ` data-trend="${block.trend}"` : '';
   const arrow = block.trend === 'up' ? '▲ ' : block.trend === 'down' ? '▼ ' : '';
@@ -689,7 +698,7 @@ function renderBlock(block, scope, labels) {
     }
     case 'list': {
       const tag = block.ordered ? 'ol' : 'ul';
-      const items = block.items.map((item) => `<li>${item.meta ? `<span class="haui-list-meta">${esc(item.meta)}</span>` : ''}<span class="haui-list-text">${esc(item.text)}</span></li>`).join('');
+      const items = block.items.map((item) => `<li>${item.meta ? `<span class="haui-list-meta">${renderListMeta(item.meta)}</span>` : ''}<span class="haui-list-text">${esc(item.text)}</span></li>`).join('');
       return `<div class="haui-block haui-list" ${blockAttrs(block, scope)}>${title(block.title)}<${tag} class="haui-list-items">${items}</${tag}></div>`;
     }
     case 'notice':

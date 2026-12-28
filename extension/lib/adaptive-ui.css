@@ -298,30 +298,36 @@ code.haui-action-preview { padding: 0; background: none; border: 0; }
   background: var(--haui-fill);
 }
 .haui-list-items { display: grid; gap: 0.5em; margin: 0; padding: 0; list-style: none; counter-reset: haui-list; }
-.haui-list-items > li { display: flex; align-items: baseline; gap: 0.6em; min-width: 0; line-height: 1.45; }
+.haui-list > .haui-list-items { grid-template-columns: auto fit-content(40%) minmax(0, 1fr); gap: 0.77em 0; align-items: baseline; }
+.haui-list-items > li { display: contents; line-height: 1.45; }
+.haui-list-items > li::before { margin-inline-end: 0.6em; }
 ul.haui-list-items > li::before {
   content: "";
-  flex: 0 0 auto;
   width: 0.4em;
   height: 0.4em;
   background: currentColor;
   transform: translateY(-0.12em);
 }
-ol.haui-list-items > li { counter-increment: haui-list; }
 ol.haui-list-items > li::before {
+  position: relative;
+  top: -0.2em;
+  counter-increment: haui-list;
   content: counter(haui-list, decimal-leading-zero);
-  flex: 0 0 auto;
   color: var(--hermes-muted);
   font: 600 0.8em/1 var(--hermes-font-mono);
   font-variant-numeric: tabular-nums;
 }
 .haui-list-meta {
-  flex: 0 0 auto;
+  position: relative;
+  top: -0.2em;
+  margin-inline-end: 1.2em;
   color: var(--hermes-muted);
   font: 600 0.78em/1.2 var(--hermes-font-mono);
   font-variant-numeric: tabular-nums;
 }
-.haui-list-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.haui-list-meta > span { display: block; line-height: 1.86; }
+.haui-list-text { grid-column: 3; min-width: 0; overflow-wrap: anywhere; }
+.haui-list-meta + .haui-list-text { position: relative; top: 0.16em; }
 
 /* Notices: missing evidence and failed tools stay explicit. */
 .haui-notice {
