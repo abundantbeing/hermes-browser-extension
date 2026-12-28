@@ -24003,7 +24003,7 @@ function patchRenderedMessageContent(element, html = '') {
       if (live.dataset?.hauiSig && live.dataset.hauiSig === next.dataset?.hauiSig
         && live.dataset.hauiId === next.dataset.hauiId) { stable += 1; continue; }
       if (
-        live.tagName === next.tagName
+        live.cloneNode(false).isEqualNode(next.cloneNode(false))
         && stable === incoming.length - 1
         && stable === existing.length - 1
       ) {
