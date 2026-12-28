@@ -73,3 +73,20 @@ for (const [name, finished] of [
     assert.equal(element.lastElementChild.outerHTML, finished);
   });
 }
+
+test('a growing last block keeps its node when an attribute was added after it was painted', () => {
+  const { element, paint } = harness();
+  paint('<p>One</p><p class="note">Tw</p>');
+  const tail = element.lastElementChild;
+  tail.setAttribute('data-hydrated', 'true');
+  paint('<p>One</p><p class="note">Two</p>');
+  assert.ok(element.lastElementChild === tail, 'the last block keeps its node');
+  assert.equal(tail.textContent, 'Two');
+});
+
+test('a growing last code block stays inside its <pre>', () => {
+  const { element, paint } = harness();
+  paint('<p>One</p><pre><code>const a</code></pre>');
+  paint('<p>One</p><pre><code>const answer</code></pre>');
+  assert.equal(element.querySelector('.md-code > pre > code').textContent, 'const answer');
+});
