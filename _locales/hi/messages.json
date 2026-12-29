@@ -3975,6 +3975,26 @@
     "message": "ड्राफ़्ट वापस लाएँ",
     "description": "Runtime interface message composer.restore_held_draft"
   },
+  "runtime_connect_address_hint": {
+    "message": "Tailscale नाम, IP पता या वेब पता डालें। पोर्ट की ज़रूरत नहीं है।",
+    "description": "Runtime interface message connect.address_hint"
+  },
+  "runtime_connect_address_https": {
+    "message": "इंटरनेट पर मौजूद सर्वर के लिए https:// पता इस्तेमाल करें।",
+    "description": "Runtime interface message connect.address_https"
+  },
+  "runtime_connect_address_invalid": {
+    "message": "यह पता नहीं लगता। hermes-box.tail1234.ts.net जैसा नाम या IP पता आज़माएँ।",
+    "description": "Runtime interface message connect.address_invalid"
+  },
+  "runtime_connect_address_label": {
+    "message": "पता",
+    "description": "Runtime interface message connect.address_label"
+  },
+  "runtime_connect_address_required": {
+    "message": "जिस कंप्यूटर पर Hermes चल रहा है उसका पता डालें।",
+    "description": "Runtime interface message connect.address_required"
+  },
   "runtime_connect_approve_or_paste": {
     "message": "उपलब्ध होने पर पेयरिंग स्वीकृत करें, या पेस्ट करें",
     "description": "Runtime interface message connect.approve_or_paste"
@@ -3983,13 +4003,81 @@
     "message": "इस रेपो को क्लोन करें, बनाएं और लोड करें",
     "description": "Runtime interface message connect.clone_build_load"
   },
+  "runtime_connect_cloud_hint": {
+    "message": "इस ब्राउज़र में जिस Hermes Cloud एजेंट में आप साइन इन हैं, उसका इस्तेमाल करता है।",
+    "description": "Runtime interface message connect.cloud_hint"
+  },
+  "runtime_connect_cloud_opened": {
+    "message": "Hermes Cloud नए टैब में खुल गया। वहाँ अपना एजेंट खोलें, फिर दोबारा “{button}” चुनें।",
+    "description": "Runtime interface message connect.cloud_opened"
+  },
+  "runtime_connect_copied": {
+    "message": "कॉपी हो गया",
+    "description": "Runtime interface message connect.copied"
+  },
+  "runtime_connect_copy": {
+    "message": "कॉपी करें",
+    "description": "Runtime interface message connect.copy"
+  },
   "runtime_connect_folder_unpacked": {
     "message": "फ़ोल्डर अनपैक्ड.",
     "description": "Runtime interface message connect.folder_unpacked"
   },
+  "runtime_connect_found": {
+    "message": "Hermes मिल गया।",
+    "description": "Runtime interface message connect.found"
+  },
+  "runtime_connect_found_sign_in": {
+    "message": "Hermes मिल गया। पूरा करने के लिए साइन इन करें। कुंजी की ज़रूरत नहीं है।",
+    "description": "Runtime interface message connect.found_sign_in"
+  },
+  "runtime_connect_found_web": {
+    "message": "Hermes मिल गया। अपना Hermes Web साइन-इन इस्तेमाल करने के लिए कनेक्ट करें। कुंजी की ज़रूरत नहीं है।",
+    "description": "Runtime interface message connect.found_web"
+  },
+  "runtime_connect_key_label": {
+    "message": "API कुंजी",
+    "description": "Runtime interface message connect.key_label"
+  },
+  "runtime_connect_key_needed": {
+    "message": "Hermes मिल गया। इसे Hermes वाले कंप्यूटर पर चलाएँ और दिखाई गई कुंजी यहाँ चिपकाएँ।",
+    "description": "Runtime interface message connect.key_needed"
+  },
+  "runtime_connect_key_wrong": {
+    "message": "यह कुंजी इस Hermes से मेल नहीं खाती। सही कुंजी पाने के लिए यह चलाएँ और उसे दोबारा चिपकाएँ।",
+    "description": "Runtime interface message connect.key_wrong"
+  },
+  "runtime_connect_lead": {
+    "message": "आपका Hermes कहाँ चल रहा है?",
+    "description": "Runtime interface message connect.lead"
+  },
   "runtime_connect_manual_setup_suffix": {
     "message": "मैन्युअल सेटअप के लिए.",
     "description": "Runtime interface message connect.manual_setup_suffix"
+  },
+  "runtime_connect_not_found_local": {
+    "message": "इस कंप्यूटर पर Hermes जवाब नहीं दे रहा। इसे शुरू करने के लिए यह चलाएँ, फिर दोबारा “{button}” चुनें।",
+    "description": "Runtime interface message connect.not_found_local"
+  },
+  "runtime_connect_not_found_remote": {
+    "message": "{address} पर कोई जवाब नहीं मिला। जाँचें कि वहाँ Hermes चल रहा है और यह कंप्यूटर उस तक पहुँच सकता है।",
+    "description": "Runtime interface message connect.not_found_remote"
+  },
+  "runtime_connect_place_cloud": {
+    "message": "Hermes Cloud",
+    "description": "Runtime interface message connect.place.cloud"
+  },
+  "runtime_connect_place_local": {
+    "message": "यह कंप्यूटर",
+    "description": "Runtime interface message connect.place.local"
+  },
+  "runtime_connect_place_remote": {
+    "message": "दूसरा कंप्यूटर",
+    "description": "Runtime interface message connect.place.remote"
+  },
+  "runtime_connect_searching": {
+    "message": "Hermes खोजा जा रहा है…",
+    "description": "Runtime interface message connect.searching"
   },
   "runtime_connect_status_checking": {
     "message": "{url} पर {title} की जाँच हो रही है...",
@@ -4026,6 +4114,10 @@
   "runtime_connect_title_remote_dashboard": {
     "message": "रिमोट Hermes डैशबोर्ड",
     "description": "Runtime interface message connect.title.remote_dashboard"
+  },
+  "runtime_connect_web_command": {
+    "message": "साइन इन करने के लिए इसे इस कंप्यूटर पर चलाएँ, फिर दोबारा “{button}” चुनें।",
+    "description": "Runtime interface message connect.web_command"
   },
   "runtime_connection_not_configured_short": {
     "message": "कॉन्फ़िगर नहीं किया गया",
@@ -5052,7 +5144,7 @@
     "description": "Runtime interface message onboarding.back"
   },
   "runtime_onboarding_connect_body": {
-    "message": "इस पैनल को अपने Hermes एजेंट से जोड़ें। अगर आपका Hermes पेयरिंग देता है तो उसे मंज़ूर करें, या उसके पते और API कुंजी के साथ मैनुअल सेटअप इस्तेमाल करें। फिर Hermes वह पेज देख सकता है जिस पर आप हैं और यहीं जवाब दे सकता है।",
+    "message": "इस पैनल को अपने Hermes एजेंट से जोड़ें। फिर Hermes आपका मौजूदा पेज देखकर यहीं जवाब दे सकता है।",
     "description": "Runtime interface message onboarding.connect.body"
   },
   "runtime_onboarding_connect_connected": {
@@ -5068,7 +5160,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "अगर “Hermes से कनेक्ट करें” पेयर नहीं हो पाता, या Hermes किसी दूसरे कंप्यूटर या सर्वर पर चलता है, तो मैन्युअल सेटअप चुनें और उसका पता व API कुंजी दर्ज करें। Hermes Cloud के लिए मैन्युअल सेटअप चुनें, फिर Hermes Cloud, और साइन-इन किए हुए एजेंट का टैब खोलें; API कुंजी की ज़रूरत नहीं है।",
+    "message": "इस कंप्यूटर, दूसरे कंप्यूटर या सर्वर, Tailscale और Hermes Cloud पर चल रहे Hermes के साथ काम करता है।",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {
