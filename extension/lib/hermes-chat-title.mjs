@@ -22,6 +22,13 @@ export function numberedTitleCandidates(title = '', count = MAX_NUMBERED_TITLES)
   return [clean, ...Array.from({ length: total - 1 }, (_, index) => `${clean} (${index + 2})`)];
 }
 
+export function autoNameStillAllowed({ sessionId = '', activeSessionId = '', editingSessionId = '', title = '' } = {}) {
+  const id = String(sessionId || '').trim();
+  if (!id || String(activeSessionId || '').trim() !== id) return false;
+  if (String(editingSessionId || '').trim() === id) return false;
+  return isDefaultBrowserSessionTitle(String(title || '').trim());
+}
+
 export function isTitleTakenFailure(failure = null) {
   if (!failure || typeof failure !== 'object') return false;
   if (String(failure.code || '') === 'invalid_title') return true;

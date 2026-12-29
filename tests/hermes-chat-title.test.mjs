@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import {
+  autoNameStillAllowed,
   hermesChosenTitle,
   isTitleTakenFailure,
   numberedTitleCandidates,
@@ -40,6 +41,16 @@ test('only a real title from Hermes is adopted', () => {
   assert.equal(hermesChosenTitle(null), '');
 });
 
+test('automatic naming stops as soon as the chat changes, its rename sheet opens or it gets a real name', () => {
+  const base = { sessionId: 's1', activeSessionId: 's1', editingSessionId: '', title: placeholder };
+  assert.equal(autoNameStillAllowed(base), true);
+  assert.equal(autoNameStillAllowed({ ...base, activeSessionId: 's2' }), false);
+  assert.equal(autoNameStillAllowed({ ...base, editingSessionId: 's1' }), false);
+  assert.equal(autoNameStillAllowed({ ...base, editingSessionId: 's9' }), true);
+  assert.equal(autoNameStillAllowed({ ...base, title: 'Mine' }), false);
+  assert.equal(autoNameStillAllowed({ ...base, sessionId: '' }), false);
+});
+
 test('a taken title is retried with a number', () => {
   assert.deepEqual(numberedTitleCandidates('About'), ['About', 'About (2)', 'About (3)', 'About (4)']);
   assert.deepEqual(numberedTitleCandidates(''), []);
@@ -69,13 +80,20 @@ test('automatic naming adopts Hermes\'s title first and numbers a taken one', ()
   const body = functionBody(sidepanel, 'maybeAutoNameCurrentSession');
   assert.match(body, /await adoptHermesChosenTitle\(sessionId\)/);
   assert.match(body, /scheduleHermesTitleUpgradeCheck\(sessionId\)/);
-  assert.match(body, /for \(const candidate of numberedTitleCandidates\(cleanTitle\)\)/);
+  assert.match(body, /for \(const candidate of numberedTitleCandidates\(cleanTitle\)\) \{\n\s+if \(!autoNameStillAllowedFor\(sessionId\)\) return false;/);
   assert.match(body, /if \(renameFailedBecauseTitleTaken\(error\)\) continue;/);
   assert.ok(body.indexOf('adoptHermesChosenTitle') < body.indexOf('numberedTitleCandidates'));
   const rest = functionBody(sidepanel, 'renameSessionViaGatewayRest');
   assert.match(rest, /code: String\(payload\?\.error\?\.code \|\| ''\)/);
   const rename = functionBody(sidepanel, 'renameHermesSessionTitle');
   assert.match(rename, /error\.renameFailures = failures;/);
+});
+
+test('the guard before each numbered try reads the live title and the rename sheet', () => {
+  const body = functionBody(sidepanel, 'autoNameStillAllowedFor');
+  assert.match(body, /editingSessionId: sessionRenameEditor \? sessionRenameEditor\.sessionId : ''/);
+  assert.match(body, /title: live\?\.title \|\| settings\.sessionTitle \|\| DEFAULT_SETTINGS\.sessionTitle/);
+  assert.match(functionBody(sidepanel, 'adoptHermesChosenTitle'), /sessionRenameEditor && String\(sessionRenameEditor\.sessionId\) === id/);
 });
 
 test('the later check only takes Hermes\'s better title while the chat and its title are unchanged', () => {

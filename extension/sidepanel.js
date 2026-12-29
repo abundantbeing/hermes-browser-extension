@@ -20,7 +20,7 @@ import {
   runProfileManage,
 } from './lib/agent-profile-editor.mjs';
 import { createModelPicker } from './lib/agent-model-picker.mjs';
-import { hermesChosenTitle, numberedTitleCandidates, renameFailedBecauseTitleTaken, sessionCreateTitle } from './lib/hermes-chat-title.mjs';
+import { autoNameStillAllowed, hermesChosenTitle, numberedTitleCandidates, renameFailedBecauseTitleTaken, sessionCreateTitle } from './lib/hermes-chat-title.mjs';
 import { agentSettingName, agentSourceNote, createAgentProfileSections } from './lib/agent-profile-sections.mjs';
 import { createSocketAgentSource, openCompanionAgentSource } from './lib/agent-profile-source.mjs';
 import { createModalLayer, createPopoverLayer, makeOutsideInert } from './lib/modal-layer.mjs';
@@ -22361,7 +22361,7 @@ async function maybeAutoNameCurrentSession(title = '') {
     return true;
   }
   for (const candidate of numberedTitleCandidates(cleanTitle)) {
-    if (String(settings.sessionId || '').trim() !== sessionId) return false;
+    if (!autoNameStillAllowedFor(sessionId)) return false;
     try {
       return await renameHermesSessionTitle(sessionId, candidate, { quiet: true });
     } catch (error) {
@@ -22381,11 +22381,22 @@ async function adoptHermesChosenTitle(sessionId = '') {
   if (!id || activeGroupProjection) return false;
   await loadSessions({ quiet: true }).catch(() => null);
   if (String(settings.sessionId || '').trim() !== id) return false;
+  if (sessionRenameEditor && String(sessionRenameEditor.sessionId) === id) return false;
   const chosen = hermesChosenTitle(availableSessions.find((session) => String(session.id) === id));
   if (!chosen) return false;
   applySessionTitleLocally(id, chosen);
   renderSessionMenu();
   return true;
+}
+
+function autoNameStillAllowedFor(sessionId = '') {
+  const live = availableSessions.find((session) => String(session.id) === String(sessionId));
+  return autoNameStillAllowed({
+    sessionId,
+    activeSessionId: settings.sessionId,
+    editingSessionId: sessionRenameEditor ? sessionRenameEditor.sessionId : '',
+    title: live?.title || settings.sessionTitle || DEFAULT_SETTINGS.sessionTitle,
+  });
 }
 
 function newChatTitleForHermes(title = '') {
