@@ -58,6 +58,22 @@ test('a unified diff turns into added, removed, context and gap rows', () => {
   assert.equal(unifiedDiffRows(Array.from({ length: 200 }, (_, index) => `+line ${index}`).join('\n')).truncated, true);
 });
 
+test('changed lines that start with -- or ++ inside a hunk are kept', () => {
+  const diff = unifiedDiffRows(['--- a/q.sql', '+++ b/q.sql', '@@ -1,2 +1,2 @@', ' select 1;', '--- old comment', '+++ new', ''].join('\n'));
+  assert.deepEqual(diff.rows, [
+    { kind: 'context', text: 'select 1;' },
+    { kind: 'removed', text: '-- old comment' },
+    { kind: 'added', text: '++ new' },
+  ]);
+});
+
+test('git preamble lines before the first hunk are left out, and a body-only diff still shows', () => {
+  const withPreamble = unifiedDiffRows(['diff --git a/x.md b/x.md', 'index 1111111..2222222 100644', '--- a/x.md', '+++ b/x.md', '@@ -1 +1 @@', '-old', '+new'].join('\n'));
+  assert.deepEqual(withPreamble.rows.map((row) => row.kind), ['removed', 'added']);
+  const bodyOnly = unifiedDiffRows(['-old', '+new'].join('\n'));
+  assert.deepEqual(bodyOnly.rows.map((row) => row.kind), ['removed', 'added']);
+});
+
 test('a write approval keeps the file change Hermes sends, and its own choices', () => {
   const entry = writeApproval({ path: '/home/example/notes/plan.md', diff: DIFF, partial: false });
   assert.deepEqual(entry.fileDiff, { path: '/home/example/notes/plan.md', diff: DIFF, partial: false, truncated: false });
@@ -85,6 +101,20 @@ test('a change Hermes shortened says its middle is left out', () => {
   const container = render(writeApproval({ path: '/home/example/notes/plan.md', diff: DIFF, partial: true }));
   assert.match(container.textContent, /exec_approval\.diff_partial/);
   assert.doesNotMatch(container.textContent, /exec_approval\.edit_truncated/);
+});
+
+test('a file change with no lines to show falls back to the command', () => {
+  const container = render(writeApproval({ path: '/home/example/notes/AGENTS.md', diff: '' }));
+  assert.match(container.querySelector('.agent-prompt-command').textContent, /write_file/);
+  assert.equal(container.querySelector('.agent-prompt-edit'), null);
+  assert.equal(container.querySelector('.agent-prompt-title').textContent, 'exec_approval.title');
+});
+
+test('a change Hermes shortened that the card also cuts names both cuts', () => {
+  const long = ['@@ -1 +1,200 @@', ...Array.from({ length: 200 }, (_, index) => `+line ${index}`)].join('\n');
+  const container = render(writeApproval({ path: '/home/example/notes/plan.md', diff: long, partial: true }));
+  assert.match(container.textContent, /exec_approval\.diff_partial/);
+  assert.match(container.textContent, /exec_approval\.edit_truncated/);
 });
 
 test('an approval without a file change still shows its command', () => {

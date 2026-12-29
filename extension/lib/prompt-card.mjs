@@ -95,18 +95,18 @@ export function createPromptCard({ container, t, controller, now = () => Date.no
     if (!diff.rows.length) pre.append(el('span', 'agent-prompt-diff-row is-gap', fileDiff.path || ''));
     details.append(summary, pre);
     if (fileDiff.partial) details.append(el('small', 'agent-prompt-note', t('exec_approval.diff_partial')));
-    else if (diff.truncated || fileDiff.truncated) details.append(el('small', 'agent-prompt-note', t('exec_approval.edit_truncated')));
+    if (diff.truncated || fileDiff.truncated) details.append(el('small', 'agent-prompt-note', t('exec_approval.edit_truncated')));
     return details;
   }
 
   function buildApproval(entry) {
     const frag = doc.createDocumentFragment();
-    const fileChange = !entry.edit && Boolean(entry.fileDiff);
+    const fileChange = !entry.edit && Boolean(entry.fileDiff) && unifiedDiffRows(entry.fileDiff.diff).rows.length > 0;
     frag.append(header(fileChange ? 'exec_approval.file_kicker' : 'exec_approval.kicker', fileChange ? 'exec_approval.file_title' : 'exec_approval.title'));
     if (entry.edit) frag.append(diffBlock(entry.edit));
-    else if (entry.fileDiff) frag.append(fileDiffBlock(entry.fileDiff));
+    else if (fileChange) frag.append(fileDiffBlock(entry.fileDiff));
     else frag.append(el('code', 'agent-prompt-command', entry.command));
-    if (entry.commandTruncated && !entry.edit && !entry.fileDiff) frag.append(el('span', 'agent-prompt-note', t('exec_approval.command_truncated')));
+    if (entry.commandTruncated && !entry.edit && !fileChange) frag.append(el('span', 'agent-prompt-note', t('exec_approval.command_truncated')));
     if (entry.description) frag.append(el('span', 'agent-prompt-reason', entry.description));
     frag.append(el('span', 'agent-prompt-hint', t(fileChange ? 'exec_approval.file_hint' : 'exec_approval.hint')));
     return frag;

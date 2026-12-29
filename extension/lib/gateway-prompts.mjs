@@ -622,12 +622,15 @@ export function buildEditDiff(oldText, newText, { context = 2, maxLines = 120, m
 export function unifiedDiffRows(diff, { maxLines = 120, maxLineLength = 300 } = {}) {
   const clip = (line) => (line.length > maxLineLength ? `${line.slice(0, maxLineLength)}…` : line);
   const rows = [];
-  for (const line of splitLines(diff)) {
-    if (line.startsWith('--- ') || line.startsWith('+++ ') || line.startsWith('\\')) continue;
+  const lines = splitLines(diff);
+  let inHunk = !lines.some((line) => line.startsWith('@@'));
+  for (const line of lines) {
     if (line.startsWith('@@')) {
-      if (rows.length) rows.push({ kind: 'gap', text: '…' });
+      if (inHunk && rows.length) rows.push({ kind: 'gap', text: '…' });
+      inHunk = true;
       continue;
     }
+    if (!inHunk || line.startsWith('\\')) continue;
     if (line.startsWith('+')) rows.push({ kind: 'added', text: clip(line.slice(1)) });
     else if (line.startsWith('-')) rows.push({ kind: 'removed', text: clip(line.slice(1)) });
     else rows.push({ kind: 'context', text: clip(line.startsWith(' ') ? line.slice(1) : line) });
