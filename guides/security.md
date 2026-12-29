@@ -85,7 +85,8 @@ The technical detail is in [SECURITY.md](../SECURITY.md).
   read the control again (Firefox), the card stays. A click or drag that runs without a card presses only when
   the point under the pointer is that control (or inside it, with no other control in between) and its label,
   read again right before the press, is still ordinary; if something else covers it or it was renamed, nothing is
-  pressed and the card comes back. Everything that is blocked stays blocked. A red **YOLO** chip
+  pressed and the card comes back. Everything that is blocked stays blocked. In English, labels that close an account, uninstall,
+  purge, disable, sell, refund, sign, disconnect, make something public or answer yes ask too. A red **YOLO** chip
   sits in the panel header and the toolbar icon reads YOLO; one click on the chip turns it off. The switch is
   kept in the browser's session storage only, so closing the browser or reloading or updating the extension
   turns it off, and neither Hermes, the gateway nor a page can read or set it. Page text can still try to
