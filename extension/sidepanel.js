@@ -24006,6 +24006,7 @@ function patchRenderedMessageContent(element, html = '') {
         && live.dataset.hauiId === next.dataset.hauiId) { stable += 1; continue; }
       if (
         live.tagName === next.tagName
+        && renderedBlockSource(live).startsWith(next.cloneNode(false).outerHTML.replace(/<\/[^>]*>$/, ''))
         && stable === incoming.length - 1
         && stable === existing.length - 1
       ) {

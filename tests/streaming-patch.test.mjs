@@ -60,3 +60,33 @@ test('the growing last block keeps its node and tracks its new source', () => {
   assert.equal(element.children[1], tail, 'the finished block now matches its updated source');
   assert.equal(element.textContent, 'OneTwoThree');
 });
+
+for (const [name, finished] of [
+  ['a Vivid UI card', '<div class="haui-block haui-list" data-haui-id="h:tldr" data-haui-sig="a1"><ul><li>One</li></ul></div>'],
+  ['a Markdown table', '<div class="md-table-wrap"><table><tbody><tr><td>One</td></tr></tbody></table></div>'],
+]) {
+  test(`${name} replaces the loading placeholder instead of filling it`, () => {
+    const { element, paint } = harness();
+    paint('<p>Intro.</p><div class="haui-pending" role="status" aria-label="Building"><span></span></div>');
+    paint(`<p>Intro.</p>${finished}`);
+    assert.equal(element.children.length, 2);
+    assert.equal(element.lastElementChild.outerHTML, finished);
+  });
+}
+
+test('a growing last block keeps its node when an attribute was added after it was painted', () => {
+  const { element, paint } = harness();
+  paint('<p>One</p><p class="note">Tw</p>');
+  const tail = element.lastElementChild;
+  tail.setAttribute('data-hydrated', 'true');
+  paint('<p>One</p><p class="note">Two</p>');
+  assert.ok(element.lastElementChild === tail, 'the last block keeps its node');
+  assert.equal(tail.textContent, 'Two');
+});
+
+test('a growing last code block stays inside its <pre>', () => {
+  const { element, paint } = harness();
+  paint('<p>One</p><pre><code>const a</code></pre>');
+  paint('<p>One</p><pre><code>const answer</code></pre>');
+  assert.equal(element.querySelector('.md-code > pre > code').textContent, 'const answer');
+});
