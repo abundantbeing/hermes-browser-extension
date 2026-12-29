@@ -3975,6 +3975,26 @@
     "message": "Khôi phục bản nháp",
     "description": "Runtime interface message composer.restore_held_draft"
   },
+  "runtime_connect_address_hint": {
+    "message": "Nhập tên Tailscale, địa chỉ IP hoặc địa chỉ web. Bạn không cần nhập cổng.",
+    "description": "Runtime interface message connect.address_hint"
+  },
+  "runtime_connect_address_https": {
+    "message": "Dùng địa chỉ https:// cho máy chủ trên internet.",
+    "description": "Runtime interface message connect.address_https"
+  },
+  "runtime_connect_address_invalid": {
+    "message": "Đó có vẻ không phải là địa chỉ. Hãy thử tên như hermes-box.tail1234.ts.net hoặc một địa chỉ IP.",
+    "description": "Runtime interface message connect.address_invalid"
+  },
+  "runtime_connect_address_label": {
+    "message": "Địa chỉ",
+    "description": "Runtime interface message connect.address_label"
+  },
+  "runtime_connect_address_required": {
+    "message": "Nhập địa chỉ của máy tính đang chạy Hermes.",
+    "description": "Runtime interface message connect.address_required"
+  },
   "runtime_connect_approve_or_paste": {
     "message": "Phê duyệt ghép nối khi có sẵn hoặc dán",
     "description": "Runtime interface message connect.approve_or_paste"
@@ -3983,13 +4003,81 @@
     "message": "Sao chép kho lưu trữ này, xây dựng nó và tải",
     "description": "Runtime interface message connect.clone_build_load"
   },
+  "runtime_connect_cloud_hint": {
+    "message": "Dùng tác nhân Hermes Cloud mà bạn đã đăng nhập trong trình duyệt này.",
+    "description": "Runtime interface message connect.cloud_hint"
+  },
+  "runtime_connect_cloud_opened": {
+    "message": "Hermes Cloud đã mở trong thẻ mới. Mở tác nhân của bạn ở đó, rồi chọn lại “{button}”.",
+    "description": "Runtime interface message connect.cloud_opened"
+  },
+  "runtime_connect_copied": {
+    "message": "Đã sao chép",
+    "description": "Runtime interface message connect.copied"
+  },
+  "runtime_connect_copy": {
+    "message": "Sao chép",
+    "description": "Runtime interface message connect.copy"
+  },
   "runtime_connect_folder_unpacked": {
     "message": "thư mục được giải nén.",
     "description": "Runtime interface message connect.folder_unpacked"
   },
+  "runtime_connect_found": {
+    "message": "Đã tìm thấy Hermes.",
+    "description": "Runtime interface message connect.found"
+  },
+  "runtime_connect_found_sign_in": {
+    "message": "Đã tìm thấy Hermes. Đăng nhập để hoàn tất. Bạn không cần khóa.",
+    "description": "Runtime interface message connect.found_sign_in"
+  },
+  "runtime_connect_found_web": {
+    "message": "Đã tìm thấy Hermes. Kết nối để dùng phiên đăng nhập Hermes Web của bạn. Bạn không cần khóa.",
+    "description": "Runtime interface message connect.found_web"
+  },
+  "runtime_connect_key_label": {
+    "message": "Khóa API",
+    "description": "Runtime interface message connect.key_label"
+  },
+  "runtime_connect_key_needed": {
+    "message": "Đã tìm thấy Hermes. Chạy lệnh này trên máy tính chạy Hermes rồi dán khóa được in ra.",
+    "description": "Runtime interface message connect.key_needed"
+  },
+  "runtime_connect_key_wrong": {
+    "message": "Khóa đó không khớp với Hermes này. Chạy lệnh này để lấy khóa đúng rồi dán lại.",
+    "description": "Runtime interface message connect.key_wrong"
+  },
+  "runtime_connect_lead": {
+    "message": "Hermes của bạn đang chạy ở đâu?",
+    "description": "Runtime interface message connect.lead"
+  },
   "runtime_connect_manual_setup_suffix": {
     "message": "để thiết lập thủ công.",
     "description": "Runtime interface message connect.manual_setup_suffix"
+  },
+  "runtime_connect_not_found_local": {
+    "message": "Hermes không phản hồi trên máy tính này. Chạy lệnh này để khởi động, rồi chọn lại “{button}”.",
+    "description": "Runtime interface message connect.not_found_local"
+  },
+  "runtime_connect_not_found_remote": {
+    "message": "Không có phản hồi tại {address}. Hãy kiểm tra Hermes có đang chạy ở đó và máy tính này có truy cập được không.",
+    "description": "Runtime interface message connect.not_found_remote"
+  },
+  "runtime_connect_place_cloud": {
+    "message": "Hermes Cloud",
+    "description": "Runtime interface message connect.place.cloud"
+  },
+  "runtime_connect_place_local": {
+    "message": "Máy tính này",
+    "description": "Runtime interface message connect.place.local"
+  },
+  "runtime_connect_place_remote": {
+    "message": "Máy tính khác",
+    "description": "Runtime interface message connect.place.remote"
+  },
+  "runtime_connect_searching": {
+    "message": "Đang tìm Hermes…",
+    "description": "Runtime interface message connect.searching"
   },
   "runtime_connect_status_checking": {
     "message": "Đang kiểm tra {title} tại {url}...",
@@ -4026,6 +4114,10 @@
   "runtime_connect_title_remote_dashboard": {
     "message": "Bảng điều khiển Hermes từ xa",
     "description": "Runtime interface message connect.title.remote_dashboard"
+  },
+  "runtime_connect_web_command": {
+    "message": "Chạy lệnh này trên máy tính này để đăng nhập, rồi chọn lại “{button}”.",
+    "description": "Runtime interface message connect.web_command"
   },
   "runtime_connection_not_configured_short": {
     "message": "chưa được cấu hình",
@@ -5052,7 +5144,7 @@
     "description": "Runtime interface message onboarding.back"
   },
   "runtime_onboarding_connect_body": {
-    "message": "Kết nối bảng này với tác tử Hermes của bạn. Chấp thuận ghép nối nếu Hermes của bạn hỗ trợ, hoặc dùng thiết lập thủ công với địa chỉ và khóa API của nó. Sau đó Hermes có thể thấy trang bạn đang mở và trả lời tại đây.",
+    "message": "Kết nối bảng này với tác nhân Hermes của bạn. Khi đó Hermes có thể xem trang bạn đang mở và trả lời tại đây.",
     "description": "Runtime interface message onboarding.connect.body"
   },
   "runtime_onboarding_connect_connected": {
@@ -5068,7 +5160,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "Nếu “Kết nối với Hermes” không ghép nối được, hoặc Hermes chạy trên máy tính khác hay máy chủ, hãy chọn Thiết lập thủ công và nhập địa chỉ cùng khóa API của nó. Với Hermes Cloud, hãy chọn Thiết lập thủ công, rồi Hermes Cloud, và mở thẻ tác tử đã đăng nhập của bạn; không cần khóa API.",
+    "message": "Hoạt động với Hermes trên máy tính này, trên máy tính hoặc máy chủ khác, qua Tailscale và trên Hermes Cloud.",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {

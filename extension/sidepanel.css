@@ -1169,6 +1169,22 @@ button:disabled { cursor: wait; opacity: 0.55; transform: none; }
 .connect-panel.is-dismissed,
 body.startup-active .connect-panel,
 body.onboarding-active .connect-panel { display: none; }
+.connect-panel.is-asked-for:not([hidden], .is-dismissed) { display: grid; z-index: 90; }
+.connect-places { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 12px; border: 1px solid var(--hermes-line-strong); }
+.connect-place { min-width: 0; min-height: 40px; padding: 8px 4px; border: 0; border-radius: 0; background: transparent; color: var(--hermes-ink); font-size: calc(10.5px * var(--hermes-text-zoom, 1)); line-height: 1.2; }
+.connect-place + .connect-place { border-inline-start: 1px solid var(--hermes-line-strong); }
+.connect-place[aria-checked="true"] { background: var(--hermes-primary-bg, var(--hermes-ink)); color: var(--hermes-primary-fg, var(--hermes-paper)); }
+.connect-field { display: grid; gap: 4px; margin: 0 0 10px; font-size: calc(11px * var(--hermes-text-zoom, 1)); }
+.connect-field[hidden], .connect-command[hidden] { display: none; }
+.connect-field input { width: 100%; min-width: 0; min-height: 36px; }
+.connect-field input::placeholder { color: var(--hermes-muted); opacity: 1; }
+.connect-status { margin: 0 0 12px; text-wrap: pretty; color: var(--hermes-ink); font-size: calc(12px * var(--hermes-text-zoom, 1)); line-height: 1.4; overflow-wrap: anywhere; }
+.connect-status.is-failed { color: var(--hermes-danger, var(--hermes-ink)); }
+.connect-command { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; margin: 0 0 10px; border: 1px solid var(--hermes-line-strong); }
+.connect-panel .connect-command code { display: grid; align-content: center; padding: 8px 10px; border: 0; background: transparent; overflow-wrap: anywhere; font-size: calc(11px * var(--hermes-text-zoom, 1)); user-select: all; }
+.connect-place:focus-visible, .connect-command button:focus-visible { outline-offset: -3px; }
+.connect-command button { min-height: 36px; padding: 8px 12px; border: 0; border-radius: 0; font-size: calc(10px * var(--hermes-text-zoom, 1)); border-inline-start: 1px solid var(--hermes-line-strong); }
+.connect-panel-card.is-approving :is(.connect-places, .connect-field, .connect-status, .connect-command) { display: none; }
 .connect-panel-card {
   position: relative;
   width: min(100%, 360px);

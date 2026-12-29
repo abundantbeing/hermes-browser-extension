@@ -23,7 +23,8 @@ test('Connect to Hermes is a dismissible pop-up, not a card in the chat', () => 
   assert.ok(panel.querySelector('#manualSettingsButton'), 'manual setup stays');
   assert.ok(panel.querySelector('#connectStatus'));
   assert.equal(panel.querySelector('[data-i18n="ui.public.setup"]'), null, 'no PUBLIC SETUP eyebrow');
-  assert.equal(panel.querySelectorAll('ol > li').length, 3, 'the same steps, tightened');
+  assert.deepEqual([...panel.querySelectorAll('[data-connect-place]')].map((button) => button.getAttribute('data-connect-place')), ['local', 'remote', 'cloud'], 'it asks where Hermes runs');
+  assert.ok(panel.querySelector('#connectKeyField').hasAttribute('hidden'), 'a key is asked for only when that Hermes needs one');
   assert.notEqual(panel.parentElement.id, 'messages');
 });
 
@@ -54,7 +55,7 @@ test('a send while unpaired opens the pop-up instead of focusing a hidden button
 });
 
 test('the startup dock and Manual setup keep their own way to connect', () => {
-  assert.match(js, /els\.startupConnectButton\?\.addEventListener\('click', \(\) => \{\s*connectToHermes\(\)/);
+  assert.match(js, /els\.startupConnectButton\?\.addEventListener\('click', startConnect\)/);
   assert.match(js, /els\.manualSettingsButton\.addEventListener\('click', openSettingsDialog\)/);
 });
 
@@ -67,11 +68,11 @@ function dialogFunctions() {
   return ['connectDialogShowing', 'renderConnectDialog', 'connectDialogEditableFocus', 'connectDialogCoveredByModal', 'focusConnectDialogWhenIdle'].map(grab).join('\n');
 }
 
-function dialogHarness({ active, dismissed = false, hidden = false, bodyClasses = [], modals = [] }) {
+function dialogHarness({ active, dismissed = false, hidden = false, bodyClasses = [], modals = [], askedFor = false }) {
   const focused = [];
   const connectButton = { focus: (options) => focused.push(['connect', options?.preventScroll]) };
   const els = {
-    connectPanel: { hidden, classList: { toggle() {} }, contains: (node) => node === connectButton },
+    connectPanel: { hidden, classList: { toggle() {}, contains: (name) => askedFor && name === 'is-asked-for' }, contains: (node) => node === connectButton },
     connectButton,
     onboardingFlow: { hidden: true },
   };
@@ -110,6 +111,7 @@ test('the focus move never happens when the pop-up is not actually showing', () 
   assert.deepEqual(dialogHarness({ active: 'body', hidden: true }).focused, []);
   assert.deepEqual(dialogHarness({ active: 'body', bodyClasses: ['onboarding-active'] }).focused, [], 'not under setup');
   assert.deepEqual(dialogHarness({ active: 'body', bodyClasses: ['startup-active'] }).focused, [], 'not under the startup screen');
+  assert.deepEqual(dialogHarness({ active: 'body', bodyClasses: ['startup-active'], askedFor: true }).focused, [['connect', true]], 'a press on Connect opens it over the startup screen');
 });
 
 test('the observer that brings the pop-up back calls the idle-focus helper; explicit opens still focus unconditionally', () => {

@@ -345,7 +345,7 @@ test('setup fills the panel after the startup screen settles, with no chat chrom
   const open = js.match(/function openOnboarding\([\s\S]*?\n\}/)?.[0] || '';
   assert.match(open, /includeConnect = !isConnected\(\)/, 'a paired panel, or a rerun from Settings once paired, skips Connect');
   assert.match(open, /getBoundingClientRect/, 'the logo flies up from the startup screen');
-  assert.match(js, /onConnect: \(\) => \{\s*connectToHermes\(\)/, 'the Connect step pairs through the same code as the pop-up');
+  assert.match(js, /onConnect: startConnect,/, 'the Connect step opens the same window as the startup screen');
   assert.match(js, /onManualSetup: \(\) => openSettingsDialog\(\{ pane: 'connections', field: 'apiKeyInput' \}\)/, 'Manual setup opens Settings > Connections at the API key field');
 });
 
@@ -497,10 +497,15 @@ function sidepanelFunction(name) {
 
 test('the panel never opens Settings over setup after a failed Connect, and opens it on its own everywhere else', async () => {
   const vm = await import('node:vm');
-  const run = (flowOpen) => {
+  const run = (flowOpen, { asking = false, found = null } = {}) => {
     const opened = [];
     const renders = [];
+    const changes = [];
     const context = {
+      CONNECT_STEPS: { KEY: 'key' },
+      connectFormState: { step: 'not-found', found },
+      connectDialogShowing: () => asking,
+      updateConnectForm: (change) => changes.push(change),
       onboardingConnectFailure: '',
       onboardingFlow: { isOpen: flowOpen, render: () => renders.push('render') },
       openSettingsDialog: (arg) => opened.push(arg),
@@ -508,7 +513,7 @@ test('the panel never opens Settings over setup after a failed Connect, and open
     vm.createContext(context);
     vm.runInContext(sidepanelFunction('offerManualSetup'), context);
     vm.runInContext("offerManualSetup('The reason.')", context);
-    return { opened, renders, failure: vm.runInContext('onboardingConnectFailure', context) };
+    return { opened, renders, changes, failure: vm.runInContext('onboardingConnectFailure', context) };
   };
   const inSetup = run(true);
   assert.deepEqual(inSetup.opened, [], 'setup stays on top');
@@ -517,6 +522,9 @@ test('the panel never opens Settings over setup after a failed Connect, and open
   const outside = run(false);
   assert.deepEqual(JSON.parse(JSON.stringify(outside.opened)), [{ pane: 'connections', field: 'apiKeyInput' }], 'the pop-up path opens Settings > Connections at the API key field');
   assert.equal(outside.failure, '');
+  const asking = run(false, { asking: true, found: { apiUrl: 'http://127.0.0.1:8642' } });
+  assert.deepEqual(asking.opened, [], 'the Connect window stays open');
+  assert.deepEqual(JSON.parse(JSON.stringify(asking.changes)), [{ step: 'key', busy: false }], 'and asks for the key right there');
 });
 
 test('connectApiWithPairing routes all three manual-setup exits through offerManualSetup and clears an old failure first', () => {

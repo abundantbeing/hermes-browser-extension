@@ -3975,6 +3975,26 @@
     "message": "恢复草稿",
     "description": "Runtime interface message composer.restore_held_draft"
   },
+  "runtime_connect_address_hint": {
+    "message": "输入 Tailscale 名称、IP 地址或网址。无需填写端口。",
+    "description": "Runtime interface message connect.address_hint"
+  },
+  "runtime_connect_address_https": {
+    "message": "互联网上的服务器请使用 https:// 地址。",
+    "description": "Runtime interface message connect.address_https"
+  },
+  "runtime_connect_address_invalid": {
+    "message": "这看起来不像地址。请尝试 hermes-box.tail1234.ts.net 这样的名称或 IP 地址。",
+    "description": "Runtime interface message connect.address_invalid"
+  },
+  "runtime_connect_address_label": {
+    "message": "地址",
+    "description": "Runtime interface message connect.address_label"
+  },
+  "runtime_connect_address_required": {
+    "message": "请输入运行 Hermes 的电脑地址。",
+    "description": "Runtime interface message connect.address_required"
+  },
   "runtime_connect_approve_or_paste": {
     "message": "在可用时批准配对，或粘贴",
     "description": "Runtime interface message connect.approve_or_paste"
@@ -3983,13 +4003,81 @@
     "message": "克隆此仓库、完成构建，然后加载",
     "description": "Runtime interface message connect.clone_build_load"
   },
+  "runtime_connect_cloud_hint": {
+    "message": "使用你在此浏览器中已登录的 Hermes Cloud 智能体。",
+    "description": "Runtime interface message connect.cloud_hint"
+  },
+  "runtime_connect_cloud_opened": {
+    "message": "已在新标签页中打开 Hermes Cloud。在那里打开你的智能体，然后再次选择“{button}”。",
+    "description": "Runtime interface message connect.cloud_opened"
+  },
+  "runtime_connect_copied": {
+    "message": "已复制",
+    "description": "Runtime interface message connect.copied"
+  },
+  "runtime_connect_copy": {
+    "message": "复制",
+    "description": "Runtime interface message connect.copy"
+  },
   "runtime_connect_folder_unpacked": {
     "message": "未打包文件夹。",
     "description": "Runtime interface message connect.folder_unpacked"
   },
+  "runtime_connect_found": {
+    "message": "已找到 Hermes。",
+    "description": "Runtime interface message connect.found"
+  },
+  "runtime_connect_found_sign_in": {
+    "message": "已找到 Hermes。登录即可完成，无需密钥。",
+    "description": "Runtime interface message connect.found_sign_in"
+  },
+  "runtime_connect_found_web": {
+    "message": "已找到 Hermes。连接即可使用你的 Hermes Web 登录，无需密钥。",
+    "description": "Runtime interface message connect.found_web"
+  },
+  "runtime_connect_key_label": {
+    "message": "API 密钥",
+    "description": "Runtime interface message connect.key_label"
+  },
+  "runtime_connect_key_needed": {
+    "message": "已找到 Hermes。在运行 Hermes 的电脑上执行此命令，然后粘贴显示的密钥。",
+    "description": "Runtime interface message connect.key_needed"
+  },
+  "runtime_connect_key_wrong": {
+    "message": "该密钥与此 Hermes 不匹配。运行此命令获取正确的密钥，然后重新粘贴。",
+    "description": "Runtime interface message connect.key_wrong"
+  },
+  "runtime_connect_lead": {
+    "message": "你的 Hermes 在哪里运行？",
+    "description": "Runtime interface message connect.lead"
+  },
   "runtime_connect_manual_setup_suffix": {
     "message": "以进行手动设置。",
     "description": "Runtime interface message connect.manual_setup_suffix"
+  },
+  "runtime_connect_not_found_local": {
+    "message": "这台电脑上的 Hermes 没有响应。运行此命令启动它，然后再次选择“{button}”。",
+    "description": "Runtime interface message connect.not_found_local"
+  },
+  "runtime_connect_not_found_remote": {
+    "message": "{address} 没有响应。请检查 Hermes 是否在那里运行，以及这台电脑能否访问它。",
+    "description": "Runtime interface message connect.not_found_remote"
+  },
+  "runtime_connect_place_cloud": {
+    "message": "Hermes Cloud",
+    "description": "Runtime interface message connect.place.cloud"
+  },
+  "runtime_connect_place_local": {
+    "message": "这台电脑",
+    "description": "Runtime interface message connect.place.local"
+  },
+  "runtime_connect_place_remote": {
+    "message": "另一台电脑",
+    "description": "Runtime interface message connect.place.remote"
+  },
+  "runtime_connect_searching": {
+    "message": "正在查找 Hermes…",
+    "description": "Runtime interface message connect.searching"
   },
   "runtime_connect_status_checking": {
     "message": "正在检查 {url} 处的{title}...",
@@ -4026,6 +4114,10 @@
   "runtime_connect_title_remote_dashboard": {
     "message": "远程 Hermes 仪表板",
     "description": "Runtime interface message connect.title.remote_dashboard"
+  },
+  "runtime_connect_web_command": {
+    "message": "在这台电脑上运行此命令登录，然后再次选择“{button}”。",
+    "description": "Runtime interface message connect.web_command"
   },
   "runtime_connection_not_configured_short": {
     "message": "未配置",
@@ -5052,7 +5144,7 @@
     "description": "Runtime interface message onboarding.back"
   },
   "runtime_onboarding_connect_body": {
-    "message": "把此面板连接到你的 Hermes 智能体。如果你的 Hermes 提供配对，批准一次即可；否则用它的地址和 API 密钥进行手动设置。之后 Hermes 就能看到你所在的页面并在这里回答。",
+    "message": "将此面板连接到你的 Hermes 智能体。之后 Hermes 就能看到你所在的页面并在这里回答。",
     "description": "Runtime interface message onboarding.connect.body"
   },
   "runtime_onboarding_connect_connected": {
@@ -5068,7 +5160,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "如果 “连接到 Hermes” 无法配对，或者 Hermes 运行在另一台电脑或服务器上，请选择手动设置，并输入它的地址和 API 密钥。使用 Hermes Cloud 时，请选择手动设置，再选 Hermes Cloud，然后打开已登录的智能体标签页；无需 API 密钥。",
+    "message": "适用于这台电脑、另一台电脑或服务器、Tailscale 以及 Hermes Cloud 上的 Hermes。",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {

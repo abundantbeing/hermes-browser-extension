@@ -3975,6 +3975,26 @@
     "message": "Restaurar borrador",
     "description": "Runtime interface message composer.restore_held_draft"
   },
+  "runtime_connect_address_hint": {
+    "message": "Escribe un nombre de Tailscale, una dirección IP o una dirección web. No necesitas el puerto.",
+    "description": "Runtime interface message connect.address_hint"
+  },
+  "runtime_connect_address_https": {
+    "message": "Usa una dirección https:// para un servidor en Internet.",
+    "description": "Runtime interface message connect.address_https"
+  },
+  "runtime_connect_address_invalid": {
+    "message": "Eso no parece una dirección. Prueba con un nombre como hermes-box.tail1234.ts.net o una dirección IP.",
+    "description": "Runtime interface message connect.address_invalid"
+  },
+  "runtime_connect_address_label": {
+    "message": "Dirección",
+    "description": "Runtime interface message connect.address_label"
+  },
+  "runtime_connect_address_required": {
+    "message": "Escribe la dirección del equipo donde se ejecuta Hermes.",
+    "description": "Runtime interface message connect.address_required"
+  },
   "runtime_connect_approve_or_paste": {
     "message": "Aprobar el emparejamiento cuando esté disponible o pegar",
     "description": "Runtime interface message connect.approve_or_paste"
@@ -3983,13 +4003,81 @@
     "message": "Clona este repositorio, compílalo y carga el",
     "description": "Runtime interface message connect.clone_build_load"
   },
+  "runtime_connect_cloud_hint": {
+    "message": "Usa el agente de Hermes Cloud con la sesión iniciada en este navegador.",
+    "description": "Runtime interface message connect.cloud_hint"
+  },
+  "runtime_connect_cloud_opened": {
+    "message": "Hermes Cloud se abrió en una pestaña nueva. Abre tu agente allí y vuelve a elegir “{button}”.",
+    "description": "Runtime interface message connect.cloud_opened"
+  },
+  "runtime_connect_copied": {
+    "message": "Copiado",
+    "description": "Runtime interface message connect.copied"
+  },
+  "runtime_connect_copy": {
+    "message": "Copiar",
+    "description": "Runtime interface message connect.copy"
+  },
   "runtime_connect_folder_unpacked": {
     "message": "carpeta descomprimida.",
     "description": "Runtime interface message connect.folder_unpacked"
   },
+  "runtime_connect_found": {
+    "message": "Hermes encontrado.",
+    "description": "Runtime interface message connect.found"
+  },
+  "runtime_connect_found_sign_in": {
+    "message": "Hermes encontrado. Inicia sesión para terminar. No necesitas una clave.",
+    "description": "Runtime interface message connect.found_sign_in"
+  },
+  "runtime_connect_found_web": {
+    "message": "Hermes encontrado. Conecta para usar tu sesión de Hermes Web. No necesitas una clave.",
+    "description": "Runtime interface message connect.found_web"
+  },
+  "runtime_connect_key_label": {
+    "message": "Clave de API",
+    "description": "Runtime interface message connect.key_label"
+  },
+  "runtime_connect_key_needed": {
+    "message": "Hermes encontrado. Ejecuta esto en el equipo donde está Hermes y pega la clave que muestra.",
+    "description": "Runtime interface message connect.key_needed"
+  },
+  "runtime_connect_key_wrong": {
+    "message": "Esa clave no corresponde a este Hermes. Ejecuta esto para obtener la correcta y pégala de nuevo.",
+    "description": "Runtime interface message connect.key_wrong"
+  },
+  "runtime_connect_lead": {
+    "message": "¿Dónde se ejecuta tu Hermes?",
+    "description": "Runtime interface message connect.lead"
+  },
   "runtime_connect_manual_setup_suffix": {
     "message": "para configuración manual.",
     "description": "Runtime interface message connect.manual_setup_suffix"
+  },
+  "runtime_connect_not_found_local": {
+    "message": "Hermes no responde en este equipo. Ejecuta esto para iniciarlo y vuelve a elegir “{button}”.",
+    "description": "Runtime interface message connect.not_found_local"
+  },
+  "runtime_connect_not_found_remote": {
+    "message": "Nada respondió en {address}. Comprueba que Hermes se ejecuta allí y que este equipo puede acceder a él.",
+    "description": "Runtime interface message connect.not_found_remote"
+  },
+  "runtime_connect_place_cloud": {
+    "message": "Hermes Cloud",
+    "description": "Runtime interface message connect.place.cloud"
+  },
+  "runtime_connect_place_local": {
+    "message": "Este equipo",
+    "description": "Runtime interface message connect.place.local"
+  },
+  "runtime_connect_place_remote": {
+    "message": "Otro equipo",
+    "description": "Runtime interface message connect.place.remote"
+  },
+  "runtime_connect_searching": {
+    "message": "Buscando Hermes…",
+    "description": "Runtime interface message connect.searching"
   },
   "runtime_connect_status_checking": {
     "message": "Comprobando {title} en {url}...",
@@ -4026,6 +4114,10 @@
   "runtime_connect_title_remote_dashboard": {
     "message": "Panel remoto de Hermes",
     "description": "Runtime interface message connect.title.remote_dashboard"
+  },
+  "runtime_connect_web_command": {
+    "message": "Ejecuta esto en este equipo para iniciar sesión y vuelve a elegir “{button}”.",
+    "description": "Runtime interface message connect.web_command"
   },
   "runtime_connection_not_configured_short": {
     "message": "no configurada",
@@ -5052,7 +5144,7 @@
     "description": "Runtime interface message onboarding.back"
   },
   "runtime_onboarding_connect_body": {
-    "message": "Conecta este panel con tu agente Hermes. Aprueba el emparejamiento si tu Hermes lo ofrece, o usa la configuración manual con su dirección y su clave de API. Después Hermes podrá ver la página en la que estás y responder aquí.",
+    "message": "Conecta este panel con tu agente Hermes. Así Hermes podrá ver la página en la que estás y responder aquí.",
     "description": "Runtime interface message onboarding.connect.body"
   },
   "runtime_onboarding_connect_connected": {
@@ -5068,7 +5160,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "Si “Conéctese a Hermes” no consigue emparejarse, o Hermes se ejecuta en otro ordenador o en un servidor, elige Configuración manual e introduce su dirección y su clave de API. Para Hermes Cloud, elige Configuración manual, luego Hermes Cloud, y abre la pestaña de tu agente con la sesión iniciada; no hace falta clave de API.",
+    "message": "Funciona con Hermes en este equipo, en otro equipo o servidor, por Tailscale y en Hermes Cloud.",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {

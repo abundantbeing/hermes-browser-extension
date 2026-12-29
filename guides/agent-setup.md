@@ -157,12 +157,12 @@ Then tell the person:
 
 ## 5. Connect the extension to Hermes (the person does this)
 
-Stock Hermes has no pairing routes, so **Connect to Hermes** cannot pair on its own. Pairing is the person pasting the key into Manual setup. Tell them:
+Tell them:
 
-1. Finish first-time setup, and on its last step choose **Manual setup**. Do not wait on **Connect to Hermes**. Later connections go through **Settings > Connections > Add**.
-2. Choose **Local gateway** for a `127.0.0.1` address (an SSH tunnel included), or **Remote gateway** for anything else. Enter the address from step 3.
-3. Paste the key. If Hermes runs on this same computer and the person agrees, you can put the key on their clipboard without it passing through your output: `hermes config get API_SERVER_KEY --raw | tr -d '\n' | pbcopy` on macOS, `| xclip -selection clipboard` or `| wl-copy` on Linux, `Copy_Hermes_Browser_API_Key.cmd` on Windows. Otherwise they read it with `hermes config get API_SERVER_KEY --raw` in their own terminal.
-4. Click **Test connection**, then **Save settings**. Test connection checks `/health` and then `/v1/models` with the key, so it fails on a wrong key.
+1. Press **Connect to Hermes** and choose **This computer**, **Another computer** or **Hermes Cloud**. For another computer, enter the address from step 3. For an SSH tunnel, choose **Manual setup** instead and enter the tunnel's `127.0.0.1` address as a **Local gateway**.
+2. If the panel offers a sign-in, sign in. No key is needed, and you can skip the next step.
+3. Otherwise paste the key. If Hermes runs on this same computer and the person agrees, you can put the key on their clipboard without it passing through your output: `hermes config get API_SERVER_KEY --raw | tr -d '\n' | pbcopy` on macOS, `| xclip -selection clipboard` or `| wl-copy` on Linux, `Copy_Hermes_Browser_API_Key.cmd` on Windows. Otherwise they read it with `hermes config get API_SERVER_KEY --raw` in their own terminal.
+4. Press **Connect to Hermes** again. In Manual setup, click **Test connection**, then **Save settings**. Test connection checks `/health` and then `/v1/models` with the key, so it fails on a wrong key.
 
 ## 6. Optional: Hermes Control
 
@@ -230,6 +230,6 @@ Match what the person sees:
 2. A key of 16 or more characters is set; `/health` answers; `/v1/models` answers `200` with the key.
 3. The address is chosen for where Hermes runs.
 4. The extension is loaded: the release folder or `dist/` through **Load unpacked** (Chromium), or AMO (Firefox).
-5. The person: **Manual setup**, address, key, **Test connection**, **Save settings**.
+5. The person: **Connect to Hermes**, where Hermes runs, then a sign-in or the key.
 6. Optional: the plugin from the repository URL at 0.4.2 or later (0.5.0 for inline screenshots on Hermes 1.0.8 and later), its status route lists `tab_*` tools, the extension origin is in `API_SERVER_CORS_ORIGINS`, the gateway restarted (asked first), Hermes Control on, a tab attached.
 7. The person sends *"Summarize this page in one sentence."* and gets an answer.

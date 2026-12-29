@@ -3975,6 +3975,26 @@
     "message": "下書きを復元",
     "description": "Runtime interface message composer.restore_held_draft"
   },
+  "runtime_connect_address_hint": {
+    "message": "Tailscale 名、IP アドレス、または Web アドレスを入力してください。ポートは不要です。",
+    "description": "Runtime interface message connect.address_hint"
+  },
+  "runtime_connect_address_https": {
+    "message": "インターネット上のサーバーには https:// アドレスを使ってください。",
+    "description": "Runtime interface message connect.address_https"
+  },
+  "runtime_connect_address_invalid": {
+    "message": "アドレスとして認識できません。hermes-box.tail1234.ts.net のような名前か IP アドレスを試してください。",
+    "description": "Runtime interface message connect.address_invalid"
+  },
+  "runtime_connect_address_label": {
+    "message": "アドレス",
+    "description": "Runtime interface message connect.address_label"
+  },
+  "runtime_connect_address_required": {
+    "message": "Hermes が動いているコンピューターのアドレスを入力してください。",
+    "description": "Runtime interface message connect.address_required"
+  },
   "runtime_connect_approve_or_paste": {
     "message": "利用可能になったらペアリングを承認するか、貼り付けてください",
     "description": "Runtime interface message connect.approve_or_paste"
@@ -3983,13 +4003,81 @@
     "message": "このリポジトリをクローンしてビルドし、",
     "description": "Runtime interface message connect.clone_build_load"
   },
+  "runtime_connect_cloud_hint": {
+    "message": "このブラウザーでサインインしている Hermes Cloud エージェントを使います。",
+    "description": "Runtime interface message connect.cloud_hint"
+  },
+  "runtime_connect_cloud_opened": {
+    "message": "Hermes Cloud を新しいタブで開きました。そこでエージェントを開き、もう一度「{button}」を選んでください。",
+    "description": "Runtime interface message connect.cloud_opened"
+  },
+  "runtime_connect_copied": {
+    "message": "コピーしました",
+    "description": "Runtime interface message connect.copied"
+  },
+  "runtime_connect_copy": {
+    "message": "コピー",
+    "description": "Runtime interface message connect.copy"
+  },
   "runtime_connect_folder_unpacked": {
     "message": "フォルダーを解凍しました。",
     "description": "Runtime interface message connect.folder_unpacked"
   },
+  "runtime_connect_found": {
+    "message": "Hermes が見つかりました。",
+    "description": "Runtime interface message connect.found"
+  },
+  "runtime_connect_found_sign_in": {
+    "message": "Hermes が見つかりました。サインインすると完了します。キーは不要です。",
+    "description": "Runtime interface message connect.found_sign_in"
+  },
+  "runtime_connect_found_web": {
+    "message": "Hermes が見つかりました。接続すると Hermes Web のサインインを使います。キーは不要です。",
+    "description": "Runtime interface message connect.found_web"
+  },
+  "runtime_connect_key_label": {
+    "message": "API キー",
+    "description": "Runtime interface message connect.key_label"
+  },
+  "runtime_connect_key_needed": {
+    "message": "Hermes が見つかりました。Hermes が動いているコンピューターでこれを実行し、表示されたキーを貼り付けてください。",
+    "description": "Runtime interface message connect.key_needed"
+  },
+  "runtime_connect_key_wrong": {
+    "message": "このキーはこの Hermes と一致しません。これを実行して正しいキーを取得し、もう一度貼り付けてください。",
+    "description": "Runtime interface message connect.key_wrong"
+  },
+  "runtime_connect_lead": {
+    "message": "Hermes はどこで動いていますか？",
+    "description": "Runtime interface message connect.lead"
+  },
   "runtime_connect_manual_setup_suffix": {
     "message": "手動セットアップ用です。",
     "description": "Runtime interface message connect.manual_setup_suffix"
+  },
+  "runtime_connect_not_found_local": {
+    "message": "このコンピューターの Hermes が応答しません。これを実行して起動し、もう一度「{button}」を選んでください。",
+    "description": "Runtime interface message connect.not_found_local"
+  },
+  "runtime_connect_not_found_remote": {
+    "message": "{address} から応答がありません。そこで Hermes が動いていて、このコンピューターから届くか確認してください。",
+    "description": "Runtime interface message connect.not_found_remote"
+  },
+  "runtime_connect_place_cloud": {
+    "message": "Hermes Cloud",
+    "description": "Runtime interface message connect.place.cloud"
+  },
+  "runtime_connect_place_local": {
+    "message": "このコンピューター",
+    "description": "Runtime interface message connect.place.local"
+  },
+  "runtime_connect_place_remote": {
+    "message": "別のコンピューター",
+    "description": "Runtime interface message connect.place.remote"
+  },
+  "runtime_connect_searching": {
+    "message": "Hermes を探しています…",
+    "description": "Runtime interface message connect.searching"
   },
   "runtime_connect_status_checking": {
     "message": "{url} の {title} を確認しています...",
@@ -4026,6 +4114,10 @@
   "runtime_connect_title_remote_dashboard": {
     "message": "リモート Hermes ダッシュボード",
     "description": "Runtime interface message connect.title.remote_dashboard"
+  },
+  "runtime_connect_web_command": {
+    "message": "このコンピューターでこれを実行してサインインし、もう一度「{button}」を選んでください。",
+    "description": "Runtime interface message connect.web_command"
   },
   "runtime_connection_not_configured_short": {
     "message": "未設定",
@@ -5052,7 +5144,7 @@
     "description": "Runtime interface message onboarding.back"
   },
   "runtime_onboarding_connect_body": {
-    "message": "このパネルをあなたのHermesエージェントに接続します。Hermesがペアリングに対応していれば一度承認し、対応していなければアドレスとAPIキーで手動セットアップを使います。接続すると、Hermesは開いているページを見てここで答えます。",
+    "message": "このパネルを Hermes エージェントに接続します。Hermes が開いているページを見て、ここで答えられるようになります。",
     "description": "Runtime interface message onboarding.connect.body"
   },
   "runtime_onboarding_connect_connected": {
@@ -5068,7 +5160,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "「Hermes に接続」でペアリングできない場合や、Hermesが別のコンピューターやサーバーで動いている場合は、手動セットアップを選び、そのアドレスとAPIキーを入力してください。Hermes Cloudの場合は、手動セットアップでHermes Cloudを選び、サインイン済みのエージェントのタブを開いてください。APIキーは不要です。",
+    "message": "このコンピューター、別のコンピューターやサーバー、Tailscale 経由、Hermes Cloud の Hermes で使えます。",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {

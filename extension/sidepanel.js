@@ -368,6 +368,8 @@ import {
   sessionPath,
 } from './lib/session-options.mjs';
 import { createSessionOptions } from './lib/session-options-controller.mjs';
+import { CONNECT_PLACES, CONNECT_STEPS, addressesForPlace, connectAddressProblem, connectStep, connectionForStep, findHermes } from './lib/connect-route.mjs';
+import { createConnectForm } from './lib/connect-form.mjs';
 import { readSessionTranscriptViaSocket } from './lib/session-transcript-export.mjs';
 import { createNewGroupDialog } from './lib/new-group-dialog.mjs';
 import { paintAgentPresence } from './lib/agent-presence.mjs';
@@ -456,7 +458,7 @@ import {
   readSessionRuntimeViaSocket,
   promptSubmitParamsFor,
   sessionCreateParamsFor,
-  sessionListParamsFor,
+  requestSessionList,
   executionGenerationFrom,
   interruptGatewaySession,
   readSessionExecutionGeneration,
@@ -882,7 +884,7 @@ import {
   withStoredSavedConnections,
   writeSettingsOnStoredConnections,
 } from './lib/saved-connections.mjs';
-import { assertCloudAgentTabStillMatches, resolveActiveCloudAgentTab } from './lib/cloud-agent-tab.mjs';
+import { assertCloudAgentTabStillMatches, HERMES_CLOUD_PORTAL_URL, findCloudAgentTab, resolveActiveCloudAgentTab } from './lib/cloud-agent-tab.mjs';
 import {
   CONNECTION_STATES,
   createConnectionController,
@@ -5233,7 +5235,7 @@ async function clearAccountForConnection() {
 
 // The Sign in click. The optional webRequest permission is asked for FIRST, before any await: a browser refuses a
 // request that does not come from user input. A permission already held answers true without a prompt.
-async function signInWithHermesAccount() {
+async function signInWithHermesAccount({ origin = '' } = {}) {
   if (accountSigningIn) return { ok: false, reason: 'busy' };
   const permission = requestWebRequestPermission(browserApi.permissions);
   accountSigningIn = true;
@@ -5245,7 +5247,10 @@ async function signInWithHermesAccount() {
       accountNotice = 'no-permission';
       return { ok: false, reason: 'no-permission' };
     }
-    const offer = await refreshAccountOffer({ force: true });
+    const chosen = accountOriginOf(origin);
+    const offer = chosen
+      ? { origin: chosen, ...await accountSupportFor(chosen, { force: true }) }
+      : await refreshAccountOffer({ force: true });
     if (!offer.origin || !offer.available) return { ok: false, reason: offer.reason || 'unreachable' };
     const result = await hermesAccount().signIn({ origin: offer.origin, connectionKey: accountConnectionKeyNow() });
     if (!result.ok) {
@@ -7625,8 +7630,8 @@ let connectDialogReturnFocus = null;
 
 function connectDialogShowing() {
   return Boolean(els.connectPanel && !els.connectPanel.hidden && !connectDialogDismissed
-    && !document.body.classList.contains('startup-active')
-    && !document.body.classList.contains('onboarding-active'));
+    && (els.connectPanel.classList.contains('is-asked-for') || (!document.body.classList.contains('startup-active')
+    && !document.body.classList.contains('onboarding-active'))));
 }
 
 function renderConnectDialog() {
@@ -7636,6 +7641,7 @@ function renderConnectDialog() {
 function openConnectDialog() {
   connectDialogDismissed = false;
   renderConnectDialog();
+  prepareConnectForm();
   if (!connectDialogShowing()) return;
   const active = document.activeElement;
   if (active && !els.connectPanel.contains(active)) connectDialogReturnFocus = active;
@@ -7674,6 +7680,7 @@ function focusConnectDialogWhenIdle() {
 
 function dismissConnectDialog() {
   connectDialogDismissed = true;
+  els.connectPanel?.classList.remove('is-asked-for');
   renderConnectDialog();
   const target = connectDialogReturnFocus?.isConnected ? connectDialogReturnFocus : els.input;
   connectDialogReturnFocus = null;
@@ -7704,7 +7711,7 @@ function bindConnectDialog() {
       return;
     }
     if (event.key !== 'Tab') return;
-    const focusable = [...els.connectPanel.querySelectorAll('button:not([disabled])')];
+    const focusable = [...els.connectPanel.querySelectorAll('button:not([disabled]), input')].filter((element) => element.getClientRects().length && element.tabIndex >= 0);
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
     if (event.shiftKey && document.activeElement === first) {
@@ -14990,10 +14997,11 @@ async function ensureActiveDashboardWsConnection() {
 
 async function activateLocalDashboardTransport({ timeoutMs = 5_000 } = {}) {
   if (!isLocalApiMode()) return null;
-  if (!localDashboardUrl()) {
+  const signedIn = await connectProfileViaAccount({ readyTimeoutMs: Math.min(8_000, Math.max(2_500, timeoutMs)) }).catch(() => null);
+  if (!signedIn && !localDashboardUrl()) {
     await ensureDesktopDashboardUrl({ timeoutMs });
   }
-  if (!localDashboardUrl()) return null;
+  if (!signedIn && !localDashboardUrl()) return null;
   try {
     const connection = await ensureProfileWsConnection({ readyTimeoutMs: Math.min(8_000, Math.max(2_500, timeoutMs)) });
     activeDashboardWsConnection = connection;
@@ -15661,7 +15669,7 @@ async function readSessionOptionRows({ archived = false } = {}) {
   }
   const client = isRemoteWsMode() ? remoteWsConnection?.client : sessionAuthoritySideSocket();
   if (archived || client?.readyState !== 1 || client.readyPayload?.session_authority !== true) return null;
-  const payload = await client.request(WS_METHODS.sessionList, { ...sessionListParamsFor(client, { limit: 200, profile: safeActiveProfile() }), picker: true });
+  const payload = await requestSessionList(client, { limit: 200, profile: safeActiveProfile() }, { picker: true });
   return normalizeHermesSessions(payload);
 }
 
@@ -18056,10 +18064,10 @@ async function loadProfiles({ quiet = false, allowDashboardTrust = !quiet } = {}
     // A held Hermes account sign-in is the next socket that needs no discovered dashboard.
     const viaGateway = viaGatewayTicket || viaAccountRemote
       || (!localDashboardUrl() && isLocalApiMode() ? await connectProfileViaAccount({ readyTimeoutMs: 8_000 }).catch(() => null) : null);
-    if (!viaGateway && !localDashboardUrl()) {
+    if (!viaGateway && !isRemoteWsMode() && !localDashboardUrl()) {
       await ensureDesktopDashboardUrl({ timeoutMs: 2_500 }).catch(() => '');
     }
-    if (!viaGateway && !localDashboardUrl()) {
+    if (!viaGateway && !isRemoteWsMode() && !localDashboardUrl()) {
       const served = await loadProfilesFromGatewayRoutes({ quiet, generation, gatewayUrl });
       if (served) return served;
     }
@@ -20641,11 +20649,7 @@ function ensureOnboardingFlow() {
     },
     onSelectStyle: (responseStyle) => { void setResponsePresentation({ responseStyle }); },
     onSelectLayout: (messageLayout) => { void setResponsePresentation({ messageLayout }); },
-    onConnect: () => {
-      connectToHermes().catch((error) => {
-        setStatus('warn', 'Connect failed', error?.message || String(error), { translateDetail: false });
-      });
-    },
+    onConnect: startConnect,
     onManualSetup: () => openSettingsDialog({ pane: 'connections', field: 'apiKeyInput' }),
     onFinish: ({ reason }) => { void completeOnboarding(reason); },
     onReveal: () => revealPanelAfterOnboarding(),
@@ -22004,7 +22008,7 @@ async function loadSessions({ quiet = false } = {}) {
       return { ok: false, count: 0, error: 'Remote Hermes is not connected.' };
     }
     try {
-      const result = await dashboardConnection.client.request(WS_METHODS.sessionList, sessionListParamsFor(dashboardConnection.client, { limit: 200, profile: safeActiveProfile() }));
+      const result = await requestSessionList(dashboardConnection.client, { limit: 200, profile: safeActiveProfile() });
       const desiredProfile = safeActiveProfile();
       availableSessions = applySessionModelBindings(
         normalizeHermesSessions(result),
@@ -31773,7 +31777,7 @@ async function connectTicketTransport({ cloud = false } = {}) {
         }).catch(() => null)
         : null;
       const reusingTrustedTab = Boolean(selected);
-      selected ||= await resolveActiveCloudAgentTab({ tabsApi: browserApi.tabs });
+      selected ||= await findCloudAgentTab({ tabsApi: browserApi.tabs }) || await resolveActiveCloudAgentTab({ tabsApi: browserApi.tabs });
       if (!connectionController.isCurrent(generation)) return;
       if (!reusingTrustedTab) {
         const approved = globalThis.confirm?.(dashboardTrustPrompt(selected.origin, { consentRequired: consentRequiredForConnection({ gatewayUrl: selected.origin }), translate: t })) === true;
@@ -31888,16 +31892,209 @@ async function connectToHermes() {
   return connectApiWithPairing();
 }
 
-// A Connect that needs the manual route. Inside setup it stays in setup: the
-// Connect step shows the reason and its Manual setup button opens Settings when
-// pressed. Anywhere else the pop-up's old behaviour stands: Settings opens.
+let connectForm = null;
+let connectFormState = { place: CONNECT_PLACES.LOCAL, step: '', address: '', found: null, busy: false, problem: '', detail: '' };
+let connectLookup = 0;
+
+function getConnectForm() {
+  if (!connectForm && els.connectPanel) {
+    connectForm = createConnectForm({
+      panel: els.connectPanel,
+      translate: (key, values) => t(key, values),
+      copyText: (text) => navigator.clipboard.writeText(text).then(() => true, () => false),
+      onPlace: chooseConnectPlace,
+      onAddress: (address) => {
+        connectLookup += 1;
+        updateConnectForm({ address, step: '', found: null, busy: false, problem: '', detail: '' });
+      },
+      onPress: pressConnect,
+    });
+  }
+  return connectForm;
+}
+
+function updateConnectForm(change = {}) {
+  connectFormState = { ...connectFormState, ...change };
+  getConnectForm()?.render(connectFormState);
+}
+
+function prepareConnectForm() {
+  if (connectFormState.busy || accountSigningIn) return;
+  const mode = normalizeConnectionMode(settings.connectionMode);
+  const place = Object.values(CONNECT_PLACES).includes(mode) ? mode : CONNECT_PLACES.LOCAL;
+  const address = place === CONNECT_PLACES.REMOTE ? String(settings.gatewayUrl || '') : '';
+  if (getConnectForm()) connectForm.address = address;
+  updateConnectForm({ place, address, step: '', found: null, problem: '', detail: '' });
+  if (place === CONNECT_PLACES.LOCAL) void lookForHermes();
+}
+
+function chooseConnectPlace(place) {
+  connectLookup += 1;
+  updateConnectForm({ place, step: '', found: null, busy: false, problem: '', detail: '' });
+  if (place === CONNECT_PLACES.LOCAL) void lookForHermes();
+}
+
+function startConnect() {
+  els.connectPanel?.classList.add('is-asked-for');
+  openConnectDialog();
+}
+
+async function lookForHermes() {
+  const { place, address } = connectFormState;
+  const lookup = ++connectLookup;
+  if (place === CONNECT_PLACES.REMOTE && connectAddressProblem(address)) {
+    updateConnectForm({ step: CONNECT_STEPS.ADDRESS, problem: connectAddressProblem(address), busy: false });
+    connectForm?.focus('address');
+    return CONNECT_STEPS.ADDRESS;
+  }
+  updateConnectForm({ busy: true, problem: '', detail: '' });
+  const typed = place === CONNECT_PLACES.LOCAL ? settings.gatewayUrl : address;
+  const found = await findHermes(addressesForPlace(place, typed, webappTargetForSettings()?.origin || '')).catch(() => null);
+  if (lookup !== connectLookup) return '';
+  const step = connectStep({ place, address, found, hasKey: Boolean(connectForm?.key) });
+  updateConnectForm({ step, found, busy: false });
+  return step;
+}
+
+function takeConnection(connection) {
+  const previous = settings;
+  settings = migrateConnectionSettings({ ...settings, ...connection });
+  settings = { ...settings, ...gatewayMoveResets(previous, settings) };
+  connectionController.cancel('connection settings changed');
+  try { remoteWsConnection?.client?.close(); } catch { return () => { settings = previous; }; }
+  remoteWsConnection = null;
+  resetLocalDashboardState();
+  return () => { settings = previous; };
+}
+
+async function finishConnect() {
+  settings = syncActiveSavedConnection({ ...settings, lastConnectionTestedAt: Date.now() });
+  await persistHermesBrowserSettings(settings);
+  await syncGatewayOriginRule();
+  syncSettingsForm();
+  await browserControlMessage('HERMES_CONTROLLER_SETTINGS_REFRESH').catch(() => null);
+  await runPanelConnectionReadiness({ restoreSettings: false });
+  updateConnectionPrompt();
+  renderEmptyState();
+  if (!isConnected()) return false;
+  connectForm?.clearKey();
+  els.connectPanel?.classList.remove('is-asked-for');
+  setStatus('ok', 'Hermes Browser Extension connected', normalizeGatewayUrl(settings.gatewayUrl));
+  return true;
+}
+
+async function signInFromConnect() {
+  const { place, found } = connectFormState;
+  const restore = takeConnection(connectionForStep({ place, step: CONNECT_STEPS.SIGN_IN, found, current: settings.gatewayUrl }));
+  const signingIn = signInWithHermesAccount({ origin: found.signInUrl });
+  updateConnectForm({ busy: true, problem: 'signing-in', detail: '' });
+  const signedIn = await signingIn;
+  updateConnectForm({ problem: '' });
+  if (!signedIn?.ok) {
+    restore();
+    updateConnectForm({ busy: false, detail: signedIn?.reason === 'cancelled' ? '' : accountNoticeText(signedIn?.reason) });
+    return;
+  }
+  if (place === CONNECT_PLACES.REMOTE) {
+    settings = syncActiveSavedConnection(settings);
+    await connectTicketTransport({ cloud: false });
+    updateConnectForm({ busy: false, detail: isConnected() ? '' : els.connectStatus.textContent });
+    return;
+  }
+  await finishConnect();
+  updateConnectForm({ busy: false });
+}
+
+async function useHermesWebTab() {
+  const { place, found } = connectFormState;
+  const restore = takeConnection(connectionForStep({ place, step: CONNECT_STEPS.WEB, found, current: settings.gatewayUrl }));
+  updateConnectForm({ busy: true, detail: '' });
+  webappListeners.set(found.webUrl, 'none');
+  await captureWebappCredential({ origin: found.webUrl, force: true });
+  if (await activateLocalDashboardTransport({ timeoutMs: 8_000 })) {
+    await finishConnect();
+    updateConnectForm({ busy: false });
+    return;
+  }
+  restore();
+  updateConnectForm({ busy: false, problem: 'web-signed-out' });
+}
+
+async function connectWithKey() {
+  const { place, found } = connectFormState;
+  const restore = takeConnection(connectionForStep({ place, step: CONNECT_STEPS.CONNECT, found, apiKey: connectForm.key }));
+  updateConnectForm({ busy: true, step: CONNECT_STEPS.KEY, problem: '', detail: '' });
+  await syncGatewayOriginRule({ pendingGatewayUrl: settings.gatewayUrl });
+  const response = await apiFetch('/v1/models', { method: 'GET' }).catch(() => null);
+  if (!response?.ok) {
+    restore();
+    const refused = response && [401, 403].includes(response.status);
+    updateConnectForm({ busy: false, step: refused ? CONNECT_STEPS.KEY : CONNECT_STEPS.NOT_FOUND, problem: refused ? 'key-wrong' : '' });
+    connectForm.focus(refused ? 'key' : 'button');
+    return;
+  }
+  await finishConnect();
+  updateConnectForm({ busy: false });
+}
+
+async function connectCloud() {
+  const tab = await findCloudAgentTab({ tabsApi: browserApi.tabs }).catch(() => null);
+  if (!tab) {
+    await browserApi.tabs.create({ url: HERMES_CLOUD_PORTAL_URL });
+    updateConnectForm({ problem: 'cloud-opened', detail: '' });
+    return;
+  }
+  const previous = settings;
+  settings = migrateConnectionSettings({ ...settings, connectionMode: 'cloud', connectionTransport: CONNECTION_TRANSPORTS.CLOUD_TICKET_WS });
+  updateConnectForm({ busy: true, problem: '', detail: '' });
+  await connectTicketTransport({ cloud: true });
+  if (!isConnected()) settings = previous;
+  updateConnectForm({ busy: false, detail: isConnected() ? '' : els.connectStatus.textContent });
+}
+
+async function pressConnect() {
+  if (connectFormState.busy) return;
+  try {
+    if (connectFormState.place === CONNECT_PLACES.CLOUD) {
+      await connectCloud();
+      return;
+    }
+    if (connectFormState.step === CONNECT_STEPS.SIGN_IN) {
+      await signInFromConnect();
+      return;
+    }
+    if (connectForm?.key && connectFormState.found?.apiUrl) {
+      await connectWithKey();
+      return;
+    }
+    const step = connectFormState.step === CONNECT_STEPS.WEB ? CONNECT_STEPS.WEB : await lookForHermes();
+    if (step === CONNECT_STEPS.WEB) await useHermesWebTab();
+    else if (step === CONNECT_STEPS.CONNECT) await connectWithKey();
+    else if (step === CONNECT_STEPS.KEY && connectFormState.place === CONNECT_PLACES.LOCAL) await pairOrAskForKey();
+    else if (step === CONNECT_STEPS.KEY) connectForm.focus('key');
+  } catch (error) {
+    updateConnectForm({ busy: false, detail: error?.message || String(error) });
+  }
+}
+
+async function pairOrAskForKey() {
+  const restore = takeConnection(connectionForStep({ place: CONNECT_PLACES.LOCAL, step: CONNECT_STEPS.KEY, found: connectFormState.found }));
+  await connectApiWithPairing();
+  if (isConnected()) return;
+  restore();
+  connectForm.focus('key');
+}
+
 function offerManualSetup(reason = '') {
   if (onboardingFlow?.isOpen) {
     onboardingConnectFailure = String(reason || '');
     onboardingFlow.render();
+  }
+  if (connectDialogShowing()) {
+    updateConnectForm({ step: connectFormState.found?.apiUrl ? CONNECT_STEPS.KEY : connectFormState.step, busy: false });
     return;
   }
-  openSettingsDialog({ pane: 'connections', field: 'apiKeyInput' });
+  if (!onboardingFlow?.isOpen) openSettingsDialog({ pane: 'connections', field: 'apiKeyInput' });
 }
 
 async function connectApiWithPairing() {
@@ -34751,12 +34948,7 @@ function bindEvents() {
     event.stopPropagation();
     controller.back();
   });
-  els.connectButton.addEventListener('click', connectToHermes);
-  els.startupConnectButton?.addEventListener('click', () => {
-    connectToHermes().catch((error) => {
-      setStatus('warn', 'Connect failed', error?.message || String(error), { translateDetail: false });
-    });
-  });
+  els.startupConnectButton?.addEventListener('click', startConnect);
   els.sessionMenuButton.addEventListener('click', async (event) => {
     event.stopPropagation();
     const nextHidden = !els.sessionMenu.hidden;
@@ -36125,7 +36317,7 @@ async function runPanelConnectionReadiness({ restoreSettings = false } = {}) {
               gateway: { connected: true, state: 'connected', url: dashboard.baseUrl, transport: 'dashboard-ws' },
             };
           }
-          const error = new Error('Add a Hermes API token or complete pairing to use the Hermes Browser Extension fully.');
+          const error = new Error(t('onboarding.connect.body'));
           error.readinessStatus = 'unconfigured';
           throw error;
         }

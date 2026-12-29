@@ -3975,6 +3975,26 @@
     "message": "استعادة المسودة",
     "description": "Runtime interface message composer.restore_held_draft"
   },
+  "runtime_connect_address_hint": {
+    "message": "أدخل اسم Tailscale أو عنوان IP أو عنوان ويب. لا حاجة إلى المنفذ.",
+    "description": "Runtime interface message connect.address_hint"
+  },
+  "runtime_connect_address_https": {
+    "message": "استخدم عنوان https:// لخادم على الإنترنت.",
+    "description": "Runtime interface message connect.address_https"
+  },
+  "runtime_connect_address_invalid": {
+    "message": "لا يبدو هذا عنوانًا. جرّب اسمًا مثل hermes-box.tail1234.ts.net أو عنوان IP.",
+    "description": "Runtime interface message connect.address_invalid"
+  },
+  "runtime_connect_address_label": {
+    "message": "العنوان",
+    "description": "Runtime interface message connect.address_label"
+  },
+  "runtime_connect_address_required": {
+    "message": "أدخل عنوان الكمبيوتر الذي يعمل عليه Hermes.",
+    "description": "Runtime interface message connect.address_required"
+  },
   "runtime_connect_approve_or_paste": {
     "message": "الموافقة على الاقتران عندما يكون ذلك متاحًا، أو اللصق",
     "description": "Runtime interface message connect.approve_or_paste"
@@ -3983,13 +4003,81 @@
     "message": "انسخ هذا الريبو وقم بإنشائه وتحميل ملف",
     "description": "Runtime interface message connect.clone_build_load"
   },
+  "runtime_connect_cloud_hint": {
+    "message": "يستخدم وكيل Hermes Cloud الذي سجّلت الدخول إليه في هذا المتصفح.",
+    "description": "Runtime interface message connect.cloud_hint"
+  },
+  "runtime_connect_cloud_opened": {
+    "message": "فُتح Hermes Cloud في علامة تبويب جديدة. افتح وكيلك هناك، ثم اختر “{button}” مرة أخرى.",
+    "description": "Runtime interface message connect.cloud_opened"
+  },
+  "runtime_connect_copied": {
+    "message": "تم النسخ",
+    "description": "Runtime interface message connect.copied"
+  },
+  "runtime_connect_copy": {
+    "message": "نسخ",
+    "description": "Runtime interface message connect.copy"
+  },
   "runtime_connect_folder_unpacked": {
     "message": "مجلد تفكيك.",
     "description": "Runtime interface message connect.folder_unpacked"
   },
+  "runtime_connect_found": {
+    "message": "تم العثور على Hermes.",
+    "description": "Runtime interface message connect.found"
+  },
+  "runtime_connect_found_sign_in": {
+    "message": "تم العثور على Hermes. سجّل الدخول للإكمال. لا تحتاج إلى مفتاح.",
+    "description": "Runtime interface message connect.found_sign_in"
+  },
+  "runtime_connect_found_web": {
+    "message": "تم العثور على Hermes. اتصل لاستخدام تسجيل دخولك إلى Hermes Web. لا تحتاج إلى مفتاح.",
+    "description": "Runtime interface message connect.found_web"
+  },
+  "runtime_connect_key_label": {
+    "message": "مفتاح API",
+    "description": "Runtime interface message connect.key_label"
+  },
+  "runtime_connect_key_needed": {
+    "message": "تم العثور على Hermes. شغّل هذا الأمر على الكمبيوتر الذي يعمل عليه Hermes والصق المفتاح الظاهر.",
+    "description": "Runtime interface message connect.key_needed"
+  },
+  "runtime_connect_key_wrong": {
+    "message": "هذا المفتاح لا يطابق Hermes هذا. شغّل هذا الأمر للحصول على المفتاح الصحيح والصقه مرة أخرى.",
+    "description": "Runtime interface message connect.key_wrong"
+  },
+  "runtime_connect_lead": {
+    "message": "أين يعمل Hermes لديك؟",
+    "description": "Runtime interface message connect.lead"
+  },
   "runtime_connect_manual_setup_suffix": {
     "message": "للإعداد اليدوي.",
     "description": "Runtime interface message connect.manual_setup_suffix"
+  },
+  "runtime_connect_not_found_local": {
+    "message": "لا يستجيب Hermes على هذا الكمبيوتر. شغّل هذا الأمر لبدئه، ثم اختر “{button}” مرة أخرى.",
+    "description": "Runtime interface message connect.not_found_local"
+  },
+  "runtime_connect_not_found_remote": {
+    "message": "لم يستجب شيء على {address}. تحقق من أن Hermes يعمل هناك وأن هذا الكمبيوتر يمكنه الوصول إليه.",
+    "description": "Runtime interface message connect.not_found_remote"
+  },
+  "runtime_connect_place_cloud": {
+    "message": "Hermes Cloud",
+    "description": "Runtime interface message connect.place.cloud"
+  },
+  "runtime_connect_place_local": {
+    "message": "هذا الكمبيوتر",
+    "description": "Runtime interface message connect.place.local"
+  },
+  "runtime_connect_place_remote": {
+    "message": "كمبيوتر آخر",
+    "description": "Runtime interface message connect.place.remote"
+  },
+  "runtime_connect_searching": {
+    "message": "جارٍ البحث عن Hermes…",
+    "description": "Runtime interface message connect.searching"
   },
   "runtime_connect_status_checking": {
     "message": "جارٍ فحص {title} على {url}...",
@@ -4026,6 +4114,10 @@
   "runtime_connect_title_remote_dashboard": {
     "message": "لوحة قيادة Hermes عن بُعد",
     "description": "Runtime interface message connect.title.remote_dashboard"
+  },
+  "runtime_connect_web_command": {
+    "message": "شغّل هذا الأمر على هذا الكمبيوتر لتسجيل الدخول، ثم اختر “{button}” مرة أخرى.",
+    "description": "Runtime interface message connect.web_command"
   },
   "runtime_connection_not_configured_short": {
     "message": "غير مكوَّن",
@@ -5052,7 +5144,7 @@
     "description": "Runtime interface message onboarding.back"
   },
   "runtime_onboarding_connect_body": {
-    "message": "اربط هذه اللوحة بوكيل Hermes الخاص بك. وافق على الإقران إذا كان Hermes لديك يتيحه، أو استخدم الإعداد اليدوي مع عنوانه ومفتاح API. بعد ذلك يرى Hermes الصفحة التي تتصفحها ويرد هنا.",
+    "message": "صِل هذه اللوحة بوكيل Hermes لديك. عندها يمكن لـ Hermes رؤية الصفحة التي أنت فيها والرد هنا.",
     "description": "Runtime interface message onboarding.connect.body"
   },
   "runtime_onboarding_connect_connected": {
@@ -5068,7 +5160,7 @@
     "description": "Runtime interface message onboarding.connect.not_paired"
   },
   "runtime_onboarding_connect_other_hint": {
-    "message": "إذا تعذّر الاقتران عبر “تواصل مع Hermes”، أو كان Hermes يعمل على جهاز كمبيوتر آخر أو خادم، فاختر الإعداد اليدوي وأدخل عنوانه ومفتاح API. أما Hermes Cloud، فاختر الإعداد اليدوي ثم Hermes Cloud، وافتح علامة تبويب الوكيل الذي سجّلت الدخول إليه؛ لا حاجة إلى مفتاح API.",
+    "message": "يعمل مع Hermes على هذا الكمبيوتر أو على كمبيوتر أو خادم آخر أو عبر Tailscale أو على Hermes Cloud.",
     "description": "Runtime interface message onboarding.connect.other_hint"
   },
   "runtime_onboarding_connect_title": {
