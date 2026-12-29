@@ -7689,6 +7689,7 @@ function dismissConnectDialog() {
 
 function bindConnectDialog() {
   if (!els.connectPanel) return;
+  getConnectForm();
   els.connectPanelCloseButton?.addEventListener('click', dismissConnectDialog);
   els.sendButton?.addEventListener('click', (event) => {
     if (isConnected() || isRemoteWsMode()) return;
@@ -7732,6 +7733,7 @@ function bindConnectDialog() {
     if (nowNeeded && !needed) {
       connectDialogDismissed = false;
       renderConnectDialog();
+      if (!els.connectPanel.contains(document.activeElement)) prepareConnectForm();
       focusConnectDialogWhenIdle();
     }
     needed = nowNeeded;
