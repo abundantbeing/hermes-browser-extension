@@ -5235,7 +5235,7 @@ async function clearAccountForConnection() {
 
 // The Sign in click. The optional webRequest permission is asked for FIRST, before any await: a browser refuses a
 // request that does not come from user input. A permission already held answers true without a prompt.
-async function signInWithHermesAccount() {
+async function signInWithHermesAccount({ origin = '' } = {}) {
   if (accountSigningIn) return { ok: false, reason: 'busy' };
   const permission = requestWebRequestPermission(browserApi.permissions);
   accountSigningIn = true;
@@ -5247,7 +5247,10 @@ async function signInWithHermesAccount() {
       accountNotice = 'no-permission';
       return { ok: false, reason: 'no-permission' };
     }
-    const offer = await refreshAccountOffer({ force: true });
+    const chosen = accountOriginOf(origin);
+    const offer = chosen
+      ? { origin: chosen, ...await accountSupportFor(chosen, { force: true }) }
+      : await refreshAccountOffer({ force: true });
     if (!offer.origin || !offer.available) return { ok: false, reason: offer.reason || 'unreachable' };
     const result = await hermesAccount().signIn({ origin: offer.origin, connectionKey: accountConnectionKeyNow() });
     if (!result.ok) {
@@ -31983,7 +31986,7 @@ async function finishConnect() {
 async function signInFromConnect() {
   const { place, found } = connectFormState;
   const restore = takeConnection(connectionForStep({ place, step: CONNECT_STEPS.SIGN_IN, found, current: settings.gatewayUrl }));
-  const signingIn = signInWithHermesAccount();
+  const signingIn = signInWithHermesAccount({ origin: found.signInUrl });
   updateConnectForm({ busy: true, problem: 'signing-in', detail: '' });
   const signedIn = await signingIn;
   updateConnectForm({ problem: '' });
@@ -36314,7 +36317,7 @@ async function runPanelConnectionReadiness({ restoreSettings = false } = {}) {
               gateway: { connected: true, state: 'connected', url: dashboard.baseUrl, transport: 'dashboard-ws' },
             };
           }
-          const error = new Error('Add a Hermes API token or complete pairing to use the Hermes Browser Extension fully.');
+          const error = new Error(t('onboarding.connect.body'));
           error.readinessStatus = 'unconfigured';
           throw error;
         }

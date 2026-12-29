@@ -443,11 +443,39 @@ test('a gated listener offers the button; signed in it reads Signed in as <user>
 });
 
 test('the Sign in click asks for the permission before it awaits anything', () => {
-  const click = slice('async function signInWithHermesAccount() {', '\nasync function signOutHermesAccount()');
+  const click = slice('async function signInWithHermesAccount(', '\nasync function signOutHermesAccount()');
   const request = click.indexOf('requestWebRequestPermission(browserApi.permissions)');
   assert.ok(request > 0);
   assert.equal(click.slice(0, request).includes('await'), false, 'nothing awaits before the permission request');
   assert.match(source, /hermesAccountSignIn\?\.addEventListener\('click', \(\) => \{\s*void signInWithHermesAccount\(\);/);
+});
+
+test('Connect signs in to the Hermes it found, not to another dashboard on this computer', async () => {
+  const click = slice('async function signInWithHermesAccount(', '\nasync function signOutHermesAccount()');
+  const signedInTo = [];
+  const context = vm.createContext({
+    accountSigningIn: false,
+    accountNotice: '',
+    accountSocketFailedAt: 0,
+    gatewaySocketFailedAt: 0,
+    browserApi: { permissions: {} },
+    console,
+    requestWebRequestPermission: async () => true,
+    renderHermesAccountRow() {},
+    accountOriginOf: (value) => (value ? new URL(value).origin : ''),
+    accountSupportFor: async () => ({ available: true, reason: '', providers: ['nous'] }),
+    refreshAccountOffer: async () => ({ origin: LOCAL_GATED, available: true }),
+    accountConnectionKeyNow: () => 'key',
+    hermesAccount: () => ({ signIn: async ({ origin }) => { signedInTo.push(origin); return { ok: true, session: {} }; } }),
+    showOperationToast() {},
+    accountSignedInLabel: () => '',
+    refreshAfterAccountSignIn: async () => {},
+    t: (key) => key,
+  });
+  vm.runInContext(`${click}\nthis.signIn = signInWithHermesAccount;`, context);
+  await context.signIn({ origin: LOCAL_OPEN });
+  await context.signIn();
+  assert.deepEqual(signedInTo, [LOCAL_OPEN, LOCAL_GATED]);
 });
 
 test('Settings has the Hermes account row, Projects offers the button on its unavailable card, and the strings exist', () => {
