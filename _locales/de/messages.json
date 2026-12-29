@@ -4439,6 +4439,10 @@
     "message": "Noch {time} zum Antworten",
     "description": "Runtime interface message exec_approval.countdown"
   },
+  "runtime_exec_approval_diff_partial": {
+    "message": "Hermes hat die Mitte dieser langen Änderung ausgelassen.",
+    "description": "Runtime interface message exec_approval.diff_partial"
+  },
   "runtime_exec_approval_edit_title": {
     "message": "Vorgeschlagene Dateiänderung",
     "description": "Runtime interface message exec_approval.edit_title"
@@ -4450,6 +4454,18 @@
   "runtime_exec_approval_expired": {
     "message": "Diese Freigabe wurde bereits beantwortet oder ist abgelaufen.",
     "description": "Runtime interface message exec_approval.expired"
+  },
+  "runtime_exec_approval_file_hint": {
+    "message": "Antworte hier, damit Hermes diese Änderung vornimmt. Läuft die Anfrage ohne Antwort ab, bleibt die Datei unverändert.",
+    "description": "Runtime interface message exec_approval.file_hint"
+  },
+  "runtime_exec_approval_file_kicker": {
+    "message": "FREIGABE EINER DATEIÄNDERUNG",
+    "description": "Runtime interface message exec_approval.file_kicker"
+  },
+  "runtime_exec_approval_file_title": {
+    "message": "Hermes möchte eine Datei ändern",
+    "description": "Runtime interface message exec_approval.file_title"
   },
   "runtime_exec_approval_hint": {
     "message": "Antworte hier, damit der Befehl ausgeführt wird. Läuft die Anfrage unbeantwortet ab, wird der Befehl nicht ausgeführt.",

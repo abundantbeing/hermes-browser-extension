@@ -4439,6 +4439,10 @@
     "message": "Sisa {time} untuk menjawab",
     "description": "Runtime interface message exec_approval.countdown"
   },
+  "runtime_exec_approval_diff_partial": {
+    "message": "Hermes menghilangkan bagian tengah dari perubahan panjang ini.",
+    "description": "Runtime interface message exec_approval.diff_partial"
+  },
   "runtime_exec_approval_edit_title": {
     "message": "Usulan perubahan file",
     "description": "Runtime interface message exec_approval.edit_title"
@@ -4450,6 +4454,18 @@
   "runtime_exec_approval_expired": {
     "message": "Persetujuan ini sudah dijawab atau kedaluwarsa.",
     "description": "Runtime interface message exec_approval.expired"
+  },
+  "runtime_exec_approval_file_hint": {
+    "message": "Jawab di sini agar Hermes membuat perubahan ini. Jika permintaan kedaluwarsa tanpa jawaban, file tetap seperti semula.",
+    "description": "Runtime interface message exec_approval.file_hint"
+  },
+  "runtime_exec_approval_file_kicker": {
+    "message": "PERSETUJUAN PERUBAHAN FILE",
+    "description": "Runtime interface message exec_approval.file_kicker"
+  },
+  "runtime_exec_approval_file_title": {
+    "message": "Hermes ingin mengubah sebuah file",
+    "description": "Runtime interface message exec_approval.file_title"
   },
   "runtime_exec_approval_hint": {
     "message": "Jawab di sini agar perintah dijalankan. Jika permintaan kedaluwarsa tanpa jawaban, perintah tidak akan dijalankan.",

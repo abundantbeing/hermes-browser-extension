@@ -4439,6 +4439,10 @@
     "message": "{time} left to answer",
     "description": "Runtime interface message exec_approval.countdown"
   },
+  "runtime_exec_approval_diff_partial": {
+    "message": "Hermes left out the middle of this long change.",
+    "description": "Runtime interface message exec_approval.diff_partial"
+  },
   "runtime_exec_approval_edit_title": {
     "message": "Proposed file change",
     "description": "Runtime interface message exec_approval.edit_title"
@@ -4450,6 +4454,18 @@
   "runtime_exec_approval_expired": {
     "message": "This approval was already answered or expired.",
     "description": "Runtime interface message exec_approval.expired"
+  },
+  "runtime_exec_approval_file_hint": {
+    "message": "Answer here to let Hermes make this change. If the request expires unanswered, the file stays as it is.",
+    "description": "Runtime interface message exec_approval.file_hint"
+  },
+  "runtime_exec_approval_file_kicker": {
+    "message": "FILE CHANGE APPROVAL",
+    "description": "Runtime interface message exec_approval.file_kicker"
+  },
+  "runtime_exec_approval_file_title": {
+    "message": "Hermes wants to change a file",
+    "description": "Runtime interface message exec_approval.file_title"
   },
   "runtime_exec_approval_hint": {
     "message": "Answer here to let the command run. If the request expires unanswered, the command will not run.",

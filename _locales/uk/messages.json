@@ -4439,6 +4439,10 @@
     "message": "Залишилося на відповідь: {time}",
     "description": "Runtime interface message exec_approval.countdown"
   },
+  "runtime_exec_approval_diff_partial": {
+    "message": "Hermes пропустив середину цієї довгої зміни.",
+    "description": "Runtime interface message exec_approval.diff_partial"
+  },
   "runtime_exec_approval_edit_title": {
     "message": "Запропонована зміна файлу",
     "description": "Runtime interface message exec_approval.edit_title"
@@ -4450,6 +4454,18 @@
   "runtime_exec_approval_expired": {
     "message": "Це підтвердження вже оброблено або воно минуло.",
     "description": "Runtime interface message exec_approval.expired"
+  },
+  "runtime_exec_approval_file_hint": {
+    "message": "Відповідайте тут, щоб Hermes вніс цю зміну. Якщо запит мине без відповіді, файл залишиться без змін.",
+    "description": "Runtime interface message exec_approval.file_hint"
+  },
+  "runtime_exec_approval_file_kicker": {
+    "message": "ПІДТВЕРДЖЕННЯ ЗМІНИ ФАЙЛУ",
+    "description": "Runtime interface message exec_approval.file_kicker"
+  },
+  "runtime_exec_approval_file_title": {
+    "message": "Hermes хоче змінити файл",
+    "description": "Runtime interface message exec_approval.file_title"
   },
   "runtime_exec_approval_hint": {
     "message": "Відповідьте тут, щоб команда виконалася. Якщо запит мине без відповіді, команда не виконається.",

@@ -4439,6 +4439,10 @@
     "message": "Yanıtlamak için {time} kaldı",
     "description": "Runtime interface message exec_approval.countdown"
   },
+  "runtime_exec_approval_diff_partial": {
+    "message": "Hermes bu uzun değişikliğin orta kısmını göstermedi.",
+    "description": "Runtime interface message exec_approval.diff_partial"
+  },
   "runtime_exec_approval_edit_title": {
     "message": "Önerilen dosya değişikliği",
     "description": "Runtime interface message exec_approval.edit_title"
@@ -4450,6 +4454,18 @@
   "runtime_exec_approval_expired": {
     "message": "Bu onay zaten yanıtlandı veya süresi doldu.",
     "description": "Runtime interface message exec_approval.expired"
+  },
+  "runtime_exec_approval_file_hint": {
+    "message": "Hermes'in bu değişikliği yapmasına izin vermek için burada yanıt verin. İstek yanıtsız sona ererse dosya olduğu gibi kalır.",
+    "description": "Runtime interface message exec_approval.file_hint"
+  },
+  "runtime_exec_approval_file_kicker": {
+    "message": "DOSYA DEĞİŞİKLİĞİ ONAYI",
+    "description": "Runtime interface message exec_approval.file_kicker"
+  },
+  "runtime_exec_approval_file_title": {
+    "message": "Hermes bir dosyayı değiştirmek istiyor",
+    "description": "Runtime interface message exec_approval.file_title"
   },
   "runtime_exec_approval_hint": {
     "message": "Komutun çalışması için burada yanıt verin. İstek yanıtlanmadan süresi dolarsa komut çalışmaz.",

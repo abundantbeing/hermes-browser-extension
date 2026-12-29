@@ -4439,6 +4439,10 @@
     "message": "เหลือเวลาตอบ {time}",
     "description": "Runtime interface message exec_approval.countdown"
   },
+  "runtime_exec_approval_diff_partial": {
+    "message": "Hermes ละส่วนกลางของการเปลี่ยนแปลงที่ยาวนี้ไว้",
+    "description": "Runtime interface message exec_approval.diff_partial"
+  },
   "runtime_exec_approval_edit_title": {
     "message": "การแก้ไขไฟล์ที่เสนอ",
     "description": "Runtime interface message exec_approval.edit_title"
@@ -4450,6 +4454,18 @@
   "runtime_exec_approval_expired": {
     "message": "คำขออนุมัตินี้ถูกตอบแล้วหรือหมดอายุแล้ว",
     "description": "Runtime interface message exec_approval.expired"
+  },
+  "runtime_exec_approval_file_hint": {
+    "message": "ตอบที่นี่เพื่อให้ Hermes ทำการเปลี่ยนแปลงนี้ หากคำขอหมดเวลาโดยไม่มีคำตอบ ไฟล์จะยังคงเหมือนเดิม",
+    "description": "Runtime interface message exec_approval.file_hint"
+  },
+  "runtime_exec_approval_file_kicker": {
+    "message": "การอนุมัติการแก้ไขไฟล์",
+    "description": "Runtime interface message exec_approval.file_kicker"
+  },
+  "runtime_exec_approval_file_title": {
+    "message": "Hermes ต้องการแก้ไขไฟล์",
+    "description": "Runtime interface message exec_approval.file_title"
   },
   "runtime_exec_approval_hint": {
     "message": "ตอบที่นี่เพื่อให้คำสั่งทำงาน หากคำขอหมดอายุโดยไม่มีคำตอบ คำสั่งจะไม่ทำงาน",

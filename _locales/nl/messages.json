@@ -4439,6 +4439,10 @@
     "message": "Nog {time} om te antwoorden",
     "description": "Runtime interface message exec_approval.countdown"
   },
+  "runtime_exec_approval_diff_partial": {
+    "message": "Hermes heeft het middelste deel van deze lange wijziging weggelaten.",
+    "description": "Runtime interface message exec_approval.diff_partial"
+  },
   "runtime_exec_approval_edit_title": {
     "message": "Voorgestelde bestandswijziging",
     "description": "Runtime interface message exec_approval.edit_title"
@@ -4450,6 +4454,18 @@
   "runtime_exec_approval_expired": {
     "message": "Deze goedkeuring is al beantwoord of verlopen.",
     "description": "Runtime interface message exec_approval.expired"
+  },
+  "runtime_exec_approval_file_hint": {
+    "message": "Antwoord hier om Hermes deze wijziging te laten maken. Verloopt het verzoek zonder antwoord, dan blijft het bestand zoals het is.",
+    "description": "Runtime interface message exec_approval.file_hint"
+  },
+  "runtime_exec_approval_file_kicker": {
+    "message": "GOEDKEURING BESTANDSWIJZIGING",
+    "description": "Runtime interface message exec_approval.file_kicker"
+  },
+  "runtime_exec_approval_file_title": {
+    "message": "Hermes wil een bestand wijzigen",
+    "description": "Runtime interface message exec_approval.file_title"
   },
   "runtime_exec_approval_hint": {
     "message": "Antwoord hier om het commando uit te voeren. Verloopt het verzoek zonder antwoord, dan wordt het commando niet uitgevoerd.",

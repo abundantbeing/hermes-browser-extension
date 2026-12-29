@@ -4439,6 +4439,10 @@
     "message": "Còn {time} để trả lời",
     "description": "Runtime interface message exec_approval.countdown"
   },
+  "runtime_exec_approval_diff_partial": {
+    "message": "Hermes đã lược bỏ phần giữa của thay đổi dài này.",
+    "description": "Runtime interface message exec_approval.diff_partial"
+  },
   "runtime_exec_approval_edit_title": {
     "message": "Thay đổi tệp được đề xuất",
     "description": "Runtime interface message exec_approval.edit_title"
@@ -4450,6 +4454,18 @@
   "runtime_exec_approval_expired": {
     "message": "Lượt phê duyệt này đã được trả lời hoặc đã hết hạn.",
     "description": "Runtime interface message exec_approval.expired"
+  },
+  "runtime_exec_approval_file_hint": {
+    "message": "Trả lời tại đây để cho phép Hermes thực hiện thay đổi này. Nếu yêu cầu hết hạn mà không có câu trả lời, tệp vẫn giữ nguyên.",
+    "description": "Runtime interface message exec_approval.file_hint"
+  },
+  "runtime_exec_approval_file_kicker": {
+    "message": "PHÊ DUYỆT THAY ĐỔI TỆP",
+    "description": "Runtime interface message exec_approval.file_kicker"
+  },
+  "runtime_exec_approval_file_title": {
+    "message": "Hermes muốn thay đổi một tệp",
+    "description": "Runtime interface message exec_approval.file_title"
   },
   "runtime_exec_approval_hint": {
     "message": "Trả lời ở đây để lệnh được chạy. Nếu yêu cầu hết hạn mà không có phản hồi, lệnh sẽ không được chạy.",

@@ -4439,6 +4439,10 @@
     "message": "回答まで残り {time}",
     "description": "Runtime interface message exec_approval.countdown"
   },
+  "runtime_exec_approval_diff_partial": {
+    "message": "この変更は長いため、Hermes は中間部分を省略しています。",
+    "description": "Runtime interface message exec_approval.diff_partial"
+  },
   "runtime_exec_approval_edit_title": {
     "message": "提案されたファイルの変更",
     "description": "Runtime interface message exec_approval.edit_title"
@@ -4450,6 +4454,18 @@
   "runtime_exec_approval_expired": {
     "message": "この承認はすでに回答済みか、期限切れです。",
     "description": "Runtime interface message exec_approval.expired"
+  },
+  "runtime_exec_approval_file_hint": {
+    "message": "Hermes にこの変更を許可するにはここで回答してください。回答しないまま期限が切れると、ファイルはそのままです。",
+    "description": "Runtime interface message exec_approval.file_hint"
+  },
+  "runtime_exec_approval_file_kicker": {
+    "message": "ファイル変更の承認",
+    "description": "Runtime interface message exec_approval.file_kicker"
+  },
+  "runtime_exec_approval_file_title": {
+    "message": "Hermes がファイルを変更しようとしています",
+    "description": "Runtime interface message exec_approval.file_title"
   },
   "runtime_exec_approval_hint": {
     "message": "ここで応答するとコマンドが実行されます。無応答のまま期限が切れると、コマンドは実行されません。",

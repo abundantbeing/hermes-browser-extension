@@ -4439,6 +4439,10 @@
     "message": "{time} pour répondre",
     "description": "Runtime interface message exec_approval.countdown"
   },
+  "runtime_exec_approval_diff_partial": {
+    "message": "Hermes a omis le milieu de cette longue modification.",
+    "description": "Runtime interface message exec_approval.diff_partial"
+  },
   "runtime_exec_approval_edit_title": {
     "message": "Modification de fichier proposée",
     "description": "Runtime interface message exec_approval.edit_title"
@@ -4450,6 +4454,18 @@
   "runtime_exec_approval_expired": {
     "message": "Cette approbation a déjà été traitée ou a expiré.",
     "description": "Runtime interface message exec_approval.expired"
+  },
+  "runtime_exec_approval_file_hint": {
+    "message": "Répondez ici pour laisser Hermes faire cette modification. Si la demande expire sans réponse, le fichier reste tel quel.",
+    "description": "Runtime interface message exec_approval.file_hint"
+  },
+  "runtime_exec_approval_file_kicker": {
+    "message": "APPROBATION DE MODIFICATION DE FICHIER",
+    "description": "Runtime interface message exec_approval.file_kicker"
+  },
+  "runtime_exec_approval_file_title": {
+    "message": "Hermes veut modifier un fichier",
+    "description": "Runtime interface message exec_approval.file_title"
   },
   "runtime_exec_approval_hint": {
     "message": "Répondez ici pour autoriser la commande. Si la demande expire sans réponse, la commande ne sera pas exécutée.",

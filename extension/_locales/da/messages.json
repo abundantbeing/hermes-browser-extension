@@ -4439,6 +4439,10 @@
     "message": "{time} tilbage til at svare",
     "description": "Runtime interface message exec_approval.countdown"
   },
+  "runtime_exec_approval_diff_partial": {
+    "message": "Hermes har udeladt midten af denne lange ændring.",
+    "description": "Runtime interface message exec_approval.diff_partial"
+  },
   "runtime_exec_approval_edit_title": {
     "message": "Foreslået filændring",
     "description": "Runtime interface message exec_approval.edit_title"
@@ -4450,6 +4454,18 @@
   "runtime_exec_approval_expired": {
     "message": "Denne godkendelse er allerede besvaret eller udløbet.",
     "description": "Runtime interface message exec_approval.expired"
+  },
+  "runtime_exec_approval_file_hint": {
+    "message": "Svar her for at lade Hermes foretage ændringen. Hvis anmodningen udløber uden svar, forbliver filen som den er.",
+    "description": "Runtime interface message exec_approval.file_hint"
+  },
+  "runtime_exec_approval_file_kicker": {
+    "message": "GODKENDELSE AF FILÆNDRING",
+    "description": "Runtime interface message exec_approval.file_kicker"
+  },
+  "runtime_exec_approval_file_title": {
+    "message": "Hermes vil ændre en fil",
+    "description": "Runtime interface message exec_approval.file_title"
   },
   "runtime_exec_approval_hint": {
     "message": "Svar her for at lade kommandoen køre. Udløber anmodningen uden svar, køres kommandoen ikke.",
