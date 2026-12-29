@@ -190,6 +190,6 @@ export default Object.freeze({
   "cap": 900000,
   "floor": 272000,
   "fallback": 256000,
-  "source": "hermes-upstream",
-  "sourceSha256": "af5638feb023a706723b13833e105658785396b88cf8d31288ce6938c9ff21ac"
+  "source": "installed-hermes-agent",
+  "sourceSha256": "8e012d7c2c9abfa476d1a8c32ee5ac266ffb82100dc84aaca78511299adc497f"
 });
