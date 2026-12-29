@@ -38,7 +38,7 @@ test('generated image result is handed to the existing animation before final in
 test('ordinary tool events never touch the image placeholders, and the turn settles them once', () => {
   assert.match(
     sidepanelSource,
-    /if \(\/image_generate\/i\.test\(tool\?\.rawName \|\| ''\)\) \{\s*rememberImageActivity\(tool\);\s*setToolActivity\(node, tool\);\s*\}/,
+    /if \(\/image_generate\/i\.test\(tool\?\.rawName \|\| ''\) \|\| isVideoGenerationTool\(tool\?\.rawName\)\) \{\s*rememberImageActivity\(tool\);\s*setToolActivity\(node, tool\);\s*\}/,
   );
   assert.match(sidepanelSource, /await settleTurnImages\(node, \{ content: pending, imageSources \}\);/);
   assert.match(sidepanelSource, /setToolActivity\(node, null\);\s*node\.classList\.remove\('image-cards-pending'\);\s*node\.hermesStreaming = false;/);
@@ -46,8 +46,8 @@ test('ordinary tool events never touch the image placeholders, and the turn sett
 });
 
 test('placeholder and final image support landscape square portrait and natural dimensions', () => {
-  assert.match(cssSource, /\.image-gen-placeholder-square\s*\{[^}]*aspect-ratio:\s*1/s);
-  assert.match(cssSource, /\.image-gen-placeholder-portrait\s*\{[^}]*aspect-ratio:\s*9\s*\/\s*16/s);
+  assert.match(cssSource, /\.image-gen-placeholder-square(?:,\s*[^{]+)?\s*\{[^}]*aspect-ratio:\s*1/s);
+  assert.match(cssSource, /\.image-gen-placeholder-portrait(?:,\s*[^{]+)?\s*\{[^}]*aspect-ratio:\s*9\s*\/\s*16/s);
   assert.match(sidepanelSource, /style\.aspectRatio\s*=\s*String\(naturalRatio\)/);
   assert.match(sidepanelSource, /--image-gen-natural-ratio/);
 });
@@ -55,7 +55,7 @@ test('placeholder and final image support landscape square portrait and natural 
 test('generated-image and seeded VHS diffusion styles are responsive and motion-safe', () => {
   assert.match(cssSource, /\.generated-image\s*\{/);
   assert.match(cssSource, /\.generated-image img\s*\{/);
-  assert.match(cssSource, /\.image-gen-placeholder\s*\{/);
+  assert.match(cssSource, /\.image-gen-placeholder(?:,\s*[^{]+)?\s*\{/);
   assert.match(cssSource, /\.image-gen-diffusion-canvas\s*\{/);
   assert.match(cssSource, /\.image-gen-vhs\s*\{/);
   assert.match(cssSource, /\.image-gen-vhs::before/);

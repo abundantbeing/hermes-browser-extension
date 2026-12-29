@@ -587,6 +587,10 @@ test('tool activity helpers categorize, label, and sanitize tool previews', () =
   assert.equal(toolLabelForName('mcp_chrome_devtools_take_snapshot'), 'Inspecting page');
   assert.equal(toolLabelForName('web_search'), 'Searching web');
   assert.equal(toolLabelForName('image_generate'), 'Generating image');
+  assert.equal(toolLabelForName('video_generate'), 'Generating video');
+  assert.equal(toolLabelForName('mcp_video_generate'), 'Generating video');
+  assert.equal(normalizeToolActivity({ name: 'video_generate', args: { aspect_ratio: '9:16' } }).aspectRatio, '9:16');
+  assert.equal(normalizeToolActivity({ name: 'terminal', args: { aspect_ratio: '9:16' } }).aspectRatio, '');
   assert.equal(toolLabelForName('memory'), 'Saving memory');
 
   const leaked = sanitizeToolPreview('Authorization: Bearer secret-token OPENAI_API_KEY=sk-test-1234567890abcdef');
