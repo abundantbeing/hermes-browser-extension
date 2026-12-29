@@ -34,6 +34,8 @@ The tables below are generated from `extension/lib/browser-capability-matrix.mjs
 | Hermes in the browser side | Supported | Supported | Firefox's own sidebar (declared as sidebar_action); the Chromium side panel API does not exist there. | Browser API | - |
 | Side panel tied to one tab | Supported | Unavailable | Firefox keeps an add-on sidebar open on every tab of the window, and giving it a panel per tab reloads it and ends chats in progress. | Browser API | The sidebar stays open across tabs; the toolbar button closes it. |
 | Chat, attachments and page context | Supported | Supported † | Same code as Chromium: your Hermes gateway and the extension content script. | Gateway | - |
+| File preview, new tab and split view | Supported | Supported † | Same code as Chromium: the tabs and windows calls exist in Firefox, and the Firefox package keeps the blob frame and media sources of the panel security policy. | Extension code | - |
+| Video generation card and player | Supported | Supported † | Same code as Chromium: the video plays from a blob, which the Firefox package allows as a media source. | Extension code | - |
 | Wake word in the side panel | Supported | Limited | Firefox has no offscreen documents, so the local listener cannot run. Hermes's own wake engine runs only on a local gateway on this computer, not on remote or cloud connections. | Browser API | Connect to a local gateway to use Hermes wake, or start the chat from the panel. |
 | Voice dictation in the composer | Supported | Limited | Firefox has no browser speech recognition, so dictation works only through Hermes's own transcription (a gateway with audio transcription, or the dashboard on this computer). | Browser API | Type instead, or turn on audio transcription on your Hermes gateway. |
 
@@ -105,4 +107,4 @@ Alt+H runs the toolbar button on both browsers. Ctrl+Shift+H (Command+Shift+H on
 
 ## Not covered
 
-Not audited in this guide, and so not in the tables: Bot Mode group rooms, Projects, theme marketplace downloads and page comments. They use no Chromium-only API that was found, but nobody has run them in the Firefox sidebar. File an issue with your Firefox version, Windows version and extension build from **Copy Diagnostics** if one fails.
+Not audited in this guide, and so not in the tables: Bot Mode group rooms, Projects, theme marketplace downloads, page comments, and the v0.5.0 panel screens (the New and Classic panel styles, the agent menu with Edit profile and New agent, Chats and groups, activity packs, backgrounds off and the effort picker styles). They use no Chromium-only API that was found, but nobody has run them in the Firefox sidebar. File an issue with your Firefox version, Windows version and extension build from **Copy Diagnostics** if one fails.

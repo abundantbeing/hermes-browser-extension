@@ -36,7 +36,7 @@ const SAVE_READERS = functionSource('saveSettingsFromForm');
 const LIVE_HANDLERS = [
   'textZoomInput', 'fontProfileSelect', 'customFontFamilyInput', 'languageSelect',
   'profileSelect', 'agentHostInput', 'agentSchemeInput', 'agentPortsInput',
-  'botModeDisplayDensity', 'botModeAnimateAvatars',
+  'botModeDisplayDensity', 'petMotion',
   'browserControlScopeInput', 'browserContextConsentInput', 'gmailCaptureEnabledInput',
 ];
 
@@ -132,7 +132,7 @@ const PERSISTED = [
   ['agentPortsInput', 'value', '9001, 9002', 'agentPorts', [9001, 9002]],
   ['customModelSourcesInput', 'value', 'http://192.168.1.4:1234/v1', 'customModelSources', ['http://192.168.1.4:1234/v1/models']],
   ['botModeDisplayDensity', 'value', 'compact', 'botModeDisplayDensity', 'compact'],
-  ['botModeAnimateAvatars', 'value', 'on', 'botModeAnimateAvatars', true],
+  ['petMotion', 'value', 'still', 'petMotion', 'still'],
   ['gmailCaptureEnabledInput', 'checked', true, 'gmailCaptureEnabled', true],
 ];
 

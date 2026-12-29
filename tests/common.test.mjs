@@ -1433,8 +1433,10 @@ test('busy composer hides mic and uses compact queue/steer icon spacing', () => 
   const css = readFileSync(new URL('../extension/sidepanel.css', import.meta.url), 'utf8');
   const source = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
   assert.match(css, /\.composer-input-wrap\.busy-draft \.composer-mic \{ display: none; \}/);
-  assert.match(css, /\.composer-input-wrap\.busy-draft \.composer-queue \{ right: 9px; \}/);
-  assert.match(css, /\.composer-input-wrap\.busy-draft\.can-steer \.composer-stop \{ right: 67px; \}/);
+  const layout = readFileSync(new URL('../extension/lib/panel-layout.css', import.meta.url), 'utf8');
+  const order = (name) => Number(new RegExp(`\\.composer-input-wrap > \\.${name} \\{ order: (\\d+); \\}`).exec(layout)?.[1]);
+  assert.ok(order('composer-mic') < order('composer-stop') && order('composer-stop') < order('composer-queue') && order('composer-queue') < order('composer-steer'));
+  assert.doesNotMatch(css, /\.composer-(stop|queue|steer)[^{]*\{[^}]*\b(right|left): \d/);
   assert.match(css, /\.composer-input-wrap\.busy-draft\.can-steer textarea \{ padding-right: 98px; \}/);
   assert.match(source, /classList\.toggle\('can-steer', state\.busyDraft && !state\.controls\.steer\.hidden\)/);
 });
@@ -3030,7 +3032,10 @@ test('sidepanel exposes chat-only context mode without adding permanent page chr
   const html = readFileSync(new URL('../extension/sidepanel.html', import.meta.url), 'utf8');
   assert.match(source, /Chat only/);
   assert.match(source, /chat-only/);
-  assert.equal(/id="chatOnly/.test(html), false, 'chat-only should live inside the existing context menu, not as permanent page chrome');
+  const attachMenu = html.slice(html.indexOf('<section id="attachMenu"'), html.indexOf('</section>', html.indexOf('id="chatOnlyToggle"')));
+  const outside = html.replace(attachMenu, '');
+  assert.match(attachMenu, /<button id="chatOnlyToggle"[^>]*role="switch"/, 'chat-only is a switch inside the + menu popup');
+  assert.deepEqual([...outside.matchAll(/id="(chatOnly[^"]*)"[^>]*>/g)].map((match) => [match[1], /\bhidden\b/.test(match[0])]), [['chatOnlyStateNote', true]], 'outside the + menu only a hidden screen-reader note exists, no permanent page chrome');
 });
 
 test('context scope menu starts follow-active on page-only prompt tabs', () => {
@@ -4399,15 +4404,15 @@ test('Hermes compatibility settings panel is native-collapsible and defaults clo
   assert.match(css, /\.compatibility-panel\[open\] \.compatibility-toggle::after/);
 });
 
-test('Nous dark theme uses Desktop-style dark blue surfaces instead of light boxes', () => {
+test('Nous dark theme uses deep cobalt navy surfaces instead of light boxes', () => {
   const css = readFileSync(new URL('../extension/sidepanel.css', import.meta.url), 'utf8');
   const match = css.match(/html\[data-hermes-theme="nous"\]\[data-hermes-mode="dark"\] \{([\s\S]*?)\n\}/);
   assert.ok(match, 'Nous dark theme block should exist');
   const block = match[1];
   assert.doesNotMatch(block, /--hermes-paper:\s*#(?:fff|ffffff|fbfcff)\b/i, 'dark Nous paper cannot be white or off-white');
   assert.doesNotMatch(block, /--hermes-ink:\s*#0505e8\b/i, 'dark Nous text should not use bright legacy blue on light cards');
-  assert.match(block, /--hermes-paper:\s*#0a3572\b/i, 'dark Nous cards should be deep Hermes blue');
-  assert.match(block, /--hermes-input-bg:\s*#062a60\b/i, 'dark Nous text fields should be darker blue than cards');
+  assert.match(block, /--hermes-paper:\s*#0a0f2e\b/i, 'dark Nous cards should be deep cobalt navy');
+  assert.match(block, /--hermes-input-bg:\s*#060a26\b/i, 'dark Nous text fields should be darker blue than cards');
   assert.match(css, /textarea, input, select \{[\s\S]*?background:\s*var\(--hermes-input-bg, var\(--hermes-paper\)\)/, 'form controls should use the input surface token');
 });
 

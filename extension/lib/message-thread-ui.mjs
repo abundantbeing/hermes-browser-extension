@@ -1,5 +1,5 @@
 // Shared side-panel/full-view thread behavior. The caller owns transcript data.
-import { buildDayDivider, buildMessageRail, setRailCopyEnabled, setReadAloudState } from './message-actions.mjs';
+import { buildDayDivider, buildMessageRail, setRailCopyEnabled, setRailTimer, setReadAloudState } from './message-actions.mjs';
 import { dayDividerLabel, decideRailPlacement, normalizeMessageTimestamp } from './message-meta.mjs';
 
 export function createMessageThreadUi({
@@ -9,12 +9,42 @@ export function createMessageThreadUi({
   locale = () => undefined, translate = (text) => text, now = () => Date.now(),
   canRewind = () => false, replyLabelFor = () => '', durationLabelFor = () => '',
   canReadAloud = () => false, readAloudStateFor = () => 'idle',
-  onCopy, onCopyMarkdown, onEdit, onRestore, onReply, onReadAloud, onDayDivider,
+  look = () => 'classic', canBranch = () => false, liveTimerFor = () => null,
+  setInterval: startInterval = globalThis.setInterval, clearInterval: stopInterval = globalThis.clearInterval,
+  onCopy, onCopyMarkdown, onEdit, onRestore, onReply, onReadAloud, onBranch, onDayDivider,
 } = {}) {
   let pinnedRow = null;
   let previousTs = null;
   let previous = null;
   const rows = new Map();
+  let ticker = 0;
+
+  function liveLabel(entry) {
+    const label = liveTimerFor(entry.record, entry.startedAt);
+    return typeof label === 'string' ? label : null;
+  }
+  function tick() {
+    let live = 0;
+    for (const [row, entry] of rows) {
+      if (!entry.streaming || entry.record.role !== 'assistant') continue;
+      if (!root.contains(row)) continue;
+      live += 1;
+      setRailTimer(row.querySelector(':scope > .message-rail'), liveLabel(entry) || '');
+    }
+    if (!live) stopTicker();
+  }
+  function stopTicker() {
+    if (ticker) stopInterval?.(ticker);
+    ticker = 0;
+  }
+  function syncTicker() {
+    const live = [...rows.values()].some((entry) => entry.streaming && entry.record.role === 'assistant');
+    if (live && !ticker && typeof startInterval === 'function') {
+      ticker = startInterval(tick, 1000);
+      ticker?.unref?.();
+    }
+    if (!live) stopTicker();
+  }
 
   function pin(row) {
     if (pinnedRow) pinnedRow.classList.remove('is-pinned');
@@ -46,7 +76,10 @@ export function createMessageThreadUi({
     const readAloudState = readAloudStateFor(record);
     const readAloudActive = readAloudState === 'speaking' || readAloudState === 'loading';
     const rail = buildMessageRail({
-      document, role: record.role, ts: normalizeMessageTimestamp(record.ts, { now: now() }),
+      document, role: record.role, look: look() === 'new' ? 'new' : 'classic',
+      liveTimerLabel: streaming && record.role === 'assistant' ? liveLabel(entry) : null,
+      canBranch: !room && !streaming && record.role === 'assistant' && Boolean(canBranch(record, node)),
+      onBranch: () => onBranch?.(record, node), ts: normalizeMessageTimestamp(record.ts, { now: now() }),
       now: now(), locale: locale(), translate,
       // A reply's time is when it finished, so it joins the rail once the
       // stream ends; the rail keeps its height either way, so nothing jumps.
@@ -94,10 +127,11 @@ export function createMessageThreadUi({
       row.classList.add('is-entering');
       row.addEventListener('animationend', () => row.classList.remove('is-entering'), { once: true });
     }
-    const entry = { row, node, record, room, streaming };
+    const entry = { row, node, record, room, streaming, startedAt: now() };
     rows.set(row, entry);
     previous = entry;
     renderRail(entry);
+    syncTicker();
     observer?.observe(row);
     observer?.observe(node);
     return row;
@@ -122,6 +156,7 @@ export function createMessageThreadUi({
   document.addEventListener('keydown', escape);
 
   function reset() {
+    stopTicker();
     observer?.disconnect();
     pin(null);
     previousTs = null;
@@ -173,11 +208,13 @@ export function createMessageThreadUi({
     entry.streaming = Boolean(streaming);
     if (!finished) {
       setRailCopyEnabled(row.querySelector(':scope > .message-rail'), !entry.streaming);
+      syncTicker();
       return;
     }
     // A live reply has no stored time yet: it finished now.
     if (normalizeMessageTimestamp(entry.record.ts, { now: now() }) === null) entry.record.ts = now();
     renderRail(entry);
+    syncTicker();
   }
   // Only the speaker buttons and the reply being read change: no rail is rebuilt.
   function refreshReadAloud() {
@@ -194,6 +231,6 @@ export function createMessageThreadUi({
   }
   return {
     attach, applyPlacement, reset, refreshActions, refreshReadAloud, refreshAfterReadAloudProbe,
-    readAloudRailsNeedRebuild, setStreaming, pin, dispose,
+    readAloudRailsNeedRebuild, setStreaming, pin, dispose, tick,
   };
 }

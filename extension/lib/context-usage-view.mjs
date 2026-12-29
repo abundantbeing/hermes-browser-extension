@@ -47,7 +47,7 @@ const SOURCE_LABELS = Object.freeze({
   reported: 'Reported by Hermes',
   runtime: 'Reported by the last Hermes turn',
   session: 'Saved with the session',
-  local: 'Panel estimate',
+  local: 'Estimate',
 });
 // Where a non-gateway reading came from: the extension's own accounting
 // (lib/common.mjs contextAccountingSnapshot) names these three.
@@ -259,7 +259,22 @@ export function buildContextUsageView({
   const compressions = finite(entry?.usage?.compressions);
 
   const insights = [];
+  const fixedTokens = finite(local?.fixedTokens);
+  const guessed = !occupancy.reported && !occupancy.source && usedTokens !== null;
   const note = (id, tone, template, vars) => insights.push({ id, tone, text: say(template, vars) });
+  const keyOnly = guessed && channel !== 'open';
+  if (keyOnly) {
+    note('api-key', 'info', channel === 'sign-in'
+      ? 'This number is an estimate, because this connection only has an API key. Sign in to Hermes to get the real number and to compact.'
+      : 'This number is an estimate, because this connection only has an API key.');
+    insights[insights.length - 1].reason = say(channel === 'sign-in'
+      ? "To compact, sign in to Hermes. An API key alone can't compact a session."
+      : "This connection only has an API key, and Hermes can't compact a session over it.");
+  } else if (guessed) {
+    note('estimate', 'info', fixedTokens
+      ? 'This is an estimate: Hermes does not report the real number over this connection. About {tokens} of it is for its own instructions and tools.'
+      : 'This is an estimate: Hermes does not report the real number over this connection. Its own instructions and tools are not counted, so the real number is higher.', { tokens: formatTokenCount(fixedTokens || 0) });
+  }
   if (overLimit) {
     note('over-limit', 'danger', 'Over the context window by {tokens}.', { tokens: formatTokenCount(usedTokens - limitTokens) });
   } else if (percent !== null && percent >= CONTEXT_FULL_PERCENT) {
@@ -312,11 +327,11 @@ export function buildContextUsageView({
     note('no-breakdown', 'info', failure === 'not-held'
       ? 'Hermes does not hold this session on its session socket, so it could not measure the categories.'
       : 'Hermes has not reported a category breakdown for this session yet.');
-  } else if (breakdownState === 'unsupported') {
+  } else if (breakdownState === 'unsupported' && !keyOnly) {
     // Only with no socket to ask is this the end of the road; a Hermes account sign-in would open one.
     note('no-breakdown', 'info', channel === 'sign-in'
-      ? 'Sign in with your Hermes account in Settings > Connections to read the category breakdown of this session.'
-      : 'This connection has no Hermes session socket, so the category breakdown cannot be read.');
+      ? 'Sign in to Hermes to see what fills the context of this session.'
+      : 'This connection only has an API key, so Hermes cannot show what fills the context.');
   }
 
   let sourceKey = occupancy.source || 'local';
@@ -349,6 +364,7 @@ export function buildContextUsageView({
     breakdownState,
     insights,
     sourceLabel: say(SOURCE_LABELS[sourceKey]),
+    showSource: !keyOnly,
     updatedAt: occupancy.at,
     updatedLabel: age ? say(age) : '',
   };

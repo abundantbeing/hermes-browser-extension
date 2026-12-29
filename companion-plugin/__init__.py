@@ -8,7 +8,7 @@ has been captured, all tools gracefully report unavailable.
 It passively caches browser context from conversation messages (embedded by
 the extension as Browser Context Protocol prompt blocks) and from explicit
 tool calls. Its HTTP surface includes readiness, browser-context, Hermes Control,
-and read-only profile roster and avatar routes on the API server.
+and read-only profile roster, avatar and agent settings routes on the API server.
 
 It also carries Hermes Control for a Hermes whose core has no extension control:
 one tool per browser action (control_tools.py), served by a broker
@@ -21,7 +21,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from . import context_routes, control_routes, control_tools, hooks, profile_registry, profile_routes, status_route, tools
+from . import agent_routes, context_routes, control_routes, control_tools, hooks, profile_registry, profile_routes, status_route, tools
 from .context_store import BrowserContextStore, MalformedDurableReceiptState
 from .control_broker import get_control_broker
 
@@ -180,8 +180,9 @@ def register(ctx) -> None:
             context_routes.make_wire_extra(name),
             control_routes.make_wire_extra(name),
             profile_routes.make_wire_extra(),
+            agent_routes.wire_extra,
         ),
-        routes=(*status_route.ROUTE_PATHS, *control_routes.ROUTE_PATHS, *profile_routes.ROUTE_PATHS),
+        routes=(*status_route.ROUTE_PATHS, *control_routes.ROUTE_PATHS, *profile_routes.ROUTE_PATHS, *agent_routes.ROUTE_PATHS),
     )
     if data_dir:
         broker.configure_background_state(profile, Path(data_dir) / "background-chats.json")

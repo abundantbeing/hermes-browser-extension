@@ -13,6 +13,9 @@ export const RESPONSE_STYLE_SETUP_DEFAULT = 'vivid';
 export const MESSAGE_LAYOUTS = Object.freeze(['bubbles', 'user-bubble']);
 export const MESSAGE_LAYOUT_DEFAULT = 'bubbles';
 
+export const CONTEXT_RECEIPT_MODES = Object.freeze(['off', 'on']);
+export const CONTEXT_RECEIPT_DEFAULT = 'off';
+
 export const ONBOARDING_COMPLETED_STORAGE_KEY = 'hermesOnboardingCompleted';
 
 export function explicitResponseStyle(value) {
@@ -29,10 +32,22 @@ export function normalizeMessageLayout(value, fallback = MESSAGE_LAYOUT_DEFAULT)
   return MESSAGE_LAYOUTS.includes(layout) ? layout : fallback;
 }
 
+export function normalizeContextReceipt(value, fallback = CONTEXT_RECEIPT_DEFAULT) {
+  if (value === true) return 'on';
+  if (value === false) return 'off';
+  const mode = String(value ?? '').trim().toLowerCase();
+  return CONTEXT_RECEIPT_MODES.includes(mode) ? mode : fallback;
+}
+
+export function contextReceiptShown(settings = {}) {
+  return normalizeContextReceipt(settings?.contextReceipt) === 'on';
+}
+
 export function responsePresentationFromSettings(settings = {}) {
   return {
     responseStyle: normalizeResponseStyle(settings?.responseStyle),
     messageLayout: normalizeMessageLayout(settings?.messageLayout),
+    contextReceipt: normalizeContextReceipt(settings?.contextReceipt),
   };
 }
 
@@ -42,6 +57,7 @@ export function withResponsePresentationUpdate(settings = {}, patch = {}) {
   const next = { ...(settings || {}) };
   if (Object.hasOwn(patch, 'responseStyle')) next.responseStyle = normalizeResponseStyle(patch.responseStyle);
   if (Object.hasOwn(patch, 'messageLayout')) next.messageLayout = normalizeMessageLayout(patch.messageLayout);
+  if (Object.hasOwn(patch, 'contextReceipt')) next.contextReceipt = normalizeContextReceipt(patch.contextReceipt);
   return next;
 }
 

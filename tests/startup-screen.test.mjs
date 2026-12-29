@@ -73,5 +73,5 @@ test('the model reads the real readiness view and translates every line', () => 
 test('pale theme accents are caught before they draw an invisible key', () => {
   assert.equal(contrastRatio('rgb(255, 255, 255)', 'rgb(0, 0, 0)').toFixed(1), '21.0');
   assert.ok(contrastRatio('rgb(201, 193, 255)', 'rgb(255, 255, 255)') < 3, 'Midnight light accent on paper falls back');
-  assert.ok(contrastRatio('rgb(139, 183, 255)', 'rgb(10, 53, 114)') >= 3, 'Nous dark accent on navy keeps its colour');
+  assert.ok(contrastRatio('rgb(79, 164, 251)', 'rgb(10, 15, 46)') >= 3, 'Nous dark accent on cobalt navy keeps its colour');
 });

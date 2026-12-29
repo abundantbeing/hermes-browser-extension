@@ -18,6 +18,7 @@ function functionSource(name) {
 function harness() {
   const toasts = [];
   const events = [];
+  const remembered = [];
   const input = {
     value: '',
     dispatchEvent(event) { events.push(event.type); },
@@ -37,9 +38,10 @@ function harness() {
     els: { input, sessionMenu: { hidden: false }, sessionMenuButton: { setAttribute() {} } },
     showOperationToast: (toast) => toasts.push(toast),
     loadSessions: async () => {},
+    rememberProjectChat: (...args) => remembered.push(args),
   });
   vm.runInContext(functionSource('createSessionInProjectFolder'), context);
-  return { context, input, toasts, events };
+  return { context, input, toasts, events, remembered };
 }
 
 test('an idea leaves the IDEA.md message in the composer, unsent, and says so', async () => {
@@ -49,6 +51,7 @@ test('an idea leaves the IDEA.md message in the composer, unsent, and says so', 
   assert.deepEqual(h.events, ['input', 'focus'], 'the composer resizes and takes focus');
   assert.equal(h.toasts[0].title, 'projects.idea.started|New');
   assert.equal(h.toasts[0].detail, '/srv/new');
+  assert.deepEqual(h.remembered, [['S-new', 'New', '/srv/new']], 'the new chat is remembered as part of its project');
 });
 
 test('without an idea the composer is left alone and the usual toast shows', async () => {

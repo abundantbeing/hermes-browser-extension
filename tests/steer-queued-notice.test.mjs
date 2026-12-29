@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
+import { STEER_PHASE, nextSteerPhase } from '../extension/lib/steer-delivery.mjs';
 
 const sidepanelSource = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
 const html = readFileSync(new URL('../extension/sidepanel.html', import.meta.url), 'utf8');
@@ -29,7 +30,8 @@ function buildHarness() {
       'document', 'els', 'pendingSteerText', 'sending', 'completionSettlePending',
       'translateUiText', 'messageDisplayText', 'renderMessageContentElement',
       'scrollMessageStreamToBottom', 'assistantMessageRoleLabel', 'THINKING_PLACEHOLDER', 'viewedSessionIsRunning', 'addMessage',
-      `${slice}\nreturn { renderSteerNotice, renderCompletionPendingRow };`,
+      'pendingSteerPhase', 'STEER_PHASE', 'nextSteerPhase',
+      `${slice}\nreturn { renderSteerNotice, renderCompletionPendingRow, noteSteerTurnEvent };`,
     );
     const api = factory(
       document,
@@ -55,6 +57,9 @@ function buildHarness() {
         messages.append(row);
         return { row, node };
       },
+      overrides.pendingSteerPhase ?? STEER_PHASE.QUEUED,
+      STEER_PHASE,
+      nextSteerPhase,
     );
     api.renderSteerNotice();
     api.renderCompletionPendingRow();
@@ -153,4 +158,18 @@ test('dashboard steer consumes the session.steer status instead of ignoring it',
   assert.match(sidepanelSource, /const result = await connection\.client\.request\(WS_METHODS\.sessionSteer, \{ session_id: sessionId, text: steerText \}\)/);
   assert.match(sidepanelSource, /result\.status === 'rejected'/);
   assert.doesNotMatch(sidepanelSource, /Steer queued as next turn/);
+});
+
+test('a queued steer turns into a Steered row once the tool batch it waited for has ended', () => {
+  const harness = buildHarness();
+  const api = harness.run({ pendingSteerText: 'keep it under $500', sending: true });
+  const row = () => harness.messages.querySelector('.steer-pending-row');
+  assert.equal(row().dataset.steerPhase, 'queued');
+  api.noteSteerTurnEvent({ kind: 'tool', status: 'progress' });
+  api.noteSteerTurnEvent({ kind: 'tool', status: 'completed' });
+  assert.equal(row().dataset.steerPhase, 'queued', 'the steer lands only when Hermes moves past the batch');
+  api.noteSteerTurnEvent({ kind: 'tool', status: 'started' });
+  assert.equal(row().dataset.steerPhase, 'delivered');
+  assert.equal(row().querySelector('.message-role').textContent, 'Steered');
+  assert.ok(row().classList.contains('steer-sent'));
 });

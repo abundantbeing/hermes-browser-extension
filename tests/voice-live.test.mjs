@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+
+import english from '../extension/lib/locales/en.mjs';
 import vm from 'node:vm';
 import * as live from '../extension/lib/voice-live.mjs';
 import { fetchVoiceLiveStatus, normalizeVoiceLiveStatus, VOICE_LIVE_SESSION_PATH, VOICE_LIVE_STATUS_PATH } from '../extension/lib/model-discovery.mjs';
@@ -342,6 +344,7 @@ function buttonHarness({ status = null, liveVoice = null, dictating = false, con
     voiceLiveStatus: status && { ...status, scopeKey: 'local|x|' },
     voiceLiveScopeKey: () => 'local|x|',
     isConnected: () => connected,
+    t: (key, values = {}) => english[key].replace(/\{(\w+)\}/g, (_, name) => values[name]),
   });
   vm.runInContext([
     between('function currentVoiceLiveStatus(', 'function refreshVoiceLiveStatus('),
@@ -399,10 +402,11 @@ test('panel: live voice costs nothing until used, and sits with the other voice 
   const mic = html.indexOf('id="voiceButton"');
   assert.ok(wake < liveButton && liveButton < mic, 'between the wake and mic buttons');
   assert.match(html, /<button id="liveVoiceButton"[^>]*\bhidden\b/);
-  assert.match(css, /\.composer-live \{ right: 67px; \}/);
-  assert.match(css, /\.composer-wake:not\(\[hidden\]\) ~ \.composer-live \{ right: 96px; \}/);
-  assert.match(css, /html\[dir="rtl"\] \.composer-live \{ right: auto; left: 67px; \}/);
-  assert.match(css, /\.composer-input-wrap\.busy-draft \.composer-live \{ right: 96px; \}/, 'End stays reachable while Stop, Queue and Steer are showing');
+  const layout = readFileSync(new URL('../extension/lib/panel-layout.css', import.meta.url), 'utf8');
+  const order = (name) => Number(new RegExp(`\\.composer-input-wrap > \\.${name} \\{ order: (\\d+); \\}`).exec(layout)?.[1]);
+  assert.ok(order('composer-context-ring') < order('composer-live') && order('composer-live') < order('composer-wake') && order('composer-wake') < order('composer-mic'), 'live voice sits in the row between the context ring and the wake and mic buttons');
+  assert.ok(order('composer-live') < order('composer-stop'), 'End stays reachable while Stop, Queue and Steer are showing');
+  assert.doesNotMatch(css, /\.composer-live[^{]*\{[^}]*\b(right|left):/, 'no fixed slot that another button can land on');
   assert.doesNotMatch(css, /\.composer-live\.live\s*\{[^}]*color:/, 'the live state keeps the themed fill/text pair (an icon colour override vanished on light themes)');
   assert.match(source, /addEventListener\('pagehide'[\s\S]{0,200}endLiveVoice\(\{ quiet: true \}\)/, 'closing the panel ends the session');
 });

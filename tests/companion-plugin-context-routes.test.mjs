@@ -160,6 +160,7 @@ print(json.dumps(asyncio.run(main())))
     '/api/plugins/hermes-browser-extension/status',
     '/api/plugins/hermes-browser-extension/profiles',
     '/api/plugins/hermes-browser-extension/profiles/{name}/avatar',
+    '/api/plugins/hermes-browser-extension/profiles/{name}/settings',
   ].sort();
   assert.deepEqual([...data.listed].sort(), listed);
   // Plain paths only: named profiles get their routes from Hermes core, never from /p/{profile} routes the plugin adds.

@@ -22,7 +22,7 @@ const SKIPPED_TAGS = new Set([
   'INPUT', 'TEXTAREA', 'SELECT', 'OBJECT', 'MATH',
 ]);
 const SKIPPED_SELECTOR = [
-  '.message-tool-activity', '.tool-activity', '.tool-history-row', '.message-reasoning',
+  '.message-tool-activity', '.tool-activity', '.tool-history-row', '.message-reasoning', '.tool-call-group',
   '.live-thinking-slot', '.md-code-copy', '.generated-image', '.message-rail',
   '[hidden]', '[aria-hidden="true"]',
 ].join(',');

@@ -345,13 +345,31 @@ test('BCP v2 applies shared deterministic source and serialized budgets before t
   });
   const serialized = JSON.stringify(oversized);
 
-  assert.ok(serialized.length <= BROWSER_CONTEXT_TURN_BUDGETS.totalSerializedChars);
+  assert.ok(serialized.length <= BROWSER_CONTEXT_TURN_BUDGETS.maxSerializedChars);
   assert.equal(oversized.browser_context.payload.tabs.length, BROWSER_CONTEXT_TURN_BUDGETS.maxTabs);
-  assert.equal(oversized.attachment_context.items.length, BROWSER_CONTEXT_TURN_BUDGETS.maxAttachments);
+  assert.equal(oversized.attachment_context.items.length, 30);
+  assert.equal(oversized.source_receipt.attachments_sent ?? 30, 30);
   assert.equal(oversized.source_receipt.truncation.any, true);
   assert.ok(oversized.source_receipt.redaction_count >= 3);
   assert.doesNotMatch(serialized, new RegExp(secret));
-  assert.ok(oversized.source_receipt.budgets.serialized_chars <= BROWSER_CONTEXT_TURN_BUDGETS.totalSerializedChars);
+  assert.ok(oversized.source_receipt.budgets.serialized_chars <= BROWSER_CONTEXT_TURN_BUDGETS.maxSerializedChars);
+});
+
+test('a turn with up to twelve attachments keeps the base budget, and each one past it adds room without passing what the plugin reads', () => {
+  const build = (count) => buildBrowserTurnEnvelope({
+    humanInput: 'Look at these.',
+    activeTab: { id: 1, active: true, title: 'Docs', url: 'https://example.com/docs' },
+    pageContext: { text: 'page '.repeat(40_000) },
+    attachments: Array.from({ length: count }, (_value, index) => ({ kind: 'file', label: `file-${index}.txt`, localPath: `/home/u/.hermes/files/file-${index}.txt`, text: 'body '.repeat(4000) })),
+    settings: { ...BASE_SETTINGS, contextDepth: 'full' },
+  });
+  for (const count of [1, 12, 13, 30, 60]) {
+    const envelope = build(count);
+    const size = JSON.stringify(envelope).length;
+    assert.ok(size <= (count <= 12 ? BROWSER_CONTEXT_TURN_BUDGETS.totalSerializedChars : 64_000), `${count}: ${size}`);
+    assert.deepEqual(envelope.attachment_context.items.map((item) => item.label), Array.from({ length: count }, (_value, index) => `file-${index}.txt`));
+    assert.ok(envelope.attachment_context.items.every((item) => item.local_path), `${count}: every path is named`);
+  }
 });
 
 test('BCP v2 bounds extraction, adapter, and picked-element metadata before total serialization', () => {

@@ -15,6 +15,7 @@ import { setImmediate } from 'node:timers';
 import * as store from '../extension/lib/session-context-store.mjs';
 import * as subagents from '../extension/lib/subagent-stack.mjs';
 import { resolveContextOccupancy } from '../extension/lib/context-usage-view.mjs';
+import { createContextReadings } from '../extension/lib/context-readings.mjs';
 import { createSessionLineage } from '../extension/lib/session-lineage.mjs';
 import { createReplayWatermarks } from '../extension/lib/replay-watermarks.mjs';
 
@@ -77,6 +78,8 @@ function panel({ answers = {} } = {}) {
     ...store,
     ...subagents,
     resolveContextOccupancy,
+    contextReadings: createContextReadings(),
+    availableSessions: [],
     createSessionLineage,
     createReplayWatermarks,
     console,

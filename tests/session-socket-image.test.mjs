@@ -25,10 +25,10 @@ test('resumes read-only, stages the bytes, returns the gateway path and leaves a
   });
   const result = await stageImageViaSessionSocket({ client, sessionId: 'api-1', dataUrl: PNG, filename: 'shot.png' });
   assert.deepEqual(result, { ok: true, path: '/home/u/.hermes/cache/images/upload_1.png', name: 'upload_1.png', mime: 'image/png', bytes: 8 });
-  assert.deepEqual(client.calls.map(([method]) => method), ['session.resume', 'image.attach_bytes', 'session.detach']);
+  assert.deepEqual(client.calls.map(([method]) => method), ['session.resume', 'runtime.describe', 'image.attach_bytes', 'session.detach']);
   assert.deepEqual(client.calls[0][1], { session_id: 'api-1', omit_messages: true });
-  assert.deepEqual(client.calls[1][1], { session_id: 'api-1', content_base64: PNG, filename: 'shot.png' });
-  assert.deepEqual(client.calls[2][1], { session_id: 'api-1', subscription_id: 'sub-9' });
+  assert.deepEqual(client.calls[2][1], { session_id: 'api-1', content_base64: PNG, filename: 'shot.png' });
+  assert.deepEqual(client.calls[3][1], { session_id: 'api-1', subscription_id: 'sub-9' });
 });
 
 test('uses the id the gateway names when it resolves the session to its owner', async () => {
@@ -38,8 +38,8 @@ test('uses the id the gateway names when it resolves the session to its owner', 
     'session.detach': {},
   });
   await stageImageViaSessionSocket({ client, sessionId: 'child-1', dataUrl: PNG });
-  assert.equal(client.calls[1][1].session_id, 'root-1');
   assert.equal(client.calls[2][1].session_id, 'root-1');
+  assert.equal(client.calls[3][1].session_id, 'root-1');
 });
 
 test('says why it could not, and always detaches what it attached', async () => {

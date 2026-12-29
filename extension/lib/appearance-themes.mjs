@@ -3,7 +3,7 @@ export const APPEARANCE_THEMES = Object.freeze([
     value: 'nous',
     name: 'Nous',
     description: 'Ink blue with soft-white Desktop accents',
-    preview: { bg: '#0505e8', panel: '#0505e8', text: '#f8faff', muted: '#dbe6ff', accent: '#f8faff' },
+    preview: { bg: '#020418', panel: '#0a0f2e', text: '#eef1ff', muted: '#aab4e4', accent: '#2773fb' },
     previewLight: { bg: '#ffffff', panel: '#eef0ff', text: '#0000f2', muted: '#7a7af7', accent: '#0000f2' },
   },
   {
@@ -87,7 +87,7 @@ export const APPEARANCE_THEMES = Object.freeze([
 
 export const INLINE_ASSIST_THEME_TOKENS = Object.freeze({
   nous: Object.freeze({
-    dark: Object.freeze({ surface: '#082f67', panel: '#0a3572', ink: '#edf4ff', fg: '#f4f8ff', accent: '#8bb7ff', primary: '#0505e8' }),
+    dark: Object.freeze({ surface: '#020418', panel: '#0a0f2e', ink: '#e2e8ff', fg: '#eef1ff', accent: '#4fa4fb', primary: '#0505e8' }),
     light: Object.freeze({ surface: '#0505e8', panel: '#ffffff', ink: '#0505e8', fg: '#f8faff', accent: '#dbe6ff', primary: '#0505e8' }),
   }),
   midnight: Object.freeze({

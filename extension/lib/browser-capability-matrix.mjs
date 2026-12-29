@@ -129,6 +129,20 @@ export const BROWSER_CAPABILITY_ROWS = Object.freeze([
     cell(S.SUPPORTED, C.GATEWAY, 'Same code as Chromium: your Hermes gateway and the extension content script.', '', K.UNCHECKED),
   ),
   row(
+    'side-panel.file-preview',
+    'side-panel',
+    'File preview, new tab and split view',
+    cell(S.SUPPORTED, C.NONE, 'Files in a reply preview in the panel; Open in new tab and split view open the file from a blob the panel holds, in a tab or in a second window beside this one.'),
+    cell(S.SUPPORTED, C.NONE, 'Same code as Chromium: the tabs and windows calls exist in Firefox, and the Firefox package keeps the blob frame and media sources of the panel security policy.', '', K.UNCHECKED),
+  ),
+  row(
+    'side-panel.video-card',
+    'side-panel',
+    'Video generation card and player',
+    cell(S.SUPPORTED, C.NONE, 'The card shows while Hermes makes a video and then plays it from a blob the panel holds; a video at a web address is fetched over https first.'),
+    cell(S.SUPPORTED, C.NONE, 'Same code as Chromium: the video plays from a blob, which the Firefox package allows as a media source.', '', K.UNCHECKED),
+  ),
+  row(
     'side-panel.wake-word',
     'side-panel',
     'Wake word in the side panel',

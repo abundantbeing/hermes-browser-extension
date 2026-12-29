@@ -220,6 +220,7 @@ test('side panel room creation stays honestly local-only when the write fails', 
 test('the create modal syncs the room before opening it and the badge never claims an unconfirmed sync', () => {
   const create = sidepanelSource.slice(sidepanelSource.indexOf('async function createNewGroupChat('), sidepanelSource.indexOf('async function syncLocalGroupRoom('));
   assert.ok(create.indexOf('await syncLocalGroupRoom(row)') < create.indexOf('await openBotGroupChat(row)'));
-  assert.match(sidepanelSource, /row\.syncState === 'local-only'\s*\n\s*\? 'Not synced'/);
-  assert.match(sidepanelSource, /'Sync failed'/);
+  const historySheet = fs.readFileSync(new URL('../extension/lib/history-sheet.mjs', import.meta.url), 'utf8');
+  assert.match(historySheet, /if \(room\.syncState === 'local-only'\) return 'history\.tag_local';/);
+  assert.match(historySheet, /if \(room\.syncState === 'sync-failed'\) return 'history\.tag_failed';/);
 });

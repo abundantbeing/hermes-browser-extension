@@ -98,6 +98,7 @@ function assistMenu(settings, models) {
     normalizeFastMode: Boolean,
     currentSelectedModel: () => ({ id: 'chat-model' }),
     currentRoomMemberRuntimeOptions: () => null,
+    syncNewLookModelRowToggles: () => {},
     translateUiText: (text) => text,
     t: (key) => key,
     escapeHtml: (text) => String(text),

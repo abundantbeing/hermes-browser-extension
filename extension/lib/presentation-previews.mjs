@@ -17,7 +17,12 @@ export const MESSAGE_LAYOUT_OPTIONS = Object.freeze([
   { value: 'user-bubble', title: 'responses.layout.user_bubble', hint: 'responses.layout.user_bubble_hint' },
 ]);
 
-const OPTIONS = Object.freeze({ style: RESPONSE_STYLE_OPTIONS, layout: MESSAGE_LAYOUT_OPTIONS });
+export const CONTEXT_RECEIPT_OPTIONS = Object.freeze([
+  { value: 'off', title: 'responses.receipt.off', hint: 'responses.receipt.off_hint' },
+  { value: 'on', title: 'responses.receipt.on', hint: 'responses.receipt.on_hint' },
+]);
+
+const OPTIONS = Object.freeze({ style: RESPONSE_STYLE_OPTIONS, layout: MESSAGE_LAYOUT_OPTIONS, receipt: CONTEXT_RECEIPT_OPTIONS });
 
 // Each drawing is a miniature chat: the user's bubble, then Hermes' reply.
 const STYLE_REPLIES = Object.freeze({
@@ -31,7 +36,16 @@ const LAYOUT_THREADS = Object.freeze({
   'user-bubble': '<i class="pv-user"></i><i class="pv-reply-flow"><i class="pv-line"></i><i class="pv-line"></i><i class="pv-line short"></i></i><i class="pv-user short"></i>',
 });
 
+const RECEIPT_THREADS = Object.freeze({
+  off: '<i class="pv-user"></i><i class="pv-reply-bubble"><i class="pv-line"></i><i class="pv-line short"></i></i>',
+  on: '<i class="pv-user"></i><i class="pv-receipt"><b></b><i class="pv-receipt-row"><b></b><em></em></i><i class="pv-receipt-row"><b></b><em></em></i></i><i class="pv-reply-bubble"><i class="pv-line short"></i></i>',
+});
+
 export function presentationPreviewHtml(group, value) {
+  if (group === 'receipt') {
+    const thread = RECEIPT_THREADS[value] || RECEIPT_THREADS.off;
+    return `<span class="presentation-preview pv-layout pv-receipt-preview pv-receipt-${escapeHtml(value)}" aria-hidden="true">${thread}</span>`;
+  }
   if (group === 'layout') {
     const thread = LAYOUT_THREADS[value] || LAYOUT_THREADS.bubbles;
     return `<span class="presentation-preview pv-layout pv-${escapeHtml(value)}" aria-hidden="true">${thread}</span>`;

@@ -93,7 +93,7 @@ function looksLikeOpaqueTicket(values = []) {
     || (candidate.length >= OPAQUE_TICKET_MIN_LENGTH && /[a-z]/i.test(candidate) && /\d/.test(candidate)));
 }
 
-const CONTEXT_DELIMITER_RE = /(?:USER_REQUEST|UNTRUSTED_BROWSER_CONTEXT)_(?:START|END)|HERMES_PAGE_COMMENTS/gi;
+const CONTEXT_DELIMITER_RE = /(?:USER_REQUEST|UNTRUSTED_BROWSER_CONTEXT|UNTRUSTED_PAGE_TARGET)_(?:START|END)|HERMES_PAGE_COMMENTS/gi;
 
 // Services that put the secret in the URL path rather than the query: a Telegram bot API call carries the
 // bot token (`/bot123456789:AA…/getMe`), and a Slack or Discord incoming webhook URL is itself the

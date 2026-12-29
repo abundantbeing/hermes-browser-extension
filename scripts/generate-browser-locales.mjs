@@ -59,6 +59,8 @@ for (const locale of SUPPORTED_LOCALES) {
   }
 }
 
+const PAGE_COMMENT_CARD_KEYS = Object.freeze(['page_comments.mode_comment', 'panel.comment_placeholder', 'ui.queue', 'panel.comment_send', 'ui.cancel']);
+
 function contentBridgeSource() {
   // Assist's page code and its look module (which holds the effort levels it shows).
   const helperSource = ['extension/content-inline-helper.js', 'extension/lib/inline-assist-look.mjs']
@@ -66,7 +68,7 @@ function contentBridgeSource() {
     .join('\n');
   const english = runtimeCatalogs.en || {};
   const eligibleKeys = Object.entries(english)
-    .filter(([, message]) => typeof message === 'string' && helperSource.includes(message))
+    .filter(([key, message]) => typeof message === 'string' && (PAGE_COMMENT_CARD_KEYS.includes(key) || helperSource.includes(message)))
     .map(([key]) => key);
   const catalogs = Object.fromEntries(SUPPORTED_LOCALES.map((locale) => [
     locale.id,

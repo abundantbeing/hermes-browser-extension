@@ -53,7 +53,7 @@ function attemptHarness({ history, status, authority = false, submitPrompt = fal
     safeActiveProfile: () => '',
     ingestSubagentGatewayEvent: () => {}, rememberLiveSessionAlias: () => {}, bindContextTelemetryClient: () => {},
     refreshSessionContextTelemetry: () => {}, hydrateSubagentSnapshot: async () => {},
-    attachDashboardTurnImages: async () => {}, noteDashboardImageAttach: () => {},
+    attachDashboardTurnImages: async () => {}, stagedTurnImages: () => [], keepInComposer: () => {}, takeRefusedAttachments: (items) => ({ accepted: items, refused: [] }), noteDashboardImageAttach: () => {},
     gatewayQuirks: { load: async () => {}, isUnsupported: () => false },
     browserTurnDisplayParam: () => (displayText ? { display_text: displayText } : {}), truncateSubmitParams: () => ({}),
     rememberUserFileAttachments: async () => {}, attachmentSourceKey: () => 'k', setStatus: () => {}, t: (key) => key,

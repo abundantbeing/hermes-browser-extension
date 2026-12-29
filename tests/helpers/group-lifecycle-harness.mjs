@@ -1,5 +1,6 @@
 import vm from 'node:vm';
 import { settleGroupComposer } from '../../extension/lib/group-composer-settle.mjs';
+import { installAttachmentHarness } from './attachment-harness.mjs';
 import { describeGroupContextOutcome, groupBrowserContextAllowed } from '../../extension/lib/bot-browser-turn.mjs';
 
 // Extracted orchestration tests must load their real lifecycle dependencies.
@@ -20,6 +21,7 @@ export function installGroupLifecycleHarness(context, source) {
   context.forgetComposerDraft ??= () => {};
   context.persistCurrentComposerDraft ??= () => {};
   if (!vm.isContext(context)) vm.createContext(context);
+  installAttachmentHarness(context, source);
   for (const name of ['claimGroupComposer', 'releaseGroupComposer', 'abortAttachedGroupTurn', 'abortBackgroundGroupTurn', 'backgroundTurnFor', 'reattachBackgroundGroupTurn', 'commitDetachedGroupTranscript']) {
     const start = source.indexOf(`function ${name}(`);
     if (start < 0) throw new Error(`Missing group lifecycle dependency: ${name}`);

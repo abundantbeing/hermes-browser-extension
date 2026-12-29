@@ -146,3 +146,14 @@ test('every filmstrip label reads at 4.5:1 or better on its plate in every theme
     }
   }
 });
+
+test('the New look rounds the filmstrip label plates into pills and Classic keeps them square', () => {
+  const newLook = read('lib/new-look.css');
+  const pill = rules(newLook).find((rule) => rule.selector.startsWith('html[data-panel-style="new"] .video-gen-placeholder :is('));
+  assert.ok(pill, 'the New look should style the filmstrip label plates');
+  for (const label of ['.image-gen-chrome strong', '.video-gen-meta', '.image-gen-phase-track span', '.video-gen-elapsed']) {
+    assert.ok(pill.selector.includes(label), `the New look pill rule should cover ${label}`);
+  }
+  assert.equal(declarations(pill.body).get('border-radius'), '999px');
+  for (const selector of LABELS) assert.ok(!labelRule(selector).has('border-radius'), `${selector} should stay square in Classic`);
+});

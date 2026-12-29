@@ -69,7 +69,7 @@ test('a connection added without a key starts signing in when its panel opens, a
 });
 
 test('Options changes the connection in use through the same window, and Hermes Cloud has none', () => {
-  assert.match(html, /<button id="savedConnectionOptions" type="button" data-i18n="connections\.options">/);
+  assert.match(html, /<button id="savedConnectionOptions" class="pixel-icon-button" type="button" aria-label="Connection options" data-tip="Connection options" data-i18n-aria-label="addconn\.title_options" data-i18n-tip="addconn\.title_options"><svg [^>]*data-icon="settings-cog"/);
   assert.match(panel, /els\.savedConnectionOptions\?\.addEventListener\('click', openConnectionOptionsWindow\)/);
   assert.match(panel, /els\.savedConnectionOptions\.disabled = savedConnectionBusy \|\| settings\.connectionMode === 'cloud'/);
   assert.match(panel, /else if \(action === 'options'\) next = \{ \.\.\.base, connectionHeaders: options\.headers, connectionTrustSelfSigned: options\.trustSelfSigned \}/);

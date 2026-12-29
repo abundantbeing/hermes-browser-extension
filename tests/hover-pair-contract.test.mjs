@@ -20,7 +20,6 @@ const LABEL = /(^|[;{\s])color\s*:/;
 // Surfaces that never inherit the global button fill (non-buttons or already isolated).
 const EXEMPT = [
   /^(html\b.*)?\.(room-member-row|group-row|new-group-bot-row|bot-mode-row)\b(?!.*button)/,
-  /^\.bot-mode-pet-tile\b/,
   /:not\(button\)/,
 ];
 

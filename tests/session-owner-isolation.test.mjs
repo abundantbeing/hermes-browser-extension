@@ -32,7 +32,7 @@ test('a refused queue submission preserves its text',async()=>{
 });
 test('dashboard steering cancels before an RPC if navigation changes the target during connection setup',async()=>{
  let release;const requests=[];const settings={sessionId:'A'};
- const ctx=vm.createContext({settings,sessionLoadRequestId:1,scopeRevision:{current:()=>1,isCurrent:()=>true},pendingSteerText:'',liveAttach:null,viewedSessionIsRunning:()=>true,localRunIsViewed:()=>settings.sessionId==='A',usesDashboardWsChatTransport:()=>true,canSteerActiveRun:()=>true,setStatus:()=>{},ensureActiveDashboardWsConnection:()=>new Promise(resolve=>{release=resolve;}),ensureRemoteWsSession:async()=> 'live-B',WS_METHODS:{sessionSteer:'session.steer'}});
+ const ctx=vm.createContext({settings,sessionLoadRequestId:1,scopeRevision:{current:()=>1,isCurrent:()=>true},pendingSteerText:'',liveAttach:null,viewedSessionIsRunning:()=>true,localRunIsViewed:()=>settings.sessionId==='A',usesDashboardWsChatTransport:()=>true,canSteerActiveRun:()=>true,STEER_PHASE:{QUEUED:'queued'},setStatus:()=>{},ensureActiveDashboardWsConnection:()=>new Promise(resolve=>{release=resolve;}),ensureRemoteWsSession:async()=> 'live-B',WS_METHODS:{sessionSteer:'session.steer'}});
  const pending=vm.runInContext(`${fn(panel,'sendSteerText')};sendSteerText('A correction')`,ctx);
  settings.sessionId='B';ctx.sessionLoadRequestId=2;
  release({client:{request:async(method,params)=>{requests.push({method,params});return {status:'queued'};}}});

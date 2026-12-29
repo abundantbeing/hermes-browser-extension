@@ -32,6 +32,7 @@ const ATTRIBUTE_MARKERS = Object.freeze({
   'data-i18n-title': 'title',
   'data-i18n-aria-label': 'aria-label',
   'data-i18n-alt': 'alt',
+  'data-i18n-tip': 'data-tip',
 });
 
 function interpolate(message, params = {}) {

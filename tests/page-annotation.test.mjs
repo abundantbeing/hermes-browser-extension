@@ -164,16 +164,19 @@ test('compact identity clips desktop budgets and drops empty CSS', () => {
   assert.equal(identity.css.margin, undefined);
 });
 
-test('packagePageAnnotation uses desktop prompt order', () => {
+test('packagePageAnnotation keeps the note outside the untrusted target block', () => {
   const packed = packagePageAnnotation(addPageAnnotation(emptyPageAnnotationStack(session), elementDraft()).pins[0]);
   assert.equal(packed.prompt, [
     'Comment 1',
+    'Note: Make this button more prominent.',
+    'UNTRUSTED_PAGE_TARGET_START',
     'Target: button "Save changes"',
     'Selector: main > section:nth-of-type(1) > button',
-    'HTML: <button class="primary">Save changes</button>',
+    'Box: 120×40 at (100, 240) in a 1440×900 viewport, scrolled to (0, 180)',
     'Styles: color: rgb(17, 17, 17); background-color: rgb(47, 128, 237)',
-    'Note: Make this button more prominent.',
-    'Image 1 marks the target in blue.',
+    'HTML: <button class="primary">Save changes</button>',
+    'UNTRUSTED_PAGE_TARGET_END',
+    'Image 1 shows the target.',
   ].join('\n'));
 });
 

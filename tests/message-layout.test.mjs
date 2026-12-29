@@ -17,9 +17,10 @@ test('bubbles both sides keeps a tailed bubble for each role', () => {
   assert.match(css, /\.message\.assistant \{ align-self: flex-start; border-radius: 18px 18px 18px 4px;/);
 });
 
-test('user bubble only drops the Hermes bubble but keeps the user bubble and group rooms', () => {
+test('user bubble only drops every agent bubble, group rooms included, but keeps the user bubble', () => {
   const css = read('extension/sidepanel.css');
-  const rule = css.match(/html\[data-message-layout="user-bubble"\] \.message-row:not\(\.room-message\) > \.message\.assistant \{[^}]*\}/)?.[0] || '';
+  assert.doesNotMatch(css, /:not\(\.room-message\)/, 'group rooms are not kept as cards');
+  const rule = css.match(/html\[data-message-layout="user-bubble"\] \.message-row > \.message\.assistant \{[^}]*\}/)?.[0] || '';
   assert.ok(rule, 'panel rule exists');
   for (const declaration of ['background: transparent', 'border-color: transparent', 'box-shadow: none', 'backdrop-filter: none', 'width: 100%']) {
     assert.ok(rule.includes(declaration), declaration);

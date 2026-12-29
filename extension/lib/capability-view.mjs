@@ -115,6 +115,7 @@ export function compactControlState({
   recommended = false,
   verdict = null,
   record = null,
+  explained = '',
 } = {}, { t, locale = 'en' } = {}) {
   const label = working
     ? t('compact.working')
@@ -131,8 +132,8 @@ export function compactControlState({
     return {
       label,
       disabled: true,
-      status: t('compact.status.unavailable', { reason }),
-      title: t('compact.status.unavailable', { reason }),
+      status: explained ? '' : t('compact.status.unavailable', { reason }),
+      title: explained || t('compact.status.unavailable', { reason }),
       allowed: false,
       reasonCode: verdict?.reasonCode || record?.reasonCode || 'no-record',
     };
@@ -144,6 +145,29 @@ export function compactControlState({
     return { label, disabled: true, status: t('compact.status.running'), title: t('compact.status.running'), allowed: true };
   }
   return { label, disabled: false, status: t('compact.status.ready'), title: t('compact.status.ready'), allowed: true };
+}
+
+export function applyCompactControl(button, view, { reason = null, statusId = '' } = {}) {
+  const blocked = Boolean(view.disabled);
+  button.hidden = false;
+  button.disabled = false;
+  button.textContent = view.label;
+  if (blocked) {
+    button.setAttribute('aria-disabled', 'true');
+    button.dataset.reasonTip = view.title;
+    button.removeAttribute('title');
+    if (reason) {
+      reason.textContent = view.title;
+      button.setAttribute('aria-describedby', reason.id);
+    }
+    return;
+  }
+  button.removeAttribute('aria-disabled');
+  delete button.dataset.reasonTip;
+  button.title = view.title;
+  if (reason) reason.textContent = '';
+  if (statusId) button.setAttribute('aria-describedby', statusId);
+  else button.removeAttribute('aria-describedby');
 }
 
 /**

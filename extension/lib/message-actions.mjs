@@ -4,6 +4,7 @@
 import { messageDisplayText } from './common.mjs';
 import { splitAdaptiveSegments } from './adaptive-ui.mjs';
 import { formatMessageTime, formatMessageTimeFull, normalizeMessageTimestamp } from './message-meta.mjs';
+import { pixelGlyph } from './message-glyphs.mjs';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const RESET_MS = 1600;
@@ -16,9 +17,34 @@ const ICONS = {
   check: ['M5 12.5l4.5 4.5L19 7.5'],
   speak: ['M4 9h3l4-3v12l-4-3H4z', 'M15 9v6', 'M18 7v10'],
   stop: ['M7 7h10v10H7z'],
+  branch: ['M7 4v16', 'M17 4v3a6 6 0 0 1-6 6H7'],
+};
+const PIXEL = {
+  copy: 'copy', edit: 'magic-edit', restore: 'reload', reply: 'message-reply',
+  check: 'check', speak: 'audio-waveform', stop: 'stop', branch: 'branch',
 };
 
-function icon(document, name) {
+const lookOf = (node) => (node?.dataset?.look === 'new' ? 'new' : 'classic');
+
+function setActionLabel(button, text) {
+  button.setAttribute('aria-label', text);
+  if (lookOf(button) === 'new') {
+    button.setAttribute('data-tip', text);
+    button.removeAttribute('title');
+    return;
+  }
+  button.setAttribute('title', text);
+  button.title = text;
+}
+
+function swapGlyph(button, kind) {
+  const document = button.ownerDocument;
+  const current = button.querySelector('svg');
+  if (current && document) current.replaceWith(icon(document, kind, lookOf(button)));
+}
+
+function icon(document, name, look = 'classic') {
+  if (look === 'new') return pixelGlyph(document, PIXEL[name] || name, { size: 16, className: 'message-action-icon message-action-pixel' });
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('aria-hidden', 'true');
@@ -32,16 +58,14 @@ function icon(document, name) {
   return svg;
 }
 
-function actionButton(document, { kind, label, translate, onClick }) {
+function actionButton(document, { kind, label, translate, onClick, look = 'classic' }) {
   const button = document.createElement('button');
   button.setAttribute('type', 'button');
   button.type = 'button';
   button.className = `message-action message-action-${kind}`;
-  const text = translate(label);
-  button.setAttribute('aria-label', text);
-  button.setAttribute('title', text);
-  button.title = text;
-  button.append(icon(document, kind));
+  if (look === 'new') button.dataset.look = 'new';
+  setActionLabel(button, translate(label));
+  button.append(icon(document, kind, look));
   button.addEventListener('click', (event) => {
     event?.stopPropagation?.(); // never toggles the bubble pin
     onClick?.(event);
@@ -53,21 +77,13 @@ function actionButton(document, { kind, label, translate, onClick }) {
 function applyCopyFeedback(button, { document, ok, label, translate, kind, timerRef }) {
   button.classList.remove('is-copied', 'is-copy-failed');
   button.classList.add(ok ? 'is-copied' : 'is-copy-failed');
-  const state = translate(ok ? 'Copied' : 'Copy failed');
-  button.setAttribute('aria-label', state);
-  button.setAttribute('title', state);
-  button.title = state;
-  const glyph = button.querySelector('svg');
-  if (ok && glyph) glyph.replaceWith(icon(document, 'check'));
+  setActionLabel(button, translate(ok ? 'Copied' : 'Copy failed'));
+  if (ok && document) swapGlyph(button, 'check');
   clearTimeout(timerRef.id);
   timerRef.id = setTimeout(() => {
     button.classList.remove('is-copied', 'is-copy-failed');
-    const base = translate(label);
-    button.setAttribute('aria-label', base);
-    button.setAttribute('title', base);
-    button.title = base;
-    const current = button.querySelector('svg');
-    if (current) current.replaceWith(icon(document, kind));
+    setActionLabel(button, translate(label));
+    swapGlyph(button, kind);
   }, RESET_MS);
 }
 
@@ -85,8 +101,8 @@ async function runCopyAction(button, { document, onCopy, label, translate, kind,
   applyCopyFeedback(button, { document, ok, label, translate, kind, timerRef });
 }
 
-function copyButton(document, { kind, label, translate, onCopy }) {
-  const button = actionButton(document, { kind, label, translate, onClick: null });
+function copyButton(document, { kind, label, translate, onCopy, look }) {
+  const button = actionButton(document, { kind, label, translate, onClick: null, look });
   const timerRef = { id: 0 };
   const generationRef = { value: 0 };
   button.addEventListener('click', () => {
@@ -115,10 +131,10 @@ function placeCopyMenu(menu) {
 
 // Assistant replies: one Copy button opens a short menu so Copy as text and
 // Copy as Markdown share the rail instead of adding a second icon.
-function copyMenuButton(document, { translate, onCopy, onCopyMarkdown }) {
+function copyMenuButton(document, { translate, onCopy, onCopyMarkdown, look }) {
   const wrap = document.createElement('div');
   wrap.className = 'message-copy-wrap';
-  const button = actionButton(document, { kind: 'copy', label: 'Copy message', translate, onClick: null });
+  const button = actionButton(document, { kind: 'copy', label: 'Copy message', translate, onClick: null, look });
   button.setAttribute('aria-haspopup', 'menu');
   button.setAttribute('aria-expanded', 'false');
 
@@ -252,11 +268,13 @@ export function buildMessageRail({
   document, role, ts = null, now = Date.now(), locale, translate = (s) => s,
   showTime = true, canEdit = false, canRestore = false,
   replyLabel = '', durationLabel = '', canReadAloud = false, readAloudState = 'idle',
-  onCopy, onCopyMarkdown, onEdit, onRestore, onReply, onReadAloud,
+  look = 'classic', liveTimerLabel = null, canBranch = false,
+  onCopy, onCopyMarkdown, onEdit, onRestore, onReply, onReadAloud, onBranch,
 } = {}) {
   const rail = document.createElement('div');
   rail.className = 'message-rail';
   rail.dataset.role = role;
+  if (look === 'new') rail.dataset.look = 'new';
   const isUser = role === 'user';
 
   const timestamp = normalizeMessageTimestamp(ts, { now });
@@ -277,36 +295,65 @@ export function buildMessageRail({
   if (durationLabel) {
     const duration = document.createElement('span');
     duration.className = 'message-duration';
-    duration.textContent = durationLabel;
+    const tip = translate('Time taken');
+    duration.setAttribute('title', tip);
+    if (look === 'new') duration.append(icon(document, 'clock', 'new'));
+    const value = document.createElement('span');
+    value.className = 'message-duration-value';
+    value.textContent = durationLabel;
+    duration.append(value);
     rail.append(duration);
   }
+  if (!isUser && typeof liveTimerLabel === 'string') {
+    const timer = document.createElement('span');
+    timer.className = 'message-timer';
+    timer.setAttribute('role', 'timer');
+    timer.setAttribute('aria-live', 'off');
+    const tip = translate('Time so far');
+    timer.setAttribute('aria-label', tip);
+    timer.setAttribute('title', tip);
+    if (look === 'new') timer.append(icon(document, 'clock', 'new'));
+    const value = document.createElement('span');
+    value.className = 'message-timer-value';
+    value.textContent = liveTimerLabel;
+    timer.append(value);
+    rail.append(timer);
+  }
   if (isUser && canRestore) {
-    rail.append(actionButton(document, { kind: 'restore', label: 'Restore checkpoint: rerun from this prompt', translate, onClick: onRestore }));
+    rail.append(actionButton(document, { kind: 'restore', label: 'Restore checkpoint: rerun from this prompt', translate, onClick: onRestore, look }));
   }
   if (isUser && canEdit) {
-    rail.append(actionButton(document, { kind: 'edit', label: 'Edit message', translate, onClick: onEdit }));
+    rail.append(actionButton(document, { kind: 'edit', label: 'Edit message', translate, onClick: onEdit, look }));
   }
 
   // Room replies only: the caller passes the already-translated "Reply to @name".
   if (replyLabel && typeof onReply === 'function') {
-    rail.append(actionButton(document, { kind: 'reply', label: replyLabel, translate: (text) => text, onClick: onReply }));
+    rail.append(actionButton(document, { kind: 'reply', label: replyLabel, translate: (text) => text, onClick: onReply, look }));
   }
 
   // Raw source is only useful for assistant replies: user messages are already
   // stored as the text the user typed, so their normal Copy keeps the source.
   if (!isUser && typeof onCopyMarkdown === 'function') {
-    rail.append(copyMenuButton(document, { translate, onCopy, onCopyMarkdown }));
+    rail.append(copyMenuButton(document, { translate, onCopy, onCopyMarkdown, look }));
   } else {
-    rail.append(copyButton(document, { kind: 'copy', label: 'Copy message', translate, onCopy }));
+    rail.append(copyButton(document, { kind: 'copy', label: 'Copy message', translate, onCopy, look }));
   }
 
   // Assistant replies only, and only once the reply is whole: the caller says so.
   if (!isUser && canReadAloud && typeof onReadAloud === 'function') {
-    const speak = actionButton(document, { kind: 'speak', label: 'Read aloud', translate, onClick: onReadAloud });
+    const speak = actionButton(document, { kind: 'speak', label: 'Read aloud', translate, onClick: onReadAloud, look });
     rail.append(speak);
     setReadAloudState(rail, readAloudState, { translate });
   }
+  if (!isUser && canBranch && typeof onBranch === 'function') {
+    rail.append(actionButton(document, { kind: 'branch', label: 'Branch chat from here', translate, onClick: onBranch, look }));
+  }
   return rail;
+}
+
+export function setRailTimer(rail, label = '') {
+  const value = rail?.querySelector?.('.message-timer-value');
+  if (value && value.textContent !== label) value.textContent = label;
 }
 
 // The speaker button while its reply is read: a stop control that says so
@@ -315,17 +362,12 @@ export function setReadAloudState(rail, state = 'idle', { translate = (s) => s }
   const button = rail?.querySelector?.('.message-action-speak');
   if (!button) return;
   const active = state === 'loading' || state === 'speaking';
-  const text = translate(active ? 'Stop reading aloud' : 'Read aloud');
   button.setAttribute('aria-pressed', active ? 'true' : 'false');
   if (state === 'loading') button.setAttribute('aria-busy', 'true'); else button.removeAttribute('aria-busy');
-  button.setAttribute('aria-label', text);
-  button.setAttribute('title', text);
-  button.title = text;
+  setActionLabel(button, translate(active ? 'Stop reading aloud' : 'Read aloud'));
   button.classList.toggle('is-reading', active);
   button.classList.toggle('is-loading', state === 'loading');
-  const glyph = button.querySelector('svg');
-  const document = button.ownerDocument;
-  if (glyph && document) glyph.replaceWith(icon(document, active ? 'stop' : 'speak'));
+  swapGlyph(button, active ? 'stop' : 'speak');
   rail.parentElement?.classList?.toggle('is-being-read', active);
 }
 

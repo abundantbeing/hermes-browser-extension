@@ -67,6 +67,7 @@ async function runConnectPrompt(localeId, { state, mode = 'local-api', remoteWs 
     t: (key, params) => formatMessage(messages[key] ?? key, params, localeId),
     setStatus: (...args) => statuses.push(args),
     updateComposerBusyState: () => {},
+    paintAgentPresence: () => {},
   };
   vm.createContext(context);
   vm.runInContext(`${functionSource('gatewayTitleText')}\n${functionSource('updateConnectionPrompt')}`, context);

@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 
 const read = (path) => fs.readFile(new URL(path, import.meta.url), 'utf8');
-const [sidepanel, html, css, en, pkg] = await Promise.all([
+const [sidepanel, html, css, en, pkg, newLook] = await Promise.all([
   read('../extension/sidepanel.js'),
   read('../extension/sidepanel.html'),
   read('../extension/sidepanel.css'),
   read('../extension/lib/locales/en.mjs'),
   read('../scripts/check-js.mjs'),
+  read('../extension/lib/new-look.css'),
 ]);
 
 function functionBody(name) {
@@ -25,13 +26,12 @@ test('the pill is a real, initially hidden button with an i18n label inside the 
   assert.match(dock, /id="jumpToLatestLabel"[^>]*data-i18n="chat\.jump_to_latest"/);
 });
 
-test('the pill keeps square corners, the accent border and theme tokens', () => {
+test('the button is square in Classic, round in the new look, and keeps the accent border and theme tokens', () => {
   const rule = css.slice(css.indexOf('.jump-to-latest {'), css.indexOf('.jump-to-latest[hidden]'));
   assert.match(rule, /border-radius: 0/);
+  assert.match(newLook, /\.jump-to-latest \{[^}]*border-radius: 999px;[^}]*\}/);
   assert.match(rule, /var\(--hermes-accent\)/);
-  assert.match(rule, /var\(--hermes-font-mono\)/);
   assert.match(rule, /inset-block-end: calc\(100% \+/);
-  assert.match(rule, /max-inline-size: calc\(100% - 24px\)/);
   assert.doesNotMatch(rule, /#[0-9a-fA-F]{3,8}\b/);
   assert.match(css, /prefers-reduced-motion: reduce\) \{ \.jump-to-latest \{ animation: none/);
 });
@@ -99,7 +99,7 @@ test('every transcript path renders through the one function that opens at the b
   // Session open, startup restore, scope change, bot chat and room openers all
   // call renderMessagesFromStorage; none paints message rows by another route.
   assert.equal((sidepanel.match(/function renderMessagesFromStorage\(/g) || []).length, 1);
-  assert.match(sidepanel, /renderMessagesFromStorage\(\);\s*updateSessionLabel\(\);\s*let groupRuntime = null;/);
+  assert.match(sidepanel, /renderMessagesFromStorage\(\);\s*if \(!activeGroupMessages\.length\) renderGroupOpeningLoading\(row\);\s*updateSessionLabel\(\);\s*let groupRuntime = null;/);
   assert.match(sidepanel, /async function loadMessagesForActiveScope[\s\S]{0,900}renderMessagesFromStorage\(\);/);
   assert.match(sidepanel, /async function commitFetchedSessionMessages[\s\S]{0,4000}renderMessagesFromStorage\(\);/);
 });

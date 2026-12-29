@@ -98,11 +98,12 @@ test('header numbers follow the newest reading; the breakdown keeps supplying ca
 test('with no gateway reading the panel estimate fills in and is labelled as such', () => {
   const view = buildContextUsageView({ entry: null, local: { usedTokens: 3_400, limitTokens: 128_000 }, breakdownSupported: false });
   assert.equal(view.reported, false);
-  assert.equal(view.sourceLabel, 'Panel estimate');
+  assert.equal(view.sourceLabel, 'Estimate');
   assert.equal(view.summaryLabel, '~3.4k / 128k Tokens');
   assert.equal(view.compressionsLabel, '', 'an unreported count is not shown as zero');
   assert.equal(view.breakdownState, 'unsupported');
-  assert.ok(view.insights.some((row) => row.text === 'This connection has no Hermes session socket, so the category breakdown cannot be read.'));
+  assert.deepEqual(view.insights.map((row) => row.text), ['This number is an estimate, because this connection only has an API key.']);
+  assert.equal(view.showSource, false, 'the note already says it is an estimate');
 });
 
 test('levels and insights: 80% and 95% marks, the auto-compact point, the dominant category, estimate drift', () => {
@@ -171,13 +172,13 @@ test('a REST turn\'s own runtime count is labelled as that, not as a panel estim
   const saved = buildContextUsageView({ local: { usedTokens: 42_000, limitTokens: 200_000, source: 'session' } });
   assert.equal(saved.sourceLabel, 'Saved with the session');
   assert.equal(saved.summaryLabel, '42k / 200k Tokens', 'a saved last_prompt_tokens is a provider count too');
-  assert.equal(buildContextUsageView({ local: { usedTokens: 1, source: 'bogus' } }).sourceLabel, 'Panel estimate');
+  assert.equal(buildContextUsageView({ local: { usedTokens: 1, source: 'bogus' } }).sourceLabel, 'Estimate');
 });
 
 test('the "not reported" notes say what is true of the channel: no socket, sign-in would open one, socket open but session not held', () => {
-  const note = (options) => buildContextUsageView({ local: { usedTokens: 10, limitTokens: 100 }, ...options }).insights.find((row) => row.id === 'no-breakdown')?.text;
-  assert.match(note({ channel: 'none' }), /no Hermes session socket/);
-  assert.match(note({ channel: 'sign-in' }), /Sign in with your Hermes account/);
+  const note = (options) => buildContextUsageView({ local: { usedTokens: 10, limitTokens: 100, source: 'runtime' }, ...options }).insights.find((row) => row.id === 'no-breakdown')?.text;
+  assert.match(note({ channel: 'none' }), /only has an API key/);
+  assert.match(note({ channel: 'sign-in' }), /Sign in to Hermes/);
   assert.equal(buildContextUsageView({ local: {}, channel: 'sign-in' }).breakdownState, 'unsupported');
   // A socket exists: the breakdown is only missing, never "unsupported".
   assert.equal(buildContextUsageView({ local: {}, channel: 'open' }).breakdownState, 'missing');
@@ -192,7 +193,7 @@ test('the "not reported" notes say what is true of the channel: no socket, sign-
 test('the four breakdown notes exist in every locale, word for word, so the card translates them', async () => {
   const { default: english } = await import('../extension/lib/locales/en.mjs');
   const { loadLocaleMessages, SUPPORTED_LOCALES } = await import('../extension/lib/i18n-registry.mjs');
-  const emit = (options) => buildContextUsageView({ local: { usedTokens: 10, limitTokens: 100 }, ...options }).insights.find((row) => row.id === 'no-breakdown').text;
+  const emit = (options) => buildContextUsageView({ local: { usedTokens: 10, limitTokens: 100, source: 'runtime' }, ...options }).insights.find((row) => row.id === 'no-breakdown').text;
   const texts = {
     'context.card.sign_in': emit({ channel: 'sign-in' }),
     'context.card.no_socket': emit({ channel: 'none' }),

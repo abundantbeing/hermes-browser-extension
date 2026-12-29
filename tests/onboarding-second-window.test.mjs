@@ -29,6 +29,7 @@ function harness({ open = true, exiting = false, connected = false, failure = 'T
   };
   const context = {
     ONBOARDING_COMPLETED_STORAGE_KEY: KEY,
+    NEW_LOOK_INTRO_STORAGE_KEY: 'hermesBrowserNewLookIntroSeen',
     onboardingCompleted: false,
     onboardingConnectFailure: failure,
     onboardingFlow: flow,

@@ -286,7 +286,6 @@ const OUTLINED_INVERTED_SELECTORS = [
   '.hero-dismiss:hover',
   '.settings-connection-test:hover',
   '#saveSettingsTopButton:hover',
-  '.bot-mode-head-action:hover',
   '.marketplace-theme-search button:hover',
   '.marketplace-theme-card button:hover',
   '#textZoomPresetGrid [data-text-zoom-percent]:hover',

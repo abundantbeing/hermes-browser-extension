@@ -34,7 +34,10 @@ test('Sidepanel exposes the branded native language selector', () => {
 
 test('Arabic RTL mirrors the primary composer and mobile navigation', () => {
   const sidepanelCss = read('extension/sidepanel.css');
-  assert.match(sidepanelCss, /html\[dir="rtl"\]\s+\.composer-wake/);
+  const layout = read('extension/lib/panel-layout.css');
+  assert.match(layout, /\.composer-input-wrap \{ display: flex; flex-wrap: wrap;/, 'the tool row is a flex row, which mirrors on its own under dir="rtl"');
+  assert.match(layout, /\.composer-input-wrap > \.composer-model-chip \{ flex: 1 1 0; max-width: max-content; margin-inline-end: auto; \}/);
+  assert.doesNotMatch(sidepanelCss, /\.composer-(wake|live|mic|send|stop|queue|steer)[^{]*\{[^}]*\b(left|right): \d/, 'no physical slot offsets left to mirror by hand');
   assert.match(sidepanelCss, /html\[dir="rtl"\]\s+\.composer-input-wrap\.busy-draft\.can-steer textarea/);
 });
 

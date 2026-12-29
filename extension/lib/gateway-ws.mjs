@@ -301,6 +301,33 @@ export function newPromptSubmissionId() {
   return newCreateRequestId();
 }
 
+export function sendUpload(client, method, params, chars = 0) {
+  return typeof client?.upload === 'function' ? client.upload(method, params, { chars }) : client.request(method, params);
+}
+
+export function isGatewayRefusal(error) {
+  return error?.rpcCode !== undefined || error?.data !== undefined;
+}
+
+export function gatewayRefusalText(error) {
+  const data = error?.data && typeof error.data === 'object' ? error.data : {};
+  const reason = String(data.reason || error?.rpcMessage || error?.message || '').trim();
+  const detail = String(data.detail || '').trim();
+  return (detail ? `${reason}: ${detail}` : reason).slice(0, 200);
+}
+
+const explicitAttachmentClients = new WeakSet();
+
+export async function useExplicitAttachments(client) {
+  if (client?.readyPayload?.session_authority !== true || explicitAttachmentClients.has(client)) return;
+  try {
+    await client.request('runtime.describe', {});
+  } catch (error) {
+    if (!isGatewayRefusal(error)) throw error;
+  }
+  explicitAttachmentClients.add(client);
+}
+
 /**
  * The prompt.submit params this socket accepts. A session authority admits a turn only under a
  * `submission_id` (its retry key: without one it answers a bare invalid_params), and `display_text`
@@ -308,9 +335,12 @@ export function newPromptSubmissionId() {
  * unchanged.
  */
 export function promptSubmitParamsFor(client, params = {}, submissionId = '') {
-  if (client?.readyPayload?.session_authority !== true) return params;
   const rest = { ...params };
+  const images = Array.isArray(rest.attachments) ? rest.attachments : [];
+  delete rest.attachments;
+  if (client?.readyPayload?.session_authority !== true) return Object.hasOwn(params, 'attachments') ? rest : params;
   delete rest.display_text;
+  if (images.length) rest.attachments = images;
   return { ...rest, submission_id: rest.submission_id || submissionId || newPromptSubmissionId() };
 }
 
@@ -710,6 +740,14 @@ export function classifyGatewayFrame(raw) {
   return { kind: 'ignore' };
 }
 
+const UPLOAD_CHARS_PER_SECOND = 200_000;
+const UPLOAD_TIMEOUT_CAP_MS = 30 * 60_000;
+
+export function uploadTimeoutMs(chars = 0, baseMs = 30_000) {
+  const extra = Math.ceil((Math.max(0, Number(chars) || 0) / UPLOAD_CHARS_PER_SECOND) * 1_000);
+  return Math.min(UPLOAD_TIMEOUT_CAP_MS, baseMs + extra);
+}
+
 // A socket with no close event (a half-open link, a sleeping laptop) is only
 // noticed by asking. Once the gateway advertises heartbeat, the client pings
 // every interval and drops a socket that stays silent past the deadline, so the
@@ -753,6 +791,7 @@ export function createGatewayClient({
   let readyPayload = null;
   let heartbeatTimer = null;
   let heartbeatInFlight = false;
+  let uploadsInFlight = 0;
   let nextId = 1;
   const pending = new Map();
   const listeners = new Map();
@@ -827,7 +866,7 @@ export function createGatewayClient({
   }
 
   async function heartbeatOnce() {
-    if (heartbeatInFlight) return;
+    if (heartbeatInFlight || uploadsInFlight > 0) return;
     if (!socket || socket.readyState !== 1 || !readyPayload) {
       stopHeartbeat();
       return;
@@ -1127,6 +1166,15 @@ export function createGatewayClient({
     });
   }
 
+  async function upload(method, params = {}, { chars = 0, timeoutMs } = {}) {
+    uploadsInFlight += 1;
+    try {
+      return await request(method, params, { timeoutMs: timeoutMs ?? uploadTimeoutMs(chars, requestTimeoutMs) });
+    } finally {
+      uploadsInFlight -= 1;
+    }
+  }
+
   function on(type, handler) {
     if (!listeners.has(type)) listeners.set(type, new Set());
     listeners.get(type).add(handler);
@@ -1196,6 +1244,7 @@ export function createGatewayClient({
   const api = {
     connect,
     request,
+    upload,
     on,
     close,
     deliverOpenRequests,

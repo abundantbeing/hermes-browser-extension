@@ -513,6 +513,79 @@ export async function renameSessionInPage({ baseUrl = '', sessionId = '', title 
   }
 }
 
+export async function sessionRequestInPage({ baseUrl = '', action = '', sessionId = '', flags = null, query = null, profile = '' } = {}) {
+  try {
+    const root = String(baseUrl || '').trim().replace(/\/+$/, '');
+    const rootResponse = await fetch(root, { method: 'GET', headers: { Accept: 'text/html' }, credentials: 'include' });
+    if (!rootResponse.ok) return { ok: false, reason: 'http', status: rootResponse.status, detail: 'dashboard root' };
+    const token = (await rootResponse.text()).match(/window\.__HERMES_SESSION_TOKEN__\s*=\s*"([^"]+)"/)?.[1] || '';
+    const headers = { Accept: 'application/json', ...(token ? { 'X-Hermes-Session-Token': token } : {}) };
+    const profileName = String(profile || '').trim();
+    const urlFor = (suffix = '', extra = {}) => {
+      const params = new URLSearchParams();
+      if (profileName) params.set('profile', profileName);
+      for (const [name, value] of Object.entries(extra || {})) params.set(name, String(value));
+      const search = params.toString();
+      return `${root}/api/sessions${suffix}${search ? `?${search}` : ''}`;
+    };
+    const path = `/${encodeURIComponent(String(sessionId || '').trim())}`;
+    const fence = {};
+    if (action === 'change' || action === 'delete') {
+      const snapshot = await fetch(urlFor(`${path}/mutation-snapshot`), { method: 'GET', headers, credentials: 'include' })
+        .then((response) => (response.ok ? response.json() : null))
+        .catch(() => null);
+      if (Number.isInteger(snapshot?.runtime_revision) && snapshot.runtime_revision >= 0) {
+        const bytes = crypto.getRandomValues(new Uint8Array(16));
+        fence.request_id = typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+        fence.expected_revision = snapshot.runtime_revision;
+        if (Number.isInteger(snapshot.runtime_generation) && snapshot.runtime_generation >= 0) fence.expected_generation = snapshot.runtime_generation;
+      }
+    }
+    const requests = {
+      change: () => fetch(urlFor(path), {
+        method: 'PATCH',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ ...flags, ...(profileName ? { profile: profileName } : {}), ...fence }),
+      }),
+      delete: () => fetch(urlFor(path, fence), { method: 'DELETE', headers, credentials: 'include' }),
+      list: () => fetch(urlFor('', query), { method: 'GET', headers, credentials: 'include', cache: 'no-store' }),
+      export: () => fetch(urlFor(`${path}/export`), { method: 'GET', headers, credentials: 'include' }),
+    };
+    if (!requests[action]) return { ok: false, reason: 'unknown_action' };
+    const response = await requests[action]();
+    if (response.status === 401 || response.status === 403) return { ok: false, reason: 'not_signed_in', status: response.status };
+    const text = await response.text();
+    let payload = null;
+    try {
+      payload = JSON.parse(text);
+    } catch {
+      payload = null;
+    }
+    if (response.ok && payload && typeof payload === 'object') return { ok: true, payload };
+    const detail = payload?.detail ?? payload?.error ?? text;
+    return { ok: false, reason: 'http', status: response.status, detail: (typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 300) };
+  } catch (error) {
+    return { ok: false, reason: 'request_failed', detail: String(error?.message || error) };
+  }
+}
+
+export async function runSessionRequestViaTab({ tabsApi, scriptingApi, baseUrl, tabId = null, requestFn = sessionRequestInPage, ...input } = {}) {
+  const origin = originOf(baseUrl);
+  if (!origin) return { ok: false, reason: 'bad_base_url' };
+  if (!scriptingApi?.executeScript) return { ok: false, reason: 'scripting_unavailable' };
+  const tab = await findDashboardTab(tabsApi, origin, tabId);
+  if (!tab?.id) return { ok: false, reason: 'no_dashboard_tab' };
+  try {
+    const [injection] = await scriptingApi.executeScript({ target: { tabId: tab.id }, func: requestFn, args: [{ baseUrl, ...input }] });
+    return injection?.result || { ok: false, reason: 'no_result' };
+  } catch (error) {
+    return { ok: false, reason: 'inject_failed', detail: String(error?.message || error) };
+  }
+}
+
 /**
  * The fence fields a dashboard session PATCH carries, from GET .../mutation-snapshot's answer:
  * `request_id`, `expected_revision`, and `expected_generation` when the row has one. {} when the

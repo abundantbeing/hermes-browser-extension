@@ -378,6 +378,7 @@ test('every open panel starts its own fresh chat after a switch, and later panel
   };
   try {
     Object.assign(h.scope, {
+      linkedSessionId: '',
       minimumConnectionReady: () => true, setStatus: () => {}, makeBrowserSessionTitle: () => 'draft',
       beginHermesBrowserDraft: async () => { h.calls.push({ name: 'beginHermesBrowserDraft', args: [] }); },
       ensureSessionForActiveScope: async () => { h.calls.push({ name: 'ensureSessionForActiveScope', args: [] }); },
@@ -417,6 +418,7 @@ test('a failed fresh chat after a switch still retries as a fresh chat', async (
       minimumConnectionReady: () => true,
       setStatus: () => {},
       makeBrowserSessionTitle: () => 'draft',
+      linkedSessionId: '',
       beginHermesBrowserDraft: async () => {
         if (failDraft) {
           failDraft = false;

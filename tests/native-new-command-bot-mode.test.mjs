@@ -16,6 +16,7 @@ function harness({ botMode, sending = false }) {
     openBotModeLeaveDialog: () => { calls.leaveDialogs += 1; },
     persistBrowserIntroSeen: async () => {},
     beginHermesBrowserDraft: async () => { calls.drafts += 1; },
+    beginDraftWithLoader: async () => { calls.drafts += 1; },
     loadSessions: async () => { calls.loads += 1; },
     setStatus: (...args) => calls.statuses.push(args),
   };

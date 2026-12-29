@@ -8,7 +8,8 @@ import vm from 'node:vm';
 import { createCapabilityRuntime } from '../extension/lib/capability-runtime.mjs';
 import { dashboardWsGatewayCapabilities } from '../extension/lib/capabilities.mjs';
 import { capabilityIdentity } from '../extension/lib/capability-status.mjs';
-import { compactControlState } from '../extension/lib/capability-view.mjs';
+import { JSDOM } from 'jsdom';
+import { applyCompactControl, compactControlState } from '../extension/lib/capability-view.mjs';
 import { compactSessionCanonical } from '../extension/lib/session-compact.mjs';
 
 const source = await readFile(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
@@ -35,7 +36,7 @@ function harness({ results }) {
   });
   const sent = [];
   const staleMarks = [];
-  const control = { disabled: null, title: '', textContent: '', hidden: true };
+  const control = new JSDOM('<button hidden></button>').window.document.querySelector('button');
   const status = { textContent: '' };
   const context = vm.createContext({
     capabilityRuntime,
@@ -45,11 +46,13 @@ function harness({ results }) {
     sessionLoadRequestId: 0,
     scopeRevision: { current: () => 0, isCurrent: (v) => v === 0 },
     compactRecommendedHint: false,
+    contextKeyOnlyNote: '',
     sending: false,
     activeRunControl: null,
     els: { contextCompactButton: control, contextControlStatus: status, contextControlRow: { hidden: true } },
     canSwitchActiveSession: () => true,
     compactControlState,
+    applyCompactControl,
     t: (key) => key,
     getLocale: () => 'en',
     compactResultMessage: (result) => ({ level: 'warn', title: result.status, detail: String(result.reason || '') }),
@@ -84,13 +87,13 @@ test('a refused compaction of session A leaves Compact working for session B', a
 
   // Session A: the control says why it is off.
   context.renderCompactControl();
-  assert.equal(control.disabled, true);
+  assert.equal(control.getAttribute('aria-disabled'), 'true');
   assert.match(capabilityRuntime.verdict('sessionCompress', { sessionId: 'session-a' }).reason, /compression_checkpoint_required/);
 
   // Session B on the same connection: enabled, and a press reaches the gateway.
   context.settings = { sessionId: 'session-b' };
   context.renderCompactControl();
-  assert.equal(control.disabled, false, 'another session is not blocked');
+  assert.equal(control.getAttribute('aria-disabled'), null, 'another session is not blocked');
   const second = await context.compactCanonicalSessionContext();
   assert.equal(second.ok, true);
   assert.deepEqual(sent, ['session-a', 'session-b'], 'session B reached session.mutate');

@@ -212,7 +212,7 @@ test('terminal error paths dispose the diffusion placeholder', () => {
   // Side panel: the streaming updater owns an explicit dispose and the turn
   // catch calls it everywhere the stream ends without a final flush.
   assert.match(sidepanelSource, /function dispose\(\) \{[\s\S]*?setToolActivity\(node, null, \{ settle: true \}\);/);
-  assert.match(sidepanelSource, /return \{\s*get node\(\) \{ return node; \},\s*captureViewState,\s*rebind,\s*update: updateText,\s*updateText,\s*updateTool,\s*updateReasoning,\s*get reasoningText\(\) \{ return reasoning\.text; \},\s*flush,\s*dispose,\s*\};/);
+  assert.match(sidepanelSource, /return \{\s*get node\(\) \{ return node; \},\s*captureViewState,\s*rebind,\s*update: updateText,\s*updateText,\s*updateTool,\s*updateReasoning,\s*get reasoningText\(\) \{ return reasoning\.text; \},\s*flush,\s*dispose,\s*failed: \(\) => petTurn\?\.failed\(\),\s*\};/);
   assert.match(sidepanelSource, /if \(error\?\.requestAccepted !== true\) \{\s*\n\s*streamPacer\?\.flush\?\.\(\);\s*\n\s*streamView\?\.dispose\?\.\(\);\s*\n\s*\}/);
   assert.match(sidepanelSource, /if \(contextRecovery\) \{[\s\S]*?streamView\?\.dispose\?\.\(\);/);
 });
@@ -221,8 +221,8 @@ test('the side panel re-fetches the open session history after terminal reconcil
   // Side panel: after settleActiveRunTerminal, a race-guarded quiet refresh
   // re-reads the session history so late image/tool results are not missing.
   assert.match(sidepanelSource, /await settleActiveRunTerminal\(\);[\s\S]*?void refreshActiveSessionHistoryQuietly\(runControlGeneration\)\.catch/);
-  assert.match(sidepanelSource, /async function refreshActiveSessionHistoryQuietly\(expectedGeneration = runControlGeneration\)/);
-  assert.match(sidepanelSource, /isUnsavedBrowserDraftSession\(\{ sessionId, sessions: availableSessions \}\)\) return false;/);
+  assert.match(sidepanelSource, /async function refreshActiveSessionHistoryQuietly\(expectedGeneration = runControlGeneration, \{ turnRan = false \} = \{\}\)/);
+  assert.match(sidepanelSource, /!turnRan && isUnsavedBrowserDraftSession\(\{ sessionId, sessions: availableSessions \}\)\) return false;/);
   assert.match(sidepanelSource, /return commitFetchedSessionMessages\(result, \{ sessionId \}\);/);
 });
 

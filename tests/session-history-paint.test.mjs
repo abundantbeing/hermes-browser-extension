@@ -31,6 +31,7 @@ function build({ save, hydrate }) {
     saveMessagesForActiveScope: save,
     hydrateSessionMedia: hydrate,
     renderMessagesFromStorage: () => painted.push(true),
+    renderContextWindow: () => {},
     noteLongSharedSessionIfDue: () => {},
   };
   // eslint-disable-next-line no-new-func

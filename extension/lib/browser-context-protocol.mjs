@@ -9,6 +9,7 @@ export const BROWSER_CONTEXT_TURN_PROTOCOL_ID = 'hermes.browser.turn.v2';
 // boundary. Keep them in one module so receipts and transport cannot drift.
 export const BROWSER_CONTEXT_TURN_BUDGETS = Object.freeze({
   totalSerializedChars: 48_000,
+  maxSerializedChars: 64_000,
   humanInputChars: 6_000,
   instructionTransformChars: 6_000,
   responseStyleChars: 6_000,
@@ -19,7 +20,7 @@ export const BROWSER_CONTEXT_TURN_BUDGETS = Object.freeze({
   attachmentTextTotalChars: 9_000,
   attachmentLabelChars: 320,
   attachmentDetailChars: 700,
-  maxAttachments: 12,
+  attachmentsInBaseBudget: 12,
   maxTabs: 12,
   tabTitleChars: 240,
   tabUrlChars: 500,
@@ -874,11 +875,8 @@ function normalizedAttachmentKind(value = '') {
 
 function buildAttachmentContext(attachments, state) {
   const rows = Array.isArray(attachments) ? attachments : [];
-  if (rows.length > BROWSER_CONTEXT_TURN_BUDGETS.maxAttachments) {
-    recordTruncation(state, 'attachments.items', rows.length - BROWSER_CONTEXT_TURN_BUDGETS.maxAttachments);
-  }
   let textRemaining = BROWSER_CONTEXT_TURN_BUDGETS.attachmentTextTotalChars;
-  const items = rows.slice(0, BROWSER_CONTEXT_TURN_BUDGETS.maxAttachments).map((attachment) => {
+  const items = rows.map((attachment) => {
     const requestedText = String(attachment?.text || '');
     const allowance = Math.max(0, Math.min(BROWSER_CONTEXT_TURN_BUDGETS.attachmentTextChars, textRemaining));
     const text = boundedText(requestedText, allowance, state, 'attachments.text');
@@ -976,7 +974,17 @@ function browserControlForTurn(value = {}, state) {
   };
 }
 
-function reduceEnvelopeToSerializedBudget(envelope, state) {
+function serializedLimitFor(envelope) {
+  const extra = (envelope.attachment_context?.items || [])
+    .slice(BROWSER_CONTEXT_TURN_BUDGETS.attachmentsInBaseBudget)
+    .reduce((sum, item) => sum + JSON.stringify({ ...item, text: '' }).length + 1, 0);
+  return Math.min(
+    BROWSER_CONTEXT_TURN_BUDGETS.maxSerializedChars,
+    BROWSER_CONTEXT_TURN_BUDGETS.totalSerializedChars + extra,
+  );
+}
+
+function reduceEnvelopeToSerializedBudget(envelope, state, limit) {
   const stringify = () => JSON.stringify(envelope);
   const size = () => stringify().length;
   const clear = (object, key, source) => {
@@ -988,41 +996,45 @@ function reduceEnvelopeToSerializedBudget(envelope, state) {
   const page = envelope.browser_context?.payload?.pageContext;
   const items = envelope.attachment_context?.items || [];
   for (const item of items) {
-    if (size() <= BROWSER_CONTEXT_TURN_BUDGETS.totalSerializedChars) break;
+    if (size() <= limit) break;
     clear(item, 'text', 'attachments.total');
   }
   for (const [key, source] of [['youtubeTranscript', 'browser.transcript_total'], ['text', 'browser.page_text_total'], ['selectedText', 'browser.selected_text_total']]) {
-    if (size() <= BROWSER_CONTEXT_TURN_BUDGETS.totalSerializedChars) break;
+    if (size() <= limit) break;
     const prior = String(page?.[key] || '');
     let low = 0;
     let high = prior.length;
     while (low < high) {
       const mid = Math.ceil((low + high) / 2);
       page[key] = prior.slice(0, mid);
-      if (size() <= BROWSER_CONTEXT_TURN_BUDGETS.totalSerializedChars - 1_000) low = mid;
+      if (size() <= limit - 1_000) low = mid;
       else high = mid - 1;
     }
     page[key] = prior.slice(0, low);
     if (key === 'text' && page.extraction) page.extraction.truncated = true;
     recordTruncation(state, source, prior.length - low);
   }
-  if (size() > BROWSER_CONTEXT_TURN_BUDGETS.totalSerializedChars && page?.meta) {
+  if (size() > limit && page?.meta) {
     const count = page.meta.headings?.length || 0;
     page.meta.headings = [];
     recordTruncation(state, 'browser.headings_total', count);
   }
-  if (size() > BROWSER_CONTEXT_TURN_BUDGETS.totalSerializedChars && envelope.browser_context?.payload) {
+  if (size() > limit && envelope.browser_context?.payload) {
     const payload = envelope.browser_context.payload;
     recordTruncation(state, 'browser.tabs_total', (payload.tabs?.length || 0) + (payload.selectedTabs?.length || 0));
     payload.tabs = [];
     payload.selectedTabs = [];
   }
-  while (size() > BROWSER_CONTEXT_TURN_BUDGETS.totalSerializedChars && items.length) {
+  for (const item of items) {
+    if (size() <= limit) break;
+    clear(item, 'detail', 'attachments.detail_total');
+  }
+  while (size() > limit && items.length) {
     items.pop();
     recordTruncation(state, 'attachments.total_items', 1);
   }
   const controlSnapshot = envelope.browser_control?.control_snapshot;
-  if (size() > BROWSER_CONTEXT_TURN_BUDGETS.totalSerializedChars && controlSnapshot?.text) {
+  if (size() > limit && controlSnapshot?.text) {
     // Last resort before cutting what the human wrote: shrink the page view.
     const prior = controlSnapshot.text;
     let low = 0;
@@ -1030,18 +1042,18 @@ function reduceEnvelopeToSerializedBudget(envelope, state) {
     while (low < high) {
       const mid = Math.ceil((low + high) / 2);
       controlSnapshot.text = prior.slice(0, mid);
-      if (size() <= BROWSER_CONTEXT_TURN_BUDGETS.totalSerializedChars - 1_000) low = mid;
+      if (size() <= limit - 1_000) low = mid;
       else high = mid - 1;
     }
     controlSnapshot.text = prior.slice(0, low);
     controlSnapshot.truncated = true;
     recordTruncation(state, 'browser_control.control_snapshot_total', prior.length - low);
   }
-  if (size() > BROWSER_CONTEXT_TURN_BUDGETS.totalSerializedChars) {
+  if (size() > limit) {
     envelope.human_input.text = boundedText(envelope.human_input.text, 1_000, state, 'human_input.total');
     if (envelope.instruction_transform) envelope.instruction_transform.text = boundedText(envelope.instruction_transform.text, 1_000, state, 'instruction_transform.total');
   }
-  if (size() > BROWSER_CONTEXT_TURN_BUDGETS.totalSerializedChars) throw new RangeError('BCP v2 serialized envelope exceeds the shared total budget.');
+  if (size() > limit) throw new RangeError('BCP v2 serialized envelope exceeds the shared total budget.');
 }
 
 // The user's response style setting (response-presentation.mjs). It is the
@@ -1088,6 +1100,7 @@ export function buildBrowserTurnEnvelope({
   const browserContext = browserContextForTurn({ activeTab, tabs, selectedTabs, pageContext, contextScope, settings, contextHash, contextDelivery }, truncation);
   const browserControlTarget = browserControlForTurn(browserControl, truncation);
   const attachmentContext = buildAttachmentContext(attachments, truncation);
+  const serializedLimit = serializedLimitFor({ attachment_context: attachmentContext });
   const envelope = {
     protocol: BROWSER_CONTEXT_TURN_PROTOCOL_ID,
     human_input: { source: 'composer', text: composerText || 'Attachment-only turn.' },
@@ -1111,7 +1124,7 @@ export function buildBrowserTurnEnvelope({
       redaction_count: 0,
       truncation: { any: false, sources: {} },
       budgets: {
-        total_limit: BROWSER_CONTEXT_TURN_BUDGETS.totalSerializedChars,
+        total_limit: serializedLimit,
         serialized_chars: 0,
       },
     },
@@ -1119,7 +1132,8 @@ export function buildBrowserTurnEnvelope({
   let telemetry = { redactionCount: 0 };
   let finalEnvelope = finalRedactValue(envelope, telemetry);
   finalEnvelope.source_receipt.redaction_count = telemetry.redactionCount;
-  reduceEnvelopeToSerializedBudget(finalEnvelope, truncation);
+  reduceEnvelopeToSerializedBudget(finalEnvelope, truncation, serializedLimit);
+  finalEnvelope.source_receipt.source_counts.attachments_sent = finalEnvelope.attachment_context.items.length;
   finalEnvelope.source_receipt.truncation = { any: truncation.any, sources: truncation.sources };
   // Canonical recursive redaction is intentionally the final operation before
   // serialization; it rejects cycles and unsupported values instead of trying
@@ -1130,7 +1144,7 @@ export function buildBrowserTurnEnvelope({
   for (let attempt = 0; attempt < 3; attempt += 1) {
     finalEnvelope.source_receipt.budgets.serialized_chars = JSON.stringify(finalEnvelope).length;
   }
-  if (finalEnvelope.source_receipt.budgets.serialized_chars > BROWSER_CONTEXT_TURN_BUDGETS.totalSerializedChars) {
+  if (finalEnvelope.source_receipt.budgets.serialized_chars > serializedLimit) {
     throw new RangeError('BCP v2 serialized envelope exceeds the shared total budget.');
   }
   return finalEnvelope;
