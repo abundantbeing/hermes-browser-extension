@@ -396,3 +396,27 @@ test('one reachable line among spread hidden lines keeps its text', () => {
 
   assert.match(extractPageContent(document).content.text, /SPREAD_WITH_ONE_SHOWN/);
 });
+
+test('candidate scoring still selects semantic main/article past 240 scaffolding divs (SPA/LinkedIn layout)', () => {
+  const chromeDivs = Array.from({ length: 260 }, (_, i) => `<div class="scaffold-${i}"><span></span></div>`).join('');
+  const document = documentFor(`<!doctype html><html lang="en"><head>
+    <title>LinkedIn Article</title>
+  </head><body>
+    ${chromeDivs}
+    <main>
+      <article>
+        <h1>Designing Resilient Multi-Surface Agents</h1>
+        <p>This article explores how local agents keep one shared session across Desktop, Browser, Telegram, and Mobile clients without duplicating history.</p>
+        <p>Using capability discovery instead of version checks prevents regressions when packaged runtimes report unknown build versions.</p>
+      </article>
+    </main>
+  </body></html>`, 'https://www.linkedin.com/pulse/designing-resilient-agents/');
+
+  const result = extractPageContent(document, { debug: true });
+
+  assert.equal(result.method, 'candidate-reader');
+  assert.ok(result.confidence >= 0.6, `expected >= 0.6 confidence, got ${result.confidence}`);
+  assert.match(result.content.text, /Designing Resilient Multi-Surface Agents/);
+  assert.match(result.content.text, /capability discovery/i);
+  assert.equal(result.debug.selected?.tag, 'article');
+});

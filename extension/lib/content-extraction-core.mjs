@@ -50,7 +50,7 @@ const NOISE_SELECTORS = [
   '.comments',
 ].join(',');
 
-const CANDIDATE_SELECTOR = [
+const SEMANTIC_CANDIDATE_SELECTOR = [
   'article',
   'main',
   '[role="main"]',
@@ -64,9 +64,9 @@ const CANDIDATE_SELECTOR = [
   '.markdown-body',
   '.documentation',
   '.docs-content',
-  'section',
-  'div',
 ].join(',');
+
+const FALLBACK_CANDIDATE_SELECTOR = 'section,div';
 
 const POSITIVE_HINT_RE = /article|body|content|entry|main|markdown|post|prose|story|text/i;
 const NEGATIVE_HINT_RE = /ad-|advert|aside|banner|breadcrumb|comment|cookie|footer|header|menu|modal|nav|promo|related|share|sidebar|social|sponsor|subscribe|toolbar|widget/i;
@@ -944,8 +944,18 @@ function candidateScore(node) {
 }
 
 function bestCandidate(root) {
-  const candidates = Array.from(root?.querySelectorAll?.(CANDIDATE_SELECTOR) || [])
-    .slice(0, MAX_CANDIDATES)
+  const seen = new Set();
+  const picked = [];
+  for (const selector of [SEMANTIC_CANDIDATE_SELECTOR, FALLBACK_CANDIDATE_SELECTOR]) {
+    for (const node of Array.from(root?.querySelectorAll?.(selector) || [])) {
+      if (seen.has(node)) continue;
+      seen.add(node);
+      picked.push(node);
+      if (picked.length >= MAX_CANDIDATES) break;
+    }
+    if (picked.length >= MAX_CANDIDATES) break;
+  }
+  const candidates = picked
     .map(candidateScore)
     .filter((candidate) => candidate.textChars >= MIN_CANDIDATE_TEXT_CHARS)
     .sort((left, right) => right.score - left.score || left.textChars - right.textChars);

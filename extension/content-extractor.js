@@ -5,7 +5,7 @@
     : Promise.resolve(!globalThis.__HERMES_PAGE_SCRIPTS_BLOCKED__);
   return policyReady.then(function hermesContentExtractorGate(inject) {
     if (!inject) return;
-/* extension/lib/content-extraction-core.mjs · SHA-256 0fb71988e4466081 */
+/* extension/lib/content-extraction-core.mjs · SHA-256 6e79a2e3c9084c5e */
 (function hermesContentExtractorRuntime(hermesGlobal) {
   'use strict';
 
@@ -61,7 +61,7 @@ const NOISE_SELECTORS = [
   '.comments',
 ].join(',');
 
-const CANDIDATE_SELECTOR = [
+const SEMANTIC_CANDIDATE_SELECTOR = [
   'article',
   'main',
   '[role="main"]',
@@ -75,9 +75,9 @@ const CANDIDATE_SELECTOR = [
   '.markdown-body',
   '.documentation',
   '.docs-content',
-  'section',
-  'div',
 ].join(',');
+
+const FALLBACK_CANDIDATE_SELECTOR = 'section,div';
 
 const POSITIVE_HINT_RE = /article|body|content|entry|main|markdown|post|prose|story|text/i;
 const NEGATIVE_HINT_RE = /ad-|advert|aside|banner|breadcrumb|comment|cookie|footer|header|menu|modal|nav|promo|related|share|sidebar|social|sponsor|subscribe|toolbar|widget/i;
@@ -955,8 +955,18 @@ function candidateScore(node) {
 }
 
 function bestCandidate(root) {
-  const candidates = Array.from(root?.querySelectorAll?.(CANDIDATE_SELECTOR) || [])
-    .slice(0, MAX_CANDIDATES)
+  const seen = new Set();
+  const picked = [];
+  for (const selector of [SEMANTIC_CANDIDATE_SELECTOR, FALLBACK_CANDIDATE_SELECTOR]) {
+    for (const node of Array.from(root?.querySelectorAll?.(selector) || [])) {
+      if (seen.has(node)) continue;
+      seen.add(node);
+      picked.push(node);
+      if (picked.length >= MAX_CANDIDATES) break;
+    }
+    if (picked.length >= MAX_CANDIDATES) break;
+  }
+  const candidates = picked
     .map(candidateScore)
     .filter((candidate) => candidate.textChars >= MIN_CANDIDATE_TEXT_CHARS)
     .sort((left, right) => right.score - left.score || left.textChars - right.textChars);
