@@ -12840,6 +12840,7 @@ audio.file-preview-media { background: transparent; }
 .file-preview-markdown { font-size: calc(13px * var(--hermes-text-zoom, 1)); line-height: 1.55; overflow-wrap: anywhere; }
 .file-preview-markdown pre { overflow: auto; }
 .file-preview-markdown img { max-width: 100%; }
+.file-preview-page-frame { position: relative; min-height: 100%; overflow: auto; contain: layout paint; isolation: isolate; }
 .file-preview-page { display: block; }
 .file-preview[data-preview-state="details"] .file-preview-body { display: grid; place-items: start center; padding: clamp(20px, 12vh, 96px) 16px 20px; }
 .file-preview[data-preview-state="details"] .file-preview-head .file-preview-kind,
@@ -12931,4 +12932,11 @@ html[dir="rtl"] .file-preview-details .file-action-icon[data-tip]::after { left:
 :where(html:not([data-panel-style="new"])) ::-webkit-scrollbar-thumb {
   background: rgba(var(--hermes-fg-rgb),0.45);
   border: 1px solid var(--hermes-line-strong);
+}
+
+/* Declared here, not in lib/backdrop.css: --background-art holds a path relative to this folder, and a
+   relative url() in a custom property resolves against the stylesheet that uses it. */
+.backdrop-master-swatch-on::before {
+  -webkit-mask-image: var(--background-art, url("assets/img/hermes-browser-enter-gate-ink.png"));
+  mask-image: var(--background-art, url("assets/img/hermes-browser-enter-gate-ink.png"));
 }

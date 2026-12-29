@@ -11126,15 +11126,17 @@ function commentPinsThatFit(pins = []) {
   return pins.filter((pin) => !waiting.has(pin.id));
 }
 
-function limitSizeLabel(bytes) {
-  const value = Number(bytes) || 0;
-  return value % 1_000_000 === 0 ? `${value / 1_000_000} MB` : `${Math.round((value / 1_048_576) * 10) / 10} MB`;
+function limitSizeLabel(max, heldBytes = 0) {
+  const value = Number(max) || 0;
+  const unit = value % 1_000_000 === 0 ? 1_000_000 : 1_048_576;
+  const tenths = heldBytes > value ? Math.ceil((heldBytes * 10) / unit) : Math.round((value * 10) / unit);
+  return `${tenths / 10} MB`;
 }
 
 function attachmentHoldText({ reason = '', values = {} } = {}) {
   if (!reason) return '';
   if (reason === ATTACHMENT_HOLD_REASONS.COUNT) return t(values.kind === 'image' ? 'attachments.limit.count_images' : 'attachments.limit.count_items', { max: values.max });
-  if (reason === ATTACHMENT_HOLD_REASONS.SIZE) return t(values.kind === 'image' ? 'attachments.limit.size_image' : 'attachments.limit.size_file', { size: formatBytes(values.bytes), max: limitSizeLabel(values.max) });
+  if (reason === ATTACHMENT_HOLD_REASONS.SIZE) return t(values.kind === 'image' ? 'attachments.limit.size_image' : 'attachments.limit.size_file', { size: limitSizeLabel(values.max, values.bytes), max: limitSizeLabel(values.max) });
   if (reason === ATTACHMENT_HOLD_REASONS.TOTAL) return t('attachments.limit.total', { max: limitSizeLabel(values.max) });
   if (reason === ATTACHMENT_HOLD_REASONS.TYPE) return t('attachments.limit.type');
   if (reason === ATTACHMENT_HOLD_REASONS.ROUTE) {
@@ -24004,6 +24006,7 @@ function patchRenderedMessageContent(element, html = '') {
         && live.dataset.hauiId === next.dataset.hauiId) { stable += 1; continue; }
       if (
         live.tagName === next.tagName
+        && renderedBlockSource(live).startsWith(next.cloneNode(false).outerHTML.replace(/<\/[^>]*>$/, ''))
         && stable === incoming.length - 1
         && stable === existing.length - 1
       ) {
@@ -32453,9 +32456,8 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
     renderSessionMenu();
     let answer = '';
     let liveText = '';
-    let pushedLive = 0;
+    let pushedLive = '';
     let resolvePacerDrain = null;
-    const pacerDrained = new Promise((resolve) => { resolvePacerDrain = resolve; });
     // Fast models (300-450 tok/s) hand over whole paragraphs in a couple of
     // frames, so the live bubble lurches instead of reading as streaming. The
     // pacer spreads every arrival into a steady reveal; the terminal flush
@@ -32500,14 +32502,16 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
           liveText = partial || '';
           promptPoller?.activity();
           if (liveText) noteReplyActivity();
-          if (liveText.length < pushedLive) {
-            // The stream rewrote its cumulative text (retry/reattach): restart
-            // the reveal instead of duplicating what already painted.
+          if (liveText.startsWith(pushedLive)) {
+            streamPacer.push(liveText.slice(pushedLive.length));
+          } else {
+            // The stream rewrote its cumulative text (retry, reattach, or a
+            // completed reply that differs from its deltas): show it whole.
             streamPacer.reset();
-            pushedLive = 0;
+            streamPacer.push(liveText);
+            streamPacer.flush();
           }
-          streamPacer.push(liveText.slice(pushedLive));
-          pushedLive = liveText.length;
+          pushedLive = liveText;
           if (liveText) noteSteerTurnEvent({ kind: 'text' });
           turnOptions.onDelta?.(liveText);
         },
@@ -32674,8 +32678,11 @@ ${streamError.message}`);
       throw contextError;
     }
     if (streamPacer.pending() > 0) {
+      const pacerDrained = new Promise((resolve) => { resolvePacerDrain = resolve; });
       streamPacer.finish();
       await Promise.race([pacerDrained, new Promise((resolve) => setTimeout(resolve, 3_500))]);
+      // Past the wait, a late frame would paint over the final reply.
+      streamPacer.reset();
     }
     await streamView.flush(finalAnswer, { imageSources: recoveredImageSources });
     // The gateway owns the reply. Only mirror it into the local transcript if

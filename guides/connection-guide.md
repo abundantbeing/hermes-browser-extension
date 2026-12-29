@@ -337,7 +337,7 @@ An unpacked build's id comes from its folder path, so it changes if you move the
 
 ## Compatibility matrix
 
-| Surface | Supported in v0.4.2 | Fallback / note |
+| Surface | Supported in v0.5.0 | Fallback / note |
 | --- | --- | --- |
 | Chrome / Edge / Chromium 116+ side panel | Yes | Primary public support target. |
 | Brave / Comet / Chromium forks | Best-effort | Must expose the Chromium Side Panel API. |
