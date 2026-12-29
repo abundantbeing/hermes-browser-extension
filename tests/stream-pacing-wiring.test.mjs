@@ -12,10 +12,10 @@ test('the live turn stream is paced instead of painted in bursts', () => {
   // Driven by animation frames, not a timer, so it matches the paint cadence.
   assert.match(sidepanelSource, /schedule: \(cb\) => requestAnimationFrame\(cb\),\s*\n\s*cancel: \(id\) => cancelAnimationFrame\(id\),/);
   // Deltas are sliced off the cumulative stream and handed to the pacer.
-  assert.match(sidepanelSource, /streamPacer\.push\(liveText\.slice\(pushedLive\)\);/);
-  assert.match(sidepanelSource, /pushedLive = liveText\.length;/);
-  // A rewritten cumulative stream restarts the reveal rather than duplicating.
-  assert.match(sidepanelSource, /if \(liveText\.length < pushedLive\) \{/);
+  assert.match(sidepanelSource, /streamPacer\.push\(liveText\.slice\(pushedLive\.length\)\);/);
+  assert.match(sidepanelSource, /pushedLive = liveText;/);
+  // A rewritten cumulative stream replaces the reveal rather than duplicating.
+  assert.match(sidepanelSource, /if \(liveText\.startsWith\(pushedLive\)\) \{/);
   assert.match(sidepanelSource, /streamPacer\.reset\(\);/);
   assert.doesNotMatch(sidepanelSource, /streamView\.updateText\(liveText \|\| THINKING_PLACEHOLDER\);/, 'the raw burst paint must be gone');
 });
@@ -23,7 +23,7 @@ test('the live turn stream is paced instead of painted in bursts', () => {
 test('the paced reveal finishes before the terminal paint so the bubble cannot jump', () => {
   assert.match(
     sidepanelSource,
-    /if \(streamPacer\.pending\(\) > 0\) \{\s*\n\s*streamPacer\.finish\(\);\s*\n\s*await Promise\.race\(\[pacerDrained, new Promise\(\(resolve\) => setTimeout\(resolve, 3_500\)\)\]\);\s*\n\s*\}\s*\n\s*await streamView\.flush\(finalAnswer, \{ imageSources: recoveredImageSources \}\);/,
+    /if \(streamPacer\.pending\(\) > 0\) \{[^}]*\}\);\s*\n\s*streamPacer\.finish\(\);\s*\n\s*await Promise\.race\(\[pacerDrained, new Promise\(\(resolve\) => setTimeout\(resolve, 3_500\)\)\]\);[^}]*\s*\}\s*\n\s*await streamView\.flush\(finalAnswer, \{ imageSources: recoveredImageSources \}\);/,
     'the drain wait must sit directly before the terminal flush',
   );
   assert.match(sidepanelSource, /if \(meta\.done\) resolvePacerDrain\?\.\(\);/);

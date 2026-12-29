@@ -32456,9 +32456,8 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
     renderSessionMenu();
     let answer = '';
     let liveText = '';
-    let pushedLive = 0;
+    let pushedLive = '';
     let resolvePacerDrain = null;
-    const pacerDrained = new Promise((resolve) => { resolvePacerDrain = resolve; });
     // Fast models (300-450 tok/s) hand over whole paragraphs in a couple of
     // frames, so the live bubble lurches instead of reading as streaming. The
     // pacer spreads every arrival into a steady reveal; the terminal flush
@@ -32503,14 +32502,16 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
           liveText = partial || '';
           promptPoller?.activity();
           if (liveText) noteReplyActivity();
-          if (liveText.length < pushedLive) {
-            // The stream rewrote its cumulative text (retry/reattach): restart
-            // the reveal instead of duplicating what already painted.
+          if (liveText.startsWith(pushedLive)) {
+            streamPacer.push(liveText.slice(pushedLive.length));
+          } else {
+            // The stream rewrote its cumulative text (retry, reattach, or a
+            // completed reply that differs from its deltas): show it whole.
             streamPacer.reset();
-            pushedLive = 0;
+            streamPacer.push(liveText);
+            streamPacer.flush();
           }
-          streamPacer.push(liveText.slice(pushedLive));
-          pushedLive = liveText.length;
+          pushedLive = liveText;
           if (liveText) noteSteerTurnEvent({ kind: 'text' });
           turnOptions.onDelta?.(liveText);
         },
@@ -32677,8 +32678,11 @@ ${streamError.message}`);
       throw contextError;
     }
     if (streamPacer.pending() > 0) {
+      const pacerDrained = new Promise((resolve) => { resolvePacerDrain = resolve; });
       streamPacer.finish();
       await Promise.race([pacerDrained, new Promise((resolve) => setTimeout(resolve, 3_500))]);
+      // Past the wait, a late frame would paint over the final reply.
+      streamPacer.reset();
     }
     await streamView.flush(finalAnswer, { imageSources: recoveredImageSources });
     // The gateway owns the reply. Only mirror it into the local transcript if
