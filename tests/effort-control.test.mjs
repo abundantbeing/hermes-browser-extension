@@ -226,3 +226,29 @@ test('Max and Ultra have continuous bar-charge and particle motion, not only an 
   const ctx = setup({ value: 'ultra' });
   assert.ok(ctx.root.querySelectorAll('.effort-control-spark').length >= 40, 'Ultra can use a denser particle field');
 });
+
+test('a saved drawn style shows its canvas behind the range, and Line hides it', async () => {
+  const store = storage({ hermesBrowserEffortStyle: 'wave' });
+  const ctx = setup({ storage: store });
+  await settle();
+  const canvas = ctx.root.querySelector('canvas.effort-control-canvas');
+  assert.ok(canvas);
+  assert.equal(canvas.parentElement, ctx.range.parentElement);
+  assert.equal(ctx.root.dataset.effortStyle, 'wave');
+  assert.equal(canvas.hidden, false);
+  await store.local.set({ hermesBrowserEffortStyle: 'line' });
+  assert.equal(ctx.root.dataset.effortStyle, 'line');
+  assert.equal(canvas.hidden, true);
+});
+
+test('Buttons hides the drawn style and the range keeps working underneath it', async () => {
+  const store = storage({ hermesBrowserEffortStyle: 'stars' });
+  const ctx = setup({ storage: store });
+  await settle();
+  ctx.range.value = '4';
+  event(ctx, 'input');
+  event(ctx, 'change');
+  assert.deepEqual(ctx.commits, ['xhigh']);
+  await store.local.set({ hermesBrowserEffortPresentation: 'buttons' });
+  assert.equal(ctx.root.querySelector('canvas.effort-control-canvas').hidden, true);
+});
