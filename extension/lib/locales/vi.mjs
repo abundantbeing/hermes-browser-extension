@@ -103,6 +103,8 @@ export default Object.freeze({
   "ui.adjust.extension.text.without.changing.browser.zoom": "Điều chỉnh văn bản trên toàn bộ tiện ích mở rộng mà không thay đổi mức thu phóng của trình duyệt.",
   "webapp.open_title": "Mở Hermes Web",
   "webapp.opened_title": "Đã mở Hermes Web",
+  "webapp.chat_not_moved": "Nó vẫn ở cuộc trò chuyện khác. Hãy mở cuộc trò chuyện này từ danh sách trò chuyện trong Hermes Web.",
+  "webapp.already_open_title": "Hermes Web đã mở sẵn",
   "webapp.open_failed": "Không thể mở Hermes Web",
   "webapp.dialog_title": "Hermes Web không khả dụng",
   "webapp.dialog_body": "Cổng của bạn cung cấp Hermes Web khi được bật. Trên máy tính chạy Hermes, hãy chạy các lệnh này.",

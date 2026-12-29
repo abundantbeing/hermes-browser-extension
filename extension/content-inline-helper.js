@@ -2088,6 +2088,10 @@
       else renderFailure(response?.reason || 'Hermes could not open that retained session.');
       return;
     }
+    if (surface === 'web' && response.chat === 'not-moved') {
+      renderWebappChatNotMoved();
+      return;
+    }
     if (surface === 'web' && response.hint) {
       renderWebappOpened(response.hint);
       return;
@@ -2140,6 +2144,22 @@
           : hint === 'local'
             ? 'Hermes Web opened. On this computer, run hermes webapp once to sign in. The tab stays signed in.'
             : 'Hermes Web opened. Sign in on that page with your dashboard account.'),
+      done,
+    );
+  }
+
+  function renderWebappChatNotMoved() {
+    activeView = { name: 'webapp-chat-not-moved', args: [] };
+    contextState.textContent = translateUiText('COMPLETE');
+    const done = button('action', 'Close');
+    done.addEventListener('click', trustedOnly(() => {
+      hidePanel();
+      pending = null;
+      resetResult();
+    }));
+    setBody(
+      make('h2', 'route-title', 'Hermes Web is already open'),
+      make('p', 'note', 'It stayed on another chat. Open this one from the chat list in Hermes Web.'),
       done,
     );
   }
@@ -2246,6 +2266,7 @@
     else if (activeView.name === 'open-session') renderOpenSessionChoices();
     else if (activeView.name === 'webapp-unavailable') renderWebappUnavailable(...activeView.args);
     else if (activeView.name === 'webapp-opened') renderWebappOpened(...activeView.args);
+    else if (activeView.name === 'webapp-chat-not-moved') renderWebappChatNotMoved();
     else showView(activeView, panel.dataset.mode);
   }
 

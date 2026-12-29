@@ -278,6 +278,20 @@ Limits in this mode:
 
 A remote connection never looks for, or talks to, a Hermes Dashboard on this computer, even if one is running.
 
+## Open the chat in Hermes Web
+
+The **Hermes Web** button in the side panel opens Hermes Web, the Webapp your gateway serves, on the chat that is on screen and the bot you picked (a named profile adds `?profile=<name>`). Turn it on once on the Hermes machine with `hermes webapp`. Settings > Connections has a **Hermes Web address** for each connection:
+
+| Hermes is… | Hermes Web address | On the Hermes machine |
+| --- | --- | --- |
+| On this computer | Leave it empty: the panel uses `http://127.0.0.1:9120`. | `hermes webapp` once; it signs this browser in. |
+| On a VPS over an SSH tunnel | Leave it empty and forward port 9120 as well: `ssh -N -L 18642:127.0.0.1:8642 -L 9120:127.0.0.1:9120 user@your-server`. On another local port, enter that address, for example `http://127.0.0.1:19120`. | `hermes webapp --no-open`, then open the link it prints in this browser. |
+| Over Tailscale | `https://hermes-box.tail1234.ts.net:9120` after `tailscale serve --bg --https=9120 http://127.0.0.1:9120`, or `http://100.x.y.z:9120` on the tailnet address. | `hermes webapp register --public-url https://hermes-box.tail1234.ts.net:9120` (or `hermes webapp register --lan` for the tailnet address), then `hermes gateway restart`. |
+| Behind an HTTPS reverse proxy | The proxy's `https://` address for port 9120, with its path if it has one. | `hermes webapp register --public-url <that address>`, then `hermes gateway restart`. |
+| Hermes Cloud | Leave it empty: once your agent's dashboard says its Hermes Web is ready, the panel asks your signed-in agent tab for its address. Until then, enter it. | Nothing. |
+
+A Hermes Web address on another computer asks you to sign in with your Nous account, or with the password set by `hermes webapp password`.
+
 ## Add Hermes Control (the plugin)
 
 Hermes Control lets Hermes operate tabs you attach. On current Hermes it comes from the extension's Hermes plugin. Install it on the machine that runs Hermes, for each profile you chat with, then restart the gateway:

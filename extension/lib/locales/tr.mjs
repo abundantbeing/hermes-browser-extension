@@ -103,6 +103,8 @@ export default Object.freeze({
   "ui.adjust.extension.text.without.changing.browser.zoom": "Tarayıcı yakınlaştırmasını değiştirmeden uzantı genelindeki metni ayarlayın.",
   "webapp.open_title": "Hermes Web’i aç",
   "webapp.opened_title": "Hermes Web açıldı",
+  "webapp.chat_not_moved": "Başka bir sohbette kaldı. Bu sohbeti Hermes Web'deki sohbet listesinden açın.",
+  "webapp.already_open_title": "Hermes Web zaten açık",
   "webapp.open_failed": "Hermes Web açılamadı",
   "webapp.dialog_title": "Hermes Web kullanılamıyor",
   "webapp.dialog_body": "Ağ geçidiniz açıldığında Hermes Web’i sunar. Hermes’in çalıştığı bilgisayarda bu komutları çalıştırın.",

@@ -103,6 +103,8 @@ export default Object.freeze({
   "ui.adjust.extension.text.without.changing.browser.zoom": "调整整个扩展中的文字，而不更改浏览器缩放。",
   "webapp.open_title": "打开 Hermes Web",
   "webapp.opened_title": "已打开 Hermes Web",
+  "webapp.chat_not_moved": "它仍停留在另一个聊天上。请从 Hermes Web 的聊天列表中打开此聊天。",
+  "webapp.already_open_title": "Hermes Web 已经打开",
   "webapp.open_failed": "无法打开 Hermes Web",
   "webapp.dialog_title": "Hermes Web 不可用",
   "webapp.dialog_body": "网关启用后会提供 Hermes Web。请在运行 Hermes 的电脑上执行这些命令。",

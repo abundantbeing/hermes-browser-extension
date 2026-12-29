@@ -630,3 +630,56 @@ export async function discoverProfilesFromDashboard({ baseUrl = '', fetchFn = gl
     return { ok: false, error: error?.name === 'AbortError' ? 'dashboard-timeout' : (error?.message || 'error'), profiles: [] };
   }
 }
+
+export async function readWebappMoveInPage(baseUrl) {
+  try {
+    const url = new URL(String(baseUrl || '').trim());
+    url.hash = '';
+    url.search = '';
+    url.pathname = `${url.pathname.replace(/\/+$/, '')}/api/status`;
+    const response = await fetch(url.toString(), {
+      method: 'GET',
+      credentials: 'include',
+      cache: 'no-store',
+      redirect: 'error',
+      headers: { Accept: 'application/json' },
+    });
+    if (!response.ok) return { ok: false, reason: `status_http_${response.status}` };
+    const body = await response.json().catch(() => null);
+    const state = typeof body?.webapp_state === 'string' ? body.webapp_state : '';
+    const webappUrl = state === 'ready' && typeof body?.webapp_url === 'string' ? body.webapp_url.trim() : '';
+    return { ok: true, state, webappUrl };
+  } catch (error) {
+    return { ok: false, reason: 'fetch_failed', detail: String(error?.message || error) };
+  }
+}
+
+export async function readWebappMoveViaTab({ tabsApi, scriptingApi, baseUrl, tabId = null, readFn = readWebappMoveInPage }) {
+  const origin = originOf(baseUrl);
+  if (!origin) return { ok: false, reason: 'bad_base_url' };
+  if (!scriptingApi?.executeScript) return { ok: false, reason: 'scripting_unavailable' };
+  const tab = await findDashboardTab(tabsApi, origin, tabId);
+  if (!tab?.id) return { ok: false, reason: 'no_dashboard_tab', origin };
+  let injection;
+  try {
+    [injection] = await scriptingApi.executeScript({
+      target: { tabId: tab.id },
+      func: readFn,
+      args: [baseUrl],
+    });
+  } catch (error) {
+    return { ok: false, reason: 'inject_failed', detail: String(error?.message || error) };
+  }
+  return injection?.result || { ok: false, reason: 'no_result' };
+}
+
+export function cloudWebappLocator({ settings = {}, tabsApi, scriptingApi, tabId = null } = {}) {
+  if (String(settings?.connectionMode || '').trim().toLowerCase() !== 'cloud') return null;
+  const baseUrl = String(settings?.gatewayUrl || '').trim();
+  if (!originOf(baseUrl) || new URL(baseUrl).protocol !== 'https:') return null;
+  const remembered = Number.isFinite(Number(tabId)) && Number(tabId) > 0 ? Number(tabId) : null;
+  return async () => {
+    const found = await readWebappMoveViaTab({ tabsApi, scriptingApi, baseUrl, tabId: remembered });
+    return found?.ok && found.state === 'ready' ? String(found.webappUrl || '') : '';
+  };
+}
