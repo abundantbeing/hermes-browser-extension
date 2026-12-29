@@ -214,7 +214,6 @@ export function createPageContextGateEnsureRunner(deps) {
   const {
     executeScript,
     manifestContentScriptFiles,
-    pageContextBundleRestartFiles,
     pageContextInjectionDecision,
     acquireInstallBinding,
     verifyInstallBinding,

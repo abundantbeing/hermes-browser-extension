@@ -98,7 +98,7 @@ test('the isolation rule exists only while the test runs, and each test has its 
   const calls = [];
   const dnr = { updateSessionRules: async (change) => calls.push(change) };
   const seen = [];
-  const run = (marker) => withProbeHeaderIsolation(
+  const run = () => withProbeHeaderIsolation(
     { gatewayUrl: 'https://hermes.example.com', headers: [], active, extensionHost: 'abc' },
     async (given) => { seen.push(given); return 'tested'; },
     dnr,

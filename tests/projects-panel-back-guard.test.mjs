@@ -32,8 +32,7 @@ function setup({ rows, request }) {
     }
     throw Object.assign(new Error('method not found'), { rpcCode: -32601 });
   });
-  let controller;
-  controller = createProjectsController({
+  const controller = createProjectsController({
     getConnection: () => ({
       token: 1,
       identityInput: { endpoint: 'https://hermes.example.com', principal: 'u', profile: 'work' },
@@ -52,7 +51,7 @@ test('the Back button is disabled while a move is committing', async () => {
   let release = () => {};
   const gate = new Promise((resolve) => { release = resolve; });
   const rows = [{ id: 'p1', name: 'Atlas', path: '/srv/atlas' }];
-  const request = async (method, params) => {
+  const request = async (method) => {
     if (method === 'session.resume') {
       return {
         session_id: 'S1', stored_session_id: 'S1', messages: [], message_count: 1, running: false,

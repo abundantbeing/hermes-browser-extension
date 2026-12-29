@@ -5,8 +5,8 @@ import vm from 'node:vm';
 import { setImmediate } from 'node:timers';
 import { sessionIsLiveFromStatus, shouldAttachLiveSession } from '../extension/lib/live-session-attach.mjs';
 import { readGatewaySessionStatus } from '../extension/lib/gateway-ws.mjs';
-import { emptyTurnReasoning, formatTurnDuration, liveTurnStartedAt, reduceTurnReasoning, replyTextAfterCommentary, turnReasoningFromRestEvent } from '../extension/lib/turn-activity.mjs';
-import { bindDashboardReasoning, ensureSessionShowsReasoning } from '../extension/lib/turn-reasoning-socket.mjs';
+import { liveTurnStartedAt } from '../extension/lib/turn-activity.mjs';
+import { bindDashboardReasoning } from '../extension/lib/turn-reasoning-socket.mjs';
 
 const source = await readFile(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
 const attachSource = source.slice(source.indexOf('async function attachLiveSessionIfRunning('), source.indexOf('async function fetchSessionMessagesQuietly('));

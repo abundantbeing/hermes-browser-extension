@@ -161,7 +161,7 @@ test('Firefox capture race: allow reply then localhost navigation blocks restart
   let href = 'https://example.com/capture';
   let phase = 'refresh';
   const fileInjections = [];
-  let installBinding = {
+  const installBinding = {
     tabId: 40,
     frameId: 0,
     documentId: null,

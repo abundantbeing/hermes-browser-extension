@@ -5,10 +5,6 @@ import {
   BROWSER_CONTROL_RISKS,
   classifyBrowserControlAction,
 } from '../extension/lib/browser-control-safety.mjs';
-import {
-  CONTROLLER_ADAPTER_IDS,
-  controllerAdapterContractFor,
-} from '../extension/lib/browser-controller-adapter.mjs';
 import { createBrowserControlExecutor } from '../extension/lib/browser-control-executor.mjs';
 
 test('Phase 7 classifies browser_fill and browser_select with strict security boundaries', () => {

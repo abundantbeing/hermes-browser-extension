@@ -60,10 +60,6 @@ const TEST_TOKEN = 'e2e-effort-token-not-a-secret';
 const SETTINGS_KEY = 'hermesBrowserSettings';
 const PRESENTATION_KEY = 'hermesBrowserEffortPresentation';
 const EFFORT_VALUES = ['minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'];
-const EFFORT_LABELS = {
-  minimal: 'Minimal', low: 'Low', medium: 'Medium', high: 'High',
-  xhigh: 'Extra High', max: 'Max', ultra: 'Ultra',
-};
 const FALLBACK_THEMES = [
   'nous', 'midnight', 'ember', 'mono', 'cyberpunk', 'slate',
   'senter-space', 'aurora', 'solstice', 'everforest', 'classic', 'anti-nous',
@@ -331,13 +327,6 @@ async function elementRect(client, selector) {
   })()`);
 }
 
-async function dispatchMouse(client, type, x, y, buttons = 0) {
-  await client.call('Input.dispatchMouseEvent', {
-    type, x: Math.round(x), y: Math.round(y),
-    button: 'left', buttons, clickCount: 1, pointerType: 'mouse',
-  });
-}
-
 async function dispatchKey(client, type, key, code, windowsVirtualKeyCode) {
   await client.call('Input.dispatchKeyEvent', { type, key, code, windowsVirtualKeyCode });
 }
@@ -519,7 +508,7 @@ async function readEffortDom(client) {
 // Baseline flow
 // ---------------------------------------------------------------------------
 
-async function runBaseline({ panel, worker, extensionId }) {
+async function runBaseline({ panel, extensionId }) {
   await waitPanelReady(panel.client);
   await openModelMenu(panel.client);
 
@@ -610,7 +599,7 @@ async function resolveThemes() {
   return FALLBACK_THEMES;
 }
 
-async function runAfter({ panel, worker, extensionId }) {
+async function runAfter({ panel, extensionId }) {
   const evidence = { mode: 'after', extensionDir: EXTENSION_DIR, extensionId, checks: {}, themes: {} };
   await waitPanelReady(panel.client);
   await openModelMenu(panel.client);
@@ -854,11 +843,11 @@ async function main() {
         openPanel: (file, bootstrapScript) => openPage(devtoolsBase, extensionId, file, { width: 420, height: 900, bootstrapScript, openerClient: panel.client }),
       });
     } else if (BASELINE) {
-      const evidence = await runBaseline({ panel, worker, extensionId });
+      const evidence = await runBaseline({ panel, extensionId });
       log('BASELINE complete');
       log('evidence:', JSON.stringify({ model: evidence.model, screenshots: evidence.screenshots }, null, 2));
     } else {
-      const evidence = await runAfter({ panel, worker, extensionId });
+      const evidence = await runAfter({ panel, extensionId });
       log('AFTER complete; failed checks:', evidence.failedChecks);
     }
   } catch (error) {

@@ -31,7 +31,6 @@ import {
 } from '../extension/lib/artifact-card.mjs';
 import {
   probeArtifactFileSource,
-  resolveArtifactDownloadSource,
   resolveArtifactFileSource,
 } from '../extension/lib/media-source.mjs';
 

@@ -13,7 +13,6 @@ import {
   packagedPageContextScriptFiles,
   pageContextHostPolicyDecision,
 } from '../extension/lib/page-script-host-policy.mjs';
-import { pageContextScriptInjectionTarget } from '../extension/lib/page-context-document-target.mjs';
 
 const gateSourceUrl = new URL('../extension/lib/page-context-bundle-gate.js', import.meta.url);
 
@@ -34,7 +33,6 @@ test('Firefox frame fallback refresh does not reinject gate or restart an alread
   const pageVm = await loadLoadedFrameVm(href, injectionDecision);
 
   const executeScript = async (request) => {
-    const target = request.target || {};
     if (request.files) {
       fileInjections.push([...request.files]);
       return [{ result: undefined }];

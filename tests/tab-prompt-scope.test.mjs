@@ -3,10 +3,8 @@ import assert from 'node:assert/strict';
 
 import {
   CONTEXT_SCOPE_MODES,
-  DEFAULT_CONTEXT_SCOPE,
   filterPromptTabs,
   normalizeContextScope,
-  resolveContextTargetTab,
 } from '../extension/lib/context-scope.mjs';
 import { getCommand, parseBrowserCommand, resolveCommandPrompt } from '../extension/lib/commands.mjs';
 

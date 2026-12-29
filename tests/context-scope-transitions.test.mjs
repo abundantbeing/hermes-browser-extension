@@ -243,7 +243,6 @@ test('pinning a stale menu row fails closed instead of reusing a closed tab snap
 });
 
 test('check:js syntax-checks the transition helper', async () => {
-  const { readFile } = await import('node:fs/promises');
   assert.match(CHECK_JS, /node --check extension\/lib\/context-scope-transition\.mjs/);
 });
 

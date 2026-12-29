@@ -10,7 +10,6 @@ import { renderProjectsPanel } from '../extension/lib/projects-panel.mjs';
 
 const READY = { replay_epoch: 'ep1', change_events: true, heartbeat: true, session_authority: true };
 const t = (key, params) => formatMessage(english[key] ?? key, params, 'en');
-const wait = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 const folder = (path) => ({ path, label: null, is_primary: true, added_at: 1 });
 const project = (id, name, path) => ({
@@ -32,8 +31,7 @@ function setup({ rows, request }) {
     }
     throw Object.assign(new Error('method not found'), { rpcCode: -32601 });
   });
-  let controller;
-  controller = createProjectsController({
+  const controller = createProjectsController({
     getConnection: () => ({
       token: 1,
       identityInput: { endpoint: 'https://hermes.example.com', principal: 'u', profile: 'work' },

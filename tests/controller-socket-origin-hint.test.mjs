@@ -4,7 +4,6 @@ import test from 'node:test';
 import { createControllerConnector } from '../extension/lib/controller-connector.mjs';
 import { CONTROLLER_ROUTES, CONTROLLER_SOCKET_REFUSED_PREFIX } from '../extension/lib/controller-protocol.mjs';
 
-const PLUGIN_REGISTER = 'http://127.0.0.1:8642/api/plugins/hermes-browser-extension/control/register';
 const CORE_REGISTER = 'http://127.0.0.1:8642/v1/browser-control/register';
 const ORIGIN = 'chrome-extension://fmnblbjednogkombopijobkkcgdfceii';
 

@@ -3,11 +3,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { CONTROLLER_WORKER_MESSAGES, createControllerServiceWorker } from '../extension/lib/controller-service-worker.mjs';
+import { createControllerServiceWorker } from '../extension/lib/controller-service-worker.mjs';
 import { CONTROL_NOTES, browserControlView } from '../extension/lib/browser-control-ui.mjs';
 import english from '../extension/lib/locales/en.mjs';
 import {
-  PRODUCT, connector, extensionSender, memoryStorage, ownedReady, settings, settle, terminalOf, uuids, waitFor,
+  PRODUCT, connector, memoryStorage, ownedReady, settings, settle, terminalOf, uuids, waitFor,
 } from './browser-control-worker-fakes.mjs';
 
 async function noteWorker(outcomes, clock = { now: () => Date.now() }) {

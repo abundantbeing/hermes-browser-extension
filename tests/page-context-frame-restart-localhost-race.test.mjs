@@ -40,7 +40,6 @@ test('frame fallback gate ensure reinjects gate and blocks capture after localho
   const pageVm = await loadFrameGateVm(href, injectionDecision);
 
   const executeScript = async (request) => {
-    const target = request.target || {};
     if (request.files) {
       fileInjections.push({ href, files: [...request.files] });
       return [{ result: undefined }];

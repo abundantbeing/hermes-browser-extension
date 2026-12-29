@@ -14,7 +14,6 @@ import {
   pageContextVerifyInstallAnchor,
   probePageContextBundleRestartNeeded,
   runPageContextBundleRestart,
-  sealPageContextPolicyGrant,
 } from '../extension/lib/page-context-bundle-restart.mjs';
 import {
   packagedPageContextScriptFiles,
@@ -252,16 +251,6 @@ for (const nextHref of [LOCALHOST, PAGE_B]) {
   test(`capture message refuses when page moved after grant (${nextHref})`, async () => {
     const settings = { pageContextOnPrivateNetworks: false, pageContextExcludedOrigins: [] };
     const policyForUrl = (url) => pageContextHostPolicyDecision(url, settings);
-    const installBinding = {
-      tabId: 53,
-      frameId: 0,
-      documentId: null,
-      allowFrameFallback: true,
-      href: PAGE_A,
-      anchorToken: tokenFor(PAGE_A),
-      captureRequestAnchorToken: tokenFor(PAGE_A),
-      pageContextPolicyGrantToken: tokenFor(PAGE_A),
-    };
     const pageVm = await loadPageVm(PAGE_A, policyForUrl);
     pageVm.loadContent(PAGE_A);
     pageVm.navigate(nextHref);
@@ -325,9 +314,7 @@ function createExecuteScript({
   onBeforeRestart,
   onAfterRestart,
   phaseHook,
-  firstAnchorOnly,
   fileInjections,
-  phase,
   setPhase,
   onRefreshObserveHref,
 }) {

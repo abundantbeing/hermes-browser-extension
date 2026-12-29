@@ -7,7 +7,7 @@ import * as revealHelpers from '../extension/lib/completion-reveal.mjs';
 const sidepanelSource = readFileSync(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
 globalThis.__revealHelpers = revealHelpers;
 
-function buildHarness({ previousMessages, reply, commitResult = true, hidden = false, transientRow = false }) {
+function buildHarness({ previousMessages, commitResult = true, hidden = false, transientRow = false }) {
   const start = sidepanelSource.indexOf('let completionRevealSequence = 0;');
   const end = sidepanelSource.indexOf('\nasync function loadSessionMessages', start);
   assert.ok(start >= 0 && end > start, 'reveal source block must exist in sidepanel.js');

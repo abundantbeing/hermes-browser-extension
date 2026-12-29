@@ -130,7 +130,7 @@ const server = createServer(async (req, res) => {
   return json(res, 404, { error: { message: 'Optional QA route unavailable' } });
 });
 server.on('upgrade', (req, socket) => {
-  const accept = createHash('sha1').update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
+  const accept = createHash('sha1').update(`${req.headers['sec-websocket-key']}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`).digest('base64');
   socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
   sockets.add(socket);
   socket.on('close', () => sockets.delete(socket));
@@ -295,7 +295,7 @@ try {
   proof.activity = { expandable: true, individualCalls: true, thinkingVisibleWhenCollapsed: true, classicFacesRotate: true };
   proof.composer = { externalBusy: true, steerAndQueueVisible: true, steerRuntimeId: 'live-external', queuedUntilCompletion: true };
   runningExternal = false;
-  history.set(externalId, [...history.get(externalId), { role: 'assistant', text: externalText + ' Finished.' }]);
+  history.set(externalId, [...history.get(externalId), { role: 'assistant', text: `${externalText} Finished.` }]);
   // Deliberately omit message.complete: the status/snapshot poll must settle.
   await wait(() => panel.evaluate(`document.querySelector('#messages')?.innerText.includes('Finished.')`), 'missed completion reconciles through snapshot');
   proof.external = { rosterDetected: true, snapshotRestored: true, deltasAndTools: true, missedCompletionRecovered: true };

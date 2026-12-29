@@ -3,7 +3,6 @@ import test from 'node:test';
 
 import { createBrowserControlExecutor } from '../extension/lib/browser-control-executor.mjs';
 import { createBrowserControlRefStore } from '../extension/lib/browser-control-refs.mjs';
-import { createBrowserControlApprovalStore } from '../extension/lib/browser-control-safety.mjs';
 import { autoApprovingStore } from './helpers/auto-approving-store.mjs';
 
 const scope = Object.freeze({

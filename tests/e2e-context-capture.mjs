@@ -126,7 +126,7 @@ try {
   await wait(() => mail.eval(`document.body?.innerText.includes(${JSON.stringify(articleCase ? 'LONG_ARTICLE_END' : 'LATEST_REPLY_BODY')})`));
   const mailTab = await worker.eval(`(async () => (await chrome.tabs.query({})).find(t => t.url === ${JSON.stringify(fixtureUrl)}))()`);
   const panelUrl = `chrome-extension://${id}/sidepanel.html`;
-  let panel = await newPage(panelUrl);
+  const panel = await newPage(panelUrl);
   await panel.call('Page.bringToFront');
   await panel.call('Emulation.setDeviceMetricsOverride', { width: 440, height: 900, deviceScaleFactor: 1, mobile: false });
   await wait(() => panel.eval('document.querySelector("#startupScreen")?.hidden && !document.querySelector("#promptInput")?.disabled'));

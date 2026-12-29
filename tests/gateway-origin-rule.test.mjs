@@ -5,7 +5,6 @@ import test from 'node:test';
 import {
   GATEWAY_ORIGIN_RULE_ID,
   PendingPairingGatewayUrls,
-  SYNC_GATEWAY_RULES_MESSAGE,
   applyGatewayOriginRule,
   draftOriginRule,
   gatewayOriginRules,

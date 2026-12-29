@@ -4,12 +4,9 @@ import path from 'node:path';
 import test from 'node:test';
 
 import {
-  VOICE_CAPTURE_MAX_SEGMENT_MS,
   VOICE_CAPTURE_PEAK_THRESHOLD,
   VOICE_CAPTURE_SAMPLE_INTERVAL_MS,
-  VOICE_CAPTURE_SILENCE_AFTER_SPEECH_MS,
   VOICE_CAPTURE_SILENT_ESCALATE_MS,
-  VOICE_CAPTURE_TIMESLICE_MS,
   joinDictationTranscript,
   voiceCaptureDecision,
   voiceCaptureIsSignal,

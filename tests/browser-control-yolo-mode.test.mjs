@@ -71,7 +71,8 @@ const BLOCKED = Object.freeze([
 ]);
 
 function classify(fixture) {
-  const { reason, ...input } = fixture;
+  const input = { ...fixture };
+  delete input.reason;
   return classifyBrowserControlAction(input);
 }
 
