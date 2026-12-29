@@ -42,6 +42,24 @@ export function validateCloudAgentTab(tab = {}) {
   });
 }
 
+export const HERMES_CLOUD_PORTAL_URL = 'https://portal.nousresearch.com/';
+
+export async function findCloudAgentTab({ tabsApi } = {}) {
+  if (!tabsApi?.query) return null;
+  const tabs = await tabsApi.query({ url: 'https://*.agents.nousresearch.com/*' });
+  const ready = [];
+  for (const tab of Array.isArray(tabs) ? tabs : []) {
+    try {
+      ready.push({ active: Boolean(tab.active), ...validateCloudAgentTab(tab) });
+    } catch {
+      continue;
+    }
+  }
+  const active = ready.find((tab) => tab.active);
+  const origins = new Set(ready.map((tab) => tab.origin));
+  return active || (origins.size === 1 ? ready[0] : null);
+}
+
 export async function resolveActiveCloudAgentTab({ tabsApi } = {}) {
   if (!tabsApi?.query) throw new CloudAgentTabError('tabs_api_unavailable', 'The browser tabs API is unavailable.');
   const tabs = await tabsApi.query({ active: true, currentWindow: true });
