@@ -13,6 +13,7 @@ import { hasCredentialBearingUrl, redactSensitiveText } from './redaction.mjs';
 import { CONNECTION_SCHEMA_VERSION, CONNECTION_TRANSPORTS } from './connection-modes.mjs';
 import { canFlushQueuedTurn } from './run-control-lifecycle.mjs';
 import { hermesContextForModel, HERMES_DEFAULT_FALLBACK_CONTEXT } from './hermes-context-windows.mjs';
+import { REASONING_EFFORT_CHOICES, declaredReasoningEfforts, reasoningEffortForModel } from './model-runtime-options.mjs';
 import { contextFromHermesRegistry } from './hermes-context-sync.mjs';
 import { gatewayContextForModel } from './gateway-model-context.mjs';
 import { BOT_CHAT_TITLE } from './bot-canonical-session.mjs';
@@ -1872,17 +1873,17 @@ function fallbackModelContextTokens(model = {}) {
 export function normalizeReasoningEffort(value = DEFAULT_SETTINGS.reasoningEffort) {
   const raw = String(value || DEFAULT_SETTINGS.reasoningEffort).trim().toLowerCase();
   const normalized = ['extra-high', 'extra_high', 'extra high'].includes(raw) ? 'xhigh' : raw;
-  return MODEL_EFFORTS.some((effort) => effort.value === normalized) ? normalized : DEFAULT_SETTINGS.reasoningEffort;
+  return REASONING_EFFORT_CHOICES.some((effort) => effort.value === normalized) ? normalized : DEFAULT_SETTINGS.reasoningEffort;
 }
 
 export function reasoningEffortLabel(value = DEFAULT_SETTINGS.reasoningEffort) {
   const normalized = normalizeReasoningEffort(value);
-  return MODEL_EFFORTS.find((effort) => effort.value === normalized)?.label || 'Medium';
+  return REASONING_EFFORT_CHOICES.find((effort) => effort.value === normalized)?.label || 'Medium';
 }
 
 export function reasoningEffortShortLabel(value = DEFAULT_SETTINGS.reasoningEffort) {
   const normalized = normalizeReasoningEffort(value);
-  return ({ minimal: 'Min', low: 'Low', medium: 'Med', high: 'High', xhigh: 'XHigh', max: 'Max', ultra: 'Ultra' })[normalized] || 'Med';
+  return ({ minimal: 'Min', low: 'Low', medium: 'Med', high: 'High', xhigh: 'XHigh', max: 'Max', ultra: 'Ultra', persistent: 'Persist' })[normalized] || 'Med';
 }
 
 export function normalizeFastMode(value = DEFAULT_SETTINGS.fastMode) {
@@ -1992,9 +1993,9 @@ export function modelOptionsRuntimeAckState({ requested = null, runtime = {} } =
   };
 }
 
-export function buildHermesModelOptions(settings = DEFAULT_SETTINGS) {
+export function buildHermesModelOptions(settings, model) {
   const thinkingEnabled = settings.thinkingEnabled !== false;
-  const reasoningEffort = normalizeReasoningEffort(settings.reasoningEffort);
+  const reasoningEffort = reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), model);
   const fastMode = normalizeFastMode(settings.fastMode);
   return {
     reasoning: thinkingEnabled
@@ -2017,7 +2018,7 @@ function runtimeSelectionValue(value, fallback) {
 
 export function buildHermesRuntimeSelectionNote({ model = '', provider = '', modelOptions = null } = {}) {
   const options = normalizeAcknowledgedModelOptions(modelOptions)
-    || normalizeAcknowledgedModelOptions(buildHermesModelOptions(DEFAULT_SETTINGS));
+    || normalizeAcknowledgedModelOptions(buildHermesModelOptions(DEFAULT_SETTINGS, null));
   const thinkingEnabled = options?.thinkingEnabled !== false;
   const runtimeEffort = thinkingEnabled
     ? normalizeReasoningEffort(options?.reasoningEffort)
@@ -3188,6 +3189,7 @@ export function normalizeHermesModels(payload = {}, selectedModel = DEFAULT_SETT
     const runtimeSelectable = typeof item === 'string'
       ? true
       : item.runtimeSelectable ?? item.runtime_selectable ?? item.requestable ?? item.selectable;
+    const reasoningEfforts = typeof item === 'string' ? [] : declaredReasoningEfforts(item.reasoningEfforts);
     models.push({
       id,
       label: typeof item === 'string' ? item : item.label || item.name || item.id,
@@ -3202,6 +3204,8 @@ export function normalizeHermesModels(payload = {}, selectedModel = DEFAULT_SETT
       ...(typeof item !== 'string' && item.hermesContextTokens > 0 ? { hermesContextTokens: item.hermesContextTokens } : {}),
       fast: typeof item === 'string' ? undefined : item.fast,
       reasoning: typeof item === 'string' ? undefined : item.reasoning,
+      ...(typeof item !== 'string' && item.persistentReasoning === true ? { persistentReasoning: true } : {}),
+      ...(reasoningEfforts.length ? { reasoningEfforts } : {}),
       authenticated: typeof item === 'string' ? undefined : item.authenticated,
       available: typeof item === 'string' ? undefined : item.available,
       ...(typeof item !== 'string' && typeof item.current === 'boolean' ? { current: item.current } : {}),

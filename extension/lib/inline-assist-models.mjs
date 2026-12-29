@@ -12,10 +12,14 @@ export const INLINE_ASSIST_MODELS_REQUEST = 'HERMES_INLINE_ASSIST_MODELS';
 
 const selectable = (model) => model.runtimeSelectable !== false && model.source !== 'sessions' && model.source !== 'observed';
 
-export function assistModelChoices(cache = {}, settings = {}) {
+export function cachedAssistCatalog(cache = {}, settings = {}) {
   const scope = { gatewayMode: settings.gatewayMode, gatewayUrl: settings.gatewayUrl };
   const scoped = normalizeCachedModelCatalog(cache?.[modelCatalogCacheKey({ ...scope, profile: settings.activeProfile })]?.models);
-  const rows = scoped.length ? scoped : normalizeCachedModelCatalog(cache?.[globalModelCatalogCacheKey(scope)]?.models);
+  return scoped.length ? scoped : normalizeCachedModelCatalog(cache?.[globalModelCatalogCacheKey(scope)]?.models);
+}
+
+export function assistModelChoices(cache = {}, settings = {}) {
+  const rows = cachedAssistCatalog(cache, settings);
   const seen = new Set();
   const choices = [];
   for (const model of rows) {

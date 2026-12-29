@@ -58,6 +58,7 @@ export const WS_METHODS = Object.freeze({
   voiceToggle: 'voice.toggle',
   voiceRecord: 'voice.record',
   voiceTts: 'voice.tts',
+  configGet: 'config.get',
   configSet: 'config.set',
   // Liveness probe. The gateway answers it on its read loop, and only when its
   // gateway.ready advertised heartbeat: true.
@@ -242,7 +243,7 @@ export function sessionCreateParamsFor(client, params = {}) {
   return client?.readyPayload?.session_authority === true ? buildCanonicalSessionCreateParams(params) : params;
 }
 
-const SNAPSHOT_EFFORTS = new Set(['minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra']);
+const SNAPSHOT_EFFORTS = new Set(['minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra', 'persistent']);
 
 /**
  * What a session.resume snapshot (or a session.info event) says the session runs with: its model and

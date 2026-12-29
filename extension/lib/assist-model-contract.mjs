@@ -4,6 +4,7 @@ import {
   normalizeReasoningEffort,
   normalizeRuntimeModelPayload,
 } from './common.mjs';
+import { reasoningEffortForModel } from './model-runtime-options.mjs';
 
 function clean(value = '') {
   return String(value || '').trim();
@@ -33,11 +34,12 @@ export function assistModelFallbackNotice(selection = null, reason = '', instead
 
 // Assist's own thinking, effort and fast settings as the fields a Hermes request takes. They apply with or
 // without an Assist model: with none, Hermes picks the model and still runs it at Assist's effort.
-export function assistEffortRequest(settings = {}) {
+export function assistEffortRequest(settings = {}, model = null) {
   const thinkingSetting = String(settings.inlineAssistThinking || '').trim().toLowerCase();
   const thinkingEnabled = settings.inlineAssistThinkingEnabled !== false && thinkingSetting !== 'off';
+  const chosen = normalizeReasoningEffort(settings.inlineAssistReasoningEffort || settings.inlineAssistEffort || 'low');
   const reasoningEffort = thinkingEnabled
-    ? normalizeReasoningEffort(settings.inlineAssistReasoningEffort || settings.inlineAssistEffort || 'low')
+    ? (model ? reasoningEffortForModel(chosen, model) : chosen)
     : 'none';
   const fast = normalizeFastMode(settings.inlineAssistFastMode ?? settings.inlineAssistFast);
   return {
@@ -88,10 +90,10 @@ export function assistModelRequestPolicy(settings = {}, capabilities = {}) {
   };
 }
 
-export function buildAssistModelRouteRequest(settings = {}, capabilities = {}) {
+export function buildAssistModelRouteRequest(settings = {}, capabilities = {}, models = []) {
   const policy = assistModelRequestPolicy(settings, capabilities);
-  const effort = assistEffortRequest(settings);
-  if (!policy.selection) return { policy, request: effort };
+  if (!policy.selection) return { policy, request: assistEffortRequest(settings) };
+  const effort = assistEffortRequest(settings, assistModelFromCatalog({ settings, models }));
   return {
     policy,
     request: {
@@ -106,39 +108,44 @@ export function buildAssistModelRouteRequest(settings = {}, capabilities = {}) {
 // An Assist turn sent into a chat (Continue current chat, Start new Assist session): Assist's model and
 // effort for that one turn. Hermes runs a request's own model without saving it as the chat's lock, so the
 // chat keeps its model for the next message. With no Assist model the chat's model runs at Assist's effort.
-export function assistChatTurnOverride(settings = {}, capabilities = {}) {
-  const { request } = buildAssistModelRouteRequest(settings, capabilities);
+export function assistChatTurnOverride(settings = {}, capabilities = {}, models = []) {
+  const { request } = buildAssistModelRouteRequest(settings, capabilities, models);
   return request.model ? { ...request, require_model_lock: false } : request;
 }
 
-export function resolveAssistModelBindingFromCatalog({ settings = {}, models = [] } = {}) {
+function assistModelIdentity(model) {
+  const id = clean(model?.id || model?.model || model?.rawModelId);
+  const rawModelId = clean(model?.rawModelId || model?.raw_model_id || model?.model || model?.id);
+  const provider = clean(model?.provider || model?.providerId || model?.owner);
+  const gatewayAlias = model?.gatewayAlias === true || model?.gatewayDefault === true;
+  const canonicalId = provider && rawModelId && id === rawModelId && !gatewayAlias
+    ? `${provider}::${rawModelId}`
+    : id;
+  return { id, rawModelId, provider, canonicalId };
+}
+
+export function assistModelFromCatalog({ settings = {}, models = [] } = {}) {
   const explicitId = clean(settings.inlineAssistModel || settings.inlineAssistRawModel);
   if (!explicitId) return null;
   const explicitProvider = clean(settings.inlineAssistProvider);
   const requestable = Array.from(models || []).filter(isModelRuntimeSelectable);
-  const modelIdentity = (model) => {
-    const id = clean(model?.id || model?.model || model?.rawModelId);
-    const rawModelId = clean(model?.rawModelId || model?.raw_model_id || model?.model || model?.id);
-    const provider = clean(model?.provider || model?.providerId || model?.owner);
-    const gatewayAlias = model?.gatewayAlias === true || model?.gatewayDefault === true;
-    const canonicalId = provider && rawModelId && id === rawModelId && !gatewayAlias
-      ? `${provider}::${rawModelId}`
-      : id;
-    return { id, rawModelId, provider, canonicalId };
-  };
   const providerMatches = (model) => {
-    const identity = modelIdentity(model);
+    const identity = assistModelIdentity(model);
     return !explicitProvider || identity.provider === explicitProvider;
   };
   const direct = requestable.find((model) => {
-    const identity = modelIdentity(model);
+    const identity = assistModelIdentity(model);
     return (identity.id === explicitId || identity.canonicalId === explicitId) && providerMatches(model);
   });
   const rawCandidates = requestable.filter((model) => clean(model.rawModelId || model.raw_model_id || model.model) === explicitId
     && providerMatches(model));
-  const selected = direct || (rawCandidates.length === 1 ? rawCandidates[0] : null);
+  return direct || (rawCandidates.length === 1 ? rawCandidates[0] : null);
+}
+
+export function resolveAssistModelBindingFromCatalog({ settings = {}, models = [] } = {}) {
+  const selected = assistModelFromCatalog({ settings, models });
   if (!selected) return null;
-  const identity = modelIdentity(selected);
+  const identity = assistModelIdentity(selected);
   const { provider, canonicalId: modelId, rawModelId } = identity;
   if (!provider || !modelId || !rawModelId) return null;
   return {

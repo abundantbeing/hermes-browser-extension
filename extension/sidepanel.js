@@ -243,6 +243,7 @@ import {
   assertAssistModelSelectionAcknowledged,
   assistChatTurnOverride,
   assistModelFallbackNotice,
+  assistModelFromCatalog,
   assistModelRoutingSupported,
   buildAssistModelRouteRequest,
   resolveAssistModelBindingFromCatalog,
@@ -278,7 +279,8 @@ import {
 } from './lib/appearance-preferences.mjs';
 import { mountBrandedSelect } from './lib/branded-select.mjs';
 import { OVERLAY_SCROLLBAR_CSS, installOverlayScrollbars } from './lib/overlay-scrollbar.mjs';
-import { createEffortControl } from './lib/effort-control.mjs';
+import { createEffortControl, syncEffortCards } from './lib/effort-control.mjs';
+import { modelOptionsForModel, reasoningEffortForModel, reasoningEffortMovesWithModel, reasoningEffortOptions } from './lib/model-runtime-options.mjs';
 import { probeSignatureFonts } from './lib/font-availability.mjs';
 import { refreshHermesContextRegistry } from './lib/hermes-context-sync.mjs';
 import { GATEWAY_MODEL_CONTEXT_STORAGE_KEY, gatewayModelContext } from './lib/gateway-model-context.mjs';
@@ -873,7 +875,7 @@ import {
 } from './lib/message-rewind.mjs';
 import { rewindSessionToMessage, usesAuthorityRewind } from './lib/session-rewind.mjs';
 import { botChatDeliveryFrame, botChatRefusalState, isPendingBotChatDelivery, movedAsideBotChat, movedBotChatSessionId } from './lib/bot-chat-delivery.mjs';
-import { applyModelOptionPick, switchSessionModel } from './lib/session-runtime-pick.mjs';
+import { applyModelOptionPick, reasoningLevel, switchSessionModel } from './lib/session-runtime-pick.mjs';
 import { INLINE_SITE_CONTEXT_STORAGE_KEY, explicitSiteCaptureAction, inlineSiteForHost, inlineSiteFromInput, inlineSiteLabel, isGmailThreadUrl, normalizeInlineSiteContextPreferences } from './lib/site-adapters.mjs';
 import { SURFACE_KINDS } from './lib/surface-protocol.mjs';
 import { resolveBrowserApi } from './lib/browser-api.mjs';
@@ -3475,6 +3477,18 @@ async function trackInstantSave(pane, work) {
   }
 }
 
+let settingsRuntimeCardsCache = null;
+
+function settingsRuntimeCards() {
+  if (!settingsRuntimeCardsCache) {
+    settingsRuntimeCardsCache = {
+      toggles: [...document.querySelectorAll('[data-runtime-toggle]')],
+      efforts: [...document.querySelectorAll('[data-runtime-effort]')],
+    };
+  }
+  return settingsRuntimeCardsCache;
+}
+
 function renderSettingsModelSummary() {
   const nameEl = document.getElementById('settingsCurrentModel');
   if (!nameEl) return;
@@ -3493,13 +3507,13 @@ function renderSettingsModelSummary() {
   }
   const thinking = settings.thinkingEnabled !== false;
   const fast = normalizeFastMode(settings.fastMode);
-  const effort = normalizeReasoningEffort(settings.reasoningEffort);
-  for (const toggle of document.querySelectorAll('[data-runtime-toggle]')) {
+  const runtimeModel = currentSelectedModel();
+  const effort = reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), runtimeModel);
+  const runtimeCards = settingsRuntimeCards();
+  for (const toggle of runtimeCards.toggles) {
     toggle.setAttribute('aria-checked', String(toggle.dataset.runtimeToggle === 'fast' ? fast : thinking));
   }
-  for (const card of document.querySelectorAll('[data-runtime-effort]')) {
-    card.setAttribute('aria-checked', String(card.dataset.runtimeEffort === effort));
-  }
+  syncEffortCards(runtimeCards.efforts, reasoningEffortOptions(runtimeModel), effort);
   const countEl = document.getElementById('settingsModelCatalogCount');
   if (countEl) countEl.textContent = t('settings.models.catalog_count', { count: availableModels.filter(isModelRuntimeSelectable).length });
 }
@@ -11016,7 +11030,7 @@ function preferredModelBindingForNewSession() {
 }
 
 function updateModelButtonMeta() {
-  const effort = reasoningEffortShortLabel(settings.reasoningEffort);
+  const effort = reasoningEffortShortLabel(reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), currentSelectedModel()));
   const fastMode = normalizeFastMode(settings.fastMode);
   const fast = fastMode ? ' Fast' : '';
   els.currentModelEffort.textContent = `${fast}${effort}`.trim();
@@ -11158,6 +11172,7 @@ async function applyAssistSelectedModel(model) {
     inlineAssistProvider: model.provider || '',
   };
   renderInlineAssistModelOptions();
+  renderModelRuntimeOptions();
   await setPackedBrowserSettings(settings);
   els.modelMenu.hidden = true;
   els.modelMenuButton.setAttribute('aria-expanded', 'false');
@@ -11354,6 +11369,14 @@ function renderModelMenu(query = els.modelSearchInput?.value || '') {
   }
 }
 
+function modelEffortRowsHtml(effortOptions, { selected = '', locked = false } = {}) {
+  return effortOptions.map((item) => `
+    <button class="model-effort-option ${item.value === selected ? 'selected' : ''}" type="button" data-effort="${item.value}"${locked ? ' disabled' : ''}>
+      <span>${escapeHtml(t(`settings.models.effort.${item.value}`))}</span><strong>${item.value === selected ? '✓' : ''}</strong>
+    </button>
+  `).join('');
+}
+
 function renderModelRuntimeOptions() {
   if (!els.modelOptionsList) return;
   const restoreRangeFocus = els.modelOptionsList.contains(document.activeElement)
@@ -11363,6 +11386,7 @@ function renderModelRuntimeOptions() {
   const assistTarget = modelSelectionTarget === 'assist';
   const roomTarget = modelSelectionTarget === 'room-member';
   const assistOptions = inlineAssistRuntimeOptions();
+  const assistModel = assistTarget ? (assistModelFromCatalog({ settings, models: availableModels }) || {}) : null;
   // A room member shows its OWN session options. Until they are read they are
   // shown as unavailable, never borrowed from the 1:1 chat.
   const memberOptions = roomTarget ? currentRoomMemberRuntimeOptions() : null;
@@ -11376,7 +11400,8 @@ function renderModelRuntimeOptions() {
   const memberEffortListed = memberReady && MODEL_EFFORTS.some((item) => item.value === memberOptions.reasoningEffort);
   const effort = roomTarget
     ? (memberEffortListed ? memberOptions.reasoningEffort : 'medium')
-    : assistTarget ? assistOptions.reasoningEffort : normalizeReasoningEffort(settings.reasoningEffort);
+    : assistTarget ? reasoningEffortForModel(assistOptions.reasoningEffort, assistModel) : reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), currentSelectedModel());
+  const effortOptions = roomTarget ? MODEL_EFFORTS : reasoningEffortOptions(assistTarget ? assistModel : currentSelectedModel());
   const roomLocked = roomTarget && !memberReady;
   const showSelectedEffort = !roomTarget || (memberReady && memberEffortListed && thinkingEnabled);
   const roomStatusText = !roomTarget ? ''
@@ -11384,11 +11409,7 @@ function renderModelRuntimeOptions() {
       : memberOptions.state === 'no-session' ? translateUiText('This bot has no active session in this room yet. Its settings apply once it has replied.')
         : memberOptions.state !== 'ok' ? translateUiText('Could not read this bot’s settings.')
           : (!memberEffortListed && thinkingEnabled ? `${translateUiText('Effort')}: ${memberOptions.reasoningEffort}` : '');
-  const effortRows = MODEL_EFFORTS.map((item) => `
-    <button class="model-effort-option ${showSelectedEffort && item.value === effort ? 'selected' : ''}" type="button" data-effort="${item.value}"${roomLocked ? ' disabled' : ''}>
-      <span>${escapeHtml(t(`settings.models.effort.${item.value}`))}</span><strong>${showSelectedEffort && item.value === effort ? '✓' : ''}</strong>
-    </button>
-  `).join('');
+  const effortRows = modelEffortRowsHtml(effortOptions, { selected: showSelectedEffort ? effort : '', locked: roomLocked });
   const heading = t(assistTarget ? 'assist.options_heading' : roomTarget ? 'ui.bot.options' : 'ui.options');
   els.modelOptionsList.innerHTML = `
     <div class="model-options-heading">${escapeHtml(heading)}</div>
@@ -11404,6 +11425,7 @@ function renderModelRuntimeOptions() {
   const effortButtons = els.modelOptionsList.querySelector('.model-effort-list');
   const control = createEffortControl({
     value: effort,
+    options: effortOptions,
     buttons: effortButtons,
     storage: browserApi.storage,
     translate: translateUiText,
@@ -11465,11 +11487,65 @@ function setModelRuntimeOption(key, value) {
   void syncSessionModelOptions({
     sessionId: settings.sessionId,
     optionVersion: modelOptionSelectionVersion,
-    requestedOptions: scope.extensionPreferredModelOptions,
+    requestedOptions: modelOptionsForModel(scope.extensionPreferredModelOptions, currentSelectedModel()),
     previousOptions,
     previousPreferredModelOptions,
     previousSessionModelOptionBindings,
   });
+}
+
+function resyncModelOptionsAfterModelSwitch({ sessionId, version } = {}) {
+  if (sessionId !== settings.sessionId || version !== modelSelectionVersion) return null;
+  const options = resolveBrowserEffectiveModelOptions({
+    sessionId,
+    sessionModelOptionBindings: settings.sessionModelOptionBindings,
+    extensionPreferredModelOptions: settings.extensionPreferredModelOptions,
+  });
+  if (options?.thinkingEnabled === false) return null;
+  if (!authoritySessionConnection(sessionId)) {
+    return usesDashboardWsChatTransport() ? resyncDashboardWsReasoning({ sessionId, version, options }) : null;
+  }
+  return syncSessionModelOptions({
+    sessionId,
+    optionVersion: modelOptionSelectionVersion,
+    requestedOptions: modelOptionsForModel(options, currentSelectedModel()),
+    previousOptions: options,
+    previousPreferredModelOptions: settings.extensionPreferredModelOptions,
+    previousSessionModelOptionBindings: { ...(settings.sessionModelOptionBindings || {}) },
+  });
+}
+
+async function resyncDashboardWsReasoning({ sessionId, version, options } = {}) {
+  const level = reasoningLevel(modelOptionsForModel(options, currentSelectedModel()));
+  if (!level) return null;
+  const loadId = sessionLoadRequestId;
+  const scopeId = scopeRevision.current();
+  const profile = settings.activeProfile;
+  const gatewayScope = JSON.stringify([settings.connectionTransport, settings.gatewayUrl]);
+  const isCurrent = () => sessionId === settings.sessionId && version === modelSelectionVersion
+    && settings.activeProfile === profile && sessionLoadRequestId === loadId && scopeRevision.isCurrent(scopeId)
+    && gatewayScope === JSON.stringify([settings.connectionTransport, settings.gatewayUrl]);
+  try {
+    const connection = await ensureActiveDashboardWsConnection();
+    if (!isCurrent()) return { state: 'stale' };
+    const liveSessionId = await ensureRemoteWsSession(connection);
+    if (!isCurrent() || (connection.wsStoredSessionId && connection.wsStoredSessionId !== sessionId)) return { state: 'stale' };
+    await connection.client.request(WS_METHODS.configSet, { session_id: liveSessionId, key: 'reasoning', value: level });
+    if (!isCurrent()) return { state: 'stale' };
+    const readBack = await connection.client.request(WS_METHODS.configGet, { session_id: liveSessionId, key: 'reasoning' }).catch(() => null);
+    if (!isCurrent()) return { state: 'stale' };
+    const confirmed = String(readBack?.value ?? '').trim().toLowerCase() === level;
+    setStatus(
+      confirmed ? 'ok' : 'warn',
+      confirmed ? 'Hermes model options confirmed' : 'Hermes model options pending',
+      `Reasoning effort ${level} for this session.`,
+    );
+    return { state: confirmed ? 'confirmed' : 'pending' };
+  } catch (error) {
+    if (!isCurrent()) return { state: 'stale' };
+    setStatus('error', 'Hermes model options failed', error?.message || String(error), { translateDetail: false });
+    return { state: 'failed', error };
+  }
 }
 
 async function fetchAcknowledgedSessionModelOptions(sessionId) {
@@ -11490,6 +11566,7 @@ async function syncSessionModelOptions({
 } = {}) {
   if (!sessionId) return { state: 'pending' };
   if (sessionId !== settings.sessionId) return { state: 'stale' };
+  requestedOptions = modelOptionsForModel(requestedOptions, currentSelectedModel());
   const authority = authoritySessionConnection(sessionId);
   if (authority) {
     // Serialize the whole write/read-back transaction per gateway, profile and session.
@@ -11884,6 +11961,7 @@ function closeModelSwitchDialog() {
 function applySelectedModel(selectedId, { persist = true, keepOpen = false } = {}) {
   const previousId = settings.model;
   const previousBinding = currentEffectiveModelBinding();
+  const previousModel = persist ? currentSelectedModel() : null;
   const nextId = selectedId || DEFAULT_SETTINGS.model;
   const listed = availableModels.find((model) => model.id === nextId);
   if (listed?.source === 'external') {
@@ -11938,12 +12016,19 @@ function applySelectedModel(selectedId, { persist = true, keepOpen = false } = {
     };
     const status = modelRuntimeStatus(selected);
     const requestedDetail = `${modelProviderLabel(selected)} · ${modelDisplayName(selected)}`;
-    void syncSessionModelLock(selected, {
+    const lock = syncSessionModelLock(selected, {
       previousId,
       previousBinding,
       requestedDetail,
       statusDetail: status.detail,
     });
+    if (reasoningEffortMovesWithModel(normalizeReasoningEffort(settings.reasoningEffort), previousModel, selected)) {
+      const sessionId = settings.sessionId;
+      const version = modelSelectionVersion;
+      void Promise.resolve(lock).then((result) => (
+        result?.state === 'confirmed' || result?.state === 'pending' ? resyncModelOptionsAfterModelSwitch({ sessionId, version }) : null
+      )).catch(() => undefined);
+    }
   }
 }
 
@@ -20914,7 +20999,7 @@ async function createHermesBrowserSession({ title = makeBrowserSessionTitle(), f
             provider: requestProvider,
             gatewayDefault: preferredModel?.gatewayDefault === true || preferredBinding?.gatewayDefault === true,
           }),
-          reasoning_effort: preferredOptions.thinkingEnabled ? preferredOptions.reasoningEffort : 'none',
+          reasoning_effort: preferredOptions.thinkingEnabled ? reasoningEffortForModel(preferredOptions.reasoningEffort, preferredModel) : 'none',
           fast: preferredOptions.fastMode,
           profile: safeActiveProfile(),
         }),
@@ -20999,7 +21084,7 @@ async function createHermesBrowserSession({ title = makeBrowserSessionTitle(), f
       source: restSessionCreateSource(settings.sessionSource),
       model: requestModel,
       provider: requestProvider || undefined,
-      model_options: buildHermesModelOptions(preferredOptions),
+      model_options: buildHermesModelOptions(preferredOptions, preferredModel),
       system_prompt: currentHermesBrowserSystemPrompt(),
     }),
   });
@@ -28677,7 +28762,7 @@ async function readSseResponse(response, onDelta, onTool, { signal, onRun, onSte
 }
 
 function currentModelOptionsPayload() {
-  return buildHermesModelOptions(settings);
+  return buildHermesModelOptions(settings, currentSelectedModel());
 }
 
 // The model, provider, options and lock a turn request carries: the chat's own, or the one-turn override
@@ -28984,7 +29069,7 @@ async function ensureRemoteWsSession(connection) {
     createParams: {
       title: settings.sessionTitle,
       ...currentDashboardModelParams(),
-      reasoning_effort: normalizeReasoningEffort(settings.reasoningEffort),
+      reasoning_effort: reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), currentSelectedModel()),
       fast: normalizeFastMode(settings.fastMode),
       profile: safeActiveProfile(),
     },
@@ -30840,7 +30925,7 @@ async function createInlineBackgroundSession(request) {
       createParams: {
         title,
         ...currentDashboardModelParams(),
-        reasoning_effort: normalizeReasoningEffort(settings.reasoningEffort),
+        reasoning_effort: reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), currentSelectedModel()),
         fast: normalizeFastMode(settings.fastMode),
       },
     });
@@ -31063,7 +31148,7 @@ async function processInlineDraftRequest(rawRequest, { queued = false } = {}) {
     const assistSettings = await savedInlineAssistSettings();
     const inlineAssistRoute = buildAssistModelRouteRequest(assistSettings, gatewayCapabilities).policy;
     const dashboardTurn = usesDashboardWsChatTransport();
-    const modelRoute = dashboardTurn ? null : assistChatTurnOverride(assistSettings, gatewayCapabilities);
+    const modelRoute = dashboardTurn ? null : assistChatTurnOverride(assistSettings, gatewayCapabilities, availableModels);
     let inlineAssistModelNotice = '';
     if (inlineAssistRoute.mode === 'gateway-default-fallback') {
       inlineAssistModelNotice = assistModelFallbackNotice(
