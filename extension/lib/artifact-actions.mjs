@@ -444,7 +444,17 @@ function extensionSuffixCandidate(value = '') {
     if (!candidate) return '';
     if (hasKnownArtifactExtension(candidate)) return candidate;
   }
-  return '';
+  if (cut <= 0) return '';
+  let found = '';
+  let prefix = '';
+  for (let keep = 0; keep < tokens.length - 1; keep += 1) {
+    prefix = keep ? `${prefix} ${tokens[keep]}` : tokens[keep];
+    if (!hasKnownArtifactExtension(stripTrailingPunctuation(tokens[keep]))) continue;
+    const candidate = stripTrailingPunctuation(prefix);
+    if (found) return '';
+    found = candidate;
+  }
+  return found;
 }
 
 function candidateStartIsPathRoot(text = '', index = 0) {

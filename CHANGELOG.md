@@ -26,6 +26,8 @@
 
 ### Fixed
 
+- **Two files in one sentence.** When a reply named two files with a few words between them, such as "the plan is in …/plan.md and the theme check is in …/contrast.csv", only the second got a file card. Both do now.
+
 - **A chat another Hermes app started opens read only when the panel cannot send into it.** On a remote gateway reached with only an API key, Hermes takes new messages in a chat from Hermes Desktop, the TUI, the CLI, cron or a messaging app only from that app, but the panel let you type and refused the message only at send. Such a chat now opens with a notice that names where it started and offers **Start a new chat**, and the composer stays read only. The panel shows it on Hermes 0.23 and later, and on any gateway that has refused such a message before; chats it can continue over the Hermes Web socket stay writable. ([#238](https://github.com/abundantbeing/hermes-browser-extension/issues/238))
 
 - **YouTube transcripts arrive again with Automatic.** YouTube now answers caption requests that lack its page token with an empty page, so Automatic sent Hermes an empty transcript for every video while What Hermes saw said **yes**. The panel now asks the video page first: it reads the page's caption track (in the srv3 shape YouTube serves, which it used to read as empty) and, when that comes back empty, YouTube's own transcript panel, opening and closing it again if it was closed. A caption track left over from the previous video is skipped. When no transcript can be read, Hermes gets the reason and What Hermes saw says **unavailable**. ([#219](https://github.com/abundantbeing/hermes-browser-extension/issues/219))
