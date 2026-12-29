@@ -1,5 +1,7 @@
 export default Object.freeze({
   "browser_control.socket_refused_detail": "Control-forbindelsen blev lukket, før den blev åbnet (kode 1006). En mulig årsag: Hermes afviste Control-forbindelsen. Tilføj denne udvidelses oprindelse til API_SERVER_CORS_ORIGINS i Hermes' .env, og genstart gatewayen. Tjek gatewayens logfiler, før du ændrer indstillingen. Settings > About & Diagnostics > Copy Diagnostics viser oprindelsen.",
+  "browser_control.plugin_store_detail": "Hermes-pluginnet kunne ikke åbne denne Hermes' sessionslager, så Hermes Control kan ikke tilknyttes. En mulig årsag: plugin 0.4.1 eller ældre, den kopi Hermes' plugin-katalog installerer, på Hermes 0.23.5 eller nyere. Kør hermes plugins list på Hermes-maskinen; viser den 0.4.1, så fjern katalogkopien med hermes plugins remove hermes-browser-extension, installer derefter fra denne udvidelses repository med hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable, og genstart gatewayen. Ellers tjek gatewayens log.",
+  "browser_control.plugin_store_profile_detail": "Hermes-pluginnet kunne ikke åbne denne Hermes' sessionslager, så Hermes Control kan ikke tilknyttes. En mulig årsag: plugin 0.4.1 eller ældre, den kopi Hermes' plugin-katalog installerer, på Hermes 0.23.5 eller nyere. Kør hermes plugins list --profile {profile} på Hermes-maskinen; viser den 0.4.1, så fjern katalogkopien med hermes plugins remove hermes-browser-extension --profile {profile}, installer derefter fra denne udvidelses repository med hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile}, og genstart gatewayen. Ellers tjek gatewayens log.",
   "browser_control.background_label": "Baggrundsfaner til opgaver",
   "browser_control.active_tabs_label": "Aktive opgavefaner",
   "browser_control.active_tabs_help": "Et alternativ til baggrundsfaner. Når du har godkendt den navngivne fane, åbnes opgavefaner forrest, og Hermes kan skifte til dem. Lad dette være slået fra for at beholde baggrundsfaner til opgaver i baggrunden.",
@@ -2656,6 +2658,7 @@ export default Object.freeze({
   "bot_mode.picture_generate": "Generér billede",
   "bot_mode.picture_remove": "Fjern billede",
   "bot_mode.picture_generating": "Genererer billede…",
+  "bot_mode.profile_key_refused": "Hermes afviste denne nøgle for {name}. Hermes svarer kun på /p/{name}/ med profilens egen API_SERVER_KEY. Tilføj den nøgle, denne browser bruger, til profilens .env som API_SERVER_KEY, og genstart gatewayen.",
   "agent_menu.refresh": "Opdater agenter",
   "agent_menu.new_agent": "Ny agent",
   "agent_menu.manage_connections": "Administrer forbindelser",

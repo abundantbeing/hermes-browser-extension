@@ -1,5 +1,7 @@
 export default Object.freeze({
   "browser_control.socket_refused_detail": "Соединение Control закрылось, не успев открыться (код 1006). Одна из возможных причин: Hermes отклонил соединение Control. Добавьте origin этого расширения в API_SERVER_CORS_ORIGINS в файле .env Hermes и перезапустите шлюз. Перед изменением настройки проверьте журналы шлюза. Origin показан в Settings > About & Diagnostics > Copy Diagnostics.",
+  "browser_control.plugin_store_detail": "Плагин Hermes не смог открыть хранилище сессий этого Hermes, поэтому Hermes Control не может подключиться. Одна из возможных причин: плагин 0.4.1 или старше, копия, которую устанавливает каталог плагинов Hermes, на Hermes 0.23.5 или новее. Выполните hermes plugins list на машине с Hermes; если там 0.4.1, удалите копию из каталога командой hermes plugins remove hermes-browser-extension, затем установите из репозитория этого расширения командой hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable и перезапустите шлюз. В остальных случаях проверьте журнал шлюза.",
+  "browser_control.plugin_store_profile_detail": "Плагин Hermes не смог открыть хранилище сессий этого Hermes, поэтому Hermes Control не может подключиться. Одна из возможных причин: плагин 0.4.1 или старше, копия, которую устанавливает каталог плагинов Hermes, на Hermes 0.23.5 или новее. Выполните hermes plugins list --profile {profile} на машине с Hermes; если там 0.4.1, удалите копию из каталога командой hermes plugins remove hermes-browser-extension --profile {profile}, затем установите из репозитория этого расширения командой hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile} и перезапустите шлюз. В остальных случаях проверьте журнал шлюза.",
   "browser_control.background_label": "Вкладки фоновых задач",
   "browser_control.active_tabs_label": "Активные вкладки задач",
   "browser_control.active_tabs_help": "Альтернатива фоновым вкладкам. После вашего подтверждения указанной вкладки вкладки задач открываются на переднем плане, и Hermes может на них переключаться. Оставьте выключенным, чтобы вкладки фоновых задач оставались в фоне.",
@@ -2662,6 +2664,7 @@ export default Object.freeze({
   "bot_mode.picture_generate": "Создать изображение",
   "bot_mode.picture_remove": "Удалить изображение",
   "bot_mode.picture_generating": "Создаём изображение…",
+  "bot_mode.profile_key_refused": "Hermes отклонил этот ключ для {name}. Hermes отвечает на /p/{name}/ только с собственным API_SERVER_KEY этого профиля. Добавьте ключ, который использует этот браузер, в файл .env этого профиля как API_SERVER_KEY и перезапустите шлюз.",
   "agent_menu.refresh": "Обновить агентов",
   "agent_menu.new_agent": "Новый агент",
   "agent_menu.manage_connections": "Управление подключениями",

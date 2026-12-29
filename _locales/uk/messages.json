@@ -2559,6 +2559,10 @@
     "message": "Завантажити зображення",
     "description": "Runtime interface message bot_mode.picture_upload"
   },
+  "runtime_bot_mode_profile_key_refused": {
+    "message": "Hermes відхилив цей ключ для {name}. Hermes відповідає на /p/{name}/ лише з власним API_SERVER_KEY цього профілю. Додайте ключ, який використовує цей браузер, у файл .env цього профілю як API_SERVER_KEY і перезапустіть шлюз.",
+    "description": "Runtime interface message bot_mode.profile_key_refused"
+  },
   "runtime_bot_mode_profiles_title": {
     "message": "Профілі",
     "description": "Runtime interface message bot_mode.profiles_title"
@@ -3030,6 +3034,14 @@
   "runtime_browser_control_pause": {
     "message": "Пауза",
     "description": "Runtime interface message browser_control.pause"
+  },
+  "runtime_browser_control_plugin_store_detail": {
+    "message": "Плагін Hermes не зміг відкрити сховище сесій цього Hermes, тому Hermes Control не може під'єднатися. Одна з можливих причин: плагін 0.4.1 або старіший, копія, яку встановлює каталог плагінів Hermes, на Hermes 0.23.5 або новішому. Виконайте hermes plugins list на машині з Hermes; якщо там 0.4.1, видаліть копію з каталогу командою hermes plugins remove hermes-browser-extension, потім установіть із репозиторію цього розширення командою hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable та перезапустіть шлюз. В інших випадках перевірте журнал шлюзу.",
+    "description": "Runtime interface message browser_control.plugin_store_detail"
+  },
+  "runtime_browser_control_plugin_store_profile_detail": {
+    "message": "Плагін Hermes не зміг відкрити сховище сесій цього Hermes, тому Hermes Control не може під'єднатися. Одна з можливих причин: плагін 0.4.1 або старіший, копія, яку встановлює каталог плагінів Hermes, на Hermes 0.23.5 або новішому. Виконайте hermes plugins list --profile {profile} на машині з Hermes; якщо там 0.4.1, видаліть копію з каталогу командою hermes plugins remove hermes-browser-extension --profile {profile}, потім установіть із репозиторію цього розширення командою hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile} та перезапустіть шлюз. В інших випадках перевірте журнал шлюзу.",
+    "description": "Runtime interface message browser_control.plugin_store_profile_detail"
   },
   "runtime_browser_control_reject": {
     "message": "Відхилити",

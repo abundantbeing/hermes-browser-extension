@@ -167,6 +167,29 @@ async def _session_known(adapter: Any, session_id: str) -> bool:
         raise LookupError("session store unavailable") from exc
 
 
+STORE_REFUSED_MESSAGE = (
+    "Hermes Control could not open this Hermes profile's session store, so the browser cannot attach. "
+    "Check the gateway log for the reason, then restart the gateway."
+)
+_store_refusals_logged: set[tuple[str, str]] = set()
+
+
+def _warn_store_refusal(error: LookupError, profile: str) -> None:
+    cause = error.__cause__
+    reason = str(error.args[0]) if error.args else "session store unavailable"
+    if cause is not None:
+        reason = f"{reason} ({type(cause).__name__})"
+    key = (profile, reason)
+    if key in _store_refusals_logged:
+        return
+    _store_refusals_logged.add(key)
+    logger.warning(
+        "Hermes Control registration refused for profile %r: %s. The browser cannot attach until the session store opens.",
+        profile,
+        reason,
+    )
+
+
 def make_register_handler(adapter: Any, *, profile: str = "default") -> Callable[..., Any]:
     route_profile = profile
 
@@ -209,8 +232,9 @@ def make_register_handler(adapter: Any, *, profile: str = "default") -> Callable
         else:
             try:
                 known = await _session_known(adapter, session_id)
-            except LookupError:
-                return _error(503, "session_db_unavailable", "Session database unavailable.")
+            except LookupError as error:
+                _warn_store_refusal(error, profile)
+                return _error(503, "session_db_unavailable", STORE_REFUSED_MESSAGE)
         if not known:
             return _error(
                 403,

@@ -2559,6 +2559,10 @@
     "message": "Upload picture",
     "description": "Runtime interface message bot_mode.picture_upload"
   },
+  "runtime_bot_mode_profile_key_refused": {
+    "message": "Hermes refused this key for {name}. Hermes answers /p/{name}/ only with that profile's own API_SERVER_KEY. Add the key this browser uses to that profile's .env as API_SERVER_KEY, then restart the gateway.",
+    "description": "Runtime interface message bot_mode.profile_key_refused"
+  },
   "runtime_bot_mode_profiles_title": {
     "message": "Profiles",
     "description": "Runtime interface message bot_mode.profiles_title"
@@ -3030,6 +3034,14 @@
   "runtime_browser_control_pause": {
     "message": "Pause",
     "description": "Runtime interface message browser_control.pause"
+  },
+  "runtime_browser_control_plugin_store_detail": {
+    "message": "The Hermes plugin could not open this Hermes's session store, so Hermes Control cannot attach. One possible cause: plugin 0.4.1 or older, the copy the Hermes plugin catalog installs, on Hermes 0.23.5 or later. Run hermes plugins list on the Hermes machine; if it shows 0.4.1, remove the catalog copy with hermes plugins remove hermes-browser-extension, then install from this extension's repository with hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable, and restart the gateway. Otherwise check the gateway log.",
+    "description": "Runtime interface message browser_control.plugin_store_detail"
+  },
+  "runtime_browser_control_plugin_store_profile_detail": {
+    "message": "The Hermes plugin could not open this Hermes's session store, so Hermes Control cannot attach. One possible cause: plugin 0.4.1 or older, the copy the Hermes plugin catalog installs, on Hermes 0.23.5 or later. Run hermes plugins list --profile {profile} on the Hermes machine; if it shows 0.4.1, remove the catalog copy with hermes plugins remove hermes-browser-extension --profile {profile}, then install from this extension's repository with hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile}, and restart the gateway. Otherwise check the gateway log.",
+    "description": "Runtime interface message browser_control.plugin_store_profile_detail"
   },
   "runtime_browser_control_reject": {
     "message": "Reject",

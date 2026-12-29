@@ -1,5 +1,7 @@
 export default Object.freeze({
   "browser_control.socket_refused_detail": "Control 接続は開く前に閉じられました（コード 1006）。考えられる原因の一つ: Hermes が Control 接続を拒否しました。この拡張機能のオリジンを Hermes の .env にある API_SERVER_CORS_ORIGINS に追加し、ゲートウェイを再起動してください。設定を変更する前に、ゲートウェイのログを確認してください。オリジンは Settings > About & Diagnostics > Copy Diagnostics で確認できます。",
+  "browser_control.plugin_store_detail": "Hermes プラグインがこの Hermes のセッションストアを開けなかったため、Hermes Control を接続できません。考えられる原因の一つ: Hermes 0.23.5 以降で、プラグイン 0.4.1 以前（Hermes のプラグインカタログがインストールするコピー）を使っています。Hermes のマシンで hermes plugins list を実行し、0.4.1 と表示された場合は、まず hermes plugins remove hermes-browser-extension でカタログのコピーを削除し、次に hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable でこの拡張機能のリポジトリからインストールして、ゲートウェイを再起動してください。それ以外の場合はゲートウェイのログを確認してください。",
+  "browser_control.plugin_store_profile_detail": "Hermes プラグインがこの Hermes のセッションストアを開けなかったため、Hermes Control を接続できません。考えられる原因の一つ: Hermes 0.23.5 以降で、プラグイン 0.4.1 以前（Hermes のプラグインカタログがインストールするコピー）を使っています。Hermes のマシンで hermes plugins list --profile {profile} を実行し、0.4.1 と表示された場合は、まず hermes plugins remove hermes-browser-extension --profile {profile} でカタログのコピーを削除し、次に hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile} でこの拡張機能のリポジトリからインストールして、ゲートウェイを再起動してください。それ以外の場合はゲートウェイのログを確認してください。",
   "browser_control.background_label": "バックグラウンドタスクのタブ",
   "browser_control.active_tabs_label": "アクティブタスクのタブ",
   "browser_control.active_tabs_help": "バックグラウンドタブの代替です。指定したタブを承認すると、タスクのタブが前面に開き、Hermes はそれらに切り替えられます。バックグラウンドタスクのタブを背面のままにするには、この設定をオフにしてください。",
@@ -2656,6 +2658,7 @@ export default Object.freeze({
   "bot_mode.picture_generate": "画像を生成",
   "bot_mode.picture_remove": "画像を削除",
   "bot_mode.picture_generating": "画像を生成中…",
+  "bot_mode.profile_key_refused": "Hermes は {name} に対してこのキーを拒否しました。Hermes は /p/{name}/ に、そのプロファイル自身の API_SERVER_KEY でしか応答しません。このブラウザーが使うキーを、そのプロファイルの .env に API_SERVER_KEY として追加し、ゲートウェイを再起動してください。",
   "agent_menu.refresh": "エージェントを更新",
   "agent_menu.new_agent": "新しいエージェント",
   "agent_menu.manage_connections": "接続を管理",

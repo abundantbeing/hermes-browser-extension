@@ -2559,6 +2559,10 @@
     "message": "Subir imagen",
     "description": "Runtime interface message bot_mode.picture_upload"
   },
+  "runtime_bot_mode_profile_key_refused": {
+    "message": "Hermes rechazó esta clave para {name}. Hermes solo responde en /p/{name}/ con la API_SERVER_KEY propia de ese perfil. Añade la clave que usa este navegador al .env de ese perfil como API_SERVER_KEY y reinicia el gateway.",
+    "description": "Runtime interface message bot_mode.profile_key_refused"
+  },
   "runtime_bot_mode_profiles_title": {
     "message": "Perfiles",
     "description": "Runtime interface message bot_mode.profiles_title"
@@ -3030,6 +3034,14 @@
   "runtime_browser_control_pause": {
     "message": "Pausar",
     "description": "Runtime interface message browser_control.pause"
+  },
+  "runtime_browser_control_plugin_store_detail": {
+    "message": "El plugin de Hermes no pudo abrir el almacén de sesiones de este Hermes, así que Hermes Control no puede conectarse. Una posible causa: el plugin 0.4.1 o anterior, la copia que instala el catálogo de plugins de Hermes, en Hermes 0.23.5 o posterior. Ejecuta hermes plugins list en la máquina de Hermes; si muestra 0.4.1, elimina la copia del catálogo con hermes plugins remove hermes-browser-extension, después instala desde el repositorio de esta extensión con hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable y reinicia la gateway. Si no, revisa el registro de la gateway.",
+    "description": "Runtime interface message browser_control.plugin_store_detail"
+  },
+  "runtime_browser_control_plugin_store_profile_detail": {
+    "message": "El plugin de Hermes no pudo abrir el almacén de sesiones de este Hermes, así que Hermes Control no puede conectarse. Una posible causa: el plugin 0.4.1 o anterior, la copia que instala el catálogo de plugins de Hermes, en Hermes 0.23.5 o posterior. Ejecuta hermes plugins list --profile {profile} en la máquina de Hermes; si muestra 0.4.1, elimina la copia del catálogo con hermes plugins remove hermes-browser-extension --profile {profile}, después instala desde el repositorio de esta extensión con hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile} y reinicia la gateway. Si no, revisa el registro de la gateway.",
+    "description": "Runtime interface message browser_control.plugin_store_profile_detail"
   },
   "runtime_browser_control_reject": {
     "message": "Rechazar",

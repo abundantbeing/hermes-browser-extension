@@ -1,5 +1,7 @@
 export default Object.freeze({
   "browser_control.socket_refused_detail": "Control 연결이 열리기 전에 닫혔습니다(코드 1006). 가능한 원인 중 하나: Hermes가 Control 연결을 거부했습니다. 이 확장 프로그램의 origin을 Hermes의 .env에 있는 API_SERVER_CORS_ORIGINS에 추가하고 게이트웨이를 다시 시작하세요. 설정을 변경하기 전에 게이트웨이 로그를 확인하세요. Settings > About & Diagnostics > Copy Diagnostics에서 origin을 확인할 수 있습니다.",
+  "browser_control.plugin_store_detail": "Hermes 플러그인이 이 Hermes의 세션 저장소를 열 수 없어 Hermes Control을 연결할 수 없습니다. 가능한 원인 하나: Hermes 0.23.5 이상에서 플러그인 0.4.1 이하(Hermes 플러그인 카탈로그가 설치하는 사본)를 쓰고 있습니다. Hermes 컴퓨터에서 hermes plugins list를 실행하세요. 0.4.1로 표시되면 먼저 hermes plugins remove hermes-browser-extension로 카탈로그 사본을 제거한 다음 hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable로 이 확장 프로그램의 저장소에서 설치하고 게이트웨이를 다시 시작하세요. 그렇지 않으면 게이트웨이 로그를 확인하세요.",
+  "browser_control.plugin_store_profile_detail": "Hermes 플러그인이 이 Hermes의 세션 저장소를 열 수 없어 Hermes Control을 연결할 수 없습니다. 가능한 원인 하나: Hermes 0.23.5 이상에서 플러그인 0.4.1 이하(Hermes 플러그인 카탈로그가 설치하는 사본)를 쓰고 있습니다. Hermes 컴퓨터에서 hermes plugins list --profile {profile}를 실행하세요. 0.4.1로 표시되면 먼저 hermes plugins remove hermes-browser-extension --profile {profile}로 카탈로그 사본을 제거한 다음 hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile}로 이 확장 프로그램의 저장소에서 설치하고 게이트웨이를 다시 시작하세요. 그렇지 않으면 게이트웨이 로그를 확인하세요.",
   "browser_control.background_label": "백그라운드 작업 탭",
   "browser_control.active_tabs_label": "활성 작업 탭",
   "browser_control.active_tabs_help": "백그라운드 탭의 대안입니다. 지정된 탭을 승인한 후 작업 탭이 앞으로 열리며 Hermes가 해당 탭으로 전환할 수 있습니다. 백그라운드 작업 탭을 뒤에 두려면 이 설정을 끄세요.",
@@ -2656,6 +2658,7 @@ export default Object.freeze({
   "bot_mode.picture_generate": "사진 생성",
   "bot_mode.picture_remove": "사진 제거",
   "bot_mode.picture_generating": "사진 생성 중…",
+  "bot_mode.profile_key_refused": "Hermes가 {name}에 대해 이 키를 거부했습니다. Hermes는 그 프로필 자체의 API_SERVER_KEY로만 /p/{name}/에 응답합니다. 이 브라우저가 쓰는 키를 그 프로필의 .env에 API_SERVER_KEY로 추가한 뒤 게이트웨이를 다시 시작하세요.",
   "agent_menu.refresh": "에이전트 새로 고침",
   "agent_menu.new_agent": "새 에이전트",
   "agent_menu.manage_connections": "연결 관리",

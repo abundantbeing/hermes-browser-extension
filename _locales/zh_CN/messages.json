@@ -2559,6 +2559,10 @@
     "message": "上传图片",
     "description": "Runtime interface message bot_mode.picture_upload"
   },
+  "runtime_bot_mode_profile_key_refused": {
+    "message": "Hermes 拒绝了 {name} 使用此密钥。Hermes 只凭该配置文件自己的 API_SERVER_KEY 响应 /p/{name}/。请将此浏览器使用的密钥作为 API_SERVER_KEY 写入该配置文件的 .env，然后重启网关。",
+    "description": "Runtime interface message bot_mode.profile_key_refused"
+  },
   "runtime_bot_mode_profiles_title": {
     "message": "配置文件",
     "description": "Runtime interface message bot_mode.profiles_title"
@@ -3030,6 +3034,14 @@
   "runtime_browser_control_pause": {
     "message": "暂停",
     "description": "Runtime interface message browser_control.pause"
+  },
+  "runtime_browser_control_plugin_store_detail": {
+    "message": "Hermes 插件无法打开此 Hermes 的会话存储，因此 Hermes Control 无法连接。可能的原因之一：在 Hermes 0.23.5 或更高版本上使用了 0.4.1 或更早版本的插件（即 Hermes 插件目录安装的版本）。请在 Hermes 所在的机器上运行 hermes plugins list；如果显示 0.4.1，请先用 hermes plugins remove hermes-browser-extension 删除插件目录安装的副本，再用 hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable 从此扩展的代码仓库安装，然后重启网关。否则请查看网关日志。",
+    "description": "Runtime interface message browser_control.plugin_store_detail"
+  },
+  "runtime_browser_control_plugin_store_profile_detail": {
+    "message": "Hermes 插件无法打开此 Hermes 的会话存储，因此 Hermes Control 无法连接。可能的原因之一：在 Hermes 0.23.5 或更高版本上使用了 0.4.1 或更早版本的插件（即 Hermes 插件目录安装的版本）。请在 Hermes 所在的机器上运行 hermes plugins list --profile {profile}；如果显示 0.4.1，请先用 hermes plugins remove hermes-browser-extension --profile {profile} 删除插件目录安装的副本，再用 hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile} 从此扩展的代码仓库安装，然后重启网关。否则请查看网关日志。",
+    "description": "Runtime interface message browser_control.plugin_store_profile_detail"
   },
   "runtime_browser_control_reject": {
     "message": "拒绝",

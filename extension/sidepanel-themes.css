@@ -2,8 +2,8 @@
 
 /* Hermes Control status light. Fixed per mode rather than per theme: the window sits on each
    theme's paper, so each mode needs a dot colour that holds 3:1 on every built-in paper in it. */
-:root { --control-on: #3ddc84; --control-off: #ff6b6b; }
-html[data-hermes-mode="light"] { --control-on: #166534; --control-off: #b42318; }
+:root { --control-on: #3ddc84; --control-off: #ff6b6b; --control-blocked: #f5b544; }
+html[data-hermes-mode="light"] { --control-on: #166534; --control-off: #b42318; --control-blocked: #9a5b00; }
 
 html[data-hermes-theme="nous"][data-hermes-mode="dark"]:not([data-backdrop-source="upload"]) .shell::before {
   background: color-mix(in srgb, #4fa4fb 62%, #2773fb);

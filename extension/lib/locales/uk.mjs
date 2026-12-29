@@ -1,5 +1,7 @@
 export default Object.freeze({
   "browser_control.socket_refused_detail": "З'єднання Control закрилося, не встигнувши відкритися (код 1006). Одна з можливих причин: Hermes відхилив з'єднання Control. Додайте origin цього розширення до API_SERVER_CORS_ORIGINS у файлі .env Hermes і перезапустіть шлюз. Перш ніж змінювати налаштування, перевірте журнали шлюзу. Origin показано в Settings > About & Diagnostics > Copy Diagnostics.",
+  "browser_control.plugin_store_detail": "Плагін Hermes не зміг відкрити сховище сесій цього Hermes, тому Hermes Control не може під'єднатися. Одна з можливих причин: плагін 0.4.1 або старіший, копія, яку встановлює каталог плагінів Hermes, на Hermes 0.23.5 або новішому. Виконайте hermes plugins list на машині з Hermes; якщо там 0.4.1, видаліть копію з каталогу командою hermes plugins remove hermes-browser-extension, потім установіть із репозиторію цього розширення командою hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable та перезапустіть шлюз. В інших випадках перевірте журнал шлюзу.",
+  "browser_control.plugin_store_profile_detail": "Плагін Hermes не зміг відкрити сховище сесій цього Hermes, тому Hermes Control не може під'єднатися. Одна з можливих причин: плагін 0.4.1 або старіший, копія, яку встановлює каталог плагінів Hermes, на Hermes 0.23.5 або новішому. Виконайте hermes plugins list --profile {profile} на машині з Hermes; якщо там 0.4.1, видаліть копію з каталогу командою hermes plugins remove hermes-browser-extension --profile {profile}, потім установіть із репозиторію цього розширення командою hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile} та перезапустіть шлюз. В інших випадках перевірте журнал шлюзу.",
   "browser_control.background_label": "Вкладки фонових завдань",
   "browser_control.active_tabs_label": "Активні вкладки завдань",
   "browser_control.active_tabs_help": "Альтернатива фоновим вкладкам. Після підтвердження названої вкладки Hermes відкриває її на передньому плані і може перемикатись на неї. Вимкніть, щоб фонові вкладки лишались у фоні.",
@@ -2662,6 +2664,7 @@ export default Object.freeze({
   "bot_mode.picture_generate": "Створити зображення",
   "bot_mode.picture_remove": "Вилучити зображення",
   "bot_mode.picture_generating": "Створюємо зображення…",
+  "bot_mode.profile_key_refused": "Hermes відхилив цей ключ для {name}. Hermes відповідає на /p/{name}/ лише з власним API_SERVER_KEY цього профілю. Додайте ключ, який використовує цей браузер, у файл .env цього профілю як API_SERVER_KEY і перезапустіть шлюз.",
   "agent_menu.refresh": "Оновити агентів",
   "agent_menu.new_agent": "Новий агент",
   "agent_menu.manage_connections": "Керувати підключеннями",

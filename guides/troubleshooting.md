@@ -19,7 +19,7 @@ curl -H "Authorization: Bearer <API_SERVER_KEY>" http://127.0.0.1:8642/v1/models
 | *"This Hermes runtime does not expose the requested extension route yet."* | The gateway is running but lacks a route this feature uses. | Update Hermes. For Hermes Control, install the extension's Hermes plugin for that profile and restart the gateway (see below). |
 | The test passes over HTTPS in a tab but not in the panel | The gateway uses a certificate the browser has not accepted. | In Add connection, choose **Open address**, accept the certificate in that tab, then test again. |
 | Replies stop after a few seconds behind nginx or another proxy | The proxy buffers or cuts the streamed reply. | Turn buffering off and raise the read timeout. The [connection guide](./connection-guide.md#behind-an-https-reverse-proxy) has the lines. |
-| Hermes Control is missing, or says it is not available | Current Hermes gets Hermes Control from the extension's plugin. | `hermes plugins install hermes-browser-extension --enable` for that profile, restart the gateway, press **Test connection**. See [Hermes Control says it is not available](#hermes-control-says-it-is-not-available-on-this-hermes). |
+| Hermes Control is missing, or says it is not available | Current Hermes gets Hermes Control from the extension's plugin. | `hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable` for that profile (the catalog name installs plugin 0.4.1, which cannot attach), restart the gateway, press **Test connection**. See [Hermes Control says it is not available](#hermes-control-says-it-is-not-available-on-this-hermes). |
 
 **Settings > About & Diagnostics > Copy Diagnostics** collects your version, connection and each capability's state. Paste it into a GitHub issue if none of this helps. It leaves out keys, tokens and page text.
 
@@ -69,15 +69,15 @@ A frame on the attached page is on a restricted address, has moved to one since 
 
 ### Hermes Control says it is not available on this Hermes
 
-Hermes builds from October 24, 2026 on (canary, and every release after 0.22.5) no longer carry extension control themselves; the extension's Hermes plugin brings it back. Install it for the profile you chat with, `hermes plugins install hermes-browser-extension --enable` (for a named bot, `hermes -p <name> plugins install hermes-browser-extension --enable`), restart the gateway, then press **Test connection** and turn Hermes Control on again. Settings > About & Diagnostics shows whether the plugin is loaded. On a gateway that serves several bots at one address, install the plugin for each bot and restart once. The plugin adds its status and Hermes Control routes at their plain paths only, for the profile that registered them. A named bot with its own gateway address gets them there. On a shared address, a named bot's Hermes Control and plugin status need Hermes to serve that bot's own plugin routes under `/p/<bot>/api/plugins/...` ([NousResearch/hermes-agent#147703](https://github.com/NousResearch/hermes-agent/pull/147703)); until your Hermes has that, those requests answer 404 *Unknown or unconfigured profile*, so use the default bot for Hermes Control there. Chat with named bots is unaffected. See [companion-plugin/README.md](../companion-plugin/README.md).
+Hermes builds from October 24, 2026 on (canary, and every release after 0.22.5) no longer carry extension control themselves; the extension's Hermes plugin brings it back. Install it for the profile you chat with, `hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable` (for a named bot, `hermes -p <name> plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable`; the catalog name installs plugin 0.4.1 through Hermes 1.1.1, which cannot attach), restart the gateway, then press **Test connection** and turn Hermes Control on again. Settings > About & Diagnostics shows whether the plugin is loaded. On a gateway that serves several bots at one address, install the plugin for each bot and restart once. The plugin adds its status and Hermes Control routes at their plain paths only, for the profile that registered them. A named bot with its own gateway address gets them there. On a shared address, a named bot's Hermes Control and plugin status need Hermes to serve that bot's own plugin routes under `/p/<bot>/api/plugins/...` ([NousResearch/hermes-agent#147703](https://github.com/NousResearch/hermes-agent/pull/147703)); until your Hermes has that, those requests answer 404 *Unknown or unconfigured profile*, so use the default bot for Hermes Control there. Chat with named bots is unaffected. See [companion-plugin/README.md](../companion-plugin/README.md).
 
 ### Hermes Control says Hermes refused the Control connection (handshake 403)
 
 The gateway accepted the registration but refused the Control WebSocket: Chrome sends the extension's `chrome-extension://<id>` origin on a WebSocket handshake, and Hermes answers 403 to an origin that is not in `API_SERVER_CORS_ORIGINS`. Chat is unaffected. Add the extension's origin (**Settings > About & Diagnostics > Copy Diagnostics**, **Extension origin**) to `API_SERVER_CORS_ORIGINS` in the Hermes `.env`, restart the gateway and press **Test connection**; see [Hermes Control needs the origin](./connection-guide.md#hermes-control-needs-the-origin). An unpacked build's id changes when its folder moves.
 
-### Hermes Control never attaches and Hermes answers "Session database unavailable"
+### Hermes Control never attaches and the panel says the plugin could not open the session store
 
-The plugin copy cannot find the gateway's session store. A plugin older than 0.4.2 does this on Hermes 0.23.5 and newer: it loads and the status route answers, but registering a controller returns 503 `session_db_unavailable`. The Hermes plugin catalog can still pin 0.4.1, so a plain `hermes plugins install hermes-browser-extension --enable` lands on it (`hermes plugins list` shows the version). Replace it with this repository's copy and restart the gateway:
+The panel says *The Hermes plugin could not open this Hermes's session store*, and older panels say *Session database unavailable*. The plugin copy cannot find the gateway's session store. A plugin older than 0.4.2 does this on Hermes 0.23.5 and newer: it loads and the status route answers, but registering a controller returns 503 `session_db_unavailable`. The Hermes plugin catalog can still pin 0.4.1, so a plain `hermes plugins install hermes-browser-extension --enable` lands on it (`hermes plugins list` shows the version). Replace it with this repository's copy and restart the gateway:
 
 ```bash
 hermes plugins remove hermes-browser-extension
@@ -85,7 +85,7 @@ hermes plugins install https://github.com/abundantbeing/hermes-browser-extension
 hermes gateway restart
 ```
 
-Use `--profile <name>` on both commands for a named bot. Press **Test connection** afterwards and attach a tab again.
+Use `--profile <name>` on both commands for a named bot. Press **Test connection** afterwards and attach a tab again. If the plugin is already 0.4.2 or later, the gateway log (`logs/gateway.log` under the Hermes home) says why the store could not be opened.
 
 ### The plugin is reported as an older copy under its old name
 

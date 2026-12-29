@@ -1,5 +1,7 @@
 export default Object.freeze({
   "browser_control.socket_refused_detail": "Połączenie Control zostało zamknięte, zanim zostało otwarte (kod 1006). Jedna z możliwych przyczyn: Hermes odrzucił połączenie Control. Dodaj origin tego rozszerzenia do API_SERVER_CORS_ORIGINS w pliku .env Hermesa i uruchom bramę ponownie. Sprawdź logi bramy, zanim zmienisz ustawienie. Settings > About & Diagnostics > Copy Diagnostics pokazuje ten origin.",
+  "browser_control.plugin_store_detail": "Wtyczka Hermes nie mogła otworzyć magazynu sesji tego Hermes, więc Hermes Control nie może się podłączyć. Jedna z możliwych przyczyn: wtyczka 0.4.1 lub starsza, kopia instalowana przez katalog wtyczek Hermes, na Hermes 0.23.5 lub nowszym. Uruchom hermes plugins list na komputerze z Hermes; jeśli pokazuje 0.4.1, usuń kopię z katalogu poleceniem hermes plugins remove hermes-browser-extension, następnie zainstaluj z repozytorium tego rozszerzenia poleceniem hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable i uruchom ponownie bramę. W przeciwnym razie sprawdź dziennik bramy.",
+  "browser_control.plugin_store_profile_detail": "Wtyczka Hermes nie mogła otworzyć magazynu sesji tego Hermes, więc Hermes Control nie może się podłączyć. Jedna z możliwych przyczyn: wtyczka 0.4.1 lub starsza, kopia instalowana przez katalog wtyczek Hermes, na Hermes 0.23.5 lub nowszym. Uruchom hermes plugins list --profile {profile} na komputerze z Hermes; jeśli pokazuje 0.4.1, usuń kopię z katalogu poleceniem hermes plugins remove hermes-browser-extension --profile {profile}, następnie zainstaluj z repozytorium tego rozszerzenia poleceniem hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile} i uruchom ponownie bramę. W przeciwnym razie sprawdź dziennik bramy.",
   "browser_control.background_label": "Karty zadań w tle",
   "browser_control.active_tabs_label": "Aktywne karty zadań",
   "browser_control.active_tabs_help": "Alternatywa dla kart w tle. Po zatwierdzeniu wskazanej karty karty zadań otwierają się na pierwszym planie, a Hermes może na nie przełączać. Pozostaw wyłączone, aby karty zadań w tle zostały w tle.",
@@ -2662,6 +2664,7 @@ export default Object.freeze({
   "bot_mode.picture_generate": "Wygeneruj obraz",
   "bot_mode.picture_remove": "Usuń obraz",
   "bot_mode.picture_generating": "Generowanie obrazu…",
+  "bot_mode.profile_key_refused": "Hermes odrzucił ten klucz dla {name}. Hermes odpowiada pod /p/{name}/ tylko z własnym API_SERVER_KEY tego profilu. Dodaj klucz używany przez tę przeglądarkę do pliku .env tego profilu jako API_SERVER_KEY, a potem uruchom bramę ponownie.",
   "agent_menu.refresh": "Odśwież agentów",
   "agent_menu.new_agent": "Nowy agent",
   "agent_menu.manage_connections": "Zarządzaj połączeniami",

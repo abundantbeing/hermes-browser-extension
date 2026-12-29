@@ -7,7 +7,11 @@ through Hermes core (``/p/<profile>/api/plugins/...``, NousResearch/hermes-agent
 """
 from __future__ import annotations
 
+import logging
 from typing import Any, Callable
+
+logger = logging.getLogger(__name__)
+_frozen_noted: set[int] = set()
 
 
 def _existing_canonical_paths(router: Any) -> set[str]:
@@ -26,6 +30,11 @@ def _existing_canonical_paths(router: Any) -> set[str]:
 def _add_route(router: Any, method: str, path: str, handler: Any) -> None:
     adder: Callable[..., Any] | None = getattr(router, f"add_{method}", None)
     if not callable(adder) or path in _existing_canonical_paths(router):
+        return
+    if getattr(router, "frozen", False) is True:
+        if id(router) not in _frozen_noted:
+            _frozen_noted.add(id(router))
+            logger.info("Hermes Browser Extension routes load when the gateway restarts")
         return
     adder(path, handler)
 

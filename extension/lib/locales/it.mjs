@@ -1,5 +1,7 @@
 export default Object.freeze({
   "browser_control.socket_refused_detail": "La connessione Control si è chiusa prima di aprirsi (codice 1006). Una possibile causa: Hermes ha rifiutato la connessione Control. Aggiungi l'origine di questa estensione a API_SERVER_CORS_ORIGINS nel .env di Hermes e riavvia il gateway. Controlla i log del gateway prima di modificare l'impostazione. Settings > About & Diagnostics > Copy Diagnostics mostra l'origine.",
+  "browser_control.plugin_store_detail": "Il plugin di Hermes non è riuscito ad aprire l'archivio delle sessioni di questo Hermes, quindi Hermes Control non può collegarsi. Una possibile causa: il plugin 0.4.1 o precedente, la copia che installa il catalogo dei plugin di Hermes, su Hermes 0.23.5 o successivo. Esegui hermes plugins list sulla macchina di Hermes; se mostra 0.4.1, rimuovi la copia del catalogo con hermes plugins remove hermes-browser-extension, poi installa dal repository di questa estensione con hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable e riavvia il gateway. Altrimenti controlla il log del gateway.",
+  "browser_control.plugin_store_profile_detail": "Il plugin di Hermes non è riuscito ad aprire l'archivio delle sessioni di questo Hermes, quindi Hermes Control non può collegarsi. Una possibile causa: il plugin 0.4.1 o precedente, la copia che installa il catalogo dei plugin di Hermes, su Hermes 0.23.5 o successivo. Esegui hermes plugins list --profile {profile} sulla macchina di Hermes; se mostra 0.4.1, rimuovi la copia del catalogo con hermes plugins remove hermes-browser-extension --profile {profile}, poi installa dal repository di questa estensione con hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile} e riavvia il gateway. Altrimenti controlla il log del gateway.",
   "browser_control.background_label": "Schede delle attività in background",
   "browser_control.active_tabs_label": "Schede delle attività attive",
   "browser_control.active_tabs_help": "Alternativa alle schede in background. Dopo che approvi la scheda indicata, le schede delle attività si aprono in primo piano e Hermes può passare a esse. Lascia disattivata l’opzione per tenere le schede delle attività in background.",
@@ -2656,6 +2658,7 @@ export default Object.freeze({
   "bot_mode.picture_generate": "Genera immagine",
   "bot_mode.picture_remove": "Rimuovi immagine",
   "bot_mode.picture_generating": "Generazione immagine…",
+  "bot_mode.profile_key_refused": "Hermes ha rifiutato questa chiave per {name}. Hermes risponde su /p/{name}/ solo con la API_SERVER_KEY propria di quel profilo. Aggiungi la chiave usata da questo browser al .env di quel profilo come API_SERVER_KEY, poi riavvia il gateway.",
   "agent_menu.refresh": "Aggiorna agenti",
   "agent_menu.new_agent": "Nuovo agente",
   "agent_menu.manage_connections": "Gestisci connessioni",

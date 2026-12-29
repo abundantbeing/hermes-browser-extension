@@ -2559,6 +2559,10 @@
     "message": "Prześlij obraz",
     "description": "Runtime interface message bot_mode.picture_upload"
   },
+  "runtime_bot_mode_profile_key_refused": {
+    "message": "Hermes odrzucił ten klucz dla {name}. Hermes odpowiada pod /p/{name}/ tylko z własnym API_SERVER_KEY tego profilu. Dodaj klucz używany przez tę przeglądarkę do pliku .env tego profilu jako API_SERVER_KEY, a potem uruchom bramę ponownie.",
+    "description": "Runtime interface message bot_mode.profile_key_refused"
+  },
   "runtime_bot_mode_profiles_title": {
     "message": "Profile",
     "description": "Runtime interface message bot_mode.profiles_title"
@@ -3030,6 +3034,14 @@
   "runtime_browser_control_pause": {
     "message": "Wstrzymaj",
     "description": "Runtime interface message browser_control.pause"
+  },
+  "runtime_browser_control_plugin_store_detail": {
+    "message": "Wtyczka Hermes nie mogła otworzyć magazynu sesji tego Hermes, więc Hermes Control nie może się podłączyć. Jedna z możliwych przyczyn: wtyczka 0.4.1 lub starsza, kopia instalowana przez katalog wtyczek Hermes, na Hermes 0.23.5 lub nowszym. Uruchom hermes plugins list na komputerze z Hermes; jeśli pokazuje 0.4.1, usuń kopię z katalogu poleceniem hermes plugins remove hermes-browser-extension, następnie zainstaluj z repozytorium tego rozszerzenia poleceniem hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable i uruchom ponownie bramę. W przeciwnym razie sprawdź dziennik bramy.",
+    "description": "Runtime interface message browser_control.plugin_store_detail"
+  },
+  "runtime_browser_control_plugin_store_profile_detail": {
+    "message": "Wtyczka Hermes nie mogła otworzyć magazynu sesji tego Hermes, więc Hermes Control nie może się podłączyć. Jedna z możliwych przyczyn: wtyczka 0.4.1 lub starsza, kopia instalowana przez katalog wtyczek Hermes, na Hermes 0.23.5 lub nowszym. Uruchom hermes plugins list --profile {profile} na komputerze z Hermes; jeśli pokazuje 0.4.1, usuń kopię z katalogu poleceniem hermes plugins remove hermes-browser-extension --profile {profile}, następnie zainstaluj z repozytorium tego rozszerzenia poleceniem hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile} i uruchom ponownie bramę. W przeciwnym razie sprawdź dziennik bramy.",
+    "description": "Runtime interface message browser_control.plugin_store_profile_detail"
   },
   "runtime_browser_control_reject": {
     "message": "Odrzuć",

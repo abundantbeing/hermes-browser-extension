@@ -482,28 +482,31 @@ function secondPathRootTokenIndex(value = '') {
   return -1;
 }
 
+function pathWords(text = '') {
+  return Array.from(text.matchAll(/[^ \t]+/g), (match) => ({ start: match.index, end: match.index + match[0].length }));
+}
+
 // Walk back from the end of the region until the text ends with a recognised
 // artifact extension, dropping a few trailing prose words on the way.
 function extensionSuffixCandidate(value = '') {
   let text = stripTrailingPunctuation(value);
   if (!text) return '';
   const cut = secondPathRootTokenIndex(text);
-  if (cut > 0) text = stripTrailingPunctuation(text.split(/[ \t]+/).slice(0, cut).join(' '));
+  if (cut > 0) text = stripTrailingPunctuation(text.slice(0, pathWords(text)[cut - 1].end));
   if (!text) return '';
   if (hasKnownArtifactExtension(text)) return text;
-  const tokens = text.split(/[ \t]+/);
-  for (let drop = 1; drop <= MAX_TRAILING_WORDS && drop < tokens.length; drop += 1) {
-    const candidate = stripTrailingPunctuation(tokens.slice(0, tokens.length - drop).join(' '));
+  const words = pathWords(text);
+  for (let drop = 1; drop <= MAX_TRAILING_WORDS && drop < words.length; drop += 1) {
+    const candidate = stripTrailingPunctuation(text.slice(0, words[words.length - 1 - drop].end));
     if (!candidate) return '';
     if (hasKnownArtifactExtension(candidate)) return candidate;
   }
   if (cut <= 0) return '';
   let found = '';
-  let prefix = '';
-  for (let keep = 0; keep < tokens.length - 1; keep += 1) {
-    prefix = keep ? `${prefix} ${tokens[keep]}` : tokens[keep];
-    if (!hasKnownArtifactExtension(stripTrailingPunctuation(tokens[keep]))) continue;
-    const candidate = stripTrailingPunctuation(prefix);
+  for (let keep = 0; keep < words.length - 1; keep += 1) {
+    const word = text.slice(words[keep].start, words[keep].end);
+    if (!hasKnownArtifactExtension(stripTrailingPunctuation(word))) continue;
+    const candidate = stripTrailingPunctuation(text.slice(0, words[keep].end));
     if (found) return '';
     found = candidate;
   }

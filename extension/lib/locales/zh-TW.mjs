@@ -1,5 +1,7 @@
 export default Object.freeze({
   "browser_control.socket_refused_detail": "Control 連線在開啟之前就已關閉（代碼 1006）。可能的原因之一：Hermes 拒絕了 Control 連線。請將此擴充功能的 origin 加入 Hermes 的 .env 中的 API_SERVER_CORS_ORIGINS,然後重新啟動閘道。變更設定前，請先查看閘道日誌。Settings > About & Diagnostics > Copy Diagnostics 會列出該 origin。",
+  "browser_control.plugin_store_detail": "Hermes 外掛無法開啟此 Hermes 的工作階段儲存區，因此 Hermes Control 無法連線。可能的原因之一：在 Hermes 0.23.5 或更新版本上使用了 0.4.1 或更舊版本的外掛（即 Hermes 外掛目錄安裝的版本）。請在 Hermes 所在的電腦上執行 hermes plugins list；若顯示 0.4.1，請先用 hermes plugins remove hermes-browser-extension 移除外掛目錄安裝的副本，再用 hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable 從此擴充功能的程式庫安裝，然後重新啟動閘道。否則請查看閘道日誌。",
+  "browser_control.plugin_store_profile_detail": "Hermes 外掛無法開啟此 Hermes 的工作階段儲存區，因此 Hermes Control 無法連線。可能的原因之一：在 Hermes 0.23.5 或更新版本上使用了 0.4.1 或更舊版本的外掛（即 Hermes 外掛目錄安裝的版本）。請在 Hermes 所在的電腦上執行 hermes plugins list --profile {profile}；若顯示 0.4.1，請先用 hermes plugins remove hermes-browser-extension --profile {profile} 移除外掛目錄安裝的副本，再用 hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile} 從此擴充功能的程式庫安裝，然後重新啟動閘道。否則請查看閘道日誌。",
   "browser_control.background_label": "背景工作分頁",
   "browser_control.active_tabs_label": "前景工作分頁",
   "browser_control.active_tabs_help": "背景分頁的替代方案。你核准指定分頁後，工作分頁會在前景開啟，Hermes 可以切換到這些分頁。若要讓背景工作分頁留在背景，請關閉此選項。",
@@ -2656,6 +2658,7 @@ export default Object.freeze({
   "bot_mode.picture_generate": "產生圖片",
   "bot_mode.picture_remove": "移除圖片",
   "bot_mode.picture_generating": "正在產生圖片…",
+  "bot_mode.profile_key_refused": "Hermes 拒絕了 {name} 使用此金鑰。Hermes 只憑該設定檔自己的 API_SERVER_KEY 回應 /p/{name}/。請將此瀏覽器使用的金鑰作為 API_SERVER_KEY 寫入該設定檔的 .env，然後重新啟動閘道。",
   "agent_menu.refresh": "重新整理代理",
   "agent_menu.new_agent": "新增代理",
   "agent_menu.manage_connections": "管理連線",

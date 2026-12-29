@@ -1,0 +1,18 @@
+# Hermes Browser Extension
+
+> A Chromium side panel and Firefox sidebar for Hermes Agent, with a Hermes plugin (companion-plugin/) that adds browser-context tools and Hermes Control, the agent working in tabs the person attaches. An AI agent asked to set it up should follow the agent setup guide below from start to finish: it says which steps run on the Hermes machine and which only the person can do in the browser.
+
+## Setup
+
+- [Agent setup guide](https://raw.githubusercontent.com/abundantbeing/hermes-browser-extension/main/guides/agent-setup.md): install the extension (release folder, source build or Firefox add-on), give Hermes an API key, connect, install the Hermes plugin for Hermes Control, verify, and fix what fails, for every Hermes version from 0.22.
+- [Connection guide](https://raw.githubusercontent.com/abundantbeing/hermes-browser-extension/main/guides/connection-guide.md): the address to use for each place Hermes runs (this computer, WSL, Docker, Tailscale, SSH tunnel, LAN, reverse proxy, named profiles, Hermes Cloud).
+- [Troubleshooting](https://raw.githubusercontent.com/abundantbeing/hermes-browser-extension/main/guides/troubleshooting.md): messages the panel shows and what to change.
+
+## Hermes plugin
+
+- [Plugin overview](https://raw.githubusercontent.com/abundantbeing/hermes-browser-extension/main/companion-plugin/README.md): what it adds to Hermes and what it reads.
+- [Plugin install and routes](https://raw.githubusercontent.com/abundantbeing/hermes-browser-extension/main/companion-plugin/install.md): per-profile install, upgrade, every route and tool.
+
+## Safety
+
+- [Using the extension safely](https://raw.githubusercontent.com/abundantbeing/hermes-browser-extension/main/guides/security.md): what an agent in the person's browser can and cannot do.

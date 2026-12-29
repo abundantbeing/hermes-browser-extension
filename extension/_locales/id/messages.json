@@ -2559,6 +2559,10 @@
     "message": "Unggah gambar",
     "description": "Runtime interface message bot_mode.picture_upload"
   },
+  "runtime_bot_mode_profile_key_refused": {
+    "message": "Hermes menolak kunci ini untuk {name}. Hermes hanya menjawab /p/{name}/ dengan API_SERVER_KEY milik profil itu sendiri. Tambahkan kunci yang dipakai browser ini ke .env profil itu sebagai API_SERVER_KEY, lalu mulai ulang gateway.",
+    "description": "Runtime interface message bot_mode.profile_key_refused"
+  },
   "runtime_bot_mode_profiles_title": {
     "message": "Profil",
     "description": "Runtime interface message bot_mode.profiles_title"
@@ -3030,6 +3034,14 @@
   "runtime_browser_control_pause": {
     "message": "Jeda",
     "description": "Runtime interface message browser_control.pause"
+  },
+  "runtime_browser_control_plugin_store_detail": {
+    "message": "Plugin Hermes tidak dapat membuka penyimpanan sesi Hermes ini, sehingga Hermes Control tidak dapat terhubung. Salah satu kemungkinan penyebab: plugin 0.4.1 atau lebih lama, salinan yang dipasang oleh katalog plugin Hermes, di Hermes 0.23.5 atau lebih baru. Jalankan hermes plugins list di mesin Hermes; jika menampilkan 0.4.1, hapus salinan katalog dengan hermes plugins remove hermes-browser-extension, lalu pasang dari repositori ekstensi ini dengan hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable, dan mulai ulang gateway. Jika tidak, periksa log gateway.",
+    "description": "Runtime interface message browser_control.plugin_store_detail"
+  },
+  "runtime_browser_control_plugin_store_profile_detail": {
+    "message": "Plugin Hermes tidak dapat membuka penyimpanan sesi Hermes ini, sehingga Hermes Control tidak dapat terhubung. Salah satu kemungkinan penyebab: plugin 0.4.1 atau lebih lama, salinan yang dipasang oleh katalog plugin Hermes, di Hermes 0.23.5 atau lebih baru. Jalankan hermes plugins list --profile {profile} di mesin Hermes; jika menampilkan 0.4.1, hapus salinan katalog dengan hermes plugins remove hermes-browser-extension --profile {profile}, lalu pasang dari repositori ekstensi ini dengan hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile}, dan mulai ulang gateway. Jika tidak, periksa log gateway.",
+    "description": "Runtime interface message browser_control.plugin_store_profile_detail"
   },
   "runtime_browser_control_reject": {
     "message": "Tolak",

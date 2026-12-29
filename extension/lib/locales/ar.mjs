@@ -1,5 +1,7 @@
 export default Object.freeze({
   "browser_control.socket_refused_detail": "أُغلق اتصال Control قبل أن يُفتح (الرمز 1006). أحد الأسباب المحتملة: رفض Hermes اتصال التحكم. أضف أصل هذا الامتداد إلى API_SERVER_CORS_ORIGINS في ملف .env الخاص بـ Hermes ثم أعد تشغيل البوابة. تحقق من سجلات البوابة قبل تغيير الإعداد. يعرض Settings > About & Diagnostics > Copy Diagnostics هذا الأصل.",
+  "browser_control.plugin_store_detail": "تعذّر على إضافة Hermes فتح مخزن الجلسات في Hermes هذا، لذا لا يمكن لـ Hermes Control الاتصال. أحد الأسباب المحتملة: الإضافة بالإصدار 0.4.1 أو أقدم، وهي النسخة التي يثبّتها فهرس إضافات Hermes، على Hermes 0.23.5 أو أحدث. شغّل hermes plugins list على جهاز Hermes؛ إذا ظهر 0.4.1 فأزل نسخة الفهرس بالأمر hermes plugins remove hermes-browser-extension، ثم ثبّت الإضافة من مستودع هذا الامتداد بالأمر hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable، وأعد تشغيل البوابة. وإلا فراجع سجل البوابة.",
+  "browser_control.plugin_store_profile_detail": "تعذّر على إضافة Hermes فتح مخزن الجلسات في Hermes هذا، لذا لا يمكن لـ Hermes Control الاتصال. أحد الأسباب المحتملة: الإضافة بالإصدار 0.4.1 أو أقدم، وهي النسخة التي يثبّتها فهرس إضافات Hermes، على Hermes 0.23.5 أو أحدث. شغّل hermes plugins list --profile {profile} على جهاز Hermes؛ إذا ظهر 0.4.1 فأزل نسخة الفهرس بالأمر hermes plugins remove hermes-browser-extension --profile {profile}، ثم ثبّت الإضافة من مستودع هذا الامتداد بالأمر hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable --profile {profile}، وأعد تشغيل البوابة. وإلا فراجع سجل البوابة.",
   "browser_control.background_label": "علامات تبويب المهام في الخلفية",
   "browser_control.active_tabs_label": "علامات تبويب المهام النشطة",
   "browser_control.active_tabs_help": "بديل عن علامات تبويب المهام في الخلفية. بعد موافقتك على التبويب المحدد، تُفتح علامات تبويب المهام في الواجهة ويمكن لـ Hermes التبديل إليها. أبقِ هذا الخيار مغلقًا لإبقاء علامات تبويب المهام في الخلفية.",
@@ -2668,6 +2670,7 @@ export default Object.freeze({
   "bot_mode.picture_generate": "إنشاء صورة",
   "bot_mode.picture_remove": "إزالة الصورة",
   "bot_mode.picture_generating": "جارٍ إنشاء الصورة…",
+  "bot_mode.profile_key_refused": "رفض Hermes هذا المفتاح للملف الشخصي {name}. لا يجيب Hermes على /p/{name}/ إلا بمفتاح API_SERVER_KEY الخاص بذلك الملف الشخصي. أضف المفتاح الذي يستخدمه هذا المتصفح إلى ملف .env لذلك الملف الشخصي باسم API_SERVER_KEY، ثم أعد تشغيل البوابة.",
   "agent_menu.refresh": "تحديث الوكلاء",
   "agent_menu.new_agent": "وكيل جديد",
   "agent_menu.manage_connections": "إدارة الاتصالات",

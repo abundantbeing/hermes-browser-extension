@@ -888,6 +888,7 @@ import {
   createConnectionController,
 } from './lib/connection-controller.mjs';
 import { createHermesClient } from './lib/hermes-client.mjs';
+import { profileKeyRefused, profileKeyRefusalMessage } from './lib/profile-key-refusal.mjs';
 import { createGatewayQuirkStore, GATEWAY_QUIRK, isSessionPatchRejection } from './lib/gateway-quirks.mjs';
 import { openHermesWebapp, resolveWebappTarget } from './lib/hermes-webapp.mjs';
 import { createHermesWebOpener } from './lib/hermes-web-opening.mjs';
@@ -975,6 +976,7 @@ import { controllerAdapterContractFor } from './lib/browser-controller-adapter.m
 import { describeBrowserLimits } from './lib/browser-limits-view.mjs';
 import {
   browserControlLightState,
+  browserControlLightWordKey,
   browserControlStatusLine,
   browserControlView,
   controlLeaseRequest,
@@ -4199,7 +4201,7 @@ function renderBrowserControl() {
   els.browserControlStripDetail.textContent = viewDetail;
   if (els.browserControlLight) els.browserControlLight.dataset.state = lightState;
   if (els.browserControlLightWord) {
-    els.browserControlLightWord.textContent = t(lightState === 'on' ? 'browser_control.status_on' : 'browser_control.state_off');
+    els.browserControlLightWord.textContent = t(browserControlLightWordKey(view, { paused, enabled }));
   }
   els.browserControlAttachButton.hidden = !view.canAttach || view.canAuthorize;
   els.browserControlAuthorizeButton.hidden = !view.canAuthorize;
@@ -17958,10 +17960,10 @@ async function listBotChatRowsViaGateway(profileName, { timeoutMs = 8_000 } = {}
     },
   );
   const payload = await hermesClient.readJson(response);
-  if (response.status === 401 && name !== 'default') {
+  if (profileKeyRefused({ status: response.status, profile: name })) {
     // Hermes serves /p/<bot>/ only with that profile's own API_SERVER_KEY, and refuses a profile
     // that has none rather than lend it the default one: the key that works here does not reach it.
-    throw new Error(`Hermes refused this key for ${name}: it answers /p/${name}/ only with ${name}'s own API_SERVER_KEY. Put the key this browser uses in that profile's .env as API_SERVER_KEY, then restart the gateway.`);
+    throw new Error(profileKeyRefusalMessage(name, t));
   }
   if (!response.ok) throw new Error(payload?.error?.message || payload?.error || `Bot Chat lookup failed (${response.status})`);
   return Array.isArray(payload?.data) ? payload.data : (Array.isArray(payload?.sessions) ? payload.sessions : []);
@@ -30139,6 +30141,15 @@ function reportSessionOriginRefusal(error) {
   addMessage('system', detail, { persist: false });
 }
 
+let profileKeyNotice = { row: null, detail: '' };
+
+function reportProfileKeyRefusal(profile) {
+  const detail = profileKeyRefusalMessage(profile, t);
+  setStatus('warn', 'Could not start Hermes session', detail, { translateDetail: false });
+  if (profileKeyNotice.row?.isConnected && profileKeyNotice.row === els.messages.lastElementChild && profileKeyNotice.detail === detail) return;
+  profileKeyNotice = { row: addMessage('system', detail, { persist: false })?.row || null, detail };
+}
+
 async function ensureHermesSession() {
   if (sessionRoutesAvailable === false || gatewayCapabilities.sessions === false || gatewayCapabilities.sessionChat === false) return false;
   // A profile switch clears settings.sessionId (regular mode requires a fresh
@@ -32150,6 +32161,10 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
       // Refused before the turn was sent: the composer still holds the draft
       // (it is cleared only after this step) and the connection stays as it was.
       reportSessionOriginRefusal(error);
+      return false;
+    }
+    if (profileKeyRefused({ status: error?.httpStatus, profile: settings.activeProfile })) {
+      reportProfileKeyRefusal(settings.activeProfile);
       return false;
     }
     setStatus('error', 'Could not start Hermes session', error?.message || String(error), { translateDetail: false });

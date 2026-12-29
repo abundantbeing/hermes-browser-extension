@@ -15,6 +15,7 @@ import {
   BACKGROUND_BROWSER_SESSION,
   CONTROLLER_HEARTBEAT_METHOD,
   CONTROLLER_METHODS,
+  CONTROLLER_PLUGIN_STORE_PREFIX,
   CONTROLLER_ROUTES,
   CONTROLLER_SESSION_PENDING,
   CONTROLLER_SOCKET_REFUSED_PREFIX,
@@ -24,6 +25,7 @@ import {
   controllerSocketPath,
   controllerWebSocketProtocols,
   controllerWebSocketUrl,
+  pluginCommandProfile,
 } from './controller-protocol.mjs';
 import {
   buildDashboardWsEndpoint,
@@ -262,6 +264,11 @@ export function createControllerConnector({
         const pending = new Error('This chat does not exist on the gateway yet; Hermes Control connects once its first message has been sent.');
         pending.code = CONTROLLER_SESSION_PENDING;
         throw pending;
+      }
+      if (route === CONTROLLER_ROUTES.plugin && payload?.error?.code === 'session_db_unavailable') {
+        const profile = pluginCommandProfile(activeProfileOf(settings));
+        const flag = profile ? ` --profile ${profile}` : '';
+        throw new Error(`${CONTROLLER_PLUGIN_STORE_PREFIX} One possible cause: plugin 0.4.1 or older on Hermes 0.23.5 or later. Run hermes plugins list${flag}; if it shows 0.4.1, run hermes plugins remove hermes-browser-extension${flag} first, then hermes plugins install https://github.com/abundantbeing/hermes-browser-extension.git#companion-plugin --enable${flag}, and restart the gateway.`);
       }
       const message = String(payload?.error?.message || payload?.detail || '').trim();
       throw new Error(message || `Controller registration failed (HTTP ${response.status}).`);
