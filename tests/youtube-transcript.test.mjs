@@ -162,7 +162,7 @@ test('the content script asks the page for the transcript before the retired tim
 function contentTranscriptHarness({ href, attempts, allowed = true, urlBlocked = false }) {
   const content = readFileSync(new URL('../extension/content.js', import.meta.url), 'utf8');
   const start = content.indexOf('  function currentYoutubeVideoId() {');
-  const end = content.indexOf('  function ensurePickStyles() {');
+  const end = content.indexOf('  function cancelPickMode() {');
   const context = {
     URL,
     location: { href },

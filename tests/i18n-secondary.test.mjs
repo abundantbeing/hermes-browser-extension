@@ -44,12 +44,12 @@ test('locale subscribers rerender application-owned dynamic regions without touc
   }
 });
 
-test('the pick-element button localizes its fixed fallbacks without translating truth values', () => {
+test('the + menu no longer carries a separate pick-element button or its strings', () => {
   const sidepanel = read('extension/sidepanel.js');
-  const pickState = sidepanel.match(/function setPickButtonState\([^)]*\)\s*\{[\s\S]*?\n\}/)?.[0] || '';
-
-  for (const english of ['◈ Picking element...', '◈ Pick a different element', '◈ Pick page element']) {
-    assert.match(pickState, new RegExp(`translateUiText\\('${escapeRegExp(english)}'\\)`));
+  const english = read('extension/lib/locales/en.mjs');
+  assert.doesNotMatch(sidepanel, /function setPickButtonState\(/);
+  for (const key of ['ui.pick.page.element', 'page_comments.pick_menu', 'picker.picking_element', 'picker.pick_different', 'ui.clear.picked.element']) {
+    assert.equal(english.includes(`"${key}"`), false, key);
   }
 });
 

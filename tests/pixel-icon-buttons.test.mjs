@@ -24,6 +24,9 @@ const innerOf = (svg) => svg.trim().replace(/^<svg[^>]*>|<\/svg>$/g, '').replace
 const vendored = new Map(readdirSync(new URL(`../${PIXEL_DIR}`, import.meta.url))
   .filter((name) => name.endsWith('.svg'))
   .map((name) => [innerOf(read(`${PIXEL_DIR}/${name}`)), name.replace(/\.svg$/, '')]));
+const vendoredOrDrawn = new Map([...vendored, ...readdirSync(new URL(`../${PIXEL_DIR}/drawn`, import.meta.url))
+  .filter((name) => name.endsWith('.svg'))
+  .map((name) => [innerOf(read(`${PIXEL_DIR}/drawn/${name}`)), name.replace(/\.svg$/, '')])]);
 const panel = () => new JSDOM(html).window.document;
 const locales = await Promise.all(SUPPORTED_LOCALES.map(async (locale) => [locale.id, await loadLocaleMessages(locale.id)]));
 
@@ -62,7 +65,7 @@ const ICON_ONLY = Object.freeze({
 });
 
 const LABELLED_IN_SCRIPT = new Set(['explicitSiteCaptureDismiss']);
-const OTHER_SCOPES = new Set(['sessionMenuButton', 'clearPickAttachButton']);
+const OTHER_SCOPES = new Set(['sessionMenuButton']);
 const TEXT_GLYPHS = /[×✕✖↻↺⌄▾▸■＋⚙▧▰▣↗▤☑↑↓📎📄📁🖼🔗]/u;
 
 test('every converted control is an icon-only pixel button with a label and a tooltip', () => {
@@ -108,7 +111,7 @@ test('the icon buttons in the panel are all at least 28px to hit', () => {
 test('no button in the panel draws a text glyph as its icon', () => {
   const document = panel();
   for (const button of document.querySelectorAll('button')) {
-    if (OTHER_SCOPES.has(button.id) || button.dataset.attach === 'pick-element') continue;
+    if (OTHER_SCOPES.has(button.id)) continue;
     assert.doesNotMatch(button.textContent, TEXT_GLYPHS, `${button.id || button.dataset.attach || button.className} still draws a text glyph`);
   }
 });
@@ -123,6 +126,16 @@ test('menu rows keep their words and lead with a vendored pixel icon', () => {
     assert.equal(row.querySelector('svg[data-icon]')?.getAttribute('data-icon'), icon);
     assert.ok(row.querySelector('[data-i18n]').textContent.trim(), `${attach} keeps its words`);
   }
+  const screenshotRow = document.getElementById('attachScreenshotRow');
+  assert.equal(screenshotRow.querySelector('svg[data-icon]')?.getAttribute('data-icon'), 'camera');
+  assert.ok(screenshotRow.querySelector('span[data-i18n="screenshot.menu"]').textContent.trim(), 'Screenshot keeps its words');
+  for (const area of ['region', 'visible', 'full']) {
+    const option = document.querySelector(`[data-snap="${area}"]`);
+    const svg = option.querySelector('svg[data-icon]');
+    assert.equal(svg?.getAttribute('data-icon'), `screenshot-${area}`);
+    assert.equal(vendoredOrDrawn.get(innerOf(svg.outerHTML)), `screenshot-${area}`, `${area} draws the drawn screenshot-${area} glyph`);
+    assert.ok(option.querySelector(`span[data-i18n="screenshot.${area}"]`).textContent.trim(), `${area} keeps its words`);
+  }
   const labelled = { refreshAgentsButton: 'reload', scanAgentRosterButton: 'reload', agentMenuNewAgentButton: 'plus', agentMenuConnectionsButton: 'plug', inlineAssistAddSite: 'plus' };
   for (const [id, icon] of Object.entries(labelled)) {
     const button = document.getElementById(id);
@@ -136,7 +149,7 @@ test('menu rows keep their words and lead with a vendored pixel icon', () => {
 });
 
 test('labels that now sit beside a pixel icon carry no text glyph in any language', () => {
-  const keys = ['session.new_extension_session', 'ui.edit.models', 'agent.scan', 'bot_mode.refresh_agents', 'bot_mode.new_group', 'ui.add.this.site', 'ui.files', 'ui.folder', 'ui.images', 'ui.tab.screenshot', 'ui.tasks'];
+  const keys = ['session.new_extension_session', 'ui.edit.models', 'agent.scan', 'bot_mode.refresh_agents', 'bot_mode.new_group', 'ui.add.this.site', 'ui.files', 'ui.folder', 'ui.images', 'screenshot.menu', 'screenshot.region', 'screenshot.visible', 'screenshot.full', 'ui.tasks'];
   for (const [locale, messages] of locales) {
     for (const key of keys) {
       assert.ok(messages[key], `${locale} has ${key}`);

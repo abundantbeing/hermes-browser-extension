@@ -279,6 +279,7 @@ const OVERLAY_SNAPSHOT_CSS_KEYS = Object.freeze([
 const CARD_WIDTH = 320;
 const CARD_HEIGHT = 208;
 const PIN_MARGIN = 28;
+const PIN_SIZE = 24;
 const SENSITIVE_SELECTOR = 'input[type="password"],input[autocomplete*="password"],input[autocomplete*="one-time-code"],input[autocomplete^="cc-"]';
 const LANDMARK_TAGS = new Set(['header', 'nav', 'main', 'section', 'article', 'aside', 'footer', 'form', 'dialog']);
 
@@ -320,6 +321,24 @@ export function pinAnchorPoint(rect, anchor = {}) {
   };
 }
 
+export function pinCornerPoint(rect, viewport = {}, size = PIN_SIZE) {
+  const left = Number(rect?.left ?? rect?.x) || 0;
+  const top = Number(rect?.top ?? rect?.y) || 0;
+  const right = left + Math.max(0, Number(rect?.width) || 0);
+  const bottom = top + Math.max(0, Number(rect?.height) || 0);
+  const half = size / 2;
+  const gap = half + 1;
+  const width = Number(viewport.width) || 0;
+  const height = Number(viewport.height) || 0;
+  const fitsRight = !width || right + gap + half <= width;
+  const fitsAbove = top - gap - half >= 0;
+  const fitsBelow = !height || bottom + gap + half <= height;
+  const x = fitsRight ? right + gap : left - gap;
+  let y = top - gap;
+  if (!fitsAbove) y = fitsBelow ? bottom + gap : top + half;
+  return { x: Math.round(x), y: Math.round(y) };
+}
+
 export function pinPointVisible(point, viewport = {}, margin = PIN_MARGIN) {
   const width = Number(viewport.width) || 0;
   const height = Number(viewport.height) || 0;
@@ -349,13 +368,15 @@ export function highlightBoxForRect(rect) {
   return { left: normalized.x, top: normalized.y, width: normalized.width, height: normalized.height };
 }
 
-export function hudPlacement(rect, viewport = {}) {
+export function hudPlacement(rect, viewport = {}, size = {}) {
   const viewWidth = Number(viewport.width) || 0;
   const viewHeight = Number(viewport.height) || 0;
-  const left = Math.max(8, Math.min(viewWidth - 428, Number(rect?.left) || 0));
-  const top = (Number(rect?.top) || 0) > 88
-    ? (Number(rect.top) || 0) - 46
-    : Math.min(viewHeight - 52, (Number(rect?.top) || 0) + (Number(rect?.height) || 0) + 6);
+  const width = Number(size.width) || 368;
+  const height = Number(size.height) || 40;
+  const left = Math.max(8, Math.min(viewWidth - width - 8, Number(rect?.left) || 0));
+  const top = (Number(rect?.top) || 0) > height + 48
+    ? (Number(rect.top) || 0) - height - 6
+    : Math.min(viewHeight - height - 12, (Number(rect?.top) || 0) + (Number(rect?.height) || 0) + 6);
   return { left: Math.round(Math.max(8, left)), top: Math.round(Math.max(8, top)) };
 }
 
@@ -473,8 +494,9 @@ function overlayStyles() {
     '.dither{background-color:color-mix(in srgb,var(--accent) 10%,transparent);background-image:conic-gradient(color-mix(in srgb,var(--accent) 34%,transparent) 25%,transparent 0 50%,color-mix(in srgb,var(--accent) 34%,transparent) 0 75%,transparent 0);background-size:4px 4px;}',
     '.box,.drag{position:fixed;left:0;top:0;box-sizing:border-box;border:2px solid var(--accent);box-shadow:0 0 0 2px var(--bg);pointer-events:none;display:none;}',
     '.drag{border-style:dashed}',
-    '.hud{position:fixed;display:none;max-width:min(420px,calc(100vw - 16px));box-sizing:border-box;padding:4px 8px;border:2px solid var(--edge);background:var(--bg);color:var(--fg);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:11px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}',
-    '.hud small{display:block;color:var(--muted);font-size:10px}',
+    '.hud{position:fixed;display:none;max-width:min(420px,calc(100vw - 16px));box-sizing:border-box;padding:4px 8px;border:2px solid var(--edge);background:var(--bg);color:var(--fg);pointer-events:none;font:11px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}',
+    '.hud span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '.hud small{display:block;margin-top:1px;color:var(--muted);font-size:10px;white-space:normal;overflow-wrap:anywhere}',
     '.bar{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px;max-width:calc(100vw - 24px);border:2px solid var(--edge);background:var(--bg);pointer-events:auto;animation:pop 120ms steps(3,end);}',
     '.bar[hidden]{display:none}',
     '.seg{display:inline-flex;gap:2px;padding:2px;border:2px solid var(--line)}',
@@ -524,12 +546,24 @@ function overlayStyles() {
     '.excerpt{margin-top:6px;padding-top:6px;border-top:2px solid color-mix(in srgb,var(--line) 40%,transparent);color:var(--muted);font:11px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
     '.card-ft{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px 8px}',
     '.card-ft div{display:flex;align-items:center;gap:4px}',
-    '.card-ft .hint{font-size:10px;white-space:normal;max-width:150px}',
+    '.card-ft .hint{flex:1 1 180px;min-width:0;max-width:none;font-size:10px;white-space:normal}',
     '.sr{position:fixed;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
     'svg{display:block;flex:none;shape-rendering:crispEdges}',
     '@keyframes pop{from{opacity:0;transform:scale(0.6)}to{opacity:1;transform:scale(1)}}',
     '@keyframes pulse{0%{box-shadow:0 0 0 0 var(--accent)}50%,100%{box-shadow:0 0 0 6px transparent}}',
     '.bar,.drawer{animation:none}',
+    '.layer[data-look="new"]{-webkit-font-smoothing:auto}',
+    '.layer[data-look="new"] :is(.bar,.drawer,.card){border-width:1px;border-radius:12px}',
+    '.layer[data-look="new"] .drawer{overflow:auto;scrollbar-width:thin}',
+    '.layer[data-look="new"] :is(.hud,.tip){border-width:1px;border-radius:8px;padding:6px 10px}',
+    '.layer[data-look="new"] .seg{border-width:1px;border-radius:10px}',
+    '.layer[data-look="new"] button{border-width:1px;border-radius:8px;font:600 12px/1 var(--font);letter-spacing:0;text-transform:none}',
+    '.layer[data-look="new"] .card-hd,.layer[data-look="new"] .row,.layer[data-look="new"] .excerpt{border-width:1px}',
+    '.layer[data-look="new"] textarea{border-width:1px;border-radius:8px}',
+    '.layer[data-look="new"] .pin{border-radius:50%;font:700 11px/1 var(--font)}',
+    '.layer[data-look="new"] .num{border-radius:6px}',
+    '.layer[data-look="new"] .chip{border-width:1px;border-radius:999px}',
+    '.layer[data-look="new"] :is(.box,.drag){border-radius:6px}',
     '@media (prefers-reduced-motion: reduce){.pin,.card,.bar{animation:none}}',
   ].join('\n');
 }
@@ -558,6 +592,10 @@ function themeVariables(theme = {}) {
     '--danger': safe(merged.danger, '#ff6b6b'),
     '--font': safeFont(merged.font, base.font),
   };
+}
+
+export function overlayLook(theme = {}) {
+  return theme && typeof theme === 'object' && theme.look === 'new' ? 'new' : 'classic';
 }
 
 function isOverlayEvent(event, host) {
@@ -677,6 +715,7 @@ export function createPageAnnotationController({ document, sendMessage, isTruste
   function applyTheme() {
     if (!layer) return;
     for (const [name, value] of Object.entries(themeVariables(theme))) layer.style.setProperty(name, value);
+    layer.dataset.look = overlayLook(theme);
   }
 
   function ensureOverlay() {
@@ -873,8 +912,8 @@ export function createPageAnnotationController({ document, sendMessage, isTruste
       make('span', '', `${prefix}: ${clip(buildCssSelector(hovered), 48)} (${box.width}×${box.height})`),
       make('small', '', str('keysHint')),
     );
-    const place = hudPlacement(box, viewport());
     ui.hud.style.display = 'block';
+    const place = hudPlacement(box, viewport(), { width: ui.hud.offsetWidth, height: ui.hud.offsetHeight });
     ui.hud.style.left = `${place.left}px`;
     ui.hud.style.top = `${place.top}px`;
   }
@@ -901,7 +940,9 @@ export function createPageAnnotationController({ document, sendMessage, isTruste
 
   function positionPin(pin) {
     let point;
-    if (pin.targetEl?.isConnected) {
+    if (pin.targetEl?.isConnected && !pin.element?.area) {
+      point = pinCornerPoint(pin.targetEl.getBoundingClientRect?.() || {}, viewport());
+    } else if (pin.targetEl?.isConnected) {
       point = pinAnchorPoint(pin.targetEl.getBoundingClientRect?.() || {}, pin);
     } else {
       point = { x: pin.fx, y: pin.fy };
@@ -1034,7 +1075,8 @@ export function createPageAnnotationController({ document, sendMessage, isTruste
       ghost = make('span', 'pin');
       ghost.textContent = String(number);
       ghost.setAttribute('aria-hidden', 'true');
-      ghost.style.transform = `translate(${at.x}px, ${at.y}px)`;
+      const spot = target && !area ? pinCornerPoint(target.getBoundingClientRect?.() || {}, viewport()) : at;
+      ghost.style.transform = `translate(${spot.x}px, ${spot.y}px)`;
       ui.pins.append(ghost);
     }
     const cancel = () => {

@@ -140,7 +140,7 @@ test('overlapping gate ensures share one runPageContextGateEnsureForTarget per t
   assert.equal(b, true);
 });
 
-test('content.js re-injection tears down stale element-pick handlers before cancel', async () => {
+test('content.js re-injection tears down stale element-pick handlers from an older build', async () => {
   const contentSource = await readFile(new URL('../extension/content.js', import.meta.url), 'utf8');
   assert.match(contentSource, /__HERMES_ELEMENT_PICK_HANDLERS__/);
   assert.match(contentSource, /detachGlobalPickHandlers/);
@@ -178,13 +178,23 @@ test('content.js re-injection tears down stale element-pick handlers before canc
   vm.createContext(sandbox);
   vm.runInContext(contentSource, sandbox);
 
-  sandbox.globalThis.__HERMES_BROWSER_CONTENT_LISTENER__({ type: 'HERMES_START_ELEMENT_PICK' }, {}, () => {});
-  assert.ok(sandbox.globalThis.__HERMES_ELEMENT_PICK_HANDLERS__, 'pick attaches global handler registry');
+  const onPickClick = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  const stale = { onPickMouseMove: () => {}, onPickClick, onPickKeydown: () => {} };
+  document.addEventListener('click', onPickClick, true);
+  sandbox.globalThis.__HERMES_ELEMENT_PICK_HANDLERS__ = stale;
 
   clickDefault = false;
   vm.runInContext(contentSource, sandbox);
+  assert.equal(sandbox.globalThis.__HERMES_ELEMENT_PICK_HANDLERS__, null, 're-injection clears the stale registry');
   sandbox.globalThis.__HERMES_BROWSER_CONTENT_LISTENER__({ type: 'HERMES_CANCEL_ELEMENT_PICK' }, {}, () => {});
 
   document.querySelector('#cta').click();
-  assert.equal(clickDefault, true, 'cancel after re-injection must remove stale capture click handlers');
+  assert.equal(clickDefault, true, 're-injection must remove stale capture click handlers from an older build');
+  let started = null;
+  sandbox.globalThis.__HERMES_BROWSER_CONTENT_LISTENER__({ type: 'HERMES_START_ELEMENT_PICK' }, {}, (value) => { started = value; });
+  assert.equal(started, null, 'the separate element picker no longer starts');
+  assert.equal(sandbox.globalThis.__HERMES_ELEMENT_PICK_HANDLERS__, null);
 });

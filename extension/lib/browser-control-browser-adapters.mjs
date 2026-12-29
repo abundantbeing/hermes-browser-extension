@@ -2551,7 +2551,7 @@ function createFirefoxWebExtensionAdapter({ browserApi, now = Date.now, sleep = 
   function screenshotUnavailableError() {
     return codedError(
       'screenshot_unavailable',
-      'Screenshots need extra browser permission in Firefox; use the page text instead (browser_snapshot), or press the Tab screenshot button yourself.',
+      'Screenshots need extra browser permission in Firefox; use the page text instead (browser_snapshot), or take one yourself with Screenshot in the + menu.',
     );
   }
 

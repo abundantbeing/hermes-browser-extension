@@ -36,19 +36,17 @@ test('page context permissions save instantly from data-settings-live controls',
   assert.match(source, /trackInstantSave\('permissions', persistPageContextPermissions\('excluded'\)\)/);
 });
 
-test('element pick failures surface in the operation toast', async () => {
+test('comment on page refuses a page the site rules block before it starts the page bar', async () => {
   const source = await readFile(new URL('../extension/sidepanel.js', import.meta.url), 'utf8');
   const block = source.slice(
-    source.indexOf('async function startElementPick'),
-    source.indexOf('function applyPickedElementResult'),
+    source.indexOf('async function startPageCommentOverlay'),
+    source.indexOf('function enqueuePageCommentPinEvent'),
   );
-  assert.match(block, /if \(elementPickActiveForTab\(tab\)\)/);
-  const cancelAt = block.indexOf('ELEMENT_PICK_MESSAGES.CANCEL');
-  const policyAt = block.indexOf('pageContextInjectionDecision(tab.url, settings)');
-  assert.ok(cancelAt >= 0 && policyAt > cancelAt, 'cancel active pick before policy refusal');
-  assert.match(block, /status\.element_pick_unavailable/);
-  assert.match(block, /showOperationToast\(/);
-  assert.match(block, /Element pick failed/);
+  const refusalAt = block.indexOf('pageCommentConsentRefusal(tab.url)');
+  const startAt = block.indexOf('PAGE_ANNOTATION_MESSAGES.START');
+  assert.ok(refusalAt >= 0 && startAt > refusalAt, 'refuse before the page bar starts');
+  assert.match(block, /status\.page_comments_unavailable/);
+  assert.doesNotMatch(source, /async function startElementPick\(/);
 });
 
 test('Firefox gate ensure never injects gate scripts without runPageContextBundleRestart', async () => {

@@ -5295,10 +5295,6 @@
     "message": "Ajoutez une note pour Hermes, ou laissez vide pour joindre cet élément",
     "description": "Runtime interface message page_comments.note_placeholder"
   },
-  "runtime_page_comments_pick_menu": {
-    "message": "Sélectionner un élément de la page",
-    "description": "Runtime interface message page_comments.pick_menu"
-  },
   "runtime_page_comments_pill": {
     "message": "{count} commentaires",
     "description": "Runtime interface message page_comments.pill"
@@ -5335,41 +5331,17 @@
     "message": "Afficher le commentaire {n} sur la page",
     "description": "Runtime interface message page_comments.show_on_page"
   },
-  "runtime_page_comments_status_attached_next": {
-    "message": "Joint au contexte du prochain message.",
-    "description": "Runtime interface message page_comments.status_attached_next"
-  },
-  "runtime_page_comments_status_cancelled": {
-    "message": "Annulé.",
-    "description": "Runtime interface message page_comments.status_cancelled"
-  },
-  "runtime_page_comments_status_cancelled_title": {
-    "message": "Commentaires de page annulés",
-    "description": "Runtime interface message page_comments.status_cancelled_title"
-  },
   "runtime_page_comments_status_click_again": {
     "message": "Cliquez à nouveau sur Commenter la page pour choisir un autre élément.",
     "description": "Runtime interface message page_comments.status_click_again"
-  },
-  "runtime_page_comments_status_click_another": {
-    "message": "Cliquez sur un autre élément ou envoyez les commentaires depuis la zone de saisie.",
-    "description": "Runtime interface message page_comments.status_click_another"
   },
   "runtime_page_comments_status_click_element": {
     "message": "Cliquez sur un élément, puis écrivez un commentaire.",
     "description": "Runtime interface message page_comments.status_click_element"
   },
-  "runtime_page_comments_status_click_element_esc": {
-    "message": "Cliquez sur un élément, puis écrivez un commentaire. Échap annule.",
-    "description": "Runtime interface message page_comments.status_click_element_esc"
-  },
   "runtime_page_comments_status_closed": {
     "message": "Commentaires de page fermés",
     "description": "Runtime interface message page_comments.status_closed"
-  },
-  "runtime_page_comments_status_comment_queued": {
-    "message": "Commentaire en file d’attente",
-    "description": "Runtime interface message page_comments.status_comment_queued"
   },
   "runtime_page_comments_status_comments_added": {
     "message": "Commentaires ajoutés",
@@ -5786,14 +5758,6 @@
   "runtime_permissions_state": {
     "message": "État d'autorisation du microphone : {state}. Si votre navigateur indique que cela est bloqué, ouvrez les paramètres du microphone et définissez Microphone sur Autoriser pour Hermes Browser Extension.",
     "description": "Runtime interface message permissions.state"
-  },
-  "runtime_picker_pick_different": {
-    "message": "◈ Sélectionner un autre élément",
-    "description": "Runtime interface message picker.pick_different"
-  },
-  "runtime_picker_picking_element": {
-    "message": "◈ Sélection de l'élément...",
-    "description": "Runtime interface message picker.picking_element"
   },
   "runtime_profile_switch_cancel": {
     "message": "Annuler",
@@ -6622,6 +6586,106 @@
   "runtime_run_stop_unconfirmed_title": {
     "message": "Arrêt non confirmé",
     "description": "Runtime interface message run.stop_unconfirmed_title"
+  },
+  "runtime_screenshot_attached": {
+    "message": "Capture jointe",
+    "description": "Runtime interface message screenshot.attached"
+  },
+  "runtime_screenshot_cancelled": {
+    "message": "Capture annulée",
+    "description": "Runtime interface message screenshot.cancelled"
+  },
+  "runtime_screenshot_dims": {
+    "message": "{w} × {h}",
+    "description": "Runtime interface message screenshot.dims"
+  },
+  "runtime_screenshot_failed": {
+    "message": "Capture non prise",
+    "description": "Runtime interface message screenshot.failed"
+  },
+  "runtime_screenshot_failed_detail": {
+    "message": "La capture n'a pas pu être prise. Réessayez.",
+    "description": "Runtime interface message screenshot.failed_detail"
+  },
+  "runtime_screenshot_firefox_permission": {
+    "message": "Firefox a besoin de l'autorisation de capture. Autorisez-la, puis capturez à nouveau.",
+    "description": "Runtime interface message screenshot.firefox_permission"
+  },
+  "runtime_screenshot_full": {
+    "message": "Capturer la page entière",
+    "description": "Runtime interface message screenshot.full"
+  },
+  "runtime_screenshot_full_hint": {
+    "message": "Capture toute la page",
+    "description": "Runtime interface message screenshot.full_hint"
+  },
+  "runtime_screenshot_menu": {
+    "message": "Capture d'écran",
+    "description": "Runtime interface message screenshot.menu"
+  },
+  "runtime_screenshot_needs_web_page": {
+    "message": "Capturer une zone et Capturer la page entière fonctionnent sur les pages web. Ici, utilisez Capturer l'onglet visible.",
+    "description": "Runtime interface message screenshot.needs_web_page"
+  },
+  "runtime_screenshot_not_visible": {
+    "message": "Ouvrez d'abord l'onglet que lit Hermes, puis capturez à nouveau.",
+    "description": "Runtime interface message screenshot.not_visible"
+  },
+  "runtime_screenshot_overlay_hint": {
+    "message": "Faites glisser pour capturer une zone · Échap ou clic droit pour annuler",
+    "description": "Runtime interface message screenshot.overlay_hint"
+  },
+  "runtime_screenshot_overlay_too_small": {
+    "message": "Tracez un cadre plus grand · Échap ou clic droit pour annuler",
+    "description": "Runtime interface message screenshot.overlay_too_small"
+  },
+  "runtime_screenshot_parts": {
+    "message": "La page entière est jointe en {count} parties.",
+    "description": "Runtime interface message screenshot.parts"
+  },
+  "runtime_screenshot_region": {
+    "message": "Capturer une zone",
+    "description": "Runtime interface message screenshot.region"
+  },
+  "runtime_screenshot_region_hint": {
+    "message": "Faites glisser pour capturer une zone",
+    "description": "Runtime interface message screenshot.region_hint"
+  },
+  "runtime_screenshot_restricted": {
+    "message": "Les captures ne sont pas possibles ici. Les pages du navigateur, les boutiques d'extensions et les autres pages protégées ne peuvent pas être capturées.",
+    "description": "Runtime interface message screenshot.restricted"
+  },
+  "runtime_screenshot_status_full": {
+    "message": "Capture de la page entière. Gardez cet onglet ouvert.",
+    "description": "Runtime interface message screenshot.status_full"
+  },
+  "runtime_screenshot_status_region": {
+    "message": "Faites glisser sur la page pour capturer une zone. Échap ou clic droit annule.",
+    "description": "Runtime interface message screenshot.status_region"
+  },
+  "runtime_screenshot_tab_changed": {
+    "message": "L'onglet a changé pendant la capture. Réessayez.",
+    "description": "Runtime interface message screenshot.tab_changed"
+  },
+  "runtime_screenshot_too_large": {
+    "message": "La capture est trop lourde pour être jointe, même réduite.",
+    "description": "Runtime interface message screenshot.too_large"
+  },
+  "runtime_screenshot_too_small": {
+    "message": "La zone est trop petite. Tracez un cadre plus grand.",
+    "description": "Runtime interface message screenshot.too_small"
+  },
+  "runtime_screenshot_truncated": {
+    "message": "La page est très longue, la capture s'arrête donc en cours de route.",
+    "description": "Runtime interface message screenshot.truncated"
+  },
+  "runtime_screenshot_visible": {
+    "message": "Capturer l'onglet visible",
+    "description": "Runtime interface message screenshot.visible"
+  },
+  "runtime_screenshot_visible_hint": {
+    "message": "Capture ce qui est à l'écran",
+    "description": "Runtime interface message screenshot.visible_hint"
   },
   "runtime_session_copy_id_for": {
     "message": "Copier l'ID de session pour {title}",
@@ -7891,10 +7955,6 @@
     "message": "Effacer les commentaires",
     "description": "Runtime interface message ui.clear.comments"
   },
-  "runtime_ui_clear_picked_element": {
-    "message": "✕ Effacer l'élément sélectionné",
-    "description": "Runtime interface message ui.clear.picked.element"
-  },
   "runtime_ui_clear_stored_token": {
     "message": "Effacer le jeton stocké",
     "description": "Runtime interface message ui.clear.stored.token"
@@ -7906,10 +7966,6 @@
   "runtime_ui_click_allow_microphone_to_request_access_chromium_requires_this_275e9aeb": {
     "message": "Cliquez sur Autoriser le microphone pour demander l'accès. Votre navigateur peut exiger cette demande à partir d'une page d'extension visible.",
     "description": "Runtime interface message ui.click.allow.microphone.to.request.access.chromium.requires.this.275e9aeb"
-  },
-  "runtime_ui_click_any_element_on_the_page_press_esc_to_cancel": {
-    "message": "Cliquez sur n’importe quel élément de la page. Appuyez sur Esc pour annuler.",
-    "description": "Runtime interface message ui.click.any.element.on.the.page.press.esc.to.cancel"
   },
   "runtime_ui_click_connect_to_hermes_or_use_manual_setup_with_a_local_remote_5b53a482": {
     "message": "Cliquez sur Se connecter à Hermes ou utilisez la configuration manuelle avec un Gateway URL local/distant et un jeton.",
@@ -8731,21 +8787,9 @@
     "message": "Élément",
     "description": "Runtime interface message ui.element"
   },
-  "runtime_ui_element_pick_cancelled": {
-    "message": "Sélection d'élément annulée",
-    "description": "Runtime interface message ui.element.pick.cancelled"
-  },
-  "runtime_ui_element_pick_failed": {
-    "message": "La sélection de l'élément a échoué",
-    "description": "Runtime interface message ui.element.pick.failed"
-  },
   "runtime_ui_element_pick_is_not_available_on_this_url": {
     "message": "La sélection d'éléments n'est pas disponible sur ce URL.",
     "description": "Runtime interface message ui.element.pick.is.not.available.on.this.url"
-  },
-  "runtime_ui_element_picked": {
-    "message": "Élément sélectionné",
-    "description": "Runtime interface message ui.element.picked"
   },
   "runtime_ui_elements": {
     "message": "Éléments",
@@ -10207,10 +10251,6 @@
     "message": "Choisissez un élément",
     "description": "Runtime interface message ui.pick.an.element"
   },
-  "runtime_ui_pick_page_element": {
-    "message": "◈ Sélectionner un élément de page",
-    "description": "Runtime interface message ui.pick.page.element"
-  },
   "runtime_ui_picked_element_cleared": {
     "message": "Élément sélectionné effacé",
     "description": "Runtime interface message ui.picked.element.cleared"
@@ -11294,10 +11334,6 @@
   "runtime_ui_tab": {
     "message": "Languette",
     "description": "Runtime interface message ui.tab"
-  },
-  "runtime_ui_tab_screenshot": {
-    "message": "Capture de l'onglet",
-    "description": "Runtime interface message ui.tab.screenshot"
   },
   "runtime_ui_tabs": {
     "message": "Onglets",
