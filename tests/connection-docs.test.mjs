@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import english from '../extension/lib/locales/en.mjs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const readme = read('README.md');
@@ -17,7 +18,9 @@ test('the README Quick start sets up Hermes first, then installs, then connects,
   assert.ok(positions.every((position) => position >= 0), `every step is there: ${positions}`);
   assert.deepEqual([...positions].sort((a, b) => a - b), positions, 'in this order');
   assert.match(quick, /Manual setup/);
-  assert.match(quick, /stock Hermes does not ship/, 'it says plainly that one-click pairing is not on stock Hermes');
+  assert.match(quick, /press \*\*Connect to Hermes\*\* and choose where your Hermes runs/, 'Connect to Hermes is the way in');
+  assert.match(quick, /Skip step 1 if you sign in/, 'a sign-in needs no key');
+  for (const text of [readme, guide, agent, troubleshooting]) assert.doesNotMatch(text, /stock Hermes does not ship|Do not wait on \*\*Connect/i);
 });
 
 test('the docs state the key rule Hermes enforces, and do not present API_SERVER_ENABLED as the switch', () => {
@@ -105,7 +108,10 @@ test('CORS is the fallback, not a setup step, and every doc that mentions it say
   assert.doesNotMatch(quick, /^API_SERVER_CORS_ORIGINS=/m, 'no CORS line in the Quick start .env');
   assert.match(guide, /## If a message is refused with a 403/);
   assert.match(troubleshooting, /## Cannot connect/);
-  assert.match(troubleshooting, /Automatic pairing isn't available on this Hermes installation yet/);
+  for (const key of ['connect.key_wrong', 'connect.address_https', 'connect.not_found_local']) {
+    const [firstSentence] = english[key].split('. ');
+    assert.ok(troubleshooting.includes(firstSentence.replace(/\.$/, '')), `troubleshooting quotes ${key}`);
+  }
 });
 
 test('the plugin docs offer the catalog name and do not say the catalog has no entry', () => {

@@ -123,7 +123,7 @@ Hermes Control lets Hermes operate a tab you attach. It is opt-in and off until 
 
 ## Quick start
 
-There are four steps. Step 1 happens on the machine that runs Hermes; the rest happen in your browser. If Hermes runs anywhere other than this computer, follow [guides/connection-guide.md](./guides/connection-guide.md) for the address to use. That covers another machine, WSL, Docker, Tailscale, an SSH tunnel, a reverse proxy and named profiles.
+There are four steps. Step 1 happens on the machine that runs Hermes; the rest happen in your browser. **Skip step 1 if you sign in** with Hermes Web, a Hermes dashboard or Hermes Cloud: those need no key. If Hermes runs anywhere other than this computer, see [guides/connection-guide.md](./guides/connection-guide.md) for the address to use. That covers another machine, WSL, Docker, Tailscale, an SSH tunnel, a reverse proxy and named profiles.
 
 ### 1. Give Hermes an API key
 
@@ -206,12 +206,14 @@ The Firefox add-on 0.4.1 still sends the `Origin` header. If its first message i
 
 ### 3. Connect
 
-1. In the side panel, finish first-time setup and choose **Manual setup** on its last step. Later, use **Settings > Connections > Add**.
-2. Choose **Local gateway** (this computer), enter `http://127.0.0.1:8642` and paste the key from step 1.
-3. Click **Test connection**, then **Save settings**.
-4. Open a normal `https://` page and ask: `Summarize this page in one sentence.`
+1. In the side panel, press **Connect to Hermes** and choose where your Hermes runs:
+   - **This computer:** the panel finds it on its own.
+   - **Another computer:** enter its Tailscale name, IP address or web address. You don't need the port.
+   - **Hermes Cloud:** the panel uses the agent you are signed in to in this browser, or opens Hermes Cloud for you.
+2. Sign in if the panel offers it. Otherwise paste the key from step 1; the panel shows the command that prints it.
+3. Open a normal `https://` page and ask: `Summarize this page in one sentence.`
 
-The one-click **Connect to Hermes** button uses automatic pairing, which needs pairing routes that stock Hermes does not ship. On stock Hermes it tells you to use Manual setup, which is the path above.
+To enter an address and key by hand, or to connect through an SSH tunnel, choose **Manual setup**.
 
 ### 4. Optional: let Hermes operate your tabs
 

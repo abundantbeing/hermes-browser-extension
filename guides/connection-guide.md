@@ -1,10 +1,27 @@
 # Connection guide
 
-Everything you need to connect the Hermes Browser Extension to your Hermes, wherever that Hermes runs. If you only want the fastest path for Hermes on the same computer, the [README Quick start](../README.md#quick-start) is enough.
+Everything you need to connect the Hermes Browser Extension to your Hermes, wherever that Hermes runs. Start with the quick way below. The rest of the guide is for setting up an address, a key or Hermes Control by hand.
+
+## The quick way: Connect to Hermes
+
+Press **Connect to Hermes** in the side panel and say where your Hermes runs. The panel looks for it and asks only for what that Hermes needs.
+
+| Hermes is… | Choose | What happens |
+| --- | --- | --- |
+| On this computer (WSL2 and Docker with published ports too) | **This computer** | With Hermes Web on, you sign in and need no key. Without it, the panel shows the command that prints your key and a field to paste it. |
+| On a VPS, a home server or another computer | **Another computer** | Enter its name or address, such as `hermes.example.com` or `192.168.1.50`. You don't need the port. Then sign in, or paste the key. |
+| On your tailnet | **Another computer** | Enter the Tailscale name or address, such as `hermes-box.tail1234.ts.net` or `100.101.102.103`. |
+| On Hermes Cloud | **Hermes Cloud** | The panel uses the agent you are signed in to in this browser. If none is open, it opens Hermes Cloud for you. |
+
+- **Sign-in needs Hermes Web or a dashboard with sign-in.** Turn Hermes Web on once with `hermes webapp` on the machine that runs Hermes. For another computer, also give it an address: see [Open the chat in Hermes Web](#open-the-chat-in-hermes-web).
+- **Ports it tries:** 8642 (the API server), 9120 (Hermes Web) and the standard HTTPS port. If yours is different, add it to the address, for example `hermes.example.com:8443`.
+- **Servers on the internet are only tried over HTTPS.** Plain HTTP is tried only for private addresses: your own network, your tailnet and this computer.
+- **Looking for Hermes sends no key and no sign-in.** They go only to the Hermes you then connect to.
+- **Through an SSH tunnel,** use **Manual setup**, because the tunnel's port is your choice.
 
 ## How a connection works
 
-The extension talks to the **Hermes API server**, the HTTP API that Hermes' gateway serves. It needs two things:
+There are two ways in: a **sign-in** to Hermes Web or a Hermes dashboard, which needs no key, and the **Hermes API server**, the HTTP API that Hermes' gateway serves. The API server needs two things:
 
 1. **An address the browser can reach.** On the same computer this is `http://127.0.0.1:8642`.
 2. **The API server key**, `API_SERVER_KEY` from the Hermes `.env`.
@@ -19,11 +36,11 @@ For chat, page context and sessions:
 - The Firefox add-on 0.4.1 and browsers that ignore extension network rules (see [If a message is refused with a 403](#if-a-message-is-refused-with-a-403)) still need the line.
 - When the panel sees that refusal, it names the exact line to add.
 
-Two things that are **not** needed on stock Hermes:
-- **Connect to Hermes / automatic pairing.** It needs pairing routes that current Hermes does not ship. On stock Hermes it ends in "Automatic pairing isn't available", so use **Manual setup** or **Settings > Connections > Add** with the address and key.
-- **The Hermes plugin, for chat.** Chat, page context, sessions, models and attachments work without it. The plugin adds Hermes Control (Hermes operating your tabs) and Background task tabs. See [Add Hermes Control](#add-hermes-control-the-plugin).
+**The Hermes plugin is not needed for chat.** Chat, page context, sessions, models and attachments work without it. The plugin adds Hermes Control (Hermes operating your tabs) and Background task tabs. See [Add Hermes Control](#add-hermes-control-the-plugin).
 
 ## Step 1: give Hermes an API key
+
+Skip this if you connect by signing in.
 
 Do this on the machine that runs Hermes.
 
@@ -94,7 +111,7 @@ On Windows, `Copy_Hermes_Browser_API_Key.cmd` in this repository copies the key 
 ## Step 2: connect the extension
 
 1. Open the side panel (the Hermes icon, Alt+H on Chromium, Ctrl+Shift+H for the Firefox sidebar).
-2. On first run, finish setup and choose **Manual setup** on the last step. Later, use **Settings > Connections > Add**.
+2. Press **Connect to Hermes** (see [the quick way](#the-quick-way-connect-to-hermes)). To enter everything yourself, choose **Manual setup** there or use **Settings > Connections > Add**.
 3. Pick where Hermes is, enter the address and paste the key:
 
    | Hermes is… | Choose | Address |
@@ -243,12 +260,13 @@ Each named profile has its own `API_SERVER_KEY` in `~/.hermes/profiles/<profile>
 
 Hermes Cloud uses **Trusted Dashboard Attach**:
 
-1. Open your Hermes Cloud agent in a normal browser tab and sign in.
-2. Keep that fully loaded HTTPS agent tab active.
-3. In Settings, choose **Hermes Cloud**.
-4. Click **Connect to Hermes** or **Test connection**.
+1. Press **Connect to Hermes** and choose **Hermes Cloud**.
+2. If no agent tab is open, Hermes Cloud opens in a new tab. Sign in and open your agent there.
+3. Press **Connect to Hermes** again and approve the agent's address.
 
-The extension binds trust to that exact active tab and HTTPS origin, and verifies the tab again before minting. It mints a short-lived, single-use WebSocket ticket in the page, then verifies the WebSocket handshake before reporting success. The ticket is kept in memory only and is never stored or logged. Cloud never falls back to localhost or to a stored Local API key.
+The agent tab does not have to be the one you are looking at. With two agents open, switch to the one you want first.
+
+The extension binds trust to that exact tab and HTTPS origin, and verifies the tab again before minting. It mints a short-lived, single-use WebSocket ticket in the page, then verifies the WebSocket handshake before reporting success. The ticket is kept in memory only and is never stored or logged. Cloud never falls back to localhost or to a stored Local API key.
 
 Page context, attachments, and Hermes Control on Hermes Cloud:
 - Automatic browser page text, selected text, and open-tab context stay off until you approve **Share page context with this connection** in Settings for that exact verified Cloud account, profile, and origin (default off, fail closed).
@@ -265,7 +283,9 @@ If the connected Cloud agent does not expose `/api/auth/ws-ticket`, `/api/ws` or
 
 If you run Hermes elsewhere and only expose its sign-in-protected dashboard (`hermes dashboard`), select **Remote gateway**, enter the dashboard's `https://` address and leave the key blank. With no key, the extension connects over the dashboard's `/api/ws` socket instead of the REST API server. This remains a Remote gateway connection; it is not relabeled as Hermes Cloud.
 
-Sign-in uses a single-use WebSocket ticket minted from a signed-in dashboard tab:
+The easiest way in is **Connect to Hermes > Another computer**: enter the dashboard's address and sign in. The panel then keeps its own sign-in, and no dashboard tab has to stay open.
+
+On a dashboard without that sign-in, the panel uses a single-use WebSocket ticket minted from a signed-in dashboard tab:
 - Open the dashboard address in a normal browser tab, sign in, and keep that tab open.
 - The extension mints the ticket first-party from that tab, then opens the socket.
 - **Test connection** opens the socket and loads models, which confirms the whole path.
@@ -344,10 +364,10 @@ An unpacked build's id comes from its folder path, so it changes if you move the
 | Firefox | Install from [AMO](https://addons.mozilla.org/firefox/addon/hermes-browser-extension/) (Firefox 142+) | Chat and context in a sidebar declared with `sidebar_action`, plus a restricted Hermes Control (read, navigate, scroll, screenshots you allow, tabs). The Firefox package omits the `debugger`, `offscreen` and `sidePanel` permissions, so there is no trusted input (no clicks or typing) and no control of controls inside frames. Every row and its reason: [firefox.md](./firefox.md). |
 | Safari | Not shipped | No Safari package is included. |
 | Local Hermes API server | Yes | Default path: `http://127.0.0.1:8642`, with `API_SERVER_KEY`. |
-| Hermes Cloud | Yes, Trusted Dashboard Attach | Requires an active signed-in HTTPS Hermes Cloud agent tab. Page context stays off until approved per verified account/origin; explicit attachments send; Hermes Control needs gateway `browser.controller.register` support. |
+| Hermes Cloud | Yes, Trusted Dashboard Attach | Requires a signed-in HTTPS Hermes Cloud agent tab. Page context stays off until approved per verified account/origin; explicit attachments send; Hermes Control needs gateway `browser.controller.register` support. |
 | Remote API server | Yes, explicit address and key | Use Tailscale, an SSH tunnel, a trusted LAN or VPN, or an HTTPS reverse proxy; do not expose Hermes naked to the internet. |
 | Self-hosted remote dashboard WebSocket | Best-effort | Select Remote gateway with an HTTPS dashboard address and no API key. Page context stays off until approved per verified account/origin; explicit attachments send; Hermes Control needs gateway `browser.controller.register` support. |
-| Automatic pairing (Connect to Hermes) | Needs pairing routes | Stock Hermes does not ship them. Use Manual setup with the address and key. |
+| Connect to Hermes | Yes | Finds Hermes on this computer, another computer or Hermes Cloud, then asks for a sign-in or the key. |
 | Full-page Hermes Web view | Retired | The side panel is the supported browser surface. |
 | Browser Context Protocol | Yes | Typed `hermes.browser.turn.v2` envelopes, with the v1 payload compatibility path. |
 | Hermes Assist | Yes, site-aware preview/review | 31 writing environments. Never submits. |
