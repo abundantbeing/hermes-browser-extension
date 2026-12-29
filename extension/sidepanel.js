@@ -1350,10 +1350,8 @@ const els = {
   botModeSheetDescriptionInput: $('#botModeSheetDescriptionInput'),
   botModeSheetSaveButton: $('#botModeSheetSaveButton'),
   botModeSheetWarning: $('#botModeSheetWarning'),
-  botModeEnabledInput: $('#botModeEnabledInput'),
   botModeDisplayDensity: $('#botModeDisplayDensity'),
   botModeAnimateAvatars: $('#botModeAnimateAvatars'),
-  botModeSettingsStatus: $('#botModeSettingsStatus'),
   botModeCronCard: $('#botModeCronCard'),
   botModeCronList: $('#botModeCronList'),
   botModeCronStatus: $('#botModeCronStatus'),
@@ -14136,22 +14134,9 @@ function renderRoomMemberAvatar(container, { name = '', title = '' } = {}) {
 
 function renderBotModeRoster(query = '') {
   if (!els.botModeRoster || !els.botModeButton) return;
-  const enabled = settings.botModeEnabled === true;
-  els.botModeButton.hidden = !enabled;
   // Roster density setting (Settings → Agents & Bot Mode): compact rows drop
   // the preview line and shrink the row box; comfortable is the default.
   els.botModeRoster.classList.toggle('bot-mode-roster--compact', settings.botModeDisplayDensity === 'compact');
-  if (els.botModeSettingsStatus) {
-    els.botModeSettingsStatus.textContent = enabled
-      ? 'Bot Mode is on. Agent availability is shown under Active profile.'
-      : 'Bot Mode is off.';
-  }
-  if (!enabled) {
-    els.botModePanel.hidden = true;
-    els.botModeButton.setAttribute('aria-expanded', 'false');
-    els.botModeRoster.replaceChildren();
-    return;
-  }
   const needle = String(query || '').trim().toLowerCase();
   // Agents only: group chats (e.g. the launch room) render in the dedicated
   // Group Chats view and never appear in the agent roster.
@@ -16287,7 +16272,7 @@ function renderBotChatEarlier() {
   if (!box) return;
   const { profile, session } = botChatEarlier;
   const viewedProfile = settings.botModeSelectedProfile || settings.activeProfile || '';
-  const show = Boolean(session) && settings.botModeEnabled === true && !activeGroupProjection
+  const show = Boolean(session) && !activeGroupProjection
     && document.body.classList.contains('bot-mode-engaged') && profile === viewedProfile;
   if (!show) {
     box.hidden = true;
@@ -16412,11 +16397,9 @@ async function loadProfiles({ quiet = false, allowDashboardTrust = !quiet } = {}
       messages = [];
       document.body.classList.remove('bot-mode-engaged');
       if (els.botChatIntro) els.botChatIntro.hidden = true;
-      if (settings.botModeEnabled === true) {
-        setBotModeView('agents');
-        if (els.botModePanel) els.botModePanel.hidden = false;
-        els.botModeButton?.setAttribute('aria-expanded', 'true');
-      }
+      setBotModeView('agents');
+      if (els.botModePanel) els.botModePanel.hidden = false;
+      els.botModeButton?.setAttribute('aria-expanded', 'true');
       renderGroupThreadStrip();
       renderMessagesFromStorage();
       updateSessionLabel();
@@ -16887,7 +16870,6 @@ async function runCronJobNow(job) {
 }
 
 async function loadCronJobs({ quiet = false } = {}) {
-  if (settings.botModeEnabled !== true) return;
   if (botModeCronJobsLoading) return;
   botModeCronJobsLoading = true;
   renderCronJobs();
@@ -17294,7 +17276,7 @@ function renderActiveProfileIndicator() {
   const activeProfile = engaged
     ? (settings.botModeSelectedProfile || settings.activeProfile)
     : settings.activeProfile;
-  if (!activeProfile || settings.botModeEnabled !== true) {
+  if (!activeProfile) {
     els.activeProfileIndicator.hidden = true;
     return;
   }
@@ -17406,7 +17388,7 @@ function renderActiveProfileIndicator() {
   const activeRow = row || (isBotChatSession
     ? botModeRoster.find((entry) => entry.profileName === (settings.botModeSelectedProfile || settings.activeProfile))
     : null);
-  if (!activeRow || settings.botModeEnabled !== true || !isBotChatSession) {
+  if (!activeRow || !isBotChatSession) {
     els.botChatIntro.hidden = true;
     return;
   }
@@ -18043,7 +18025,7 @@ function switchBotModeSheetTab(tab = 'avatar') {
 }
 
 async function loadBotProfileDescribe(profileName) {
-  if (!profileName || settings.botModeEnabled !== true) return false;
+  if (!profileName) return false;
   try {
     const connection = await ensureActiveDashboardWsConnection();
     const described = await connection.client.request(WS_METHODS.profilesDescribe, { name: profileName });
@@ -18763,7 +18745,6 @@ async function loadFullPetGallery() {
 let petGalleryFailed = false;
 
 async function ensurePetGallery() {
-  if (settings.botModeEnabled !== true) return;
   if (petGalleryLoading) return;
   if (petGalleryLoaded && petGalleryCache.length) {
     renderPetGrid();
@@ -24992,7 +24973,6 @@ function syncSettingsForm() {
   renderSavedConnections();
   renderAppearanceControls();
   renderProfiles();
-  if (els.botModeEnabledInput) els.botModeEnabledInput.checked = settings.botModeEnabled === true;
   if (els.botModeDisplayDensity) els.botModeDisplayDensity.value = settings.botModeDisplayDensity === 'compact' ? 'compact' : 'comfortable';
   if (els.botModeAnimateAvatars) els.botModeAnimateAvatars.value = settings.botModeAnimateAvatars === true ? 'on' : 'off';
   renderBotModeRoster(els.botModeSearch?.value);
@@ -25138,7 +25118,6 @@ async function saveSettingsFromForm({ lockHeld = false } = {}) {
       fallback: DEFAULT_SETTINGS.sessionTitle,
     }),
     activeProfile: settings.activeProfile || DEFAULT_SETTINGS.activeProfile,
-    botModeEnabled: els.botModeEnabledInput ? els.botModeEnabledInput.checked : settings.botModeEnabled === true,
     botModeDisplayDensity: els.botModeDisplayDensity?.value === 'compact' ? 'compact' : 'comfortable',
     botModeAnimateAvatars: els.botModeAnimateAvatars?.value === 'on',
     contextDepth: els.contextDepthInputs.find((input) => input.checked)?.value || settings.contextDepth || DEFAULT_SETTINGS.contextDepth,
@@ -25220,12 +25199,6 @@ async function saveSettingsFromForm({ lockHeld = false } = {}) {
     resetConnectButtonIdle();
   }
   resetLocalDashboardState();
-  if (previousSettings.botModeEnabled === true && settings.botModeEnabled !== true) {
-    botModeRosterGeneration += 1;
-    botModeRoster = [];
-    botModeRosterSource = '';
-    renderBotModeRoster();
-  }
   if (!settings.trustedDashboardOrigin) {
     trustedDashboardTabId = null;
   }
@@ -31359,16 +31332,6 @@ function bindEvents() {
       primePetThumbs(6);
     }, 250);
   }, { passive: true });
-  els.botModeEnabledInput?.addEventListener('change', () => {
-    // The switch must act immediately: persist, refresh the status line and
-    // the deck button visibility, and start the roster fetch when enabling.
-    const enabled = els.botModeEnabledInput.checked === true;
-    settings = { ...settings, botModeEnabled: enabled };
-    void trackInstantSave('agents', setPackedBrowserSettings(settings)).catch(() => undefined).then(() => {
-      renderBotModeRoster(els.botModeSearch?.value);
-      if (enabled && !botModeRoster.length) void loadProfiles({ quiet: true });
-    });
-  });
   els.botModeDisplayDensity?.addEventListener('change', () => {
       const density = els.botModeDisplayDensity?.value === 'compact' ? 'compact' : 'comfortable';
       settings = { ...settings, botModeDisplayDensity: density };

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { createSettingsSaveHarness } from './helpers/settings-save-harness.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFile(new URL(path, root), 'utf8');
@@ -12,20 +13,19 @@ const [sidepanelHtml, sidepanelCss, sidepanelSource, commonSource] = await Promi
   read('extension/lib/common.mjs'),
 ]);
 
-test('Bot Mode is off by default and has no visible Agent Deck product wording', () => {
-  assert.match(commonSource, /botModeEnabled:\s*false/);
+test('Bot Mode is always on, with no setting to turn it off, and has no visible Agent Deck product wording', () => {
+  assert.doesNotMatch(commonSource, /botModeEnabled/);
+  assert.doesNotMatch(sidepanelSource, /botModeEnabled/);
+  assert.doesNotMatch(sidepanelHtml, /botModeEnabledInput|botModeSettingsStatus/);
   for (const source of [sidepanelHtml, sidepanelSource]) {
     assert.doesNotMatch(source, /Agent Deck/i);
   }
 });
 
-test('Profiles always load; cron and PetDex stay Bot-Mode-gated', () => {
-  // Profiles are a shared Hermes runtime surface: the Settings Active-profile
-  // selector and regular (non-Bot) sessions need the verified roster even
-  // with Bot Mode off. Only the Bot Mode deck UI is gated behind the toggle.
+test('Profiles, cron jobs and PetDex load without a Bot Mode switch', () => {
   assert.match(sidepanelSource, /async function loadProfiles\(\{ quiet = false, allowDashboardTrust = !quiet \} = \{\}\) \{\s*\/\/ Profiles load regardless of Bot Mode/);
-  assert.match(sidepanelSource, /async function loadCronJobs\(\{ quiet = false \} = \{\}\) \{\s*if \(settings\.botModeEnabled !== true\) return/);
-  assert.match(sidepanelSource, /async function ensurePetGallery\(\) \{\s*if \(settings\.botModeEnabled !== true\) return/);
+  assert.match(sidepanelSource, /async function loadCronJobs\(\{ quiet = false \} = \{\}\) \{\s*if \(botModeCronJobsLoading\) return/);
+  assert.match(sidepanelSource, /async function ensurePetGallery\(\) \{\s*if \(petGalleryLoading\) return/);
 
 });
 
@@ -51,15 +51,15 @@ test('Remote API-only connections do not probe or retry for a Dashboard roster',
   assert.ok(sidepanelSource.includes('els.profileStatus.textContent = botModeRosterNote;'));
 });
 
-test('profile avatars hydrate from overrides and pet cache even when Bot Mode is off', () => {
+test('profile avatars hydrate from overrides and pet cache before Bot Mode is opened', () => {
   assert.match(sidepanelSource, /void loadBotProfileOverrides\(\)/);
   assert.match(sidepanelSource, /async function refreshPetAvatarCache\(\) \{\s*try \{/);
   assert.match(sidepanelSource, /const override = botProfileOverrideFor\(profileName\)/);
   assert.match(sidepanelSource, /scheduleRosterRetry/);
 });
 
-test('side panel exposes an opt-in Bot Mode settings control and roster overlay', () => {
-  for (const id of ['botModeButton', 'botModePanel', 'botModeSearch', 'botModeRoster', 'botModeStatus', 'botModeEnabledInput']) {
+test('side panel exposes the Bot Mode roster overlay', () => {
+  for (const id of ['botModeButton', 'botModePanel', 'botModeSearch', 'botModeRoster', 'botModeStatus']) {
     assert.match(sidepanelHtml, new RegExp(`id=["']${id}["']`));
   }
   assert.match(sidepanelCss, /\.bot-mode-panel/);
@@ -174,7 +174,7 @@ test('regular profile changes show a context choice and panel boot does not resu
   assert.match(sidepanelSource, /if \(!sameProfile && !viaBotMode\)/);
   assert.match(sidepanelSource, /function renderBotChatIntro\(row = null\)/);
   assert.match(sidepanelSource, /const isBotChatSession = document\.body\.classList\.contains\('bot-mode-engaged'\)/);
-  assert.match(sidepanelSource, /if \(!activeRow \|\| settings\.botModeEnabled !== true \|\| !isBotChatSession\)/);
+  assert.match(sidepanelSource, /if \(!activeRow \|\| !isBotChatSession\)/);
   const newSessionHandler = sidepanelSource.slice(
     sidepanelSource.indexOf('els.newSessionButton.addEventListener'),
     sidepanelSource.indexOf('els.createSessionButton.addEventListener'),
@@ -489,4 +489,64 @@ test("a bot's own-key 401 names the profile and the .env line instead of a bare 
   const hint = lookup.indexOf("response.status === 401 && name !== 'default'");
   assert.ok(hint > 0 && hint < lookup.indexOf('Bot Chat lookup failed'), 'checked before the generic failure');
   assert.match(lookup, /only with \$\{name\}'s own API_SERVER_KEY/);
+});
+
+test('the Bot Mode button shows from the first paint, and nothing can hide it, whatever an older build saved', () => {
+  const button = sidepanelHtml.match(/<button id="botModeButton"[^>]*>/)?.[0] || '';
+  assert.ok(button);
+  assert.doesNotMatch(button, /\shidden(?=[\s>])/);
+  assert.doesNotMatch(sidepanelSource, /botModeButton\.hidden\s*=/);
+  assert.doesNotMatch(sidepanelSource, /botModeButton[^\n]*toggleAttribute\(['"]hidden/);
+});
+
+async function bootPanelWithStoredSettings(storedSettings) {
+  const h = await createSettingsSaveHarness({ storage: { hermesBrowserSettings: storedSettings } });
+  Object.assign(h.scope, {
+    HERMES_BROWSER_INTRO_SEEN_STORAGE_KEY: 'hermesBrowserIntroSeen',
+    TASK_STACKS_STORAGE_KEY: 'hermesBrowserTaskStacks',
+    ROOM_EVENTS_STORAGE_KEY: 'hermesBrowserRoomEvents',
+    window: h.document.defaultView,
+    sidePanelParams: {},
+    previousConversationScope: '',
+    activeGroupProjection: null,
+    activeGroupThreadId: '',
+    fileHistoryRestoreGeneration: 0,
+    renderedTranscriptKey: null,
+    ensureContextMenuEditor: async () => null,
+    renderBotChatIntro: () => undefined,
+    appendBotModeAvatar: () => undefined,
+    hydrateContextDeliveryState: async () => undefined,
+    renderMessagesFromStorage: () => undefined,
+    renderTaskStack: () => undefined,
+    restoreComposerDraft: () => undefined,
+    botModeRosterNote: '',
+    botModeView: 'agents',
+    syncPetPickerState: () => undefined,
+  });
+  h.scope.openPin = h.fn('createOpenPin')();
+  h.scope.newBelowTracker = h.fn('createNewBelowTracker')();
+  delete h.scope.renderBotModeRoster;
+  await h.fn('loadSettings')();
+  return h;
+}
+
+test('a panel booted with Bot Mode switched off by an older build still shows the Bot Mode button and lists the agents', async () => {
+  const h = await bootPanelWithStoredSettings({ botModeEnabled: false, activeProfile: 'atlas' });
+  try {
+    assert.equal(h.scope.settings.botModeEnabled, false, 'the stale switch is what the panel booted with');
+    assert.equal(h.scope.settings.activeProfile, 'atlas');
+    const agent = (profileName) => ({
+      profileName, title: '', description: '', preview: '',
+      activity: { activeNow: false, lastActiveText: '' }, canonical: { preview: '' },
+    });
+    h.scope.botModeRoster = [agent('atlas'), agent('quill')];
+    h.fn('renderBotModeRoster')();
+    assert.equal(h.els.botModeButton.hidden, false);
+    assert.equal(h.els.botModeButton.hasAttribute('hidden'), false);
+    const rows = [...h.els.botModeRoster.querySelectorAll('.bot-mode-row')];
+    assert.deepEqual(rows.map((row) => row.dataset.profile), ['atlas', 'quill']);
+    assert.equal(rows[0].getAttribute('aria-selected'), 'true');
+  } finally {
+    h.close();
+  }
 });

@@ -703,10 +703,6 @@
     "message": "Edit Profile",
     "description": "Runtime interface message bot_mode.edit_profile"
   },
-  "runtime_bot_mode_enable_label": {
-    "message": "Bot-Modus aktivieren",
-    "description": "Runtime interface message bot_mode.enable_label"
-  },
   "runtime_bot_mode_face_blobatar": {
     "message": "Blobatar",
     "description": "Runtime interface message bot_mode.face_blobatar"
@@ -879,10 +875,6 @@
     "message": "＋ Neuer Gruppenchat",
     "description": "Runtime interface message bot_mode.new_group"
   },
-  "runtime_bot_mode_off_hint_sidepanel": {
-    "message": "Standardmäßig deaktiviert. Verwendet die aktuell verbundene Hermes-Instanz.",
-    "description": "Runtime interface message bot_mode.off_hint_sidepanel"
-  },
   "runtime_bot_mode_open_chat": {
     "message": "Bot-Chat öffnen",
     "description": "Runtime interface message bot_mode.open_chat"
@@ -988,7 +980,7 @@
     "description": "Runtime interface message bot_mode.search_tools"
   },
   "runtime_bot_mode_settings_copy_sidepanel": {
-    "message": "Aktiviert die optionale Profilliste und die kanonische Bot-Chat-Navigation für diesen Browser.",
+    "message": "Jeder Agent auf diesem Hermes hat neben seinen normalen Sitzungen einen eigenen Bot Chat. Lege hier fest, wie die Agentenliste aussieht.",
     "description": "Runtime interface message bot_mode.settings_copy_sidepanel"
   },
   "runtime_bot_mode_settings_title": {

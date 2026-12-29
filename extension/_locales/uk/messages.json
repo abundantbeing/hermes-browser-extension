@@ -703,10 +703,6 @@
     "message": "Edit Profile",
     "description": "Runtime interface message bot_mode.edit_profile"
   },
-  "runtime_bot_mode_enable_label": {
-    "message": "Увімкнути режим бота",
-    "description": "Runtime interface message bot_mode.enable_label"
-  },
   "runtime_bot_mode_face_blobatar": {
     "message": "Блобатар",
     "description": "Runtime interface message bot_mode.face_blobatar"
@@ -879,10 +875,6 @@
     "message": "＋ Нова група",
     "description": "Runtime interface message bot_mode.new_group"
   },
-  "runtime_bot_mode_off_hint_sidepanel": {
-    "message": "Типово вимкнено. Використовується поточний підключений екземпляр Hermes.",
-    "description": "Runtime interface message bot_mode.off_hint_sidepanel"
-  },
   "runtime_bot_mode_open_chat": {
     "message": "Відкрити Bot Chat",
     "description": "Runtime interface message bot_mode.open_chat"
@@ -988,7 +980,7 @@
     "description": "Runtime interface message bot_mode.search_tools"
   },
   "runtime_bot_mode_settings_copy_sidepanel": {
-    "message": "Увімкне додатковий список профілів і канонічну навігацію Bot Chat у цьому браузері.",
+    "message": "Кожен агент у цьому Hermes має власний Bot Chat поряд зі звичайними сесіями. Тут можна вибрати вигляд списку агентів.",
     "description": "Runtime interface message bot_mode.settings_copy_sidepanel"
   },
   "runtime_bot_mode_settings_title": {

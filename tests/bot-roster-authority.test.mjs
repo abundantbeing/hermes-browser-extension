@@ -183,7 +183,7 @@ test('Remote API-only mode clears a previously active Dashboard group runtime wi
   const { context, uiRenders } = harness({
     gatewayMode: 'remote-api',
     activeGroupState,
-    settingsOverrides: { activeProfile: 'old-agent', botModeSelectedProfile: 'old-agent', botModeEnabled: true },
+    settingsOverrides: { activeProfile: 'old-agent', botModeSelectedProfile: 'old-agent' },
   });
   const result = await context.run();
 
@@ -218,7 +218,7 @@ test('late callbacks from a retired Dashboard group runtime cannot repopulate cl
   const openGroupSource = source.slice(openStart, openEnd);
   const { context, uiRenders, setGatewayMode } = harness({
     gatewayMode: 'local-api',
-    settingsOverrides: { botModeEnabled: true },
+    settingsOverrides: {},
   });
   let callbacks;
   let activityCalls = 0;
@@ -364,7 +364,7 @@ test('an empty authoritative roster hides the stale active-profile indicator but
   const context = {
     els: { activeProfileIndicator: indicator, composerActions: null },
     activeGroupProjection: null,
-    settings: { activeProfile: 'old-agent', botModeSelectedProfile: 'old-agent', botModeEnabled: true },
+    settings: { activeProfile: 'old-agent', botModeSelectedProfile: 'old-agent' },
     botModeRoster: [],
     botModeRosterNote: '',
     document: { body: { classList: { contains: () => true } } },
