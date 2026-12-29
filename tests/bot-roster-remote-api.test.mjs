@@ -276,3 +276,18 @@ test('the source is recorded where each roster is loaded and cleared where it is
   assert.match(remoteBranch, /if \(hermesGatewayKey\(\)\) \{\s*const served = await loadProfilesFromGatewayRoutes\(/);
   assert.doesNotMatch(remoteBranch, /ensureDesktopDashboardUrl|ensureProfileWsConnection|connectProfileViaGatewayTicket|localDashboardUrl/);
 });
+
+test('a signed-in remote dashboard lists every agent over its own socket, never from this machine or the login page', async () => {
+  const { context, seen } = rosterHarness({ mode: 'remote-dashboard', key: '' });
+  const asked = [];
+  context.ensureProfileWsConnection = async () => ({
+    baseUrl: REMOTE,
+    client: { request: async (method) => { asked.push(method); return { profiles: [{ name: 'default' }, { name: 'scout' }] }; } },
+  });
+  const result = await context.run({ quiet: true });
+  assert.equal(result.status, 'ready');
+  assert.deepEqual(context.availableProfiles.map((row) => row.name), ['default', 'scout']);
+  assert.deepEqual(asked, ['profiles.list']);
+  assert.equal(seen.rosterCalls.length, 0);
+  assert.equal(seen.loopback.length, 0);
+});

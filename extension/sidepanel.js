@@ -18056,10 +18056,10 @@ async function loadProfiles({ quiet = false, allowDashboardTrust = !quiet } = {}
     // A held Hermes account sign-in is the next socket that needs no discovered dashboard.
     const viaGateway = viaGatewayTicket || viaAccountRemote
       || (!localDashboardUrl() && isLocalApiMode() ? await connectProfileViaAccount({ readyTimeoutMs: 8_000 }).catch(() => null) : null);
-    if (!viaGateway && !localDashboardUrl()) {
+    if (!viaGateway && !isRemoteWsMode() && !localDashboardUrl()) {
       await ensureDesktopDashboardUrl({ timeoutMs: 2_500 }).catch(() => '');
     }
-    if (!viaGateway && !localDashboardUrl()) {
+    if (!viaGateway && !isRemoteWsMode() && !localDashboardUrl()) {
       const served = await loadProfilesFromGatewayRoutes({ quiet, generation, gatewayUrl });
       if (served) return served;
     }
