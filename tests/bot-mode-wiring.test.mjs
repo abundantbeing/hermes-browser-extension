@@ -71,7 +71,7 @@ test('side panel has no Bot Mode switch, button or roster screen', () => {
 });
 
 test('the side panel passes explicit profiles on list, history, create, and resume', () => {
-  assert.match(sidepanelSource, /WS_METHODS\.sessionList,\s*(?:sessionListParamsFor\([^,]+,\s*)?\{[^}]*profile:/s);
+  assert.match(sidepanelSource, /requestSessionList\([^,]+,\s*\{[^}]*profile:/s);
   assert.match(sidepanelSource, /WS_METHODS\.sessionHistory,\s*\{[^}]*profile:/s);
   assert.match(sidepanelSource, /establishGatewaySession\(\{[^}]*profile:/s);
 });

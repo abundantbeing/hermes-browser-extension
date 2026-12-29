@@ -238,6 +238,23 @@ export function sessionListParamsFor(client, params = {}) {
   return 'title' in scoped || 'scope' in scoped ? scoped : { ...scoped, scope: 'stored' };
 }
 
+export async function requestSessionList(client, params = {}, options = {}) {
+  const scoped = sessionListParamsFor(client, params);
+  const stored = await client.request(WS_METHODS.sessionList, { ...scoped, ...options });
+  if (scoped.scope !== 'stored' || 'scope' in params) return stored;
+  const liveParams = Object.fromEntries(Object.entries(scoped).filter(([key]) => key !== 'scope'));
+  const live = await client.request(WS_METHODS.sessionList, liveParams).catch(() => null);
+  const sessions = [];
+  const seen = new Set();
+  for (const row of [...(live?.sessions || []), ...(stored?.sessions || [])]) {
+    const id = String(row?.id || row?.session_id || '');
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    sessions.push(row);
+  }
+  return { ...stored, sessions };
+}
+
 /** The session.create params this socket accepts: canonical on a session authority, unchanged otherwise. */
 export function sessionCreateParamsFor(client, params = {}) {
   return client?.readyPayload?.session_authority === true ? buildCanonicalSessionCreateParams(params) : params;

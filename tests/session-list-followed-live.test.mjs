@@ -38,7 +38,7 @@ async function runLoadSessions({ transport = 'dashboard-ws', gatewayMode = 'loca
     renderSessionMenu: () => {},
     updateComposerBusyState: () => {},
     WS_METHODS: { sessionList: 'session.list' },
-    sessionListParamsFor: (_client, params) => params,
+    requestSessionList: (client, params) => client.request('session.list', params),
     applySessionModelBindings: (sessions) => sessions,
     normalizeHermesSessions,
     syncActiveSessionRuntimeFromList: () => {},

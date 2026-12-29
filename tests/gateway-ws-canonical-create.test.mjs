@@ -119,3 +119,43 @@ test('session.list never sends a session authority an empty profile, which it re
   // A legacy sidecar's session.list takes profile as it always did.
   assert.deepEqual(sessionListParamsFor(legacy, { limit: 200, profile: '' }), { limit: 200, profile: '' });
 });
+
+test('a session authority lists open chats and closed ones together, each once', async () => {
+  const { requestSessionList } = await import('../extension/lib/gateway-ws.mjs');
+  const asked = [];
+  const client = {
+    readyPayload: { session_authority: true },
+    request: async (method, params) => {
+      asked.push({ method, params });
+      return params.scope === 'stored'
+        ? { scope: 'stored', next_cursor: null, sessions: [{ id: 'closed' }, { id: 'both', title: 'stored' }] }
+        : { sessions: [{ id: 'open' }, { id: 'both', title: 'live' }] };
+    },
+  };
+  const listed = await requestSessionList(client, { limit: 200, profile: 'juniper' }, { picker: true });
+  assert.deepEqual(listed.sessions, [{ id: 'open' }, { id: 'both', title: 'live' }, { id: 'closed' }]);
+  assert.deepEqual(asked.map(({ params }) => params), [
+    { limit: 200, profile: 'juniper', scope: 'stored', picker: true },
+    { limit: 200, profile: 'juniper' },
+  ]);
+});
+
+test('closed chats still list when the open ones cannot be read', async () => {
+  const { requestSessionList } = await import('../extension/lib/gateway-ws.mjs');
+  const client = {
+    readyPayload: { session_authority: true },
+    request: async (_method, params) => {
+      if (params.scope !== 'stored') throw new Error('refused');
+      return { sessions: [{ id: 'closed' }] };
+    },
+  };
+  assert.deepEqual((await requestSessionList(client, { limit: 200 })).sessions, [{ id: 'closed' }]);
+});
+
+test('an older gateway is asked for its session list once, unchanged', async () => {
+  const { requestSessionList } = await import('../extension/lib/gateway-ws.mjs');
+  const asked = [];
+  const client = { readyPayload: {}, request: async (_method, params) => { asked.push(params); return { sessions: [] }; } };
+  await requestSessionList(client, { limit: 200 });
+  assert.deepEqual(asked, [{ limit: 200 }]);
+});

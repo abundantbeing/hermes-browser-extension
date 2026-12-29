@@ -456,7 +456,7 @@ import {
   readSessionRuntimeViaSocket,
   promptSubmitParamsFor,
   sessionCreateParamsFor,
-  sessionListParamsFor,
+  requestSessionList,
   executionGenerationFrom,
   interruptGatewaySession,
   readSessionExecutionGeneration,
@@ -15661,7 +15661,7 @@ async function readSessionOptionRows({ archived = false } = {}) {
   }
   const client = isRemoteWsMode() ? remoteWsConnection?.client : sessionAuthoritySideSocket();
   if (archived || client?.readyState !== 1 || client.readyPayload?.session_authority !== true) return null;
-  const payload = await client.request(WS_METHODS.sessionList, { ...sessionListParamsFor(client, { limit: 200, profile: safeActiveProfile() }), picker: true });
+  const payload = await requestSessionList(client, { limit: 200, profile: safeActiveProfile() }, { picker: true });
   return normalizeHermesSessions(payload);
 }
 
@@ -22004,7 +22004,7 @@ async function loadSessions({ quiet = false } = {}) {
       return { ok: false, count: 0, error: 'Remote Hermes is not connected.' };
     }
     try {
-      const result = await dashboardConnection.client.request(WS_METHODS.sessionList, sessionListParamsFor(dashboardConnection.client, { limit: 200, profile: safeActiveProfile() }));
+      const result = await requestSessionList(dashboardConnection.client, { limit: 200, profile: safeActiveProfile() });
       const desiredProfile = safeActiveProfile();
       availableSessions = applySessionModelBindings(
         normalizeHermesSessions(result),
