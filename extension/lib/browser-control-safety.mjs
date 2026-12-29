@@ -338,6 +338,11 @@ const YOLO_PRICE_RE = new RegExp(
 );
 const YOLO_LOCAL_CONSEQUENTIAL_RE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${[
   'kauf\\p{L}*', 'bestell\\p{L}*', 'bezahl\\p{L}*', 'zahlung\\p{L}*', 'lösch\\p{L}*', 'absend\\p{L}*', 'bestätig\\p{L}*',
+  'plati(?!(?:num|ng)(?![\\p{L}\\p{N}]))\\p{L}*',
+  '(?:kupi|po[šs]alji|obri[šs]i|potvrdi|naru[čc]i)\\p{L}*',
+  '(?:izbri[šs]i|poru[čc]i|otka[žz]i|prijavi|podijeli|podeli|uplati)\\p{L}*',
+  '(?:prihvati|rezervi[šs]i|ukloni|odjavi|прихвати|резервиши|уклони|одјави)\\p{L}*',
+  '(?:плати|купи|пошаљи|обриши|потврди|наручи|избриши|поручи|откажи|пријави|подели|подијели|уплати)\\p{L}*',
   'buchen', 'abmeld\\p{L}*', 'abonnier\\p{L}*', 'kündig\\p{L}*', 'entfern\\p{L}*', 'veröffentlich\\p{L}*',
   'achet\\p{L}*', 'commander', 'commande', 'payer', 'paiement', 'supprim\\p{L}*', 'envoy\\p{L}*', 'valider',
   'réserv\\p{L}*', 'déconnect\\p{L}*', 'abonn\\p{L}*', 'publier',
@@ -375,7 +380,7 @@ function yoloProtectedTarget(node) {
     || APPROVAL_LABEL_RE.test(descriptor)
     || YOLO_CONSEQUENTIAL_RE.test(descriptor)
     || YOLO_PRICE_RE.test(descriptor)
-    || YOLO_LOCAL_CONSEQUENTIAL_RE.test(descriptor);
+    || YOLO_LOCAL_CONSEQUENTIAL_RE.test(descriptor.normalize('NFC'));
 }
 
 function yoloUnreadablePress(node) {
