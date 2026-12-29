@@ -32,7 +32,7 @@ test('the Voice row and the support report say which route is active', () => {
 });
 
 test('gateway audio never goes through a media element, which the page security policy would block', () => {
-  assert.match(manifest.content_security_policy.extension_pages, /media-src 'self';/);
+  assert.match(manifest.content_security_policy.extension_pages, /media-src 'self' blob:;/);
   assert.doesNotMatch(panel, /new Audio\(|createElement\('audio'\)/);
 });
 

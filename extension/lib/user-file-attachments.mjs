@@ -5,10 +5,7 @@ import { redactSensitiveText } from './redaction.mjs';
 // strings. Only file.attach acknowledgments authorize agent-visible paths.
 export const FILE_ATTACHMENT_MAX_BYTES = 25 * 1024 * 1024;
 const TEXT_PREVIEW_CHARS = 12_000;
-const VIEW_PREVIEW_CHARS = 1_000_000;
 const TEXT_EXT = /\.(txt|md|markdown|csv|tsv|json|xml|yaml|yml|toml|html|htm|css|js|jsx|ts|tsx|mjs|py|log|sql|rs|go|java|c|cpp|h|svg)$/i;
-const VIDEO_EXT = /\.(mp4|webm|mov|m4v|mkv|avi)$/i;
-const AUDIO_EXT = /\.(mp3|wav|ogg|opus|m4a|flac)$/i;
 
 function attachmentError(key, cause) {
   return Object.assign(new Error(key), { attachmentFailure: true, uiKey: key, cause });
@@ -237,54 +234,8 @@ export async function downloadUserFileAttachment(item, { store = defaultStore, d
   }
 }
 
-export async function openUserFileAttachment(item, { store = defaultStore, document = globalThis.document, translate = key => key } = {}) {
-  const doc = document;
-  const retained = item.blobId ? await store.getFile(item.blobId) : null;
-  const dialog = doc.createElement('dialog');
-  dialog.className = 'user-file-viewer';
-  dialog.setAttribute('aria-label', item.name || item.label);
-  const header = doc.createElement('header');
-  const title = doc.createElement('strong');
-  title.textContent = item.name || item.label;
-  const close = doc.createElement('button');
-  close.type = 'button';
-  close.textContent = translate('ui.close');
-  close.addEventListener('click', () => dialog.close?.());
-  header.append(title, close);
-  const body = doc.createElement('div');
-  body.className = 'user-file-viewer-body';
-  let objectUrl = '';
-  if (retained?.blob && (VIDEO_EXT.test(item.name) || AUDIO_EXT.test(item.name))) {
-    const media = doc.createElement(VIDEO_EXT.test(item.name) ? 'video' : 'audio');
-    media.controls = true;
-    media.preload = 'metadata';
-    objectUrl = globalThis.URL.createObjectURL(retained.blob);
-    media.src = objectUrl;
-    body.append(media);
-  } else if (retained?.blob && (item.isText || TEXT_EXT.test(item.name))) {
-    const text = await retained.blob.text();
-    const preview = doc.createElement('pre');
-    preview.textContent = text.slice(0, VIEW_PREVIEW_CHARS);
-    body.append(preview);
-    if (text.length > VIEW_PREVIEW_CHARS) {
-      const note = doc.createElement('p'); note.textContent = translate('attachments.preview_limited'); body.append(note);
-    }
-  } else {
-    const note = doc.createElement('p');
-    note.textContent = translate(retained?.blob ? 'attachments.download_to_open' : 'attachments.file_unavailable');
-    body.append(note);
-    if (!retained?.blob && item.text) {
-      const excerpt = doc.createElement('pre'); excerpt.textContent = item.text; body.append(excerpt);
-    }
-  }
-  const download = doc.createElement('button');
-  download.type = 'button';
-  download.textContent = translate('ui.download');
-  download.disabled = !retained?.blob;
-  download.addEventListener('click', () => { void downloadUserFileAttachment(item, { store }).catch(() => { download.disabled = true; }); });
-  dialog.append(header, body, download);
-  doc.body.append(dialog);
-  dialog.addEventListener('close', () => { if (objectUrl) globalThis.URL.revokeObjectURL(objectUrl); dialog.remove(); }, { once: true });
-  if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open', '');
-  return dialog;
+export async function readUserFileAttachment(item, { store = defaultStore } = {}) {
+  const retained = item?.blobId ? await store.getFile(item.blobId) : null;
+  if (!retained?.blob) throw attachmentError('attachments.file_unavailable');
+  return { blob: retained.blob };
 }

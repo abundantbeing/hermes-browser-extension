@@ -174,6 +174,43 @@ export async function resolveDisplayableMediaSource(pathRef, {
   }
 }
 
+async function cancelBody(response, reader = null) {
+  try {
+    await (reader ? reader.cancel() : response?.body?.cancel?.());
+  } catch {
+    return;
+  }
+}
+
+async function readCappedFileBody(response, maxBytes) {
+  const declaredRaw = response.headers?.get?.('content-length');
+  const declared = declaredRaw === null || declaredRaw === undefined || declaredRaw === '' ? NaN : Number(declaredRaw);
+  if (Number.isFinite(declared) && declared > maxBytes) {
+    await cancelBody(response);
+    return { ok: false, reason: 'file-too-large' };
+  }
+  const reader = typeof response.body?.getReader === 'function' ? response.body.getReader() : null;
+  if (!reader) {
+    await cancelBody(response);
+    return { ok: false, reason: 'stream-unavailable' };
+  }
+  const chunks = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (!value) continue;
+    total += value.byteLength ?? value.length ?? 0;
+    if (total > maxBytes) {
+      await cancelBody(response, reader);
+      return { ok: false, reason: 'file-too-large' };
+    }
+    chunks.push(value);
+  }
+  const type = response.headers?.get?.('content-type') || '';
+  return { ok: true, blob: new Blob(chunks, type ? { type } : {}) };
+}
+
 /**
  * Fetch a returned file's bytes through the dashboard's authenticated download
  * route (`/api/files/download`, the same session token the media routes use)
@@ -185,8 +222,8 @@ export async function resolveDisplayableMediaSource(pathRef, {
  * markup and styling while inline and remote scripts stay blocked.
  *
  * @param {unknown} pathRef Local path of the returned file.
- * @param {{ baseUrl?: string, token?: string, fetchImpl?: typeof fetch, createObjectUrl?: (blob: Blob) => string, signal?: AbortSignal }} [options]
- * @returns {Promise<{ ok: true, url: string, transport: 'dashboard-file-download', size: number } | { ok: false, reason: string }>}
+ * @param {{ baseUrl?: string, token?: string, fetchImpl?: typeof fetch, createObjectUrl?: (blob: Blob) => string, signal?: AbortSignal, withUrl?: boolean, maxBytes?: number }} [options]
+ * @returns {Promise<{ ok: true, url: string, transport: 'dashboard-file-download', size: number, blob: Blob } | { ok: false, reason: string }>}
  */
 export async function resolveArtifactFileSource(pathRef, {
   baseUrl = '',
@@ -194,6 +231,8 @@ export async function resolveArtifactFileSource(pathRef, {
   fetchImpl,
   createObjectUrl,
   signal,
+  withUrl = true,
+  maxBytes,
 } = {}) {
   const filePath = normalizePathRef(pathRef);
   if (!filePath) return { ok: false, reason: 'missing-file-path' };
@@ -228,13 +267,23 @@ export async function resolveArtifactFileSource(pathRef, {
     return { ok: false, reason: Number.isInteger(status) && status > 0 ? `http-${status}` : 'http-error' };
   }
 
+  const cap = Number(maxBytes);
+  const capped = Number.isFinite(cap) && cap > 0;
   try {
-    const blob = await response.blob();
+    let blob;
+    if (capped) {
+      const read = await readCappedFileBody(response, cap);
+      if (!read.ok) return read;
+      blob = read.blob;
+    } else {
+      blob = await response.blob();
+    }
     if (!blob || typeof blob.size !== 'number') return { ok: false, reason: 'file-read-failed' };
     if (!(blob.size > 0)) return { ok: false, reason: 'empty-file' };
+    if (!withUrl) return { ok: true, url: '', transport: 'dashboard-file-download', size: blob.size, blob };
     const objectUrl = objectUrlForBlob(blob, createObjectUrl);
     if (!objectUrl) return { ok: false, reason: 'object-url-unavailable' };
-    return { ok: true, url: objectUrl, transport: 'dashboard-file-download', size: blob.size };
+    return { ok: true, url: objectUrl, transport: 'dashboard-file-download', size: blob.size, blob };
   } catch (error) {
     return { ok: false, reason: failureReason(error, 'file-read-failed') };
   }
