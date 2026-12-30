@@ -602,6 +602,13 @@ class BrowserContextStore:
         named = parse_bcp_v2_reference(text)
         if named is None:
             return dict(_UNAVAILABLE)
+        ref_control: dict[str, Any] | None = None
+        try:
+            envelope = json.loads(str(text or ""))
+        except (TypeError, ValueError, json.JSONDecodeError):
+            envelope = None
+        if _is_plain_dict(envelope) and _is_plain_dict(envelope.get("browser_control")):
+            ref_control = _normalize_browser_control(envelope.get("browser_control"))
         now = self._now()
         with self._lock:
             self._prune_uploads_locked(now)
@@ -609,7 +616,8 @@ class BrowserContextStore:
             if key is None:
                 return dict(_UNAVAILABLE)
             upload = self._uploads.pop(key)
-            normalized = upload.normalized
+            normalized = dict(upload.normalized)
+        normalized["browser_control"] = ref_control if ref_control is not None else _normalize_browser_control(None)
         return self._store_normalized(normalized, owner)
 
     def session_status(self, session_id: Any) -> dict[str, Any]:

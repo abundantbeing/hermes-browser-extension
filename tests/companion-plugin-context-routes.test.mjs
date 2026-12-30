@@ -454,3 +454,68 @@ print(json.dumps({"parked": parked["available"], "hash": parked["payload_hash"],
   assert.equal(data.status.payload_hash, contextHash);
   assert.equal(data.status.pending_upload.present, false);
 });
+
+test('reference adoption reports current-turn control metadata, not the uploaded snapshot', async () => {
+  const { serializeBrowserTurnEnvelope } = await import('../extension/lib/browser-context-protocol.mjs');
+  const common = { contextScope: { mode: 'follow-active' }, contextHash: 'a1b2c3d4e5f60789' };
+  const ready = { availability: 'available', controllerId: 'controller-test', browserProfileId: 'profile-test', tabId: 7, frameId: 0, documentGeneration: 3, leaseOwned: true };
+  const full = (browserControl) => serializeBrowserTurnEnvelope({ ...common, contextDelivery: 'full', browserControl });
+  const reference = (browserControl) => JSON.parse(serializeBrowserTurnEnvelope({ ...common, contextDelivery: 'reference', browserControl }));
+  const missing = reference(ready);
+  delete missing.browser_control;
+  const invalidShape = reference(ready);
+  invalidShape.browser_control = [];
+  const malformed = reference(ready);
+  malformed.browser_control.tab_id = '7';
+  const cases = [
+    { name: 'ready', upload: full({}), turn: reference(ready), availability: 'available', owned: true, tab: 7, document: 3 },
+    { name: 'same controller and document again', upload: full(ready), turn: reference(ready), availability: 'available', owned: true, tab: 7, document: 3 },
+    { name: 'unavailable', upload: full(ready), turn: reference({ availability: 'unavailable' }), availability: 'unavailable', owned: false, tab: 0, document: 0 },
+    { name: 'unowned', upload: full(ready), turn: reference({ ...ready, leaseOwned: false }), availability: 'available', owned: false, tab: 7, document: 3 },
+    { name: 'changed document', upload: full(ready), turn: reference({ ...ready, tabId: 8, documentGeneration: 4 }), availability: 'available', owned: true, tab: 8, document: 4 },
+    { name: 'off', upload: full(ready), turn: reference({ availability: 'not_requested' }), availability: 'not_requested', owned: false, tab: 0, document: 0 },
+    { name: 'unsupported', upload: full(ready), turn: reference({ availability: 'unsupported' }), availability: 'unsupported', owned: false, tab: 0, document: 0 },
+    { name: 'missing', upload: full(ready), turn: missing, availability: 'unknown', owned: false, tab: 0, document: 0 },
+    { name: 'invalid shape', upload: full(ready), turn: invalidShape, availability: 'unknown', owned: false, tab: 0, document: 0 },
+    { name: 'malformed', upload: full(ready), turn: malformed, availability: 'unknown', owned: false, tab: 0, document: 0 },
+  ];
+  const out = runPython(`${PRELUDE}
+import os
+module.register(Ctx())
+store = module.STORE
+
+def control(turn, task, session="sess-A"):
+    owner = ids(session=session, turn=turn, task=task)
+    assert hooks.pre_tool_call(tool_name="browser_control_status", args={}, **owner) is None
+    return json.loads(tools.browser_control_status({}, session_id=session, task_id=task))
+
+assert hooks.pre_llm_call(user_message=os.environ["FULL_TURN"], **ids()) is not None
+first = control("turn-1", "task-1")
+results = []
+for index, case in enumerate(json.loads(os.environ["CASES"]), start=2):
+    turn = "turn-" + str(index)
+    task = "task-" + str(index)
+    assert store.put_session_upload("sess-A", case["upload"])["available"]
+    assert hooks.pre_llm_call(user_message=json.dumps(case["turn"]), **ids(turn=turn, task=task)) is not None
+    result = control(turn, task)
+    assert result["live"] is False
+    results.append(result["control"])
+    assert not store.session_status("sess-A")["pending_upload"]["present"]
+    assert control(turn, task, session="sess-B").get("available") is False
+print(json.dumps({"first": first, "results": results}))
+`, { FULL_TURN: full(ready), CASES: JSON.stringify(cases) });
+  const data = JSON.parse(out);
+  assert.equal(data.first.live, false);
+  assert.equal(data.first.control.availability, 'available');
+  assert.equal(data.first.control.lease_owned, true);
+  assert.equal(data.results.length, cases.length);
+  for (const [index, expected] of cases.entries()) {
+    const control = data.results.at(index);
+    assert.equal(control.availability, expected.availability, expected.name);
+    assert.equal(control.lease_owned, expected.owned, expected.name);
+    assert.equal(control.tab_id, expected.tab, expected.name);
+    assert.equal(control.document_generation, expected.document, expected.name);
+    assert.equal(control.controller_id, expected.tab ? ready.controllerId : '', expected.name);
+    assert.equal(control.browser_profile_id, expected.tab ? ready.browserProfileId : '', expected.name);
+  }
+});

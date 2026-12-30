@@ -32752,6 +32752,7 @@ async function askHermes(userText, turnAttachments = [...attachments], turnOptio
         scope: turnContextScope,
         protocolSettings: turnProtocolSettings,
         contextHash,
+        browserControl,
       })
       : null;
 
@@ -33742,7 +33743,7 @@ function serializePreparedContextMenuTurn(turn, browserControl) {
 // right before the turn goes out; the plugin binds it to that turn only if the turn names
 // the same hash. Fail-soft: any problem leaves the turn exactly as it would have been, and
 // a gateway without the plugin (or without the route) never sees a request.
-async function uploadReferenceContextToCompanion({ context, promptTabs, selectedPromptTabs, scope, protocolSettings, contextHash, dashboardTransport = false } = {}) {
+async function uploadReferenceContextToCompanion({ context, promptTabs, selectedPromptTabs, scope, protocolSettings, contextHash, browserControl = {}, dashboardTransport = false } = {}) {
   try {
     const sessionId = String(settings.sessionId || '').trim();
     const planFor = () => {
@@ -33767,7 +33768,7 @@ async function uploadReferenceContextToCompanion({ context, promptTabs, selected
       settings: protocolSettings,
       contextHash,
       contextDelivery: CONTEXT_DELIVERY_MODES.FULL,
-      browserControl: {},
+      browserControl,
       responseStyle: null,
     });
     const result = await uploadCompanionContext({ fetchFn: (path, init) => apiFetch(path, init), sessionId, envelope });
