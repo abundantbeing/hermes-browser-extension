@@ -31919,7 +31919,7 @@ async function connectTicketTransport({ cloud = false, originHint = '' } = {}) {
         watchCloudAgentTabReady({
           origin: targetOrigin,
           tabId: pendingTabId,
-          onReady: () => connectTicketTransport({ cloud: true, originHint: targetOrigin }),
+          onReady: () => (connectionController.isCurrent(generation) ? connectTicketTransport({ cloud: true, originHint: targetOrigin }) : undefined),
         });
         els.connectStatus.textContent = t('connect.cloud_opened', { button: t('ui.connect.to.hermes') });
         return;
