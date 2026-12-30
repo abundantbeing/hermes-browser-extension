@@ -4531,6 +4531,10 @@
     "message": "Pozostało na odpowiedź: {time}",
     "description": "Runtime interface message exec_approval.countdown"
   },
+  "runtime_exec_approval_diff_partial": {
+    "message": "Hermes pominął środkową część tej długiej zmiany.",
+    "description": "Runtime interface message exec_approval.diff_partial"
+  },
   "runtime_exec_approval_edit_title": {
     "message": "Proponowana zmiana pliku",
     "description": "Runtime interface message exec_approval.edit_title"
@@ -4542,6 +4546,18 @@
   "runtime_exec_approval_expired": {
     "message": "To zatwierdzenie zostało już rozstrzygnięte lub wygasło.",
     "description": "Runtime interface message exec_approval.expired"
+  },
+  "runtime_exec_approval_file_hint": {
+    "message": "Odpowiedz tutaj, aby pozwolić Hermesowi wprowadzić tę zmianę. Jeśli prośba wygaśnie bez odpowiedzi, plik pozostanie bez zmian.",
+    "description": "Runtime interface message exec_approval.file_hint"
+  },
+  "runtime_exec_approval_file_kicker": {
+    "message": "ZATWIERDZENIE ZMIANY PLIKU",
+    "description": "Runtime interface message exec_approval.file_kicker"
+  },
+  "runtime_exec_approval_file_title": {
+    "message": "Hermes chce zmienić plik",
+    "description": "Runtime interface message exec_approval.file_title"
   },
   "runtime_exec_approval_hint": {
     "message": "Odpowiedz tutaj, aby polecenie zostało wykonane. Jeśli prośba wygaśnie bez odpowiedzi, polecenie nie zostanie wykonane.",

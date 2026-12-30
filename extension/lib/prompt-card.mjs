@@ -10,6 +10,7 @@ import {
   encodeMultiSelectAnswer,
   formatCountdown,
   PROMPT_KINDS,
+  unifiedDiffRows,
 } from './gateway-prompts.mjs';
 
 const APPROVAL_LABEL_KEYS = Object.freeze({
@@ -80,14 +81,34 @@ export function createPromptCard({ container, t, controller, now = () => Date.no
     return details;
   }
 
+  function fileDiffBlock(fileDiff) {
+    const details = el('details', 'agent-prompt-edit');
+    details.open = true;
+    const diff = unifiedDiffRows(fileDiff.diff);
+    const summary = el('summary', '', `${t('exec_approval.edit_title')}${fileDiff.path ? `: ${fileDiff.path}` : ''}`);
+    const pre = el('pre', 'agent-prompt-diff');
+    for (const row of diff.rows) {
+      const line = el('span', `agent-prompt-diff-row is-${row.kind}`);
+      line.textContent = `${diffRowPrefix(row.kind)}${row.text}`;
+      pre.append(line);
+    }
+    if (!diff.rows.length) pre.append(el('span', 'agent-prompt-diff-row is-gap', fileDiff.path || ''));
+    details.append(summary, pre);
+    if (fileDiff.partial) details.append(el('small', 'agent-prompt-note', t('exec_approval.diff_partial')));
+    if (diff.truncated || fileDiff.truncated) details.append(el('small', 'agent-prompt-note', t('exec_approval.edit_truncated')));
+    return details;
+  }
+
   function buildApproval(entry) {
     const frag = doc.createDocumentFragment();
-    frag.append(header('exec_approval.kicker', 'exec_approval.title'));
+    const fileChange = !entry.edit && Boolean(entry.fileDiff) && unifiedDiffRows(entry.fileDiff.diff).rows.length > 0;
+    frag.append(header(fileChange ? 'exec_approval.file_kicker' : 'exec_approval.kicker', fileChange ? 'exec_approval.file_title' : 'exec_approval.title'));
     if (entry.edit) frag.append(diffBlock(entry.edit));
+    else if (fileChange) frag.append(fileDiffBlock(entry.fileDiff));
     else frag.append(el('code', 'agent-prompt-command', entry.command));
-    if (entry.commandTruncated && !entry.edit) frag.append(el('span', 'agent-prompt-note', t('exec_approval.command_truncated')));
+    if (entry.commandTruncated && !entry.edit && !fileChange) frag.append(el('span', 'agent-prompt-note', t('exec_approval.command_truncated')));
     if (entry.description) frag.append(el('span', 'agent-prompt-reason', entry.description));
-    frag.append(el('span', 'agent-prompt-hint', t('exec_approval.hint')));
+    frag.append(el('span', 'agent-prompt-hint', t(fileChange ? 'exec_approval.file_hint' : 'exec_approval.hint')));
     return frag;
   }
 

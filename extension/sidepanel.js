@@ -20,6 +20,7 @@ import {
   runProfileManage,
 } from './lib/agent-profile-editor.mjs';
 import { createModelPicker } from './lib/agent-model-picker.mjs';
+import { autoNameStillAllowed, hermesChosenTitle, numberedTitleCandidates, renameFailedBecauseTitleTaken, sessionCreateTitle } from './lib/hermes-chat-title.mjs';
 import { agentSettingName, agentSourceNote, createAgentProfileSections } from './lib/agent-profile-sections.mjs';
 import { createSocketAgentSource, openCompanionAgentSource } from './lib/agent-profile-source.mjs';
 import { createModalLayer, createPopoverLayer, makeOutsideInert } from './lib/modal-layer.mjs';
@@ -22159,6 +22160,7 @@ async function renameSessionViaGatewayRest(sessionId, title) {
     return {
       ok: false,
       reason: `rest-${response.status}`,
+      code: String(payload?.error?.code || ''),
       detail: renameFailureDetail(payload?.error),
     };
   }
@@ -22307,7 +22309,9 @@ async function renameHermesSessionTitle(sessionId, title, { quiet = false } = {}
     const message = sessionRenameFailureMessage(failures);
     console.warn(`[Hermes Browser] Session rename was not confirmed by Hermes: ${summarizeRenameFailures(failures)}`);
     if (!quiet) setStatus('warn', 'Could not rename session', message, { translateDetail: false });
-    throw new Error(message);
+    const error = new Error(message);
+    error.renameFailures = failures;
+    throw error;
   }
 
   applySessionTitleLocally(sessionId, persisted);
@@ -22359,14 +22363,66 @@ async function maybeAutoNameCurrentSession(title = '') {
   const currentTitle = current?.title || settings.sessionTitle || DEFAULT_SETTINGS.sessionTitle;
   if (!isDefaultBrowserSessionTitle(currentTitle)) return false;
   if (sessionRenameEditor && String(sessionRenameEditor.sessionId) === String(settings.sessionId || '')) return false;
-  try {
-    return await renameHermesSessionTitle(settings.sessionId, cleanTitle, { quiet: true });
-  } catch (error) {
-    // Auto-naming must not nag; keep it diagnosable for support instead.
-    const detail = error?.message || String(error);
-    console.warn('[Hermes Browser] Auto-name skipped:', detail);
-    return false;
+  const sessionId = String(settings.sessionId || '').trim();
+  if (await adoptHermesChosenTitle(sessionId)) {
+    scheduleHermesTitleUpgradeCheck(sessionId);
+    return true;
   }
+  for (const candidate of numberedTitleCandidates(cleanTitle)) {
+    if (!autoNameStillAllowedFor(sessionId)) return false;
+    try {
+      return await renameHermesSessionTitle(sessionId, candidate, { quiet: true });
+    } catch (error) {
+      if (renameFailedBecauseTitleTaken(error)) continue;
+      // Auto-naming must not nag; keep it diagnosable for support instead.
+      const detail = error?.message || String(error);
+      console.warn('[Hermes Browser] Auto-name skipped:', detail);
+      return false;
+    }
+  }
+  console.warn('[Hermes Browser] Auto-name skipped: every numbered title is taken.');
+  return false;
+}
+
+async function adoptHermesChosenTitle(sessionId = '') {
+  const id = String(sessionId || '').trim();
+  if (!id || activeGroupProjection) return false;
+  await loadSessions({ quiet: true }).catch(() => null);
+  if (String(settings.sessionId || '').trim() !== id) return false;
+  if (sessionRenameEditor && String(sessionRenameEditor.sessionId) === id) return false;
+  const chosen = hermesChosenTitle(availableSessions.find((session) => String(session.id) === id));
+  if (!chosen) return false;
+  applySessionTitleLocally(id, chosen);
+  renderSessionMenu();
+  return true;
+}
+
+function autoNameStillAllowedFor(sessionId = '') {
+  const live = availableSessions.find((session) => String(session.id) === String(sessionId));
+  return autoNameStillAllowed({
+    sessionId,
+    activeSessionId: settings.sessionId,
+    editingSessionId: sessionRenameEditor ? sessionRenameEditor.sessionId : '',
+    title: live?.title || settings.sessionTitle || DEFAULT_SETTINGS.sessionTitle,
+  });
+}
+
+function newChatTitleForHermes(title = '') {
+  return sessionCreateTitle(title, { letHermesName: settings.autoNameSessions !== false });
+}
+
+const HERMES_TITLE_UPGRADE_CHECK_MS = 12_000;
+
+function scheduleHermesTitleUpgradeCheck(sessionId = '') {
+  const id = String(sessionId || '').trim();
+  const adopted = String(settings.sessionTitle || '').trim();
+  if (!id || !adopted) return;
+  setTimeout(() => {
+    if (String(settings.sessionId || '').trim() !== id) return;
+    if (String(settings.sessionTitle || '').trim() !== adopted) return;
+    if (sessionRenameEditor && String(sessionRenameEditor.sessionId) === id) return;
+    void adoptHermesChosenTitle(id);
+  }, HERMES_TITLE_UPGRADE_CHECK_MS);
 }
 
 function makeBrowserSessionId() {
@@ -22482,7 +22538,7 @@ async function createHermesBrowserSession({ title = makeBrowserSessionTitle(), f
         client: connection.client,
         profile: safeActiveProfile(),
         createParams: sessionCreateParamsFor(connection.client, {
-          title,
+          title: newChatTitleForHermes(title),
           hidden,
           ...(source === 'hermes_bot_mode' ? { follow_profile_config: true } : {}),
           // A session started inside a project: the gateway-host folder is a deliberate pick.
@@ -30189,7 +30245,7 @@ async function ensureHermesSession() {
     },
     createBody: () => ({
       id: settings.sessionId,
-      title: settings.sessionTitle,
+      title: newChatTitleForHermes(settings.sessionTitle),
       source: restSessionCreateSource(settings.sessionSource),
       model: currentModelRequestId(),
       provider: currentModelProviderSlug() || undefined,
@@ -31116,7 +31172,7 @@ async function ensureRemoteWsSession(connection) {
     client: connection.client,
     storedSessionId,
     createParams: {
-      title: settings.sessionTitle,
+      title: newChatTitleForHermes(settings.sessionTitle),
       ...currentDashboardModelParams(),
       reasoning_effort: reasoningEffortForModel(normalizeReasoningEffort(settings.reasoningEffort), currentSelectedModel()),
       fast: normalizeFastMode(settings.fastMode),

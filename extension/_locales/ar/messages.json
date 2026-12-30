@@ -4531,6 +4531,10 @@
     "message": "بقي {time} للإجابة",
     "description": "Runtime interface message exec_approval.countdown"
   },
+  "runtime_exec_approval_diff_partial": {
+    "message": "حذف Hermes الجزء الأوسط من هذا التغيير الطويل.",
+    "description": "Runtime interface message exec_approval.diff_partial"
+  },
   "runtime_exec_approval_edit_title": {
     "message": "تغيير مقترح على ملف",
     "description": "Runtime interface message exec_approval.edit_title"
@@ -4542,6 +4546,18 @@
   "runtime_exec_approval_expired": {
     "message": "تمت الإجابة على هذه الموافقة بالفعل أو انتهت صلاحيتها.",
     "description": "Runtime interface message exec_approval.expired"
+  },
+  "runtime_exec_approval_file_hint": {
+    "message": "أجب هنا للسماح لـ Hermes بإجراء هذا التغيير. إذا انتهت مهلة الطلب دون إجابة، يبقى الملف كما هو.",
+    "description": "Runtime interface message exec_approval.file_hint"
+  },
+  "runtime_exec_approval_file_kicker": {
+    "message": "الموافقة على تغيير ملف",
+    "description": "Runtime interface message exec_approval.file_kicker"
+  },
+  "runtime_exec_approval_file_title": {
+    "message": "يريد Hermes تغيير ملف",
+    "description": "Runtime interface message exec_approval.file_title"
   },
   "runtime_exec_approval_hint": {
     "message": "أجب هنا لتشغيل الأمر. إذا انتهت صلاحية الطلب دون إجابة، فلن يُشغَّل الأمر.",

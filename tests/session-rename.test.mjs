@@ -99,7 +99,7 @@ test('sidepanel renames through the session.title RPC with exact params, then RE
     'dashboard REST must be the last resort',
   );
   // A rename that cannot be confirmed throws (no fake local "saved" state).
-  assert.match(main, /throw new Error\(message\)/);
+  assert.match(main, /const error = new Error\(message\);\n\s+error\.renameFailures = failures;\n\s+throw error;/);
   assert.match(main, /console\.warn\(`\[Hermes Browser\] Session rename was not confirmed by Hermes: \$\{summarizeRenameFailures\(failures\)\}`\)/);
   assert.doesNotMatch(main, /not confirmed by Hermes:', failures/);
   assert.match(source, /function sessionRenameFailureMessage\(failures = \[\]\)/);
@@ -141,7 +141,7 @@ test('sidepanel auto-naming persists through the shared rename path and cannot c
 
   const persist = functionBody(source, 'maybeAutoNameCurrentSession');
   // Same persistence chain as the manual rename (session.title RPC first).
-  assert.match(persist, /await renameHermesSessionTitle\(settings\.sessionId, cleanTitle, \{ quiet: true \}\)/);
+  assert.match(persist, /await renameHermesSessionTitle\(sessionId, candidate, \{ quiet: true \}\)/);
   // Revalidated at persist time: only default titles are ever replaced.
   assert.match(persist, /isDefaultBrowserSessionTitle\(currentTitle\)/);
   assert.match(persist, /console\.warn\('\[Hermes Browser\] Auto-name skipped:'/);

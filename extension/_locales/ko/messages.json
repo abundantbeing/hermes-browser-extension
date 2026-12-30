@@ -4531,6 +4531,10 @@
     "message": "답할 시간 {time} 남음",
     "description": "Runtime interface message exec_approval.countdown"
   },
+  "runtime_exec_approval_diff_partial": {
+    "message": "변경 내용이 길어 Hermes가 가운데 부분을 생략했습니다.",
+    "description": "Runtime interface message exec_approval.diff_partial"
+  },
   "runtime_exec_approval_edit_title": {
     "message": "제안된 파일 변경",
     "description": "Runtime interface message exec_approval.edit_title"
@@ -4542,6 +4546,18 @@
   "runtime_exec_approval_expired": {
     "message": "이 승인은 이미 응답되었거나 만료되었습니다.",
     "description": "Runtime interface message exec_approval.expired"
+  },
+  "runtime_exec_approval_file_hint": {
+    "message": "Hermes가 이 변경을 하도록 하려면 여기에서 응답하세요. 응답 없이 요청이 만료되면 파일은 그대로 유지됩니다.",
+    "description": "Runtime interface message exec_approval.file_hint"
+  },
+  "runtime_exec_approval_file_kicker": {
+    "message": "파일 변경 승인",
+    "description": "Runtime interface message exec_approval.file_kicker"
+  },
+  "runtime_exec_approval_file_title": {
+    "message": "Hermes가 파일을 변경하려고 합니다",
+    "description": "Runtime interface message exec_approval.file_title"
   },
   "runtime_exec_approval_hint": {
     "message": "여기에서 응답하면 명령이 실행됩니다. 응답 없이 요청이 만료되면 명령은 실행되지 않습니다.",

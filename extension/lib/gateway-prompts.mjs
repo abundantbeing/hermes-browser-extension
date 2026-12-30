@@ -136,6 +136,19 @@ function normalizeEdit(value) {
   };
 }
 
+function normalizeFileDiff(value) {
+  if (!isRecord(value)) return null;
+  const path = cleanText(value.path, 2_000);
+  const diff = cleanText(value.diff, MAX_EDIT_CHARS);
+  if (!path && !diff) return null;
+  return {
+    path,
+    diff,
+    partial: value.partial === true,
+    truncated: exceeds(value.diff, MAX_EDIT_CHARS),
+  };
+}
+
 export function promptKey({ transport = 'rest', scope = '', id = '' } = {}) {
   return `${transport}:${scope}:${id}`;
 }
@@ -193,6 +206,7 @@ export function normalizeApprovalPrompt(raw, {
     // An edit approval is a one-time consent, never a session or permanent grant.
     choices: normalizeApprovalChoices(edit ? ['once', 'deny'] : raw.choices),
     edit,
+    fileDiff: edit ? null : normalizeFileDiff(raw.file_diff),
     smartDenied: raw.smart_denied === true,
   };
 }
@@ -599,6 +613,28 @@ export function buildEditDiff(oldText, newText, { context = 2, maxLines = 120, m
   const tailContext = Math.min(context, tail);
   for (let index = 0; index < tailContext; index += 1) rows.push({ kind: 'context', text: clip(after[after.length - tail + index]) });
   if (tail > tailContext) rows.push({ kind: 'gap', text: '…' });
+  const added = rows.filter((row) => row.kind === 'added').length;
+  const removed = rows.filter((row) => row.kind === 'removed').length;
+  const truncated = rows.length > maxLines;
+  return { rows: truncated ? rows.slice(0, maxLines) : rows, truncated, added, removed };
+}
+
+export function unifiedDiffRows(diff, { maxLines = 120, maxLineLength = 300 } = {}) {
+  const clip = (line) => (line.length > maxLineLength ? `${line.slice(0, maxLineLength)}…` : line);
+  const rows = [];
+  const lines = splitLines(diff);
+  let inHunk = !lines.some((line) => line.startsWith('@@'));
+  for (const line of lines) {
+    if (line.startsWith('@@')) {
+      if (inHunk && rows.length) rows.push({ kind: 'gap', text: '…' });
+      inHunk = true;
+      continue;
+    }
+    if (!inHunk || line.startsWith('\\')) continue;
+    if (line.startsWith('+')) rows.push({ kind: 'added', text: clip(line.slice(1)) });
+    else if (line.startsWith('-')) rows.push({ kind: 'removed', text: clip(line.slice(1)) });
+    else rows.push({ kind: 'context', text: clip(line.startsWith(' ') ? line.slice(1) : line) });
+  }
   const added = rows.filter((row) => row.kind === 'added').length;
   const removed = rows.filter((row) => row.kind === 'removed').length;
   const truncated = rows.length > maxLines;

@@ -4531,6 +4531,10 @@
     "message": "जवाब देने के लिए {time} बाकी",
     "description": "Runtime interface message exec_approval.countdown"
   },
+  "runtime_exec_approval_diff_partial": {
+    "message": "Hermes ने इस लंबे बदलाव का बीच का हिस्सा छोड़ दिया है।",
+    "description": "Runtime interface message exec_approval.diff_partial"
+  },
   "runtime_exec_approval_edit_title": {
     "message": "फ़ाइल में सुझाया गया बदलाव",
     "description": "Runtime interface message exec_approval.edit_title"
@@ -4542,6 +4546,18 @@
   "runtime_exec_approval_expired": {
     "message": "यह स्वीकृति पहले ही उत्तरित हो चुकी है या समाप्त हो गई है।",
     "description": "Runtime interface message exec_approval.expired"
+  },
+  "runtime_exec_approval_file_hint": {
+    "message": "Hermes को यह बदलाव करने देने के लिए यहाँ जवाब दें। अगर अनुरोध बिना जवाब के समाप्त हो जाता है, तो फ़ाइल जैसी है वैसी ही रहती है।",
+    "description": "Runtime interface message exec_approval.file_hint"
+  },
+  "runtime_exec_approval_file_kicker": {
+    "message": "फ़ाइल बदलाव की मंज़ूरी",
+    "description": "Runtime interface message exec_approval.file_kicker"
+  },
+  "runtime_exec_approval_file_title": {
+    "message": "Hermes एक फ़ाइल बदलना चाहता है",
+    "description": "Runtime interface message exec_approval.file_title"
   },
   "runtime_exec_approval_hint": {
     "message": "कमांड चलाने के लिए यहाँ उत्तर दें। बिना उत्तर के अनुरोध समाप्त हो जाने पर कमांड नहीं चलेगी।",

@@ -4531,6 +4531,10 @@
     "message": "Quedan {time} para responder",
     "description": "Runtime interface message exec_approval.countdown"
   },
+  "runtime_exec_approval_diff_partial": {
+    "message": "Hermes omitió la parte central de este cambio largo.",
+    "description": "Runtime interface message exec_approval.diff_partial"
+  },
   "runtime_exec_approval_edit_title": {
     "message": "Cambio de archivo propuesto",
     "description": "Runtime interface message exec_approval.edit_title"
@@ -4542,6 +4546,18 @@
   "runtime_exec_approval_expired": {
     "message": "Esta aprobación ya fue respondida o caducó.",
     "description": "Runtime interface message exec_approval.expired"
+  },
+  "runtime_exec_approval_file_hint": {
+    "message": "Responde aquí para que Hermes haga este cambio. Si la solicitud caduca sin respuesta, el archivo queda como está.",
+    "description": "Runtime interface message exec_approval.file_hint"
+  },
+  "runtime_exec_approval_file_kicker": {
+    "message": "APROBACIÓN DE CAMBIO DE ARCHIVO",
+    "description": "Runtime interface message exec_approval.file_kicker"
+  },
+  "runtime_exec_approval_file_title": {
+    "message": "Hermes quiere cambiar un archivo",
+    "description": "Runtime interface message exec_approval.file_title"
   },
   "runtime_exec_approval_hint": {
     "message": "Responde aquí para permitir la ejecución. Si la solicitud caduca sin respuesta, el comando no se ejecutará.",

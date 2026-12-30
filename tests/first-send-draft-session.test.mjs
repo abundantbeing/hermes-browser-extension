@@ -37,6 +37,7 @@ function harness(answers, { sessionId = '' } = {}) {
     makeBrowserSessionId: () => 'hermes-browser-extension-draft-1',
     makeBrowserSessionTitle: () => 'Hermes Browser Extension draft 1',
     isDefaultBrowserSessionTitle: () => false,
+    newChatTitleForHermes: (title) => title || undefined,
     encodeSessionId: encodeURIComponent,
     currentExtensionOrigin: () => ORIGIN,
     currentModelRequestId: () => 'm',
