@@ -230,7 +230,7 @@ async function addThroughWindow(panel, { type = 'remote', name = '', address = '
     await waitFor(() => visible(panel, '[data-add-step="signin"]'));
     await click(panel, `[data-add-method="${method}"]`);
     if (key) await setField(panel, '#addConnectionKey', key);
-    await click(panel, '#addConnectionNext');
+    await click(panel, '#addConnectionOptions');
     await waitFor(() => visible(panel, '[data-add-step="options"]'));
     for (const [index, header] of headers.entries()) {
       await click(panel, '#addConnectionAddHeader');
@@ -369,7 +369,7 @@ async function main() {
     check('a remote connection needs an address', await visible(panel, '#addConnectionAddressError'));
     await shot(panel, '9-add-where-error');
     await pressKey(panel, 'Escape');
-    check('Escape closes the window and keeps Settings open', !(await visible(panel, '#addConnectionDialog')) && (await settingsOpen(panel)));
+    check('Escape closes the window and keeps Settings open', !(await visible(panel, '#addConnectionDialog')) && (await settingsOpen(panel)), JSON.stringify({ dialog: await visible(panel, '#addConnectionDialog'), settings: await settingsOpen(panel), focus: await focusedId(panel) }));
     check('nothing was added by looking', (await selectOptions(panel)).length === 1);
 
     // 2. A draft typed on the first connection.
@@ -396,7 +396,7 @@ async function main() {
     await click(panel, '#addConnectionNext');
     check('a remote key is required', await visible(panel, '#addConnectionKeyError'));
     await setField(panel, '#addConnectionKey', KEY_SECOND);
-    await click(panel, '#addConnectionNext');
+    await click(panel, '#addConnectionOptions');
     await waitFor(() => visible(panel, '[data-add-step="options"]'));
     await click(panel, '#addConnectionAddHeader');
     await setField(panel, '[data-header-field="name"][data-header-index="0"]', 'Host');
@@ -565,7 +565,7 @@ async function main() {
       await click(panel, '#addConnectionNext');
       await waitFor(() => visible(panel, '[data-add-step="signin"]'));
       await setField(panel, '#addConnectionKey', KEY_FIRST);
-      await click(panel, '#addConnectionNext');
+      await click(panel, '#addConnectionOptions');
       await waitFor(() => visible(panel, '[data-add-step="options"]'));
       for (const [index, header] of headers.entries()) {
         await click(panel, '#addConnectionAddHeader');
@@ -607,7 +607,7 @@ async function main() {
     // Choosing Browser adds the connection without a key and starts signing in straight away.
     await openConnectionsPane(panel);
     const pairingBefore = first.requests.length;
-    await addThroughWindow(panel, { type: 'local', name: 'Sign in through the browser', address: first.baseUrl, method: 'browser' });
+    await addThroughWindow(panel, { type: 'local', name: 'Sign in through the browser', address: first.baseUrl.replace('127.0.0.1', 'localhost'), method: 'browser' });
     await waitFor(() => first.requests.slice(pairingBefore).some((request) => request.method === 'POST' && request.path === '/api/browser-extension/pair/start'), 20_000)
       .then(() => check('Browser sign-in starts the pairing as soon as the connection is added', true))
       .catch(() => check('Browser sign-in starts the pairing as soon as the connection is added', false));
@@ -617,9 +617,9 @@ async function main() {
     const longName = 'A connection with a very long name that keeps going past the edge of the card';
     await openConnectionsPane(panel);
     await addThroughWindow(panel, { name: longName, address: 'http://127.0.0.1:9', key: 'unused', untested: true, failureShot: '12-add-test-failed' });
-    for (const extra of ['Staging', 'Home lab', 'Work']) {
+    for (const [extra, port] of [['Staging', 19], ['Home lab', 29], ['Work', 39]]) {
       await openConnectionsPane(panel);
-      await addThroughWindow(panel, { name: extra, address: 'http://127.0.0.1:9', key: 'unused', untested: true });
+      await addThroughWindow(panel, { name: extra, address: `http://127.0.0.1:${port}`, key: 'unused', untested: true });
     }
     await setup.evaluate("chrome.storage.local.get('hermesBrowserSettings').then((r) => chrome.storage.local.set({ hermesBrowserSettings: { ...r.hermesBrowserSettings, colorMode: 'light' } }))");
     await markPanel(panel);
