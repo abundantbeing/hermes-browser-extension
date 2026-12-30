@@ -24,6 +24,7 @@ export default Object.freeze({
   "connections.in_use": "I brug",
   "connections.busy": "Vent, til det aktuelle svar er færdigt, før du skifter forbindelse.",
   "connections.error": "De gemte forbindelser kunne ikke opdateres.",
+  "connections.duplicate": "Denne Hermes er allerede gemt som {name}.",
   "addconn.kicker": "NY FORBINDELSE",
   "addconn.title_where": "Hvor ligger gatewayen?",
   "addconn.title_signin": "Hvordan logger du ind?",

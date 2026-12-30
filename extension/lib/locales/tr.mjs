@@ -24,6 +24,7 @@ export default Object.freeze({
   "connections.in_use": "Kullanımda",
   "connections.busy": "Bağlantıyı değiştirmeden önce mevcut yanıtın bitmesini bekleyin.",
   "connections.error": "Kayıtlı bağlantılar güncellenemedi.",
+  "connections.duplicate": "Bu Hermes zaten {name} olarak kayıtlı.",
   "addconn.kicker": "YENİ BAĞLANTI",
   "addconn.title_where": "Nerede?",
   "addconn.title_signin": "Nasıl oturum açıyorsunuz?",

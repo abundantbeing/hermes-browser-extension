@@ -597,6 +597,18 @@ export function createAccountStore({ storageArea = null, now = () => Date.now(),
     clear: (origin) => exclusive(() => unlocked.clear(origin)),
     clearAll: () => exclusive(() => unlocked.clearAll()),
     clearUnlessConnection: (key) => exclusive(() => unlocked.clearUnlessConnection(key)),
+    clearConnection: (connectionKey) => exclusive(async () => {
+      const map = await readAll();
+      const dropped = [];
+      for (const [origin, session] of Object.entries(map)) {
+        if (session.connectionKey && session.connectionKey === connectionKey) {
+          dropped.push(origin);
+          delete map[origin];
+        }
+      }
+      if (dropped.length) await writeAll(map);
+      return dropped;
+    }),
     runExclusive: (fn) => exclusive(() => fn(unlocked)),
   };
 }

@@ -4147,6 +4147,10 @@
     "message": "حذف اتصال",
     "description": "Runtime interface message connections.delete_title"
   },
+  "runtime_connections_duplicate": {
+    "message": "تم حفظ هذا الـ Hermes بالفعل باسم {name}.",
+    "description": "Runtime interface message connections.duplicate"
+  },
   "runtime_connections_error": {
     "message": "تعذر تحديث الاتصالات المحفوظة.",
     "description": "Runtime interface message connections.error"

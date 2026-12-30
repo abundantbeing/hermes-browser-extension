@@ -24,6 +24,7 @@ export default Object.freeze({
   "connections.in_use": "उपयोग में",
   "connections.busy": "कनेक्शन बदलने से पहले मौजूदा जवाब पूरा होने दें।",
   "connections.error": "सहेजे गए कनेक्शन अपडेट नहीं हो सके।",
+  "connections.duplicate": "यह Hermes पहले से {name} के रूप में सहेजा गया है।",
   "addconn.kicker": "नया कनेक्शन",
   "addconn.title_where": "यह कहाँ है?",
   "addconn.title_signin": "आप साइन इन कैसे करते हैं?",

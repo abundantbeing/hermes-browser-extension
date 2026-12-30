@@ -24,6 +24,7 @@ export default Object.freeze({
   "connections.in_use": "Đang dùng",
   "connections.busy": "Chờ câu trả lời hiện tại hoàn tất trước khi chuyển kết nối.",
   "connections.error": "Không thể cập nhật các kết nối đã lưu.",
+  "connections.duplicate": "Hermes này đã được lưu dưới tên {name}.",
   "addconn.kicker": "KẾT NỐI MỚI",
   "addconn.title_where": "Nó ở đâu?",
   "addconn.title_signin": "Bạn đăng nhập bằng cách nào?",

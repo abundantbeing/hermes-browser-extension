@@ -4147,6 +4147,10 @@
     "message": "एक कनेक्शन मिटाएं",
     "description": "Runtime interface message connections.delete_title"
   },
+  "runtime_connections_duplicate": {
+    "message": "यह Hermes पहले से {name} के रूप में सहेजा गया है।",
+    "description": "Runtime interface message connections.duplicate"
+  },
   "runtime_connections_error": {
     "message": "सहेजे गए कनेक्शन अपडेट नहीं हो सके।",
     "description": "Runtime interface message connections.error"

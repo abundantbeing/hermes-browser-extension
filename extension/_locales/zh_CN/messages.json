@@ -4147,6 +4147,10 @@
     "message": "删除连接",
     "description": "Runtime interface message connections.delete_title"
   },
+  "runtime_connections_duplicate": {
+    "message": "该 Hermes 已保存为 {name}。",
+    "description": "Runtime interface message connections.duplicate"
+  },
   "runtime_connections_error": {
     "message": "无法更新已保存的连接。",
     "description": "Runtime interface message connections.error"

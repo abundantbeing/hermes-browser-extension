@@ -4147,6 +4147,10 @@
     "message": "Verbindung löschen",
     "description": "Runtime interface message connections.delete_title"
   },
+  "runtime_connections_duplicate": {
+    "message": "Dieser Hermes ist bereits als {name} gespeichert.",
+    "description": "Runtime interface message connections.duplicate"
+  },
   "runtime_connections_error": {
     "message": "Gespeicherte Verbindungen konnten nicht aktualisiert werden.",
     "description": "Runtime interface message connections.error"

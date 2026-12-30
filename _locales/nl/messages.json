@@ -4147,6 +4147,10 @@
     "message": "Een verbinding verwijderen",
     "description": "Runtime interface message connections.delete_title"
   },
+  "runtime_connections_duplicate": {
+    "message": "Die Hermes is al opgeslagen als {name}.",
+    "description": "Runtime interface message connections.duplicate"
+  },
   "runtime_connections_error": {
     "message": "Opgeslagen verbindingen konden niet worden bijgewerkt.",
     "description": "Runtime interface message connections.error"

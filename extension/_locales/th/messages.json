@@ -4147,6 +4147,10 @@
     "message": "ลบการเชื่อมต่อ",
     "description": "Runtime interface message connections.delete_title"
   },
+  "runtime_connections_duplicate": {
+    "message": "Hermes นี้ถูกบันทึกเป็น {name} แล้ว",
+    "description": "Runtime interface message connections.duplicate"
+  },
   "runtime_connections_error": {
     "message": "อัปเดตการเชื่อมต่อที่บันทึกไว้ไม่ได้",
     "description": "Runtime interface message connections.error"

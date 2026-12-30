@@ -354,11 +354,60 @@ export async function writeSettingsOnStoredConnections(settings, storageArea, { 
   });
 }
 
+function connectionModeOf(connection = {}) {
+  return connection.connectionMode === 'cloud' || connection.connectionMode === 'remote' ? connection.connectionMode : 'local';
+}
+
+function connectionIdentity(connection = {}) {
+  const mode = connectionModeOf(connection);
+  const raw = String(connection.gatewayUrl || '').trim();
+  if (!raw) return `${mode}|`;
+  try {
+    const parsed = new URL(raw);
+    const path = parsed.pathname.replace(/\/+$/, '');
+    return `${mode}|${parsed.origin}${mode === 'local' ? path : mode === 'cloud' ? '' : path}`;
+  } catch {
+    return `${mode}|${raw.replace(/\/+$/, '')}`;
+  }
+}
+
+export function suggestedConnectionName(connection = {}) {
+  const mode = connectionModeOf(connection);
+  let parsed;
+  try {
+    parsed = new URL(String(connection.gatewayUrl || '').trim());
+  } catch {
+    return '';
+  }
+  if (mode === 'cloud') {
+    const host = parsed.hostname.toLowerCase();
+    const suffix = '.agents.nousresearch.com';
+    if (host.endsWith(suffix)) return host.slice(0, -suffix.length).split('.')[0] || host;
+    return host;
+  }
+  if (mode === 'local') {
+    try {
+      if (parsed.origin === new URL(DEFAULT_SETTINGS.gatewayUrl).origin && (!parsed.port || parsed.port === '8642')) return '';
+    } catch {
+      return parsed.host;
+    }
+    return parsed.host;
+  }
+  return parsed.hostname;
+}
+
+export function findSavedConnectionDuplicate(settings = {}, connection = {}, { ignoreId = '' } = {}) {
+  const target = connectionIdentity(connection);
+  if (!target || target.endsWith('|')) return null;
+  const entries = Array.isArray(settings?.savedConnections) ? settings.savedConnections : [];
+  return entries.find((entry) => entry && entry.id !== ignoreId && connectionIdentity(entry.connection) === target) || null;
+}
+
 export function savedConnectionSummary(connection = {}, modeLabels = {}) {
-  const mode = connection.connectionMode === 'cloud' || connection.connectionMode === 'remote' ? connection.connectionMode : 'local';
+  const mode = connectionModeOf(connection);
   const label = modeLabels[mode] || mode;
-  if (mode === 'cloud') return label;
   let host = '';
   try { host = new URL(String(connection.gatewayUrl || '')).host; } catch { /* no usable address */ }
+  if (mode === 'cloud') return host ? `${label} · ${host}` : label;
   return host ? `${label} · ${host}` : label;
 }

@@ -24,6 +24,7 @@ export default Object.freeze({
   "connections.in_use": "กำลังใช้งาน",
   "connections.busy": "รอให้คำตอบปัจจุบันเสร็จก่อนสลับการเชื่อมต่อ",
   "connections.error": "อัปเดตการเชื่อมต่อที่บันทึกไว้ไม่ได้",
+  "connections.duplicate": "Hermes นี้ถูกบันทึกเป็น {name} แล้ว",
   "addconn.kicker": "การเชื่อมต่อใหม่",
   "addconn.title_where": "อยู่ที่ไหน?",
   "addconn.title_signin": "คุณลงชื่อเข้าใช้อย่างไร?",
