@@ -3096,4 +3096,10 @@ export default Object.freeze({
   "panel.receipt_full": "Volledige momentopname",
   "panel.receipt_unchanged": "Verwijzing naar ongewijzigde context",
   "panel.receipt_chat_only": "Alleen chat, geen browsercontext bijgevoegd",
+  "bot_mode.profile_key_configured": "Sleutel",
+  "bot_mode.profile_key_add": "+Sleutel",
+  "bot_mode.profile_key_aria": "API-sleutel voor {name}",
+  "bot_mode.profile_key_title_configured": "API-sleutel per profiel ingesteld (klik om te bewerken of wissen)",
+  "bot_mode.profile_key_title_default": "Gebruikt verbindings-API-sleutel (klik om per profiel in te stellen)",
+  "bot_mode.profile_key_placeholder": "Profiel API_SERVER_KEY (leeg laten voor verbindingssleutel)",
 });

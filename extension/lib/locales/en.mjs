@@ -3096,4 +3096,10 @@ export default Object.freeze({
   "panel.receipt_full": "Full snapshot",
   "panel.receipt_unchanged": "Unchanged-context reference",
   "panel.receipt_chat_only": "Chat only — no browser context attached",
+  "bot_mode.profile_key_configured": "Key",
+  "bot_mode.profile_key_add": "+Key",
+  "bot_mode.profile_key_aria": "API key for {name}",
+  "bot_mode.profile_key_title_configured": "Per-profile API key configured (click to edit or clear)",
+  "bot_mode.profile_key_title_default": "Using connection API key (click to set a per-profile key)",
+  "bot_mode.profile_key_placeholder": "Profile API_SERVER_KEY (leave blank to use connection key)",
 });

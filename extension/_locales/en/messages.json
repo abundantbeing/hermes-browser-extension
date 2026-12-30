@@ -2559,9 +2559,33 @@
     "message": "Upload picture",
     "description": "Runtime interface message bot_mode.picture_upload"
   },
+  "runtime_bot_mode_profile_key_add": {
+    "message": "+Key",
+    "description": "Runtime interface message bot_mode.profile_key_add"
+  },
+  "runtime_bot_mode_profile_key_aria": {
+    "message": "API key for {name}",
+    "description": "Runtime interface message bot_mode.profile_key_aria"
+  },
+  "runtime_bot_mode_profile_key_configured": {
+    "message": "Key",
+    "description": "Runtime interface message bot_mode.profile_key_configured"
+  },
+  "runtime_bot_mode_profile_key_placeholder": {
+    "message": "Profile API_SERVER_KEY (leave blank to use connection key)",
+    "description": "Runtime interface message bot_mode.profile_key_placeholder"
+  },
   "runtime_bot_mode_profile_key_refused": {
     "message": "Hermes refused this key for {name}. Hermes answers /p/{name}/ only with that profile's own API_SERVER_KEY. Add the key this browser uses to that profile's .env as API_SERVER_KEY, then restart the gateway.",
     "description": "Runtime interface message bot_mode.profile_key_refused"
+  },
+  "runtime_bot_mode_profile_key_title_configured": {
+    "message": "Per-profile API key configured (click to edit or clear)",
+    "description": "Runtime interface message bot_mode.profile_key_title_configured"
+  },
+  "runtime_bot_mode_profile_key_title_default": {
+    "message": "Using connection API key (click to set a per-profile key)",
+    "description": "Runtime interface message bot_mode.profile_key_title_default"
   },
   "runtime_bot_mode_profiles_title": {
     "message": "Profiles",

@@ -3096,4 +3096,10 @@ export default Object.freeze({
   "panel.receipt_full": "Instantánea completa",
   "panel.receipt_unchanged": "Referencia a contexto sin cambios",
   "panel.receipt_chat_only": "Solo chat, sin contexto del navegador adjunto",
+  "bot_mode.profile_key_configured": "Clave",
+  "bot_mode.profile_key_add": "+Clave",
+  "bot_mode.profile_key_aria": "Clave API para {name}",
+  "bot_mode.profile_key_title_configured": "Clave API por perfil configurada (clic para editar o borrar)",
+  "bot_mode.profile_key_title_default": "Usando clave API de la conexión (clic para definir una por perfil)",
+  "bot_mode.profile_key_placeholder": "API_SERVER_KEY del perfil (dejar vacío para usar la clave de conexión)",
 });

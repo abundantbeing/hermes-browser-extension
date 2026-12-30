@@ -3096,4 +3096,10 @@ export default Object.freeze({
   "panel.receipt_full": "Tam anlık görüntü",
   "panel.receipt_unchanged": "Değişmemiş bağlama başvuru",
   "panel.receipt_chat_only": "Yalnızca sohbet, tarayıcı bağlamı eklenmedi",
+  "bot_mode.profile_key_configured": "Anahtar",
+  "bot_mode.profile_key_add": "+Anahtar",
+  "bot_mode.profile_key_aria": "{name} için API anahtarı",
+  "bot_mode.profile_key_title_configured": "Profil başına API anahtarı yapılandırıldı (düzenlemek veya temizlemek için tıklayın)",
+  "bot_mode.profile_key_title_default": "Bağlantı API anahtarı kullanılıyor (profil başına ayarlamak için tıklayın)",
+  "bot_mode.profile_key_placeholder": "Profil API_SERVER_KEY (bağlantı anahtarını kullanmak için boş bırakın)",
 });

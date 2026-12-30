@@ -3096,4 +3096,10 @@ export default Object.freeze({
   "panel.receipt_full": "पूरा स्नैपशॉट",
   "panel.receipt_unchanged": "अपरिवर्तित संदर्भ का हवाला",
   "panel.receipt_chat_only": "केवल चैट, ब्राउज़र संदर्भ संलग्न नहीं",
+  "bot_mode.profile_key_configured": "कुंजी",
+  "bot_mode.profile_key_add": "+कुंजी",
+  "bot_mode.profile_key_aria": "{name} के लिए API कुंजी",
+  "bot_mode.profile_key_title_configured": "प्रति-प्रोफ़ाइल API कुंजी कॉन्फ़िगर की गई (संपादित करने या साफ़ करने के लिए क्लिक करें)",
+  "bot_mode.profile_key_title_default": "कनेक्शन API कुंजी उपयोग हो रही है (प्रति-प्रोफ़ाइल कुंजी सेट करने के लिए क्लिक करें)",
+  "bot_mode.profile_key_placeholder": "प्रोफ़ाइल API_SERVER_KEY (कनेक्शन कुंजी उपयोग करने के लिए खाली छोड़ें)",
 });
