@@ -617,8 +617,7 @@ class BrowserContextStore:
                 return dict(_UNAVAILABLE)
             upload = self._uploads.pop(key)
             normalized = dict(upload.normalized)
-        if ref_control is not None:
-            normalized["browser_control"] = ref_control
+        normalized["browser_control"] = ref_control if ref_control is not None else _normalize_browser_control(None)
         return self._store_normalized(normalized, owner)
 
     def session_status(self, session_id: Any) -> dict[str, Any]:
