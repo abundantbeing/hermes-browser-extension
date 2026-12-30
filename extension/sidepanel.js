@@ -36337,6 +36337,7 @@ function bindEvents() {
 async function runPanelConnectionReadiness({ restoreSettings = false } = {}) {
   startupReadiness = initialStartupReadiness(settings);
   renderStartupReadiness();
+  let catalogRefreshDue = false;
   return runCanonicalConnectionReadiness({
     mode: normalizeConnectionMode(settings.connectionMode),
     transport: settings.connectionTransport,
@@ -36402,7 +36403,7 @@ async function runPanelConnectionReadiness({ restoreSettings = false } = {}) {
       },
       loadModels: async () => {
         const initial = await loadModels({ quiet: true, startup: true });
-        if (initial?.deferred) void refreshModelCatalogInBackground().catch(() => undefined);
+        catalogRefreshDue = Boolean(initial?.deferred);
         return initial?.ok
           ? { status: 'ready', detail: `${initial.count} models loaded.` }
           : { status: 'fallback', detail: 'Model catalog unavailable; using fallback runtime metadata.' };
@@ -36451,6 +36452,8 @@ async function runPanelConnectionReadiness({ restoreSettings = false } = {}) {
         if (stageKey === 'settings') hbeBootEmit('panel:settings-restored', { startMark: 'panel:body-start' });
       }
     },
+  }).finally(() => {
+    if (catalogRefreshDue) void refreshModelCatalogInBackground().catch(() => undefined);
   });
 }
 
