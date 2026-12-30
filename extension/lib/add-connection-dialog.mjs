@@ -478,6 +478,12 @@ export function createAddConnectionDialog({
     const address = certificateAddress(draft);
     if (address) openAddress(address);
   });
+  root.addEventListener?.('keydown', (event) => {
+    if (event.key !== 'Escape' || dialog.hidden || dialog.contains(event.target)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    hide();
+  }, true);
   dialog.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       event.preventDefault();
