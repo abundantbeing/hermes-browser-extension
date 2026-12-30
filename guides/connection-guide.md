@@ -30,7 +30,7 @@ Press **Connect to Hermes** in the side panel and say where your Hermes runs. Th
 
 The same Hermes added twice is refused with its saved name, so check the saved cards to switch to it instead. **Manage connections** in the agent menu opens the same list and Add window.
 
-Every saved connection keeps its own address, sign-in or key, headers and — for Hermes Cloud — its own agent origin. You can keep several of each kind, including two remote machines or two Cloud agents, and switch between them in any order. A saved Cloud entry finds its own signed-in agent tab by origin even when another tab is active; if the tab is closed, **Connect to Hermes** opens that agent's page and continues once it loads.
+Every saved connection keeps its own address, sign-in or key, headers and, for Hermes Cloud, its own agent address. You can keep several of each kind, including two remote machines or two Cloud agents, and switch between them in any order. A saved Cloud entry finds its own signed-in agent tab by origin even when another tab is active; if the tab is closed, **Connect to Hermes** opens that agent's page and continues once it loads.
 
 ## How a connection works
 
