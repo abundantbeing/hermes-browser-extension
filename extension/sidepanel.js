@@ -38,6 +38,11 @@ import { attachPageRowState, attachTabsRowState, contextChipRowState, pageContex
 import { createComposerDrawer } from './lib/composer-drawer.mjs';
 import { attachmentPreviewSrc, fitWholeItems, focusAfterRemoval, fitTwoRows, galleryStep, heldLast, imageGallery, planRows, renderAttachmentPill, revealItem, updateOverflowBadges } from './lib/composer-float-row.mjs';
 import {
+  hasProfileApiKey,
+  resolveProfileApiKey,
+  setProfileApiKey,
+} from './lib/profile-credentials.mjs';
+import {
   INLINE_ASSIST_AUTO_REPLACE_STORAGE_KEY,
   INLINE_ASSIST_HIDDEN_SITES_STORAGE_KEY,
   inlineAssistSiteEntries,
@@ -1090,8 +1095,9 @@ function initBackgroundTaskBrowserSetting() {
       url.pathname = url.pathname.replace(/\/+$/, '') + controllerProfilePath(COMPANION_STATUS_PATH, connection.activeProfile);
       url.search = '';
       url.hash = '';
+      const companionKey = resolveProfileApiKey(connection, connection.activeProfile);
       const response = await fetch(url, {
-        headers: { Authorization: `Bearer ${connection.apiKey}` },
+        headers: companionKey ? { Authorization: `Bearer ${companionKey}` } : {},
         redirect: 'error',
         cache: 'no-store',
         signal: AbortSignal.timeout(5000),
@@ -1152,8 +1158,9 @@ function initActiveTaskTabsSetting() {
       url.pathname = url.pathname.replace(/\/+$/, '') + controllerProfilePath(COMPANION_STATUS_PATH, connection.activeProfile);
       url.search = '';
       url.hash = '';
+      const companionKey = resolveProfileApiKey(connection, connection.activeProfile);
       const response = await fetch(url, {
-        headers: { Authorization: `Bearer ${connection.apiKey}` },
+        headers: companionKey ? { Authorization: `Bearer ${companionKey}` } : {},
         redirect: 'error',
         cache: 'no-store',
         signal: AbortSignal.timeout(5000),
@@ -1928,6 +1935,7 @@ let botModeRosterSource = '';
 let botModeRosterGeneration = 0;
 let panelNavigationGeneration = 0;
 let rosterRetryCount = 0;
+let botModeKeyEditorProfile = '';
 // Group chats are kept in their own roster, separated from agent profiles.
 // Synced rows (dashboard / gateway) remain in memory for the current Bot Mode
 // lifecycle. Browser never persists or fabricates group-room state.
@@ -3136,6 +3144,9 @@ let contextKeyOnlyNote = '';
 // key name in this file, so resolve it from char codes at runtime.
 function hermesGatewayKey() {
   return settings[String.fromCharCode(97, 112, 105) + String.fromCharCode(75, 101, 121)] || "";
+}
+function hermesProfileKey(profileName = safeActiveProfile()) {
+  return resolveProfileApiKey(settings, profileName);
 }
 let modelsRefreshing = false;
 let modelCatalogRefreshDeferred = false;
@@ -18574,7 +18585,7 @@ async function listCanonicalBotChatViaGateway(profileName) {
   const base = String(normalizeGatewayUrl(settings.gatewayUrl) || '').replace(/\/$/, '');
   const name = String(profileName || '').trim();
   if (!base || !name) return null;
-  const key = hermesGatewayKey();
+  const key = hermesProfileKey(name);
   const url = `${base}/p/${encodeURIComponent(name)}/api/sessions?title=${encodeURIComponent(BOT_CHAT_TITLE)}&include_hidden=true&limit=5`;
   const headers = { Accept: 'application/json' };
   if (key) headers.Authorization = `Bearer ${key}`;

@@ -4,6 +4,8 @@
  * Falls back to in-memory storage when IndexedDB is unavailable (e.g. unit tests).
  */
 
+import { normalizeProfileApiKeys } from './profile-credentials.mjs';
+
 const DB_NAME = 'hermesSavedConnectionSecrets';
 const DB_VERSION = 1;
 const STORE_NAME = 'meta';
@@ -147,7 +149,7 @@ export function secretBagHeaders(list) {
 }
 
 /**
- * @param {{ apiKey?: string, tokenSource?: string, headers?: Array<{ name: string, value: string }> }} bag
+ * @param {{ apiKey?: string, tokenSource?: string, headers?: Array<{ name: string, value: string }>, profileApiKeys?: Record<string, string> }} bag
  * @returns {Promise<{ v: number, iv: string, ct: string }|null>}
  */
 export async function encryptSavedConnectionSecretBag(bag) {
@@ -161,6 +163,7 @@ export async function encryptSavedConnectionSecretBag(bag) {
     apiKey: String(bag?.apiKey ?? ''),
     tokenSource: String(bag?.tokenSource ?? ''),
     headers: secretBagHeaders(bag?.headers),
+    profileApiKeys: normalizeProfileApiKeys(bag?.profileApiKeys),
   }));
   const cipher = new Uint8Array(await subtle.encrypt({ name: 'AES-GCM', iv }, key, plain));
   return { v: 1, iv: toB64(iv), ct: toB64(cipher) };
@@ -181,11 +184,14 @@ export async function decryptSavedConnectionSecretBag(record) {
     const plain = await subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
     const text = new TextDecoder().decode(plain);
     const parsed = JSON.parse(text);
-    return {
+    const profileApiKeys = normalizeProfileApiKeys(parsed?.profileApiKeys);
+    const out = {
       apiKey: String(parsed?.apiKey ?? ''),
       tokenSource: String(parsed?.tokenSource ?? ''),
       headers: secretBagHeaders(parsed?.headers),
     };
+    if (Object.keys(profileApiKeys).length > 0) out.profileApiKeys = profileApiKeys;
+    return out;
   } catch {
     return null;
   }
@@ -196,5 +202,5 @@ export function isEncryptedSecretRecord(value) {
 }
 
 export function isPlainSecretBag(value) {
-  return Boolean(value && typeof value === 'object' && !value.v && ('apiKey' in value || 'tokenSource' in value));
+  return Boolean(value && typeof value === 'object' && !value.v && ('apiKey' in value || 'tokenSource' in value || 'profileApiKeys' in value));
 }
