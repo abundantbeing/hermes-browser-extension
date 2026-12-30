@@ -42,6 +42,8 @@ export function createAddConnectionDialog({
   translate = (key) => key,
   probe = probeConnection,
   openAddress = () => {},
+  locate = async () => ({ found: null, cloudOrigin: '', method: '' }),
+  openCloud = async () => {},
   onAdd = async () => {},
   onSaveOptions = async () => {},
   onClose = () => {},
@@ -57,6 +59,7 @@ export function createAddConnectionDialog({
     close: byId('addConnectionClose'),
     next: byId('addConnectionNext'),
     anyway: byId('addConnectionAnyway'),
+    options: byId('addConnectionOptions'),
     openAddress: byId('addConnectionOpenAddress'),
     result: byId('addConnectionResult'),
     address: byId('addConnectionAddress'),
@@ -72,6 +75,7 @@ export function createAddConnectionDialog({
     addHeader: byId('addConnectionAddHeader'),
     trust: byId('addConnectionTrust'),
     certGroup: byId('addConnectionCertGroup'),
+    found: byId('addConnectionFound'),
   };
   const stepPanels = [...dialog.querySelectorAll('[data-add-step]')];
   const typeTiles = [...dialog.querySelectorAll('[data-add-type]')];
@@ -85,6 +89,10 @@ export function createAddConnectionDialog({
   let failed = false;
   let problems = {};
   let headerRowsBuilt = -1;
+  let foundResult = null;
+  let located = false;
+  let locating = false;
+  let locateToken = 0;
   // Each Add press is one attempt. Closing the window ends it: a test still waiting must never add anything.
   let attempt = 0;
   let pendingTest = null;
@@ -93,12 +101,13 @@ export function createAddConnectionDialog({
 
   function endAttempt() {
     attempt += 1;
+    locateToken += 1;
     pendingTest?.abort();
     pendingTest = null;
   }
 
   const stepList = () => (mode === 'options' ? ['options'] : stepsFor(draft));
-  const isLast = () => stepList().at(-1) === step;
+  const isLast = () => (mode === 'add' && step === 'options') || stepList().at(-1) === step;
   const focusables = () => [...dialog.querySelectorAll('button, input, a[href]')]
     .filter((node) => !node.disabled && !node.hidden && node.offsetParent !== null);
 
@@ -160,8 +169,9 @@ export function createAddConnectionDialog({
     const index = Math.max(0, list.indexOf(step));
     for (const panel of stepPanels) panel.hidden = panel.dataset.addStep !== step;
     ui.title.textContent = translate(TITLE_KEYS[step]);
-    setText(ui.stepCount, list.length > 1 ? translate('addconn.step_count', { current: index + 1, total: list.length }) : '');
-    ui.back.hidden = index === 0;
+    const currentStepNumber = step === 'options' && mode === 'add' ? list.length : index + 1;
+    setText(ui.stepCount, list.length > 1 ? translate('addconn.step_count', { current: currentStepNumber, total: list.length }) : '');
+    ui.back.hidden = mode === 'options' ? true : (index === 0 && step !== 'options');
     for (const tile of typeTiles) {
       const on = tile.dataset.addType === draft.type;
       tile.setAttribute('aria-checked', String(on));
@@ -180,6 +190,15 @@ export function createAddConnectionDialog({
     ui.address.setAttribute('aria-invalid', String(Boolean(problems.address)));
     ui.keyField.hidden = draft.method !== 'token';
     ui.browserNote.hidden = draft.method !== 'browser';
+    if (ui.found) {
+      let foundText = '';
+      if (located && draft.type !== 'cloud') {
+        if (foundResult?.signInUrl) foundText = translate('connect.found_sign_in');
+        else if (foundResult?.apiUrl || foundResult?.webUrl) foundText = translate('connect.found');
+        else foundText = translate('addconn.result_unreachable');
+      }
+      setText(ui.found, foundText);
+    }
     setText(ui.keyError, problems.key ? translate('addconn.err_key_required') : '');
     ui.key.setAttribute('aria-invalid', String(Boolean(problems.key)));
     ui.certGroup.hidden = draft.type !== 'remote';
@@ -189,9 +208,15 @@ export function createAddConnectionDialog({
     ui.addHeader.disabled = draft.headers.length >= MAX_CONNECTION_HEADERS;
     ui.next.disabled = busy;
     const lastLabel = mode === 'options' ? 'addconn.save_options' : 'addconn.add';
-    ui.next.textContent = busy ? translate('addconn.testing') : translate(failed ? 'addconn.try_again' : (isLast() ? lastLabel : 'ui.next'));
+    ui.next.textContent = busy
+      ? translate(locating ? 'connect.searching' : 'addconn.testing')
+      : translate(failed ? 'addconn.try_again' : (isLast() ? lastLabel : 'ui.next'));
     ui.anyway.hidden = !failed;
     ui.anyway.disabled = busy;
+    if (ui.options) {
+      ui.options.hidden = !(mode === 'add' && draft.type !== 'cloud' && step === 'signin');
+      ui.options.disabled = busy;
+    }
     ui.openAddress.hidden = !(failed && ui.result.dataset.status === 'unreachable' && certificateAddress(draft));
   }
 
@@ -263,7 +288,20 @@ export function createAddConnectionDialog({
     const controller = new AbortController();
     pendingTest = controller;
     const live = () => mine === attempt && !dialog.hidden;
-    const connection = connectionFromDraft(draft);
+    let cloudOrigin = draft.cloudOrigin || '';
+    if (draft.type === 'cloud' && !cloudOrigin) {
+      const locatedCloud = await Promise.resolve(locate({ draft: { ...draft } })).catch(() => null);
+      if (!live()) return;
+      cloudOrigin = locatedCloud?.cloudOrigin || '';
+    }
+    if (draft.type === 'cloud' && !cloudOrigin) {
+      busy = false;
+      await Promise.resolve(openCloud()).catch(() => undefined);
+      showResult(translate('connect.cloud_opened', { button: translate('addconn.add') }), 'error', 'cloud-tab');
+      render();
+      return;
+    }
+    const connection = connectionFromDraft({ ...draft, cloudOrigin }, { found: foundResult, cloudOrigin });
     const testable = connection.connectionMode !== 'cloud' && connection.connectionTransport !== 'remote-dashboard';
     let outcome = { ok: true, status: 'untested' };
     if (testable && !skipTest) {
@@ -285,11 +323,11 @@ export function createAddConnectionDialog({
       await onAdd({ name: draft.name.trim(), connection });
       committing = false;
       hide();
-    } catch {
+    } catch (error) {
       committing = false;
       busy = false;
       failed = true;
-      showResult(translate('connections.error'), 'error', 'failed');
+      showResult(error?.message || translate('connections.error'), 'error', 'failed');
       render();
     }
   }
@@ -297,7 +335,30 @@ export function createAddConnectionDialog({
   async function next() {
     if (busy) return;
     if (failed) { await finish(); return; }
-    problems = stepProblems(draft, step);
+    if (step === 'where' && draft.type !== 'cloud') {
+      problems = stepProblems(draft, 'where');
+      if (Object.keys(problems).length) {
+        render();
+        focusProblem();
+        return;
+      }
+      const token = ++locateToken;
+      const live = () => token === locateToken && !dialog.hidden;
+      busy = true;
+      locating = true;
+      clearResult();
+      render();
+      const result = await Promise.resolve(locate({ draft: { ...draft } })).catch(() => null);
+      if (!live()) return;
+      locating = false;
+      busy = false;
+      located = true;
+      foundResult = result?.found || null;
+      if (result?.method) draft = { ...draft, method: result.method };
+      goTo('signin');
+      return;
+    }
+    problems = stepProblems(draft, step === 'options' ? 'options' : step);
     if (Object.keys(problems).length) {
       render();
       focusProblem();
@@ -323,6 +384,10 @@ export function createAddConnectionDialog({
     busy = false;
     problems = {};
     headerRowsBuilt = -1;
+    foundResult = null;
+    located = false;
+    locating = false;
+    locateToken += 1;
     ui.address.value = '';
     ui.name.value = '';
     ui.key.value = '';
@@ -348,7 +413,10 @@ export function createAddConnectionDialog({
 
   for (const tile of typeTiles) {
     tile.addEventListener('click', () => {
-      draft = { ...draft, type: tile.dataset.addType };
+      draft = { ...draft, type: tile.dataset.addType, cloudOrigin: '' };
+      foundResult = null;
+      located = false;
+      locateToken += 1;
       problems = {};
       clearResult();
       render();
@@ -362,7 +430,15 @@ export function createAddConnectionDialog({
       render();
     });
   }
-  ui.address.addEventListener('input', () => { draft.address = ui.address.value; delete problems.address; clearResult(); render(); });
+  ui.address.addEventListener('input', () => {
+    draft.address = ui.address.value;
+    foundResult = null;
+    located = false;
+    locateToken += 1;
+    delete problems.address;
+    clearResult();
+    render();
+  });
   ui.name.addEventListener('input', () => { draft.name = ui.name.value; });
   ui.key.addEventListener('input', () => { draft.apiKey = ui.key.value; delete problems.key; clearResult(); render(); });
   ui.trust.addEventListener('change', () => { draft.trustSelfSigned = ui.trust.checked; });
@@ -390,11 +466,13 @@ export function createAddConnectionDialog({
   });
   ui.back.addEventListener('click', () => {
     if (busy) return;
+    if (mode === 'add' && step === 'options') { goTo('signin'); return; }
     const list = stepList();
     goTo(list[Math.max(0, list.indexOf(step) - 1)]);
   });
   ui.close.addEventListener('click', hide);
   ui.next.addEventListener('click', () => { void next(); });
+  ui.options?.addEventListener('click', () => { if (!busy) goTo('options'); });
   ui.anyway.addEventListener('click', () => { if (!busy) void finish({ skipTest: true }); });
   ui.openAddress.addEventListener('click', () => {
     const address = certificateAddress(draft);
