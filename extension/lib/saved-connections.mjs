@@ -177,7 +177,14 @@ export async function packSavedConnectionStorage(settings = {}, existingSecrets 
   const topProfileKeys = merged.settings.profileApiKeys && typeof merged.settings.profileApiKeys === 'object' && !Array.isArray(merged.settings.profileApiKeys)
     ? normalizeProfileApiKeys(merged.settings.profileApiKeys)
     : null;
-  if (typeof activeId === 'string' && activeId && (topApiKey || topTokenSource || topHeaders || (topProfileKeys && Object.keys(topProfileKeys).length))) {
+  const cloudActive = merged.settings.connectionMode === 'cloud';
+  if (cloudActive && topProfileKeys && Object.keys(topProfileKeys).length) {
+    merged = {
+      ...merged,
+      settings: { ...merged.settings, profileApiKeys: null },
+    };
+  }
+  if (typeof activeId === 'string' && activeId && (topApiKey || topTokenSource || topHeaders || (!cloudActive && topProfileKeys && Object.keys(topProfileKeys).length))) {
     const existing = merged.secrets[activeId];
     const existingPlain = existing ? await plaintextSecretBagFromStored(existing) : null;
     merged = {
@@ -188,7 +195,7 @@ export async function packSavedConnectionStorage(settings = {}, existingSecrets 
           apiKey: topApiKey || existingPlain?.apiKey || '',
           tokenSource: topTokenSource || existingPlain?.tokenSource || '',
           headers: topHeaders ?? existingPlain?.headers ?? [],
-          profileApiKeys: topProfileKeys ?? existingPlain?.profileApiKeys ?? {},
+          profileApiKeys: cloudActive ? {} : (topProfileKeys ?? existingPlain?.profileApiKeys ?? {}),
         },
       },
     };
