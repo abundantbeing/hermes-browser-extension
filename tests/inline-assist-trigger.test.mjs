@@ -167,6 +167,18 @@ test('what can be clicked is the 24px circle placement reserved, nothing wider',
   assert.match(css, /\.launcher\.busy::before \{[^}]*pointer-events:none/, 'the busy ring is drawn outside but never clicked');
 });
 
+// The idle host never covers the viewport: a full-viewport promoted layer with a max z-index can
+// poison Brave's GPU tile cache (Letterboxd goes fully black while the extension is on, Fixes #297).
+test('the idle assist host does not cover the viewport', () => {
+  const css = /style\.textContent = `([\s\S]*?)`;/.exec(load('content-inline-helper.js'))[1];
+  const host = /:host \{([^}]*)\}/.exec(css)?.[1] || '';
+  // Never inset:0 (full viewport). Zero-size at top-left so it never promotes the document layer.
+  assert.doesNotMatch(host, /inset\s*:\s*0(?:[^,;]|$)/, ':host must not use inset:0');
+  assert.match(host, /inset\s*:\s*auto;/, ':host uses inset:auto');
+  assert.match(host, /top\s*:\s*0;\s*left\s*:\s*0;\s*width\s*:\s*0;\s*height\s*:\s*0;/, ':host is zero-sized at top-left');
+  assert.match(host, /pointer-events\s*:\s*none;/, ':host keeps pointer-events:none');
+});
+
 test('a half-transparent gray over a white page gets the dark circle', async () => {
   const { env } = bootWithSurface({ field: '', under: 'rgba(100, 100, 100, 0.5)' });
   const launcher = await focusField(env);
