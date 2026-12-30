@@ -2559,9 +2559,33 @@
     "message": "Carica immagine",
     "description": "Runtime interface message bot_mode.picture_upload"
   },
+  "runtime_bot_mode_profile_key_add": {
+    "message": "+Chiave",
+    "description": "Runtime interface message bot_mode.profile_key_add"
+  },
+  "runtime_bot_mode_profile_key_aria": {
+    "message": "Chiave API per {name}",
+    "description": "Runtime interface message bot_mode.profile_key_aria"
+  },
+  "runtime_bot_mode_profile_key_configured": {
+    "message": "Chiave",
+    "description": "Runtime interface message bot_mode.profile_key_configured"
+  },
+  "runtime_bot_mode_profile_key_placeholder": {
+    "message": "API_SERVER_KEY del profilo (lascia vuoto per usare la chiave di connessione)",
+    "description": "Runtime interface message bot_mode.profile_key_placeholder"
+  },
   "runtime_bot_mode_profile_key_refused": {
     "message": "Hermes ha rifiutato questa chiave per {name}. Hermes risponde su /p/{name}/ solo con la API_SERVER_KEY propria di quel profilo. Aggiungi la chiave usata da questo browser al .env di quel profilo come API_SERVER_KEY, poi riavvia il gateway.",
     "description": "Runtime interface message bot_mode.profile_key_refused"
+  },
+  "runtime_bot_mode_profile_key_title_configured": {
+    "message": "Chiave API per profilo configurata (clicca per modificare o cancellare)",
+    "description": "Runtime interface message bot_mode.profile_key_title_configured"
+  },
+  "runtime_bot_mode_profile_key_title_default": {
+    "message": "Usa chiave API di connessione (clicca per impostare per profilo)",
+    "description": "Runtime interface message bot_mode.profile_key_title_default"
   },
   "runtime_bot_mode_profiles_title": {
     "message": "Profili",

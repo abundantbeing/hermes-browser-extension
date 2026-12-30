@@ -3095,4 +3095,10 @@ export default Object.freeze({
   "panel.receipt_full": "完整快照",
   "panel.receipt_unchanged": "引用未变化的上下文",
   "panel.receipt_chat_only": "仅聊天，未附加浏览器上下文",
+  "bot_mode.profile_key_configured": "密钥",
+  "bot_mode.profile_key_add": "+密钥",
+  "bot_mode.profile_key_aria": "{name} 的 API 密钥",
+  "bot_mode.profile_key_title_configured": "已配置配置文件级 API 密钥（点击编辑或清除）",
+  "bot_mode.profile_key_title_default": "正在使用连接 API 密钥（点击设置配置文件级密钥）",
+  "bot_mode.profile_key_placeholder": "配置文件 API_SERVER_KEY（留空则使用连接密钥）",
 });

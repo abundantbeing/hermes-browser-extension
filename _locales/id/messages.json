@@ -2559,9 +2559,33 @@
     "message": "Unggah gambar",
     "description": "Runtime interface message bot_mode.picture_upload"
   },
+  "runtime_bot_mode_profile_key_add": {
+    "message": "+Kunci",
+    "description": "Runtime interface message bot_mode.profile_key_add"
+  },
+  "runtime_bot_mode_profile_key_aria": {
+    "message": "Kunci API untuk {name}",
+    "description": "Runtime interface message bot_mode.profile_key_aria"
+  },
+  "runtime_bot_mode_profile_key_configured": {
+    "message": "Kunci",
+    "description": "Runtime interface message bot_mode.profile_key_configured"
+  },
+  "runtime_bot_mode_profile_key_placeholder": {
+    "message": "API_SERVER_KEY profil (kosongkan untuk menggunakan kunci koneksi)",
+    "description": "Runtime interface message bot_mode.profile_key_placeholder"
+  },
   "runtime_bot_mode_profile_key_refused": {
     "message": "Hermes menolak kunci ini untuk {name}. Hermes hanya menjawab /p/{name}/ dengan API_SERVER_KEY milik profil itu sendiri. Tambahkan kunci yang dipakai browser ini ke .env profil itu sebagai API_SERVER_KEY, lalu mulai ulang gateway.",
     "description": "Runtime interface message bot_mode.profile_key_refused"
+  },
+  "runtime_bot_mode_profile_key_title_configured": {
+    "message": "Kunci API per profil dikonfigurasi (klik untuk edit atau hapus)",
+    "description": "Runtime interface message bot_mode.profile_key_title_configured"
+  },
+  "runtime_bot_mode_profile_key_title_default": {
+    "message": "Menggunakan kunci API koneksi (klik untuk atur per profil)",
+    "description": "Runtime interface message bot_mode.profile_key_title_default"
   },
   "runtime_bot_mode_profiles_title": {
     "message": "Profil",

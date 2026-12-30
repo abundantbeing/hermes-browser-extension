@@ -3096,4 +3096,10 @@ export default Object.freeze({
   "panel.receipt_full": "Cuplikan lengkap",
   "panel.receipt_unchanged": "Rujukan konteks yang tidak berubah",
   "panel.receipt_chat_only": "Hanya obrolan, tanpa konteks browser",
+  "bot_mode.profile_key_configured": "Kunci",
+  "bot_mode.profile_key_add": "+Kunci",
+  "bot_mode.profile_key_aria": "Kunci API untuk {name}",
+  "bot_mode.profile_key_title_configured": "Kunci API per profil dikonfigurasi (klik untuk edit atau hapus)",
+  "bot_mode.profile_key_title_default": "Menggunakan kunci API koneksi (klik untuk atur per profil)",
+  "bot_mode.profile_key_placeholder": "API_SERVER_KEY profil (kosongkan untuk menggunakan kunci koneksi)",
 });

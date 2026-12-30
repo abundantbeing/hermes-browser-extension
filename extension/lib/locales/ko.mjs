@@ -3096,4 +3096,10 @@ export default Object.freeze({
   "panel.receipt_full": "전체 스냅샷",
   "panel.receipt_unchanged": "변경되지 않은 컨텍스트 참조",
   "panel.receipt_chat_only": "채팅만, 브라우저 컨텍스트 없음",
+  "bot_mode.profile_key_configured": "키",
+  "bot_mode.profile_key_add": "+키",
+  "bot_mode.profile_key_aria": "{name}의 API 키",
+  "bot_mode.profile_key_title_configured": "프로필별 API 키 설정됨 (클릭하여 편집 또는 지우기)",
+  "bot_mode.profile_key_title_default": "연결 API 키 사용 중 (클릭하여 프로필별 키 설정)",
+  "bot_mode.profile_key_placeholder": "프로필 API_SERVER_KEY (연결 키를 사용하려면 비워 두세요)",
 });

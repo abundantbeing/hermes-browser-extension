@@ -2559,9 +2559,33 @@
     "message": "Importer une image",
     "description": "Runtime interface message bot_mode.picture_upload"
   },
+  "runtime_bot_mode_profile_key_add": {
+    "message": "+Clé",
+    "description": "Runtime interface message bot_mode.profile_key_add"
+  },
+  "runtime_bot_mode_profile_key_aria": {
+    "message": "Clé API pour {name}",
+    "description": "Runtime interface message bot_mode.profile_key_aria"
+  },
+  "runtime_bot_mode_profile_key_configured": {
+    "message": "Clé",
+    "description": "Runtime interface message bot_mode.profile_key_configured"
+  },
+  "runtime_bot_mode_profile_key_placeholder": {
+    "message": "API_SERVER_KEY du profil (laisser vide pour utiliser la clé de connexion)",
+    "description": "Runtime interface message bot_mode.profile_key_placeholder"
+  },
   "runtime_bot_mode_profile_key_refused": {
     "message": "Hermes a refusé cette clé pour {name}. Hermes ne répond sur /p/{name}/ qu’avec la propre API_SERVER_KEY de ce profil. Ajoutez la clé qu’utilise ce navigateur au .env de ce profil comme API_SERVER_KEY, puis redémarrez la passerelle.",
     "description": "Runtime interface message bot_mode.profile_key_refused"
+  },
+  "runtime_bot_mode_profile_key_title_configured": {
+    "message": "Clé API par profil configurée (cliquer pour modifier ou effacer)",
+    "description": "Runtime interface message bot_mode.profile_key_title_configured"
+  },
+  "runtime_bot_mode_profile_key_title_default": {
+    "message": "Utilise la clé API de connexion (cliquer pour définir une clé par profil)",
+    "description": "Runtime interface message bot_mode.profile_key_title_default"
   },
   "runtime_bot_mode_profiles_title": {
     "message": "Profils",

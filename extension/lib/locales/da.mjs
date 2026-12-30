@@ -3096,4 +3096,10 @@ export default Object.freeze({
   "panel.receipt_full": "Fuldt øjebliksbillede",
   "panel.receipt_unchanged": "Henvisning til uændret kontekst",
   "panel.receipt_chat_only": "Kun chat, ingen browserkontekst vedhæftet",
+  "bot_mode.profile_key_configured": "Nøgle",
+  "bot_mode.profile_key_add": "+Nøgle",
+  "bot_mode.profile_key_aria": "API-nøgle til {name}",
+  "bot_mode.profile_key_title_configured": "API-nøgle pr. profil konfigureret (klik for at redigere eller rydde)",
+  "bot_mode.profile_key_title_default": "Bruger forbindelses-API-nøgle (klik for at angive pr. profil)",
+  "bot_mode.profile_key_placeholder": "Profil API_SERVER_KEY (lad være tom for at bruge forbindelsesnøgle)",
 });

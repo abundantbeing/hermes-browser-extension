@@ -38,6 +38,11 @@ import { attachPageRowState, attachTabsRowState, contextChipRowState, pageContex
 import { createComposerDrawer } from './lib/composer-drawer.mjs';
 import { attachmentPreviewSrc, fitWholeItems, focusAfterRemoval, fitTwoRows, galleryStep, heldLast, imageGallery, planRows, renderAttachmentPill, revealItem, updateOverflowBadges } from './lib/composer-float-row.mjs';
 import {
+  hasProfileApiKey,
+  resolveProfileApiKey,
+  setProfileApiKey,
+} from './lib/profile-credentials.mjs';
+import {
   INLINE_ASSIST_AUTO_REPLACE_STORAGE_KEY,
   INLINE_ASSIST_HIDDEN_SITES_STORAGE_KEY,
   inlineAssistSiteEntries,
@@ -1090,8 +1095,9 @@ function initBackgroundTaskBrowserSetting() {
       url.pathname = url.pathname.replace(/\/+$/, '') + controllerProfilePath(COMPANION_STATUS_PATH, connection.activeProfile);
       url.search = '';
       url.hash = '';
+      const companionKey = resolveProfileApiKey(connection, connection.activeProfile);
       const response = await fetch(url, {
-        headers: { Authorization: `Bearer ${connection.apiKey}` },
+        headers: companionKey ? { Authorization: `Bearer ${companionKey}` } : {},
         redirect: 'error',
         cache: 'no-store',
         signal: AbortSignal.timeout(5000),
@@ -1152,8 +1158,9 @@ function initActiveTaskTabsSetting() {
       url.pathname = url.pathname.replace(/\/+$/, '') + controllerProfilePath(COMPANION_STATUS_PATH, connection.activeProfile);
       url.search = '';
       url.hash = '';
+      const companionKey = resolveProfileApiKey(connection, connection.activeProfile);
       const response = await fetch(url, {
-        headers: { Authorization: `Bearer ${connection.apiKey}` },
+        headers: companionKey ? { Authorization: `Bearer ${companionKey}` } : {},
         redirect: 'error',
         cache: 'no-store',
         signal: AbortSignal.timeout(5000),
@@ -1928,6 +1935,7 @@ let botModeRosterSource = '';
 let botModeRosterGeneration = 0;
 let panelNavigationGeneration = 0;
 let rosterRetryCount = 0;
+let agentMenuKeyEditorProfile = '';
 // Group chats are kept in their own roster, separated from agent profiles.
 // Synced rows (dashboard / gateway) remain in memory for the current Bot Mode
 // lifecycle. Browser never persists or fabricates group-room state.
@@ -3136,6 +3144,9 @@ let contextKeyOnlyNote = '';
 // key name in this file, so resolve it from char codes at runtime.
 function hermesGatewayKey() {
   return settings[String.fromCharCode(97, 112, 105) + String.fromCharCode(75, 101, 121)] || "";
+}
+function hermesProfileKey(profileName = safeActiveProfile()) {
+  return resolveProfileApiKey(settings, profileName);
 }
 let modelsRefreshing = false;
 let modelCatalogRefreshDeferred = false;
@@ -18574,7 +18585,7 @@ async function listCanonicalBotChatViaGateway(profileName) {
   const base = String(normalizeGatewayUrl(settings.gatewayUrl) || '').replace(/\/$/, '');
   const name = String(profileName || '').trim();
   if (!base || !name) return null;
-  const key = hermesGatewayKey();
+  const key = hermesProfileKey(name);
   const url = `${base}/p/${encodeURIComponent(name)}/api/sessions?title=${encodeURIComponent(BOT_CHAT_TITLE)}&include_hidden=true&limit=5`;
   const headers = { Accept: 'application/json' };
   if (key) headers.Authorization = `Bearer ${key}`;
@@ -34266,6 +34277,9 @@ function renderAgentMenu() {
     section.append(head);
     for (const agent of group.agents) {
       section.append(buildAgentMenuRow(group, agent, activeProfile));
+      if (group.active && agent.profileName && transportRequiresApiKey(settings.connectionTransport) && agentMenuKeyEditorProfile === agent.profileName) {
+        section.append(buildAgentMenuKeyEditor(agent));
+      }
     }
     if (group.active && botModeRosterNote && rosterHasNamesOnlyRows(botModeRoster)) {
       const note = document.createElement('p');
@@ -34341,8 +34355,74 @@ function buildAgentMenuRow(group, agent, activeProfile = '') {
     event.stopPropagation();
     void editProfileFromAgentMenu(selection);
   });
-  wrap.append(row, more);
+  if (group.active && agent.profileName && transportRequiresApiKey(settings.connectionTransport)) {
+    const configured = hasProfileApiKey(settings, agent.profileName);
+    const keyBtn = document.createElement('button');
+    keyBtn.type = 'button';
+    keyBtn.className = `agent-menu-row-key${configured ? ' is-configured' : ''}`;
+    keyBtn.textContent = configured ? t('bot_mode.profile_key_configured') : t('bot_mode.profile_key_add');
+    keyBtn.setAttribute('aria-label', t('bot_mode.profile_key_aria', { name: agent.displayName }));
+    keyBtn.title = configured ? t('bot_mode.profile_key_title_configured') : t('bot_mode.profile_key_title_default');
+    keyBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      agentMenuKeyEditorProfile = agentMenuKeyEditorProfile === agent.profileName ? '' : agent.profileName;
+      renderAgentMenu();
+    });
+    wrap.append(row, keyBtn, more);
+  } else {
+    wrap.append(row, more);
+  }
   return wrap;
+}
+
+function buildAgentMenuKeyEditor(agent) {
+  const editor = document.createElement('form');
+  editor.className = 'agent-menu-key-editor';
+  const input = document.createElement('input');
+  input.type = 'password';
+  input.className = 'agent-menu-key-input';
+  input.autocomplete = 'off';
+  input.setAttribute('aria-label', t('bot_mode.profile_key_aria', { name: agent.displayName }));
+  input.placeholder = t('bot_mode.profile_key_placeholder');
+  input.value = hasProfileApiKey(settings, agent.profileName) ? resolveProfileApiKey(settings, agent.profileName) : '';
+  const actions = document.createElement('div');
+  actions.className = 'agent-menu-key-actions';
+  const saveBtn = document.createElement('button');
+  saveBtn.type = 'submit';
+  saveBtn.className = 'secondary tiny';
+  saveBtn.textContent = t('ui.save');
+  const cancelBtn = document.createElement('button');
+  cancelBtn.type = 'button';
+  cancelBtn.className = 'secondary tiny';
+  cancelBtn.textContent = t('ui.cancel');
+  cancelBtn.addEventListener('click', () => {
+    agentMenuKeyEditorProfile = '';
+    renderAgentMenu();
+  });
+  actions.append(saveBtn);
+  if (hasProfileApiKey(settings, agent.profileName)) {
+    const clearBtn = document.createElement('button');
+    clearBtn.type = 'button';
+    clearBtn.className = 'secondary tiny';
+    clearBtn.textContent = t('ui.clear');
+    clearBtn.addEventListener('click', async () => {
+      settings = { ...settings, profileApiKeys: setProfileApiKey(settings, agent.profileName, '') };
+      await setPackedBrowserSettings(settings);
+      agentMenuKeyEditorProfile = '';
+      renderAgentMenu();
+    });
+    actions.append(clearBtn);
+  }
+  actions.append(cancelBtn);
+  editor.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    settings = { ...settings, profileApiKeys: setProfileApiKey(settings, agent.profileName, input.value) };
+    await setPackedBrowserSettings(settings);
+    agentMenuKeyEditorProfile = '';
+    renderAgentMenu();
+  });
+  editor.append(input, actions);
+  return editor;
 }
 
 function scheduleAgentMenuRender(delayMs = 120) {

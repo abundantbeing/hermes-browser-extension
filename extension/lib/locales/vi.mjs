@@ -3096,4 +3096,10 @@ export default Object.freeze({
   "panel.receipt_full": "Bản chụp đầy đủ",
   "panel.receipt_unchanged": "Tham chiếu ngữ cảnh không đổi",
   "panel.receipt_chat_only": "Chỉ trò chuyện, không đính kèm ngữ cảnh trình duyệt",
+  "bot_mode.profile_key_configured": "Khóa",
+  "bot_mode.profile_key_add": "+Khóa",
+  "bot_mode.profile_key_aria": "Khóa API cho {name}",
+  "bot_mode.profile_key_title_configured": "Đã cấu hình khóa API theo hồ sơ (nhấp để sửa hoặc xóa)",
+  "bot_mode.profile_key_title_default": "Đang dùng khóa API kết nối (nhấp để đặt theo hồ sơ)",
+  "bot_mode.profile_key_placeholder": "API_SERVER_KEY hồ sơ (để trống để dùng khóa kết nối)",
 });

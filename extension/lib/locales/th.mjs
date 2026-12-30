@@ -3096,4 +3096,10 @@ export default Object.freeze({
   "panel.receipt_full": "สแนปช็อตเต็ม",
   "panel.receipt_unchanged": "การอ้างอิงบริบทที่ไม่เปลี่ยนแปลง",
   "panel.receipt_chat_only": "แชตเท่านั้น ไม่ได้แนบบริบทเบราว์เซอร์",
+  "bot_mode.profile_key_configured": "คีย์",
+  "bot_mode.profile_key_add": "+คีย์",
+  "bot_mode.profile_key_aria": "คีย์ API สำหรับ {name}",
+  "bot_mode.profile_key_title_configured": "ตั้งค่าคีย์ API ต่อโปรไฟล์แล้ว (คลิกเพื่อแก้ไขหรือล้าง)",
+  "bot_mode.profile_key_title_default": "กำลังใช้คีย์ API ของการเชื่อมต่อ (คลิกเพื่อตั้งค่าต่อโปรไฟล์)",
+  "bot_mode.profile_key_placeholder": "API_SERVER_KEY ของโปรไฟล์ (เว้นว่างเพื่อใช้คีย์การเชื่อมต่อ)",
 });

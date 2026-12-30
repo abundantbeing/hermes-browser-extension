@@ -3102,4 +3102,10 @@ export default Object.freeze({
   "panel.receipt_full": "Полный снимок",
   "panel.receipt_unchanged": "Ссылка на неизменённый контекст",
   "panel.receipt_chat_only": "Только чат, контекст браузера не приложен",
+  "bot_mode.profile_key_configured": "Ключ",
+  "bot_mode.profile_key_add": "+Ключ",
+  "bot_mode.profile_key_aria": "Ключ API для {name}",
+  "bot_mode.profile_key_title_configured": "Настроен ключ API профиля (нажмите для изменения или очистки)",
+  "bot_mode.profile_key_title_default": "Используется ключ API подключения (нажмите, чтобы задать для профиля)",
+  "bot_mode.profile_key_placeholder": "API_SERVER_KEY профиля (оставьте пустым для ключа подключения)",
 });

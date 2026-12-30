@@ -3096,4 +3096,10 @@ export default Object.freeze({
   "panel.receipt_full": "完整快照",
   "panel.receipt_unchanged": "引用未變更的內容",
   "panel.receipt_chat_only": "僅聊天，未附加瀏覽器內容",
+  "bot_mode.profile_key_configured": "金鑰",
+  "bot_mode.profile_key_add": "+金鑰",
+  "bot_mode.profile_key_aria": "{name} 的 API 金鑰",
+  "bot_mode.profile_key_title_configured": "已設定設定檔層級 API 金鑰（點擊編輯或清除）",
+  "bot_mode.profile_key_title_default": "正在使用連線 API 金鑰（點擊設定設定檔層級金鑰）",
+  "bot_mode.profile_key_placeholder": "設定檔 API_SERVER_KEY（留空則使用連線金鑰）",
 });

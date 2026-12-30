@@ -3102,4 +3102,10 @@ export default Object.freeze({
   "panel.receipt_full": "Повний знімок",
   "panel.receipt_unchanged": "Посилання на незмінений контекст",
   "panel.receipt_chat_only": "Лише чат, контекст браузера не додано",
+  "bot_mode.profile_key_configured": "Ключ",
+  "bot_mode.profile_key_add": "+Ключ",
+  "bot_mode.profile_key_aria": "Ключ API для {name}",
+  "bot_mode.profile_key_title_configured": "Налаштовано ключ API профілю (натисніть для редагування чи очищення)",
+  "bot_mode.profile_key_title_default": "Використовується ключ API підключення (натисніть, щоб задати для профілю)",
+  "bot_mode.profile_key_placeholder": "API_SERVER_KEY профілю (залиште порожнім для ключа підключення)",
 });

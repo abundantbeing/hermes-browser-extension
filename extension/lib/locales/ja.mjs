@@ -3096,4 +3096,10 @@ export default Object.freeze({
   "panel.receipt_full": "完全なスナップショット",
   "panel.receipt_unchanged": "変更のないコンテキストへの参照",
   "panel.receipt_chat_only": "チャットのみ、ブラウザのコンテキストなし",
+  "bot_mode.profile_key_configured": "キー",
+  "bot_mode.profile_key_add": "+キー",
+  "bot_mode.profile_key_aria": "{name} の API キー",
+  "bot_mode.profile_key_title_configured": "プロファイル別 API キー設定済み（クリックして編集またはクリア）",
+  "bot_mode.profile_key_title_default": "接続 API キーを使用中（クリックしてプロファイル別に設定）",
+  "bot_mode.profile_key_placeholder": "プロファイル API_SERVER_KEY（空欄で接続キーを使用）",
 });
