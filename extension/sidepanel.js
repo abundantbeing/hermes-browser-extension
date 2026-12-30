@@ -859,6 +859,7 @@ import {
   transportUsesDashboardTicket,
 } from './lib/connection-modes.mjs';
 import { CONNECTION_ACTIONS, connectionActionForSettings, unsavedGatewayUrlForConnect } from './lib/connection-dispatch.mjs';
+import { locateDraft } from './lib/add-connection.mjs';
 import { createAddConnectionDialog } from './lib/add-connection-dialog.mjs';
 import { createDeleteConnectionDialog } from './lib/delete-connection-dialog.mjs';
 import { createYoloModePanel } from './lib/yolo-mode-panel.mjs';
@@ -868,6 +869,7 @@ import { probeConnection } from './lib/probe-connection.mjs';
 import {
   addSavedConnection,
   deleteSavedConnection,
+  findSavedConnectionDuplicate,
   hydrateHermesBrowserSettingsFromStorage,
   hydrateSavedConnectionSecrets,
   packSavedConnectionStorage,
@@ -879,12 +881,22 @@ import {
   savedConnectionSummary,
   savedConnectionsBase,
   selectSavedConnection,
+  suggestedConnectionName,
   syncActiveSavedConnection,
   withSavedConnectionsLock,
   withStoredSavedConnections,
   writeSettingsOnStoredConnections,
 } from './lib/saved-connections.mjs';
-import { assertCloudAgentTabStillMatches, HERMES_CLOUD_PORTAL_URL, findCloudAgentTab, resolveActiveCloudAgentTab } from './lib/cloud-agent-tab.mjs';
+import {
+  assertCloudAgentTabStillMatches,
+  cloudAgentOriginForConnection,
+  findCloudAgentTab,
+  findOpenCloudAgentTab,
+  HERMES_CLOUD_PORTAL_URL,
+  normalizeCloudAgentOrigin,
+  resolveCloudAgentTabForConnect,
+  resolveActiveCloudAgentTab,
+} from './lib/cloud-agent-tab.mjs';
 import {
   CONNECTION_STATES,
   createConnectionController,
@@ -1734,6 +1746,7 @@ let loadedSavedConnectionId = '';
 let loadedSavedConnectionRevision = 0;
 let savedConnectionBusy = false;
 let savedConnectionTool = '';
+let savedConnectionErrorText = '';
 let settingsAdoptionSequence = 0;
 let savedConnectionReloading = false;
 let appearanceMutationId = 0;
@@ -5120,8 +5133,12 @@ function hermesAccount() {
   return hermesAccountClient;
 }
 
+function accountConnectionKeyFor(value = {}) {
+  return accountConnectionKey({ gatewayMode: normalizeGatewayMode(value.gatewayMode), gatewayUrl: normalizeGatewayUrl(value.gatewayUrl) });
+}
+
 function accountConnectionKeyNow() {
-  return accountConnectionKey({ gatewayMode: normalizeGatewayMode(settings.gatewayMode), gatewayUrl: normalizeGatewayUrl(settings.gatewayUrl) });
+  return accountConnectionKeyFor(settings);
 }
 
 // Save, Connect or another panel's write can move the panel to another gateway or mode while a dial is pending, and
@@ -5215,9 +5232,11 @@ function handleAccountChange(event = {}) {
 }
 
 // The connection's identity changed: a sign-in is bound to the connection it was made for.
-async function clearAccountForConnection() {
+async function clearAccountForConnection(connectionKey = '') {
   try {
-    const dropped = await hermesAccountStore().clearUnlessConnection(accountConnectionKeyNow());
+    const dropped = connectionKey
+      ? await hermesAccountStore().clearConnection(connectionKey)
+      : [];
     if (dropped.length) {
       accountNotice = '';
       for (const origin of dropped) accountProbeCache.delete(origin);
@@ -27179,6 +27198,7 @@ function reloadForSavedConnection(next) {
 // Whether the change was made: the Add window stays open when it was not.
 async function updateSavedConnection(action, { id = settings.activeSavedConnectionId, name = '', connection = null, options = null } = {}) {
   if (savedConnectionBusy) return false;
+  savedConnectionErrorText = '';
   if (sending) {
     showOperationToast({ kind: 'warn', title: t('connections.busy') });
     renderSavedConnections();
@@ -27199,7 +27219,13 @@ async function updateSavedConnection(action, { id = settings.activeSavedConnecti
       const base = savedConnectionsBase(settings, storedSettings, expectedId);
       let next;
       if (action === 'add') {
-        next = addSavedConnection(base, name || t('connections.default_name', { number: base.savedConnections.length + 1 }), crypto.randomUUID(), connection);
+        const duplicate = findSavedConnectionDuplicate(base, connection || {});
+        if (duplicate) throw new Error(t('connections.duplicate', { name: duplicate.name }));
+        const proposed = String(name || '').trim()
+          || suggestedConnectionName(connection)
+          || (connection?.connectionMode === 'local' || !connection?.connectionMode ? t('connect.place.local') : '')
+          || t('connections.default_name', { number: base.savedConnections.length + 1 });
+        next = addSavedConnection(base, proposed, crypto.randomUUID(), connection);
       }
       else if (action === 'rename') next = renameSavedConnection(base, expectedId, name);
       else if (action === 'options') next = { ...base, connectionHeaders: options.headers, connectionTrustSelfSigned: options.trustSelfSigned };
@@ -27219,8 +27245,9 @@ async function updateSavedConnection(action, { id = settings.activeSavedConnecti
     made = true;
     // The form was saved first: an edited gateway address starts a fresh chat here, as Save does.
     if (!reloading && saved?.connectionIdentityChanged === true) await refreshAfterSettingsSave(saved).catch(() => undefined);
-  } catch {
-    showOperationToast({ kind: 'warn', title: t('connections.error') });
+  } catch (error) {
+    savedConnectionErrorText = error?.message || t('connections.error');
+    showOperationToast({ kind: 'warn', title: savedConnectionErrorText });
   } finally {
     savedConnectionBusy = false;
     renderSavedConnections();
@@ -27309,8 +27336,12 @@ function addConnectionWindow() {
         );
       },
       openAddress: (address) => { void browserApi.tabs.create({ url: address }); },
+      locate: ({ draft }) => locateDraft(draft, {
+        findCloudTab: () => findOpenCloudAgentTab({ tabsApi: browserApi.tabs }),
+      }),
+      openCloud: () => browserApi.tabs.create({ url: HERMES_CLOUD_PORTAL_URL }),
       onAdd: async ({ name, connection }) => {
-        if (!(await updateSavedConnection('add', { name, connection }))) throw new Error(t('connections.error'));
+        if (!(await updateSavedConnection('add', { name, connection }))) throw new Error(savedConnectionErrorText || t('connections.error'));
       },
       onSaveOptions: async (options) => {
         if (!(await updateSavedConnection('options', { options }))) throw new Error(t('connections.error'));
@@ -27631,6 +27662,7 @@ function assertSettingsFormValid() {
 async function saveSettingsFromForm({ lockHeld = false } = {}) {
   assertSettingsFormValid();
   const previousSettings = { ...settings };
+  const previousAccountKey = accountConnectionKeyFor(previousSettings);
   const selected = availableModels.find((model) => model.id === settings.model);
   const apiKey = els.apiKeyInput.value.trim();
   const previousApiKey = String(previousSettings.apiKey || '');
@@ -27810,7 +27842,7 @@ async function saveSettingsFromForm({ lockHeld = false } = {}) {
   if (lockHeld) renameFor = await writeSettingsRecord();
   else renameFor = await withSavedConnectionsLock(writeSettingsRecord);
   // A Hermes account sign-in belongs to the connection it was made for.
-  if (identityChanged) void clearAccountForConnection();
+  if (identityChanged) void clearAccountForConnection(previousAccountKey);
   await browserApi.storage.local.set({ [INLINE_ASSIST_AUTO_REPLACE_STORAGE_KEY]: settings.inlineAssistAutoReplace !== false });
   const sitesModel = readInlineAssistSitesModel(els.inlineAssistSitesValue);
   inlineSiteContextPreferences = normalizeInlineSiteContextPreferences(sitesModel.contextPrefs);
@@ -31758,7 +31790,52 @@ async function pollPairing(pairingId, { attempts = 90, delay = 1500 } = {}) {
   throw new Error('Timed out waiting for Hermes Desktop approval.');
 }
 
-async function connectTicketTransport({ cloud = false } = {}) {
+let cloudAgentReadyWatch = null;
+
+function stopCloudAgentReadyWatch() {
+  if (!cloudAgentReadyWatch) return;
+  try { browserApi.tabs?.onUpdated?.removeListener?.(cloudAgentReadyWatch.listener); } catch (error) { void error; }
+  if (cloudAgentReadyWatch.timer) clearTimeout(cloudAgentReadyWatch.timer);
+  cloudAgentReadyWatch = null;
+}
+
+function watchCloudAgentTabReady({ origin = '', tabId = 0, onReady } = {}) {
+  const events = browserApi.tabs?.onUpdated;
+  if (!events?.addListener) return;
+  stopCloudAgentReadyWatch();
+  const matchesOrigin = (tab) => {
+    try {
+      const tabOrigin = normalizeCloudAgentOrigin(tab?.url || '');
+      return origin ? tabOrigin === origin : Boolean(tabOrigin);
+    } catch {
+      return false;
+    }
+  };
+  const finish = () => {
+    stopCloudAgentReadyWatch();
+    Promise.resolve().then(onReady).catch(() => undefined);
+  };
+  const listener = (updatedId, changeInfo, tab) => {
+    if (!tabId || Number(updatedId) !== Number(tabId)) return;
+    const status = changeInfo?.status || tab?.status;
+    if (status !== 'complete') return;
+    if (tab && !matchesOrigin(tab)) return;
+    finish();
+  };
+  events.addListener(listener);
+  const timer = setTimeout(() => stopCloudAgentReadyWatch(), 10 * 60 * 1000);
+  cloudAgentReadyWatch = { listener, timer };
+  if (typeof browserApi.tabs?.get === 'function') {
+    void browserApi.tabs.get(Number(tabId)).then((tab) => {
+      if (!cloudAgentReadyWatch || cloudAgentReadyWatch.listener !== listener) return;
+      if (!tab || tab.status !== 'complete' || tab.discarded || tab.pendingUrl) return;
+      if (!matchesOrigin(tab)) return;
+      finish();
+    }).catch(() => undefined);
+  }
+}
+
+async function connectTicketTransport({ cloud = false, originHint = '' } = {}) {
   const mode = cloud ? 'cloud' : 'remote';
   const transport = cloud ? CONNECTION_TRANSPORTS.CLOUD_TICKET_WS : CONNECTION_TRANSPORTS.REMOTE_DASHBOARD;
   const generation = connectionController.begin({ mode, transport });
@@ -31767,19 +31844,29 @@ async function connectTicketTransport({ cloud = false } = {}) {
   markConnectionProbe('connecting', cloud ? 'Finding active Hermes Cloud agent tab.' : settings.gatewayUrl);
   try {
     if (cloud) {
-      const rememberedTabId = Number(settings.trustedDashboardTabId);
-      const rememberedOrigin = String(settings.trustedDashboardOrigin || '').trim();
-      let selected = Number.isFinite(rememberedTabId) && rememberedTabId > 0 && rememberedOrigin
-        ? await assertCloudAgentTabStillMatches({
-          tabsApi: browserApi.tabs,
-          tabId: rememberedTabId,
-          expectedOrigin: rememberedOrigin,
-        }).catch(() => null)
-        : null;
-      const reusingTrustedTab = Boolean(selected);
-      selected ||= await findCloudAgentTab({ tabsApi: browserApi.tabs }) || await resolveActiveCloudAgentTab({ tabsApi: browserApi.tabs });
+      const targetSettings = originHint && cloudAgentOriginForConnection(settings) !== originHint
+        ? { ...settings, connectionMode: 'cloud', gatewayUrl: originHint, trustedDashboardOrigin: '' }
+        : settings;
+      const resolved = await resolveCloudAgentTabForConnect({ tabsApi: browserApi.tabs, settings: targetSettings });
       if (!connectionController.isCurrent(generation)) return;
-      if (!reusingTrustedTab) {
+      const selected = resolved.tab;
+      if (!selected) {
+        const targetOrigin = resolved.savedOrigin || originHint || '';
+        let pendingTabId = Number(resolved.pending?.tabId) || 0;
+        if (!pendingTabId) {
+          const created = await browserApi.tabs.create({ url: targetOrigin || HERMES_CLOUD_PORTAL_URL }).catch(() => null);
+          pendingTabId = Number(created?.id) || 0;
+        }
+        if (!connectionController.isCurrent(generation)) return;
+        watchCloudAgentTabReady({
+          origin: targetOrigin,
+          tabId: pendingTabId,
+          onReady: () => connectTicketTransport({ cloud: true, originHint: targetOrigin }),
+        });
+        els.connectStatus.textContent = t('connect.cloud_opened', { button: t('ui.connect.to.hermes') });
+        return;
+      }
+      if (!isTrustedDashboardOrigin(selected.origin, settings.trustedDashboardOrigin)) {
         const approved = globalThis.confirm?.(dashboardTrustPrompt(selected.origin, { consentRequired: consentRequiredForConnection({ gatewayUrl: selected.origin }), translate: t })) === true;
         if (!approved) throw new Error('Hermes Cloud connection was cancelled before ticket minting.');
       }
@@ -31869,7 +31956,7 @@ function adoptUnsavedGatewayUrlForConnect() {
   // Another gateway: its own default profile, and never the old one's pairing token.
   settings = { ...settings, ...gatewayMoveResets(previous, settings) };
   // A live socket and any in-flight attempt belong to the previous URL, and so does a Hermes account sign-in.
-  void clearAccountForConnection();
+  void clearAccountForConnection(accountConnectionKeyFor(previous));
   connectionController.cancel('connection settings changed');
   try {
     remoteWsConnection?.client?.close();
@@ -32038,12 +32125,6 @@ async function connectWithKey() {
 }
 
 async function connectCloud() {
-  const tab = await findCloudAgentTab({ tabsApi: browserApi.tabs }).catch(() => null);
-  if (!tab) {
-    await browserApi.tabs.create({ url: HERMES_CLOUD_PORTAL_URL });
-    updateConnectForm({ problem: 'cloud-opened', detail: '' });
-    return;
-  }
   const previous = settings;
   settings = migrateConnectionSettings({ ...settings, connectionMode: 'cloud', connectionTransport: CONNECTION_TRANSPORTS.CLOUD_TICKET_WS });
   updateConnectForm({ busy: true, problem: '', detail: '' });

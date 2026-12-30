@@ -24,6 +24,7 @@ export default Object.freeze({
   "connections.in_use": "使用中",
   "connections.busy": "请等待当前回复完成后再切换连接。",
   "connections.error": "无法更新已保存的连接。",
+  "connections.duplicate": "该 Hermes 已保存为 {name}。",
   "addconn.kicker": "新建连接",
   "addconn.title_where": "它在哪里？",
   "addconn.title_signin": "你如何登录？",

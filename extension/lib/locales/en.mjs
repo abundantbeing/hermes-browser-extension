@@ -24,6 +24,7 @@ export default Object.freeze({
   "connections.in_use": "In use",
   "connections.busy": "Wait for the current reply to finish before switching connections.",
   "connections.error": "Could not update saved connections.",
+  "connections.duplicate": "That Hermes is already saved as {name}.",
   "connections.options": "Options",
   "addconn.save_options": "Save options",
   "addconn.kicker": "NEW CONNECTION",

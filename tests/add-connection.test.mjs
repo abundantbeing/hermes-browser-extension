@@ -18,7 +18,8 @@ const draft = (overrides) => newConnectionDraft(overrides);
 
 test('Hermes Cloud signs in through the Cloud tab, so it is one step with no methods', () => {
   assert.deepEqual(stepsFor(draft({ type: 'cloud' })), ['where']);
-  assert.deepEqual(stepsFor(draft({ type: 'remote' })), ['where', 'signin', 'options']);
+  assert.deepEqual(stepsFor(draft({ type: 'remote' })), ['where', 'signin']);
+  assert.deepEqual(stepsFor(draft({ type: 'remote' }), { advanced: true }), ['where', 'signin', 'options']);
   assert.deepEqual(signInMethodsFor('cloud'), []);
   assert.deepEqual(signInMethodsFor('local'), ['browser', 'token']);
 });
@@ -68,14 +69,33 @@ test('each choice makes the connection the Settings form would have saved', () =
   assert.deepEqual([remoteKey.connectionTransport, remoteKey.gatewayMode, remoteKey.apiKey], ['remote-api', 'remote-api', 'k']);
   const remoteBrowser = connectionFromDraft(draft({ type: 'remote', address: 'https://hermes.example.com', method: 'browser', apiKey: 'ignored' }));
   assert.deepEqual([remoteBrowser.connectionTransport, remoteBrowser.gatewayMode, remoteBrowser.apiKey, remoteBrowser.tokenSource], ['remote-dashboard', 'remote-dashboard', '', '']);
-  const cloud = connectionFromDraft(draft({ type: 'cloud', apiKey: 'ignored', headers: [{ name: 'X-A', value: 'b' }], trustSelfSigned: true }));
+  const cloud = connectionFromDraft(draft({ type: 'cloud', cloudOrigin: 'https://zomi.agents.nousresearch.com', apiKey: 'ignored', headers: [{ name: 'X-A', value: 'b' }], trustSelfSigned: true }));
   assert.deepEqual(
     [cloud.connectionMode, cloud.connectionTransport, cloud.gatewayUrl, cloud.apiKey, cloud.connectionHeaders, cloud.connectionTrustSelfSigned],
-    ['cloud', 'cloud-ticket-ws', '', '', [], false],
+    ['cloud', 'cloud-ticket-ws', 'https://zomi.agents.nousresearch.com', '', [], false],
   );
+  assert.equal(cloud.trustedDashboardOrigin, '');
+  assert.equal(cloud.trustedDashboardTabId, null);
   const options = connectionFromDraft(draft({ type: 'remote', address: 'https://h.example.com', method: 'browser', trustSelfSigned: true, headers: [{ name: 'X-A', value: 'b' }, { name: 'Host', value: 'no' }] }));
   assert.equal(options.connectionTrustSelfSigned, true);
   assert.deepEqual(options.connectionHeaders, [{ name: 'X-A', value: 'b' }]);
+});
+
+test('locating a draft reuses the Connect to Hermes finding and prefers a sign-in over a key', async () => {
+  const { locateDraft } = await import('../extension/lib/add-connection.mjs');
+  const localFound = await locateDraft(draft({ type: 'local' }), {
+    find: async () => ({ signInUrl: 'http://127.0.0.1:9120', apiUrl: 'http://127.0.0.1:8642', webUrl: '', providers: ['nous'] }),
+  });
+  assert.equal(localFound.method, 'browser');
+  assert.equal(localFound.found.signInUrl, 'http://127.0.0.1:9120');
+  const remoteFound = await locateDraft(draft({ type: 'remote', address: 'hermes.example.com' }), {
+    find: async () => ({ signInUrl: '', apiUrl: 'https://hermes.example.com', webUrl: '', providers: [] }),
+  });
+  assert.equal(remoteFound.method, 'token');
+  const cloudFound = await locateDraft(draft({ type: 'cloud' }), {
+    findCloudTab: async () => ({ origin: 'https://zomi.agents.nousresearch.com' }),
+  });
+  assert.equal(cloudFound.cloudOrigin, 'https://zomi.agents.nousresearch.com');
 });
 
 test('the certificate step only offers to open an https address', () => {

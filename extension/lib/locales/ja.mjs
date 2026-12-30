@@ -24,6 +24,7 @@ export default Object.freeze({
   "connections.in_use": "使用中",
   "connections.busy": "現在の返信が完了してから接続を切り替えてください。",
   "connections.error": "保存済みの接続を更新できませんでした。",
+  "connections.duplicate": "この Hermes はすでに {name} として保存されています。",
   "addconn.kicker": "新しい接続",
   "addconn.title_where": "どこにありますか？",
   "addconn.title_signin": "サインインの方法は？",

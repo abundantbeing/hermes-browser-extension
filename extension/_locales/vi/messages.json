@@ -4147,6 +4147,10 @@
     "message": "Xóa một kết nối",
     "description": "Runtime interface message connections.delete_title"
   },
+  "runtime_connections_duplicate": {
+    "message": "Hermes này đã được lưu dưới tên {name}.",
+    "description": "Runtime interface message connections.duplicate"
+  },
   "runtime_connections_error": {
     "message": "Không thể cập nhật các kết nối đã lưu.",
     "description": "Runtime interface message connections.error"

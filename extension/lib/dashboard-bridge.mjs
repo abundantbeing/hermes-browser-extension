@@ -169,25 +169,57 @@ export async function mintTicketInPage(ticketUrl) {
 // First trust requires the dashboard to be the user's active tab. Once the
 // exact tab id and origin are approved, reconnects may reuse that explicit
 // lease without forcing the user to keep Cloud selected in every new panel.
+async function queryTabsByOrigin(tabsApi, origin) {
+  if (typeof tabsApi?.query !== 'function') return [];
+  let pattern = '';
+  try {
+    const parsed = new URL(String(origin || ''));
+    pattern = `${parsed.protocol}//${parsed.hostname}/*`;
+  } catch {
+    return [];
+  }
+  const usable = (tabs) => (Array.isArray(tabs) ? tabs : []).filter(
+    (tab) => tab
+      && tab.id != null
+      && !tab.discarded
+      && tab.status === 'complete'
+      && !tab.pendingUrl
+      && originOf(tab.url) === origin,
+  );
+  try {
+    const tabs = usable(await tabsApi.query({ url: pattern }));
+    if (tabs.length) return tabs;
+  } catch {
+    await Promise.resolve();
+  }
+  try {
+    return usable(await tabsApi.query({}));
+  } catch {
+    return [];
+  }
+}
+
 export async function findDashboardTab(tabsApi, origin, tabId = null) {
   if (!origin) return null;
   const hasExplicitTab = tabId !== null && tabId !== undefined && Number.isFinite(Number(tabId));
   if (hasExplicitTab) {
-    if (typeof tabsApi?.get !== 'function') return null;
-    try {
-      const remembered = await tabsApi.get(Number(tabId));
-      if (remembered
-        && remembered.id === Number(tabId)
-        && !remembered.discarded
-        && remembered.status === 'complete'
-        && !remembered.pendingUrl
-        && originOf(remembered.url) === origin) {
-        return remembered;
+    if (typeof tabsApi?.get === 'function') {
+      try {
+        const remembered = await tabsApi.get(Number(tabId));
+        if (remembered
+          && remembered.id === Number(tabId)
+          && !remembered.discarded
+          && remembered.status === 'complete'
+          && !remembered.pendingUrl
+          && originOf(remembered.url) === origin) {
+          return remembered;
+        }
+      } catch {
+        await Promise.resolve();
       }
-      return null;
-    } catch {
-      return null;
     }
+    const sameOrigin = await queryTabsByOrigin(tabsApi, origin);
+    return sameOrigin[0] || null;
   }
   if (typeof tabsApi?.query !== 'function') return null;
   let tabs = [];

@@ -24,6 +24,7 @@ export default Object.freeze({
   "connections.in_use": "قيد الاستخدام",
   "connections.busy": "انتظر حتى تكتمل الإجابة الحالية قبل تبديل الاتصال.",
   "connections.error": "تعذر تحديث الاتصالات المحفوظة.",
+  "connections.duplicate": "تم حفظ هذا الـ Hermes بالفعل باسم {name}.",
   "addconn.kicker": "اتصال جديد",
   "addconn.title_where": "أين البوابة؟",
   "addconn.title_signin": "كيف تسجّل الدخول؟",

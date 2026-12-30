@@ -24,6 +24,7 @@ export default Object.freeze({
   "connections.in_use": "W użyciu",
   "connections.busy": "Poczekaj na zakończenie bieżącej odpowiedzi przed zmianą połączenia.",
   "connections.error": "Nie udało się zaktualizować zapisanych połączeń.",
+  "connections.duplicate": "Ten Hermes jest już zapisany jako {name}.",
   "addconn.kicker": "NOWE POŁĄCZENIE",
   "addconn.title_where": "Gdzie jest Gateway?",
   "addconn.title_signin": "Jak się logujesz?",

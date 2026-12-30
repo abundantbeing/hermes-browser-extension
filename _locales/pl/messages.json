@@ -4147,6 +4147,10 @@
     "message": "Usuń połączenie",
     "description": "Runtime interface message connections.delete_title"
   },
+  "runtime_connections_duplicate": {
+    "message": "Ten Hermes jest już zapisany jako {name}.",
+    "description": "Runtime interface message connections.duplicate"
+  },
   "runtime_connections_error": {
     "message": "Nie udało się zaktualizować zapisanych połączeń.",
     "description": "Runtime interface message connections.error"

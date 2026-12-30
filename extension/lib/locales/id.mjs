@@ -24,6 +24,7 @@ export default Object.freeze({
   "connections.in_use": "Digunakan",
   "connections.busy": "Tunggu balasan saat ini selesai sebelum beralih koneksi.",
   "connections.error": "Tidak dapat memperbarui koneksi tersimpan.",
+  "connections.duplicate": "Hermes itu sudah disimpan sebagai {name}.",
   "addconn.kicker": "KONEKSI BARU",
   "addconn.title_where": "Di mana gerbangnya?",
   "addconn.title_signin": "Bagaimana Anda masuk?",

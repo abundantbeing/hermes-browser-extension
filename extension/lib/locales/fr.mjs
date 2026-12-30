@@ -24,6 +24,7 @@ export default Object.freeze({
   "connections.in_use": "Active",
   "connections.busy": "Attendez la fin de la réponse en cours avant de changer de connexion.",
   "connections.error": "Impossible de mettre à jour les connexions enregistrées.",
+  "connections.duplicate": "Ce Hermes est déjà enregistré sous {name}.",
   "addconn.kicker": "NOUVELLE CONNEXION",
   "addconn.title_where": "Où se trouve la passerelle ?",
   "addconn.title_signin": "Comment vous connectez-vous ?",

@@ -44,20 +44,147 @@ export function validateCloudAgentTab(tab = {}) {
 
 export const HERMES_CLOUD_PORTAL_URL = 'https://portal.nousresearch.com/';
 
-export async function findCloudAgentTab({ tabsApi } = {}) {
-  if (!tabsApi?.query) return null;
-  const tabs = await tabsApi.query({ url: 'https://*.agents.nousresearch.com/*' });
-  const ready = [];
-  for (const tab of Array.isArray(tabs) ? tabs : []) {
+function cloudTabsQueryPattern(origin = '') {
+  if (!origin) return 'https://*.agents.nousresearch.com/*';
+  try {
+    const parsed = new URL(origin);
+    return `${parsed.protocol}//${parsed.hostname}/*`;
+  } catch {
+    return 'https://*.agents.nousresearch.com/*';
+  }
+}
+
+async function queryCloudTabs(tabsApi, origin = '') {
+  if (!tabsApi?.query) return [];
+  try {
+    const tabs = await tabsApi.query({ url: cloudTabsQueryPattern(origin) });
+    return Array.isArray(tabs) ? tabs : [];
+  } catch {
     try {
-      ready.push({ active: Boolean(tab.active), ...validateCloudAgentTab(tab) });
+      const tabs = await tabsApi.query({});
+      return Array.isArray(tabs) ? tabs : [];
+    } catch {
+      return [];
+    }
+  }
+}
+
+export async function findCloudAgentTab({ tabsApi, origin = '' } = {}) {
+  if (!tabsApi?.query) return null;
+  let wanted = '';
+  if (origin) {
+    try {
+      wanted = normalizeCloudAgentOrigin(origin);
+    } catch {
+      return null;
+    }
+  }
+  const tabs = await queryCloudTabs(tabsApi, wanted);
+  const ready = [];
+  for (const tab of tabs) {
+    try {
+      const candidate = { active: Boolean(tab.active), ...validateCloudAgentTab(tab) };
+      if (wanted && candidate.origin !== wanted) continue;
+      ready.push(candidate);
     } catch {
       continue;
     }
   }
+  if (wanted) return ready.find((tab) => tab.active) || ready[0] || null;
   const active = ready.find((tab) => tab.active);
   const origins = new Set(ready.map((tab) => tab.origin));
   return active || (origins.size === 1 ? ready[0] : null);
+}
+
+export async function findOpenCloudAgentTab({ tabsApi, origin = '' } = {}) {
+  if (!tabsApi?.query) return null;
+  let wanted = '';
+  if (origin) {
+    try {
+      wanted = normalizeCloudAgentOrigin(origin);
+    } catch {
+      return null;
+    }
+  }
+  const tabs = await queryCloudTabs(tabsApi, wanted);
+  const found = [];
+  for (const tab of tabs) {
+    const tabId = Number(tab?.id);
+    if (!Number.isInteger(tabId) || tabId <= 0) continue;
+    let tabOrigin = '';
+    try {
+      tabOrigin = normalizeCloudAgentOrigin(tab.url);
+    } catch {
+      continue;
+    }
+    if (wanted && tabOrigin !== wanted) continue;
+    const ready = !tab.discarded && tab.status === 'complete' && !tab.pendingUrl;
+    found.push({
+      tabId,
+      id: tabId,
+      origin: tabOrigin,
+      active: Boolean(tab.active),
+      ready,
+      status: String(tab.status || ''),
+      windowId: Number.isInteger(Number(tab.windowId)) ? Number(tab.windowId) : null,
+    });
+  }
+  if (wanted) return found.find((tab) => tab.ready && tab.active) || found.find((tab) => tab.ready) || found.find((tab) => tab.active) || found[0] || null;
+  const active = found.find((tab) => tab.active);
+  if (active) return active;
+  const ready = found.filter((tab) => tab.ready);
+  const origins = new Set(found.map((tab) => tab.origin));
+  if (origins.size === 1) return ready[0] || found[0] || null;
+  return null;
+}
+
+export async function findPendingCloudAgentTab({ tabsApi, origin = '' } = {}) {
+  const open = await findOpenCloudAgentTab({ tabsApi, origin });
+  if (!open || open.ready) return null;
+  return open;
+}
+
+export function cloudAgentOriginForConnection(settings = {}) {
+  if (String(settings?.connectionMode || '').trim().toLowerCase() !== 'cloud') return '';
+  try {
+    return normalizeCloudAgentOrigin(settings.trustedDashboardOrigin || settings.gatewayUrl || '');
+  } catch {
+    return '';
+  }
+}
+
+export async function resolveCloudAgentTabForConnect({ tabsApi, settings = {} } = {}) {
+  const savedOrigin = cloudAgentOriginForConnection(settings);
+  const rememberedTabId = Number(settings.trustedDashboardTabId);
+  const rememberedOrigin = String(settings.trustedDashboardOrigin || '').trim();
+  const expectedRemembered = savedOrigin || rememberedOrigin;
+  if (Number.isFinite(rememberedTabId) && rememberedTabId > 0 && expectedRemembered) {
+    try {
+      const remembered = await assertCloudAgentTabStillMatches({
+        tabsApi,
+        tabId: rememberedTabId,
+        expectedOrigin: expectedRemembered,
+      });
+      if (!savedOrigin || remembered.origin === savedOrigin) return { tab: remembered, pending: null, savedOrigin };
+    } catch {
+      await Promise.resolve();
+    }
+  }
+  if (savedOrigin) {
+    const exact = await findCloudAgentTab({ tabsApi, origin: savedOrigin });
+    if (exact) return { tab: exact, pending: null, savedOrigin };
+    const pending = await findPendingCloudAgentTab({ tabsApi, origin: savedOrigin });
+    return { tab: null, pending, savedOrigin };
+  }
+  const any = await findCloudAgentTab({ tabsApi });
+  if (any) return { tab: any, pending: null, savedOrigin: '' };
+  try {
+    const active = await resolveActiveCloudAgentTab({ tabsApi });
+    return { tab: active, pending: null, savedOrigin: '' };
+  } catch {
+    const pending = await findPendingCloudAgentTab({ tabsApi });
+    return { tab: null, pending, savedOrigin: '' };
+  }
 }
 
 export async function resolveActiveCloudAgentTab({ tabsApi } = {}) {

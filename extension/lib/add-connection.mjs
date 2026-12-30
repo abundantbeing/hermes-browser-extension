@@ -9,6 +9,8 @@ import {
   legacyGatewayModeForConnection,
 } from './connection-modes.mjs';
 import { connectionHeaderProblems, normalizeConnectionHeaders } from './connection-headers.mjs';
+import { addressesForPlace, findHermes } from './connect-route.mjs';
+import { normalizeCloudAgentOrigin } from './cloud-agent-tab.mjs';
 
 export const CONNECTION_TYPES = Object.freeze(['local', 'remote', 'cloud']);
 export const SIGN_IN_METHODS = Object.freeze(['browser', 'token']);
@@ -22,13 +24,41 @@ export function newConnectionDraft(overrides = {}) {
     apiKey: '',
     trustSelfSigned: false,
     headers: [],
+    cloudOrigin: '',
     ...overrides,
   };
 }
 
 /** Hermes Cloud signs in through the Cloud tab you are on: no address, no sign-in, no options. */
-export function stepsFor(draft) {
-  return draft?.type === 'cloud' ? ['where'] : ['where', 'signin', 'options'];
+export function stepsFor(draft, { advanced = false } = {}) {
+  if (draft?.type === 'cloud') return ['where'];
+  return advanced ? ['where', 'signin', 'options'] : ['where', 'signin'];
+}
+
+function cloudOriginOf(value = '') {
+  try {
+    return normalizeCloudAgentOrigin(value);
+  } catch {
+    return '';
+  }
+}
+
+export async function locateDraft(draft, { find = findHermes, findCloudTab = async () => null } = {}) {
+  if (draft?.type === 'cloud') {
+    const tab = await Promise.resolve(findCloudTab()).catch(() => null);
+    return { cloudOrigin: cloudOriginOf(tab?.origin || ''), found: null, method: draft?.method || 'token' };
+  }
+  const place = draft?.type === 'local' ? 'local' : 'remote';
+  const addresses = addressesForPlace(place, draft?.address || '', '');
+  const found = await find(addresses).catch(() => null);
+  const preferred = found?.signInUrl
+    ? 'browser'
+    : place === 'local' && found?.webUrl
+      ? 'browser'
+      : found?.apiUrl
+        ? 'token'
+        : draft?.method || 'token';
+  return { cloudOrigin: '', found, method: preferred };
 }
 
 function parsedAddress(draft) {
@@ -43,7 +73,7 @@ function parsedAddress(draft) {
 
 /** The address as it will be saved: local falls back to this computer's default port. */
 export function draftGatewayUrl(draft) {
-  if (draft?.type === 'cloud') return '';
+  if (draft?.type === 'cloud') return cloudOriginOf(draft?.cloudOrigin || '');
   const parsed = parsedAddress(draft);
   if (!parsed) return draft?.type === 'local' ? DEFAULT_SETTINGS.gatewayUrl : '';
   return normalizeGatewayUrl(`${parsed.origin}${parsed.pathname}`);
@@ -90,7 +120,7 @@ export function firstInvalidStep(draft) {
 }
 
 /** The fields a saved connection keeps, as the Settings form would have saved them. */
-export function connectionFromDraft(draft) {
+export function connectionFromDraft(draft, { found = null, cloudOrigin = '' } = {}) {
   const type = CONNECTION_TYPES.includes(draft?.type) ? draft.type : 'local';
   const token = type !== 'cloud' && draft.method !== 'browser';
   const apiKey = token ? String(draft.apiKey ?? '').trim() : '';
@@ -99,15 +129,29 @@ export function connectionFromDraft(draft) {
     : type === 'cloud'
       ? CONNECTION_TRANSPORTS.CLOUD_TICKET_WS
       : (draft.method === 'browser' ? CONNECTION_TRANSPORTS.REMOTE_DASHBOARD : CONNECTION_TRANSPORTS.REMOTE_API);
+  let gatewayUrl = draftGatewayUrl(draft);
+  if (type === 'local') {
+    gatewayUrl = normalizeGatewayUrl(found?.apiUrl || gatewayUrl);
+  } else if (type === 'remote') {
+    if (draft.method === 'browser' && found?.signInUrl) gatewayUrl = normalizeGatewayUrl(found.signInUrl);
+    else if (draft.method !== 'browser' && found?.apiUrl) gatewayUrl = normalizeGatewayUrl(found.apiUrl);
+  } else {
+    gatewayUrl = cloudOriginOf(draft?.cloudOrigin || cloudOrigin);
+  }
+  const localWeb = type === 'local' && draft.method === 'browser'
+    ? (found?.signInUrl || found?.webUrl || '')
+    : '';
   return {
     connectionSchemaVersion: DEFAULT_SETTINGS.connectionSchemaVersion,
     connectionMode: type,
     connectionTransport,
     gatewayMode: legacyGatewayModeForConnection({ connectionMode: type, connectionTransport }),
-    gatewayUrl: draftGatewayUrl(draft),
+    gatewayUrl,
     apiKey,
     tokenSource: apiKey ? 'manual' : '',
     trustedDashboardOrigin: '',
+    trustedDashboardTabId: null,
+    ...(localWeb ? { hermesWebAddress: normalizeGatewayUrl(localWeb) === 'http://127.0.0.1:9120' ? '' : normalizeGatewayUrl(localWeb) } : {}),
     connectionTrustSelfSigned: draft.trustSelfSigned === true && type !== 'cloud',
     connectionHeaders: type === 'cloud' ? [] : normalizeConnectionHeaders(draft.headers),
   };

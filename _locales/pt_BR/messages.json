@@ -4147,6 +4147,10 @@
     "message": "Excluir uma conexão",
     "description": "Runtime interface message connections.delete_title"
   },
+  "runtime_connections_duplicate": {
+    "message": "Esse Hermes já está salvo como {name}.",
+    "description": "Runtime interface message connections.duplicate"
+  },
   "runtime_connections_error": {
     "message": "Não foi possível atualizar as conexões salvas.",
     "description": "Runtime interface message connections.error"

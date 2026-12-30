@@ -24,6 +24,7 @@ export default Object.freeze({
   "connections.in_use": "In uso",
   "connections.busy": "Attendi la fine della risposta attuale prima di cambiare connessione.",
   "connections.error": "Impossibile aggiornare le connessioni salvate.",
+  "connections.duplicate": "Quel Hermes è già salvato come {name}.",
   "addconn.kicker": "NUOVA CONNESSIONE",
   "addconn.title_where": "Dove si trova?",
   "addconn.title_signin": "Come si accede?",

@@ -259,17 +259,26 @@ test('findDashboardTab reuses an exact remembered same-origin tab without requir
   assert.equal(queried, false, 'an explicit remembered tab must not be replaced by the newly active page');
 });
 
-test('findDashboardTab fails closed when an explicit remembered tab cannot be resolved exactly', async () => {
-  let queried = false;
+test('findDashboardTab finds an open same-origin tab again when the remembered tab is gone', async () => {
+  let queried = null;
   const tab = await findDashboardTab({
-    query: async () => {
-      queried = true;
-      return [{ id: 7, url: 'https://host.ts.net/dashboard', status: 'complete', discarded: false }];
+    get: async () => { throw new Error('closed'); },
+    query: async (query) => {
+      queried = query;
+      return [
+        { id: 7, url: 'https://host.ts.net/dashboard', status: 'complete', discarded: false },
+        { id: 8, url: 'https://other.example/dashboard', status: 'complete', discarded: false },
+      ];
     },
   }, 'https://host.ts.net', 7);
 
-  assert.equal(tab, null);
-  assert.equal(queried, false, 'an explicit lease must never degrade into active-tab trust');
+  assert.equal(tab?.id, 7);
+  assert.match(queried.url, /host\.ts\.net/);
+  const wrongOnly = await findDashboardTab({
+    get: async () => { throw new Error('closed'); },
+    query: async () => [{ id: 8, url: 'https://other.example/dashboard', status: 'complete', discarded: false }],
+  }, 'https://host.ts.net', 7);
+  assert.equal(wrongOnly, null, 'a different origin is never reused');
 });
 
 test('mintWsTicket returns no_dashboard_tab when no tab is open', async () => {
@@ -281,18 +290,19 @@ test('mintWsTicket returns no_dashboard_tab when no tab is open', async () => {
   assert.deepEqual(result, { ok: false, reason: 'no_dashboard_tab', origin: 'https://host.ts.net' });
 });
 
-test('mintWsTicket refuses a different active tab than the selected dashboard tab', async () => {
+test('mintWsTicket reuses an open same-origin tab when the remembered tab id is gone', async () => {
+  const sameOrigin = { id: 7, url: 'https://host.ts.net/dashboard', status: 'complete', discarded: false };
   const result = await mintWsTicket({
     tabsApi: {
-      query: async () => [
-        { id: 7, url: 'https://host.ts.net/dashboard', status: 'complete', discarded: false },
-      ],
+      query: async () => [sameOrigin],
+      get: async () => ({ ...sameOrigin }),
     },
-    scriptingApi: { executeScript: async () => [{ result: { ok: true } }] },
+    scriptingApi: { executeScript: async () => [{ result: { ok: true, ticket: 'TKT', ttlSeconds: 30 } }] },
     baseUrl: 'https://host.ts.net',
     tabId: 8,
   });
-  assert.deepEqual(result, { ok: false, reason: 'no_dashboard_tab', origin: 'https://host.ts.net' });
+  assert.equal(result.ok, true);
+  assert.equal(result.ticket, 'TKT');
 });
 
 test('mintWsTicket injects the mint into the dashboard tab with the ticket URL', async () => {

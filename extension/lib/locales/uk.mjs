@@ -24,6 +24,7 @@ export default Object.freeze({
   "connections.in_use": "Використовується",
   "connections.busy": "Дочекайтеся завершення поточної відповіді, перш ніж перемикати підключення.",
   "connections.error": "Не вдалося оновити збережені підключення.",
+  "connections.duplicate": "Цей Hermes уже збережено як {name}.",
   "addconn.kicker": "НОВЕ ПІДКЛЮЧЕННЯ",
   "addconn.title_where": "Де він розташований?",
   "addconn.title_signin": "Як ви входите?",

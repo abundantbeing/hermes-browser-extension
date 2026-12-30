@@ -24,6 +24,7 @@ export default Object.freeze({
   "connections.in_use": "사용 중",
   "connections.busy": "현재 응답이 완료된 후 연결을 전환하세요.",
   "connections.error": "저장된 연결을 업데이트하지 못했습니다.",
+  "connections.duplicate": "이 Hermes는 이미 {name}(으)로 저장되어 있습니다.",
   "addconn.kicker": "새 연결",
   "addconn.title_where": "어디에 있나요?",
   "addconn.title_signin": "어떻게 로그인하나요?",

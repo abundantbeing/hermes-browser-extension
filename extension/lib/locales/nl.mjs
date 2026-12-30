@@ -24,6 +24,7 @@ export default Object.freeze({
   "connections.in_use": "In gebruik",
   "connections.busy": "Wacht tot het huidige antwoord klaar is voordat je van verbinding wisselt.",
   "connections.error": "Opgeslagen verbindingen konden niet worden bijgewerkt.",
+  "connections.duplicate": "Die Hermes is al opgeslagen als {name}.",
   "addconn.kicker": "NIEUWE VERBINDING",
   "addconn.title_where": "Waar staat hij?",
   "addconn.title_signin": "Hoe meld je je aan?",
