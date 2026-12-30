@@ -35,7 +35,7 @@ test('a reference turn on a proven route uploads its envelope first, a full or c
   const call = send.indexOf('uploadReferenceContextToCompanion(');
   assert.ok(call > 0, 'the send path starts the upload');
   assert.ok(call > send.indexOf('const prompt = serializeBrowserTurnEnvelope('), 'after the prompt is built');
-  assert.match(send, /const companionContextUpload = contextDelivery === CONTEXT_DELIVERY_MODES\.REFERENCE && !dashboardTransport\s*\? uploadReferenceContextToCompanion\(/);
+  assert.match(send, /const companionContextUpload = contextDelivery === CONTEXT_DELIVERY_MODES\.REFERENCE && !dashboardTransport\s*\? uploadReferenceContextToCompanion\(\{[\s\S]*browserControl,/);
   // Never waited on between the final consent read and the send: the REST transport joins the promise.
   assert.doesNotMatch(send, /await uploadReferenceContextToCompanion/);
   assert.match(panel, /beforeSend: companionContextUpload,/);
@@ -45,14 +45,14 @@ test('a reference turn on a proven route uploads its envelope first, a full or c
   assert.ok(transport.indexOf('beforeSend.catch') < transport.indexOf('streamChatCompletions('), 'joined before either REST route sends');
   assert.ok(transport.indexOf('streamDashboardWsChat(') < transport.indexOf('beforeSend.catch'), 'a dashboard chat never waits on it');
   const fn = body('uploadReferenceContextToCompanion');
-  // Plan first (skip, reprobe, upload), same hash as the turn, full delivery, no human text, no control snapshot.
+  // Plan first (skip, reprobe, upload), same hash as the turn, full delivery, no human text, preserves browserControl.
   assert.match(fn, /companionUploadPlan\(current, \{ deliveryMode: CONTEXT_DELIVERY_MODES\.REFERENCE, dashboardTransport, sessionId \}\)/);
   assert.match(fn, /companionProbe\.identityKey === capabilityRuntime\.ledger\.identityKey/);
   assert.match(fn, /plan === 'reprobe'[\s\S]*refreshCompanionPluginStatus\(\{ force: true \}\)/);
   assert.match(fn, /if \(plan !== 'upload'\) return false/);
   assert.match(fn, /humanInput: ''/);
   assert.match(fn, /contextDelivery: CONTEXT_DELIVERY_MODES\.FULL/);
-  assert.match(fn, /browserControl: \{\}/);
+  assert.match(fn, /browserControl,/);
   assert.match(fn, /contextHash,/);
   assert.match(fn, /uploadCompanionContext\(\{ fetchFn: \(path, init\) => apiFetch\(path, init\), sessionId, envelope \}\)/);
   // Fail-soft: it never throws into the turn, and a vanished route stops further attempts.
@@ -167,6 +167,27 @@ test('with a proven route the helper uploads the same full envelope once, with t
   assert.equal(envelope.browser_context.delivery, 'full');
   assert.equal(envelope.source_receipt.context_hash, 'a1b2c3d4e5f60789');
   assert.equal(envelope.human_input.text, 'Attachment-only turn.', 'no user words ride the upload');
+  assert.equal(envelope.browser_control.availability, 'unavailable', 'empty browserControl stays fail-closed');
+});
+
+test('reference-context upload preserves active browserControl state and lease when present', async () => {
+  const s = stubs({ probe: { identityKey: 'conn-1', result: readyProbe() } });
+  const helper = await loadUploadHelper(s);
+  const turn = {
+    ...TURN(),
+    browserControl: {
+      availability: 'available',
+      scope: 'this-tab',
+      target: { tabId: 42, origin: 'https://example.com' },
+      reason: 'ready',
+      message: 'Hermes Control is ready.',
+    },
+  };
+  assert.equal(await helper.run(turn), true);
+  assert.equal(s.calls.length, 1);
+  const envelope = JSON.parse(s.calls[0].init.body);
+  assert.equal(envelope.browser_control.availability, 'available');
+  assert.equal(envelope.browser_control.route, 'extension-controller');
 });
 
 test('without a proof, for another connection, or without a session the helper sends nothing', async () => {
