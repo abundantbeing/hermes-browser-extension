@@ -379,12 +379,16 @@ test('a refresh 401 session_expired clears the tokens, closes the socket and say
 test('a changed connection clears the sign-in made for the old one, and only that one', async () => {
   const p = panel({ gatewayMode: 'remote-api', gatewayUrl: REMOTE, held: [{ origin: REMOTE }, { origin: 'https://other.example.com', connectionKey: 'remote-api|https://other.example.com' }] });
   await p.seed();
+  await p.run('clearAccountForConnection("remote-api|https://hermes.example.com")');
+  assert.equal(await p.run('hermesAccountStore().get(\'https://hermes.example.com\')'), null, 'the old connection\'s is gone');
+  assert.ok(await p.run('hermesAccountStore().get(\'https://other.example.com\')'), 'another saved connection keeps its sign-in');
+  await vm.runInContext('hermesAccountStore()', p.context).save(new hermesAccountLib.AccountSession({
+    origin: REMOTE, connectionKey: p.run('accountConnectionKeyNow()'), accessToken: 'old', refreshToken: 'rt', expiresAt: 9_999_999_999, provider: 'nous', userId: 'u1',
+  }));
   await p.run('clearAccountForConnection()');
-  assert.ok(await p.run('hermesAccountStore().get(\'https://hermes.example.com\')'), 'this connection\'s sign-in stays');
-  assert.equal(await p.run('hermesAccountStore().get(\'https://other.example.com\')'), null, 'the other connection\'s is gone');
-  // Save runs it when the identity changed, once the new settings are stored: a refused save keeps the sign-in
+  assert.ok(await p.run('hermesAccountStore().get(\'https://hermes.example.com\')'), 'a call with no old key clears nothing');
   const save = slice('let renameFor = { title: settings.sessionTitle, sessionId: settings.sessionId };', 'await browserApi.storage.local.set({ [INLINE_ASSIST_AUTO_REPLACE_STORAGE_KEY]');
-  assert.match(save, /if \(identityChanged\) void clearAccountForConnection\(\)/);
+  assert.match(save, /if \(identityChanged\) void clearAccountForConnection\(previousAccountKey\)/);
 });
 
 test('a remote connection keeps its own account socket across the local-dashboard reset, and drops a loopback one', () => {

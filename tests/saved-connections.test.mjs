@@ -886,7 +886,7 @@ test('a saved connection is summarised by its kind and address, never by its cre
   const labels = { local: 'Local gateway', cloud: 'Hermes Cloud', remote: 'Remote gateway' };
   assert.equal(savedConnectionSummary({ connectionMode: 'local', gatewayUrl: 'http://127.0.0.1:8642', apiKey: 'secret-value' }, labels), 'Local gateway · 127.0.0.1:8642');
   assert.equal(savedConnectionSummary({ connectionMode: 'remote', gatewayUrl: 'https://hermes.example/path?token=abc' }, labels), 'Remote gateway · hermes.example');
-  assert.equal(savedConnectionSummary({ connectionMode: 'cloud', gatewayUrl: 'https://cloud.example' }, labels), 'Hermes Cloud');
+  assert.equal(savedConnectionSummary({ connectionMode: 'cloud', gatewayUrl: 'https://cloud.example' }, labels), 'Hermes Cloud · cloud.example');
   assert.equal(savedConnectionSummary({ connectionMode: 'remote', gatewayUrl: 'not a url' }, labels), 'Remote gateway');
   assert.equal(savedConnectionSummary({}, labels), 'Local gateway');
   assert.doesNotMatch(savedConnectionSummary({ connectionMode: 'remote', gatewayUrl: 'https://user:pass@hermes.example/x' }, labels), /pass|user/);

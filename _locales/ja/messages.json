@@ -4147,6 +4147,10 @@
     "message": "接続を削除",
     "description": "Runtime interface message connections.delete_title"
   },
+  "runtime_connections_duplicate": {
+    "message": "この Hermes はすでに {name} として保存されています。",
+    "description": "Runtime interface message connections.duplicate"
+  },
   "runtime_connections_error": {
     "message": "保存済みの接続を更新できませんでした。",
     "description": "Runtime interface message connections.error"

@@ -61,7 +61,7 @@ Hermes Browser Extension is not a browser chatbot. It is a Chromium side panel o
 - **Reasoning effort**: choose the picker in **Settings > Models > Effort picker**: the Line slider, five drawn sliders (Sparks, Wave, Dither, Bars and Stars) that grow livelier as effort rises, or Buttons. The drawn sliders follow your theme and hold still with reduced motion. The choice is remembered. When Hermes 1.0.6 or later says the selected model and route offer GPT-6.3 Astra's **Persistent** reasoning, Persistent is the top level; on a model without it the panel sends Ultra. In a group chat each bot keeps its own effort.
 - **Hermes Assist** drafts beside supported text composers and never sends, posts, or submits for you. Its button beside a writing field carries the icon you pick in Settings > Hermes Assist (the wing, the staff or the Nous girl) and follows the page's light or dark theme.
 - **Read aloud**: every finished reply has a speaker button that reads the answer only, and only when you press it. It uses your Hermes profile's voice when the dashboard is reachable on this computer, and the browser's own voice otherwise.
-- **Saved connections**: keep several gateways under Settings > Connections and switch between them from cards.
+- **Saved connections**: keep several gateways of any kind under Settings > Connections and switch between them from cards. Add another uses the same finding and sign-in-or-key choice as Connect to Hermes, names it from its host or Cloud agent, keeps each Cloud agent's own origin, and refuses the same Hermes twice.
 - **Page comments**: **Comment on page** in the + menu puts an overlay on the page: click or drag to leave a numbered comment, or switch to **Pick** to attach elements without a note (arrow keys move to the parent or child element); a comment left blank attaches the element too. Pins stay on the page, password and payment fields cannot be picked, and pages without page access or that you excluded refuse the overlay. The comments wait in a small pill above the composer that opens as a drawer, where you edit, focus and remove them and **Send all** to Hermes. What a comment carries from the page reaches Hermes marked as untrusted page content.
 - **Settings**: a category home opens one section at a time, with Back navigation, edited-category markers, and direct links from related controls.
 - **Appearance**: Light, Dark, or System mode, twelve themes, text zoom, and a font list. Everforest has forest greens and warm parchment; Classic Hermes has amber gold and navy; Anti-Nous has crimson, navy reading panels, and fine gold trim. Nous Light keeps its white shell and Nous Blue accents. **Background** turns the artwork behind the chat on or off, and picks **Shuffle** (a new picture each time the panel opens), one of the built-in pictures, or your own upload (PNG, JPG, WebP or GIF up to 8 MB, kept on this device). A **Dither overlay** draws a pixel pattern over it in your theme's colours, in eight styles (Bayer, Halftone, Scanline, Grain, Aurora, Rain, Ripple and Stars), with **Motion** or **Still**; it pauses while the panel is hidden and stays still when your system asks for less motion. A live preview shows the result. **Activity packs** (Cobalt Matrix, Signal Minimal and Pixel Pulse) play on every loading screen and, unless you pick Kaomoji, in the thinking bubble while Hermes works.
@@ -278,12 +278,12 @@ Existing installations migrate automatically:
 
 **Settings > Connections** lists your saved connections as cards that show each one's kind and address. Select a card to switch.
 
-- **Add** walks you through a new connection:
-  - where it is: this computer, a remote gateway or Hermes Cloud;
-  - how you sign in: the browser, or an API key;
-  - its options: custom headers for a gateway behind an authenticating proxy, and a note for a gateway with its own certificate.
+- **Add** uses the same finding and sign-in-or-key choice as **Connect to Hermes**:
+  - where it is: this computer, another computer or Hermes Cloud;
+  - it finds Hermes from a bare name or address, then offers the browser sign-in or an API key;
+  - **Options** keeps custom headers for a gateway behind an authenticating proxy, and a note for a gateway with its own certificate, one press away.
 
-  The connection is tested before it is added. If the test fails, you can try again, open the address in a tab to accept its certificate, or add it untested.
+  The connection is named from its host or Cloud agent when you leave the name empty, and the same Hermes cannot be saved twice. The connection is tested before it is added and switched to. If the test fails, you can try again, open the address in a tab to accept its certificate, or add it untested. A failed or cancelled add leaves the current connection and the saved list as they were.
 - **Options** changes the headers and the certificate note of the connection you are using.
 - **Rename** opens a name field in place.
 - **Delete** opens a window that lists your connections, so you choose which one to remove, and says what it removes.
@@ -292,7 +292,7 @@ Custom headers go with every request the extension makes to that address, stream
 
 A private network needs nothing special. For a VPS or remote host with full Hermes Control, run `tailscale serve --bg 8642` (or put an HTTPS reverse proxy with WebSocket support in front of `127.0.0.1:8642`), install the [companion plugin](./companion-plugin/README.md) on that Hermes, add a **Remote gateway** at that `https://` address with your API key, and approve **Share page context** and **Hermes Control** in Settings (background task tabs stay local-only). Plain `http://` over Tailscale or WireGuard works for chat and consent-gated page context, but Hermes Control refuses remote `http://`. An SSH tunnel is a port on this computer, so add it as a **Local gateway** at `http://127.0.0.1:<tunnel port>` for Hermes Control and API transport only, not because Hermes runs locally. An extension cannot open an SSH session itself. **Local gateway** also discovers Hermes dashboards on this computer: stop the local Hermes gateway before you connect through a tunnel to a remote machine, or bots from both can mix. Page context over a tunnel **leaves this computer** for the remote Hermes; the extension still treats loopback URLs as local and **does not** show the remote **Share page context** gate (see the [SSH tunnel section](./guides/connection-guide.md#on-a-vps-or-another-computer-over-an-ssh-tunnel)).
 
-Each entry keeps its own gateway address, API key and dashboard settings in browser-local storage. Your existing setup becomes the first entry. Only one saved connection is active at a time. Switching:
+Each entry keeps its own gateway address, API key, dashboard settings and — for Hermes Cloud — its own agent origin in browser-local storage. Your existing setup becomes the first entry. Only one saved connection is active at a time. Switching:
 - saves the current settings and closes the old connection;
 - reloads the panel with a fresh chat on the selected gateway.
 

@@ -19,6 +19,19 @@ Press **Connect to Hermes** in the side panel and say where your Hermes runs. Th
 - **Looking for Hermes sends no key and no sign-in.** They go only to the Hermes you then connect to.
 - **Through an SSH tunnel,** use **Manual setup**, because the tunnel's port is your choice.
 
+## Add another connection
+
+**Settings > Connections > Add connection** uses the same finding as **Connect to Hermes**, so a second, third or tenth gateway is as easy as the first:
+
+1. Choose where it is: **This computer**, **Another computer** or **Hermes Cloud**.
+2. For another computer, type its name or address (a Tailscale name, a LAN address or an HTTPS address; no port needed). Leave the name empty and the connection is named from the host or Cloud agent.
+3. Press **Next**. The panel finds that Hermes and picks the sign-in or API key route for you. **Options** keeps custom headers and a self-signed certificate out of the way until you need them.
+4. Press **Add connection**. The connection is tested before it is added and switched to; a failed or cancelled add leaves the current connection and the saved list as they were.
+
+The same Hermes added twice is refused with its saved name, so check the saved cards to switch to it instead. **Manage connections** in the agent menu opens the same list and Add window.
+
+Every saved connection keeps its own address, sign-in or key, headers and — for Hermes Cloud — its own agent origin. You can keep several of each kind, including two remote machines or two Cloud agents, and switch between them in any order. A saved Cloud entry finds its own signed-in agent tab by origin even when another tab is active; if the tab is closed, **Connect to Hermes** opens that agent's page and continues once it loads.
+
 ## How a connection works
 
 There are two ways in: a **sign-in** to Hermes Web or a Hermes dashboard, which needs no key, and the **Hermes API server**, the HTTP API that Hermes' gateway serves. The API server needs two things:
@@ -124,7 +137,7 @@ On Windows, `Copy_Hermes_Browser_API_Key.cmd` in this repository copies the key 
 
 4. Press **Test connection**, then send a message.
 
-**Settings > Connections** keeps several connections, so you can switch between, say, Hermes on this computer and Hermes on a VPS. Each keeps its own address, key and options in this browser only.
+**Settings > Connections** keeps several connections, so you can switch between, say, Hermes on this computer and Hermes on a VPS. Each keeps its own address, key and options in this browser only, and each Hermes Cloud connection keeps its own agent origin. Adding another connection uses the same Hermes finding and sign-in-or-key choice as **Connect to Hermes** (see [Add another connection](#add-another-connection)), tests it before switching, names it from its host or Cloud agent when you leave the name empty, and refuses to save the same Hermes twice.
 
 **Planning to use Hermes Control?** It runs only on a gateway at a `127.0.0.1` / `localhost` address (**Local gateway**) or at an `https://` address (**Remote gateway**). Chat works over plain `http://` to another machine, but Hermes Control refuses it, because its control connection must not cross a network unencrypted. The recipes below say which kind of address each one gives you: an SSH tunnel and `tailscale serve` both work with Hermes Control, a plain LAN or tailnet IP address is chat only.
 
@@ -260,13 +273,13 @@ Each named profile has its own `API_SERVER_KEY` in `~/.hermes/profiles/<profile>
 
 Hermes Cloud uses **Trusted Dashboard Attach**:
 
-1. Press **Connect to Hermes** and choose **Hermes Cloud**.
-2. If no agent tab is open, Hermes Cloud opens in a new tab. Sign in and open your agent there.
-3. Press **Connect to Hermes** again and approve the agent's address.
+1. Open your signed-in Cloud agent tab, or choose **Hermes Cloud** and let **Connect to Hermes** open Hermes Cloud in a new tab. Sign in and open your agent there.
+2. Press **Connect to Hermes** again and approve the agent's address. That first approval is the explicit trust for that agent's HTTPS origin.
+3. Add it from **Settings > Connections > Add connection** to keep it beside your other connections. The saved entry remembers that agent's origin, and shows the agent's host on its card.
 
-The agent tab does not have to be the one you are looking at. With two agents open, switch to the one you want first.
+The agent tab does not have to be the one you are looking at. A saved Cloud connection looks for its own agent's origin again whenever it reconnects, even if another Cloud or gateway tab is active, and if its tab was closed it opens that agent's page and continues once the page loads. Two saved Cloud agents each keep their own origin and switch independently; a saved entry never reconnects to a different agent or falls back to the active tab's agent.
 
-The extension binds trust to that exact tab and HTTPS origin, and verifies the tab again before minting. It mints a short-lived, single-use WebSocket ticket in the page, then verifies the WebSocket handshake before reporting success. The ticket is kept in memory only and is never stored or logged. Cloud never falls back to localhost or to a stored Local API key.
+The extension binds trust to that exact HTTPS origin, and verifies the tab again before minting. It mints a short-lived, single-use WebSocket ticket in the page, then verifies the WebSocket handshake before reporting success. The ticket is kept in memory only and is never stored or logged. Cloud never falls back to localhost or to a stored Local API key.
 
 Page context, attachments, and Hermes Control on Hermes Cloud:
 - Automatic browser page text, selected text, and open-tab context stay off until you approve **Share page context with this connection** in Settings for that exact verified Cloud account, profile, and origin (default off, fail closed).

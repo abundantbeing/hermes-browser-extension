@@ -4147,6 +4147,10 @@
     "message": "연결 삭제",
     "description": "Runtime interface message connections.delete_title"
   },
+  "runtime_connections_duplicate": {
+    "message": "이 Hermes는 이미 {name}(으)로 저장되어 있습니다.",
+    "description": "Runtime interface message connections.duplicate"
+  },
   "runtime_connections_error": {
     "message": "저장된 연결을 업데이트하지 못했습니다.",
     "description": "Runtime interface message connections.error"

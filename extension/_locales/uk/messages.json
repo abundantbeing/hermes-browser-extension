@@ -4147,6 +4147,10 @@
     "message": "Видалити підключення",
     "description": "Runtime interface message connections.delete_title"
   },
+  "runtime_connections_duplicate": {
+    "message": "Цей Hermes уже збережено як {name}.",
+    "description": "Runtime interface message connections.duplicate"
+  },
   "runtime_connections_error": {
     "message": "Не вдалося оновити збережені підключення.",
     "description": "Runtime interface message connections.error"
