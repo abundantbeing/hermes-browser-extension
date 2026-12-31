@@ -2978,6 +2978,11 @@ export function renderMarkdown(value = '') {
 function modelContextTokens(model = {}) {
   const authoritative = Number(model.hermesContextTokens || model.effective_context_length || 0);
   if (Number.isFinite(authoritative) && authoritative > 0) return authoritative;
+  // A virtual default without a verified window must not inherit a model-table placeholder.
+  if (model.gatewayDefault === true) {
+    const tokens = Number(model.contextTokens || 0);
+    return Number.isFinite(tokens) && tokens > 0 ? tokens : 0;
+  }
   // What the paired gateway reported for this model (its live resolution: provider catalogs, models.dev,
   // config pins) outranks every bundled table, including a window an earlier pass copied from one.
   const reported = gatewayContextForModel(model);
@@ -3230,6 +3235,7 @@ export function normalizeHermesModels(payload = {}, selectedModel = DEFAULT_SETT
 }
 
 export function modelDisplayName(model = {}) {
+  if (model.gatewayDefault === true) return String(model.label || model.rawModelId || model.id || DEFAULT_SETTINGS.model);
   const raw = String(model.label || model.name || model.rawModelId || model.id || DEFAULT_SETTINGS.model);
   const provider = String(model.provider || model.owner || model.providerLabel || '').trim();
   const shown = provider && raw.startsWith(`${provider}:`) ? raw.slice(provider.length + 1) : raw;

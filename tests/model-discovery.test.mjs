@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { ReadableStream } from 'node:stream/web';
 import { setImmediate } from 'node:timers';
 import vm from 'node:vm';
+import { gatewayModelContext } from '../extension/lib/gateway-model-context.mjs';
 
 import {
   modelCatalogCacheKey,
@@ -43,6 +44,12 @@ import {
 import {
   DEFAULT_SETTINGS,
   normalizeHermesModels,
+  dashboardSessionModelParams,
+  modelDisplayName,
+  normalizeBrowserModelBinding,
+  estimateContextWindow,
+  contextAccountingSnapshot,
+  contextMeterDisplay,
 } from '../extension/lib/common.mjs';
 
 function raceDiscoveryTimerSpies() {
@@ -1783,4 +1790,89 @@ test('loadModels persists gateway catalog without custom external discovery rows
   assert.ok(profileModels.some((model) => model.rawModelId === 'gateway-only'));
   assert.ok(!profileModels.some((model) => model.rawModelId === 'ghost-model'));
   assert.ok(!sharedModels.some((model) => model.rawModelId === 'ghost-model'));
+});
+
+test('gateway default display uses the exact configured provider while retaining its wire alias', () => {
+  const optionsPayload = { model: 'test-model', provider: 'provider-b', providers: [
+    { slug: 'provider-a', models: [{ id: 'test-model', label: 'Test A', context_length: 120000 }] },
+    { slug: 'provider-b', models: [{ id: 'test-model', label: 'Test B', context_length: 1000000 }] },
+  ] };
+  const registryModels = normalizeHermesModels(modelsFromModelOptionsPayload(optionsPayload));
+  const virtualModels = gatewayVirtualModelRows({ data: [{ id: 'hermes-agent', object: 'model', owned_by: 'hermes-agent' }] });
+  const merge = payload => normalizeHermesModels(mergeVirtualModelRows({ registryModels, virtualModels, optionsPayload: payload }));
+  const models = merge(optionsPayload);
+  const alias = models[0];
+  assert.equal(alias.label, 'Gateway default (provider-b / Test B)');
+  assert.equal(alias.contextTokens, 1000000);
+  assert.equal(alias.id, 'hermes-agent');
+  assert.equal(alias.rawModelId, 'hermes-agent');
+  assert.equal(alias.provider, '');
+  assert.equal(alias.gatewayAlias, true);
+  assert.equal(alias.gatewayDefault, true);
+  assert.equal(modelDisplayName(alias), 'Gateway default (provider-b / Test B)');
+  assert.deepEqual(dashboardSessionModelParams({ model: alias.rawModelId, provider: alias.provider, gatewayDefault: alias.gatewayDefault }), {});
+  assert.equal(normalizeBrowserModelBinding(alias).rawModelId, 'hermes-agent');
+  assert.equal(normalizeBrowserModelBinding(alias).contextTokens, 1000000);
+  assert.equal(models.find(m => m.id === 'provider-a::test-model').contextTokens, 120000);
+  assert.equal(models.find(m => m.id === 'provider-b::test-model').contextTokens, 1000000);
+  assert.equal(normalizeCachedModelCatalog(models).some(m => m.gatewayAlias), false);
+  for (const payload of [null, {model:'test-model'}, {model:'test-model',provider:'unknown'}, {model:'unknown',provider:'provider-b'}]) {
+    const unknown = merge(payload)[0];
+    assert.equal(unknown.contextTokens, 0);
+    assert.equal(unknown.id, 'hermes-agent');
+  }
+  const [ambiguous] = normalizeHermesModels(mergeVirtualModelRows({ registryModels: [...registryModels, {...registryModels[1], id: 'provider-b::duplicate'}], virtualModels, optionsPayload }));
+  assert.equal(ambiguous.contextTokens, 0);
+  const direct = normalizeHermesModels(mergeVirtualModelRows({
+    registryModels, virtualModels: [{...virtualModels[0], contextTokens: 123456}],
+    optionsPayload: null,
+  }))[0];
+  assert.equal(direct.contextTokens, 123456);
+});
+
+test('gateway alias unknown context remains zero across normalization and catalog refresh', () => {
+  const virtualModels = gatewayVirtualModelRows({ data: [{ id: 'hermes-agent', owned_by: 'hermes-agent' }] });
+  const [unknown] = normalizeHermesModels(virtualModels);
+  assert.equal(unknown.contextTokens, 0);
+  assert.equal(normalizeHermesModels([unknown])[0].contextTokens, 0);
+  const optionsPayload = { model: 'unrecognized-model', provider: 'custom', providers: [
+    { slug: 'custom', models: ['unrecognized-model'] },
+  ] };
+  const registryModels = normalizeHermesModels(modelsFromModelOptionsPayload(optionsPayload));
+  const [alias] = normalizeHermesModels(mergeVirtualModelRows({ registryModels, virtualModels, optionsPayload }));
+  assert.equal(alias.contextTokens, 0);
+  assert.equal(alias.label, 'Gateway default (custom / unrecognized-model)');
+});
+test('unknown alias context has no fabricated meter limit; known table alone is not runtime metadata', () => {
+  const optionsPayload = {model:'claude-opus-5-6', provider:'anthropic', providers:[{slug:'anthropic',models:['claude-opus-5-6']}]};
+  const registryModels = normalizeHermesModels(modelsFromModelOptionsPayload(optionsPayload));
+  const virtualModels = gatewayVirtualModelRows({data:[{id:'hermes-agent',owned_by:'hermes-agent'}]});
+  const [alias] = normalizeHermesModels(mergeVirtualModelRows({registryModels,virtualModels,optionsPayload}));
+  assert.equal(alias.contextTokens, 0);
+  const stats = estimateContextWindow({settings:{model:'hermes-agent',modelContextTokens:alias.contextTokens}});
+  assert.equal(stats.modelContextTokens, 0);
+  assert.equal(stats.percentUsed, null);
+  const accounting = contextAccountingSnapshot({localPromptTokens:1000, modelContextTokens:stats.modelContextTokens});
+  const meter = contextMeterDisplay({accounting, modelContextTokens:stats.modelContextTokens});
+  assert.equal(meter.contextLimitTokens, 0);
+  assert.match(meter.detail, /unknown max context/);
+  assert.doesNotMatch(meter.detail, /256/);
+});
+test('gateway context memory is accepted only for a unique exact provider and model', () => {
+  const optionsPayload = {model:'test-memory-model', provider:'provider-b', providers:[
+    {slug:'provider-a',models:['test-memory-model']}, {slug:'provider-b',models:['test-memory-model']},
+  ]};
+  const virtualModels = gatewayVirtualModelRows({data:[{id:'hermes-agent',owned_by:'hermes-agent'}]});
+  const merge = () => normalizeHermesModels(mergeVirtualModelRows({
+    registryModels:normalizeHermesModels(modelsFromModelOptionsPayload(optionsPayload)), virtualModels, optionsPayload,
+  }))[0];
+  try {
+    gatewayModelContext.record({model:'test-memory-model',provider:'provider-a',tokens:120000});
+    gatewayModelContext.record({model:'test-memory-model',tokens:256000});
+    assert.equal(merge().contextTokens, 0);
+    gatewayModelContext.record({model:'test-memory-model',provider:'provider-b',tokens:1000000});
+    assert.equal(merge().contextTokens, 1000000);
+  } finally {
+    gatewayModelContext.clear();
+  }
 });

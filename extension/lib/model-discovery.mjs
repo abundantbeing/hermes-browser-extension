@@ -7,6 +7,7 @@
 // The actual model used per turn is stored in /api/sessions[*].model, so we
 // can reconstruct a useful model picker from session history.
 import { declaredReasoningEfforts } from './model-runtime-options.mjs';
+import { bareModelId, gatewayModelContext, normalizeContextProvider } from './gateway-model-context.mjs';
 
 const SESSION_HISTORY_LIMIT = 100;
 const LOCAL_DASHBOARD_URL = 'http://127.0.0.1:9119';
@@ -446,7 +447,7 @@ export async function discoverGatewayVirtualModels({ apiFetch, readJsonResponse 
   }
 }
 
-export function mergeVirtualModelRows({ registryModels = [], virtualModels = [] } = {}) {
+export function mergeVirtualModelRows({ registryModels = [], virtualModels = [], optionsPayload = null } = {}) {
   const registry = Array.isArray(registryModels) ? registryModels.filter(Boolean) : [];
   const virtual = Array.isArray(virtualModels) ? virtualModels.filter(Boolean) : [];
   const registryRawIds = new Set(
@@ -464,7 +465,34 @@ export function mergeVirtualModelRows({ registryModels = [], virtualModels = [] 
     seen.add(key);
     merged.push(model);
   };
-  for (const model of virtual.filter((item) => item?.gatewayDefault === true)) append(model);
+  const configured = profileDefaultModelFromOptions(optionsPayload || {});
+  for (const model of virtual.filter((item) => item?.gatewayDefault === true)) {
+    // The alias is still the gateway's wire model, not the configured real model.
+    const matches = configured?.provider
+      ? registry.filter(row => row.gatewayAlias !== true
+        && row.provider === configured.provider
+        && row.rawModelId === configured.model)
+      : [];
+    const match = matches.length === 1 ? matches[0] : null;
+    const advertised = Number(model.contextTokens) || 0;
+    // Provider-less telemetry and bundled model tables may describe a different route.
+    const sameBare = match && registry.filter(row => row.provider === match.provider
+      && bareModelId(row.rawModelId) === bareModelId(match.rawModelId)).length === 1;
+    const reported = sameBare ? gatewayModelContext.list().find(entry =>
+      entry.provider === normalizeContextProvider(match.provider)
+      && entry.model === bareModelId(match.rawModelId))?.tokens : 0;
+    const contextTokens = advertised || (match
+      ? (match.hermesContextTokens || (match.contextSource === 'provider' ? match.contextTokens : 0) || reported || 0)
+      : 0);
+    const defaultName = configured && [match?.providerLabel || configured.provider, match?.label || configured.model]
+      .filter(Boolean).join(' / ');
+    append({
+      ...model,
+      label: defaultName ? `Gateway default (${defaultName})` : model.label,
+      contextTokens,
+      ...(contextTokens ? { hermesContextTokens: contextTokens } : {}),
+    });
+  }
   for (const model of virtual.filter((item) => item?.gatewayDefault !== true)) {
     const rawModelId = String(model?.rawModelId || model?.model || model?.id || '').trim().toLowerCase();
     if (!registryRawIds.has(rawModelId)) append(model);
