@@ -90,21 +90,25 @@ function panel(stored) {
 const aliasBinding = { modelId: 'hermes-agent', rawModelId: 'hermes-agent', provider: '', contextTokens: 0, gatewayAlias: true, gatewayDefault: true };
 
 test('#119: a new tab keeps the saved Gateway default instead of the first catalog row', async () => {
-  const tab = panel({ model: 'hermes-agent', sessionId: 'new-tab', extensionPreferredModel: aliasBinding, sessionModelBindings: {} });
+  const tab = panel({ model: 'hermes-agent', sessionId: 'new-tab', extensionPreferredModel: {...aliasBinding, contextTokens: 256000}, sessionModelBindings: {}, modelContextTokens: 256000 });
 
   tab.load(STARTUP_CACHE);
   assert.equal(tab.context.settings.model, 'hermes-agent', 'the startup cache has no alias rows; that is not "nothing chosen"');
-  assert.equal(tab.context.els.currentModelName.textContent, 'Hermes Agent', 'the footer names the saved choice, not row 0');
+  assert.equal(tab.context.els.currentModelName.textContent, 'Gateway default', 'the footer names the saved choice, not row 0');
   assert.equal(tab.context.settings.extensionPreferredModel.modelId, 'hermes-agent');
   assert.equal(tab.context.settings.extensionPreferredModel.gatewayDefault, true, 're-applying the choice keeps its saved binding');
 
   // The live catalog lists the gateway default, but not first.
-  tab.load([FABLE, SOL, GATEWAY_DEFAULT, OPUS]);
+  assert.equal(tab.context.settings.modelContextTokens, 0, 'stale placeholder cleared');
+  assert.equal(tab.context.settings.extensionPreferredModel.contextTokens, 0);
+  tab.load([FABLE, SOL, {...GATEWAY_DEFAULT, label: 'Gateway default (Opus 5.6)', contextTokens: 1000000}, OPUS]);
   assert.equal(tab.context.settings.model, 'hermes-agent');
-  assert.equal(tab.context.els.currentModelName.textContent, 'Hermes Agent');
+  assert.equal(tab.context.els.currentModelName.textContent, 'Gateway default (Opus 5.6)');
 
   await tab.save();
   const saved = tab.writes.at(-1).hermesBrowserSettings;
+  assert.equal(saved.modelContextTokens, 1000000);
+  assert.equal(saved.extensionPreferredModel.contextTokens, 1000000);
   assert.equal(saved.model, 'hermes-agent', 'nothing persists the first row over the saved choice');
   assert.equal(saved.extensionPreferredModel.modelId, 'hermes-agent');
   assert.equal(saved.sessionModelBindings['new-tab'].modelId, 'hermes-agent');

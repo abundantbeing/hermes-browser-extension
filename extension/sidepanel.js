@@ -12041,7 +12041,8 @@ function unlistedModelSelectionRow(binding = null, modelId = settings.model) {
       label: translateUiText('Gateway default'),
       provider: '',
       providerLabel: 'Hermes gateway',
-      contextTokens: pinned?.contextTokens || 0,
+      // The gateway default can change; an unlisted alias has no verified window.
+      contextTokens: 0,
       gatewayAlias: true,
       gatewayDefault: true,
       source: 'gateway',
@@ -12083,7 +12084,7 @@ function renderModelOptions(models = availableModels) {
       selectedModelProvider = providerLabel;
     }
     const runtimeStatus = modelRuntimeStatus(selected);
-    els.currentModelName.textContent = friendlyModelName(selected.rawModelId || selected.id || selected.label || '');
+    els.currentModelName.textContent = selected.gatewayDefault === true ? modelDisplayName(selected) : friendlyModelName(selected.rawModelId || selected.id || selected.label || '');
     els.currentModelLogo?.replaceChildren(modelLogoElement(document, selected, { size: 14 }));
     els.currentModelName.title = `${selected.providerLabel || selected.provider || ''} ${selected.rawModelId || selected.id} · ${runtimeStatus.detail}`.trim();
     updateModelButtonMeta();
@@ -12291,7 +12292,7 @@ function renderModelMenu(query = els.modelSearchInput?.value || '') {
       meta.className = 'model-option-meta';
       meta.textContent = model.id === menuModelId
         ? '✓'
-        : (!requestable ? t('panel.model_seen') : formatTokens(model.contextTokens || 256_000).replace(' tokens', ''));
+        : (!requestable ? t('panel.model_seen') : (model.contextTokens ? formatTokens(model.contextTokens).replace(' tokens', '') : ''));
 
       button.append(name, meta);
       button.addEventListener('click', async () => {
@@ -12351,7 +12352,7 @@ function renderNewLookModelMenu(query, menuModelId) {
     models: availableModels,
     favorites: favoriteModels,
     query,
-    displayName: (model) => friendlyModelName(model.rawModelId || model.id || model.label || ''),
+    displayName: (model) => model.gatewayDefault === true ? modelDisplayName(model) : friendlyModelName(model.rawModelId || model.id || model.label || ''),
   });
   modelMenuPicks = renderModelMenuSections({
     doc: document,
@@ -12360,9 +12361,9 @@ function renderNewLookModelMenu(query, menuModelId) {
     selectedId: menuModelId,
     favorites: favoriteModels,
     translate: (key, values) => t(key, values),
-    displayName: (model) => friendlyModelName(model.rawModelId || model.id || model.label || ''),
+    displayName: (model) => model.gatewayDefault === true ? modelDisplayName(model) : friendlyModelName(model.rawModelId || model.id || model.label || ''),
     detail: (model) => modelRuntimeStatus(model).detail,
-    contextText: (model) => (isModelRuntimeSelectable(model) ? formatTokens(model.contextTokens || 256_000).replace(' tokens', '') : translateUiText('observed')),
+    contextText: (model) => (isModelRuntimeSelectable(model) ? (model.contextTokens ? formatTokens(model.contextTokens).replace(' tokens', '') : '') : translateUiText('observed')),
     isDisabled: (model) => model.source === 'external',
     isObserved: (model) => !isModelRuntimeSelectable(model),
     selectedExtras: () => newLookModelRowToggles(),
@@ -13132,7 +13133,7 @@ function applySelectedModel(selectedId, { persist = true, keepOpen = false } = {
   const selected = listed?.source === 'selected' ? null : listed;
   const keptBinding = !selected && previousBinding
     && (previousBinding.modelId === nextId || previousBinding.rawModelId === nextId)
-    ? previousBinding
+    ? (previousBinding.gatewayDefault === true ? { ...previousBinding, contextTokens: 0 } : previousBinding)
     : null;
   if (selected) selectedModelProvider = modelProviderLabel(selected);
   const scope = updateBrowserModelScope({
@@ -13940,6 +13941,7 @@ async function loadModels({ quiet = false, payload = null, refresh = false, star
         registryModels = normalizeHermesModels(mergeVirtualModelRows({
           registryModels,
           virtualModels: virtualResult.models,
+          optionsPayload: discoveryOptionsPayload,
         }), settings.model);
       }
     }
