@@ -1,5 +1,5 @@
 import { hydrateHermesBrowserSettingsFromStorage, SAVED_CONNECTION_SECRETS_STORAGE_KEY } from './saved-connections.mjs';
-import { BACKGROUND_BROWSER_SESSION, CONTROLLER_METHODS } from './controller-protocol.mjs';
+import { BACKGROUND_BROWSER_SESSION, CONTROLLER_METHODS, SELECT_VALUES_CAPABILITY } from './controller-protocol.mjs';
 import { createLoadWaiter } from './browser-control-browser-adapters.mjs';
 import { sha256Hex } from './browser-control-artifacts.mjs';
 import { validateBrowserControlUrl } from './browser-control-safety.mjs';
@@ -65,6 +65,7 @@ const PAGE_ACTIONS = new Set([
 
 export const BACKGROUND_BROWSER_ACTIONS = [
   ...PAGE_ACTIONS, 'browser_tabs', 'browser_tab_create', 'browser_tab_group',
+  SELECT_VALUES_CAPABILITY, // Registration only; never a dispatchable PAGE_ACTION.
 ];
 
 export function createBackgroundTaskBrowser({ browserApi, connector, runtime, product, approvalSurface = null }) {

@@ -172,11 +172,21 @@ CONTROL_SCHEMAS: dict[str, dict[str, Any]] = {
         ),
         _schema(
             "browser_select",
-            "Choose an option in a dropdown (a <select> element) by its ref ID. For a custom dropdown that is not a "
-            "<select>, click it and click the option instead. Payment and credential fields are refused. Works in a "
+            "Choose an option in a dropdown (a <select> element) by its ref ID. Never guess a custom option, "
+            "click ambiguous targets or press Enter as a fallback. Payment and credential fields are refused. Works in a "
             f"background tab. {_REFS}",
-            {"ref": _REF, "value": {"type": "string", "description": "The option's visible text or its value"}},
-            ["ref", "value"],
+            {
+                "ref": _REF,
+                "value": {"type": "string", "description": "One option's visible text or value. Omit when using values."},
+                "values": {
+                    "type": "array", "minItems": 2, "maxItems": 20, "uniqueItems": True,
+                    "items": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": r"\S"},
+                    "description": "For a native <select multiple>, replace the selection with 2–20 unique exact visible "
+                                   "labels, not option values. Include all labels to keep. One explicit approval. "
+                                   "Never in a batch. Inspect after failure before retrying.",
+                },
+            },
+            ["ref"],
         ),
         _schema(
             "browser_scroll",

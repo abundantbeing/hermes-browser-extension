@@ -32,13 +32,13 @@ function scopeKey(scope) {
 function sensitiveNode(node = {}) {
   return SENSITIVE_DESCRIPTOR_RE.test([
     node.role,
-    node.name,
+    node.axName ?? node.name,
     node.label,
     node.inputType,
     node.type,
     node.autocomplete,
     node.placeholder,
-  ].map((value) => compact(value)).join(' '));
+  ].map((value) => compact(value, Infinity)).join(' '));
 }
 
 // The frame a node came from, as the snapshot named it (the CDP id of the child frame), or '' for the main
@@ -144,7 +144,14 @@ export function createBrowserControlRefStore({
         next += 1;
       }
       if (!numbers.has(identity)) numbers.set(identity, number);
-      return publicNode(node, number, frameKey);
+      const visibleNode = publicNode(node, number, frameKey);
+      // Only an explicit identity lookup may read the unabridged AX name.
+      // Object spreads for normal refs, snapshots and callers omit it.
+      const name = Object.hasOwn(node, 'axName') ? node.axName : node.name;
+      Object.defineProperty(visibleNode, 'axName', {
+        value: !visibleNode.sensitive && typeof name === 'string' && name.length <= 4096 ? name : null,
+      });
+      return visibleNode;
     });
     const byRef = new Map(visible.map((node) => [node.ref, node]));
     documents.delete(key);
@@ -165,7 +172,7 @@ export function createBrowserControlRefStore({
     const ref = compact(value.ref, 32);
     const target = document.byRef.get(ref);
     if (!target) return { ok: false, error: 'unknown_ref' };
-    return { ok: true, target: { ...target } };
+    return { ok: true, target: { ...target }, ...(value.multiSelect === true ? { axName: target.axName } : {}) };
   }
 
   function invalidateTab(tabId) {
