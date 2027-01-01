@@ -88,8 +88,9 @@ CONTROL_ACTIONS = (
     "browser_tabs",
     "browser_type",
 )
+SELECT_VALUES_CAPABILITY = "controller.select_values"
 #: The exact capability allowlist; raw CDP and page evaluation are not on it.
-CONTROL_CAPABILITIES = frozenset({NOOP_CAPABILITY, *CONTROL_ACTIONS})
+CONTROL_CAPABILITIES = frozenset({NOOP_CAPABILITY, SELECT_VALUES_CAPABILITY, *CONTROL_ACTIONS})
 
 #: Wire method names for the frames the broker sends; the extension answers with
 #: ``browser.controller.result`` and may send ``cancel``, ``heartbeat`` or ``detach``.
@@ -561,6 +562,8 @@ class ControlBroker:
         Raises ``ControllerUnavailable``, ``ControllerCancelled``,
         ``ControllerTimeout`` or ``ControllerRejected``.
         """
+        if action == SELECT_VALUES_CAPABILITY:
+            raise ControllerUnavailable("select_values is a feature, not a command")
         controller = self.select(scope, action)
         if controller is None:
             raise ControllerUnavailable(f"no controller for scope {scope!r} with capability {action!r}")
@@ -585,6 +588,14 @@ class ControlBroker:
                 # controller, so a disconnect or replacement cannot strand a command.
                 if self._controller_for_identity_locked(scope) is not controller or not controller.connected:
                     raise ControllerUnavailable(f"controller for scope {scope!r} detached before dispatch")
+                # Older controllers ignore values but still fire events and report success.
+                # Check under the send lock: a reconnect can change capabilities in place.
+                if (action == "browser_select" and "values" in arguments
+                        and SELECT_VALUES_CAPABILITY not in controller.scope.capabilities):
+                    raise ControllerRejected("Multi-select unavailable", {
+                        "code": "browser_unavailable",
+                        "message": "Update the browser extension to use tab_select with multiple labels.",
+                    })
                 pending.scope = controller.scope
                 self._pending[command_id] = pending
                 if background_session and scope.session_id == BACKGROUND_SESSION:

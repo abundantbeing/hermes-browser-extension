@@ -5,6 +5,7 @@ import {
   yoloModeCandidate,
   classifyBrowserControlAction,
 } from './browser-control-safety.mjs';
+import { sameSelectIdentity, selectIdentity } from './browser-control-select-identity.mjs';
 import { isNavigationKey, resolveKeyPress } from './browser-control-keys.mjs';
 import { redactSensitiveText } from './browser-context-protocol.mjs';
 import { redactSensitiveTextWithCount } from './content-extraction-core.mjs';
@@ -77,6 +78,7 @@ const ADAPTER_ERROR_CODES = new Set(['stale_ref', 'navigation_failed', 'tab_hidd
 // What the model is told when a request is refused outright, so it can explain it or ask the person to take over.
 // A reason with no entry here is reported as its own name.
 const BLOCKED_MESSAGES = Object.freeze({
+  'invalid-select-values': 'Use 2–20 distinct nonblank labels of up to 128 characters each, without a scalar option.',
   'sensitive-credential-field': 'Hermes does not type into password or credential fields. Ask the person to enter it themselves.',
   'sensitive-payment-field': 'Hermes does not type into payment or card fields. Ask the person to enter it themselves.',
   'sensitive-mfa-field': 'Hermes does not type into one-time-code or verification fields. Ask the person to enter it themselves.',
@@ -258,6 +260,11 @@ function pageChangingApprovalPrompt(action, args, target) {
 
 // English card text plus a message key so the panel can translate it. Typed values stay off the card.
 export function approvalPrompt({ reason, action, arguments: args = {}, target, focused } = {}) {
+  if (action === 'browser_select' && Array.isArray(args.values)) {
+    const name = approvalTargetName(target);
+    const where = name ? `in "${name}"` : 'in a control Hermes could not name';
+    return { reason: `Choose ${args.values.length} options ${where}? It may change the page.` };
+  }
   if (action === 'browser_press') {
     const text = pressApprovalReason(reason, args, focused);
     const key = pressKeyLabel(args);
@@ -431,6 +438,7 @@ function fingerprint(text) {
 
 // What the action is about to put on the page, as a single string to hash.
 function approvalValueMaterial(action, args = {}) {
+  if (action === 'browser_select' && Array.isArray(args.values)) return JSON.stringify(['select-many', args.values]);
   if (action === 'browser_type') return JSON.stringify(['type', args.text ?? null, args.value ?? null, args.clear ?? null]);
   if (action === 'browser_fill') return JSON.stringify(['fill', args.value ?? null, args.text ?? null]);
   if (action === 'browser_select') return JSON.stringify(['select', args.value ?? null, args.option ?? null, args.index ?? null]);
@@ -956,10 +964,15 @@ export function createBrowserControlExecutor({
     async function runAction(action, args, {
       approvalId: stepApprovalId = '', approvalNonce: stepApprovalNonce = '', step = null, yolo: yoloAllowed = true,
     } = {}) {
+      if (action === 'browser_select' && Array.isArray(args.value)) {
+        return errorOutcome('sensitive_action_blocked', 'Use values, not value, for multiple options.');
+      }
+      let snapshotName;
       let target = null;
       let destination = null;
       if (['browser_click', 'browser_drag', 'browser_fill', 'browser_hover', 'browser_scroll_to', 'browser_select', 'browser_type'].includes(action) && args.ref) {
-        const resolved = refs.resolve({ ...scope, ref: args.ref });
+        const resolved = refs.resolve({ ...scope, ref: args.ref, multiSelect: action === 'browser_select' && Array.isArray(args.values) });
+        snapshotName = resolved.axName;
         if (!resolved.ok) return errorOutcome(resolved.error, 'The target ref is not valid for this document.');
         target = resolved.target;
       }
@@ -1008,6 +1021,9 @@ export function createBrowserControlExecutor({
         developerMode: boundedDeveloperMode,
         allowLocalDocuments: Boolean(context?.allowLocalDocuments ?? context?.settings?.allowLocalDocuments),
       });
+      // Both direct and batch arguments are shallow copies. Detach the validated
+      // labels before any await so a caller cannot change what the grant releases.
+      if (classified.reason === 'multi-select') args.values = [...args.values];
       const yolo = yoloAllowed
         ? await yoloModeReading(classified, { action, args, target, destination, signal: controller.signal })
         : { enabled: false };
@@ -1018,6 +1034,33 @@ export function createBrowserControlExecutor({
           'sensitive_action_blocked',
           policy.message || BLOCKED_MESSAGES[policy.reason] || policy.reason || 'This action is blocked.',
         );
+      }
+      let expectedSelect = null;
+      const staleSelect = () => errorOutcome('stale_ref', 'The select could not be verified. Take a new snapshot.');
+      async function verifySelect() {
+        if (target.disabled || typeof snapshotName !== 'string' || typeof adapter.describeTarget !== 'function') return staleSelect();
+        let live;
+        try {
+          live = await adapter.describeTarget({ scope, signal: controller.signal, target, multiSelect: true });
+        } catch {
+          return staleSelect();
+        }
+        if (controller.signal.aborted) return errorOutcome(terminalCode || 'cancelled', terminalMessage || 'The command was cancelled.');
+        const current = refs.resolve({ ...scope, ref: args.ref, multiSelect: true });
+        if (!current.ok || current.target.disabled || current.target.sensitive || current.axName !== snapshotName
+          || current.target.backendDOMNodeId !== target.backendDOMNodeId || current.target.role !== target.role) return staleSelect();
+        if (!live || live.backendDOMNodeId !== target.backendDOMNodeId || live.role !== target.role || live.name !== snapshotName) return staleSelect();
+        if (classifyBrowserControlAction({ action, arguments: args, target: live }).risk === BROWSER_CONTROL_RISKS.BLOCKED) {
+          return errorOutcome('sensitive_action_blocked', 'The select is not safe to change.');
+        }
+        const identity = selectIdentity(live, args.values);
+        if (!identity || (expectedSelect && !sameSelectIdentity(expectedSelect, identity))) return staleSelect();
+        expectedSelect ??= identity;
+        return null;
+      }
+      if (classified.reason === 'multi-select') {
+        const refused = await verifySelect();
+        if (refused) return refused;
       }
       if (policy.risk === BROWSER_CONTROL_RISKS.APPROVAL) {
         const approval = {
@@ -1038,6 +1081,8 @@ export function createBrowserControlExecutor({
           ...approvalBindingFields(action, args, action === 'browser_press' ? focusAsTarget(pageState.focused) : target, destination),
           ...(action === 'browser_press' && pageState.focused?.identity ? { binding: `focus:${pageState.focused.identity}` } : {}),
         };
+        // Bind even a pre-existing grant to the complete private evidence, not just the preview.
+        if (expectedSelect) approval.binding = `ref:${target.ref} select:${fingerprint(JSON.stringify(expectedSelect))}`;
         const shownWords = yoloShownWords(yolo.live?.target);
         const promptTarget = shownWords ? { name: redactSensitiveText(shownWords) } : target;
         const prompt = approvalPrompt({
@@ -1174,6 +1219,10 @@ export function createBrowserControlExecutor({
         artifact = downloaded.artifact;
       }
 
+      if (expectedSelect) {
+        const refused = await verifySelect();
+        if (refused) return refused;
+      }
       const skippedCard = policy.reason === 'yolo-mode';
       let value;
       try {
@@ -1188,12 +1237,17 @@ export function createBrowserControlExecutor({
           currentWindowId: Number(currentWindowId) || null,
           allowLocalDocuments: Boolean(context?.allowLocalDocuments ?? context?.settings?.allowLocalDocuments),
           ...(action === 'browser_press' && pageState.focused && !isNavigationPress(args) ? { expectedFocus: pageState.focused } : {}),
+          ...(expectedSelect ? { expectedSelect } : {}),
           ...(artifact ? { artifact } : {}),
           ...(skippedCard ? { exactTarget: true } : {}),
           // The option that was judged: the adapter writes that one or nothing.
           ...(skippedCard && typeof yolo.live?.target?.choice === 'string' ? { expectedOption: yolo.live.target.choice } : {}),
         });
       } catch (error) {
+        if (expectedSelect) {
+          if (error?.code === 'select_not_visible') return errorOutcome('unsupported_for_ref', 'The native list is not visible.');
+          return outcomeFromError({ code: error?.code, message: 'The browser could not select the requested options.' });
+        }
         if (!skippedCard || error?.code !== 'yolo_target_unverified' || controller.signal.aborted) throw error;
         return runAction(action, args, {
           approvalId: stepApprovalId, approvalNonce: stepApprovalNonce, step, yolo: false,
@@ -1389,6 +1443,9 @@ export function createBrowserControlExecutor({
         }
         if (!adapter.contract.actions.includes(stepAction)) {
           return { error: 'unsupported_action', message: unsupportedActionMessage(stepAction, adapter.contract, index + 1) };
+        }
+        if (stepAction === 'browser_select' && (Object.hasOwn(raw, 'values') || Array.isArray(raw.value))) {
+          return { error: 'invalid_batch', message: `Step ${index + 1}: select multiple options outside a batch.` };
         }
         const stepArgs = { ...raw };
         delete stepArgs.action;

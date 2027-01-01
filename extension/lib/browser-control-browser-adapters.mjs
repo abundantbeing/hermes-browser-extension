@@ -3,6 +3,7 @@ import {
 } from './browser-controller-adapter.mjs';
 import { isRestrictedUrl, privacySafeTabForPrompt } from './browser-context-protocol.mjs';
 import { resolveKeyPress } from './browser-control-keys.mjs';
+import { sameSelectIdentity, selectIdentity } from './browser-control-select-identity.mjs';
 import { controlToolName } from './control-tool-names.mjs';
 import { FRAME_TEXT_SHARE, MAX_FRAME_NODES, frameChainReadable, frameUrlReadable, readableChildFrames } from './browser-control-frames.mjs';
 import { MAX_INLINE_SCREENSHOT_CHARS } from './screenshot-limits.mjs';
@@ -489,6 +490,65 @@ function axStateFlags(node, properties, role) {
   return flags;
 }
 
+// Serialized into both CDP calls. Never read field values or truncate away evidence.
+function multiSelectDescriptor() {
+  if (this.ownerDocument !== globalThis.document || !(this instanceof globalThis.HTMLSelectElement) || !this.multiple || !this.isConnected
+      || this.disabled || this.matches(':disabled')) return null;
+  const parts = ['autocomplete', 'name', 'id', 'title', 'aria-label', 'aria-description', 'placeholder']
+    .map(key => this.getAttribute(key));
+  const ids = this.getAttribute('aria-labelledby');
+  for (const label of this.labels) parts.push(label.textContent);
+  for (const id of (ids || '').split(/\s+/).filter(Boolean)) {
+    const label = this.getRootNode().getElementById(id);
+    if (!label) return null;
+    parts.push(label.textContent);
+  }
+  // Keep the original evidence contiguous for the sensitive-field checks.
+  parts.push(ids, this.getAttribute('role'));
+  const descriptor = JSON.stringify(parts);
+  return descriptor.length <= 4096 ? descriptor : null;
+}
+
+async function inspectMultiSelect(session, backendNodeId, targetFrameId) {
+  const { sendOnce: send, enable } = session;
+  await enable('DOM');
+  await enable('Accessibility');
+  // Snapshot refs omit the frame ID only for the main document. The descriptor
+  // also checks document ownership in case the node moved since the snapshot.
+  const frameId = targetFrameId ?? (await send('Page.getFrameTree'))?.frameTree?.frame?.id;
+  if (typeof frameId !== 'string' || !frameId.trim()) throw codedError('stale_ref', 'Cannot verify this multi-select.');
+  const world = await send('Page.createIsolatedWorld', { frameId, worldName: 'hermes-native-select' });
+  const executionContextId = world?.executionContextId;
+  if (!Number.isSafeInteger(executionContextId) || executionContextId <= 0) {
+    throw codedError('stale_ref', 'Cannot verify this multi-select.');
+  }
+  session.objectGroup ??= `hermes-select-${crypto.randomUUID()}`;
+  const resolved = await send('DOM.resolveNode', { backendNodeId, executionContextId, objectGroup: session.objectGroup });
+  const objectId = resolved?.object?.objectId;
+  if (!objectId) throw codedError('stale_ref', 'Cannot verify this multi-select.');
+  const inspected = await send('Runtime.callFunctionOn', {
+    objectId, functionDeclaration: multiSelectDescriptor.toString(), arguments: [], returnByValue: true,
+  });
+  const evidence = inspected?.result?.value;
+  const descriptor = evidence;
+  if (inspected?.exceptionDetails) throw codedError('stale_ref', 'Cannot verify this multi-select.');
+  if (typeof descriptor !== 'string') throw codedError('stale_ref', 'Cannot verify this multi-select.');
+  // AX is the last asynchronous read. The mutation checks the DOM again synchronously.
+  const tree = await send('Accessibility.getPartialAXTree', { backendNodeId, fetchRelatives: false });
+  const matches = tree?.nodes?.filter(node => node?.backendDOMNodeId === backendNodeId);
+  if (matches?.length !== 1 || matches[0].ignored) throw codedError('stale_ref', 'Cannot verify this multi-select.');
+  const node = matches[0];
+  const name = axValue(node.name);
+  const role = axValue(node.role);
+  if (typeof name !== 'string' || typeof role !== 'string' || role.length > 80) throw codedError('stale_ref', 'Cannot verify this multi-select.');
+  const properties = node.properties || [];
+  const live = {
+    ...describedAxNode(matches, backendNodeId), backendDOMNodeId: backendNodeId, name, descriptor,
+    autocomplete: axProperty(properties, 'autocomplete'), sensitive: axFlag(axProperty(properties, 'protected')),
+  };
+  return { objectId, live };
+}
+
 function describedAxNode(rawNodes = [], backendNodeId = 0) {
   const node = rawNodes.find((candidate) => Number(candidate?.backendDOMNodeId) === backendNodeId);
   if (!node || node.ignored === true) return null;
@@ -645,6 +705,11 @@ function chromiumSnapshot(trees, tab = {}, { full = false } = {}) {
         ...(autocomplete ? { autocomplete } : {}),
         ...(frameId ? { frameId } : {}),
         ...axStateFlags(node, properties, role),
+      });
+      // Keep the exact AX name private; public snapshot and ref budgets stay unchanged.
+      const axName = axValue(node.name);
+      Object.defineProperty(nodes.at(-1), 'axName', {
+        value: typeof axName === 'string' && axName.length <= 4096 ? axName : null,
       });
     }
   }
@@ -1292,7 +1357,32 @@ function createChromiumCdpAdapter({
         }
       };
       await emulateFocusedPage(send, signal);
-      return await operation({ send, enable, tabId });
+      // Isolated contexts and remote handles belong to one attachment, even
+      // when another operation recovers the same tab without a release event.
+      let pinnedSession;
+      const sameSession = () => pinnedSession && sessions.get(tabId) === pinnedSession
+        && (releaseEpochs.get(tabId) || 0) === epoch;
+      const sendOnce = async (method, params = {}) => {
+        stillAttachedByChoice();
+        assertNotAborted(signal);
+        pinnedSession ??= sessions.get(tabId);
+        if (!sameSession()) throw codedError('debugger_detached', 'The debugger session changed.');
+        const result = await rawSend(tabId, method, params);
+        assertNotAborted(signal);
+        if (!sameSession()) throw codedError('debugger_detached', 'The debugger session changed.');
+        return result;
+      };
+      const context = { send, sendOnce, enable, tabId };
+      try {
+        return await operation(context);
+      } finally {
+        if (context.objectGroup && sameSession()) {
+          // Cancellation stops actions, not cleanup. Never recover or retry here.
+          try {
+            await rawSend(tabId, 'Runtime.releaseObjectGroup', { objectGroup: context.objectGroup });
+          } catch { /* Preserve the original outcome. */ }
+        }
+      }
     } finally {
       const remaining = (activeOperations.get(tabId) || 1) - 1;
       if (remaining > 0) activeOperations.set(tabId, remaining);
@@ -1442,18 +1532,19 @@ function createChromiumCdpAdapter({
     const document = await send('DOM.getDocument', { depth: -1, pierce: true });
     const stack = document?.root ? [{ node: document.root, urls: [], owner: 0 }] : [];
     while (stack.length) {
-      const { node, urls, owner } = stack.pop();
-      if (Number(node?.backendNodeId) === backendNodeId) return { urls, owner };
+      const { node, urls, owner, frameId } = stack.pop();
+      if (Number(node?.backendNodeId) === backendNodeId) return { urls, owner, frameId };
       const children = [
         ...(Array.isArray(node?.children) ? node.children : []),
         ...(Array.isArray(node?.shadowRoots) ? node.shadowRoots : []),
         ...(Array.isArray(node?.pseudoElements) ? node.pseudoElements : []),
         ...(node?.templateContent ? [node.templateContent] : []),
       ];
-      for (const child of children) stack.push({ node: child, urls, owner });
+      for (const child of children) stack.push({ node: child, urls, owner, frameId });
       if (node?.contentDocument) {
         stack.push({
           node: node.contentDocument,
+          frameId: node.frameId,
           urls: [...urls, String(node.contentDocument.documentURL || '')],
           owner: Number(node.backendNodeId) || -1,
         });
@@ -1502,6 +1593,8 @@ function createChromiumCdpAdapter({
       // Unknown counts as restricted.
       if (!path || !frameChainReadable(path.urls)) throw restrictedFrameError();
       owners[key] = path.owner;
+      // A public frame key is not a CDP ID. Never default an unplaced child to main.
+      if (key === 'target') owners.targetFrameId = path.frameId ?? '';
     }
     return owners;
   }
@@ -2090,7 +2183,7 @@ function createChromiumCdpAdapter({
   }
 
   async function runWithSession(action, args, scope, signal, target, destination, {
-    allowLocalDocuments = false, expectedFocus = null, exactTarget = false, expectedOption = null,
+    allowLocalDocuments = false, expectedFocus = null, exactTarget = false, expectedOption = null, expectedSelect = null,
   } = {}) {
     return withSession(scope, signal, async (session) => {
       const { send, enable } = session;
@@ -2254,6 +2347,82 @@ function createChromiumCdpAdapter({
       if (action === 'browser_select') {
         const backendNodeId = Number(target?.backendDOMNodeId);
         if (!Number.isInteger(backendNodeId) || backendNodeId <= 0) throw new Error('The target ref has no DOM node.');
+        if (Object.hasOwn(args, 'values')) {
+          const { values } = args;
+          if (['value', 'option', 'index', 'label'].some(key => Object.hasOwn(args, key))
+              || !Array.isArray(values) || values.length < 2 || values.length > 20
+              || Array.from(values).some(label => typeof label !== 'string' || label.length > 128 || !label.trim())
+              || new Set(values).size !== values.length) {
+            throw new Error('Use values alone with 2–20 unique nonblank labels of at most 128 characters each.');
+          }
+          const labels = values.slice();
+          const inspected = expectedSelect && await inspectMultiSelect(session, backendNodeId, framing.targetFrameId);
+          if (!sameSelectIdentity(expectedSelect, selectIdentity(inspected?.live, labels))) {
+            throw codedError('stale_ref', 'Could not verify the multi-select target.');
+          }
+          const { objectId } = inspected;
+          const response = await session.sendOnce('Runtime.callFunctionOn', {
+            objectId,
+            functionDeclaration: `async function(labels, expectedDescriptor) {
+              if (!(this instanceof HTMLSelectElement) || !this.multiple || !this.isConnected
+                  || this.disabled || this.matches(':disabled')) return false;
+              const visible = node => {
+                const style = getComputedStyle(node);
+                return !node.hidden && style.display !== 'none' && Number(style.opacity) !== 0
+                  && style.visibility !== 'hidden' && style.visibility !== 'collapse';
+              };
+              // A select's computed display can be normal under display:none. Check its
+              // rendered box; native option rows need not have CSS boxes of their own.
+              const unavailable = '[hidden], [inert], [aria-hidden="true" i], [aria-disabled="true" i]';
+              try {
+                if (this.closest(unavailable)) return false;
+                if (!visible(this)
+                    || this.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true, contentVisibilityAuto: true }) !== true) return 'select_not_visible';
+                const rect = this.getBoundingClientRect();
+                if (!(rect.width > 0 && rect.height > 0)) return false;
+              } catch { return false; }
+              const options = Array.from(this.options);
+              const wanted = new Map();
+              for (const label of labels) {
+                const matches = options.filter(option => option.label === label);
+                if (matches.length !== 1) return false;
+                wanted.set(matches[0], label);
+              }
+              // Replacement also deselects old choices. Never write a disabled or hidden row.
+              for (const option of options) {
+                if (!wanted.has(option) && !option.selected) continue;
+                const group = option.closest('optgroup');
+                if (option.disabled || option.matches(':disabled') || option.closest(unavailable) || !visible(option)
+                    || (group && (group.disabled || !visible(group)))) return false;
+              }
+              // The DOM may have changed while the extension classified the field.
+              if ((${multiSelectDescriptor.toString()}).call(this) !== expectedDescriptor) return false;
+              for (const option of options) {
+                if (option.selected !== wanted.has(option)) option.selected = wanted.has(option);
+              }
+              this.dispatchEvent(new Event('input', { bubbles: true }));
+              this.dispatchEvent(new Event('change', { bubbles: true }));
+              // Wait until the next task so nested microtasks from event handlers finish.
+              await new Promise(resolve => setTimeout(resolve, 0));
+              const selected = Array.from(this.options).filter(option => option.selected);
+              return this.isConnected && this.multiple && selected.length === labels.length
+                && selected.every(option => wanted.get(option) === option.label);
+            }`,
+            arguments: [{ value: labels }, { value: expectedSelect.descriptor }],
+            awaitPromise: true,
+            returnByValue: true,
+          });
+          if (response?.exceptionDetails || response?.result?.value !== true) {
+            if (!response?.exceptionDetails && response?.result?.value === 'select_not_visible') {
+              throw codedError('select_not_visible', 'The native multi-select is not visible.');
+            }
+            throw new Error('Could not verify the multi-select selection.');
+          }
+          return { status: 'selected' };
+        }
+        if (['value', 'option', 'index', 'label'].some(key => Array.isArray(args[key]))) {
+          throw new Error('Only values accepts an array of labels.');
+        }
         const { value: selectValue, index: selectIndex } = selectChoice(args);
         await enable('DOM');
         await send('DOM.focus', { backendNodeId });
@@ -2369,7 +2538,7 @@ function createChromiumCdpAdapter({
 
   async function execute(action, args = {}, {
     scope = {}, signal, target = null, destination = null, leasedTabIds = [], ownedTabIds = [], currentWindowId = null,
-    allowLocalDocuments = false, expectedFocus = null, exactTarget = false, expectedOption = null,
+    allowLocalDocuments = false, expectedFocus = null, exactTarget = false, expectedOption = null, expectedSelect = null,
   } = {}) {
     if (!contract.actions.includes(action)) throw new Error(`Action ${action} is not supported by the Chromium adapter.`);
     assertNotAborted(signal);
@@ -2410,7 +2579,7 @@ function createChromiumCdpAdapter({
     if (action === 'browser_navigate') return navigate(args, scope, signal);
     if (action === 'browser_back') return goBack(scope, signal);
     return runWithSession(action, args, scope, signal, target, destination, {
-      allowLocalDocuments, expectedFocus, exactTarget: exactTarget === true, expectedOption,
+      allowLocalDocuments, expectedFocus, exactTarget: exactTarget === true, expectedOption, expectedSelect,
     });
   }
 
@@ -2548,9 +2717,13 @@ function createChromiumCdpAdapter({
         return quadRect(await send('DOM.getBoxModel', { backendNodeId }));
       });
     },
-    async describeTarget({ scope = {}, signal, target = null, choice = null } = {}) {
+    async describeTarget({ scope = {}, signal, target = null, choice = null, multiSelect = false } = {}) {
       const backendNodeId = Number(target?.backendDOMNodeId);
       if (!Number.isInteger(backendNodeId) || backendNodeId <= 0) return null;
+      if (multiSelect) return withSession(scope, signal, async session => {
+        const framing = await assertFramedTargetsReadable(session.send, session.enable, signal, { target });
+        return (await inspectMultiSelect(session, backendNodeId, framing.targetFrameId)).live;
+      });
       return withSession(scope, signal, async ({ send, enable }) => {
         await enable('Accessibility');
         const tree = await send('Accessibility.getPartialAXTree', { backendNodeId, fetchRelatives: false });

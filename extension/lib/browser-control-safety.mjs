@@ -1,4 +1,4 @@
-import { isRestrictedUrl } from './browser-context-protocol.mjs';
+import { isRestrictedUrl, redactSensitiveText } from './browser-context-protocol.mjs';
 import { isCopyShortcut, isEditingKey, isNavigationKey, isPasteShortcut, isSpaceActivation, isSubmissionKey, resolveKeyPress } from './browser-control-keys.mjs';
 
 export const BROWSER_CONTROL_RISKS = Object.freeze({
@@ -159,6 +159,18 @@ export function validateBrowserControlUrl(value = '', { allowLocalFiles = false 
   return { ok: true, url: parsed.href, origin: parsed.origin };
 }
 
+function selectionRefusal(text, target = { name: text }) {
+  if (SECRET_TEXT_RE.test(text) || /\b(?:\d[ -]?){12,18}\d\b/.test(text)
+    || redactSensitiveText(text) !== text) return 'secret-text';
+  // Keep raw checks intact. Also expose word boundaries in DOM identifiers like otp_codes and paymentMethod.
+  const name = text.replace(/([a-z])([A-Z])/g, '$1-$2')
+    .replace(/([A-Z])([A-Z][a-z])/g, '$1-$2').replace(/_+/g, '-');
+  const refusal = focusedFieldRefusal(target) || (name !== text && focusedFieldRefusal({ name }));
+  if (refusal) return refusal;
+  return /\b(?:(?:two|2|multi)[\s-]*factor|(?:verification|security)[\s-]*codes)\b/i.test(name)
+    ? 'sensitive-mfa-field' : '';
+}
+
 export function classifyBrowserControlAction({
   action = '',
   arguments: args = {},
@@ -240,6 +252,26 @@ export function classifyBrowserControlAction({
     if (target?.sensitive === true) return decision(BROWSER_CONTROL_RISKS.BLOCKED, 'sensitive-field');
     if (PAYMENT_RE.test(descriptor)) return decision(BROWSER_CONTROL_RISKS.BLOCKED, 'sensitive-payment-field');
     if (CREDENTIAL_RE.test(descriptor)) return decision(BROWSER_CONTROL_RISKS.BLOCKED, 'sensitive-credential-field');
+    if (args && Object.hasOwn(args, 'values')) {
+      const { values } = args;
+      if (['value', 'option', 'index', 'label'].some((key) => Object.hasOwn(args, key))
+        || !Array.isArray(values) || values.length < 2 || values.length > 20
+        || new Set(values).size !== values.length) {
+        return decision(BROWSER_CONTROL_RISKS.BLOCKED, 'invalid-select-values');
+      }
+      const refusal = selectionRefusal(descriptor, target);
+      if (refusal) return decision(BROWSER_CONTROL_RISKS.BLOCKED, refusal);
+      for (const label of values) {
+        if (typeof label !== 'string' || label.length > 128 || !label.trim()) {
+          return decision(BROWSER_CONTROL_RISKS.BLOCKED, 'invalid-select-values');
+        }
+        if (selectionRefusal(label)) {
+          return decision(BROWSER_CONTROL_RISKS.BLOCKED, 'secret-text');
+        }
+      }
+      // Not on the YOLO allowlist: approve the selection as one change.
+      return decision(BROWSER_CONTROL_RISKS.APPROVAL, 'multi-select');
+    }
   }
 
   if (normalizedAction === 'browser_click' && Number.isFinite(Number(args?.x)) && Number.isFinite(Number(args?.y))) {
