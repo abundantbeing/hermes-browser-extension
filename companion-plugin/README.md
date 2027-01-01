@@ -121,7 +121,8 @@ option you want to keep. For example, with a fresh reference from `tab_snapshot`
 
 Supply 2 to 20 distinct, nonblank, exact visible labels (up to 128 UTF-16 code
 units each). Do not mix `values` with a scalar selector or use it in `tab_batch`.
-The companion and extension must both support this feature. It requires explicit
+Use an attached tab, not a background task tab. The companion and extension
+must both support this feature. It requires explicit
 approval even in YOLO mode. A custom menu alone is not a native multi-select.
 After dependent fields update, take a fresh snapshot and verify the selected
 options. If a selection cannot be verified, inspect the form before retrying:

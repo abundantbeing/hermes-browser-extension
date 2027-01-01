@@ -181,7 +181,10 @@ test('tab_select accepts exact multi-select labels without changing the scalar o
 params = schemas.CONTROL_SCHEMAS["tab_select"]["parameters"]
 for labels in [[" Red ", "red"], ["x" * 128] + list(map(str, range(19)))]:
     assert tools._missing_argument("browser_select", {"ref": "@e1", "values": labels}) is None
-assert tools._missing_argument("browser_select", {"ref": "@e1", "value": ""}) is None
+for value in ("", 2024, 0, False):
+    assert tools._missing_argument("browser_select", {"ref": "@e1", "value": value}) is None
+for value in (None, ["A"], {}):
+    assert tools._missing_argument("browser_select", {"ref": "@e1", "value": value}) is not None
 assert "values" not in schemas.CONTROL_SCHEMAS["tab_batch"]["parameters"]["properties"]["actions"]["items"]["properties"]
 print(json.dumps(params))
 `));

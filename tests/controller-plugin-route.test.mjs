@@ -4,6 +4,7 @@ import test from 'node:test';
 import { BACKGROUND_BROWSER_ACTIONS } from '../extension/lib/background-task-browser.mjs';
 import { createControllerConnector } from '../extension/lib/controller-connector.mjs';
 import {
+  BACKGROUND_BROWSER_SESSION,
   CONTROLLER_BROWSER_CAPABILITIES,
   CONTROLLER_ROUTES,
   CONTROLLER_SESSION_PENDING,
@@ -224,19 +225,20 @@ test('a remote HTTPS gateway with a path prefix reaches the plugin routes under 
   connection.close();
 });
 
-test('only select-capable plugin registrations advertise multi-select, including background tasks', () => {
+test('only attached select-capable plugin registrations advertise multi-select', () => {
   const marker = 'controller.select_values';
-  const registration = (capabilities, route) => controllerRegistrationFor({
+  const registration = (capabilities, route, hermesSessionId = IDENTITY.hermesSessionId) => controllerRegistrationFor({
     family: CONTROLLER_TRANSPORT_FAMILIES.LOCAL_API, baseUrl: LOCAL_SETTINGS.gatewayUrl,
-    identity: { ...IDENTITY, capabilities }, route,
+    identity: { ...IDENTITY, capabilities, hermesSessionId }, route,
   }).payload.capabilities;
-  for (const actions of [CONTROLLER_BROWSER_CAPABILITIES, BACKGROUND_BROWSER_ACTIONS]) {
-    assert.ok(registration(actions, 'plugin').includes(marker));
-    assert.ok(!registration(actions, 'core').includes(marker));
-  }
+  assert.ok(registration(CONTROLLER_BROWSER_CAPABILITIES, 'plugin').includes(marker));
+  assert.ok(!registration(CONTROLLER_BROWSER_CAPABILITIES, 'core').includes(marker));
   assert.ok(!CONTROLLER_BROWSER_CAPABILITIES.includes(marker));
-  assert.deepEqual(registration(BACKGROUND_BROWSER_ACTIONS, 'plugin'), ['controller.noop', ...[...BACKGROUND_BROWSER_ACTIONS].sort()]);
   assert.ok(!registration(['browser_click', marker], 'plugin').includes(marker));
+  assert.ok(!BACKGROUND_BROWSER_ACTIONS.includes(marker));
+  const background = registration(BACKGROUND_BROWSER_ACTIONS, 'plugin', BACKGROUND_BROWSER_SESSION);
+  assert.deepEqual(background, ['controller.noop', ...[...BACKGROUND_BROWSER_ACTIONS].sort()]);
+  assert.ok(!registration(['browser_select', marker], 'plugin', BACKGROUND_BROWSER_SESSION).includes(marker));
 });
 
 test('the protocol exports stay stable and gain the plugin route', () => {

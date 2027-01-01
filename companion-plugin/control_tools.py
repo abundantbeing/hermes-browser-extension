@@ -420,7 +420,7 @@ def _missing_argument(action: str, args: dict[str, Any]) -> Optional[str]:
         return f"{tool} needs a ref, or both x and y."
     if action == "browser_select":
         if "values" not in args:
-            if not isinstance(args.get("value"), str):
+            if args.get("value") is None or isinstance(args.get("value"), (list, dict)):
                 return f"{tool} needs a string value or a list of labels in values."
         else:
             if any(key in args for key in ("value", "option", "index", "label")):

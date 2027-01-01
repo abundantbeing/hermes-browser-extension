@@ -178,7 +178,7 @@ function registrationPayload(identity = {}, route = CONTROLLER_ROUTES.core) {
   }
   const capabilities = registrationCapabilities(identity);
   // Feature marker, not a new action. Older plugins filter unknown capabilities.
-  if (route === CONTROLLER_ROUTES.plugin && capabilities.includes('browser_select')) {
+  if (route === CONTROLLER_ROUTES.plugin && sessionId !== BACKGROUND_BROWSER_SESSION && capabilities.includes('browser_select')) {
     capabilities.push(SELECT_VALUES_CAPABILITY);
   }
   const sourceProduct = identity.product && typeof identity.product === 'object' ? identity.product : {};
